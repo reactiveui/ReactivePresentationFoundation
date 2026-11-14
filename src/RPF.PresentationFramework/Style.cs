@@ -157,23 +157,6 @@ public partial class Style : Threading.DispatcherObject
     internal static Setter RequireSetter(SetterBase definition) => definition as Setter
         ?? throw new NotSupportedException("This setter type is not supported by portable styles.");
 
-    /// <summary>
-    /// Rejects a style whose setters have bindings as values. An element evaluates such a binding for itself; a content element cannot
-    /// do that yet, and must not take the binding itself as the value.
-    /// </summary>
-    /// <param name="values">The collected setter values.</param>
-    /// <exception cref="NotSupportedException">A setter value is a binding or a resource reference.</exception>
-    internal static void RejectBoundValues(Dictionary<DependencyProperty, object?> values)
-    {
-        foreach (var value in values.Values)
-        {
-            if (value is Data.BindingBase or DynamicResourceExtension)
-            {
-                throw new NotSupportedException("Binding and DynamicResource values in the setters of a style for a content element are not supported.");
-            }
-        }
-    }
-
     /// <summary>Collects inherited and local setters with cycle and target validation.</summary>
     /// <param name = "elementType">The element type.</param>
     /// <param name = "visited">The current inheritance path.</param>

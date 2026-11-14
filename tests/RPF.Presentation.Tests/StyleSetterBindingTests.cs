@@ -8,6 +8,18 @@ namespace RPF.Presentation.Tests;
 /// <summary>Verifies a binding as the value of a style setter is evaluated for each element the style applies to, as in WPF.</summary>
 public sealed class StyleSetterBindingTests
 {
+    /// <summary>A first value.</summary>
+    private const string First = "first";
+
+    /// <summary>A second value.</summary>
+    private const string Second = "second";
+
+    /// <summary>A local value.</summary>
+    private const string Local = "local";
+
+    /// <summary>The key of a brush resource.</summary>
+    private const string BrushKey = "accent";
+
     /// <summary>A width a binding supplies.</summary>
     private const double BoundWidth = 50;
 
@@ -173,18 +185,51 @@ public sealed class StyleSetterBindingTests
         await Assert.That(border.Tag).IsSameReferenceAs(Brushes.Red);
     }
 
-    /// <summary>Verifies a content element, which cannot evaluate a binding of a setter yet, rejects the style instead of using the binding as a value.</summary>
+    /// <summary>Verifies a content element evaluates the binding of a setter for itself: it follows its data context, and loses the value with the style.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ContentElementRejectsABoundSetter()
+    public async Task ContentElementEvaluatesABoundSetter()
     {
         var style = new Style(typeof(Paragraph));
-        style.Setters.Add(new Setter(FrameworkContentElement.TagProperty, new Binding { Path = new(FrameworkContentElement.NameProperty) }));
-        var paragraph = new Paragraph();
+        style.Setters.Add(new Setter(FrameworkContentElement.TagProperty, new Binding { Path = new(FrameworkElement.TagProperty) }));
+        var source = new FrameworkElement { Tag = First };
+        var paragraph = new Paragraph { DataContext = source, Style = style };
+        var other = new Paragraph { DataContext = new FrameworkElement { Tag = Second }, Style = style };
+        var initial = (paragraph.Tag, other.Tag);
 
-        await Assert.That(() => paragraph.Style = style).Throws<NotSupportedException>();
-        await Assert.That(paragraph.Style).IsNull();
-        await Assert.That(paragraph.Tag).IsNull();
+        source.Tag = Second;
+        var changed = paragraph.Tag;
+        paragraph.DataContext = new FrameworkElement { Tag = First };
+        var replaced = paragraph.Tag;
+        paragraph.Tag = Local;
+        var local = paragraph.Tag;
+        paragraph.ClearValue(FrameworkContentElement.TagProperty);
+        var cleared = paragraph.Tag;
+        paragraph.Style = null;
+        var withoutStyle = paragraph.Tag;
+
+        await Assert.That(initial).IsEqualTo(((object?)First, (object?)Second));
+        await Assert.That(changed).IsEqualTo(Second);
+        await Assert.That(replaced).IsEqualTo(First);
+        await Assert.That(local).IsEqualTo(Local);
+        await Assert.That(cleared).IsEqualTo(First);
+        await Assert.That(withoutStyle).IsNull();
+    }
+
+    /// <summary>Verifies a binding of a setter that names its source uses it, and a resource reference of a setter is found from the element.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ContentElementResolvesItselfAndResources()
+    {
+        var style = new Style(typeof(Paragraph));
+        style.Setters.Add(new Setter(FrameworkContentElement.TagProperty, new Binding { Source = new FrameworkElement { Tag = First }, Path = new(FrameworkElement.TagProperty) }));
+        style.Setters.Add(new Setter(TextElement.ForegroundProperty, new DynamicResourceExtension(BrushKey)));
+        var paragraph = new Paragraph();
+        paragraph.Resources[BrushKey] = Brushes.Red;
+        paragraph.Style = style;
+        var result = (paragraph.Tag, paragraph.Foreground);
+
+        await Assert.That(result).IsEqualTo(((object?)First, (Brush)Brushes.Red));
     }
 
     /// <summary>Creates a style for borders with one setter that takes its value from another property of the styled border.</summary>

@@ -117,20 +117,24 @@ public sealed class StyleSetterResourceTests
         await Assert.That(part.Background).IsNull();
     }
 
-    /// <summary>Verifies a setter without a resource key is rejected when the style is sealed, and a content element rejects the style.</summary>
+    /// <summary>Verifies a setter without a resource key is rejected when the style is sealed, and a content element finds the resource of a setter from its own place.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task UnusableReferencesAreRejected()
+    public async Task KeylessReferenceIsRejectedAndContentElementsResolveReferences()
     {
         var keyless = new Style(typeof(Border));
         keyless.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension()));
         var forContent = new Style(typeof(Paragraph));
         forContent.Setters.Add(new Setter(FrameworkContentElement.TagProperty, new DynamicResourceExtension(BrushKey)));
         var paragraph = new Paragraph();
+        paragraph.Resources[BrushKey] = Brushes.Red;
+        paragraph.Style = forContent;
+        var resolved = paragraph.Tag;
+        var withoutResource = new Paragraph { Style = forContent }.Tag;
 
         await Assert.That(keyless.Seal).Throws<InvalidOperationException>();
-        await Assert.That(() => paragraph.Style = forContent).Throws<NotSupportedException>();
-        await Assert.That(paragraph.Style).IsNull();
+        await Assert.That(resolved).IsSameReferenceAs(Brushes.Red);
+        await Assert.That(withoutResource).IsNull();
     }
 
     /// <summary>Creates a style for borders whose background refers to the brush resource.</summary>

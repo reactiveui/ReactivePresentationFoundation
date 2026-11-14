@@ -200,7 +200,6 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
         {
             Dictionary<DependencyProperty, object?> admitted = [];
             style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], admitted);
-            Style.RejectBoundValues(admitted);
         }
 
         var previousAdmission = _admittingContentStyle;

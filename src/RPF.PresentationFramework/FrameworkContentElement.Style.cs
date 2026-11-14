@@ -6,6 +6,9 @@ namespace System.Windows;
 /// <summary>Selects exact runtime type styles through the existing framework resource route.</summary>
 public partial class FrameworkContentElement
 {
+    /// <summary>The bindings of the setters of the current style, each evaluated for this element.</summary>
+    private Dictionary<Data.BindingBase, StyleBindingProxy>? _contentStyleBindings;
+
     /// <summary>Prevents lookup hooks from recursively selecting an implicit style.</summary>
     private bool _selectingContentStyle;
 
@@ -321,8 +324,115 @@ public partial class FrameworkContentElement
             style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], values);
         }
 
-        Style.RejectBoundValues(values);
+        ResolveContentStyleBindings(values);
         return values;
+    }
+
+    /// <summary>
+    /// Replaces the bindings and the resource references among the values of the setters of a style by the values they have for this
+    /// element, and stops following the bindings the style no longer uses.
+    /// </summary>
+    /// <param name="values">The values of the setters.</param>
+    private void ResolveContentStyleBindings(Dictionary<DependencyProperty, object?> values)
+    {
+        List<(DependencyProperty Property, object? Value)>? resolved = null;
+        HashSet<Data.BindingBase>? active = null;
+        foreach (var item in values)
+        {
+            if (item.Value is Data.BindingBase binding)
+            {
+                _ = (active ??= [with(comparer: ReferenceEqualityComparer.Instance)]).Add(binding);
+                (resolved ??= []).Add((item.Key, ReadContentStyleBinding(item.Key, binding)));
+            }
+            else if (item.Value is DynamicResourceExtension reference)
+            {
+                (resolved ??= []).Add((item.Key, ReadContentStyleResource(item.Key, reference)));
+            }
+        }
+
+        foreach (var (property, value) in resolved ?? [])
+        {
+            values[property] = value;
+        }
+
+        RetireContentStyleBindings(active);
+    }
+
+    /// <summary>Collects and applies the values of the current style again, after a binding of one of its setters changed.</summary>
+    private void RefreshBoundContentStyleValues()
+    {
+        if (_refreshingContentStyle || _selectingContentStyle || _admittingContentStyle || _contentStylePublicationDepth != 0)
+        {
+            return;
+        }
+
+        _refreshingContentStyle = true;
+        try
+        {
+            // The style is the same one, but its values are not: apply them again.
+            _hasAppliedContentStyle = false;
+            RefreshContentStyleValuesCore();
+        }
+        finally
+        {
+            _refreshingContentStyle = false;
+        }
+    }
+
+    /// <summary>Finds the resource a setter refers to from the place of this element in the tree.</summary>
+    /// <param name="property">The property the setter sets.</param>
+    /// <param name="reference">The resource reference.</param>
+    /// <returns>The resource, or the default value of the property when it is missing or unsuitable.</returns>
+    private object? ReadContentStyleResource(DependencyProperty property, DynamicResourceExtension reference)
+    {
+        var resource = reference.ResourceKey is { } key ? TryFindResource(key) : null;
+        return resource is not null && property.IsValidValue(resource) ? resource : property.GetMetadata(this).DefaultValue;
+    }
+
+    /// <summary>Reads the value a binding of a setter has for this element, and starts following the binding when it is new.</summary>
+    /// <param name="property">The property the setter sets.</param>
+    /// <param name="binding">The binding.</param>
+    /// <returns>A value the property accepts: the value of the binding, converted as a binding converts by default, or else the default value.</returns>
+    private object? ReadContentStyleBinding(DependencyProperty property, Data.BindingBase binding)
+    {
+        _contentStyleBindings ??= [with(comparer: ReferenceEqualityComparer.Instance)];
+        ref var proxy = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_contentStyleBindings, binding, out _);
+        proxy ??= StyleBindingProxy.Create(this, binding, RefreshBoundContentStyleValues);
+        var value = proxy.Value;
+        if (property.IsValidValue(value))
+        {
+            return value;
+        }
+
+        var converted = Data.DefaultValueConverter.Convert(value, property.PropertyType, Globalization.CultureInfo.CurrentCulture);
+        return !ReferenceEquals(converted, DependencyProperty.UnsetValue) && property.IsValidValue(converted) ? converted : property.GetMetadata(this).DefaultValue;
+    }
+
+    /// <summary>Stops following the bindings no setter of the current style uses.</summary>
+    /// <param name="active">The bindings of the current style, or null when it has none.</param>
+    private void RetireContentStyleBindings(HashSet<Data.BindingBase>? active)
+    {
+        if (_contentStyleBindings is not { Count: > 0 } followed)
+        {
+            return;
+        }
+
+        List<Data.BindingBase>? retired = null;
+        foreach (var binding in followed.Keys)
+        {
+            if (active?.Contains(binding) != true)
+            {
+                (retired ??= []).Add(binding);
+            }
+        }
+
+        foreach (var binding in retired ?? [])
+        {
+            if (followed.Remove(binding, out var proxy))
+            {
+                proxy.Dispose();
+            }
+        }
     }
 
     /// <summary>Stores found resources, including null, and removes a stale layer on a miss.</summary>
