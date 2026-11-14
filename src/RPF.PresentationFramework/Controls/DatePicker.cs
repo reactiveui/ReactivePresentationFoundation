@@ -27,8 +27,19 @@ public partial class DatePicker
     /// <summary>Provides the textBox operation or state.</summary>
     private Primitives.DatePickerTextBox? _textBox;
 
+    /// <summary>The popup supplied by the current control template.</summary>
+    private Primitives.Popup? _popup;
+
+    /// <summary>The dropdown button supplied by the current control template.</summary>
+    private Button? _dropDownButton;
+
     /// <summary>Initializes a new instance of the <see cref="DatePicker"/> class.</summary>
-    public DatePicker() => _calendar = new();
+    public DatePicker()
+    {
+        _calendar = new();
+        _calendar.SelectedDatesChanged += OnCalendarSelectionChanged;
+        _calendar.DisplayDateChanged += OnCalendarDisplayDateChanged;
+    }
 
     /// <summary>Occurs when the calendar closes.</summary>
     [SuppressMessage("Design", "SST2304", Justification = "RoutedEventHandler is the canonical WPF event type.")]
@@ -61,7 +72,37 @@ public partial class DatePicker
             _textBox.TextChanged -= OnTextBoxChanged;
         }
 
+        if (_dropDownButton is not null)
+        {
+            _dropDownButton.Click -= OnDropDownButtonClick;
+        }
+
+        if (_popup is not null)
+        {
+            _popup.Opened -= OnPopupOpened;
+            _popup.Closed -= OnPopupClosed;
+            _popup.Child = null;
+        }
+
         base.OnApplyTemplate();
+        _popup = GetTemplateChild("PART_Popup") as Primitives.Popup;
+        if (_popup is not null)
+        {
+            _popup.Opened += OnPopupOpened;
+            _popup.Closed += OnPopupClosed;
+            _popup.Child = _calendar;
+            if (IsDropDownOpen)
+            {
+                _popup.IsOpen = true;
+            }
+        }
+
+        _dropDownButton = GetTemplateChild("PART_Button") as Button;
+        if (_dropDownButton is not null)
+        {
+            _dropDownButton.Click += OnDropDownButtonClick;
+        }
+
         _textBox = GetTemplateChild("PART_TextBox") as Primitives.DatePickerTextBox;
         if (_textBox is null)
         {
@@ -119,6 +160,10 @@ public partial class DatePicker
         else if (e.Property == DisplayDateStartProperty || e.Property == DisplayDateEndProperty)
         {
             picker.BoundsChanged(e.Property);
+        }
+        else if (e.Property == DisplayDateProperty)
+        {
+            picker._calendar.SetCurrentValue(Calendar.DisplayDateProperty, e.NewValue);
         }
     }
 
@@ -213,6 +258,12 @@ public partial class DatePicker
             return value ?? string.Empty;
         }
 
+        if (name == nameof(SelectedDate))
+        {
+            _calendar.SelectedDate = value is DateTime selected ? ValidateSelectedDate(selected) : null;
+            return _calendar.SelectedDate;
+        }
+
         if (value is not DateTime date)
         {
             return value;
@@ -220,7 +271,6 @@ public partial class DatePicker
 
         return name switch
         {
-            nameof(SelectedDate) => ValidateSelectedDate(date),
             nameof(DisplayDateEnd) => DisplayDateStart is DateTime start && date < start ? start : date,
             nameof(DisplayDate) => CoerceDisplayDate(date),
             _ => value,
@@ -262,9 +312,12 @@ public partial class DatePicker
     /// <param name="e">The e value.</param>
     private void SelectionChanged(DependencyPropertyChangedEventArgs e)
     {
-        _calendar.SelectedDate = (DateTime?)e.NewValue;
-        UpdateText();
-        if (e.NewValue is DateTime selected)
+        if (e.NewValue is not null || _textBox is not null)
+        {
+            UpdateText();
+        }
+
+        if (e.NewValue is DateTime selected && (selected.Month != DisplayDate.Month || selected.Year != DisplayDate.Year))
         {
             SetCurrentValue(DisplayDateProperty, selected);
         }
@@ -274,19 +327,51 @@ public partial class DatePicker
         OnSelectedDateChanged(new CalendarSelectionChangedEventArgs(SelectedDateChangedEvent, removed, added));
     }
 
-    /// <summary>Notifies subscribers when popup state changes.</summary>
+    /// <summary>Forwards the requested dropdown state to the current popup.</summary>
     /// <param name="open">The open value.</param>
     private void DropDownChanged(bool open)
     {
-        if (open)
+        if (_popup is null || _popup.IsOpen == open)
         {
-            OnCalendarOpened(new());
+            return;
         }
-        else
-        {
-            OnCalendarClosed(new());
-        }
+
+        _popup.IsOpen = open;
     }
+
+    /// <summary>Toggles the dropdown in response to its template button.</summary>
+    /// <param name="sender">The current template button.</param>
+    /// <param name="e">The click event.</param>
+    private void OnDropDownButtonClick(object sender, RoutedEventArgs e) => SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
+
+    /// <summary>Publishes the open state before notifying calendar subscribers.</summary>
+    /// <param name="sender">The current template popup.</param>
+    /// <param name="e">The popup notification.</param>
+    private void OnPopupOpened(object? sender, EventArgs e)
+    {
+        SetCurrentValue(IsDropDownOpenProperty, true);
+        _calendar.SetCurrentValue(Calendar.DisplayModeProperty, CalendarMode.Month);
+        OnCalendarOpened(new());
+    }
+
+    /// <summary>Publishes the closed state before notifying calendar subscribers.</summary>
+    /// <param name="sender">The current template popup.</param>
+    /// <param name="e">The popup notification.</param>
+    private void OnPopupClosed(object? sender, EventArgs e)
+    {
+        SetCurrentValue(IsDropDownOpenProperty, false);
+        OnCalendarClosed(new());
+    }
+
+    /// <summary>Publishes selection edits made by the popup calendar.</summary>
+    /// <param name="sender">The owned calendar.</param>
+    /// <param name="e">The selection change.</param>
+    private void OnCalendarSelectionChanged(object? sender, SelectionChangedEventArgs e) => SetCurrentValue(SelectedDateProperty, _calendar.SelectedDate);
+
+    /// <summary>Publishes navigation made by the popup calendar.</summary>
+    /// <param name="sender">The owned calendar.</param>
+    /// <param name="e">The navigation change.</param>
+    private void OnCalendarDisplayDateChanged(object? sender, CalendarDateChangedEventArgs e) => SetCurrentValue(DisplayDateProperty, _calendar.DisplayDate);
 
     /// <summary>Updates the dependent display and selected values when bounds change.</summary>
     /// <param name="property">The property value.</param>

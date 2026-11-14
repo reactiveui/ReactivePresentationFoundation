@@ -14,7 +14,11 @@ public partial class Popup : FrameworkElement
         nameof(IsOpen),
         typeof(bool),
         typeof(Popup),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+            null,
+            static (owner, value) => value is true && owner is Popup { IsLoaded: false, VisualParent: not null } ? false : value));
 
     /// <summary>Identifies whether outside interaction leaves the surface open.</summary>
     public static readonly DependencyProperty StaysOpenProperty = DependencyProperty.Register(nameof(StaysOpen), typeof(bool), typeof(Popup), new(true));
@@ -85,6 +89,7 @@ public partial class Popup : FrameworkElement
     public Popup()
     {
         DataContextChanged += HandleDataContextChanged;
+        Loaded += (_, _) => _ = Dispatcher.BeginInvoke(() => CoerceValue(IsOpenProperty), Threading.DispatcherPriority.Input);
         Unloaded += (_, _) => SetCurrentValue(IsOpenProperty, false);
     }
 

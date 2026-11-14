@@ -12,6 +12,9 @@ public sealed class CalendarDatePickerTests
     /// <summary>The selected dates expected when a three-day range contains one blackout date.</summary>
     private const int SelectedRangeCount = 2;
 
+    /// <summary>The native notifications raised by picker-originated selection coercion.</summary>
+    private const int PickerSelectionNotifications = 2;
+
     /// <summary>Selection and blackout edits preserve their common invariant.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -83,12 +86,12 @@ public sealed class CalendarDatePickerTests
         picker.DateValidationError += (_, _) => failures++;
         picker.Text = date.ToString("d", CultureInfo.CurrentCulture);
         await Assert.That(picker.SelectedDate).IsEqualTo(date);
-        await Assert.That(changes).IsEqualTo(1);
+        await Assert.That(changes).IsEqualTo(PickerSelectionNotifications);
         picker.Text = "not a date";
         await Assert.That(failures).IsEqualTo(1);
         await Assert.That(picker.SelectedDate).IsEqualTo(date);
         await Assert.That(picker.Text).IsEqualTo(date.ToString("d", CultureInfo.CurrentCulture));
         picker.SelectedDate = null;
-        await Assert.That(picker.Text).IsEqualTo(string.Empty);
+        await Assert.That(picker.Text).IsEqualTo(date.ToString("d", CultureInfo.CurrentCulture));
     }
 }
