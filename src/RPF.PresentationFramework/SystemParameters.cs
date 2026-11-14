@@ -101,9 +101,6 @@ public static class SystemParameters
     /// <summary>The portable default for <see cref="GradientCaptions"/>.</summary>
     private const bool GradientCaptionsDefault = true;
 
-    /// <summary>The portable default for <see cref="HighContrast"/>.</summary>
-    private const bool HighContrastDefault = false;
-
     /// <summary>The portable default for <see cref="HorizontalScrollBarButtonWidth"/>.</summary>
     private const double HorizontalScrollBarButtonWidthDefault = 17;
 
@@ -391,8 +388,8 @@ public static class SystemParameters
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "WPF's public event type is PropertyChangedEventHandler.")]
     public static event PropertyChangedEventHandler? StaticPropertyChanged
     {
-        add { }
-        remove { }
+        add => SystemParameterChanges.Add(value, null);
+        remove => SystemParameterChanges.Remove(value);
     }
 
     /// <summary>Gets the resource key used for the theme-wide keyboard focus style.</summary>
@@ -474,8 +471,8 @@ public static class SystemParameters
     /// <summary>Gets the portable value of GradientCaptions.</summary>
     public static bool GradientCaptions => GradientCaptionsDefault;
 
-    /// <summary>Gets the portable value of HighContrast.</summary>
-    public static bool HighContrast => HighContrastDefault;
+    /// <summary>Gets a value indicating whether the user asked the desktop for high contrast.</summary>
+    public static bool HighContrast => SystemHighContrast.Current;
 
     /// <summary>Gets the portable value of HorizontalScrollBarButtonWidth.</summary>
     public static double HorizontalScrollBarButtonWidth => HorizontalScrollBarButtonWidthDefault;

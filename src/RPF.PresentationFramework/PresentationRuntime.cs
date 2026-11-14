@@ -18,6 +18,20 @@ public static class PresentationRuntime
     /// <summary>Gets or sets the native folder-dialog service installed by the current platform host.</summary>
     public static IFolderDialogService? FolderDialogService { get; set; }
 
+    /// <summary>
+    /// Gets or sets the source of the high contrast setting. Null, the default, reads the setting of the running desktop: Windows, GNOME
+    /// or macOS. A host for another desktop, or a test, supplies its own.
+    /// </summary>
+    public static IHighContrastSource? HighContrastSource
+    {
+        get => SystemHighContrast.Source;
+        set
+        {
+            SystemHighContrast.Source = value;
+            SystemParameterChanges.NotifySettingsChanged();
+        }
+    }
+
     /// <summary>Gets the current thread's dispatcher-frame nesting depth for native modal integration.</summary>
     /// <remarks>This RPF-specific value changes while a nested dispatcher frame is active.</remarks>
     public static int DispatcherFrameDepth => System.Windows.Threading.Dispatcher.CurrentDispatcher.FrameDepth;
@@ -38,6 +52,13 @@ public static class PresentationRuntime
         ArgumentNullException.ThrowIfNull(commit);
         return dialog.CompleteAcceptedSelection(commit);
     }
+
+    /// <summary>
+    /// Tells the framework that a setting of the desktop changed, so that the system parameters are read again at once and
+    /// <see cref="SystemParameters.StaticPropertyChanged"/> is raised for the ones that differ. A host calls it when the desktop reports
+    /// a change; without the call a change is noticed within a second while anyone listens.
+    /// </summary>
+    public static void NotifySystemSettingsChanged() => SystemParameterChanges.NotifySettingsChanged();
 
     /// <summary>Pumps the current application's windows from a nested native event loop.</summary>
     /// <remarks>Call this on the application dispatcher thread while a native modal service is active.</remarks>
