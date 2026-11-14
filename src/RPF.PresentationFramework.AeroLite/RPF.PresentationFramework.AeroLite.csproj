@@ -12,6 +12,7 @@
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/PlatformCulture.cs" Link="Themes/PlatformCulture.cs" />
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/SystemDropShadowChrome.cs" Link="Themes/SystemDropShadowChrome.cs" />
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/ProgressBarBrushConverter.cs" Link="Themes/ProgressBarBrushConverter.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/DataGridHeaderBorder.cs" Link="Themes/DataGridHeaderBorder.Shared.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
