@@ -11,7 +11,7 @@ public partial class Grid
         "IsSharedSizeScope",
         typeof(bool),
         typeof(Grid),
-        new FrameworkPropertyMetadata(false));
+        new FrameworkPropertyMetadata(false, DefinitionBase.OnIsSharedSizeScopePropertyChanged));
 
     /// <summary>Identifies the property that shows the grid lines.</summary>
     public static readonly DependencyProperty ShowGridLinesProperty = DependencyProperty.Register(
@@ -52,4 +52,26 @@ public partial class Grid
     /// <summary>Gets whether the row definitions need to be serialized.</summary>
     /// <returns><see langword="true"/> when rows are defined.</returns>
     public bool ShouldSerializeRowDefinitions() => _rowDefinitions is { Count: > 0 };
+
+    /// <summary>Moves the tracks of the grid to the groups of the shared size scope the grid now lies in.</summary>
+    internal void UpdateSharedSizeStates()
+    {
+        if (_rowDefinitions is not null)
+        {
+            foreach (var definition in _rowDefinitions)
+            {
+                definition.UpdateSharedState(this);
+            }
+        }
+
+        if (_columnDefinitions is null)
+        {
+            return;
+        }
+
+        foreach (var definition in _columnDefinitions)
+        {
+            definition.UpdateSharedState(this);
+        }
+    }
 }

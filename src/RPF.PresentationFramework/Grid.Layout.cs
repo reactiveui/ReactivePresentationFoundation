@@ -6,16 +6,6 @@ namespace System.Windows.Controls;
 /// <summary>Measures and arranges defined grid tracks.</summary>
 public partial class Grid
 {
-    /// <summary>Initializes fixed and minimum track lengths.</summary>
-    /// <param name="tracks">The tracks.</param>
-    private static void Initialize(DefinitionBase[] tracks)
-    {
-        foreach (var track in tracks)
-        {
-            track.MeasuredSize = track.Length.IsAbsolute ? Clamp(track, track.Length.Value) : track.Minimum;
-        }
-    }
-
     /// <summary>Applies minimum precedence over maximum.</summary>
     /// <param name="track">The track.</param>
     /// <param name="value">The proposed length.</param>
@@ -33,15 +23,15 @@ public partial class Grid
         for (var index = 0; index < tracks.Length; index++)
         {
             var track = tracks[index];
-            track.ActualSize = track.MeasuredSize;
-            if (track.Length.IsStar && double.IsFinite(available))
+            track.ActualSize = track.LayoutSize;
+            if (track.LayoutLength.IsStar && double.IsFinite(available))
             {
                 pending[index] = true;
-                weight += track.Length.Value;
+                weight += track.LayoutLength.Value;
             }
             else
             {
-                remaining -= track.MeasuredSize;
+                remaining -= track.LayoutSize;
             }
         }
 
@@ -86,14 +76,14 @@ public partial class Grid
             }
 
             var track = tracks[index];
-            var proposed = weight > 0 ? Math.Max(0, remaining) * track.Length.Value / weight : 0;
+            var proposed = weight > 0 ? Math.Max(0, remaining) * track.LayoutLength.Value / weight : 0;
             var size = Clamp(track, proposed);
             track.ActualSize = size;
             if (size < proposed || size > proposed)
             {
                 pending[index] = false;
                 remaining -= size;
-                weight -= track.Length.Value;
+                weight -= track.LayoutLength.Value;
                 return true;
             }
         }
@@ -127,7 +117,7 @@ public partial class Grid
         var result = 0D;
         for (var index = start; index < start + count; index++)
         {
-            result += tracks[index].Length.IsStar ? tracks[index].ActualSize : tracks[index].MeasuredSize;
+            result += tracks[index].LayoutLength.IsStar ? tracks[index].ActualSize : tracks[index].LayoutSize;
         }
 
         return result;
@@ -140,7 +130,7 @@ public partial class Grid
     /// <param name="finiteStars">Whether the cell spans proportional tracks on a finite axis.</param>
     /// <returns>Whether measurement is unrestricted.</returns>
     private static bool IsUnboundedTrack(DefinitionBase track, double available, bool resolved, bool finiteStars) =>
-        (track.Length.IsAuto && !(resolved && finiteStars)) || (track.Length.IsStar && (!resolved || double.IsPositiveInfinity(available)));
+        (track.LayoutLength.IsAuto && !(resolved && finiteStars)) || (track.LayoutLength.IsStar && (!resolved || double.IsPositiveInfinity(available)));
 
     /// <summary>Distributes content desired length over nonfixed tracks.</summary>
     /// <param name="tracks">The tracks.</param>
@@ -157,7 +147,7 @@ public partial class Grid
             for (var index = start; index < start + count; index++)
             {
                 var track = tracks[index];
-                if (CanGrow(track, starOnly) && track.MeasuredSize < Math.Max(track.Minimum, track.Maximum))
+                if (CanGrow(track, starOnly) && track.LayoutSize < Math.Max(track.Minimum, track.Maximum))
                 {
                     flexible++;
                 }
@@ -177,9 +167,11 @@ public partial class Grid
                     continue;
                 }
 
-                var size = Clamp(track, track.MeasuredSize + share);
-                remaining -= size - track.MeasuredSize;
-                track.MeasuredSize = size;
+                // A shared track grows from the size of its group, and then needs the grown size itself.
+                var current = track.LayoutSize;
+                var size = Clamp(track, current + share);
+                remaining -= size - current;
+                track.MeasuredSize = Math.Max(track.MeasuredSize, size);
             }
         }
     }
@@ -188,7 +180,7 @@ public partial class Grid
     /// <param name="track">The track definition.</param>
     /// <param name="starOnly">Whether only proportional tracks may grow.</param>
     /// <returns>Whether the track may grow.</returns>
-    private static bool CanGrow(DefinitionBase track, bool starOnly) => !track.Length.IsAbsolute && (!starOnly || track.Length.IsStar);
+    private static bool CanGrow(DefinitionBase track, bool starOnly) => !track.LayoutLength.IsAbsolute && (!starOnly || track.LayoutLength.IsStar);
 
     /// <summary>Checks whether a cell spans a proportional track.</summary>
     /// <param name="tracks">The axis definitions.</param>
@@ -199,7 +191,7 @@ public partial class Grid
     {
         for (var index = start; index < start + count; index++)
         {
-            if (tracks[index].Length.IsStar)
+            if (tracks[index].LayoutLength.IsStar)
             {
                 return true;
             }
@@ -219,7 +211,7 @@ public partial class Grid
         var result = 0D;
         for (var index = start; index < start + count; index++)
         {
-            result += actual ? tracks[index].ActualSize : tracks[index].MeasuredSize;
+            result += actual ? tracks[index].ActualSize : tracks[index].LayoutSize;
         }
 
         return result;
@@ -244,6 +236,17 @@ public partial class Grid
         }
 
         return result;
+    }
+
+    /// <summary>Initializes fixed and minimum track lengths, and has shared tracks compare their sizes after the layout.</summary>
+    /// <param name="tracks">The tracks.</param>
+    private void Initialize(DefinitionBase[] tracks)
+    {
+        foreach (var track in tracks)
+        {
+            track.OnBeforeLayout(this);
+            track.MeasuredSize = track.LayoutLength.IsAbsolute ? Clamp(track, track.LayoutLength.Value) : track.Minimum;
+        }
     }
 
     /// <summary>Measures content before distributing star space.</summary>

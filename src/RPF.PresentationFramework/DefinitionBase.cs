@@ -6,14 +6,14 @@ namespace System.Windows.Controls;
 
 /// <summary>Provides shared grid definition ownership and invalidation.</summary>
 [Localizability(LocalizationCategory.Ignore)]
-public abstract class DefinitionBase : FrameworkContentElement
+public abstract partial class DefinitionBase : FrameworkContentElement
 {
     /// <summary>Identifies the SharedSizeGroup property.</summary>
     public static readonly DependencyProperty SharedSizeGroupProperty = DependencyProperty.Register(
         nameof(SharedSizeGroup),
         typeof(string),
         typeof(DefinitionBase),
-        new((string)null),
+        new FrameworkPropertyMetadata(null, OnSharedSizeGroupChanged),
         IsSharedSizeGroupValid);
 
     /// <summary>Initializes a new instance of the <see cref="DefinitionBase"/> class.</summary>
@@ -31,7 +31,7 @@ public abstract class DefinitionBase : FrameworkContentElement
     /// <summary>Gets the owning grid.</summary>
     internal Grid Owner { get; private set; }
 
-    /// <summary>Gets or sets the measured track size.</summary>
+    /// <summary>Gets or sets the size the track itself needs, which a shared track may be laid out larger than.</summary>
     internal double MeasuredSize { get; set; }
 
     /// <summary>Gets or sets the arranged track size.</summary>
@@ -74,6 +74,7 @@ public abstract class DefinitionBase : FrameworkContentElement
         Parent = owner;
         ActualSize = 0;
         MeasuredSize = 0;
+        UpdateSharedState(owner);
     }
 
     /// <summary>Validates a shared size group name as an identifier that does not start with a digit.</summary>
