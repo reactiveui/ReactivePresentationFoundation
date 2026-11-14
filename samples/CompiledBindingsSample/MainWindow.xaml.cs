@@ -23,6 +23,9 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnApplyNote(object sender, RoutedEventArgs args) =>
+        System.Windows.Data.BindingOperations.GetBindingExpressionBase(ExplicitNoteEditor, System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
+
     private void OnReplaceWorkspace(object sender, RoutedEventArgs args) =>
         DataContext = new Workspace { Name = "Another workspace", Address = null };
 

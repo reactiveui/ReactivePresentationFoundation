@@ -365,6 +365,9 @@ internal static class DashboardApplicationProbe
         var immediate = (System.Windows.Controls.TextBox)bindingWindow.FindName("NameImmediateEditor");
         var delayed = (System.Windows.Controls.TextBox)bindingWindow.FindName("DelayedNoteEditor");
         var delayedResult = (System.Windows.Controls.TextBlock)bindingWindow.FindName("DelayedNoteResult");
+        var explicitEditor = (System.Windows.Controls.TextBox)bindingWindow.FindName("ExplicitNoteEditor");
+        var explicitResult = (System.Windows.Controls.TextBlock)bindingWindow.FindName("ExplicitNoteResult");
+        var applyNote = (System.Windows.Controls.Primitives.ButtonBase)bindingWindow.FindName("ApplyNoteButton");
         var greeting = (System.Windows.Controls.TextBlock)bindingWindow.FindName("GreetingText");
         var city = (System.Windows.Controls.TextBlock)bindingWindow.FindName("CityText");
         var session = (System.Windows.Controls.TextBlock)bindingWindow.FindName("SessionText");
@@ -382,6 +385,10 @@ internal static class DashboardApplicationProbe
         var correctBackend = typed == description.Text.StartsWith("RPF portable:", StringComparison.Ordinal);
         var initial = model.Name == "Ada" && greeting.Text == "Hello, Ada" && city.Text == "London" && run.Text == "Ada" && people.Items.Count == 2;
         var initialSession = session.Text;
+        explicitEditor.SetCurrentValue(System.Windows.Controls.TextBox.TextProperty, "Edited note");
+        var explicitPending = model.DraftNote == "Original note" && explicitResult.Text == "Original note";
+        applyNote.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, applyNote));
+        var explicitCommitted = model.DraftNote == "Edited note" && explicitResult.Text == "Edited note";
         delayed.SetCurrentValue(System.Windows.Controls.TextBox.TextProperty, "Draft note");
         var delayPending = model.DelayedNote == "Ready" && delayedResult.Text == "Ready";
         System.Windows.Data.BindingOperations.GetBindingExpressionBase(delayed, System.Windows.Controls.TextBox.TextProperty)!.UpdateSource();
@@ -399,8 +406,8 @@ internal static class DashboardApplicationProbe
         replaceRoot.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, replaceRoot));
         var newModel = (CompiledBindingsSample.Workspace)bindingWindow.DataContext;
         var replacedRoot = !ReferenceEquals(model, newModel) && greeting.Text == "Hello, Another workspace" && city.Text == "No city" && run.Text == "Another workspace";
-        values.Add($"compiled-bindings-scenario={correctBackend && initial && xmlInitial && xmlChanged && delayPending && delayCommitted && waited && committed && updated && replacedAddress && replacedRoot}");
-        values.Add($"compiled-bindings-detail=typed:{typed} initial:{initial} xml:{xmlInitial}/{xmlChanged} delay:{delayPending}/{delayCommitted} deferred:{waited}/{committed} immediate:{updated} address:{replacedAddress} root:{replacedRoot}");
+        values.Add($"compiled-bindings-scenario={correctBackend && initial && xmlInitial && xmlChanged && explicitPending && explicitCommitted && delayPending && delayCommitted && waited && committed && updated && replacedAddress && replacedRoot}");
+        values.Add($"compiled-bindings-detail=typed:{typed} initial:{initial} xml:{xmlInitial}/{xmlChanged} explicit:{explicitPending}/{explicitCommitted} delay:{delayPending}/{delayCommitted} deferred:{waited}/{committed} immediate:{updated} address:{replacedAddress} root:{replacedRoot}");
         bindingWindow.Close();
         values.Add($"compiled-bindings-close={!window.LiveViews.Contains(bindingWindow)}");
     }

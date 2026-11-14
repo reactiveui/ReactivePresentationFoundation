@@ -14,6 +14,7 @@ public sealed class Workspace : INotifyPropertyChanged
     private const int BackgroundDelayMilliseconds = 350;
     private string _name = "Ada";
     private string _delayedNote = "Ready";
+    private string _draftNote = "Original note";
     private Address? _address = new() { City = "London" };
     private Color _accent = Colors.PaleGoldenrod;
 
@@ -62,6 +63,22 @@ public sealed class Workspace : INotifyPropertyChanged
             }
 
             _delayedNote = value;
+            Notify();
+        }
+    }
+
+    /// <summary>Gets or sets the note saved only when the explicit binding is committed.</summary>
+    public string DraftNote
+    {
+        get => _draftNote;
+        set
+        {
+            if (_draftNote == value)
+            {
+                return;
+            }
+
+            _draftNote = value;
             Notify();
         }
     }

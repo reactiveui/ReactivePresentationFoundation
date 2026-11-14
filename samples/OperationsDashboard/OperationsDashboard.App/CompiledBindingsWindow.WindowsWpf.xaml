@@ -20,6 +20,10 @@
     <TextBox x:Name="NameLostFocusEditor" Text="{Binding Name}" />
     <TextBlock Text="This editor writes on every change." Margin="0,12,0,4" />
     <TextBox x:Name="NameImmediateEditor" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+    <TextBlock Text="This editor saves only when Apply is clicked." Margin="0,12,0,4" />
+    <TextBox x:Name="ExplicitNoteEditor" Text="{Binding DraftNote, Mode=TwoWay, UpdateSourceTrigger=Explicit}" />
+    <Button x:Name="ApplyNoteButton" Content="Apply note" Click="OnApplyNote" Margin="0,4,0,0" />
+    <TextBlock x:Name="ExplicitNoteResult" Text="{Binding DraftNote}" Margin="0,4,0,0" />
     <TextBlock Text="Ordinary Binding waits 600 ms after typing before updating the source." TextWrapping="Wrap" Margin="0,12,0,4" />
     <TextBox x:Name="DelayedNoteEditor" Text="{Binding DelayedNote, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=600}" />
     <TextBlock x:Name="DelayedNoteResult" Text="{Binding DelayedNote}" Margin="0,4,0,0" />
