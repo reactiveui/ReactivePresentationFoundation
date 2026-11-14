@@ -39,6 +39,7 @@ public partial class TreeViewItem : HeaderedItemsControl
     {
         Focusable = true;
         ItemPresentation.Visibility = Visibility.Collapsed;
+        AddChildVisual(_expander);
     }
 
     /// <summary>Occurs when child items expand.</summary>
@@ -168,6 +169,7 @@ public partial class TreeViewItem : HeaderedItemsControl
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        RefreshDefaultPresentation(e.Property);
         if (e.Property == IsExpandedProperty)
         {
             ItemPresentation.Visibility = IsExpanded ? Visibility.Visible : Visibility.Collapsed;

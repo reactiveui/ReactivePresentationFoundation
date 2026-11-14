@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Displays a hierarchy of selectable, expandable item containers.</summary>
-public class TreeView : ItemsControl
+public partial class TreeView : ItemsControl
 {
     /// <summary>Identifies the selected data item.</summary>
     public static readonly DependencyProperty SelectedItemProperty;
@@ -36,6 +36,9 @@ public class TreeView : ItemsControl
     {
         SelectedItemProperty = SelectedItemPropertyKey.DependencyProperty;
         SelectedValueProperty = SelectedValuePropertyKey.DependencyProperty;
+        BackgroundProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(Brushes.White));
+        BorderBrushProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(DefaultBorderBrush));
+        BorderThicknessProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(new Thickness(1)));
     }
 
     /// <summary>Initializes a new instance of the <see cref="TreeView"/> class.</summary>
