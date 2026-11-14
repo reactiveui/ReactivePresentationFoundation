@@ -76,6 +76,9 @@ internal sealed unsafe class WaylandWindow : IDisposable
     /// <summary>The frame memory for the current size.</summary>
     private ShmFramebuffer? _framebuffer;
 
+    /// <summary>The most recent popup rectangle requested from the compositor.</summary>
+    private PopupBounds? _requestedPopupBounds;
+
     /// <summary>The size proposed by the latest top-level configure, or zero.</summary>
     private int _proposedWidth;
 
@@ -132,6 +135,7 @@ internal sealed unsafe class WaylandWindow : IDisposable
     {
         _client = client;
         _owner = owner;
+        _requestedPopupBounds = bounds;
         Width = bounds.Width;
         Height = bounds.Height;
         Scale = owner.Scale;
@@ -269,10 +273,20 @@ internal sealed unsafe class WaylandWindow : IDisposable
 
     /// <summary>Asks the compositor to move and resize the popup.</summary>
     /// <param name="bounds">The new rectangle in the owner's logical client coordinates.</param>
-    /// <returns><see langword="true"/> when the request was sent; false when the compositor is too old to reposition.</returns>
+    /// <returns>Whether the requested placement is already current or was sent to the compositor.</returns>
     internal bool Reposition(PopupBounds bounds)
     {
-        if (_popup is null || _owner is null || _client.BoundVersion("xdg_wm_base") < RepositionVersion)
+        if (_popup is null || _owner is null)
+        {
+            return false;
+        }
+
+        if (_requestedPopupBounds == bounds)
+        {
+            return true;
+        }
+
+        if (_client.BoundVersion("xdg_wm_base") < RepositionVersion)
         {
             return false;
         }
@@ -282,6 +296,7 @@ internal sealed unsafe class WaylandWindow : IDisposable
         _popup.Reposition(positioner, _repositionToken);
         positioner.Destroy();
         _client.Connection.Flush();
+        _requestedPopupBounds = bounds;
         Width = bounds.Width;
         Height = bounds.Height;
         return true;

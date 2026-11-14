@@ -9,6 +9,9 @@ namespace RPF.Wayland.Tests;
 /// <summary>Runs the client against the session's real compositor; skipped when none is running.</summary>
 public class LiveCompositorTests
 {
+    /// <summary>The xdg shell version introducing popup reposition requests.</summary>
+    private const uint PopupRepositionVersion = 3;
+
     /// <summary>The milliseconds the window stays on screen so the compositor maps it.</summary>
     private const int DisplayMilliseconds = 300;
 
@@ -131,6 +134,26 @@ public class LiveCompositorTests
         await Assert.That(presented).IsTrue();
         await Assert.That(popup.IsOpen).IsTrue();
         await Assert.That(popup.Width).IsGreaterThan(0);
+    }
+
+    /// <summary>An unchanged popup placement succeeds even when the compositor cannot reposition.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task PopupAcceptsRepeatedPlacementOnOlderCompositors()
+    {
+        SkipWithoutCompositor();
+
+        using var client = WaylandClient.Connect();
+        using var owner = WaylandWindow.Open(client, "RPF popup owner"u8, WindowWidth, WindowHeight);
+        PopupBounds bounds = new(PopupOffset, PopupOffset, PopupSize, PopupSize);
+        using var popup = WaylandWindow.OpenPopup(client, owner, bounds);
+        var unchanged = popup.Reposition(bounds);
+        var moved = popup.Reposition(bounds with { X = bounds.X + 1 });
+        var repeated = popup.Reposition(moved ? bounds with { X = bounds.X + 1 } : bounds);
+
+        await Assert.That(unchanged).IsTrue();
+        await Assert.That(moved).IsEqualTo(client.BoundVersion("xdg_wm_base") >= PopupRepositionVersion);
+        await Assert.That(repeated).IsTrue();
     }
 
     /// <summary>Builds a red-green gradient in 0x00RRGGBB pixels.</summary>
