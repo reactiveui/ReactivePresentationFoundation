@@ -82,7 +82,14 @@ internal sealed class TinyHttpServer : IDisposable
             }
 
             using var stream = new NetworkStream(connection, true);
-            Serve(stream);
+            try
+            {
+                Serve(stream);
+            }
+            catch (IOException)
+            {
+                // A client that got its answer may close the connection before the rest is written.
+            }
         }
     }
 
