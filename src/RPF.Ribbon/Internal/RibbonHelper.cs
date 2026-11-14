@@ -1,0 +1,90 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/System.Windows.Controls.Ribbon/Microsoft/Windows/Controls/Ribbon/RibbonHelper.cs.
+using System.Windows.Input;
+using Microsoft.Windows.Controls;
+
+namespace System.Windows.Controls.Ribbon;
+
+#nullable disable annotations
+
+/// <summary>Holds the behavior the ribbon controls share. The members are ported with the controls that use them.</summary>
+internal static class RibbonHelper
+{
+    /// <summary>Adds a routed event handler to an element of any kind that raises routed events; other objects are left alone.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="routedEvent">The event.</param>
+    /// <param name="handler">The handler.</param>
+    internal static void AddHandler(DependencyObject element, RoutedEvent routedEvent, Delegate handler)
+    {
+        if (element is UIElement uiElement)
+        {
+            uiElement.AddHandler(routedEvent, handler);
+        }
+        else if (element is ContentElement contentElement)
+        {
+            contentElement.AddHandler(routedEvent, handler);
+        }
+        else
+        {
+            (element as UIElement3D)?.AddHandler(routedEvent, handler);
+        }
+    }
+
+    /// <summary>Removes a routed event handler from an element of any kind that raises routed events; other objects are left alone.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="routedEvent">The event.</param>
+    /// <param name="handler">The handler.</param>
+    internal static void RemoveHandler(DependencyObject element, RoutedEvent routedEvent, Delegate handler)
+    {
+        if (element is UIElement uiElement)
+        {
+            uiElement.RemoveHandler(routedEvent, handler);
+        }
+        else if (element is ContentElement contentElement)
+        {
+            contentElement.RemoveHandler(routedEvent, handler);
+        }
+        else
+        {
+            (element as UIElement3D)?.RemoveHandler(routedEvent, handler);
+        }
+    }
+
+    /// <summary>Coerces the identifier of a control in the quick access toolbar again when its command changes.</summary>
+    /// <param name="d">The control.</param>
+    /// <param name="e">The change.</param>
+    internal static void OnCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => d.CoerceValue(RibbonControlService.QuickAccessToolBarIdProperty);
+
+    /// <summary>Gives a control with a command, but without an identifier for the quick access toolbar, its command as the identifier.</summary>
+    /// <param name="d">The control.</param>
+    /// <param name="baseValue">The identifier that was set.</param>
+    /// <returns>The identifier, or the command of the control when none was set.</returns>
+    internal static object OnCoerceQuickAccessToolBarId(DependencyObject d, object baseValue) => baseValue is null && d is ICommandSource source ? source.Command : baseValue;
+
+    /// <summary>Chooses the context menu of a control again when it enters or leaves the quick access toolbar.</summary>
+    /// <param name="d">The control.</param>
+    /// <param name="e">The change.</param>
+    internal static void OnIsInQATChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => PropertyHelper.TransferProperty(d, ContextMenuService.ContextMenuProperty);
+
+    /// <summary>Keeps a part of a control template out of the quick access toolbar unless something said otherwise: only the whole control is added.</summary>
+    /// <param name="d">The element.</param>
+    /// <param name="baseValue">The value that was set.</param>
+    /// <returns>False for a template part that nothing set the value on, during a transfer; otherwise the value.</returns>
+    internal static object OnCoerceCanAddToQuickAccessToolBarDirectly(DependencyObject d, object baseValue)
+    {
+        var property = RibbonControlService.CanAddToQuickAccessToolBarDirectlyProperty;
+        var isTemplatePart = d is FrameworkElement { TemplatedParent: not null and not ContentPresenter };
+        return isTemplatePart && PropertyHelper.IsPropertyTransferEnabled(d, property) && PropertyHelper.IsDefaultValue(d, property) ? false : baseValue;
+    }
+
+    /// <summary>Transfers the flag and the context menu of an element again when the flag changes.</summary>
+    /// <param name="d">The element.</param>
+    /// <param name="e">The change.</param>
+    internal static void OnCanAddToQuickAccessToolBarDirectlyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        PropertyHelper.TransferProperty(d, RibbonControlService.CanAddToQuickAccessToolBarDirectlyProperty);
+        PropertyHelper.TransferProperty(d, ContextMenuService.ContextMenuProperty);
+    }
+}

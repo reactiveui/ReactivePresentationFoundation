@@ -4,6 +4,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Automation.Peers;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace System.Windows.Controls.Ribbon;
 
@@ -82,6 +83,9 @@ public class RibbonGroup : HeaderedItemsControl
     /// <summary>Stores the key that writes the ribbon dependency property.</summary>
     private static readonly DependencyPropertyKey RibbonPropertyKey =
         DependencyProperty.RegisterReadOnly(nameof(Ribbon), typeof(Ribbon), typeof(RibbonGroup), new(default(Ribbon)));
+
+    /// <summary>Stores whether the sizes of the group are waiting to be computed again.</summary>
+    private bool _isGroupSizeUpdatePending;
 
     /// <summary>Initializes static members of the <see cref="RibbonGroup"/> class.</summary>
     static RibbonGroup()
@@ -214,6 +218,21 @@ public class RibbonGroup : HeaderedItemsControl
         set => SetValue(ToolTipTitleProperty, value);
     }
 
+    /// <summary>
+    /// Computes the sizes of the group again, later, so that its controls are in the tree by then: the sizes are derived from the
+    /// properties of the controls. Requests made while one is waiting are folded into it.
+    /// </summary>
+    internal void QueueGroupSizeDefinitionsUpdate()
+    {
+        if (_isGroupSizeUpdatePending)
+        {
+            return;
+        }
+
+        _isGroupSizeUpdatePending = true;
+        _ = Dispatcher.InvokeAsync(UpdateGroupSizeDefinitionsCallback, DispatcherPriority.Loaded);
+    }
+
     /// <summary>Responds to the activating key tip notification.</summary>
     /// <param name="e">The e.</param>
     protected virtual void OnActivatingKeyTip(ActivatingKeyTipEventArgs e) => throw new NotSupportedException("RibbonGroup.OnActivatingKeyTip is not implemented by RPF yet.");
@@ -225,4 +244,15 @@ public class RibbonGroup : HeaderedItemsControl
     /// <summary>Responds to the key tip accessed notification.</summary>
     /// <param name="e">The e.</param>
     protected virtual void OnKeyTipAccessed(KeyTipAccessedEventArgs e) => throw new NotSupportedException("RibbonGroup.OnKeyTipAccessed is not implemented by RPF yet.");
+
+    /// <summary>
+    /// Coerces the size definitions of the group and asks for a new layout. Applying the current size to the controls of the group
+    /// arrives with the port of the group itself.
+    /// </summary>
+    private void UpdateGroupSizeDefinitionsCallback()
+    {
+        CoerceValue(GroupSizeDefinitionsProperty);
+        InvalidateMeasure();
+        _isGroupSizeUpdatePending = false;
+    }
 }
