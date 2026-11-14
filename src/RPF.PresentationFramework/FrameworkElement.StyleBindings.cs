@@ -9,6 +9,41 @@ public partial class FrameworkElement
     /// <summary>Stores the observation of each binding a setter of the current styles supplies; null while there is none.</summary>
     private Dictionary<Data.BindingBase, ConditionBindingObserver>? _styleBindings;
 
+    /// <summary>Lets the triggers of the template of a control take the resources their setters refer to again after the resources changed.</summary>
+    internal virtual void RefreshTemplateTriggerResources()
+    {
+    }
+
+    /// <summary>
+    /// Adds the values of the active triggers of the default style. As in WPF they take precedence over the setters of the default style
+    /// and yield to everything the application style sets.
+    /// </summary>
+    private void CollectThemeTriggerValues()
+    {
+        if (!_themeTriggersObserved)
+        {
+            _themeTriggersObserved = true;
+            if (Controls.DefaultControlStyle.FindTriggeredStyle(GetType()) is { } style)
+            {
+                _themeTriggerEvaluator = new(this, style, RequestTriggerRefresh);
+            }
+        }
+
+        if (_themeTriggerEvaluator is not { } evaluator)
+        {
+            return;
+        }
+
+        evaluator.CollectValues(_styleSetterValues);
+        if (_themeStyleInitialized)
+        {
+            return;
+        }
+
+        // A template is activated at the theme initialization boundary, whether a setter or a trigger of the default style supplies it.
+        _ = _styleSetterValues.Remove(Control.TemplateProperty);
+    }
+
     /// <summary>
     /// Replaces the bindings among the collected style values with the values they have for this element. A binding in a setter is shared
     /// by every element the style applies to, so each element observes it on its own and collects its styles again when the value changes.

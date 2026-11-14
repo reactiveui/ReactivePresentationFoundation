@@ -400,7 +400,7 @@ public partial class Style : Threading.DispatcherObject
             Setter.ValidateExpressionSupport(setter.Value);
         }
 
-        if (setter.Value is null or Data.BindingBase || (!allowNamedTargets && setter.Value is DynamicResourceExtension) || property.PropertyType.IsInstanceOfType(setter.Value))
+        if (setter.Value is null or Data.BindingBase || setter.Value is DynamicResourceExtension || property.PropertyType.IsInstanceOfType(setter.Value))
         {
             return;
         }

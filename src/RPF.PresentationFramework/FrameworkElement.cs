@@ -1163,6 +1163,7 @@ public partial class FrameworkElement : UIElement
             ApplyStyleValues(_styleTriggerValues, _triggeredProperties, true);
             ApplyStyleEventSetters();
             var completed = RefreshResourceReferences(ref canCache);
+            RefreshTemplateTriggerResources();
             _resourcesResolved = completed && canCache;
             _resourceVersion = version;
 
@@ -1276,36 +1277,6 @@ public partial class FrameworkElement : UIElement
         }
 
         style?.CollectValues(GetType(), _styleTraversal, _styleSetterValues, _themeStyleProperties, _styleEventSetters);
-    }
-
-    /// <summary>
-    /// Adds the values of the active triggers of the default style. As in WPF they take precedence over the setters of the default style
-    /// and yield to everything the application style sets.
-    /// </summary>
-    private void CollectThemeTriggerValues()
-    {
-        if (!_themeTriggersObserved)
-        {
-            _themeTriggersObserved = true;
-            if (Controls.DefaultControlStyle.FindTriggeredStyle(GetType()) is { } style)
-            {
-                _themeTriggerEvaluator = new(this, style, RequestTriggerRefresh);
-            }
-        }
-
-        if (_themeTriggerEvaluator is not { } evaluator)
-        {
-            return;
-        }
-
-        evaluator.CollectValues(_styleSetterValues);
-        if (_themeStyleInitialized)
-        {
-            return;
-        }
-
-        // A template is activated at the theme initialization boundary, whether a setter or a trigger of the default style supplies it.
-        _ = _styleSetterValues.Remove(Control.TemplateProperty);
     }
 
     /// <summary>Updates one style precedence layer and restores inactive values.</summary>

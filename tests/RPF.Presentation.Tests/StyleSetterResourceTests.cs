@@ -11,6 +11,9 @@ public sealed class StyleSetterResourceTests
     /// <summary>The key of the brush resource.</summary>
     private const string BrushKey = "accent";
 
+    /// <summary>The name of the element of the control template.</summary>
+    private const string PartName = "part";
+
     /// <summary>Verifies elements that share a style each find the resource from their own place in the tree.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -82,6 +85,36 @@ public sealed class StyleSetterResourceTests
 
         await Assert.That(enabled).IsNull();
         await Assert.That(border.Background).IsSameReferenceAs(Brushes.Red);
+    }
+
+    /// <summary>
+    /// Verifies the setter of a trigger of a control template can refer to a resource: the named element finds it while the trigger is
+    /// active, and follows the resource when it is replaced.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TemplateTriggerSetterCanReferToAResource()
+    {
+        var part = new Border { Name = PartName };
+        var template = new ControlTemplate(typeof(Control)) { Factory = _ => part };
+        var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+        disabled.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(BrushKey), PartName));
+        template.Triggers.Add(disabled);
+        var control = new Control { Template = template };
+        control.Resources[BrushKey] = Brushes.Red;
+        _ = control.ApplyTemplate();
+        var enabled = part.Background;
+
+        control.IsEnabled = false;
+        var triggered = part.Background;
+        control.Resources[BrushKey] = Brushes.Blue;
+        var replaced = part.Background;
+        control.IsEnabled = true;
+
+        await Assert.That(enabled).IsNull();
+        await Assert.That(triggered).IsSameReferenceAs(Brushes.Red);
+        await Assert.That(replaced).IsSameReferenceAs(Brushes.Blue);
+        await Assert.That(part.Background).IsNull();
     }
 
     /// <summary>Verifies a setter without a resource key is rejected when the style is sealed, and a content element rejects the style.</summary>

@@ -27,6 +27,12 @@ internal sealed class TemplateTriggerEvaluator
     /// <summary>Tracks changes occurring during template trigger application.</summary>
     private bool _pending;
 
+    /// <summary>Stores whether an active setter took its value from a resource, which makes the values depend on the resources.</summary>
+    private bool _usesResources;
+
+    /// <summary>Stores the version of the resources the values were collected with.</summary>
+    private long _resourceVersion;
+
     /// <summary>Rejects late callbacks already captured before subscription retirement.</summary>
     private bool _detached;
 
@@ -65,6 +71,17 @@ internal sealed class TemplateTriggerEvaluator
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         DetachCore(ref failure);
         failure?.Throw();
+    }
+
+    /// <summary>Collects the values again when an active setter refers to a resource and the resources changed since.</summary>
+    internal void RefreshForResources()
+    {
+        if (!_usesResources || _resourceVersion == ResourceDictionary.GetVersion())
+        {
+            return;
+        }
+
+        Refresh();
     }
 
     /// <summary>Updates template setters when any condition changes.</summary>
@@ -110,6 +127,8 @@ internal sealed class TemplateTriggerEvaluator
     private void ApplyValues()
     {
         _values.Clear();
+        _usesResources = false;
+        _resourceVersion = ResourceDictionary.GetVersion();
         _conditions.CollectSetters(CollectSetter);
         if (!EnsureCurrent())
         {
@@ -186,6 +205,14 @@ internal sealed class TemplateTriggerEvaluator
             ? _control
             : _control.FindTemplateName(setter.TargetName) as FrameworkElement ?? throw new InvalidOperationException($"Template target '{setter.TargetName}' was not found.");
         var property = setter.Property ?? throw new InvalidOperationException("A template setter requires a dependency property.");
+        if (value is DynamicResourceExtension reference)
+        {
+            // The target finds the resource from its own place in the tree, as it does for a setter of a style.
+            _usesResources = true;
+            var resource = reference.ResourceKey is { } key ? element.TryFindResource(key) : null;
+            value = resource is not null && property.IsValidValue(resource) ? resource : property.GetMetadata(element).DefaultValue;
+        }
+
         _values[(element, property)] = value;
     }
 

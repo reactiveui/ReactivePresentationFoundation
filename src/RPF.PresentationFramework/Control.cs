@@ -205,6 +205,9 @@ public partial class Control : FrameworkElement
     /// <returns>The named dependency object or null.</returns>
     internal override DependencyObject? GetTemplateChildCore(string childName) => FindTemplateName(childName) as DependencyObject;
 
+    /// <inheritdoc/>
+    internal override void RefreshTemplateTriggerResources() => _templateTriggers?.RefreshForResources();
+
     /// <summary>Moves the current template to the state represented by validation and keyboard focus.</summary>
     /// <param name="useTransitions">Whether the state change should use transitions.</param>
     internal void UpdateValidationVisualState(bool useTransitions)
