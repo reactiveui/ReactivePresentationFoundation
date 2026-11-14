@@ -12,6 +12,9 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
     /// <summary>Stores whether the first initialization boundary was committed.</summary>
     private bool _isInitialized;
 
+    /// <summary>Retains theme activation independently of explicit element initialization.</summary>
+    private bool _themeStyleInitialized;
+
     /// <summary>Stores initialized callbacks.</summary>
     private EventHandler? _initializedHandlers;
 
@@ -149,6 +152,11 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
         }
 
         _isInitialized = true;
+        if (!_themeStyleInitialized && Controls.DefaultControlStyle.HasTemplate(GetType()))
+        {
+            UpdateDefaultStyle();
+        }
+
         OnInitialized(EventArgs.Empty);
     }
 }

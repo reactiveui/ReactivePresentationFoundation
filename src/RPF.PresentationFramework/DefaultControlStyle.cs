@@ -7,7 +7,7 @@ namespace System.Windows.Controls;
 internal static class DefaultControlStyle
 {
     /// <summary>Stores first-party theme definitions by control type.</summary>
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, Style> Styles = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, (Style Definition, bool HasTemplate)> Styles = new();
 
     /// <summary>Registers default text and optional background brushes.</summary>
     /// <param name="type">The control type.</param>
@@ -15,7 +15,14 @@ internal static class DefaultControlStyle
     /// <param name="background">The optional default background brush.</param>
     /// <param name="horizontalContentAlignment">The optional horizontal theme content position.</param>
     /// <param name="verticalContentAlignment">The optional vertical theme content position.</param>
-    internal static void Register(Type type, Brush? foreground, Brush? background = null, HorizontalAlignment? horizontalContentAlignment = null, VerticalAlignment? verticalContentAlignment = null)
+    /// <param name="template">The optional template activated at the element's theme initialization boundary.</param>
+    internal static void Register(
+        Type type,
+        Brush? foreground,
+        Brush? background = null,
+        HorizontalAlignment? horizontalContentAlignment = null,
+        VerticalAlignment? verticalContentAlignment = null,
+        ControlTemplate? template = null)
     {
         foreground = foreground?.IsFrozen == true ? foreground : (Brush?)foreground?.GetAsFrozen();
         background = background?.IsFrozen == true ? background : (Brush?)background?.GetAsFrozen();
@@ -31,8 +38,9 @@ internal static class DefaultControlStyle
         }
 
         AddContentAlignmentSetters(style, horizontalContentAlignment, verticalContentAlignment);
+        var hasTemplate = AddTemplateSetter(style, template);
         style.Seal();
-        if (Styles.TryAdd(type, style))
+        if (Styles.TryAdd(type, (style, hasTemplate)))
         {
             return;
         }
@@ -44,16 +52,54 @@ internal static class DefaultControlStyle
     /// <param name="type">The styled element type.</param>
     /// <param name="visited">The reusable cycle validation path.</param>
     /// <param name="values">The effective setter values.</param>
-    internal static void CollectValues(Type type, HashSet<Style> visited, Dictionary<DependencyProperty, object?> values)
+    /// <param name="themeInitialized">Whether this instance has crossed its theme initialization boundary.</param>
+    internal static void CollectValues(Type type, HashSet<Style> visited, Dictionary<DependencyProperty, object?> values, bool themeInitialized)
     {
         for (var current = type; current is not null; current = current.BaseType)
         {
             if (Styles.TryGetValue(current, out var style))
             {
-                style.CollectValues(type, visited, values);
+                style.Definition.CollectValues(type, visited, values);
+                if (!themeInitialized)
+                {
+                    _ = values.Remove(Control.TemplateProperty);
+                }
+
                 return;
             }
         }
+    }
+
+    /// <summary>Reports whether the nearest registered theme needs a template activation boundary.</summary>
+    /// <param name="type">The styled element type.</param>
+    /// <returns>Whether its selected theme contains a deferred template.</returns>
+    internal static bool HasTemplate(Type type)
+    {
+        for (var current = type; current is not null; current = current.BaseType)
+        {
+            if (Styles.TryGetValue(current, out var style))
+            {
+                return style.HasTemplate;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Adds the optional theme template to the sealed first-party definition.</summary>
+    /// <param name="style">The theme definition.</param>
+    /// <param name="template">The optional template.</param>
+    /// <returns>Whether the theme contains a deferred template.</returns>
+    private static bool AddTemplateSetter(Style style, ControlTemplate? template)
+    {
+        if (template is null)
+        {
+            return false;
+        }
+
+        template.Seal();
+        style.Setters.Add(new Setter(Control.TemplateProperty, template));
+        return true;
     }
 
     /// <summary>Adds optional theme slot positions beneath application setters.</summary>

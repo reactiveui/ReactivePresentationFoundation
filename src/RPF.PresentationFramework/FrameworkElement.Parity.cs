@@ -106,7 +106,11 @@ public partial class FrameworkElement
     }
 
     /// <summary>Re-evaluates the style selected for this element.</summary>
-    public void UpdateDefaultStyle() => RefreshResources();
+    public void UpdateDefaultStyle()
+    {
+        _themeStyleInitialized = true;
+        RefreshResources();
+    }
 
     /// <summary>Reports whether Triggers participates in serialization.</summary>
     /// <returns>Whether any trigger has been declared.</returns>

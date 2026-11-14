@@ -33,6 +33,10 @@ static void Main()
 
 Expected WPF output: `True`, `True`, `Default`, `True`. The local probe remains at `C:/Temp/rpf-calendar-wpf11/Probe.csproj` in the session environment.
 
+## Deferred theme lifecycle follow-up
+
+The per-instance activation infrastructure and shared native/RPF lifecycle fixture now live in `validation/DeferredControlTheme`. Registered template setters remain absent until initialization or explicit theme refresh, without changing template metadata or creating a local assignment. Existing brush defaults remain eager. The fixture uses an isolated RPF test registration; production Calendar and DatePicker default templates remain absent.
+
 ## Prototype verification and limits
 
 - Windows prototype framework analyzer build: zero warnings/errors. Focused TUnit tests: seven passed; coverage inspected with Mtpunittestmcp. This did not establish full parity. Local artifacts: `C:/Temp/rpf-calendar-3bc/tests.log` and `results/`.
