@@ -10,9 +10,8 @@ namespace System.Windows.Controls;
 
 /// <summary>Holds the printer, the print ticket and the page range of a print job, and prints visuals and documents with them.</summary>
 /// <remarks>
-/// RPF shows no print dialog window yet, so <see cref="ShowDialog"/> returns false and changes nothing. Everything else works as
-/// in WPF: the dialog starts with the default print queue and its print ticket, and <see cref="PrintVisual"/> and
-/// <see cref="PrintDocument"/> print to <see cref="PrintQueue"/>.
+/// WPF shows the print dialog of Windows. RPF shows a dialog built from its own controls, which is the same on every platform: the
+/// user picks a printer, the pages and the copies. The settings of a printer driver cannot be opened from it.
 /// </remarks>
 public class PrintDialog
 {
@@ -43,6 +42,9 @@ public class PrintDialog
     /// <summary>Stores whether the height was read since the printable area was last computed.</summary>
     private bool _isPrintableAreaHeightUpdated;
 
+    /// <summary>Stores the range of pages. The dialog window stores its range unchecked, as in WPF.</summary>
+    private PageRange _pageRange;
+
     /// <summary>Gets or sets the page range selection mode.</summary>
     public PageRangeSelection PageRangeSelection { get; set; } = PageRangeSelection.AllPages;
 
@@ -50,7 +52,7 @@ public class PrintDialog
     /// <exception cref="ArgumentException">A page is less than one.</exception>
     public PageRange PageRange
     {
-        get;
+        get => _pageRange;
         set
         {
             if (value.PageFrom <= 0 || value.PageTo <= 0)
@@ -58,7 +60,7 @@ public class PrintDialog
                 throw new ArgumentException("Start and end pages of a page range must be greater than zero.", nameof(PageRange));
             }
 
-            field = value.PageFrom > value.PageTo ? new(value.PageTo, value.PageFrom) : value;
+            _pageRange = value.PageFrom > value.PageTo ? new(value.PageTo, value.PageFrom) : value;
         }
     }
 
@@ -153,10 +155,36 @@ public class PrintDialog
         }
     }
 
-    /// <summary>Displays the dialog.</summary>
-    /// <returns>Always false: RPF has no print dialog window yet, so nothing is shown and nothing changes.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1493", Justification = "Preserves the canonical WPF method signature; no print dialog window exists yet.")]
-    public bool? ShowDialog() => false;
+    /// <summary>Shows the dialog and waits until the user ends it. When the user prints or applies, the print queue, the print ticket and the page choices become those of the user.</summary>
+    /// <returns>True when the user chose to print; false when the user canceled, also after applying.</returns>
+    public bool? ShowDialog()
+    {
+        var minPage = Math.Max(1, Math.Min(MinPage, MaxPage));
+        var maxPage = Math.Max(minPage, Math.Max(MinPage, MaxPage));
+        var settings = new PrintDialogSettings
+        {
+            PrintTicket = _printTicket,
+            PrintQueue = PrintQueue,
+            MinPage = minPage,
+            MaxPage = maxPage,
+            PageRangeEnabled = UserPageRangeEnabled,
+            SelectedPagesEnabled = SelectedPagesEnabled,
+            CurrentPageEnabled = CurrentPageEnabled,
+            PageRange = new(Math.Max((int)minPage, _pageRange.PageFrom), Math.Min((int)maxPage, _pageRange.PageTo)),
+            PageRangeSelection = PageRangeSelection,
+        };
+        var result = new PrintDialogWindow(settings).Show();
+        if (result == PrintDialogResult.Cancel)
+        {
+            return false;
+        }
+
+        _printTicket = settings.PrintTicket;
+        PrintQueue = settings.PrintQueue;
+        _pageRange = settings.PageRange;
+        PageRangeSelection = settings.PageRangeSelection;
+        return result == PrintDialogResult.Print;
+    }
 
     /// <summary>Prints a visual as a one-page job on <see cref="PrintQueue"/> with <see cref="PrintTicket"/>.</summary>
     /// <param name="visual">The visual to print.</param>

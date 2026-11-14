@@ -30,7 +30,6 @@ public sealed class PrintDialogAndInkTests
         await Assert.That(dialog.PageRange.PageFrom).IsEqualTo(FirstPage);
         await Assert.That(dialog.PageRange.PageTo).IsEqualTo(LastPage);
         await Assert.That(() => dialog.PageRange = new(0, 1)).Throws<ArgumentException>();
-        await Assert.That(dialog.ShowDialog()).IsNotEqualTo(true);
         await Assert.That(dialog.PrintTicket).IsNotNull();
     }
 

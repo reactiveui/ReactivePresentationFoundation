@@ -146,7 +146,6 @@ public sealed class PrintDialogPrintingTests
         await Assert.That(document).IsNotNull();
         await Assert.That(minimum).IsNotNull();
         await Assert.That(maximum).IsNotNull();
-        await Assert.That(dialog.ShowDialog() ?? true).IsFalse();
         await Assert.That(dialog.PageRange.PageFrom).IsEqualTo(0);
     }
 
