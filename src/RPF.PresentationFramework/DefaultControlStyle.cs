@@ -39,13 +39,26 @@ internal static class DefaultControlStyle
 
         AddContentAlignmentSetters(style, horizontalContentAlignment, verticalContentAlignment);
         var hasTemplate = AddTemplateSetter(style, template);
-        style.Seal();
-        if (Styles.TryAdd(type, (style, hasTemplate)))
+        Add(type, style, hasTemplate);
+    }
+
+    /// <summary>Registers a complete default style, as a control library builds one for a control of its own.</summary>
+    /// <param name="type">The control type.</param>
+    /// <param name="style">The style, which is sealed here together with its template.</param>
+    internal static void RegisterStyle(Type type, Style style)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        var hasTemplate = false;
+        foreach (var setter in style.Setters)
         {
-            return;
+            if (setter is Setter { Value: ControlTemplate template } templateSetter && ReferenceEquals(templateSetter.Property, Control.TemplateProperty))
+            {
+                template.Seal();
+                hasTemplate = true;
+            }
         }
 
-        throw new InvalidOperationException("Default control styles must be registered only once.");
+        Add(type, style, hasTemplate);
     }
 
     /// <summary>Collects the nearest control theme before application setters.</summary>
@@ -84,6 +97,22 @@ internal static class DefaultControlStyle
         }
 
         return false;
+    }
+
+    /// <summary>Seals a default style and publishes it for its control type.</summary>
+    /// <param name="type">The control type.</param>
+    /// <param name="style">The style.</param>
+    /// <param name="hasTemplate">Whether the style sets a template, which is activated at the theme initialization boundary of each control.</param>
+    /// <exception cref="InvalidOperationException">The control type already has a default style.</exception>
+    private static void Add(Type type, Style style, bool hasTemplate)
+    {
+        style.Seal();
+        if (Styles.TryAdd(type, (style, hasTemplate)))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Default control styles must be registered only once.");
     }
 
     /// <summary>Adds the optional theme template to the sealed first-party definition.</summary>
