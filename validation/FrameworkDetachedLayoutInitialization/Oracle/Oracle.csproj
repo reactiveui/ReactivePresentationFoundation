@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net11.0-windows</TargetFramework><UseWPF>true</UseWPF><OutputType>Exe</OutputType></PropertyGroup>
+    <PropertyGroup><TargetFramework>net11.0-windows</TargetFramework><UseWPF>true</UseWPF><OutputType>Exe</OutputType><DefineConstants>$(DefineConstants);NATIVE_WPF</DefineConstants></PropertyGroup>
   <ItemGroup>
     <PackageReference Include="TUnit" />
     <Using Include="TUnit.Core" />

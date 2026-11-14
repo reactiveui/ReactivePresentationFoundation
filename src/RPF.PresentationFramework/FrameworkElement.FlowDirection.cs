@@ -79,4 +79,49 @@ public partial class FrameworkElement
     /// <param name="value">The requested direction.</param>
     /// <returns>Whether the direction is supported.</returns>
     private static bool IsValidFlowDirection(object value) => value is FlowDirection.LeftToRight or FlowDirection.RightToLeft;
+
+    /// <summary>Matches WPF's force-coercion of a local direction binding during a tree-parent transition.</summary>
+    /// <param name="parent">The new framework parent, or the previous parent during removal.</param>
+    private void MaterializeFlowDirectionBindingForTreeChange(DependencyObject? parent)
+    {
+        var binding = _bindings.GetValueOrDefault(FlowDirectionProperty);
+        if (parent is not (FrameworkElement or FrameworkContentElement) ||
+            binding is not { IsTemplate: false, IsDetached: false })
+        {
+            return;
+        }
+
+        var logicalVersion = _logicalOwnership?.Version ?? 0;
+        var visualVersion = ParentChangeVersion;
+        if (DependencyPropertyHelper.GetValueSource(parent, FlowDirectionProperty).BaseValueSource == BaseValueSource.Default)
+        {
+            return;
+        }
+
+        var value = GetValue(FlowDirectionProperty);
+        if (!IsContextRevisionCurrent(logicalVersion, visualVersion) ||
+            !ReferenceEquals(_bindings.GetValueOrDefault(FlowDirectionProperty), binding))
+        {
+            return;
+        }
+
+        // WPF's tree-change force-coercion retains the current direction as a local value,
+        // including when the supplying parent explicitly stores the default direction.
+        SetValue(FlowDirectionProperty, value);
+    }
+
+    /// <summary>Materializes direction only while the original logical transition still owns this element.</summary>
+    /// <param name="version">The committed context revision.</param>
+    /// <param name="parent">The committed logical parent.</param>
+    /// <param name="oldParent">The previous logical parent.</param>
+    /// <param name="visualVersion">The committed physical revision.</param>
+    private void MaterializeCommittedLogicalFlowDirection(ulong version, DependencyObject? parent, DependencyObject? oldParent, ulong visualVersion)
+    {
+        if (!IsContextRevisionCurrent(version, visualVersion) || !ReferenceEquals(Parent, parent))
+        {
+            return;
+        }
+
+        MaterializeFlowDirectionBindingForTreeChange(parent ?? oldParent);
+    }
 }

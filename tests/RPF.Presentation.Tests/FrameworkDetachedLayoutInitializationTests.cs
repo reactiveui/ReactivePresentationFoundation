@@ -3,10 +3,14 @@
 // See the LICENSE file in the project root for full license information.
 using System.Windows;
 using System.Windows.Controls;
+#if !NATIVE_WPF
+using System.Windows.Media;
+#endif
 
 namespace RPF.Presentation.Tests;
 
 /// <summary>Checks detached layout initialization boundaries against native WPF.</summary>
+[NotInParallel]
 public sealed class FrameworkDetachedLayoutInitializationTests
 {
     /// <summary>The bounded extent used by each public layout pass.</summary>
@@ -175,6 +179,10 @@ public sealed class FrameworkDetachedLayoutInitializationTests
         Exception? failure = null;
         var thread = new Thread(() =>
         {
+#if !NATIVE_WPF
+            var previousMeasurer = TextServices.Measurer;
+            TextServices.Measurer = new LayoutTextMeasurer();
+#endif
             try
             {
                 result = action();
@@ -182,6 +190,12 @@ public sealed class FrameworkDetachedLayoutInitializationTests
             catch (Exception exception)
             {
                 failure = exception;
+            }
+            finally
+            {
+#if !NATIVE_WPF
+                TextServices.Measurer = previousMeasurer;
+#endif
             }
         }) { IsBackground = true };
         if (OperatingSystem.IsWindows())
@@ -202,6 +216,15 @@ public sealed class FrameworkDetachedLayoutInitializationTests
 
         return result!;
     }
+
+#if !NATIVE_WPF
+    /// <summary>Provides deterministic text metrics for the activated control themes.</summary>
+    private sealed class LayoutTextMeasurer : ITextMeasurer
+    {
+        /// <inheritdoc/>
+        public Size Measure(string text, double fontSize) => new(text.Length * fontSize, fontSize);
+    }
+#endif
 
     /// <summary>Exposes the genuine protected visual ownership boundary.</summary>
     private sealed class RawOwner : FrameworkElement

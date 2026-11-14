@@ -19,6 +19,9 @@ public sealed class ToolTipServiceTests
     /// <summary>The client coordinate within a target used for stable hover.</summary>
     private const double HoverCoordinate = 5;
 
+    /// <summary>The tolerance for comparing restored placement coordinates.</summary>
+    private const double CoordinateTolerance = 0.001;
+
     /// <summary>The local center and radius of the hover clip.</summary>
     private const double HoverClipRadius = 20;
 
@@ -271,7 +274,7 @@ public sealed class ToolTipServiceTests
     [Test]
     public async Task VisibleTooltipFollowsTargetContextAndReleasesServiceValues()
     {
-        var result = await OnUiThread(static (unusedFactory, clock) =>
+        var result = await OnUiThread(static (factory, clock) =>
         {
             var tooltip = new ToolTip { Content = HelpContent };
             var initial = new object();
@@ -286,11 +289,13 @@ public sealed class ToolTipServiceTests
             var live = ReferenceEquals(tooltip.DataContext, changed);
             target.IsEnabled = false;
             var disabled = !tooltip.IsOpen && !ToolTipService.GetIsOpen(target);
+            var retainedRoot = tooltip.VisualParent;
             var cleared = !tooltip.HasLocalValue(FrameworkElement.DataContextProperty) && !tooltip.HasLocalValue(ToolTip.PlacementTargetProperty)
-                && tooltip.GetBindingExpression(FrameworkElement.DataContextProperty) is null && tooltip.VisualParent is null;
+                && tooltip.GetBindingExpression(FrameworkElement.DataContextProperty) is null && retainedRoot is not null
+                && retainedRoot.VisualParent is null && factory.Hosts[1].IsDisposed && owner.OwnedWindows.Count == 0;
             ToolTipService.SetShowOnDisabled(target, true);
             PopupPresentationRuntime.NotifyPointerMoved(owner, new(HoverCoordinate, HoverCoordinate));
-            var shownDisabled = tooltip.IsOpen;
+            var shownDisabled = tooltip.IsOpen && ReferenceEquals(tooltip.VisualParent, retainedRoot);
             ToolTipService.SetIsEnabled(target, false);
             var serviceDisabled = !tooltip.IsOpen;
             clock.Advance(PostCancellationObservationDelay);
@@ -319,12 +324,15 @@ public sealed class ToolTipServiceTests
             var owner = new Window { Content = target, Width = TargetWidth, Height = TargetHeight };
             owner.Show();
             PopupPresentationRuntime.NotifyPointerMoved(owner, new(HoverCoordinate, HoverCoordinate));
-            var first = (ToolTip)owner.OwnedWindows[0].Content!;
+            var first = (ToolTip)((ContentPresenter)owner.OwnedWindows[0].Content!).Content!;
             model.Hint = SecondContent;
-            var second = (ToolTip)owner.OwnedWindows[0].Content!;
-            var replaced = !first.IsOpen && first.VisualParent is null && Equals(second.Content, SecondContent) && owner.OwnedWindows.Count == 1;
+            var second = (ToolTip)((ContentPresenter)owner.OwnedWindows[0].Content!).Content!;
+            var replaced = !first.IsOpen && first.VisualParent?.VisualParent is null
+                && first.PlacementTarget is null && first.GetBindingExpression(FrameworkElement.DataContextProperty) is null
+                && Equals(second.Content, SecondContent) && owner.OwnedWindows.Count == 1;
             owner.Close();
-            return (replaced, Released: !second.IsOpen && !ToolTipService.GetIsOpen(target) && second.VisualParent is null);
+            return (replaced, Released: !second.IsOpen && !ToolTipService.GetIsOpen(target) && second.VisualParent?.VisualParent is null
+                && second.PlacementTarget is null && second.GetBindingExpression(FrameworkElement.DataContextProperty) is null);
         });
         await Assert.That(result.replaced).IsTrue();
         await Assert.That(result.Released).IsTrue();
@@ -354,7 +362,8 @@ public sealed class ToolTipServiceTests
             }
 
             var released = !tooltip.IsOpen && !ToolTipService.GetIsOpen(target) && owner.OwnedWindows.Count == 0
-                && tooltip.VisualParent is null && !tooltip.HasLocalValue(ToolTip.PlacementTargetProperty);
+                && tooltip.VisualParent?.VisualParent is null && !tooltip.HasLocalValue(ToolTip.PlacementTargetProperty)
+                && tooltip.GetBindingExpression(FrameworkElement.DataContextProperty) is null && factory.Hosts[1].IsDisposed;
             PopupPresentationRuntime.NotifyPointerMoved(owner, new(HoverCoordinate, HoverCoordinate));
             var retry = tooltip.IsOpen;
             owner.Close();
@@ -363,6 +372,69 @@ public sealed class ToolTipServiceTests
         await Assert.That(result.failed).IsTrue();
         await Assert.That(result.released).IsTrue();
         await Assert.That(result.retry).IsTrue();
+    }
+
+    /// <summary>Verifies hover never steals a tooltip already presented in another visual tree.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task HoverPreservesForeignTooltipParent()
+    {
+        var result = await OnUiThread(static (factory, _) =>
+        {
+            var tooltip = new ToolTip { Content = HelpContent };
+            var foreignParent = new Border { Child = tooltip };
+            var target = new Border { ToolTip = tooltip, Width = TargetWidth, Height = TargetHeight };
+            var owner = new Window { Content = target, Width = TargetWidth, Height = TargetHeight };
+            owner.Show();
+            ToolTipService.SetInitialShowDelay(target, 0);
+            PopupPresentationRuntime.NotifyPointerMoved(owner, new(HoverCoordinate, HoverCoordinate));
+            var preserved = ReferenceEquals(tooltip.VisualParent, foreignParent) && !tooltip.IsOpen
+                && !ToolTipService.GetIsOpen(target) && !tooltip.HasLocalValue(ToolTip.PlacementTargetProperty)
+                && tooltip.GetBindingExpression(FrameworkElement.DataContextProperty) is null
+                && factory.Hosts.Count == 1 && owner.OwnedWindows.Count == 0;
+            owner.Close();
+            return preserved;
+        });
+        await Assert.That(result).IsTrue();
+    }
+
+    /// <summary>Verifies service cleanup preserves later user assignments, including an equal-valued placement target.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ClosePreservesUserReplacementOfServiceValues()
+    {
+        var result = await OnUiThread(static (_, _) =>
+        {
+            var tooltip = new ToolTip { Content = HelpContent };
+            var target = new Border { ToolTip = tooltip, Width = TargetWidth, Height = TargetHeight };
+            var owner = new Window { Content = target, Width = TargetWidth, Height = TargetHeight };
+            owner.Show();
+            ToolTipService.SetInitialShowDelay(target, 0);
+            PopupPresentationRuntime.NotifyPointerMoved(owner, new(HoverCoordinate, HoverCoordinate));
+            tooltip.PlacementTarget = target;
+            tooltip.HorizontalOffset = HoverCoordinate;
+            owner.Close();
+            return !tooltip.IsOpen && tooltip.HasLocalValue(ToolTip.PlacementTargetProperty)
+                && ReferenceEquals(tooltip.PlacementTarget, target) && Math.Abs(tooltip.HorizontalOffset - HoverCoordinate) < CoordinateTolerance
+                && tooltip.GetBindingExpression(FrameworkElement.DataContextProperty) is null;
+        });
+        await Assert.That(result).IsTrue();
+    }
+
+    /// <summary>Verifies completed service presentation does not retain its generated tooltip or source tree.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ClosedGeneratedTooltipDoesNotRetainSourceOrOwner()
+    {
+        var result = await OnUiThread(static (unusedFactory, clock) =>
+        {
+            var references = CreateCompletedHover();
+            clock.Advance(PostCancellationObservationDelay);
+            CollectPendingSources();
+            return !references.Owner.TryGetTarget(out _) && !references.Target.TryGetTarget(out _)
+                && !references.Tooltip.TryGetTarget(out _);
+        });
+        await Assert.That(result).IsTrue();
     }
 
     /// <summary>Verifies pending deadlines do not strongly retain an unreferenced source visual tree.</summary>
@@ -379,6 +451,21 @@ public sealed class ToolTipServiceTests
             return collected;
         });
         await Assert.That(result).IsTrue();
+    }
+
+    /// <summary>Completes service presentation without returning strong references to any visual.</summary>
+    /// <returns>Weak references to the completed presentation and source tree.</returns>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static (WeakReference<Window> Owner, WeakReference<UIElement> Target, WeakReference<ToolTip> Tooltip) CreateCompletedHover()
+    {
+        var target = new Border { ToolTip = HelpContent, Width = TargetWidth, Height = TargetHeight };
+        var owner = new Window { Content = target, Width = TargetWidth, Height = TargetHeight };
+        owner.Show();
+        ToolTipService.SetInitialShowDelay(target, 0);
+        PopupPresentationRuntime.NotifyPointerMoved(owner, new(HoverCoordinate, HoverCoordinate));
+        var tooltip = (ToolTip)((ContentPresenter)owner.OwnedWindows[0].Content!).Content!;
+        owner.Close();
+        return (new(owner), new(target), new(tooltip));
     }
 
     /// <summary>Creates a pending tooltip without returning a strongly owned surface.</summary>
@@ -628,6 +715,9 @@ public sealed class ToolTipServiceTests
         /// <summary>Gets whether native activation was requested.</summary>
         internal bool Activated { get; private set; }
 
+        /// <summary>Gets whether the native surface has been released.</summary>
+        internal bool IsDisposed { get; private set; }
+
         /// <summary>Shows the surface or throws a deterministic failure.</summary>
         public void Show()
         {
@@ -655,6 +745,10 @@ public sealed class ToolTipServiceTests
         }
 
         /// <summary>Releases the deterministic surface.</summary>
-        public void Dispose() => IsOpen = false;
+        public void Dispose()
+        {
+            IsOpen = false;
+            IsDisposed = true;
+        }
     }
 }

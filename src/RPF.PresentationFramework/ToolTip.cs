@@ -101,6 +101,9 @@ public partial class ToolTip : ContentControl
         set => SetValue(CustomPopupPlacementCallbackProperty, value);
     }
 
+    /// <summary>Gets whether the retained presentation tree belongs to this tooltip's composed popup.</summary>
+    internal bool HasOwnPopupParent => ReferenceEquals(Parent, _popup) && ReferenceEquals(_popup.Child, this);
+
     /// <summary>Creates the automation peer for this tool tip.</summary>
     /// <returns>The peer.</returns>
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ToolTipAutomationPeer(this);

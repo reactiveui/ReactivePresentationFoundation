@@ -62,6 +62,13 @@ public sealed class DashboardApplicationTests
     public Task PublishedDashboardExercisesCompiledBindings(CancellationToken cancellationToken) =>
         RunDashboard("compiled-bindings", cancellationToken);
 
+    /// <summary>Checks the maintenance planner's date controls and shared selection.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesMaintenancePlanner(CancellationToken cancellationToken) =>
+        RunDashboard("maintenance-planner", cancellationToken);
+
     /// <summary>Starts the application and checks one selected probe phase.</summary>
     /// <param name="phase">The optional focused probe phase.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>

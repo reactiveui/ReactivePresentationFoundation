@@ -180,6 +180,7 @@ public partial class FrameworkElement
                     ClearVisualInheritanceContext();
                 }
 
+                MaterializeFlowDirectionBindingForTreeChange(change.Parent ?? change.OldParent);
                 RefreshContextInheritance();
             }
             catch (Exception exception)

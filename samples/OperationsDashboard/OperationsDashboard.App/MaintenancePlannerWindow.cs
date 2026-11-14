@@ -1,13 +1,17 @@
 using OperationsDashboard.DataService;
+using Calendar = System.Windows.Controls.Calendar;
 
 namespace OperationsDashboard.App;
 
-/// <summary>Composes standard WPF lists and actions into an offline maintenance planner.</summary>
+/// <summary>Composes standard WPF date controls and actions into an offline maintenance planner.</summary>
 public sealed class MaintenancePlannerWindow : Window
 {
     private readonly MaintenanceSchedule _schedule = new();
     private readonly ListBox _days = new();
     private readonly ListBox _reservations = new();
+    private readonly Calendar _calendar = new();
+    private readonly DatePicker _datePicker = new();
+    private bool _syncingDates;
     private readonly Button _next = new() { Content = new TextBlock { Text = "Next free day", Foreground = Brushes.Black }, Margin = new Thickness(0, 8, 8, 8), Padding = new Thickness(8) };
     private readonly Button _cancel = new() { Content = new TextBlock { Text = "Cancel highlighted reservation", Foreground = Brushes.Black }, Margin = new Thickness(0, 8, 0, 8), Padding = new Thickness(8) };
     private readonly TextBlock _status = new() { Foreground = Brushes.Black, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
@@ -24,6 +28,10 @@ public sealed class MaintenancePlannerWindow : Window
         var panel = new StackPanel { Margin = new Thickness(20) };
         panel.Children.Add(new TextBlock { Text = "Maintenance planning", Foreground = Brushes.Black, FontSize = 24 });
         panel.Children.Add(new TextBlock { Text = "Offline November 2026 demonstration. Production outage: 14–16 November. Unavailable days are disabled.", Foreground = Brushes.Black, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) });
+        ConfigureDateControls();
+        panel.Children.Add(new TextBlock { Text = "Calendar and date picker:", Foreground = Brushes.Black });
+        panel.Children.Add(_calendar);
+        panel.Children.Add(_datePicker);
         panel.Children.Add(new TextBlock { Text = "Select a maintenance day:", Foreground = Brushes.Black });
         for (var date = _schedule.Start; date <= _schedule.End; date = date.AddDays(1))
         {
@@ -55,7 +63,63 @@ public sealed class MaintenancePlannerWindow : Window
         RefreshSelection();
     }
 
-    private void DaySelectionChanged(object sender, SelectionChangedEventArgs e) => RefreshSelection();
+    private void DaySelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncingDates && (_days.SelectedItem as ListBoxItem)?.Tag is DateOnly selected)
+        {
+            _syncingDates = true;
+            try
+            {
+                var date = selected.ToDateTime(TimeOnly.MinValue);
+                _calendar.SelectedDate = date;
+                _datePicker.SelectedDate = date;
+            }
+            finally
+            {
+                _syncingDates = false;
+            }
+        }
+
+        RefreshSelection();
+    }
+
+    private void ConfigureDateControls()
+    {
+        var start = _schedule.Start.ToDateTime(TimeOnly.MinValue);
+        var end = _schedule.End.ToDateTime(TimeOnly.MinValue);
+        var blackoutStart = _schedule.BlackoutStart.ToDateTime(TimeOnly.MinValue);
+        var blackoutEnd = _schedule.BlackoutEnd.ToDateTime(TimeOnly.MinValue);
+        _calendar.DisplayDateStart = start;
+        _calendar.DisplayDateEnd = end;
+        _calendar.DisplayDate = start;
+        _calendar.BlackoutDates.Add(new(blackoutStart, blackoutEnd));
+        _datePicker.DisplayDateStart = start;
+        _datePicker.DisplayDateEnd = end;
+        _datePicker.DisplayDate = start;
+        _datePicker.BlackoutDates.Add(new(blackoutStart, blackoutEnd));
+        _calendar.SelectedDatesChanged += CalendarSelectionChanged;
+        _datePicker.SelectedDateChanged += DatePickerSelectionChanged;
+    }
+
+    private void CalendarSelectionChanged(object? sender, SelectionChangedEventArgs e) => SelectDate(_calendar.SelectedDate);
+
+    private void DatePickerSelectionChanged(object? sender, SelectionChangedEventArgs e) => SelectDate(_datePicker.SelectedDate);
+
+    private void SelectDate(DateTime? value)
+    {
+        if (_syncingDates || value is not DateTime date)
+        {
+            return;
+        }
+
+        var selected = DateOnly.FromDateTime(date);
+        if (!_schedule.IsAvailable(selected))
+        {
+            return;
+        }
+
+        _days.SelectedIndex = selected.DayNumber - _schedule.Start.DayNumber;
+    }
 
     private void ReservationSelectionChanged(object sender, SelectionChangedEventArgs e) => RefreshSelection();
 

@@ -249,7 +249,7 @@ public sealed class DeferredControlThemeTests
         {
             var registry = typeof(Control).Assembly.GetType("System.Windows.Controls.DefaultControlStyle", throwOnError: true)!;
             var register = registry.GetMethod("Register", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
-            _ = register.Invoke(null, [typeof(ThemeProbe), null, null, null, null, CreateTemplate()]);
+            _ = register.Invoke(null, [typeof(ThemeProbe), null, null, null, null, CreateTemplate(), Type.Missing]);
         }
 #endif
     }

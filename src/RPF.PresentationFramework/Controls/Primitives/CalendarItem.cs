@@ -2,14 +2,13 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Portions adapted from .NET WPF, licensed to the .NET Foundation under the MIT license.
-using System.Diagnostics.CodeAnalysis;
 using System.Windows.Input;
 
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Represents the currently displayed month or year on a <see cref="Calendar"/>.</summary>
 /// <remarks>A calendar owns its named PART_CalendarItem while that template remains applied.</remarks>
-public sealed class CalendarItem : Control
+public sealed partial class CalendarItem : Control
 {
     /// <summary>Stores the resource key of the day title template.</summary>
     private static ComponentResourceKey? _dayTitleTemplateResourceKey;
@@ -18,11 +17,24 @@ public sealed class CalendarItem : Control
     public static ComponentResourceKey DayTitleTemplateResourceKey => _dayTitleTemplateResourceKey ??= new(typeof(CalendarItem), "DayTitleTemplate");
 
     /// <summary>Gets or sets the calendar whose applied template contains this item.</summary>
-    internal Calendar? Owner { get; set; }
+    internal Calendar? Owner
+    {
+        get;
+        set
+        {
+            field = value;
+            UpdatePresentation();
+        }
+    }
 
     /// <inheritdoc/>
-    [SuppressMessage("Style", "SST1181", Justification = "Preserves the canonical WPF override.")]
-    public override void OnApplyTemplate() => base.OnApplyTemplate();
+    public override void OnApplyTemplate()
+    {
+        DetachPresentation();
+        base.OnApplyTemplate();
+        AttachPresentation();
+        UpdatePresentation();
+    }
 
     /// <inheritdoc/>
     protected override void OnMouseUp(MouseButtonEventArgs e)

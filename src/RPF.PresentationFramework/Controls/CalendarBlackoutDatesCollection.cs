@@ -83,6 +83,8 @@ public sealed class CalendarBlackoutDatesCollection : ObservableCollection<Calen
         Validate(item.Start, item.End);
         base.InsertItem(index, item);
         item.Changing += OnRangeChanging;
+        item.PropertyChanged += OnRangeChanged;
+        _owner.RefreshPresentation();
     }
 
     /// <inheritdoc/>
@@ -93,7 +95,10 @@ public sealed class CalendarBlackoutDatesCollection : ObservableCollection<Calen
         var old = this[index];
         base.SetItem(index, item);
         old.Changing -= OnRangeChanging;
+        old.PropertyChanged -= OnRangeChanged;
         item.Changing += OnRangeChanging;
+        item.PropertyChanged += OnRangeChanged;
+        _owner.RefreshPresentation();
     }
 
     /// <inheritdoc/>
@@ -102,6 +107,8 @@ public sealed class CalendarBlackoutDatesCollection : ObservableCollection<Calen
         var old = this[index];
         base.RemoveItem(index);
         old.Changing -= OnRangeChanging;
+        old.PropertyChanged -= OnRangeChanged;
+        _owner.RefreshPresentation();
     }
 
     /// <inheritdoc/>
@@ -113,13 +120,21 @@ public sealed class CalendarBlackoutDatesCollection : ObservableCollection<Calen
         foreach (var item in old)
         {
             item.Changing -= OnRangeChanging;
+            item.PropertyChanged -= OnRangeChanged;
         }
+
+        _owner.RefreshPresentation();
     }
 
     /// <summary>Provides the OnRangeChanging operation or state.</summary>
     /// <param name="sender">The sender value.</param>
     /// <param name="e">The e value.</param>
     private void OnRangeChanging(object? sender, CalendarDateRangeChangingEventArgs e) => Validate(e.Start, e.End);
+
+    /// <summary>Refreshes visible blackout states after an existing range changes.</summary>
+    /// <param name="sender">The changed range.</param>
+    /// <param name="e">The changed property.</param>
+    private void OnRangeChanged(object? sender, PropertyChangedEventArgs e) => _owner.RefreshPresentation();
 
     /// <summary>Provides the Validate operation or state.</summary>
     /// <param name="start">The start value.</param>

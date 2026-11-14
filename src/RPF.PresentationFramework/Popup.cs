@@ -79,6 +79,9 @@ public partial class Popup : FrameworkElement
     /// <summary>Stores the current transient surface.</summary>
     private Window? _window;
 
+    /// <summary>The reusable visual root retained between transient surface presentations.</summary>
+    private ContentPresenter? _popupRoot;
+
     /// <summary>Stores focus before the transient surface was created.</summary>
     private IInputElement? _previousFocus;
 
@@ -165,21 +168,12 @@ public partial class Popup : FrameworkElement
         }
         catch
         {
-            if (e.Property == IsOpenProperty && ((IsOpen && _window is not null) || (!IsOpen && _window is null)))
+            if (RetainsCommittedPresentation(e))
             {
                 throw;
             }
 
-            _rollingBack = true;
-            try
-            {
-                SetCurrentValue(e.Property, e.OldValue);
-            }
-            finally
-            {
-                _rollingBack = false;
-            }
-
+            RollbackPresentationChange(e);
             throw;
         }
     }
@@ -274,7 +268,9 @@ public partial class Popup : FrameworkElement
         {
             window.Owner = owner;
             window.DataContext = DataContext;
-            window.Content = Child;
+            _popupRoot ??= new ContentPresenter();
+            _popupRoot.Content = Child;
+            window.Content = _popupRoot;
             CalculateBounds(geometry);
             window.Width = PresentationBounds.Width;
             window.Height = PresentationBounds.Height;
@@ -309,7 +305,8 @@ public partial class Popup : FrameworkElement
     private void ValidateChild(UIElement? child)
     {
         child?.VerifyAccess();
-        if (child?.VisualParent is not null && !ReferenceEquals(child.VisualParent, _window))
+        ValidateLogicalChild(child);
+        if (child?.VisualParent is not null && !ReferenceEquals(child.VisualParent, _popupRoot))
         {
             throw new InvalidOperationException("A popup child must not belong to another visual tree.");
         }
@@ -445,8 +442,10 @@ public partial class Popup : FrameworkElement
     /// <param name="previous">The previously committed child.</param>
     private void ReplaceChild(UIElement? previous)
     {
-        ValidateChild(Child);
-        if (_window is not { } window)
+        var child = Child;
+        ValidateChild(child);
+        UpdateLogicalChild(child);
+        if (!ReferenceEquals(Child, child) || _popupRoot is not { } root)
         {
             return;
         }
@@ -454,18 +453,21 @@ public partial class Popup : FrameworkElement
         try
         {
             var focused = Input.Keyboard.FocusedElement;
-            var ownedFocus = focused is not null && ReferenceEquals(FindWindow(focused), window);
-            window.Content = Child;
-            if (ownedFocus && !ReferenceEquals(FindWindow(focused), window))
+            var ownedFocus = _window is { } window && focused is not null && ReferenceEquals(FindWindow(focused), window);
+            root.Content = child;
+            if (ownedFocus && !ReferenceEquals(FindWindow(focused), _window))
             {
                 _ = Input.Keyboard.Focus(null);
             }
 
-            PositionSurface();
+            if (_window is not null)
+            {
+                PositionSurface();
+            }
         }
         catch
         {
-            window.Content = previous;
+            root.Content = previous;
             throw;
         }
     }

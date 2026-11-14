@@ -213,7 +213,7 @@ public static partial class ToolTipService
         private readonly List<WeakReference<TargetObservation>> _observations = [];
 
         /// <summary>Tracks temporary tooltip values supplied by the service.</summary>
-        private readonly List<(DependencyProperty Property, object? Value)> _assignedValues = [];
+        private readonly List<(DependencyProperty Property, DependencyObject.TrackedCurrentWrite Write)> _assignedValues = [];
 
         /// <summary>Stores the current surface weakly while waiting for hover.</summary>
         private WeakReference<Window>? _owner;
@@ -341,6 +341,29 @@ public static partial class ToolTipService
             return null;
         }
 
+        /// <summary>Removes temporary service defaults without clearing later user choices.</summary>
+        /// <param name="tooltip">The completed explanatory surface.</param>
+        /// <param name="contextBinding">The completed presentation's context binding.</param>
+        /// <param name="assignedValues">The completed presentation's current-value assignments.</param>
+        private static void RestoreTooltipValues(
+            ToolTip tooltip,
+            Data.BindingExpression? contextBinding,
+            (DependencyProperty Property, DependencyObject.TrackedCurrentWrite Write)[] assignedValues)
+        {
+            if (contextBinding is not null && ReferenceEquals(tooltip.GetBindingExpression(FrameworkElement.DataContextProperty), contextBinding))
+            {
+                tooltip.ClearBinding(FrameworkElement.DataContextProperty);
+            }
+
+            foreach (var (property, write) in assignedValues)
+            {
+                if (tooltip.OwnsTrackedCurrentValue(property, write))
+                {
+                    tooltip.ClearValue(property);
+                }
+            }
+        }
+
         /// <summary>Tracks source ownership without strongly retaining its surface.</summary>
         /// <param name="owner">The current source surface.</param>
         private void TrackOwner(Window owner)
@@ -420,7 +443,7 @@ public static partial class ToolTipService
             {
                 var content = GetToolTip(target);
                 var tooltip = content as ToolTip ?? new ToolTip { Content = content };
-                if (tooltip.IsOpen || tooltip.VisualParent is not null)
+                if (tooltip.IsOpen || (tooltip.VisualParent is not null && !tooltip.HasOwnPopupParent))
                 {
                     return;
                 }
@@ -483,8 +506,9 @@ public static partial class ToolTipService
                 return;
             }
 
-            tooltip.SetCurrentValue(property, value);
-            _assignedValues.Add((property, value));
+            var write = new DependencyObject.TrackedCurrentWrite(tooltip, property);
+            _assignedValues.Add((property, write));
+            tooltip.SetTrackedCurrentValue(property, value!, write);
         }
 
         /// <summary>Closes the visible tooltip while retaining the hovered identity until the pointer moves away.</summary>
@@ -497,6 +521,10 @@ public static partial class ToolTipService
             }
 
             _tooltip = null;
+            var contextBinding = _contextBinding;
+            _contextBinding = null;
+            var assignedValues = _assignedValues.ToArray();
+            _assignedValues.Clear();
             tooltip.Closed -= OnTooltipClosed;
             if (_target?.TryGetTarget(out var target) == true)
             {
@@ -511,29 +539,8 @@ public static partial class ToolTipService
             }
             finally
             {
-                RestoreTooltipValues(tooltip);
+                RestoreTooltipValues(tooltip, contextBinding, assignedValues);
             }
-        }
-
-        /// <summary>Removes temporary service defaults without clearing later user choices.</summary>
-        /// <param name="tooltip">The completed explanatory surface.</param>
-        private void RestoreTooltipValues(ToolTip tooltip)
-        {
-            if (_contextBinding is not null && ReferenceEquals(tooltip.GetBindingExpression(FrameworkElement.DataContextProperty), _contextBinding))
-            {
-                tooltip.ClearBinding(FrameworkElement.DataContextProperty);
-            }
-
-            _contextBinding = null;
-            foreach (var (property, value) in _assignedValues)
-            {
-                if (tooltip.HasLocalValue(property) && Equals(tooltip.GetValue(property), value))
-                {
-                    tooltip.ClearValue(property);
-                }
-            }
-
-            _assignedValues.Clear();
         }
 
         /// <summary>Releases the current target, pending timer and source-owned subscriptions.</summary>

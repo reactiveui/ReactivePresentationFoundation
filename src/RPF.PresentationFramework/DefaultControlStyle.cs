@@ -7,7 +7,7 @@ namespace System.Windows.Controls;
 internal static class DefaultControlStyle
 {
     /// <summary>Stores first-party theme definitions by control type.</summary>
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, (Style Definition, bool HasTemplate)> Styles = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, (Style Definition, bool HasTemplate, bool DeferValues)> Styles = new();
 
     /// <summary>Registers default text and optional background brushes.</summary>
     /// <param name="type">The control type.</param>
@@ -16,13 +16,15 @@ internal static class DefaultControlStyle
     /// <param name="horizontalContentAlignment">The optional horizontal theme content position.</param>
     /// <param name="verticalContentAlignment">The optional vertical theme content position.</param>
     /// <param name="template">The optional template activated at the element's theme initialization boundary.</param>
+    /// <param name="options">Optional additional theme setters and their activation policy.</param>
     internal static void Register(
         Type type,
         Brush? foreground,
         Brush? background = null,
         HorizontalAlignment? horizontalContentAlignment = null,
         VerticalAlignment? verticalContentAlignment = null,
-        ControlTemplate? template = null)
+        ControlTemplate? template = null,
+        DefaultControlStyleOptions options = default)
     {
         foreground = foreground?.IsFrozen == true ? foreground : (Brush?)foreground?.GetAsFrozen();
         background = background?.IsFrozen == true ? background : (Brush?)background?.GetAsFrozen();
@@ -38,9 +40,10 @@ internal static class DefaultControlStyle
         }
 
         AddContentAlignmentSetters(style, horizontalContentAlignment, verticalContentAlignment);
+        AddThemeSetters(style, options.Setters);
         var hasTemplate = AddTemplateSetter(style, template);
         style.Seal();
-        if (Styles.TryAdd(type, (style, hasTemplate)))
+        if (Styles.TryAdd(type, (style, hasTemplate, options.DeferValuesUntilInitialized)))
         {
             return;
         }
@@ -59,6 +62,11 @@ internal static class DefaultControlStyle
         {
             if (Styles.TryGetValue(current, out var style))
             {
+                if (style.DeferValues && !themeInitialized)
+                {
+                    return;
+                }
+
                 style.Definition.CollectValues(type, visited, values);
                 if (!themeInitialized)
                 {
@@ -100,6 +108,22 @@ internal static class DefaultControlStyle
         template.Seal();
         style.Setters.Add(new Setter(Control.TemplateProperty, template));
         return true;
+    }
+
+    /// <summary>Adds optional theme values without replacing application style or local setters.</summary>
+    /// <param name="style">The first-party theme being constructed.</param>
+    /// <param name="setters">The optional additional setters.</param>
+    private static void AddThemeSetters(Style style, IReadOnlyList<Setter>? setters)
+    {
+        if (setters is null)
+        {
+            return;
+        }
+
+        foreach (var setter in setters)
+        {
+            style.Setters.Add(setter);
+        }
     }
 
     /// <summary>Adds optional theme slot positions beneath application setters.</summary>

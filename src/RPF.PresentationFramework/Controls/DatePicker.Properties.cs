@@ -57,7 +57,7 @@ public partial class DatePicker : Control
             typeof(bool),
             typeof(DatePicker),
             new(
-                true,
+                false,
             OnDatePropertyChanged,
             static (owner, value) => ((DatePicker)owner).CoerceDateProperty(nameof(IsTodayHighlighted), value)));
 

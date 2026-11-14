@@ -74,6 +74,9 @@ public partial class Calendar
     /// <inheritdoc/>
     public override string ToString() => SelectedDate?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
 
+    /// <summary>Updates the currently owned template without changing application templates.</summary>
+    internal void RefreshPresentation() => _monthControl?.UpdatePresentation();
+
     /// <summary>Provides the SelectionChanged operation or state.</summary>
     /// <param name="removed">The removed value.</param>
     /// <param name="added">The added value.</param>
@@ -91,6 +94,7 @@ public partial class Calendar
 
         CoerceValue(DisplayDateStartProperty);
         CoerceValue(DisplayDateEndProperty);
+        RefreshPresentation();
         if (removed.Length == 0 && added.Length == 0)
         {
             return;
@@ -179,6 +183,8 @@ public partial class Calendar
         {
             calendar.CoerceValue(DisplayDateEndProperty);
         }
+
+        calendar.RefreshPresentation();
 
         if (e.Property != DisplayDateStartProperty && e.Property != DisplayDateEndProperty)
         {

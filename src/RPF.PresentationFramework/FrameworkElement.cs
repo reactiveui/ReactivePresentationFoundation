@@ -223,7 +223,7 @@ public partial class FrameworkElement : UIElement
     public Style Style
 #nullable restore annotations
     {
-        get => HasLocalValue(StyleProperty) ? GetValue(StyleProperty) as Style : ReadResourceLookupStyle();
+        get => HasExplicitStyleValue() ? GetValue(StyleProperty) as Style : ReadResourceLookupStyle();
         set => SetValue(StyleProperty, value);
     }
 
@@ -1080,6 +1080,10 @@ public partial class FrameworkElement : UIElement
     /// <returns>The requested value or null.</returns>
     private object? TryFindResource(object resourceKey, out bool canCache) => TryFindResource(resourceKey, out canCache, out _);
 
+    /// <summary>Determines whether an explicit local or parent-template style masks implicit resources.</summary>
+    /// <returns>Whether an explicit style source exists, including a null value.</returns>
+    private bool HasExplicitStyleValue() => HasLocalValue(StyleProperty) || HasTemplateValue(StyleProperty);
+
     /// <summary>Reads the explicit style without entering the resource-refresh override.</summary>
     /// <returns>The explicit effective style.</returns>
     private Style? ReadExplicitResourceStyle() => base.GetValueCore(StyleProperty) as Style;
@@ -1132,13 +1136,13 @@ public partial class FrameworkElement : UIElement
         {
             var canCache = true;
             var style = ReadResourceLookupStyle(out canCache);
-            if (HasLocalValue(StyleProperty))
+            if (HasExplicitStyleValue())
             {
                 style = base.GetValueCore(StyleProperty) as Style;
                 canCache = true;
             }
 
-            var styleIsLocal = HasLocalValue(StyleProperty);
+            var styleIsLocal = HasExplicitStyleValue();
             CollectStyleSetterValues(style);
             ObserveStyle(style, ref failure);
             _triggerEvaluator?.CollectValues(_styleTriggerValues);
@@ -1173,10 +1177,10 @@ public partial class FrameworkElement : UIElement
 
     /// <summary>Settles a later callback's authoritative local style replacement or removal.</summary>
     /// <param name="style">The style selected before resource callbacks.</param>
-    /// <param name="styleIsLocal">Whether the selected style was a local assignment.</param>
+    /// <param name="styleIsLocal">Whether the selected style was supplied by a local or parent-template assignment.</param>
     private void EnsureResourceStyleSelectionCurrent(Style? style, bool styleIsLocal)
     {
-        var currentStyleIsLocal = HasLocalValue(StyleProperty);
+        var currentStyleIsLocal = HasExplicitStyleValue();
         if (styleIsLocal == currentStyleIsLocal && (!currentStyleIsLocal || ReferenceEquals(style, base.GetValueCore(StyleProperty))))
         {
             return;

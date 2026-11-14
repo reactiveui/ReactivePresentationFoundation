@@ -1,12 +1,29 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Media;
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Checks deferred DatePicker popup presentation using deterministic window hosts.</summary>
 [NotInParallel]
 public sealed class DatePickerPopupHostingTests
 {
+    /// <summary>The text service restored after each isolated hosting scenario.</summary>
+    private ITextMeasurer? _previousMeasurer;
+
+    /// <summary>Supplies text layout for the calendar's default presentation without a native font backend.</summary>
+    [Before(Test)]
+    public void InstallTextMeasurer()
+    {
+        _previousMeasurer = TextServices.Measurer;
+        TextServices.Measurer = new BrowserTestTextMeasurer();
+    }
+
+    /// <summary>Restores the process text service after the hosting scenario.</summary>
+    [After(Test)]
+    public void RestoreTextMeasurer() => TextServices.Measurer = _previousMeasurer;
+
     /// <summary>Checks loaded presentation follows the pending request and the current template.</summary>
     /// <param name="close">Whether to close the picker before it is loaded.</param>
     /// <param name="replace">Whether to replace the template before loading.</param>

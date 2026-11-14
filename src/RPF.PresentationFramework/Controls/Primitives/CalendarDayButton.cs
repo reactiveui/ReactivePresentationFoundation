@@ -6,7 +6,7 @@ using System.Windows.Automation.Peers;
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Displays one day of a calendar and reports the state of that day.</summary>
-public sealed class CalendarDayButton : Button
+public sealed partial class CalendarDayButton : Button
 {
     /// <summary>Identifies whether the day is blacked out.</summary>
     public static readonly DependencyProperty IsBlackedOutProperty;
@@ -66,6 +66,7 @@ public sealed class CalendarDayButton : Button
         IsInactiveProperty = IsInactivePropertyKey.DependencyProperty;
         IsSelectedProperty = IsSelectedPropertyKey.DependencyProperty;
         IsTodayProperty = IsTodayPropertyKey.DependencyProperty;
+        RegisterDefaultPresentation();
     }
 
     /// <summary>Gets whether the day is blacked out.</summary>

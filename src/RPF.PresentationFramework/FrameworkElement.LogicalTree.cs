@@ -187,6 +187,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
+            MaterializeFlowDirectionBindingForTreeChange(GetInheritanceParent());
             RefreshContextInheritance();
         }
         catch (Exception exception)
@@ -330,6 +331,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
             ClearVisualInheritanceContext();
         }
 
+        MaterializeCommittedLogicalFlowDirection(version, parent, oldParent, enabledVisual);
         RefreshContextInheritance();
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
 

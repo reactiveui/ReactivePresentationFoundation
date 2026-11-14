@@ -33,12 +33,16 @@ public partial class DatePicker
     /// <summary>The dropdown button supplied by the current control template.</summary>
     private Button? _dropDownButton;
 
+    /// <summary>The selection captured when the current dropdown request began.</summary>
+    private DateTime? _originalSelectedDate;
+
     /// <summary>Initializes a new instance of the <see cref="DatePicker"/> class.</summary>
     public DatePicker()
     {
         _calendar = new();
         _calendar.SelectedDatesChanged += OnCalendarSelectionChanged;
         _calendar.DisplayDateChanged += OnCalendarDisplayDateChanged;
+        InitializeCalendarPresentation();
     }
 
     /// <summary>Occurs when the calendar closes.</summary>
@@ -109,6 +113,7 @@ public partial class DatePicker
             return;
         }
 
+        _textBox.Watermark = "Select a date";
         _textBox.Text = Text;
         _textBox.TextChanged += OnTextBoxChanged;
     }
@@ -334,6 +339,11 @@ public partial class DatePicker
         if (_popup is null || _popup.IsOpen == open)
         {
             return;
+        }
+
+        if (open)
+        {
+            _originalSelectedDate = SelectedDate;
         }
 
         _popup.IsOpen = open;

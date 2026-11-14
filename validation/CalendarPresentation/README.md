@@ -1,0 +1,46 @@
+# Calendar default presentation
+
+`CalendarPresentationTests.cs` is compiled unchanged against genuine Windows WPF 11 and RPF. The tests initialize each control explicitly, then exercise public template parts and routed button clicks. They do not require a native window or WinForms.
+
+The fifteen shared calendar cases cover:
+
+- Deferred template activation and forty-two day cells with seven weekday headings.
+- Month navigation without selection changes, day clicks, and inactive-day navigation.
+- Pointer selection before mouse release and a centered natural-width template root.
+- Blackout insertion, range edits and clearing.
+- Display bounds, hidden dates and disabled page buttons.
+- Month/year/decade headers, tiles and drill navigation.
+- CalendarItemStyle, CalendarDayButtonStyle and CalendarButtonStyle propagation.
+- Local day-property precedence through selection and style changes.
+- Stable public day brushes through selection and blackout changes, including custom styles.
+- SelectionMode.None, today state and replacement of multiple selections.
+- Local template precedence, clearing local templates, and retired-part interaction.
+
+Two additional portable-only tests check that the first layout already shows selected and blackout state colors without creating local brush values, and that blackout overlays track range edits and clearing. A scoped test executor supplies deterministic portable text measurement and restores the previous measurer afterward. Separate intermediate directories keep the native and portable projects' restore assets independent.
+
+Three additional shared `FrameworkElementTemplateStyleTests` isolate the underlying style contract: parent-template style bindings and their setters beat implicit styles, local styles and null mask them until cleared, and a template-supplied null masks implicit styles. These tests avoid first-party themes and native text measurement.
+
+Run the native oracle on Windows:
+
+```powershell
+dotnet run --project validation/CalendarPresentation/WpfOracle.csproj -- --coverage --coverage-output-format cobertura --results-directory validation/local-results/calendar-wpf
+```
+
+Run the RPF candidate:
+
+```powershell
+dotnet run --project validation/CalendarPresentation/Rpf.csproj -- --coverage --coverage-output-format cobertura --results-directory validation/local-results/calendar-rpf
+```
+
+To test a prebuilt .NET 10 candidate without rebuilding product references:
+
+```powershell
+dotnet restore validation/CalendarPresentation/Rpf.csproj -p:TargetFramework=net10.0 -p:RestoreRecursive=false
+dotnet run --no-restore --project validation/CalendarPresentation/Rpf.csproj -p:TargetFramework=net10.0 -p:BuildProjectReferences=false -- --progress off --coverage --coverage-output-format cobertura --results-directory validation/local-results/calendar-rpf10-verified
+```
+
+Verification on Windows, 14 November 2026: genuine WPF 11 passed **18/18** shared tests; the RPF .NET 10 candidate passed **20/20**, including both portable visual tests. The candidate test project and combined product build had zero warnings and errors. Mtpunittest MCP found no missed coverage in `CalendarDayButton.DefaultTemplate.cs`. Interaction coverage remains partial around modifier selection, extreme dates, missing/custom template parts and keyboard forwarding. The blackout regression records actual stroked geometry commands and checks that removing the range removes that drawing.
+
+These results cover the focused Windows run. Portable .NET 11 execution, Linux, macOS and Native AOT require their respective verification runs.
+
+The default presentation uses portable text buttons, a six-week day grid and twelve period tiles. Its colors and spacing are portable theme choices. It does not reproduce platform-specific WPF theme artwork. Drag selection, hover-range highlighting, custom weekday-title templates, complete keyboard/RTL behavior and Native AOT verification are outside these tests. The separate DatePicker presentation tests cover the host's day-mouse-release and preview-key close behavior. Passing these focused tests does not establish full Calendar parity.

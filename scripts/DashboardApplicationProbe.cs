@@ -184,6 +184,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "maintenance-planner")
+            {
+                var plannerValues = new List<string>();
+                RunMaintenancePlanner(window, plannerValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, plannerValues);
+                return;
+            }
+
             var model = window.ViewModel;
             var values = new List<string>
             {
@@ -351,6 +360,32 @@ internal static class DashboardApplicationProbe
         values.Add($"binding-validation-receipt={status.Text}");
         validationWindow.Close();
         values.Add($"binding-validation-close={!window.LiveViews.Contains(validationWindow)}");
+    }
+
+    private static void RunMaintenancePlanner(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Maintenance planner"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var planner = window.LiveViews.OfType<MaintenancePlannerWindow>().Single();
+        planner.UpdateLayout();
+        var calendar = Descendants(planner).OfType<System.Windows.Controls.Calendar>().Single();
+        var picker = Descendants(planner).OfType<System.Windows.Controls.DatePicker>().Single();
+        var days = Descendants(planner).OfType<System.Windows.Controls.ListBox>().Single(list => list.Items.Count == 30);
+        var first = new DateTime(2026, 11, 1);
+        var outage = new DateTime(2026, 11, 15);
+        var initial = calendar.SelectedDate == first && picker.SelectedDate == first && days.SelectedIndex == 0;
+        var visual = calendar.Template is not null && picker.Template is not null && calendar.DesiredSize.Height > 0 && picker.DesiredSize.Height > 0;
+        var blackout = calendar.BlackoutDates.Contains(outage) && picker.BlackoutDates.Contains(outage);
+        calendar.SelectedDate = first.AddDays(7);
+        var calendarSync = picker.SelectedDate == first.AddDays(7) && days.SelectedIndex == 7;
+        picker.SelectedDate = first.AddDays(9);
+        var pickerSync = calendar.SelectedDate == first.AddDays(9) && days.SelectedIndex == 9;
+        values.Add($"maintenance-planner-open={ReferenceEquals(planner.Owner, window)}");
+        values.Add($"maintenance-planner-contrast={HasReadableText(planner, "Maintenance planning")}");
+        values.Add($"maintenance-planner-scenario={initial && visual && blackout && calendarSync && pickerSync}");
+        values.Add($"maintenance-planner-detail=initial:{initial} visual:{visual} blackout:{blackout} calendar:{calendarSync} picker:{pickerSync}");
+        planner.Close();
+        values.Add($"maintenance-planner-close={!window.LiveViews.Contains(planner)}");
     }
 
     private static void RunCompiledBindings(MainWindow window, List<string> values)

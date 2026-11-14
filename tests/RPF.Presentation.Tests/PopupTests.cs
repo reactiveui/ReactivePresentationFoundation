@@ -91,10 +91,10 @@ public sealed class PopupTests
     /// <summary>The bounded deadline for completing an isolated UI scenario.</summary>
     private const int ScenarioTimeoutSeconds = 10;
 
-    /// <summary>Verifies open, replacement and close release the corresponding child trees.</summary>
+    /// <summary>Verifies replacement releases old content while close retains a reusable, disconnected child root.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task OpenReplacementAndCloseReleaseChildOwnership()
+    public async Task OpenReplacementAndCloseRetainReusableRoot()
     {
         var result = await OnUiThread(static factory =>
         {
@@ -111,15 +111,20 @@ public sealed class PopupTests
             popup.Closed += (_, _) => closed++;
             popup.IsOpen = true;
             var window = owner.OwnedWindows[0];
-            var independent = ReferenceEquals(first.VisualParent, window) && popup.VisualChildren.Count == 0;
+            var root = first.VisualParent;
+            var independent = root is not null && ReferenceEquals(FindVisualWindow(first), window)
+                && popup.VisualChildren.Count == 0 && ReferenceEquals(first.Parent, popup);
             var inherited = ReferenceEquals(first.DataContext, context);
             popup.Child = second;
-            var replaced = first.VisualParent is null && ReferenceEquals(second.VisualParent, window);
+            var replaced = first.VisualParent is null && ReferenceEquals(second.VisualParent, root)
+                && ReferenceEquals(FindVisualWindow(second), window) && ReferenceEquals(second.Parent, popup);
             popup.IsOpen = false;
-            var released = second.VisualParent is null && owner.OwnedWindows.Count == 0 && factory.Hosts[1].Disposed;
+            var released = ReferenceEquals(second.VisualParent, root) && FindVisualWindow(second) is null
+                && owner.OwnedWindows.Count == 0 && factory.Hosts[1].Disposed;
             popup.IsOpen = true;
             owner.Close();
-            return (independent, inherited, replaced, released, opened, closed, popup.IsOpen, Detached: second.VisualParent is null);
+            var rootDisconnected = ReferenceEquals(second.VisualParent, root) && FindVisualWindow(second) is null;
+            return (independent, inherited, replaced, released, opened, closed, popup.IsOpen, RootDisconnected: rootDisconnected);
         });
         await Assert.That(result.independent).IsTrue();
         await Assert.That(result.inherited).IsTrue();
@@ -128,13 +133,13 @@ public sealed class PopupTests
         await Assert.That(result.opened).IsEqualTo(ExpectedTransitions);
         await Assert.That(result.closed).IsEqualTo(ExpectedTransitions);
         await Assert.That(result.IsOpen).IsFalse();
-        await Assert.That(result.Detached).IsTrue();
+        await Assert.That(result.RootDisconnected).IsTrue();
     }
 
-    /// <summary>Verifies a host-show exception rolls the open property and visual ownership back.</summary>
+    /// <summary>Verifies a host-show exception releases the surface while retaining the disconnected reusable child root.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task FailedHostShowLeavesNoOpenStateOrOwnedVisual()
+    public async Task FailedHostShowLeavesNoOpenStateOrPresentedRoot()
     {
         var result = await OnUiThread(static factory =>
         {
@@ -156,7 +161,7 @@ public sealed class PopupTests
 
             var disposed = factory.Hosts[1].Disposed;
             var owned = owner.OwnedWindows.Count;
-            var released = child.VisualParent is null;
+            var released = child.VisualParent is not null && FindVisualWindow(child) is null && ReferenceEquals(child.Parent, popup);
             var isOpen = popup.IsOpen;
             popup.IsOpen = true;
             var retry = popup.IsOpen;
@@ -193,7 +198,8 @@ public sealed class PopupTests
                 failed = true;
             }
 
-            var retained = ReferenceEquals(popup.Child, child) && ReferenceEquals(child.VisualParent, owner.OwnedWindows[0]);
+            var retained = ReferenceEquals(popup.Child, child) && ReferenceEquals(FindVisualWindow(child), owner.OwnedWindows[0])
+                && ReferenceEquals(child.Parent, popup);
             var targetRetained = ReferenceEquals(target.VisualParent, owner);
             var open = popup.IsOpen;
             owner.Close();
@@ -465,7 +471,8 @@ public sealed class PopupTests
                 failed = true;
             }
 
-            var retained = ReferenceEquals(popup.CustomPopupPlacementCallback, valid) && popup.IsOpen && ReferenceEquals(child.VisualParent, owner.OwnedWindows[0]);
+            var retained = ReferenceEquals(popup.CustomPopupPlacementCallback, valid) && popup.IsOpen
+                && ReferenceEquals(FindVisualWindow(child), owner.OwnedWindows[0]);
             var unchanged = factory.Hosts[1].PopupBounds == bounds;
             owner.Close();
             return (bounds, failed, retained, unchanged);
@@ -493,7 +500,7 @@ public sealed class PopupTests
             PopupPresentationRuntime.NotifyPointerPressed(parentWindow.OwnedWindows[0], default);
             var retained = parent.IsOpen && nested.IsOpen;
             PopupPresentationRuntime.NotifyWindowDeactivated(owner);
-            var closed = !parent.IsOpen && !nested.IsOpen && owner.OwnedWindows.Count == 0 && child.VisualParent is null;
+            var closed = !parent.IsOpen && !nested.IsOpen && owner.OwnedWindows.Count == 0 && child.VisualParent is not null && FindVisualWindow(child) is null;
             owner.Close();
             return (retained, closed);
         });
@@ -580,6 +587,22 @@ public sealed class PopupTests
             PresentationRuntime.HostFactory = previousFactory;
             applicationField.SetValue(null, previousApplication);
         }
+    }
+
+    /// <summary>Finds the actual transient window without assuming a particular internal popup-root type.</summary>
+    /// <param name="visual">The presented or retained popup child.</param>
+    /// <returns>The containing window, or null when the reusable root is disconnected.</returns>
+    private static Window? FindVisualWindow(Visual visual)
+    {
+        for (var current = visual.VisualParent; current is not null; current = current.VisualParent)
+        {
+            if (current is Window window)
+            {
+                return window;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Creates deterministic desktop hosts for ownership and failure tests.</summary>

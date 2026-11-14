@@ -104,13 +104,15 @@ The **2026-10-14** SDK-only standalone lab run used local `0.1.0-preview.0.89` p
 
 ## Maintenance planner
 
-**Maintenance planner** opens an owned offline planning window composed from ordinary WPF `ListBox`, `ListBoxItem`, `Button`, and `ScrollViewer` controls. The scene deliberately uses the fixed November 2026 planning month, with an inclusive production blackout from 14–16 November. Unavailable days remain visible as disabled list items. Selecting a day updates the selection summary and reservation action.
+**Maintenance planner** opens an owned offline planning window with WPF `Calendar`, `DatePicker`, `ListBox`, `Button`, and `ScrollViewer` controls. The scene deliberately uses the fixed November 2026 planning month, with an inclusive production blackout from 14–16 November. The date controls and list share a selection; unavailable days remain visible as disabled list items. Selecting a day updates the selection summary and reservation action.
 
 Reserve the selected day to add one maintenance slot, then highlight a reservation and cancel it to release the day. Duplicate reservations are disabled. Reservations remain in memory for that planner window only; no operations are sent to equipment or a service. The ordered scheduling model independently enforces range, blackout, duplicate and cancellation rules. Focused TUnit tests cover these rules on Windows and Fedora.
 
 **Next free day** moves forward from the selected day, skipping both the production outage and existing reservations, and requests that the selected item be brought into view. It stops at the end of November without wrapping. The summary shows remaining slots, and cancellation is enabled only when a reservation is highlighted. The scheduling model also supports inclusive next-free-day searches and reports no result when capacity is exhausted. These additions have Windows and Fedora 45 .NET 10/11 TUnit coverage and a clean Windows packaged portable build; fresh desktop interaction verification remains pending.
 
-Selection, reservation and cancellation were exercised in the portable application on Windows and Fedora WSLg and in native WPF 11 on Windows. Mouse-wheel scrolling did not visibly move the list in one WSLg attempt; navigation to later dates by scrollbar or keyboard remains unverified there. RPF `Calendar` and `DatePicker` default visuals remain incomplete and are not used by this scene.
+Selection, reservation and cancellation were exercised in the earlier list-based portable application on Windows and Fedora WSLg and in native WPF 11 on Windows. The new calendar and date-picker selection checks use the dashboard smoke scenario; physical pointer and keyboard interaction remain separate checks. Mouse-wheel scrolling did not visibly move the list in one earlier WSLg attempt; navigation to later dates by scrollbar or keyboard remains unverified there.
+
+The calendar and date-picker popup were also opened and selected with desktop automation on Windows and Fedora 45 WSLg. The Fedora check includes closing and reopening the popup. These runs used the respective operating-system cultures, so date formatting and the first day of the week differed; they do not establish pixel parity or physical-input coverage. On older Wayland compositors an unchanged popup placement no longer requires a reposition request, but a genuinely changed placement remains unsupported when the compositor lacks that protocol operation.
 
 ## Media and 3D lab
 
