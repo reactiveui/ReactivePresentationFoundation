@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Reflection;
 using System.Windows.Media;
 
 namespace System.Windows;
@@ -238,234 +237,234 @@ public static class SystemColors
     public static SolidColorBrush InactiveSelectionHighlightTextBrush { get; } = CreateFrozenBrush(Color.FromRgb(0x00, 0x00, 0x00));
 
     /// <summary>Gets the resource key named AccentColorBrushKey.</summary>
-    public static ResourceKey AccentColorBrushKey { get; } = new SystemColorResourceKey(nameof(AccentColorBrushKey), static () => AccentColorBrush);
+    public static ResourceKey AccentColorBrushKey { get; } = new SystemValueResourceKey(nameof(AccentColorBrushKey), static () => AccentColorBrush);
 
     /// <summary>Gets the resource key named AccentColorDark1BrushKey.</summary>
-    public static ResourceKey AccentColorDark1BrushKey { get; } = new SystemColorResourceKey(nameof(AccentColorDark1BrushKey), static () => AccentColorDark1Brush);
+    public static ResourceKey AccentColorDark1BrushKey { get; } = new SystemValueResourceKey(nameof(AccentColorDark1BrushKey), static () => AccentColorDark1Brush);
 
     /// <summary>Gets the resource key named AccentColorDark1Key.</summary>
-    public static ResourceKey AccentColorDark1Key { get; } = new SystemColorResourceKey(nameof(AccentColorDark1Key), static () => AccentColorDark1);
+    public static ResourceKey AccentColorDark1Key { get; } = new SystemValueResourceKey(nameof(AccentColorDark1Key), static () => AccentColorDark1);
 
     /// <summary>Gets the resource key named AccentColorDark2BrushKey.</summary>
-    public static ResourceKey AccentColorDark2BrushKey { get; } = new SystemColorResourceKey(nameof(AccentColorDark2BrushKey), static () => AccentColorDark2Brush);
+    public static ResourceKey AccentColorDark2BrushKey { get; } = new SystemValueResourceKey(nameof(AccentColorDark2BrushKey), static () => AccentColorDark2Brush);
 
     /// <summary>Gets the resource key named AccentColorDark2Key.</summary>
-    public static ResourceKey AccentColorDark2Key { get; } = new SystemColorResourceKey(nameof(AccentColorDark2Key), static () => AccentColorDark2);
+    public static ResourceKey AccentColorDark2Key { get; } = new SystemValueResourceKey(nameof(AccentColorDark2Key), static () => AccentColorDark2);
 
     /// <summary>Gets the resource key named AccentColorDark3BrushKey.</summary>
-    public static ResourceKey AccentColorDark3BrushKey { get; } = new SystemColorResourceKey(nameof(AccentColorDark3BrushKey), static () => AccentColorDark3Brush);
+    public static ResourceKey AccentColorDark3BrushKey { get; } = new SystemValueResourceKey(nameof(AccentColorDark3BrushKey), static () => AccentColorDark3Brush);
 
     /// <summary>Gets the resource key named AccentColorDark3Key.</summary>
-    public static ResourceKey AccentColorDark3Key { get; } = new SystemColorResourceKey(nameof(AccentColorDark3Key), static () => AccentColorDark3);
+    public static ResourceKey AccentColorDark3Key { get; } = new SystemValueResourceKey(nameof(AccentColorDark3Key), static () => AccentColorDark3);
 
     /// <summary>Gets the resource key named AccentColorKey.</summary>
-    public static ResourceKey AccentColorKey { get; } = new SystemColorResourceKey(nameof(AccentColorKey), static () => AccentColor);
+    public static ResourceKey AccentColorKey { get; } = new SystemValueResourceKey(nameof(AccentColorKey), static () => AccentColor);
 
     /// <summary>Gets the resource key named AccentColorLight1BrushKey.</summary>
-    public static ResourceKey AccentColorLight1BrushKey { get; } = new SystemColorResourceKey(nameof(AccentColorLight1BrushKey), static () => AccentColorLight1Brush);
+    public static ResourceKey AccentColorLight1BrushKey { get; } = new SystemValueResourceKey(nameof(AccentColorLight1BrushKey), static () => AccentColorLight1Brush);
 
     /// <summary>Gets the resource key named AccentColorLight1Key.</summary>
-    public static ResourceKey AccentColorLight1Key { get; } = new SystemColorResourceKey(nameof(AccentColorLight1Key), static () => AccentColorLight1);
+    public static ResourceKey AccentColorLight1Key { get; } = new SystemValueResourceKey(nameof(AccentColorLight1Key), static () => AccentColorLight1);
 
     /// <summary>Gets the resource key named AccentColorLight2BrushKey.</summary>
-    public static ResourceKey AccentColorLight2BrushKey { get; } = new SystemColorResourceKey(nameof(AccentColorLight2BrushKey), static () => AccentColorLight2Brush);
+    public static ResourceKey AccentColorLight2BrushKey { get; } = new SystemValueResourceKey(nameof(AccentColorLight2BrushKey), static () => AccentColorLight2Brush);
 
     /// <summary>Gets the resource key named AccentColorLight2Key.</summary>
-    public static ResourceKey AccentColorLight2Key { get; } = new SystemColorResourceKey(nameof(AccentColorLight2Key), static () => AccentColorLight2);
+    public static ResourceKey AccentColorLight2Key { get; } = new SystemValueResourceKey(nameof(AccentColorLight2Key), static () => AccentColorLight2);
 
     /// <summary>Gets the resource key named AccentColorLight3BrushKey.</summary>
-    public static ResourceKey AccentColorLight3BrushKey { get; } = new SystemColorResourceKey(nameof(AccentColorLight3BrushKey), static () => AccentColorLight3Brush);
+    public static ResourceKey AccentColorLight3BrushKey { get; } = new SystemValueResourceKey(nameof(AccentColorLight3BrushKey), static () => AccentColorLight3Brush);
 
     /// <summary>Gets the resource key named AccentColorLight3Key.</summary>
-    public static ResourceKey AccentColorLight3Key { get; } = new SystemColorResourceKey(nameof(AccentColorLight3Key), static () => AccentColorLight3);
+    public static ResourceKey AccentColorLight3Key { get; } = new SystemValueResourceKey(nameof(AccentColorLight3Key), static () => AccentColorLight3);
 
     /// <summary>Gets the resource key named ActiveBorderBrushKey.</summary>
-    public static ResourceKey ActiveBorderBrushKey { get; } = new SystemColorResourceKey(nameof(ActiveBorderBrushKey), static () => ActiveBorderBrush);
+    public static ResourceKey ActiveBorderBrushKey { get; } = new SystemValueResourceKey(nameof(ActiveBorderBrushKey), static () => ActiveBorderBrush);
 
     /// <summary>Gets the resource key named ActiveBorderColorKey.</summary>
-    public static ResourceKey ActiveBorderColorKey { get; } = new SystemColorResourceKey(nameof(ActiveBorderColorKey), static () => ActiveBorderColor);
+    public static ResourceKey ActiveBorderColorKey { get; } = new SystemValueResourceKey(nameof(ActiveBorderColorKey), static () => ActiveBorderColor);
 
     /// <summary>Gets the resource key named ActiveCaptionBrushKey.</summary>
-    public static ResourceKey ActiveCaptionBrushKey { get; } = new SystemColorResourceKey(nameof(ActiveCaptionBrushKey), static () => ActiveCaptionBrush);
+    public static ResourceKey ActiveCaptionBrushKey { get; } = new SystemValueResourceKey(nameof(ActiveCaptionBrushKey), static () => ActiveCaptionBrush);
 
     /// <summary>Gets the resource key named ActiveCaptionColorKey.</summary>
-    public static ResourceKey ActiveCaptionColorKey { get; } = new SystemColorResourceKey(nameof(ActiveCaptionColorKey), static () => ActiveCaptionColor);
+    public static ResourceKey ActiveCaptionColorKey { get; } = new SystemValueResourceKey(nameof(ActiveCaptionColorKey), static () => ActiveCaptionColor);
 
     /// <summary>Gets the resource key named ActiveCaptionTextBrushKey.</summary>
-    public static ResourceKey ActiveCaptionTextBrushKey { get; } = new SystemColorResourceKey(nameof(ActiveCaptionTextBrushKey), static () => ActiveCaptionTextBrush);
+    public static ResourceKey ActiveCaptionTextBrushKey { get; } = new SystemValueResourceKey(nameof(ActiveCaptionTextBrushKey), static () => ActiveCaptionTextBrush);
 
     /// <summary>Gets the resource key named ActiveCaptionTextColorKey.</summary>
-    public static ResourceKey ActiveCaptionTextColorKey { get; } = new SystemColorResourceKey(nameof(ActiveCaptionTextColorKey), static () => ActiveCaptionTextColor);
+    public static ResourceKey ActiveCaptionTextColorKey { get; } = new SystemValueResourceKey(nameof(ActiveCaptionTextColorKey), static () => ActiveCaptionTextColor);
 
     /// <summary>Gets the resource key named AppWorkspaceBrushKey.</summary>
-    public static ResourceKey AppWorkspaceBrushKey { get; } = new SystemColorResourceKey(nameof(AppWorkspaceBrushKey), static () => AppWorkspaceBrush);
+    public static ResourceKey AppWorkspaceBrushKey { get; } = new SystemValueResourceKey(nameof(AppWorkspaceBrushKey), static () => AppWorkspaceBrush);
 
     /// <summary>Gets the resource key named AppWorkspaceColorKey.</summary>
-    public static ResourceKey AppWorkspaceColorKey { get; } = new SystemColorResourceKey(nameof(AppWorkspaceColorKey), static () => AppWorkspaceColor);
+    public static ResourceKey AppWorkspaceColorKey { get; } = new SystemValueResourceKey(nameof(AppWorkspaceColorKey), static () => AppWorkspaceColor);
 
     /// <summary>Gets the resource key named ControlBrushKey.</summary>
-    public static ResourceKey ControlBrushKey { get; } = new SystemColorResourceKey(nameof(ControlBrushKey), static () => ControlBrush);
+    public static ResourceKey ControlBrushKey { get; } = new SystemValueResourceKey(nameof(ControlBrushKey), static () => ControlBrush);
 
     /// <summary>Gets the resource key named ControlColorKey.</summary>
-    public static ResourceKey ControlColorKey { get; } = new SystemColorResourceKey(nameof(ControlColorKey), static () => ControlColor);
+    public static ResourceKey ControlColorKey { get; } = new SystemValueResourceKey(nameof(ControlColorKey), static () => ControlColor);
 
     /// <summary>Gets the resource key named ControlDarkBrushKey.</summary>
-    public static ResourceKey ControlDarkBrushKey { get; } = new SystemColorResourceKey(nameof(ControlDarkBrushKey), static () => ControlDarkBrush);
+    public static ResourceKey ControlDarkBrushKey { get; } = new SystemValueResourceKey(nameof(ControlDarkBrushKey), static () => ControlDarkBrush);
 
     /// <summary>Gets the resource key named ControlDarkColorKey.</summary>
-    public static ResourceKey ControlDarkColorKey { get; } = new SystemColorResourceKey(nameof(ControlDarkColorKey), static () => ControlDarkColor);
+    public static ResourceKey ControlDarkColorKey { get; } = new SystemValueResourceKey(nameof(ControlDarkColorKey), static () => ControlDarkColor);
 
     /// <summary>Gets the resource key named ControlDarkDarkBrushKey.</summary>
-    public static ResourceKey ControlDarkDarkBrushKey { get; } = new SystemColorResourceKey(nameof(ControlDarkDarkBrushKey), static () => ControlDarkDarkBrush);
+    public static ResourceKey ControlDarkDarkBrushKey { get; } = new SystemValueResourceKey(nameof(ControlDarkDarkBrushKey), static () => ControlDarkDarkBrush);
 
     /// <summary>Gets the resource key named ControlDarkDarkColorKey.</summary>
-    public static ResourceKey ControlDarkDarkColorKey { get; } = new SystemColorResourceKey(nameof(ControlDarkDarkColorKey), static () => ControlDarkDarkColor);
+    public static ResourceKey ControlDarkDarkColorKey { get; } = new SystemValueResourceKey(nameof(ControlDarkDarkColorKey), static () => ControlDarkDarkColor);
 
     /// <summary>Gets the resource key named ControlLightBrushKey.</summary>
-    public static ResourceKey ControlLightBrushKey { get; } = new SystemColorResourceKey(nameof(ControlLightBrushKey), static () => ControlLightBrush);
+    public static ResourceKey ControlLightBrushKey { get; } = new SystemValueResourceKey(nameof(ControlLightBrushKey), static () => ControlLightBrush);
 
     /// <summary>Gets the resource key named ControlLightColorKey.</summary>
-    public static ResourceKey ControlLightColorKey { get; } = new SystemColorResourceKey(nameof(ControlLightColorKey), static () => ControlLightColor);
+    public static ResourceKey ControlLightColorKey { get; } = new SystemValueResourceKey(nameof(ControlLightColorKey), static () => ControlLightColor);
 
     /// <summary>Gets the resource key named ControlLightLightBrushKey.</summary>
-    public static ResourceKey ControlLightLightBrushKey { get; } = new SystemColorResourceKey(nameof(ControlLightLightBrushKey), static () => ControlLightLightBrush);
+    public static ResourceKey ControlLightLightBrushKey { get; } = new SystemValueResourceKey(nameof(ControlLightLightBrushKey), static () => ControlLightLightBrush);
 
     /// <summary>Gets the resource key named ControlLightLightColorKey.</summary>
-    public static ResourceKey ControlLightLightColorKey { get; } = new SystemColorResourceKey(nameof(ControlLightLightColorKey), static () => ControlLightLightColor);
+    public static ResourceKey ControlLightLightColorKey { get; } = new SystemValueResourceKey(nameof(ControlLightLightColorKey), static () => ControlLightLightColor);
 
     /// <summary>Gets the resource key named ControlTextBrushKey.</summary>
-    public static ResourceKey ControlTextBrushKey { get; } = new SystemColorResourceKey(nameof(ControlTextBrushKey), static () => ControlTextBrush);
+    public static ResourceKey ControlTextBrushKey { get; } = new SystemValueResourceKey(nameof(ControlTextBrushKey), static () => ControlTextBrush);
 
     /// <summary>Gets the resource key named ControlTextColorKey.</summary>
-    public static ResourceKey ControlTextColorKey { get; } = new SystemColorResourceKey(nameof(ControlTextColorKey), static () => ControlTextColor);
+    public static ResourceKey ControlTextColorKey { get; } = new SystemValueResourceKey(nameof(ControlTextColorKey), static () => ControlTextColor);
 
     /// <summary>Gets the resource key named DesktopBrushKey.</summary>
-    public static ResourceKey DesktopBrushKey { get; } = new SystemColorResourceKey(nameof(DesktopBrushKey), static () => DesktopBrush);
+    public static ResourceKey DesktopBrushKey { get; } = new SystemValueResourceKey(nameof(DesktopBrushKey), static () => DesktopBrush);
 
     /// <summary>Gets the resource key named DesktopColorKey.</summary>
-    public static ResourceKey DesktopColorKey { get; } = new SystemColorResourceKey(nameof(DesktopColorKey), static () => DesktopColor);
+    public static ResourceKey DesktopColorKey { get; } = new SystemValueResourceKey(nameof(DesktopColorKey), static () => DesktopColor);
 
     /// <summary>Gets the resource key named GradientActiveCaptionBrushKey.</summary>
-    public static ResourceKey GradientActiveCaptionBrushKey { get; } = new SystemColorResourceKey(nameof(GradientActiveCaptionBrushKey), static () => GradientActiveCaptionBrush);
+    public static ResourceKey GradientActiveCaptionBrushKey { get; } = new SystemValueResourceKey(nameof(GradientActiveCaptionBrushKey), static () => GradientActiveCaptionBrush);
 
     /// <summary>Gets the resource key named GradientActiveCaptionColorKey.</summary>
-    public static ResourceKey GradientActiveCaptionColorKey { get; } = new SystemColorResourceKey(nameof(GradientActiveCaptionColorKey), static () => GradientActiveCaptionColor);
+    public static ResourceKey GradientActiveCaptionColorKey { get; } = new SystemValueResourceKey(nameof(GradientActiveCaptionColorKey), static () => GradientActiveCaptionColor);
 
     /// <summary>Gets the resource key named GradientInactiveCaptionBrushKey.</summary>
-    public static ResourceKey GradientInactiveCaptionBrushKey { get; } = new SystemColorResourceKey(nameof(GradientInactiveCaptionBrushKey), static () => GradientInactiveCaptionBrush);
+    public static ResourceKey GradientInactiveCaptionBrushKey { get; } = new SystemValueResourceKey(nameof(GradientInactiveCaptionBrushKey), static () => GradientInactiveCaptionBrush);
 
     /// <summary>Gets the resource key named GradientInactiveCaptionColorKey.</summary>
-    public static ResourceKey GradientInactiveCaptionColorKey { get; } = new SystemColorResourceKey(nameof(GradientInactiveCaptionColorKey), static () => GradientInactiveCaptionColor);
+    public static ResourceKey GradientInactiveCaptionColorKey { get; } = new SystemValueResourceKey(nameof(GradientInactiveCaptionColorKey), static () => GradientInactiveCaptionColor);
 
     /// <summary>Gets the resource key named GrayTextBrushKey.</summary>
-    public static ResourceKey GrayTextBrushKey { get; } = new SystemColorResourceKey(nameof(GrayTextBrushKey), static () => GrayTextBrush);
+    public static ResourceKey GrayTextBrushKey { get; } = new SystemValueResourceKey(nameof(GrayTextBrushKey), static () => GrayTextBrush);
 
     /// <summary>Gets the resource key named GrayTextColorKey.</summary>
-    public static ResourceKey GrayTextColorKey { get; } = new SystemColorResourceKey(nameof(GrayTextColorKey), static () => GrayTextColor);
+    public static ResourceKey GrayTextColorKey { get; } = new SystemValueResourceKey(nameof(GrayTextColorKey), static () => GrayTextColor);
 
     /// <summary>Gets the resource key named HighlightBrushKey.</summary>
-    public static ResourceKey HighlightBrushKey { get; } = new SystemColorResourceKey(nameof(HighlightBrushKey), static () => HighlightBrush);
+    public static ResourceKey HighlightBrushKey { get; } = new SystemValueResourceKey(nameof(HighlightBrushKey), static () => HighlightBrush);
 
     /// <summary>Gets the resource key named HighlightColorKey.</summary>
-    public static ResourceKey HighlightColorKey { get; } = new SystemColorResourceKey(nameof(HighlightColorKey), static () => HighlightColor);
+    public static ResourceKey HighlightColorKey { get; } = new SystemValueResourceKey(nameof(HighlightColorKey), static () => HighlightColor);
 
     /// <summary>Gets the resource key named HighlightTextBrushKey.</summary>
-    public static ResourceKey HighlightTextBrushKey { get; } = new SystemColorResourceKey(nameof(HighlightTextBrushKey), static () => HighlightTextBrush);
+    public static ResourceKey HighlightTextBrushKey { get; } = new SystemValueResourceKey(nameof(HighlightTextBrushKey), static () => HighlightTextBrush);
 
     /// <summary>Gets the resource key named HighlightTextColorKey.</summary>
-    public static ResourceKey HighlightTextColorKey { get; } = new SystemColorResourceKey(nameof(HighlightTextColorKey), static () => HighlightTextColor);
+    public static ResourceKey HighlightTextColorKey { get; } = new SystemValueResourceKey(nameof(HighlightTextColorKey), static () => HighlightTextColor);
 
     /// <summary>Gets the resource key named HotTrackBrushKey.</summary>
-    public static ResourceKey HotTrackBrushKey { get; } = new SystemColorResourceKey(nameof(HotTrackBrushKey), static () => HotTrackBrush);
+    public static ResourceKey HotTrackBrushKey { get; } = new SystemValueResourceKey(nameof(HotTrackBrushKey), static () => HotTrackBrush);
 
     /// <summary>Gets the resource key named HotTrackColorKey.</summary>
-    public static ResourceKey HotTrackColorKey { get; } = new SystemColorResourceKey(nameof(HotTrackColorKey), static () => HotTrackColor);
+    public static ResourceKey HotTrackColorKey { get; } = new SystemValueResourceKey(nameof(HotTrackColorKey), static () => HotTrackColor);
 
     /// <summary>Gets the resource key named InactiveBorderBrushKey.</summary>
-    public static ResourceKey InactiveBorderBrushKey { get; } = new SystemColorResourceKey(nameof(InactiveBorderBrushKey), static () => InactiveBorderBrush);
+    public static ResourceKey InactiveBorderBrushKey { get; } = new SystemValueResourceKey(nameof(InactiveBorderBrushKey), static () => InactiveBorderBrush);
 
     /// <summary>Gets the resource key named InactiveBorderColorKey.</summary>
-    public static ResourceKey InactiveBorderColorKey { get; } = new SystemColorResourceKey(nameof(InactiveBorderColorKey), static () => InactiveBorderColor);
+    public static ResourceKey InactiveBorderColorKey { get; } = new SystemValueResourceKey(nameof(InactiveBorderColorKey), static () => InactiveBorderColor);
 
     /// <summary>Gets the resource key named InactiveCaptionBrushKey.</summary>
-    public static ResourceKey InactiveCaptionBrushKey { get; } = new SystemColorResourceKey(nameof(InactiveCaptionBrushKey), static () => InactiveCaptionBrush);
+    public static ResourceKey InactiveCaptionBrushKey { get; } = new SystemValueResourceKey(nameof(InactiveCaptionBrushKey), static () => InactiveCaptionBrush);
 
     /// <summary>Gets the resource key named InactiveCaptionColorKey.</summary>
-    public static ResourceKey InactiveCaptionColorKey { get; } = new SystemColorResourceKey(nameof(InactiveCaptionColorKey), static () => InactiveCaptionColor);
+    public static ResourceKey InactiveCaptionColorKey { get; } = new SystemValueResourceKey(nameof(InactiveCaptionColorKey), static () => InactiveCaptionColor);
 
     /// <summary>Gets the resource key named InactiveCaptionTextBrushKey.</summary>
-    public static ResourceKey InactiveCaptionTextBrushKey { get; } = new SystemColorResourceKey(nameof(InactiveCaptionTextBrushKey), static () => InactiveCaptionTextBrush);
+    public static ResourceKey InactiveCaptionTextBrushKey { get; } = new SystemValueResourceKey(nameof(InactiveCaptionTextBrushKey), static () => InactiveCaptionTextBrush);
 
     /// <summary>Gets the resource key named InactiveCaptionTextColorKey.</summary>
-    public static ResourceKey InactiveCaptionTextColorKey { get; } = new SystemColorResourceKey(nameof(InactiveCaptionTextColorKey), static () => InactiveCaptionTextColor);
+    public static ResourceKey InactiveCaptionTextColorKey { get; } = new SystemValueResourceKey(nameof(InactiveCaptionTextColorKey), static () => InactiveCaptionTextColor);
 
     /// <summary>Gets the resource key named InactiveSelectionHighlightBrushKey.</summary>
     public static ResourceKey InactiveSelectionHighlightBrushKey { get; } =
-        new SystemColorResourceKey(nameof(InactiveSelectionHighlightBrushKey), static () => InactiveSelectionHighlightBrush);
+        new SystemValueResourceKey(nameof(InactiveSelectionHighlightBrushKey), static () => InactiveSelectionHighlightBrush);
 
     /// <summary>Gets the resource key named InactiveSelectionHighlightTextBrushKey.</summary>
     public static ResourceKey InactiveSelectionHighlightTextBrushKey { get; } =
-        new SystemColorResourceKey(nameof(InactiveSelectionHighlightTextBrushKey), static () => InactiveSelectionHighlightTextBrush);
+        new SystemValueResourceKey(nameof(InactiveSelectionHighlightTextBrushKey), static () => InactiveSelectionHighlightTextBrush);
 
     /// <summary>Gets the resource key named InfoBrushKey.</summary>
-    public static ResourceKey InfoBrushKey { get; } = new SystemColorResourceKey(nameof(InfoBrushKey), static () => InfoBrush);
+    public static ResourceKey InfoBrushKey { get; } = new SystemValueResourceKey(nameof(InfoBrushKey), static () => InfoBrush);
 
     /// <summary>Gets the resource key named InfoColorKey.</summary>
-    public static ResourceKey InfoColorKey { get; } = new SystemColorResourceKey(nameof(InfoColorKey), static () => InfoColor);
+    public static ResourceKey InfoColorKey { get; } = new SystemValueResourceKey(nameof(InfoColorKey), static () => InfoColor);
 
     /// <summary>Gets the resource key named InfoTextBrushKey.</summary>
-    public static ResourceKey InfoTextBrushKey { get; } = new SystemColorResourceKey(nameof(InfoTextBrushKey), static () => InfoTextBrush);
+    public static ResourceKey InfoTextBrushKey { get; } = new SystemValueResourceKey(nameof(InfoTextBrushKey), static () => InfoTextBrush);
 
     /// <summary>Gets the resource key named InfoTextColorKey.</summary>
-    public static ResourceKey InfoTextColorKey { get; } = new SystemColorResourceKey(nameof(InfoTextColorKey), static () => InfoTextColor);
+    public static ResourceKey InfoTextColorKey { get; } = new SystemValueResourceKey(nameof(InfoTextColorKey), static () => InfoTextColor);
 
     /// <summary>Gets the resource key named MenuBarBrushKey.</summary>
-    public static ResourceKey MenuBarBrushKey { get; } = new SystemColorResourceKey(nameof(MenuBarBrushKey), static () => MenuBarBrush);
+    public static ResourceKey MenuBarBrushKey { get; } = new SystemValueResourceKey(nameof(MenuBarBrushKey), static () => MenuBarBrush);
 
     /// <summary>Gets the resource key named MenuBarColorKey.</summary>
-    public static ResourceKey MenuBarColorKey { get; } = new SystemColorResourceKey(nameof(MenuBarColorKey), static () => MenuBarColor);
+    public static ResourceKey MenuBarColorKey { get; } = new SystemValueResourceKey(nameof(MenuBarColorKey), static () => MenuBarColor);
 
     /// <summary>Gets the resource key named MenuBrushKey.</summary>
-    public static ResourceKey MenuBrushKey { get; } = new SystemColorResourceKey(nameof(MenuBrushKey), static () => MenuBrush);
+    public static ResourceKey MenuBrushKey { get; } = new SystemValueResourceKey(nameof(MenuBrushKey), static () => MenuBrush);
 
     /// <summary>Gets the resource key named MenuColorKey.</summary>
-    public static ResourceKey MenuColorKey { get; } = new SystemColorResourceKey(nameof(MenuColorKey), static () => MenuColor);
+    public static ResourceKey MenuColorKey { get; } = new SystemValueResourceKey(nameof(MenuColorKey), static () => MenuColor);
 
     /// <summary>Gets the resource key named MenuHighlightBrushKey.</summary>
-    public static ResourceKey MenuHighlightBrushKey { get; } = new SystemColorResourceKey(nameof(MenuHighlightBrushKey), static () => MenuHighlightBrush);
+    public static ResourceKey MenuHighlightBrushKey { get; } = new SystemValueResourceKey(nameof(MenuHighlightBrushKey), static () => MenuHighlightBrush);
 
     /// <summary>Gets the resource key named MenuHighlightColorKey.</summary>
-    public static ResourceKey MenuHighlightColorKey { get; } = new SystemColorResourceKey(nameof(MenuHighlightColorKey), static () => MenuHighlightColor);
+    public static ResourceKey MenuHighlightColorKey { get; } = new SystemValueResourceKey(nameof(MenuHighlightColorKey), static () => MenuHighlightColor);
 
     /// <summary>Gets the resource key named MenuTextBrushKey.</summary>
-    public static ResourceKey MenuTextBrushKey { get; } = new SystemColorResourceKey(nameof(MenuTextBrushKey), static () => MenuTextBrush);
+    public static ResourceKey MenuTextBrushKey { get; } = new SystemValueResourceKey(nameof(MenuTextBrushKey), static () => MenuTextBrush);
 
     /// <summary>Gets the resource key named MenuTextColorKey.</summary>
-    public static ResourceKey MenuTextColorKey { get; } = new SystemColorResourceKey(nameof(MenuTextColorKey), static () => MenuTextColor);
+    public static ResourceKey MenuTextColorKey { get; } = new SystemValueResourceKey(nameof(MenuTextColorKey), static () => MenuTextColor);
 
     /// <summary>Gets the resource key named ScrollBarBrushKey.</summary>
-    public static ResourceKey ScrollBarBrushKey { get; } = new SystemColorResourceKey(nameof(ScrollBarBrushKey), static () => ScrollBarBrush);
+    public static ResourceKey ScrollBarBrushKey { get; } = new SystemValueResourceKey(nameof(ScrollBarBrushKey), static () => ScrollBarBrush);
 
     /// <summary>Gets the resource key named ScrollBarColorKey.</summary>
-    public static ResourceKey ScrollBarColorKey { get; } = new SystemColorResourceKey(nameof(ScrollBarColorKey), static () => ScrollBarColor);
+    public static ResourceKey ScrollBarColorKey { get; } = new SystemValueResourceKey(nameof(ScrollBarColorKey), static () => ScrollBarColor);
 
     /// <summary>Gets the resource key named WindowBrushKey.</summary>
-    public static ResourceKey WindowBrushKey { get; } = new SystemColorResourceKey(nameof(WindowBrushKey), static () => WindowBrush);
+    public static ResourceKey WindowBrushKey { get; } = new SystemValueResourceKey(nameof(WindowBrushKey), static () => WindowBrush);
 
     /// <summary>Gets the resource key named WindowColorKey.</summary>
-    public static ResourceKey WindowColorKey { get; } = new SystemColorResourceKey(nameof(WindowColorKey), static () => WindowColor);
+    public static ResourceKey WindowColorKey { get; } = new SystemValueResourceKey(nameof(WindowColorKey), static () => WindowColor);
 
     /// <summary>Gets the resource key named WindowFrameBrushKey.</summary>
-    public static ResourceKey WindowFrameBrushKey { get; } = new SystemColorResourceKey(nameof(WindowFrameBrushKey), static () => WindowFrameBrush);
+    public static ResourceKey WindowFrameBrushKey { get; } = new SystemValueResourceKey(nameof(WindowFrameBrushKey), static () => WindowFrameBrush);
 
     /// <summary>Gets the resource key named WindowFrameColorKey.</summary>
-    public static ResourceKey WindowFrameColorKey { get; } = new SystemColorResourceKey(nameof(WindowFrameColorKey), static () => WindowFrameColor);
+    public static ResourceKey WindowFrameColorKey { get; } = new SystemValueResourceKey(nameof(WindowFrameColorKey), static () => WindowFrameColor);
 
     /// <summary>Gets the resource key named WindowTextBrushKey.</summary>
-    public static ResourceKey WindowTextBrushKey { get; } = new SystemColorResourceKey(nameof(WindowTextBrushKey), static () => WindowTextBrush);
+    public static ResourceKey WindowTextBrushKey { get; } = new SystemValueResourceKey(nameof(WindowTextBrushKey), static () => WindowTextBrush);
 
     /// <summary>Gets the resource key named WindowTextColorKey.</summary>
-    public static ResourceKey WindowTextColorKey { get; } = new SystemColorResourceKey(nameof(WindowTextColorKey), static () => WindowTextColor);
+    public static ResourceKey WindowTextColorKey { get; } = new SystemValueResourceKey(nameof(WindowTextColorKey), static () => WindowTextColor);
 
     /// <summary>Creates a frozen solid brush for a system color.</summary>
     /// <param name="color">The color of the brush.</param>
@@ -475,33 +474,5 @@ public static class SystemColors
         var brush = new SolidColorBrush(color);
         brush.Freeze();
         return brush;
-    }
-
-    /// <summary>Provides one stable resource identity for a system color, which resource lookup resolves to the color or its brush.</summary>
-    private sealed class SystemColorResourceKey : ResourceKey, ISystemResourceKey
-    {
-        /// <summary>The diagnostic identity.</summary>
-        private readonly string _name;
-
-        /// <summary>Reads the color or the brush the key stands for.</summary>
-        private readonly Func<object> _read;
-
-        /// <summary>Initializes a new instance of the <see cref="SystemColorResourceKey"/> class.</summary>
-        /// <param name="name">The diagnostic identity.</param>
-        /// <param name="read">Reads the color or the brush the key stands for.</param>
-        internal SystemColorResourceKey(string name, Func<object> read)
-        {
-            _name = name;
-            _read = read;
-        }
-
-        /// <inheritdoc/>
-        public object Resource => _read();
-
-        /// <inheritdoc/>
-        public override Assembly Assembly => typeof(SystemColors).Assembly;
-
-        /// <inheritdoc/>
-        public override string ToString() => _name;
     }
 }
