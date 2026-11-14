@@ -12,7 +12,7 @@ namespace System.Windows.Controls.Ribbon;
 #nullable disable annotations
 
 /// <summary>Holds the behavior the ribbon controls share. The members are ported with the controls that use them.</summary>
-internal static class RibbonHelper
+internal static partial class RibbonHelper
 {
     /// <summary>Adds a routed event handler to an element of any kind that raises routed events; other objects are left alone.</summary>
     /// <param name="element">The element.</param>

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <GenerateWpfApi>true</GenerateWpfApi>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>System.Windows.Controls.Ribbon</AssemblyName>
     <PackageId>RPF.Ribbon</PackageId>
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>

@@ -72,6 +72,9 @@ public class RibbonGroup : HeaderedItemsControl
     /// <summary>Identifies the tool tip title dependency property.</summary>
     public static readonly DependencyProperty ToolTipTitleProperty = DependencyProperty.Register(nameof(ToolTipTitle), typeof(string), typeof(RibbonGroup));
 
+    /// <summary>The name of the template part that presents the items.</summary>
+    private const string ItemsPresenterTemplatePartName = "ItemsPresenter";
+
     /// <summary>Stores the key that writes the is collapsed dependency property.</summary>
     private static readonly DependencyPropertyKey IsCollapsedPropertyKey =
         DependencyProperty.RegisterReadOnly(nameof(IsCollapsed), typeof(bool), typeof(RibbonGroup), new(default(bool)));
@@ -217,6 +220,9 @@ public class RibbonGroup : HeaderedItemsControl
         get => (string)GetValue(ToolTipTitleProperty);
         set => SetValue(ToolTipTitleProperty, value);
     }
+
+    /// <summary>Gets the items presenter of the template of the group, which the key tips of its controls are aligned with; null without one.</summary>
+    internal ItemsPresenter ItemsPresenter => GetTemplateChild(ItemsPresenterTemplatePartName) as ItemsPresenter;
 
     /// <summary>
     /// Computes the sizes of the group again, later, so that its controls are in the tree by then: the sizes are derived from the
