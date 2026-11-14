@@ -20,9 +20,13 @@ public partial class ShiftThemeDictionary : ResourceDictionary
 
     public SolidColorBrush Accent => (SolidColorBrush)this[AccentKey];
 
+    public SolidColorBrush TypedAccent => (SolidColorBrush)this[typeof(ShiftThemeDictionary)];
+
     public void SetAccent(Color color)
     {
-        this[AccentKey] = new SolidColorBrush(color);
+        var brush = new SolidColorBrush(color);
+        this[AccentKey] = brush;
+        this[typeof(ShiftThemeDictionary)] = brush;
         AccentUpdates++;
     }
 

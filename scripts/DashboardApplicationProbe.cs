@@ -433,14 +433,15 @@ internal static class DashboardApplicationProbe
         var catalog = (OperationsDashboard.Controls.ControlCatalog)catalogWindow.FindName("Catalog");
         var direct = (System.Windows.Controls.Border)catalog.FindName("CatalogDecoratorFrame");
         var styled = (System.Windows.Controls.Border)catalog.FindName("CatalogStyledThemePreview");
+        var typed = (System.Windows.Controls.Border)catalog.FindName("CatalogTypedThemePreview");
         var change = (System.Windows.Controls.Primitives.ButtonBase)catalog.FindName("CatalogThemeButton");
         var label = (System.Windows.Controls.Label)catalog.FindName("CatalogLabel");
         var original = catalog.Theme.Accent;
-        var initial = ReferenceEquals(direct.BorderBrush, original) && ReferenceEquals(styled.BorderBrush, original) && ReferenceEquals(styled.Background, catalog.Theme.Surface);
+        var initial = ReferenceEquals(direct.BorderBrush, original) && ReferenceEquals(styled.BorderBrush, original) && ReferenceEquals(styled.Background, catalog.Theme.Surface) && ReferenceEquals(typed.BorderBrush, catalog.Theme.TypedAccent);
         change.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, change));
-        var updated = !ReferenceEquals(original, catalog.Theme.Accent) && ReferenceEquals(direct.BorderBrush, catalog.Theme.Accent) && ReferenceEquals(styled.BorderBrush, catalog.Theme.Accent);
+        var updated = !ReferenceEquals(original, catalog.Theme.Accent) && ReferenceEquals(direct.BorderBrush, catalog.Theme.Accent) && ReferenceEquals(styled.BorderBrush, catalog.Theme.Accent) && ReferenceEquals(typed.BorderBrush, catalog.Theme.TypedAccent);
         change.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, change));
-        var restored = catalog.Theme.Accent.Color == original.Color && ReferenceEquals(styled.BorderBrush, catalog.Theme.Accent);
+        var restored = catalog.Theme.Accent.Color == original.Color && ReferenceEquals(styled.BorderBrush, catalog.Theme.Accent) && ReferenceEquals(typed.BorderBrush, catalog.Theme.TypedAccent);
         values.Add($"style-resources-open={ReferenceEquals(catalogWindow.Owner, window)}");
         values.Add($"style-resources-contrast={HasLightText(catalogWindow, "Style setter follows the shift accent") && label.Foreground is System.Windows.Media.SolidColorBrush textBrush && textBrush.Color.R > 160 && textBrush.Color.G > 160 && textBrush.Color.B > 160}");
         values.Add($"style-resources-scenario={initial && updated && restored}");
