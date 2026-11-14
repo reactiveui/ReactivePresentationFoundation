@@ -170,7 +170,7 @@ public class Setter : SetterBase, ISupportInitialize
     /// <summary>Resolves deferred property and value strings after XAML initialization.</summary>
     void ISupportInitialize.EndInit() => EndInitialization();
 
-    /// <summary>Rejects an unsupported per-target expression even for object-typed properties.</summary>
+    /// <summary>Rejects a binding as the value of a setter of a template trigger, even for object-typed properties: it would need an expression per target.</summary>
     /// <param name="value">The captured setter value.</param>
     internal static void ValidateExpressionSupport(object? value)
     {
@@ -179,14 +179,19 @@ public class Setter : SetterBase, ISupportInitialize
             return;
         }
 
-        throw new NotSupportedException("Binding values in setters require unsupported per-target style expressions.");
+        throw new NotSupportedException("Binding values in the setters of template triggers require unsupported per-target expressions.");
     }
 
     /// <inheritdoc/>
     internal override void ValidateSeal()
     {
         var property = Property ?? throw new ArgumentException("Must have non-null value for 'Setter.Property'.");
-        ValidateExpressionSupport(Value);
+        if (Value is Data.BindingBase binding)
+        {
+            // Each element the style applies to evaluates the binding for itself, so only its definition is checked here.
+            ConditionBindingObserver.ValidateDefinition(binding);
+            return;
+        }
 
         if (ReferenceEquals(Value, DependencyProperty.UnsetValue) || !property.IsValidValue(Value))
         {

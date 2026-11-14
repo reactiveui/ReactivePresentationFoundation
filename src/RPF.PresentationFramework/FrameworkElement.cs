@@ -1152,6 +1152,7 @@ public partial class FrameworkElement : UIElement
             CollectStyleSetterValues(style);
             ObserveStyle(style, ref failure);
             _triggerEvaluator?.CollectValues(_styleTriggerValues);
+            ResolveStyleBindings();
             PublishSelectedStyle(style, styleIsLocal);
             if (_styleApplication is { } application)
             {

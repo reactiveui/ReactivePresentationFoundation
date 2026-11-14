@@ -284,6 +284,7 @@ public partial class FrameworkContentElement
             style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], values);
         }
 
+        Style.RejectBoundValues(values);
         return values;
     }
 

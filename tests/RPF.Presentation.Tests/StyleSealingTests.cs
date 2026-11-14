@@ -305,34 +305,24 @@ public sealed class StyleSealingTests
         await Assert.That(ReferenceEquals(element.GetValue(property), literal)).IsTrue();
     }
 
-    /// <summary>Object-typed properties must not silently install an unsupported Binding as literal data.</summary>
+    /// <summary>Object-typed properties must never install a Binding as literal data: sealing accepts it and each element gets its value.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task BindingSetterOnObjectPropertyFailsExplicitlyAndRemainsRetryable()
+    public async Task BindingSetterOnObjectPropertyIsEvaluatedForEachElement()
     {
-        var binding = new Binding(nameof(FrameworkElement.Name));
+        var binding = new Binding { RelativeSource = new(RelativeSourceMode.Self), Path = new(FrameworkElement.TagProperty) };
         var property = DependencyProperty.RegisterAttached("ExpressionStyleValue", typeof(object), typeof(StyleSealingTests));
         var setter = new Setter(property, binding);
         var style = new Style(typeof(FrameworkElement));
         style.Setters.Add(setter);
-        Exception? failure = null;
-        try
-        {
-            style.Seal();
-        }
-        catch (NotSupportedException error)
-        {
-            failure = error;
-        }
-
-        var retryable = !style.IsSealed && !setter.IsSealed;
-        var literal = new object();
-        setter.Value = literal;
-        var first = new FrameworkElement { Style = style };
-        var second = new FrameworkElement { Style = style };
-        await Assert.That(failure is not null && retryable).IsTrue();
-        await Assert.That(ReferenceEquals(first.GetValue(property), literal)).IsTrue();
-        await Assert.That(ReferenceEquals(second.GetValue(property), literal)).IsTrue();
+        style.Seal();
+        var firstSource = new object();
+        var secondSource = new object();
+        var first = new FrameworkElement { Tag = firstSource, Style = style };
+        var second = new FrameworkElement { Tag = secondSource, Style = style };
+        await Assert.That(style.IsSealed && setter.IsSealed).IsTrue();
+        await Assert.That(ReferenceEquals(first.GetValue(property), firstSource)).IsTrue();
+        await Assert.That(ReferenceEquals(second.GetValue(property), secondSource)).IsTrue();
     }
 
     /// <summary>Shared-table validation fails after trigger setters and resources have become immutable.</summary>
