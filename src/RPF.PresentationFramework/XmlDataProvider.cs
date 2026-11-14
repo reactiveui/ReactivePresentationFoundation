@@ -100,6 +100,7 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
 
             _namespaceManager = value;
             OnPropertyChanged(new(nameof(XmlNamespaceManager)));
+            RefreshWhenReady();
         }
     }
 
