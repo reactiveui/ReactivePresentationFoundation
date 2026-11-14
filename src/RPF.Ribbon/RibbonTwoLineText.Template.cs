@@ -78,7 +78,7 @@ public partial class RibbonTwoLineText
         names.RegisterName(PathGridName, pathGrid);
 
         var secondLine = CreateLine(owner, SecondLinePart, names);
-        secondLine.Margin = new(0, 0, PathGap, 0);
+        secondLine.SetTemplateValue(MarginProperty, new Thickness(0, 0, PathGap, 0));
         TemplateTree.Bind(secondLine, TextBlock.TextTrimmingProperty, owner, TextTrimmingProperty);
         DockPanel.SetDock(secondLine, Dock.Left);
 

@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/System.Windows.Controls.Ribbon/Microsoft/Windows/Controls/Ribbon/RibbonHelper.cs.
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Windows.Controls;
@@ -162,5 +163,41 @@ internal static class RibbonHelper
         }
 
         return measureInvalid;
+    }
+
+    /// <summary>Finds the popup an element is shown in, and makes it fade in and out unless the system uses high contrast.</summary>
+    /// <param name="element">The element inside the popup.</param>
+    /// <param name="popup">The popup, which is looked for only while it is null.</param>
+    internal static void FindAndHookPopup(DependencyObject element, ref Popup popup)
+    {
+        if (popup is not null || TreeHelper.FindVisualRoot(element) is not { } rootVisual)
+        {
+            return;
+        }
+
+        popup = LogicalTreeHelper.GetParent(rootVisual) as Popup;
+        if (popup is null)
+        {
+            return;
+        }
+
+        popup.Opened += OnPopupOpenedOrClosed;
+        popup.Closed += OnPopupOpenedOrClosed;
+        popup.PopupAnimation = PopupAnimation.None;
+    }
+
+    /// <summary>Gets the transform from the coordinates of a visual's presentation source to the pixels of its device.</summary>
+    /// <param name="targetVisual">The visual.</param>
+    /// <returns>The transform; the identity for a visual that is not presented.</returns>
+    internal static Matrix GetTransformToDevice(Visual targetVisual) =>
+        targetVisual is not null && PresentationSource.FromVisual(targetVisual)?.CompositionTarget is { } target ? target.TransformToDevice : Matrix.Identity;
+
+    /// <summary>Lets an open popup fade, and a closed one or any popup under high contrast appear at once.</summary>
+    /// <param name="sender">The popup.</param>
+    /// <param name="e">The event data.</param>
+    private static void OnPopupOpenedOrClosed(object sender, EventArgs e)
+    {
+        var popup = (Popup)sender;
+        popup.PopupAnimation = SystemParameters.HighContrast || !popup.IsOpen ? PopupAnimation.None : PopupAnimation.Fade;
     }
 }

@@ -20,4 +20,11 @@ public class RibbonToolTipAutomationPeer : ToolTipAutomationPeer
     /// <summary>Gets the class name core.</summary>
     /// <returns>The string.</returns>
     protected override string GetClassNameCore() => "RibbonToolTip";
+
+    /// <inheritdoc/>
+    protected override string GetNameCore()
+    {
+        var name = base.GetNameCore();
+        return string.IsNullOrEmpty(name) ? ((RibbonToolTip)Owner).Title : name;
+    }
 }
