@@ -8,10 +8,7 @@ using System.Windows.Input;
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Represents the currently displayed month or year on a <see cref="Calendar"/>.</summary>
-/// <remarks>
-/// RPF's <see cref="Calendar"/> does not use a template, so this control is not created by it. It supplies the public
-/// surface of the WPF type, and releases mouse capture when the mouse button is released or capture is lost.
-/// </remarks>
+/// <remarks>A calendar owns its named PART_CalendarItem while that template remains applied.</remarks>
 public sealed class CalendarItem : Control
 {
     /// <summary>Stores the resource key of the day title template.</summary>
@@ -19,6 +16,9 @@ public sealed class CalendarItem : Control
 
     /// <summary>Gets the key of the template for the day titles of a month.</summary>
     public static ComponentResourceKey DayTitleTemplateResourceKey => _dayTitleTemplateResourceKey ??= new(typeof(CalendarItem), "DayTitleTemplate");
+
+    /// <summary>Gets or sets the calendar whose applied template contains this item.</summary>
+    internal Calendar? Owner { get; set; }
 
     /// <inheritdoc/>
     [SuppressMessage("Style", "SST1181", Justification = "Preserves the canonical WPF override.")]

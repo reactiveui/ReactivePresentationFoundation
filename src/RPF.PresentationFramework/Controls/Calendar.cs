@@ -3,10 +3,13 @@
 // See the LICENSE file in the project root for full license information.
 using System.Globalization;
 using System.Windows.Automation.Peers;
+using System.Windows.Controls.Primitives;
 
 namespace System.Windows.Controls;
 
 /// <summary>Provides a calendar with selectable dates and blackout ranges.</summary>
+[TemplatePart(Name = "PART_Root", Type = typeof(Panel))]
+[TemplatePart(Name = "PART_CalendarItem", Type = typeof(CalendarItem))]
 [SuppressMessage("Usage", "SST2016", Justification = "DateTime is required by the canonical WPF calendar contract.")]
 [SuppressMessage("Usage", "SST2017", Justification = "Calendar arithmetic returns DateTime values required by the canonical selection collection.")]
 public partial class Calendar
@@ -20,6 +23,9 @@ public partial class Calendar
 
     /// <summary>Provides the updatingSelection operation or state.</summary>
     private bool _updatingSelection;
+
+    /// <summary>Stores the item owned by the currently applied template.</summary>
+    private CalendarItem? _monthControl;
 
     /// <summary>Initializes a new instance of the <see cref="Calendar"/> class.</summary>
     [SuppressMessage("Usage", "SST2403", Justification = "Owned collections store this reference without observing owner state during construction.")]
@@ -48,8 +54,22 @@ public partial class Calendar
     public SelectedDatesCollection SelectedDates { get; }
 
     /// <inheritdoc/>
-    [SuppressMessage("Style", "SST1181", Justification = "Preserves the canonical Calendar override.")]
-    public override void OnApplyTemplate() => base.OnApplyTemplate();
+    public override void OnApplyTemplate()
+    {
+        if (_monthControl is not null)
+        {
+            _monthControl.Owner = null;
+        }
+
+        base.OnApplyTemplate();
+        _monthControl = GetTemplateChild("PART_CalendarItem") as CalendarItem;
+        if (_monthControl is null)
+        {
+            return;
+        }
+
+        _monthControl.Owner = this;
+    }
 
     /// <inheritdoc/>
     public override string ToString() => SelectedDate?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
