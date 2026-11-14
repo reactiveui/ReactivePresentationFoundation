@@ -12,6 +12,7 @@ internal static class DashboardApplicationProbe
     internal static void Initialize()
     {
         if (Environment.GetEnvironmentVariable("RPF_SMOKE_REPORT") is null) return;
+        Mark("probe initialized");
         _timer = new(System.Windows.Threading.DispatcherPriority.Normal) { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += Observe;
         _timer.Start();
@@ -20,6 +21,7 @@ internal static class DashboardApplicationProbe
     private static void Observe(object? sender, EventArgs args)
     {
         if (System.Windows.Application.Current.MainWindow is not MainWindow window || !window.IsLoaded) return;
+        Mark("main window loaded");
         _timer?.Stop();
         window.Closed += StopObserving;
         // Loaded and elapsed time do not guarantee the worker's telemetry has reached the UI queue.
@@ -36,6 +38,7 @@ internal static class DashboardApplicationProbe
 
     private static void Ready(MainWindow window)
     {
+        Mark("telemetry ready");
         if (Environment.GetEnvironmentVariable("RPF_SMOKE_REQUIRE_POINTER") != "1")
         {
             _ = window.Dispatcher.BeginInvoke((Action)(() => { _ = RunAsync(window); }));
@@ -63,6 +66,8 @@ internal static class DashboardApplicationProbe
         _activationButton = null;
         _activationHandler = null;
     }
+
+    internal static void Mark(string stage) => Console.Error.WriteLine($"[{DateTime.UtcNow:O}] dashboard probe: {stage}");
 
     private static IEnumerable<System.Windows.DependencyObject> Descendants(System.Windows.DependencyObject element)
     {
@@ -239,6 +244,7 @@ internal static class DashboardApplicationProbe
             }
 
             var model = window.ViewModel;
+            Mark("aggregate: live views");
             var values = new List<string>
             {
                 $"live-updates={model.LastSequence > 0}",
@@ -264,6 +270,7 @@ internal static class DashboardApplicationProbe
             window.OpenLiveViews();
             foreach (var liveView in window.LiveViews.ToArray()) liveView.Close();
             var layoutLauncher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Layout lab"));
+            Mark("aggregate: layout and runtime XAML");
             layoutLauncher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, layoutLauncher));
             var auxiliaryView = window.LiveViews.Single();
             window.OpenLiveViews();
@@ -282,7 +289,9 @@ internal static class DashboardApplicationProbe
             values.Add($"runtime-xaml-event={runtimeStatus.Text.Contains("Activations: 1", StringComparison.Ordinal)}");
             runtimeWindow.Close();
             values.Add($"runtime-xaml-close={!window.LiveViews.Contains(runtimeWindow)}");
+            Mark("aggregate: collection views");
             await RunCollectionViewsAsync(window, values);
+            Mark("aggregate: telemetry and catalog");
             var streamStatus = Descendants(window).OfType<OperationsDashboard.Controls.StreamStatus>().Single();
             var heartbeatButton = (System.Windows.Controls.Primitives.ButtonBase)streamStatus.FindName("HeartbeatButton");
             var heartbeatMarker = (System.Windows.UIElement)streamStatus.FindName("HeartbeatIndicator");
@@ -363,6 +372,7 @@ internal static class DashboardApplicationProbe
             var separator = catalog.FindName("CatalogSeparator") as System.Windows.Controls.Separator ?? throw new InvalidOperationException("Catalog separator is missing.");
             values.Add($"catalog-separator={separator.Visibility == System.Windows.Visibility.Visible}");
             catalogWindow.Close();
+            Mark("aggregate: rich text");
             DashboardRichTextProbe.Run(window, values);
             foreach (var view in window.LiveViews.Prepend(window)) view.UpdateLayout();
             values.Add($"layout={window.LiveViews.All(view => view.ActualWidth > 0 && view.ActualHeight > 0)}");
@@ -371,6 +381,7 @@ internal static class DashboardApplicationProbe
             values.Add($"heartbeat-owner-cleanup={Equals(heartbeatButton.Content, "Preview heartbeat")}");
             window.OpenLiveViews();
             values.Add($"live-views-after-dispose={window.LiveViews.Count == 0}");
+            Mark("aggregate: writing receipt");
             System.IO.File.WriteAllLines(path, values);
         }
         catch (Exception error)
@@ -445,13 +456,22 @@ internal static class DashboardApplicationProbe
 
         var selection = Matches("SystemColors.HighlightTextBrush on SystemColors.HighlightBrush", System.Windows.SystemColors.HighlightColor, System.Windows.SystemColors.HighlightTextColor);
         var control = Matches("SystemColors.ControlTextBrush on SystemColors.ControlBrush", System.Windows.SystemColors.ControlColor, System.Windows.SystemColors.ControlTextColor);
+        bool MatchesBorder(string text, System.Windows.Media.Color expected)
+        {
+            var border = Descendants(contrast).OfType<System.Windows.Controls.Border>().Single(item => item.Child is System.Windows.Controls.TextBlock child && child.Text == text);
+            return border.BorderBrush is System.Windows.Media.SolidColorBrush brush && brush.Color == expected;
+        }
+
+        var borders = MatchesBorder("Active window border", System.Windows.SystemColors.ActiveBorderColor) &&
+            MatchesBorder("Inactive window border", System.Windows.SystemColors.InactiveBorderColor);
         var refresh = Descendants(contrast).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Refresh contrast status"));
         refresh.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, refresh));
         var state = Descendants(contrast).OfType<System.Windows.Controls.TextBlock>().Any(item => item.Text == $"SystemParameters.HighContrast: {System.Windows.SystemParameters.HighContrast}");
         values.Add($"system-contrast-open={ReferenceEquals(contrast.Owner, window)}");
         values.Add($"system-contrast-contrast={colors}");
         values.Add($"system-contrast-palette={selection && control}");
-        values.Add($"system-contrast-scenario={state && colors && selection && control}");
+        values.Add($"system-contrast-borders={borders}");
+        values.Add($"system-contrast-scenario={state && colors && selection && control && borders}");
         contrast.Close();
         values.Add($"system-contrast-close={!window.LiveViews.Contains(contrast)}");
     }

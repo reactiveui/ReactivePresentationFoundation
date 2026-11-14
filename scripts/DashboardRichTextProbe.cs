@@ -5,15 +5,20 @@ internal static class DashboardRichTextProbe
 {
     internal static void Run(MainWindow owner, List<string> values)
     {
+        DashboardApplicationProbe.Mark("rich text: open");
         var window = new RichTextWindow { Owner = owner };
+        DashboardApplicationProbe.Mark("rich text: constructed");
         window.Show();
+        DashboardApplicationProbe.Mark("rich text: shown");
         window.UpdateLayout();
+        DashboardApplicationProbe.Mark("rich text: initial layout");
         var editor = window.ReportEditor;
         editor.ScrollToVerticalOffset(60);
         editor.UpdateLayout();
         values.Add($"rich-scroll-overflow={editor.VerticalOffset > 0}");
         editor.ScrollToVerticalOffset(0);
         editor.UpdateLayout();
+        DashboardApplicationProbe.Mark("rich text: scrolling checked");
         var ribbonLabels = Descendants(window.Ribbon).OfType<System.Windows.Controls.TextBlock>().ToArray();
         values.Add($"rich-ribbon-contrast={ribbonLabels.Length > 0 && ribbonLabels.All(label => label.Foreground is System.Windows.Media.SolidColorBrush brush && brush.Color == System.Windows.Media.Colors.Black)}");
         var ribbonControls = Descendants(window.Ribbon).OfType<System.Windows.Controls.Control>()
@@ -34,6 +39,7 @@ internal static class DashboardRichTextProbe
         values.Add($"rich-inspect-contrast={HasBlackForeground(inspect)}");
         values.Add($"rich-status-contrast={HasBlackForeground(status)}");
         values.Add($"rich-layout={editor.ActualWidth > 600 && editor.ActualHeight > 200}");
+        DashboardApplicationProbe.Mark("rich text: contrast checked");
         var inlines = editor.Document.Blocks.OfType<System.Windows.Documents.Paragraph>()
             .SelectMany(paragraph => Flatten(paragraph.Inlines)).ToArray();
         values.Add($"rich-image={inlines.OfType<System.Windows.Documents.InlineUIContainer>().Any(inline => inline.Child is System.Windows.Controls.Image)}");
@@ -49,6 +55,7 @@ internal static class DashboardRichTextProbe
         values.Add($"rich-hyperlink-decoration={links.Length > 0 && links.All(link => link.GetValue(System.Windows.Documents.Inline.TextDecorationsProperty) is System.Windows.TextDecorationCollection decorations && decorations.Any(decoration => decoration.Location == System.Windows.TextDecorationLocation.Underline))}");
 
         var report = new System.Windows.Documents.TextRange(editor.Document.ContentStart, editor.Document.ContentEnd);
+        DashboardApplicationProbe.Mark("rich text: report streams");
         foreach (var format in new[] { System.Windows.DataFormats.Rtf, System.Windows.DataFormats.XamlPackage })
         {
             using var stream = new System.IO.MemoryStream();
@@ -65,6 +72,7 @@ internal static class DashboardRichTextProbe
             values.Add($"rich-report-bold-{format}={restoredInlines.OfType<System.Windows.Documents.Run>().Any(run => run.Text.Contains("OPERATIONS FIELD REPORT", StringComparison.Ordinal) && run.FontWeight == System.Windows.FontWeights.Bold)}");
         }
 
+        DashboardApplicationProbe.Mark("rich text: report clipboard");
         editor.SelectAll();
         System.Windows.Clipboard.Clear();
         Click(window.Ribbon, "Copy");
@@ -75,6 +83,7 @@ internal static class DashboardRichTextProbe
         values.Add($"rich-report-clipboard-image={copiedInlines.OfType<System.Windows.Documents.InlineUIContainer>().Any(inline => inline.Child is System.Windows.Controls.Image)}");
         values.Add($"rich-report-clipboard-link={copiedInlines.OfType<System.Windows.Documents.Hyperlink>().Any(link => link.NavigateUri?.AbsoluteUri == "https://example.com/operations")}");
 
+        DashboardApplicationProbe.Mark("rich text: editing");
         editor.Document = new System.Windows.Documents.FlowDocument(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("Ribbon selection")));
         editor.SelectAll();
         Click(window.Ribbon, "Bold");
@@ -91,6 +100,7 @@ internal static class DashboardRichTextProbe
         values.Add($"rich-future-input={new System.Windows.Documents.TextRange(editor.Document.ContentStart, editor.Document.ContentEnd).Text.Contains("Future input", StringComparison.Ordinal)}");
 
         var range = new System.Windows.Documents.TextRange(editor.Document.ContentStart, editor.Document.ContentEnd);
+        DashboardApplicationProbe.Mark("rich text: edited streams");
         foreach (var format in new[] { System.Windows.DataFormats.Text, System.Windows.DataFormats.Rtf, System.Windows.DataFormats.Xaml, System.Windows.DataFormats.XamlPackage })
         {
             using var stream = new System.IO.MemoryStream();
@@ -102,6 +112,7 @@ internal static class DashboardRichTextProbe
             values.Add($"rich-stream-{format}={destination.Text.Contains("Future input", StringComparison.Ordinal)}");
         }
 
+        DashboardApplicationProbe.Mark("rich text: edited clipboard");
         editor.SelectAll();
         System.Windows.Clipboard.Clear();
         Click(window.Ribbon, "Copy");
@@ -109,6 +120,7 @@ internal static class DashboardRichTextProbe
         Click(window.Ribbon, "Paste");
         values.Add($"rich-clipboard={new System.Windows.Documents.TextRange(editor.Document.ContentStart, editor.Document.ContentEnd).Text.Contains("Future input", StringComparison.Ordinal)}");
         window.Close();
+        DashboardApplicationProbe.Mark("rich text: closed");
     }
 
     private static bool HasBlackForeground(System.Windows.FrameworkElement? element)

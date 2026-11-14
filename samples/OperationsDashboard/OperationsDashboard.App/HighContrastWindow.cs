@@ -13,7 +13,7 @@ public sealed class HighContrastWindow : Window
     {
         Title = "Nexus Operations · high contrast";
         Width = 620;
-        Height = 600;
+        Height = 760;
         SetResourceReference(BackgroundProperty, SystemColors.WindowBrushKey);
         SetResourceReference(ForegroundProperty, SystemColors.WindowTextBrushKey);
 
@@ -58,6 +58,8 @@ public sealed class HighContrastWindow : Window
             "SystemColors.ControlTextBrush on SystemColors.ControlBrush",
             SystemColors.ControlBrushKey,
             SystemColors.ControlTextBrushKey));
+        panel.Children.Add(CreateBorderPreview("Active window border", SystemColors.ActiveBorderBrushKey));
+        panel.Children.Add(CreateBorderPreview("Inactive window border", SystemColors.InactiveBorderBrushKey));
 
         var refresh = new Button
         {
@@ -126,6 +128,14 @@ public sealed class HighContrastWindow : Window
         var border = new Border { Child = text, Padding = new Thickness(20), BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 0, 16) };
         border.SetResourceReference(Border.BackgroundProperty, background);
         border.SetResourceReference(Border.BorderBrushProperty, foreground);
+        return border;
+    }
+
+    private static Border CreateBorderPreview(string caption, ResourceKey borderBrush)
+    {
+        var border = CreatePreview(caption, SystemColors.WindowBrushKey, SystemColors.WindowTextBrushKey);
+        border.BorderThickness = new Thickness(4);
+        border.SetResourceReference(Border.BorderBrushProperty, borderBrush);
         return border;
     }
 }

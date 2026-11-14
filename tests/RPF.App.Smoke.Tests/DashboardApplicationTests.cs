@@ -168,7 +168,23 @@ public sealed class DashboardApplicationTests
         await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         var contents = await File.ReadAllTextAsync(report, cancellationToken);
+        await VerifyProbeDiagnostics(phase, diagnostics);
         await VerifyPhase(phase, contents, diagnostics);
+    }
+
+    /// <summary>Checks the aggregate probe emits its progress markers.</summary>
+    /// <param name="phase">The optional focused phase.</param>
+    /// <param name="diagnostics">The captured application output.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    private static async Task VerifyProbeDiagnostics(string? phase, string diagnostics)
+    {
+        if (phase is not null)
+        {
+            return;
+        }
+
+        await Assert.That(diagnostics).Contains("dashboard probe: rich text: shown");
+        await Assert.That(diagnostics).Contains("dashboard probe: aggregate: writing receipt");
     }
 
     /// <summary>Checks the receipt for the selected probe phase.</summary>
