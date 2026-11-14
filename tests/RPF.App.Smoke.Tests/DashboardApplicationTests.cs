@@ -97,6 +97,13 @@ public sealed class DashboardApplicationTests
     public Task PublishedDashboardExercisesAssetHierarchy(CancellationToken cancellationToken) =>
         RunDashboard("asset-hierarchy", cancellationToken);
 
+    /// <summary>Checks that fleet rows remain reachable in a short window.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardScrollsFleet(CancellationToken cancellationToken) =>
+        RunDashboard("fleet-scroll", cancellationToken);
+
     /// <summary>Checks the read-only system contrast and color resources workspace.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -200,7 +207,7 @@ public sealed class DashboardApplicationTests
         }
         else
         {
-            foreach (var aspect in new[] { "open", "contrast", "scenario", "close" })
+            foreach (var aspect in RequiredAspects(phase))
             {
                 await Assert.That(contents).Contains($"{phase}-{aspect}=True").Because(diagnostics);
             }
@@ -236,6 +243,13 @@ public sealed class DashboardApplicationTests
             }
         }
     }
+
+    /// <summary>Gets the receipt checks required by a focused probe.</summary>
+    /// <param name="phase">The selected probe phase.</param>
+    /// <returns>The receipt aspects checked for that phase.</returns>
+    private static string[] RequiredAspects(string phase) => phase == "fleet-scroll"
+        ? ["open", "viewport", "scenario", "close"]
+        : ["open", "contrast", "scenario", "close"];
 
     /// <summary>Checks the shared native and portable application capabilities.</summary>
     /// <param name="contents">The application report.</param>

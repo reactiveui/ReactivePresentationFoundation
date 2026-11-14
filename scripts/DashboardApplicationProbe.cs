@@ -234,6 +234,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "fleet-scroll")
+            {
+                var fleetValues = new List<string>();
+                RunFleetScroll(window, fleetValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, fleetValues);
+                return;
+            }
+
             if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "system-contrast")
             {
                 var contrastValues = new List<string>();
@@ -434,6 +443,22 @@ internal static class DashboardApplicationProbe
         values.Add($"collection-view-currency-actions={moved && guarded && returned}");
         collectionWindow.Close();
         values.Add($"collection-view-close={!window.LiveViews.Contains(collectionWindow)}");
+    }
+
+    private static void RunFleetScroll(MainWindow window, List<string> values)
+    {
+        var fleet = window.LiveViews.OfType<FleetWindow>().Single();
+        fleet.Height = 600;
+        fleet.UpdateLayout();
+        var scroll = (System.Windows.Controls.ScrollViewer)fleet.FindName("FleetScroll");
+        values.Add($"fleet-scroll-open={ReferenceEquals(fleet.Owner, window)}");
+        scroll.ScrollToEnd();
+        fleet.UpdateLayout();
+        Mark($"fleet scroll: extent={scroll.ExtentHeight}, viewport={scroll.ViewportHeight}, offset={scroll.VerticalOffset}");
+        values.Add($"fleet-scroll-viewport={scroll.ViewportHeight > 0 && scroll.ExtentHeight > scroll.ViewportHeight}");
+        values.Add($"fleet-scroll-scenario={scroll.VerticalOffset > 0 && Math.Abs(scroll.ScrollableHeight - scroll.VerticalOffset) < 1}");
+        fleet.Close();
+        values.Add($"fleet-scroll-close={!window.LiveViews.Contains(fleet)}");
     }
 
     private static void RunSystemContrast(MainWindow window, List<string> values)
