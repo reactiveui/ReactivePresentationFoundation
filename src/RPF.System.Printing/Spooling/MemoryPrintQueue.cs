@@ -30,6 +30,12 @@ internal sealed class MemoryPrintQueue : IPrintSpoolerQueue
     /// <inheritdoc/>
     public bool IsXpsDevice => true;
 
+    /// <summary>Does nothing: the handle remembers nothing.</summary>
+    public void Refresh()
+    {
+        // Every read asks the spooler.
+    }
+
     /// <inheritdoc/>
     public object? GetValue(string name) => _state.GetValue(name);
 

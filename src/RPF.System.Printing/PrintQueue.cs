@@ -954,6 +954,11 @@ public partial class PrintQueue : PrintSystemObject
     /// <exception cref="Win32Exception">The print system refused.</exception>
     private void Populate(bool force)
     {
+        if (force)
+        {
+            Queue.Refresh();
+        }
+
         foreach (var name in _refreshFilter)
         {
             if (force || PropertiesCollection.GetProperty(name)?.IsInitialized == false)

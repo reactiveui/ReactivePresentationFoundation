@@ -587,6 +587,7 @@ public partial class PrintSystemJobInfo : PrintSystemObject
     private void Populate()
     {
         var queue = _hostingPrintQueue.Queue;
+        queue.Refresh();
         foreach (var name in SpoolerNames)
         {
             var property = PropertiesCollection.GetProperty(name);
