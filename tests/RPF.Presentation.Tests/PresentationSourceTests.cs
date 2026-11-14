@@ -37,6 +37,45 @@ public sealed class PresentationSourceTests
         await Assert.That(PresentationSource.FromDependencyObject(new())).IsNull();
     }
 
+    /// <summary>Sources on independent dispatcher threads can be registered and enumerated concurrently.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ConcurrentSourceRegistrationAndLookupIsSafe()
+    {
+        const int workerCount = 8;
+        const int iterations = 500;
+        var workers = new Task<bool>[workerCount];
+        for (var worker = 0; worker < workers.Length; worker++)
+        {
+            workers[worker] = Task.Run(static () =>
+            {
+                for (var iteration = 0; iteration < iterations; iteration++)
+                {
+                    var source = new TestPresentationSource();
+                    var root = new Border();
+                    source.RootVisual = root;
+                    source.Register();
+                    try
+                    {
+                        if (!ReferenceEquals(PresentationSource.FromVisual(root), source) || !IsCurrent(source))
+                        {
+                            return false;
+                        }
+                    }
+                    finally
+                    {
+                        source.Unregister();
+                    }
+                }
+
+                return true;
+            });
+        }
+
+        var results = await Task.WhenAll(workers);
+        await Assert.That(Array.TrueForAll(results, static result => result)).IsTrue();
+    }
+
     /// <summary>Null visuals and handlers are rejected by the public helpers.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

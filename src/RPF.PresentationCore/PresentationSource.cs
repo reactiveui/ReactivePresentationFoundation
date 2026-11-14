@@ -19,6 +19,9 @@ public abstract class PresentationSource : Threading.DispatcherObject
     /// <summary>Stores every registered presentation source weakly, so an unreferenced source is not kept alive.</summary>
     private static readonly List<WeakReference<PresentationSource>> Sources = [];
 
+    /// <summary>Protects the process-wide source registry across dispatcher threads.</summary>
+    private static readonly Lock SourcesLock = new();
+
     /// <summary>Stores the root visual presented by this source.</summary>
     private Visual? _rootVisual;
 
@@ -77,11 +80,14 @@ public abstract class PresentationSource : Threading.DispatcherObject
             root = parent;
         }
 
-        foreach (var entry in Sources)
+        lock (SourcesLock)
         {
-            if (entry.TryGetTarget(out var source) && ReferenceEquals(source._rootVisual, root))
+            foreach (var entry in Sources)
             {
-                return source;
+                if (entry.TryGetTarget(out var source) && ReferenceEquals(source._rootVisual, root))
+                {
+                    return source;
+                }
             }
         }
 
@@ -128,20 +134,26 @@ public abstract class PresentationSource : Threading.DispatcherObject
     protected void AddSource()
     {
         VerifyAccess();
-        if (IsRegistered())
+        lock (SourcesLock)
         {
-            return;
-        }
+            if (IsRegistered())
+            {
+                return;
+            }
 
-        Sources.Add(new(this));
+            Sources.Add(new(this));
+        }
     }
 
     /// <summary>Unregisters this source and marks it disposed.</summary>
     protected void RemoveSource()
     {
         VerifyAccess();
-        _ = Sources.RemoveAll(entry => !entry.TryGetTarget(out var source) || ReferenceEquals(source, this));
-        IsDisposed = true;
+        lock (SourcesLock)
+        {
+            _ = Sources.RemoveAll(entry => !entry.TryGetTarget(out var source) || ReferenceEquals(source, this));
+            IsDisposed = true;
+        }
     }
 
     /// <summary>Releases the content-rendered subscribers.</summary>
@@ -160,16 +172,19 @@ public abstract class PresentationSource : Threading.DispatcherObject
     /// <returns>The live presentation sources.</returns>
     private static PresentationSource[] LiveSources()
     {
-        var live = new List<PresentationSource>(Sources.Count);
-        foreach (var entry in Sources)
+        lock (SourcesLock)
         {
-            if (entry.TryGetTarget(out var source))
+            var live = new List<PresentationSource>(Sources.Count);
+            foreach (var entry in Sources)
             {
-                live.Add(source);
+                if (entry.TryGetTarget(out var source))
+                {
+                    live.Add(source);
+                }
             }
-        }
 
-        return live.ToArray();
+            return live.ToArray();
+        }
     }
 
     /// <summary>Reports whether this source is already in the registration list.</summary>
