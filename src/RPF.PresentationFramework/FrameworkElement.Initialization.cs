@@ -112,10 +112,10 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
         }
     }
 
-    /// <summary>Completes retained initialization before the existing cached and collapsed layout paths.</summary>
+    /// <summary>Retries retained initialization only after this element has crossed an initialization boundary.</summary>
     internal override void OnLayoutStarting()
     {
-        if (_isInitialized && IsMeasureValid)
+        if (!_isInitialized || IsMeasureValid)
         {
             return;
         }

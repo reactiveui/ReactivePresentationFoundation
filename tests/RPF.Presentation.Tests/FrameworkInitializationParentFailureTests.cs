@@ -82,7 +82,7 @@ public sealed class FrameworkInitializationParentFailureTests
         var child = new FailingChild();
         owner.Attach(child);
         owner.Measure(new(Extent, Extent));
-        var initiallyValid = owner.IsInitialized && child.IsInitialized && owner.IsMeasureValid;
+        var initiallyValid = !owner.IsInitialized && child.IsInitialized && owner.IsMeasureValid;
         var original = new InvalidOperationException("original child detachment callback");
         child.DetachmentFailure = original;
         owner.ChildrenFailure = new InvalidOperationException("later owner detachment callback");
@@ -156,7 +156,7 @@ public sealed class FrameworkInitializationParentFailureTests
         int OwnerNotifications);
 
     /// <summary>Stores actual detachment and first-failure observations.</summary>
-    /// <param name="InitiallyValid">Whether the attached root/child began initialized with cached layout.</param>
+    /// <param name="InitiallyValid">Whether the initialized child had a detached, uninitialized owner with cached layout.</param>
     /// <param name="OriginalFailure">Whether the exact first child failure propagated.</param>
     /// <param name="Coherent">Whether both sides of the retained relationship were removed.</param>
     /// <param name="Dirty">Whether owner invalidation completed.</param>

@@ -48,8 +48,8 @@ public sealed partial class LayoutEntrypointTests
         await Assert.That(element.ArrangeCount).IsEqualTo(1);
         await Assert.That(element.DesiredSize).IsEqualTo(collapsed ? default : Desired);
         await Assert.That(log[0]).IsEqualTo(ResourceStep);
-        await Assert.That(log[1]).IsEqualTo(InitializedStep);
-        await Assert.That(log[TwoCalls]).IsEqualTo(MeasureStep);
+        await Assert.That(log[1]).IsEqualTo(MeasureStep);
+        await Assert.That(element.IsInitialized).IsFalse();
         await Assert.That(callbacksOnOwner).IsTrue();
     }
 
@@ -151,16 +151,19 @@ public sealed partial class LayoutEntrypointTests
         await Assert.That(element.IsArrangeValid).IsTrue();
     }
 
-    /// <summary>Initialization reentry keeps the resource-before-initialization order and measures once.</summary>
+    /// <summary>Explicit initialization reentry measures once and preserves resource ordering.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task InitializationReentryPreservesSingleMeasure()
     {
         var (element, resources, log) = CreateProbe();
         element.Initialized += (_, _) => element.Measure(Available);
+        element.BeginInit();
+        element.EndInit();
         Layout(element);
-        await Assert.That(log[0]).IsEqualTo(ResourceStep);
-        await Assert.That(log[1]).IsEqualTo(InitializedStep);
+        await Assert.That(log[0]).IsEqualTo(InitializedStep);
+        await Assert.That(log[1]).IsEqualTo(ResourceStep);
+        await Assert.That(element.IsInitialized).IsTrue();
         await Assert.That(resources.Calls).IsEqualTo(1);
         await Assert.That(element.MeasureCount).IsEqualTo(1);
         await Assert.That(element.ArrangeCount).IsEqualTo(1);
@@ -178,7 +181,8 @@ public sealed partial class LayoutEntrypointTests
         await Assert.That(resources.Calls).IsEqualTo(1);
         await Assert.That(element.MeasureCount).IsEqualTo(TwoCalls);
         await Assert.That(element.ArrangeCount).IsEqualTo(1);
-        await Assert.That(string.Join(",", log)).IsEqualTo("resource,initialized,measure,measure,arrange");
+        await Assert.That(string.Join(",", log)).IsEqualTo("resource,measure,measure,arrange");
+        await Assert.That(element.IsInitialized).IsFalse();
         await Assert.That(element.DesiredSize).IsEqualTo(Desired);
         await Assert.That(element.IsMeasureValid).IsTrue();
         await Assert.That(element.IsArrangeValid).IsTrue();

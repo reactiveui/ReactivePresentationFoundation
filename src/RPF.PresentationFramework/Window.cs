@@ -522,6 +522,7 @@ public partial class Window : ContentControl
     /// <returns>Whether the acquired host may continue showing.</returns>
     private bool PrepareShowPresentationSource()
     {
+        InitializeSubtree(this);
         LayoutClientSurface();
         UpdateLayout();
         if (_closed && !Dispatcher.HasShutdownStarted)
