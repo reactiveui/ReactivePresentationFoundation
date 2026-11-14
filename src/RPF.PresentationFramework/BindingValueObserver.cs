@@ -371,11 +371,12 @@ internal sealed partial class BindingValueObserver : IDisposable
         _valueType = typeof(object);
         if (current is null)
         {
+            SetXmlDocument(null);
             ResolveNullRoot(relativeRevision);
             return;
         }
 
-        var value = ResolvePath(current, relativeRevision);
+        var value = ResolvePath(ResolveXmlQuery(current), relativeRevision);
         if (!IsCurrentRelativeSource(relativeRevision))
         {
             return;
@@ -461,6 +462,7 @@ internal sealed partial class BindingValueObserver : IDisposable
 
         _contentParentContext?.Dispose();
         _contentParentContext = null;
+        SetXmlDocument(null);
 
         _owner = null;
         _leaf = null;
