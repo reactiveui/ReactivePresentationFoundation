@@ -2,11 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Printing;
-using System.Printing.Spooling;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using RPF.Presentation;
 
 namespace RPF.Printing.Tests;
 
@@ -23,23 +20,8 @@ public sealed class PrintDialogWindowTests
     /// <summary>The name of the second printer.</summary>
     private const string Lab = "Lab";
 
-    /// <summary>The name of the list of printers.</summary>
-    private const string PrinterList = "PrinterList";
-
-    /// <summary>The name of the field of the copies.</summary>
-    private const string CopyCount = "CopyCount";
-
-    /// <summary>The name of the field of the page range.</summary>
-    private const string PageRangeText = "PageRangeText";
-
     /// <summary>The name of the text that says why the choices are not taken.</summary>
     private const string ErrorText = "ErrorText";
-
-    /// <summary>The name of the button that prints.</summary>
-    private const string PrintButton = "PrintButton";
-
-    /// <summary>The name of the button that gives the dialog up.</summary>
-    private const string CancelButton = "CancelButton";
 
     /// <summary>The highest page of the test document.</summary>
     private const uint LastPage = 20;
@@ -90,7 +72,7 @@ public sealed class PrintDialogWindowTests
             var dialog = new PrintDialog { UserPageRangeEnabled = true, MaxPage = LastPage };
             var (failure, result) = Show(dialog, [Office, Lab], window =>
             {
-                var list = Find<ComboBox>(window, PrinterList);
+                var list = PrintDialogDriver.Find<ComboBox>(window, PrintDialogDriver.PrinterList);
                 foreach (var item in list.Items)
                 {
                     printers.Add((string)item);
@@ -98,11 +80,11 @@ public sealed class PrintDialogWindowTests
 
                 firstPrinter = list.SelectedItem as string;
                 list.SelectedItem = Lab;
-                status = Find<TextBlock>(window, "PrinterStatus").Text;
-                Find<TextBox>(window, CopyCount).Text = "3";
-                Find<CheckBox>(window, "Collate").IsChecked = true;
-                Find<TextBox>(window, PageRangeText).Text = " 2 - 5 ";
-                Click(window, PrintButton);
+                status = PrintDialogDriver.Find<TextBlock>(window, "PrinterStatus").Text;
+                PrintDialogDriver.Find<TextBox>(window, PrintDialogDriver.CopyCount).Text = "3";
+                PrintDialogDriver.Find<CheckBox>(window, "Collate").IsChecked = true;
+                PrintDialogDriver.Find<TextBox>(window, PrintDialogDriver.PageRangeText).Text = " 2 - 5 ";
+                PrintDialogDriver.Click(window, PrintDialogDriver.PrintButton);
             });
             var ticket = dialog.PrintTicket;
             return (failure, result, printers, firstPrinter, status, dialog.PrintQueue?.FullName, ticket.CopyCount, ticket.Collation, dialog.PageRangeSelection, dialog.PageRange);
@@ -138,20 +120,20 @@ public sealed class PrintDialogWindowTests
             var canceled = new PrintDialog { PrintTicket = new() };
             var (firstFailure, first) = Show(canceled, [Office], static window =>
             {
-                Find<TextBox>(window, CopyCount).Text = "3";
-                Click(window, CancelButton);
+                PrintDialogDriver.Find<TextBox>(window, PrintDialogDriver.CopyCount).Text = "3";
+                PrintDialogDriver.Click(window, PrintDialogDriver.CancelButton);
             });
             var applied = new PrintDialog { CurrentPageEnabled = true };
             var (secondFailure, second) = Show(applied, [Office], window =>
             {
-                enabled.Add(Find<RadioButton>(window, "SelectedPages").IsEnabled);
-                enabled.Add(Find<RadioButton>(window, "CurrentPage").IsEnabled);
-                enabled.Add(Find<TextBox>(window, PageRangeText).IsEnabled);
-                Find<TextBox>(window, CopyCount).Text = "3";
-                Find<RadioButton>(window, "CurrentPage").IsChecked = true;
-                Click(window, "ApplyButton");
-                Find<TextBox>(window, CopyCount).Text = "7";
-                Click(window, CancelButton);
+                enabled.Add(PrintDialogDriver.Find<RadioButton>(window, "SelectedPages").IsEnabled);
+                enabled.Add(PrintDialogDriver.Find<RadioButton>(window, "CurrentPage").IsEnabled);
+                enabled.Add(PrintDialogDriver.Find<TextBox>(window, PrintDialogDriver.PageRangeText).IsEnabled);
+                PrintDialogDriver.Find<TextBox>(window, PrintDialogDriver.CopyCount).Text = "3";
+                PrintDialogDriver.Find<RadioButton>(window, "CurrentPage").IsChecked = true;
+                PrintDialogDriver.Click(window, "ApplyButton");
+                PrintDialogDriver.Find<TextBox>(window, PrintDialogDriver.CopyCount).Text = "7";
+                PrintDialogDriver.Click(window, PrintDialogDriver.CancelButton);
             });
             return (
                 firstFailure ?? secondFailure,
@@ -194,27 +176,27 @@ public sealed class PrintDialogWindowTests
             };
             var (failure, result) = Show(dialog, [Office], window =>
             {
-                var copies = Find<TextBox>(window, CopyCount);
-                var range = Find<TextBox>(window, PageRangeText);
-                var error = Find<TextBlock>(window, ErrorText);
+                var copies = PrintDialogDriver.Find<TextBox>(window, PrintDialogDriver.CopyCount);
+                var range = PrintDialogDriver.Find<TextBox>(window, PrintDialogDriver.PageRangeText);
+                var error = PrintDialogDriver.Find<TextBlock>(window, ErrorText);
                 startsWith = range.Text;
                 foreach (var (copyText, rangeText) in (ReadOnlySpan<(string, string)>)[("0", "2"), ("1", "30-40"), ("1", "5-2")])
                 {
                     copies.Text = copyText;
                     range.Text = rangeText;
-                    Click(window, PrintButton);
+                    PrintDialogDriver.Click(window, PrintDialogDriver.PrintButton);
                     errors.Add(error.Text);
                 }
 
                 range.Text = "5";
-                Click(window, PrintButton);
+                PrintDialogDriver.Click(window, PrintDialogDriver.PrintButton);
             });
             var canPrint = true;
             var (emptyFailure, emptyResult) = Show(new(), [], window =>
             {
-                canPrint = Find<Button>(window, PrintButton).IsEnabled;
-                Click(window, PrintButton);
-                Click(window, CancelButton);
+                canPrint = PrintDialogDriver.Find<Button>(window, PrintDialogDriver.PrintButton).IsEnabled;
+                PrintDialogDriver.Click(window, PrintDialogDriver.PrintButton);
+                PrintDialogDriver.Click(window, PrintDialogDriver.CancelButton);
             });
             return (failure ?? emptyFailure, result, errors, dialog.PageRange, startsWith, canPrint, emptyResult);
         }
@@ -225,108 +207,6 @@ public sealed class PrintDialogWindowTests
     /// <param name="printers">The names of the printers of the machine.</param>
     /// <param name="drive">The driver, which must end the dialog.</param>
     /// <returns>What the driver threw, or null, and the result of the dialog.</returns>
-    private static (Exception? Failure, bool? Result) Show(PrintDialog dialog, ReadOnlySpan<string> printers, Action<Window> drive)
-    {
-        var previousSpooler = PrintSpooler.Current;
-        var previousFactory = PresentationRuntime.HostFactory;
-        var spooler = PrintSystemProbe.CreateSpooler();
-        var factory = new DrivingHostFactory(drive);
-        PrintSpooler.Current = spooler;
-        PresentationRuntime.HostFactory = factory;
-        try
-        {
-            using var server = PrintSystemProbe.OpenServer(spooler, PrintSystemDesiredAccess.AdministrateServer);
-            foreach (var printer in printers)
-            {
-                PrintSystemProbe.Install(server, printer).Dispose();
-            }
-
-            var result = dialog.ShowDialog();
-            return (factory.Failure, result);
-        }
-        finally
-        {
-            PresentationRuntime.HostFactory = previousFactory;
-            PrintSpooler.Current = previousSpooler;
-        }
-    }
-
-    /// <summary>Finds a control of the dialog by its name.</summary>
-    /// <typeparam name="T">The type of the control.</typeparam>
-    /// <param name="window">The window of the dialog.</param>
-    /// <param name="name">The name of the control.</param>
-    /// <returns>The control.</returns>
-    private static T Find<T>(Window window, string name)
-        where T : DependencyObject =>
-        LogicalTreeHelper.FindLogicalNode(window, name) as T ?? throw new InvalidOperationException($"The dialog has no {typeof(T).Name} named {name}.");
-
-    /// <summary>Clicks a button of the dialog, unless the button is disabled.</summary>
-    /// <param name="window">The window of the dialog.</param>
-    /// <param name="name">The name of the button.</param>
-    private static void Click(Window window, string name)
-    {
-        var button = Find<Button>(window, name);
-        if (!button.IsEnabled)
-        {
-            return;
-        }
-
-        button.RaiseEvent(new(ButtonBase.ClickEvent));
-    }
-
-    /// <summary>Creates window hosts that draw nothing, and lets a driver use each window once it is shown.</summary>
-    /// <param name="drive">The driver.</param>
-    private sealed class DrivingHostFactory(Action<Window> drive) : IPresentationHostFactory
-    {
-        /// <summary>Gets what the driver threw; null when it threw nothing.</summary>
-        internal Exception? Failure { get; private set; }
-
-        /// <inheritdoc/>
-        public IWindowHost Create(Window window)
-        {
-            _ = window.Dispatcher.BeginInvoke(() => Drive(window));
-            return new Host();
-        }
-
-        /// <summary>Runs the driver, and closes the window when the driver fails, so that the test does not wait forever.</summary>
-        /// <param name="window">The window.</param>
-        private void Drive(Window window)
-        {
-            try
-            {
-                drive(window);
-            }
-            catch (Exception failure)
-            {
-                Failure = failure;
-                window.Close();
-            }
-        }
-    }
-
-    /// <summary>A window host that draws nothing.</summary>
-    private sealed class Host : IWindowHost
-    {
-        /// <inheritdoc/>
-        public bool IsOpen { get; private set; }
-
-        /// <inheritdoc/>
-        public bool Topmost { get; set; }
-
-        /// <inheritdoc/>
-        public void Show() => IsOpen = true;
-
-        /// <inheritdoc/>
-        public void Pump()
-        {
-        }
-
-        /// <inheritdoc/>
-        public void Invalidate()
-        {
-        }
-
-        /// <inheritdoc/>
-        public void Dispose() => IsOpen = false;
-    }
+    private static (Exception? Failure, bool? Result) Show(PrintDialog dialog, ReadOnlySpan<string> printers, Action<Window> drive) =>
+        PrintDialogDriver.Show(printers, drive, _ => dialog.ShowDialog());
 }
