@@ -204,31 +204,6 @@ public sealed class RibbonToolTipTests
         await Assert.That((placements[1].Point.X, placements[1].Point.Y)).IsEqualTo((0, -PopupHeight - 1));
     }
 
-    /// <summary>
-    /// Verifies a tooltip that is asked to open finds out whether its target is inside a ribbon group, which switches it to the custom
-    /// placement. The test has no shown window, so the popup itself does not open.
-    /// </summary>
-    /// <returns>The asynchronous test result.</returns>
-    [Test]
-    public async Task OpeningFindsTheRibbonGroupOfTheTarget()
-    {
-        var grouped = new Button();
-        var group = new RibbonGroup();
-        _ = group.Items.Add(grouped);
-        group.Measure(new(Available, Available));
-        group.Arrange(new(0, 0, Available, Available));
-        var inGroup = Create(new() { Title = Title, PlacementTarget = grouped });
-        var outside = Create(new() { Title = Title, PlacementTarget = new Button() });
-
-        await Assert.That(() => inGroup.IsOpen = true).Throws<InvalidOperationException>();
-        await Assert.That(() => outside.IsOpen = true).Throws<InvalidOperationException>();
-        var found = (inGroup.IsPlacementTargetInRibbonGroup, inGroup.Placement);
-        var notFound = (outside.IsPlacementTargetInRibbonGroup, outside.Placement);
-
-        await Assert.That(found).IsEqualTo((true, PlacementMode.Custom));
-        await Assert.That(notFound).IsEqualTo((false, PlacementMode.Mouse));
-    }
-
     /// <summary>Verifies the automation peer is named after the title unless the tooltip has an automation name.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]

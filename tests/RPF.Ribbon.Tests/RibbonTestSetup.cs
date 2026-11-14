@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Media;
+using RPF.Presentation;
 
 namespace RPF.Ribbon.Tests;
 
@@ -11,9 +12,16 @@ public static class RibbonTestSetup
     /// <summary>The width of a character and the height of a line for the text of every test.</summary>
     internal const double CharacterSize = 10;
 
-    /// <summary>Registers a text measurer that needs no fonts, which the layout of labels asks for.</summary>
+    /// <summary>Gets the factory that presents the windows and popups of the tests without operating system windows.</summary>
+    internal static TestWindowHostFactory Hosts { get; } = new();
+
+    /// <summary>Registers a text measurer that needs no fonts, which the layout of labels asks for, and the window hosts of the tests.</summary>
     [Before(Assembly)]
-    public static void PrepareSharedServices() => TextServices.Measurer = new FixedTextMeasurer();
+    public static void PrepareSharedServices()
+    {
+        TextServices.Measurer = new FixedTextMeasurer();
+        PresentationRuntime.HostFactory = Hosts;
+    }
 
     /// <summary>Measures text without fonts: every character is as wide and as high as the font size.</summary>
     private sealed class FixedTextMeasurer : ITextMeasurer
