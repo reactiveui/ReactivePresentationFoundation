@@ -437,7 +437,7 @@ internal sealed class AttributeEmitter
         if (attribute.Value.StartsWith(DynamicResourcePrefix, StringComparison.Ordinal))
         {
             var method = template ? "SetTemplateResourceReference" : "SetResourceReference";
-            _ = emitter._statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}({target}, {XamlSyntax.Quote(emitter.ResourceKey(attribute))});");
+            _ = emitter._statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}({target}, {emitter.ResourceKey(attribute)});");
             return true;
         }
 
@@ -494,11 +494,34 @@ internal sealed class AttributeEmitter
     /// <param name="target">The attached dependency-property identity.</param>
     private static void EmitCustomAttachedStaticResource(AttributeEmitter emitter, XamlAttribute attribute, string variable, bool template, string target)
     {
-        var key = XamlSyntax.Quote(emitter.ResourceKey(attribute));
+        var key = emitter.ResourceKey(attribute);
         var lookup = emitter.ResourceLookup is { } dictionary ? $"{dictionary}[{key}]" : $"{variable}.FindResource({key})";
         var method = template ? SetTemplateValueMethod : SetValueMethod;
         var statements = template ? emitter._statements : emitter._deferredStatements;
         _ = statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}({target}, {lookup});");
+    }
+
+    /// <summary>Validates a simple or namespace-qualified Type key before emitting source.</summary>
+    /// <param name="element">The namespace context.</param>
+    /// <param name="type">The Type reference.</param>
+    /// <returns>Whether the key contains a valid Type reference.</returns>
+    private static bool IsResourceKeyType(XamlElement element, string type)
+    {
+        var parts = type.Split(':');
+        if (parts.Length > 2 || (parts.Length == 2 && element.GetNamespaceOfPrefix(parts[0]) is null))
+        {
+            return false;
+        }
+
+        foreach (var part in parts)
+        {
+            if (!XamlSyntax.IsIdentifier(part))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Checks the supported attached panel properties.</summary>
@@ -1072,16 +1095,34 @@ internal sealed class AttributeEmitter
     /// <summary>Parses the resource key while retaining diagnostics on the original attribute.</summary>
     /// <param name="attribute">The resource markup attribute.</param>
     /// <param name="prefix">The resource markup prefix.</param>
-    /// <returns>The validated string resource key.</returns>
+    /// <returns>The validated string or Type resource key expression.</returns>
     private string ResourceKey(XamlAttribute attribute, string prefix)
     {
         var key = attribute.Value[prefix.Length..^1].Trim();
-        if (key.Length == 0 || key.Contains('{', StringComparison.Ordinal))
+        const string KeyProperty = "ResourceKey";
+        if (key.StartsWith(KeyProperty, StringComparison.Ordinal) && key[KeyProperty.Length..].TrimStart().StartsWith('='))
         {
-            throw _syntax.Error(attribute, "Resource markup requires a string key.");
+            key = key[(key.IndexOf('=') + 1)..].Trim();
         }
 
-        return key;
+        const string TypePrefix = "{x:Type ";
+        if (key.StartsWith(TypePrefix, StringComparison.Ordinal) && key.EndsWith('}'))
+        {
+            var type = key[TypePrefix.Length..^1].Trim();
+            if (attribute.Parent is { } parent && IsResourceKeyType(parent, type))
+            {
+                return $"typeof({XamlTypes.ResolveType(parent, type)})";
+            }
+
+            throw _syntax.Error(attribute, "Resource markup requires a valid x:Type key.");
+        }
+
+        if (key.Length == 0 || key.Contains('{', StringComparison.Ordinal) || key.Contains('}', StringComparison.Ordinal))
+        {
+            throw _syntax.Error(attribute, "Resource markup requires a string key or x:Type key.");
+        }
+
+        return XamlSyntax.Quote(key);
     }
 
     /// <summary>Emits a deferred static resource assignment.</summary>
@@ -1095,10 +1136,9 @@ internal sealed class AttributeEmitter
         var property = attribute.Name.LocalName;
         var valueType = ResourceValueType(attribute);
         var statements = template ? _statements : _deferredStatements;
-        var quotedKey = XamlSyntax.Quote(key);
         var lookup = ResourceLookup is { } dictionary
-            ? $"{dictionary}[{quotedKey}]"
-            : $"{variable}.FindResource({quotedKey})";
+            ? $"{dictionary}[{key}]"
+            : $"{variable}.FindResource({key})";
         var assignment = Assignment(type, variable, property, $"({valueType}){lookup}", template);
         _ = statements.AppendLine(assignment);
     }
@@ -1115,7 +1155,7 @@ internal sealed class AttributeEmitter
         var target = IsAttachedProperty(property)
             ? BindingTarget(property)
             : $"{type}.{property}Property";
-        _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}({target}, {XamlSyntax.Quote(key)});");
+        _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}({target}, {key});");
     }
 
     /// <summary>Maps resource assignments to their CLR types.</summary>
