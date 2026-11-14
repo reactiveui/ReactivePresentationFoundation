@@ -136,6 +136,52 @@ public sealed class PopupTests
         await Assert.That(result.RootDisconnected).IsTrue();
     }
 
+    /// <summary>
+    /// Verifies a child that changes a placement property the moment it joins the surface, as a trigger of its template can, does not
+    /// disturb the opening: the surface has no host yet and is placed with the new value when it is shown.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PlacementChangedByTheJoiningChildIsUsedWhenTheSurfaceIsShown()
+    {
+        var result = await OnUiThread(static _ =>
+        {
+            var target = new Border { Width = TargetExtent, Height = TargetExtent };
+            var owner = new Window { Content = target };
+            owner.Show();
+            var popup = new Popup { PlacementTarget = target, Placement = PlacementMode.Bottom };
+            popup.Child = new PlacementChangingChild(popup) { Width = ChildWidth, Height = ChildHeight };
+            popup.IsOpen = true;
+            var opened = popup.IsOpen && owner.OwnedWindows.Count == 1;
+            var placement = popup.Placement;
+            popup.IsOpen = false;
+            owner.Close();
+            return (opened, placement);
+        });
+        await Assert.That(result.opened).IsTrue();
+        await Assert.That(result.placement).IsEqualTo(PlacementMode.Right);
+    }
+
+    /// <summary>Verifies the surface takes the size the child settles on when its first measure changes what it asks for, as applying a template can.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ChildThatResizesWhileItIsMeasuredGivesTheSurfaceItsSettledSize()
+    {
+        var result = await OnUiThread(static factory =>
+        {
+            var target = new Border { Width = TargetExtent, Height = TargetExtent };
+            var owner = new Window { Content = target };
+            owner.Show();
+            var popup = new Popup { PlacementTarget = target, Child = new ResizingChild { Width = ChildWidth, Height = ChildHeight } };
+            popup.IsOpen = true;
+            var width = factory.Hosts[1].PopupBounds.Width;
+            popup.IsOpen = false;
+            owner.Close();
+            return width;
+        });
+        await Assert.That(result).IsEqualTo(ReplacementWidth);
+    }
+
     /// <summary>Verifies a host-show exception releases the surface while retaining the disconnected reusable child root.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -689,6 +735,42 @@ public sealed class PopupTests
         {
             IsOpen = false;
             Disposed = true;
+        }
+    }
+
+    /// <summary>Takes another width the first time it is measured.</summary>
+    private sealed class ResizingChild : Border
+    {
+        /// <summary>Whether the width was changed.</summary>
+        private bool _resized;
+
+        /// <inheritdoc/>
+        protected override Size MeasureOverride(Size constraint)
+        {
+            if (!_resized)
+            {
+                _resized = true;
+                Width = ReplacementWidth;
+            }
+
+            return base.MeasureOverride(constraint);
+        }
+    }
+
+    /// <summary>Changes the placement of its popup when it joins a visual tree.</summary>
+    /// <param name="popup">The popup that presents the child.</param>
+    private sealed class PlacementChangingChild(Popup popup) : Border
+    {
+        /// <inheritdoc/>
+        protected override void OnVisualParentChanged(DependencyObject oldParent)
+        {
+            base.OnVisualParentChanged(oldParent);
+            if (VisualTreeHelper.GetParent(this) is null)
+            {
+                return;
+            }
+
+            popup.Placement = PlacementMode.Right;
         }
     }
 }

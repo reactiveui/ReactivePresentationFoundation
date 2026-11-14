@@ -76,6 +76,9 @@ public partial class Popup : FrameworkElement
     /// <summary>The portable distance below the pointer for mouse-relative placement.</summary>
     private const double MouseAnchorHeight = 16;
 
+    /// <summary>The number of times the child is measured at most before its size is taken as it is.</summary>
+    private const int MeasurePassLimit = 4;
+
     /// <summary>Stores the current transient surface.</summary>
     private Window? _window;
 
@@ -339,6 +342,28 @@ public partial class Popup : FrameworkElement
         return owner;
     }
 
+    /// <summary>
+    /// Measures the child until what it asks for is settled. The first pass applies the template of the child, and the triggers of
+    /// that template can change its size, which the pass that was under way does not see.
+    /// </summary>
+    /// <param name="available">The size the child may take.</param>
+    private void MeasureChild(Size available)
+    {
+        if (Child is not { } child)
+        {
+            return;
+        }
+
+        for (var pass = 0; pass < MeasurePassLimit; pass++)
+        {
+            child.Measure(available);
+            if (child.IsMeasureValid)
+            {
+                return;
+            }
+        }
+    }
+
     /// <summary>Measures the child and converts target coordinates to a bounded screen rectangle.</summary>
     /// <param name="geometry">The owner's desktop geometry.</param>
     private void CalculateBounds(RPF.Presentation.IPopupWindowHost geometry)
@@ -350,7 +375,7 @@ public partial class Popup : FrameworkElement
         }
 
         var area = geometry.WorkArea;
-        Child?.Measure(new(Math.Max(1, area.Width), Math.Max(1, area.Height)));
+        MeasureChild(new(Math.Max(1, area.Width), Math.Max(1, area.Height)));
         var rectangle = GetTargetRectangle(geometry);
         var mode = Placement switch
         {
@@ -372,7 +397,7 @@ public partial class Popup : FrameworkElement
     /// <param name="geometry">The owner-relative geometry provider.</param>
     private void CalculateOwnerRelativeBounds(RPF.Presentation.IPopupWindowHost geometry)
     {
-        Child?.Measure(new(PopupPlacement.MaximumDimension, PopupPlacement.MaximumDimension));
+        MeasureChild(new(PopupPlacement.MaximumDimension, PopupPlacement.MaximumDimension));
         var rectangle = GetTargetRectangle(geometry);
         var mode = Placement switch
         {
@@ -417,7 +442,9 @@ public partial class Popup : FrameworkElement
     /// <summary>Updates an existing transient surface after a placement change.</summary>
     private void PositionSurface()
     {
-        if (_window is not { } window)
+        // A surface that is still being opened has no host yet; it is placed with the current values when it is shown. The child can
+        // change a placement property the moment it joins the surface, for example through a trigger of its template.
+        if (_window is not { NativeHost: not null } window)
         {
             return;
         }
