@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/System.Windows.Controls.Ribbon/Microsoft/Windows/Controls/Ribbon/RibbonHelper.cs.
 using System.Windows.Input;
+using System.Windows.Media;
 using Microsoft.Windows.Controls;
 
 namespace System.Windows.Controls.Ribbon;
@@ -86,5 +87,80 @@ internal static class RibbonHelper
     {
         PropertyHelper.TransferProperty(d, RibbonControlService.CanAddToQuickAccessToolBarDirectlyProperty);
         PropertyHelper.TransferProperty(d, ContextMenuService.ContextMenuProperty);
+    }
+
+    /// <summary>
+    /// Hands the settings a ribbon control gets from its place in the ribbon down to the element that presents it. They are not inherited
+    /// properties, because the value a child gets depends on the child: in the quick access toolbar it takes the size it defines for that place.
+    /// </summary>
+    /// <param name="parent">The element that has the settings.</param>
+    /// <param name="child">The element that gets them.</param>
+    internal static void TransferPseudoInheritedProperties(DependencyObject parent, DependencyObject child)
+    {
+        if (RibbonControlService.GetIsInQuickAccessToolBar(parent))
+        {
+            RibbonControlService.SetIsInQuickAccessToolBar(child, true);
+            RibbonControlService.SetControlSizeDefinition(child, RibbonControlService.GetQuickAccessToolBarControlSizeDefinition(child));
+            return;
+        }
+
+        if (RibbonControlService.GetIsInControlGroup(parent))
+        {
+            RibbonControlService.SetIsInControlGroup(child, true);
+        }
+
+        if (RibbonControlService.GetControlSizeDefinition(parent) is not { } controlSizeDefinition)
+        {
+            return;
+        }
+
+        RibbonControlService.SetControlSizeDefinition(child, controlSizeDefinition);
+    }
+
+    /// <summary>Takes back the settings an element was handed down.</summary>
+    /// <param name="child">The element; null when there is none.</param>
+    internal static void ClearPseudoInheritedProperties(DependencyObject child)
+    {
+        if (child is null)
+        {
+            return;
+        }
+
+        child.ClearValue(RibbonControlService.IsInQuickAccessToolBarPropertyKey);
+        child.ClearValue(RibbonControlService.IsInControlGroupPropertyKey);
+        child.ClearValue(RibbonControlService.ControlSizeDefinitionProperty);
+    }
+
+    /// <summary>Asks every element above a descendant that needs to be measured to be measured as well, so that the next layout reaches the descendant.</summary>
+    /// <param name="element">The root of the subtree.</param>
+    /// <returns>True when the element or one of its descendants needs to be measured.</returns>
+    internal static bool FixMeasureInvalidationPaths(DependencyObject element)
+    {
+        var measureInvalid = false;
+        var childCount = VisualTreeHelper.GetChildrenCount(element);
+        for (var index = 0; index < childCount; index++)
+        {
+            if (VisualTreeHelper.GetChild(element, index) is { } child)
+            {
+                measureInvalid |= FixMeasureInvalidationPaths(child);
+            }
+        }
+
+        if (element is not UIElement uie)
+        {
+            return measureInvalid;
+        }
+
+        if (!uie.IsMeasureValid)
+        {
+            return true;
+        }
+
+        if (measureInvalid)
+        {
+            uie.InvalidateMeasure();
+        }
+
+        return measureInvalid;
     }
 }
