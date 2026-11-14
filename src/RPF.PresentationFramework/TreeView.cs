@@ -102,7 +102,20 @@ public class TreeView : ItemsControl
         var tree = container.TreeOwner;
         if (tree?._selectedContainer is { } selected && selected.IsDescendantOf(container))
         {
-            tree.ChangeSelection(selected, false);
+            var replacement = container.ParentItemsControl as TreeViewItem;
+            if (replacement is null && !tree.Items.IsEmpty)
+            {
+                replacement = tree.ItemContainerGenerator.ContainerFromIndex(0) as TreeViewItem;
+            }
+
+            if (replacement is not null)
+            {
+                replacement.SetCurrentValue(TreeViewItem.IsSelectedProperty, true);
+            }
+            else
+            {
+                tree.ChangeSelection(selected, false);
+            }
         }
 
         container.ParentItemsControl = null;
@@ -154,6 +167,28 @@ public class TreeView : ItemsControl
         }
 
         OnSelectedItemChanged(new(oldItem!, SelectedItem!, SelectedItemChangedEvent) { Source = this });
+    }
+
+    /// <summary>Restores selection after an unrealized explicit item loses its logical owner.</summary>
+    /// <param name="owner">The control whose items changed.</param>
+    internal void RestoreRemovedSelection(ItemsControl owner)
+    {
+        if (_selectedContainer is not { } selected || ReferenceEquals(selected.TreeOwner, this))
+        {
+            return;
+        }
+
+        var replacement = owner as TreeViewItem;
+        replacement ??= FirstContainer(this);
+
+        if (replacement is not null)
+        {
+            replacement.SetCurrentValue(TreeViewItem.IsSelectedProperty, true);
+        }
+        else
+        {
+            ChangeSelection(selected, false);
+        }
     }
 
     /// <summary>Navigate supports hierarchy state and container lifecycle.</summary>
@@ -217,6 +252,13 @@ public class TreeView : ItemsControl
 
     /// <inheritdoc/>
     protected override void ClearContainerForItemOverride(DependencyObject element, object item) => ClearItem(element, item);
+
+    /// <inheritdoc/>
+    protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
+    {
+        base.OnItemsChanged(e);
+        RestoreRemovedSelection(this);
+    }
 
     /// <summary>Raises the routed selected item change event.</summary>
     /// <param name="e">The committed item change.</param>

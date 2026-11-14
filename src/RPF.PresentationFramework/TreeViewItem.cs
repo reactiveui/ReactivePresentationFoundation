@@ -73,7 +73,12 @@ public partial class TreeViewItem : HeaderedItemsControl
     internal object? DataItem { get; set; }
 
     /// <summary>Gets the root tree owning this container.</summary>
-    internal TreeView? TreeOwner => ParentItemsControl as TreeView ?? (ParentItemsControl as TreeViewItem)?.TreeOwner;
+    internal TreeView? TreeOwner => (ParentItemsControl ?? ItemsControlFromItemContainer(this)) switch
+    {
+        TreeView tree => tree,
+        TreeViewItem parent => parent.TreeOwner,
+        _ => null,
+    };
 
     /// <summary>Expands this item and every descendant item.</summary>
     public void ExpandSubtree()
@@ -94,7 +99,7 @@ public partial class TreeViewItem : HeaderedItemsControl
     /// <returns>The result of the hierarchy operation.</returns>
     internal bool IsDescendantOf(TreeViewItem ancestor)
     {
-        for (TreeViewItem? current = this; current is not null; current = current.ParentItemsControl as TreeViewItem)
+        for (TreeViewItem? current = this; current is not null; current = (current.ParentItemsControl ?? ItemsControlFromItemContainer(current)) as TreeViewItem)
         {
             if (ReferenceEquals(current, ancestor))
             {
@@ -119,6 +124,13 @@ public partial class TreeViewItem : HeaderedItemsControl
 
     /// <inheritdoc/>
     protected override void ClearContainerForItemOverride(DependencyObject element, object item) => TreeView.ClearItem(element, item);
+
+    /// <inheritdoc/>
+    protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
+    {
+        base.OnItemsChanged(e);
+        TreeOwner?.RestoreRemovedSelection(this);
+    }
 
     /// <summary>Raises the expansion event.</summary>
     /// <param name="e">The routed expansion event.</param>

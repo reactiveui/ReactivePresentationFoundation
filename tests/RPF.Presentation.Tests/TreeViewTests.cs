@@ -73,7 +73,7 @@ public class TreeViewTests
         await Assert.That(tree.SelectedItem).IsEqualTo(sibling);
         leaf.IsSelected = true;
         tree.Items.Remove(branch);
-        await Assert.That(tree.SelectedItem).IsNull();
+        await Assert.That(tree.SelectedItem).IsEqualTo(sibling);
     }
 
     /// <summary>Verifies recursive expansion and keyboard traversal respect collapsed descendants.</summary>
