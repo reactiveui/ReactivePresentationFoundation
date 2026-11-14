@@ -17,6 +17,7 @@
       <local:GroupingWorkspace x:Name="GroupingExamples" />
       <local:EditableCollectionWorkspace x:Name="EditableCollectionExample" />
       <local:XmlProviderWorkspace x:Name="XmlProviderExample" />
+      <local:CompositeCollectionWorkspace x:Name="CompositeExample" />
     </StackPanel>
   </ScrollViewer>
 </Window>

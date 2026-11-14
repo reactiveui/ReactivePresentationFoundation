@@ -162,8 +162,9 @@ public partial class MainWindow : Window
         var grouping = await GroupingExamples.RunScenarioAsync();
         var editable = EditableCollectionExample.RunScenario();
         var xmlProvider = await XmlProviderExample.RunScenarioAsync();
-        var passed = classic.Primary && classic.Secondary && classic.Isolated &&
-            bound.Primary && bound.Secondary && bound.Isolated && grouping && editable && xmlProvider;
+        var composite = await CompositeExample.RunScenarioAsync();
+        var passed = classic == (true, true, true) && bound == (true, true, true) &&
+            grouping && editable && xmlProvider && composite;
         return string.Join(" | ", new[]
         {
             $"RPF_COLLECTION_VIEW_RECEIPT {(passed ? "PASS" : "FAIL")}",
@@ -176,6 +177,7 @@ public partial class MainWindow : Window
             GroupingExamples.LastReceipt,
             EditableCollectionExample.LastReceipt,
             XmlProviderExample.LastReceipt,
+            CompositeExample.LastReceipt,
         });
     }
 

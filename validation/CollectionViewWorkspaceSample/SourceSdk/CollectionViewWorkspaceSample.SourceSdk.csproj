@@ -31,6 +31,7 @@
     <Page Include="../../../samples/CollectionViewWorkspaceSample/GroupingWorkspace.xaml" Link="GroupingWorkspace.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/EditableCollectionWorkspace.xaml" Link="EditableCollectionWorkspace.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/XmlProviderWorkspace.xaml" Link="XmlProviderWorkspace.xaml" />
+    <Page Include="../../../samples/CollectionViewWorkspaceSample/CompositeCollectionWorkspace.xaml" Link="CompositeCollectionWorkspace.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/MainWindow.xaml" Link="MainWindow.xaml" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFBackend)' == 'Portable'">

@@ -14,6 +14,8 @@ Run with `--full --receipt=<path>` to write a deterministic `RPF_COLLECTION_VIEW
 
 `XmlProviderWorkspace` binds a list to an `XmlDataProvider` XPath result. Its buttons add and remove document nodes; the full scenario verifies the displayed order and that the provider keeps the same result collection during those mutations.
 
+`CompositeCollectionWorkspace` combines fixed header and footer items with a `CollectionContainer`. The full scenario checks flattened order, insertion, source replacement, and isolation from the detached source.
+
 Run the four recorded [validation routes](../../validation/CollectionViewWorkspaceSample/README.md) and retain their receipts. Pass `--exit-after-receipt` for bounded unattended validation. The grouping acceptance snapshots are `owners=Engineering[Design,Implement]|Quality[Review]`, `nested=Engineering[2[Design],3[Implement]]|Quality[2[Review]]`, and `memberships=Planning[Design]|Shared[Design,Implement]|Delivery[Implement,Review]`. The [editable collection evidence](../../docs/validation/editable-collection-view-2026-10-19/README.md) records byte-identical PASS receipts on Windows WPF, Windows Portable RPF, WSL2 X11/XWayland, and WSL2 native Wayland.
 
 `ItemsPanelTemplate`/`GroupStyle.Panel`, `GroupStyle.AlternationCount`, grouped ComboBox popup presentation, and live shaping remain portable compatibility work. The ComboBox in this sample checks shared selection and currency, not grouped popup rendering. These gaps are not Windows-only features. Windows UI Automation providers, HWND hosting, and shell/COM integration remain genuine Windows-only integration boundaries.
