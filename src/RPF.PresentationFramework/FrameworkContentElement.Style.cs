@@ -192,6 +192,17 @@ public partial class FrameworkContentElement
     /// <summary>Validates selection before publishing implicit identity and setter layers.</summary>
     private void RefreshContentStyleValues()
     {
+        if (HasCurrentAppliedImplicitContentStyle())
+        {
+            return;
+        }
+
+        RefreshContentStyleValuesCore();
+    }
+
+    /// <summary>Reselects and publishes the content style when the cached layer cannot be reused.</summary>
+    private void RefreshContentStyleValuesCore()
+    {
         while (true)
         {
             var parentVersion = _logicalParentVersion;
@@ -237,6 +248,32 @@ public partial class FrameworkContentElement
             return;
         }
     }
+
+    /// <summary>Reuses a cacheable implicit selection only while its published setter layer remains current.</summary>
+    /// <returns>Whether the existing style can be used without another scope capture.</returns>
+    private bool HasCurrentAppliedImplicitContentStyle()
+    {
+        if (_contentStyleSelection is not { } selection || !IsReusableContentStyleSelection(selection))
+        {
+            return false;
+        }
+
+        var source = ReadStoredStyleValueSource(StyleProperty);
+        return !selection.Found || selection.Value is null
+            ? source == BaseValueSourceInternal.Unknown
+            : source == BaseValueSourceInternal.ImplicitReference &&
+                ReferenceEquals(ReadExplicitContentStyle(), selection.Value) &&
+                ReadStoredStyleValueSource(StyleProperty) == BaseValueSourceInternal.ImplicitReference &&
+                IsReusableContentStyleSelection(selection);
+    }
+
+    /// <summary>Checks cached ownership and published identities without invoking value hooks.</summary>
+    /// <param name="selection">The implicit selection to validate.</param>
+    /// <returns>Whether the applied selection remains reusable.</returns>
+    private bool IsReusableContentStyleSelection(FrameworkElement.ResourceStyleSelectionCache selection) =>
+        !HasLocalValue(StyleProperty) && GetLocalExpression(StyleProperty) is null &&
+        ReferenceEquals(_contentStyleSelection, selection) && selection.IsCurrent() && _hasAppliedContentStyle &&
+        ReferenceEquals(selection.Value, _publishedContentStyle) && ReferenceEquals(_appliedContentStyle, _publishedContentStyle);
 
     /// <summary>Rechecks selection only when callbacks changed its local or resource context.</summary>
     /// <param name="selected">The style whose setters are being applied.</param>
