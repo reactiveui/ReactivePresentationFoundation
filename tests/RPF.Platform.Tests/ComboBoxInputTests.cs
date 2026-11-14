@@ -33,9 +33,8 @@ public sealed class ComboBoxInputTests
             parent.Show();
             combo.IsDropDownOpen = true;
             var popup = factory.Windows[^1];
-            var panel = (StackPanel)popup.Content!;
             var input = new WindowInputDispatcher(popup);
-            var point = new Point(panel.Bounds.X + second.Bounds.X + PointerInset, panel.Bounds.Y + second.Bounds.Y + PointerInset);
+            var point = second.TranslatePoint(new(PointerInset, PointerInset), popup);
             input.PointerPressed(point);
             input.PointerReleased(point);
             var focused = combo.IsKeyboardFocused;
