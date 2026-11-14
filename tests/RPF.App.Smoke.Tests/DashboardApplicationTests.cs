@@ -248,7 +248,7 @@ public sealed class DashboardApplicationTests
     /// <param name="phase">The selected probe phase.</param>
     /// <returns>The receipt aspects checked for that phase.</returns>
     private static string[] RequiredAspects(string phase) => phase == "fleet-scroll"
-        ? ["open", "viewport", "scenario", "close"]
+        ? ["open", "minimum", "viewport", "scenario", "close"]
         : ["open", "contrast", "scenario", "close"];
 
     /// <summary>Checks the shared native and portable application capabilities.</summary>

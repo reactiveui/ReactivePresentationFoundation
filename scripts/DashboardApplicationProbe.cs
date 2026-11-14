@@ -448,10 +448,11 @@ internal static class DashboardApplicationProbe
     private static void RunFleetScroll(MainWindow window, List<string> values)
     {
         var fleet = window.LiveViews.OfType<FleetWindow>().Single();
-        fleet.Height = 600;
+        fleet.Height = 400;
         fleet.UpdateLayout();
         var scroll = (System.Windows.Controls.ScrollViewer)fleet.FindName("FleetScroll");
         values.Add($"fleet-scroll-open={ReferenceEquals(fleet.Owner, window)}");
+        values.Add($"fleet-scroll-minimum={fleet.MinHeight >= 600 && fleet.ActualHeight >= fleet.MinHeight}");
         scroll.ScrollToEnd();
         fleet.UpdateLayout();
         Mark($"fleet scroll: extent={scroll.ExtentHeight}, viewport={scroll.ViewportHeight}, offset={scroll.VerticalOffset}");

@@ -72,7 +72,7 @@ Interactive use materializes up to six fleet rows. `DashboardViewModel(sensorCou
 
 ## Current limits
 
-The main dashboard uses nested StackPanels; the interaction lab uses explicit grid columns for its resizable panes. Fleet rows are materialized ItemsControl children in a scrolling viewport; virtualization, DataGrid, charts, and docking are not claimed. The history uses a bounded text list rather than a chart. Large row stress cases are workloads for measurement, not a production navigation design. Native screenshots and portable screenshots must be inspected separately: software rendering comparison does not measure desktop presentation latency.
+The main dashboard uses nested StackPanels; the interaction lab uses explicit grid columns for its resizable panes. Fleet rows are materialized ItemsControl children in a scrolling viewport; the fleet window has a 600-pixel minimum height to keep that viewport usable. Virtualization, DataGrid, charts, and docking are not claimed. The history uses a bounded text list rather than a chart. Large row stress cases are workloads for measurement, not a production navigation design. Native screenshots and portable screenshots must be inspected separately: software rendering comparison does not measure desktop presentation latency.
 
 ## Binding validation
 
