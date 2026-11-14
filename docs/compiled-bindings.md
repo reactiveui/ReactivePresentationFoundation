@@ -136,3 +136,24 @@ The integration also isolates an application-style test on its own dispatcher an
 The final parallel Release solution build has zero warnings/errors. Each .NET 10/11 runtime passed 4,324 Presentation cases (plus the existing native-dialog skip), 776 WindowsBase, 363 Skia and 51 Core cases. The SDK run covered 768 cases per runtime: 767 passed together; the semantic-input setup exceeded its original 30-second deadline while sample compilation overlapped, then passed separately in one to two seconds with that deadline unchanged. After the final compiler-only update, all 530 affected compiler cases passed per runtime, including the semantic-input check and generated consumers. Both exact-source sample Release targets built without warnings/errors. The Windows symlink exclusion and previous Linux receipt remain applicable.
 
 Reports are under artifacts/merge-main-reports; the final build log is artifacts/merge-main-full-build.log. Mtpunittest inspected coverage for the merged FrameworkTemplate and agent handoff paths. Existing Native AOT boundaries and the queued inline-formatting renderer work remain unchanged.
+
+## Compiled bindings in styles
+
+A compiled binding can be the value of a setter of a style, like a `Binding` with a path. The setters of style triggers and of control template triggers evaluate it through the same code, but only the style setter is covered by tests so far.
+
+```csharp
+var isSelected = CompiledBinding.Create<Item, bool>(
+    static item => CompiledBindingValue.From(item.IsSelected),
+    static (item, value) => { item.IsSelected = value; return true; },
+    static (item, observer) => observer.Observe(item, nameof(Item.IsSelected)));
+isSelected.Mode = BindingMode.TwoWay;
+
+var style = new Style(typeof(ListBoxItem));
+style.Setters.Add(new Setter(ListBoxItem.IsSelectedProperty, isSelected));
+listBox.ItemContainerStyle = style;
+```
+
+- The binding definition is shared by the style. Each element the style applies to gets accessors of its own, applied to its data context, or to `Source` when the binding names one, and follows a change of its data context.
+- The value has the precedence of the style. A local value takes its place.
+- A two-way binding writes a value the element gives itself with `SetCurrentValue` back to the source, at once, when the element loses the keyboard focus, or never, as `UpdateSourceTrigger` and the target property say. `Converter` is applied both ways.
+- No reflection is involved, so this is the form to prefer for an item container style in a trimmed or Native AOT application.

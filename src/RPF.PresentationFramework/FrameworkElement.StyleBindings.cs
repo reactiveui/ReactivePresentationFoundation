@@ -120,28 +120,29 @@ public partial class FrameworkElement
     /// <param name="value">The value read from the source.</param>
     private void TrackStyleBindingTarget(DependencyProperty property, Data.BindingBase binding, object? value)
     {
-        if (binding is not Data.Binding single || !WritesStyleBindingSource(property, single, out var onLostFocus))
+        if (!binding.TryGetSetterTransfer(out var mode, out var trigger) || !WritesStyleBindingSource(property, mode, trigger, out var onLostFocus))
         {
             _ = _styleBindingTargets?.Remove(property);
             return;
         }
 
-        (_styleBindingTargets ??= [])[property] = new(single, value, onLostFocus);
+        (_styleBindingTargets ??= [])[property] = new(binding, value, onLostFocus);
     }
 
     /// <summary>Tells whether a setter binding writes the value of the target back to its source, and when.</summary>
     /// <param name="property">The property the setter sets.</param>
-    /// <param name="binding">The binding of the setter.</param>
+    /// <param name="mode">The direction of the binding.</param>
+    /// <param name="requested">When the binding asks to write its source.</param>
     /// <param name="onLostFocus">Whether the source is written when the element loses the keyboard focus instead of with each change.</param>
     /// <returns>Whether the binding writes its source.</returns>
-    private bool WritesStyleBindingSource(DependencyProperty property, Data.Binding binding, out bool onLostFocus)
+    private bool WritesStyleBindingSource(DependencyProperty property, Data.BindingMode mode, Data.UpdateSourceTrigger requested, out bool onLostFocus)
     {
         var metadata = property.GetMetadata(this) as FrameworkPropertyMetadata;
-        var trigger = binding.UpdateSourceTrigger == Data.UpdateSourceTrigger.Default
+        var trigger = requested == Data.UpdateSourceTrigger.Default
             ? metadata?.DefaultUpdateSourceTrigger ?? Data.UpdateSourceTrigger.PropertyChanged
-            : binding.UpdateSourceTrigger;
+            : requested;
         onLostFocus = trigger == Data.UpdateSourceTrigger.LostFocus;
-        return trigger != Data.UpdateSourceTrigger.Explicit && binding.Mode switch
+        return trigger != Data.UpdateSourceTrigger.Explicit && mode switch
         {
             Data.BindingMode.TwoWay or Data.BindingMode.OneWayToSource => true,
             Data.BindingMode.Default => metadata is { BindsTwoWayByDefault: true },
@@ -218,7 +219,7 @@ public partial class FrameworkElement
     /// <summary>Writes a value to the source of a setter binding.</summary>
     /// <param name="binding">The binding.</param>
     /// <param name="value">The value of the target.</param>
-    private void WriteStyleBindingSource(Data.Binding binding, object? value)
+    private void WriteStyleBindingSource(Data.BindingBase binding, object? value)
     {
         if (_styleBindings is null || !_styleBindings.TryGetValue(binding, out var observer))
         {
@@ -295,5 +296,5 @@ public partial class FrameworkElement
     /// <param name="LastRead">The value last read from the source.</param>
     /// <param name="OnLostFocus">Whether the source is written when the element loses the keyboard focus.</param>
     /// <param name="Pending">Whether a value waits for the element to lose the keyboard focus.</param>
-    private readonly record struct StyleBindingTarget(Data.Binding Binding, object? LastRead, bool OnLostFocus, bool Pending = false);
+    private readonly record struct StyleBindingTarget(Data.BindingBase Binding, object? LastRead, bool OnLostFocus, bool Pending = false);
 }

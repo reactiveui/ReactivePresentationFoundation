@@ -403,6 +403,14 @@ public class Binding : BindingBase
     }
 
     /// <inheritdoc/>
+    internal override bool TryGetSetterTransfer(out BindingMode mode, out UpdateSourceTrigger trigger)
+    {
+        mode = Mode;
+        trigger = UpdateSourceTrigger;
+        return true;
+    }
+
+    /// <inheritdoc/>
     internal override BindingExpression CreateExpression(FrameworkElement target, DependencyProperty property, bool template)
     {
         SealDefinition();
