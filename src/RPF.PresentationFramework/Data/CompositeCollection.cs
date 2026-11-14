@@ -30,7 +30,7 @@ public class CompositeCollection : IList, INotifyCollectionChanged, ICollectionV
     /// <summary>Occurs when the collection changes.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "RCS1159", Justification = "The canonical WPF contract requires NotifyCollectionChangedEventHandler.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2304", Justification = "The canonical WPF contract requires NotifyCollectionChangedEventHandler.")]
-    public event NotifyCollectionChangedEventHandler? CollectionChanged;
+    protected event NotifyCollectionChangedEventHandler? CollectionChanged;
 
     event NotifyCollectionChangedEventHandler? INotifyCollectionChanged.CollectionChanged
     {
@@ -267,7 +267,7 @@ public class CompositeCollection : IList, INotifyCollectionChanged, ICollectionV
             return;
         }
 
-        container.CollectionChanged += OnNestedChanged;
+        ((INotifyCollectionChanged)container).CollectionChanged += OnNestedChanged;
     }
 
     /// <summary>Unsubscribes from changes from a contained collection.</summary>
@@ -279,7 +279,7 @@ public class CompositeCollection : IList, INotifyCollectionChanged, ICollectionV
             return;
         }
 
-        container.CollectionChanged -= OnNestedChanged;
+        ((INotifyCollectionChanged)container).CollectionChanged -= OnNestedChanged;
     }
 
     /// <summary>Removes all contained collection subscriptions.</summary>

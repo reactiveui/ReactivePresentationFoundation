@@ -10,6 +10,9 @@ namespace RPF.Presentation.Tests;
 /// <summary>Tests composite collection flattening and nested notifications.</summary>
 public sealed class CompositeCollectionTests
 {
+    /// <summary>The number of weak events the probe container receives in its test.</summary>
+    private const int ReceivedByProbe = 2;
+
     /// <summary>Stores the header label.</summary>
     private const string Header = "header";
 
@@ -52,7 +55,7 @@ public sealed class CompositeCollectionTests
         var container = new CollectionContainer { Collection = source };
         var composite = new CompositeCollection { Header, container, Footer };
         var notifications = new List<NotifyCollectionChangedEventArgs>();
-        composite.CollectionChanged += (_, args) => notifications.Add(args);
+        ((INotifyCollectionChanged)composite).CollectionChanged += (_, args) => notifications.Add(args);
         var view = ((ICollectionViewFactory)composite).CreateView();
 
         await Assert.That(composite.Count).IsEqualTo(TopLevelCount);
@@ -67,6 +70,25 @@ public sealed class CompositeCollectionTests
         await Assert.That(ToItems(view)).IsEquivalentTo(UpdatedItems);
     }
 
+    /// <summary>Verifies the members WPF keeps to derived containers: the weak event entry point can be overridden and the event is theirs to raise.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DerivedContainerReceivesWeakEventsAndOwnsItsEvent()
+    {
+        var container = new ProbeContainer();
+        var change = new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset);
+        var handled = ((IWeakEventListener)container).ReceiveWeakEvent(typeof(CollectionChangedEventManager), this, change);
+        var ignored = ((IWeakEventListener)container).ReceiveWeakEvent(typeof(CollectionChangedEventManager), this, EventArgs.Empty);
+        var composite = new ProbeComposite { container };
+        container.Collection = new ObservableCollection<string> { First };
+
+        await Assert.That(handled).IsTrue();
+        await Assert.That(ignored).IsFalse();
+        await Assert.That(container.Received).IsEqualTo(ReceivedByProbe);
+        await Assert.That(container.Raised).IsEqualTo(ReceivedByProbe);
+        await Assert.That(composite.Raised).IsGreaterThan(0);
+    }
+
     /// <summary>Copies the current view items to an array.</summary>
     /// <param name="view">The source collection view.</param>
     /// <returns>The view's current item sequence.</returns>
@@ -79,5 +101,35 @@ public sealed class CompositeCollectionTests
         }
 
         return items.ToArray();
+    }
+
+    /// <summary>A container that counts the weak events it receives and the changes it raises through its own event.</summary>
+    private sealed class ProbeContainer : CollectionContainer
+    {
+        /// <summary>Initializes a new instance of the <see cref="ProbeContainer"/> class.</summary>
+        public ProbeContainer() => CollectionChanged += (_, _) => Raised++;
+
+        /// <summary>Gets the number of weak events received.</summary>
+        public int Received { get; private set; }
+
+        /// <summary>Gets the number of changes raised.</summary>
+        public int Raised { get; private set; }
+
+        /// <inheritdoc/>
+        protected override bool ReceiveWeakEvent(Type managerType, object sender, EventArgs e)
+        {
+            Received++;
+            return base.ReceiveWeakEvent(managerType, sender, e);
+        }
+    }
+
+    /// <summary>A composite collection that counts the changes it raises through its own event.</summary>
+    private sealed class ProbeComposite : CompositeCollection
+    {
+        /// <summary>Initializes a new instance of the <see cref="ProbeComposite"/> class.</summary>
+        public ProbeComposite() => CollectionChanged += (_, _) => Raised++;
+
+        /// <summary>Gets the number of changes raised.</summary>
+        public int Raised { get; private set; }
     }
 }

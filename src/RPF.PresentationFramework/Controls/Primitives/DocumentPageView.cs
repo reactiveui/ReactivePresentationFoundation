@@ -79,9 +79,6 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
         }
     }
 
-    /// <summary>Gets a value indicating whether the view has been disposed.</summary>
-    public bool IsDisposed => _isDisposed;
-
     /// <summary>Gets or sets the zero-based number of the displayed page.</summary>
     public int PageNumber { get => (int)GetValue(PageNumberProperty)!; set => SetValue(PageNumberProperty, value); }
 
@@ -91,13 +88,16 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
     /// <summary>Gets or sets the directions in which the page may be stretched.</summary>
     public StretchDirection StretchDirection { get => (StretchDirection)GetValue(StretchDirectionProperty)!; set => SetValue(StretchDirectionProperty, value); }
 
+    /// <summary>Gets a value indicating whether the view has been disposed.</summary>
+    protected bool IsDisposed => _isDisposed;
+
     /// <inheritdoc/>
     protected sealed override int VisualChildrenCount => 1;
 
-    /// <summary>Releases the page and the paginator subscription.</summary>
-    public void Dispose()
+    /// <inheritdoc/>
+    void IDisposable.Dispose()
     {
-        Dispose(true);
+        Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -147,6 +147,9 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
         _host.Transform = new ScaleTransform(scale.Width, scale.Height);
         return new(_page.Size.Width * scale.Width, _page.Size.Height * scale.Height);
     }
+
+    /// <summary>Releases the page and the paginator subscription.</summary>
+    protected void Dispose() => Dispose(true);
 
     /// <summary>Releases the page and, when disposing, the paginator subscription.</summary>
     /// <param name="disposing">True when called from <see cref="Dispose()"/>.</param>

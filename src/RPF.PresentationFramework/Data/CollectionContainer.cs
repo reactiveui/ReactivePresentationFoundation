@@ -19,7 +19,7 @@ public class CollectionContainer : DependencyObject, INotifyCollectionChanged, I
     /// <summary>Occurs when the contained collection changes.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "RCS1159", Justification = "The canonical WPF contract requires NotifyCollectionChangedEventHandler.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2304", Justification = "The canonical WPF contract requires NotifyCollectionChangedEventHandler.")]
-    public event NotifyCollectionChangedEventHandler? CollectionChanged;
+    protected event NotifyCollectionChangedEventHandler? CollectionChanged;
 
     event NotifyCollectionChangedEventHandler? INotifyCollectionChanged.CollectionChanged
     {
@@ -34,12 +34,18 @@ public class CollectionContainer : DependencyObject, INotifyCollectionChanged, I
         set => SetValue(CollectionProperty, value);
     }
 
+    /// <summary>Indicates whether the collection property should be serialized.</summary>
+    /// <returns><see langword="true"/> when the collection is set.</returns>
+    public bool ShouldSerializeCollection() => Collection is not null;
+
+    bool IWeakEventListener.ReceiveWeakEvent(Type managerType, object sender, EventArgs e) => ReceiveWeakEvent(managerType, sender, e);
+
     /// <summary>Receives a collection change notification.</summary>
     /// <param name="managerType">The type of weak event manager.</param>
     /// <param name="sender">The object that raised the event.</param>
     /// <param name="e">The event data.</param>
     /// <returns><see langword="true"/> if the notification was handled.</returns>
-    public bool ReceiveWeakEvent(Type managerType, object sender, EventArgs e)
+    protected virtual bool ReceiveWeakEvent(Type managerType, object sender, EventArgs e)
     {
         if (e is not NotifyCollectionChangedEventArgs args)
         {
@@ -49,12 +55,6 @@ public class CollectionContainer : DependencyObject, INotifyCollectionChanged, I
         OnContainedCollectionChanged(args);
         return true;
     }
-
-    /// <summary>Indicates whether the collection property should be serialized.</summary>
-    /// <returns><see langword="true"/> when the collection is set.</returns>
-    public bool ShouldSerializeCollection() => Collection is not null;
-
-    bool IWeakEventListener.ReceiveWeakEvent(Type managerType, object sender, EventArgs e) => ReceiveWeakEvent(managerType, sender, e);
 
     /// <summary>Raises the contained collection change.</summary>
     /// <param name="args">The collection change event data.</param>

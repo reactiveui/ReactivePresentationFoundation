@@ -111,11 +111,14 @@ public sealed class DocumentViewerFoundationTests
     [Test]
     public async Task PageViewWithoutPaginatorIsMissing()
     {
-        var view = new DocumentPageView();
+        var view = new ProbePageView();
 
         await Assert.That(view.DocumentPage).IsEqualTo(DocumentPage.Missing);
-        view.Dispose();
-        await Assert.That(view.IsDisposed).IsTrue();
+        await Assert.That(view.Disposed).IsFalse();
+        ((IDisposable)view).Dispose();
+        await Assert.That(view.Disposed).IsTrue();
+        view.DisposeAgain();
+        await Assert.That(view.Disposed).IsTrue();
     }
 
     /// <summary>The document elements create their automation peers.</summary>
@@ -129,4 +132,14 @@ public sealed class DocumentViewerFoundationTests
 
     /// <summary>A concrete viewer base.</summary>
     private sealed class TestViewer : DocumentViewerBase;
+
+    /// <summary>A page view that exposes the members WPF keeps to derived classes.</summary>
+    private sealed class ProbePageView : DocumentPageView
+    {
+        /// <summary>Gets a value indicating whether the view has been disposed.</summary>
+        public bool Disposed => IsDisposed;
+
+        /// <summary>Disposes the view through the member derived classes call.</summary>
+        public void DisposeAgain() => Dispose();
+    }
 }
