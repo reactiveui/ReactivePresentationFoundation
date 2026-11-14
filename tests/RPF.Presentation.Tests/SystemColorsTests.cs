@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
-using System.Windows.Media;
 
 namespace RPF.Presentation.Tests;
 
@@ -21,12 +20,12 @@ public sealed class SystemColorsTests
         await Assert.That(count).IsEqualTo(ExpectedMemberCount);
     }
 
-    /// <summary>The window color is white and its brush is frozen and carries the same color.</summary>
+    /// <summary>The window brush is frozen and carries the current desktop window color.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task WindowBrushIsFrozenAndCarriesTheWindowColor()
     {
-        await Assert.That(SystemColors.WindowColor).IsEqualTo(Colors.White);
+        await Assert.That(SystemColors.WindowBrush).IsSameReferenceAs(SystemColors.WindowBrush);
         await Assert.That(SystemColors.WindowBrush.IsFrozen).IsTrue();
         await Assert.That(SystemColors.WindowBrush.Color).IsEqualTo(SystemColors.WindowColor);
     }

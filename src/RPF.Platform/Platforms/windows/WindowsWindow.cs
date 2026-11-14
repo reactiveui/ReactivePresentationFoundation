@@ -428,6 +428,18 @@ internal sealed unsafe class WindowsWindow : IDisposable
     /// <returns>The default result.</returns>
     private static nint Default(nint window, uint message, nuint wordParameter, nint longParameter) => UnsafeNativeMethods.DefWindowProc(window, message, wordParameter, longParameter);
 
+    /// <summary>Refreshes desktop colors for system-color, settings, theme and accent broadcasts.</summary>
+    /// <param name="window">The native window.</param>
+    /// <param name="message">The broadcast identifier.</param>
+    /// <param name="wordParameter">The first native argument.</param>
+    /// <param name="longParameter">The second native argument.</param>
+    /// <returns>The native default result.</returns>
+    private static nint SettingsChanged(nint window, uint message, nuint wordParameter, nint longParameter)
+    {
+        RPF.Presentation.PresentationRuntime.NotifySystemSettingsChanged();
+        return Default(window, message, wordParameter, longParameter);
+    }
+
     /// <summary>Maps a failure from the window procedure to the next pump.</summary>
     /// <param name="error">The failure.</param>
     /// <returns>Always <see langword="true"/>, so the exception is caught and does not cross the native boundary.</returns>
@@ -469,6 +481,7 @@ internal sealed unsafe class WindowsWindow : IDisposable
     /// <returns>The message result.</returns>
     private nint Process(nint window, uint message, nuint wordParameter, nint longParameter) => message switch
     {
+        Win32.WmSysColorChange or Win32.WmSettingChange or Win32.WmThemeChanged or Win32.WmDwmColorizationColorChanged => SettingsChanged(window, message, wordParameter, longParameter),
         Win32.WmClose => Close(),
         Win32.WmActivate => Activate(wordParameter),
         Win32.WmEraseBackground => 1,

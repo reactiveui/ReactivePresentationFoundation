@@ -5,236 +5,236 @@ using System.Windows.Media;
 
 namespace System.Windows;
 
-/// <summary>Provides the system colors and brushes. The values are the Windows light-theme defaults, which do not follow the user's theme.</summary>
+/// <summary>Provides the system colors and brushes. Values follow the installed desktop palette; unsupported desktop colors use Windows light-theme defaults.</summary>
 public static class SystemColors
 {
     /// <summary>Gets the system color named AccentColor.</summary>
-    public static Color AccentColor { get; } = Color.FromRgb(0x00, 0x78, 0xD7);
+    public static Color AccentColor => SystemColorPalette.GetColor(nameof(AccentColor));
 
     /// <summary>Gets the system color named AccentColorDark1.</summary>
-    public static Color AccentColorDark1 { get; } = Color.FromRgb(0x00, 0x5A, 0x9E);
+    public static Color AccentColorDark1 => SystemColorPalette.GetColor(nameof(AccentColorDark1));
 
     /// <summary>Gets the system color named AccentColorDark2.</summary>
-    public static Color AccentColorDark2 { get; } = Color.FromRgb(0x00, 0x45, 0x78);
+    public static Color AccentColorDark2 => SystemColorPalette.GetColor(nameof(AccentColorDark2));
 
     /// <summary>Gets the system color named AccentColorDark3.</summary>
-    public static Color AccentColorDark3 { get; } = Color.FromRgb(0x00, 0x2A, 0x4D);
+    public static Color AccentColorDark3 => SystemColorPalette.GetColor(nameof(AccentColorDark3));
 
     /// <summary>Gets the system color named AccentColorLight1.</summary>
-    public static Color AccentColorLight1 { get; } = Color.FromRgb(0x42, 0x9C, 0xE3);
+    public static Color AccentColorLight1 => SystemColorPalette.GetColor(nameof(AccentColorLight1));
 
     /// <summary>Gets the system color named AccentColorLight2.</summary>
-    public static Color AccentColorLight2 { get; } = Color.FromRgb(0x7A, 0xB6, 0xEA);
+    public static Color AccentColorLight2 => SystemColorPalette.GetColor(nameof(AccentColorLight2));
 
     /// <summary>Gets the system color named AccentColorLight3.</summary>
-    public static Color AccentColorLight3 { get; } = Color.FromRgb(0xC7, 0xE0, 0xF4);
+    public static Color AccentColorLight3 => SystemColorPalette.GetColor(nameof(AccentColorLight3));
 
     /// <summary>Gets the system color named ActiveBorderColor.</summary>
-    public static Color ActiveBorderColor { get; } = Color.FromRgb(0xB4, 0xB4, 0xB4);
+    public static Color ActiveBorderColor => SystemColorPalette.GetColor(nameof(ActiveBorderColor));
 
     /// <summary>Gets the system color named ActiveCaptionColor.</summary>
-    public static Color ActiveCaptionColor { get; } = Color.FromRgb(0x99, 0xB4, 0xD1);
+    public static Color ActiveCaptionColor => SystemColorPalette.GetColor(nameof(ActiveCaptionColor));
 
     /// <summary>Gets the system color named ActiveCaptionTextColor.</summary>
-    public static Color ActiveCaptionTextColor { get; } = Color.FromRgb(0x00, 0x00, 0x00);
+    public static Color ActiveCaptionTextColor => SystemColorPalette.GetColor(nameof(ActiveCaptionTextColor));
 
     /// <summary>Gets the system color named AppWorkspaceColor.</summary>
-    public static Color AppWorkspaceColor { get; } = Color.FromRgb(0xAB, 0xAB, 0xAB);
+    public static Color AppWorkspaceColor => SystemColorPalette.GetColor(nameof(AppWorkspaceColor));
 
     /// <summary>Gets the system color named ControlColor.</summary>
-    public static Color ControlColor { get; } = Color.FromRgb(0xF0, 0xF0, 0xF0);
+    public static Color ControlColor => SystemColorPalette.GetColor(nameof(ControlColor));
 
     /// <summary>Gets the system color named ControlDarkColor.</summary>
-    public static Color ControlDarkColor { get; } = Color.FromRgb(0xA0, 0xA0, 0xA0);
+    public static Color ControlDarkColor => SystemColorPalette.GetColor(nameof(ControlDarkColor));
 
     /// <summary>Gets the system color named ControlDarkDarkColor.</summary>
-    public static Color ControlDarkDarkColor { get; } = Color.FromRgb(0x69, 0x69, 0x69);
+    public static Color ControlDarkDarkColor => SystemColorPalette.GetColor(nameof(ControlDarkDarkColor));
 
     /// <summary>Gets the system color named ControlLightColor.</summary>
-    public static Color ControlLightColor { get; } = Color.FromRgb(0xE3, 0xE3, 0xE3);
+    public static Color ControlLightColor => SystemColorPalette.GetColor(nameof(ControlLightColor));
 
     /// <summary>Gets the system color named ControlLightLightColor.</summary>
-    public static Color ControlLightLightColor { get; } = Color.FromRgb(0xFF, 0xFF, 0xFF);
+    public static Color ControlLightLightColor => SystemColorPalette.GetColor(nameof(ControlLightLightColor));
 
     /// <summary>Gets the system color named ControlTextColor.</summary>
-    public static Color ControlTextColor { get; } = Color.FromRgb(0x00, 0x00, 0x00);
+    public static Color ControlTextColor => SystemColorPalette.GetColor(nameof(ControlTextColor));
 
     /// <summary>Gets the system color named DesktopColor.</summary>
-    public static Color DesktopColor { get; } = Color.FromRgb(0x00, 0x00, 0x00);
+    public static Color DesktopColor => SystemColorPalette.GetColor(nameof(DesktopColor));
 
     /// <summary>Gets the system color named GradientActiveCaptionColor.</summary>
-    public static Color GradientActiveCaptionColor { get; } = Color.FromRgb(0xB9, 0xD1, 0xEA);
+    public static Color GradientActiveCaptionColor => SystemColorPalette.GetColor(nameof(GradientActiveCaptionColor));
 
     /// <summary>Gets the system color named GradientInactiveCaptionColor.</summary>
-    public static Color GradientInactiveCaptionColor { get; } = Color.FromRgb(0xD7, 0xE4, 0xF2);
+    public static Color GradientInactiveCaptionColor => SystemColorPalette.GetColor(nameof(GradientInactiveCaptionColor));
 
     /// <summary>Gets the system color named GrayTextColor.</summary>
-    public static Color GrayTextColor { get; } = Color.FromRgb(0x6D, 0x6D, 0x6D);
+    public static Color GrayTextColor => SystemColorPalette.GetColor(nameof(GrayTextColor));
 
     /// <summary>Gets the system color named HighlightColor.</summary>
-    public static Color HighlightColor { get; } = Color.FromRgb(0x00, 0x78, 0xD7);
+    public static Color HighlightColor => SystemColorPalette.GetColor(nameof(HighlightColor));
 
     /// <summary>Gets the system color named HighlightTextColor.</summary>
-    public static Color HighlightTextColor { get; } = Color.FromRgb(0xFF, 0xFF, 0xFF);
+    public static Color HighlightTextColor => SystemColorPalette.GetColor(nameof(HighlightTextColor));
 
     /// <summary>Gets the system color named HotTrackColor.</summary>
-    public static Color HotTrackColor { get; } = Color.FromRgb(0x00, 0x66, 0xCC);
+    public static Color HotTrackColor => SystemColorPalette.GetColor(nameof(HotTrackColor));
 
     /// <summary>Gets the system color named InactiveBorderColor.</summary>
-    public static Color InactiveBorderColor { get; } = Color.FromRgb(0xF4, 0xF7, 0xFC);
+    public static Color InactiveBorderColor => SystemColorPalette.GetColor(nameof(InactiveBorderColor));
 
     /// <summary>Gets the system color named InactiveCaptionColor.</summary>
-    public static Color InactiveCaptionColor { get; } = Color.FromRgb(0xF4, 0xF7, 0xFC);
+    public static Color InactiveCaptionColor => SystemColorPalette.GetColor(nameof(InactiveCaptionColor));
 
     /// <summary>Gets the system color named InactiveCaptionTextColor.</summary>
-    public static Color InactiveCaptionTextColor { get; } = Color.FromRgb(0x43, 0x4E, 0x54);
+    public static Color InactiveCaptionTextColor => SystemColorPalette.GetColor(nameof(InactiveCaptionTextColor));
 
     /// <summary>Gets the system color named InfoColor.</summary>
-    public static Color InfoColor { get; } = Color.FromRgb(0xFF, 0xFF, 0xE1);
+    public static Color InfoColor => SystemColorPalette.GetColor(nameof(InfoColor));
 
     /// <summary>Gets the system color named InfoTextColor.</summary>
-    public static Color InfoTextColor { get; } = Color.FromRgb(0x00, 0x00, 0x00);
+    public static Color InfoTextColor => SystemColorPalette.GetColor(nameof(InfoTextColor));
 
     /// <summary>Gets the system color named MenuBarColor.</summary>
-    public static Color MenuBarColor { get; } = Color.FromRgb(0xF0, 0xF0, 0xF0);
+    public static Color MenuBarColor => SystemColorPalette.GetColor(nameof(MenuBarColor));
 
     /// <summary>Gets the system color named MenuColor.</summary>
-    public static Color MenuColor { get; } = Color.FromRgb(0xF0, 0xF0, 0xF0);
+    public static Color MenuColor => SystemColorPalette.GetColor(nameof(MenuColor));
 
     /// <summary>Gets the system color named MenuHighlightColor.</summary>
-    public static Color MenuHighlightColor { get; } = Color.FromRgb(0x00, 0x78, 0xD7);
+    public static Color MenuHighlightColor => SystemColorPalette.GetColor(nameof(MenuHighlightColor));
 
     /// <summary>Gets the system color named MenuTextColor.</summary>
-    public static Color MenuTextColor { get; } = Color.FromRgb(0x00, 0x00, 0x00);
+    public static Color MenuTextColor => SystemColorPalette.GetColor(nameof(MenuTextColor));
 
     /// <summary>Gets the system color named ScrollBarColor.</summary>
-    public static Color ScrollBarColor { get; } = Color.FromRgb(0xC8, 0xC8, 0xC8);
+    public static Color ScrollBarColor => SystemColorPalette.GetColor(nameof(ScrollBarColor));
 
     /// <summary>Gets the system color named WindowColor.</summary>
-    public static Color WindowColor { get; } = Color.FromRgb(0xFF, 0xFF, 0xFF);
+    public static Color WindowColor => SystemColorPalette.GetColor(nameof(WindowColor));
 
     /// <summary>Gets the system color named WindowFrameColor.</summary>
-    public static Color WindowFrameColor { get; } = Color.FromRgb(0x64, 0x64, 0x64);
+    public static Color WindowFrameColor => SystemColorPalette.GetColor(nameof(WindowFrameColor));
 
     /// <summary>Gets the system color named WindowTextColor.</summary>
-    public static Color WindowTextColor { get; } = Color.FromRgb(0x00, 0x00, 0x00);
+    public static Color WindowTextColor => SystemColorPalette.GetColor(nameof(WindowTextColor));
 
     /// <summary>Gets the frozen brush for the system color named AccentColor.</summary>
-    public static SolidColorBrush AccentColorBrush { get; } = CreateFrozenBrush(AccentColor);
+    public static SolidColorBrush AccentColorBrush => SystemColorPalette.GetBrush(nameof(AccentColor));
 
     /// <summary>Gets the frozen brush for the system color named AccentColorDark1.</summary>
-    public static SolidColorBrush AccentColorDark1Brush { get; } = CreateFrozenBrush(AccentColorDark1);
+    public static SolidColorBrush AccentColorDark1Brush => SystemColorPalette.GetBrush(nameof(AccentColorDark1));
 
     /// <summary>Gets the frozen brush for the system color named AccentColorDark2.</summary>
-    public static SolidColorBrush AccentColorDark2Brush { get; } = CreateFrozenBrush(AccentColorDark2);
+    public static SolidColorBrush AccentColorDark2Brush => SystemColorPalette.GetBrush(nameof(AccentColorDark2));
 
     /// <summary>Gets the frozen brush for the system color named AccentColorDark3.</summary>
-    public static SolidColorBrush AccentColorDark3Brush { get; } = CreateFrozenBrush(AccentColorDark3);
+    public static SolidColorBrush AccentColorDark3Brush => SystemColorPalette.GetBrush(nameof(AccentColorDark3));
 
     /// <summary>Gets the frozen brush for the system color named AccentColorLight1.</summary>
-    public static SolidColorBrush AccentColorLight1Brush { get; } = CreateFrozenBrush(AccentColorLight1);
+    public static SolidColorBrush AccentColorLight1Brush => SystemColorPalette.GetBrush(nameof(AccentColorLight1));
 
     /// <summary>Gets the frozen brush for the system color named AccentColorLight2.</summary>
-    public static SolidColorBrush AccentColorLight2Brush { get; } = CreateFrozenBrush(AccentColorLight2);
+    public static SolidColorBrush AccentColorLight2Brush => SystemColorPalette.GetBrush(nameof(AccentColorLight2));
 
     /// <summary>Gets the frozen brush for the system color named AccentColorLight3.</summary>
-    public static SolidColorBrush AccentColorLight3Brush { get; } = CreateFrozenBrush(AccentColorLight3);
+    public static SolidColorBrush AccentColorLight3Brush => SystemColorPalette.GetBrush(nameof(AccentColorLight3));
 
     /// <summary>Gets the frozen brush for the system color named ActiveBorderColor.</summary>
-    public static SolidColorBrush ActiveBorderBrush { get; } = CreateFrozenBrush(ActiveBorderColor);
+    public static SolidColorBrush ActiveBorderBrush => SystemColorPalette.GetBrush(nameof(ActiveBorderColor));
 
     /// <summary>Gets the frozen brush for the system color named ActiveCaptionColor.</summary>
-    public static SolidColorBrush ActiveCaptionBrush { get; } = CreateFrozenBrush(ActiveCaptionColor);
+    public static SolidColorBrush ActiveCaptionBrush => SystemColorPalette.GetBrush(nameof(ActiveCaptionColor));
 
     /// <summary>Gets the frozen brush for the system color named ActiveCaptionTextColor.</summary>
-    public static SolidColorBrush ActiveCaptionTextBrush { get; } = CreateFrozenBrush(ActiveCaptionTextColor);
+    public static SolidColorBrush ActiveCaptionTextBrush => SystemColorPalette.GetBrush(nameof(ActiveCaptionTextColor));
 
     /// <summary>Gets the frozen brush for the system color named AppWorkspaceColor.</summary>
-    public static SolidColorBrush AppWorkspaceBrush { get; } = CreateFrozenBrush(AppWorkspaceColor);
+    public static SolidColorBrush AppWorkspaceBrush => SystemColorPalette.GetBrush(nameof(AppWorkspaceColor));
 
     /// <summary>Gets the frozen brush for the system color named ControlColor.</summary>
-    public static SolidColorBrush ControlBrush { get; } = CreateFrozenBrush(ControlColor);
+    public static SolidColorBrush ControlBrush => SystemColorPalette.GetBrush(nameof(ControlColor));
 
     /// <summary>Gets the frozen brush for the system color named ControlDarkColor.</summary>
-    public static SolidColorBrush ControlDarkBrush { get; } = CreateFrozenBrush(ControlDarkColor);
+    public static SolidColorBrush ControlDarkBrush => SystemColorPalette.GetBrush(nameof(ControlDarkColor));
 
     /// <summary>Gets the frozen brush for the system color named ControlDarkDarkColor.</summary>
-    public static SolidColorBrush ControlDarkDarkBrush { get; } = CreateFrozenBrush(ControlDarkDarkColor);
+    public static SolidColorBrush ControlDarkDarkBrush => SystemColorPalette.GetBrush(nameof(ControlDarkDarkColor));
 
     /// <summary>Gets the frozen brush for the system color named ControlLightColor.</summary>
-    public static SolidColorBrush ControlLightBrush { get; } = CreateFrozenBrush(ControlLightColor);
+    public static SolidColorBrush ControlLightBrush => SystemColorPalette.GetBrush(nameof(ControlLightColor));
 
     /// <summary>Gets the frozen brush for the system color named ControlLightLightColor.</summary>
-    public static SolidColorBrush ControlLightLightBrush { get; } = CreateFrozenBrush(ControlLightLightColor);
+    public static SolidColorBrush ControlLightLightBrush => SystemColorPalette.GetBrush(nameof(ControlLightLightColor));
 
     /// <summary>Gets the frozen brush for the system color named ControlTextColor.</summary>
-    public static SolidColorBrush ControlTextBrush { get; } = CreateFrozenBrush(ControlTextColor);
+    public static SolidColorBrush ControlTextBrush => SystemColorPalette.GetBrush(nameof(ControlTextColor));
 
     /// <summary>Gets the frozen brush for the system color named DesktopColor.</summary>
-    public static SolidColorBrush DesktopBrush { get; } = CreateFrozenBrush(DesktopColor);
+    public static SolidColorBrush DesktopBrush => SystemColorPalette.GetBrush(nameof(DesktopColor));
 
     /// <summary>Gets the frozen brush for the system color named GradientActiveCaptionColor.</summary>
-    public static SolidColorBrush GradientActiveCaptionBrush { get; } = CreateFrozenBrush(GradientActiveCaptionColor);
+    public static SolidColorBrush GradientActiveCaptionBrush => SystemColorPalette.GetBrush(nameof(GradientActiveCaptionColor));
 
     /// <summary>Gets the frozen brush for the system color named GradientInactiveCaptionColor.</summary>
-    public static SolidColorBrush GradientInactiveCaptionBrush { get; } = CreateFrozenBrush(GradientInactiveCaptionColor);
+    public static SolidColorBrush GradientInactiveCaptionBrush => SystemColorPalette.GetBrush(nameof(GradientInactiveCaptionColor));
 
     /// <summary>Gets the frozen brush for the system color named GrayTextColor.</summary>
-    public static SolidColorBrush GrayTextBrush { get; } = CreateFrozenBrush(GrayTextColor);
+    public static SolidColorBrush GrayTextBrush => SystemColorPalette.GetBrush(nameof(GrayTextColor));
 
     /// <summary>Gets the frozen brush for the system color named HighlightColor.</summary>
-    public static SolidColorBrush HighlightBrush { get; } = CreateFrozenBrush(HighlightColor);
+    public static SolidColorBrush HighlightBrush => SystemColorPalette.GetBrush(nameof(HighlightColor));
 
     /// <summary>Gets the frozen brush for the system color named HighlightTextColor.</summary>
-    public static SolidColorBrush HighlightTextBrush { get; } = CreateFrozenBrush(HighlightTextColor);
+    public static SolidColorBrush HighlightTextBrush => SystemColorPalette.GetBrush(nameof(HighlightTextColor));
 
     /// <summary>Gets the frozen brush for the system color named HotTrackColor.</summary>
-    public static SolidColorBrush HotTrackBrush { get; } = CreateFrozenBrush(HotTrackColor);
+    public static SolidColorBrush HotTrackBrush => SystemColorPalette.GetBrush(nameof(HotTrackColor));
 
     /// <summary>Gets the frozen brush for the system color named InactiveBorderColor.</summary>
-    public static SolidColorBrush InactiveBorderBrush { get; } = CreateFrozenBrush(InactiveBorderColor);
+    public static SolidColorBrush InactiveBorderBrush => SystemColorPalette.GetBrush(nameof(InactiveBorderColor));
 
     /// <summary>Gets the frozen brush for the system color named InactiveCaptionColor.</summary>
-    public static SolidColorBrush InactiveCaptionBrush { get; } = CreateFrozenBrush(InactiveCaptionColor);
+    public static SolidColorBrush InactiveCaptionBrush => SystemColorPalette.GetBrush(nameof(InactiveCaptionColor));
 
     /// <summary>Gets the frozen brush for the system color named InactiveCaptionTextColor.</summary>
-    public static SolidColorBrush InactiveCaptionTextBrush { get; } = CreateFrozenBrush(InactiveCaptionTextColor);
+    public static SolidColorBrush InactiveCaptionTextBrush => SystemColorPalette.GetBrush(nameof(InactiveCaptionTextColor));
 
     /// <summary>Gets the frozen brush for the system color named InfoColor.</summary>
-    public static SolidColorBrush InfoBrush { get; } = CreateFrozenBrush(InfoColor);
+    public static SolidColorBrush InfoBrush => SystemColorPalette.GetBrush(nameof(InfoColor));
 
     /// <summary>Gets the frozen brush for the system color named InfoTextColor.</summary>
-    public static SolidColorBrush InfoTextBrush { get; } = CreateFrozenBrush(InfoTextColor);
+    public static SolidColorBrush InfoTextBrush => SystemColorPalette.GetBrush(nameof(InfoTextColor));
 
     /// <summary>Gets the frozen brush for the system color named MenuBarColor.</summary>
-    public static SolidColorBrush MenuBarBrush { get; } = CreateFrozenBrush(MenuBarColor);
+    public static SolidColorBrush MenuBarBrush => SystemColorPalette.GetBrush(nameof(MenuBarColor));
 
     /// <summary>Gets the frozen brush for the system color named MenuColor.</summary>
-    public static SolidColorBrush MenuBrush { get; } = CreateFrozenBrush(MenuColor);
+    public static SolidColorBrush MenuBrush => SystemColorPalette.GetBrush(nameof(MenuColor));
 
     /// <summary>Gets the frozen brush for the system color named MenuHighlightColor.</summary>
-    public static SolidColorBrush MenuHighlightBrush { get; } = CreateFrozenBrush(MenuHighlightColor);
+    public static SolidColorBrush MenuHighlightBrush => SystemColorPalette.GetBrush(nameof(MenuHighlightColor));
 
     /// <summary>Gets the frozen brush for the system color named MenuTextColor.</summary>
-    public static SolidColorBrush MenuTextBrush { get; } = CreateFrozenBrush(MenuTextColor);
+    public static SolidColorBrush MenuTextBrush => SystemColorPalette.GetBrush(nameof(MenuTextColor));
 
     /// <summary>Gets the frozen brush for the system color named ScrollBarColor.</summary>
-    public static SolidColorBrush ScrollBarBrush { get; } = CreateFrozenBrush(ScrollBarColor);
+    public static SolidColorBrush ScrollBarBrush => SystemColorPalette.GetBrush(nameof(ScrollBarColor));
 
     /// <summary>Gets the frozen brush for the system color named WindowColor.</summary>
-    public static SolidColorBrush WindowBrush { get; } = CreateFrozenBrush(WindowColor);
+    public static SolidColorBrush WindowBrush => SystemColorPalette.GetBrush(nameof(WindowColor));
 
     /// <summary>Gets the frozen brush for the system color named WindowFrameColor.</summary>
-    public static SolidColorBrush WindowFrameBrush { get; } = CreateFrozenBrush(WindowFrameColor);
+    public static SolidColorBrush WindowFrameBrush => SystemColorPalette.GetBrush(nameof(WindowFrameColor));
 
     /// <summary>Gets the frozen brush for the system color named WindowTextColor.</summary>
-    public static SolidColorBrush WindowTextBrush { get; } = CreateFrozenBrush(WindowTextColor);
+    public static SolidColorBrush WindowTextBrush => SystemColorPalette.GetBrush(nameof(WindowTextColor));
 
     /// <summary>Gets the frozen brush for the inactive selection highlight.</summary>
-    public static SolidColorBrush InactiveSelectionHighlightBrush { get; } = CreateFrozenBrush(Color.FromRgb(0xCC, 0xE8, 0xFF));
+    public static SolidColorBrush InactiveSelectionHighlightBrush => SystemColorPalette.GetBrush("InactiveSelectionHighlight");
 
     /// <summary>Gets the frozen brush for the inactive selection highlight text.</summary>
-    public static SolidColorBrush InactiveSelectionHighlightTextBrush { get; } = CreateFrozenBrush(Color.FromRgb(0x00, 0x00, 0x00));
+    public static SolidColorBrush InactiveSelectionHighlightTextBrush => SystemColorPalette.GetBrush("InactiveSelectionHighlightText");
 
     /// <summary>Gets the resource key named AccentColorBrushKey.</summary>
     public static ResourceKey AccentColorBrushKey { get; } = new SystemValueResourceKey(nameof(AccentColorBrushKey), static () => AccentColorBrush);
@@ -465,14 +465,4 @@ public static class SystemColors
 
     /// <summary>Gets the resource key named WindowTextColorKey.</summary>
     public static ResourceKey WindowTextColorKey { get; } = new SystemValueResourceKey(nameof(WindowTextColorKey), static () => WindowTextColor);
-
-    /// <summary>Creates a frozen solid brush for a system color.</summary>
-    /// <param name="color">The color of the brush.</param>
-    /// <returns>The frozen brush.</returns>
-    private static SolidColorBrush CreateFrozenBrush(Color color)
-    {
-        var brush = new SolidColorBrush(color);
-        brush.Freeze();
-        return brush;
-    }
 }

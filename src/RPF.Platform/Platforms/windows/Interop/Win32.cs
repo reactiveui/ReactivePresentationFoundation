@@ -7,6 +7,18 @@ namespace RPF.Platform.Windows.Interop;
 /// <summary>Win32 constants, with values from the Windows SDK 10.0.26100 headers.</summary>
 internal static class Win32
 {
+    /// <summary>The WM_SYSCOLORCHANGE constant.</summary>
+    internal const uint WmSysColorChange = 0x0015;
+
+    /// <summary>The WM_SETTINGCHANGE constant.</summary>
+    internal const uint WmSettingChange = 0x001A;
+
+    /// <summary>The WM_THEMECHANGED constant.</summary>
+    internal const uint WmThemeChanged = 0x031A;
+
+    /// <summary>The WM_DWMCOLORIZATIONCOLORCHANGED constant.</summary>
+    internal const uint WmDwmColorizationColorChanged = 0x0320;
+
     /// <summary>The WM_SIZE constant.</summary>
     internal const uint WmSize = 0x0005;
 

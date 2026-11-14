@@ -41,6 +41,9 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
     /// <summary>Prevents callback reads from starting a source request with a partial scope selection.</summary>
     private bool _capturingScopes;
 
+    /// <summary>The weak system palette subscription for this target.</summary>
+    private EventHandler? _systemColorsChanged;
+
     /// <summary>Gets the original key used to recreate the dynamic resource extension.</summary>
     internal object ResourceKey => resourceKey;
 
@@ -110,6 +113,7 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
                 expression.InvalidateResource(sender as ResourceDictionary, (ResourceMutationEventArgs)arguments);
             }
         };
+        SubscribeSystemColors(weak);
         _resourceInvalidating = invalidate;
         ResourceDictionary.Invalidating += invalidate;
         if (ExpressionTarget is FrameworkElement element)
@@ -211,6 +215,8 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
             element.UnregisterResourceExpression(_property!, this);
         }
 
+        SystemColorPalette.Changed -= _systemColorsChanged;
+        _systemColorsChanged = null;
         ResourceDictionary.Changed -= _resourceChanged;
         _resourceChanged = null;
         ResourceDictionary.Invalidating -= _resourceInvalidating;
@@ -249,6 +255,55 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
 
         expression._resourceInvalid = true;
         _ = expression.RefreshResource();
+    }
+
+    /// <summary>Refreshes a palette reference only on its owning dispatcher.</summary>
+    private void RefreshSystemColor()
+    {
+        if (IsDetached)
+        {
+            return;
+        }
+
+        _resourceInvalid = true;
+        _ = RefreshResource();
+    }
+
+    /// <summary>Subscribes a system resource target without retaining its owner.</summary>
+    /// <param name="weak">The expression identity.</param>
+    private void SubscribeSystemColors(WeakReference<ResourceReferenceExpression> weak)
+    {
+        if (resourceKey is not SystemValueResourceKey)
+        {
+            return;
+        }
+
+        EventHandler? paletteChanged = null;
+        paletteChanged = (_, _) =>
+        {
+            if (!weak.TryGetTarget(out var expression))
+            {
+                SystemColorPalette.Changed -= paletteChanged;
+                return;
+            }
+
+            var dispatcher = expression.ExpressionTarget.Dispatcher;
+            if (dispatcher.HasShutdownStarted)
+            {
+                return;
+            }
+
+            if (dispatcher.CheckAccess())
+            {
+                expression.RefreshSystemColor();
+            }
+            else
+            {
+                _ = dispatcher.BeginInvoke(expression.RefreshSystemColor);
+            }
+        };
+        _systemColorsChanged = paletteChanged;
+        SystemColorPalette.Changed += paletteChanged;
     }
 
     /// <summary>Captures framework, applicable style and application scopes for key-filtered invalidation.</summary>

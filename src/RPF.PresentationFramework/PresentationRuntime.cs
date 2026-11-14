@@ -32,6 +32,15 @@ public static class PresentationRuntime
         }
     }
 
+    /// <summary>Gets or sets the desktop palette source. Installation captures the source on the calling thread.</summary>
+    /// <remarks>This RPF extension lets a native host provide desktop colors. Call <see cref="NotifySystemSettingsChanged"/> on the source's owning thread when its palette changes.
+    /// Getters read a frozen snapshot.</remarks>
+    public static ISystemColorSource? SystemColorSource
+    {
+        get => SystemColorPalette.Source;
+        set => SystemColorPalette.Source = value;
+    }
+
     /// <summary>Gets the current thread's dispatcher-frame nesting depth for native modal integration.</summary>
     /// <remarks>This RPF-specific value changes while a nested dispatcher frame is active.</remarks>
     public static int DispatcherFrameDepth => System.Windows.Threading.Dispatcher.CurrentDispatcher.FrameDepth;
@@ -58,7 +67,11 @@ public static class PresentationRuntime
     /// <see cref="SystemParameters.StaticPropertyChanged"/> is raised for the ones that differ. A host calls it when the desktop reports
     /// a change; without the call a change is noticed within a second while anyone listens.
     /// </summary>
-    public static void NotifySystemSettingsChanged() => SystemParameterChanges.NotifySettingsChanged();
+    public static void NotifySystemSettingsChanged()
+    {
+        SystemParameterChanges.NotifySettingsChanged();
+        SystemColorPalette.Refresh();
+    }
 
     /// <summary>Pumps the current application's windows from a nested native event loop.</summary>
     /// <remarks>Call this on the application dispatcher thread while a native modal service is active.</remarks>

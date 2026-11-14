@@ -25,5 +25,6 @@ public static class LinuxWpfBootstrap
         }
 
         PlatformWpfBootstrap.Initialize(new WaylandNativeWindowBackend());
+        RPF.Presentation.LinuxSystemColors.Initialize();
     }
 }

@@ -74,6 +74,8 @@ internal static class SystemParameterChanges
             return;
         }
 
+        SystemColorPalette.NotifyHighContrastChanged();
+
         Listener[] listeners;
         lock (Gate)
         {
