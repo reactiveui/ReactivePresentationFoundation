@@ -39,6 +39,12 @@ internal sealed class WlPointer : WaylandObject
     /// <summary>The frame event opcode.</summary>
     private const int FrameEvent = 5;
 
+    /// <summary>The axis_discrete event opcode, available on pointer versions 5 through 7.</summary>
+    private const int AxisDiscreteEvent = 8;
+
+    /// <summary>The host wheel units in one discrete step.</summary>
+    private const int WheelDetent = 120;
+
     /// <summary>The axis_value120 event opcode.</summary>
     private const int AxisValue120Event = 9;
 
@@ -118,6 +124,7 @@ internal sealed class WlPointer : WaylandObject
             ButtonEvent => AnnounceButton(ref body),
             AxisEvent => AnnounceAxis(ref body),
             FrameEvent => AnnounceFrame(),
+            AxisDiscreteEvent => AnnounceDiscreteWheel(ref body),
             AxisValue120Event => AnnounceWheel(ref body),
             _ => false,
         };
@@ -196,6 +203,16 @@ internal sealed class WlPointer : WaylandObject
     {
         var axis = body.ReadUInt();
         WheelScrolled?.Invoke(axis, body.ReadInt());
+        return true;
+    }
+
+    /// <summary>Normalizes legacy discrete steps to the same units as axis_value120.</summary>
+    /// <param name="body">The axis and signed discrete step count.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceDiscreteWheel(ref WireReader body)
+    {
+        var axis = body.ReadUInt();
+        WheelScrolled?.Invoke(axis, checked(body.ReadInt() * WheelDetent));
         return true;
     }
 }

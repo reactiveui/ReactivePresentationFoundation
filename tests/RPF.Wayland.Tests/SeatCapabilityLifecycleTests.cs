@@ -10,7 +10,7 @@ using RPF.Wayland.Wire;
 namespace RPF.Wayland.Tests;
 
 /// <summary>Exercises seat capability changes against a small scripted compositor.</summary>
-public class SeatCapabilityLifecycleTests
+public partial class SeatCapabilityLifecycleTests
 {
     /// <summary>Both pointer and keyboard capabilities.</summary>
     private const uint BothCapabilities = 3;
@@ -649,7 +649,7 @@ public class SeatCapabilityLifecycleTests
     }
 
     /// <summary>Small in-process server implementing the required Wayland messages.</summary>
-    private sealed class ScriptedCompositor : IDisposable
+    private sealed partial class ScriptedCompositor : IDisposable
     {
         /// <summary>The socket timeout.</summary>
         private const int SocketTimeoutMilliseconds = 15_000;
