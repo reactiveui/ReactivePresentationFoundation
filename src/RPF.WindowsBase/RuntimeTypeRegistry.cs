@@ -20,6 +20,9 @@ public static partial class RuntimeTypeRegistry
     /// <summary>Retains lazy initializer delegates without executing them under a registry lock.</summary>
     private static readonly ConcurrentDictionary<Type, Action> Initializers = new();
 
+    /// <summary>Remembers for each assembly whether it is one of the core assemblies, whose types initialize in their own order.</summary>
+    private static readonly ConcurrentDictionary<Assembly, bool> CoreAssemblies = new();
+
     /// <summary>Retains the public methods used by the default binding parser.</summary>
     private static readonly ConcurrentDictionary<Type, ConversionType> ConversionTypes = new();
 
@@ -327,6 +330,34 @@ public static partial class RuntimeTypeRegistry
         ArgumentNullException.ThrowIfNull(type);
         parsingType = ConversionTypes.TryGetValue(type, out var registration) ? registration.Type : null;
         return parsingType is not null;
+    }
+
+    /// <summary>
+    /// Runs the static constructors of the base types of an owner before the owner overrides metadata, as WPF does: the override merges
+    /// with the metadata of the base type, which the base type supplies in its own static constructor. The runtime runs the static
+    /// constructor of a derived type first, so without this an override would miss what its base types override. The types of the core
+    /// assemblies are left to the order they were written for, because their static constructors refer to each other. A base type that
+    /// is neither registered nor reachable by reflection is left as it is.
+    /// </summary>
+    /// <param name="type">The owner that is about to override metadata.</param>
+    internal static void InitializeBaseTypes(Type type)
+    {
+        if (CoreAssemblies.GetOrAdd(type.Assembly, static assembly => assembly.GetName().Name is "WindowsBase" or "PresentationCore" or "PresentationFramework"))
+        {
+            return;
+        }
+
+        for (var baseType = type.BaseType; baseType is not null && baseType != typeof(object); baseType = baseType.BaseType)
+        {
+            if (Initializers.TryGetValue(baseType, out var initialize))
+            {
+                initialize();
+            }
+            else if (ReflectionFallbackEnabled)
+            {
+                RuntimeHelpers.RunClassConstructor(baseType.TypeHandle);
+            }
+        }
     }
 
     /// <summary>Finds a public CLR property with the exact requested property type.</summary>

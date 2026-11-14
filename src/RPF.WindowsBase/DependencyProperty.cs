@@ -778,6 +778,7 @@ public sealed partial class DependencyProperty
             ValidateMetadataDefault(typeMetadata);
         }
 
+        RPF.RuntimeTypeRegistry.InitializeBaseTypes(forType);
         var descriptor = DependencyObjectType.FromSystemType(forType);
         var baseMetadata = GetMetadata(descriptor.BaseType);
         if (!baseMetadata.GetType().IsAssignableFrom(typeMetadata.GetType()))
