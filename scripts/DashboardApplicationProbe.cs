@@ -588,15 +588,46 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory")) return false;
+        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
         else if (phase == "browser-laboratory") await RunBrowserLaboratoryAsync(window, values);
+        else if (phase == "browser-tabs") await RunBrowserTabsAsync(window, values);
         else await RunInteractionBackgroundAsync(window, values);
         window.Close();
         System.IO.File.WriteAllLines(path, values);
         return true;
+    }
+
+    private static async Task RunBrowserTabsAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Browser laboratory"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var browser = window.LiveViews.OfType<BrowserWindow>().Single();
+        var first = browser.BrowserPanes.Single(pane => pane.Browser.Name == "TabBrowser1");
+        var second = browser.BrowserPanes.Single(pane => pane.Browser.Name == "TabBrowser2");
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        while (!first.Status.Text.Contains("Loaded", StringComparison.Ordinal) && timer.Elapsed < TimeSpan.FromSeconds(10)) await Task.Delay(50);
+        first.IncrementCounter();
+        var firstIncremented = first.Status.Text.EndsWith("= 1", StringComparison.Ordinal);
+        browser.BrowserTabs.SelectedIndex = 1;
+        timer.Restart();
+        while (!second.Status.Text.Contains("Loaded", StringComparison.Ordinal) && timer.Elapsed < TimeSpan.FromSeconds(10)) await Task.Delay(50);
+        second.IncrementCounter();
+        var secondIncremented = second.Status.Text.EndsWith("= 1", StringComparison.Ordinal);
+        browser.BrowserTabs.SelectedIndex = 0;
+        first.IncrementCounter();
+        var firstRetained = first.Status.Text.EndsWith("= 2", StringComparison.Ordinal);
+        browser.BrowserTabs.SelectedIndex = 1;
+        second.IncrementCounter();
+        var retained = firstRetained && second.Status.Text.EndsWith("= 2", StringComparison.Ordinal);
+        values.Add($"browser-tabs-open={ReferenceEquals(browser.Owner, window)}");
+        values.Add($"browser-tabs-contrast={HasReadableText(browser, "Independent views · local DOM counters · retained tabs · WebGL water and sound presets")}");
+        values.Add($"browser-tabs-scenario={firstIncremented && secondIncremented && retained}");
+        values.Add($"browser-tabs-detail=first:{first.Status.Text} second:{second.Status.Text}");
+        browser.Close();
+        values.Add($"browser-tabs-close={!window.LiveViews.Contains(browser)}");
     }
 
     private static async Task RunBrowserLaboratoryAsync(MainWindow window, List<string> values)

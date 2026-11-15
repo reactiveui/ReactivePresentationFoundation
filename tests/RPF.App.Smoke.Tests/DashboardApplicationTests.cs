@@ -6,6 +6,12 @@ namespace RPF.App.Smoke.Tests;
 /// <summary>Verifies shared live telemetry across separately hosted dashboard windows.</summary>
 public sealed partial class DashboardApplicationTests
 {
+    /// <summary>Names the optional browser-enabled dashboard executable.</summary>
+    private const string BrowserApplicationVariable = "RPF_BROWSER_DASHBOARD_APP";
+
+    /// <summary>Explains the prerequisite for browser smoke tests.</summary>
+    private const string BrowserApplicationRequired = "Set RPF_BROWSER_DASHBOARD_APP to a dashboard with a working browser engine.";
+
     /// <summary>Checks normal application startup, data updates, editing and shutdown.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -138,10 +144,10 @@ public sealed partial class DashboardApplicationTests
     [Test]
     public async Task PublishedDashboardRejectsInvalidBrowserAddress(CancellationToken cancellationToken)
     {
-        var application = Environment.GetEnvironmentVariable("RPF_BROWSER_DASHBOARD_APP");
+        var application = Environment.GetEnvironmentVariable(BrowserApplicationVariable);
         if (application is null)
         {
-            Skip.Test("Set RPF_BROWSER_DASHBOARD_APP to a dashboard with a working browser engine.");
+            Skip.Test(BrowserApplicationRequired);
             return;
         }
 
@@ -154,14 +160,30 @@ public sealed partial class DashboardApplicationTests
     [Test]
     public async Task PublishedDashboardExercisesBrowserScripts(CancellationToken cancellationToken)
     {
-        var application = Environment.GetEnvironmentVariable("RPF_BROWSER_DASHBOARD_APP");
+        var application = Environment.GetEnvironmentVariable(BrowserApplicationVariable);
         if (application is null)
         {
-            Skip.Test("Set RPF_BROWSER_DASHBOARD_APP to a dashboard with a working browser engine.");
+            Skip.Test(BrowserApplicationRequired);
             return;
         }
 
         await RunDashboard("browser-laboratory", cancellationToken, application);
+    }
+
+    /// <summary>Checks that browser tabs retain independent documents across selection changes.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task PublishedDashboardRetainsBrowserTabs(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(BrowserApplicationVariable);
+        if (application is null)
+        {
+            Skip.Test(BrowserApplicationRequired);
+            return;
+        }
+
+        await RunDashboard("browser-tabs", cancellationToken, application);
     }
 
     /// <summary>Checks that fleet rows remain reachable in a short window.</summary>
