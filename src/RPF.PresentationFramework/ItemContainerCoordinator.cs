@@ -77,18 +77,20 @@ internal sealed class ItemContainerCoordinator
         CommitEntries(next, retained, visuals, items);
     }
 
-    /// <summary>Releases removed realized containers before item change callbacks.</summary>
+    /// <summary>Relinks or releases realized containers before item change callbacks.</summary>
     /// <param name="items">The current source snapshot.</param>
     /// <param name="change">The positional collection change, if available.</param>
     internal void RemoveMissing(object?[] items, NotifyCollectionChangedEventArgs? change = null)
     {
+        List<(int Position, Entry Entry)>? replacements = null;
         if (change is not null && IsPositionalChange(change, items.Length))
         {
-            foreach (var entry in _entries)
+            if (!TryStageReplacements(items, change, out replacements))
             {
-                var index = MapSourceIndex(entry.SourceIndex, change);
-                entry.SetSourceIndex(index >= 0 && index < items.Length && ReferenceEquals(items[index], entry.Item) ? index : -1);
+                return;
             }
+
+            MapPositionalEntries(items, change, replacements);
         }
         else
         {
@@ -97,12 +99,21 @@ internal sealed class ItemContainerCoordinator
 
         _sourceItems = items;
         var missing = SnapshotMissingEntries();
-        if (missing is null)
+        ExceptionDispatchInfo? failure = null;
+        if (replacements is not null)
         {
-            return;
+            foreach (var (_, entry) in replacements)
+            {
+                TryPrepareReplacement(entry, ref failure);
+            }
         }
 
-        RetireMissingEntries(missing);
+        if (missing is not null)
+        {
+            RetireMissingEntries(missing, ref failure);
+        }
+
+        failure?.Throw();
     }
 
     /// <summary>Finds the current source occurrence represented by a committed container.</summary>
@@ -259,6 +270,25 @@ internal sealed class ItemContainerCoordinator
         return remainingIndex >= newStart ? remainingIndex + count : remainingIndex;
     }
 
+    /// <summary>Assigns the item context owned by a generated wrapper.</summary>
+    /// <param name="entry">The item and its wrapper.</param>
+    private static void PrepareItemContext(Entry entry)
+    {
+        if (ReferenceEquals(entry.Item, entry.Container) || entry.Container is not FrameworkElement element)
+        {
+            return;
+        }
+
+        if (element is ContentControl contentContainer)
+        {
+            contentContainer.PrepareItemContext(entry.Item);
+        }
+        else
+        {
+            element.DataContext = entry.Item;
+        }
+    }
+
     /// <summary>Releases generated context even when an overridable clear hook fails.</summary>
     /// <param name="entry">The released container and item.</param>
     private static void ReleaseItemContext(Entry entry)
@@ -275,6 +305,82 @@ internal sealed class ItemContainerCoordinator
         else if (!ReferenceEquals(element.DataContext, ContentControl.DisconnectedItem))
         {
             element.DataContext = ContentControl.DisconnectedItem;
+        }
+    }
+
+    /// <summary>Checks whether a realized occurrence in the replaced range uses a generated wrapper.</summary>
+    /// <param name="entry">The realized occurrence.</param>
+    /// <param name="start">The start of the overlapping replacement range.</param>
+    /// <param name="count">The length of the overlapping replacement range.</param>
+    /// <returns>Whether ownership of the new item needs to be checked.</returns>
+    private static bool CanRelink(Entry entry, int start, int count) =>
+        entry.SourceIndex >= start && entry.SourceIndex - start < count && !ReferenceEquals(entry.Item, entry.Container);
+
+    /// <summary>Stages relinkable wrappers without updating membership during ownership callbacks.</summary>
+    /// <param name="items">The latest source snapshot.</param>
+    /// <param name="change">The validated positional delta.</param>
+    /// <param name="replacements">The retained wrappers and their positions in the realized list.</param>
+    /// <returns>Whether no nested callback superseded this update.</returns>
+    private bool TryStageReplacements(object?[] items, NotifyCollectionChangedEventArgs change, out List<(int Position, Entry Entry)>? replacements)
+    {
+        replacements = null;
+        if (change.Action != NotifyCollectionChangedAction.Replace || _host.GeneratedItemsOwner is { IsGrouping: true })
+        {
+            return true;
+        }
+
+        var version = _version;
+        var previous = _sourceItems;
+        var start = change.OldStartingIndex;
+        var count = Math.Min(change.OldItems!.Count, change.NewItems!.Count);
+        for (var position = 0; position < _entries.Count; position++)
+        {
+            var entry = _entries[position];
+            var index = entry.SourceIndex;
+            if (!CanRelink(entry, start, count))
+            {
+                continue;
+            }
+
+            var item = items[index];
+            var ownsContainer = _isOwn(item!);
+            if (version != _version || !ReferenceEquals(previous, _sourceItems))
+            {
+                return false;
+            }
+
+            if (!ownsContainer)
+            {
+                var replacement = new Entry(item, entry.Container, index) { NeedsPreparation = true };
+                (replacements ??= []).Add((position, replacement));
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Maps realized occurrences and commits previously staged replacement wrappers.</summary>
+    /// <param name="items">The latest source snapshot.</param>
+    /// <param name="change">The validated positional delta.</param>
+    /// <param name="replacements">The retained wrappers and their positions in the realized list.</param>
+    private void MapPositionalEntries(object?[] items, NotifyCollectionChangedEventArgs change, List<(int Position, Entry Entry)>? replacements)
+    {
+        foreach (var entry in _entries)
+        {
+            var index = MapSourceIndex(entry.SourceIndex, change);
+            entry.SetSourceIndex(index >= 0 && index < items.Length && ReferenceEquals(items[index], entry.Item) ? index : -1);
+        }
+
+        if (replacements is null)
+        {
+            return;
+        }
+
+        foreach (var (position, replacement) in replacements)
+        {
+            _entries[position].SetSourceIndex(-1);
+            _entries[position] = replacement;
+            _version++;
         }
     }
 
@@ -296,9 +402,9 @@ internal sealed class ItemContainerCoordinator
 
     /// <summary>Retires removed membership before callbacks and preserves reattached replacements.</summary>
     /// <param name="missing">The removed occurrence snapshot.</param>
-    private void RetireMissingEntries(List<(Entry Entry, int Index)> missing)
+    /// <param name="failure">The first callback failure.</param>
+    private void RetireMissingEntries(List<(Entry Entry, int Index)> missing, ref ExceptionDispatchInfo? failure)
     {
-        ExceptionDispatchInfo? failure = null;
         foreach (var (entry, position) in missing)
         {
             var index = position;
@@ -318,8 +424,6 @@ internal sealed class ItemContainerCoordinator
             TryClearEntry(entry, ref failure);
             TryDetachRetiredEntry(entry.Container, index, version, ref failure);
         }
-
-        failure?.Throw();
     }
 
     /// <summary>Checks whether a delta supplies valid positions in the preceding source.</summary>
@@ -476,7 +580,7 @@ internal sealed class ItemContainerCoordinator
         {
             foreach (var entry in next)
             {
-                if (!refresh && retained.Contains(entry))
+                if (!refresh && !entry.NeedsPreparation && retained.Contains(entry))
                 {
                     continue;
                 }
@@ -487,7 +591,14 @@ internal sealed class ItemContainerCoordinator
                     prepared.Add(entry);
                 }
 
-                PrepareEntry(entry, isRetained);
+                if (entry.NeedsPreparation)
+                {
+                    PrepareReplacement(entry);
+                }
+                else
+                {
+                    PrepareEntry(entry, isRetained);
+                }
             }
         }
         catch
@@ -503,25 +614,66 @@ internal sealed class ItemContainerCoordinator
         }
     }
 
+    /// <summary>Prepares a relinked visual while preserving cleanup and later replacement callbacks.</summary>
+    /// <param name="entry">The relinked entry.</param>
+    /// <param name="failure">The first callback failure.</param>
+    private void TryPrepareReplacement(Entry entry, ref ExceptionDispatchInfo? failure)
+    {
+        if (!entry.NeedsPreparation || entry.SourceIndex < 0)
+        {
+            return;
+        }
+
+        try
+        {
+            PrepareReplacement(entry);
+        }
+        catch (Exception exception)
+        {
+            failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Links a retained wrapper and retries preparation on a later layout if a callback fails.</summary>
+    /// <param name="entry">The relinked entry.</param>
+    private void PrepareReplacement(Entry entry)
+    {
+        entry.NeedsPreparation = false;
+        try
+        {
+            PrepareEntry(entry, true, relinking: true);
+        }
+        catch
+        {
+            entry.NeedsPreparation = true;
+            throw;
+        }
+    }
+
     /// <summary>Initializes a container's item context before the preparation hook.</summary>
     /// <param name="entry">The staged entry.</param>
     /// <param name="retained">Whether the entry is committed.</param>
-    private void PrepareEntry(Entry entry, bool retained)
+    /// <param name="relinking">Whether callbacks can supersede a replacement association.</param>
+    private void PrepareEntry(Entry entry, bool retained, bool relinking = false)
     {
         entry.Container.SetValue(ItemContainerGenerator.ItemForItemContainerProperty, entry.Item);
-        if (!ReferenceEquals(entry.Item, entry.Container) && entry.Container is FrameworkElement element)
+        if (relinking && entry.SourceIndex < 0)
         {
-            if (element is ContentControl contentContainer)
-            {
-                contentContainer.PrepareItemContext(entry.Item);
-            }
-            else
-            {
-                element.DataContext = entry.Item;
-            }
+            return;
+        }
+
+        PrepareItemContext(entry);
+        if (relinking && entry.SourceIndex < 0)
+        {
+            return;
         }
 
         _prepare(entry.Container, entry.Item!);
+        if (relinking)
+        {
+            return;
+        }
+
         ValidateContainer(entry.Container, retained);
         if (retained || entry.Container is not ContentControl content)
         {
@@ -720,6 +872,9 @@ internal sealed class ItemContainerCoordinator
 
         /// <summary>Gets the latest source occurrence position.</summary>
         internal int SourceIndex => _sourceIndex;
+
+        /// <summary>Gets or sets whether a replacement association needs its presentation prepared.</summary>
+        internal bool NeedsPreparation { get; set; }
 
         /// <summary>Updates the occurrence position after a collection change or commit.</summary>
         /// <param name="index">The latest source occurrence position.</param>

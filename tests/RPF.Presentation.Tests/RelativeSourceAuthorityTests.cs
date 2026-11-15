@@ -45,20 +45,27 @@ public sealed class RelativeSourceAuthorityTests
     public async Task ThrowingPreviousListenerStillReconcilesLaterBinding()
     {
         var target = new Border();
-        var original = new SourceBorder { Value = OriginalValue };
-        var replacement = new SourceBorder { Value = WinnerValue };
-        var source = new ObservableCollection<object> { original, target };
-        var owner = new ItemsControl { ItemsSource = source };
+        var original = new SourceItem { Value = OriginalValue };
+        var replacement = new SourceItem { Value = WinnerValue };
+        var source = new ObservableCollection<object> { original, new object() };
+        var owner = new ItemsControl { ItemsSource = source, ItemTemplate = new() { Factory = item => item is SourceItem ? new Border() : target } };
         owner.Measure(new(LayoutExtent, LayoutExtent));
         var converter = new ThrowingConverter();
-        var width = target.SetBinding(FrameworkElement.WidthProperty, new Binding(nameof(SourceBorder.Value)) { RelativeSource = RelativeSource.PreviousData, Converter = converter });
-        var height = target.SetBinding(FrameworkElement.HeightProperty, new Binding(nameof(SourceBorder.Value)) { RelativeSource = RelativeSource.PreviousData });
+        var width = target.SetBinding(FrameworkElement.WidthProperty, new Binding(nameof(SourceItem.Value)) { RelativeSource = RelativeSource.PreviousData, Converter = converter });
+        var height = target.SetBinding(FrameworkElement.HeightProperty, new Binding(nameof(SourceItem.Value)) { RelativeSource = RelativeSource.PreviousData });
         converter.Failure = new InvalidOperationException("first relative observer");
         var failure = await Assert.That(() => source[0] = replacement).Throws<InvalidOperationException>();
         await Assert.That(failure).IsSameReferenceAs(converter.Failure);
         await Assert.That(target.Height).IsEqualTo(WinnerValue);
         width.Dispose();
         height.Dispose();
+    }
+
+    /// <summary>Provides the CLR path of a generated item's data context.</summary>
+    private sealed class SourceItem
+    {
+        /// <summary>Gets the value observed by the relative binding.</summary>
+        public double Value { get; init; }
     }
 
     /// <summary>Provides an ordinary CLR getter with a single reentrant application callback.</summary>

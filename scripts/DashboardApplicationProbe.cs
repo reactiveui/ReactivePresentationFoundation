@@ -198,6 +198,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "relative-bindings")
+            {
+                var relativeValues = new List<string>();
+                await RunRelativeBindingsAsync(window, relativeValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, relativeValues);
+                return;
+            }
+
             if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "inspection-gallery")
             {
                 var galleryValues = new List<string>();
@@ -662,6 +671,106 @@ internal static class DashboardApplicationProbe
         }
 
         return true;
+    }
+
+    private static async Task RunRelativeBindingsAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Relative bindings"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var relative = window.LiveViews.OfType<RelativeSourcesWindow>().Single();
+        relative.UpdateLayout();
+        var self = (System.Windows.Controls.Border)relative.FindName("SelfSample");
+        var ancestor = (System.Windows.Controls.Border)relative.FindName("AncestorSample");
+        var items = (System.Windows.Controls.ItemsControl)relative.FindName("PreviousItems");
+        System.Windows.DependencyObject[] Containers() => Enumerable.Range(0, items.Items.Count).Select(index => items.ItemContainerGenerator.ContainerFromIndex(index)!).ToArray();
+        string Rows() => string.Join('|', Containers().SelectMany(container => VisualDescendants(container).OfType<System.Windows.Controls.TextBlock>().Select(block => block.Text)));
+        async Task ClickAsync(string caption)
+        {
+            var button = Descendants(relative).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(item => Equals(item.Content, caption));
+            button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+            await relative.Dispatcher.InvokeAsync(static () => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            relative.UpdateLayout();
+        }
+
+        var initial = self.Width == 48 && self.Height == 48 && ancestor.Height == 110 && Rows() == "Alpha||Beta|Alpha|Gamma|Beta";
+        var beforeContainers = Containers();
+        await ClickAsync("Resize self-bound square");
+        await ClickAsync("Move sample between ancestor owners");
+        await ClickAsync("Move the last item to the front");
+        var afterContainers = Containers();
+        var movedContainers = ReferenceEquals(beforeContainers[2], afterContainers[0]) && ReferenceEquals(beforeContainers[0], afterContainers[1]) && ReferenceEquals(beforeContainers[1], afterContainers[2]);
+        var changed = self.Width == 72 && self.Height == 72 && ancestor.Height == 110 && Rows() == "Gamma|Beta|Alpha||Beta|Alpha";
+        var movedRows = Rows();
+        var source = (System.Collections.ObjectModel.ObservableCollection<string>)items.ItemsSource;
+        source.Insert(0, "Delta");
+        await relative.Dispatcher.InvokeAsync(static () => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        relative.UpdateLayout();
+        var insertedRows = Rows();
+        source.RemoveAt(0);
+        await relative.Dispatcher.InvokeAsync(static () => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        relative.UpdateLayout();
+        var removedRows = Rows();
+        var previousTarget = VisualDescendants(afterContainers[1]).OfType<System.Windows.Controls.TextBlock>().Last();
+        source[1] = "Echo";
+        await relative.Dispatcher.InvokeAsync(static () => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        relative.UpdateLayout();
+        var replacedRows = Rows();
+        var retainedReplacement = ReferenceEquals(afterContainers[1], Containers()[1]);
+        var retainedTarget = ReferenceEquals(previousTarget, VisualDescendants(Containers()[1]).OfType<System.Windows.Controls.TextBlock>().Last());
+        source.Move(2, 0);
+        await relative.Dispatcher.InvokeAsync(static () => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        relative.UpdateLayout();
+        var movedAgainRows = Rows();
+        source.Clear();
+        source.Add("First");
+        source.Add("Second");
+        await relative.Dispatcher.InvokeAsync(static () => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        relative.UpdateLayout();
+        var resetRows = Rows();
+        source.RemoveAt(0);
+        await relative.Dispatcher.InvokeAsync(static () => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        relative.UpdateLayout();
+        var removedSourceRows = Rows();
+        source.Insert(0, "First");
+        await relative.Dispatcher.InvokeAsync(static () => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        relative.UpdateLayout();
+        var reinsertedSourceRows = Rows();
+        var selfItems = new System.Windows.Controls.ItemsControl();
+        var firstText = new System.Windows.Controls.TextBlock();
+        var secondText = new System.Windows.Controls.TextBlock();
+        var firstContainer = new System.Windows.Controls.Border { DataContext = "one", Child = firstText };
+        var secondContainer = new System.Windows.Controls.Border { DataContext = "two", Child = secondText };
+        firstText.SetBinding(System.Windows.Controls.TextBlock.TextProperty, new System.Windows.Data.Binding { RelativeSource = System.Windows.Data.RelativeSource.PreviousData, FallbackValue = "MISSING", TargetNullValue = "NULL" });
+        secondText.SetBinding(System.Windows.Controls.TextBlock.TextProperty, new System.Windows.Data.Binding { RelativeSource = System.Windows.Data.RelativeSource.PreviousData, FallbackValue = "MISSING", TargetNullValue = "NULL" });
+        selfItems.Items.Add(firstContainer);
+        selfItems.Items.Add(secondContainer);
+        ((System.Windows.Controls.StackPanel)relative.Content).Children.Add(selfItems);
+        await relative.Dispatcher.InvokeAsync(static () => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        relative.UpdateLayout();
+        var selfInitial = $"{firstText.Text}/{secondText.Text}";
+        System.Windows.Data.BindingOperations.ClearBinding(firstText, System.Windows.Controls.TextBlock.TextProperty);
+        System.Windows.Data.BindingOperations.ClearBinding(secondText, System.Windows.Controls.TextBlock.TextProperty);
+        firstText.SetBinding(System.Windows.Controls.TextBlock.TextProperty, new System.Windows.Data.Binding { RelativeSource = System.Windows.Data.RelativeSource.PreviousData, FallbackValue = "MISSING", TargetNullValue = "NULL" });
+        secondText.SetBinding(System.Windows.Controls.TextBlock.TextProperty, new System.Windows.Data.Binding { RelativeSource = System.Windows.Data.RelativeSource.PreviousData, FallbackValue = "MISSING", TargetNullValue = "NULL" });
+        var selfLate = $"{firstText.Text}/{secondText.Text}";
+        firstContainer.DataContext = null;
+        var selfNull = secondText.Text;
+        selfItems.Items.Remove(firstContainer);
+        await relative.Dispatcher.InvokeAsync(static () => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        relative.UpdateLayout();
+        firstContainer.DataContext = "detached";
+        var selfDetached = secondText.Text;
+        values.Add($"relative-bindings-open={ReferenceEquals(relative.Owner, window)}");
+        values.Add($"relative-bindings-contrast={HasReadableText(relative, "Relative binding sources")}");
+        var mutations = movedContainers && retainedReplacement && retainedTarget && insertedRows == "Delta||Gamma|Beta|Alpha||Beta|Alpha" &&
+            removedRows == "Gamma|Beta|Alpha||Beta|Alpha" && replacedRows == "Gamma|Beta|Echo||Beta|Echo" && movedAgainRows == "Beta|Echo|Gamma|Beta|Echo|" &&
+            resetRows == "First||Second|First" && removedSourceRows == "Second|First" && reinsertedSourceRows == "First||Second|First" &&
+            selfInitial == "NULL/NULL" && selfLate == "MISSING/MISSING" && selfNull == "MISSING" && selfDetached == "NULL";
+        values.Add($"relative-bindings-scenario={initial && changed && mutations}");
+        values.Add($"relative-bindings-detail=initial:{initial} changed:{changed} rows:{movedRows} inserted:{insertedRows} removed:{removedRows} replaced:{replacedRows} retained-replacement:{retainedReplacement} retained-target:{retainedTarget} moved-again:{movedAgainRows} reset:{resetRows} removed-source:{removedSourceRows} reinserted-source:{reinsertedSourceRows} self:{self.Width}/{self.Height} ancestor:{ancestor.Height} moved-containers:{movedContainers}");
+        values.Add($"relative-bindings-self-containers=initial:{selfInitial} late:{selfLate} null:{selfNull} detached:{selfDetached}");
+        relative.Close();
+        values.Add($"relative-bindings-close={!window.LiveViews.Contains(relative)}");
     }
 
     private static void RunMaintenancePlanner(MainWindow window, List<string> values)

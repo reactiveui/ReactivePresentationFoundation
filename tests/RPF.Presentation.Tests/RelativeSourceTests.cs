@@ -62,6 +62,15 @@ public sealed class RelativeSourceTests
     /// <summary>The stale ancestor width.</summary>
     private const double StaleWidth = 79;
 
+    /// <summary>The fallback while a previous-data binding is waiting to attach.</summary>
+    private const string MissingPreviousData = "missing";
+
+    /// <summary>The value transferred from the retained predecessor after a replacement.</summary>
+    private const string ReplacedPreviousData = "replacement";
+
+    /// <summary>The current row's data item.</summary>
+    private const string CurrentData = "current";
+
     /// <summary>An independent object-valued binding target.</summary>
     private static readonly DependencyProperty PreviousProperty = DependencyProperty.RegisterAttached("RelativePreviousItem", typeof(object), typeof(RelativeSourceTests));
 
@@ -222,10 +231,10 @@ public sealed class RelativeSourceTests
         await Assert.That(CountParentObservers(second)).IsEqualTo(0);
     }
 
-    /// <summary>Checks previous item lookup follows source occurrences, including duplicates and pending moves.</summary>
+    /// <summary>Checks that moving duplicate items retains each binding's original visual predecessor.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task PreviousDataTracksDuplicateOccurrencesAndMovesBeforeLayout()
+    public async Task PreviousDataRetainsDuplicateOccurrencesAfterMoveAndInsertion()
     {
         var repeated = new object();
         var other = new object();
@@ -245,6 +254,10 @@ public sealed class RelativeSourceTests
         var movedMiddle = middle.GetValue(PreviousProperty);
         owner.Measure(new(LayoutExtent, LayoutExtent));
         var settledLast = last.GetValue(PreviousProperty);
+        source.Insert(0, new());
+        owner.Measure(new(LayoutExtent, LayoutExtent));
+        var inserted = targets[^1].GetValue(PreviousProperty);
+        var retainedFirst = first.GetValue(PreviousProperty);
         foreach (var target in targets)
         {
             BindingOperations.ClearBinding(target, PreviousProperty);
@@ -253,14 +266,16 @@ public sealed class RelativeSourceTests
         await Assert.That(initialFirst).IsNull();
         await Assert.That(initialMiddle).IsSameReferenceAs(repeated);
         await Assert.That(initialLast).IsSameReferenceAs(other);
-        await Assert.That(movedLast).IsNull();
-        await Assert.That(movedFirst).IsSameReferenceAs(repeated);
+        await Assert.That(movedLast).IsSameReferenceAs(other);
+        await Assert.That(movedFirst).IsNull();
         await Assert.That(movedMiddle).IsSameReferenceAs(repeated);
-        await Assert.That(settledLast).IsNull();
+        await Assert.That(settledLast).IsSameReferenceAs(other);
+        await Assert.That(inserted).IsNull();
+        await Assert.That(retainedFirst).IsNull();
         await Assert.That(CountItemObservers(owner)).IsEqualTo(0);
     }
 
-    /// <summary>Checks a genuine preceding null item transfers null instead of invoking fallback.</summary>
+    /// <summary>Checks that both an attached first row and a null predecessor transfer the target null value.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task PreviousNullDataIsAResolvedValue()
@@ -269,9 +284,14 @@ public sealed class RelativeSourceTests
         var owner = CreateItems(new ObservableCollection<object?> { null, new object() }, targets);
         owner.Measure(new(LayoutExtent, LayoutExtent));
         var missing = new object();
+        var nullValue = new object();
+        var detached = new Border();
+        _ = detached.SetBinding(PreviousProperty, new Binding { RelativeSource = RelativeSource.PreviousData, FallbackValue = missing, TargetNullValue = nullValue });
+        var unavailable = detached.GetValue(PreviousProperty);
+        BindingOperations.ClearBinding(detached, PreviousProperty);
         foreach (var target in targets)
         {
-            _ = target.SetBinding(PreviousProperty, new Binding { RelativeSource = RelativeSource.PreviousData, FallbackValue = missing });
+            _ = target.SetBinding(PreviousProperty, new Binding { RelativeSource = RelativeSource.PreviousData, FallbackValue = missing, TargetNullValue = nullValue });
         }
 
         var first = targets[0].GetValue(PreviousProperty);
@@ -281,42 +301,108 @@ public sealed class RelativeSourceTests
             BindingOperations.ClearBinding(target, PreviousProperty);
         }
 
-        await Assert.That(first).IsSameReferenceAs(missing);
-        await Assert.That(second).IsNull();
+        await Assert.That(unavailable).IsSameReferenceAs(missing);
+        await Assert.That(first).IsSameReferenceAs(nullValue);
+        await Assert.That(second).IsSameReferenceAs(nullValue);
     }
 
-    /// <summary>Checks reset, replacement, and removal refresh the previous occurrence before another layout.</summary>
+    /// <summary>Checks deferred attachment to self containers before and after their initial realization.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task PreviousDataTracksResetReplacementAndRemoval()
+    public async Task PreviousDataSelfContainerBindingsAttachOnDispatcher()
     {
-        var firstItem = new object();
-        var secondItem = new object();
-        var thirdItem = new object();
-        var source = new ResetSource { firstItem, secondItem, thirdItem };
+        var firstTarget = new Border();
+        var secondTarget = new Border();
+        var first = new Border { Child = firstTarget, DataContext = "one" };
+        var second = new Border { Child = secondTarget, DataContext = "two" };
+        var binding = new Binding { RelativeSource = RelativeSource.PreviousData, FallbackValue = MissingPreviousData, TargetNullValue = "null" };
+        using var firstEarly = firstTarget.SetBinding(PreviousProperty, binding);
+        using var secondEarly = secondTarget.SetBinding(PreviousProperty, binding);
+        _ = Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.DataBind, new Action(static () => { }));
+        var source = new ObservableCollection<object> { first, second };
+        var owner = new ItemsControl { ItemsSource = source };
+        owner.Measure(new(LayoutExtent, LayoutExtent));
+        var earlyFirst = firstTarget.GetValue(PreviousProperty);
+        var earlySecond = secondTarget.GetValue(PreviousProperty);
+        firstEarly.Dispose();
+        secondEarly.Dispose();
+
+        using var firstLate = firstTarget.SetBinding(PreviousProperty, binding);
+        using var secondLate = secondTarget.SetBinding(PreviousProperty, binding);
+        var lateFirst = firstTarget.GetValue(PreviousProperty);
+        var lateSecond = secondTarget.GetValue(PreviousProperty);
+        first.DataContext = null;
+        var beforeAttach = secondTarget.GetValue(PreviousProperty);
+        _ = source.Remove(first);
+        _ = Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.DataBind, new Action(static () => { }));
+        owner.Measure(new(LayoutExtent, LayoutExtent));
+        first.DataContext = "detached";
+        var afterAttach = secondTarget.GetValue(PreviousProperty);
+
+        await Assert.That(earlyFirst).IsEqualTo("null");
+        await Assert.That(earlySecond).IsEqualTo("null");
+        await Assert.That(lateFirst).IsEqualTo(MissingPreviousData);
+        await Assert.That(lateSecond).IsEqualTo(MissingPreviousData);
+        await Assert.That(beforeAttach).IsEqualTo(MissingPreviousData);
+        await Assert.That(afterAttach).IsEqualTo("null");
+    }
+
+    /// <summary>Checks replacement in a retained predecessor and disconnection on removal.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PreviousDataKeepsLastTransferAfterPredecessorRemoval()
+    {
+        var first = new ObservableItem { Value = "first" };
+        var second = new ObservableItem { Value = "second" };
+        var source = new ObservableCollection<object?> { first, second };
         var targets = new List<Border>();
         var owner = CreateItems(source, targets);
         owner.Measure(new(LayoutExtent, LayoutExtent));
-        var retained = targets[2];
-        source.Reset([secondItem, firstItem, thirdItem]);
-        var reset = retained.GetValue(PreviousProperty);
-        var replacement = new object();
-        source[1] = replacement;
+        var retained = targets[1];
+        _ = retained.SetBinding(PreviousProperty, new Binding(nameof(ObservableItem.Value)) { RelativeSource = RelativeSource.PreviousData });
+        var predecessor = owner.ItemContainerGenerator.ContainerFromIndex(0);
+        var previousObservers = CountPreviousDataObservers((FrameworkElement)predecessor!);
+        var replacement = new ObservableItem { Value = ReplacedPreviousData };
+        source[0] = replacement;
         var replaced = retained.GetValue(PreviousProperty);
-        source.RemoveAt(1);
+        var retainedPredecessor = owner.ItemContainerGenerator.ContainerFromIndex(0);
+        source.RemoveAt(0);
         var removed = retained.GetValue(PreviousProperty);
-        source.Clear();
-        var cleared = retained.GetValue(PreviousProperty);
+        replacement.Value = "detached";
+        source.Insert(0, new ObservableItem { Value = "inserted" });
+        owner.Measure(new(LayoutExtent, LayoutExtent));
+        var reinserted = retained.GetValue(PreviousProperty);
         foreach (var target in targets)
         {
             BindingOperations.ClearBinding(target, PreviousProperty);
         }
 
-        await Assert.That(reset).IsSameReferenceAs(firstItem);
-        await Assert.That(replaced).IsSameReferenceAs(replacement);
-        await Assert.That(removed).IsSameReferenceAs(secondItem);
-        await Assert.That(cleared).IsNull();
+        var clearedObservers = CountPreviousDataObservers((FrameworkElement)predecessor!);
+        await Assert.That(retainedPredecessor).IsSameReferenceAs(predecessor);
+        await Assert.That(replaced).IsEqualTo(ReplacedPreviousData);
+        await Assert.That(removed).IsEqualTo(ReplacedPreviousData);
+        await Assert.That(reinserted).IsEqualTo(ReplacedPreviousData);
+        await Assert.That(previousObservers).IsEqualTo(1);
+        await Assert.That(clearedObservers).IsEqualTo(0);
         await Assert.That(CountItemObservers(owner)).IsEqualTo(0);
+    }
+
+    /// <summary>Checks containers realized after a reset bind to their new visual predecessors.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PreviousDataAttachesToNewPredecessorAfterReset()
+    {
+        var first = new object();
+        var source = new ResetSource { new object(), new object() };
+        var targets = new List<Border>();
+        var owner = CreateItems(source, targets);
+        owner.Measure(new(LayoutExtent, LayoutExtent));
+        source.Reset([first, new object()]);
+        owner.Measure(new(LayoutExtent, LayoutExtent));
+        var newFirst = targets[ThirdIndex].GetValue(PreviousProperty);
+        var newSecond = targets[^1].GetValue(PreviousProperty);
+        await Assert.That(newFirst).IsNull();
+        await Assert.That(newSecond).IsSameReferenceAs(first);
     }
 
     /// <summary>Checks the tab control's independent header host resolves preceding source data.</summary>
@@ -348,7 +434,7 @@ public sealed class RelativeSourceTests
         }
 
         await Assert.That(initial).IsSameReferenceAs(first);
-        await Assert.That(changed).IsNull();
+        await Assert.That(changed).IsSameReferenceAs(first);
         await Assert.That(CountItemObservers(owner)).IsEqualTo(0);
     }
 
@@ -358,7 +444,7 @@ public sealed class RelativeSourceTests
     public async Task PreviousDataConverterCollectionReplacementKeepsLatestValue()
     {
         var first = new ObservableItem { Value = "initial" };
-        var replacement = new ObservableItem { Value = "current" };
+        var replacement = new ObservableItem { Value = CurrentData };
         var source = new ObservableCollection<object?> { first, new object() };
         var targets = new List<Border>();
         var owner = CreateItems(source, targets);
@@ -380,7 +466,7 @@ public sealed class RelativeSourceTests
             BindingOperations.ClearBinding(target, PreviousProperty);
         }
 
-        await Assert.That(value).IsEqualTo("current");
+        await Assert.That(value).IsEqualTo(CurrentData);
         await Assert.That(CountItemObservers(owner)).IsEqualTo(0);
     }
 
@@ -399,15 +485,18 @@ public sealed class RelativeSourceTests
         await Assert.That(CountParentObservers(owner)).IsEqualTo(before);
     }
 
-    /// <summary>Checks an observed owner cannot retain a removed relative-binding target.</summary>
+    /// <summary>Checks removed relative-binding targets and their predecessors can be collected.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [SuppressMessage("Performance", "PSH1021", Justification = "Collection is required to verify that a surviving owner cannot retain the removed binding target.")]
-    public async Task RemovedRelativeTargetCanBeCollectedWhileOwnerLives()
+    [SuppressMessage("Performance", "PSH1021", Justification = "Collection is required to verify that the relative-binding endpoints can be collected after removal.")]
+    public async Task RemovedRelativeBindingEndpointsCanBeCollectedWhileOwnerLives()
     {
         var owner = new Border { Width = OwnerWidth };
         var target = CreateRemovedTarget(owner);
-        for (var attempt = 0; attempt < CollectionAttempts && target.IsAlive; attempt++)
+        var items = new ObservableCollection<object> { "previous", CurrentData };
+        var itemsOwner = new ItemsControl { ItemsSource = items, ItemTemplate = new() { Factory = static _ => new Border() } };
+        var predecessor = RemoveGeneratedPredecessor(itemsOwner, items);
+        for (var attempt = 0; attempt < CollectionAttempts && (target.IsAlive || predecessor.IsAlive); attempt++)
         {
             GC.Collect();
             GC.WaitForPendingFinalizers();
@@ -415,7 +504,9 @@ public sealed class RelativeSourceTests
         }
 
         GC.KeepAlive(owner);
+        GC.KeepAlive(itemsOwner);
         await Assert.That(target.IsAlive).IsFalse();
+        await Assert.That(predecessor.IsAlive).IsFalse();
         await Assert.That(CountParentObservers(owner)).IsEqualTo(0);
     }
 
@@ -468,6 +559,12 @@ public sealed class RelativeSourceTests
     private static int CountParentObservers(FrameworkElement owner) =>
         ((Delegate?)typeof(FrameworkElement).GetField("NameScopeParentChanged", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(owner))?.GetInvocationList().Length ?? 0;
 
+    /// <summary>Counts actual previous-data change registrations on a visual predecessor.</summary>
+    /// <param name="predecessor">The observed visual context.</param>
+    /// <returns>The retained context change handler count.</returns>
+    private static int CountPreviousDataObservers(FrameworkElement predecessor) =>
+        ((Delegate?)typeof(FrameworkElement).GetField("_previousDataContextChanged", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(predecessor))?.GetInvocationList().Length ?? 0;
+
     /// <summary>Counts real occurrence registrations in the collection view's scheduling delegate.</summary>
     /// <param name="owner">The observed item owner.</param>
     /// <returns>The retained event-handler count.</returns>
@@ -498,6 +595,23 @@ public sealed class RelativeSourceTests
         _ = target.SetBinding(FrameworkElement.HeightProperty, new Binding(nameof(FrameworkElement.Width)) { RelativeSource = new(RelativeSourceMode.FindAncestor, typeof(Border), 1) });
         owner.Child = null;
         return new(target);
+    }
+
+    /// <summary>Removes a selected predecessor without retaining the generated visual in the test frame.</summary>
+    /// <param name="owner">The surviving owner and its bound second container.</param>
+    /// <param name="items">The owner's observed items.</param>
+    /// <returns>A weak reference to the removed predecessor.</returns>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference RemoveGeneratedPredecessor(ItemsControl owner, ObservableCollection<object> items)
+    {
+        owner.Measure(new(LayoutExtent, LayoutExtent));
+        owner.Arrange(new(0, 0, LayoutExtent, LayoutExtent));
+        var previous = new WeakReference(owner.ItemContainerGenerator.ContainerFromIndex(0));
+        var target = (FrameworkElement)owner.ItemContainerGenerator.ContainerFromIndex(1)!;
+        _ = target.SetBinding(PreviousProperty, new Binding { RelativeSource = RelativeSource.PreviousData });
+        items.RemoveAt(0);
+        owner.UpdateLayout();
+        return previous;
     }
 
     /// <summary>Verifies ancestor matching includes subclasses.</summary>

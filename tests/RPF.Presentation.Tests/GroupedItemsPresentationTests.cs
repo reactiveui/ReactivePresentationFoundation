@@ -87,6 +87,29 @@ public sealed class GroupedItemsPresentationTests
         await Assert.That(Descendants<GroupItem>(list).Count).IsEqualTo(GroupCount);
     }
 
+    /// <summary>A grouped source replacement changes its leaf while preserving the unaffected group's occurrences.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GroupedReplacementOnlyChangesTheReplacedLeaf()
+    {
+        var source = CreateSource();
+        var list = new ListBox { ItemsSource = CreateView(source), IsSynchronizedWithCurrentItem = false };
+        Layout(list);
+        var original = Descendants<ListBoxItem>(list);
+        var replaced = source[2];
+        var replacement = new Row("replacement", replaced.Team, replaced.Status);
+
+        source[2] = replacement;
+        Layout(list);
+        var current = Descendants<ListBoxItem>(list);
+
+        await Assert.That(current.Count).IsEqualTo(RowCount);
+        await Assert.That(current[0]).IsSameReferenceAs(original[0]);
+        await Assert.That(current[1]).IsNotSameReferenceAs(original[1]);
+        await Assert.That(current[1].Content).IsSameReferenceAs(replacement);
+        await Assert.That(current[2]).IsSameReferenceAs(original[2]);
+    }
+
     /// <summary>Style changes refresh headers while grouping removal restores the ordinary flat leaf host.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

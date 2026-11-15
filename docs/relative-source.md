@@ -9,7 +9,7 @@ RPF implements `System.Windows.Data.RelativeSource` as an extensible `MarkupExte
 <TextBlock Text="{Binding RelativeSource={RelativeSource PreviousData}}" />
 ```
 
-`Self` observes the target. `TemplatedParent` observes the element's actual template owner. `FindAncestor` selects the requested matching occurrence, including derived types, following visual parents and falling back to logical ownership. It follows reparenting of an intermediate ancestor. `PreviousData` uses item occurrences rather than equality, so duplicate items and a preceding null item remain distinguishable. It follows replacements, resets, moves and the separate tab-header host.
+`Self` observes the target. `TemplatedParent` observes the element's actual template owner. `FindAncestor` selects the requested matching occurrence, including derived types, following visual parents and falling back to logical ownership. In the verified reparenting case it retains the originally selected source, as native WPF does. `PreviousData` selects the preceding visual data context and retains that source while its container moves. A replacement that reuses the selected container updates the binding through the container's data context; disconnecting the source preserves the last transferred value. Reset creates new bindings for newly realized rows. Duplicate occurrences and null data remain distinct.
 
 The XAML compiler accepts default or declared CLR namespace prefixes for ancestor types, including nested `{x:Type ...}` syntax and normal whitespace. Malformed types, extensions and unknown prefixes produce source-located build errors. The Operations Dashboard's **Relative binding sources** window exercises resizing, reparenting and item moves through actual generated click handlers.
 
@@ -23,13 +23,15 @@ The portable three-argument constructor applies ancestor qualifiers only in `Fin
 
 Bindings retain owner-thread checks and detach their subscriptions when disposed or replaced. Relative ancestor and item invalidations carry authority through application getters and subscription add/remove accessors, preventing an older refresh from overwriting or clearing a nested winner. Existing bounded target-transfer processing remains in place. This guarantee covers relative parent/occurrence revisions and disposal; it does not establish general same-context INPC reentry compatibility.
 
-Normal public collection subscribers retain their positions. If a relative binding throws, RPF attempts the remaining eligible private relative consumers and then propagates the original error at the failing subscriber's position. Late additions, retired subscriptions and superseded outer notifications are excluded. An earlier owner or unrelated public callback can still stop dispatch before a relative consumer runs. This is the documented portable error policy pending native comparison.
+Normal public collection subscribers retain their positions. When a selected previous-data context changes, RPF attempts the remaining eligible private relative consumers if one throws, then propagates the original error. Late additions, retired subscriptions and superseded outer notifications are excluded. This is the portable error policy pending a native comparison of those exceptional cases.
+
+Two replacement edges remain different from the native WPF observations: a nested replacement in a `ListBox` can leave native WPF's container `Content` at the intermediate value while RPF retains the latest value, and native WPF did not raise an `ItemContainerGenerator.ItemsChanged` replace notification for the tested reused generated wrapper while RPF does. Neither observation establishes behavior for every selector or replacement shape.
 
 ## Compatibility and measured costs
 
 WPF enum values are `PreviousData=0`, `TemplatedParent=1`, `Self=2`, `FindAncestor=3`. Earlier RPF builds used different values: rebuild RPF applications and review persisted RPF numeric values. Ordinary WPF source requires no migration to an RPF-specific API.
 
-On the available Linux host, the same allocation actor measured:
+Before the previous-data source-lifetime changes, the allocation actor on the available Linux host measured:
 
 | Operation | Published baseline | Relative-source candidate |
 | --- | ---: | ---: |
@@ -39,7 +41,7 @@ On the available Linux host, the same allocation actor measured:
 | Ordinary `ItemsControl` construction | 7,089.1616 B | 7,033.1616 B |
 | 100,000 template-owner writes and bound reads | 21,599,960 B | 21,599,960 B |
 
-Relative-only costs are separate: first private consumer registration uses 328 B, and its context helper uses 40 B. Warm private committed delivery allocates 0 B across 1,000 notifications, alongside a positive 24 B allocation control. The registration measurement does not represent a whole binding's first-subscription cost. These are allocation measurements, not a throughput comparison with native WPF. Shared-host timing variation does not establish a speed improvement.
+Those historical measurements predate the current binding implementation and do not measure its allocations or throughput. Shared-host timing variation does not establish a speed improvement.
 
 Validation includes unchanged genuine-reference and actual-SDK callers, operational and physical-thread tests, callback failures, positive subscription and GC ownership controls, generated XAML, dashboard interaction and real Skia pixels. Linux managed/raster checks do not certify native Windows or macOS behavior. Full WPF parity remains tracked in the API worklist.
 

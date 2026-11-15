@@ -367,6 +367,18 @@ internal sealed partial class BindingValueObserver : IDisposable
         _owner = null;
         _leaf = null;
         _valueType = typeof(object);
+        if (_previousDataAttached && ReferenceEquals(current, ContentControl.DisconnectedItem))
+        {
+            SetXmlDocument(null);
+            ClearSubscriptions(relativeRevision: relativeRevision);
+            if (IsCurrentRelativeSource(relativeRevision))
+            {
+                Value = Binding.DoNothing;
+            }
+
+            return;
+        }
+
         if (current is null)
         {
             SetXmlDocument(null);
@@ -404,7 +416,7 @@ internal sealed partial class BindingValueObserver : IDisposable
             return;
         }
 
-        var directNull = _segments is [{ Name.Length: 0, DrillIn: PathDrillIn.Never }] && (_hasPreviousData || UsesDataContext() || _binding.HasExplicitSource);
+        var directNull = _segments is [{ Name.Length: 0, DrillIn: PathDrillIn.Never }] && (_previousDataAttached || UsesDataContext() || _binding.HasExplicitSource);
         HasPathError = !directNull;
         Value = directNull ? null : DependencyProperty.UnsetValue;
     }
@@ -427,7 +439,14 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <returns>Whether the caller should process the resolved root.</returns>
     private bool TryResolveNewRoot(SourceRevision? revision, out object? current)
     {
-        current = NormalizeSource(ResolveStaticSource() ?? ResolveSource(), revision);
+        var source = ResolveStaticSource() ?? ResolveSource();
+        var disconnected = _previousDataAttached && ReferenceEquals(source, ContentControl.DisconnectedItem);
+        current = NormalizeSource(disconnected ? null : source, revision);
+        if (disconnected)
+        {
+            current = source;
+        }
+
         return IsCurrentRelativeSource(revision) && !ShouldRetainSourceOnlyRoot(current);
     }
 

@@ -1039,8 +1039,19 @@ public partial class FrameworkElement : UIElement
     /// <param name="args">The committed old and new effective values.</param>
     private void NotifyDataContextChanged(DependencyPropertyChangedEventArgs args)
     {
-        _dataContextChanged?.Invoke(this, args);
-        RefreshDataContextDependents();
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        NotifyPreviousDataContextChanged(ref failure);
+        try
+        {
+            _dataContextChanged?.Invoke(this, args);
+            RefreshDataContextDependents();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
     }
 
     /// <summary>Refreshes source-dependent state even when an equal value only changes its origin.</summary>

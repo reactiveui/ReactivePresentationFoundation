@@ -459,13 +459,16 @@ public partial class ListBox : Primitives.Selector
     /// <returns>The resulting occurrence order.</returns>
     private static List<ItemState> ReplaceOccurrences(List<ItemState> states, NotifyCollectionChangedEventArgs e)
     {
-        var previous = states.GetRange(e.OldStartingIndex, e.OldItems!.Count);
-        states.RemoveRange(e.OldStartingIndex, e.OldItems!.Count);
+        var oldItems = e.OldItems!;
+        var previous = states.GetRange(e.OldStartingIndex, oldItems.Count);
+        states.RemoveRange(e.OldStartingIndex, oldItems.Count);
         var offset = 0;
         foreach (var item in e.NewItems!)
         {
             var oldState = offset < previous.Count ? previous[offset] : null;
-            var state = oldState is not null && ReferenceEquals(oldState.Item, item) ? oldState : new ItemState(item);
+            var state = oldState is not null && ReferenceEquals(oldState.Item, item) && ReferenceEquals(oldItems[offset], item)
+                ? oldState
+                : new ItemState(item);
             states.Insert(e.NewStartingIndex + offset, state);
             offset++;
         }
@@ -473,23 +476,29 @@ public partial class ListBox : Primitives.Selector
         return states;
     }
 
-    /// <summary>Remaps a duplicate visual retained by the shared container coordinator.</summary>
+    /// <summary>Remaps a visual retained by the shared container coordinator to its latest occurrence.</summary>
     /// <param name="state">The removed occurrence.</param>
     /// <param name="next">The surviving occurrences.</param>
-    private static void TransferRetainedContainer(ItemState state, List<ItemState> next)
+    private void TransferRetainedContainer(ItemState state, List<ItemState> next)
     {
         if (state.Container is not { VisualParent: not null } container)
         {
             return;
         }
 
-        var replacement = next.Find(value => value.Container is null && ReferenceEquals(value.Item, state.Item));
-        if (replacement is null)
+        if (Containers is not { } containers)
         {
             return;
         }
 
-        replacement.Container = container;
+        var index = containers.IndexFromContainer(container);
+        if (index < 0 || index >= next.Count || next[index].Container is not null ||
+            !containers.TryGetItem(container, out var item) || !ReferenceEquals(next[index].Item, item))
+        {
+            return;
+        }
+
+        next[index].Container = container;
         state.Container = null;
     }
 
@@ -665,7 +674,7 @@ public partial class ListBox : Primitives.Selector
                 return RemoveOccurrences(next, e);
 
             case NotifyCollectionChangedAction.Replace:
-                return ReplaceOccurrences(next, e);
+                return IsCurrentReplacement(e) ? ReplaceOccurrences(next, e) : ReconcileReset(next);
 
             case NotifyCollectionChangedAction.Move:
             {
@@ -680,6 +689,32 @@ public partial class ListBox : Primitives.Selector
         }
 
         return next;
+    }
+
+    /// <summary>Tests whether a replacement still describes the collection after its preparation callbacks.</summary>
+    /// <param name="change">The replacement being reconciled.</param>
+    /// <returns>Whether the positional replacement can still update selection occurrences.</returns>
+    private bool IsCurrentReplacement(NotifyCollectionChangedEventArgs change)
+    {
+        var start = change.NewStartingIndex;
+        var oldStart = change.OldStartingIndex;
+        var oldCount = change.OldItems!.Count;
+        var replacements = change.NewItems!;
+        if (start < 0 || oldStart < 0 || oldStart > _states.Count - oldCount ||
+            start > Items.Count - replacements.Count || Items.Count != _states.Count - oldCount + replacements.Count)
+        {
+            return false;
+        }
+
+        for (var offset = 0; offset < replacements.Count; offset++)
+        {
+            if (!ReferenceEquals(Items[start + offset], replacements[offset]))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Preserves occurrence identities in order when the source publishes only a reset.</summary>

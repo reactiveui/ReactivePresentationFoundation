@@ -148,31 +148,329 @@ public sealed class ItemContainerOccurrenceTests
         await Assert.That(last.DataContext?.ToString()).IsEqualTo(DisconnectedMarker);
     }
 
-    /// <summary>Replacing an equal-valued instance clears its container while preserving the other instance.</summary>
+    /// <summary>Replacing an equal-valued instance relinks the exact wrapper before another layout.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task ReplacementUsesReferenceIdentityForEqualValues()
+    public async Task ReplacementRelinksGeneratedContainerForEqualValues()
     {
         var firstItem = new EqualItem(EqualValue);
         var secondItem = new EqualItem(EqualValue);
         var replacement = new EqualItem(EqualValue);
         var source = new ObservableCollection<object> { firstItem, secondItem };
-        var items = CreateItemsControl();
-        items.ItemsSource = source;
+        var items = new ReplacementProbeItemsControl
+        {
+            ItemsSource = source,
+            ItemTemplate = new() { Factory = static _ => new Border() },
+        };
         Layout(items);
         var first = ContainerAt(items, 0);
         var second = ContainerAt(items, 1);
+        var prepared = new List<object>();
+        var cleared = new List<object>();
+        items.PrepareItem = prepared.Add;
+        items.ClearItem = cleared.Add;
 
         source[1] = replacement;
-        var removedParent = second.VisualParent;
+        var linkedItem = items.ItemContainerGenerator.ItemFromContainer(second);
+        var linkedContext = second.DataContext;
+        var linkedContent = second.Content;
         Layout(items);
 
         await Assert.That(firstItem).IsEqualTo(replacement);
         await Assert.That(ContainerAt(items, 0)).IsSameReferenceAs(first);
-        await Assert.That(ContainerAt(items, 1)).IsNotSameReferenceAs(second);
-        await Assert.That(ContainerAt(items, 1).DataContext).IsSameReferenceAs(replacement);
-        await Assert.That(removedParent).IsNull();
-        await Assert.That(second.DataContext?.ToString()).IsEqualTo(DisconnectedMarker);
+        await Assert.That(ContainerAt(items, 1)).IsSameReferenceAs(second);
+        await Assert.That(linkedItem).IsSameReferenceAs(replacement);
+        await Assert.That(linkedContext).IsSameReferenceAs(replacement);
+        await Assert.That(linkedContent).IsSameReferenceAs(replacement);
+        await Assert.That(prepared.Count).IsEqualTo(1);
+        await Assert.That(prepared[0]).IsSameReferenceAs(replacement);
+        await Assert.That(cleared).IsEmpty();
+    }
+
+    /// <summary>Replacing data retains its explicit template target and lets the target inherit the new item.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReplacementKeepsExplicitDataTemplateTarget()
+    {
+        const string firstItem = "first";
+        const string replacement = "second";
+        var source = new ObservableCollection<string> { firstItem };
+        var factory = new FrameworkElementFactory(typeof(TextBlock));
+        factory.SetBinding(TextBlock.TextProperty, new Binding());
+        var items = new ItemsControl { ItemsSource = source, ItemTemplate = new() { VisualTree = factory } };
+        Layout(items);
+        var container = ContainerAt(items, 0);
+        var target = (TextBlock)container.VisualChildren[0];
+        var initialText = target.Text;
+
+        source[0] = replacement;
+        Layout(items);
+
+        await Assert.That(initialText).IsEqualTo(firstItem);
+        await Assert.That(ContainerAt(items, 0)).IsSameReferenceAs(container);
+        await Assert.That(container.VisualChildren[0]).IsSameReferenceAs(target);
+        await Assert.That(target.DataContext).IsSameReferenceAs(replacement);
+        await Assert.That(target.Text).IsEqualTo(replacement);
+    }
+
+    /// <summary>A selector reuses a canonical template only when the newly selected definition matches.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PresenterRetainsTargetWhenSelectorChoosesSameTemplate()
+    {
+        var presenter = new ContentPresenter { Content = new(), ContentTemplateSelector = new ReplacementTemplateSelector() };
+        _ = presenter.ApplyTemplate();
+        var original = (FrameworkElement)presenter.VisualChildren[0];
+        var replacement = new object();
+
+        presenter.Content = new();
+        presenter.Content = replacement;
+        var reapplied = presenter.ApplyTemplate();
+        var retained = presenter.VisualChildren[0];
+        var context = original.DataContext;
+        presenter.Content = "switch template";
+        var changed = presenter.ApplyTemplate();
+
+        await Assert.That(reapplied).IsFalse();
+        await Assert.That(retained).IsSameReferenceAs(original);
+        await Assert.That(context).IsSameReferenceAs(replacement);
+        await Assert.That(changed).IsTrue();
+        await Assert.That(presenter.VisualChildren[0]).IsTypeOf<Grid>();
+        await Assert.That(original.VisualParent).IsNull();
+    }
+
+    /// <summary>A portable selector factory still receives each item when the same definition is selected.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PresenterRecreatesItemDependentFactoryTarget()
+    {
+        var presenter = new ContentPresenter { Content = "initial item", ContentTemplateSelector = new PortableReplacementTemplateSelector() };
+        Layout(presenter);
+        var original = presenter.VisualChildren[0];
+        const string replacement = "replacement item";
+
+        presenter.Content = replacement;
+        Layout(presenter);
+        var current = (TextBlock)presenter.VisualChildren[0];
+
+        await Assert.That(current).IsNotSameReferenceAs(original);
+        await Assert.That(current.Text).IsEqualTo(replacement);
+    }
+
+    /// <summary>Replacing a generated occurrence with an own container and back retires both displaced visuals.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReplacementDoesNotReuseAnOwnContainerOrWrapItInThePreviousContainer()
+    {
+        var firstItem = new object();
+        var lastItem = new object();
+        var ownContext = new object();
+        var own = new Border { DataContext = ownContext };
+        var items = CreateItemsControl();
+        _ = items.Items.Add(firstItem);
+        Layout(items);
+        var generated = ContainerAt(items, 0);
+
+        items.Items[0] = own;
+        Layout(items);
+        var ownVisual = items.VisualChildren[0].VisualChildren[0];
+        items.Items[0] = lastItem;
+        Layout(items);
+        var replacement = ContainerAt(items, 0);
+
+        await Assert.That(ownVisual).IsSameReferenceAs(own);
+        await Assert.That(own.DataContext).IsSameReferenceAs(ownContext);
+        await Assert.That(own.VisualParent).IsNull();
+        await Assert.That(generated.VisualParent).IsNull();
+        await Assert.That(generated.DataContext?.ToString()).IsEqualTo(DisconnectedMarker);
+        await Assert.That(replacement).IsNotSameReferenceAs(generated);
+        await Assert.That(replacement.DataContext).IsSameReferenceAs(lastItem);
+    }
+
+    /// <summary>A nested replacement from DataContextChanged supersedes the original presentation.</summary>
+    /// <param name="useListBox">Whether the owner also tracks selection occurrences.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ReentrantReplacementKeepsTheNewestItemOnTheRetainedVisual(bool useListBox)
+    {
+        var firstItem = new object();
+        var intermediate = new object();
+        var lastItem = new object();
+        var items = useListBox
+            ? new ListBox { ItemTemplate = new() { Factory = static _ => new Border() } }
+            : CreateItemsControl();
+        _ = items.Items.Add(firstItem);
+        Layout(items);
+        var container = ContainerAt(items, 0);
+        container.DataContextChanged += (_, change) =>
+        {
+            if (!ReferenceEquals(change.NewValue, intermediate))
+            {
+                return;
+            }
+
+            items.Items[0] = lastItem;
+        };
+
+        items.Items[0] = intermediate;
+        var linkedItem = items.ItemContainerGenerator.ItemFromContainer(container);
+        Layout(items);
+
+        await Assert.That(items.Items[0]).IsSameReferenceAs(lastItem);
+        await Assert.That(linkedItem).IsSameReferenceAs(lastItem);
+        await Assert.That(ContainerAt(items, 0)).IsSameReferenceAs(container);
+        await Assert.That(container.DataContext).IsSameReferenceAs(lastItem);
+        if (items is not ListBox list)
+        {
+            await Assert.That(container.Content).IsSameReferenceAs(lastItem);
+            return;
+        }
+
+        list.SelectedIndex = 0;
+        await Assert.That(list.SelectedItem).IsSameReferenceAs(lastItem);
+        await Assert.That(list.SelectedItems[0]).IsSameReferenceAs(lastItem);
+        await Assert.That(((ListBoxItem)container).IsSelected).IsTrue();
+    }
+
+    /// <summary>Replacing a selection and restoring its item during preparation does not restore the selected occurrence.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NestedReplacementBackToOriginalItemClearsSelection()
+    {
+        var original = new object();
+        var intermediate = new object();
+        var list = new ListBox { ItemTemplate = new() { Factory = static _ => new Border() } };
+        _ = list.Items.Add(original);
+        list.SelectedIndex = 0;
+        Layout(list);
+        var container = (ListBoxItem)ContainerAt(list, 0);
+        var selectionEvents = 0;
+        list.SelectionChanged += (_, _) => selectionEvents++;
+        container.DataContextChanged += (_, change) =>
+        {
+            if (!ReferenceEquals(change.NewValue, intermediate))
+            {
+                return;
+            }
+
+            list.Items[0] = original;
+        };
+
+        list.Items[0] = intermediate;
+        Layout(list);
+
+        await Assert.That(list.SelectedIndex).IsEqualTo(-1);
+        await Assert.That(list.SelectedItems.Count).IsEqualTo(0);
+        await Assert.That(selectionEvents).IsEqualTo(1);
+        await Assert.That(ContainerAt(list, 0)).IsSameReferenceAs(container);
+        await Assert.That(container.IsSelected).IsFalse();
+        await Assert.That(container.DataContext).IsSameReferenceAs(original);
+    }
+
+    /// <summary>Ownership and content callbacks can supersede an outer replacement without disconnecting its wrapper.</summary>
+    /// <param name="duringOwnershipCheck">Whether reentry occurs while checking ownership.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CallbackReplacementSupersedesTheOuterItem(bool duringOwnershipCheck)
+    {
+        var first = new object();
+        var intermediate = new object();
+        var last = new object();
+        var items = new ReplacementProbeItemsControl
+        {
+            ItemTemplate = new() { Factory = static _ => new Border() },
+        };
+        _ = items.Items.Add(first);
+        Layout(items);
+        var container = (ReplacementProbeContainer)ContainerAt(items, 0);
+        if (duringOwnershipCheck)
+        {
+            items.CheckOwnership = ReplaceIntermediate;
+        }
+        else
+        {
+            container.ChangeContent = ReplaceIntermediate;
+        }
+
+        items.Items[0] = intermediate;
+        Layout(items);
+
+        await Assert.That(items.Items[0]).IsSameReferenceAs(last);
+        await Assert.That(ContainerAt(items, 0)).IsSameReferenceAs(container);
+        await Assert.That(items.ItemContainerGenerator.ItemFromContainer(container)).IsSameReferenceAs(last);
+        await Assert.That(container.DataContext).IsSameReferenceAs(last);
+        await Assert.That(container.Content).IsSameReferenceAs(last);
+
+        void ReplaceIntermediate(object item)
+        {
+            if (!ReferenceEquals(item, intermediate))
+            {
+                return;
+            }
+
+            items.Items[0] = last;
+        }
+    }
+
+    /// <summary>A failed replacement callback can be retried while retaining the wrapper.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FailedReplacementPreparationCanRetryOnLayout()
+    {
+        var original = new object();
+        var replacement = new object();
+        var items = CreateItemsControl();
+        _ = items.Items.Add(original);
+        Layout(items);
+        var container = ContainerAt(items, 0);
+        var failure = new InvalidOperationException("Replacement context failed.");
+        DependencyPropertyChangedEventHandler handler = (_, _) => throw failure;
+        container.DataContextChanged += handler;
+
+        var observed = await Assert.That(() => items.Items[0] = replacement).Throws<InvalidOperationException>();
+        container.DataContextChanged -= handler;
+        Layout(items);
+
+        await Assert.That(observed).IsSameReferenceAs(failure);
+        await Assert.That(ContainerAt(items, 0)).IsSameReferenceAs(container);
+        await Assert.That(items.ItemContainerGenerator.ItemFromContainer(container)).IsSameReferenceAs(replacement);
+        await Assert.That(container.DataContext).IsSameReferenceAs(replacement);
+        await Assert.That(container.Content).IsSameReferenceAs(replacement);
+    }
+
+    /// <summary>A selected duplicate replacement unselects only the wrapper at the replaced position.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReplacingSelectedDuplicateKeepsItsWrapperWithoutTransferringSelection()
+    {
+        var item = new object();
+        var replacement = new object();
+        var source = new ObservableCollection<object> { item, item };
+        var list = new ListBox { ItemsSource = source, SelectedIndex = 1 };
+        Layout(list);
+        var first = (ListBoxItem)ContainerAt(list, 0);
+        var second = (ListBoxItem)ContainerAt(list, 1);
+        var unselected = 0;
+        second.Unselected += (_, _) => unselected++;
+
+        source[1] = replacement;
+        var selectedIndex = list.SelectedIndex;
+        var wasSelected = second.IsSelected;
+        Layout(list);
+        list.SelectedIndex = 1;
+
+        await Assert.That(selectedIndex).IsEqualTo(-1);
+        await Assert.That(wasSelected).IsFalse();
+        await Assert.That(unselected).IsEqualTo(1);
+        await Assert.That(first.IsSelected).IsFalse();
+        await Assert.That(second.IsSelected).IsTrue();
+        await Assert.That(list.SelectedItem).IsSameReferenceAs(replacement);
+        await Assert.That(ContainerAt(list, 0)).IsSameReferenceAs(first);
+        await Assert.That(ContainerAt(list, 1)).IsSameReferenceAs(second);
     }
 
     /// <summary>Null items have distinct occurrence containers and exact positional removal.</summary>
@@ -476,6 +774,80 @@ public sealed class ItemContainerOccurrenceTests
                 _ => e,
             };
             base.OnCollectionChanged(change);
+        }
+    }
+
+    /// <summary>Chooses one canonical template for text and one for every other item.</summary>
+    private sealed class ReplacementTemplateSelector : DataTemplateSelector
+    {
+        /// <summary>The template used for text content.</summary>
+        private readonly DataTemplate _text = new() { VisualTree = new(typeof(Grid)) };
+
+        /// <summary>The template used for remaining content.</summary>
+        private readonly DataTemplate _other = new() { VisualTree = new(typeof(Border)) };
+
+        /// <inheritdoc/>
+        public override DataTemplate SelectTemplate(object item, DependencyObject container) => item is string ? _text : _other;
+    }
+
+    /// <summary>Selects a handwritten factory that consumes the actual item in its construction.</summary>
+    private sealed class PortableReplacementTemplateSelector : DataTemplateSelector
+    {
+        /// <summary>The single portable template returned for all items.</summary>
+        private readonly DataTemplate _template = new() { Factory = static item => new TextBlock { Text = (string)item } };
+
+        /// <inheritdoc/>
+        public override DataTemplate SelectTemplate(object item, DependencyObject container) => _template;
+    }
+
+    /// <summary>Provides an ownership callback and a generated content container for reentry tests.</summary>
+    private sealed class ReplacementProbeItemsControl : ItemsControl
+    {
+        /// <summary>Gets or sets the action invoked before deciding item ownership.</summary>
+        internal Action<object>? CheckOwnership { get; set; }
+
+        /// <summary>Gets or sets the action invoked while preparing a generated item.</summary>
+        internal Action<object>? PrepareItem { get; set; }
+
+        /// <summary>Gets or sets the action invoked while clearing a generated item.</summary>
+        internal Action<object>? ClearItem { get; set; }
+
+        /// <inheritdoc/>
+        protected override DependencyObject GetContainerForItemOverride() => new ReplacementProbeContainer();
+
+        /// <inheritdoc/>
+        protected override bool IsItemItsOwnContainerOverride(object item)
+        {
+            CheckOwnership?.Invoke(item);
+            return base.IsItemItsOwnContainerOverride(item);
+        }
+
+        /// <inheritdoc/>
+        protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
+        {
+            PrepareItem?.Invoke(item);
+            base.PrepareContainerForItemOverride(element, item);
+        }
+
+        /// <inheritdoc/>
+        protected override void ClearContainerForItemOverride(DependencyObject element, object item)
+        {
+            ClearItem?.Invoke(item);
+            base.ClearContainerForItemOverride(element, item);
+        }
+    }
+
+    /// <summary>Exposes the actual content callback in the generated wrapper.</summary>
+    private sealed class ReplacementProbeContainer : ContentControl
+    {
+        /// <summary>Gets or sets the action invoked after content is committed.</summary>
+        internal Action<object>? ChangeContent { get; set; }
+
+        /// <inheritdoc/>
+        protected override void OnContentChanged(object oldContent, object newContent)
+        {
+            base.OnContentChanged(oldContent, newContent);
+            ChangeContent?.Invoke(newContent);
         }
     }
 

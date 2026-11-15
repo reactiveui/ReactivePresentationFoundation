@@ -10,7 +10,7 @@ The current actor includes all 43 feature cases: source modes, occurrences, phys
 
 The same allocation actors run against published baseline and final closure. The observer grows 24 B and ordinary attachment grows 24 B; these costs are explicit. Removing the old ItemsControl closure produces a net 56 B construction reduction. First private registration costs 328 B and its relative helper 40 B. Warm committed delivery allocates 0 B/1,000 notifications with a 24 B positive control. Actual PreviousData lifetime controls retain the attached target and release it after removal. Timings do not establish a speed gain or native WPF equivalence.
 
-The SDK-generated custom CLR ancestor page and actual dashboard execute generated click handlers and render through Skia. Images show the **initial UI state** and **state after interactions under the same candidate**, not implementation before/after. Self changes 48→72, ancestor height 110→170 after reparenting, and PreviousData rows follow the actual move. The enclosing App/MainWindow/DesktopControlLab also passes a normal actual-SDK compile; this is not a native application launch.
+These historical captures predate the native WPF source-lifetime comparison. They show the earlier candidate's initial UI and state after interactions, not the current implementation or native WPF behavior. In that candidate Self changed 48→72, ancestor height changed 110→170 after reparenting, and PreviousData rows followed the move. The enclosing App/MainWindow/DesktopControlLab also passed an actual-SDK compile; this was not a native application launch.
 
 - Summary, public metadata, raw contract differences, allocation/lifetime report, raster report.
 - Initial state and after generated interactions.

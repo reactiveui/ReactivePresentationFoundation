@@ -62,6 +62,13 @@ public sealed class DashboardApplicationTests
     public Task PublishedDashboardExercisesCompiledBindings(CancellationToken cancellationToken) =>
         RunDashboard("compiled-bindings", cancellationToken);
 
+    /// <summary>Checks the relative-source binding workspace and its owned-window lifecycle.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesRelativeBindings(CancellationToken cancellationToken) =>
+        RunDashboard("relative-bindings", cancellationToken);
+
     /// <summary>Checks the maintenance planner's date controls and shared selection.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

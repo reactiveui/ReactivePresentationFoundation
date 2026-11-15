@@ -9,14 +9,14 @@ internal sealed partial class BindingValueObserver
     /// <summary>Retains parent observers only for tree-dependent modes.</summary>
     private List<FrameworkElement>? _relativeScopes;
 
-    /// <summary>Retains a weak receiver for ancestor and collection events.</summary>
+    /// <summary>Retains a weak receiver for parent and predecessor events.</summary>
     private RelativeContextSubscription? _relativeContext;
 
-    /// <summary>Retains the currently selected occurrence owner.</summary>
-    private ItemsControl? _relativeItems;
+    /// <summary>Weakly retains the visual sibling that supplied the previous data context at attachment.</summary>
+    private WeakReference<FrameworkElement>? _previousDataContext;
 
-    /// <summary>Distinguishes a preceding null item from an unavailable occurrence.</summary>
-    private bool _hasPreviousData;
+    /// <summary>Distinguishes an attached null context from a pending lookup.</summary>
+    private bool _previousDataAttached;
 
     /// <summary>Retains the explicit ancestor source selected when this observer first attaches successfully.</summary>
     private DependencyObject? _ancestorSource;
@@ -31,17 +31,97 @@ internal sealed partial class BindingValueObserver
         _ => null,
     };
 
-    /// <summary>Finds the generated group owning an item host, including templated hosts.</summary>
-    /// <param name="host">The host whose visual ancestors are inspected.</param>
-    /// <returns>The owning items control, or null.</returns>
-    private static ItemsControl? FindGroupOwner(DependencyObject host)
+    /// <summary>Finds the nearest local data scope, skipping a presenter that forwards its owner's context.</summary>
+    /// <param name="target">The target whose containing data scope is required.</param>
+    /// <returns>The scope, or null if it is not available yet.</returns>
+    private static FrameworkElement? FindPreviousDataScope(DependencyObject target)
     {
-        for (var ancestor = RelativeParent(host); ancestor is not null; ancestor = RelativeParent(ancestor))
+        for (DependencyObject? element = target; element is not null; element = RelativeParent(element))
         {
-            if (ancestor is GroupItem { Owner: { } owner })
+            if (element is not FrameworkElement child || !HasPreviousDataScope(child))
             {
-                return owner;
+                continue;
             }
+
+            var parent = FindForwardingDataScope(child);
+            if (parent is null || !AreSourceItemsEqual(child.DataContext, parent.DataContext))
+            {
+                return child;
+            }
+
+            if (HasPreviousDataScope(parent))
+            {
+                return parent;
+            }
+
+            element = parent;
+        }
+
+        return null;
+    }
+
+    /// <summary>Finds the owner of a framework-provided or portable factory data context.</summary>
+    /// <param name="child">The element whose scope may forward its owner's data context.</param>
+    /// <returns>The possible forwarding owner.</returns>
+    private static FrameworkElement? FindForwardingDataScope(FrameworkElement child) => child switch
+    {
+        ContentPresenter { TemplatedParent: ContentControl or HeaderedItemsControl } presenter => (FrameworkElement)presenter.TemplatedParent!,
+        { VisualParent: ContentControl owner } when DataTemplate.GetContentTemplate(child) is { Factory: not null, HasCompiledFactory: false } => owner,
+        _ => RelativeParent(child) as Controls.Primitives.GridViewRowPresenterBase,
+    };
+
+    /// <summary>Checks whether the data context is provided by this element.</summary>
+    /// <param name="element">The source scope candidate.</param>
+    /// <returns>Whether the context comes from this element's own effective value.</returns>
+    private static bool HasPreviousDataScope(FrameworkElement element)
+    {
+        var source = DependencyPropertyHelper.GetValueSource(element, FrameworkElement.DataContextProperty);
+        return source.BaseValueSource switch
+        {
+            BaseValueSource.Inherited => false,
+            BaseValueSource.Default => source.IsExpression || source.IsAnimated || source.IsCoerced || source.IsCurrent,
+            _ => true,
+        };
+    }
+
+    /// <summary>Finds the predecessor from a finalized items host, or accepts a null context outside one.</summary>
+    /// <param name="scope">The current data scope.</param>
+    /// <param name="sibling">The previous visual sibling when one exists.</param>
+    /// <returns>Whether the scope is settled enough to attach.</returns>
+    private static bool TryFindPreviousSibling(FrameworkElement scope, out FrameworkElement? sibling)
+    {
+        sibling = null;
+        var host = scope.VisualParent;
+        if (host is null || ItemsControl.GetItemsOwner(host) is not { } owner)
+        {
+            return true;
+        }
+
+        // Group construction temporarily places the leaf containers in the flat host.
+        if (owner.IsGrouping && scope is not GroupItem && owner.IsRelativeSourceHost(host))
+        {
+            return false;
+        }
+
+        sibling = FindPreviousSibling(host, scope);
+        return true;
+    }
+
+    /// <summary>Finds the preceding child in the actual visual host.</summary>
+    /// <param name="host">The visual parent of the current data scope.</param>
+    /// <param name="scope">The current data scope.</param>
+    /// <returns>The previous sibling, or null if there is none.</returns>
+    private static FrameworkElement? FindPreviousSibling(Visual host, Visual scope)
+    {
+        Visual? previous = null;
+        foreach (var child in host.VisualChildren)
+        {
+            if (ReferenceEquals(child, scope))
+            {
+                return previous as FrameworkElement;
+            }
+
+            previous = child;
         }
 
         return null;
@@ -70,7 +150,6 @@ internal sealed partial class BindingValueObserver
     private object? ResolveRelativeSource()
     {
         var relative = _binding.RelativeSource;
-        _hasPreviousData = false;
         if (relative is null || relative.Mode is RelativeSourceMode.Self or RelativeSourceMode.TemplatedParent)
         {
             ClearRelativeSubscriptions();
@@ -84,7 +163,6 @@ internal sealed partial class BindingValueObserver
 
         if (relative.Mode == RelativeSourceMode.FindAncestor)
         {
-            SetRelativeItems(null);
             if (_ancestorSource is not null)
             {
                 return _ancestorSource;
@@ -103,8 +181,7 @@ internal sealed partial class BindingValueObserver
             return null;
         }
 
-        RefreshRelativeScopes();
-        return FindPreviousData();
+        return ResolvePreviousData();
     }
 
     /// <summary>Finds the specified occurrence among assignable ancestor types.</summary>
@@ -130,57 +207,72 @@ internal sealed partial class BindingValueObserver
         return null;
     }
 
-    /// <summary>Finds the preceding data item using committed source occurrence positions.</summary>
-    /// <returns>The preceding item, including null when that is the actual item.</returns>
-    private object? FindPreviousData()
+    /// <summary>Resolves the previous visual sibling once and subsequently reads its data context.</summary>
+    /// <returns>The selected data, or null when none is available.</returns>
+    private object? ResolvePreviousData()
     {
-        for (DependencyObject? container = _target; container is not null; container = RelativeParent(container))
+        if (_previousDataAttached)
         {
-            if (TryFindDirectPreviousData(container, out var item) || TryFindGroupedPreviousData(container, out item))
-            {
-                return item;
-            }
+            return ReadAttachedPreviousData();
         }
 
-        SetRelativeItems(null);
-        return null;
+        var revision = new SourceRevision(_relativeContext?.Revision, _pathRevision);
+        RefreshRelativeScopes();
+        if (FindPreviousDataScope(_target) is not { } scope || !CanAttachPreviousData(scope) ||
+            !TryFindPreviousSibling(scope, out var sibling) || !IsCurrentRelativeSource(revision))
+        {
+            return null;
+        }
+
+        AttachPreviousData(sibling);
+        return sibling?.DataContext;
     }
 
-    /// <summary>Resolves an occurrence hosted directly by an items control.</summary>
-    /// <param name="candidate">The possible item container.</param>
-    /// <param name="item">The preceding item, when present.</param>
-    /// <returns>Whether the candidate belongs to a direct items host.</returns>
-    private bool TryFindDirectPreviousData(DependencyObject candidate, out object? item)
+    /// <summary>Reads the attached context without looking up a new predecessor.</summary>
+    /// <returns>The active source or the disconnected-item sentinel.</returns>
+    private object? ReadAttachedPreviousData()
     {
-        item = null;
-        if (candidate is not UIElement itemContainer || RelativeParent(candidate) is not { } host || RelativeParent(host) is not ItemsControl owner
-            || !owner.IsRelativeSourceHost(host))
+        if (_previousDataContext is null)
         {
-            return false;
+            return null;
         }
 
-        SetRelativeItems(owner);
-        _hasPreviousData = owner.TryGetPreviousItem(itemContainer, out item);
-        return true;
+        return _previousDataContext.TryGetTarget(out var previous) ? previous.DataContext : ContentControl.DisconnectedItem;
     }
 
-    /// <summary>Resolves a group-local occurrence through default or templated group hosts.</summary>
-    /// <param name="candidate">The possible leaf container.</param>
-    /// <param name="item">The preceding item, when present.</param>
-    /// <returns>Whether the candidate belongs to a grouped items host.</returns>
-    private bool TryFindGroupedPreviousData(DependencyObject candidate, out object? item)
+    /// <summary>Waits for generated wrappers to join their host and defers other scopes until data binding runs.</summary>
+    /// <param name="scope">The nearest local data scope.</param>
+    /// <returns>Whether the context can be attached now.</returns>
+    private bool CanAttachPreviousData(FrameworkElement scope)
     {
-        item = null;
-        if (candidate is not UIElement groupedContainer || RelativeParent(candidate) is not StackPanel groupHost
-            || FindGroupOwner(groupHost) is not { } owner || owner.RelativeSourceIndexFromContainer(groupedContainer) < 0)
+        var item = scope.ReadLocalValue(ItemContainerGenerator.ItemForItemContainerProperty);
+        if (!ReferenceEquals(item, DependencyProperty.UnsetValue) && !ReferenceEquals(item, scope))
         {
-            return false;
+            return scope.VisualParent is not null;
         }
 
-        SetRelativeItems(owner);
-        var groupIndex = groupHost.Children.IndexOf(groupedContainer);
-        _hasPreviousData = groupIndex >= 1 && owner.TryGetPreviousItem(groupedContainer, out item);
-        return true;
+        if (_relativeContext!.CanAttachPreviousData)
+        {
+            return true;
+        }
+
+        _relativeContext.QueuePreviousDataAttachment(_target.Dispatcher);
+        return false;
+    }
+
+    /// <summary>Records the initial predecessor and retires the pending tree observers.</summary>
+    /// <param name="sibling">The selected sibling, or null when no predecessor exists.</param>
+    private void AttachPreviousData(FrameworkElement? sibling)
+    {
+        _previousDataAttached = true;
+        if (sibling is not null)
+        {
+            _previousDataContext = new(sibling);
+            sibling.PreviousDataContextChanged += _relativeContext!.DataContextChanged;
+        }
+
+        ContextTarget.DataContextChanged -= ContextChanged;
+        ClearRelativeScopes();
     }
 
     /// <summary>Retains subscriptions while the selected parent route is unchanged.</summary>
@@ -224,30 +316,6 @@ internal sealed partial class BindingValueObserver
         return unchanged && _relativeScopes?.Count == index;
     }
 
-    /// <summary>Moves collection observation to the current item owner.</summary>
-    /// <param name="owner">The occurrence owner, or null to detach.</param>
-    private void SetRelativeItems(ItemsControl? owner)
-    {
-        if (ReferenceEquals(owner, _relativeItems))
-        {
-            return;
-        }
-
-        if (_relativeItems is not null)
-        {
-            _relativeContext!.ClearItemRegistration();
-        }
-
-        _relativeItems = owner;
-        if (owner is null)
-        {
-            return;
-        }
-
-        _relativeContext ??= new(this);
-        _relativeContext.SetItemRegistration(owner.RegisterRelativeSource(_relativeContext.ParentChanged));
-    }
-
     /// <summary>Detaches every observer on the preceding parent route.</summary>
     private void ClearRelativeScopes()
     {
@@ -264,11 +332,16 @@ internal sealed partial class BindingValueObserver
         _relativeScopes.Clear();
     }
 
-    /// <summary>Retires both parent and item occurrence subscriptions.</summary>
+    /// <summary>Retires both pending parent and attached predecessor subscriptions.</summary>
     private void ClearRelativeSubscriptions()
     {
-        _hasPreviousData = false;
-        SetRelativeItems(null);
+        if (_previousDataContext?.TryGetTarget(out var context) == true)
+        {
+            context.PreviousDataContextChanged -= _relativeContext!.DataContextChanged;
+        }
+
+        _previousDataContext = null;
+        _previousDataAttached = false;
         ClearRelativeScopes();
     }
 
@@ -279,42 +352,82 @@ internal sealed partial class BindingValueObserver
         /// <summary>Does not let a long-lived owner retain a detached target.</summary>
         private readonly WeakReference<BindingValueObserver> _observer = new(observer);
 
-        /// <summary>Retains only the currently owned occurrence subscription.</summary>
-        private ItemsControl.RelativeSourceRegistration? _itemRegistration;
+        /// <summary>Whether the observer already queued its deferred attachment.</summary>
+        private bool _attachmentQueued;
 
-        /// <summary>Gets the latest accepted parent or occurrence invalidation revision.</summary>
+        /// <summary>Gets the latest accepted parent or predecessor invalidation revision.</summary>
         internal ulong Revision { get; private set; }
 
-        /// <summary>Stores the identity captured by this occurrence subscription.</summary>
-        /// <param name="registration">The newly registered identity.</param>
-        internal void SetItemRegistration(ItemsControl.RelativeSourceRegistration registration) => _itemRegistration = registration;
+        /// <summary>Gets whether the deferred attempt may attach to an application-supplied data scope.</summary>
+        internal bool CanAttachPreviousData { get; private set; }
 
-        /// <summary>Retires the current identity before any removal callbacks can run.</summary>
-        internal void ClearItemRegistration()
+        /// <summary>Queues one owner-thread retry for an application-supplied data scope.</summary>
+        /// <param name="dispatcher">The binding target's dispatcher.</param>
+        internal void QueuePreviousDataAttachment(Threading.Dispatcher dispatcher)
         {
-            var registration = _itemRegistration;
-            _itemRegistration = null;
-            registration?.Dispose();
+            if (_attachmentQueued)
+            {
+                return;
+            }
+
+            _attachmentQueued = true;
+            _ = dispatcher.BeginInvoke(RetryPreviousDataAttachment, Threading.DispatcherPriority.DataBind);
         }
 
-        /// <summary>Refreshes the source after parent changes or item realization.</summary>
+        /// <summary>Refreshes only from the selected predecessor and removes retired receivers.</summary>
+        /// <param name="sender">The predecessor.</param>
+        /// <param name="args">The accepted data context change.</param>
+        internal void DataContextChanged(object? sender, EventArgs args)
+        {
+            if (sender is not FrameworkElement context)
+            {
+                return;
+            }
+
+            if (!_observer.TryGetTarget(out var target) || target._disposed)
+            {
+                context.PreviousDataContextChanged -= DataContextChanged;
+                return;
+            }
+
+            if (target._previousDataContext?.TryGetTarget(out var previous) != true || !ReferenceEquals(context, previous))
+            {
+                return;
+            }
+
+            Revision = unchecked(Revision + 1);
+            target.ContextChanged(sender, args);
+        }
+
+        /// <summary>Refreshes a pending source after a parent change.</summary>
         /// <param name="sender">The event producer.</param>
         /// <param name="args">The context notification.</param>
         internal void ParentChanged(object? sender, EventArgs args)
         {
-            if (_observer.TryGetTarget(out var target))
+            if (!_observer.TryGetTarget(out var target) || target._disposed)
             {
-                Revision = unchecked(Revision + 1);
-                target.ContextChanged(sender, args);
-            }
-            else if (sender is FrameworkElement element)
-            {
-                element.NameScopeParentChanged -= ParentChanged;
-                if (element is ItemsControl)
+                if (sender is FrameworkElement element)
                 {
-                    ClearItemRegistration();
+                    element.NameScopeParentChanged -= ParentChanged;
                 }
+
+                return;
             }
+
+            if (target._ancestorSource is not null || target._previousDataAttached)
+            {
+                return;
+            }
+
+            Revision = unchecked(Revision + 1);
+            target.ContextChanged(sender, args);
+        }
+
+        /// <summary>Attempts initial attachment once the dispatcher begins processing data binding work.</summary>
+        private void RetryPreviousDataAttachment()
+        {
+            CanAttachPreviousData = true;
+            ParentChanged(null, EventArgs.Empty);
         }
     }
 }
