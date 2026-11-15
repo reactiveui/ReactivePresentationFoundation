@@ -16,7 +16,7 @@ namespace System.Windows.Documents;
 /// are not implemented. Full WPF parity is pending.
 /// </remarks>
 [ContentProperty(nameof(References))]
-public class FixedDocumentSequence : FrameworkContentElement, IDocumentPaginatorSource, IAddChild, IServiceProvider, IUriContext
+public partial class FixedDocumentSequence : FrameworkContentElement, IDocumentPaginatorSource, IAddChild, IServiceProvider, IFixedNavigate, IUriContext
 {
     /// <summary>Identifies the sequence print ticket.</summary>
     public static readonly DependencyProperty PrintTicketProperty = DependencyProperty.RegisterAttached(

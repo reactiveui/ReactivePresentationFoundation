@@ -13,7 +13,11 @@ public partial class Hyperlink : Span
 #nullable restore annotations
 
     /// <summary>Identifies the navigation destination.</summary>
-    public static readonly DependencyProperty NavigateUriProperty = DependencyProperty.Register(nameof(NavigateUri), typeof(Uri), typeof(Hyperlink));
+    public static readonly DependencyProperty NavigateUriProperty = DependencyProperty.Register(
+        nameof(NavigateUri),
+        typeof(Uri),
+        typeof(Hyperlink),
+        new FrameworkPropertyMetadata(null, OnNavigateUriChanged, CoerceNavigateUri));
 
     /// <summary>Identifies the navigation target name.</summary>
     public static readonly DependencyProperty TargetNameProperty = DependencyProperty.Register(nameof(TargetName), typeof(string), typeof(Hyperlink), new FrameworkPropertyMetadata(string.Empty));

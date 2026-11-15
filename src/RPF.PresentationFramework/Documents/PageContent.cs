@@ -88,6 +88,9 @@ public sealed partial class PageContent : FrameworkElement, IAddChild, IUriConte
         }
     }
 
+    /// <summary>Gets the inline page of this content, which is null when the page comes from a source.</summary>
+    internal FixedPage PageStream => _child;
+
     /// <inheritdoc/>
     Uri IUriContext.BaseUri
     {
@@ -155,6 +158,22 @@ public sealed partial class PageContent : FrameworkElement, IAddChild, IUriConte
     /// <returns>Whether a context with no XML writer was supplied.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public bool ShouldSerializeChild(XamlDesignerSerializationManager manager) => manager is not null && manager.XmlWriter is null;
+
+    /// <summary>Determines whether a link target of this page content has the given name.</summary>
+    /// <param name="elementID">The element name.</param>
+    /// <returns>True when a link target carries the name.</returns>
+    internal bool ContainsID(string elementID)
+    {
+        foreach (LinkTarget item in LinkTargets)
+        {
+            if (elementID.Equals(item.Name, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <inheritdoc/>
     void IAddChild.AddChild(object value)

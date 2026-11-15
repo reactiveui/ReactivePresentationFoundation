@@ -135,8 +135,17 @@ public sealed partial class NavigationService
             return false;
         }
 
-        FragmentNavigation?.Invoke(_host.Element, new(relative.OriginalString[1..], _host.Element));
+        var args = new FragmentNavigationEventArgs(relative.OriginalString[1..], _host.Element);
+        FragmentNavigation?.Invoke(_host.Element, args);
         Application.ForwardFragmentNavigation(_host.Element, new(relative.OriginalString[1..], _host.Element));
+
+        // WPF subscribes FixedHyperLink.FragmentHandler for hosted fixed documents; it navigates to the named element last.
+        if (args.Handled || _content is not (Documents.FixedDocument or Documents.FixedDocumentSequence))
+        {
+            return true;
+        }
+
+        Documents.FixedHyperLink.FragmentHandler(this, args);
         return true;
     }
 

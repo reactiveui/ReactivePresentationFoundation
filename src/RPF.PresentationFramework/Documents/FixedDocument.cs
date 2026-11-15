@@ -14,7 +14,7 @@ namespace System.Windows.Documents;
 /// are not implemented. These omissions prevent full WPF parity.
 /// </remarks>
 [ContentProperty(nameof(Pages))]
-public class FixedDocument : FrameworkContentElement, IDocumentPaginatorSource, IAddChild, IServiceProvider, IUriContext
+public partial class FixedDocument : FrameworkContentElement, IDocumentPaginatorSource, IAddChild, IServiceProvider, IFixedNavigate, IUriContext
 {
     /// <summary>Identifies the document print ticket.</summary>
     public static readonly DependencyProperty PrintTicketProperty = DependencyProperty.RegisterAttached(
@@ -132,6 +132,8 @@ public class FixedDocument : FrameworkContentElement, IDocumentPaginatorSource, 
     /// <param name="e">The initialization data.</param>
     private void OnDocumentInitialized(object? sender, EventArgs e)
     {
+        NavigateAfterPagination();
+
         if (Pages.Count > 0 && Paginator.GetPage(0).Visual is FixedPage page)
         {
             Language = page.Language;

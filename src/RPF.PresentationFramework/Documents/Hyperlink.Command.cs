@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Windows.Automation.Peers;
 using System.Windows.Input;
 using System.Windows.Markup;
 
@@ -41,9 +42,6 @@ public partial class Hyperlink : ICommandSource, IUriContext
     /// <summary>Stores whether the command currently allows execution.</summary>
     private bool _canExecute = true;
 
-    /// <summary>Stores whether the left mouse button was pressed over the hyperlink.</summary>
-    private bool _isPressed;
-
     /// <summary>Occurs when the hyperlink is clicked.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "WPF declares Hyperlink.Click as RoutedEventHandler; the public API must match.")]
     public event RoutedEventHandler Click
@@ -77,8 +75,13 @@ public partial class Hyperlink : ICommandSource, IUriContext
     /// <summary>Raises the click event, navigates and executes the command.</summary>
     protected virtual void OnClick()
     {
+        if (AutomationPeer.ListenerExists(AutomationEvents.InvokePatternOnInvoked))
+        {
+            ContentElementAutomationPeer.CreatePeerForElement(this)?.RaiseAutomationEvent(AutomationEvents.InvokePatternOnInvoked);
+        }
+
+        DoNavigation(this);
         RaiseEvent(new(ClickEvent, this));
-        Navigate();
         ExecuteCommand();
     }
 
@@ -87,13 +90,14 @@ public partial class Hyperlink : ICommandSource, IUriContext
     protected override void OnKeyDown(KeyEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        if (e.Handled || e.Key != Key.Enter)
+        if (!e.Handled && e.Key == Key.Enter)
         {
-            return;
+            OnKeyDown(this, e);
         }
-
-        OnClick();
-        e.Handled = true;
+        else
+        {
+            base.OnKeyDown(e);
+        }
     }
 
     /// <inheritdoc/>
@@ -101,14 +105,13 @@ public partial class Hyperlink : ICommandSource, IUriContext
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        if (e.Handled || !IsEnabled)
+        base.OnMouseLeftButtonDown(e);
+        if (!IsEnabled)
         {
             return;
         }
 
-        _isPressed = true;
-        _ = CaptureMouse();
-        e.Handled = true;
+        OnMouseLeftButtonDown(this, e);
     }
 
     /// <inheritdoc/>
@@ -116,45 +119,12 @@ public partial class Hyperlink : ICommandSource, IUriContext
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        if (!_isPressed)
-        {
-            return;
-        }
-
-        _isPressed = false;
-        if (IsMouseCaptured)
-        {
-            ReleaseMouseCapture();
-        }
-
-        if (IsMouseOver && IsEnabled)
-        {
-            OnClick();
-        }
-
-        e.Handled = true;
+        base.OnMouseLeftButtonUp(e);
+        OnMouseLeftButtonUp(this, e);
     }
 
     /// <inheritdoc/>
-    protected override Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new Automation.Peers.HyperlinkAutomationPeer(this);
-
-    /// <summary>Requests navigation through the application's handler.</summary>
-    private void Navigate()
-    {
-        if (NavigateUri is not { } uri)
-        {
-            return;
-        }
-
-        var args = new RequestNavigateEventArgs(uri, TargetName);
-        RaiseEvent(args);
-        if (args.Handled)
-        {
-            return;
-        }
-
-        _ = Navigation.NavigationService.GetNavigationService(this)?.Navigate(uri);
-    }
+    protected override AutomationPeer OnCreateAutomationPeer() => new HyperlinkAutomationPeer(this);
 
     /// <summary>Executes the command when it allows execution.</summary>
     private void ExecuteCommand()

@@ -145,6 +145,61 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
         OnPagesChanged(new(start, addedPages));
     }
 
+    /// <summary>Translates a global page number into a child paginator and a child page number.</summary>
+    /// <param name="pageNumber">The global page number.</param>
+    /// <param name="childPaginator">Receives the child paginator that holds the page.</param>
+    /// <param name="childPageNumber">Receives the page number within the child.</param>
+    /// <returns>Whether the page falls inside a child whose predecessors are fully paginated.</returns>
+    internal bool TranslatePageNumber(int pageNumber, out DynamicDocumentPaginator? childPaginator, out int childPageNumber)
+    {
+        childPaginator = null;
+        childPageNumber = 0;
+        foreach (var reference in owner.References)
+        {
+            childPaginator = GetPaginator(reference);
+            if (childPaginator is null)
+            {
+                continue;
+            }
+
+            childPageNumber = pageNumber;
+            if (childPaginator.PageCount > childPageNumber)
+            {
+                return true;
+            }
+
+            if (!childPaginator.IsPageCountValid)
+            {
+                break;
+            }
+
+            pageNumber -= childPaginator.PageCount;
+        }
+
+        return false;
+    }
+
+    /// <summary>Loads the reference and preserves WPF's repeated inline-document event subscriptions.</summary>
+    /// <param name="reference">The reference.</param>
+    /// <returns>The child paginator, or null.</returns>
+    internal DynamicDocumentPaginator? GetPaginator(DocumentReference reference)
+    {
+        if (reference.CurrentlyLoadedDoc is { } loaded)
+        {
+            return loaded.DocumentPaginator as DynamicDocumentPaginator;
+        }
+
+        var paginator = reference.GetDocument(false)?.DocumentPaginator as DynamicDocumentPaginator;
+        if (paginator is not null)
+        {
+            paginator.PaginationProgress += OnChildProgress;
+            paginator.PaginationCompleted += OnChildCompleted;
+            paginator.PagesChanged += OnChildPagesChanged;
+        }
+
+        return paginator;
+    }
+
     /// <summary>Publishes the sequence initialization boundary when children are complete.</summary>
     internal void SequenceInitialized()
     {
@@ -198,27 +253,6 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
             return count;
     }
 
-    /// <summary>Loads the reference and preserves WPF's repeated inline-document event subscriptions.</summary>
-    /// <param name="reference">The reference.</param>
-    /// <returns>The child paginator, or null.</returns>
-    private DynamicDocumentPaginator? GetPaginator(DocumentReference reference)
-    {
-        if (reference.CurrentlyLoadedDoc is { } loaded)
-        {
-            return loaded.DocumentPaginator as DynamicDocumentPaginator;
-        }
-
-        var paginator = reference.GetDocument(false)?.DocumentPaginator as DynamicDocumentPaginator;
-        if (paginator is not null)
-        {
-            paginator.PaginationProgress += OnChildProgress;
-            paginator.PaginationCompleted += OnChildCompleted;
-            paginator.PagesChanged += OnChildPagesChanged;
-        }
-
-        return paginator;
-    }
-
     /// <summary>Finds a child page's global page number.</summary>
     /// <param name="child">The child paginator.</param>
     /// <param name="page">The child page index.</param>
@@ -267,7 +301,16 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
     /// <summary>Publishes completion when the sequence and all children are initialized.</summary>
     /// <param name="sender">The child paginator.</param>
     /// <param name="e">The completion data.</param>
-    private void OnChildCompleted(object? sender, EventArgs e) => SequenceInitialized();
+    private void OnChildCompleted(object? sender, EventArgs e)
+    {
+        SequenceInitialized();
+        if (!IsPageCountValid)
+        {
+            return;
+        }
+
+        owner.NavigateAfterPagination();
+    }
 
     /// <summary>Translates and dispatches an outstanding page request.</summary>
     /// <param name="request">The request.</param>

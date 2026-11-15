@@ -5,7 +5,7 @@ namespace System.Windows.Documents;
 
 /// <summary>Represents a fixed-size page with absolutely positioned children.</summary>
 [Markup.ContentProperty(nameof(Children))]
-public sealed class FixedPage : FrameworkElement, Markup.IAddChild, Markup.IUriContext
+public sealed partial class FixedPage : FrameworkElement, Markup.IAddChild, Markup.IUriContext, IFixedNavigate
 {
     /// <summary>Identifies the attached Left property.</summary>
     public static readonly DependencyProperty LeftProperty = DependencyProperty.RegisterAttached(
@@ -40,7 +40,7 @@ public sealed class FixedPage : FrameworkElement, Markup.IAddChild, Markup.IUriC
         "NavigateUri",
         typeof(Uri),
         typeof(FixedPage),
-        new FrameworkPropertyMetadata(null));
+        new FrameworkPropertyMetadata(null, Hyperlink.OnNavigateUriChanged, Hyperlink.CoerceNavigateUri));
 
     /// <summary>Identifies the background brush.</summary>
     public static readonly DependencyProperty BackgroundProperty = Panel.BackgroundProperty.AddOwner(
@@ -187,6 +187,13 @@ public sealed class FixedPage : FrameworkElement, Markup.IAddChild, Markup.IUriC
     {
         ArgumentNullException.ThrowIfNull(element);
         element.SetValue(NavigateUriProperty, uri);
+    }
+
+    /// <summary>Matches WPF, which acts on the mouse wheel here only in debug builds.</summary>
+    /// <param name="e">The mouse wheel data.</param>
+    protected override void OnPreviewMouseWheel(MouseWheelEventArgs e)
+    {
+        // Release builds of WPF do nothing here; the base implementation is intentionally not called.
     }
 
     /// <inheritdoc/>
