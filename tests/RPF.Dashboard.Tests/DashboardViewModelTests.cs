@@ -76,6 +76,76 @@ public sealed class DashboardViewModelTests
         }
     }
 
+    /// <summary>Threshold edits reclassify held readings without advancing telemetry.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ThresholdChangesReclassifyPausedSnapshot()
+    {
+        const int count = 3;
+        const int highLoadIndex = 2;
+        const double normalLoad = 50;
+        const double highLoad = 76;
+        const double borderlineTemperature = 63.95;
+        const double hotTemperature = 70;
+        const double coolTemperature = 40;
+        const double latency = 10;
+        const double lowThreshold = 63.9;
+        const double highThreshold = 80;
+        var model = new DashboardViewModel(count, count);
+        SensorReading[] readings =
+        [
+            new(0, normalLoad, borderlineTemperature, latency, false),
+            new(1, normalLoad, hotTemperature, latency, false),
+            new(highLoadIndex, highLoad, coolTemperature, latency, true),
+        ];
+        model.ApplyFrame(new(BeforePause, TelemetryGenerator.Epoch, readings));
+        model.Paused = true;
+        model.AlarmsOnly = true;
+        var frames = model.AppliedFrames;
+        var clock = model.Clock;
+        var historyCount = model.History.Count;
+        var historyEntry = model.History[0];
+        var temperature = model.SelectedTemperature;
+
+        // The incoming array is mutable; later changes must not alter the held snapshot.
+        readings[0] = new(0, 0, 0, 0, false);
+        model.AlarmThreshold = lowThreshold;
+        await Assert.That(model.AlarmCount).IsEqualTo("3");
+        await Assert.That(model.SelectedStatus).IsEqualTo("ATTENTION");
+        await Assert.That(model.VisibleSensors.Count).IsEqualTo(count);
+        await Assert.That(model.Sensors[0].IsAlarm).IsTrue();
+        await Assert.That(model.AppliedFrames).IsEqualTo(frames);
+        await Assert.That(model.LastSequence).IsEqualTo(BeforePause);
+        await Assert.That(model.Clock).IsEqualTo(clock);
+        await Assert.That(model.History.Count).IsEqualTo(historyCount);
+        await Assert.That(model.History[0]).IsEqualTo(historyEntry);
+        await Assert.That(model.SelectedTemperature).IsEqualTo(temperature);
+
+        model.AlarmThreshold = highThreshold;
+        await Assert.That(model.AlarmCount).IsEqualTo("1");
+        await Assert.That(model.SelectedStatus).IsEqualTo("HEALTHY");
+        await Assert.That(model.VisibleSensors.Count).IsEqualTo(1);
+        await Assert.That(ReferenceEquals(model.VisibleSensors[0], model.Sensors[highLoadIndex])).IsTrue();
+    }
+
+    /// <summary>Threshold edits notify bindings after updating the alarm summaries.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ThresholdChangesNotifyUpdatedSummaries()
+    {
+        var model = new DashboardViewModel(1) { Paused = true };
+        string? alarmCount = null;
+        string? selectedStatus = null;
+        model.PropertyChanged += (_, args) =>
+        {
+            alarmCount = args.PropertyName == nameof(DashboardViewModel.AlarmCount) ? model.AlarmCount : alarmCount;
+            selectedStatus = args.PropertyName == nameof(DashboardViewModel.SelectedStatus) ? model.SelectedStatus : selectedStatus;
+        };
+        model.AlarmThreshold = 0;
+        await Assert.That(alarmCount).IsEqualTo("1");
+        await Assert.That(selectedStatus).IsEqualTo("ATTENTION");
+    }
+
     /// <summary>Summary notifications describe the completed collection update.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]

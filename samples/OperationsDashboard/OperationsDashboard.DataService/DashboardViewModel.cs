@@ -28,7 +28,26 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
     public string OperatorName { get => _operatorName; set { _operatorName = value; Changed(nameof(OperatorName)); Changed(nameof(OperatorSummary)); } }
     public bool AlarmsOnly { get => _alarmsOnly; set { _alarmsOnly = value; RefreshFilter(); Changed(nameof(AlarmsOnly)); } }
     public bool Paused { get => _paused; set { _paused = value; Changed(nameof(Paused)); Changed(nameof(StreamStatus)); } }
-    public double AlarmThreshold { get => _alarmThreshold; set { _alarmThreshold = value; Changed(nameof(AlarmThreshold)); } }
+    public double AlarmThreshold
+    {
+        get => _alarmThreshold;
+        set
+        {
+            if (_alarmThreshold == value) return;
+            _alarmThreshold = value;
+            var alarms = 0;
+            foreach (var sensor in Sensors)
+            {
+                sensor.Reclassify(value);
+                if (sensor.IsAlarm) alarms++;
+            }
+            AlarmCount = alarms.ToString(CultureInfo.InvariantCulture);
+            if (AlarmsOnly) RefreshFilter();
+            Changed(nameof(AlarmCount));
+            Changed(nameof(SelectedStatus));
+            Changed(nameof(AlarmThreshold));
+        }
+    }
     public string OperatorSummary => $"On shift · {OperatorName}";
     public string StreamStatus => Paused ? "PAUSED · snapshot held" : "LIVE · 20 Hz telemetry";
     public string Clock { get; private set; } = "";
@@ -91,6 +110,7 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
 }
 public sealed class SensorViewModel(int id) : INotifyPropertyChanged
 {
+    private SensorReading _reading;
     public event PropertyChangedEventHandler? PropertyChanged;
     public int Id { get; } = id;
     public string Name { get; } = $"EDGE-{id + 1:000} · {(id % 3 == 0 ? "London" : id % 3 == 1 ? "Frankfurt" : "Dublin")}";
@@ -101,10 +121,19 @@ public sealed class SensorViewModel(int id) : INotifyPropertyChanged
     public string Status => IsAlarm ? "ATTENTION" : "HEALTHY";
     public void Apply(SensorReading reading, double threshold)
     {
+        _reading = reading;
         Load = reading.Load.ToString("F1", CultureInfo.InvariantCulture) + " %";
         Temperature = reading.Temperature.ToString("F1", CultureInfo.InvariantCulture) + " °C";
         Latency = reading.Latency.ToString("F1", CultureInfo.InvariantCulture) + " ms";
         IsAlarm = reading.Temperature > threshold || reading.Load > 75;
         foreach (var property in new[] { nameof(Load), nameof(Temperature), nameof(Latency), nameof(IsAlarm), nameof(Status) }) PropertyChanged?.Invoke(this, new(property));
+    }
+    internal void Reclassify(double threshold)
+    {
+        var isAlarm = _reading.Temperature > threshold || _reading.Load > 75;
+        if (IsAlarm == isAlarm) return;
+        IsAlarm = isAlarm;
+        PropertyChanged?.Invoke(this, new(nameof(IsAlarm)));
+        PropertyChanged?.Invoke(this, new(nameof(Status)));
     }
 }
