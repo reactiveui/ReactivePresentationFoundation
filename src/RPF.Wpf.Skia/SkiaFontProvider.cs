@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace RPF.Wpf.Skia;
 
-/// <summary>Shares a bounded set of process lifetime font faces.</summary>
+/// <summary>Shares a bounded set of font faces without disposing references held by consumers.</summary>
 internal static class SkiaFontProvider
 {
     /// <summary>Defines the maximum number of requested font faces.</summary>
@@ -42,7 +42,7 @@ internal static class SkiaFontProvider
     /// <summary>Gets the plain text font request.</summary>
     internal static Typeface DefaultTypeface => DefaultRequest;
 
-    /// <summary>Gets the retained requested and normalized fallback entry count.</summary>
+    /// <summary>Gets the retained requested-face entry count.</summary>
     internal static int RetainedFaceCount
     {
         get
@@ -136,17 +136,18 @@ internal static class SkiaFontProvider
                 return cached;
             }
 
-            // Returned faces remain alive because measurement and drawing share them.
+            var loaded = Load(face, bold, italic);
             if (Faces.Count >= RequestedFaceCapacity)
             {
-                key = FontFaceKey.Fallback(GetLogicalFamily(face.FontFamily.Source), bold, italic);
-                if (Faces.TryGetValue(key, out cached))
+                // Consumers can still own the evicted managed face. Let its finalizer release
+                // the native reference only after those consumers have released it.
+                using var enumerator = Faces.Keys.GetEnumerator();
+                if (enumerator.MoveNext())
                 {
-                    return cached;
+                    _ = Faces.Remove(enumerator.Current);
                 }
             }
 
-            var loaded = Load(face, bold, italic);
             Faces.Add(key, loaded);
             return loaded;
         }
@@ -274,20 +275,13 @@ internal static class SkiaFontProvider
     /// <param name="boldItalic">The combined variant name.</param>
     /// <param name="italicName">The italic variant name.</param>
     /// <returns>The installed variant name.</returns>
-    private static string GetVariant(bool bold, bool italic, string regular, string boldItalic, string italicName)
+    private static string GetVariant(bool bold, bool italic, string regular, string boldItalic, string italicName) => (bold, italic) switch
     {
-        if (bold && italic)
-        {
-            return boldItalic;
-        }
-
-        if (bold)
-        {
-            return "Bold";
-        }
-
-        return italic ? italicName : regular;
-    }
+        (true, true) => boldItalic,
+        (true, false) => "Bold",
+        (false, true) => italicName,
+        _ => regular,
+    };
 
     /// <summary>Loads a requested font face or an explicit portable fallback.</summary>
     /// <param name="face">The requested face.</param>
@@ -306,7 +300,7 @@ internal static class SkiaFontProvider
 
         if (OperatingSystem.IsLinux())
         {
-            return LoadLinuxFont(face, bold, italic, variable);
+            return LinuxFontConfig.TryLoad(face) ?? LoadLinuxFont(face, bold, italic, variable);
         }
 
         using var style = new SKFontStyle(face.Weight.ToOpenTypeWeight(), face.Stretch.ToOpenTypeStretch(), italic ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright);

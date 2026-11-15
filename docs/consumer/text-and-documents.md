@@ -18,7 +18,9 @@
 
 Measurement, hit testing and CPU Skia drawing share grapheme-aware fallback. On Ubuntu install `fonts-dejavu-core` and `fonts-dejavu-extra` for Latin regular/bold/italic faces, and `fonts-noto-cjk` plus `fonts-noto-color-emoji` for available CJK/emoji glyphs. Restart after installing fonts: missing files are cached for the process lifetime.
 
-Linux lazily checks Noto Sans/Serif CJK Regular/Bold collections under `/usr/share/fonts/opentype/noto` and `/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf`. CJK italic requests use available regular/bold fallback. Supply direct font paths using the supported `RPF_FONT_*_PATH` environment variables described by [rendering configuration](../architecture-and-compatibility.md). `RPF_FONT_PATH` is an environment variable, not an MSBuild property.
+Linux optionally discovers exact installed primary font families with Fontconfig and matches the nearest installed weight, stretch and slant. Explicit `RPF_FONT_*_PATH` settings override discovery; absent families or unavailable Fontconfig use deterministic DejaVu/Liberation fallbacks. See [rendering configuration](../rendering-options.md) for collection, variable-font and cache limitations. `RPF_FONT_PATH` is an environment variable, not an MSBuild property.
+
+Glyph fallback lazily checks Noto Sans/Serif CJK Regular/Bold collections under `/usr/share/fonts/opentype/noto` and `/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf`. CJK italic requests use available regular/bold fallback.
 
 Native font matching paths exist for Windows/macOS; this does not establish macOS execution evidence. Installed coverage determines whether a character or emoji sequence can render. Bidi, IME, complete Unicode shaping and WPF metrics remain incomplete.
 

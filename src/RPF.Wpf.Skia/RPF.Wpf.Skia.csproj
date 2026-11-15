@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Description>CPU rendering of first-party presentation visuals with SkiaSharp.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>

@@ -158,7 +158,10 @@ public sealed class SkiaFontProviderCacheTests
         await Assert.That(SkiaFontProvider.RetainedFaceCount).IsLessThanOrEqualTo(RetainedCapacity);
         using var surviving = new SKFont(retained, FontSize);
         await Assert.That(surviving.MeasureText(TestGlyph)).IsGreaterThan(0);
-        await Assert.That(ReferenceEquals(retained, SkiaFontProvider.Resolve(new(RequestedFamily)))).IsTrue();
+        var reloaded = SkiaFontProvider.Resolve(new(RequestedFamily));
+        await Assert.That(reloaded.FamilyName).IsEqualTo(retained.FamilyName);
+        using var reloadedFont = new SKFont(reloaded, FontSize);
+        await Assert.That(reloadedFont.MeasureText(TestGlyph)).IsEqualTo(surviving.MeasureText(TestGlyph));
     }
 
     /// <summary>Exercises each weight and width without retaining caller-created native fonts.</summary>
