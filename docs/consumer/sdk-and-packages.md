@@ -26,6 +26,7 @@ These options are implemented in [Sdk.props](../../src/RPF.Sdk/Sdk/Sdk.props) an
 | `RPFEnableMedia` | `true` for portable executables; `false` opts out | Adds the lazy default `RPF.Media` provider |
 | `RPFEnableViewport3D` | `true` for portable executables; `false` opts out | Adds the lazy default `RPF.Viewport` provider |
 | `RPFOptionalNativeAssetsRoot` | Unset | Explicit reviewed native engine root (for example Servo) with direct RID subdirectories |
+| `RPFStageServoEngine` | `false` | Stage the reviewed Servo engine from the selected RID subdirectory for a portable browser-enabled app |
 | `RPFOptionalNativeNoticesRoot` | Required with an optional engine root | Configuration-specific notices and provenance copied under `licenses/optional-native` |
 | `RPFOptionalNativeDependency` item | None | Explicit additional native dependencies for the selected payload |
 | `RPFIncludeNativeDebugSymbols` | Not enabled; `true` retains them | Keeps native PDBs during portable Release publish |

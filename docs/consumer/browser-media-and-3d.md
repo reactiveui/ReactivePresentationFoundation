@@ -46,6 +46,7 @@ The [SDK native asset target](../../src/RPF.Sdk/Sdk/DesktopNativeAssets.targets)
 <PropertyGroup>
   <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
   <RPFOptionalNativeAssetsRoot>/reviewed/engines</RPFOptionalNativeAssetsRoot>
+  <RPFStageServoEngine>true</RPFStageServoEngine>
   <RPFOptionalNativeNoticesRoot>/reviewed/notices</RPFOptionalNativeNoticesRoot>
 </PropertyGroup>
 <ItemGroup>
@@ -53,7 +54,7 @@ The [SDK native asset target](../../src/RPF.Sdk/Sdk/DesktopNativeAssets.targets)
 </ItemGroup>
 ```
 
-These absolute paths and the dependency filename are examples; supply real platform-specific inputs. The root has direct RID subdirectories. The current target does not populate an engine file list automatically: explicitly include the engine itself and all needed shared libraries through `RPFOptionalNativeDependency`, or deploy them separately. Files from those items are copied beside the application. Media and Viewport3D need no entries here.
+These paths are examples. Supply the reviewed engine in the root's subdirectory for the selected RID, using the filename `servo_capi.dll` on Windows, `libservo_capi.so` on Linux, or `libservo_capi.dylib` on macOS. With `RPFStageServoEngine` enabled, builds require that file and the associated notices. List additional shared libraries through `RPFOptionalNativeDependency`. The SDK copies the engine and dependencies beside the application and copies notices under `licenses/optional-native` in both build and publish output. Media and Viewport3D need no entries here.
 
 The SDK copies enabled engine files/dependencies to build/publish output and copies configuration-specific notices/provenance under `licenses/optional-native`. It requires an explicit supported desktop RID, a nonempty notices tree and existing input files (`RPF0100`–`RPF0103`). These checks do not verify arbitrary supplied engine ABI/platform behavior. Deploy and validate all actual transitive dependencies on the target machine.
 

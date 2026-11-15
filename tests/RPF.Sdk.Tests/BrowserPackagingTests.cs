@@ -65,6 +65,103 @@ public sealed class BrowserPackagingTests
         }
     }
 
+    /// <summary>Checks the engine, notices, and explicit dependencies selected for build and publish.</summary>
+    /// <param name="rid">The target desktop RID.</param>
+    /// <param name="engineName">The canonical engine filename.</param>
+    /// <param name="stageEngine">Whether to stage the canonical engine.</param>
+    /// <param name="supplyEngine">Whether the canonical engine exists.</param>
+    /// <param name="supplyNotices">Whether the notice directory contains a notice.</param>
+    /// <param name="diagnostic">The expected error code, if any.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("win-x64", "servo_capi.dll", true, true, true, "")]
+    [Arguments("linux-arm64", "libservo_capi.so", true, true, true, "")]
+    [Arguments("osx-arm64", "libservo_capi.dylib", true, true, true, "")]
+    [Arguments("linux-x64", "libservo_capi.so", true, false, true, "RPF0102")]
+    [Arguments("linux-x64", "libservo_capi.so", true, true, false, "RPF0101")]
+    [Arguments("linux-x64", "libservo_capi.so", false, false, true, "")]
+    public async Task ServoStagingSelectsReviewedAssets(string rid, string engineName, bool stageEngine, bool supplyEngine, bool supplyNotices, string diagnostic)
+    {
+        var root = FindRoot();
+        var directory = Directory.CreateTempSubdirectory("rpf-servo-staging-");
+        try
+        {
+            var engineDirectory = directory.CreateSubdirectory($"engines/{rid}");
+            var noticesDirectory = directory.CreateSubdirectory("notices/servo");
+            if (supplyEngine)
+            {
+                await File.WriteAllTextAsync(Path.Combine(engineDirectory.FullName, engineName), "engine fixture");
+            }
+
+            if (supplyNotices)
+            {
+                await File.WriteAllTextAsync(Path.Combine(noticesDirectory.FullName, "NOTICE.txt"), "notice fixture");
+            }
+
+            await File.WriteAllTextAsync(Path.Combine(directory.FullName, "dependency.bin"), "dependency fixture");
+            var project = await WriteServoStagingProjectAsync(root, directory, rid, engineName, stageEngine);
+            using var process = CreateProcess(root, project);
+            _ = process.Start();
+            var stdout = process.StandardOutput.ReadToEndAsync();
+            var stderr = process.StandardError.ReadToEndAsync();
+            var exitCode = await WaitForNormalExitAsync(process);
+            var output = (await stdout + await stderr).Replace('\\', '/');
+            if (diagnostic.Length != 0)
+            {
+                await Assert.That(exitCode).IsNotEqualTo(0);
+                await Assert.That(output).Contains(diagnostic);
+                return;
+            }
+
+            await Assert.That(exitCode).IsEqualTo(0);
+            const string copyMetadata = "|PreserveNewest|PreserveNewest";
+            await Assert.That(output).Contains($"dependency.bin{copyMetadata}");
+            await Assert.That(output).Contains($"licenses/optional-native/servo/NOTICE.txt{copyMetadata}");
+            var engineEntries = output.Split($"{engineName}{copyMetadata}").Length - 1;
+            await Assert.That(engineEntries).IsEqualTo(stageEngine ? 1 : 0);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Writes a package-free project that imports the SDK and reports deployment items.</summary>
+    /// <param name="root">The repository directory.</param>
+    /// <param name="directory">The fixture directory.</param>
+    /// <param name="rid">The target desktop RID.</param>
+    /// <param name="engineName">The canonical engine filename.</param>
+    /// <param name="stageEngine">Whether to stage the canonical engine.</param>
+    /// <returns>The path to the probe project.</returns>
+    private static async Task<string> WriteServoStagingProjectAsync(string root, DirectoryInfo directory, string rid, string engineName, bool stageEngine)
+    {
+        var sdk = Path.Combine(root, "src", "RPF.Sdk", "Sdk");
+        var project = Path.Combine(directory.FullName, "BrowserProbe.csproj");
+        await File.WriteAllTextAsync(project, $"""
+            <Project>
+              <Import Project="{sdk}/Sdk.props" />
+              <PropertyGroup>
+                <TargetFramework>net10.0-windows</TargetFramework>
+                <UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>Exe</OutputType>
+                <RuntimeIdentifier>{rid}</RuntimeIdentifier>
+                <RPFStageServoEngine>{stageEngine}</RPFStageServoEngine>
+                <RPFOptionalNativeAssetsRoot>{directory.FullName}/engines</RPFOptionalNativeAssetsRoot>
+                <RPFOptionalNativeNoticesRoot>{directory.FullName}/notices</RPFOptionalNativeNoticesRoot>
+              </PropertyGroup>
+              <ItemGroup>
+                <RPFOptionalNativeDependency Include="{directory.FullName}/dependency.bin" />
+                <RPFOptionalNativeDependency Include="engines/{rid}/{engineName}" Condition="'{rid}' == 'win-x64'" />
+              </ItemGroup>
+              <Import Project="{sdk}/Sdk.targets" />
+              <Target Name="PrepareForBuild" />
+              <Target Name="ReportBrowser" DependsOnTargets="PrepareForBuild">
+                <Message Importance="high" Text="assets=@(Content->'%(Link)|%(CopyToOutputDirectory)|%(CopyToPublishDirectory)')" />
+              </Target>
+            </Project>
+            """);
+        return project;
+    }
+
     /// <summary>Creates the SDK evaluation process without a shell.</summary>
     /// <param name="root">The repository directory.</param>
     /// <param name="project">The evaluated project.</param>

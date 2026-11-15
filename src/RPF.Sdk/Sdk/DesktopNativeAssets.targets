@@ -9,12 +9,19 @@
     <_RPFDesktopNativeDirectory>$(RPFOptionalNativeAssetsRoot)/$(RuntimeIdentifier)</_RPFDesktopNativeDirectory>
   </PropertyGroup>
   <ItemGroup Condition="'$(RPFOptionalNativeAssetsRoot)' != ''">
+    <_RPFDesktopNativeRequired Include="$(_RPFDesktopNativeDirectory)/$(_RPFDesktopNativePrefix)servo_capi$(_RPFDesktopNativeExtension)"
+                              Condition="'$(RPFStageServoEngine)' == 'true' and '$(RPFEnableWebBrowser)' == 'true'" />
     <Content Include="@(_RPFDesktopNativeRequired)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="@(RPFOptionalNativeDependency)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="@(RPFOptionalNativeDependency)" Exclude="@(_RPFDesktopNativeRequired->'%(FullPath)')" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <_RPFDesktopNativeNotice Include="$(RPFOptionalNativeNoticesRoot)/**/*" Condition="'$(RPFOptionalNativeNoticesRoot)' != ''" />
     <Content Include="@(_RPFDesktopNativeNotice)" Link="licenses/optional-native/%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <Target Name="RPFValidateServoStaging" BeforeTargets="PrepareForBuild"
+          Condition="'$(RPFStageServoEngine)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <Error Condition="'$(RPFEnableWebBrowser)' != 'true' or '$(RPFOptionalNativeAssetsRoot)' == ''"
+           Code="RPF0104" Text="RPFStageServoEngine requires RPFEnableWebBrowser and RPFOptionalNativeAssetsRoot." />
+  </Target>
   <Target Name="RPFValidateOptionalNativeAssets" BeforeTargets="PrepareForBuild" Condition="'$(RPFOptionalNativeAssetsRoot)' != '' and '$(DesignTimeBuild)' != 'true'">
     <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(RuntimeIdentifier)', '^(win|linux|osx)-(x64|arm64)$'))"
            Code="RPF0100" Text="RPFOptionalNativeAssetsRoot requires an explicit supported desktop RuntimeIdentifier: win/linux/osx-x64 or arm64." />
