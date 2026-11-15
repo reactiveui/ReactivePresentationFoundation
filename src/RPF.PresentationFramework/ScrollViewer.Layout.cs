@@ -29,9 +29,23 @@ public partial class ScrollViewer
     /// <summary>Measures content with unrestricted scrolling axes.</summary>
     /// <param name="availableSize">The available allocation.</param>
     /// <returns>The bounded desired size.</returns>
-    protected override Size MeasureCore(Size availableSize) => Template is not null
-        ? base.MeasureCore(availableSize)
-        : ResolveViewport(availableSize, false);
+    protected override Size MeasureCore(Size availableSize)
+    {
+        if (Template is null)
+        {
+            return ResolveViewport(availableSize, false);
+        }
+
+        // The template is measured again while the scroll bars its metrics ask for appear or go, which changes the room of the content.
+        PrepareTemplateMeasure();
+        var desired = base.MeasureCore(availableSize);
+        for (var pass = 1; pass < TemplateMeasurePassLimit && SyncScrollInfo(); pass++)
+        {
+            desired = base.MeasureCore(availableSize);
+        }
+
+        return desired;
+    }
 
     /// <summary>Arranges the clipped viewport and translated content.</summary>
     /// <param name="finalSize">The assigned allocation.</param>
@@ -40,6 +54,7 @@ public partial class ScrollViewer
         if (Template is not null)
         {
             base.ArrangeCore(finalSize);
+            _ = SyncScrollInfo();
             return;
         }
 

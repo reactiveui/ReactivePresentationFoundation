@@ -198,7 +198,15 @@ public partial class ScrollViewer
     }
 
     /// <summary>Re-measures the viewer so that it picks up changed scroll metrics.</summary>
-    public void InvalidateScrollInfo() => InvalidateMeasure();
+    public void InvalidateScrollInfo()
+    {
+        if (Template is not null && ScrollInfo is not null && !SyncScrollInfo())
+        {
+            return;
+        }
+
+        InvalidateMeasure();
+    }
 
     /// <summary>Raises <see cref="ScrollChanged"/>.</summary>
     /// <param name="e">The event data.</param>

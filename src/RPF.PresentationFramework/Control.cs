@@ -622,6 +622,13 @@ public partial class Control : FrameworkElement
                 CollectOwnedTemplateElements(child, owned);
             }
         }
+
+        if (element is not ContentControl holder || holder.ReadLocalValue(ContentControl.ContentProperty) is not FrameworkElement content || owned.Contains(content))
+        {
+            return;
+        }
+
+        CollectOwnedTemplateElements(content, owned);
     }
 
     /// <summary>Preserves any element that a genuine retirement callback reused in the current template.</summary>
@@ -676,6 +683,25 @@ public partial class Control : FrameworkElement
             {
                 return false;
             }
+        }
+
+        return AssignTemplateContentOwner(element, version);
+    }
+
+    /// <summary>
+    /// Assigns the owner to the content a content control of the template was given by the template itself. Such content is part of
+    /// the template, but it is no visual child of the content control while that control has a template of its own that has not
+    /// presented it yet. Content that comes from a binding belongs to whoever supplied it.
+    /// </summary>
+    /// <param name="element">An element of the template.</param>
+    /// <param name="version">The original template request revision.</param>
+    /// <returns>Whether ownership assignment remains current.</returns>
+    private bool AssignTemplateContentOwner(FrameworkElement element, ulong version)
+    {
+        if (element is ContentControl holder && holder.ReadLocalValue(ContentControl.ContentProperty) is FrameworkElement { RawTemplatedParent: null } content &&
+            !AssignOwner(content, version))
+        {
+            return false;
         }
 
         return version == _templateChangeVersion;

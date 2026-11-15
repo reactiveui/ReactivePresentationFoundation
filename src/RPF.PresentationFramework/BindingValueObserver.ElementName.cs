@@ -43,6 +43,13 @@ internal sealed partial class BindingValueObserver
 
             if (!ReferenceEquals(scope.RawTemplatedParent, owner))
             {
+                // The target is a part of a template and sits inside the template of another part, such as the presenter of a scroll
+                // viewer: those parts hold no names of its template, which continues above them.
+                if (owner is not null)
+                {
+                    continue;
+                }
+
                 break;
             }
 

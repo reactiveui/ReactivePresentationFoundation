@@ -26,6 +26,9 @@ public sealed class RibbonContextMenuTests
     /// <summary>The index of the item that minimizes the ribbon, in the menu of a control.</summary>
     private const int MinimizeItem = 4;
 
+    /// <summary>The side of the area a menu is laid out in.</summary>
+    private const double MenuSize = 500;
+
     /// <summary>The space the shadow takes on the right and below the menu.</summary>
     private const double ShadowSize = 5;
 
@@ -201,6 +204,10 @@ public sealed class RibbonContextMenuTests
         var target = new Button();
         SetRibbon(target, ribbon);
         var menu = Prepare(new RibbonContextMenu { PlacementTarget = target, HasDropShadow = false });
+
+        // The scroll viewer of the menu has a template of its own, which a layout pass applies.
+        menu.Measure(new(MenuSize, MenuSize));
+        menu.Arrange(new(0, 0, MenuSize, MenuSize));
         var border = Find<Border>(menu, "PART_ResizeBorder");
         var shadow = Find<SystemDropShadowChrome>(menu, "Shadow");
         var plain = (menu.Background, menu.BorderBrush, menu.BorderThickness, shadow.Margin, shadow.Color);
@@ -210,6 +217,7 @@ public sealed class RibbonContextMenuTests
         var keptInPlace = Canvas.GetTop(opaqueRect);
         var scrollViewer = Find<ScrollViewer>(menu, "SubMenuScrollViewer");
         var scrollBars = (scrollViewer.HorizontalScrollBarVisibility, scrollViewer.VerticalScrollBarVisibility);
+        var scrollsWithButtons = scrollViewer.Template is not null;
         menu.HasDropShadow = true;
         var shadowed = (shadow.Margin, shadow.Color);
 
@@ -218,6 +226,7 @@ public sealed class RibbonContextMenuTests
         await Assert.That(opaque).IsSameReferenceAs(Brushes.SteelBlue);
         await Assert.That(keptInPlace).IsEqualTo(0);
         await Assert.That(scrollBars).IsEqualTo((ScrollBarVisibility.Hidden, ScrollBarVisibility.Auto));
+        await Assert.That(scrollsWithButtons).IsTrue();
         await Assert.That(shadowed).IsEqualTo((new Thickness(0, 0, ShadowSize, ShadowSize), Color.FromArgb(0x71, 0x00, 0x00, 0x00)));
     }
 

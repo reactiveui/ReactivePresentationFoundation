@@ -200,6 +200,12 @@ public sealed class ScrollContentPresenter : ContentPresenter, IScrollInfo
     /// <returns>The size required by the content.</returns>
     internal override Size MeasureControlContent(Size availableSize)
     {
+        // As in WPF, the presenter in the template of a scroll viewer is the one that scrolls its content.
+        if (TemplatedParent is ScrollViewer owner && !ReferenceEquals(owner.ScrollInfo, this))
+        {
+            owner.AttachScrollInfo(this);
+        }
+
         if (LogicalContent is { } logical)
         {
             logical.ScrollOwner = _metrics.ScrollOwner!;
@@ -212,7 +218,7 @@ public sealed class ScrollContentPresenter : ContentPresenter, IScrollInfo
         var viewport = new Size(
             double.IsInfinity(availableSize.Width) ? content.Width : availableSize.Width,
             double.IsInfinity(availableSize.Height) ? content.Height : availableSize.Height);
-        _ = _metrics.Update(content, viewport);
+        _ = _metrics.Update(content, viewport, !double.IsInfinity(availableSize.Width) && !double.IsInfinity(availableSize.Height));
         return new(Math.Min(content.Width, viewport.Width), Math.Min(content.Height, viewport.Height));
     }
 

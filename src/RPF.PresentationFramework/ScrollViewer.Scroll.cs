@@ -87,6 +87,13 @@ public partial class ScrollViewer
             throw new ArgumentOutOfRangeException(nameof(offset));
         }
 
+        if (Template is not null && ScrollInfo is { } info)
+        {
+            info.SetHorizontalOffset(Math.Clamp(offset, 0, ScrollableLength(info.ExtentWidth, info.ViewportWidth, HorizontalScrollBarVisibility)));
+            _ = SyncScrollInfo();
+            return;
+        }
+
         if (!_hasViewport)
         {
             _pendingHorizontalOffset = offset;
@@ -110,6 +117,13 @@ public partial class ScrollViewer
         if (double.IsNaN(offset))
         {
             throw new ArgumentOutOfRangeException(nameof(offset));
+        }
+
+        if (Template is not null && ScrollInfo is { } info)
+        {
+            info.SetVerticalOffset(Math.Clamp(offset, 0, ScrollableLength(info.ExtentHeight, info.ViewportHeight, VerticalScrollBarVisibility)));
+            _ = SyncScrollInfo();
+            return;
         }
 
         if (!_hasViewport)

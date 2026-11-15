@@ -89,10 +89,16 @@ internal sealed class ScrollMetrics
     /// <summary>Records new content and viewport sizes and coerces the stored offset.</summary>
     /// <param name="extent">The content size.</param>
     /// <param name="viewport">The viewport size.</param>
+    /// <param name="coerceOffset">
+    /// Whether to keep the offset inside the new range. A measure without a limit reports a viewport as large as the content, which
+    /// is not the viewport the content will get, so the offset is left alone then.
+    /// </param>
     /// <returns>Whether any published value changed.</returns>
-    internal bool Update(Size extent, Size viewport)
+    internal bool Update(Size extent, Size viewport, bool coerceOffset = true)
     {
-        var offset = new Vector(CoerceOffset(Offset.X, extent.Width, viewport.Width), CoerceOffset(Offset.Y, extent.Height, viewport.Height));
+        var offset = coerceOffset
+            ? new Vector(CoerceOffset(Offset.X, extent.Width, viewport.Width), CoerceOffset(Offset.Y, extent.Height, viewport.Height))
+            : Offset;
         var changed = extent != Extent || viewport != Viewport || offset != Offset;
         Extent = extent;
         Viewport = viewport;

@@ -150,6 +150,7 @@ public partial class ScrollViewer : ContentControl
         ComputedVerticalScrollBarVisibilityProperty = ComputedVerticalScrollBarVisibilityPropertyKey.DependencyProperty;
         ContentHorizontalOffsetProperty = ContentHorizontalOffsetPropertyKey.DependencyProperty;
         ContentVerticalOffsetProperty = ContentVerticalOffsetPropertyKey.DependencyProperty;
+        RegisterScrollCommands();
     }
 
     /// <summary>Initializes a new instance of the <see cref="ScrollViewer"/> class.</summary>
@@ -265,8 +266,12 @@ public partial class ScrollViewer : ContentControl
         base.OnPropertyChanged(e);
         if (e.Property == ContentProperty || e.Property == ContentTemplateProperty)
         {
-            _presentation.ContentTemplate = ContentTemplate;
-            _presentation.Content = Content;
+            // With a control template, the presenter in the template shows the content, not the built-in one.
+            if (Template is null)
+            {
+                _presentation.ContentTemplate = ContentTemplate;
+                _presentation.Content = Content;
+            }
         }
         else if (e.Property == TemplateProperty)
         {

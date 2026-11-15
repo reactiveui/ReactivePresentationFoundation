@@ -183,10 +183,6 @@ public partial class RibbonContextMenu
 
         var scrollViewer = TemplateTree.Named(names, ScrollViewerName, new ScrollViewer { Margin = new(1) });
         scrollViewer.SetTemplateResourceReference(StyleProperty, MenuScrollViewerKey);
-
-        // RPF has no menu scroll viewer style of its own yet. These are the scroll bar settings of the one of WPF.
-        scrollViewer.SetTemplateValue(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Hidden);
-        scrollViewer.SetTemplateValue(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Auto);
         innerBorder.Child = scrollViewer;
 
         var presenter = TemplateTree.Named(names, ItemsPresenterName, new ItemsPresenter());

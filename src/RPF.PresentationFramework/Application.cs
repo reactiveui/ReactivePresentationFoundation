@@ -236,7 +236,12 @@ public partial class Application : Threading.DispatcherObject
     public object TryFindResource(object resourceKey)
     {
         ArgumentNullException.ThrowIfNull(resourceKey);
-        return Resources.TryGetValue(resourceKey, out var resource) ? resource : (resourceKey as ISystemResourceKey)?.Resource;
+        if (Resources.TryGetValue(resourceKey, out var resource))
+        {
+            return resource;
+        }
+
+        return ThemeResources.TryFind(resourceKey, out var themeResource) ? themeResource : (resourceKey as ISystemResourceKey)?.Resource;
     }
 
     /// <summary>Performs the register page operation.</summary>

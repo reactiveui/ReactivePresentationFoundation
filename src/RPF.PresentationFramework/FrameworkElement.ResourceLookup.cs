@@ -128,8 +128,14 @@ public partial class FrameworkElement
             }
         }
 
-        // As in WPF the values of the system come last, whatever boundary ended the walk through the tree.
+        // As in WPF the values of the system and of the theme come last, whatever boundary ended the walk through the tree.
         canCache = scopesCanCache;
+        if (ThemeResources.TryFind(resourceKey, out var themeResource))
+        {
+            found = true;
+            return themeResource;
+        }
+
         found = resourceKey is ISystemResourceKey;
         return (resourceKey as ISystemResourceKey)?.Resource;
     }
