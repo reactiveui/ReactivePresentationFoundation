@@ -116,7 +116,7 @@ public partial class TextBlock : FrameworkElement, IContentHost, Markup.IAddChil
     /// <summary>Measures the effective inline formatting and embedded visuals.</summary>
     /// <param name="availableSize">The available width and height.</param>
     /// <returns>The inline content extent.</returns>
-    protected override Size MeasureCore(Size availableSize) => MeasureInlineContent(availableSize);
+    protected override Size MeasureOverride(Size availableSize) => MeasureInlineContent(availableSize);
 
     /// <summary>Positions embedded visuals at their formatted line positions.</summary>
     /// <param name="finalSize">The allocated content size.</param>

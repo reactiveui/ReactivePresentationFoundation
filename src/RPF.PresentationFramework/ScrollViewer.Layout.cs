@@ -27,38 +27,39 @@ public partial class ScrollViewer
     private double? _pendingVerticalOffset;
 
     /// <summary>Measures content with unrestricted scrolling axes.</summary>
-    /// <param name="availableSize">The available allocation.</param>
+    /// <param name="constraint">The available allocation.</param>
     /// <returns>The bounded desired size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size constraint)
     {
         if (Template is null)
         {
-            return ResolveViewport(availableSize, false);
+            return ResolveViewport(constraint, false);
         }
 
         // The template is measured again while the scroll bars its metrics ask for appear or go, which changes the room of the content.
         PrepareTemplateMeasure();
-        var desired = base.MeasureCore(availableSize);
+        var desired = base.MeasureOverride(constraint);
         for (var pass = 1; pass < TemplateMeasurePassLimit && SyncScrollInfo(); pass++)
         {
-            desired = base.MeasureCore(availableSize);
+            desired = base.MeasureOverride(constraint);
         }
 
         return desired;
     }
 
     /// <summary>Arranges the clipped viewport and translated content.</summary>
-    /// <param name="finalSize">The assigned allocation.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <param name="arrangeBounds">The assigned allocation.</param>
+    /// <returns>The size the element was given.</returns>
+    protected override Size ArrangeOverride(Size arrangeBounds)
     {
         if (Template is not null)
         {
-            base.ArrangeCore(finalSize);
+            _ = base.ArrangeOverride(arrangeBounds);
             _ = SyncScrollInfo();
-            return;
+            return arrangeBounds;
         }
 
-        _ = ResolveViewport(finalSize, true);
+        _ = ResolveViewport(arrangeBounds, true);
         _hasViewport = double.IsFinite(ViewportWidth) && double.IsFinite(ViewportHeight);
         if (_hasViewport)
         {
@@ -67,6 +68,8 @@ public partial class ScrollViewer
         }
 
         ArrangeViewport();
+
+        return arrangeBounds;
     }
 
     /// <summary>Draws the composed subtree inside the viewport clip.</summary>

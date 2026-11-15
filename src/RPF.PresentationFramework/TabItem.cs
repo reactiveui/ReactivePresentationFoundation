@@ -154,39 +154,41 @@ public partial class TabItem : HeaderedContentControl
     protected override void OnContentTemplateSelectorChanged(DataTemplateSelector? oldContentTemplateSelector, DataTemplateSelector? newContentTemplateSelector) => Owner?.RefreshSelectedContent();
 
     /// <summary>Measures only the header in the default presentation.</summary>
-    /// <param name="availableSize">The available size.</param>
+    /// <param name="constraint">The available size.</param>
     /// <returns>The header's desired size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size constraint)
     {
         if (Template is not null)
         {
-            return base.MeasureCore(availableSize);
+            return base.MeasureOverride(constraint);
         }
 
         RefreshPresentation();
         HeaderPresentation.Measure(new(
-            Math.Max(0, availableSize.Width - Padding.Left - Padding.Right),
-            Math.Max(0, availableSize.Height - Padding.Top - Padding.Bottom)));
+            Math.Max(0, constraint.Width - Padding.Left - Padding.Right),
+            Math.Max(0, constraint.Height - Padding.Top - Padding.Bottom)));
         return new(
             HeaderPresentation.DesiredSize.Width + Padding.Left + Padding.Right,
             HeaderPresentation.DesiredSize.Height + Padding.Top + Padding.Bottom);
     }
 
     /// <summary>Arranges only the header in the default presentation.</summary>
-    /// <param name="finalSize">The assigned size.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <param name="arrangeBounds">The assigned size.</param>
+    /// <returns>The size the element was given.</returns>
+    protected override Size ArrangeOverride(Size arrangeBounds)
     {
         if (Template is not null)
         {
-            base.ArrangeCore(finalSize);
-            return;
+            return base.ArrangeOverride(arrangeBounds);
         }
 
         HeaderPresentation.Arrange(new(
             Padding.Left,
             Padding.Top,
-            Math.Max(0, finalSize.Width - Padding.Left - Padding.Right),
-            Math.Max(0, finalSize.Height - Padding.Top - Padding.Bottom)));
+            Math.Max(0, arrangeBounds.Width - Padding.Left - Padding.Right),
+            Math.Max(0, arrangeBounds.Height - Padding.Top - Padding.Bottom)));
+
+        return arrangeBounds;
     }
 
     /// <summary>Draws the selected tab's default underline.</summary>

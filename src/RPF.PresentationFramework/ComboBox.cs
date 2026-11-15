@@ -397,31 +397,34 @@ public partial class ComboBox : Primitives.Selector
     }
 
     /// <summary>Measures the selected-item face.</summary>
-    /// <param name="availableSize">The available space.</param>
+    /// <param name="constraint">The available space.</param>
     /// <returns>The required size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size constraint)
     {
         RefreshFace();
-        _face.Measure(availableSize);
-        _editor.Measure(new(Math.Max(0, availableSize.Width - DropDownButtonWidth), availableSize.Height));
+        _face.Measure(constraint);
+        _editor.Measure(new(Math.Max(0, constraint.Width - DropDownButtonWidth), constraint.Height));
         var desiredWidth = IsEditable ? _editor.DesiredSize.Width + DropDownButtonWidth : _face.DesiredSize.Width;
         var desiredHeight = IsEditable ? _editor.DesiredSize.Height : _face.DesiredSize.Height;
         return new(Math.Max(MinimumFaceWidth, desiredWidth), Math.Max(FontSize + FontPadding, desiredHeight));
     }
 
     /// <summary>Arranges the clickable face.</summary>
-    /// <param name="finalSize">The final space.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <param name="arrangeBounds">The final space.</param>
+    /// <returns>The size the element was given.</returns>
+    protected override Size ArrangeOverride(Size arrangeBounds)
     {
         var faceBounds = IsEditable
             ? new Rect(
-        Math.Max(0, finalSize.Width - DropDownButtonWidth),
+        Math.Max(0, arrangeBounds.Width - DropDownButtonWidth),
         0,
-        Math.Min(DropDownButtonWidth, finalSize.Width),
-        finalSize.Height)
-            : new(0, 0, finalSize.Width, finalSize.Height);
+        Math.Min(DropDownButtonWidth, arrangeBounds.Width),
+        arrangeBounds.Height)
+            : new(0, 0, arrangeBounds.Width, arrangeBounds.Height);
         _face.Arrange(faceBounds);
-        _editor.Arrange(new(0, 0, Math.Max(0, finalSize.Width - DropDownButtonWidth), finalSize.Height));
+        _editor.Arrange(new(0, 0, Math.Max(0, arrangeBounds.Width - DropDownButtonWidth), arrangeBounds.Height));
+
+        return arrangeBounds;
     }
 
     /// <summary>Draws the dropdown indicator.</summary>

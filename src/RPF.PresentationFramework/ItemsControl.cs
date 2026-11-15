@@ -357,14 +357,6 @@ public partial class ItemsControl : Control, Markup.IAddChild
         return ItemsHostPanel.DesiredSize;
     }
 
-    /// <inheritdoc/>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1181", Justification = "Preserves the existing RPF legacy Core slot while forwarding canonical layout dispatch.")]
-    protected override Size MeasureCore(Size availableSize) => base.MeasureCore(availableSize);
-
-    /// <inheritdoc/>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1181", Justification = "Preserves the existing RPF legacy Core slot while forwarding canonical layout dispatch.")]
-    protected override void ArrangeCore(Size finalSize) => base.ArrangeCore(finalSize);
-
 #nullable disable annotations
 
     /// <summary>Adds an object child to the item collection.</summary>

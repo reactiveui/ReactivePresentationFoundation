@@ -58,51 +58,53 @@ public partial class Expander : HeaderedContentControl
     protected virtual void OnCollapsed() => RaiseEvent(new(CollapsedEvent) { Source = this });
 
     /// <summary>Measures header and content in the expansion direction.</summary>
-    /// <param name="availableSize">The available space.</param>
+    /// <param name="constraint">The available space.</param>
     /// <returns>The required size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size constraint)
     {
         if (Template is not null)
         {
-            return base.MeasureCore(availableSize);
+            return base.MeasureOverride(constraint);
         }
 
         RefreshPresentation();
-        HeaderPresentation.Measure(new(Math.Max(0, availableSize.Width - IndicatorSpace), availableSize.Height));
+        HeaderPresentation.Measure(new(Math.Max(0, constraint.Width - IndicatorSpace), constraint.Height));
         var header = HeaderSize();
         var horizontal = ExpandDirection is ExpandDirection.Left or ExpandDirection.Right;
-        ContentPresentation.Measure(new(Math.Max(0, availableSize.Width - (horizontal ? header.Width : 0)), Math.Max(0, availableSize.Height - (horizontal ? 0 : header.Height))));
+        ContentPresentation.Measure(new(Math.Max(0, constraint.Width - (horizontal ? header.Width : 0)), Math.Max(0, constraint.Height - (horizontal ? 0 : header.Height))));
         var content = ContentPresentation.DesiredSize;
         return horizontal ? new(header.Width + content.Width, Math.Max(header.Height, content.Height)) : new(Math.Max(header.Width, content.Width), header.Height + content.Height);
     }
 
     /// <summary>Places expanded content on the requested side of the header.</summary>
-    /// <param name="finalSize">The assigned space.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <param name="arrangeBounds">The assigned space.</param>
+    /// <returns>The size the element was given.</returns>
+    protected override Size ArrangeOverride(Size arrangeBounds)
     {
         if (Template is not null)
         {
-            base.ArrangeCore(finalSize);
-            return;
+            return base.ArrangeOverride(arrangeBounds);
         }
 
         var header = HeaderSize();
-        var width = Math.Min(finalSize.Width, header.Width);
-        var height = Math.Min(finalSize.Height, header.Height);
+        var width = Math.Min(arrangeBounds.Width, header.Width);
+        var height = Math.Min(arrangeBounds.Height, header.Height);
         var horizontal = ExpandDirection is ExpandDirection.Left or ExpandDirection.Right;
-        var contentWidth = Math.Max(0, finalSize.Width - (horizontal ? width : 0));
-        var contentHeight = Math.Max(0, finalSize.Height - (horizontal ? 0 : height));
+        var contentWidth = Math.Max(0, arrangeBounds.Width - (horizontal ? width : 0));
+        var contentHeight = Math.Max(0, arrangeBounds.Height - (horizontal ? 0 : height));
         _headerBounds = ExpandDirection switch
         {
-            ExpandDirection.Up => new(0, contentHeight, finalSize.Width, height),
-            ExpandDirection.Left => new(contentWidth, 0, width, finalSize.Height),
-            ExpandDirection.Right => new(0, 0, width, finalSize.Height),
-            _ => new(0, 0, finalSize.Width, height),
+            ExpandDirection.Up => new(0, contentHeight, arrangeBounds.Width, height),
+            ExpandDirection.Left => new(contentWidth, 0, width, arrangeBounds.Height),
+            ExpandDirection.Right => new(0, 0, width, arrangeBounds.Height),
+            _ => new(0, 0, arrangeBounds.Width, height),
         };
         HeaderPresentation.Arrange(new(_headerBounds.X + IndicatorSpace, _headerBounds.Y, Math.Max(0, _headerBounds.Width - IndicatorSpace), _headerBounds.Height));
         var contentX = ExpandDirection == ExpandDirection.Right ? width : 0;
         var contentY = ExpandDirection == ExpandDirection.Down ? height : 0;
         ContentPresentation.Arrange(new(contentX, contentY, contentWidth, contentHeight));
+
+        return arrangeBounds;
     }
 
     /// <summary>Draws the header's expansion indicator.</summary>

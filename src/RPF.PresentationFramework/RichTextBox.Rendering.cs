@@ -157,10 +157,11 @@ public partial class RichTextBox
     }
 
     /// <inheritdoc/>
-    /// <param name = "finalSize">The finalSize value.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <param name = "arrangeBounds">The arrangeBounds value.</param>
+    /// <returns>The size the element was given.</returns>
+    protected override Size ArrangeOverride(Size arrangeBounds)
     {
-        var layout = ResolveScrollLayout(finalSize);
+        var layout = ResolveScrollLayout(arrangeBounds);
         ClampVerticalOffset(layout);
         foreach (var glyph in layout.Glyphs)
         {
@@ -169,18 +170,20 @@ public partial class RichTextBox
                 child.Arrange(GlyphRect(glyph));
             }
         }
+
+        return arrangeBounds;
     }
 
     /// <inheritdoc/>
-    /// <param name = "availableSize">The availableSize value.</param>
-    protected override Size MeasureCore(Size availableSize)
+    /// <param name = "constraint">The constraint value.</param>
+    protected override Size MeasureOverride(Size constraint)
     {
         InvalidateRichLayout();
         SynchronizeInlineChildren();
-        var layout = ResolveScrollLayout(availableSize, false, out var vertical, out var horizontal);
+        var layout = ResolveScrollLayout(constraint, false, out var vertical, out var horizontal);
         return new(
-            Math.Min(availableSize.Width, layout.Width + ContentInsets + (vertical ? ScrollGutter : 0)),
-            Math.Min(availableSize.Height, layout.End.Y + layout.EndHeight + ContentInsets + (horizontal ? ScrollGutter : 0)));
+            Math.Min(constraint.Width, layout.Width + ContentInsets + (vertical ? ScrollGutter : 0)),
+            Math.Min(constraint.Height, layout.End.Y + layout.EndHeight + ContentInsets + (horizontal ? ScrollGutter : 0)));
     }
 
     /// <inheritdoc/>

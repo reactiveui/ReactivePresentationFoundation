@@ -1,8 +1,7 @@
-# Panel layout overrides
+# Layout overrides
 
-`StackPanel`, `WrapPanel`, `DockPanel`, `Grid` and `Canvas` do their layout in `MeasureOverride` and `ArrangeOverride`, as in WPF.
-A panel derived from one of them can therefore override either method, and `base.MeasureOverride` and `base.ArrangeOverride`
-run the layout of the base panel:
+Every built-in element lays out in `MeasureOverride` and `ArrangeOverride`, as in WPF. An element derived from one of them can
+override either method, and `base.MeasureOverride` and `base.ArrangeOverride` run the layout of the base element:
 
 ```csharp
 public class PaddedStackPanel : StackPanel
@@ -15,7 +14,17 @@ public class PaddedStackPanel : StackPanel
 }
 ```
 
-Before this, these panels did their layout one level lower, in `MeasureCore` and `ArrangeCore`, so an override in a derived panel
-was never called. `ToolBarPanel`, which derives from `StackPanel`, calls its base the same way.
+Converted so far:
+
+- Panels: `StackPanel`, `WrapPanel`, `DockPanel`, `Grid`, `Canvas` and `ToolBarPanel`.
+- Controls: `TextBlock`, `Image`, `CheckBox`, `RadioButton`, `TextBox`, `RichTextBox`, `PasswordBox`, `DatePickerTextBox`, `Slider`,
+  `ProgressBar`, `ScrollViewer`, `TabControl`, `TabItem`, `Expander`, `GroupBox`, `ComboBox`, `ListBox`, `Separator`, `MenuItem`
+  and `ItemsPresenter`.
+- Removed pass-through overrides: `Border`, `ItemsControl`, `HeaderedContentControl` and `HeaderedItemsControl` no longer
+  override `MeasureCore` and `ArrangeCore`.
+
+Before this, these elements did their layout one level lower, in `MeasureCore` and `ArrangeCore`, so an override of
+`MeasureOverride` or `ArrangeOverride` in a derived element was never called, or only on some code paths. Their
+`ArrangeOverride` returns the size it was given.
 
 Verified on Linux. Not verified on Windows or macOS.

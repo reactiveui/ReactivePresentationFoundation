@@ -284,7 +284,7 @@ public partial class ListBox : Primitives.Selector
     }
 
     /// <inheritdoc/>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size constraint)
     {
         var host = ItemsHostPanel;
         if (Template is not null)
@@ -292,12 +292,12 @@ public partial class ListBox : Primitives.Selector
             _ = ApplyTemplate();
             host.Visibility = host.VisualParent is ItemsPresenter ? Visibility.Visible : Visibility.Collapsed;
             var root = TemplateRoot;
-            root?.Measure(availableSize);
+            root?.Measure(constraint);
             return root?.DesiredSize ?? new();
         }
 
         host.Visibility = Visibility.Visible;
-        var desired = base.MeasureCore(availableSize);
+        var desired = base.MeasureOverride(constraint);
         for (var index = 0; index < _states.Count; index++)
         {
             _states[index].Container = ItemContainerFromIndex(index) as ListBoxItem;
@@ -308,16 +308,18 @@ public partial class ListBox : Primitives.Selector
     }
 
     /// <inheritdoc/>
-    protected override void ArrangeCore(Size finalSize)
+    protected override Size ArrangeOverride(Size arrangeBounds)
     {
         if (Template is null)
         {
-            base.ArrangeCore(finalSize);
+            _ = base.ArrangeOverride(arrangeBounds);
         }
         else
         {
-            TemplateRoot?.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
+            TemplateRoot?.Arrange(new(0, 0, arrangeBounds.Width, arrangeBounds.Height));
         }
+
+        return arrangeBounds;
     }
 
     /// <inheritdoc/>

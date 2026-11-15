@@ -24,33 +24,35 @@ public class GroupBox : HeaderedContentControl
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.GroupBoxAutomationPeer(this);
 
     /// <summary>Measures the header and content with border spacing.</summary>
-    /// <param name="availableSize">The available space.</param>
+    /// <param name="constraint">The available space.</param>
     /// <returns>The required size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size constraint)
     {
         if (Template is not null)
         {
-            return base.MeasureCore(availableSize);
+            return base.MeasureOverride(constraint);
         }
 
-        var size = base.MeasureCore(new(Math.Max(0, availableSize.Width - (ContentInset * HorizontalInsets)), Math.Max(0, availableSize.Height - ContentInset)));
+        var size = base.MeasureOverride(new(Math.Max(0, constraint.Width - (ContentInset * HorizontalInsets)), Math.Max(0, constraint.Height - ContentInset)));
         return new(size.Width + (ContentInset * HorizontalInsets), size.Height + ContentInset);
     }
 
     /// <summary>Arranges the header above inset content.</summary>
-    /// <param name="finalSize">The assigned space.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <param name="arrangeBounds">The assigned space.</param>
+    /// <returns>The size the element was given.</returns>
+    protected override Size ArrangeOverride(Size arrangeBounds)
     {
         if (Template is not null)
         {
-            base.ArrangeCore(finalSize);
-            return;
+            return base.ArrangeOverride(arrangeBounds);
         }
 
-        var width = Math.Max(0, finalSize.Width - (ContentInset * HorizontalInsets));
-        var headerHeight = Math.Min(finalSize.Height, HeaderPresentation.DesiredSize.Height);
+        var width = Math.Max(0, arrangeBounds.Width - (ContentInset * HorizontalInsets));
+        var headerHeight = Math.Min(arrangeBounds.Height, HeaderPresentation.DesiredSize.Height);
         HeaderPresentation.Arrange(new(ContentInset, 0, Math.Min(width, HeaderPresentation.DesiredSize.Width), headerHeight));
-        ContentPresentation.Arrange(new(ContentInset, headerHeight, width, Math.Max(0, finalSize.Height - headerHeight - ContentInset)));
+        ContentPresentation.Arrange(new(ContentInset, headerHeight, width, Math.Max(0, arrangeBounds.Height - headerHeight - ContentInset)));
+
+        return arrangeBounds;
     }
 
     /// <summary>Draws the enclosing border without crossing the header.</summary>

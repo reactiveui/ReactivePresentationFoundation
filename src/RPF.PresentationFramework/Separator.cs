@@ -24,9 +24,9 @@ public class Separator : Control
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.SeparatorAutomationPeer(this);
 
     /// <summary>Measures template content or intrinsic thickness; stretch supplies horizontal length during arrange.</summary>
-    /// <param name="availableSize">The available space.</param>
+    /// <param name="constraint">The available space.</param>
     /// <returns>The desired size.</returns>
-    protected override Size MeasureCore(Size availableSize) => Template is not null ? base.MeasureCore(availableSize) : new(0, LineThickness);
+    protected override Size MeasureOverride(Size constraint) => Template is not null ? base.MeasureOverride(constraint) : new(0, LineThickness);
 
     /// <summary>Draws the default horizontal line when no explicit template is supplied.</summary>
     /// <param name="drawingContext">The drawing context.</param>

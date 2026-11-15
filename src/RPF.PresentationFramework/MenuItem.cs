@@ -208,12 +208,12 @@ public partial class MenuItem : HeaderedItemsControl
     protected override void ClearContainerForItemOverride(DependencyObject element, object item) => _navigation.Clear(element, item);
 
     /// <summary>Measures the header while retaining generated child containers outside owner layout.</summary>
-    /// <param name="availableSize">The available space.</param>
+    /// <param name="constraint">The available space.</param>
     /// <returns>The header size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size constraint)
     {
         RefreshItemContainers();
-        _ = MeasureControlContent(availableSize);
+        _ = MeasureControlContent(constraint);
         if (Template is not null)
         {
             return TemplateRoot?.DesiredSize ?? default;
@@ -226,12 +226,12 @@ public partial class MenuItem : HeaderedItemsControl
     }
 
     /// <inheritdoc/>
-    protected override void ArrangeCore(Size finalSize)
+    protected override Size ArrangeOverride(Size arrangeBounds)
     {
         if (Template is not null)
         {
-            TemplateRoot?.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
-            return;
+            TemplateRoot?.Arrange(new(0, 0, arrangeBounds.Width, arrangeBounds.Height));
+            return arrangeBounds;
         }
 
         var inset = (ParentMenu?.Owner is Menu ? 0 : HeaderInset) + Padding.Left;
@@ -239,8 +239,10 @@ public partial class MenuItem : HeaderedItemsControl
         HeaderPresentation.Arrange(new(
             inset,
             Padding.Top,
-            Math.Max(0, finalSize.Width - inset - trailing),
-            Math.Max(0, finalSize.Height - Padding.Top - Padding.Bottom)));
+            Math.Max(0, arrangeBounds.Width - inset - trailing),
+            Math.Max(0, arrangeBounds.Height - Padding.Top - Padding.Bottom)));
+
+        return arrangeBounds;
     }
 
     /// <summary>Draws the default selection, checked mark and submenu direction.</summary>

@@ -285,36 +285,39 @@ public class TabControl : Primitives.Selector
     }
 
     /// <summary>Measures the header strip and only the selected tab's content.</summary>
-    /// <param name="availableSize">The available size.</param>
+    /// <param name="constraint">The available size.</param>
     /// <returns>The required size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size constraint)
     {
         RealizeTabs();
         if (Template is not null)
         {
             _ = ApplyTemplate();
-            TemplateRoot?.Measure(availableSize);
+            TemplateRoot?.Measure(constraint);
             return TemplateRoot?.DesiredSize ?? default;
         }
 
         RefreshSelectedContent();
-        return MeasureDefaultContent(availableSize);
+        return MeasureDefaultContent(constraint);
     }
 
     /// <summary>Places the header strip along the requested edge.</summary>
-    /// <param name="finalSize">The assigned size.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <param name="arrangeBounds">The assigned size.</param>
+    /// <returns>The size the element was given.</returns>
+    protected override Size ArrangeOverride(Size arrangeBounds)
     {
         if (Template is not null)
         {
-            TemplateRoot?.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
-            return;
+            TemplateRoot?.Arrange(new(0, 0, arrangeBounds.Width, arrangeBounds.Height));
+            return arrangeBounds;
         }
 
         var vertical = TabStripPlacement is Dock.Left or Dock.Right;
-        var width = vertical ? Math.Min(finalSize.Width, _headers.DesiredSize.Width) : finalSize.Width;
-        var height = vertical ? finalSize.Height : Math.Min(finalSize.Height, _headers.DesiredSize.Height);
-        ArrangeDefaultContent(finalSize, width, height, vertical);
+        var width = vertical ? Math.Min(arrangeBounds.Width, _headers.DesiredSize.Width) : arrangeBounds.Width;
+        var height = vertical ? arrangeBounds.Height : Math.Min(arrangeBounds.Height, _headers.DesiredSize.Height);
+        ArrangeDefaultContent(arrangeBounds, width, height, vertical);
+
+        return arrangeBounds;
     }
 
     /// <summary>Updates content, header templates, placement, and explicit control templates.</summary>

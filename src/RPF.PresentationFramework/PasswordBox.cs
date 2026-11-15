@@ -207,7 +207,7 @@ public sealed partial class PasswordBox : Control
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.PasswordBoxAutomationPeer(this);
 
     /// <inheritdoc/>
-    protected override Size MeasureCore(Size availableSize) => new(
+    protected override Size MeasureOverride(Size constraint) => new(
         TextServices.MeasureFormatted(Mask(), FontSize, MaskTypeface()).Width + TextInset + TextInset + Padding.Left + Padding.Right,
         LineHeight + TextInset + TextInset + Padding.Top + Padding.Bottom);
 

@@ -52,11 +52,6 @@ public class Border : Decorator
     /// <summary>Gets or sets the corner radius.</summary>
     public CornerRadius CornerRadius { get => (CornerRadius?)GetValue(CornerRadiusProperty) ?? default; set => SetValue(CornerRadiusProperty, value); }
 
-    /// <summary>Performs the measure core operation.</summary>
-    /// <param name = "availableSize">The availableSize value.</param>
-    /// <returns>The operation result.</returns>
-    protected override Size MeasureCore(Size availableSize) => MeasureOverride(availableSize);
-
     /// <summary>Measures the child after subtracting asymmetric padding and border thickness.</summary>
     /// <param name="constraint">The available content size.</param>
     /// <returns>The decorated desired size.</returns>
@@ -67,11 +62,6 @@ public class Border : Decorator
         Child?.Measure(new(Math.Max(0, constraint.Width - horizontal), Math.Max(0, constraint.Height - vertical)));
         return new((Child?.DesiredSize.Width ?? 0) + horizontal, (Child?.DesiredSize.Height ?? 0) + vertical);
     }
-
-    /// <summary>Performs the arrange core operation.</summary>
-    /// <param name = "finalSize">The finalSize value.</param>
-    [SuppressMessage("Style", "SST1181", Justification = "Retains the legacy RPF protected bridge while routing actual returned-size arrangement through FrameworkElement.")]
-    protected override void ArrangeCore(Size finalSize) => base.ArrangeCore(finalSize);
 
     /// <summary>Arranges the child inside the asymmetric decoration.</summary>
     /// <param name="finalSize">The allocated size.</param>

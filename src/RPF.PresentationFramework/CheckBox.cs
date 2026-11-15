@@ -26,36 +26,38 @@ public class CheckBox : Primitives.ToggleButton
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.CheckBoxAutomationPeer(this);
 
     /// <summary>Measures content and the indicator.</summary>
-    /// <param name="availableSize">The available size.</param>
+    /// <param name="constraint">The available size.</param>
     /// <returns>The required size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size constraint)
     {
         if (Template is not null)
         {
-            return base.MeasureCore(availableSize);
+            return base.MeasureOverride(constraint);
         }
 
-        var contentSize = base.MeasureCore(new(Math.Max(0, availableSize.Width - IndicatorSpace), availableSize.Height));
+        var contentSize = base.MeasureOverride(new(Math.Max(0, constraint.Width - IndicatorSpace), constraint.Height));
         return new(contentSize.Width + IndicatorSpace, Math.Max(IndicatorSpace, contentSize.Height));
     }
 
     /// <summary>Arranges content beside the indicator.</summary>
-    /// <param name="finalSize">The final size.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <param name="arrangeBounds">The final size.</param>
+    /// <returns>The size the element was given.</returns>
+    protected override Size ArrangeOverride(Size arrangeBounds)
     {
         if (Template is not null)
         {
-            base.ArrangeCore(finalSize);
-            return;
+            return base.ArrangeOverride(arrangeBounds);
         }
 
         foreach (var visual in VisualChildren)
         {
             if (visual is UIElement child)
             {
-                ArrangeDefaultContent(child, new(IndicatorSpace, 0, Math.Max(0, finalSize.Width - IndicatorSpace), finalSize.Height));
+                ArrangeDefaultContent(child, new(IndicatorSpace, 0, Math.Max(0, arrangeBounds.Width - IndicatorSpace), arrangeBounds.Height));
             }
         }
+
+        return arrangeBounds;
     }
 
     /// <summary>Draws the checked-state indicator.</summary>

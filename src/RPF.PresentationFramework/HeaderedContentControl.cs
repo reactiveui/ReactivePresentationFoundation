@@ -157,17 +157,6 @@ public class HeaderedContentControl : ContentControl
         return finalSize;
     }
 
-    /// <summary>Preserves the legacy extension point while routing through inherited canonical callbacks.</summary>
-    /// <param name="availableSize">The available space.</param>
-    /// <returns>The required size.</returns>
-    [SuppressMessage("Style", "SST1181", Justification = "Preserves the existing HeaderedContentControl legacy Core slot while routing inherited canonical callbacks.")]
-    protected override Size MeasureCore(Size availableSize) => base.MeasureCore(availableSize);
-
-    /// <summary>Preserves the legacy extension point while routing through inherited canonical callbacks.</summary>
-    /// <param name="finalSize">The assigned space.</param>
-    [SuppressMessage("Style", "SST1181", Justification = "Preserves the existing HeaderedContentControl legacy Core slot while routing inherited canonical callbacks.")]
-    protected override void ArrangeCore(Size finalSize) => base.ArrangeCore(finalSize);
-
     /// <summary>Updates the header presenter after header data changes.</summary>
     /// <param name="oldHeader">The previous data.</param>
     /// <param name="newHeader">The new data.</param>

@@ -27,7 +27,7 @@ public partial class Image : FrameworkElement
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ImageAutomationPeer(this);
 
     /// <inheritdoc/>
-    protected override Size MeasureCore(Size availableSize) => GetImageSize(availableSize);
+    protected override Size MeasureOverride(Size availableSize) => GetImageSize(availableSize);
 
     /// <inheritdoc/>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)

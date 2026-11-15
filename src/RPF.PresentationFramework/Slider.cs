@@ -92,13 +92,13 @@ public partial class Slider : Primitives.RangeBase
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.SliderAutomationPeer(this);
 
     /// <summary>Measures the default track and thumb.</summary>
-    /// <param name="availableSize">The available space.</param>
+    /// <param name="constraint">The available space.</param>
     /// <returns>The desired size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size constraint)
     {
         if (Template is not null)
         {
-            return base.MeasureCore(availableSize);
+            return base.MeasureOverride(constraint);
         }
 
         return Orientation == Orientation.Horizontal ? new(TrackExtent, CrossExtent) : new(CrossExtent, TrackExtent);

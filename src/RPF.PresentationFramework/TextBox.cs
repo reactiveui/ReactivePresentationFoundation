@@ -136,9 +136,9 @@ public partial class TextBox : Primitives.TextBoxBase
     protected override Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new Automation.Peers.TextBoxAutomationPeer(this);
 
     /// <summary>Measures the editable content.</summary>
-    /// <param name="availableSize">The available size.</param>
+    /// <param name="constraint">The available size.</param>
     /// <returns>The content size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size constraint)
     {
         if (Template is not null)
         {
@@ -147,10 +147,10 @@ public partial class TextBox : Primitives.TextBoxBase
 
         if (_view is not null)
         {
-            return base.MeasureCore(availableSize);
+            return base.MeasureOverride(constraint);
         }
 
-        var contentWidth = ContentWidth(availableSize.Width);
+        var contentWidth = ContentWidth(constraint.Width);
         _lineLayout.Update(Text, TextWrapping, contentWidth, FontSize);
         var width = MaxLineWidth(_lineLayout.Lines);
 
@@ -161,11 +161,14 @@ public partial class TextBox : Primitives.TextBoxBase
     }
 
     /// <summary>Records that input can use the arranged viewport width.</summary>
-    /// <param name="finalSize">The arranged size.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <param name="arrangeBounds">The arranged size.</param>
+    /// <returns>The size the element was given.</returns>
+    protected override Size ArrangeOverride(Size arrangeBounds)
     {
-        base.ArrangeCore(finalSize);
+        _ = base.ArrangeOverride(arrangeBounds);
         _hasArranged = true;
+
+        return arrangeBounds;
     }
 
     /// <summary>Draws text, selection and the focused caret.</summary>

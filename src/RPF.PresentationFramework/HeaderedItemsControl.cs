@@ -104,17 +104,6 @@ public class HeaderedItemsControl : ItemsControl
         return finalSize;
     }
 
-    /// <summary>Forwards legacy measurement through the inherited canonical callback.</summary>
-    /// <param name="availableSize">The available extent.</param>
-    /// <returns>The canonical callback's requested extent.</returns>
-    [SuppressMessage("Style", "SST1181", Justification = "Preserves the existing HeaderedItemsControl legacy Core slot while routing inherited canonical callbacks.")]
-    protected override Size MeasureCore(Size availableSize) => base.MeasureCore(availableSize);
-
-    /// <summary>Forwards legacy arrangement through the inherited canonical callback.</summary>
-    /// <param name="finalSize">The assigned extent.</param>
-    [SuppressMessage("Style", "SST1181", Justification = "Preserves the existing HeaderedItemsControl legacy Core slot while routing inherited canonical callbacks.")]
-    protected override void ArrangeCore(Size finalSize) => base.ArrangeCore(finalSize);
-
     /// <summary>Refreshes the header presentation after its data changes.</summary>
     /// <param name="oldHeader">The previous header data.</param>
     /// <param name="newHeader">The new header data.</param>

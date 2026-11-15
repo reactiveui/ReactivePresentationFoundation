@@ -49,14 +49,14 @@ public sealed class DatePickerTextBox : TextBox
     }
 
     /// <summary>Measures editor content together with its template, retaining watermark width while text is present.</summary>
-    /// <param name="availableSize">The available editor size.</param>
+    /// <param name="constraint">The available editor size.</param>
     /// <returns>The combined editor and template content size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size constraint)
     {
-        var text = base.MeasureCore(availableSize);
+        var text = base.MeasureOverride(constraint);
         var horizontal = Padding.Left + Padding.Right + BorderThickness.Left + BorderThickness.Right;
         var vertical = Padding.Top + Padding.Bottom + BorderThickness.Top + BorderThickness.Bottom;
-        var content = MeasureControlContent(new(Math.Max(0, availableSize.Width - horizontal), Math.Max(0, availableSize.Height - vertical)));
+        var content = MeasureControlContent(new(Math.Max(0, constraint.Width - horizontal), Math.Max(0, constraint.Height - vertical)));
         return new(Math.Max(text.Width, content.Width + horizontal), Math.Max(text.Height, content.Height + vertical));
     }
 
