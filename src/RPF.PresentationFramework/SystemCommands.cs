@@ -55,13 +55,15 @@ public static class SystemCommands
         window.WindowState = WindowState.Normal;
     }
 
-    /// <summary>Shows the menu that a window frame provides. That menu comes from the operating system, which this platform does not supply.</summary>
+    /// <summary>
+    /// Shows the menu that a window frame provides: the menu of the operating system on Windows, and a menu with the same window
+    /// commands where the window has none. Nothing is shown for a window that is not shown.
+    /// </summary>
     /// <param name="window">The window whose system menu is shown.</param>
     /// <param name="screenLocation">The screen location of the menu.</param>
-    /// <exception cref="PlatformNotSupportedException">Always thrown, because this platform has no window frame menu.</exception>
     public static void ShowSystemMenu(Window window, Point screenLocation)
     {
         ArgumentNullException.ThrowIfNull(window);
-        throw new PlatformNotSupportedException("The window system menu is not available on this platform.");
+        WindowSystemMenu.Show(window, screenLocation);
     }
 }

@@ -37,13 +37,16 @@ public sealed class SmallPresentationFrameworkTypesTests
         await Assert.That(window.WindowState).IsEqualTo(WindowState.Normal);
     }
 
-    /// <summary>Showing the system menu is not supported on this platform.</summary>
+    /// <summary>A window that is not shown has no system menu, so asking for it does nothing, as in WPF.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ShowingTheSystemMenuIsNotSupported()
+    public async Task ShowingTheSystemMenuOfAWindowThatIsNotShownDoesNothing()
     {
         var window = new Window();
-        await Assert.That(() => SystemCommands.ShowSystemMenu(window, default)).Throws<PlatformNotSupportedException>();
+        SystemCommands.ShowSystemMenu(window, default);
+
+        await Assert.That(window.OwnedWindows.Count).IsEqualTo(0);
+        await Assert.That(static () => SystemCommands.ShowSystemMenu(null!, default)).Throws<ArgumentNullException>();
     }
 
     /// <summary>Each window command is named after its property.</summary>
