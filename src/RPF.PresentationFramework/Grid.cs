@@ -18,7 +18,7 @@ public partial class Grid : Panel
     /// <summary>Performs the measure core operation.</summary>
     /// <param name="availableSize">The available extent.</param>
     /// <returns>The desired extent.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size availableSize)
     {
         _measuringDefinitions = true;
         try
@@ -33,7 +33,8 @@ public partial class Grid : Panel
 
     /// <summary>Performs the arrange core operation.</summary>
     /// <param name="finalSize">The final extent.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <returns>The size the panel used.</returns>
+    protected override Size ArrangeOverride(Size finalSize)
     {
         _arrangingDefinitions = true;
         try
@@ -44,6 +45,8 @@ public partial class Grid : Panel
         {
             _arrangingDefinitions = false;
         }
+
+        return finalSize;
     }
 
     /// <summary>Performs measurement while the grid-specific layout guard is active.</summary>

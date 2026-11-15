@@ -120,7 +120,7 @@ public class Canvas : Panel, RPF.Presentation.IVisualLayoutClipProvider
     /// <summary>Measures children without contributing to the desired size.</summary>
     /// <param name="availableSize">The available size.</param>
     /// <returns>An empty desired size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size availableSize)
     {
         var infiniteSize = new Size(double.PositiveInfinity, double.PositiveInfinity);
         var enumerator = Children.GetLayoutEnumerator();
@@ -141,7 +141,8 @@ public class Canvas : Panel, RPF.Presentation.IVisualLayoutClipProvider
 
     /// <summary>Arranges children at their attached offsets.</summary>
     /// <param name="finalSize">The final size.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <returns>The size the panel used.</returns>
+    protected override Size ArrangeOverride(Size finalSize)
     {
         var enumerator = Children.GetLayoutEnumerator();
         try
@@ -166,6 +167,8 @@ public class Canvas : Panel, RPF.Presentation.IVisualLayoutClipProvider
         {
             enumerator.Dispose();
         }
+
+        return finalSize;
     }
 
     /// <summary>Determines whether an attached offset is valid.</summary>

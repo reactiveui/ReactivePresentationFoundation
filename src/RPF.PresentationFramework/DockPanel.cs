@@ -45,7 +45,7 @@ public class DockPanel : Panel
     /// <summary>Measures children against the space left by preceding children.</summary>
     /// <param name="availableSize">The available size.</param>
     /// <returns>The desired panel size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size availableSize)
     {
         double width = 0;
         double height = 0;
@@ -89,7 +89,8 @@ public class DockPanel : Panel
 
     /// <summary>Arranges children at their dock edges and optionally fills the remainder.</summary>
     /// <param name="finalSize">The final panel size.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <returns>The size the panel used.</returns>
+    protected override Size ArrangeOverride(Size finalSize)
     {
         double left = 0;
         double top = 0;
@@ -110,6 +111,8 @@ public class DockPanel : Panel
         {
             enumerator.Dispose();
         }
+
+        return finalSize;
     }
 
     /// <summary>Arranges one child and consumes its dock edge.</summary>

@@ -55,7 +55,7 @@ public class WrapPanel : Panel
     /// <summary>Measures children and computes the desired wrapped extent.</summary>
     /// <param name="availableSize">The available layout space.</param>
     /// <returns>The desired wrapped extent.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size availableSize)
     {
         var horizontal = Orientation == Orientation.Horizontal;
         var availablePrimary = horizontal ? availableSize.Width : availableSize.Height;
@@ -81,7 +81,8 @@ public class WrapPanel : Panel
 
     /// <summary>Arranges children into lines that fit the final extent.</summary>
     /// <param name="finalSize">The final layout extent.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <returns>The size the panel used.</returns>
+    protected override Size ArrangeOverride(Size finalSize)
     {
         var horizontal = Orientation == Orientation.Horizontal;
         var availablePrimary = horizontal ? finalSize.Width : finalSize.Height;
@@ -105,6 +106,8 @@ public class WrapPanel : Panel
         {
             enumerator.Dispose();
         }
+
+        return finalSize;
     }
 
     /// <summary>Accepts NaN or finite nonnegative dimensions.</summary>

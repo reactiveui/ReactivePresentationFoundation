@@ -17,7 +17,7 @@ public partial class StackPanel : Panel, IScrollInfo
     /// <summary>Performs the measure core operation.</summary>
     /// <param name = "availableSize">The availableSize value.</param>
     /// <returns>The operation result.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureOverride(Size availableSize)
     {
         double width = 0;
         double height = 0;
@@ -47,7 +47,8 @@ public partial class StackPanel : Panel, IScrollInfo
 
     /// <summary>Performs the arrange core operation.</summary>
     /// <param name = "finalSize">The finalSize value.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <returns>The size the panel used.</returns>
+    protected override Size ArrangeOverride(Size finalSize)
     {
         var scrolling = ScrollOwner is not null;
         var origin = scrolling ? new Vector(-HorizontalOffset, -VerticalOffset) : default;
@@ -76,5 +77,7 @@ public partial class StackPanel : Panel, IScrollInfo
         {
             enumerator.Dispose();
         }
+
+        return finalSize;
     }
 }
