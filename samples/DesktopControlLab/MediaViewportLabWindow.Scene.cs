@@ -102,7 +102,7 @@ public sealed partial class MediaViewportLabWindow
     public void PickViewportCenter()
     {
         const int CenterDivisor = 2;
-        VerifyAccess();
+        VerifySessionOpen();
         RayMeshGeometry3DHitTestResult? triangle = null;
         VisualTreeHelper.HitTest(
             _viewport,

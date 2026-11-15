@@ -28,6 +28,8 @@ Every 500 ms, outside rendering, the window samples managed heap, process reside
 
 Close fences new media, scene and scenario work before invoking callbacks. The sample removes its owner's retained lab reference and independently attempts all timer, media, retained-drawing subscription, scene, camera, frozen-resource and process-wrapper releases. The first callback/cleanup exception is rethrown with its original identity. Ordinary multicast `Closed` behavior still applies: a throwing earlier subscriber prevents later subscribers from running. The sample's owner reference release therefore occurs within its independently attempted cleanup, before a cleanup failure can escape.
 
+The dashboard application smoke suite opens this lab and activates **Pick viewport center** in perspective and orthographic projections after a layout change. It checks the displayed triangle data, the empty-scene result, ownership cleanup and rejection of picking after close. This exercises managed hit testing and routed button activation; it does not establish rendered-pixel or physical-pointer behavior.
+
 Commands also recheck the session after synchronous callbacks, before opening another surface or restarting scheduled work. Open/play/pause/seek/close commands reject nested transport commands while a media operation is in progress. A callback may still close the window, and cleanup runs independently. This prevents an already-running command from reopening a lab that its callback just closed, or a nested open from undoing a close command.
 
 ## Verified local scope — 2026-10-15

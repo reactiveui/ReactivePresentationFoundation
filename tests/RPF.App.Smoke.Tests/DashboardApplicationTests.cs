@@ -4,7 +4,7 @@
 namespace RPF.App.Smoke.Tests;
 
 /// <summary>Verifies shared live telemetry across separately hosted dashboard windows.</summary>
-public sealed class DashboardApplicationTests
+public sealed partial class DashboardApplicationTests
 {
     /// <summary>Checks normal application startup, data updates, editing and shutdown.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -124,6 +124,13 @@ public sealed class DashboardApplicationTests
     [Test]
     public Task PublishedDashboardExercisesSystemContrast(CancellationToken cancellationToken) =>
         RunDashboard("system-contrast", cancellationToken);
+
+    /// <summary>Checks the media lab's actual viewport-picking commands.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesViewportPicking(CancellationToken cancellationToken) =>
+        RunDashboard("viewport-picking", cancellationToken);
 
     /// <summary>Starts the application and checks one selected probe phase.</summary>
     /// <param name="phase">The optional focused probe phase.</param>
@@ -257,6 +264,8 @@ public sealed class DashboardApplicationTests
                 await Assert.That(contents).Contains("collection-view-currency-actions=True").Because(diagnostics);
                 await Assert.That(contents).Contains("currency[True] first=True,cancel=True,next=True,before=True,after=True,empty=True,restore=True").Because(diagnostics);
             }
+
+            await VerifyViewportScenario(phase, contents, diagnostics);
         }
     }
 
@@ -270,9 +279,68 @@ public sealed class DashboardApplicationTests
         {
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop"],
+            "viewport-picking" => [standard[0], "layout", "projection", "resize", "empty", standard[3], "closed-rejected"],
             _ => standard,
         };
     }
+
+    /// <summary>Checks the picking receipt for the corresponding phase.</summary>
+    /// <param name="phase">The selected phase.</param>
+    /// <param name="contents">The application receipt.</param>
+    /// <param name="diagnostics">The captured process output.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    private static async Task VerifyViewportScenario(string phase, string contents, string diagnostics)
+    {
+        if (phase != "viewport-picking")
+        {
+            return;
+        }
+
+        await VerifyViewportPick(contents, "perspective", diagnostics);
+        await VerifyViewportPick(contents, "orthographic", diagnostics);
+        await Assert.That(contents).Contains("viewport-picking-empty-observation=Center pick: no triangle result.").Because(diagnostics);
+    }
+
+    /// <summary>Validates the triangle data displayed by the actual showcase command.</summary>
+    /// <param name="contents">The application receipt.</param>
+    /// <param name="projection">The selected projection.</param>
+    /// <param name="diagnostics">The captured process output.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    private static async Task VerifyViewportPick(string contents, string projection, string diagnostics)
+    {
+        const double weightTolerance = 0.002;
+        var prefix = $"viewport-picking-{projection}-observation=";
+        var line = string.Empty;
+        foreach (var item in contents.Split('\n'))
+        {
+            if (item.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                line = item;
+                break;
+            }
+        }
+
+        var match = ViewportPickPattern().Match(line);
+        await Assert.That(match.Success).IsTrue().Because(contents + diagnostics);
+        if (!match.Success)
+        {
+            return;
+        }
+
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        var distance = double.Parse(match.Groups[4].Value, culture);
+        var first = double.Parse(match.Groups[5].Value, culture);
+        var second = double.Parse(match.Groups[6].Value, culture);
+        var third = double.Parse(match.Groups[7].Value, culture);
+        await Assert.That(distance > 0).IsTrue().Because(match.Value);
+        await Assert.That(first is >= 0 and <= 1 && second is >= 0 and <= 1 && third is >= 0 and <= 1).IsTrue().Because(match.Value);
+        await Assert.That(Math.Abs(first + second + third - 1) <= weightTolerance).IsTrue().Because(match.Value);
+    }
+
+    /// <summary>Gets the invariant format emitted by the viewport command.</summary>
+    /// <returns>The compiled expression.</returns>
+    [System.Text.RegularExpressions.GeneratedRegex(@"Center pick: triangle vertices (\d+), (\d+), (\d+); ray distance ([\d.]+); barycentric weights ([\d.]+), ([\d.]+), ([\d.]+)\.")]
+    private static partial System.Text.RegularExpressions.Regex ViewportPickPattern();
 
     /// <summary>Checks the shared native and portable application capabilities.</summary>
     /// <param name="contents">The application report.</param>

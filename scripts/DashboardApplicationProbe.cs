@@ -270,6 +270,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "viewport-picking")
+            {
+                var viewportValues = new List<string>();
+                await RunViewportPickingAsync(window, viewportValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, viewportValues);
+                return;
+            }
+
             var model = window.ViewModel;
             Mark("aggregate: live views");
             var values = new List<string>
@@ -606,6 +615,51 @@ internal static class DashboardApplicationProbe
         values.Add($"style-resources-detail=initial:{initial} updated:{updated} restored:{restored}");
         catalogWindow.Close();
         values.Add($"style-resources-close={!catalogWindow.IsVisible}");
+    }
+
+    private static async Task RunViewportPickingAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Media and 3D lab"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var lab = window.LiveViews.OfType<DesktopControlLab.MediaViewportLabWindow>().Single();
+        await lab.Dispatcher.InvokeAsync(static () => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        lab.UpdateLayout();
+        var buttons = Descendants(lab).OfType<System.Windows.Controls.Primitives.ButtonBase>().ToArray();
+        void Click(string caption)
+        {
+            var button = buttons.Single(item => Equals(item.Content, caption));
+            button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        }
+
+        values.Add($"viewport-picking-open={ReferenceEquals(lab.Owner, window)}");
+        values.Add($"viewport-picking-layout={lab.SceneViewport.ActualWidth > 0 && lab.SceneViewport.ActualHeight > 0}");
+        var initialWidth = lab.SceneViewport.ActualWidth;
+        var initialPerspective = lab.SceneViewport.Camera is System.Windows.Media.Media3D.PerspectiveCamera;
+        Click("Pick viewport center");
+        values.Add($"viewport-picking-perspective-observation={lab.LastScenarioObservation}");
+        Click("Perspective / orthographic");
+        Click("Change viewport layout");
+        lab.UpdateLayout();
+        values.Add($"viewport-picking-projection={initialPerspective && lab.SceneViewport.Camera is System.Windows.Media.Media3D.OrthographicCamera}");
+        values.Add($"viewport-picking-resize={lab.SceneViewport.ActualWidth > 0 && lab.SceneViewport.ActualWidth != initialWidth}");
+        Click("Pick viewport center");
+        values.Add($"viewport-picking-orthographic-observation={lab.LastScenarioObservation}");
+        lab.SceneViewport.Children.Clear();
+        Click("Pick viewport center");
+        values.Add($"viewport-picking-empty-observation={lab.LastScenarioObservation}");
+        values.Add($"viewport-picking-empty={lab.LastScenarioObservation == "Center pick: no triangle result."}");
+        lab.Close();
+        values.Add($"viewport-picking-close={!window.LiveViews.Contains(lab)}");
+        var closedRejected = false;
+        try
+        {
+            lab.PickViewportCenter();
+        }
+        catch (InvalidOperationException)
+        {
+            closedRejected = true;
+        }
+        values.Add($"viewport-picking-closed-rejected={closedRejected}");
     }
 
     private static void RunInspectionGallery(MainWindow window, List<string> values)
