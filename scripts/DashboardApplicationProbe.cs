@@ -126,6 +126,7 @@ internal static class DashboardApplicationProbe
         var path = Environment.GetEnvironmentVariable("RPF_SMOKE_REPORT") ?? throw new InvalidOperationException("Missing report path.");
         try
         {
+            if (await RunExtendedPhaseAsync(window, path)) return;
             if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "binding-validation")
             {
                 var validationValues = new List<string>();
@@ -258,15 +259,6 @@ internal static class DashboardApplicationProbe
                 RunLayoutControls(window, layoutValues);
                 window.Close();
                 System.IO.File.WriteAllLines(path, layoutValues);
-                return;
-            }
-
-            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "catalog-policy")
-            {
-                var policyValues = new List<string>();
-                RunCatalogPolicy(window, policyValues);
-                window.Close();
-                System.IO.File.WriteAllLines(path, policyValues);
                 return;
             }
 
@@ -591,6 +583,44 @@ internal static class DashboardApplicationProbe
         values.Add($"system-contrast-scenario={state && colors && selection && control && borders}");
         contrast.Close();
         values.Add($"system-contrast-close={!window.LiveViews.Contains(contrast)}");
+    }
+
+    private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
+    {
+        var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
+        if (phase is not ("catalog-policy" or "interaction-background")) return false;
+        var values = new List<string>();
+        if (phase == "catalog-policy") RunCatalogPolicy(window, values);
+        else await RunInteractionBackgroundAsync(window, values);
+        window.Close();
+        System.IO.File.WriteAllLines(path, values);
+        return true;
+    }
+
+    private static async Task RunInteractionBackgroundAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Interaction lab"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var lab = window.LiveViews.OfType<DesktopControlLab.MainWindow>().Single();
+        var button = Descendants(lab).OfType<System.Windows.Controls.Button>().Single(item => Equals(item.Content, "Run background updates"));
+        var peer = new System.Windows.Automation.Peers.ButtonAutomationPeer(button);
+        ((System.Windows.Automation.Provider.IInvokeProvider)peer).Invoke();
+        var deadline = System.Diagnostics.Stopwatch.StartNew();
+        while (!Descendants(lab).OfType<System.Windows.Controls.TextBlock>().Any(item => item.Text == "Background updates 64/64") && deadline.Elapsed < TimeSpan.FromSeconds(10))
+        {
+            await Task.Delay(50);
+        }
+
+        var texts = Descendants(lab).OfType<System.Windows.Controls.TextBlock>().Select(item => item.Text).ToArray();
+        var rows = texts.Where(text => text.StartsWith("Background result ", StringComparison.Ordinal)).ToArray();
+        var complete = texts.Contains("Background updates 64/64") && texts.Contains("Actions: 64");
+        var bounded = rows.Length == 24 && rows[0] == "Background result 41" && rows[^1] == "Background result 64";
+        values.Add($"interaction-background-open={ReferenceEquals(lab.Owner, window)}");
+        values.Add($"interaction-background-contrast={HasReadableText(lab, "Desktop Control Lab")}");
+        values.Add($"interaction-background-scenario={complete && bounded}");
+        values.Add($"interaction-background-detail=complete:{complete} bounded:{bounded} rows:{rows.Length}");
+        lab.Close();
+        values.Add($"interaction-background-close={!window.LiveViews.Contains(lab)}");
     }
 
     private static void RunCatalogPolicy(MainWindow window, List<string> values)

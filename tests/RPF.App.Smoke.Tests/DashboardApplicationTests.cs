@@ -125,6 +125,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardSynchronizesCatalogPolicy(CancellationToken cancellationToken) =>
         RunDashboard("catalog-policy", cancellationToken);
 
+    /// <summary>Checks the interaction lab's bounded background updates.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesBackgroundUpdates(CancellationToken cancellationToken) =>
+        RunDashboard("interaction-background", cancellationToken);
+
     /// <summary>Checks that fleet rows remain reachable in a short window.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
