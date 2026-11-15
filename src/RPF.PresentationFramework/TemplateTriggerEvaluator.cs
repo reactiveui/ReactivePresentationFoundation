@@ -33,6 +33,9 @@ internal sealed class TemplateTriggerEvaluator
     /// <summary>Stores the bindings the setters that are being collected use.</summary>
     private HashSet<(FrameworkElement Element, Data.BindingBase Binding)>? _activeSetterBindings;
 
+    /// <summary>Follows the properties the active setters bind two-way, so that a value given on top of them reaches the source.</summary>
+    private SetterBindingWriteBack? _writeBack;
+
     /// <summary>Stores whether an active setter took its value from a resource, which makes the values depend on the resources.</summary>
     private bool _usesResources;
 
@@ -90,6 +93,11 @@ internal sealed class TemplateTriggerEvaluator
         Refresh();
     }
 
+    /// <summary>Writes a value an element gave itself on top of a setter binding of this template back to its source.</summary>
+    /// <param name="element">The element whose property changed.</param>
+    /// <param name="e">The change of the property.</param>
+    internal void WriteBack(FrameworkElement element, DependencyPropertyChangedEventArgs e) => _writeBack?.Changed(element, e);
+
     /// <summary>Updates template setters when any condition changes.</summary>
     private void Refresh()
     {
@@ -136,6 +144,7 @@ internal sealed class TemplateTriggerEvaluator
         _usesResources = false;
         _resourceVersion = ResourceDictionary.GetVersion();
         _activeSetterBindings?.Clear();
+        _writeBack?.Clear();
         _conditions.CollectSetters(CollectSetter);
         RetireSetterBindings();
         if (!EnsureCurrent())
@@ -220,35 +229,71 @@ internal sealed class TemplateTriggerEvaluator
             value = resource is not null && property.IsValidValue(resource) ? resource : property.GetMetadata(element).DefaultValue;
         }
 
-        if (value is Data.BindingBase binding)
-        {
-            value = ReadSetterBinding(element, property, binding);
-        }
+        value = value is Data.BindingBase binding ? ReadSetterBinding(element, property, binding) : Untracked(element, property, value);
 
         _values[(element, property)] = value;
     }
 
-    /// <summary>
-    /// Reads the value a binding of an active setter has for the element the setter targets, and starts observing the binding when it
-    /// is new. A template is shared by its controls, so each target evaluates the binding for itself.
-    /// </summary>
+    /// <summary>Reads the value a binding of an active setter has for the element it targets, and follows the property when the binding writes back.</summary>
     /// <param name="element">The element the setter targets.</param>
     /// <param name="property">The property the setter sets.</param>
     /// <param name="binding">The binding.</param>
     /// <returns>The value; the default value of the property when the binding has no value the property accepts.</returns>
     private object? ReadSetterBinding(FrameworkElement element, DependencyProperty property, Data.BindingBase binding)
     {
+        var observer = ObserveSetterBinding(element, property, binding);
+        var value = observer.ReadValueFor(property);
+        (_writeBack ??= new(SetterBindingWriteBack.IsTemplateTriggerLayer, WriteSetterBinding)).Track(element, property, binding, observer, value);
+        return value;
+    }
+
+    /// <summary>Stops following a property, whose setter has a value that is not a binding.</summary>
+    /// <param name="element">The element the setter targets.</param>
+    /// <param name="property">The property the setter sets.</param>
+    /// <param name="value">The value of the setter.</param>
+    /// <returns>The value.</returns>
+    private object? Untracked(FrameworkElement element, DependencyProperty property, object? value)
+    {
+        _writeBack?.Untrack(element, property);
+        return value;
+    }
+
+    /// <summary>
+    /// Finds the observation of a binding of an active setter for the element the setter targets, and starts observing the binding when it
+    /// is new. A template is shared by its controls, so each target evaluates the binding for itself.
+    /// </summary>
+    /// <param name="element">The element the setter targets.</param>
+    /// <param name="property">The property the setter sets.</param>
+    /// <param name="binding">The binding.</param>
+    /// <returns>The observation.</returns>
+    private ConditionBindingObserver ObserveSetterBinding(FrameworkElement element, DependencyProperty property, Data.BindingBase binding)
+    {
         var key = (element, binding);
         _setterBindings ??= [];
         if (!_setterBindings.TryGetValue(key, out var observer))
         {
-            observer = new(element, binding, Refresh);
+            observer = new(element, binding, Refresh, property);
             _setterBindings.Add(key, observer);
             observer.Initialize();
         }
 
         _ = (_activeSetterBindings ??= []).Add(key);
-        return observer.ReadValueFor(property);
+        return observer;
+    }
+
+    /// <summary>Writes a value of an element to the source of a setter binding.</summary>
+    /// <param name="element">The element the setter targets.</param>
+    /// <param name="property">The property of the element the value is of.</param>
+    /// <param name="binding">The binding.</param>
+    /// <param name="value">The value of the element.</param>
+    private void WriteSetterBinding(FrameworkElement element, DependencyProperty property, Data.BindingBase binding, object? value)
+    {
+        if (_setterBindings is null || !_setterBindings.TryGetValue((element, binding), out var observer))
+        {
+            return;
+        }
+
+        observer.WriteValue(property, value);
     }
 
     /// <summary>Stops observing the bindings no active setter uses any more.</summary>
@@ -297,6 +342,7 @@ internal sealed class TemplateTriggerEvaluator
         _applied.CopyTo(applied);
         _applied.Clear();
         _values.Clear();
+        _writeBack?.Clear();
         _activeSetterBindings?.Clear();
         try
         {

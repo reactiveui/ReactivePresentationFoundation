@@ -139,7 +139,7 @@ Reports are under artifacts/merge-main-reports; the final build log is artifacts
 
 ## Compiled bindings in styles
 
-A compiled binding can be the value of a setter of a style, like a `Binding` with a path. The setters of style triggers and of control template triggers evaluate it through the same code, but only the style setter is covered by tests so far.
+A compiled binding can be the value of a setter of a style, like a `Binding` with a path. The setters of style triggers (`Trigger`, `DataTrigger`, `MultiTrigger`) and of control template triggers evaluate it through the same code and are covered by the same tests: the binding has its value while the trigger is active, follows its source, is given up when the trigger stops being active, and a two-way one writes back while the trigger is active.
 
 ```csharp
 var isSelected = CompiledBinding.Create<Item, bool>(

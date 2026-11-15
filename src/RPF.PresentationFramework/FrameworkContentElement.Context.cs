@@ -280,6 +280,7 @@ public partial class FrameworkContentElement
             PublishContentStyleChange((Style?)e.OldValue, (Style?)e.NewValue);
         }
 
+        UpdateContentStyleBindingSource(e);
         PublishContentInheritedChange(e);
     }
 

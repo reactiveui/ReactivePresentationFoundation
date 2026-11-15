@@ -766,6 +766,7 @@ public partial class FrameworkElement : UIElement
         {
             InvalidatePropertyLayout(e);
             UpdateStyleBindingSource(e);
+            UpdateTemplateTriggerBindingSource(e);
         }
 
         if (e.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })

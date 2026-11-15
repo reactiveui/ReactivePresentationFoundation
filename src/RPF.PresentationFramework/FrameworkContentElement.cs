@@ -246,6 +246,7 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     protected virtual void OnParentChanged()
     {
         RefreshContentContext();
+        StyleBindingProxy.NotifyParentChanged(this);
     }
 
     /// <summary>Replaces style setters until a callback selects a different style.</summary>

@@ -15,6 +15,9 @@ internal sealed class ConditionBindingObserver : IDisposable
     /// <summary>Retains the supported condition definition.</summary>
     private readonly Data.BindingBase _binding;
 
+    /// <summary>Retains the property the binding sets, when it is the value of a setter.</summary>
+    private readonly DependencyProperty? _property;
+
     /// <summary>Notifies the owning evaluator after a live source change.</summary>
     private readonly Action _changed;
 
@@ -49,10 +52,12 @@ internal sealed class ConditionBindingObserver : IDisposable
     /// <param name="target">The actual styled or templated element.</param>
     /// <param name="binding">The condition binding.</param>
     /// <param name="changed">The owner callback.</param>
-    internal ConditionBindingObserver(FrameworkElement target, Data.BindingBase binding, Action changed)
+    /// <param name="property">The property the binding sets when it is the value of a setter; null for a condition.</param>
+    internal ConditionBindingObserver(FrameworkElement target, Data.BindingBase binding, Action changed, DependencyProperty? property = null)
     {
         _target = target;
         _binding = binding;
+        _property = property;
         _changed = changed;
         _value = ReferenceEquals(binding.FallbackValue, DependencyProperty.UnsetValue) ? null : binding.FallbackValue;
     }
@@ -150,11 +155,13 @@ internal sealed class ConditionBindingObserver : IDisposable
     }
 
     /// <summary>
-    /// Writes a value of the target to the source of a binding with one source, through the converter of the binding when it has one.
-    /// A binding with several sources, or one that is not observed, is left alone.
+    /// Writes a value of the target to the source of the binding: to the one source of a binding, through its converter when it has one; to
+    /// the sources of a MultiBinding, through the converter of the MultiBinding that splits the value; to the source of the child of a
+    /// PriorityBinding that supplies the value. A binding that is not observed is left alone.
     /// </summary>
+    /// <param name="property">The property of the target the value is of.</param>
     /// <param name="value">The value of the target.</param>
-    internal void WriteValue(object? value)
+    internal void WriteValue(DependencyProperty property, object? value)
     {
         if (_disposed || !_initialized)
         {
@@ -167,13 +174,32 @@ internal sealed class ConditionBindingObserver : IDisposable
             return;
         }
 
-        if (_binding is not Data.Binding || _leaves is not [var leaf])
+        if (_binding is Data.MultiBinding multi)
+        {
+            WriteAggregate(multi, property, value);
+            return;
+        }
+
+        if (_priority is { } priority)
+        {
+            priority.WriteSourceValue(value);
+            return;
+        }
+
+        if (_leaves is not [var leaf])
         {
             return;
         }
 
         leaf.WriteValue(value);
     }
+
+    /// <summary>Gets how the binding transfers values from its target to its source, once it has been read.</summary>
+    /// <param name="mode">The direction of the binding.</param>
+    /// <param name="trigger">When the binding writes its source.</param>
+    /// <returns>Whether the binding can write its source.</returns>
+    internal bool TryGetWriteTransfer(out Data.BindingMode mode, out Data.UpdateSourceTrigger trigger) =>
+        _priority is { } priority ? priority.TryGetWriteTransfer(out mode, out trigger) : _binding.TryGetSetterTransfer(out mode, out trigger);
 
     /// <summary>Starts observations after the evaluator has retained this owner.</summary>
     internal void Initialize()
@@ -188,32 +214,18 @@ internal sealed class ConditionBindingObserver : IDisposable
         }
 
         ValidateDefinition(_binding);
-        if (_binding is Data.Binding single)
+        if (_binding is Data.MultiBinding multi)
         {
-            AddLeaf(single);
+            AddLeaves(multi);
         }
-        else if (_binding is Data.MultiBinding multi)
+        else if (GetPriority() is { } priority)
         {
-            var definitions = new Data.Binding[multi.Bindings.Count];
-            for (var index = 0; index < definitions.Length; index++)
-            {
-                definitions[index] = (Data.Binding)multi.Bindings[index];
-            }
-
-            foreach (var definition in definitions)
-            {
-                if (_disposed)
-                {
-                    return;
-                }
-
-                AddLeaf(definition);
-            }
-        }
-        else if (_binding is Data.PriorityBinding priority)
-        {
-            _priority = new(_target, priority, SourceChanged);
+            _priority = new(_target, priority, SourceChanged, _property);
             _priority.RefreshExpression();
+        }
+        else
+        {
+            AddLeaf((Data.Binding)_binding);
         }
 
         _initialized = true;
@@ -238,9 +250,9 @@ internal sealed class ConditionBindingObserver : IDisposable
         _reading = true;
         try
         {
-            if (_binding is Data.PriorityBinding)
+            if (_priority is { } priority)
             {
-                _value = _priority!.CurrentValue;
+                _value = priority.CurrentValue;
                 return _value;
             }
 
@@ -251,6 +263,13 @@ internal sealed class ConditionBindingObserver : IDisposable
             _reading = false;
         }
     }
+
+    /// <summary>Tells whether the write path of a binding is a real binding expression, because the binding validates what it writes.</summary>
+    /// <param name="binding">The binding.</param>
+    /// <returns>Whether the binding has validation rules or validates the source.</returns>
+    private static bool ValidatesWrites(Data.Binding binding) =>
+        binding.ValidationRules.Count > 0 || binding.ValidatesOnExceptions || binding.ValidatesOnDataErrors || binding.ValidatesOnNotifyDataErrors ||
+        binding.UpdateSourceExceptionFilter is not null;
 
     /// <summary>Checks that every aggregate child is an observable leaf.</summary>
     /// <param name="multi">The parent definition.</param>
@@ -309,6 +328,48 @@ internal sealed class ConditionBindingObserver : IDisposable
         }
 
         return value;
+    }
+
+    /// <summary>Gets the definition whose real binding expression supplies the value, or null when the leaves of this observer do.</summary>
+    /// <returns>The PriorityBinding of the setter, or one holding the single Binding of the setter when it validates what it writes.</returns>
+    private Data.PriorityBinding? GetPriority()
+    {
+        if (_binding is Data.PriorityBinding priority)
+        {
+            return priority;
+        }
+
+        if (_property is null || _binding is not Data.Binding single || !ValidatesWrites(single))
+        {
+            return null;
+        }
+
+        // A single binding with rules is evaluated by the real expression of a priority binding that has it as its only child, so that
+        // validation, conversion and the source setter are those of a local binding.
+        var wrapper = new Data.PriorityBinding();
+        wrapper.Bindings.Add(single);
+        return wrapper;
+    }
+
+    /// <summary>Retains the leaf of every child of a MultiBinding.</summary>
+    /// <param name="multi">The definition.</param>
+    private void AddLeaves(Data.MultiBinding multi)
+    {
+        var definitions = new Data.Binding[multi.Bindings.Count];
+        for (var index = 0; index < definitions.Length; index++)
+        {
+            definitions[index] = (Data.Binding)multi.Bindings[index];
+        }
+
+        foreach (var definition in definitions)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            AddLeaf(definition);
+        }
     }
 
     /// <summary>Retains one context-aware leaf before source observation can invoke application code.</summary>
@@ -452,6 +513,86 @@ internal sealed class ConditionBindingObserver : IDisposable
         return values;
     }
 
+    /// <summary>Splits a value of the target with the converter of a MultiBinding and writes each part to the source of its child binding.</summary>
+    /// <param name="multi">The definition.</param>
+    /// <param name="property">The property of the target the value is of.</param>
+    /// <param name="value">The value of the target.</param>
+    private void WriteAggregate(Data.MultiBinding multi, DependencyProperty property, object? value)
+    {
+        if (multi.Converter is not { } converter || _leaves.Count == 0)
+        {
+            return;
+        }
+
+        var culture = multi.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
+        var proposals = converter.ConvertBack(value!, GetSourceTypes(property), multi.ConverterParameter!, culture);
+        if (_disposed || proposals is null)
+        {
+            return;
+        }
+
+        var converted = ConvertProposals(proposals, multi.ConverterCulture);
+        if (converted is null)
+        {
+            return;
+        }
+
+        WriteConverted(converted, property.GetMetadata(_target) as FrameworkPropertyMetadata);
+    }
+
+    /// <summary>Gets the types the converter of a MultiBinding converts a value of the target to: the type of the source, or of the target for a child with a converter.</summary>
+    /// <param name="property">The property of the target.</param>
+    /// <returns>The type for each child binding.</returns>
+    private Type[] GetSourceTypes(DependencyProperty property)
+    {
+        var types = new Type[_leaves.Count];
+        for (var index = 0; index < types.Length; index++)
+        {
+            types[index] = _leaves[index].UsesDefaultConverter ? _leaves[index].ValueType : property.PropertyType;
+        }
+
+        return types;
+    }
+
+    /// <summary>Writes the converted values to the sources of the child bindings that write, leaving out the ones a converter left alone.</summary>
+    /// <param name="converted">The values, one for each child binding.</param>
+    /// <param name="metadata">The metadata of the target property.</param>
+    private void WriteConverted(object?[] converted, FrameworkPropertyMetadata? metadata)
+    {
+        for (var index = 0; index < converted.Length && !_disposed; index++)
+        {
+            if (!ReferenceEquals(converted[index], Data.Binding.DoNothing) && _leaves[index].WritesSource(metadata))
+            {
+                _leaves[index].SetSource(converted[index]);
+            }
+        }
+    }
+
+    /// <summary>Converts the values a MultiBinding converter gave back to the types of the sources, before any of them is written.</summary>
+    /// <param name="proposals">The values the converter gave back, one for each child binding.</param>
+    /// <param name="culture">The converter culture of the MultiBinding.</param>
+    /// <returns>The values to write, with DoNothing for the ones to leave alone; null when any of them is UnsetValue or cannot be converted.</returns>
+    private object?[]? ConvertProposals(object?[] proposals, Globalization.CultureInfo? culture)
+    {
+        var converted = new object?[Math.Min(proposals.Length, _leaves.Count)];
+        for (var index = 0; index < converted.Length; index++)
+        {
+            var proposal = proposals[index];
+            if (ReferenceEquals(proposal, DependencyProperty.UnsetValue))
+            {
+                return null;
+            }
+
+            converted[index] = ReferenceEquals(proposal, Data.Binding.DoNothing) ? proposal : _leaves[index].ConvertForSource(proposal, culture);
+            if (_disposed || ReferenceEquals(converted[index], DependencyProperty.UnsetValue))
+            {
+                return null;
+            }
+        }
+
+        return converted;
+    }
+
     /// <summary>Passes on a change of a source the binding reads itself.</summary>
     /// <param name="sender">The source.</param>
     /// <param name="e">The event data.</param>
@@ -490,6 +631,12 @@ internal sealed class ConditionBindingObserver : IDisposable
         /// <summary>Gets the unmodified source value before binding transfer policies.</summary>
         internal object? RawValue => _observer!.Value;
 
+        /// <summary>Gets a value indicating whether the binding converts values by default, because it has no converter of its own.</summary>
+        internal bool UsesDefaultConverter => binding.Converter is null;
+
+        /// <summary>Gets the type of the source.</summary>
+        internal Type ValueType => _observer?.ValueType ?? typeof(object);
+
         /// <inheritdoc/>
         public void Dispose()
         {
@@ -516,25 +663,44 @@ internal sealed class ConditionBindingObserver : IDisposable
 
         /// <summary>Writes a value of the target to the source, through the converter of the binding when it has one.</summary>
         /// <param name="value">The value of the target.</param>
-        internal void WriteValue(object? value)
+        internal void WriteValue(object? value) => SetSource(ConvertForSource(value, null));
+
+        /// <summary>Gets whether the binding writes its source, which a direction that is not set decides by the target property.</summary>
+        /// <param name="metadata">The metadata of the target property.</param>
+        /// <returns>Whether the source is written.</returns>
+        internal bool WritesSource(FrameworkPropertyMetadata? metadata) => binding.Mode switch
+        {
+            Data.BindingMode.TwoWay or Data.BindingMode.OneWayToSource => true,
+            Data.BindingMode.Default => metadata is { BindsTwoWayByDefault: true },
+            _ => false,
+        };
+
+        /// <summary>Converts a value of the target to the type of the source, through the converter of the binding when it has one.</summary>
+        /// <param name="value">The value of the target.</param>
+        /// <param name="parentCulture">The converter culture of the MultiBinding, when the binding is one of its children.</param>
+        /// <returns>The value for the source, or a sentinel that prevents the write.</returns>
+        internal object? ConvertForSource(object? value, Globalization.CultureInfo? parentCulture)
         {
             if (_observer is not { } observer)
             {
-                return;
+                return Data.Binding.DoNothing;
             }
 
-            var culture = binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
+            var culture = binding.ConverterCulture ?? parentCulture ?? Globalization.CultureInfo.CurrentCulture;
             if (binding.Converter is { } converter)
             {
-                value = converter.ConvertBack(value, observer.ValueType, binding.ConverterParameter, culture);
-            }
-            else if (value is not null && !observer.ValueType.IsInstanceOfType(value))
-            {
-                // The source has another type than the target: convert as a binding converts by default.
-                value = Data.DefaultValueConverter.ConvertBack(value, observer.ValueType, culture);
+                return converter.ConvertBack(value, observer.ValueType, binding.ConverterParameter, culture);
             }
 
-            if (ReferenceEquals(value, Data.Binding.DoNothing) || ReferenceEquals(value, DependencyProperty.UnsetValue))
+            // The source has another type than the target: convert as a binding converts by default.
+            return value is not null && !observer.ValueType.IsInstanceOfType(value) ? Data.DefaultValueConverter.ConvertBack(value, observer.ValueType, culture) : value;
+        }
+
+        /// <summary>Writes a converted value to the source, unless a converter left it out.</summary>
+        /// <param name="value">The value for the source.</param>
+        internal void SetSource(object? value)
+        {
+            if (_observer is not { } observer || ReferenceEquals(value, Data.Binding.DoNothing) || ReferenceEquals(value, DependencyProperty.UnsetValue))
             {
                 return;
             }

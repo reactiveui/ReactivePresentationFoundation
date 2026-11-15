@@ -52,4 +52,38 @@ public partial class FrameworkElement
 
         RemoveTemplateTriggerValue(property);
     }
+
+    /// <summary>Lets the templates whose triggers set properties of this element write a value the element gave itself to the source of a setter binding.</summary>
+    /// <param name="e">The change of the property.</param>
+    private void UpdateTemplateTriggerBindingSource(DependencyPropertyChangedEventArgs e)
+    {
+        if (_templateTriggerOwners is not { Count: > 0 } owners)
+        {
+            return;
+        }
+
+        if (ReferenceEquals(e.Property, IsKeyboardFocusWithinProperty))
+        {
+            var evaluators = new TemplateTriggerEvaluator[owners.Count];
+            owners.Values.CopyTo(evaluators, 0);
+            foreach (var evaluator in evaluators)
+            {
+                evaluator.WriteBack(this, e);
+            }
+
+            return;
+        }
+
+        if (owners.TryGetValue((e.Property, false), out var control))
+        {
+            control.WriteBack(this, e);
+        }
+
+        if (!owners.TryGetValue((e.Property, true), out var parent))
+        {
+            return;
+        }
+
+        parent.WriteBack(this, e);
+    }
 }

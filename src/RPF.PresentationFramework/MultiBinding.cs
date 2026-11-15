@@ -110,6 +110,14 @@ public partial class MultiBinding : BindingBase, Markup.IAddChild
     }
 
     /// <inheritdoc/>
+    internal override bool TryGetSetterTransfer(out BindingMode mode, out UpdateSourceTrigger trigger)
+    {
+        mode = Mode;
+        trigger = UpdateSourceTrigger;
+        return true;
+    }
+
+    /// <inheritdoc/>
     internal override void ValidateForTarget(FrameworkElement target, DependencyProperty property)
     {
         ArgumentNullException.ThrowIfNull(target);

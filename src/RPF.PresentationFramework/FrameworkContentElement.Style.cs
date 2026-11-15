@@ -9,6 +9,9 @@ public partial class FrameworkContentElement
     /// <summary>The bindings of the setters of the current style, each evaluated for this element.</summary>
     private Dictionary<Data.BindingBase, StyleBindingProxy>? _contentStyleBindings;
 
+    /// <summary>The properties a setter of the current style binds two-way, with the value last read from the source.</summary>
+    private Dictionary<DependencyProperty, ContentStyleWrite>? _contentStyleWrites;
+
     /// <summary>Prevents lookup hooks from recursively selecting an implicit style.</summary>
     private bool _selectingContentStyle;
 
@@ -49,6 +52,32 @@ public partial class FrameworkContentElement
         finally
         {
             _admittingContentStyle = false;
+        }
+    }
+
+    /// <summary>Gets a value indicating whether a binding of a setter of the style of this element looks for its source in the tree.</summary>
+    internal bool HasTreeStyleBindings => _contentStyleBindings is { Count: > 0 } followed && StyleBindingProxy.UsesTreeSource(followed.Keys);
+
+    /// <summary>Finds the sources of the bindings of this element that look for them in the tree again, after it or an element above it moved.</summary>
+    internal void ResolveContentStyleBindingsAgain()
+    {
+        if (_contentStyleBindings is not { Count: > 0 } followed)
+        {
+            return;
+        }
+
+        var proxies = new List<StyleBindingProxy>();
+        foreach (var item in followed)
+        {
+            if (StyleBindingProxy.UsesTreeSource(item.Key))
+            {
+                proxies.Add(item.Value);
+            }
+        }
+
+        foreach (var proxy in proxies)
+        {
+            proxy.ResolveAgain();
         }
     }
 
@@ -335,6 +364,7 @@ public partial class FrameworkContentElement
     /// <param name="values">The values of the setters.</param>
     private void ResolveContentStyleBindings(Dictionary<DependencyProperty, object?> values)
     {
+        _contentStyleWrites?.Clear();
         List<(DependencyProperty Property, object? Value)>? resolved = null;
         HashSet<Data.BindingBase>? active = null;
         foreach (var item in values)
@@ -398,7 +428,17 @@ public partial class FrameworkContentElement
         _contentStyleBindings ??= [with(comparer: ReferenceEqualityComparer.Instance)];
         ref var proxy = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_contentStyleBindings, binding, out _);
         proxy ??= StyleBindingProxy.Create(this, binding, RefreshBoundContentStyleValues);
-        var value = proxy.Value;
+        var read = ConvertContentStyleValue(property, proxy.Value);
+        TrackContentStyleWrite(property, binding, proxy, read);
+        return read;
+    }
+
+    /// <summary>Gives the value of a binding to a property: the value itself, or the value converted as a binding converts by default, or else the default.</summary>
+    /// <param name="property">The property the setter sets.</param>
+    /// <param name="value">The value of the binding.</param>
+    /// <returns>A value the property accepts.</returns>
+    private object? ConvertContentStyleValue(DependencyProperty property, object? value)
+    {
         if (property.IsValidValue(value))
         {
             return value;
@@ -406,6 +446,40 @@ public partial class FrameworkContentElement
 
         var converted = Data.DefaultValueConverter.Convert(value, property.PropertyType, Globalization.CultureInfo.CurrentCulture);
         return !ReferenceEquals(converted, DependencyProperty.UnsetValue) && property.IsValidValue(converted) ? converted : property.GetMetadata(this).DefaultValue;
+    }
+
+    /// <summary>Remembers a property a setter binds two-way, so that a value given on top of the style reaches the source.</summary>
+    /// <param name="property">The property the setter sets.</param>
+    /// <param name="binding">The binding of the setter.</param>
+    /// <param name="proxy">The proxy that evaluates the binding.</param>
+    /// <param name="value">The value read from the source.</param>
+    private void TrackContentStyleWrite(DependencyProperty property, Data.BindingBase binding, StyleBindingProxy proxy, object? value)
+    {
+        if (!proxy.TryGetWriteTransfer(out var mode, out var trigger) || !SetterBindingWriteBack.Writes(this, property, mode, trigger, out _))
+        {
+            _ = _contentStyleWrites?.Remove(property);
+            return;
+        }
+
+        (_contentStyleWrites ??= [])[property] = new(binding, value);
+    }
+
+    /// <summary>Writes the value of a property a setter binds two-way back to the source, when the value was given on top of the style.</summary>
+    /// <param name="e">The change of the property.</param>
+    private void UpdateContentStyleBindingSource(DependencyPropertyChangedEventArgs e)
+    {
+        if (_contentStyleWrites is not { Count: > 0 } writes || !e.IsValueChange || !writes.TryGetValue(e.Property, out var write) || Equals(e.NewValue, write.LastRead))
+        {
+            return;
+        }
+
+        var source = DependencyPropertyHelper.GetValueSource(this, e.Property);
+        if (!source.IsCurrent || !SetterBindingWriteBack.IsStyleLayer(source.BaseValueSource) || _contentStyleBindings is null || !_contentStyleBindings.TryGetValue(write.Binding, out var proxy))
+        {
+            return;
+        }
+
+        proxy.Write(e.NewValue);
     }
 
     /// <summary>Stops following the bindings no setter of the current style uses.</summary>
@@ -460,4 +534,9 @@ public partial class FrameworkContentElement
 
         ClearStyleValue(StyleProperty);
     }
+
+    /// <summary>A property a setter binds two-way.</summary>
+    /// <param name="Binding">The binding of the setter.</param>
+    /// <param name="LastRead">The value last read from the source.</param>
+    private readonly record struct ContentStyleWrite(Data.BindingBase Binding, object? LastRead);
 }

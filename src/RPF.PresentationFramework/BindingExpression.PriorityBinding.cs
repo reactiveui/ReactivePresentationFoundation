@@ -180,6 +180,32 @@ public sealed partial class BindingExpression
         RefreshBindingGroupMembership();
     }
 
+    /// <summary>
+    /// Writes a value of an untargeted consumer to the source, through validation, conversion and the source setter as a local binding
+    /// does. The accepted source value is read again afterwards.
+    /// </summary>
+    /// <param name="value">The proposed value of the target.</param>
+    internal void ProposeSourceValue(object? value)
+    {
+        if (IsDetached || _transferringTarget || !WritesSource || !IsPriorityActive || _failedGetterAwaitingRead)
+        {
+            return;
+        }
+
+        _needsValidation = true;
+        _isDirty = true;
+        var wasUpdating = _updating;
+        _updating = true;
+        try
+        {
+            UpdateSourceCore(NormalizeRawTargetNull(value), retransfer: true);
+        }
+        finally
+        {
+            _updating = wasUpdating;
+        }
+    }
+
     /// <summary>Checks a pending candidate against child and parent publication authority.</summary>
     /// <param name="transfer">The consumed candidate transfer.</param>
     /// <param name="parentRequest">The request that published its selected value.</param>

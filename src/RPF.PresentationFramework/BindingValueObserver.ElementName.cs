@@ -18,11 +18,9 @@ internal sealed partial class BindingValueObserver
             return ResolveNonvisualSource();
         }
 
-        if (_binding.HasExplicitSource)
+        if (TryResolveFixedSource(out var fixedSource))
         {
-            ClearNameSubscriptions();
-            ClearRelativeSubscriptions();
-            return _binding.Source;
+            return fixedSource;
         }
 
         if (string.IsNullOrEmpty(_binding.ElementName))

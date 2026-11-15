@@ -76,8 +76,9 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
     /// <param name="target">The element supplying the source context.</param>
     /// <param name="binding">The priority definition used by a condition.</param>
     /// <param name="changed">The callback receiving a settled selection.</param>
-    internal PriorityBindingExpression(FrameworkElement target, PriorityBinding binding, Action changed)
-        : this(target, NoTargetProperty, binding, false, binding.GetSealedBindings()) => _changed = changed;
+    /// <param name="property">The property the value is for, when it is known; its metadata decides the direction of the children.</param>
+    internal PriorityBindingExpression(FrameworkElement target, PriorityBinding binding, Action changed, DependencyProperty? property = null)
+        : this(target, property ?? NoTargetProperty, binding, false, binding.GetSealedBindings()) => _changed = changed;
 
 #nullable disable annotations
     /// <summary>Gets the priority definition that created this expression.</summary>
@@ -117,6 +118,26 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
 
     /// <inheritdoc/>
     public override void UpdateTarget() => ActiveChild?.UpdateTarget();
+
+    /// <summary>Gets how the child that supplies the value transfers values from the target to its source.</summary>
+    /// <param name="mode">The direction of the child.</param>
+    /// <param name="trigger">When the child writes its source.</param>
+    /// <returns>Whether a child supplies the value.</returns>
+    internal bool TryGetWriteTransfer(out BindingMode mode, out UpdateSourceTrigger trigger)
+    {
+        if (ActiveChild is { } child)
+        {
+            return child.ParentBinding.TryGetSetterTransfer(out mode, out trigger);
+        }
+
+        mode = BindingMode.OneWay;
+        trigger = UpdateSourceTrigger.Default;
+        return false;
+    }
+
+    /// <summary>Writes a value of the target to the source of the child that supplies the value, as a local binding does.</summary>
+    /// <param name="value">The value of the target.</param>
+    internal void WriteSourceValue(object? value) => ActiveChild?.ProposeSourceValue(value);
 
     /// <inheritdoc/>
     internal override object? GetSourceItem(object? newValue) =>
