@@ -27,6 +27,30 @@ internal static class MouseGeometry
         return chain;
     }
 
+    /// <summary>
+    /// Lists an element and the elements above it, deepest first, continuing with the parent an element reports itself where
+    /// the visual tree ends. That is how the chain of an element inside a popup reaches the popup and the elements above it.
+    /// </summary>
+    /// <param name="element">The element to start from.</param>
+    /// <returns>The chain of elements.</returns>
+    internal static List<UIElement> InputChain(UIElement element)
+    {
+        var chain = new List<UIElement>();
+        Visual current = element;
+        while (current is not null)
+        {
+            var ancestor = current as UIElement;
+            if (ancestor is not null)
+            {
+                chain.Add(ancestor);
+            }
+
+            current = current.VisualParent ?? ancestor?.GetUIParentCore() as Visual;
+        }
+
+        return chain;
+    }
+
     /// <summary>Converts an element-local position to window coordinates.</summary>
     /// <param name="source">The element that the position is local to.</param>
     /// <param name="localPosition">The element-local position.</param>

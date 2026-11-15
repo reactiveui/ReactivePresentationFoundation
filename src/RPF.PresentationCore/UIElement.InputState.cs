@@ -131,13 +131,16 @@ public partial class UIElement
     /// <summary>Releases any mouse capture.</summary>
     public void ReleaseMouseCapture() => Input.Mouse.Capture(null);
 
-    /// <summary>Publishes the keyboard focus within state of this element and its visual ancestors.</summary>
+    /// <summary>
+    /// Publishes the keyboard focus within state of this element and the elements above it. As in WPF the chain does not end
+    /// with the visual tree: focus inside a popup counts as focus within the popup and the elements above the popup.
+    /// </summary>
     internal void UpdateKeyboardFocusWithin()
     {
         var focusedChain = Input.Keyboard.FocusedElement is UIElement focused
-            ? Input.MouseGeometry.VisualChain(focused)
+            ? Input.MouseGeometry.InputChain(focused)
             : new List<UIElement>();
-        var ancestors = Input.MouseGeometry.VisualChain(this);
+        var ancestors = Input.MouseGeometry.InputChain(this);
         for (var index = 0; index < ancestors.Count; index++)
         {
             var ancestor = ancestors[index];
