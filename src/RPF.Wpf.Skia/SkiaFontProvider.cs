@@ -33,6 +33,9 @@ internal static class SkiaFontProvider
     /// <summary>Lazily stores known Linux fallback font files, including absent files.</summary>
     private static readonly Dictionary<string, SKTypeface?> LinuxFallbackFaces = [with(comparer: StringComparer.Ordinal)];
 
+    /// <summary>Retains Fontconfig rendering adjustments by physical fallback file and original request.</summary>
+    private static readonly Dictionary<(string Path, FontFaceKey Request), SkiaFontStyle> LinuxFallbackStyles = [];
+
     /// <summary>Stores the shared plain text font request.</summary>
     private static readonly Typeface DefaultRequest = new("Segoe UI");
 
@@ -89,7 +92,7 @@ internal static class SkiaFontProvider
     /// <param name="grapheme">The complete grapheme.</param>
     /// <param name="ownedFaces">Receives transient faces once the retained cache is full.</param>
     /// <returns>The matching face, or null when installed fonts do not cover it.</returns>
-    internal static SKTypeface? ResolveFallback(Typeface request, ReadOnlySpan<char> grapheme, List<SKTypeface> ownedFaces)
+    internal static SkiaResolvedFont? ResolveFallback(Typeface request, ReadOnlySpan<char> grapheme, List<SKTypeface> ownedFaces)
     {
         var weight = request.Weight.ToOpenTypeWeight();
         var width = request.Stretch.ToOpenTypeStretch();
@@ -105,7 +108,7 @@ internal static class SkiaFontProvider
             {
                 if (Matches(cached, request, weight, width, slant) && HasCoverage(cached.Face, grapheme))
                 {
-                    return cached.Face;
+                    return new(cached.Face);
                 }
             }
 
@@ -125,7 +128,7 @@ internal static class SkiaFontProvider
                 ownedFaces.Add(loaded);
             }
 
-            return loaded;
+            return new(loaded);
         }
     }
 
@@ -225,7 +228,7 @@ internal static class SkiaFontProvider
     /// <param name="request">The font request.</param>
     /// <param name="grapheme">The complete grapheme.</param>
     /// <returns>A shared matching face, or null when fonts are absent or incomplete.</returns>
-    private static SKTypeface? LoadLinuxFallback(Typeface request, ReadOnlySpan<char> grapheme)
+    private static SkiaResolvedFont? LoadLinuxFallback(Typeface request, ReadOnlySpan<char> grapheme)
     {
         var family = GetLogicalFamily(request.FontFamily.Source) == SerifFamily ? SerifFamily : "Sans";
         var variant = request.Weight.ToOpenTypeWeight() >= BoldWeightThreshold ? "Bold" : "Regular";
@@ -252,11 +255,32 @@ internal static class SkiaFontProvider
 
             if (HasCoverage(candidate, grapheme))
             {
-                return candidate;
+                return new(candidate, GetLinuxFallbackStyle(request, path));
             }
         }
 
         return null;
+    }
+
+    /// <summary>Retrieves or computes the rendering style for a selected Linux fallback.</summary>
+    /// <param name="request">The original font request.</param>
+    /// <param name="path">The selected physical file.</param>
+    /// <returns>The selected fallback's rendering adjustments.</returns>
+    private static SkiaFontStyle GetLinuxFallbackStyle(Typeface request, string path)
+    {
+        if (LinuxFallbackStyles.Count >= FallbackFaceCapacity)
+        {
+            LinuxFallbackStyles.Clear();
+        }
+
+        var key = (path, FontFaceKey.Requested(request));
+        ref var style = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(LinuxFallbackStyles, key, out var exists);
+        if (!exists)
+        {
+            style = LinuxFontConfig.GetFallbackStyle(request, path);
+        }
+
+        return style;
     }
 
     /// <summary>Maps font names to installed portable families.</summary>

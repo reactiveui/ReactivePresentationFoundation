@@ -486,19 +486,19 @@ public sealed class SkiaShapingCacheTests
     {
         const string Text = "日本語";
         var ownedFaces = new List<SKTypeface>();
-        var face = SkiaFontProvider.ResolveFallback(SkiaFontProvider.DefaultTypeface, Text, ownedFaces);
+        var fallback = SkiaFontProvider.ResolveFallback(SkiaFontProvider.DefaultTypeface, Text, ownedFaces);
         try
         {
-            if (face is null)
+            if (fallback is not { } resolved)
             {
                 Skip.Test("No installed face covers the CJK sample.");
                 return;
             }
 
             var cache = new SkiaShapingCache();
-            using var font = new SKFont(face, FontSize);
+            using var font = resolved.CreateFont(FontSize);
             using var baselineBuffer = CreateBuffer(Text);
-            using var shaper = new SkiaSharp.HarfBuzz.SKShaper(face);
+            using var shaper = new SkiaSharp.HarfBuzz.SKShaper(resolved.Face);
             var expected = shaper.Shape(baselineBuffer, font);
             using var firstBuffer = CreateBuffer(Text);
             _ = cache.Shape(Text, firstBuffer, font, ownedFaces.Count == 0);

@@ -106,6 +106,76 @@ public sealed class SkiaFontProviderLinuxTests
         await Assert.That(standardBitmap.Pixels.SequenceEqual(syntheticBitmap.Pixels)).IsFalse();
     }
 
+    /// <summary>Checks that CJK glyph fallback uses the selected face and its own rendering style.</summary>
+    /// <param name="bold">Whether the fallback should use the physical bold file.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ResolveItalicCjkFallbackUsesSelectedPhysicalFaceAndShear(bool bold)
+    {
+        const string sample = "日本語";
+        const int size = 60;
+        var installed = GetInstalledFiles();
+        var weight = bold ? FontWeights.Bold : FontWeights.Normal;
+        var file = bold ? "NotoSansCJK-Bold.ttc" : "NotoSansCJK-Regular.ttc";
+        var path = GetFallbackPath(installed, [$"/usr/share/fonts/opentype/noto/{file}", $"/usr/share/fonts/google-noto-sans-cjk-fonts/{file}"]);
+        var requested = new Typeface(new("Liberation Sans"), FontStyles.Italic, weight, FontStretches.Normal);
+        var upright = new Typeface(requested.FontFamily, FontStyles.Normal, weight, FontStretches.Normal);
+        var ownedFaces = new List<SKTypeface>();
+        var regularFallback = await Assert.That(SkiaFontProvider.ResolveFallback(upright, sample, ownedFaces)).IsNotNull();
+        var italicFallback = await Assert.That(SkiaFontProvider.ResolveFallback(requested, sample, ownedFaces)).IsNotNull();
+
+        using var reference = SKTypeface.FromFile(path);
+        var uprightStyle = GetExpectedStyle(path, bold, false);
+        var italicStyle = GetExpectedStyle(path, bold, true);
+        await Assert.That(italicFallback.Face.FamilyName).IsEqualTo(reference.FamilyName);
+        await Assert.That(italicFallback.Face.FontWeight).IsEqualTo(reference.FontWeight);
+        await Assert.That(ReferenceEquals(regularFallback.Face, italicFallback.Face)).IsTrue();
+        await Assert.That(regularFallback.Style).IsEqualTo(uprightStyle);
+        await Assert.That(italicFallback.Style).IsEqualTo(italicStyle);
+        await Assert.That(ownedFaces.Count).IsEqualTo(0);
+
+        using var primary = SkiaFontProvider.ResolveFont(requested).CreateFont(size);
+        await Assert.That(SkiaFontProvider.Covers(primary, sample)).IsFalse();
+        using var standard = SkiaTextLayout.Create(sample, size, upright);
+        using var synthetic = SkiaTextLayout.Create(sample, size, requested);
+        await Assert.That(Draw(synthetic, size).SequenceEqual(DrawReference(sample, reference, italicStyle, size, synthetic.Ascent))).IsTrue();
+        await Assert.That(Draw(standard, size).SequenceEqual(DrawReference(sample, reference, uprightStyle, size, standard.Ascent))).IsTrue();
+    }
+
+    /// <summary>Checks that color emoji fallback uses its own face and style rules.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ResolveEmojiFallbackUsesSelectedColorFaceStyle()
+    {
+        const string sample = "😀";
+        const int size = 60;
+        var installed = GetInstalledFiles();
+        string[] paths =
+        [
+            "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",
+            "/usr/share/fonts/google-noto-color-emoji-fonts/NotoColorEmoji.ttf",
+            "/usr/share/fonts/google-noto-color-emoji-fonts/Noto-COLRv1.ttf",
+        ];
+        var path = GetFallbackPath(installed, paths);
+        var requested = new Typeface(new("Liberation Sans"), FontStyles.Italic, FontWeights.Bold, FontStretches.Normal);
+        using var reference = SKTypeface.FromFile(path);
+        var expectedStyle = GetExpectedStyle(path, true, true);
+        var ownedFaces = new List<SKTypeface>();
+        var fallback = await Assert.That(SkiaFontProvider.ResolveFallback(requested, sample, ownedFaces)).IsNotNull();
+        await Assert.That(fallback.Face.FamilyName).IsEqualTo(reference.FamilyName);
+        await Assert.That(fallback.Face.FontWeight).IsEqualTo(reference.FontWeight);
+        await Assert.That(fallback.Style).IsEqualTo(expectedStyle);
+
+        using var primary = SkiaFontProvider.ResolveFont(requested).CreateFont(size);
+        await Assert.That(SkiaFontProvider.Covers(primary, sample)).IsFalse();
+        using var layout = SkiaTextLayout.Create(sample, size, requested);
+        var pixels = Draw(layout, size);
+        await Assert.That(Array.Exists(pixels, static pixel => pixel.Alpha != 0)).IsTrue();
+        await Assert.That(pixels.SequenceEqual(DrawReference(sample, reference, expectedStyle, size, layout.Ascent))).IsTrue();
+    }
+
     /// <summary>Checks Fedora's variable Adwaita font retains its named bold instance.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -184,6 +254,139 @@ public sealed class SkiaFontProviderLinuxTests
         await Assert.That(ReferenceEquals(first, second)).IsTrue();
         await Assert.That(string.IsNullOrWhiteSpace(first.FamilyName)).IsFalse();
         await Assert.That(font.MeasureText("A")).IsGreaterThan(0);
+    }
+
+    /// <summary>Draws the layout at a fixed location on a transparent surface.</summary>
+    /// <param name="layout">The laid out text.</param>
+    /// <param name="size">The font size.</param>
+    /// <returns>The rendered pixels.</returns>
+    private static SKColor[] Draw(SkiaTextLayout layout, int size)
+    {
+        const int width = 240;
+        const int height = 120;
+        using var bitmap = new SKBitmap(width, height);
+        using var canvas = new SKCanvas(bitmap);
+        using var paint = new SKPaint { Color = SKColors.Black };
+        canvas.Clear(SKColors.Transparent);
+        layout.Draw(canvas, TestFontSize, TestFontSize, size, paint);
+        return bitmap.Pixels;
+    }
+
+    /// <summary>Renders a single fallback run using a physical face and the Fontconfig command-line renderer settings.</summary>
+    /// <param name="text">The glyph sample.</param>
+    /// <param name="face">The physical fallback face.</param>
+    /// <param name="style">The independently matched adjustments.</param>
+    /// <param name="size">The font size.</param>
+    /// <param name="ascent">The tested layout's baseline offset.</param>
+    /// <returns>The rendered pixels.</returns>
+    private static SKColor[] DrawReference(string text, SKTypeface face, SkiaFontStyle style, int size, float ascent)
+    {
+        const int width = 240;
+        const int height = 120;
+        using var bitmap = new SKBitmap(width, height);
+        using var canvas = new SKCanvas(bitmap);
+        using var paint = new SKPaint { Color = SKColors.Black };
+        using var font = new SKFont(face, size, 1, style.SkewX) { Embolden = style.Embolden };
+        using var shaper = new SkiaSharp.HarfBuzz.SKShaper(face);
+        using var buffer = new HarfBuzzSharp.Buffer();
+        buffer.AddUtf8(text);
+        buffer.GuessSegmentProperties();
+        var run = shaper.Shape(buffer, font);
+        using var builder = new SKTextBlobBuilder();
+        var glyphs = Array.ConvertAll(run.Codepoints, static glyph => checked((ushort)glyph));
+        builder.AddPositionedRun(glyphs, font, run.Points);
+        using var blob = builder.Build();
+        canvas.Clear(SKColors.Transparent);
+        canvas.DrawText(blob, TestFontSize, TestFontSize + ascent, paint);
+        return bitmap.Pixels;
+    }
+
+    /// <summary>Finds the preferred path from the supported distro font locations.</summary>
+    /// <param name="installed">The registered files.</param>
+    /// <param name="paths">The supported paths in selection order.</param>
+    /// <returns>The path of the registered physical fallback.</returns>
+    private static string GetFallbackPath(HashSet<string> installed, string[] paths)
+    {
+        foreach (var path in paths)
+        {
+            if (installed.Contains(path))
+            {
+                return path;
+            }
+        }
+
+        Skip.Test("The reference Noto font is not installed and registered with Fontconfig.");
+        throw new InvalidOperationException("The reference Noto font is unavailable.");
+    }
+
+    /// <summary>Matches the original request against only the selected physical file and collection face.</summary>
+    /// <param name="path">The physical fallback selected by the fixture.</param>
+    /// <param name="bold">Whether bold weight is requested.</param>
+    /// <param name="italic">Whether italic slant is requested.</param>
+    /// <returns>The settings reported by the Fontconfig CLI.</returns>
+    private static SkiaFontStyle GetExpectedStyle(string path, bool bold, bool italic)
+    {
+        const string defaultConfig = "/etc/fonts/fonts.conf";
+        var config = Environment.GetEnvironmentVariable("FONTCONFIG_FILE");
+        if (string.IsNullOrWhiteSpace(config))
+        {
+            config = defaultConfig;
+        }
+
+        var directory = Directory.CreateTempSubdirectory();
+        var fixture = Path.Combine(directory.FullName, "fonts.conf");
+        try
+        {
+            File.WriteAllText(fixture, $"""
+                <?xml version="1.0"?>
+                <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+                <fontconfig>
+                    <include>{System.Security.SecurityElement.Escape(config)}</include>
+                    <selectfont>
+                        <acceptfont>
+                            <pattern>
+                                <patelt name="file"><string>{System.Security.SecurityElement.Escape(path)}</string></patelt>
+                                <patelt name="index"><int>0</int></patelt>
+                            </pattern>
+                        </acceptfont>
+                        <rejectfont><pattern/></rejectfont>
+                    </selectfont>
+                </fontconfig>
+                """);
+            var start = new System.Diagnostics.ProcessStartInfo("fc-match") { RedirectStandardOutput = true, UseShellExecute = false };
+            start.Environment["FONTCONFIG_FILE"] = fixture;
+            start.ArgumentList.Add("--format=%{file}\\n%{index}\\n%{embolden}\\n%{matrix}\\n");
+            const int regularWeight = 80;
+            const int boldWeight = 200;
+            const int italicSlant = 100;
+            start.ArgumentList.Add($"Liberation Sans:weight={(bold ? boldWeight : regularWeight)}:slant={(italic ? italicSlant : 0)}:width=100");
+            using var process = System.Diagnostics.Process.Start(start) ?? throw new InvalidOperationException("Unable to start fc-match.");
+            var lines = process.StandardOutput.ReadToEnd().Split('\n');
+            const int fieldCount = 4;
+            if (lines.Length < fieldCount || lines[0] != path || lines[1] != "0")
+            {
+                throw new InvalidOperationException("Fontconfig did not match the selected physical font face.");
+            }
+
+            return new(string.Equals(lines[2], "true", StringComparison.OrdinalIgnoreCase), GetExpectedSkew(lines[3]));
+        }
+        finally
+        {
+            File.Delete(fixture);
+            directory.Delete();
+        }
+    }
+
+    /// <summary>Converts the CLI's horizontal shear to Skia coordinates.</summary>
+    /// <param name="matrix">The formatted Fontconfig matrix.</param>
+    /// <returns>The horizontal shear used by the reference raster.</returns>
+    private static float GetExpectedSkew(string matrix)
+    {
+        const int matrixSize = 4;
+        var values = matrix.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return values.Length == matrixSize && values[0] == "1" && values[2] == "0" && values[3] == "1"
+            ? -float.Parse(values[1], System.Globalization.CultureInfo.InvariantCulture)
+            : 0;
     }
 
     /// <summary>Lists files fontconfig recognizes, skipping hosts without the test prerequisites.</summary>

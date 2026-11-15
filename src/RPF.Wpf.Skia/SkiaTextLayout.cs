@@ -309,7 +309,7 @@ internal sealed class SkiaTextLayout : IDisposable
             var end = index + 1 < boundaries.Length ? boundaries[index + 1] : text.Length;
             var grapheme = text.AsSpan(boundaries[index], end - boundaries[index]);
             var fallback = SkiaFontProvider.Covers(primary, grapheme) ? null : SkiaFontProvider.ResolveFallback(request, grapheme, _ownedFaces);
-            var face = fallback is null ? resolved : new SkiaResolvedFont(fallback);
+            var face = fallback ?? resolved;
             if (index > 0 && (face.Face.Handle != selected.Face.Handle || face.Style != selected.Style))
             {
                 AppendRun(text, start, boundaries[index] - start, selected, fontSize, direction);

@@ -44,6 +44,90 @@ internal static partial class LinuxFontConfig
         }
     }
 
+    /// <summary>Applies Fontconfig rendering rules to a previously selected fallback file.</summary>
+    /// <param name="request">The requested family and style.</param>
+    /// <param name="path">The selected fallback file.</param>
+    /// <returns>The rendering adjustments for the selected face.</returns>
+    internal static SkiaFontStyle GetFallbackStyle(Typeface request, string path)
+    {
+        try
+        {
+            return PrepareFallbackStyle(request, path);
+        }
+        catch (DllNotFoundException)
+        {
+            return default;
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return default;
+        }
+        catch (BadImageFormatException)
+        {
+            return default;
+        }
+    }
+
+    /// <summary>Prepares a rendering pattern without rematching the selected face.</summary>
+    /// <param name="request">The requested family and style.</param>
+    /// <param name="path">The selected fallback file.</param>
+    /// <returns>The rendering adjustments for the selected face.</returns>
+    private static SkiaFontStyle PrepareFallbackStyle(Typeface request, string path)
+    {
+        const int scanSubstitution = 2; // FcMatchScan
+        var font = NativeMethods.FreeTypeQuery(path, 0, 0, out _);
+        if (font == 0)
+        {
+            return default;
+        }
+
+        try
+        {
+            if (NativeMethods.ConfigSubstitute(0, font, scanSubstitution) == 0)
+            {
+                return default;
+            }
+
+            var pattern = NativeMethods.PatternCreate();
+            if (pattern == 0)
+            {
+                return default;
+            }
+
+            try
+            {
+                if (!ConfigurePattern(pattern, request))
+                {
+                    return default;
+                }
+
+                NativeMethods.DefaultSubstitute(pattern);
+                var prepared = NativeMethods.FontRenderPrepare(0, pattern, font);
+                if (prepared == 0)
+                {
+                    return default;
+                }
+
+                try
+                {
+                    return GetStyle(prepared);
+                }
+                finally
+                {
+                    NativeMethods.PatternDestroy(prepared);
+                }
+            }
+            finally
+            {
+                NativeMethods.PatternDestroy(pattern);
+            }
+        }
+        finally
+        {
+            NativeMethods.PatternDestroy(font);
+        }
+    }
+
     /// <summary>Matches the request and verifies that Fontconfig did not substitute another family.</summary>
     /// <param name="request">The requested family and style.</param>
     /// <param name="style">The adjustments from the resolved Fontconfig pattern.</param>
@@ -84,8 +168,7 @@ internal static partial class LinuxFontConfig
                 // select the collection face and the upper bits select a named variable instance.
                 // Masking the upper bits silently loads the default instance (often regular).
                 var index = NativeMethods.PatternGetInteger(match, "index", 0, out var value) == 0 ? value : 0;
-                var embolden = NativeMethods.PatternGetBool(match, "embolden", 0, out var bold) == 0 && bold != 0;
-                style = new(embolden, GetSkewX(match));
+                style = GetStyle(match);
                 return File.Exists(path) ? SKTypeface.FromFile(path, index) : null;
             }
             finally
@@ -98,6 +181,13 @@ internal static partial class LinuxFontConfig
             NativeMethods.PatternDestroy(pattern);
         }
     }
+
+    /// <summary>Reads the supported rendering adjustments of a prepared pattern.</summary>
+    /// <param name="pattern">The prepared font pattern.</param>
+    /// <returns>The rendering adjustments.</returns>
+    private static SkiaFontStyle GetStyle(nint pattern) => new(
+        NativeMethods.PatternGetBool(pattern, "embolden", 0, out var bold) == 0 && bold != 0,
+        GetSkewX(pattern));
 
     /// <summary>Reads the horizontal shear used for synthetic italic.</summary>
     /// <param name="pattern">The matched pattern.</param>
@@ -221,7 +311,7 @@ internal static partial class LinuxFontConfig
         /// <summary>Applies configuration substitutions.</summary>
         /// <param name="config">Zero for the default configuration.</param>
         /// <param name="pattern">The pattern.</param>
-        /// <param name="kind">Zero for a request pattern.</param>
+        /// <param name="kind">Whether rules apply to the request, font, or scan pattern.</param>
         /// <returns>Nonzero on success.</returns>
         [LibraryImport("libfontconfig.so.1", EntryPoint = "FcConfigSubstitute")]
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
@@ -241,6 +331,25 @@ internal static partial class LinuxFontConfig
         [LibraryImport("libfontconfig.so.1", EntryPoint = "FcFontMatch")]
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         internal static partial nint FontMatch(nint config, nint pattern, out int result);
+
+        /// <summary>Reads the pattern for a face in a font file.</summary>
+        /// <param name="file">The physical file.</param>
+        /// <param name="index">The file face index.</param>
+        /// <param name="blanks">The deprecated blanks argument.</param>
+        /// <param name="count">The number of file faces.</param>
+        /// <returns>An owned font pattern.</returns>
+        [LibraryImport("libfontconfig.so.1", EntryPoint = "FcFreeTypeQuery", StringMarshalling = StringMarshalling.Utf8)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        internal static partial nint FreeTypeQuery(string file, int index, nint blanks, out int count);
+
+        /// <summary>Prepares the rendering pattern for a selected physical face.</summary>
+        /// <param name="config">Zero for the default configuration.</param>
+        /// <param name="pattern">The request pattern.</param>
+        /// <param name="font">The selected font pattern.</param>
+        /// <returns>An owned rendering pattern.</returns>
+        [LibraryImport("libfontconfig.so.1", EntryPoint = "FcFontRenderPrepare")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        internal static partial nint FontRenderPrepare(nint config, nint pattern, nint font);
 
         /// <summary>Reads a UTF-8 property owned by the pattern.</summary>
         /// <param name="pattern">The pattern.</param>
