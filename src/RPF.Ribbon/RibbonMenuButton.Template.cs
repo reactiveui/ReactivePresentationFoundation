@@ -122,12 +122,44 @@ public partial class RibbonMenuButton
     /// <summary>The margin that lets the side bar of a separator touch the side bars of its neighbors.</summary>
     private static readonly Thickness SideBarMargin = new(0, -1, 0, -1);
 
+    /// <summary>
+    /// Creates the style of a separator in the menu: with a label it shows the label on the colors of the ribbon, without one it is a
+    /// line beside the column of the icons. The combo box, which has the same style of separators, takes it from here.
+    /// </summary>
+    /// <returns>The style.</returns>
+    internal static Style CreateMenuSeparatorStyle()
+    {
+        var style = new Style(typeof(RibbonSeparator));
+        style.Setters.Add(new Setter(OverridesDefaultStyleProperty, true));
+        style.Setters.Add(new Setter(FocusableProperty, false));
+        style.Setters.Add(new Setter(BorderBrushProperty, CreateButtonRibbonBinding(Ribbon.BorderBrushProperty)));
+        style.Setters.Add(new Setter(BackgroundProperty, CreateButtonRibbonBinding(Ribbon.BackgroundProperty)));
+        style.Setters.Add(new Setter(FontWeightProperty, FontWeights.Bold));
+        var labelTemplate = new ControlTemplate(typeof(RibbonSeparator)) { Factory = CreateSeparatorLabelTree };
+        labelTemplate.Triggers.Add(TemplateTree.CreateHighContrastTrigger(
+            new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension(SystemColors.MenuTextBrushKey), SeparatorTextName),
+            new Setter(Border.BackgroundProperty, Brushes.Transparent, SeparatorOverlayName),
+            new Setter(Border.BorderBrushProperty, new DynamicResourceExtension(SystemColors.ControlDarkBrushKey), SeparatorBorderName),
+            new Setter(Border.BackgroundProperty, new DynamicResourceExtension(SystemColors.ControlBrushKey), SeparatorBorderName)));
+        style.Setters.Add(new Setter(TemplateProperty, labelTemplate));
+        var lineTemplate = new ControlTemplate(typeof(RibbonSeparator)) { Factory = CreateSeparatorLineTree };
+        lineTemplate.Triggers.Add(TemplateTree.CreateHighContrastTrigger(
+            new Setter(Border.BackgroundProperty, Brushes.Transparent, SideBarBorderName),
+            new Setter(Border.BorderBrushProperty, new DynamicResourceExtension(SystemColors.ControlTextBrushKey), SideBarBorderName),
+            new Setter(Border.BackgroundProperty, Brushes.Transparent, SideBarOverlayName),
+            new Setter(Shape.StrokeProperty, new DynamicResourceExtension(SystemColors.ControlTextBrushKey), SeparatorLineName)));
+        var withoutLabel = new Trigger { Property = RibbonSeparator.LabelProperty, Value = null };
+        withoutLabel.Setters.Add(new Setter(TemplateProperty, lineTemplate));
+        style.Triggers.Add(withoutLabel);
+        return style;
+    }
+
     /// <summary>Creates the default style: a transparent button whose template takes the colors of the ribbon.</summary>
     /// <returns>The style.</returns>
     private static Style CreateDefaultStyle()
     {
         var style = new Style(typeof(RibbonMenuButton));
-        style.Resources.Add(MenuItem.SeparatorStyleKey, CreateSeparatorStyle());
+        style.Resources.Add(MenuItem.SeparatorStyleKey, CreateMenuSeparatorStyle());
         RibbonResizeThumbStyles.AddTo(style.Resources);
         style.Setters.Add(new Setter(BackgroundProperty, Brushes.Transparent));
         style.Setters.Add(new Setter(BorderBrushProperty, Brushes.Transparent));
@@ -430,38 +462,6 @@ public partial class RibbonMenuButton
         thumb.SetTemplateResourceReference(StyleProperty, RibbonResizeThumbStyles.BottomRightKey);
         control.Child = thumb;
         return control;
-    }
-
-    /// <summary>
-    /// Creates the style of a separator in the menu: with a label it shows the label on the colors of the ribbon, without one it is a
-    /// line beside the column of the icons.
-    /// </summary>
-    /// <returns>The style.</returns>
-    private static Style CreateSeparatorStyle()
-    {
-        var style = new Style(typeof(RibbonSeparator));
-        style.Setters.Add(new Setter(OverridesDefaultStyleProperty, true));
-        style.Setters.Add(new Setter(FocusableProperty, false));
-        style.Setters.Add(new Setter(BorderBrushProperty, CreateButtonRibbonBinding(Ribbon.BorderBrushProperty)));
-        style.Setters.Add(new Setter(BackgroundProperty, CreateButtonRibbonBinding(Ribbon.BackgroundProperty)));
-        style.Setters.Add(new Setter(FontWeightProperty, FontWeights.Bold));
-        var labelTemplate = new ControlTemplate(typeof(RibbonSeparator)) { Factory = CreateSeparatorLabelTree };
-        labelTemplate.Triggers.Add(TemplateTree.CreateHighContrastTrigger(
-            new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension(SystemColors.MenuTextBrushKey), SeparatorTextName),
-            new Setter(Border.BackgroundProperty, Brushes.Transparent, SeparatorOverlayName),
-            new Setter(Border.BorderBrushProperty, new DynamicResourceExtension(SystemColors.ControlDarkBrushKey), SeparatorBorderName),
-            new Setter(Border.BackgroundProperty, new DynamicResourceExtension(SystemColors.ControlBrushKey), SeparatorBorderName)));
-        style.Setters.Add(new Setter(TemplateProperty, labelTemplate));
-        var lineTemplate = new ControlTemplate(typeof(RibbonSeparator)) { Factory = CreateSeparatorLineTree };
-        lineTemplate.Triggers.Add(TemplateTree.CreateHighContrastTrigger(
-            new Setter(Border.BackgroundProperty, Brushes.Transparent, SideBarBorderName),
-            new Setter(Border.BorderBrushProperty, new DynamicResourceExtension(SystemColors.ControlTextBrushKey), SideBarBorderName),
-            new Setter(Border.BackgroundProperty, Brushes.Transparent, SideBarOverlayName),
-            new Setter(Shape.StrokeProperty, new DynamicResourceExtension(SystemColors.ControlTextBrushKey), SeparatorLineName)));
-        var withoutLabel = new Trigger { Property = RibbonSeparator.LabelProperty, Value = null };
-        withoutLabel.Setters.Add(new Setter(TemplateProperty, lineTemplate));
-        style.Triggers.Add(withoutLabel);
-        return style;
     }
 
     /// <summary>Builds the tree of a separator with a label.</summary>

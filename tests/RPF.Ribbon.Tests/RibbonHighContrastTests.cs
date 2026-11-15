@@ -62,6 +62,9 @@ public sealed class RibbonHighContrastTests
     /// <summary>The radius of the corners of a split button and a split menu item outside high contrast.</summary>
     private const double SplitCorner = 2;
 
+    /// <summary>The width and the height a combo box is measured with.</summary>
+    private const double HighContrastArea = 300;
+
     /// <summary>Verifies the separator draws its line, or its label and border, in the system colors.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
@@ -264,6 +267,65 @@ public sealed class RibbonHighContrastTests
         await Assert.That(disabled).IsSameReferenceAs(SystemColors.GrayTextBrush);
         await Assert.That(normal.Fill).IsSameReferenceAs(normal.Window);
         await Assert.That(normal.Edge).IsSameReferenceAs(Brushes.Blue);
+    }
+
+    /// <summary>
+    /// Verifies the combo box, editable or not, draws its box, its popup and its text in the system colors, and its toggle button highlighted while the
+    /// text box has the focus, and goes back to the brushes of the application.
+    /// </summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ComboBoxUsesTheSystemColors()
+    {
+        var comboBox = Prepare(new RibbonComboBox { Label = Label, BorderBrush = Brushes.Blue });
+        var editable = Prepare(new RibbonComboBox { Label = Label, IsEditable = true, BorderBrush = Brushes.Blue });
+        var box = Find<Border>(comboBox, nameof(Border));
+        var main = Find<Border>(comboBox, MainBorderName);
+        var menuBorder = Find<Border>(comboBox, MenuBorderName);
+        var shadow = Find<SystemDropShadowChrome>(comboBox, "Shadow");
+        var editableBox = Find<Border>(editable, nameof(Border));
+        var normal = (Fill: box.Background, Edge: box.BorderBrush, Window: comboBox.Background, Menu: menuBorder.Background);
+
+        var contrasted = InHighContrast(() => (
+            Fill: box.Background,
+            Edge: box.BorderBrush,
+            Text: TextElement.GetForeground(main),
+            Window: comboBox.Background,
+            Menu: menuBorder.Background,
+            MenuEdge: menuBorder.BorderBrush,
+            Shadow: shadow.Color,
+            EditableEdge: editableBox.BorderBrush,
+            EditableWindow: editable.Background));
+        editable.Measure(new(HighContrastArea, HighContrastArea));
+        var toggle = Find<RibbonToggleButton>(editable, "PART_ToggleButton");
+        var outerBorder = (Border)toggle.Template!.FindName(OuterBorderName, toggle)!;
+        var arrow = (Shape)toggle.Template.FindName("Arrow", toggle)!;
+        var checkedToggle = InHighContrast(() =>
+        {
+            toggle.IsChecked = true;
+            return (outerBorder.Background, arrow.Fill);
+        });
+        var disabled = InHighContrast(() =>
+        {
+            comboBox.IsEnabled = false;
+            return TextElement.GetForeground(main);
+        });
+
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Edge).IsSameReferenceAs(SystemColors.ControlLightBrush);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.MenuTextBrush);
+        await Assert.That(contrasted.Window).IsSameReferenceAs(SystemColors.WindowBrush);
+        await Assert.That(contrasted.Menu).IsSameReferenceAs(SystemColors.MenuBrush);
+        await Assert.That(contrasted.MenuEdge).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(contrasted.Shadow).IsEqualTo(Colors.Transparent);
+        await Assert.That(contrasted.EditableEdge).IsSameReferenceAs(SystemColors.ControlLightBrush);
+        await Assert.That(contrasted.EditableWindow).IsSameReferenceAs(SystemColors.WindowBrush);
+        await Assert.That(checkedToggle.Background).IsSameReferenceAs(SystemColors.HighlightBrush);
+        await Assert.That(checkedToggle.Fill).IsSameReferenceAs(SystemColors.HighlightTextBrush);
+        await Assert.That(disabled).IsSameReferenceAs(SystemColors.GrayTextBrush);
+        await Assert.That(normal.Fill).IsSameReferenceAs(normal.Window);
+        await Assert.That(normal.Edge).IsSameReferenceAs(Brushes.Blue);
+        await Assert.That(normal.Menu).IsNotSameReferenceAs(SystemColors.MenuBrush);
     }
 
     /// <summary>Verifies the radio button drops the brushes of the application for the system colors, and highlights itself while it is checked.</summary>

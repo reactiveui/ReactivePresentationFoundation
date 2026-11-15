@@ -58,6 +58,9 @@ internal static class RibbonStrings
     /// <summary>The message for an automation operation that is not allowed.</summary>
     internal const string UiaOperationCannotBePerformed = "Cannot perform operation.";
 
+    /// <summary>The message for an automation request to give the focus to an element that cannot receive it.</summary>
+    internal const string SetFocusFailed = "The target element cannot receive focus.";
+
     /// <summary>The characters that follow the digits in generated key tips.</summary>
     internal const string QATKeyTipCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 }

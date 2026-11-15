@@ -508,7 +508,17 @@ internal static partial class RibbonHelper
         || property == RibbonSplitButton.HeaderKeyTipProperty
         || property == RibbonMenuButton.IsDropDownOpenProperty
         || property == RibbonGroup.IsDropDownOpenProperty
-        || property == MenuItem.IsSubmenuOpenProperty;
+        || property == MenuItem.IsSubmenuOpenProperty
+        || IsItemForItemContainer(property);
+
+    /// <summary>
+    /// Determines whether a property is the one the generator of the containers of an items control sets on a container to tell its item, which WPF does not
+    /// list in the markup of an element. A container that is its own item has itself as the value, so copying it would never end.
+    /// </summary>
+    /// <param name="property">The property.</param>
+    /// <returns>Whether the property tells the item of a container.</returns>
+    private static bool IsItemForItemContainer(DependencyProperty property) =>
+        property.OwnerType == typeof(ItemContainerGenerator) && string.Equals(property.Name, "ItemForItemContainer", StringComparison.Ordinal);
 
     /// <summary>Copies a property of the markup that is no dependency property: the items of a list, or a value.</summary>
     /// <param name="markupProperty">The property.</param>

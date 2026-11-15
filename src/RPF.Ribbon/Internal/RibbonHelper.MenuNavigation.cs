@@ -82,6 +82,22 @@ internal static partial class RibbonHelper
         return null;
     }
 
+    /// <summary>Gives the focus to the container of the item at an index, or to the first container after it that exists.</summary>
+    /// <param name="parent">The items control.</param>
+    /// <param name="itemIndex">The index of the item.</param>
+    /// <param name="bringIntoViewCallback">Brings an item into view, so that its container exists; null when the items are not virtualized.</param>
+    /// <returns>True when a container got the focus.</returns>
+    internal static bool NavigateToItem(ItemsControl parent, int itemIndex, Action<int> bringIntoViewCallback)
+    {
+        if (itemIndex >= parent.Items.Count)
+        {
+            return false;
+        }
+
+        var nextElement = FindContainer(parent, itemIndex, 1, bringIntoViewCallback, null);
+        return nextElement?.Focus() == true;
+    }
+
     /// <summary>Moves the focus to the next menu item or gallery of a menu after an index, wrapping around at the end.</summary>
     /// <param name="parent">The menu.</param>
     /// <param name="startIndex">The index of the item the focus is at, or -1.</param>

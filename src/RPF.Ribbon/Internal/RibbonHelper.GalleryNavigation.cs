@@ -13,6 +13,29 @@ namespace System.Windows.Controls.Ribbon;
 /// <content>Holds the navigation by pages of the galleries.</content>
 internal static partial class RibbonHelper
 {
+    /// <summary>Highlights the item of a gallery that is next to an item in a direction, which a combo box does when its keys move through the gallery.</summary>
+    /// <param name="focusedElement">The item to move from; null for none.</param>
+    /// <param name="direction">The direction.</param>
+    /// <returns>True when an item was highlighted.</returns>
+    internal static bool NavigateAndHighlightGalleryItem(RibbonGalleryItem focusedElement, FocusNavigationDirection direction)
+    {
+        if (focusedElement is null || PredictFocus(focusedElement, direction) is not RibbonGalleryItem predictedFocus)
+        {
+            return false;
+        }
+
+        predictedFocus.IsHighlighted = true;
+        return true;
+    }
+
+    /// <summary>Highlights the item of a gallery that is a page away from an item.</summary>
+    /// <param name="gallery">The gallery.</param>
+    /// <param name="galleryItem">The item the page starts at; null to start at the first item of the gallery.</param>
+    /// <param name="direction">The direction, up or down.</param>
+    /// <returns>True when an item was highlighted.</returns>
+    internal static bool NavigatePageAndHighlightRibbonGalleryItem(RibbonGallery gallery, RibbonGalleryItem galleryItem, FocusNavigationDirection direction) =>
+        NavigatePageAndHighlightRibbonGalleryItem(gallery, galleryItem, direction, out _);
+
     /// <summary>
     /// Highlights the item of a gallery that is a page away from an item, which is approximated from the largest column width and the largest
     /// row height the items panels measured.
