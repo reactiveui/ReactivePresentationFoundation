@@ -44,7 +44,7 @@ public partial class DependencyObject
         }
 
         prepareContinuation?.Invoke(
-            () => admission.Accepted && admission.IsCurrent(this, property) && CanContinuePublication(property, phase),
+            () => admission.Accepted && admission.IsCurrent(this, property) && CanContinueAdmittedPublication(property, phase),
             () => admission.Accepted && phase.IsOwnedBy(this, property) && ReferenceEquals(_deliveringFrameworkNotification, phase));
         if (!admission.IsCurrent(this, property))
         {

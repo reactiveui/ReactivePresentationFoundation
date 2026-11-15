@@ -981,7 +981,16 @@ public partial class DependencyObject
     /// <param name="phase">The live publication authority.</param>
     /// <returns>Whether the live admitted operation may continue.</returns>
     private bool CanContinuePublication(DependencyProperty property, ValuePublicationPhase? phase) =>
-        phase?.FrameworkCoercion?.IsCurrent(this, property) != false &&
+        phase?.FrameworkCoercion?.IsCurrent(this, property) != false && CanContinueAdmittedPublication(property, phase);
+
+    /// <summary>
+    /// Checks the part of <see cref="CanContinuePublication"/> that does not ask the framework coercion, for a caller that has just asked
+    /// it. Asking it twice doubles the cost at every level of a coercion that runs down a tree.
+    /// </summary>
+    /// <param name="property">The property being published.</param>
+    /// <param name="phase">The publication phase, or null.</param>
+    /// <returns>Whether the publication may continue.</returns>
+    private bool CanContinueAdmittedPublication(DependencyProperty property, ValuePublicationPhase? phase) =>
         (!IsSealed || phase?.Candidate?.AllowsFrozenCompletion == true) && phase?.IsCurrent(this, property) != false;
 
     /// <summary>Creates unpublished copy-on-write storage when an admitted operation completes after freezing.</summary>

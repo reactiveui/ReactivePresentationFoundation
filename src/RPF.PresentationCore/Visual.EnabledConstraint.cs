@@ -24,20 +24,23 @@ public partial class Visual
     /// <param name="sourceCurrent">Checks whether the source transition remains current.</param>
     internal void CaptureEnabledVisualChildren(List<EnabledConstraintRoute> children, Func<bool> sourceCurrent)
     {
+        if (!sourceCurrent())
+        {
+            return;
+        }
+
         List<(Visual Child, Visual? Parent, ulong Version)> edges = [];
-        CaptureEnabledVisualChildrenCore(this, children, edges, sourceCurrent);
+        CaptureEnabledVisualChildrenCore(this, children, edges);
     }
 
     /// <summary>Copies the complete edge prefix for each captured child before admission begins.</summary>
     /// <param name="parent">The captured visual parent.</param>
     /// <param name="children">Receives captured child routes.</param>
     /// <param name="edges">The retained physical edge snapshots.</param>
-    /// <param name="sourceCurrent">Checks whether the source transition remains current.</param>
     private static void CaptureEnabledVisualChildrenCore(
         Visual parent,
         List<EnabledConstraintRoute> children,
-        List<(Visual Child, Visual? Parent, ulong Version)> edges,
-        Func<bool> sourceCurrent)
+        List<(Visual Child, Visual? Parent, ulong Version)> edges)
     {
         foreach (var child in parent._children)
         {
@@ -45,11 +48,14 @@ public partial class Visual
             if (child is UIElement element)
             {
                 var route = edges.ToArray();
-                children.Add(new(element, () => sourceCurrent() && AreEnabledEdgesCurrent(route)));
+
+                // The route only answers for its own edges. Whoever follows it also asks the source, and asking it here as well would
+                // double the cost of the check at every level of the tree.
+                children.Add(new(element, () => AreEnabledEdgesCurrent(route)));
             }
             else
             {
-                CaptureEnabledVisualChildrenCore(child, children, edges, sourceCurrent);
+                CaptureEnabledVisualChildrenCore(child, children, edges);
             }
 
             edges.RemoveAt(edges.Count - 1);

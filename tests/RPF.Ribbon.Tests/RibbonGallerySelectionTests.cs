@@ -196,8 +196,9 @@ public sealed class RibbonGallerySelectionTests
     [Test]
     public async Task GalleryFollowsWhetherItsCommandCanRun()
     {
-        // The gallery has no template here: its template is too deep for the framework to disable it in reasonable time.
-        var gallery = new RibbonGallery();
+        // The gallery has its template and its items, so that the enabled state runs down the whole tree of the gallery.
+        var gallery = RibbonGalleryScene.CreateGallery(ItemCount, ItemCount);
+        RibbonGalleryScene.Layout(gallery, GalleryWidth, GalleryHeight);
         var command = new CountingCommand();
         command.Allow(false);
 
