@@ -56,6 +56,8 @@ For external native files that require a directory layout, list each reviewed fi
 
 Set `RPFOptionalNativeAssetsRoot`, an explicit desktop `RuntimeIdentifier`, and `RPFOptionalNativeNoticesRoot` containing the licenses, notices and provenance for the selected files. Use forward slashes for destination separators. Path components use ASCII letters, digits, underscores and hyphens, with single dots between parts. Destination matching for optional native files is case-insensitive. The SDK stages the declared files. The application distributor must verify the dependency closure, licenses and runtime loader configuration for each selected payload.
 
+For a reviewed Windows or Fedora x64 Servo payload, the distribution tool verifies a per-file inventory and generates the SDK import. See [Stage a reviewed Servo native distribution](../servo-native-distribution.md).
+
 Backend-specific compatible packages can be selected while keeping application source unchanged:
 
 ```xml
