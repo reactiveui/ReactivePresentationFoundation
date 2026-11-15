@@ -12,11 +12,34 @@ internal sealed class ServoEngineExtension
     /// <summary>The independently authored Servo module directory.</summary>
     private const string ServoDirectory = "rpf-servo";
 
+    private const string EngineModule = "engine-extension.rs";
+    private const string NavigationModule = "engine-navigation-extension.rs";
+    private const string PopupModule = "engine-popup-extension.rs";
+    private const string DialogModule = "engine-dialog-extension.rs";
+    private const string NavigationWebViewModule = "engine-navigation-webview.rs";
+    private const string NavigationConstellationModule = "engine-navigation-constellation.rs";
+    private const string NavigationBodyModule = "engine-navigation-body.rs";
+    private const string PointerCancellationModule = "engine-pointer-cancellation.rs";
+
     /// <summary>The temporary changes in installation order.</summary>
     private readonly FilePatch[] _patches;
 
     /// <summary>Tracks whether cleanup has completed.</summary>
     private bool _restored;
+
+    /// <summary>Gets the first-party native modules installed by this patch pipeline.</summary>
+    internal static string[] RepositoryModules =>
+    [
+        EngineModule, NavigationModule, PopupModule, DialogModule,
+        NavigationWebViewModule, NavigationConstellationModule, NavigationBodyModule, PointerCancellationModule,
+        .. ServoTextInputExtension.Modules.Select(module => module.RepositoryModuleName),
+        .. ServoFrameNavigationExtension.Modules.Select(module => module.RepositoryModuleName),
+        .. ServoAudioExtension.Modules.Select(module => module.RepositoryModuleName),
+        .. ServoDelayExtension.Modules.Select(module => module.RepositoryModuleName),
+        .. ServoDelayGraphExtension.Modules.Select(module => module.RepositoryModuleName),
+        .. ServoWaveShaperExtension.Modules.Select(module => module.RepositoryModuleName),
+        .. ServoWaveShaperDspExtension.Modules.Select(module => module.RepositoryModuleName),
+    ];
 
     /// <summary>Initializes a new instance of the <see cref="ServoEngineExtension"/> class.</summary>
     /// <param name="root">The RPF repository root.</param>
@@ -45,16 +68,16 @@ internal sealed class ServoEngineExtension
             new(
                 Path.Combine(directory, "rpf_engine_extension.rs"),
                 null,
-                File.ReadAllBytes(Path.Combine(root, NativeDirectory, ServoDirectory, "engine-extension.rs"))),
+                File.ReadAllBytes(Path.Combine(root, NativeDirectory, ServoDirectory, EngineModule))),
             new(
                 Path.Combine(directory, "rpf_navigation_extension.rs"),
                 null,
-                File.ReadAllBytes(Path.Combine(root, NativeDirectory, ServoDirectory, "engine-navigation-extension.rs"))),
+                File.ReadAllBytes(Path.Combine(root, NativeDirectory, ServoDirectory, NavigationModule))),
             new(
                 Path.Combine(directory, "rpf_popup_extension.rs"),
                 null,
-                File.ReadAllBytes(Path.Combine(root, NativeDirectory, ServoDirectory, "engine-popup-extension.rs"))),
-            CreateOwnedModule(root, source, "ffi/capi/rpf_dialog_extension.rs", "engine-dialog-extension.rs"),
+                File.ReadAllBytes(Path.Combine(root, NativeDirectory, ServoDirectory, PopupModule))),
+            CreateOwnedModule(root, source, "ffi/capi/rpf_dialog_extension.rs", DialogModule),
             new(cargo, originalCargo, patchedCargo),
             new(lockPath, originalLock, AddLockedNavigationDependencies(originalLock)),
             CreateEntryPointPatch(entryPoint),
@@ -159,15 +182,15 @@ internal sealed class ServoEngineExtension
     /// <returns>The owned modules and source edits in installation order.</returns>
     private static FilePatch[] CreateNavigationSourcePatches(string root, string source) =>
     [
-        CreateOwnedModule(root, source, "components/servo/rpf_navigation_webview.rs", "engine-navigation-webview.rs"),
-        CreateOwnedModule(root, source, "components/constellation/rpf_navigation_constellation.rs", "engine-navigation-constellation.rs"),
-        CreateOwnedModule(root, source, "components/shared/net/rpf_navigation_body.rs", "engine-navigation-body.rs"),
+        CreateOwnedModule(root, source, "components/servo/rpf_navigation_webview.rs", NavigationWebViewModule),
+        CreateOwnedModule(root, source, "components/constellation/rpf_navigation_constellation.rs", NavigationConstellationModule),
+        CreateOwnedModule(root, source, "components/shared/net/rpf_navigation_body.rs", NavigationBodyModule),
         CreateTextPatch(
             source,
             "components/shared/net/request.rs",
             [],
             "\n#[path = \"rpf_navigation_body.rs\"]\npub mod rpf_navigation_body;\n"),
-        CreateOwnedModule(root, source, "components/script/dom/document/rpf_pointer_cancel.rs", "engine-pointer-cancellation.rs"),
+        CreateOwnedModule(root, source, "components/script/dom/document/rpf_pointer_cancel.rs", PointerCancellationModule),
         CreateTextPatch(
             source,
             "components/servo/webview.rs",

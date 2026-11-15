@@ -8,6 +8,7 @@
     <DisableRuntimeMarshalling>true</DisableRuntimeMarshalling>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../tools/ServoBuildInputs.cs" Link="ServoBuildInputs.cs" />
     <ProjectReference Include="../../src/RPF.Browser.Servo/RPF.Browser.Servo.csproj" />
     <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
     <PackageReference Include="TUnit" />

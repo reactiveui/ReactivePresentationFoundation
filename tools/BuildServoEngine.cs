@@ -13,6 +13,7 @@
 #:include ServoDelayGraphExtension.cs
 #:include ServoWaveShaperExtension.cs
 #:include ServoWaveShaperDspExtension.cs
+#:include ServoBuildInputs.cs
 
 using System.ComponentModel;
 using System.Diagnostics;
@@ -77,6 +78,7 @@ namespace RPF.Tools
                 await Console.Out.WriteLineAsync($"Cargo build timeout is {BuildTimeoutMinutes} minutes. Install upstream system build dependencies first.");
 
                 var cargoArguments = await GetCargoArguments(cache, rustTarget, useSystemToolchain);
+                var inputs = await ServoBuildInputs.Capture(root, ServoEngineExtension.RepositoryModules);
                 var extension = new ServoEngineExtension(root, source);
                 string angleDirectory;
                 try
@@ -94,10 +96,15 @@ namespace RPF.Tools
                 }
 
                 await VerifySource(source);
+                var verifiedInputs = await ServoBuildInputs.Capture(root, ServoEngineExtension.RepositoryModules);
+                if (!string.Equals(inputs, verifiedInputs, StringComparison.Ordinal))
+                {
+                    throw new InvalidOperationException("First-party Servo build inputs changed during the build; the artifact was not published.");
+                }
 
                 var output = Path.Combine(root, "artifacts", "servo-engine", runtime);
                 CopyNotices(source, output);
-                await CopyArtifact(root, Path.Combine(target, rustTarget, "release"), runtime, libraryName, cargoArguments, angleDirectory);
+                await CopyArtifact(root, Path.Combine(target, rustTarget, "release"), runtime, libraryName, cargoArguments, angleDirectory, inputs);
                 return 0;
             }
             catch (Exception exception) when (exception is ArgumentException or IOException or InvalidDataException or InvalidOperationException
@@ -237,8 +244,9 @@ namespace RPF.Tools
         /// <param name="libraryName">The native library filename.</param>
         /// <param name="cargoArguments">The exact Cargo arguments used for the build.</param>
         /// <param name="angleDirectory">The Windows ANGLE build script output directory, if applicable.</param>
+        /// <param name="inputs">The verified first-party input hash manifest.</param>
         /// <returns>A task representing artifact creation.</returns>
-        private static async Task CopyArtifact(string root, string target, string runtime, string libraryName, string[] cargoArguments, string angleDirectory)
+        private static async Task CopyArtifact(string root, string target, string runtime, string libraryName, string[] cargoArguments, string angleDirectory, string inputs)
         {
             var library = Path.Combine(target, libraryName);
             if (!File.Exists(library))
@@ -267,8 +275,8 @@ namespace RPF.Tools
 
             await using var stream = File.OpenRead(destination);
             var hash = Convert.ToHexString(await SHA256.HashDataAsync(stream));
-            await using var extensionStream = File.OpenRead(Path.Combine(root, "native", "rpf-servo", "engine-extension.rs"));
-            var extensionHash = Convert.ToHexString(await SHA256.HashDataAsync(extensionStream));
+            var inputHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(inputs)));
+            await File.WriteAllTextAsync(Path.Combine(output, "inputs.sha256"), inputs, new UTF8Encoding(false));
             var provenance = string.Join(
                 '\n',
                 $"Repository: {Repository}",
@@ -279,7 +287,8 @@ namespace RPF.Tools
                 $"Command: cargo {string.Join(' ', cargoArguments)}",
                 "Enabled build features: WebGL and GStreamer media; runtime capabilities require separate integration verification.",
                 $"SHA256: {hash}",
-                $"Independent RPF engine extension SHA256: {extensionHash}",
+                $"First-party input manifest SHA256: {inputHash} (inputs.sha256)",
+                "Input hashes were checked before and after the build. Source hashes do not prove the executing helper was compiled from those bytes.",
                 $"Built UTC: {TimeProvider.System.GetUtcNow().ToString("O", CultureInfo.InvariantCulture)}",
                 $"Companion files: {string.Join(", ", dependencies)}",
                 "System/shared-library dependencies are installed separately.",
