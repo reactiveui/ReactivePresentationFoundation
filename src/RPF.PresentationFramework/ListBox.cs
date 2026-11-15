@@ -67,6 +67,9 @@ public partial class ListBox : Primitives.Selector
     public SelectionMode SelectionMode { get => (SelectionMode)GetValue(SelectionModeProperty)!; set => SetValue(SelectionModeProperty, value); }
 
     /// <inheritdoc/>
+    internal override bool SynchronizesContainerSelection => false;
+
+    /// <inheritdoc/>
     internal override bool UsesBaseItemPresentationTree => false;
 
     /// <summary>Selects every item in a multiple selection mode.</summary>

@@ -32,6 +32,9 @@ public abstract class MultiSelector : Selector
     /// <summary>Gets the items that are selected.</summary>
     public IList SelectedItems => _selectedItems;
 
+    /// <summary>Gets a value indicating whether the base selector keeps the selection flags of the containers; a multiple selector does it itself.</summary>
+    internal override bool SynchronizesContainerSelection => false;
+
     /// <summary>Gets or sets a value indicating whether several items can be selected.</summary>
     protected bool CanSelectMultipleItems { get; set; } = true;
 

@@ -147,6 +147,9 @@ public class TabControl : Primitives.Selector
     public string? SelectedContentStringFormat => (string?)GetValue(SelectedContentStringFormatProperty);
 
     /// <inheritdoc/>
+    internal override bool SynchronizesContainerSelection => false;
+
+    /// <inheritdoc/>
     internal override bool UsesBaseItemPresentationTree => false;
 
     /// <inheritdoc/>

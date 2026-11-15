@@ -176,6 +176,9 @@ public partial class ComboBox : Primitives.Selector
     internal Panel DropDownItems => ComboItems.Host;
 
     /// <inheritdoc/>
+    internal override bool SynchronizesContainerSelection => false;
+
+    /// <inheritdoc/>
     internal override bool UsesBaseItemPresentationTree => false;
 
     /// <inheritdoc/>

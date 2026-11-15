@@ -98,6 +98,7 @@ internal sealed class SelectionCoordinator
 
         var removedItems = hadSelection ? new object?[] { previous } : Array.Empty<object?>();
         var addedItems = hasSelection ? new object?[] { item } : Array.Empty<object?>();
+        owner.SynchronizeContainerSelection();
         owner.NotifySelectionChanged(new(Selector.SelectionChangedEvent, removedItems, addedItems) { Source = owner });
     }
 
