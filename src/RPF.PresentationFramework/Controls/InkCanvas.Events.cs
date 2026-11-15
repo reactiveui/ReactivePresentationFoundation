@@ -87,7 +87,6 @@ public partial class InkCanvas
     protected virtual void OnStrokeCollected(InkCanvasStrokeCollectedEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        e.RoutedEvent = StrokeCollectedEvent;
         RaiseEvent(e);
     }
 
@@ -96,7 +95,6 @@ public partial class InkCanvas
     protected virtual void OnGesture(InkCanvasGestureEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        e.RoutedEvent = GestureEvent;
         RaiseEvent(e);
     }
 
@@ -150,7 +148,11 @@ public partial class InkCanvas
 
     /// <summary>Raises the <see cref="SelectionMoved"/> event.</summary>
     /// <param name="e">The event data.</param>
-    protected virtual void OnSelectionMoved(EventArgs e) => SelectionMoved?.Invoke(this, e);
+    protected virtual void OnSelectionMoved(EventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        SelectionMoved?.Invoke(this, e);
+    }
 
     /// <summary>Raises the <see cref="StrokeErasing"/> event.</summary>
     /// <param name="e">The event data.</param>
@@ -178,7 +180,11 @@ public partial class InkCanvas
 
     /// <summary>Raises the <see cref="SelectionResized"/> event.</summary>
     /// <param name="e">The event data.</param>
-    protected virtual void OnSelectionResized(EventArgs e) => SelectionResized?.Invoke(this, e);
+    protected virtual void OnSelectionResized(EventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        SelectionResized?.Invoke(this, e);
+    }
 
     /// <summary>Raises the <see cref="SelectionChanging"/> event.</summary>
     /// <param name="e">The event data.</param>
@@ -190,5 +196,9 @@ public partial class InkCanvas
 
     /// <summary>Raises the <see cref="SelectionChanged"/> event.</summary>
     /// <param name="e">The event data.</param>
-    protected virtual void OnSelectionChanged(EventArgs e) => SelectionChanged?.Invoke(this, e);
+    protected virtual void OnSelectionChanged(EventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        SelectionChanged?.Invoke(this, e);
+    }
 }

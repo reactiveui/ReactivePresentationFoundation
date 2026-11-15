@@ -23,21 +23,30 @@ public partial class InkCanvas
     /// <param name="stroke">The collected stroke.</param>
     internal void RaiseGestureOrStrokeCollected(Stroke stroke)
     {
-        var mode = ActiveEditingMode;
-        if (mode is InkCanvasEditingMode.GestureOnly or InkCanvasEditingMode.InkAndGesture
-            && IsGestureRecognizerAvailable
-            && TryRaiseGesture(stroke, mode))
+        var addStroke = true;
+        try
         {
-            return;
-        }
+            var mode = ActiveEditingMode;
+            if (mode is InkCanvasEditingMode.GestureOnly or InkCanvasEditingMode.InkAndGesture && IsGestureRecognizerAvailable && TryRaiseGesture(stroke))
+            {
+                addStroke = false;
+                return;
+            }
 
-        if (mode is not (InkCanvasEditingMode.Ink or InkCanvasEditingMode.InkAndGesture))
+            addStroke = false;
+            if (mode is InkCanvasEditingMode.Ink or InkCanvasEditingMode.InkAndGesture)
+            {
+                Strokes.Add(stroke);
+                OnStrokeCollected(new(stroke));
+            }
+        }
+        finally
         {
-            return;
+            if (addStroke)
+            {
+                Strokes.Add(stroke);
+            }
         }
-
-        Strokes.Add(stroke);
-        OnStrokeCollected(new(stroke));
     }
 
     /// <summary>Abandons the current interaction.</summary>
@@ -106,17 +115,18 @@ public partial class InkCanvas
         CancelSession();
     }
 
-    /// <summary>Supplies a cursor for the drawing modes unless <see cref="UseCustomCursor"/> is set.</summary>
+    /// <summary>Supplies a cursor for the drawing modes unless <see cref="UseCustomCursor"/> is set; a handled query is only answered when the cursor is forced.</summary>
+    /// <param name="sender">The canvas.</param>
     /// <param name="e">The event data.</param>
-    protected override void OnQueryCursor(QueryCursorEventArgs e)
+    private static void OnQueryCursorClassHandler(object sender, QueryCursorEventArgs e)
     {
-        base.OnQueryCursor(e);
-        if (UseCustomCursor || e.Handled)
+        var canvas = (InkCanvas)sender;
+        if (canvas.UseCustomCursor || (e.Handled && !canvas.ForceCursor))
         {
             return;
         }
 
-        var cursor = ActiveEditingMode switch
+        var cursor = canvas.ActiveEditingMode switch
         {
             InkCanvasEditingMode.Ink or InkCanvasEditingMode.GestureOnly or InkCanvasEditingMode.InkAndGesture => Cursors.Pen,
             InkCanvasEditingMode.EraseByPoint or InkCanvasEditingMode.EraseByStroke => Cursors.Cross,
@@ -332,9 +342,8 @@ public partial class InkCanvas
 
     /// <summary>Raises the gesture event for a stroke when it is recognized as a gesture.</summary>
     /// <param name="stroke">The stroke.</param>
-    /// <param name="mode">The active editing mode.</param>
     /// <returns><see langword="true"/> when the stroke was consumed as a gesture.</returns>
-    private bool TryRaiseGesture(Stroke stroke, InkCanvasEditingMode mode)
+    private bool TryRaiseGesture(Stroke stroke)
     {
         StrokeCollection strokes = [stroke];
         var results = (_gestureRecognizer ??= new GestureRecognizer()).Recognize(strokes);
@@ -343,8 +352,8 @@ public partial class InkCanvas
             return false;
         }
 
-        var args = new InkCanvasGestureEventArgs(strokes, results);
+        var args = new InkCanvasGestureEventArgs(strokes, results) { Cancel = results[0].ApplicationGesture == ApplicationGesture.NoGesture };
         OnGesture(args);
-        return !args.Cancel || mode == InkCanvasEditingMode.GestureOnly;
+        return !args.Cancel;
     }
 }

@@ -8,6 +8,7 @@ using System.Windows.Input;
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies the strokes, modes, selection and hosting behaviour of <see cref="InkCanvas"/>.</summary>
+[NotInParallel]
 public sealed class InkCanvasTests
 {
     /// <summary>A coordinate used for stroke points.</summary>
@@ -165,6 +166,7 @@ public sealed class InkCanvasTests
     [Test]
     public async Task CutAndPasteRoundTripStrokes()
     {
+        _ = InMemoryClipboardBackend.Install();
         var canvas = new InkCanvas();
         var stroke = CreateStroke();
         canvas.Strokes.Add(stroke);

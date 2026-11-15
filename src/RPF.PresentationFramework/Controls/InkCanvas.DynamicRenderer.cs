@@ -8,6 +8,22 @@ namespace System.Windows.Controls;
 /// <summary>Dynamic renderer member of <see cref="InkCanvas"/>.</summary>
 public partial class InkCanvas
 {
+    /// <summary>The renderer that draws ink while it is collected.</summary>
+    private DynamicRenderer? _dynamicRenderer;
+
     /// <summary>Gets or sets the renderer that draws ink while it is being collected. Stored only; mouse input is rendered by the canvas itself.</summary>
-    protected DynamicRenderer? DynamicRenderer { get; set; }
+    protected DynamicRenderer? DynamicRenderer
+    {
+        get
+        {
+            VerifyAccess();
+            return _dynamicRenderer;
+        }
+
+        set
+        {
+            VerifyAccess();
+            _dynamicRenderer = value;
+        }
+    }
 }

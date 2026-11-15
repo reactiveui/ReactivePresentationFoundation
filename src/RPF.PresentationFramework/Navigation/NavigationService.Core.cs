@@ -12,6 +12,13 @@ public sealed partial class NavigationService
     internal void NavigateToEntry(JournalEntry entry, NavigationMode mode) =>
         NavigateCore(entry.Source, entry.Content, null, mode, entry);
 
+    /// <summary>Gets the state to replay once the content of a journal entry is presented again.</summary>
+    /// <param name="mode">The navigation mode.</param>
+    /// <param name="target">The entry being navigated to.</param>
+    /// <returns>The state of a back or forward target, otherwise null.</returns>
+    private static CustomContentState? GetReplayState(NavigationMode mode, JournalEntry? target) =>
+        mode is NavigationMode.Back or NavigationMode.Forward ? target?.CustomContentState : null;
+
     /// <summary>Gets whether leaving content is recorded in the journal.</summary>
     /// <param name="content">The leaving content.</param>
     /// <returns>Whether an entry is recorded.</returns>
@@ -98,7 +105,7 @@ public sealed partial class NavigationService
         }
 
         CommitJournal(mode, target, args.ContentStateToSave);
-        Present(uri, content, extraData, mode);
+        Present(uri, content, extraData, mode, GetReplayState(mode, target));
         return true;
     }
 
@@ -112,8 +119,7 @@ public sealed partial class NavigationService
     private NavigatingCancelEventArgs RaiseNavigating(Uri? uri, object? content, object? extraData, NavigationMode mode, JournalEntry? target)
     {
         var element = _host.Element;
-        var state = mode == NavigationMode.Refresh ? null : (_content as IProvideCustomContentState)?.GetContentState();
-        var args = new NavigatingCancelEventArgs(uri, content, target?.CustomContentState, state, mode, extraData, element);
+        var args = new NavigatingCancelEventArgs(uri, content, target?.CustomContentState, null, mode, extraData, element);
         Navigating?.Invoke(element, args);
         Application.ForwardNavigating(element, args);
         return args;
@@ -147,7 +153,7 @@ public sealed partial class NavigationService
         }
 
         CommitJournal(mode, target, args.ContentStateToSave);
-        replay.Replay(this, mode);
+        RaiseCompletion(_currentSource, _content, null, mode, replay);
         return true;
     }
 
@@ -156,17 +162,30 @@ public sealed partial class NavigationService
     /// <param name="content">The content.</param>
     /// <param name="extraData">The application data.</param>
     /// <param name="mode">The navigation mode.</param>
-    private void Present(Uri? uri, object? content, object? extraData, NavigationMode mode)
+    /// <param name="replay">The state saved with the journal entry that is navigated to, replayed after the navigated event.</param>
+    private void Present(Uri? uri, object? content, object? extraData, NavigationMode mode, CustomContentState? replay)
     {
-        var element = _host.Element;
         _content = content;
         _currentSource = uri;
         _source = uri;
         _host.PresentContent(content);
         _host.OnSourceChanged(uri);
+        RaiseCompletion(uri, content, extraData, mode, replay);
+    }
+
+    /// <summary>Raises the navigated event, replays the saved state, starts a page function and raises the load completed event.</summary>
+    /// <param name="uri">The URI of the content.</param>
+    /// <param name="content">The content.</param>
+    /// <param name="extraData">The application data.</param>
+    /// <param name="mode">The navigation mode.</param>
+    /// <param name="replay">The state to replay after the navigated event, or null.</param>
+    private void RaiseCompletion(Uri? uri, object? content, object? extraData, NavigationMode mode, CustomContentState? replay)
+    {
+        var element = _host.Element;
         var completed = new NavigationEventArgs(uri, content, extraData, null, element, true);
         Navigated?.Invoke(element, completed);
         Application.ForwardNavigated(element, completed);
+        replay?.Replay(this, mode);
         if (mode == NavigationMode.New && content is PageFunctionBase pageFunction)
         {
             pageFunction.CallStart();
@@ -187,7 +206,7 @@ public sealed partial class NavigationService
             return;
         }
 
-        var leaving = _content is not null && IsJournaled(_content) ? CreateEntry(stateToSave) : null;
+        var leaving = _content is not null && IsJournaled(_content) ? CreateEntry(stateToSave ?? (_content as IProvideCustomContentState)?.GetContentState()) : null;
         if (mode == NavigationMode.Back)
         {
             RemoveTarget(journal.Back, target);

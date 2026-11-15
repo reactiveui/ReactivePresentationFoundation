@@ -20,6 +20,7 @@ public class InkCanvasGestureEventArgs : RoutedEventArgs
     /// <param name="strokes">The strokes that make up the gesture.</param>
     /// <param name="gestureRecognitionResults">The recognition results.</param>
     public InkCanvasGestureEventArgs(StrokeCollection strokes, IEnumerable<GestureRecognitionResult> gestureRecognitionResults)
+        : base(InkCanvas.GestureEvent)
     {
         ArgumentNullException.ThrowIfNull(strokes);
         ArgumentNullException.ThrowIfNull(gestureRecognitionResults);
@@ -44,13 +45,12 @@ public class InkCanvasGestureEventArgs : RoutedEventArgs
     /// <summary>Gets the strokes that make up the gesture.</summary>
     public StrokeCollection Strokes => _strokes;
 
-    /// <summary>Gets the strokes that make up the gesture.</summary>
-    /// <returns>The gesture strokes.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1024", Justification = "Preserves the canonical WPF method signature.")]
-    public StrokeCollection GetStrokes() => _strokes;
-
     /// <summary>Gets the possible gestures, ordered by confidence.</summary>
     /// <returns>The recognition results.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1024", Justification = "Preserves the canonical WPF method signature.")]
     public ReadOnlyCollection<GestureRecognitionResult> GetGestureRecognitionResults() => _results;
+
+    /// <inheritdoc/>
+    protected override void InvokeEventHandler(Delegate genericHandler, object genericTarget) =>
+        ((InkCanvasGestureEventHandler)genericHandler)(genericTarget, this);
 }

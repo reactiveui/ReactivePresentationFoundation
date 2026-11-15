@@ -22,6 +22,8 @@ public class InkCanvasSelectionChangingEventArgs : CancelEventArgs
     /// <param name="selectedElements">The elements proposed for selection.</param>
     internal InkCanvasSelectionChangingEventArgs(StrokeCollection selectedStrokes, IList<UIElement> selectedElements)
     {
+        ArgumentNullException.ThrowIfNull(selectedStrokes);
+        ArgumentNullException.ThrowIfNull(selectedElements);
         _strokes = selectedStrokes;
         _elements = new(selectedElements);
     }

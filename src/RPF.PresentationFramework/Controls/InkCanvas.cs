@@ -158,6 +158,9 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     /// <summary>The elements that are currently selected.</summary>
     private readonly List<UIElement> _selectedElements = [];
 
+    /// <summary>Copies to and pastes from the clipboard.</summary>
+    private readonly InkCanvasClipboard _clipboard = new();
+
     /// <summary>The recognizer used for gestures.</summary>
     private GestureRecognizer? _gestureRecognizer;
 
@@ -167,18 +170,26 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     /// <summary>The stylus point description new strokes are created with.</summary>
     private StylusPointDescription _defaultStylusPointDescription = new();
 
-    /// <summary>The formats tried when pasting.</summary>
-    private IEnumerable<InkCanvasClipboardFormat> _preferredPasteFormats =
-        [InkCanvasClipboardFormat.InkSerializedFormat, InkCanvasClipboardFormat.Text, InkCanvasClipboardFormat.Xaml];
-
     /// <summary>The active pointer interaction, if any.</summary>
     private InkCanvasPointerSession? _session;
 
     /// <summary>Whether the application supplies the cursor.</summary>
     private bool _useCustomCursor;
 
+    /// <summary>Whether selected content can be moved.</summary>
+    private bool _moveEnabled = true;
+
+    /// <summary>Whether selected content can be resized.</summary>
+    private bool _resizeEnabled = true;
+
     /// <summary>Initializes static members of the <see cref="InkCanvas"/> class.</summary>
-    static InkCanvas() => ActiveEditingModeProperty = ActiveEditingModePropertyKey.DependencyProperty;
+    static InkCanvas()
+    {
+        ActiveEditingModeProperty = ActiveEditingModePropertyKey.DependencyProperty;
+        OverrideInheritedMetadata();
+        RegisterCommands();
+        EventManager.RegisterClassHandler(typeof(InkCanvas), Mouse.QueryCursorEvent, new QueryCursorEventHandler(OnQueryCursorClassHandler), true);
+    }
 
     /// <summary>Initializes a new instance of the <see cref="InkCanvas"/> class.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2403", Justification = "The hosted canvas needs its owner as logical parent, as in WPF.")]
@@ -220,8 +231,18 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     /// <summary>Gets or sets the shape of the eraser.</summary>
     public StylusShape EraserShape
     {
-        get => _eraserShape;
-        set => _eraserShape = value ?? throw new ArgumentNullException(nameof(value));
+        get
+        {
+            VerifyAccess();
+            return _eraserShape;
+        }
+
+        set
+        {
+            VerifyAccess();
+            ArgumentNullException.ThrowIfNull(value);
+            _eraserShape = value;
+        }
     }
 
     /// <summary>Gets the mode that is currently in effect.</summary>
@@ -242,26 +263,84 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     }
 
     /// <summary>Gets or sets a value indicating whether the application supplies the cursor.</summary>
-    public bool UseCustomCursor { get => _useCustomCursor; set => _useCustomCursor = value; }
+    public bool UseCustomCursor
+    {
+        get
+        {
+            VerifyAccess();
+            return _useCustomCursor;
+        }
+
+        set
+        {
+            VerifyAccess();
+            _useCustomCursor = value;
+        }
+    }
 
     /// <summary>Gets or sets a value indicating whether selected content can be moved.</summary>
-    public bool MoveEnabled { get; set; } = true;
+    public bool MoveEnabled
+    {
+        get
+        {
+            VerifyAccess();
+            return _moveEnabled;
+        }
+
+        set
+        {
+            VerifyAccess();
+            _moveEnabled = value;
+        }
+    }
 
     /// <summary>Gets or sets a value indicating whether selected content can be resized.</summary>
-    public bool ResizeEnabled { get; set; } = true;
+    public bool ResizeEnabled
+    {
+        get
+        {
+            VerifyAccess();
+            return _resizeEnabled;
+        }
+
+        set
+        {
+            VerifyAccess();
+            _resizeEnabled = value;
+        }
+    }
 
     /// <summary>Gets or sets the stylus point description new strokes are created with.</summary>
     public StylusPointDescription DefaultStylusPointDescription
     {
-        get => _defaultStylusPointDescription;
-        set => _defaultStylusPointDescription = value ?? throw new ArgumentNullException(nameof(value));
+        get
+        {
+            VerifyAccess();
+            return _defaultStylusPointDescription;
+        }
+
+        set
+        {
+            VerifyAccess();
+            ArgumentNullException.ThrowIfNull(value);
+            _defaultStylusPointDescription = value;
+        }
     }
 
     /// <summary>Gets or sets the clipboard formats tried when pasting.</summary>
     public IEnumerable<InkCanvasClipboardFormat> PreferredPasteFormats
     {
-        get => _preferredPasteFormats;
-        set => _preferredPasteFormats = ValidatePasteFormats(value);
+        get
+        {
+            VerifyAccess();
+            return _clipboard.GetPreferredFormats();
+        }
+
+        set
+        {
+            VerifyAccess();
+            _clipboard.SetPreferredFormats(value);
+        }
     }
 
     /// <summary>Gets the logical children, which are the hosted elements.</summary>
@@ -272,7 +351,14 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     protected override int VisualChildrenCount => VisualChildCount;
 
     /// <summary>Gets the presenter that draws the strokes.</summary>
-    protected InkPresenter InkPresenter => _inkPresenter;
+    protected InkPresenter InkPresenter
+    {
+        get
+        {
+            VerifyAccess();
+            return _inkPresenter;
+        }
+    }
 
     /// <summary>Gets the value of the attached Top property.</summary>
     /// <param name="element">The element to read.</param>
@@ -400,6 +486,7 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     /// <returns>The hit test result, or <see langword="null"/> outside of the control.</returns>
     protected override HitTestResult? HitTestCore(PointHitTestParameters hitTestParameters)
     {
+        VerifyAccess();
         ArgumentNullException.ThrowIfNull(hitTestParameters);
         return new Rect(default, RenderSize).Contains(hitTestParameters.HitPoint)
             ? new PointHitTestResult(this, hitTestParameters.HitPoint)
@@ -432,7 +519,7 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     /// <param name="e">The change data.</param>
     private static void OnPositioningChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        if (d is not UIElement { VisualParent: UIElement parent })
+        if (d is not UIElement { VisualParent: InkCanvasInnerCanvas parent })
         {
             return;
         }
@@ -444,26 +531,6 @@ public partial class InkCanvas : FrameworkElement, IAddChild
         }
 
         parent.InvalidateArrange();
-    }
-
-    /// <summary>Validates and copies the preferred paste formats.</summary>
-    /// <param name="formats">The requested formats.</param>
-    /// <returns>A validated copy.</returns>
-    private static List<InkCanvasClipboardFormat> ValidatePasteFormats(IEnumerable<InkCanvasClipboardFormat> formats)
-    {
-        ArgumentNullException.ThrowIfNull(formats);
-        List<InkCanvasClipboardFormat> copy = [];
-        foreach (var format in formats)
-        {
-            if (!Enum.IsDefined(format))
-            {
-                throw new ArgumentException("The paste format is not defined.", nameof(formats));
-            }
-
-            copy.Add(format);
-        }
-
-        return copy;
     }
 
     /// <summary>Re-targets the presenter and raises the replaced event when the strokes are replaced.</summary>
@@ -485,7 +552,7 @@ public partial class InkCanvas : FrameworkElement, IAddChild
 
         newStrokes.StrokesChanged += canvas.OnStrokesCollectionChanged;
         canvas._inkPresenter.Strokes = newStrokes;
-        canvas.ClearSelectionSilently();
+        canvas.ClearSelectedStrokesSilently();
         if (oldStrokes is null)
         {
             return;

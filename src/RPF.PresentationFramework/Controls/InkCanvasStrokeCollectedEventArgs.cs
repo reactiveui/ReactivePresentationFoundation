@@ -12,6 +12,7 @@ public class InkCanvasStrokeCollectedEventArgs : RoutedEventArgs
     /// <summary>Initializes a new instance of the <see cref="InkCanvasStrokeCollectedEventArgs"/> class.</summary>
     /// <param name="stroke">The collected stroke.</param>
     public InkCanvasStrokeCollectedEventArgs(Stroke stroke)
+        : base(InkCanvas.StrokeCollectedEvent)
     {
         ArgumentNullException.ThrowIfNull(stroke);
         Stroke = stroke;
@@ -19,4 +20,8 @@ public class InkCanvasStrokeCollectedEventArgs : RoutedEventArgs
 
     /// <summary>Gets the stroke that was collected.</summary>
     public Stroke Stroke { get; }
+
+    /// <inheritdoc/>
+    protected override void InvokeEventHandler(Delegate genericHandler, object genericTarget) =>
+        ((InkCanvasStrokeCollectedEventHandler)genericHandler)(genericTarget, this);
 }

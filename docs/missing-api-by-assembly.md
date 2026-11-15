@@ -35,7 +35,7 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 13. Missing members (including on missing types): 116.
 
-The `IProvideCustomContentState` interface is available, but navigation journaling does not yet invoke it.
+Navigation journaling saves the state of `IProvideCustomContentState` content (or the one set in `Navigating`) in the journal entry and replays it after `Navigated` when the entry is navigated to; the state type is not checked for serializability and the state stays in the entry after the replay.
 
 The portable SDK now generates a synchronous STA process entry point while waiting for asynchronous shutdown. An executable entry-point test passes on Windows and Fedora 45; with a freshly built compiler and locally packaged framework, the Windows dashboard opened and cancelled a real Shell folder picker. This does not establish full dialog parity or verify the packaged framework against the current source.
 
@@ -702,7 +702,7 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 ### System.Windows.Baml2006
 
 ### System.Windows.Controls
-- `System.Windows.Controls.InkCanvas` (class) - 1 members
+- `System.Windows.Controls.InkCanvas` (class) - 1 members (partial: class defaults, selection validation, clipboard (ink, text and XAML paste, ink copy), edit commands and shortcuts, typed routed event arguments and gesture flow follow WPF 11.0.0. Mouse input only: no stylus or touch plug-ins, DynamicRenderer, editing coordinator or inverted tip; ink serialized format is not available so copied strokes can only be pasted by the same process; selected elements are not copied because there is no XamlWriter.Save(object); the visual tree is not the template tree of WPF; the gesture recognizer is unavailable on every platform)
 - `System.Windows.Controls.PrintDialog` (class) - 0 members (partial: the default print queue and print ticket, the printable area, `PrintVisual` and `PrintDocument` work as in WPF against the print system; `ShowDialog` shows a dialog that RPF builds from its own controls, the same on every platform, where WPF shows the print dialog of Windows: the user picks a printer, the pages and the copies, and Print, Apply and Cancel end it as in WPF, but the settings of a printer driver cannot be opened from it; printing needs the complete System.Printing assembly, and the printers of a CUPS server on Linux and macOS are reached, untested against a real server; the printers of Windows are reached through the Windows spooler, which compiles but has not been run on Windows)
 
 ### System.Windows.Controls.Primitives
@@ -725,7 +725,7 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 The ReachFramework `PrintTicket` prerequisite supports XML and its strongly typed settings; printer integration remains incomplete.
 
 ### System.Windows.Input
-- `System.Windows.Input.CommandConverter` (class) - 0 members (partial: standard command conversion, custom static members, routed-command metadata and KeyBinding XAML conversion are available. Direct TypeDescriptor discovery for the BCL ICommand interface and unregistered custom members with reflection fallback disabled remain incomplete; strict Native AOT XAML schema publication is unverified and currently reports linker errors)
+- `System.Windows.Input.CommandConverter` (class) - 0 members (partial: standard command conversion, custom static members, routed-command metadata and KeyBinding XAML conversion are available. TypeDescriptor discovery for the BCL ICommand interface works on CoreCLR through its TypeConverter attribute, and the framework commands and owners registered with XamlStaticMemberRegistry resolve with reflection fallback disabled. Custom owners that are not registered cannot be searched without reflection and throw while the fallback is disabled; discovery under Native AOT is untested, and strict Native AOT XAML schema publication is unverified and currently reports linker errors)
 
 ### System.Windows.Interop
 

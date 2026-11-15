@@ -10,8 +10,8 @@ namespace System.Windows.Controls;
 
 /// <summary>Selection and clipboard behaviour of the <see cref="InkCanvas"/>.</summary>
 /// <remarks>
-/// Only strokes are copied, into a process-wide buffer rather than the operating system clipboard; selected elements are removed by
-/// <see cref="CutSelection"/> but cannot be serialized, and text or XAML clipboard content is not pasted.
+/// Strokes are copied to the clipboard in ink serialized format; selected elements are not copied because RPF has no object graph serializer,
+/// so <see cref="CutSelection"/> leaves them alone. Ink, text and XAML are pasted in the order of <see cref="PreferredPasteFormats"/>.
 /// </remarks>
 public partial class InkCanvas
 {
@@ -19,6 +19,7 @@ public partial class InkCanvas
     /// <returns>The selection bounds, or <see cref="Rect.Empty"/> when nothing is selected.</returns>
     public Rect GetSelectionBounds()
     {
+        VerifyAccess();
         var bounds = _selectedStrokes.Count > 0 ? _selectedStrokes.GetBounds() : Rect.Empty;
         foreach (var element in _selectedElements)
         {
@@ -31,12 +32,20 @@ public partial class InkCanvas
     /// <summary>Gets the selected elements.</summary>
     /// <returns>A copy of the selected elements.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1024", Justification = "Preserves the exact public WPF method signature.")]
-    public ReadOnlyCollection<UIElement> GetSelectedElements() => new([.. _selectedElements]);
+    public ReadOnlyCollection<UIElement> GetSelectedElements()
+    {
+        VerifyAccess();
+        return new([.. _selectedElements]);
+    }
 
     /// <summary>Gets the selected strokes.</summary>
     /// <returns>A copy of the selected strokes.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1024", Justification = "Preserves the exact public WPF method signature.")]
-    public StrokeCollection GetSelectedStrokes() => new(_selectedStrokes);
+    public StrokeCollection GetSelectedStrokes()
+    {
+        VerifyAccess();
+        return new(_selectedStrokes);
+    }
 
     /// <summary>Selects strokes and switches to the select mode.</summary>
     /// <param name="selectedStrokes">The strokes to select.</param>
@@ -49,78 +58,77 @@ public partial class InkCanvas
     /// <summary>Selects strokes and elements and switches to the select mode.</summary>
     /// <param name="selectedStrokes">The strokes to select.</param>
     /// <param name="selectedElements">The elements to select.</param>
-    /// <exception cref="ArgumentException">A stroke is not in <see cref="Strokes"/> or an element is not a child.</exception>
     public void Select(StrokeCollection? selectedStrokes, IEnumerable<UIElement>? selectedElements)
     {
-        var strokes = selectedStrokes ?? [];
-        var elements = ValidateSelection(strokes, selectedElements);
-        if (EditingMode != InkCanvasEditingMode.Select)
+        VerifyAccess();
+        if (!EnsureSelectMode())
         {
-            EditingMode = InkCanvasEditingMode.Select;
+            return;
         }
 
-        ChangeSelection(new(strokes), elements);
+        ChangeSelection(ValidateSelectedStrokes(selectedStrokes), ValidateSelectedElements(selectedElements));
     }
 
     /// <summary>Hit tests the selection and its resize handles.</summary>
     /// <param name="point">The point to test.</param>
     /// <returns>The part of the selection hit.</returns>
-    public InkCanvasSelectionHitResult HitTestSelection(Point point) =>
-        InkCanvasSelectionGeometry.HitTest(GetSelectionBounds(), point);
+    public InkCanvasSelectionHitResult HitTestSelection(Point point)
+    {
+        VerifyAccess();
+        return InkCanvasSelectionGeometry.HitTest(GetSelectionBounds(), point);
+    }
 
-    /// <summary>Copies the selected strokes to the clipboard.</summary>
+    /// <summary>Copies the selected strokes to the clipboard in ink serialized format.</summary>
     public void CopySelection()
     {
-        if (_selectedStrokes.Count == 0)
-        {
-            return;
-        }
-
-        InkCanvasClipboard.Copy(_selectedStrokes);
+        VerifyAccess();
+        _ = CopyToClipboard();
     }
 
-    /// <summary>Copies the selected strokes to the clipboard and deletes the selection.</summary>
+    /// <summary>Copies the selection to the clipboard and deletes what was copied.</summary>
     public void CutSelection()
     {
-        if (_selectedStrokes.Count == 0 && _selectedElements.Count == 0)
+        VerifyAccess();
+        var copied = CopyToClipboard();
+        if (copied == InkCanvasClipboardDataFormats.None)
         {
             return;
         }
 
-        CopySelection();
-        DeleteSelection();
+        DeleteSelection(
+            (copied & (InkCanvasClipboardDataFormats.InkSerialized | InkCanvasClipboardDataFormats.Xaml)) != 0,
+            (copied & InkCanvasClipboardDataFormats.Xaml) != 0);
     }
 
-    /// <summary>Pastes the clipboard content at the default location and selects it.</summary>
+    /// <summary>Pastes the clipboard content at the default location, selecting it in select mode.</summary>
     public void Paste() => Paste(default);
 
-    /// <summary>Pastes the clipboard content with its top left corner at a point and selects it.</summary>
+    /// <summary>Pastes the clipboard content with its top left corner at a point, selecting it in select mode.</summary>
     /// <param name="point">The location of the pasted content.</param>
     /// <exception cref="ArgumentException">The point is not finite.</exception>
     public void Paste(Point point)
     {
+        VerifyAccess();
         if (!double.IsFinite(point.X) || !double.IsFinite(point.Y))
         {
             throw new ArgumentException("The point must be finite.", nameof(point));
         }
 
-        var pasted = InkCanvasClipboard.Read();
-        if (pasted is null || pasted.Count == 0)
+        if (_session is not null || InkCanvasClipboard.GetDataObject() is not { } data)
         {
             return;
         }
 
-        var bounds = pasted.GetBounds();
-        var translation = Matrix.Identity;
-        translation.Translate(point.X - bounds.X, point.Y - bounds.Y);
-        pasted.Transform(translation, applyToStylusTip: false);
-        Strokes.Add(pasted);
-        Select(pasted, null);
+        PasteFromDataObject(data, point);
     }
 
-    /// <summary>Determines whether strokes can be pasted.</summary>
-    /// <returns><see langword="true"/> when the clipboard contains strokes.</returns>
-    public bool CanPaste() => InkCanvasClipboard.CanPaste();
+    /// <summary>Determines whether the clipboard holds a preferred paste format.</summary>
+    /// <returns><see langword="true"/> when content can be pasted.</returns>
+    public bool CanPaste()
+    {
+        VerifyAccess();
+        return _session is null && InkCanvasClipboard.GetDataObject() is { } data && _clipboard.CheckDataFormats(data);
+    }
 
     /// <summary>Moves the selection.</summary>
     /// <param name="delta">The offset to move by.</param>
@@ -177,35 +185,71 @@ public partial class InkCanvas
         ApplySelection([], []);
     }
 
-    /// <summary>Validates a requested selection.</summary>
-    /// <param name="strokes">The strokes to select.</param>
-    /// <param name="elements">The elements to select.</param>
-    /// <returns>The distinct elements to select.</returns>
-    private List<UIElement> ValidateSelection(StrokeCollection strokes, IEnumerable<UIElement>? elements)
+    /// <summary>Clears the selected strokes, keeping the selected elements, without raising events.</summary>
+    private void ClearSelectedStrokesSilently()
     {
+        if (_selectedStrokes.Count == 0)
+        {
+            return;
+        }
+
+        ApplySelection([], [.. _selectedElements]);
+    }
+
+    /// <summary>Switches to the select mode when needed and reports whether it is active.</summary>
+    /// <returns>True when the select mode is active.</returns>
+    private bool EnsureSelectMode()
+    {
+        if (ActiveEditingMode != InkCanvasEditingMode.Select)
+        {
+            EditingMode = InkCanvasEditingMode.Select;
+        }
+
+        return ActiveEditingMode == InkCanvasEditingMode.Select;
+    }
+
+    /// <summary>Keeps the requested strokes that are part of <see cref="Strokes"/>.</summary>
+    /// <param name="strokes">The requested strokes, or null.</param>
+    /// <returns>The valid strokes.</returns>
+    private StrokeCollection ValidateSelectedStrokes(StrokeCollection? strokes)
+    {
+        StrokeCollection valid = [];
+        if (strokes is null)
+        {
+            return valid;
+        }
+
         foreach (var stroke in strokes)
         {
-            if (!Strokes.Contains(stroke))
+            if (Strokes.Contains(stroke))
             {
-                throw new ArgumentException("A selected stroke is not in the Strokes collection.", nameof(strokes));
+                valid.Add(stroke);
             }
         }
 
-        List<UIElement> result = [];
-        foreach (var element in elements ?? [])
+        return valid;
+    }
+
+    /// <summary>Keeps the distinct requested elements that are descendants of the canvas.</summary>
+    /// <param name="elements">The requested elements, or null.</param>
+    /// <returns>The valid elements.</returns>
+    private List<UIElement> ValidateSelectedElements(IEnumerable<UIElement>? elements)
+    {
+        List<UIElement> valid = [];
+        if (elements is null)
         {
-            if (element is null || !_innerCanvas.InternalChildren.Contains(element))
-            {
-                throw new ArgumentException("A selected element is not a child of the InkCanvas.", nameof(elements));
-            }
+            return valid;
+        }
 
-            if (!result.Contains(element))
+        foreach (var element in elements)
+        {
+            if (element is not null && !valid.Contains(element) && !ReferenceEquals(element, this) && IsAncestorOf(element))
             {
-                result.Add(element);
+                valid.Add(element);
             }
         }
 
-        return result;
+        return valid;
     }
 
     /// <summary>Changes the selection, letting listeners cancel or alter it.</summary>
@@ -225,7 +269,14 @@ public partial class InkCanvas
             return;
         }
 
-        ApplySelection(args.GetSelectedStrokes(), [.. args.GetSelectedElements()]);
+        var validStrokes = ValidateSelectedStrokes(args.GetSelectedStrokes());
+        var validElements = ValidateSelectedElements(args.GetSelectedElements());
+        if (IsCurrentSelection(validStrokes, validElements))
+        {
+            return;
+        }
+
+        ApplySelection(validStrokes, validElements);
         OnSelectionChanged(EventArgs.Empty);
     }
 
@@ -272,18 +323,101 @@ public partial class InkCanvas
     }
 
     /// <summary>Deletes the selected strokes and elements.</summary>
-    private void DeleteSelection()
+    private void DeleteSelection() => DeleteSelection(true, true);
+
+    /// <summary>Deletes the selected strokes, the selected elements, or both.</summary>
+    /// <param name="removeStrokes">Whether the selected strokes are removed.</param>
+    /// <param name="removeElements">Whether the selected elements are removed.</param>
+    private void DeleteSelection(bool removeStrokes, bool removeElements)
     {
         var strokes = new StrokeCollection(_selectedStrokes);
         var elements = _selectedElements.ToArray();
-        ApplySelection([], []);
-        Strokes.Remove(strokes);
-        foreach (var element in elements)
+        var changed = (removeStrokes && strokes.Count > 0) || (removeElements && elements.Length > 0);
+        ApplySelection(removeStrokes ? [] : strokes, removeElements ? [] : [.. elements]);
+        if (removeStrokes)
+        {
+            Strokes.Remove(strokes);
+        }
+
+        foreach (var element in removeElements ? elements : [])
         {
             Children.Remove(element);
         }
 
+        if (!changed)
+        {
+            return;
+        }
+
         OnSelectionChanged(EventArgs.Empty);
+    }
+
+    /// <summary>Copies the selected strokes, in the order of the strokes and moved to the origin, to the clipboard.</summary>
+    /// <returns>The formats that were copied.</returns>
+    private InkCanvasClipboardDataFormats CopyToClipboard()
+    {
+        if (_session is not null || (_selectedStrokes.Count == 0 && _selectedElements.Count == 0))
+        {
+            return InkCanvasClipboardDataFormats.None;
+        }
+
+        var bounds = GetSelectionBounds();
+        StrokeCollection ordered = [];
+        foreach (var stroke in Strokes)
+        {
+            if (_selectedStrokes.Contains(stroke))
+            {
+                ordered.Add(stroke);
+            }
+        }
+
+        var copy = ordered.Clone();
+        var transform = Matrix.Identity;
+        transform.OffsetX = -bounds.Left;
+        transform.OffsetY = -bounds.Top;
+        copy.Transform(transform, applyToStylusTip: false);
+        DataObject data = new();
+        var formats = InkCanvasClipboard.CopyStrokes(data, copy);
+        if (formats != InkCanvasClipboardDataFormats.None)
+        {
+            InkCanvasClipboard.SetDataObject(data);
+        }
+
+        return formats;
+    }
+
+    /// <summary>Adds the pasted content with the top left corner of its bounds at a point, selecting it only in select mode.</summary>
+    /// <param name="data">The clipboard content.</param>
+    /// <param name="point">The location of the pasted content.</param>
+    private void PasteFromDataObject(IDataObject data, Point point)
+    {
+        ClearSelectionSilently();
+        if (!_clipboard.PasteData(data, out var strokes, out var elements) || (strokes.Count == 0 && elements.Count == 0))
+        {
+            return;
+        }
+
+        foreach (var element in elements)
+        {
+            _ = Children.Add(element);
+        }
+
+        Strokes.Add(strokes);
+        var selecting = EditingMode == InkCanvasEditingMode.Select;
+        ApplySelection(new(strokes), elements);
+        var bounds = GetSelectionBounds();
+        if (!bounds.IsEmpty)
+        {
+            ApplySelectionBounds(bounds, Rect.Offset(bounds, point.X - bounds.Left, point.Y - bounds.Top), resizeElements: false);
+        }
+
+        if (selecting)
+        {
+            OnSelectionChanged(EventArgs.Empty);
+            return;
+        }
+
+        ClearSelectionSilently();
     }
 
     /// <summary>Maps the selected content from one bounds rectangle to another.</summary>
