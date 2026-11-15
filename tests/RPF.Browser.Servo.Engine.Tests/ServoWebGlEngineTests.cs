@@ -22,8 +22,8 @@ public sealed class ServoWebGlEngineTests
         (()=>{
           const canvas=document.createElement('canvas');canvas.width=2;canvas.height=2;
           document.body.appendChild(canvas);
-          const gl=canvas.getContext('webgl',{alpha:false,antialias:false});
-          if(!gl)return 'no-webgl-context';
+          const gl=canvas.getContext('CONTEXT_TYPE',{alpha:false,antialias:false});
+          if(!gl)return 'no-CONTEXT_TYPE-context';
           gl.viewport(0,0,2,2);gl.clearColor(1,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
           const pixel=new Uint8Array(4);
           gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
@@ -38,18 +38,22 @@ public sealed class ServoWebGlEngineTests
     private static readonly TimeSpan ScriptTimeout = TimeSpan.FromSeconds(5);
 
     /// <summary>Requires a working real context, an error-free clear, and opaque red RGBA readback.</summary>
+    /// <param name="contextType">The canvas context to request.</param>
     /// <returns>The asynchronous primitive result assertions.</returns>
     [Test]
-    public async Task WebGlClearReadsBackOpaqueRedPixel()
+    [Arguments("webgl")]
+    [Arguments("webgl2")]
+    public async Task WebGlClearReadsBackOpaqueRedPixel(string contextType)
     {
-        var value = await ServoEngineThread.InvokeAsync(ReadRealWebGlPixel);
+        var value = await ServoEngineThread.InvokeAsync(() => ReadRealWebGlPixel(contextType));
         await Assert.That(value.Kind).IsEqualTo(ServoScriptValueKind.Text);
         await Assert.That(value.Text).IsEqualTo("0:255,0,0,255");
     }
 
     /// <summary>Loads a local page and evaluates real WebGL on the engine owner thread.</summary>
+    /// <param name="contextType">The canvas context to request.</param>
     /// <returns>The engine's primitive readback result.</returns>
-    private static ServoScriptValue ReadRealWebGlPixel()
+    private static ServoScriptValue ReadRealWebGlPixel(string contextType)
     {
         var enginePath = Environment.GetEnvironmentVariable("RPF_SERVO_ENGINE_PATH");
         if (string.IsNullOrWhiteSpace(enginePath) || !Path.IsPathFullyQualified(enginePath))
@@ -75,7 +79,7 @@ public sealed class ServoWebGlEngineTests
                 Thread.Sleep(PumpIntervalMilliseconds);
             }
 
-            return session.EvaluateJavaScript(ReadWebGlPixels, ScriptTimeout);
+            return session.EvaluateJavaScript(ReadWebGlPixels.Replace("CONTEXT_TYPE", contextType, StringComparison.Ordinal), ScriptTimeout);
         }
         finally
         {

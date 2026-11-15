@@ -740,13 +740,14 @@ internal static unsafe partial class Adapter
             }
 
             _ = State;
-            var builder = ((delegate* unmanaged[Cdecl]<nint>)api.BuilderCreate)();
-            if (builder == 0)
+            using var builder = new NativeOwnedResource(((delegate* unmanaged[Cdecl]<nint>)api.BuilderCreate)(), api.BuilderFree);
+            if (builder.Pointer == 0)
             {
                 throw Fail(EngineFailure, "Servo builder creation failed");
             }
 
-            var servo = ((delegate* unmanaged[Cdecl]<nint, nint>)api.BuilderBuild)(builder);
+            EnableWebGl2(api, builder.Pointer);
+            var servo = ((delegate* unmanaged[Cdecl]<nint, nint>)api.BuilderBuild)(builder.Take());
             if (servo == 0)
             {
                 throw Fail(EngineFailure, "Servo creation failed");
@@ -769,6 +770,25 @@ internal static unsafe partial class Adapter
                 throw;
             }
         }
+    }
+
+    /// <summary>Enables WebGL 2 before building a runtime.</summary>
+    /// <param name="api">The validated engine function table.</param>
+    /// <param name="builder">The native builder to configure.</param>
+    private static void EnableWebGl2(Api api, nint builder)
+    {
+        using var preferences = new NativeOwnedResource(((delegate* unmanaged[Cdecl]<nint>)api.PreferencesCreate)(), api.PreferencesFree);
+        if (preferences.Pointer == 0)
+        {
+            throw Fail(EngineFailure, "Servo preferences creation failed");
+        }
+
+        fixed (byte* name = "dom_webgl2_enabled"u8)
+        {
+            ((delegate* unmanaged[Cdecl]<nint, byte*, byte, void>)api.PreferencesSetBool)(preferences.Pointer, name, 1);
+        }
+
+        ((delegate* unmanaged[Cdecl]<nint, nint, void>)api.BuilderSetPreferences)(builder, preferences.Take());
     }
 
     /// <summary>Observes native closure and releases pending notifications and script leases.</summary>

@@ -2,6 +2,8 @@
 
 Portable WebBrowser provider for an externally deployed Servo engine. The repository contains a managed C# bridge; the compatible Servo engine and its dependencies are built and deployed separately. RPF.Sdk selects this provider for portable WPF executable projects by default. Set `RPFEnableWebBrowser` to `false` to omit the reference and automatic registration.
 
+The bridge enables Servo's WebGL 2 preference when creating the runtime. It requires the upstream preferences C API and reports a missing export if the supplied engine does not provide it. WebGL and audio also depend on the deployed engine and platform drivers.
+
 Factory registration does not load native libraries. Creating a WebBrowser backend resolves the engine from `RPF_SERVO_ENGINE_PATH` (an absolute file path), then `runtimes/<current-rid>/native/<engine-library>` under the application directory, then beside the application. The engine filename is `libservo_capi.so` on Linux, `servo_capi.dll` on Windows, or `libservo_capi.dylib` on macOS. Missing engines produce a deployment diagnostic.
 
 No engine or adapter binaries are included in the packages. Deploy the ABI-compatible external engine, its native dependencies, resources, licenses, and notices separately. The RPF MIT license covers the managed provider; it does not relicense Servo or its dependencies.

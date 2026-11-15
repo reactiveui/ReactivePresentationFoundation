@@ -51,8 +51,12 @@ internal static partial class Adapter
             Reload = Optional(library, "rpf_servo_engine_reload");
             CurrentUrl = Optional(library, "rpf_servo_engine_current_url");
             BuilderCreate = Required(library, "servo_builder_create");
+            BuilderSetPreferences = Required(library, "servo_builder_set_preferences");
             BuilderBuild = Required(library, "servo_builder_build");
             BuilderFree = Required(library, "servo_builder_free");
+            PreferencesCreate = Required(library, "servo_preferences_create");
+            PreferencesFree = Required(library, "servo_preferences_free");
+            PreferencesSetBool = Required(library, "servo_preferences_set_bool");
             ServoFree = Required(library, "servo_free");
             Spin = Required(library, "servo_spin_event_loop");
             ContextCreate = Required(library, "servo_rendering_context_create_software");
@@ -167,11 +171,23 @@ internal static partial class Adapter
         /// <summary>Gets the pinned servo_builder_create function address.</summary>
         internal nint BuilderCreate { get; }
 
+        /// <summary>Gets the pinned servo_builder_set_preferences function address.</summary>
+        internal nint BuilderSetPreferences { get; }
+
         /// <summary>Gets the pinned servo_builder_build function address.</summary>
         internal nint BuilderBuild { get; }
 
         /// <summary>Gets the pinned servo_builder_free function address.</summary>
         internal nint BuilderFree { get; }
+
+        /// <summary>Gets the pinned servo_preferences_create function address.</summary>
+        internal nint PreferencesCreate { get; }
+
+        /// <summary>Gets the pinned servo_preferences_free function address.</summary>
+        internal nint PreferencesFree { get; }
+
+        /// <summary>Gets the pinned servo_preferences_set_bool function address.</summary>
+        internal nint PreferencesSetBool { get; }
 
         /// <summary>Gets the pinned servo_free function address.</summary>
         internal nint ServoFree { get; }
