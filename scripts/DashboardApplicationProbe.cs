@@ -609,8 +609,30 @@ internal static class DashboardApplicationProbe
         var resetRemoved = !hierarchy.LineItem.Items.Contains(hierarchy.PressureSensorItem) && hierarchy.LineItem.Items.Count == 2 && !hierarchy.SiteItem.IsExpanded;
         values.Add($"asset-hierarchy-pressure={added && duplicatePrevented && removed && readded && resetRemoved}");
         values.Add($"asset-hierarchy-pressure-detail=added:{added} duplicate-prevented:{duplicatePrevented} removed:{removed} readded:{readded} reset:{resetRemoved}");
+        values.Add($"asset-hierarchy-summary={ExerciseHierarchySummary(hierarchy, add, reset)}");
         hierarchy.Close();
         values.Add($"asset-hierarchy-close={!window.LiveViews.Contains(hierarchy)}");
+    }
+
+    private static bool ExerciseHierarchySummary(AssetHierarchyWindow hierarchy, System.Windows.Controls.Primitives.ButtonBase add, System.Windows.Controls.Primitives.ButtonBase reset)
+    {
+        bool DetailContains(string expected) => hierarchy.SelectedAssetDetail.Contains(expected, StringComparison.Ordinal);
+        hierarchy.SiteItem.IsSelected = true;
+        var initial = DetailContains("2 monitored sensors");
+        add.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, add));
+        hierarchy.SiteItem.IsSelected = true;
+        var added = DetailContains("3 monitored sensors");
+        hierarchy.LineItem.Items.Remove(hierarchy.PressureSensorItem);
+        var removed = DetailContains("2 monitored sensors");
+        hierarchy.LineItem.Items.Remove(hierarchy.TemperatureSensorItem);
+        var singular = DetailContains("1 monitored sensor.");
+        hierarchy.LineItem.Items.Clear();
+        var empty = DetailContains("0 monitored sensors.");
+        reset.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, reset));
+        hierarchy.SiteItem.IsSelected = true;
+        var restored = DetailContains("2 monitored sensors");
+        Mark($"hierarchy summary: initial={initial} added={added} removed={removed} singular={singular} empty={empty} reset={restored}");
+        return initial && added && removed && singular && empty && restored;
     }
 
     private static async Task RunKeyboardNavigationAsync(MainWindow window, List<string> values)

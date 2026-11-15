@@ -294,6 +294,7 @@ public sealed partial class DashboardApplicationTests
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop", "sizing"],
             "relative-bindings" => [.. standard, "limitation"],
+            "asset-hierarchy" => [.. standard, "summary"],
             "viewport-picking" => [standard[0], "layout", "projection", "resize", "empty", standard[3], "closed-rejected"],
             "dashboard-scroll" or "dashboard-close-resize" => ["resized", "viewport", "horizontal", "vertical", "reachable"],
             _ => standard,

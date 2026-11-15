@@ -1,3 +1,5 @@
+using System.Collections.Specialized;
+
 namespace OperationsDashboard.App;
 
 /// <summary>Shows an interactive site, production line and sensor hierarchy.</summary>
@@ -18,6 +20,7 @@ public sealed class AssetHierarchyWindow : Window
         panel.Children.Add(new TextBlock { Text = "Asset hierarchy", FontSize = 24, Foreground = Brushes.Black });
         panel.Children.Add(new TextBlock { Text = "Expand Site → Line → Sensors. Select an asset to inspect its details, add a pressure sensor, or remove a selected sensor.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 8) });
         AssetTree.SelectedItemChanged += SelectionChanged;
+        ((INotifyCollectionChanged)LineItem.Items).CollectionChanged += SensorCollectionChanged;
         panel.Children.Add(new ScrollViewer { Content = AssetTree, Height = 230, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         panel.Children.Add(_detail);
         var actions = new WrapPanel();
@@ -35,7 +38,7 @@ public sealed class AssetHierarchyWindow : Window
     public TreeView AssetTree { get; } = new() { Name = "AssetHierarchyTree", Background = Brushes.White, Foreground = Brushes.Black };
 
     /// <summary>Gets the site container.</summary>
-    public TreeViewItem SiteItem { get; } = CreateItem("AssetSite", "Site · North works", "Site: North works. One production line; two monitored sensors.");
+    public TreeViewItem SiteItem { get; } = CreateItem("AssetSite", "Site · North works", "Site: North works.");
 
     /// <summary>Gets the production line container.</summary>
     public TreeViewItem LineItem { get; } = CreateItem("AssetLine", "Line · Packaging 01", "Line: Packaging 01. State: running. Sensor readings are demonstration values.");
@@ -119,6 +122,13 @@ public sealed class AssetHierarchyWindow : Window
     private void RefreshDetail() => _detail.Text = (AssetTree.SelectedItem as TreeViewItem)?.Tag as string ?? "No asset selected.";
 
     private void SelectionChanged(object sender, RoutedPropertyChangedEventArgs<object> e) => RefreshDetail();
+
+    private void SensorCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        var count = LineItem.Items.Count;
+        SiteItem.Tag = $"Site: North works. One production line; {count} monitored sensor{(count == 1 ? "" : "s")}.";
+        if (ReferenceEquals(AssetTree.SelectedItem, SiteItem)) RefreshDetail();
+    }
 
     private void RunScenarioClicked(object sender, RoutedEventArgs e) => RunScenario();
 
