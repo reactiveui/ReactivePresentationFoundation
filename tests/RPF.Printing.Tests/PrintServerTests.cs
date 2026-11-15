@@ -143,6 +143,7 @@ public sealed class PrintServerTests
     /// <summary>Verifies a server created with a filter reads the named settings at once and the others when asked.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
+    [NotInParallel(nameof(LocalPrintServerTests))]
     public async Task FilterReadsTheNamedSettingsAtOnce()
     {
         using var filtered = new PrintServer(null, BeepOnly);
@@ -165,6 +166,7 @@ public sealed class PrintServerTests
     /// <summary>Verifies a print server that cannot be reached fails with the name of the server.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
+    [NotInParallel(nameof(LocalPrintServerTests))]
     public async Task UnreachableServerFails()
     {
         const string missing = @"\\no-such-print-server";
