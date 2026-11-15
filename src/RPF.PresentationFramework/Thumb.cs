@@ -13,13 +13,25 @@ public class Thumb : Control
     public static readonly DependencyProperty IsDraggingProperty;
 
     /// <summary>Identifies the beginning of a drag.</summary>
-    public static readonly RoutedEvent DragStartedEvent = new(nameof(DragStarted));
+    public static readonly RoutedEvent DragStartedEvent = EventManager.RegisterRoutedEvent(
+        nameof(DragStarted),
+        RoutingStrategy.Bubble,
+        typeof(DragStartedEventHandler),
+        typeof(Thumb));
 
     /// <summary>Identifies an incremental drag movement.</summary>
-    public static readonly RoutedEvent DragDeltaEvent = new(nameof(DragDelta));
+    public static readonly RoutedEvent DragDeltaEvent = EventManager.RegisterRoutedEvent(
+        nameof(DragDelta),
+        RoutingStrategy.Bubble,
+        typeof(DragDeltaEventHandler),
+        typeof(Thumb));
 
     /// <summary>Identifies completion or cancellation of a drag.</summary>
-    public static readonly RoutedEvent DragCompletedEvent = new(nameof(DragCompleted));
+    public static readonly RoutedEvent DragCompletedEvent = EventManager.RegisterRoutedEvent(
+        nameof(DragCompleted),
+        RoutingStrategy.Bubble,
+        typeof(DragCompletedEventHandler),
+        typeof(Thumb));
 
     /// <summary>Authorizes updates to the dragging state.</summary>
     private static readonly DependencyPropertyKey IsDraggingPropertyKey = DependencyProperty.RegisterReadOnly(

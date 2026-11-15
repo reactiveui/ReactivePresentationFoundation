@@ -62,7 +62,11 @@ public sealed partial class PasswordBox : Control
     public static readonly DependencyProperty IsSelectionActiveProperty;
 
     /// <summary>Identifies a change to the secret characters.</summary>
-    public static readonly RoutedEvent PasswordChangedEvent = new(nameof(PasswordChanged));
+    public static readonly RoutedEvent PasswordChangedEvent = EventManager.RegisterRoutedEvent(
+        nameof(PasswordChanged),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(PasswordBox));
 
     /// <summary>The default content inset.</summary>
     private const double TextInset = 4;

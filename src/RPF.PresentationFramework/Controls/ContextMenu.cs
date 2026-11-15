@@ -38,10 +38,18 @@ public class ContextMenu : MenuBase
     public static readonly DependencyProperty StaysOpenProperty = Popup.StaysOpenProperty.AddOwner(typeof(ContextMenu), new FrameworkPropertyMetadata(false));
 
     /// <summary>Identifies the event raised after the menu opens.</summary>
-    public static readonly RoutedEvent OpenedEvent = new(nameof(Opened), RoutingStrategy.Direct);
+    public static readonly RoutedEvent OpenedEvent = EventManager.RegisterRoutedEvent(
+        nameof(Opened),
+        RoutingStrategy.Direct,
+        typeof(RoutedEventHandler),
+        typeof(ContextMenu));
 
     /// <summary>Identifies the event raised after the menu closes.</summary>
-    public static readonly RoutedEvent ClosedEvent = new(nameof(Closed), RoutingStrategy.Direct);
+    public static readonly RoutedEvent ClosedEvent = EventManager.RegisterRoutedEvent(
+        nameof(Closed),
+        RoutingStrategy.Direct,
+        typeof(RoutedEventHandler),
+        typeof(ContextMenu));
 
     /// <summary>Stores the composed transient presenter.</summary>
     private readonly Popup _popup = new();

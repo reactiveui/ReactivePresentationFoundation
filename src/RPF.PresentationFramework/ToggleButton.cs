@@ -17,13 +17,25 @@ public partial class ToggleButton : ButtonBase
     public static readonly DependencyProperty IsThreeStateProperty = DependencyProperty.Register(nameof(IsThreeState), typeof(bool), typeof(ToggleButton), new(false));
 
     /// <summary>Identifies the checked event.</summary>
-    public static readonly RoutedEvent CheckedEvent = new(nameof(Checked));
+    public static readonly RoutedEvent CheckedEvent = EventManager.RegisterRoutedEvent(
+        nameof(Checked),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(ToggleButton));
 
     /// <summary>Identifies the unchecked event.</summary>
-    public static readonly RoutedEvent UncheckedEvent = new(nameof(Unchecked));
+    public static readonly RoutedEvent UncheckedEvent = EventManager.RegisterRoutedEvent(
+        nameof(Unchecked),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(ToggleButton));
 
     /// <summary>Identifies the indeterminate event.</summary>
-    public static readonly RoutedEvent IndeterminateEvent = new(nameof(Indeterminate));
+    public static readonly RoutedEvent IndeterminateEvent = EventManager.RegisterRoutedEvent(
+        nameof(Indeterminate),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(ToggleButton));
 
     /// <summary>Initializes a new instance of the <see cref="ToggleButton"/> class.</summary>
     public ToggleButton() => Click += OnClick;

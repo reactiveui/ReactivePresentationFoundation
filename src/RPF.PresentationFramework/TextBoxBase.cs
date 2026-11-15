@@ -30,10 +30,18 @@ public abstract partial class TextBoxBase : Control
         IsValidScrollVisibility);
 
     /// <summary>Identifies changes to editable text.</summary>
-    public static readonly RoutedEvent TextChangedEvent = new(nameof(TextChanged));
+    public static readonly RoutedEvent TextChangedEvent = EventManager.RegisterRoutedEvent(
+        nameof(TextChanged),
+        RoutingStrategy.Bubble,
+        typeof(TextChangedEventHandler),
+        typeof(TextBoxBase));
 
     /// <summary>Identifies changes to selection boundaries or formatting.</summary>
-    public static readonly RoutedEvent SelectionChangedEvent = new(nameof(SelectionChanged));
+    public static readonly RoutedEvent SelectionChangedEvent = EventManager.RegisterRoutedEvent(
+        nameof(SelectionChanged),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(TextBoxBase));
 
     /// <summary>Gets or sets horizontal scrolling behavior.</summary>
     public ScrollBarVisibility HorizontalScrollBarVisibility

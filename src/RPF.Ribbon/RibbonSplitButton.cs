@@ -48,9 +48,8 @@ public partial class RibbonSplitButton : RibbonMenuButton, ICommandSource
     public static readonly DependencyProperty DropDownToolTipFooterImageSourceProperty =
         DependencyProperty.Register(nameof(DropDownToolTipFooterImageSource), typeof(ImageSource), typeof(RibbonSplitButton), new FrameworkPropertyMetadata(OnDropDownToolTipPropertyChanged));
 
-    /// <summary>Identifies the <see cref="Click"/> routed event.</summary>
-    /// <remarks>WPF shares the identifier of the click event of the menu item, which RPF cannot give another owner: it does not register that event. The event has an identifier of its own.</remarks>
-    public static readonly RoutedEvent ClickEvent = EventManager.RegisterRoutedEvent(nameof(Click), RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(RibbonSplitButton));
+    /// <summary>Identifies the <see cref="Click"/> routed event, which is the click event of the menu item, as in WPF.</summary>
+    public static readonly RoutedEvent ClickEvent = MenuItem.ClickEvent.AddOwner(typeof(RibbonSplitButton));
 
     /// <summary>Identifies the <see cref="LabelPosition"/> dependency property.</summary>
     public static readonly DependencyProperty LabelPositionProperty =

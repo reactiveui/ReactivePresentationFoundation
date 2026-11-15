@@ -68,22 +68,46 @@ public class MediaElement : FrameworkElement, IUriContext
         static value => value is StretchDirection direction && Enum.IsDefined(direction));
 
     /// <summary>Identifies the bubbling BufferingStarted event.</summary>
-    public static readonly RoutedEvent BufferingStartedEvent = new(nameof(BufferingStarted), RoutingStrategy.Bubble);
+    public static readonly RoutedEvent BufferingStartedEvent = EventManager.RegisterRoutedEvent(
+        nameof(BufferingStarted),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(MediaElement));
 
     /// <summary>Identifies the bubbling BufferingEnded event.</summary>
-    public static readonly RoutedEvent BufferingEndedEvent = new(nameof(BufferingEnded), RoutingStrategy.Bubble);
+    public static readonly RoutedEvent BufferingEndedEvent = EventManager.RegisterRoutedEvent(
+        nameof(BufferingEnded),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(MediaElement));
 
     /// <summary>Identifies the bubbling MediaOpened event.</summary>
-    public static readonly RoutedEvent MediaOpenedEvent = new(nameof(MediaOpened), RoutingStrategy.Bubble);
+    public static readonly RoutedEvent MediaOpenedEvent = EventManager.RegisterRoutedEvent(
+        nameof(MediaOpened),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(MediaElement));
 
     /// <summary>Identifies the bubbling MediaEnded event.</summary>
-    public static readonly RoutedEvent MediaEndedEvent = new(nameof(MediaEnded), RoutingStrategy.Bubble);
+    public static readonly RoutedEvent MediaEndedEvent = EventManager.RegisterRoutedEvent(
+        nameof(MediaEnded),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(MediaElement));
 
     /// <summary>Identifies the bubbling MediaFailed event.</summary>
-    public static readonly RoutedEvent MediaFailedEvent = new(nameof(MediaFailed), RoutingStrategy.Bubble);
+    public static readonly RoutedEvent MediaFailedEvent = EventManager.RegisterRoutedEvent(
+        nameof(MediaFailed),
+        RoutingStrategy.Bubble,
+        typeof(EventHandler<ExceptionRoutedEventArgs>),
+        typeof(MediaElement));
 
     /// <summary>Identifies the bubbling ScriptCommand event.</summary>
-    public static readonly RoutedEvent ScriptCommandEvent = new(nameof(ScriptCommand), RoutingStrategy.Bubble);
+    public static readonly RoutedEvent ScriptCommandEvent = EventManager.RegisterRoutedEvent(
+        nameof(ScriptCommand),
+        RoutingStrategy.Bubble,
+        typeof(EventHandler<MediaScriptCommandRoutedEventArgs>),
+        typeof(MediaElement));
 
     /// <summary>The number of equal margins around a centered video rectangle.</summary>
     private const int CenteringDivisor = 2;

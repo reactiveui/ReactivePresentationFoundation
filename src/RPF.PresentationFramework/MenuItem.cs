@@ -12,19 +12,39 @@ namespace System.Windows.Controls;
 public partial class MenuItem : HeaderedItemsControl
 {
     /// <summary>Identifies leaf activation.</summary>
-    public static readonly RoutedEvent ClickEvent = new(nameof(Click));
+    public static readonly RoutedEvent ClickEvent = EventManager.RegisterRoutedEvent(
+        nameof(Click),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(MenuItem));
 
     /// <summary>Identifies checking.</summary>
-    public static readonly RoutedEvent CheckedEvent = new(nameof(Checked));
+    public static readonly RoutedEvent CheckedEvent = EventManager.RegisterRoutedEvent(
+        nameof(Checked),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(MenuItem));
 
     /// <summary>Identifies unchecking.</summary>
-    public static readonly RoutedEvent UncheckedEvent = new(nameof(Unchecked));
+    public static readonly RoutedEvent UncheckedEvent = EventManager.RegisterRoutedEvent(
+        nameof(Unchecked),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(MenuItem));
 
     /// <summary>Identifies submenu presentation.</summary>
-    public static readonly RoutedEvent SubmenuOpenedEvent = new(nameof(SubmenuOpened));
+    public static readonly RoutedEvent SubmenuOpenedEvent = EventManager.RegisterRoutedEvent(
+        nameof(SubmenuOpened),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(MenuItem));
 
     /// <summary>Identifies submenu dismissal.</summary>
-    public static readonly RoutedEvent SubmenuClosedEvent = new(nameof(SubmenuClosed));
+    public static readonly RoutedEvent SubmenuClosedEvent = EventManager.RegisterRoutedEvent(
+        nameof(SubmenuClosed),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(MenuItem));
 
     /// <summary>Identifies whether activation toggles checked state.</summary>
     public static readonly DependencyProperty IsCheckableProperty = DependencyProperty.Register(
