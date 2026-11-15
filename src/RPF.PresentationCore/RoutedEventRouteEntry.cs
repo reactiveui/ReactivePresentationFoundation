@@ -102,9 +102,19 @@ internal readonly record struct RoutedEventRouteEntry
             {
                 ContentElement content => ContentOperations.GetParent(content) ?? content.GetRoutedEventParent(),
                 UIElement3D visual3D => visual3D.GetUIParentCore(),
-                _ => ((UIElement)current).VisualParent as UIElement,
+                _ => GetVisualOrLogicalParent((UIElement)current),
             };
     }
+
+    /// <summary>
+    /// Gets the element a route continues with above an element: its visual parent, and where the visual tree ends, the parent the
+    /// element reports itself, which for a framework element is its logical parent. That is how an event raised inside a popup
+    /// reaches the popup and the elements above it, as in WPF.
+    /// </summary>
+    /// <param name="element">The current route target.</param>
+    /// <returns>The next route target, or null.</returns>
+    private static DependencyObject? GetVisualOrLogicalParent(UIElement element) =>
+        element.VisualParent is { } parent ? parent as UIElement : element.GetUIParentCore();
 
     /// <summary>Checks whether an event follows logical-first focus ancestry.</summary>
     /// <param name="routedEvent">The event to classify.</param>

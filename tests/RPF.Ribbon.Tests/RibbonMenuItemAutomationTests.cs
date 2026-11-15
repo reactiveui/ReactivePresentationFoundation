@@ -97,6 +97,12 @@ public sealed class RibbonMenuItemAutomationTests
         var checkablePeer = CreateDataPeer(parent, checkable);
 
         ((IInvokeProvider)leafPeer).Invoke();
+        RibbonMenuScene.Pump();
+
+        // The click of an item reaches the menu button through the popup and closes the drop down, so it is opened again.
+        var dismissed = !parent.IsDropDownOpen;
+        parent.IsDropDownOpen = true;
+        RibbonMenuScene.Pump();
         var collapsed = ((IExpandCollapseProvider)headerPeer).ExpandCollapseState;
         ((IExpandCollapseProvider)headerPeer).Expand();
         var expanded = (((IExpandCollapseProvider)headerPeer).ExpandCollapseState, header.IsSubmenuOpen);
@@ -109,6 +115,7 @@ public sealed class RibbonMenuItemAutomationTests
         window.Close();
 
         await Assert.That(clicks).IsEqualTo(1);
+        await Assert.That(dismissed).IsTrue();
         await Assert.That(collapsed).IsEqualTo(ExpandCollapseState.Collapsed);
         await Assert.That(expanded).IsEqualTo((ExpandCollapseState.Expanded, true));
         await Assert.That(closed).IsFalse();
