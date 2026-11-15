@@ -11,6 +11,7 @@ public sealed class InspectionGalleryWindow : Window
     private readonly TextBlock _description = new() { Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 8) };
     private readonly TextBlock _status = new() { Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 0) };
     private readonly CheckBox _monochrome = new() { Content = "Grayscale", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 6, 6), Tag = "GalleryGrayscale" };
+    private readonly CheckBox _crop = new() { Content = "Center crop", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 6, 6), Tag = "GalleryCrop" };
     private int _zoom = 1;
 
     /// <summary>Initializes an offline inspection gallery.</summary>
@@ -34,6 +35,9 @@ public sealed class InspectionGalleryWindow : Window
         _monochrome.Checked += (_, _) => RefreshImage();
         _monochrome.Unchecked += (_, _) => RefreshImage();
         actions.Children.Add(_monochrome);
+        _crop.Checked += (_, _) => RefreshImage();
+        _crop.Unchecked += (_, _) => RefreshImage();
+        actions.Children.Add(_crop);
         header.Children.Add(actions);
         header.Children.Add(new TextBlock { Text = "Synthetic inspection data · no camera, network or files required. Scroll to inspect enlarged imagery.", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 8) });
         DockPanel.SetDock(header, Dock.Top);
@@ -66,9 +70,12 @@ public sealed class InspectionGalleryWindow : Window
     private void RefreshImage()
     {
         var original = BitmapSource.Create(InspectionGallery.Width, InspectionGallery.Height, 96, 96, PixelFormats.Bgra32, null, _gallery.CreatePixels(), InspectionGallery.Width * 4);
-        _image.Source = _monochrome.IsChecked == true
+        BitmapSource selected = _monochrome.IsChecked == true
             ? new FormatConvertedBitmap(original, PixelFormats.Gray8, null, 0)
             : original;
+        _image.Source = _crop.IsChecked == true
+            ? new CroppedBitmap(selected, new Int32Rect(120, 67, 240, 135))
+            : selected;
         _description.Text = $"{_gallery.SelectedIndex + 1} / {InspectionGallery.Count} · {_gallery.Title}";
         RefreshSize();
     }
@@ -82,8 +89,9 @@ public sealed class InspectionGalleryWindow : Window
 
     private void RefreshSize()
     {
-        _image.Width = InspectionGallery.Width * _zoom;
-        _image.Height = (_image.Stretch == Stretch.None ? InspectionGallery.Height : InspectionGallery.Height + 60) * _zoom;
-        _status.Text = $"Source {InspectionGallery.Width} × {InspectionGallery.Height} · {(_monochrome.IsChecked == true ? "Gray8" : "BGRA32")} · {_image.Stretch} · zoom {_zoom}×";
+        var bitmap = _image.Source as BitmapSource ?? throw new InvalidOperationException("The gallery image is unavailable.");
+        _image.Width = bitmap.PixelWidth * _zoom;
+        _image.Height = (bitmap.PixelHeight + (_image.Stretch == Stretch.None ? 0 : 60)) * _zoom;
+        _status.Text = $"Image {bitmap.PixelWidth} × {bitmap.PixelHeight} · {(_monochrome.IsChecked == true ? "Gray8" : "BGRA32")} · {_image.Stretch} · zoom {_zoom}×";
     }
 }

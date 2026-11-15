@@ -605,6 +605,7 @@ internal static class DashboardApplicationProbe
         launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
         var gallery = window.LiveViews.OfType<InspectionGalleryWindow>().Single();
         var toggle = Descendants(gallery).OfType<System.Windows.Controls.CheckBox>().Single(item => Equals(item.Tag, "GalleryGrayscale"));
+        var crop = Descendants(gallery).OfType<System.Windows.Controls.CheckBox>().Single(item => Equals(item.Tag, "GalleryCrop"));
         var image = Descendants(gallery).OfType<System.Windows.Controls.Image>().Single();
         var next = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Next image");
         var original = (System.Windows.Media.Imaging.BitmapSource)image.Source!;
@@ -614,10 +615,16 @@ internal static class DashboardApplicationProbe
         var firstGray = (System.Windows.Media.Imaging.BitmapSource)image.Source!;
         var firstPixels = new byte[firstGray.PixelWidth * firstGray.PixelHeight];
         firstGray.CopyPixels(firstPixels, firstGray.PixelWidth, 0);
+        crop.IsChecked = true;
+        var cropped = (System.Windows.Media.Imaging.BitmapSource)image.Source!;
+        var cropMatches = MatchesGalleryCrop(cropped, firstGray, firstPixels);
         next.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, next));
+        var nextCropped = (System.Windows.Media.Imaging.BitmapSource)image.Source!;
+        crop.IsChecked = false;
         var secondGray = (System.Windows.Media.Imaging.BitmapSource)image.Source!;
         var secondPixels = new byte[secondGray.PixelWidth * secondGray.PixelHeight];
         secondGray.CopyPixels(secondPixels, secondGray.PixelWidth, 0);
+        cropMatches &= MatchesGalleryCrop(nextCropped, secondGray, secondPixels);
         var converted = firstGray.Format == System.Windows.Media.PixelFormats.Gray8 && secondGray.Format == System.Windows.Media.PixelFormats.Gray8 &&
             firstGray.PixelWidth == original.PixelWidth && firstGray.PixelHeight == original.PixelHeight &&
             secondPixels[0] == byte.MaxValue && !firstPixels.SequenceEqual(secondPixels);
@@ -627,13 +634,34 @@ internal static class DashboardApplicationProbe
         var restored = (System.Windows.Media.Imaging.BitmapSource)image.Source!;
         var restoredPixels = new byte[restored.PixelWidth * restored.PixelHeight * 4];
         restored.CopyPixels(restoredPixels, restored.PixelWidth * 4, 0);
-        var restoredColor = restored.Format == System.Windows.Media.PixelFormats.Bgra32 && colorPixels.SequenceEqual(restoredPixels);
+        var restoredColor = restored.Format == System.Windows.Media.PixelFormats.Bgra32 && restored.PixelWidth == original.PixelWidth && restored.PixelHeight == original.PixelHeight && colorPixels.SequenceEqual(restoredPixels);
         values.Add($"inspection-gallery-open={ReferenceEquals(gallery.Owner, window)}");
         values.Add($"inspection-gallery-contrast={HasReadableText(gallery, "Inspection gallery · deterministic sample imagery")}");
-        values.Add($"inspection-gallery-scenario={converted && restoredColor}");
-        values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor}");
+        values.Add($"inspection-gallery-scenario={converted && restoredColor && cropMatches}");
+        values.Add($"inspection-gallery-crop={cropMatches}");
+        values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor} crop:{cropMatches}");
         gallery.Close();
         values.Add($"inspection-gallery-close={!window.LiveViews.Contains(gallery)}");
+    }
+
+    private static bool MatchesGalleryCrop(System.Windows.Media.Imaging.BitmapSource cropped, System.Windows.Media.Imaging.BitmapSource source, byte[] sourcePixels)
+    {
+        if (cropped.PixelWidth != 240 || cropped.PixelHeight != 135 || cropped.Format != System.Windows.Media.PixelFormats.Gray8 || source.PixelWidth != 480 || source.PixelHeight != 270)
+        {
+            return false;
+        }
+
+        var pixels = new byte[cropped.PixelWidth * cropped.PixelHeight];
+        cropped.CopyPixels(pixels, cropped.PixelWidth, 0);
+        for (var y = 0; y < cropped.PixelHeight; y++)
+        {
+            if (!pixels.AsSpan(y * cropped.PixelWidth, cropped.PixelWidth).SequenceEqual(sourcePixels.AsSpan((y + 67) * source.PixelWidth + 120, cropped.PixelWidth)))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static void RunMaintenancePlanner(MainWindow window, List<string> values)

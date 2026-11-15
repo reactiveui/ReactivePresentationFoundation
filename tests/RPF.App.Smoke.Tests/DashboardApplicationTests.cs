@@ -256,9 +256,16 @@ public sealed class DashboardApplicationTests
     /// <summary>Gets the receipt checks required by a focused probe.</summary>
     /// <param name="phase">The selected probe phase.</param>
     /// <returns>The receipt aspects checked for that phase.</returns>
-    private static string[] RequiredAspects(string phase) => phase == "fleet-scroll"
-        ? ["open", "minimum", "viewport", "scenario", "close"]
-        : ["open", "contrast", "scenario", "close"];
+    private static string[] RequiredAspects(string phase)
+    {
+        string[] standard = ["open", "contrast", "scenario", "close"];
+        return phase switch
+        {
+            "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
+            "inspection-gallery" => [.. standard, "crop"],
+            _ => standard,
+        };
+    }
 
     /// <summary>Checks the shared native and portable application capabilities.</summary>
     /// <param name="contents">The application report.</param>
