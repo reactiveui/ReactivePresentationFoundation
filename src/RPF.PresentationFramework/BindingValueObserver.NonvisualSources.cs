@@ -6,6 +6,18 @@ namespace System.Windows.Data;
 /// <summary>Observes admitted nonvisual source paths without rooting their receiving owners.</summary>
 internal sealed partial class BindingValueObserver
 {
+    /// <summary>Finds the dependency property behind a CLR accessor: the one of the public field by convention, else the one registered by name.</summary>
+    /// <param name="source">The actual path owner.</param>
+    /// <param name="accessor">The exact observed property accessor.</param>
+    /// <param name="index">The path slot.</param>
+    /// <param name="name">The property name.</param>
+    /// <returns>The dependency property, or null for an ordinary CLR property.</returns>
+    private DependencyProperty? FindObservedProperty(object source, object accessor, int index, string name)
+    {
+        var ordinary = accessor is Reflection.PropertyInfo && !TryGetParameterIndex(_segments[index].Name, out _);
+        return ordinary ? FindDependencyProperty(source.GetType(), name) ?? DependencyProperty.FromName(name, source.GetType()) : null;
+    }
+
     /// <summary>Attaches real source tokens only while this path observation remains current.</summary>
     /// <param name="source">The actual path owner.</param>
     /// <param name="accessor">The exact observed property accessor.</param>
@@ -31,9 +43,7 @@ internal sealed partial class BindingValueObserver
             return;
         }
 
-        property ??= accessor is Reflection.PropertyInfo && !TryGetParameterIndex(_segments[index].Name, out _)
-            ? FindDependencyProperty(source.GetType(), name)
-            : null;
+        property ??= FindObservedProperty(source, accessor, index, name);
         if (property is null)
         {
             return;

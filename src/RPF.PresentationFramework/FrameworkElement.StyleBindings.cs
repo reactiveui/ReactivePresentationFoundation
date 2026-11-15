@@ -137,7 +137,7 @@ public partial class FrameworkElement
     /// <param name="property">The property of the element the value is of.</param>
     /// <param name="binding">The binding.</param>
     /// <param name="value">The value of the target.</param>
-    private void WriteStyleBindingSource(FrameworkElement element, DependencyProperty property, Data.BindingBase binding, object? value)
+    private void WriteStyleBindingSource(DependencyObject element, DependencyProperty property, Data.BindingBase binding, object? value)
     {
         if (_styleBindings is null || !_styleBindings.TryGetValue(binding, out var observer))
         {

@@ -160,7 +160,8 @@ internal sealed partial class BindingValueObserver
     /// <param name="indexer">The preselected indexer, if any.</param>
     /// <returns>The selected accessor, or null.</returns>
     private object? ResolveUncachedAccessor(object owner, string name, int index, object? indexer) =>
-        indexer ?? ResolveParameterAccessor(index) ?? (owner is System.Data.DataRowView row ? GetDataRowProperties(row)[name] : null) ?? (object?)ResolveNamedProperty(owner.GetType(), name);
+        indexer ?? ResolveParameterAccessor(index) ?? (owner is System.Data.DataRowView row ? GetDataRowProperties(row)[name] : null) ??
+        (object?)ResolveNamedProperty(owner.GetType(), name) ?? (owner is DependencyObject ? DependencyProperty.FromName(name, owner.GetType()) : null);
 
     /// <summary>Returns WPF's public bracket suffix for an indexer source property.</summary>
     /// <returns>The indexer text, or null when the path no longer contains a bracket.</returns>

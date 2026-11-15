@@ -2,8 +2,10 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Globalization;
+using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
+using System.Windows.Input;
 
 namespace RPF.Presentation.Tests;
 
@@ -19,6 +21,9 @@ public sealed class ContentStyleBindingTests
     /// <summary>A tag.</summary>
     private const string Tag = "tag";
 
+    /// <summary>A name set on the source.</summary>
+    private const string FromSource = "from source";
+
     /// <summary>A text.</summary>
     private const string First = "first";
 
@@ -33,10 +38,68 @@ public sealed class ContentStyleBindingTests
 
         paragraph.SetCurrentValue(FrameworkContentElement.TagProperty, Typed);
         var written = source.Name;
-        source.Name = "from source";
+        source.Name = FromSource;
         var followed = paragraph.Tag;
 
-        await Assert.That((shown, written, followed)).IsEqualTo((First, Typed, "from source"));
+        await Assert.That((shown, written, followed)).IsEqualTo((First, Typed, FromSource));
+    }
+
+    /// <summary>Verifies the text of a run, which binds two-way by default, is written back although RPF raises no property change callback for it.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RunTextIsWrittenBack()
+    {
+        var source = new SelectableItem { Name = First };
+        var run = new Run { DataContext = source, Style = CreateStyle(new Binding(nameof(SelectableItem.Name))) };
+
+        run.SetCurrentValue(Run.TextProperty, Typed);
+        var written = source.Name;
+        source.Name = FromSource;
+
+        await Assert.That((written, run.Text)).IsEqualTo((Typed, FromSource));
+    }
+
+    /// <summary>Verifies the validation errors of the binding are held by the content element, with the error event when asked for, and go when the value is valid.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ValidationErrorsReachTheContentElement()
+    {
+        var binding = new Binding(nameof(SelectableItem.Name)) { Mode = BindingMode.TwoWay, NotifyOnValidationError = true };
+        binding.ValidationRules.Add(new Refusal());
+        var source = new SelectableItem { Name = First };
+        var paragraph = new Paragraph { DataContext = source, Style = CreateTagStyle(binding) };
+        List<ValidationErrorEventAction> actions = [];
+        paragraph.AddHandler(Validation.ErrorEvent, new EventHandler<ValidationErrorEventArgs>((_, e) => actions.Add(e.Action)));
+
+        paragraph.SetCurrentValue(FrameworkContentElement.TagProperty, "bad");
+        var refused = (Validation.GetHasError(paragraph), Validation.GetErrors(paragraph).Count, source.Name);
+        paragraph.SetCurrentValue(FrameworkContentElement.TagProperty, Typed);
+        var accepted = (Validation.GetHasError(paragraph), Validation.GetErrors(paragraph).Count, source.Name);
+
+        await Assert.That(refused).IsEqualTo((true, 1, First));
+        await Assert.That(accepted).IsEqualTo((false, 0, Typed));
+        await Assert.That(actions).IsEquivalentTo([ValidationErrorEventAction.Added, ValidationErrorEventAction.Removed]);
+    }
+
+    /// <summary>Verifies a binding updated when the focus is lost waits for the content element to lose the keyboard focus.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [NotInParallel]
+    public async Task LostFocusBindingWaitsForTheFocusToBeLost()
+    {
+        var source = new SelectableItem { Name = First };
+        var binding = new Binding(nameof(SelectableItem.Name)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus };
+        var paragraph = new Paragraph { DataContext = source, Style = CreateTagStyle(binding), Focusable = true };
+        _ = Keyboard.Focus(paragraph);
+        var focused = paragraph.IsKeyboardFocusWithin;
+
+        paragraph.SetCurrentValue(FrameworkContentElement.TagProperty, Typed);
+        var whileFocused = source.Name;
+        _ = Keyboard.Focus(null);
+
+        await Assert.That(focused).IsTrue();
+        await Assert.That(whileFocused).IsEqualTo(First);
+        await Assert.That(source.Name).IsEqualTo(Typed);
     }
 
     /// <summary>Verifies a one-way binding, a binding that is updated explicitly, and a local value do not write.</summary>
@@ -172,6 +235,13 @@ public sealed class ContentStyleBindingTests
         var style = new Style(typeof(Paragraph));
         style.Setters.Add(new Setter(FrameworkContentElement.TagProperty, binding));
         return style;
+    }
+
+    /// <summary>A rule that refuses the text bad.</summary>
+    private sealed class Refusal : ValidationRule
+    {
+        /// <inheritdoc/>
+        public override ValidationResult Validate(object? value, CultureInfo cultureInfo) => Equals(value, "bad") ? new(false, "refused") : ValidationResult.ValidResult;
     }
 
     /// <summary>Joins two names with a space and splits a full name at the space.</summary>

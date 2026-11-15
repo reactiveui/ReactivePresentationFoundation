@@ -27,8 +27,14 @@ internal sealed class StyleBindingProxy : FrameworkElement, IDisposable
     /// <summary>The binding of the setter.</summary>
     private readonly BindingBase _binding;
 
+    /// <summary>The errors that have been added to the content element.</summary>
+    private readonly List<ValidationError> _mirrored = [];
+
     /// <summary>Tells the content element that the value changed.</summary>
     private Action? _changed;
+
+    /// <summary>The validation errors of the proxy, which are mirrored on the content element.</summary>
+    private ReadOnlyObservableCollection<ValidationError>? _errors;
 
     /// <summary>Initializes a new instance of the <see cref="StyleBindingProxy"/> class.</summary>
     /// <param name="owner">The content element the binding is evaluated for.</param>
@@ -45,12 +51,17 @@ internal sealed class StyleBindingProxy : FrameworkElement, IDisposable
     /// <summary>Gets the value the binding has for the content element.</summary>
     internal object? Value => GetValue(ValueProperty);
 
+    /// <summary>Gets a value indicating whether the binding asks for the validation error event to be raised.</summary>
+    private bool NotifiesValidationErrors => _binding is Binding { NotifyOnValidationError: true } or MultiBinding { NotifyOnValidationError: true };
+
     /// <summary>Stops following the binding and the data context of the content element.</summary>
     public void Dispose()
     {
         _changed = null;
         Owner.DataContextChanged -= OnOwnerDataContextChanged;
         BindingOperations.ClearBinding(this, ValueProperty);
+        MirrorErrors();
+        DetachErrors();
     }
 
     /// <summary>Creates a proxy that follows a binding for a content element.</summary>
@@ -161,6 +172,25 @@ internal sealed class StyleBindingProxy : FrameworkElement, IDisposable
         _ = SetBinding(ValueProperty, _binding);
     }
 
+    /// <inheritdoc/>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (!ReferenceEquals(e.Property, Validation.ErrorsProperty) || ReferenceEquals(_errors, Validation.GetErrors(this)))
+        {
+            return;
+        }
+
+        _errors = Validation.GetErrors(this);
+        ((INotifyCollectionChanged)_errors).CollectionChanged += OnErrorsChanged;
+        MirrorErrors();
+    }
+
+    /// <summary>Tells the content element that the binding has a new value.</summary>
+    /// <param name="d">The proxy.</param>
+    /// <param name="e">The change.</param>
+    private static void OnValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((StyleBindingProxy)d)._changed?.Invoke();
+
     /// <summary>Remembers a content element that has a binding which looks for its source in the tree.</summary>
     /// <param name="owner">The content element.</param>
     /// <param name="binding">The binding of its setter.</param>
@@ -232,10 +262,51 @@ internal sealed class StyleBindingProxy : FrameworkElement, IDisposable
         return false;
     }
 
-    /// <summary>Tells the content element that the binding has a new value.</summary>
-    /// <param name="d">The proxy.</param>
+    /// <summary>Mirrors the errors of the proxy on the content element: the proxy only holds the expression that validates, the content element is what is invalid.</summary>
+    private void MirrorErrors()
+    {
+        for (var index = _mirrored.Count - 1; index >= 0; index--)
+        {
+            if (_errors?.Contains(_mirrored[index]) != true)
+            {
+                Validation.RemoveValidationError(_mirrored[index], Owner, NotifiesValidationErrors);
+                _mirrored.RemoveAt(index);
+            }
+        }
+
+        if (_errors is null)
+        {
+            return;
+        }
+
+        foreach (var error in _errors)
+        {
+            if (_mirrored.Contains(error))
+            {
+                continue;
+            }
+
+            _mirrored.Add(error);
+            Validation.AddValidationError(error, Owner, NotifiesValidationErrors);
+        }
+    }
+
+    /// <summary>Stops following the errors of the proxy.</summary>
+    private void DetachErrors()
+    {
+        if (_errors is null)
+        {
+            return;
+        }
+
+        ((INotifyCollectionChanged)_errors).CollectionChanged -= OnErrorsChanged;
+        _errors = null;
+    }
+
+    /// <summary>Mirrors the errors again when they changed.</summary>
+    /// <param name="sender">The errors.</param>
     /// <param name="e">The change.</param>
-    private static void OnValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((StyleBindingProxy)d)._changed?.Invoke();
+    private void OnErrorsChanged(object? sender, NotifyCollectionChangedEventArgs e) => MirrorErrors();
 
     /// <summary>Mirrors the data context of the content element.</summary>
     /// <param name="sender">The content element.</param>

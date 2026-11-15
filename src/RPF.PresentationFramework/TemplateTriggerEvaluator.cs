@@ -286,9 +286,9 @@ internal sealed class TemplateTriggerEvaluator
     /// <param name="property">The property of the element the value is of.</param>
     /// <param name="binding">The binding.</param>
     /// <param name="value">The value of the element.</param>
-    private void WriteSetterBinding(FrameworkElement element, DependencyProperty property, Data.BindingBase binding, object? value)
+    private void WriteSetterBinding(DependencyObject element, DependencyProperty property, Data.BindingBase binding, object? value)
     {
-        if (_setterBindings is null || !_setterBindings.TryGetValue((element, binding), out var observer))
+        if (element is not FrameworkElement target || _setterBindings is null || !_setterBindings.TryGetValue((target, binding), out var observer))
         {
             return;
         }

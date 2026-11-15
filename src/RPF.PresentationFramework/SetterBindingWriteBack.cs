@@ -10,18 +10,21 @@ namespace System.Windows;
 internal sealed class SetterBindingWriteBack
 {
     /// <summary>The properties bound two-way, by element.</summary>
-    private readonly Dictionary<(FrameworkElement Element, DependencyProperty Property), Target> _targets = [];
+    private readonly Dictionary<(DependencyObject Element, DependencyProperty Property), Target> _targets = [];
+
+    /// <summary>The properties whose value waited for the focus to be lost when the values were collected again, which still wait.</summary>
+    private readonly HashSet<(DependencyObject Element, DependencyProperty Property)> _carried = [];
 
     /// <summary>Tells whether a source of a value belongs to the layer.</summary>
     private readonly Func<BaseValueSource, bool> _isLayer;
 
     /// <summary>Writes a value to the source of a binding.</summary>
-    private readonly Action<FrameworkElement, DependencyProperty, Data.BindingBase, object?> _write;
+    private readonly Action<DependencyObject, DependencyProperty, Data.BindingBase, object?> _write;
 
     /// <summary>Initializes a new instance of the <see cref="SetterBindingWriteBack"/> class.</summary>
     /// <param name="isLayer">Tells whether a source of a value belongs to the layer.</param>
     /// <param name="write">Writes a value of an element to the source of a binding.</param>
-    internal SetterBindingWriteBack(Func<BaseValueSource, bool> isLayer, Action<FrameworkElement, DependencyProperty, Data.BindingBase, object?> write)
+    internal SetterBindingWriteBack(Func<BaseValueSource, bool> isLayer, Action<DependencyObject, DependencyProperty, Data.BindingBase, object?> write)
     {
         _isLayer = isLayer;
         _write = write;
@@ -61,13 +64,25 @@ internal sealed class SetterBindingWriteBack
         };
     }
 
-    /// <summary>Forgets every property.</summary>
-    internal void Clear() => _targets.Clear();
+    /// <summary>Forgets every property, except that a value that waits for the focus to be lost goes on waiting if its property is followed again.</summary>
+    internal void Clear()
+    {
+        _carried.Clear();
+        foreach (var item in _targets)
+        {
+            if (item.Value.Pending)
+            {
+                _ = _carried.Add(item.Key);
+            }
+        }
+
+        _targets.Clear();
+    }
 
     /// <summary>Stops following a property.</summary>
     /// <param name="element">The element.</param>
     /// <param name="property">The property.</param>
-    internal void Untrack(FrameworkElement element, DependencyProperty property) => _ = _targets.Remove((element, property));
+    internal void Untrack(DependencyObject element, DependencyProperty property) => _ = _targets.Remove((element, property));
 
     /// <summary>Follows a property when its setter binds it two-way, so that a value given on top of the layer reaches the source.</summary>
     /// <param name="element">The element the setter applies to.</param>
@@ -77,13 +92,33 @@ internal sealed class SetterBindingWriteBack
     /// <param name="value">The value read from the source.</param>
     internal void Track(FrameworkElement element, DependencyProperty property, Data.BindingBase binding, ConditionBindingObserver observer, object? value)
     {
-        if (!observer.TryGetWriteTransfer(out var mode, out var requested) || !Writes(element, property, mode, requested, out var onLostFocus))
+        if (!observer.TryGetWriteTransfer(out var mode, out var requested))
         {
             _ = _targets.Remove((element, property));
             return;
         }
 
-        _targets[(element, property)] = new(binding, value, onLostFocus);
+        _ = Track(element, property, binding, mode, requested, value);
+    }
+
+    /// <summary>Follows a property when its setter binds it two-way, given how the binding transfers values.</summary>
+    /// <param name="element">The element the setter applies to.</param>
+    /// <param name="property">The property the setter sets.</param>
+    /// <param name="binding">The binding of the setter.</param>
+    /// <param name="mode">The direction of the binding.</param>
+    /// <param name="requested">When the binding writes its source.</param>
+    /// <param name="value">The value read from the source.</param>
+    /// <returns>Whether the property is followed.</returns>
+    internal bool Track(DependencyObject element, DependencyProperty property, Data.BindingBase binding, Data.BindingMode mode, Data.UpdateSourceTrigger requested, object? value)
+    {
+        if (!Writes(element, property, mode, requested, out var onLostFocus))
+        {
+            _ = _targets.Remove((element, property));
+            return false;
+        }
+
+        _targets[(element, property)] = new(binding, value, onLostFocus, onLostFocus && _carried.Contains((element, property)));
+        return true;
     }
 
     /// <summary>
@@ -92,38 +127,44 @@ internal sealed class SetterBindingWriteBack
     /// </summary>
     /// <param name="element">The element whose property changed.</param>
     /// <param name="e">The change of the property.</param>
-    internal void Changed(FrameworkElement element, DependencyPropertyChangedEventArgs e)
+    internal void Changed(DependencyObject element, DependencyPropertyChangedEventArgs e) => Changed(element, e.Property, e.NewValue);
+
+    /// <summary>Writes the new value of a followed property back to the source of its binding, or the values that waited for the focus to be lost.</summary>
+    /// <param name="element">The element whose property changed.</param>
+    /// <param name="property">The property.</param>
+    /// <param name="newValue">The new value of the property.</param>
+    internal void Changed(DependencyObject element, DependencyProperty property, object? newValue)
     {
         if (_targets.Count == 0)
         {
             return;
         }
 
-        if (ReferenceEquals(e.Property, UIElement.IsKeyboardFocusWithinProperty) && e.NewValue is false)
+        if (ReferenceEquals(property, UIElement.IsKeyboardFocusWithinProperty) && newValue is false)
         {
             WritePending(element);
             return;
         }
 
-        if (!_targets.TryGetValue((element, e.Property), out var target) || Equals(e.NewValue, target.LastRead) || !IsCurrentOverLayer(element, e.Property))
+        if (!_targets.TryGetValue((element, property), out var target) || Equals(newValue, target.LastRead) || !IsCurrentOverLayer(element, property))
         {
             return;
         }
 
-        if (target.OnLostFocus && element.IsKeyboardFocusWithin)
+        if (target.OnLostFocus && element.GetValue(UIElement.IsKeyboardFocusWithinProperty) is true)
         {
-            _targets[(element, e.Property)] = target with { Pending = true };
+            _targets[(element, property)] = target with { Pending = true };
             return;
         }
 
-        _write(element, e.Property, target.Binding, e.NewValue);
+        _write(element, property, target.Binding, newValue);
     }
 
     /// <summary>Tells whether the effective value of a property is a current value on top of a value of the layer.</summary>
     /// <param name="element">The element.</param>
     /// <param name="property">The property.</param>
     /// <returns>Whether a current value covers a value of the layer.</returns>
-    private bool IsCurrentOverLayer(FrameworkElement element, DependencyProperty property)
+    private bool IsCurrentOverLayer(DependencyObject element, DependencyProperty property)
     {
         var source = DependencyPropertyHelper.GetValueSource(element, property);
         return source.IsCurrent && _isLayer(source.BaseValueSource);
@@ -131,7 +172,7 @@ internal sealed class SetterBindingWriteBack
 
     /// <summary>Writes the values of an element that waited for it to lose the keyboard focus.</summary>
     /// <param name="element">The element.</param>
-    private void WritePending(FrameworkElement element)
+    private void WritePending(DependencyObject element)
     {
         List<DependencyProperty>? pending = null;
         foreach (var item in _targets)

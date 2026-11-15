@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Input;
+
 namespace System.Windows;
 
 /// <summary>Selects exact runtime type styles through the existing framework resource route.</summary>
@@ -9,8 +11,11 @@ public partial class FrameworkContentElement
     /// <summary>The bindings of the setters of the current style, each evaluated for this element.</summary>
     private Dictionary<Data.BindingBase, StyleBindingProxy>? _contentStyleBindings;
 
-    /// <summary>The properties a setter of the current style binds two-way, with the value last read from the source.</summary>
-    private Dictionary<DependencyProperty, ContentStyleWrite>? _contentStyleWrites;
+    /// <summary>Follows the properties a setter of the current style binds two-way, so that a value given on top of the style reaches the source.</summary>
+    private SetterBindingWriteBack? _contentWriteBack;
+
+    /// <summary>The subscriptions that report when a property a setter binds two-way changes; they last as long as the element.</summary>
+    private Dictionary<DependencyProperty, IDisposable>? _contentWriteSubscriptions;
 
     /// <summary>Prevents lookup hooks from recursively selecting an implicit style.</summary>
     private bool _selectingContentStyle;
@@ -364,7 +369,7 @@ public partial class FrameworkContentElement
     /// <param name="values">The values of the setters.</param>
     private void ResolveContentStyleBindings(Dictionary<DependencyProperty, object?> values)
     {
-        _contentStyleWrites?.Clear();
+        _contentWriteBack?.Clear();
         List<(DependencyProperty Property, object? Value)>? resolved = null;
         HashSet<Data.BindingBase>? active = null;
         foreach (var item in values)
@@ -455,31 +460,58 @@ public partial class FrameworkContentElement
     /// <param name="value">The value read from the source.</param>
     private void TrackContentStyleWrite(DependencyProperty property, Data.BindingBase binding, StyleBindingProxy proxy, object? value)
     {
-        if (!proxy.TryGetWriteTransfer(out var mode, out var trigger) || !SetterBindingWriteBack.Writes(this, property, mode, trigger, out _))
+        if (!proxy.TryGetWriteTransfer(out var mode, out var trigger))
         {
-            _ = _contentStyleWrites?.Remove(property);
+            _contentWriteBack?.Untrack(this, property);
             return;
         }
 
-        (_contentStyleWrites ??= [])[property] = new(binding, value);
+        _contentWriteBack ??= new(SetterBindingWriteBack.IsStyleLayer, WriteContentStyleBinding);
+        if (!_contentWriteBack.Track(this, property, binding, mode, trigger, value))
+        {
+            return;
+        }
+
+        ObserveContentWrite(property);
     }
 
-    /// <summary>Writes the value of a property a setter binds two-way back to the source, when the value was given on top of the style.</summary>
-    /// <param name="e">The change of the property.</param>
-    private void UpdateContentStyleBindingSource(DependencyPropertyChangedEventArgs e)
+    /// <summary>Starts to follow the changes of a property a setter binds two-way. Unlike a property change callback, this also reports the physical text of a Run.</summary>
+    /// <param name="property">The property.</param>
+    private void ObserveContentWrite(DependencyProperty property)
     {
-        if (_contentStyleWrites is not { Count: > 0 } writes || !e.IsValueChange || !writes.TryGetValue(e.Property, out var write) || Equals(e.NewValue, write.LastRead))
+        _contentWriteSubscriptions ??= [];
+        if (_contentWriteSubscriptions.Count == 0)
+        {
+            LostKeyboardFocus += OnContentWriteFocusLost;
+        }
+
+        if (_contentWriteSubscriptions.ContainsKey(property))
         {
             return;
         }
 
-        var source = DependencyPropertyHelper.GetValueSource(this, e.Property);
-        if (!source.IsCurrent || !SetterBindingWriteBack.IsStyleLayer(source.BaseValueSource) || _contentStyleBindings is null || !_contentStyleBindings.TryGetValue(write.Binding, out var proxy))
+        _contentWriteSubscriptions.Add(property, ObserveValue(property).Subscribe(new ContentWriteObserver(this, property)));
+    }
+
+    /// <summary>Writes the values that waited for this element to lose the keyboard focus.</summary>
+    /// <param name="sender">The element.</param>
+    /// <param name="e">The event data.</param>
+    private void OnContentWriteFocusLost(object sender, KeyboardFocusChangedEventArgs e) =>
+        _contentWriteBack?.Changed(this, UIElement.IsKeyboardFocusWithinProperty, false);
+
+    /// <summary>Writes a value of this element to the source of a setter binding, through the proxy that evaluates the binding.</summary>
+    /// <param name="element">The element, which is this one.</param>
+    /// <param name="property">The property of the element the value is of.</param>
+    /// <param name="binding">The binding.</param>
+    /// <param name="value">The value of the element.</param>
+    private void WriteContentStyleBinding(DependencyObject element, DependencyProperty property, Data.BindingBase binding, object? value)
+    {
+        if (_contentStyleBindings is null || !_contentStyleBindings.TryGetValue(binding, out var proxy))
         {
             return;
         }
 
-        proxy.Write(e.NewValue);
+        proxy.Write(value);
     }
 
     /// <summary>Stops following the bindings no setter of the current style uses.</summary>
@@ -535,8 +567,22 @@ public partial class FrameworkContentElement
         ClearStyleValue(StyleProperty);
     }
 
-    /// <summary>A property a setter binds two-way.</summary>
-    /// <param name="Binding">The binding of the setter.</param>
-    /// <param name="LastRead">The value last read from the source.</param>
-    private readonly record struct ContentStyleWrite(Data.BindingBase Binding, object? LastRead);
+    /// <summary>Passes a change of a property a setter binds two-way on to the tracker.</summary>
+    /// <param name="owner">The element.</param>
+    /// <param name="property">The property.</param>
+    private sealed class ContentWriteObserver(FrameworkContentElement owner, DependencyProperty property) : IObserver<object?>
+    {
+        /// <inheritdoc/>
+        public void OnNext(object? value) => owner._contentWriteBack?.Changed(owner, property, value);
+
+        /// <inheritdoc/>
+        public void OnError(Exception error)
+        {
+        }
+
+        /// <inheritdoc/>
+        public void OnCompleted()
+        {
+        }
+    }
 }
