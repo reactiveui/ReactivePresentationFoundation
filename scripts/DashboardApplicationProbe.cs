@@ -638,10 +638,24 @@ internal static class DashboardApplicationProbe
         var rows = texts.Where(text => text.StartsWith("Background result ", StringComparison.Ordinal)).ToArray();
         var complete = texts.Contains("Background updates 64/64") && texts.Contains("Actions: 64");
         var bounded = rows.Length == 24 && rows[0] == "Background result 41" && rows[^1] == "Background result 64";
+        ((System.Windows.Automation.Provider.IInvokeProvider)peer).Invoke();
+        var stop = Descendants(lab).OfType<System.Windows.Controls.Button>().Single(item => Equals(item.Content, "Stop runs"));
+        ((System.Windows.Automation.Provider.IInvokeProvider)new System.Windows.Automation.Peers.ButtonAutomationPeer(stop)).Invoke();
+        var stoppedText = "Ready. Runs are limited and can be stopped at any time.";
+        var stopDeadline = System.Diagnostics.Stopwatch.StartNew();
+        while (!Descendants(lab).OfType<System.Windows.Controls.TextBlock>().Any(item => item.Text == stoppedText) && stopDeadline.Elapsed < TimeSpan.FromSeconds(5))
+        {
+            await Task.Delay(50);
+        }
+
+        var stoppedSnapshot = Descendants(lab).OfType<System.Windows.Controls.TextBlock>().Select(item => item.Text).ToArray();
+        await Task.Delay(200);
+        var stopped = stoppedSnapshot.Contains(stoppedText) && stoppedSnapshot.SequenceEqual(Descendants(lab).OfType<System.Windows.Controls.TextBlock>().Select(item => item.Text));
         values.Add($"interaction-background-open={ReferenceEquals(lab.Owner, window)}");
         values.Add($"interaction-background-contrast={HasReadableText(lab, "Desktop Control Lab")}");
         values.Add($"interaction-background-scenario={complete && bounded}");
-        values.Add($"interaction-background-detail=complete:{complete} bounded:{bounded} rows:{rows.Length}");
+        values.Add($"interaction-background-stop={stopped}");
+        values.Add($"interaction-background-detail=complete:{complete} bounded:{bounded} rows:{rows.Length} stop:{stopped}");
         lab.Close();
         values.Add($"interaction-background-close={!window.LiveViews.Contains(lab)}");
     }
