@@ -27,7 +27,18 @@ public partial class ItemsControl
     internal virtual bool PresentsContainersItself => false;
 
     /// <summary>Realizes the containers used by public generator lookups.</summary>
-    internal virtual void RefreshItemContainersForGenerator() => RefreshItemContainers();
+    internal virtual void RefreshItemContainersForGenerator()
+    {
+        // The items of a control with a template are presented in the host of its template, so the template comes before the
+        // containers are realized when the generator is asked for a container before layout. The template of an item container is
+        // applied when the container is measured, as its owner prepares it before.
+        if (Template is not null && _itemsDirty && !PresentsContainersItself && ItemsControlFromItemContainer(this) is null)
+        {
+            _ = ApplyTemplate();
+        }
+
+        RefreshItemContainers();
+    }
 
     /// <summary>
     /// Releases the containers generated into the host of the items control, for a control that is about to present its items

@@ -73,8 +73,8 @@ internal sealed class ItemContainerCoordinator
         var retained = new HashSet<Entry>(ReferenceEqualityComparer.Instance);
         var visuals = new HashSet<UIElement>(ReferenceEqualityComparer.Instance);
         var next = StageEntries(items, retained, visuals);
-        PrepareEntries(next, retained, refresh);
-        CommitEntries(next, retained, visuals, items);
+        var attached = AttachAndPrepareEntries(next, retained, refresh);
+        CommitEntries(next, retained, attached, visuals, items);
     }
 
     /// <summary>Reconciles realized containers and captures the position of a replaced visual.</summary>
@@ -771,23 +771,100 @@ internal sealed class ItemContainerCoordinator
         return indexed;
     }
 
-    /// <summary>Prepares staged entries while retaining the committed host on failure.</summary>
+    /// <summary>Attaches the new containers and prepares the entries, holding back the layout invalidation until the preparation succeeded.</summary>
     /// <param name="next">The staged entries.</param>
     /// <param name="retained">The reused entries.</param>
     /// <param name="refresh">Whether reused entries require preparation.</param>
-    private void PrepareEntries(List<Entry> next, HashSet<Entry> retained, bool refresh)
+    /// <returns>The entries that were linked and attached.</returns>
+    private HashSet<Entry> AttachAndPrepareEntries(List<Entry> next, HashSet<Entry> retained, bool refresh)
+    {
+        var published = false;
+        _host.HoldVisualChildrenLayout();
+        try
+        {
+            var attached = AttachEntries(next, retained);
+            PrepareEntries(next, retained, attached, refresh);
+            published = true;
+            return attached;
+        }
+        finally
+        {
+            // A failed preparation takes the new containers out again, so the host is as it was and needs no layout.
+            _host.ReleaseVisualChildrenLayout(published);
+        }
+    }
+
+    /// <summary>
+    /// Links the new containers to their items and adds them to the host, so that they are in the tree of the owner and known to the
+    /// generator when they are prepared.
+    /// </summary>
+    /// <param name="next">The staged entries.</param>
+    /// <param name="retained">The reused entries.</param>
+    /// <returns>The entries that were linked and attached.</returns>
+    private HashSet<Entry> AttachEntries(List<Entry> next, HashSet<Entry> retained)
+    {
+        var attached = new HashSet<Entry>(ReferenceEqualityComparer.Instance);
+        try
+        {
+            for (var index = 0; index < next.Count; index++)
+            {
+                var entry = next[index];
+                if (retained.Contains(entry))
+                {
+                    continue;
+                }
+
+                _ = attached.Add(entry);
+                _entries.Add(entry);
+                if (ReferenceEquals(entry.Container.VisualParent, _host))
+                {
+                    continue;
+                }
+
+                _host.Children.InsertInternal(Math.Min(index, _host.Children.Count), entry.Container);
+            }
+        }
+        catch
+        {
+            DetachAttachedEntries(attached);
+            throw;
+        }
+
+        return attached;
+    }
+
+    /// <summary>Unlinks entries that were attached for preparation and removes their containers from the host.</summary>
+    /// <param name="attached">The entries to unlink.</param>
+    private void DetachAttachedEntries(HashSet<Entry> attached)
+    {
+        foreach (var entry in attached)
+        {
+            _ = _entries.Remove(entry);
+            if (ReferenceEquals(entry.Container.VisualParent, _host))
+            {
+                _host.Children.RemoveInternal(entry.Container);
+            }
+        }
+    }
+
+    /// <summary>Prepares staged entries, and takes the entries that were attached for them out again on failure.</summary>
+    /// <param name="next">The staged entries.</param>
+    /// <param name="retained">The reused entries.</param>
+    /// <param name="attached">The new entries that are already linked and in the host.</param>
+    /// <param name="refresh">Whether reused entries require preparation.</param>
+    private void PrepareEntries(List<Entry> next, HashSet<Entry> retained, HashSet<Entry> attached, bool refresh)
     {
         var prepared = new List<Entry>();
         try
         {
             foreach (var entry in next)
             {
-                if (!refresh && !entry.NeedsPreparation && retained.Contains(entry))
+                var isRetained = retained.Contains(entry);
+                if (!refresh && !entry.NeedsPreparation && isRetained)
                 {
                     continue;
                 }
 
-                var isRetained = retained.Contains(entry);
                 if (!isRetained)
                 {
                     prepared.Add(entry);
@@ -812,6 +889,7 @@ internal sealed class ItemContainerCoordinator
             }
 
             // Preserve the preparation failure while still releasing every staged container.
+            DetachAttachedEntries(attached);
             throw;
         }
     }
@@ -869,7 +947,7 @@ internal sealed class ItemContainerCoordinator
             return;
         }
 
-        ValidateContainer(entry.Container, retained);
+        ValidateContainer(entry.Container, true);
         if (retained || entry.Container is not ContentControl content)
         {
             return;
@@ -984,18 +1062,13 @@ internal sealed class ItemContainerCoordinator
     /// <summary>Commits validated containers and releases removed entries.</summary>
     /// <param name="next">The staged entries.</param>
     /// <param name="retained">The reused entries.</param>
+    /// <param name="attached">The new entries that were linked and attached before they were prepared.</param>
     /// <param name="visuals">The staged visual identities.</param>
     /// <param name="items">The committed source snapshot.</param>
-    private void CommitEntries(List<Entry> next, HashSet<Entry> retained, HashSet<UIElement> visuals, object?[] items)
+    private void CommitEntries(List<Entry> next, HashSet<Entry> retained, HashSet<Entry> attached, HashSet<UIElement> visuals, object?[] items)
     {
         ExceptionDispatchInfo? failure = null;
-        foreach (var entry in _entries)
-        {
-            if (!retained.Contains(entry))
-            {
-                TryClearEntry(entry, ref failure);
-            }
-        }
+        ClearReplacedEntries(retained, attached, ref failure);
 
         for (var index = _host.Children.Count - 1; index >= 0; index--)
         {
@@ -1008,25 +1081,47 @@ internal sealed class ItemContainerCoordinator
         for (var index = 0; index < next.Count; index++)
         {
             next[index].SetSourceIndex(index);
-            var container = next[index].Container;
-            if (index < _host.Children.Count && ReferenceEquals(_host.Children[index], container))
-            {
-                continue;
-            }
-
-            var previousIndex = _host.Children.IndexOf(container);
-            if (previousIndex >= 0)
-            {
-                _host.Children.RemoveAtInternal(previousIndex);
-            }
-
-            _host.Children.InsertInternal(index, container);
+            PlaceContainer(index, next[index].Container);
         }
 
         _entries = next;
         _version++;
         _sourceItems = items;
         failure?.Throw();
+    }
+
+    /// <summary>Clears the committed entries that no staged entry continues.</summary>
+    /// <param name="retained">The reused entries.</param>
+    /// <param name="attached">The new entries that were attached before they were prepared.</param>
+    /// <param name="failure">The first clearing failure.</param>
+    private void ClearReplacedEntries(HashSet<Entry> retained, HashSet<Entry> attached, ref ExceptionDispatchInfo? failure)
+    {
+        foreach (var entry in _entries)
+        {
+            if (!retained.Contains(entry) && !attached.Contains(entry))
+            {
+                TryClearEntry(entry, ref failure);
+            }
+        }
+    }
+
+    /// <summary>Puts a container at a position of the host, moving it when it is elsewhere.</summary>
+    /// <param name="index">The position.</param>
+    /// <param name="container">The container.</param>
+    private void PlaceContainer(int index, UIElement container)
+    {
+        if (index < _host.Children.Count && ReferenceEquals(_host.Children[index], container))
+        {
+            return;
+        }
+
+        var previousIndex = _host.Children.IndexOf(container);
+        if (previousIndex >= 0)
+        {
+            _host.Children.RemoveAtInternal(previousIndex);
+        }
+
+        _host.Children.InsertInternal(index, container);
     }
 
     /// <summary>Validates ownership and cycle constraints before visual changes.</summary>

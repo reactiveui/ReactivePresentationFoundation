@@ -13,7 +13,7 @@ public partial class Menu
         nameof(IsMainMenu),
         typeof(bool),
         typeof(Menu),
-        new FrameworkPropertyMetadata(true));
+        new FrameworkPropertyMetadata(true, OnIsMainMenuChanged));
 
     /// <summary>Gets or sets whether the menu is the main menu of its window.</summary>
     public bool IsMainMenu

@@ -39,12 +39,35 @@ public abstract partial class MenuBase : ItemsControl
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Handled || e.Key != Key.Escape)
+        if (e.Handled)
         {
             return;
         }
 
-        _navigation.Dismiss();
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (key == Key.Escape)
+        {
+            // The first Escape closes the open submenu, and the next one leaves menu mode.
+            if (CurrentSelection is { IsSubmenuOpen: true } selected)
+            {
+                selected.CloseBranch();
+                OpenOnMouseEnter = false;
+            }
+            else
+            {
+                KeyboardLeaveMenuMode();
+            }
+
+            e.Handled = true;
+            return;
+        }
+
+        if (key is not (Key.LeftAlt or Key.RightAlt or Key.F10))
+        {
+            return;
+        }
+
+        KeyboardLeaveMenuMode();
         e.Handled = true;
     }
 }

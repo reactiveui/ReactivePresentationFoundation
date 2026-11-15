@@ -28,6 +28,12 @@ public abstract partial class Panel
     /// <summary>Retains generator connection independently of collection factory success.</summary>
     private bool _generatorConnected;
 
+    /// <summary>Holds back the layout invalidation of visual child changes while containers are attached for preparation.</summary>
+    private bool _holdsVisualChildrenLayout;
+
+    /// <summary>Retains that a visual child change was held back.</summary>
+    private bool _heldVisualChildrenLayout;
+
     /// <summary>Gets or sets whether the panel is designated to present generated items.</summary>
     [Bindable(false)]
     [Category("Behavior")]
@@ -42,6 +48,24 @@ public abstract partial class Panel
 
     /// <summary>Gets whether public writes are restricted by an actual connected generator.</summary>
     internal bool IsDataBound => IsItemsHost && _generatorConnected;
+
+    /// <summary>Holds back the layout invalidation of visual child changes until <see cref="ReleaseVisualChildrenLayout"/> is called.</summary>
+    internal void HoldVisualChildrenLayout() => _holdsVisualChildrenLayout = true;
+
+    /// <summary>Ends the hold on the layout invalidation of visual child changes.</summary>
+    /// <param name="publish">Whether the held changes stay, so that the invalidation is made, or are discarded because they were undone.</param>
+    internal void ReleaseVisualChildrenLayout(bool publish)
+    {
+        var held = _heldVisualChildrenLayout;
+        _holdsVisualChildrenLayout = false;
+        _heldVisualChildrenLayout = false;
+        if (!publish || !held)
+        {
+            return;
+        }
+
+        InvalidateMeasureForLayoutChange();
+    }
 
     /// <summary>Registers the actual composed generator owner without inferring arbitrary visual ancestry.</summary>
     /// <param name="owner">The owning control, or null when the generator retires.</param>
@@ -62,6 +86,18 @@ public abstract partial class Panel
 
         _generatedItemsOwner = owner;
         IsItemsHost = true;
+    }
+
+    /// <inheritdoc/>
+    internal override void OnVisualChildrenLayoutChanged()
+    {
+        if (_holdsVisualChildrenLayout)
+        {
+            _heldVisualChildrenLayout = true;
+            return;
+        }
+
+        base.OnVisualChildrenLayoutChanged();
     }
 
     /// <summary>Receives effective changes to items-host designation.</summary>

@@ -82,7 +82,7 @@ public partial class MenuItem
         if (_templateSubmenu is { } previous)
         {
             previous.Opened -= HandleSubmenuOpened;
-            previous.Closed -= HandleSubmenuClosed;
+            previous.Closed -= HandleSubmenuPopupClosed;
         }
 
         _templateSubmenu = popup;
@@ -92,7 +92,7 @@ public partial class MenuItem
         }
 
         popup.Opened += HandleSubmenuOpened;
-        popup.Closed += HandleSubmenuClosed;
+        popup.Closed += HandleSubmenuPopupClosed;
         if (popup.ReadLocalValue(Primitives.Popup.StaysOpenProperty) != DependencyProperty.UnsetValue)
         {
             return;

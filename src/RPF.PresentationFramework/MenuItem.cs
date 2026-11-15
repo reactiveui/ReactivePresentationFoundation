@@ -148,7 +148,7 @@ public partial class MenuItem : HeaderedItemsControl
         RemoveChildVisual(ItemsHostPanel);
         _submenu = new() { Child = ItemsHostPanel, PlacementTarget = this, StaysOpen = false };
         _submenu.Opened += HandleSubmenuOpened;
-        _submenu.Closed += HandleSubmenuClosed;
+        _submenu.Closed += HandleSubmenuPopupClosed;
         Unloaded += (_, _) => CloseBranch();
     }
 
@@ -349,6 +349,7 @@ public partial class MenuItem : HeaderedItemsControl
     /// <inheritdoc/>
     protected override void OnPointerPressed(Point position)
     {
+        EnterMenuModeForPointer(position);
         base.OnPointerPressed(position);
         _pointerHeld = CanActivate && Contains(position);
         SetPressed(_pointerHeld);
@@ -363,7 +364,9 @@ public partial class MenuItem : HeaderedItemsControl
             return;
         }
 
-        SetCurrentValue(IsSubmenuOpenProperty, !IsSubmenuOpen);
+        var wasOpen = IsSubmenuOpen;
+        SetCurrentValue(IsSubmenuOpenProperty, !wasOpen);
+        LeaveTopLevelMenuMode(wasOpen);
     }
 
     /// <inheritdoc/>
@@ -417,6 +420,7 @@ public partial class MenuItem : HeaderedItemsControl
     protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
+        LeaveMenuModeWhenFocusLeaves(e);
         if (!ReferenceEquals(e.Source, this) || IsSubmenuOpen)
         {
             return;
@@ -435,6 +439,7 @@ public partial class MenuItem : HeaderedItemsControl
         }
 
         ParentMenu?.Select(this, false);
+        EnterMenuModeOnFocus(e.OldFocus);
     }
 
     /// <inheritdoc/>
@@ -666,6 +671,7 @@ public partial class MenuItem : HeaderedItemsControl
         if (IsSubmenuOpen)
         {
             CloseBranch();
+            StopOpeningOnMouseEnter();
             return;
         }
 
@@ -673,6 +679,7 @@ public partial class MenuItem : HeaderedItemsControl
         {
             parent.CloseBranch();
             _ = parent.Focus();
+            StopOpeningOnMouseEnter();
             return;
         }
 
@@ -785,6 +792,7 @@ public partial class MenuItem : HeaderedItemsControl
             return;
         }
 
+        ParentMenu?.RootMenu?.EnterMenuMode(false, Keyboard.FocusedElement);
         SetCurrentValue(IsSubmenuOpenProperty, true);
         if (!IsSubmenuOpen)
         {

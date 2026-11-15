@@ -16,6 +16,9 @@ public sealed class ItemContainerCleanupTests
     /// <summary>The number of generated containers staged before preparation fails.</summary>
     private const int PreparedContainerCount = 3;
 
+    /// <summary>The number of containers realized by the layout that follows the failed update once the failing item is removed.</summary>
+    private const int RetriedContainerCount = 2;
+
     /// <summary>The clear callback call that throws during rollback.</summary>
     private const int FirstClearCall = 1;
 
@@ -117,6 +120,11 @@ public sealed class ItemContainerCleanupTests
             var container = (FrameworkElement)preparedContainer;
             await Assert.That(container.DataContext?.ToString()).IsEqualTo(DisconnectedItemMarker);
         }
+
+        // The layout of the failed update stays queued, as in WPF, and succeeds once the failing item is gone.
+        items.Items.Remove(FailingTemplateItem);
+        items.Measure(new(AvailableSize, AvailableSize));
+        await Assert.That(items.VisualChildren[0].VisualChildren.Count).IsEqualTo(RetriedContainerCount);
     }
 
     /// <summary>Creates a probe with a template that produces one visual for each data item.</summary>

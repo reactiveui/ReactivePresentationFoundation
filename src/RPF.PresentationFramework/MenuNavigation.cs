@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.ExceptionServices;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 
 namespace System.Windows.Controls;
 
@@ -24,6 +26,24 @@ internal sealed class MenuNavigation(ItemsControl owner)
 
     /// <summary>Gets whether owner teardown currently fences new presentations.</summary>
     internal bool IsDismissing => _dismissing;
+
+    /// <summary>Gets the item of the menu that is selected.</summary>
+    internal MenuItem? Selected => _selected;
+
+    /// <summary>Gets the menu at the top of the hierarchy this navigation belongs to, or null when it is not a menu.</summary>
+    internal MenuBase? RootMenu
+    {
+        get
+        {
+            var current = Owner;
+            while (current is MenuItem { ParentMenu: { } parent })
+            {
+                current = parent.Owner;
+            }
+
+            return current as MenuBase;
+        }
+    }
 
     /// <summary>Prepares actual and generated containers.</summary>
     /// <param name="element">The container.</param>
@@ -96,7 +116,8 @@ internal sealed class MenuNavigation(ItemsControl owner)
 
         var version = ++_version;
         var previous = _selected;
-        var transferOpen = openSibling && previous is { IsSubmenuOpen: true };
+        var transferOpen = openSibling && (previous is { IsSubmenuOpen: true } || Owner is MenuBase { IsMenuMode: true, OpenOnMouseEnter: true });
+        var focusBeforeMenu = Keyboard.FocusedElement;
         _selected = item;
         if (!ReferenceEquals(previous, item))
         {
@@ -108,7 +129,27 @@ internal sealed class MenuNavigation(ItemsControl owner)
             return;
         }
 
+        EnterMenuModeWhen(focus, focusBeforeMenu);
         FinishSelection(item, focus, transferOpen, version);
+        EnterMenuModeWhen(item.IsSubmenuOpen, focusBeforeMenu);
+    }
+
+    /// <summary>Selects an item as the menu does when the item is highlighted, or clears the selection.</summary>
+    /// <param name="item">The item, or null to clear the selection.</param>
+    internal void SetCurrentSelection(MenuItem? item)
+    {
+        if (item is not null)
+        {
+            Select(item, false);
+            return;
+        }
+
+        if (_selected is not { } selected)
+        {
+            return;
+        }
+
+        Unselect(selected);
     }
 
     /// <summary>Clears only the retiring selection without disturbing a replacement chosen by callbacks.</summary>
@@ -137,6 +178,7 @@ internal sealed class MenuNavigation(ItemsControl owner)
             return;
         }
 
+        RootMenu?.EnterMenuMode(false, Keyboard.FocusedElement);
         var current = children.IndexOf(_selected!);
         var index = delta == 0 ? 0 : (current + delta + children.Count) % children.Count;
         Select(children[index], true, true);
@@ -180,6 +222,7 @@ internal sealed class MenuNavigation(ItemsControl owner)
             }
 
             (Owner as ContextMenu)?.CloseFromNavigation();
+            LeaveOwnerMenuMode();
             failure?.Throw();
         }
         finally
@@ -332,5 +375,29 @@ internal sealed class MenuNavigation(ItemsControl owner)
         var items = SnapshotItems();
         _ = items.RemoveAll(static item => !item.CanActivate);
         return items;
+    }
+
+    /// <summary>Leaves menu mode when the owner is a menu that is in it.</summary>
+    private void LeaveOwnerMenuMode()
+    {
+        if (Owner is not MenuBase { IsMenuMode: true } menu)
+        {
+            return;
+        }
+
+        menu.IsMenuMode = false;
+    }
+
+    /// <summary>Enters menu mode of the menu at the top of the hierarchy when a condition holds.</summary>
+    /// <param name="condition">Whether the menu is entered.</param>
+    /// <param name="focusBeforeMenu">The element that had the keyboard focus.</param>
+    private void EnterMenuModeWhen(bool condition, IInputElement? focusBeforeMenu)
+    {
+        if (!condition)
+        {
+            return;
+        }
+
+        RootMenu?.EnterMenuMode(true, focusBeforeMenu);
     }
 }
