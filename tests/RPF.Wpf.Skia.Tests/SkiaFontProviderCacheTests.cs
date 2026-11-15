@@ -19,8 +19,8 @@ public sealed class SkiaFontProviderCacheTests
     /// <summary>Defines the native reference font size.</summary>
     private const int FontSize = 16;
 
-    /// <summary>Defines requested entries plus the twelve normalized fallback groups.</summary>
-    private const int RetainedCapacity = 44;
+    /// <summary>Defines the maximum number of retained requested faces.</summary>
+    private const int RetainedCapacity = 32;
 
     /// <summary>Defines enough unique requests to exceed requested admission.</summary>
     private const int ChurnCount = 64;
@@ -162,6 +162,56 @@ public sealed class SkiaFontProviderCacheTests
         await Assert.That(reloaded.FamilyName).IsEqualTo(retained.FamilyName);
         using var reloadedFont = new SKFont(reloaded, FontSize);
         await Assert.That(reloadedFont.MeasureText(TestGlyph)).IsEqualTo(surviving.MeasureText(TestGlyph));
+    }
+
+    /// <summary>Verifies newly admitted faces remain cached together after saturation.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task SaturatedCacheRetainsAlternatingRecentRequests()
+    {
+        ChurnRequests("RPF Saturated Cache", FontStyles.Normal);
+        var first = new Typeface("RPF Saturated Recent First");
+        var second = new Typeface("RPF Saturated Recent Second");
+        var firstFace = SkiaFontProvider.Resolve(first);
+        var secondFace = SkiaFontProvider.Resolve(second);
+
+        for (var index = 0; index < WarmupCount; index++)
+        {
+            await Assert.That(ReferenceEquals(firstFace, SkiaFontProvider.Resolve(first))).IsTrue();
+            await Assert.That(ReferenceEquals(secondFace, SkiaFontProvider.Resolve(second))).IsTrue();
+        }
+
+        await Assert.That(SkiaFontProvider.RetainedFaceCount).IsLessThanOrEqualTo(RetainedCapacity);
+    }
+
+    /// <summary>Verifies saturation evicts the oldest insertion while preserving later faces.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task SaturatedCacheEvictsOldestRequestedFace()
+    {
+        const int capacity = 32;
+        var requests = new Typeface[capacity];
+        var faces = new SKTypeface[capacity];
+        for (var index = 0; index < capacity; index++)
+        {
+            requests[index] = new($"RPF FIFO Cache {index}");
+            faces[index] = SkiaFontProvider.Resolve(requests[index]);
+        }
+
+        _ = SkiaFontProvider.Resolve(new("RPF FIFO Cache Overflow"));
+        for (var index = 1; index < capacity; index++)
+        {
+            await Assert.That(ReferenceEquals(faces[index], SkiaFontProvider.Resolve(requests[index]))).IsTrue();
+        }
+
+        if (OperatingSystem.IsLinux())
+        {
+            // Skia may canonicalize system faces on other platforms even after cache eviction.
+            await Assert.That(ReferenceEquals(faces[0], SkiaFontProvider.Resolve(requests[0]))).IsFalse();
+        }
+
+        using var surviving = new SKFont(faces[0], FontSize);
+        await Assert.That(surviving.MeasureText(TestGlyph)).IsGreaterThan(0);
     }
 
     /// <summary>Exercises each weight and width without retaining caller-created native fonts.</summary>

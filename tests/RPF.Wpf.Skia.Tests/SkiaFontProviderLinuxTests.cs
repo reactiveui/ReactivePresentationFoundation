@@ -57,6 +57,49 @@ public sealed class SkiaFontProviderLinuxTests
         await Assert.That(actual.FontSlant).IsEqualTo(reference.FontSlant);
     }
 
+    /// <summary>Checks Fedora's variable Adwaita font retains its named bold instance.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ResolveInstalledVariableFontRetainsNamedBoldInstance()
+    {
+        const string family = "Adwaita Sans";
+        const int regularValue = 400;
+        const int boldValue = 700;
+        var installed = GetInstalledFiles();
+        var available = false;
+        foreach (var path in installed)
+        {
+            using var candidate = SKTypeface.FromFile(path);
+            if (candidate is not null
+                && string.Equals(candidate.FamilyName, family, StringComparison.OrdinalIgnoreCase)
+                && candidate.VariationDesignPositionCount > 0)
+            {
+                available = true;
+                break;
+            }
+        }
+
+        if (!available)
+        {
+            Skip.Test("The variable Adwaita Sans font is not installed and registered with fontconfig.");
+        }
+
+        using var regular = LinuxFontConfig.TryLoad(new(family));
+        using var bold = LinuxFontConfig.TryLoad(new(new(family), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal));
+        await Assert.That(regular).IsNotNull();
+        await Assert.That(bold).IsNotNull();
+        await Assert.That(regular!.FontWeight).IsEqualTo(regularValue);
+        await Assert.That(bold!.FontWeight).IsEqualTo(boldValue);
+
+        // Inspect the selected design coordinate as well as style metadata. Masking the
+        // Fontconfig index changes this from 700 to the regular instance's 400.
+        const uint weightAxis = 0x77676874; // OpenType 'wght'.
+        var regularWeight = Array.Find(regular.VariationDesignPosition, static coordinate => coordinate.Axis == weightAxis).Value;
+        var boldWeight = Array.Find(bold.VariationDesignPosition, static coordinate => coordinate.Axis == weightAxis).Value;
+        await Assert.That(regularWeight).IsEqualTo((float)regularValue);
+        await Assert.That(boldWeight).IsEqualTo((float)boldValue);
+    }
+
     /// <summary>Checks that cache pressure cannot make installed families share a logical fallback.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

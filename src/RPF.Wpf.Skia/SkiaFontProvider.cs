@@ -24,6 +24,9 @@ internal static class SkiaFontProvider
     /// <summary>Stores shared immutable font faces.</summary>
     private static readonly Dictionary<FontFaceKey, SKTypeface> Faces = [];
 
+    /// <summary>Tracks requested faces in insertion order for bounded eviction.</summary>
+    private static readonly Queue<FontFaceKey> FaceInsertionOrder = new();
+
     /// <summary>Retains a bounded set of glyph fallback candidates.</summary>
     private static readonly List<FallbackFace> FallbackFaces = [];
 
@@ -141,14 +144,11 @@ internal static class SkiaFontProvider
             {
                 // Consumers can still own the evicted managed face. Let its finalizer release
                 // the native reference only after those consumers have released it.
-                using var enumerator = Faces.Keys.GetEnumerator();
-                if (enumerator.MoveNext())
-                {
-                    _ = Faces.Remove(enumerator.Current);
-                }
+                _ = Faces.Remove(FaceInsertionOrder.Dequeue());
             }
 
             Faces.Add(key, loaded);
+            FaceInsertionOrder.Enqueue(key);
             return loaded;
         }
     }

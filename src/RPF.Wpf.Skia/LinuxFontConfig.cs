@@ -71,9 +71,10 @@ internal static partial class LinuxFontConfig
                     return null;
                 }
 
-                // Fontconfig encodes a named variable-font instance in the upper index bits.
-                // Skia's file API accepts the collection face index, not that instance encoding.
-                var index = NativeMethods.PatternGetInteger(match, "index", 0, out var value) == 0 ? value & 0xFFFF : 0;
+                // Skia supports Fontconfig/FreeType's full index encoding: the low 16 bits
+                // select the collection face and the upper bits select a named variable instance.
+                // Masking the upper bits silently loads the default instance (often regular).
+                var index = NativeMethods.PatternGetInteger(match, "index", 0, out var value) == 0 ? value : 0;
                 return File.Exists(path) ? SKTypeface.FromFile(path, index) : null;
             }
             finally
