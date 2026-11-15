@@ -23,6 +23,9 @@ public sealed class RibbonHighContrastTests
     /// <summary>The name of the canvas behind the content of a menu.</summary>
     private const string BackgroundCanvasName = "BackgroundCanvas";
 
+    /// <summary>The name of the border around the popup of a menu.</summary>
+    private const string MenuBorderName = "MenuBorder";
+
     /// <summary>The name of the grid that holds a menu item or button.</summary>
     private const string MainGridName = "MainGrid";
 
@@ -49,6 +52,9 @@ public sealed class RibbonHighContrastTests
 
     /// <summary>The radius of the corners of the border of a control group outside high contrast.</summary>
     private const double GroupCorner = 2;
+
+    /// <summary>The radius of the corners of a split button and a split menu item outside high contrast.</summary>
+    private const double SplitCorner = 2;
 
     /// <summary>Verifies the separator draws its line, or its label and border, in the system colors.</summary>
     /// <returns>The asynchronous test result.</returns>
@@ -297,7 +303,7 @@ public sealed class RibbonHighContrastTests
     {
         var item = Prepare(new RibbonMenuItem { Header = Label, IsChecked = true });
         var border = Find<Border>(item, nameof(Border));
-        var menuBorder = Find<Border>(item, "MenuBorder");
+        var menuBorder = Find<Border>(item, MenuBorderName);
         var inner = Find<Border>(item, "SubMenuInnerBorder");
         var checkMark = Find<System.Windows.Shapes.Path>(item, CheckMarkName);
         var checkBorder = Find<Border>(item, "CheckMarkBorder");
@@ -336,7 +342,7 @@ public sealed class RibbonHighContrastTests
     public async Task MenuButtonUsesTheSystemColors()
     {
         var button = Prepare(new RibbonMenuButton { Label = Label });
-        var menuBorder = Find<Border>(button, "MenuBorder");
+        var menuBorder = Find<Border>(button, MenuBorderName);
         var resize = Find<Border>(button, "ResizeControl");
         var main = Find<Grid>(button, MainGridName);
         var normal = (menuBorder.CornerRadius.TopLeft, resize.Background);
@@ -392,6 +398,80 @@ public sealed class RibbonHighContrastTests
         await Assert.That(contrasted.Corners).IsEqualTo(default(CornerRadius));
         await Assert.That(contrasted.Fill).IsSameReferenceAs(Brushes.Transparent);
         await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.MenuTextBrush);
+    }
+
+    /// <summary>Verifies the split button draws its parts without corners, its popup border and its text in the system colors, and its checked state in the highlight color.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task SplitButtonUsesTheSystemColors()
+    {
+        var button = Prepare(new RibbonSplitButton { Label = Label });
+        var outer = Find<Border>(button, OuterBorderName);
+        var menuBorder = Find<Border>(button, MenuBorderName);
+        var header = Find<RibbonButton>(button, "PART_HeaderButton");
+        var main = Find<Grid>(button, MainGridName);
+        var normal = (outer.CornerRadius.TopLeft, header.CornerRadius.TopLeft);
+
+        var contrasted = InHighContrast(() =>
+            (outer.CornerRadius.TopLeft, header.CornerRadius.TopLeft, Edge: menuBorder.BorderBrush, Fill: menuBorder.Background, Text: TextElement.GetForeground(main)));
+        var checkedContrast = InHighContrast(() =>
+        {
+            button.IsChecked = true;
+            return outer.Background;
+        });
+
+        await Assert.That(normal).IsEqualTo((SplitCorner, SplitCorner));
+        await Assert.That((contrasted.Item1, contrasted.Item2)).IsEqualTo((0.0, 0.0));
+        await Assert.That(contrasted.Edge).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(SystemColors.MenuBrush);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.HighlightTextBrush);
+        await Assert.That(checkedContrast).IsSameReferenceAs(SystemColors.HighlightBrush);
+    }
+
+    /// <summary>Verifies the split menu item draws its parts, its popup and its text in the system colors, and its highlighted state in the highlight colors.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task SplitMenuItemUsesTheSystemColors()
+    {
+        var item = Prepare(new RibbonSplitMenuItem { Header = Label });
+        var left = Find<Border>(item, "HighlightLeftBorder");
+        var menuBorder = Find<Border>(item, MenuBorderName);
+        var main = Find<Grid>(item, MainGridName);
+        var normal = left.CornerRadius.TopLeft;
+
+        var contrasted = InHighContrast(() => (left.CornerRadius.TopLeft, left.Background, Edge: menuBorder.BorderBrush, Fill: menuBorder.Background, Text: TextElement.GetForeground(main)));
+        var highlighted = InHighContrast(() =>
+        {
+            SetHighlighted(item, true);
+            return (Fill: left.Background, Text: TextElement.GetForeground(main));
+        });
+
+        await Assert.That(normal).IsEqualTo(SplitCorner);
+        await Assert.That(contrasted.TopLeft).IsEqualTo(0);
+        await Assert.That(contrasted.Background).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Edge).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(SystemColors.MenuBrush);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.MenuTextBrush);
+        await Assert.That(highlighted.Fill).IsSameReferenceAs(SystemColors.HighlightBrush);
+        await Assert.That(highlighted.Text).IsSameReferenceAs(SystemColors.HighlightTextBrush);
+    }
+
+    /// <summary>Verifies the filter menu button takes the colors of the window in high contrast, and its popup the colors of the menu.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task FilterMenuButtonUsesTheSystemColors()
+    {
+        var button = Prepare(new RibbonFilterMenuButton());
+        var menuBorder = Find<Border>(button, MenuBorderName);
+        var normal = button.Background;
+
+        var contrasted = InHighContrast(() => (button.Background, button.Foreground, menuBorder.BorderBrush, Fill: menuBorder.Background));
+
+        await Assert.That(normal).IsNotSameReferenceAs(SystemColors.WindowBrush);
+        await Assert.That(contrasted.Background).IsSameReferenceAs(SystemColors.WindowBrush);
+        await Assert.That(contrasted.Foreground).IsSameReferenceAs(SystemColors.WindowTextBrush);
+        await Assert.That(contrasted.BorderBrush).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(SystemColors.MenuBrush);
     }
 
     /// <summary>Verifies the tab header items control has no background under high contrast.</summary>

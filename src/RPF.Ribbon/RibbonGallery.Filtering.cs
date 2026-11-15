@@ -65,15 +65,15 @@ public partial class RibbonGallery
     /// Identifies the current filter. Its default is null, as the filter that shows all the categories is not known when the property is
     /// registered: the gallery makes it the current filter once its containers are generated.
     /// </summary>
-    private static readonly DependencyProperty CurrentFilterProperty =
+    internal static readonly DependencyProperty CurrentFilterProperty =
         DependencyProperty.Register(nameof(CurrentFilter), typeof(object), typeof(RibbonGallery), new FrameworkPropertyMetadata(null, OnCurrentFilterChanged));
 
     /// <summary>Identifies the style of the filter item that shows the current filter.</summary>
-    private static readonly DependencyProperty CurrentFilterStyleProperty =
+    internal static readonly DependencyProperty CurrentFilterStyleProperty =
         DependencyProperty.Register("CurrentFilterStyle", typeof(Style), typeof(RibbonGallery), new FrameworkPropertyMetadata(null, null, OnCoerceCurrentFilterStyle));
 
     /// <summary>Identifies the template of the filter item that shows the current filter.</summary>
-    private static readonly DependencyProperty CurrentFilterTemplateProperty = DependencyProperty.Register(
+    internal static readonly DependencyProperty CurrentFilterTemplateProperty = DependencyProperty.Register(
         "CurrentFilterTemplate",
         typeof(DataTemplate),
         typeof(RibbonGallery),
@@ -225,7 +225,7 @@ public partial class RibbonGallery
         var templateShouldBeBound = ShouldBindCurrentFilterTemplate();
         if (templateShouldBeBound && !FilterMenuButtonTemplateIsBound)
         {
-            _ = currentFilterItem.SetBinding(HeaderedItemsControl.HeaderTemplateProperty, new Binding("CurrentFilterTemplate") { Source = this });
+            _ = currentFilterItem.SetBinding(HeaderedItemsControl.HeaderTemplateProperty, new Binding { Source = this, Path = new(CurrentFilterTemplateProperty) });
             FilterMenuButtonTemplateIsBound = true;
         }
         else if (!templateShouldBeBound && FilterMenuButtonTemplateIsBound)
