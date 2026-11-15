@@ -48,6 +48,9 @@ public partial class TextBox
     /// <summary>Tracks whether an edit is applying to the text.</summary>
     private bool _isApplyingEdit;
 
+    /// <summary>Tracks whether an edit changed the text and its caret has not been updated yet, so the text change is not yet published.</summary>
+    private bool _isTextChangePending;
+
     /// <summary>Gets the number of visual lines.</summary>
     public int LineCount => UpdateLines().Count;
 
@@ -494,6 +497,7 @@ public partial class TextBox
 
         _anchor = Boundary(Math.Min(state.Anchor, Text.Length), false);
         _caret = Boundary(Math.Min(state.Caret, Text.Length), false);
+        RaisePendingTextChanged();
         OnSelectionChanged(new());
         InvalidateContent();
     }

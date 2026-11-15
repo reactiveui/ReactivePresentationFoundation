@@ -13,3 +13,11 @@ for a framework element is its logical parent. The root of a popup has the popup
 `OriginalSource` stays the element that raised the event. `Source` is not adjusted when the route leaves the popup.
 
 Verified on Linux. Not verified on Windows or macOS.
+
+## Opened and Closed of ToolTip and ContextMenu
+
+`ToolTip.Opened`, `ToolTip.Closed`, `ContextMenu.Opened` and `ContextMenu.Closed` are bubbling events, as in WPF. A tooltip
+and a context menu are not in the tree of the element that owns them, so these events do not reach that element or its window:
+they are raised on the tooltip or the context menu and bubble through the tree of its popup only.
+
+Verified on Linux. Not verified on Windows or macOS.

@@ -35,14 +35,14 @@ public partial class ToolTip : ContentControl
     /// <summary>Identifies the event raised after the tooltip is shown.</summary>
     public static readonly RoutedEvent OpenedEvent = EventManager.RegisterRoutedEvent(
         nameof(Opened),
-        RoutingStrategy.Direct,
+        RoutingStrategy.Bubble,
         typeof(RoutedEventHandler),
         typeof(ToolTip));
 
     /// <summary>Identifies the event raised after the tooltip is dismissed.</summary>
     public static readonly RoutedEvent ClosedEvent = EventManager.RegisterRoutedEvent(
         nameof(Closed),
-        RoutingStrategy.Direct,
+        RoutingStrategy.Bubble,
         typeof(RoutedEventHandler),
         typeof(ToolTip));
 

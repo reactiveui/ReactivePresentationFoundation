@@ -53,7 +53,7 @@ public sealed class RibbonMenuButtonWindowTests
         window.Close();
 
         await Assert.That(opened).IsEqualTo((true, true, (bool?)true));
-        await Assert.That(bounds.Y).IsGreaterThanOrEqualTo(TestWindowHost.OriginY + origin.Y + button.ActualHeight - 1);
+        await Assert.That(bounds.Y).IsGreaterThanOrEqualTo(origin.Y + button.ActualHeight - 1);
         await Assert.That(above).IsFalse();
         await Assert.That(closed).IsEqualTo((false, false));
         await Assert.That(events).IsEquivalentTo(["opened", "closed"]);

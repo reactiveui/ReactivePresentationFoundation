@@ -40,14 +40,14 @@ public class ContextMenu : MenuBase
     /// <summary>Identifies the event raised after the menu opens.</summary>
     public static readonly RoutedEvent OpenedEvent = EventManager.RegisterRoutedEvent(
         nameof(Opened),
-        RoutingStrategy.Direct,
+        RoutingStrategy.Bubble,
         typeof(RoutedEventHandler),
         typeof(ContextMenu));
 
     /// <summary>Identifies the event raised after the menu closes.</summary>
     public static readonly RoutedEvent ClosedEvent = EventManager.RegisterRoutedEvent(
         nameof(Closed),
-        RoutingStrategy.Direct,
+        RoutingStrategy.Bubble,
         typeof(RoutedEventHandler),
         typeof(ContextMenu));
 

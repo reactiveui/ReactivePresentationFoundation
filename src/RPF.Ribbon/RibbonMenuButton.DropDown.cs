@@ -278,8 +278,8 @@ public partial class RibbonMenuButton
 
         if (RibbonHelper.TryGetChild(_popup) is { } popupChild)
         {
-            var targetTopLeftCorner = RibbonDropDownHelper.PointToDesktop(_popup.PlacementTarget ?? this, default);
-            var popupBottomRightCorner = RibbonDropDownHelper.PointToDesktop(popupChild, new(popupChild.RenderSize.Width, popupChild.RenderSize.Height));
+            var targetTopLeftCorner = (_popup.PlacementTarget ?? this).PointToScreen(default);
+            var popupBottomRightCorner = popupChild.PointToScreen(new(popupChild.RenderSize.Width, popupChild.RenderSize.Height));
             IsDropDownPositionedAbove = DoubleUtil.LessThanOrClose(popupBottomRightCorner.Y, targetTopLeftCorner.Y);
             if (IsDropDownPositionedAbove)
             {

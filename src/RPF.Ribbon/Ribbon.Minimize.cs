@@ -275,8 +275,8 @@ public partial class Ribbon
     {
         // The width of the intersection of the placement target of the popup with the screen it is on.
         var popupPlacementTarget = (FrameworkElement)_itemsPresenterPopup.Parent;
-        var startPoint = RibbonDropDownHelper.PointToDesktop(popupPlacementTarget, default);
-        var endPoint = RibbonDropDownHelper.PointToDesktop(popupPlacementTarget, new(popupPlacementTarget.ActualWidth, popupPlacementTarget.ActualHeight));
+        var startPoint = popupPlacementTarget.PointToScreen(default);
+        var endPoint = popupPlacementTarget.PointToScreen(new(popupPlacementTarget.ActualWidth, popupPlacementTarget.ActualHeight));
         var screenRect = (Window.GetWindow(popupPlacementTarget)?.NativeHost as IPopupWindowHost)?.WorkArea ?? SystemParameters.WorkArea;
         var popupRect = new Rect(startPoint, endPoint);
         if (screenRect.IsEmpty)

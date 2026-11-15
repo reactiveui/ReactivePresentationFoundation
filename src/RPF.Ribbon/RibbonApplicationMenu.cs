@@ -240,8 +240,8 @@ public partial class RibbonApplicationMenu : RibbonMenuButton
         currentY = double.IsNaN(currentY) ? 0 : currentY;
 
         // The offset is the distance on the desktop from the toggle button in the popup to the toggle button of the menu.
-        var menuPosition = RibbonDropDownHelper.PointToDesktop(PartToggleButton, default);
-        var popupPosition = RibbonDropDownHelper.PointToDesktop(_popupToggleButton, default);
+        var menuPosition = PartToggleButton.PointToScreen(default);
+        var popupPosition = _popupToggleButton.PointToScreen(default);
         Canvas.SetLeft(_popupToggleButton, currentX + menuPosition.X - popupPosition.X);
         Canvas.SetTop(_popupToggleButton, currentY + menuPosition.Y - popupPosition.Y);
     }

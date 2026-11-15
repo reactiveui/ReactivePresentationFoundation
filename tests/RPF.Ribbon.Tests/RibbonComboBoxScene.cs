@@ -108,16 +108,6 @@ internal static class RibbonComboBoxScene
     /// <param name="item">The item; null for none.</param>
     internal static void Highlight(RibbonGallery gallery, object? item) => typeof(RibbonGallery).GetProperty(nameof(RibbonGallery.HighlightedItem))!.GetSetMethod(true)!.Invoke(gallery, [item]);
 
-    /// <summary>Runs the search for text that the combo box does when the text of its text box changed, with the selection of the text box as it is now.</summary>
-    /// <param name="comboBox">The combo box.</param>
-    /// <param name="text">The text of the text box.</param>
-    /// <param name="previousSelectionStart">The start of the selection the combo box knew before.</param>
-    internal static void UpdateText(RibbonComboBox comboBox, string text, int previousSelectionStart)
-    {
-        typeof(RibbonComboBox).GetField("_textBoxSelectionStart", Internal)!.SetValue(comboBox, previousSelectionStart);
-        _ = typeof(RibbonComboBox).GetMethod("TextUpdated", Internal)!.Invoke(comboBox, [text, true]);
-    }
-
     /// <summary>Gets the item of a category of the first gallery.</summary>
     /// <param name="gallery">The gallery.</param>
     /// <param name="category">The index of the category.</param>

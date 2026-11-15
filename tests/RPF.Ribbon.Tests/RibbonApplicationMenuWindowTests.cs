@@ -89,11 +89,11 @@ public sealed class RibbonApplicationMenuWindowTests
         var host = RibbonTestSetup.Hosts.FindOwned(window);
         var origin = menu.PointToScreen(default);
         var bounds = host?.PopupBounds ?? Rect.Empty;
-        var main = DesktopPoint(toggle);
-        var overlay = DesktopPoint(popupToggle);
+        var main = toggle.PointToScreen(default);
+        var overlay = popupToggle.PointToScreen(default);
         window.Close();
 
-        await Assert.That(Math.Abs(bounds.Y - (TestWindowHost.OriginY + origin.Y))).IsLessThanOrEqualTo(Tolerance);
+        await Assert.That(Math.Abs(bounds.Y - (origin.Y))).IsLessThanOrEqualTo(Tolerance);
         await Assert.That(Math.Abs(main.X - overlay.X)).IsLessThanOrEqualTo(Tolerance);
         await Assert.That(Math.Abs(main.Y - overlay.Y)).IsLessThanOrEqualTo(Tolerance);
     }
@@ -280,15 +280,6 @@ public sealed class RibbonApplicationMenuWindowTests
         await Assert.That(expanded).IsEqualTo((true, System.Windows.Automation.ExpandCollapseState.Expanded));
         await Assert.That(collapsed).IsEqualTo((false, System.Windows.Automation.ExpandCollapseState.Collapsed));
         await Assert.That(children).IsGreaterThanOrEqualTo(ItemCount);
-    }
-
-    /// <summary>Gets the position of an element on the desktop.</summary>
-    /// <param name="element">The element.</param>
-    /// <returns>The position of its top left corner.</returns>
-    private static Point DesktopPoint(UIElement element)
-    {
-        var helper = typeof(RibbonMenuItem).Assembly.GetType("System.Windows.Controls.Ribbon.RibbonDropDownHelper")!;
-        return (Point)helper.GetMethod("PointToDesktop", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [element, default(Point)])!;
     }
 
     /// <summary>Shows a menu with items, an auxiliary pane and a footer pane in a window.</summary>

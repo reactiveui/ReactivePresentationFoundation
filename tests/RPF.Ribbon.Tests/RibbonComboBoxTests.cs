@@ -370,8 +370,7 @@ public sealed class RibbonComboBoxTests
 
     /// <summary>
     /// Verifies the text is completed when the user types at the end of the text: the text of the item that matched replaces it, and the part the user
-    /// did not type is selected. The text box of the framework moves its caret after it raises the change of its text, so the state the change
-    /// of WPF sees is set up here.
+    /// did not type is selected.
     /// </summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
@@ -381,15 +380,13 @@ public sealed class RibbonComboBoxTests
         var comboBox = RibbonComboBoxScene.Prepare(RibbonComboBoxScene.Create(true, [Alpha, Beta], [Gamma]));
         var textBox = RibbonComboBoxScene.TextBox(comboBox)!;
         Type(textBox, Typed);
-
-        RibbonComboBoxScene.UpdateText(comboBox, Typed, 0);
         var completed = (textBox.Text, textBox.SelectionStart, textBox.SelectionLength);
 
         await Assert.That(completed).IsEqualTo((Gamma, Typed.Length, Gamma.Length - Typed.Length));
         await Assert.That(comboBox.Text).IsEqualTo(Gamma);
     }
 
-    /// <summary>Verifies deleting text does not complete it again: the selection of the text box moved backwards.</summary>
+    /// <summary>Verifies deleting the completed part of the text does not complete it again: the selection of the text box did not move forwards.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
     public async Task DeletingTheTextDoesNotCompleteIt()
@@ -398,9 +395,11 @@ public sealed class RibbonComboBoxTests
         var comboBox = RibbonComboBoxScene.Prepare(RibbonComboBoxScene.Create(true, [Alpha, Beta]));
         var textBox = RibbonComboBoxScene.TextBox(comboBox)!;
         Type(textBox, Deleted);
+        var completed = textBox.Text;
 
-        RibbonComboBoxScene.UpdateText(comboBox, Deleted, Alpha.Length);
+        textBox.SelectedText = string.Empty;
 
+        await Assert.That(completed).IsEqualTo(Alpha);
         await Assert.That(textBox.Text).IsEqualTo(Deleted);
         await Assert.That(comboBox.Text).IsEqualTo(Deleted);
     }

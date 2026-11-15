@@ -126,6 +126,10 @@ public abstract class PresentationSource : Threading.DispatcherObject
     /// <summary>Notifies the content-rendered subscribers after the first frame.</summary>
     internal void RaiseContentRendered() => _contentRendered?.Invoke(this, EventArgs.Empty);
 
+    /// <summary>Gets the position of the origin of the root visual on the screen, in logical units, as far as the host reports it.</summary>
+    /// <returns>The screen position, or the origin when the host does not report one.</returns>
+    internal virtual Point GetScreenOrigin() => default;
+
     /// <summary>Gets the composition target that renders this source.</summary>
     /// <returns>The composition target.</returns>
     protected abstract CompositionTarget GetCompositionTargetCore();
