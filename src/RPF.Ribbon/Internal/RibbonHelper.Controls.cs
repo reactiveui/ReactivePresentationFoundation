@@ -159,6 +159,26 @@ internal static partial class RibbonHelper
         e.PlacementTarget = nonLargePlacementTarget;
     }
 
+    /// <summary>Opens the dropdown of the group an element is in when the group is collapsed, so that the element is shown.</summary>
+    /// <param name="fe">The element.</param>
+    /// <param name="templateApplied">Whether the template of the element was applied.</param>
+    internal static void OpenParentRibbonGroupDropDownSync(FrameworkElement fe, bool templateApplied)
+    {
+        if (!templateApplied)
+        {
+            _ = fe.ApplyTemplate();
+        }
+
+        var ribbonGroup = TreeHelper.FindAncestor(fe, static element => element is RibbonGroup) as RibbonGroup ?? TreeHelper.FindLogicalAncestor<RibbonGroup>(fe);
+        if (ribbonGroup is not { IsCollapsed: true, IsDropDownOpen: false })
+        {
+            return;
+        }
+
+        ribbonGroup.IsDropDownOpen = true;
+        fe.UpdateLayout();
+    }
+
     /// <summary>Takes the keyboard focus from an element that has it within, and releases a mouse capture inside an element.</summary>
     /// <param name="targetCapture">The element whose subtree gives up the mouse capture, or null.</param>
     /// <param name="targetFocus">The element that gives up the keyboard focus, or null.</param>

@@ -180,6 +180,14 @@ internal static class TemplateTree
     internal static Binding TemplatedParentBinding(DependencyProperty property, DependencyProperty innerProperty) =>
         new() { RelativeSource = new(RelativeSourceMode.TemplatedParent), Path = new(TwoStepPath, property, innerProperty) };
 
+    /// <summary>Creates a binding to a property of the object a property of a control holds, for an object that is not in the tree of the control, such as a column of a grid.</summary>
+    /// <param name="owner">The control.</param>
+    /// <param name="property">The property of the control.</param>
+    /// <param name="innerProperty">The property of the object it holds.</param>
+    /// <returns>The binding.</returns>
+    internal static Binding OwnerBinding(DependencyObject owner, DependencyProperty property, DependencyProperty innerProperty) =>
+        new() { Source = owner, Path = new(TwoStepPath, property, innerProperty), Mode = BindingMode.OneWay };
+
     /// <summary>Creates a trigger on a property of the templated control.</summary>
     /// <param name="property">The property.</param>
     /// <param name="value">The value the trigger is active for.</param>

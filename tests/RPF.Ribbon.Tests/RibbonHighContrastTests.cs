@@ -182,6 +182,32 @@ public sealed class RibbonHighContrastTests
         await Assert.That(normal.Edge).IsSameReferenceAs(Brushes.Green);
     }
 
+    /// <summary>Verifies the text box draws its box in the system colors, and gives itself the window background so that the caret is visible.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task TextBoxUsesTheSystemColors()
+    {
+        var box = Prepare(new RibbonTextBox { Label = Label, BorderBrush = Brushes.Blue });
+        var part = Find<Border>(box, nameof(Border));
+        var main = Find<Border>(box, MainBorderName);
+        var normal = (Fill: part.Background, Edge: part.BorderBrush, Window: box.Background);
+
+        var contrasted = InHighContrast(() => (Fill: part.Background, Edge: part.BorderBrush, Text: TextElement.GetForeground(main), Window: box.Background));
+        var disabled = InHighContrast(() =>
+        {
+            box.IsEnabled = false;
+            return TextElement.GetForeground(main);
+        });
+
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Edge).IsSameReferenceAs(SystemColors.ControlLightBrush);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.MenuTextBrush);
+        await Assert.That(contrasted.Window).IsSameReferenceAs(SystemColors.WindowBrush);
+        await Assert.That(disabled).IsSameReferenceAs(SystemColors.GrayTextBrush);
+        await Assert.That(normal.Fill).IsSameReferenceAs(normal.Window);
+        await Assert.That(normal.Edge).IsSameReferenceAs(Brushes.Blue);
+    }
+
     /// <summary>Verifies the radio button drops the brushes of the application for the system colors, and highlights itself while it is checked.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]

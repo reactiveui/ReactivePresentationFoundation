@@ -1,314 +1,377 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Diagnostics.CodeAnalysis;
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/System.Windows.Controls.Ribbon/Microsoft/Windows/Controls/Ribbon/RibbonTextBox.cs.
 using System.Windows.Automation.Peers;
 using System.Windows.Input;
 using System.Windows.Media;
+using Microsoft.Windows.Controls;
 
 namespace System.Windows.Controls.Ribbon;
 
 #nullable disable annotations
 
-/// <summary>Represents the ribbon text box.</summary>
-[SuppressMessage("Design", "SST2318", Justification = "Each method raises the routed event carried by its own event data.")]
-public class RibbonTextBox : TextBox, ICommandSource
+/// <summary>A text box of the ribbon: an optional image and label beside an editable box, whose arrangement follows the size the ribbon gives the control.</summary>
+[TemplatePart(Name = ContentHostTemplatePartName, Type = typeof(ScrollViewer))]
+public partial class RibbonTextBox : TextBox, ICommandSource
 {
-    /// <summary>Identifies the can add to quick access tool bar directly dependency property.</summary>
-    public static readonly DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty =
-        DependencyProperty.Register(nameof(CanAddToQuickAccessToolBarDirectly), typeof(bool), typeof(RibbonTextBox));
+    /// <summary>Identifies the <see cref="Command"/> dependency property.</summary>
+    public static readonly DependencyProperty CommandProperty =
+        DependencyProperty.Register(nameof(Command), typeof(ICommand), typeof(RibbonTextBox), new FrameworkPropertyMetadata(OnCommandChanged));
 
-    /// <summary>Identifies the command parameter dependency property.</summary>
-    public static readonly DependencyProperty CommandParameterProperty = DependencyProperty.Register(nameof(CommandParameter), typeof(object), typeof(RibbonTextBox));
+    /// <summary>Identifies the <see cref="CommandParameter"/> dependency property.</summary>
+    public static readonly DependencyProperty CommandParameterProperty =
+        DependencyProperty.Register(nameof(CommandParameter), typeof(object), typeof(RibbonTextBox), new FrameworkPropertyMetadata(OnCommandParameterChanged));
 
-    /// <summary>Identifies the command dependency property.</summary>
-    public static readonly DependencyProperty CommandProperty = DependencyProperty.Register(nameof(Command), typeof(ICommand), typeof(RibbonTextBox));
+    /// <summary>Identifies the <see cref="CommandTarget"/> dependency property.</summary>
+    public static readonly DependencyProperty CommandTargetProperty =
+        DependencyProperty.Register(nameof(CommandTarget), typeof(IInputElement), typeof(RibbonTextBox), new FrameworkPropertyMetadata(null));
 
-    /// <summary>Identifies the command target dependency property.</summary>
-    public static readonly DependencyProperty CommandTargetProperty = DependencyProperty.Register(nameof(CommandTarget), typeof(IInputElement), typeof(RibbonTextBox));
+    /// <summary>Identifies the <see cref="LargeImageSource"/> dependency property.</summary>
+    public static readonly DependencyProperty LargeImageSourceProperty = RibbonControlService.LargeImageSourceProperty.AddOwner(typeof(RibbonTextBox));
 
-    /// <summary>Identifies the control size definition dependency property.</summary>
-    public static readonly DependencyProperty ControlSizeDefinitionProperty =
-        DependencyProperty.Register(nameof(ControlSizeDefinition), typeof(RibbonControlSizeDefinition), typeof(RibbonTextBox));
+    /// <summary>Identifies the <see cref="SmallImageSource"/> dependency property.</summary>
+    public static readonly DependencyProperty SmallImageSourceProperty = RibbonControlService.SmallImageSourceProperty.AddOwner(typeof(RibbonTextBox));
 
-    /// <summary>Identifies the focused background dependency property.</summary>
-    public static readonly DependencyProperty FocusedBackgroundProperty = DependencyProperty.Register(nameof(FocusedBackground), typeof(Brush), typeof(RibbonTextBox));
+    /// <summary>Identifies the <see cref="Label"/> dependency property.</summary>
+    public static readonly DependencyProperty LabelProperty = RibbonControlService.LabelProperty.AddOwner(typeof(RibbonTextBox));
 
-    /// <summary>Identifies the focused border brush dependency property.</summary>
-    public static readonly DependencyProperty FocusedBorderBrushProperty = DependencyProperty.Register(nameof(FocusedBorderBrush), typeof(Brush), typeof(RibbonTextBox));
+    /// <summary>Identifies the <see cref="ToolTipTitle"/> dependency property.</summary>
+    public static readonly DependencyProperty ToolTipTitleProperty =
+        RibbonControlService.ToolTipTitleProperty.AddOwner(typeof(RibbonTextBox), new FrameworkPropertyMetadata(RibbonHelper.OnRibbonToolTipPropertyChanged));
 
-    /// <summary>Identifies the is in control group dependency property.</summary>
-    public static readonly DependencyProperty IsInControlGroupProperty;
+    /// <summary>Identifies the <see cref="ToolTipDescription"/> dependency property.</summary>
+    public static readonly DependencyProperty ToolTipDescriptionProperty =
+        RibbonControlService.ToolTipDescriptionProperty.AddOwner(typeof(RibbonTextBox), new FrameworkPropertyMetadata(RibbonHelper.OnRibbonToolTipPropertyChanged));
 
-    /// <summary>Identifies the is in quick access tool bar dependency property.</summary>
-    public static readonly DependencyProperty IsInQuickAccessToolBarProperty;
+    /// <summary>Identifies the <see cref="ToolTipImageSource"/> dependency property.</summary>
+    public static readonly DependencyProperty ToolTipImageSourceProperty =
+        RibbonControlService.ToolTipImageSourceProperty.AddOwner(typeof(RibbonTextBox), new FrameworkPropertyMetadata(RibbonHelper.OnRibbonToolTipPropertyChanged));
 
-    /// <summary>Identifies the key tip dependency property.</summary>
-    public static readonly DependencyProperty KeyTipProperty = DependencyProperty.Register(nameof(KeyTip), typeof(string), typeof(RibbonTextBox));
+    /// <summary>Identifies the <see cref="ToolTipFooterTitle"/> dependency property.</summary>
+    public static readonly DependencyProperty ToolTipFooterTitleProperty =
+        RibbonControlService.ToolTipFooterTitleProperty.AddOwner(typeof(RibbonTextBox), new FrameworkPropertyMetadata(RibbonHelper.OnRibbonToolTipPropertyChanged));
 
-    /// <summary>Identifies the label dependency property.</summary>
-    public static readonly DependencyProperty LabelProperty = DependencyProperty.Register(nameof(Label), typeof(string), typeof(RibbonTextBox));
-
-    /// <summary>Identifies the large image source dependency property.</summary>
-    public static readonly DependencyProperty LargeImageSourceProperty = DependencyProperty.Register(nameof(LargeImageSource), typeof(ImageSource), typeof(RibbonTextBox));
-
-    /// <summary>Identifies the mouse over background dependency property.</summary>
-    public static readonly DependencyProperty MouseOverBackgroundProperty = DependencyProperty.Register(nameof(MouseOverBackground), typeof(Brush), typeof(RibbonTextBox));
-
-    /// <summary>Identifies the mouse over border brush dependency property.</summary>
-    public static readonly DependencyProperty MouseOverBorderBrushProperty = DependencyProperty.Register(nameof(MouseOverBorderBrush), typeof(Brush), typeof(RibbonTextBox));
-
-    /// <summary>Identifies the quick access tool bar control size definition dependency property.</summary>
-    public static readonly DependencyProperty QuickAccessToolBarControlSizeDefinitionProperty =
-        DependencyProperty.Register(nameof(QuickAccessToolBarControlSizeDefinition), typeof(RibbonControlSizeDefinition), typeof(RibbonTextBox));
-
-    /// <summary>Identifies the quick access tool bar id dependency property.</summary>
-    public static readonly DependencyProperty QuickAccessToolBarIdProperty = DependencyProperty.Register(nameof(QuickAccessToolBarId), typeof(object), typeof(RibbonTextBox));
-
-    /// <summary>Identifies the ribbon dependency property.</summary>
-    public static readonly DependencyProperty RibbonProperty;
-
-    /// <summary>Identifies the show keyboard cues dependency property.</summary>
-    public static readonly DependencyProperty ShowKeyboardCuesProperty;
-
-    /// <summary>Identifies the small image source dependency property.</summary>
-    public static readonly DependencyProperty SmallImageSourceProperty = DependencyProperty.Register(nameof(SmallImageSource), typeof(ImageSource), typeof(RibbonTextBox));
-
-    /// <summary>Identifies the text box width dependency property.</summary>
-    public static readonly DependencyProperty TextBoxWidthProperty = DependencyProperty.Register(nameof(TextBoxWidth), typeof(double), typeof(RibbonTextBox));
-
-    /// <summary>Identifies the tool tip description dependency property.</summary>
-    public static readonly DependencyProperty ToolTipDescriptionProperty = DependencyProperty.Register(nameof(ToolTipDescription), typeof(string), typeof(RibbonTextBox));
-
-    /// <summary>Identifies the tool tip footer description dependency property.</summary>
+    /// <summary>Identifies the <see cref="ToolTipFooterDescription"/> dependency property.</summary>
     public static readonly DependencyProperty ToolTipFooterDescriptionProperty =
-        DependencyProperty.Register(nameof(ToolTipFooterDescription), typeof(string), typeof(RibbonTextBox));
+        RibbonControlService.ToolTipFooterDescriptionProperty.AddOwner(typeof(RibbonTextBox), new FrameworkPropertyMetadata(RibbonHelper.OnRibbonToolTipPropertyChanged));
 
-    /// <summary>Identifies the tool tip footer image source dependency property.</summary>
+    /// <summary>Identifies the <see cref="ToolTipFooterImageSource"/> dependency property.</summary>
     public static readonly DependencyProperty ToolTipFooterImageSourceProperty =
-        DependencyProperty.Register(nameof(ToolTipFooterImageSource), typeof(ImageSource), typeof(RibbonTextBox));
+        RibbonControlService.ToolTipFooterImageSourceProperty.AddOwner(typeof(RibbonTextBox), new FrameworkPropertyMetadata(RibbonHelper.OnRibbonToolTipPropertyChanged));
 
-    /// <summary>Identifies the tool tip footer title dependency property.</summary>
-    public static readonly DependencyProperty ToolTipFooterTitleProperty = DependencyProperty.Register(nameof(ToolTipFooterTitle), typeof(string), typeof(RibbonTextBox));
+    /// <summary>Identifies the <see cref="ControlSizeDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty ControlSizeDefinitionProperty = RibbonControlService.ControlSizeDefinitionProperty.AddOwner(typeof(RibbonTextBox));
 
-    /// <summary>Identifies the tool tip image source dependency property.</summary>
-    public static readonly DependencyProperty ToolTipImageSourceProperty = DependencyProperty.Register(nameof(ToolTipImageSource), typeof(ImageSource), typeof(RibbonTextBox));
+    /// <summary>Identifies the <see cref="IsInControlGroup"/> dependency property.</summary>
+    public static readonly DependencyProperty IsInControlGroupProperty = RibbonControlService.IsInControlGroupProperty.AddOwner(typeof(RibbonTextBox));
 
-    /// <summary>Identifies the tool tip title dependency property.</summary>
-    public static readonly DependencyProperty ToolTipTitleProperty = DependencyProperty.Register(nameof(ToolTipTitle), typeof(string), typeof(RibbonTextBox));
+    /// <summary>Identifies the <see cref="QuickAccessToolBarControlSizeDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty QuickAccessToolBarControlSizeDefinitionProperty =
+        RibbonControlService.QuickAccessToolBarControlSizeDefinitionProperty.AddOwner(typeof(RibbonTextBox));
 
-    /// <summary>Stores the key that writes the is in control group dependency property.</summary>
-    private static readonly DependencyPropertyKey IsInControlGroupPropertyKey =
-        DependencyProperty.RegisterReadOnly(nameof(IsInControlGroup), typeof(bool), typeof(RibbonTextBox), new(default(bool)));
+    /// <summary>Identifies the <see cref="IsInQuickAccessToolBar"/> dependency property.</summary>
+    public static readonly DependencyProperty IsInQuickAccessToolBarProperty = RibbonControlService.IsInQuickAccessToolBarProperty.AddOwner(typeof(RibbonTextBox));
 
-    /// <summary>Stores the key that writes the is in quick access tool bar dependency property.</summary>
-    private static readonly DependencyPropertyKey IsInQuickAccessToolBarPropertyKey =
-        DependencyProperty.RegisterReadOnly(nameof(IsInQuickAccessToolBar), typeof(bool), typeof(RibbonTextBox), new(default(bool)));
+    /// <summary>Identifies the <see cref="Ribbon"/> dependency property.</summary>
+    public static readonly DependencyProperty RibbonProperty = RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonTextBox));
 
-    /// <summary>Stores the key that writes the ribbon dependency property.</summary>
-    private static readonly DependencyPropertyKey RibbonPropertyKey =
-        DependencyProperty.RegisterReadOnly(nameof(Ribbon), typeof(Ribbon), typeof(RibbonTextBox), new(default(Ribbon)));
+    /// <summary>Identifies the <see cref="MouseOverBorderBrush"/> dependency property.</summary>
+    public static readonly DependencyProperty MouseOverBorderBrushProperty = RibbonControlService.MouseOverBorderBrushProperty.AddOwner(typeof(RibbonTextBox));
 
-    /// <summary>Stores the key that writes the show keyboard cues dependency property.</summary>
-    private static readonly DependencyPropertyKey ShowKeyboardCuesPropertyKey =
-        DependencyProperty.RegisterReadOnly(nameof(ShowKeyboardCues), typeof(bool), typeof(RibbonTextBox), new(default(bool)));
+    /// <summary>Identifies the <see cref="MouseOverBackground"/> dependency property.</summary>
+    public static readonly DependencyProperty MouseOverBackgroundProperty = RibbonControlService.MouseOverBackgroundProperty.AddOwner(typeof(RibbonTextBox));
+
+    /// <summary>Identifies the <see cref="FocusedBackground"/> dependency property.</summary>
+    public static readonly DependencyProperty FocusedBackgroundProperty = RibbonControlService.FocusedBackgroundProperty.AddOwner(typeof(RibbonTextBox));
+
+    /// <summary>Identifies the <see cref="FocusedBorderBrush"/> dependency property.</summary>
+    public static readonly DependencyProperty FocusedBorderBrushProperty = RibbonControlService.FocusedBorderBrushProperty.AddOwner(typeof(RibbonTextBox));
+
+    /// <summary>Identifies the <see cref="ShowKeyboardCues"/> dependency property.</summary>
+    public static readonly DependencyProperty ShowKeyboardCuesProperty = RibbonControlService.ShowKeyboardCuesProperty.AddOwner(typeof(RibbonTextBox));
+
+    /// <summary>Identifies the <see cref="TextBoxWidth"/> dependency property.</summary>
+    public static readonly DependencyProperty TextBoxWidthProperty =
+        DependencyProperty.Register(nameof(TextBoxWidth), typeof(double), typeof(RibbonTextBox), new FrameworkPropertyMetadata(0.0));
+
+    /// <summary>Identifies the <see cref="QuickAccessToolBarId"/> dependency property.</summary>
+    public static readonly DependencyProperty QuickAccessToolBarIdProperty = RibbonControlService.QuickAccessToolBarIdProperty.AddOwner(typeof(RibbonTextBox));
+
+    /// <summary>Identifies the <see cref="CanAddToQuickAccessToolBarDirectly"/> dependency property.</summary>
+    public static readonly DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty =
+        RibbonControlService.CanAddToQuickAccessToolBarDirectlyProperty.AddOwner(typeof(RibbonTextBox), new FrameworkPropertyMetadata(true));
+
+    /// <summary>Identifies the <see cref="KeyTip"/> dependency property.</summary>
+    public static readonly DependencyProperty KeyTipProperty = KeyTipService.KeyTipProperty.AddOwner(typeof(RibbonTextBox));
+
+    /// <summary>The name of the template part that hosts the text.</summary>
+    private const string ContentHostTemplatePartName = "PART_ContentHost";
+
+    /// <summary>The template part that hosts the text.</summary>
+    private ScrollViewer _contentHost;
+
+    /// <summary>Whether the template of the text box was applied.</summary>
+    private bool _templateApplied;
 
     /// <summary>Initializes static members of the <see cref="RibbonTextBox"/> class.</summary>
     static RibbonTextBox()
     {
-        IsInControlGroupProperty = IsInControlGroupPropertyKey.DependencyProperty;
-        IsInQuickAccessToolBarProperty = IsInQuickAccessToolBarPropertyKey.DependencyProperty;
-        RibbonProperty = RibbonPropertyKey.DependencyProperty;
-        ShowKeyboardCuesProperty = ShowKeyboardCuesPropertyKey.DependencyProperty;
+        var ownerType = typeof(RibbonTextBox);
+        DefaultStyleKeyProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(ownerType));
+        ToolTipProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(null, RibbonHelper.CoerceRibbonToolTip));
+        ToolTipService.ShowOnDisabledProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(true));
+        ContextMenuProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(RibbonHelper.OnContextMenuChanged, RibbonHelper.OnCoerceContextMenu));
+        ContextMenuService.ShowOnDisabledProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(true));
+        EventManager.RegisterClassHandler(ownerType, KeyTipService.ActivatingKeyTipEvent, new ActivatingKeyTipEventHandler(OnActivatingKeyTipThunk));
+        EventManager.RegisterClassHandler(ownerType, KeyTipService.KeyTipAccessedEvent, new KeyTipAccessedEventHandler(OnKeyTipAccessedThunk));
+        DefaultControlStyle.RegisterStyle(ownerType, CreateDefaultStyle());
     }
 
-    /// <summary>Gets or sets a value indicating whether can add to quick access tool bar directly applies.</summary>
-    public bool CanAddToQuickAccessToolBarDirectly
-    {
-        get => (bool)GetValue(CanAddToQuickAccessToolBarDirectlyProperty);
-        set => SetValue(CanAddToQuickAccessToolBarDirectlyProperty, value);
-    }
-
-    /// <summary>Gets or sets the command.</summary>
+    /// <summary>Gets or sets the command the text box runs when the Enter key is pressed.</summary>
     public ICommand Command
     {
         get => (ICommand)GetValue(CommandProperty);
         set => SetValue(CommandProperty, value);
     }
 
-    /// <summary>Gets or sets the command parameter.</summary>
+    /// <summary>Gets or sets the parameter of the command.</summary>
     public object CommandParameter
     {
         get => GetValue(CommandParameterProperty);
         set => SetValue(CommandParameterProperty, value);
     }
 
-    /// <summary>Gets or sets the command target.</summary>
+    /// <summary>Gets or sets the element a routed command is run on.</summary>
     public IInputElement CommandTarget
     {
         get => (IInputElement)GetValue(CommandTargetProperty);
         set => SetValue(CommandTargetProperty, value);
     }
 
-    /// <summary>Gets or sets the control size definition.</summary>
-    public RibbonControlSizeDefinition ControlSizeDefinition
-    {
-        get => (RibbonControlSizeDefinition)GetValue(ControlSizeDefinitionProperty);
-        set => SetValue(ControlSizeDefinitionProperty, value);
-    }
-
-    /// <summary>Gets or sets the focused background.</summary>
-    public Brush FocusedBackground
-    {
-        get => (Brush)GetValue(FocusedBackgroundProperty);
-        set => SetValue(FocusedBackgroundProperty, value);
-    }
-
-    /// <summary>Gets or sets the focused border brush.</summary>
-    public Brush FocusedBorderBrush
-    {
-        get => (Brush)GetValue(FocusedBorderBrushProperty);
-        set => SetValue(FocusedBorderBrushProperty, value);
-    }
-
-    /// <summary>Gets a value indicating whether is in control group applies.</summary>
-    public bool IsInControlGroup
-    {
-        get => (bool)GetValue(IsInControlGroupProperty);
-    }
-
-    /// <summary>Gets a value indicating whether is in quick access tool bar applies.</summary>
-    public bool IsInQuickAccessToolBar
-    {
-        get => (bool)GetValue(IsInQuickAccessToolBarProperty);
-    }
-
-    /// <summary>Gets or sets the key tip.</summary>
-    public string KeyTip
-    {
-        get => (string)GetValue(KeyTipProperty);
-        set => SetValue(KeyTipProperty, value);
-    }
-
-    /// <summary>Gets or sets the label.</summary>
-    public string Label
-    {
-        get => (string)GetValue(LabelProperty);
-        set => SetValue(LabelProperty, value);
-    }
-
-    /// <summary>Gets or sets the large image source.</summary>
+    /// <summary>Gets or sets the image of the text box in its large size, normally 32 by 32.</summary>
     public ImageSource LargeImageSource
     {
-        get => (ImageSource)GetValue(LargeImageSourceProperty);
-        set => SetValue(LargeImageSourceProperty, value);
+        get => RibbonControlService.GetLargeImageSource(this);
+        set => RibbonControlService.SetLargeImageSource(this, value);
     }
 
-    /// <summary>Gets or sets the mouse over background.</summary>
-    public Brush MouseOverBackground
-    {
-        get => (Brush)GetValue(MouseOverBackgroundProperty);
-        set => SetValue(MouseOverBackgroundProperty, value);
-    }
-
-    /// <summary>Gets or sets the mouse over border brush.</summary>
-    public Brush MouseOverBorderBrush
-    {
-        get => (Brush)GetValue(MouseOverBorderBrushProperty);
-        set => SetValue(MouseOverBorderBrushProperty, value);
-    }
-
-    /// <summary>Gets or sets the quick access tool bar control size definition.</summary>
-    public RibbonControlSizeDefinition QuickAccessToolBarControlSizeDefinition
-    {
-        get => (RibbonControlSizeDefinition)GetValue(QuickAccessToolBarControlSizeDefinitionProperty);
-        set => SetValue(QuickAccessToolBarControlSizeDefinitionProperty, value);
-    }
-
-    /// <summary>Gets or sets the quick access tool bar id.</summary>
-    public object QuickAccessToolBarId
-    {
-        get => GetValue(QuickAccessToolBarIdProperty);
-        set => SetValue(QuickAccessToolBarIdProperty, value);
-    }
-
-    /// <summary>Gets the ribbon.</summary>
-    public Ribbon Ribbon
-    {
-        get => (Ribbon)GetValue(RibbonProperty);
-    }
-
-    /// <summary>Gets a value indicating whether show keyboard cues applies.</summary>
-    public bool ShowKeyboardCues
-    {
-        get => (bool)GetValue(ShowKeyboardCuesProperty);
-    }
-
-    /// <summary>Gets or sets the small image source.</summary>
+    /// <summary>Gets or sets the image of the text box in its small size, normally 16 by 16.</summary>
     public ImageSource SmallImageSource
     {
-        get => (ImageSource)GetValue(SmallImageSourceProperty);
-        set => SetValue(SmallImageSourceProperty, value);
+        get => RibbonControlService.GetSmallImageSource(this);
+        set => RibbonControlService.SetSmallImageSource(this, value);
     }
 
-    /// <summary>Gets or sets the text box width.</summary>
+    /// <summary>Gets or sets the label of the text box.</summary>
+    public string Label
+    {
+        get => RibbonControlService.GetLabel(this);
+        set => RibbonControlService.SetLabel(this, value);
+    }
+
+    /// <summary>Gets or sets the title of the tooltip.</summary>
+    public string ToolTipTitle
+    {
+        get => RibbonControlService.GetToolTipTitle(this);
+        set => RibbonControlService.SetToolTipTitle(this, value);
+    }
+
+    /// <summary>Gets or sets the description in the tooltip.</summary>
+    public string ToolTipDescription
+    {
+        get => RibbonControlService.GetToolTipDescription(this);
+        set => RibbonControlService.SetToolTipDescription(this, value);
+    }
+
+    /// <summary>Gets or sets the image in the tooltip.</summary>
+    public ImageSource ToolTipImageSource
+    {
+        get => RibbonControlService.GetToolTipImageSource(this);
+        set => RibbonControlService.SetToolTipImageSource(this, value);
+    }
+
+    /// <summary>Gets or sets the title of the footer of the tooltip.</summary>
+    public string ToolTipFooterTitle
+    {
+        get => RibbonControlService.GetToolTipFooterTitle(this);
+        set => RibbonControlService.SetToolTipFooterTitle(this, value);
+    }
+
+    /// <summary>Gets or sets the description in the footer of the tooltip.</summary>
+    public string ToolTipFooterDescription
+    {
+        get => RibbonControlService.GetToolTipFooterDescription(this);
+        set => RibbonControlService.SetToolTipFooterDescription(this, value);
+    }
+
+    /// <summary>Gets or sets the image in the footer of the tooltip.</summary>
+    public ImageSource ToolTipFooterImageSource
+    {
+        get => RibbonControlService.GetToolTipFooterImageSource(this);
+        set => RibbonControlService.SetToolTipFooterImageSource(this, value);
+    }
+
+    /// <summary>Gets or sets the size the text box is shown in.</summary>
+    public RibbonControlSizeDefinition ControlSizeDefinition
+    {
+        get => RibbonControlService.GetControlSizeDefinition(this);
+        set => RibbonControlService.SetControlSizeDefinition(this, value);
+    }
+
+    /// <summary>Gets a value indicating whether the text box is in a control group.</summary>
+    public bool IsInControlGroup
+    {
+        get => RibbonControlService.GetIsInControlGroup(this);
+        internal set => RibbonControlService.SetIsInControlGroup(this, value);
+    }
+
+    /// <summary>Gets or sets the size the text box is shown in while it is in the quick access toolbar.</summary>
+    public RibbonControlSizeDefinition QuickAccessToolBarControlSizeDefinition
+    {
+        get => RibbonControlService.GetQuickAccessToolBarControlSizeDefinition(this);
+        set => RibbonControlService.SetQuickAccessToolBarControlSizeDefinition(this, value);
+    }
+
+    /// <summary>Gets a value indicating whether the text box is in the quick access toolbar.</summary>
+    public bool IsInQuickAccessToolBar
+    {
+        get => RibbonControlService.GetIsInQuickAccessToolBar(this);
+        internal set => RibbonControlService.SetIsInQuickAccessToolBar(this, value);
+    }
+
+    /// <summary>Gets the ribbon the text box belongs to.</summary>
+    public Ribbon Ribbon => RibbonControlService.GetRibbon(this);
+
+    /// <summary>Gets or sets the brush of the border while the mouse is over the text box.</summary>
+    public Brush MouseOverBorderBrush
+    {
+        get => RibbonControlService.GetMouseOverBorderBrush(this);
+        set => RibbonControlService.SetMouseOverBorderBrush(this, value);
+    }
+
+    /// <summary>Gets or sets the background while the mouse is over the text box.</summary>
+    public Brush MouseOverBackground
+    {
+        get => RibbonControlService.GetMouseOverBackground(this);
+        set => RibbonControlService.SetMouseOverBackground(this, value);
+    }
+
+    /// <summary>Gets or sets the background while the text box has the keyboard focus.</summary>
+    public Brush FocusedBackground
+    {
+        get => RibbonControlService.GetFocusedBackground(this);
+        set => RibbonControlService.SetFocusedBackground(this, value);
+    }
+
+    /// <summary>Gets or sets the brush of the border while the text box has the keyboard focus.</summary>
+    public Brush FocusedBorderBrush
+    {
+        get => RibbonControlService.GetFocusedBorderBrush(this);
+        set => RibbonControlService.SetFocusedBorderBrush(this, value);
+    }
+
+    /// <summary>Gets a value indicating whether the text box shows that it has the keyboard focus.</summary>
+    public bool ShowKeyboardCues => RibbonControlService.GetShowKeyboardCues(this);
+
+    /// <summary>Gets or sets the width of the box that holds the text.</summary>
     public double TextBoxWidth
     {
         get => (double)GetValue(TextBoxWidthProperty);
         set => SetValue(TextBoxWidthProperty, value);
     }
 
-    /// <summary>Gets or sets the tool tip description.</summary>
-    public string ToolTipDescription
+    /// <summary>Gets or sets what identifies the text box in the quick access toolbar.</summary>
+    public object QuickAccessToolBarId
     {
-        get => (string)GetValue(ToolTipDescriptionProperty);
-        set => SetValue(ToolTipDescriptionProperty, value);
+        get => RibbonControlService.GetQuickAccessToolBarId(this);
+        set => RibbonControlService.SetQuickAccessToolBarId(this, value);
     }
 
-    /// <summary>Gets or sets the tool tip footer description.</summary>
-    public string ToolTipFooterDescription
+    /// <summary>Gets or sets a value indicating whether the user can add the text box to the quick access toolbar from its context menu.</summary>
+    public bool CanAddToQuickAccessToolBarDirectly
     {
-        get => (string)GetValue(ToolTipFooterDescriptionProperty);
-        set => SetValue(ToolTipFooterDescriptionProperty, value);
+        get => RibbonControlService.GetCanAddToQuickAccessToolBarDirectly(this);
+        set => RibbonControlService.SetCanAddToQuickAccessToolBarDirectly(this, value);
     }
 
-    /// <summary>Gets or sets the tool tip footer image source.</summary>
-    public ImageSource ToolTipFooterImageSource
+    /// <summary>Gets or sets the key tip of the text box.</summary>
+    public string KeyTip
     {
-        get => (ImageSource)GetValue(ToolTipFooterImageSourceProperty);
-        set => SetValue(ToolTipFooterImageSourceProperty, value);
+        get => KeyTipService.GetKeyTip(this);
+        set => KeyTipService.SetKeyTip(this, value);
     }
 
-    /// <summary>Gets or sets the tool tip footer title.</summary>
-    public string ToolTipFooterTitle
+    /// <inheritdoc/>
+    public override void OnApplyTemplate()
     {
-        get => (string)GetValue(ToolTipFooterTitleProperty);
-        set => SetValue(ToolTipFooterTitleProperty, value);
+        CoerceValue(ControlSizeDefinitionProperty);
+        base.OnApplyTemplate();
+
+        // Coercing gives the text box its default context menu when none was set.
+        PropertyHelper.TransferProperty(this, ContextMenuProperty);
+        PropertyHelper.TransferProperty(this, RibbonControlService.CanAddToQuickAccessToolBarDirectlyProperty);
+        _contentHost = GetTemplateChild(ContentHostTemplatePartName) as ScrollViewer;
+        _templateApplied = true;
     }
 
-    /// <summary>Gets or sets the tool tip image source.</summary>
-    public ImageSource ToolTipImageSource
-    {
-        get => (ImageSource)GetValue(ToolTipImageSourceProperty);
-        set => SetValue(ToolTipImageSourceProperty, value);
-    }
-
-    /// <summary>Gets or sets the tool tip title.</summary>
-    public string ToolTipTitle
-    {
-        get => (string)GetValue(ToolTipTitleProperty);
-        set => SetValue(ToolTipTitleProperty, value);
-    }
-
-    /// <summary>Responds to the activating key tip notification.</summary>
-    /// <param name="e">The e.</param>
-    protected virtual void OnActivatingKeyTip(ActivatingKeyTipEventArgs e) => throw new NotSupportedException("RibbonTextBox.OnActivatingKeyTip is not implemented by RPF yet.");
-
-    /// <summary>Responds to the create automation peer notification.</summary>
-    /// <returns>The automation peer.</returns>
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new RibbonTextBoxAutomationPeer(this);
 
-    /// <summary>Responds to the key tip accessed notification.</summary>
-    /// <param name="e">The e.</param>
-    protected virtual void OnKeyTipAccessed(KeyTipAccessedEventArgs e) => throw new NotSupportedException("RibbonTextBox.OnKeyTipAccessed is not implemented by RPF yet.");
+    /// <inheritdoc/>
+    protected override void OnTemplateChanged(ControlTemplate oldTemplate, ControlTemplate newTemplate)
+    {
+        _templateApplied = false;
+        base.OnTemplateChanged(oldTemplate, newTemplate);
+    }
+
+    /// <inheritdoc/>
+    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    {
+        base.OnGotKeyboardFocus(e);
+        RibbonHelper.EnableFocusVisual(this);
+    }
+
+    /// <inheritdoc/>
+    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    {
+        base.OnLostKeyboardFocus(e);
+        RibbonHelper.DisableFocusVisual(this);
+    }
+
+    /// <summary>Places the key tip of the text box when key tips are about to be shown.</summary>
+    /// <param name="e">The placement of the key tip.</param>
+    protected virtual void OnActivatingKeyTip(ActivatingKeyTipEventArgs e)
+    {
+        if (!ReferenceEquals(e.OriginalSource, this))
+        {
+            return;
+        }
+
+        RibbonHelper.SetKeyTipPlacementForTextBox(this, e, _contentHost);
+    }
+
+    /// <summary>Opens the group the text box is in, if it is collapsed, and gives the text box the focus when its key tip is typed.</summary>
+    /// <param name="e">The event data.</param>
+    protected virtual void OnKeyTipAccessed(KeyTipAccessedEventArgs e)
+    {
+        if (!ReferenceEquals(e.OriginalSource, this))
+        {
+            return;
+        }
+
+        RibbonHelper.OpenParentRibbonGroupDropDownSync(this, _templateApplied);
+        _ = Focus();
+        e.Handled = true;
+    }
+
+    /// <summary>Forwards the activating key tip event to the text box it is for.</summary>
+    /// <param name="sender">The text box.</param>
+    /// <param name="e">The event data.</param>
+    private static void OnActivatingKeyTipThunk(object sender, ActivatingKeyTipEventArgs e) => ((RibbonTextBox)sender).OnActivatingKeyTip(e);
+
+    /// <summary>Forwards the key tip accessed event to the text box it is for.</summary>
+    /// <param name="sender">The text box.</param>
+    /// <param name="e">The event data.</param>
+    private static void OnKeyTipAccessedThunk(object sender, KeyTipAccessedEventArgs e) => ((RibbonTextBox)sender).OnKeyTipAccessed(e);
 }
