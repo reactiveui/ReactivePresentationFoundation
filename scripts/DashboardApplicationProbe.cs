@@ -674,6 +674,8 @@ internal static class DashboardApplicationProbe
         var picker = Descendants(planner).OfType<System.Windows.Controls.DatePicker>().Single(item => Equals(item.Tag, "PlannerDatePicker"));
         var frenchPicker = Descendants(planner).OfType<System.Windows.Controls.DatePicker>().Single(item => Equals(item.Tag, "FrenchDatePicker"));
         var days = Descendants(planner).OfType<System.Windows.Controls.ListBox>().Single(list => list.Items.Count == 30);
+        var reserve = Descendants(planner).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Reserve selected day");
+        var status = Descendants(planner).OfType<System.Windows.Controls.TextBlock>().Single(text => text.Text.StartsWith("Selected ", StringComparison.Ordinal));
         var first = new DateTime(2026, 11, 1);
         var outage = new DateTime(2026, 11, 15);
         var initial = calendar.SelectedDate == first && picker.SelectedDate == first && days.SelectedIndex == 0;
@@ -683,12 +685,26 @@ internal static class DashboardApplicationProbe
         var calendarSync = picker.SelectedDate == first.AddDays(7) && days.SelectedIndex == 7;
         picker.SelectedDate = first.AddDays(9);
         var pickerSync = calendar.SelectedDate == first.AddDays(9) && days.SelectedIndex == 9;
+        bool Cleared() => calendar.SelectedDate is null && picker.SelectedDate is null && days.SelectedIndex == -1 && !reserve.IsEnabled && status.Text.StartsWith("Choose a day to reserve.", StringComparison.Ordinal);
+        bool Selected(int offset) => calendar.SelectedDate == first.AddDays(offset) && picker.SelectedDate == first.AddDays(offset) && days.SelectedIndex == offset && reserve.IsEnabled && status.Text.StartsWith("Selected ", StringComparison.Ordinal);
+        picker.SelectedDate = null;
+        var pickerCleared = Cleared();
+        picker.SelectedDate = first.AddDays(9);
+        var pickerRestored = Selected(9);
+        calendar.SelectedDate = null;
+        var calendarCleared = Cleared();
+        calendar.SelectedDate = first.AddDays(7);
+        var calendarRestored = Selected(7);
+        days.SelectedIndex = -1;
+        var listCleared = Cleared();
+        days.SelectedIndex = 0;
+        var listRestored = Selected(0);
         values.Add($"maintenance-planner-open={ReferenceEquals(planner.Owner, window)}");
         values.Add($"maintenance-planner-contrast={HasReadableText(planner, "Maintenance planning")}");
-        values.Add($"maintenance-planner-scenario={initial && visual && blackout && calendarSync && pickerSync}");
+        values.Add($"maintenance-planner-scenario={initial && visual && blackout && calendarSync && pickerSync && pickerCleared && pickerRestored && calendarCleared && calendarRestored && listCleared && listRestored}");
         values.Add($"maintenance-planner-french-date={string.Equals(frenchPicker.Language.IetfLanguageTag, "fr-FR", StringComparison.OrdinalIgnoreCase) && frenchPicker.Text == "12/11/2026" && frenchPicker.FirstDayOfWeek == DayOfWeek.Monday}");
         values.Add($"maintenance-planner-french-detail=language:{frenchPicker.Language.IetfLanguageTag} text:{frenchPicker.Text} first:{frenchPicker.FirstDayOfWeek}");
-        values.Add($"maintenance-planner-detail=initial:{initial} visual:{visual} blackout:{blackout} calendar:{calendarSync} picker:{pickerSync}");
+        values.Add($"maintenance-planner-detail=initial:{initial} visual:{visual} blackout:{blackout} calendar:{calendarSync} picker:{pickerSync} picker-clear:{pickerCleared}/{pickerRestored} calendar-clear:{calendarCleared}/{calendarRestored} list-clear:{listCleared}/{listRestored}");
         planner.Close();
         values.Add($"maintenance-planner-close={!window.LiveViews.Contains(planner)}");
     }

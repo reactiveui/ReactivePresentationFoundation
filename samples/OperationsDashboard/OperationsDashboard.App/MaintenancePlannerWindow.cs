@@ -71,12 +71,12 @@ public sealed class MaintenancePlannerWindow : Window
 
     private void DaySelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!_syncingDates && (_days.SelectedItem as ListBoxItem)?.Tag is DateOnly selected)
+        if (!_syncingDates)
         {
             _syncingDates = true;
             try
             {
-                var date = selected.ToDateTime(TimeOnly.MinValue);
+                var date = (_days.SelectedItem as ListBoxItem)?.Tag is DateOnly selected ? selected.ToDateTime(TimeOnly.MinValue) : (DateTime?)null;
                 _calendar.SelectedDate = date;
                 _datePicker.SelectedDate = date;
             }
@@ -113,8 +113,14 @@ public sealed class MaintenancePlannerWindow : Window
 
     private void SelectDate(DateTime? value)
     {
-        if (_syncingDates || value is not DateTime date)
+        if (_syncingDates)
         {
+            return;
+        }
+
+        if (value is not DateTime date)
+        {
+            _days.SelectedIndex = -1;
             return;
         }
 

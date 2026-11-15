@@ -116,7 +116,7 @@ The **2026-10-14** SDK-only standalone lab run used local `0.1.0-preview.0.89` p
 
 ## Maintenance planner
 
-**Maintenance planner** opens an owned offline planning window with WPF `Calendar`, `DatePicker`, `ListBox`, `Button`, and `ScrollViewer` controls. The scene deliberately uses the fixed November 2026 planning month, with an inclusive production blackout from 14–16 November. The date controls and list share a selection; unavailable days remain visible as disabled list items. Selecting a day updates the selection summary and reservation action.
+**Maintenance planner** opens an owned offline planning window with WPF `Calendar`, `DatePicker`, `ListBox`, `Button`, and `ScrollViewer` controls. The scene deliberately uses the fixed November 2026 planning month, with an inclusive production blackout from 14–16 November. The date controls and list share a selection; unavailable days remain visible as disabled list items. Selecting a day updates the selection summary and reservation action. Clearing the selection in any of the three controls clears the others and disables reservation until another day is selected.
 
 A separate French date picker inherits `fr-FR` from its containing panel, demonstrating localized date formatting and the culture's first day of the week independently of the planner selection.
 
