@@ -16,7 +16,7 @@ namespace System.Windows.Controls.Ribbon;
 [SuppressMessage("Design", "SST2304", Justification = "WPF declares these events with their own delegate types.")]
 [SuppressMessage("Design", "RCS1159", Justification = "WPF declares these events with their own delegate types.")]
 [SuppressMessage("Design", "SST2318", Justification = "Each method raises the routed event carried by its own event data.")]
-public class Ribbon : Selector
+public partial class Ribbon : Selector
 {
     /// <summary>Identifies the application menu dependency property.</summary>
     public static readonly DependencyProperty ApplicationMenuProperty = DependencyProperty.Register(nameof(ApplicationMenu), typeof(RibbonApplicationMenu), typeof(Ribbon));
@@ -88,10 +88,12 @@ public class Ribbon : Selector
     public static readonly DependencyProperty ShowQuickAccessToolBarOnTopProperty = DependencyProperty.Register(nameof(ShowQuickAccessToolBarOnTop), typeof(bool), typeof(Ribbon));
 
     /// <summary>Identifies the tab header style dependency property.</summary>
-    public static readonly DependencyProperty TabHeaderStyleProperty = DependencyProperty.Register(nameof(TabHeaderStyle), typeof(Style), typeof(Ribbon));
+    public static readonly DependencyProperty TabHeaderStyleProperty =
+        DependencyProperty.Register(nameof(TabHeaderStyle), typeof(Style), typeof(Ribbon), new FrameworkPropertyMetadata(OnTabHeaderPropertyChanged));
 
     /// <summary>Identifies the tab header template dependency property.</summary>
-    public static readonly DependencyProperty TabHeaderTemplateProperty = DependencyProperty.Register(nameof(TabHeaderTemplate), typeof(DataTemplate), typeof(Ribbon));
+    public static readonly DependencyProperty TabHeaderTemplateProperty =
+        DependencyProperty.Register(nameof(TabHeaderTemplate), typeof(DataTemplate), typeof(Ribbon), new FrameworkPropertyMetadata(OnTabHeaderPropertyChanged));
 
     /// <summary>Identifies the title dependency property.</summary>
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(nameof(Title), typeof(object), typeof(Ribbon));

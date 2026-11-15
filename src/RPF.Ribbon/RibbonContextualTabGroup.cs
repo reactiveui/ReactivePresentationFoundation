@@ -73,6 +73,15 @@ public class RibbonContextualTabGroup : Control
         get => (Ribbon)GetValue(RibbonProperty);
     }
 
+    /// <summary>Gets or sets the width the headers of the tabs of the group take. Its owner is not ported yet; the panel of the tab headers keeps it.</summary>
+    internal double TabsDesiredWidth { get; set; }
+
+    /// <summary>Gets or sets the padding per tab header the group still wants to reach its ideal width. Its owner is not ported yet; the panel of the tab headers keeps it.</summary>
+    internal double DesiredExtraPaddingPerTab { get; set; }
+
+    /// <summary>Gets or sets the width the group wants for its header. Its owner is not ported yet.</summary>
+    internal double IdealDesiredWidth { get; set; }
+
     /// <summary>Responds to the create automation peer notification.</summary>
     /// <returns>The automation peer.</returns>
     protected override AutomationPeer OnCreateAutomationPeer() => new RibbonContextualTabGroupAutomationPeer(this);

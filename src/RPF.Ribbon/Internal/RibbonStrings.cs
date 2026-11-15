@@ -51,6 +51,9 @@ internal static class RibbonStrings
     /// <summary>The message for an automation operation the control cannot perform in its state.</summary>
     internal const string OperationCannotBePerformed = "Cannot perform operation.";
 
+    /// <summary>The message for an automation operation that is not allowed.</summary>
+    internal const string UiaOperationCannotBePerformed = "Cannot perform operation.";
+
     /// <summary>The characters that follow the digits in generated key tips.</summary>
     internal const string QATKeyTipCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 }

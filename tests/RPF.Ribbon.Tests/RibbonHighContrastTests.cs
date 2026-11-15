@@ -20,6 +20,9 @@ public sealed class RibbonHighContrastTests
     /// <summary>A label.</summary>
     private const string Label = "Recent";
 
+    /// <summary>The name of the canvas behind the content of a menu.</summary>
+    private const string BackgroundCanvasName = "BackgroundCanvas";
+
     /// <summary>The name of the grid that holds a menu item or button.</summary>
     private const string MainGridName = "MainGrid";
 
@@ -40,6 +43,9 @@ public sealed class RibbonHighContrastTests
 
     /// <summary>The right margin of the quick access toolbar under high contrast.</summary>
     private const double QuickAccessToolBarRightMargin = 6;
+
+    /// <summary>The radius of the upper corners of a tab header outside high contrast.</summary>
+    private const double TabHeaderCorner = 3;
 
     /// <summary>The radius of the corners of the border of a control group outside high contrast.</summary>
     private const double GroupCorner = 2;
@@ -138,7 +144,7 @@ public sealed class RibbonHighContrastTests
         var menu = Prepare(new RibbonContextMenu());
         var border = Find<Border>(menu, "PART_ResizeBorder");
         var inner = Find<Border>(menu, "SubMenuInnerBorder");
-        var canvas = Find<Canvas>(menu, "BackgroundCanvas");
+        var canvas = Find<Canvas>(menu, BackgroundCanvasName);
         var visible = canvas.Visibility;
 
         var contrasted = InHighContrast(() => (Fill: border.Background, Edge: border.BorderBrush, Inner: inner.Background, Canvas: canvas.Visibility));
@@ -296,7 +302,7 @@ public sealed class RibbonHighContrastTests
         var checkMark = Find<System.Windows.Shapes.Path>(item, CheckMarkName);
         var checkBorder = Find<Border>(item, "CheckMarkBorder");
         var main = Find<Grid>(item, MainGridName);
-        var canvas = Find<Canvas>(item, "BackgroundCanvas");
+        var canvas = Find<Canvas>(item, BackgroundCanvasName);
         var normal = (border.CornerRadius.TopLeft, checkMark.Data, canvas.Visibility);
 
         var contrasted = InHighContrast(() =>
@@ -351,6 +357,56 @@ public sealed class RibbonHighContrastTests
         await Assert.That(disabled).IsSameReferenceAs(SystemColors.GrayTextBrush);
         await Assert.That(normal.TopLeft).IsEqualTo(GroupCorner);
         await Assert.That(normal.Background).IsNotSameReferenceAs(SystemColors.MenuBrush);
+    }
+
+    /// <summary>Verifies the tab draws the lines beside its header in the dark system color, and hides the canvas that repeats the background of the ribbon.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task TabUsesTheSystemColors()
+    {
+        var tab = Prepare(new RibbonTab { IsSelected = true });
+        var line = Find<Line>(tab, "OuterLeftLine");
+        var canvas = Find<Canvas>(tab, BackgroundCanvasName);
+        var normalCanvas = canvas.Visibility;
+
+        var contrasted = InHighContrast(() => (line.Stroke, Canvas: canvas.Visibility));
+
+        await Assert.That(contrasted.Stroke).IsSameReferenceAs(SystemColors.ControlDarkBrush);
+        await Assert.That(contrasted.Canvas).IsEqualTo(Visibility.Collapsed);
+        await Assert.That(normalCanvas).IsEqualTo(Visibility.Visible);
+    }
+
+    /// <summary>Verifies the tab header loses its rounded corners and its colors under high contrast, and takes the colors of a menu.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task TabHeaderUsesTheSystemColors()
+    {
+        var header = Prepare(new RibbonTabHeader { Background = Brushes.Red });
+        var outer = Find<Border>(header, "PART_OuterBorder");
+        var grid = Find<Grid>(header, "MainGrid");
+        var normal = (outer.CornerRadius, outer.Background);
+
+        var contrasted = InHighContrast(() => (Corners: outer.CornerRadius, Fill: outer.Background, Text: TextElement.GetForeground(grid)));
+
+        await Assert.That(normal).IsEqualTo((new CornerRadius(TabHeaderCorner, TabHeaderCorner, 0, 0), (Brush)Brushes.Red));
+        await Assert.That(contrasted.Corners).IsEqualTo(default(CornerRadius));
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.MenuTextBrush);
+    }
+
+    /// <summary>Verifies the tab header items control has no background under high contrast.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task TabHeaderItemsControlHasNoBackground()
+    {
+        var control = Prepare(new RibbonTabHeaderItemsControl { Background = Brushes.Red });
+        var border = Find<Border>(control, MainBorderName);
+        var normal = border.Background;
+
+        var contrasted = InHighContrast(() => border.Background);
+
+        await Assert.That(normal).IsSameReferenceAs(Brushes.Red);
+        await Assert.That(contrasted).IsSameReferenceAs(Brushes.Transparent);
     }
 
     /// <summary>Makes a menu item highlighted, the way a selection does.</summary>

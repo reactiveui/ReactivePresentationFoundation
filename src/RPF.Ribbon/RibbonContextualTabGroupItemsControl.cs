@@ -29,6 +29,28 @@ public class RibbonContextualTabGroupItemsControl : ItemsControl
         get => (Ribbon)GetValue(RibbonProperty);
     }
 
+    /// <summary>Gets or sets the panel that hosts the group headers. Its owner is not ported yet.</summary>
+    internal Panel InternalItemsHost { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the group headers are collapsed. Its owner is not ported yet.</summary>
+    internal bool ForceCollapse { get; set; }
+
+    /// <summary>Finds the group with a header. Its owner is not ported yet.</summary>
+    /// <param name="header">The header.</param>
+    /// <returns>The group; null when there is none.</returns>
+    internal RibbonContextualTabGroup FindHeader(object header)
+    {
+        for (var i = 0; i < Items.Count; i++)
+        {
+            if (ItemContainerGenerator.ContainerFromIndex(i) is RibbonContextualTabGroup group && Equals(group.Header, header))
+            {
+                return group;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Responds to the create automation peer notification.</summary>
     /// <returns>The automation peer.</returns>
     protected override AutomationPeer OnCreateAutomationPeer() => new RibbonContextualTabGroupItemsControlAutomationPeer(this);

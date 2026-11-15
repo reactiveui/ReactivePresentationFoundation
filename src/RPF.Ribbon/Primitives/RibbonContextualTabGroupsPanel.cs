@@ -26,4 +26,7 @@ public class RibbonContextualTabGroupsPanel : Panel
     {
         get => (Ribbon)GetValue(RibbonProperty);
     }
+
+    /// <summary>Gets or sets a value indicating whether the panel of the tab headers waits for this panel to be measured. Its owner is not ported yet.</summary>
+    internal bool WaitingForMeasure { get; set; }
 }

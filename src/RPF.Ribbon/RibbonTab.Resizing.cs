@@ -8,7 +8,7 @@ namespace System.Windows.Controls.Ribbon;
 
 #nullable disable annotations
 
-/// <content>The logic that decides which group of the tab is resized next. The rest of the tab is not ported yet.</content>
+/// <content>The logic that decides which group of the tab is resized next.</content>
 public partial class RibbonTab
 {
     /// <summary>The indices of the groups that were reduced without a reduction order, in the order they were reduced.</summary>
