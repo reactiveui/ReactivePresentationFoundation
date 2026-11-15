@@ -244,8 +244,8 @@ public partial class RibbonMenuItem
 
         if (RibbonHelper.TryGetChild(_popup) is { } popupChild)
         {
-            var targetTopLeftCorner = RibbonDropDownHelper.PointToDesktop(this, default);
-            var popupTopLeftCorner = RibbonDropDownHelper.PointToDesktop(popupChild, default);
+            var targetTopLeftCorner = PointToScreen(default);
+            var popupTopLeftCorner = popupChild.PointToScreen(default);
             var isDropDownPhysicallyPositionedLeft = DoubleUtil.LessThanOrClose(popupTopLeftCorner.X, targetTopLeftCorner.X);
             IsDropDownPositionedLeft = (isDropDownPhysicallyPositionedLeft && FlowDirection == FlowDirection.LeftToRight)
                 || (!isDropDownPhysicallyPositionedLeft && FlowDirection == FlowDirection.RightToLeft);

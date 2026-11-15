@@ -48,7 +48,7 @@ public sealed class RibbonComboBoxWindowTests
         window.Close();
 
         await Assert.That(opened).IsEqualTo((true, true, (bool?)true));
-        await Assert.That(bounds.Y).IsGreaterThanOrEqualTo(TestWindowHost.OriginY + origin.Y + box.ActualHeight - PopupOverlap);
+        await Assert.That(bounds.Y).IsGreaterThanOrEqualTo(origin.Y + box.ActualHeight - PopupOverlap);
         await Assert.That(bounds.Width).IsGreaterThanOrEqualTo(box.ActualWidth);
         await Assert.That(closed).IsEqualTo((false, false));
         await Assert.That(events).IsEquivalentTo(["opened", "closed"]);

@@ -269,6 +269,9 @@ public partial class Popup : FrameworkElement
         var window = new Window { Topmost = true };
         _window = window;
 
+        // As in WPF, the root of a popup is no window: directional navigation ends at its edge instead of cycling.
+        Input.KeyboardNavigation.SetDirectionalNavigation(window, Input.KeyboardNavigationMode.Continue);
+
         // As in WPF, the root of the tree a popup shows has the popup as its logical parent, so an element inside can find its popup.
         AddLogicalChild(window);
         _previousFocus = Input.Keyboard.FocusedElement;

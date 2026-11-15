@@ -462,6 +462,11 @@ public sealed class KeyboardNavigation
             return null;
         }
 
+        if (IsInsideContainerWithoutDirectionalNavigation(sourceVisual))
+        {
+            return null;
+        }
+
         var root = Root(sourceVisual);
         var boundary = FindRestrictingAncestor(sourceVisual, DirectionalNavigationProperty);
         var container = boundary ?? root;
@@ -685,6 +690,22 @@ public sealed class KeyboardNavigation
         {
             CollectDirectional(child, targets, includeContainer: true);
         }
+    }
+
+    /// <summary>Determines whether a container above a visual has <see cref="KeyboardNavigationMode.None"/> as its directional navigation, which forbids navigating inside it.</summary>
+    /// <param name="start">The visual that starts the navigation.</param>
+    /// <returns>Whether an ancestor of the visual forbids directional navigation.</returns>
+    private static bool IsInsideContainerWithoutDirectionalNavigation(Visual start)
+    {
+        for (var current = start.VisualParent; current is not null; current = current.VisualParent)
+        {
+            if (GetMode(current, DirectionalNavigationProperty) == KeyboardNavigationMode.None)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Finds the nearest restricting container.</summary>

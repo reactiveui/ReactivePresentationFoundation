@@ -5,7 +5,6 @@
 using System.Windows.Controls.Primitives;
 using System.Windows.Controls.Ribbon.Primitives;
 using MS.Internal;
-using Microsoft.Windows.Controls;
 using RPF.Presentation;
 
 namespace System.Windows.Controls.Ribbon;
@@ -17,20 +16,6 @@ internal static class RibbonDropDownHelper
 {
     /// <summary>The gap Popup leaves between the top screen edge and itself.</summary>
     private const double TopScreenEdgeBuffer = 5.0;
-
-    /// <summary>
-    /// Converts a point of an element to desktop coordinates. The conversion of the element is relative to the root of its tree, which is no desktop
-    /// position, so the position of the window or the popup that shows the tree is added.
-    /// </summary>
-    /// <param name="element">The element.</param>
-    /// <param name="point">The point, in the coordinates of the element.</param>
-    /// <returns>The point on the desktop.</returns>
-    internal static Point PointToDesktop(UIElement element, Point point)
-    {
-        var local = element.PointToScreen(point);
-        var origin = GetDesktopOrigin(element);
-        return new(origin.X + local.X, origin.Y + local.Y);
-    }
 
     /// <summary>Gives the presenter of the items a valid width and height, which the resizing adds to and subtracts from.</summary>
     /// <param name="itemsPresenter">The presenter of the items.</param>
@@ -60,7 +45,7 @@ internal static class RibbonDropDownHelper
         var vertical = area.IsPositionedAbove ? -verticalDelta : verticalDelta;
         var horizontal = area.IsPositionedLeft ? -horizontalDelta : horizontalDelta;
         var popupRoot = area.PopupRoot;
-        var rootBounds = new Rect(PointToDesktop(popupRoot, default), PointToDesktop(popupRoot, new(popupRoot.RenderSize.Width, popupRoot.RenderSize.Height)));
+        var rootBounds = new Rect(popupRoot.PointToScreen(default), popupRoot.PointToScreen(new(popupRoot.RenderSize.Width, popupRoot.RenderSize.Height)));
         vertical = RestrictVertically(rootBounds, area.ScreenBounds, area.IsPositionedAbove, vertical);
         horizontal = RestrictHorizontally(rootBounds, area.ScreenBounds, horizontal);
         return ResizePopupActual(area, area.ItemsPresenter.Width + horizontal, area.ItemsPresenter.Height + vertical);
@@ -123,19 +108,6 @@ internal static class RibbonDropDownHelper
         }
 
         return minSize;
-    }
-
-    /// <summary>Gets the desktop position of the origin of the tree an element is in: the position of its popup, or of its window.</summary>
-    /// <param name="element">The element.</param>
-    /// <returns>The position, or the origin when it is not known.</returns>
-    private static Point GetDesktopOrigin(UIElement element)
-    {
-        if (TreeHelper.FindAncestor(element, static d => d is Popup) is Popup { PresentationBounds.IsEmpty: false } popup)
-        {
-            return popup.PresentationBounds.TopLeft;
-        }
-
-        return Window.GetWindow(element)?.NativeHost is IPopupWindowHost { CoordinateSpace: not PopupCoordinateSpace.OwnerClient } host ? host.ClientOrigin : default;
     }
 
     /// <summary>Restricts a vertical change so that the popup does not go beyond the top or bottom edge of the screen.</summary>

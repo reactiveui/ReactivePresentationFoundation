@@ -53,7 +53,7 @@ public sealed class RibbonMenuItemWindowTests
         window.Close();
 
         await Assert.That(opened).IsEqualTo((true, true, (bool?)true));
-        await Assert.That(bounds.X).IsEqualTo(TestWindowHost.OriginX + origin.X + item.ActualWidth);
+        await Assert.That(bounds.X).IsEqualTo(origin.X + item.ActualWidth);
         await Assert.That(positionedLeft).IsFalse();
         await Assert.That(closed).IsEqualTo((false, false));
     }

@@ -287,6 +287,13 @@ public partial class TextBox : Primitives.TextBoxBase
         _anchor = Boundary(Math.Min(_anchor, Text.Length), false);
         _caret = Boundary(Math.Min(_caret, Text.Length), false);
         _caretHasUpstreamAffinity = false;
+        if (_isApplyingEdit)
+        {
+            // The edit moves the caret next and then publishes the change, as WPF does, so a handler sees the final selection.
+            _isTextChangePending = true;
+            return;
+        }
+
         OnTextChanged(new(TextChangedEvent, UndoAction.None));
         OnSelectionChanged(new());
     }
@@ -379,8 +386,21 @@ public partial class TextBox : Primitives.TextBoxBase
             _anchor = position;
         }
 
+        RaisePendingTextChanged();
         OnSelectionChanged(new());
         InvalidateContent();
+    }
+
+    /// <summary>Publishes the text change of an edit whose caret and selection are updated.</summary>
+    private void RaisePendingTextChanged()
+    {
+        if (!_isTextChangePending)
+        {
+            return;
+        }
+
+        _isTextChangePending = false;
+        OnTextChanged(new(TextChangedEvent, UndoAction.None));
     }
 
     /// <summary>Moves horizontally through source positions and both visual positions at a soft wrap.</summary>

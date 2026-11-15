@@ -375,6 +375,12 @@ public partial class DependencyObject : DispatcherObject
     /// <returns>Whether a current local expression owns the property.</returns>
     internal virtual bool HasLocalExpression(DependencyProperty property) => ReadLocalExpression(property) is not null;
 
+    /// <summary>Supplies the base value a metadata coerce callback receives, which an owner whose own selection produced the stored value replaces.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The value the engine would pass to the callback.</param>
+    /// <returns>The value to pass to the callback.</returns>
+    internal virtual object? ReadCoercionBase(DependencyProperty property, object? value) => value;
+
     /// <summary>Invalidates an expression request only when an accepted target mutation affects its origin.</summary>
     /// <param name="property">The changed property.</param>
     /// <param name="priority">The changed value layer.</param>
@@ -1565,7 +1571,7 @@ public partial class DependencyObject : DispatcherObject
         coerced = false;
         if (coerce is not null)
         {
-            var result = coerce(this, value);
+            var result = coerce(this, ReadCoercionBase(property, value));
             coerced = !ReferenceEquals(value, result) && !property.Storage.Comparer.Equals(result, value);
             if (coerced)
             {

@@ -79,11 +79,14 @@ public partial class Visual
 
     /// <summary>Converts a point in this visual's coordinates to screen coordinates.</summary>
     /// <param name="point">The point relative to this visual.</param>
-    /// <returns>The point in screen coordinates; the root visual origin is the screen origin when no native window exists.</returns>
+    /// <returns>The point in screen coordinates, including the position of the window or popup that shows the visual; relative to the root visual when no host shows it.</returns>
     public Point PointToScreen(Point point)
     {
         VerifyAccess();
-        return ComputeMatrixToAncestor(GetRootVisual()).Transform(point);
+        var root = GetRootVisual();
+        var local = ComputeMatrixToAncestor(root).Transform(point);
+        var origin = PresentationSource.FromVisual(root)?.GetScreenOrigin() ?? default;
+        return new(origin.X + local.X, origin.Y + local.Y);
     }
 
     /// <summary>Converts a point in screen coordinates to this visual's coordinates.</summary>
@@ -93,14 +96,16 @@ public partial class Visual
     public Point PointFromScreen(Point point)
     {
         VerifyAccess();
-        var matrix = ComputeMatrixToAncestor(GetRootVisual());
+        var root = GetRootVisual();
+        var matrix = ComputeMatrixToAncestor(root);
         if (!matrix.HasInverse)
         {
             throw new InvalidOperationException(NotInvertibleMessage);
         }
 
         matrix.Invert();
-        return matrix.Transform(point);
+        var origin = PresentationSource.FromVisual(root)?.GetScreenOrigin() ?? default;
+        return matrix.Transform(new Point(point.X - origin.X, point.Y - origin.Y));
     }
 
     /// <summary>Finds the topmost visual ancestor.</summary>
