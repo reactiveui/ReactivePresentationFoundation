@@ -34,22 +34,26 @@ public sealed partial class DesktopControlRenderingTests
             using var before = Render(owner, OwnerWidth, OwnerHeight);
             tip.IsOpen = true;
             var surface = factory.Windows[^1];
+            var presenter = await Assert.That(surface.Content).IsTypeOf<ContentPresenter>() ?? throw new InvalidOperationException("Popup presenter is missing.");
             using var tooltip = Render(surface, TipWidth, TipHeight);
             using var after = Render(owner, OwnerWidth, OwnerHeight);
             var ownsSurface = ReferenceEquals(surface.Owner, owner);
-            var ownsTip = ReferenceEquals(tip.VisualParent, surface);
+            var ownsPresenter = ReferenceEquals(presenter.VisualParent, surface);
+            var ownsTip = ReferenceEquals(tip.VisualParent, presenter);
             var ownsContent = ReferenceEquals(content.VisualParent, tip);
             var pixel = tooltip.GetPixel(CenterX, CenterY);
             var unchanged = CountDifferentPixels(before, after);
             owner.Close();
             await Assert.That(ownsSurface).IsTrue();
+            await Assert.That(ownsPresenter).IsTrue();
             await Assert.That(ownsTip).IsTrue();
             await Assert.That(ownsContent).IsTrue();
             await Assert.That(pixel).IsEqualTo(SKColors.Blue);
             await Assert.That(unchanged).IsEqualTo(0);
             await Assert.That(tip.IsOpen).IsFalse();
             await Assert.That(surface.IsVisible).IsFalse();
-            await Assert.That(tip.VisualParent).IsNull();
+            await Assert.That(presenter.VisualParent).IsNull();
+            await Assert.That(tip.VisualParent).IsSameReferenceAs(presenter);
         }
         finally
         {
@@ -84,6 +88,7 @@ public sealed partial class DesktopControlRenderingTests
             owner.Show();
             popup.IsOpen = true;
             var surface = factory.Windows[^1];
+            var presenter = await Assert.That(surface.Content).IsTypeOf<ContentPresenter>() ?? throw new InvalidOperationException("Popup presenter is missing.");
             using var before = Render(surface, ChildWidth, ChildHeight);
             popup.Child = newContent;
             using var after = Render(surface, ChildWidth, ChildHeight);
@@ -92,10 +97,13 @@ public sealed partial class DesktopControlRenderingTests
             await Assert.That(factory.Windows.Count).IsEqualTo(ExpectedWindowCount);
             await Assert.That(surface.Owner).IsSameReferenceAs(owner);
             await Assert.That(oldContent.VisualParent).IsNull();
-            await Assert.That(newContent.VisualParent).IsSameReferenceAs(surface);
+            await Assert.That(presenter.VisualParent).IsSameReferenceAs(surface);
+            await Assert.That(presenter.Content).IsSameReferenceAs(newContent);
+            await Assert.That(newContent.VisualParent).IsSameReferenceAs(presenter);
             owner.Close();
             await Assert.That(popup.IsOpen).IsFalse();
-            await Assert.That(newContent.VisualParent).IsNull();
+            await Assert.That(presenter.VisualParent).IsNull();
+            await Assert.That(newContent.VisualParent).IsSameReferenceAs(presenter);
         }
         finally
         {

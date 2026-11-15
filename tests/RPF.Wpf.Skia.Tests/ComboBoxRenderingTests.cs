@@ -37,19 +37,11 @@ public sealed class ComboBoxRenderingTests
             var face = FindButton(combo);
             face.RaiseEvent(new(ButtonBase.ClickEvent));
             var popup = factory.Windows[^1];
-            var panel = (StackPanel)popup.Content!;
+            var panel = GetPopupPanel(popup);
             var second = (ComboBoxItem)panel.Children[1];
-            var point = new Point(panel.Bounds.X + second.Bounds.X + 1, panel.Bounds.Y + second.Bounds.Y + 1);
-            var hit = VisualHitTester.HitTest(popup, point);
-            ComboBoxItem? target = null;
-            for (var visual = hit; visual is not null; visual = visual.VisualParent)
-            {
-                if (visual is ComboBoxItem item)
-                {
-                    target = item;
-                    break;
-                }
-            }
+            var localPoint = second.TranslatePoint(new(1, 1), popup);
+            var point = new Point(popup.Bounds.X + localPoint.X, popup.Bounds.Y + localPoint.Y);
+            var target = FindHitItem(VisualHitTester.HitTest(popup, point));
 
             var ownsPopup = ReferenceEquals(popup.Owner, parent);
             target?.DispatchPointerPressed(new(1, 1));
@@ -99,7 +91,7 @@ public sealed class ComboBoxRenderingTests
             parent.Show();
             combo.IsDropDownOpen = true;
             var firstPopup = factory.Windows[^1];
-            var firstPanel = (StackPanel)firstPopup.Content!;
+            var firstPanel = GetPopupPanel(firstPopup);
             var generated = (ComboBoxItem)firstPanel.Children[0];
             var originalContext = generated.DataContext;
             combo.IsDropDownOpen = false;
@@ -108,7 +100,7 @@ public sealed class ComboBoxRenderingTests
             var generatedDetached = generated.VisualParent is null;
             var firstPopupDetached = firstPopup.Content is null;
             combo.IsDropDownOpen = true;
-            var secondPanel = (StackPanel)factory.Windows[^1].Content!;
+            var secondPanel = GetPopupPanel(factory.Windows[^1]);
             var regenerated = (ComboBoxItem)secondPanel.Children[0];
             var explicitReattached = ReferenceEquals(secondPanel.Children[1], explicitItem);
             await Assert.That(originalContext).IsSameReferenceAs(data);
@@ -136,6 +128,30 @@ public sealed class ComboBoxRenderingTests
                 TextServices.Measurer = previousMeasurer;
             }
         }
+    }
+
+    /// <summary>Gets the item panel presented inside the popup surface.</summary>
+    /// <param name="popup">The popup surface.</param>
+    /// <returns>The dropdown item panel.</returns>
+    private static StackPanel GetPopupPanel(Window popup) =>
+        popup.Content is ContentPresenter { Content: StackPanel panel }
+            ? panel
+            : throw new InvalidOperationException("Expected a dropdown panel inside the popup presenter.");
+
+    /// <summary>Finds the dropdown item containing a hit visual.</summary>
+    /// <param name="visual">The hit visual.</param>
+    /// <returns>The containing item, if present.</returns>
+    private static ComboBoxItem? FindHitItem(Visual? visual)
+    {
+        for (; visual is not null; visual = visual.VisualParent)
+        {
+            if (visual is ComboBoxItem item)
+            {
+                return item;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Provides FindButton.</summary>

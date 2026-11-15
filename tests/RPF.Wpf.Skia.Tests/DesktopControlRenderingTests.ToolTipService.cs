@@ -35,8 +35,11 @@ public sealed partial class DesktopControlRenderingTests
             ToolTipService.SetInitialShowDelay(target, 0);
             PopupPresentationRuntime.NotifyPointerMoved(owner, new(PointerCoordinate, PointerCoordinate));
             var surface = factory.Windows[^1];
-            var tooltip = (ToolTip)surface.Content!;
+            var presenter = await Assert.That(surface.Content).IsTypeOf<ContentPresenter>() ?? throw new InvalidOperationException("Tooltip presenter is missing.");
+            var tooltip = await Assert.That(presenter.Content).IsTypeOf<ToolTip>() ?? throw new InvalidOperationException("Tooltip is missing.");
             using var image = Render(surface, (int)Math.Ceiling(surface.Width), (int)Math.Ceiling(surface.Height));
+            await Assert.That(presenter.VisualParent).IsSameReferenceAs(surface);
+            await Assert.That(tooltip.VisualParent).IsSameReferenceAs(presenter);
             var background = image.GetPixel(BackgroundCoordinate, BackgroundCoordinate);
             var glyphPixels = CountDarkPixels(image, InteriorInset);
             var ownsSurface = ReferenceEquals(surface.Owner, owner);
@@ -46,6 +49,7 @@ public sealed partial class DesktopControlRenderingTests
             await Assert.That(ownsSurface).IsTrue();
             await Assert.That(open).IsTrue();
             await Assert.That(tooltip.IsOpen).IsFalse();
+            await Assert.That(presenter.VisualParent).IsNull();
             await Assert.That(background).IsEqualTo(SKColor.Parse("#FFFFE0"));
             await Assert.That(glyphPixels).IsGreaterThan(MinimumGlyphPixels);
             await Assert.That(activation).IsFalse();
