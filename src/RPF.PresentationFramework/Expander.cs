@@ -22,10 +22,18 @@ public partial class Expander : HeaderedContentControl
         static value => value is ExpandDirection.Down or ExpandDirection.Up or ExpandDirection.Left or ExpandDirection.Right);
 
     /// <summary>Identifies the expanded routed event.</summary>
-    public static readonly RoutedEvent ExpandedEvent = new(nameof(Expanded));
+    public static readonly RoutedEvent ExpandedEvent = EventManager.RegisterRoutedEvent(
+        nameof(Expanded),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(Expander));
 
     /// <summary>Identifies the collapsed routed event.</summary>
-    public static readonly RoutedEvent CollapsedEvent = new(nameof(Collapsed));
+    public static readonly RoutedEvent CollapsedEvent = EventManager.RegisterRoutedEvent(
+        nameof(Collapsed),
+        RoutingStrategy.Bubble,
+        typeof(RoutedEventHandler),
+        typeof(Expander));
 
     /// <summary>The space reserved for the expansion indicator.</summary>
     private const double IndicatorSpace = 20;

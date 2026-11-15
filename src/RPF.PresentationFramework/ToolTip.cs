@@ -33,10 +33,18 @@ public partial class ToolTip : ContentControl
     public static readonly DependencyProperty CustomPopupPlacementCallbackProperty = Primitives.Popup.CustomPopupPlacementCallbackProperty.AddOwner(typeof(ToolTip));
 
     /// <summary>Identifies the event raised after the tooltip is shown.</summary>
-    public static readonly RoutedEvent OpenedEvent = new(nameof(Opened), RoutingStrategy.Direct);
+    public static readonly RoutedEvent OpenedEvent = EventManager.RegisterRoutedEvent(
+        nameof(Opened),
+        RoutingStrategy.Direct,
+        typeof(RoutedEventHandler),
+        typeof(ToolTip));
 
     /// <summary>Identifies the event raised after the tooltip is dismissed.</summary>
-    public static readonly RoutedEvent ClosedEvent = new(nameof(Closed), RoutingStrategy.Direct);
+    public static readonly RoutedEvent ClosedEvent = EventManager.RegisterRoutedEvent(
+        nameof(Closed),
+        RoutingStrategy.Direct,
+        typeof(RoutedEventHandler),
+        typeof(ToolTip));
 
     /// <summary>The portable inset around explanatory content.</summary>
     private const double DefaultPadding = 6;
