@@ -634,12 +634,25 @@ public partial class ContentControl : Control, Markup.IAddChild
         _contentVisual = visual;
         AssociateContentTemplate(visual, appliedTemplate, initializedNodes);
         _contentDirty = false;
-        if (visual is null || alreadyAttached)
+        if (visual is not null && !alreadyAttached)
+        {
+            AttachInitializedContent(visual);
+        }
+
+        ApplyContentTemplateTriggers(version, appliedTemplate);
+    }
+
+    /// <summary>Applies the triggers of the data template to the complete tree it created, while the request still owns it.</summary>
+    /// <param name="version">The content request revision.</param>
+    /// <param name="template">The definition that generated the tree, or null when the content is not a data-template tree.</param>
+    private void ApplyContentTemplateTriggers(ulong version, DataTemplate? template)
+    {
+        if (template is null || version != ContentPresentationVersion || _contentVisual is not FrameworkElement root)
         {
             return;
         }
 
-        AttachInitializedContent(visual);
+        DataTemplate.ApplyTriggers(root, template);
     }
 
     /// <summary>Associates an admitted generated root with the definition that created it.</summary>

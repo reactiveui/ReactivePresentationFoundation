@@ -132,8 +132,6 @@ public partial class Ribbon : Selector
     public Ribbon()
     {
         Loaded += OnLoaded;
-        Loaded += OnLoadedInWindow;
-        Unloaded += OnUnloadedFromWindow;
         AddHandler(PresentationSource.SourceChangedEvent, new SourceChangedEventHandler(OnSourceChangedHandler));
         SetOwnRibbon();
 
@@ -224,8 +222,6 @@ public partial class Ribbon : Selector
         QatTopHost = GetTemplateChild(QatHostTemplateName) as UIElement;
         TitleHost = GetTemplateChild(TitleHostTemplateName) as UIElement;
         HelpPaneHost = GetTemplateChild(HelpPaneTemplateName) as UIElement;
-
-        UpdateItemsPresenterHost();
 
         // Coerce to get a default context menu if none has been specified.
         PropertyHelper.TransferProperty(this, ContextMenuProperty);

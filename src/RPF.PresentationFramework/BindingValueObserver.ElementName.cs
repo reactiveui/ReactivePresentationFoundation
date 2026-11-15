@@ -9,6 +9,15 @@ internal sealed partial class BindingValueObserver
     /// <summary>Retains only the scopes observed by an ElementName binding.</summary>
     private List<FrameworkElement>? _nameScopes;
 
+    /// <summary>
+    /// Finds the visual that holds the names a name lookup continues with: the visual parent, except that the child of a popup continues at the
+    /// popup, its logical parent, which holds the names of its tree whether the popup is open or not, as in WPF.
+    /// </summary>
+    /// <param name="visual">The visual the lookup has reached.</param>
+    /// <returns>The next visual, or null at the top.</returns>
+    private static Visual? NextNameScopeVisual(Visual visual) =>
+        visual is FrameworkElement { Parent: Controls.Primitives.Popup popup } ? popup : visual.VisualParent;
+
     /// <summary>Resolves the selected binding source.</summary>
     /// <returns>The source object, or null while a named source is unavailable.</returns>
     private object? ResolveSource()
@@ -32,7 +41,7 @@ internal sealed partial class BindingValueObserver
         ClearRelativeSubscriptions();
         RefreshNameScopes();
         var owner = ContextTarget.RawTemplatedParent;
-        for (Visual? visual = ContextTarget; visual is not null; visual = visual.VisualParent)
+        for (Visual? visual = ContextTarget; visual is not null; visual = NextNameScopeVisual(visual))
         {
             if (visual is not FrameworkElement scope)
             {
@@ -70,7 +79,7 @@ internal sealed partial class BindingValueObserver
     {
         var index = 0;
         var unchanged = _nameScopes is not null;
-        for (Visual? visual = ContextTarget; visual is not null; visual = visual.VisualParent)
+        for (Visual? visual = ContextTarget; visual is not null; visual = NextNameScopeVisual(visual))
         {
             if (visual is FrameworkElement element)
             {
@@ -86,7 +95,7 @@ internal sealed partial class BindingValueObserver
 
         ClearNameSubscriptions();
         _nameScopes ??= [];
-        for (Visual? visual = ContextTarget; visual is not null; visual = visual.VisualParent)
+        for (Visual? visual = ContextTarget; visual is not null; visual = NextNameScopeVisual(visual))
         {
             if (visual is FrameworkElement element)
             {

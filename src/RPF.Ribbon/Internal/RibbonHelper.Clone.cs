@@ -20,10 +20,6 @@ internal static partial class RibbonHelper
     /// <summary>Converts the expression of a dynamic resource back to its markup extension.</summary>
     private static readonly ResourceReferenceExpressionConverter ResourceReferenceConverter = new();
 
-    /// <summary>The elements of this thread that are being copied, which are not copied again while they are.</summary>
-    [ThreadStatic]
-    private static HashSet<FrameworkElement> _elementsBeingCloned;
-
     /// <summary>Creates the copy of a value: a copy of an element, with the properties it was given, or of a freezable that cannot be frozen; anything else is shared.</summary>
     /// <param name="original">The value.</param>
     /// <param name="allowTransformations">Whether a menu item may turn into the button that matches it, and a gallery into a menu button that holds it.</param>
@@ -66,29 +62,6 @@ internal static partial class RibbonHelper
     /// <param name="allowTransformations">Whether the copy may be a different control.</param>
     /// <returns>The copy.</returns>
     private static FrameworkElement CreateElementClone(FrameworkElement original, bool allowTransformations)
-    {
-        // An element that is being copied has no copy of itself in its properties: a property that leads back to it, such as the data context of its container, is left out.
-        _elementsBeingCloned ??= [with(ReferenceEqualityComparer.Instance)];
-        if (!_elementsBeingCloned.Add(original))
-        {
-            return null;
-        }
-
-        try
-        {
-            return CreateElementCloneCore(original, allowTransformations);
-        }
-        finally
-        {
-            _ = _elementsBeingCloned.Remove(original);
-        }
-    }
-
-    /// <summary>Creates the copy of an element that is not being copied yet.</summary>
-    /// <param name="original">The element.</param>
-    /// <param name="allowTransformations">Whether the copy may be a different control.</param>
-    /// <returns>The copy.</returns>
-    private static FrameworkElement CreateElementCloneCore(FrameworkElement original, bool allowTransformations)
     {
         var clone = CreateInstance(original, allowTransformations);
         if (original.TemplatedParent is null or ContentPresenter)

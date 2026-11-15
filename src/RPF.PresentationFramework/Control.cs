@@ -303,6 +303,16 @@ public partial class Control : FrameworkElement
         _ => null,
     };
 
+    /// <summary>
+    /// Tells whether a child of a content presenter is the content of the control the presenter presents for, which belongs to whoever supplied
+    /// it to that control and is no part of the template: only the content a template declares itself is.
+    /// </summary>
+    /// <param name="element">A part of the template.</param>
+    /// <param name="child">A visual child of the part.</param>
+    /// <returns>Whether the child is the content of the owner of the presenter.</returns>
+    private static bool IsSuppliedContent(FrameworkElement element, FrameworkElement child) =>
+        element is ContentPresenter { PresentsOwnerContent: true } presenter && presenter.RetainsContentVisual(child);
+
     /// <summary>Seals canonical template definitions when they become a control's effective template.</summary>
     /// <param name="owner">The control receiving the definition.</param>
     /// <param name="args">The effective template change.</param>
@@ -690,16 +700,25 @@ public partial class Control : FrameworkElement
             return true;
         }
 
+        return AssignChildOwners(element, version) && AssignTemplateContentOwner(element, version);
+    }
+
+    /// <summary>Assigns the owner to the visual children of a template element that belong to the template.</summary>
+    /// <param name="element">A part of the template.</param>
+    /// <param name="version">The original template request revision.</param>
+    /// <returns>Whether ownership assignment remains current.</returns>
+    private bool AssignChildOwners(FrameworkElement element, ulong version)
+    {
         foreach (var visual in element.VisualChildren)
         {
-            if (visual is FrameworkElement child &&
-                (child.RawTemplatedParent is null || ReferenceEquals(child.RawTemplatedParent, this)) && !AssignOwner(child, version))
+            if (visual is FrameworkElement child && (child.RawTemplatedParent is null || ReferenceEquals(child.RawTemplatedParent, this)) &&
+                !IsSuppliedContent(element, child) && !AssignOwner(child, version))
             {
                 return false;
             }
         }
 
-        return AssignTemplateContentOwner(element, version);
+        return true;
     }
 
     /// <summary>

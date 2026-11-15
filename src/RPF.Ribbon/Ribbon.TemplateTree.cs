@@ -424,12 +424,10 @@ public partial class Ribbon
             DataType = typeof(string),
             Factory = static owner =>
             {
-                // The triggers below are not evaluated for a data template yet, so the template has the values the theme gives a title without glass.
                 var text = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis };
                 var names = TemplateTree.CreateNames(text);
                 _ = TemplateTree.Named(names, TitleTextBlockName, text);
-                text.SetTemplateValue(MarginProperty, default(Thickness));
-                text.SetTemplateValue(VerticalAlignmentProperty, VerticalAlignment.Center);
+                text.SetTemplateValue(MarginProperty, TitleTextMargin);
                 _ = text.SetBinding(TextBlock.TextProperty, new Binding());
                 return text;
             },

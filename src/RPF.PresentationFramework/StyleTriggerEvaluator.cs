@@ -24,6 +24,9 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Stores the target element.</summary>
     private readonly FrameworkElement _element;
 
+    /// <summary>Stores the element the bindings of the data conditions are evaluated for.</summary>
+    private readonly FrameworkElement _bindingElement;
+
     /// <summary>Stores the current owner's refresh callback.</summary>
     private readonly Action _changed;
 
@@ -66,14 +69,17 @@ internal sealed class StyleTriggerEvaluator
     /// <param name="changed">The refresh callback.</param>
     /// <param name="resolveSource">The optional template source name resolver.</param>
     /// <param name="template">The template the triggers belong to, or null for the triggers of a style.</param>
+    /// <param name="bindingElement">The element the bindings of the data conditions are evaluated for, or null for the styled element.</param>
     internal StyleTriggerEvaluator(
         FrameworkElement element,
         Style style,
         Action changed,
         Func<string, DependencyObject>? resolveSource = null,
-        FrameworkTemplate? template = null)
+        FrameworkTemplate? template = null,
+        FrameworkElement? bindingElement = null)
     {
         _element = element;
+        _bindingElement = bindingElement ?? element;
         _changed = changed;
         _resolveSource = resolveSource;
         _template = template;
@@ -330,7 +336,7 @@ internal sealed class StyleTriggerEvaluator
             return;
         }
 
-        var retained = new ConditionBindingObserver(_element, binding, changed);
+        var retained = new ConditionBindingObserver(_bindingElement, binding, changed);
         observation = retained;
         retained.Initialize();
     }

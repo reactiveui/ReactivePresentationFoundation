@@ -9,6 +9,9 @@ internal sealed class TemplateTriggerEvaluator
     /// <summary>Stores the templated control.</summary>
     private readonly Control _control;
 
+    /// <summary>Finds a named part of the tree the template created.</summary>
+    private readonly Func<string, object?> _findName;
+
     /// <summary>Checks ownership of the exact template root and request revision.</summary>
     private readonly Func<bool>? _isCurrent;
 
@@ -50,17 +53,36 @@ internal sealed class TemplateTriggerEvaluator
     /// <param name="template">The selected template.</param>
     /// <param name="isCurrent">The optional exact template instance ownership check.</param>
     internal TemplateTriggerEvaluator(Control control, ControlTemplate template, Func<bool>? isCurrent = null)
+        : this(control, template, template.Triggers, control.FindTemplateName, control, isCurrent)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="TemplateTriggerEvaluator"/> class for the triggers of any template.</summary>
+    /// <param name="control">The control the template is applied to: the templated parent of the tree the template created.</param>
+    /// <param name="template">The template whose triggers apply.</param>
+    /// <param name="triggers">The triggers of the template.</param>
+    /// <param name="findName">Finds a named part of the tree the template created.</param>
+    /// <param name="bindingElement">The element the bindings of the triggers are evaluated for.</param>
+    /// <param name="isCurrent">The optional exact template instance ownership check.</param>
+    internal TemplateTriggerEvaluator(
+        Control control,
+        FrameworkTemplate template,
+        TriggerCollection triggers,
+        Func<string, object?> findName,
+        FrameworkElement bindingElement,
+        Func<bool>? isCurrent)
     {
         _control = control;
+        _findName = findName;
         _isCurrent = isCurrent;
         var style = new Style(control.GetType());
-        foreach (var trigger in template.Triggers)
+        foreach (var trigger in triggers)
         {
             style.Triggers.Add(trigger);
         }
 
         style.ValidateTemplateTriggers();
-        _conditions = new(control, style, Refresh, ResolveSource, template);
+        _conditions = new(control, style, Refresh, ResolveSource, template, bindingElement);
         try
         {
             Refresh();
@@ -199,7 +221,7 @@ internal sealed class TemplateTriggerEvaluator
     /// <returns>The named dependency object.</returns>
     private DependencyObject ResolveSource(string name)
     {
-        if (name.Length != 0 && _control.FindTemplateName(name) is DependencyObject source)
+        if (name.Length != 0 && _findName(name) is DependencyObject source)
         {
             return source;
         }
@@ -219,7 +241,7 @@ internal sealed class TemplateTriggerEvaluator
         var value = setter.Value;
         var element = setter.TargetName is null
             ? _control
-            : _control.FindTemplateName(setter.TargetName) as FrameworkElement ?? throw new InvalidOperationException($"Template target '{setter.TargetName}' was not found.");
+            : _findName(setter.TargetName) as FrameworkElement ?? throw new InvalidOperationException($"Template target '{setter.TargetName}' was not found.");
         var property = setter.Property ?? throw new InvalidOperationException("A template setter requires a dependency property.");
         if (value is DynamicResourceExtension reference)
         {

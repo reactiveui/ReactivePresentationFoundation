@@ -115,6 +115,8 @@ public partial class Visual
             {
                 child.DispatchParentNotification(parent, parent is null ? this : null, version, joint);
             }
+
+            child.NotifySourceChanged(parent, this, version);
         }
         catch (Exception exception)
         {
@@ -197,5 +199,19 @@ public partial class Visual
         }
 
         return -1;
+    }
+
+    /// <summary>Tells the presentation source machinery that the child moved to another parent, while that transition is still current.</summary>
+    /// <param name="parent">The committed parent, or null after removal.</param>
+    /// <param name="owner">The visual that holds the child: the new parent, or the old parent after a removal.</param>
+    /// <param name="version">The specific committed transition.</param>
+    private void NotifySourceChanged(Visual? parent, Visual owner, ulong version)
+    {
+        if (_parentChangeVersion != version || !ReferenceEquals(VisualParent, parent))
+        {
+            return;
+        }
+
+        PresentationSource.NotifyParentChanged(this, parent, owner);
     }
 }

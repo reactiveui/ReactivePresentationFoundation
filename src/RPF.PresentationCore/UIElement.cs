@@ -759,6 +759,11 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         return new(this, classHandlers, handlers);
     }
 
+    /// <summary>Tells whether a handler is registered for a routed event on this element.</summary>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <returns>Whether a handler is registered.</returns>
+    internal bool HasHandlersFor(RoutedEvent routedEvent) => _handlers.ContainsKey(routedEvent);
+
     /// <summary>Prepares presentation even when retained drawing commands can be replayed.</summary>
     internal virtual void OnPresentationStarting()
     {
@@ -1240,6 +1245,11 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
     /// <param name="originalHandler">The original typed delegate, when the callback is an adapter.</param>
     private void AddHandlerRegistrationCore(RoutedEvent routedEvent, EventHandler<RoutedEventArgs> handler, bool handledEventsToo, Delegate? originalHandler = null)
     {
+        if (ReferenceEquals(routedEvent, PresentationSource.SourceChangedEvent))
+        {
+            PresentationSource.NoteSourceChangedHandler();
+        }
+
         _eventHandlersStoreExists = true;
         ref var registrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_handlers, routedEvent, out _);
         registrations ??= [];

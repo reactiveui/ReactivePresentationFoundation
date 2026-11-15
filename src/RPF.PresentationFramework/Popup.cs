@@ -133,6 +133,9 @@ public partial class Popup : FrameworkElement
     /// <summary>Gets the screen bounds used by the presentation host.</summary>
     internal Rect PresentationBounds { get; private set; }
 
+    /// <summary>Gets the size the root of the surface asks for, which holds the child to the size properties of the popup.</summary>
+    private Size MeasuredSize => Child is not null && _popupRoot is { } root ? root.DesiredSize : default;
+
     /// <summary>
     /// Tells whether a rectangle can be a placement rectangle: the empty rectangle, which stands for the bounds of the target as in
     /// WPF, or one with finite edges.
@@ -225,6 +228,12 @@ public partial class Popup : FrameworkElement
         return new(x, y, rectangle.Width, rectangle.Height);
     }
 
+    /// <summary>Tells whether a property constrains the size of the surface.</summary>
+    /// <param name="property">The changed property.</param>
+    /// <returns>Whether the size of the root of the surface follows the property.</returns>
+    private static bool IsSizeProperty(DependencyProperty property) => property == WidthProperty || property == HeightProperty
+        || property == MinWidthProperty || property == MinHeightProperty || property == MaxWidthProperty || property == MaxHeightProperty;
+
     /// <summary>Applies the requested presentation transition after the property is committed.</summary>
     /// <param name="args">The changed presentation property.</param>
     private void ApplyPresentationChange(DependencyPropertyChangedEventArgs args)
@@ -236,6 +245,10 @@ public partial class Popup : FrameworkElement
         else if (args.Property == ChildProperty)
         {
             ReplaceChild(args.OldValue as UIElement);
+        }
+        else if (IsSizeProperty(args.Property))
+        {
+            ApplySizeChange();
         }
         else if (_window is not null && IsPlacementProperty(args.Property))
         {
@@ -282,6 +295,7 @@ public partial class Popup : FrameworkElement
             window.Owner = owner;
             window.DataContext = DataContext;
             _popupRoot ??= new ContentPresenter();
+            SynchronizeRootSize();
             _popupRoot.Content = Child;
             window.Content = _popupRoot;
             CalculateBounds(geometry);
@@ -359,19 +373,48 @@ public partial class Popup : FrameworkElement
     /// <param name="available">The size the child may take.</param>
     private void MeasureChild(Size available)
     {
-        if (Child is not { } child)
+        // As in WPF, the child is measured through the root of the surface, which holds it to the size properties of the popup.
+        if (Child is null || _popupRoot is not { } root)
         {
             return;
         }
 
         for (var pass = 0; pass < MeasurePassLimit; pass++)
         {
-            child.Measure(available);
-            if (child.IsMeasureValid)
+            root.Measure(available);
+            if (root.IsMeasureValid)
             {
                 return;
             }
         }
+    }
+
+    /// <summary>Copies the width, height and their limits of the popup to the root of the surface, which holds the child to them.</summary>
+    private void SynchronizeRootSize()
+    {
+        if (_popupRoot is not { } root)
+        {
+            return;
+        }
+
+        root.SetCurrentValue(WidthProperty, Width);
+        root.SetCurrentValue(HeightProperty, Height);
+        root.SetCurrentValue(MinWidthProperty, MinWidth);
+        root.SetCurrentValue(MinHeightProperty, MinHeight);
+        root.SetCurrentValue(MaxWidthProperty, MaxWidth);
+        root.SetCurrentValue(MaxHeightProperty, MaxHeight);
+    }
+
+    /// <summary>Applies a changed size property of an open popup to the root of the surface and places the surface again.</summary>
+    private void ApplySizeChange()
+    {
+        if (_window is null)
+        {
+            return;
+        }
+
+        SynchronizeRootSize();
+        PositionSurface();
     }
 
     /// <summary>Measures the child and converts target coordinates to a bounded screen rectangle.</summary>
@@ -396,11 +439,11 @@ public partial class Popup : FrameworkElement
         if (mode == PlacementMode.Custom)
         {
             var callback = CustomPopupPlacementCallback ?? throw new InvalidOperationException("Custom placement requires a placement callback.");
-            PresentationBounds = PopupPlacement.CalculateCustom(rectangle, Child?.DesiredSize ?? default, area, new(HorizontalOffset, VerticalOffset), callback);
+            PresentationBounds = PopupPlacement.CalculateCustom(rectangle, MeasuredSize, area, new(HorizontalOffset, VerticalOffset), callback);
             return;
         }
 
-        PresentationBounds = PopupPlacement.Calculate(mode, rectangle, Child?.DesiredSize ?? default, area, HorizontalOffset, VerticalOffset);
+        PresentationBounds = PopupPlacement.Calculate(mode, rectangle, MeasuredSize, area, HorizontalOffset, VerticalOffset);
     }
 
     /// <summary>Calculates coordinates for a compositor-owned transient surface.</summary>
@@ -418,11 +461,11 @@ public partial class Popup : FrameworkElement
         if (mode == PlacementMode.Custom)
         {
             var callback = CustomPopupPlacementCallback ?? throw new InvalidOperationException("Custom placement requires a placement callback.");
-            PresentationBounds = PopupPlacement.CalculateCustomUnconstrained(rectangle, Child?.DesiredSize ?? default, new(HorizontalOffset, VerticalOffset), callback);
+            PresentationBounds = PopupPlacement.CalculateCustomUnconstrained(rectangle, MeasuredSize, new(HorizontalOffset, VerticalOffset), callback);
             return;
         }
 
-        PresentationBounds = PopupPlacement.CalculateUnconstrained(mode, rectangle, Child?.DesiredSize ?? default, HorizontalOffset, VerticalOffset);
+        PresentationBounds = PopupPlacement.CalculateUnconstrained(mode, rectangle, MeasuredSize, HorizontalOffset, VerticalOffset);
     }
 
     /// <summary>Converts the placement reference to logical screen coordinates.</summary>

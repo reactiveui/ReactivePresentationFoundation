@@ -85,6 +85,9 @@ public partial class Ribbon
     /// <summary>The middle of a gradient, or of an element.</summary>
     private const double Middle = 0.5;
 
+    /// <summary>The margin of the text of the title the theme gives while the title is drawn in glass.</summary>
+    private static readonly Thickness TitleTextMargin = new(0, -2, 0, 0);
+
     /// <summary>The margin of the text of the title in high contrast.</summary>
     private static readonly Thickness HighContrastTitleTextMargin = new(0, 1, 0, 0);
 
@@ -254,7 +257,9 @@ public partial class Ribbon
         TemplateTree.CreateTrigger(
             IsMinimizedProperty,
             true,
+            new Setter(ContentControl.ContentProperty, null, MainItemsPresenterHostName),
             new Setter(VisibilityProperty, Visibility.Collapsed, MainItemsPresenterHostName),
+            new Setter(ContentControl.ContentProperty, new Binding { ElementName = GroupsBorderName }, PopupItemsPresenterHostName),
             new Setter(Border.BorderThicknessProperty, BottomLine, BackgroundBorderName));
 
     /// <summary>Creates the trigger that draws the title bar of the ribbon itself while it is not hosted in a ribbon window.</summary>

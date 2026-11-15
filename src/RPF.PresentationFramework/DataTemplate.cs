@@ -114,8 +114,42 @@ public class DataTemplate : FrameworkTemplate
     /// <param name="initializedNodes">The nodes provisionally assigned to a presenter.</param>
     internal static void AssociateContent(FrameworkElement element, ContentControl owner, DataTemplate template, List<FrameworkElement> initializedNodes)
     {
-        _ = ContentTemplates.Remove(element);
+        if (ContentTemplates.Remove(element, out var previous))
+        {
+            previous.Triggers?.Detach();
+        }
+
         ContentTemplates.Add(element, new(owner, template, initializedNodes));
+    }
+
+    /// <summary>
+    /// Applies the triggers of a data template to the tree it created for a content control: the control is the templated parent of the tree,
+    /// so a property trigger without a source name reads it, and the data triggers read the item through the root of the tree.
+    /// </summary>
+    /// <param name="element">The root of the tree, which the content control retains.</param>
+    /// <param name="template">The template that created the tree.</param>
+    internal static void ApplyTriggers(FrameworkElement element, DataTemplate template)
+    {
+        if (template.TriggersInternal is not { Count: > 0 } triggers || !ContentTemplates.TryGetValue(element, out var association) ||
+            association.Triggers is not null || !association.Owner.TryGetTarget(out var owner))
+        {
+            return;
+        }
+
+        var applied = new TemplateTriggerEvaluator(
+            owner,
+            template,
+            triggers,
+            name => owner.FindDataTemplateName(template, name, out _),
+            element,
+            () => OwnsContent(element, template));
+        if (!OwnsContent(element, template))
+        {
+            applied.Detach();
+            return;
+        }
+
+        association.Triggers = applied;
     }
 
     /// <summary>Releases a retiring root before callbacks can reuse it.</summary>
@@ -128,17 +162,13 @@ public class DataTemplate : FrameworkTemplate
         }
 
         _ = ContentTemplates.Remove(element);
-        if (!association.Owner.TryGetTarget(out var owner))
+        try
         {
-            return;
+            association.Triggers?.Detach();
         }
-
-        foreach (var node in association.InitializedNodes)
+        finally
         {
-            if (ReferenceEquals(node.RawTemplatedParent, owner))
-            {
-                node.RawTemplatedParent = null;
-            }
+            ReleaseNodes(association);
         }
     }
 
@@ -223,6 +253,24 @@ public class DataTemplate : FrameworkTemplate
         throw new ArgumentException(string.Format(CultureInfo.CurrentCulture, TargetMismatchMessage, nameof(ContentPresenter), templatedParent.GetType().Name));
     }
 
+    /// <summary>Clears the provisional ownership of the nodes of a released association.</summary>
+    /// <param name="association">The released association.</param>
+    private static void ReleaseNodes(ContentAssociation association)
+    {
+        if (!association.Owner.TryGetTarget(out var owner))
+        {
+            return;
+        }
+
+        foreach (var node in association.InitializedNodes)
+        {
+            if (ReferenceEquals(node.RawTemplatedParent, owner))
+            {
+                node.RawTemplatedParent = null;
+            }
+        }
+    }
+
     /// <summary>Assigns an owner to uninitialized visuals returned by a portable factory.</summary>
     /// <param name="visual">The current visual in the factory result.</param>
     /// <param name="initialize">The presenter's owner assignment callback.</param>
@@ -294,5 +342,8 @@ public class DataTemplate : FrameworkTemplate
 
         /// <summary>Gets the nodes whose provisional template ownership was retained.</summary>
         internal List<FrameworkElement> InitializedNodes { get; } = initializedNodes;
+
+        /// <summary>Gets or sets the evaluation of the triggers of the definition for the tree.</summary>
+        internal TemplateTriggerEvaluator Triggers { get; set; }
     }
 }

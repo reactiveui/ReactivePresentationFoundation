@@ -65,10 +65,7 @@ public partial class Ribbon
     /// <param name="e">The change.</param>
     private static void OnSourceChangedHandler(object o, SourceChangedEventArgs e) => ((Ribbon)o).UpdateHostWindow(e.NewSource);
 
-    /// <summary>
-    /// Follows the window that hosts the ribbon: it stops listening to the old window and listens to the new one. WPF does this when the source changes, which
-    /// RPF does not raise yet, so the ribbon does it when it is loaded and unloaded as well.
-    /// </summary>
+    /// <summary>Follows the window that hosts the ribbon: it stops listening to the old window and listens to the new one.</summary>
     /// <param name="newSource">The presentation source that shows the ribbon now; null when it shows none.</param>
     private void UpdateHostWindow(PresentationSource newSource)
     {
@@ -94,16 +91,6 @@ public partial class Ribbon
         _window = newWindow;
         HookWindowListeners(newWindow);
     }
-
-    /// <summary>Follows the window the ribbon is loaded in.</summary>
-    /// <param name="sender">The ribbon.</param>
-    /// <param name="e">The event data.</param>
-    private void OnLoadedInWindow(object sender, RoutedEventArgs e) => UpdateHostWindow(PresentationSource.FromVisual(this));
-
-    /// <summary>Stops following the window the ribbon was unloaded from.</summary>
-    /// <param name="sender">The ribbon.</param>
-    /// <param name="e">The event data.</param>
-    private void OnUnloadedFromWindow(object sender, RoutedEventArgs e) => UpdateHostWindow(null);
 
     /// <summary>Stops following a window, and expands the ribbon.</summary>
     /// <param name="win">The window.</param>

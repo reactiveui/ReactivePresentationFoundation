@@ -22,6 +22,9 @@ public abstract class PresentationSource : Threading.DispatcherObject
     /// <summary>Protects the process-wide source registry across dispatcher threads.</summary>
     private static readonly Lock SourcesLock = new();
 
+    /// <summary>Tells whether any element has ever registered a handler of the source changed event, so that trees are only walked for it when needed.</summary>
+    private static volatile bool _sourceChangedHandlersExist;
+
     /// <summary>Stores the root visual presented by this source.</summary>
     private Visual? _rootVisual;
 
@@ -123,6 +126,56 @@ public abstract class PresentationSource : Threading.DispatcherObject
         element.RemoveHandler(SourceChangedEvent, handler);
     }
 
+    /// <summary>Notes that an element registered a handler of the source changed event.</summary>
+    internal static void NoteSourceChangedHandler() => _sourceChangedHandlersExist = true;
+
+    /// <summary>
+    /// Raises the source changed event for the elements under a visual that was attached to or detached from a parent, when that moves
+    /// them to another presentation source.
+    /// </summary>
+    /// <param name="child">The visual that was attached or detached, which is the root of the subtree that changed.</param>
+    /// <param name="newParent">The new parent, or null when the visual was detached.</param>
+    /// <param name="owner">The visual that holds the child: the new parent, or the old parent after a detach.</param>
+    internal static void NotifyParentChanged(Visual child, Visual? newParent, Visual owner)
+    {
+        if (!_sourceChangedHandlersExist)
+        {
+            return;
+        }
+
+        var oldParent = newParent is null ? owner : null;
+        var oldSource = oldParent is null ? null : FromVisual(oldParent);
+        NotifySourceChanged(child, oldSource, FromVisual(child), child, oldParent);
+    }
+
+    /// <summary>
+    /// Raises the source changed event for every element of a subtree that has a handler for it: each element is told once, with the root
+    /// of the subtree that changed as the element of the event.
+    /// </summary>
+    /// <param name="subtreeRoot">The root of the subtree that changed.</param>
+    /// <param name="oldSource">The presentation source the subtree was under, or null.</param>
+    /// <param name="newSource">The presentation source the subtree is under now, or null.</param>
+    /// <param name="element">The element of the event.</param>
+    /// <param name="oldParent">The previous parent of the element.</param>
+    internal static void NotifySourceChanged(Visual subtreeRoot, PresentationSource? oldSource, PresentationSource? newSource, Visual element, Visual? oldParent)
+    {
+        if (!_sourceChangedHandlersExist || ReferenceEquals(oldSource, newSource))
+        {
+            return;
+        }
+
+        var targets = new List<UIElement>();
+        CollectSourceChangedTargets(subtreeRoot, targets);
+        foreach (var target in targets)
+        {
+            target.RaiseEvent(new SourceChangedEventArgs(oldSource!, newSource!, element as IInputElement, oldParent as IInputElement)
+            {
+                RoutedEvent = SourceChangedEvent,
+                Source = target,
+            });
+        }
+    }
+
     /// <summary>Notifies the content-rendered subscribers after the first frame.</summary>
     internal void RaiseContentRendered() => _contentRendered?.Invoke(this, EventArgs.Empty);
 
@@ -158,6 +211,8 @@ public abstract class PresentationSource : Threading.DispatcherObject
             _ = Sources.RemoveAll(entry => !entry.TryGetTarget(out var source) || ReferenceEquals(source, this));
             IsDisposed = true;
         }
+
+        NotifyRoot(_rootVisual, false);
     }
 
     /// <summary>Releases the content-rendered subscribers.</summary>
@@ -168,8 +223,24 @@ public abstract class PresentationSource : Threading.DispatcherObject
     /// <param name="newRoot">The new root visual.</param>
     protected void RootChanged(Visual? oldRoot, Visual? newRoot)
     {
-        _ = oldRoot;
-        _ = newRoot;
+        NotifyRoot(oldRoot, false);
+        NotifyRoot(newRoot, true);
+    }
+
+    /// <summary>Collects the elements of a subtree that have a handler for the source changed event, before any handler can change the tree.</summary>
+    /// <param name="visual">The root of the subtree.</param>
+    /// <param name="targets">The elements found, in tree order.</param>
+    private static void CollectSourceChangedTargets(Visual visual, List<UIElement> targets)
+    {
+        if (visual is UIElement element && element.HasHandlersFor(SourceChangedEvent))
+        {
+            targets.Add(element);
+        }
+
+        foreach (var child in visual.VisualChildren)
+        {
+            CollectSourceChangedTargets(child, targets);
+        }
     }
 
     /// <summary>Gets the sources that are still alive.</summary>
@@ -204,5 +275,18 @@ public abstract class PresentationSource : Threading.DispatcherObject
         }
 
         return false;
+    }
+
+    /// <summary>Raises the source changed event for the tree of a root visual that this source took or lost.</summary>
+    /// <param name="root">The root visual, or null when there is none.</param>
+    /// <param name="taken">Whether this source took the root, or lost it.</param>
+    private void NotifyRoot(Visual? root, bool taken)
+    {
+        if (root is null)
+        {
+            return;
+        }
+
+        NotifySourceChanged(root, taken ? null : this, taken ? this : FromVisual(root), root, null);
     }
 }

@@ -199,7 +199,6 @@ public partial class Ribbon
     private static void OnIsMinimizedChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
     {
         var ribbon = (Ribbon)sender;
-        ribbon.UpdateItemsPresenterHost();
         ribbon.CoerceValue(IsDropDownOpenProperty);
         if (ribbon.IsMinimized && !ribbon.IsDropDownOpen)
         {
@@ -233,29 +232,6 @@ public partial class Ribbon
         }
 
         RestoreFocusAndCapture(false);
-    }
-
-    /// <summary>
-    /// Shows the groups of the selected tab in the ribbon while it is not minimized, and in the popup while it is. WPF moves them with a trigger of the template
-    /// that binds the content of the popup to the border of the groups by name, which RPF does not resolve from inside a popup.
-    /// </summary>
-    private void UpdateItemsPresenterHost()
-    {
-        if (GetTemplateChild(GroupsBorderName) is not Border groupsBorder
-            || GetTemplateChild(MainItemsPresenterHostName) is not ContentControl mainHost
-            || GetTemplateChild(PopupItemsPresenterHostName) is not ContentControl popupHost)
-        {
-            return;
-        }
-
-        var (from, to) = IsMinimized ? (mainHost, popupHost) : (popupHost, mainHost);
-        if (ReferenceEquals(to.Content, groupsBorder))
-        {
-            return;
-        }
-
-        from.Content = null;
-        to.Content = groupsBorder;
     }
 
     /// <summary>Sets the width of the popup of the tab when the ribbon is minimized, which is the part of the ribbon that is on the screen.</summary>
