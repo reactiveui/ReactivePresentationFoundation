@@ -7,12 +7,15 @@ namespace OperationsDashboard.App;
 public sealed class InspectionGalleryWindow : Window
 {
     private readonly InspectionGallery _gallery = new();
-    private readonly Image _image = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly Image _image = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+    private readonly Border _imageFrame = new() { ClipToBounds = true };
+    private readonly ScrollViewer _scroll = new();
     private readonly TextBlock _description = new() { Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 8) };
     private readonly TextBlock _status = new() { Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 0) };
     private readonly CheckBox _monochrome = new() { Content = "Grayscale", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 6, 6), Tag = "GalleryGrayscale" };
     private readonly CheckBox _crop = new() { Content = "Center crop", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 6, 6), Tag = "GalleryCrop" };
     private int _zoom = 1;
+    private bool _frameSizing = true;
 
     /// <summary>Initializes an offline inspection gallery.</summary>
     public InspectionGalleryWindow()
@@ -31,7 +34,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Fit frame", (_, _) => SetStretch(Stretch.Uniform));
         AddAction(actions, "Fill frame", (_, _) => SetStretch(Stretch.UniformToFill));
         AddAction(actions, "Actual pixels", (_, _) => SetStretch(Stretch.None));
-        AddAction(actions, "Zoom 1× / 2× / 3×", (_, _) => { _zoom = _zoom % 3 + 1; _image.Stretch = Stretch.Uniform; RefreshSize(); });
+        AddAction(actions, "Zoom 1× / 2× / 3×", (_, _) => { _zoom = _zoom % 3 + 1; _frameSizing = false; _image.Stretch = Stretch.Uniform; RefreshSize(); });
         _monochrome.Checked += (_, _) => RefreshImage();
         _monochrome.Unchecked += (_, _) => RefreshImage();
         actions.Children.Add(_monochrome);
@@ -44,12 +47,13 @@ public sealed class InspectionGalleryWindow : Window
         panel.Children.Add(header);
         DockPanel.SetDock(_status, Dock.Bottom);
         panel.Children.Add(_status);
-        panel.Children.Add(new ScrollViewer
+        _imageFrame.Child = _image;
+        _scroll.Content = new Border { Background = Brushes.Black, Padding = new Thickness(8), Child = _imageFrame };
+        _scroll.ScrollChanged += (_, args) =>
         {
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            Content = new Border { Background = Brushes.Black, Padding = new Thickness(8), Child = _image },
-        });
+            if (_frameSizing && (args.ViewportWidthChange != 0 || args.ViewportHeightChange != 0)) RefreshSize();
+        };
+        panel.Children.Add(_scroll);
         Content = panel;
         RefreshImage();
     }
@@ -83,15 +87,19 @@ public sealed class InspectionGalleryWindow : Window
     private void SetStretch(Stretch stretch)
     {
         _image.Stretch = stretch;
-        if (stretch == Stretch.None) _zoom = 1;
+        _frameSizing = stretch != Stretch.None;
+        _zoom = 1;
         RefreshSize();
     }
 
     private void RefreshSize()
     {
         var bitmap = _image.Source as BitmapSource ?? throw new InvalidOperationException("The gallery image is unavailable.");
-        _image.Width = bitmap.PixelWidth * _zoom;
-        _image.Height = (bitmap.PixelHeight + (_image.Stretch == Stretch.None ? 0 : 60)) * _zoom;
-        _status.Text = $"Image {bitmap.PixelWidth} × {bitmap.PixelHeight} · {(_monochrome.IsChecked == true ? "Gray8" : "BGRA32")} · {_image.Stretch} · zoom {_zoom}×";
+        _scroll.HorizontalScrollBarVisibility = _frameSizing ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+        _scroll.VerticalScrollBarVisibility = _frameSizing ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+        _imageFrame.Width = _frameSizing && _scroll.ViewportWidth > 16 ? _scroll.ViewportWidth - 16 : bitmap.Width * _zoom;
+        _imageFrame.Height = _frameSizing && _scroll.ViewportHeight > 16 ? _scroll.ViewportHeight - 16 : bitmap.Height * _zoom;
+        var sizing = _frameSizing ? (_image.Stretch == Stretch.Uniform ? "fit frame" : "fill frame") : _image.Stretch == Stretch.None ? "actual pixels" : $"zoom {_zoom}×";
+        _status.Text = $"Image {bitmap.PixelWidth} × {bitmap.PixelHeight} · {(_monochrome.IsChecked == true ? "Gray8" : "BGRA32")} · {sizing}";
     }
 }

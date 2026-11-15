@@ -292,7 +292,8 @@ public sealed partial class DashboardApplicationTests
         return phase switch
         {
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
-            "inspection-gallery" => [.. standard, "crop"],
+            "inspection-gallery" => [.. standard, "crop", "sizing"],
+            "relative-bindings" => [.. standard, "limitation"],
             "viewport-picking" => [standard[0], "layout", "projection", "resize", "empty", standard[3], "closed-rejected"],
             "dashboard-scroll" or "dashboard-close-resize" => ["resized", "viewport", "horizontal", "vertical", "reachable"],
             _ => standard,

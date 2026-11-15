@@ -17,6 +17,7 @@
    <Border x:Name="SecondOwner" Width="170" MinHeight="170" Background="#23304C"/>
   </StackPanel>
   <Button Content="Move sample between ancestor owners" Click="MoveAncestor" Margin="0,8,0,16"/>
+  <TextBlock Text="After moving, the binding keeps its original ancestor, matching native WPF." TextWrapping="Wrap" Margin="0,0,0,12"/>
   <TextBlock Text="PreviousData: each row initially shows its preceding data item"/>
   <ItemsControl x:Name="PreviousItems">
    <ItemsControl.ItemTemplate>

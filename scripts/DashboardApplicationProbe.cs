@@ -210,7 +210,7 @@ internal static class DashboardApplicationProbe
             if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "inspection-gallery")
             {
                 var galleryValues = new List<string>();
-                RunInspectionGallery(window, galleryValues);
+                await RunInspectionGalleryAsync(window, galleryValues);
                 window.Close();
                 System.IO.File.WriteAllLines(path, galleryValues);
                 return;
@@ -702,7 +702,7 @@ internal static class DashboardApplicationProbe
         values.Add($"viewport-picking-closed-rejected={closedRejected}");
     }
 
-    private static void RunInspectionGallery(MainWindow window, List<string> values)
+    private static async Task RunInspectionGalleryAsync(MainWindow window, List<string> values)
     {
         var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Inspection gallery"));
         launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
@@ -742,9 +742,55 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-contrast={HasReadableText(gallery, "Inspection gallery · deterministic sample imagery")}");
         values.Add($"inspection-gallery-scenario={converted && restoredColor && cropMatches}");
         values.Add($"inspection-gallery-crop={cropMatches}");
+        values.Add($"inspection-gallery-sizing={await ExerciseGallerySizingAsync(gallery, image, crop)}");
         values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor} crop:{cropMatches}");
         gallery.Close();
         values.Add($"inspection-gallery-close={!window.LiveViews.Contains(gallery)}");
+    }
+
+    private static async Task<bool> ExerciseGallerySizingAsync(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, System.Windows.Controls.CheckBox crop)
+    {
+        var buttons = Descendants(gallery).OfType<System.Windows.Controls.Button>().ToArray();
+        var scroll = Descendants(gallery).OfType<System.Windows.Controls.ScrollViewer>().Single();
+        var frame = (System.Windows.Controls.Border)((System.Windows.Controls.Border)scroll.Content).Child;
+        bool HasStatus(string suffix) => Descendants(gallery).OfType<System.Windows.Controls.TextBlock>().Any(text => text.Text.StartsWith("Image ", StringComparison.Ordinal) && text.Text.EndsWith(suffix, StringComparison.Ordinal));
+        void Click(string caption)
+        {
+            var button = buttons.Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == caption);
+            button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+            gallery.UpdateLayout();
+        }
+
+        Click("Zoom 1× / 2× / 3×");
+        var zoomed = frame.ActualWidth == 960 && frame.ActualHeight == 540 && scroll.ScrollableWidth > 0 && scroll.ScrollableHeight > 0 && HasStatus("zoom 2×");
+        Click("Zoom 1× / 2× / 3×");
+        var zoomThree = frame.ActualWidth == 1440 && frame.ActualHeight == 810;
+        Click("Fit frame");
+        var fit = image.Stretch == System.Windows.Media.Stretch.Uniform && Math.Abs(frame.ActualWidth - (scroll.ViewportWidth - 16)) < 1 && Math.Abs(frame.ActualHeight - (scroll.ViewportHeight - 16)) < 1 &&
+            image.ActualWidth <= frame.ActualWidth + 1 && image.ActualHeight <= frame.ActualHeight + 1 && Math.Abs((image.ActualWidth / image.ActualHeight) - (480.0 / 270)) < 0.01 && HasStatus("fit frame");
+        crop.IsChecked = true;
+        gallery.UpdateLayout();
+        var croppedFit = ((System.Windows.Media.Imaging.BitmapSource)image.Source!).PixelWidth == 240 && Math.Abs(frame.ActualWidth - (scroll.ViewportWidth - 16)) < 1;
+        crop.IsChecked = false;
+        Click("Fill frame");
+        var fill = image.Stretch == System.Windows.Media.Stretch.UniformToFill && frame.ClipToBounds && Math.Abs(frame.ActualWidth - (scroll.ViewportWidth - 16)) < 1 && Math.Abs(frame.ActualHeight - (scroll.ViewportHeight - 16)) < 1 &&
+            image.ActualWidth >= frame.ActualWidth - 1 && image.ActualHeight >= frame.ActualHeight - 1 && HasStatus("fill frame");
+        gallery.Width = 700;
+        gallery.Height = 500;
+        var deadline = System.Diagnostics.Stopwatch.StartNew();
+        while ((gallery.ActualWidth > 720 || gallery.ActualHeight > 520) && deadline.Elapsed < TimeSpan.FromSeconds(5)) await Task.Delay(50);
+        gallery.UpdateLayout();
+        var resized = gallery.ActualWidth <= 720 && gallery.ActualHeight <= 520 && Math.Abs(frame.ActualWidth - (scroll.ViewportWidth - 16)) < 1 && Math.Abs(frame.ActualHeight - (scroll.ViewportHeight - 16)) < 1;
+        Click("Fit frame");
+        resized &= Math.Abs(frame.ActualWidth - (scroll.ViewportWidth - 16)) < 1 && Math.Abs(frame.ActualHeight - (scroll.ViewportHeight - 16)) < 1;
+        Click("Actual pixels");
+        var actual = image.Stretch == System.Windows.Media.Stretch.None && frame.ActualWidth == 480 && frame.ActualHeight == 270 && HasStatus("actual pixels");
+        Click("Zoom 1× / 2× / 3×");
+        Click("Zoom 1× / 2× / 3×");
+        Click("Zoom 1× / 2× / 3×");
+        var zoomReset = frame.ActualWidth == 480 && frame.ActualHeight == 270;
+        Mark($"gallery sizing: zoom={zoomed} zoom3={zoomThree} fit={fit} crop={croppedFit} fill={fill} resize={resized} actual={actual} reset={zoomReset} viewport={scroll.ViewportWidth},{scroll.ViewportHeight}");
+        return zoomed && zoomThree && fit && croppedFit && fill && resized && actual && zoomReset;
     }
 
     private static bool MatchesGalleryCrop(System.Windows.Media.Imaging.BitmapSource cropped, System.Windows.Media.Imaging.BitmapSource source, byte[] sourcePixels)
@@ -856,6 +902,7 @@ internal static class DashboardApplicationProbe
         var selfDetached = secondText.Text;
         values.Add($"relative-bindings-open={ReferenceEquals(relative.Owner, window)}");
         values.Add($"relative-bindings-contrast={HasReadableText(relative, "Relative binding sources")}");
+        values.Add($"relative-bindings-limitation={HasReadableText(relative, "After moving, the binding keeps its original ancestor, matching native WPF.")}");
         var mutations = movedContainers && retainedReplacement && retainedTarget && insertedRows == "Delta||Gamma|Beta|Alpha||Beta|Alpha" &&
             removedRows == "Gamma|Beta|Alpha||Beta|Alpha" && replacedRows == "Gamma|Beta|Echo||Beta|Echo" && movedAgainRows == "Beta|Echo|Gamma|Beta|Echo|" &&
             resetRows == "First||Second|First" && removedSourceRows == "Second|First" && reinsertedSourceRows == "First||Second|First" &&
