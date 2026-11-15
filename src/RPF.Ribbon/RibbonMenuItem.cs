@@ -87,6 +87,13 @@ public class RibbonMenuItem : MenuItem
     /// <summary>Identifies the tool tip title dependency property.</summary>
     public static readonly DependencyProperty ToolTipTitleProperty = DependencyProperty.Register(nameof(ToolTipTitle), typeof(string), typeof(RibbonMenuItem));
 
+    /// <summary>
+    /// Identifies the property that tells whether the item, or a gallery in the item, is the current selection of the ribbon menu. The change
+    /// callback and the use of the property are part of the port of the menu item, which is not ported yet.
+    /// </summary>
+    internal static readonly DependencyProperty RibbonIsSelectedProperty =
+        DependencyProperty.Register("RibbonIsSelected", typeof(bool), typeof(RibbonMenuItem), new FrameworkPropertyMetadata(false));
+
     /// <summary>Stores the key that writes the has gallery dependency property.</summary>
     private static readonly DependencyPropertyKey HasGalleryPropertyKey =
         DependencyProperty.RegisterReadOnly(nameof(HasGallery), typeof(bool), typeof(RibbonMenuItem), new(default(bool)));
@@ -267,6 +274,24 @@ public class RibbonMenuItem : MenuItem
 
     /// <summary>Gets or sets the panel that hosts the items, recorded by the panel itself.</summary>
     internal Primitives.RibbonMenuItemsPanel InternalItemsHost { get; set; }
+
+    /// <summary>
+    /// Closes the submenu when the left key is pressed in it. The conditions of WPF, which depend on the popup of the item, are part of the port of the
+    /// menu item, which is not ported yet: until then the submenu is closed whenever it is open.
+    /// </summary>
+    /// <param name="originalSource">The element that got the key.</param>
+    /// <returns>True when the key was handled.</returns>
+    internal bool HandleLeftKeyDown(DependencyObject originalSource)
+    {
+        if (originalSource is null || !IsSubmenuOpen)
+        {
+            return false;
+        }
+
+        _ = Focus();
+        IsSubmenuOpen = false;
+        return true;
+    }
 
     /// <summary>Responds to the activating key tip notification.</summary>
     /// <param name="e">The e.</param>

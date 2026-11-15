@@ -42,6 +42,9 @@ internal static class RibbonStrings
     /// <summary>The message for a key tip scope that is no scope.</summary>
     internal const string ElementNotKeyTipScope = "Element is not a valid KeyTip scope.";
 
+    /// <summary>The text of the filter that shows all the categories of a gallery.</summary>
+    internal const string GalleryAllFilter = "All";
+
     /// <summary>The characters that follow the digits in generated key tips.</summary>
     internal const string QATKeyTipCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 }

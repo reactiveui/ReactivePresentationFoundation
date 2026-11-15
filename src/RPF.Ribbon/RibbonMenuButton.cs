@@ -107,6 +107,13 @@ public class RibbonMenuButton : Menu
     /// <summary>Identifies the tool tip title dependency property.</summary>
     public static readonly DependencyProperty ToolTipTitleProperty = DependencyProperty.Register(nameof(ToolTipTitle), typeof(string), typeof(RibbonMenuButton));
 
+    /// <summary>
+    /// Identifies the event that is raised when the ribbon selection of a ribbon menu or one of its items changes. The handler of the event is
+    /// part of the port of the menu, which is not ported yet.
+    /// </summary>
+    internal static readonly RoutedEvent RibbonIsSelectedChangedEvent =
+        EventManager.RegisterRoutedEvent("RibbonIsSelectedChanged", RoutingStrategy.Bubble, typeof(RoutedPropertyChangedEventHandler<bool>), typeof(RibbonMenuButton));
+
     /// <summary>The key that writes the has gallery dependency property, shared by the ribbon menus.</summary>
     internal static readonly DependencyPropertyKey HasGalleryPropertyKey =
         DependencyProperty.RegisterReadOnly(nameof(HasGallery), typeof(bool), typeof(RibbonMenuButton), new FrameworkPropertyMetadata(false));

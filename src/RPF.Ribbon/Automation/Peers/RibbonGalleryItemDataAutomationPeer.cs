@@ -1,19 +1,21 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/System.Windows.Controls.Ribbon/Microsoft/Windows/Automation/Peers/RibbonGalleryItemDataAutomationPeer.cs.
 using System.Windows.Automation.Provider;
+using System.Windows.Controls.Ribbon;
 
 namespace System.Windows.Automation.Peers;
 
 #nullable disable annotations
 
-/// <summary>Represents the ribbon gallery item data automation peer.</summary>
+/// <summary>Exposes the data item of a gallery item to UI Automation as a list item that can be scrolled into view and selected.</summary>
 public class RibbonGalleryItemDataAutomationPeer : ItemAutomationPeer, IScrollItemProvider, ISelectionItemProvider
 {
     /// <summary>Initializes a new instance of the <see cref="RibbonGalleryItemDataAutomationPeer"/> class.</summary>
-    /// <param name="owner">The owner.</param>
-    /// <param name="itemsControlAutomationPeer">The items control automation peer.</param>
-    /// <param name="parentCategoryDataAutomationPeer">The parent category data automation peer.</param>
+    /// <param name="owner">The data item.</param>
+    /// <param name="itemsControlAutomationPeer">The peer of the category that holds the item.</param>
+    /// <param name="parentCategoryDataAutomationPeer">The peer of the data item of the category.</param>
     public RibbonGalleryItemDataAutomationPeer(
         object owner,
         ItemsControlAutomationPeer itemsControlAutomationPeer,
@@ -23,39 +25,51 @@ public class RibbonGalleryItemDataAutomationPeer : ItemAutomationPeer, IScrollIt
         ParentCategoryDataAutomationPeer = parentCategoryDataAutomationPeer;
     }
 
-    /// <summary>Gets the parent category data automation peer.</summary>
+    /// <summary>Gets the peer of the data item of the category that holds the item.</summary>
     public RibbonGalleryCategoryDataAutomationPeer ParentCategoryDataAutomationPeer { get; }
 
-    /// <summary>Gets the automation control type core.</summary>
-    /// <returns>The automation control type.</returns>
-    protected override AutomationControlType GetAutomationControlTypeCore() =>
-        throw new NotSupportedException("RibbonGalleryItemDataAutomationPeer.GetAutomationControlTypeCore is not implemented by RPF yet.");
+    /// <inheritdoc/>
+    bool ISelectionItemProvider.IsSelected => GetWrapper() is RibbonGalleryItem item ? item.IsSelected : throw new ElementNotAvailableException();
 
-    /// <summary>Gets the class name core.</summary>
-    /// <returns>The string.</returns>
+    /// <inheritdoc/>
+    IRawElementProviderSimple ISelectionItemProvider.SelectionContainer =>
+        ParentCategoryDataAutomationPeer?.GetParent() is RibbonGalleryAutomationPeer galleryPeer ? ProviderFromPeer(galleryPeer) : null;
+
+    /// <inheritdoc/>
+    public override object GetPattern(PatternInterface patternInterface) =>
+        patternInterface is PatternInterface.ScrollItem or PatternInterface.SelectionItem ? this : null;
+
+    /// <inheritdoc/>
+    void IScrollItemProvider.ScrollIntoView() => (GetWrapper() as RibbonGalleryItem)?.BringIntoView();
+
+    /// <inheritdoc/>
+    void ISelectionItemProvider.AddToSelection() => throw new InvalidOperationException();
+
+    /// <inheritdoc/>
+    void ISelectionItemProvider.RemoveFromSelection()
+    {
+        if (GetWrapper() is not RibbonGalleryItem item)
+        {
+            throw new ElementNotAvailableException();
+        }
+
+        item.IsSelected = false;
+    }
+
+    /// <inheritdoc/>
+    void ISelectionItemProvider.Select()
+    {
+        if (GetWrapper() is not RibbonGalleryItem item)
+        {
+            throw new ElementNotAvailableException();
+        }
+
+        item.IsSelected = true;
+    }
+
+    /// <inheritdoc/>
     protected override string GetClassNameCore() => "RibbonGalleryItem";
 
     /// <inheritdoc/>
-    void IScrollItemProvider.ScrollIntoView() => throw new NotSupportedException("RibbonGalleryItemDataAutomationPeer.ScrollIntoView is not implemented by RPF yet.");
-
-    /// <inheritdoc/>
-    bool ISelectionItemProvider.IsSelected
-    {
-        get => throw new NotSupportedException("RibbonGalleryItemDataAutomationPeer.IsSelected is not implemented by RPF yet.");
-    }
-
-    /// <inheritdoc/>
-    IRawElementProviderSimple ISelectionItemProvider.SelectionContainer
-    {
-        get => throw new NotSupportedException("RibbonGalleryItemDataAutomationPeer.SelectionContainer is not implemented by RPF yet.");
-    }
-
-    /// <inheritdoc/>
-    void ISelectionItemProvider.AddToSelection() => throw new NotSupportedException("RibbonGalleryItemDataAutomationPeer.AddToSelection is not implemented by RPF yet.");
-
-    /// <inheritdoc/>
-    void ISelectionItemProvider.RemoveFromSelection() => throw new NotSupportedException("RibbonGalleryItemDataAutomationPeer.RemoveFromSelection is not implemented by RPF yet.");
-
-    /// <inheritdoc/>
-    void ISelectionItemProvider.Select() => throw new NotSupportedException("RibbonGalleryItemDataAutomationPeer.Select is not implemented by RPF yet.");
+    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
 }

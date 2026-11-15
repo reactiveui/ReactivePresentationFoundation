@@ -137,6 +137,15 @@ public class RibbonComboBox : RibbonMenuButton
         set => SetValue(TextProperty, value);
     }
 
+    /// <summary>Gets or sets the first gallery of the combo box. This is part of the port of the combo box, which is not ported yet: until then there is none.</summary>
+    internal RibbonGallery FirstGallery { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the selected item is cached. This is part of the port of the combo box, which is not ported yet.</summary>
+    internal bool IsSelectedItemCached { get; set; }
+
+    /// <summary>Takes the selection of the first gallery into the selection properties of the combo box. This is part of the port of the combo box, which is not ported yet.</summary>
+    internal void UpdateSelectionProperties() => IsSelectedItemCached = false;
+
     /// <summary>Responds to the create automation peer notification.</summary>
     /// <returns>The automation peer.</returns>
     protected override AutomationPeer OnCreateAutomationPeer() => new RibbonComboBoxAutomationPeer(this);
