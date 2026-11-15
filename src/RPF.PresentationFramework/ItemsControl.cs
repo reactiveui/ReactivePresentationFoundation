@@ -157,6 +157,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
             return;
         }
 
+        OnItemPresentationTransferring();
         var parent = ItemsHostPanel.VisualParent;
         if (ReferenceEquals(parent, this))
         {
@@ -200,7 +201,26 @@ public partial class ItemsControl : Control, Markup.IAddChild
             }
         }
 
+        try
+        {
+            OnItemPresentationReleased();
+        }
+        catch (Exception exception)
+        {
+            failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+
         failure?.Throw();
+    }
+
+    /// <summary>Lets a control that keeps its items host outside its own visual tree let go of it before a presenter of its template takes it.</summary>
+    internal virtual void OnItemPresentationTransferring()
+    {
+    }
+
+    /// <summary>Lets a control that keeps its items host outside its own visual tree take it back after a presenter of its template released it.</summary>
+    internal virtual void OnItemPresentationReleased()
+    {
     }
 
     /// <inheritdoc/>

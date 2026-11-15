@@ -126,7 +126,7 @@ public partial class MenuItem : HeaderedItemsControl
         HeaderPresentation.Focusable = false;
         RemoveChildVisual(ItemsHostPanel);
         _submenu = new() { Child = ItemsHostPanel, PlacementTarget = this, StaysOpen = false };
-        _submenu.Opened += (_, _) => OnSubmenuOpened(new(SubmenuOpenedEvent) { Source = this });
+        _submenu.Opened += HandleSubmenuOpened;
         _submenu.Closed += HandleSubmenuClosed;
         Unloaded += (_, _) => CloseBranch();
     }
@@ -445,6 +445,11 @@ public partial class MenuItem : HeaderedItemsControl
         {
             UpdateSubmenu();
         }
+        else if (e.Property == TemplateProperty && _submenu is not null)
+        {
+            // The popup of the previous template no longer shows the submenu; the next template supplies its own when it is applied.
+            UseTemplateSubmenu(null);
+        }
         else if (e.Property == IsCheckedProperty)
         {
             UpdateCheckedState();
@@ -505,7 +510,7 @@ public partial class MenuItem : HeaderedItemsControl
 
         try
         {
-            if (!_updatingSubmenu && IsSubmenuOpen != _submenu.IsOpen)
+            if (!_updatingSubmenu && IsSubmenuOpen != ActiveSubmenu.IsOpen)
             {
                 UpdateSubmenu();
             }
@@ -772,7 +777,7 @@ public partial class MenuItem : HeaderedItemsControl
 
         try
         {
-            _submenu.SetCurrentValue(Primitives.Popup.IsOpenProperty, false);
+            ActiveSubmenu.SetCurrentValue(Primitives.Popup.IsOpenProperty, false);
         }
         catch (Exception exception)
         {
@@ -795,12 +800,12 @@ public partial class MenuItem : HeaderedItemsControl
         {
             ExceptionDispatchInfo? failure = null;
             TryUpdateSubmenuCore(ref failure);
-            if (IsSubmenuOpen != _submenu.IsOpen)
+            if (IsSubmenuOpen != ActiveSubmenu.IsOpen)
             {
                 TryUpdateSubmenuCore(ref failure);
             }
 
-            if (IsSubmenuOpen != _submenu.IsOpen)
+            if (IsSubmenuOpen != ActiveSubmenu.IsOpen)
             {
                 TrySynchronizeSubmenuState(ref failure);
             }
@@ -833,7 +838,7 @@ public partial class MenuItem : HeaderedItemsControl
     {
         try
         {
-            SetCurrentValue(IsSubmenuOpenProperty, _submenu.IsOpen);
+            SetCurrentValue(IsSubmenuOpenProperty, ActiveSubmenu.IsOpen);
         }
         catch (Exception exception)
         {
@@ -876,7 +881,7 @@ public partial class MenuItem : HeaderedItemsControl
         _submenu.Placement = ParentMenu?.Owner is Menu ? Primitives.PlacementMode.Bottom : Primitives.PlacementMode.Right;
         try
         {
-            _submenu.SetCurrentValue(Primitives.Popup.IsOpenProperty, true);
+            ActiveSubmenu.SetCurrentValue(Primitives.Popup.IsOpenProperty, true);
         }
         catch
         {

@@ -289,6 +289,20 @@ public partial class Control : FrameworkElement
     {
     }
 
+    /// <summary>
+    /// Finds the element a part of a template holds outside its visual tree and was given by the template itself: the content of a
+    /// content control that has not presented it yet, or the child of a popup. Such an element is a part of the template too. An
+    /// element that comes from a binding belongs to whoever supplied it.
+    /// </summary>
+    /// <param name="element">A part of the template.</param>
+    /// <returns>The element the part holds, or null.</returns>
+    private static FrameworkElement? FindTemplateDeclaredContent(FrameworkElement element) => element switch
+    {
+        ContentControl holder => holder.ReadLocalValue(ContentControl.ContentProperty) as FrameworkElement,
+        Primitives.Popup popup => popup.ReadLocalValue(Primitives.Popup.ChildProperty) as FrameworkElement,
+        _ => null,
+    };
+
     /// <summary>Seals canonical template definitions when they become a control's effective template.</summary>
     /// <param name="owner">The control receiving the definition.</param>
     /// <param name="args">The effective template change.</param>
@@ -623,7 +637,7 @@ public partial class Control : FrameworkElement
             }
         }
 
-        if (element is not ContentControl holder || holder.ReadLocalValue(ContentControl.ContentProperty) is not FrameworkElement content || owned.Contains(content))
+        if (FindTemplateDeclaredContent(element) is not { } content || owned.Contains(content))
         {
             return;
         }
@@ -698,8 +712,7 @@ public partial class Control : FrameworkElement
     /// <returns>Whether ownership assignment remains current.</returns>
     private bool AssignTemplateContentOwner(FrameworkElement element, ulong version)
     {
-        if (element is ContentControl holder && holder.ReadLocalValue(ContentControl.ContentProperty) is FrameworkElement { RawTemplatedParent: null } content &&
-            !AssignOwner(content, version))
+        if (FindTemplateDeclaredContent(element) is { RawTemplatedParent: null } content && !AssignOwner(content, version))
         {
             return false;
         }
