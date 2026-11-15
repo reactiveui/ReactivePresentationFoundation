@@ -47,6 +47,9 @@ public sealed class RibbonHighContrastTests
     /// <summary>The right margin of the quick access toolbar under high contrast.</summary>
     private const double QuickAccessToolBarRightMargin = 6;
 
+    /// <summary>The name of the border inside the border of a contextual tab group.</summary>
+    private const string ContextualGroupInnerBorderName = "InnerBorder";
+
     /// <summary>The radius of the upper corners of a tab header outside high contrast.</summary>
     private const double TabHeaderCorner = 3;
 
@@ -487,6 +490,29 @@ public sealed class RibbonHighContrastTests
 
         await Assert.That(normal).IsSameReferenceAs(Brushes.Red);
         await Assert.That(contrasted).IsSameReferenceAs(Brushes.Transparent);
+    }
+
+    /// <summary>Verifies the contextual tab group draws its header in the colors of a window caption under high contrast.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ContextualTabGroupUsesTheCaptionColors()
+    {
+        var group = Prepare(new RibbonContextualTabGroup { Header = Label, Background = Brushes.Red });
+        var outer = Find<Border>(group, OuterBorderName);
+        var inner = Find<Border>(group, ContextualGroupInnerBorderName);
+        var normal = (Outer: outer.Background, Corners: outer.CornerRadius, InnerFill: inner.Background);
+
+        var contrasted = InHighContrast(() => (Outer: outer.Background, Border: outer.BorderBrush, Corners: outer.CornerRadius, InnerFill: inner.Background, Text: TextElement.GetForeground(group)));
+
+        await Assert.That(normal.Outer).IsSameReferenceAs(Brushes.Red);
+        CornerRadius upperCorners = new(GroupCorner, GroupCorner, 0, 0);
+        await Assert.That(normal.Corners).IsEqualTo(upperCorners);
+        await Assert.That(normal.InnerFill).IsTypeOf<RadialGradientBrush>();
+        await Assert.That(contrasted.Outer).IsSameReferenceAs(SystemColors.ActiveCaptionBrush);
+        await Assert.That(contrasted.Border).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Corners).IsEqualTo(default(CornerRadius));
+        await Assert.That(contrasted.InnerFill).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.ActiveCaptionTextBrush);
     }
 
     /// <summary>Makes a menu item highlighted, the way a selection does.</summary>

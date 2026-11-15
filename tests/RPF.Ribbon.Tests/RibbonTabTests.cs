@@ -191,7 +191,7 @@ public sealed class RibbonTabTests
             using var scene = Create(tab);
             tab.ContextualTabGroupHeader = GroupHeader;
             var withoutGroup = (tab.Visibility, GetInternal<bool>(tab, nameof(RibbonTabHeader.IsContextualTab)), scene.HeaderAt(0)!.Visibility);
-            var group = new RibbonContextualTabGroup { Header = GroupHeader };
+            var group = new RibbonContextualTabGroup { Header = GroupHeader, Visibility = Visibility.Visible };
             typeof(RibbonTab).GetProperty(nameof(RibbonTab.ContextualTabGroup))!.SetValue(tab, group);
             tab.CoerceValue(UIElement.VisibilityProperty);
             var withGroup = (Visible: tab.Visibility, Group: tab.ContextualTabGroup);
