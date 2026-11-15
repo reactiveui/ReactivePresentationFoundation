@@ -132,6 +132,22 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesBackgroundUpdates(CancellationToken cancellationToken) =>
         RunDashboard("interaction-background", cancellationToken);
 
+    /// <summary>Checks browser address validation and independent panes.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task PublishedDashboardRejectsInvalidBrowserAddress(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable("RPF_BROWSER_DASHBOARD_APP");
+        if (application is null)
+        {
+            Skip.Test("Set RPF_BROWSER_DASHBOARD_APP to a dashboard with a working browser engine.");
+            return;
+        }
+
+        await RunDashboard("browser-invalid", cancellationToken, application);
+    }
+
     /// <summary>Checks that fleet rows remain reachable in a short window.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -170,11 +186,12 @@ public sealed partial class DashboardApplicationTests
     /// <summary>Starts the application and checks one selected probe phase.</summary>
     /// <param name="phase">The optional focused probe phase.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <param name="applicationOverride">The optional browser-capable application path.</param>
     /// <returns>The asynchronous assertion task.</returns>
-    private static async Task RunDashboard(string? phase, CancellationToken cancellationToken)
+    private static async Task RunDashboard(string? phase, CancellationToken cancellationToken, string? applicationOverride = null)
     {
         const int TimeoutSeconds = 30;
-        var application = Environment.GetEnvironmentVariable("RPF_DASHBOARD_APP");
+        var application = applicationOverride ?? Environment.GetEnvironmentVariable("RPF_DASHBOARD_APP");
         if (application is null)
         {
             Skip.Test("Publish the dashboard through the repository smoke command.");

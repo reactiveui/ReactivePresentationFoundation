@@ -129,7 +129,7 @@ public sealed class BrowserPane
     private const int MaximumLocationLength = 96;
 
     private const string Fixture = """
-        <!doctype html><html><head><meta charset="utf-8"><title>Local browser fixture</title>
+        <!doctype html><html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta charset="utf-8"><title>Local browser fixture</title>
         <style>body{font:18px sans-serif;background:#e6f2ff;color:#14243c;padding:100px 24px 24px}button,input{font:inherit;padding:10px}#counter{font-size:36px}</style>
         <script>
         var counter=0;

@@ -588,13 +588,36 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "interaction-background")) return false;
+        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
+        else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
         else await RunInteractionBackgroundAsync(window, values);
         window.Close();
         System.IO.File.WriteAllLines(path, values);
         return true;
+    }
+
+    private static void RunBrowserInvalidAddress(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Browser laboratory"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var browser = window.LiveViews.OfType<BrowserWindow>().Single();
+        var left = browser.LeftPane;
+        var right = browser.RightPane;
+        var rightAddress = right.Address.Text;
+        var rightStatus = right.Status.Text;
+        left.Address.Text = "not-an-absolute-url";
+        var go = Descendants(left.View).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock { Text: "Go" });
+        go.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, go));
+        var rejected = left.Status.Text == "Invalid address: enter an absolute URL.";
+        var isolated = right.Address.Text == rightAddress && right.Status.Text == rightStatus;
+        values.Add($"browser-invalid-open={ReferenceEquals(browser.Owner, window)}");
+        values.Add($"browser-invalid-contrast={HasReadableText(browser, "Independent views · local DOM counters · retained tabs · WebGL water and sound presets")}");
+        values.Add($"browser-invalid-scenario={rejected && isolated}");
+        values.Add($"browser-invalid-detail=rejected:{rejected} isolated:{isolated} left:{left.Status.Text}");
+        browser.Close();
+        values.Add($"browser-invalid-close={!window.LiveViews.Contains(browser)}");
     }
 
     private static async Task RunInteractionBackgroundAsync(MainWindow window, List<string> values)
