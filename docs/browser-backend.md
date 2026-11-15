@@ -51,6 +51,12 @@ Portable browser compatibility diagnostics must identify unsupported usage. A ma
 
 ## First executable gate
 
+The current source-build helper targets Servo v0.8.0 and is invoked from the repository root with `dotnet run tools/BuildServoEngine.cs`. It requires Servo's platform build dependencies and a Rust toolchain; `-- --system-rust` selects an existing matching toolchain. The helper places the engine, provenance and Servo's own notices under `artifacts/servo-engine/<rid>`. Windows builds also stage the ANGLE libraries. GStreamer and other transitive runtime dependencies and their notices must be supplied separately. A successful build alone does not establish browser behavior or a complete distributable dependency closure; run the genuine-engine tests on each target platform. The historical results below refer to earlier versions and do not establish v0.8.0 compatibility.
+
+Set `RPF_SERVO_BUILD_CACHE` to an absolute directory to select the source and Cargo cache. On Windows, a short path can reduce native tool path and command-line lengths. The helper verifies the source revision and rejects a modified checkout before applying its temporary patches.
+
+In a Fedora 45 run with the v0.8.0 engine, the genuine-engine suite exposed a lost initial pointer move when hit testing raced scene publication at device scale 2. The focused scaled-input cases passed in isolation, but the full-suite failure remains unresolved. Do not treat a successful engine build or the isolated test as proof of complete input behavior.
+
 Create and destroy a real embedded WebView, load a local HTML fixture, render inside an RPF window, resize, send keyboard and pointer input, observe title/load/navigation changes, cancel a navigation and asynchronously evaluate a scalar function. Run this on Windows and Linux before expanding the control. macOS requires a host; Android requires a device or emulator; iOS requires a separately verified engine/host route. A fake engine, external browser launch or standalone screenshot is not embedded-control verification.
 
 Before packaging, inspect the resulting native closure and size, include applicable [MPL 2.0](https://github.com/servo/servo/blob/main/LICENSE) and dependency notices, test disposal and callback races, and measure frame submission and allocations. No Servo implementation files have been imported into RPF as part of this investigation.

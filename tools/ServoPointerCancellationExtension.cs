@@ -119,9 +119,10 @@ internal static class ServoPointerCancellationExtension
                             },
                             InputEvent::MouseButton(mouse_button_event) => {
             """);
-        text = ReplaceOnce(text, "                self.last_mouse_button_down_point", """
+        text = ReplaceOnce(text, "            MouseButtonAction::Down => {\n                // Step 6. Dispatch pointerdown event.", """
+                        MouseButtonAction::Down => {
                             self.rpf_mouse_down_target.set(Some(&element));
-                            self.last_mouse_button_down_point
+                            // Step 6. Dispatch pointerdown event.
             """);
         text = ReplaceOnce(
             text,
@@ -140,7 +141,7 @@ internal static class ServoPointerCancellationExtension
         var index = text.IndexOf(anchor, StringComparison.Ordinal);
         if (index < 0 || text.IndexOf(anchor, index + anchor.Length, StringComparison.Ordinal) >= 0)
         {
-            throw new InvalidDataException("Pinned Servo cancellation source anchor is missing or duplicated.");
+            throw new InvalidDataException($"Pinned Servo cancellation source anchor is missing or duplicated: {anchor}");
         }
 
         return text.Replace(anchor, replacement, StringComparison.Ordinal);

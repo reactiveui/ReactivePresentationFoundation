@@ -166,6 +166,7 @@ public sealed class ServoBrowserSessionEngineTests
         {
             Width = ViewportWidth,
             Height = ViewportHeight,
+            Visibility = Visibility.Visible,
             Content = new ServoFramePresenter { Frame = frame },
         };
         window.Measure(new(ViewportWidth, ViewportHeight));

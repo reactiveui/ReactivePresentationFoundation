@@ -154,8 +154,9 @@ internal static class ServoFrameNavigationExtension
         text = TransformRootHistory(text);
         return ReplaceOnce(
             text,
-            "        // Notify the embedder that the TopLevelBrowsingContext current document",
-            "        self.rpf_frame_load_complete(pipeline_id);\n\n        // Notify the embedder that the TopLevelBrowsingContext current document");
+            "        // We need to make sure the pipeline that has finished loading is the current",
+            "        if !aborted {\n            self.rpf_frame_load_complete(pipeline_id);\n        }\n\n" +
+            "        // We need to make sure the pipeline that has finished loading is the current");
     }
 
     /// <summary>Publishes same-document changes and live history entry activation.</summary>
@@ -245,11 +246,13 @@ internal static class ServoFrameNavigationExtension
             """
                 pub(crate) fn navigate_or_reload_child_browsing_context(
                     &self,
+                    cx: &mut JSContext,
                     load_data: LoadData,
             """,
             """
                 pub(crate) fn navigate_or_reload_child_browsing_context(
                     &self,
+                    cx: &mut JSContext,
                     mut load_data: LoadData,
             """);
         text = ReplaceOnce(
@@ -279,8 +282,8 @@ internal static class ServoFrameNavigationExtension
     {
         text = ReplaceOnce(
             text,
-            "        *self.name.borrow_mut() = name;",
-            "        self.rpf_publish_frame_name(&name);\n        *self.name.borrow_mut() = name;");
+            "        *self.name.borrow_mut() = name.traced();",
+            "        self.rpf_publish_frame_name(&name);\n        *self.name.borrow_mut() = name.traced();");
         return $"{text}\n#[path = \"rpf_frame_windowproxy.rs\"]\nmod rpf_frame_windowproxy;\n";
     }
 

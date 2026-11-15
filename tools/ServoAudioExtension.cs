@@ -99,7 +99,7 @@ internal static class ServoAudioExtension
             DomNodes => TransformDomNodes(text),
             DomParameters => TransformDomParameters(text),
             ContextInterface => ReplaceOnce(text, "  // DynamicsCompressorNode createDynamicsCompressor();", "  [Throws] DynamicsCompressorNode createDynamicsCompressor();"),
-            BindingConfiguration => ReplaceOnce(text, "['CreateBuffer', 'CreateGain',", "['CreateBuffer', 'CreateDynamicsCompressor', 'CreateGain',"),
+            BindingConfiguration => ReplaceOnce(text, "'CreateDelay', 'CreateGain',", "'CreateDelay', 'CreateDynamicsCompressor', 'CreateGain',"),
             _ => text,
         };
 
