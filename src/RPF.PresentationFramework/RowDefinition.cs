@@ -14,7 +14,7 @@ public class RowDefinition : DefinitionBase
         nameof(Height),
         typeof(GridLength),
         typeof(RowDefinition),
-        new(new GridLength(1, GridUnitType.Star), OnTrackSizePropertyChanged),
+        new(new GridLength(1, GridUnitType.Star), OnUserSizePropertyChanged),
         static value => ((GridLength)value).Value >= 0);
 
     /// <summary>Identifies the MinHeight property.</summary>
@@ -47,10 +47,13 @@ public class RowDefinition : DefinitionBase
     public double MaxHeight { get => (double)GetValue(MaxHeightProperty); set => SetValue(MaxHeightProperty, value); }
 
     /// <summary>Gets the arranged height.</summary>
-    public double ActualHeight => ActualSize;
+    public double ActualHeight => Owner is null ? 0 : Owner.GetFinalRowDefinitionHeight(Owner.RowDefinitions.IndexOf(this));
 
     /// <summary>Gets the arranged vertical offset within the owning grid.</summary>
     public double Offset => Owner is null || IsFirstRow() ? 0 : FinalOffset;
+
+    /// <inheritdoc/>
+    internal override double ActualSize => ActualHeight;
 
     /// <inheritdoc/>
     internal override GridLength Length => Height;

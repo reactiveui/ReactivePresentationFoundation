@@ -44,23 +44,24 @@ public sealed class GridEnumerationTests
         await Assert.That(second.Bounds).IsEqualTo(new(0, 0, LayoutExtent, LayoutExtent));
     }
 
-    /// <summary>Verifies adding a child during measurement invalidates active enumeration.</summary>
+    /// <summary>Verifies adding a child during measurement does not disturb the pass: the grid visits its children by index, as Grid.cs MeasureOverride does.</summary>
     /// <returns>A task representing the test.</returns>
     [Test]
-    public async Task MeasureChildCollectionMutationThrows()
+    public async Task MeasureChildCollectionMutationDoesNotThrow()
     {
         var grid = new Grid();
         var child = new LayoutElement(new(FirstWidth, FirstHeight));
         _ = grid.Children.Add(child);
         child.DuringMeasure = () => grid.Children.Add(new LayoutElement(new(1, 1)));
 
-        await Assert.That(() => grid.Measure(new(LayoutExtent, LayoutExtent))).Throws<InvalidOperationException>();
+        await Assert.That(() => grid.Measure(new(LayoutExtent, LayoutExtent))).ThrowsNothing();
+        await Assert.That(child.MeasureCount).IsEqualTo(1);
     }
 
-    /// <summary>Verifies adding a child during arrangement invalidates active enumeration.</summary>
+    /// <summary>Verifies adding a child during arrangement does not disturb the pass: the grid visits its children by index, as Grid.cs ArrangeOverride does.</summary>
     /// <returns>A task representing the test.</returns>
     [Test]
-    public async Task ArrangeChildCollectionMutationThrows()
+    public async Task ArrangeChildCollectionMutationDoesNotThrow()
     {
         var grid = new Grid();
         var child = new LayoutElement(new(FirstWidth, FirstHeight));
@@ -78,7 +79,8 @@ public sealed class GridEnumerationTests
             {
                 child.DuringArrange = null;
             }
-        }).Throws<InvalidOperationException>();
+        }).ThrowsNothing();
+        await Assert.That(child.ArrangeCount).IsEqualTo(1);
     }
 
     /// <summary>Provides configurable layout callbacks and desired size.</summary>

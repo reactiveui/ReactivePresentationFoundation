@@ -29,6 +29,12 @@ internal static class RibbonScrollViewerStyle
     /// <summary>The width of a scroll button.</summary>
     private const double ButtonWidth = 14;
 
+    /// <summary>The column of the button at the right end.</summary>
+    private const int RightColumn = 2;
+
+    /// <summary>The number of columns the content spans.</summary>
+    private const int ColumnCount = 3;
+
     /// <summary>The name of the outer border of a scroll button.</summary>
     private const string OuterBorderName = "OuterBorder";
 
@@ -103,11 +109,12 @@ internal static class RibbonScrollViewerStyle
     private static Grid CreateScrollViewerTree(Control owner)
     {
         var grid = new Grid();
-
-        // The buttons lie over the content by their alignment instead of in auto columns around a spanning presenter: the grid of RPF measures a cell
-        // that spans an auto and a star column without a limit in its first pass, which would give a scrolling panel no viewport.
         TemplateTree.Bind(grid, Panel.BackgroundProperty, owner, Control.BackgroundProperty);
+        grid.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
         var presenter = new ScrollContentPresenter();
+        Grid.SetColumnSpan(presenter, ColumnCount);
         TemplateTree.Bind(presenter, FrameworkElement.MarginProperty, owner, Control.PaddingProperty);
         TemplateTree.Bind(presenter, ContentPresenter.ContentProperty, owner, ContentControl.ContentProperty);
         TemplateTree.Bind(presenter, ContentPresenter.ContentTemplateProperty, owner, ContentControl.ContentTemplateProperty);
@@ -116,6 +123,7 @@ internal static class RibbonScrollViewerStyle
         var left = CreateScrollButton(owner, ScrollBar.LineLeftCommand, HorizontalAlignment.Left, LeftEndPercent);
         _ = grid.Children.Add(left);
         var right = CreateScrollButton(owner, ScrollBar.LineRightCommand, HorizontalAlignment.Right, RightEndPercent);
+        Grid.SetColumn(right, RightColumn);
         _ = grid.Children.Add(right);
         return grid;
     }
@@ -128,7 +136,7 @@ internal static class RibbonScrollViewerStyle
     /// <returns>The button.</returns>
     private static RepeatButton CreateScrollButton(Control owner, RoutedCommand command, HorizontalAlignment alignment, double hiddenAtPercent)
     {
-        var button = new RepeatButton { Style = ButtonStyle, HorizontalAlignment = alignment, HorizontalContentAlignment = alignment, Command = command, CommandTarget = owner, Focusable = false };
+        var button = new RepeatButton { Style = ButtonStyle, HorizontalContentAlignment = alignment, Command = command, CommandTarget = owner, Focusable = false };
         var visibility = new MultiBinding { Converter = VisibilityConverter, ConverterParameter = hiddenAtPercent, FallbackValue = Visibility.Collapsed };
         visibility.Bindings.Add(CreateBinding(owner, ScrollViewer.ComputedHorizontalScrollBarVisibilityProperty));
         visibility.Bindings.Add(CreateBinding(owner, ScrollViewer.HorizontalOffsetProperty));

@@ -12,7 +12,7 @@ namespace RPF.Ribbon.Tests;
 public sealed class RibbonQuickAccessToolBarAutomationPeerTests
 {
     /// <summary>The width of a toolbar that holds two buttons.</summary>
-    private const double TwoButtons = 120;
+    private const double TwoButtons = 130;
 
     /// <summary>The width of a toolbar that holds all its buttons.</summary>
     private const double Wide = 400;

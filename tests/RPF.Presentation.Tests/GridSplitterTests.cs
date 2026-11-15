@@ -20,6 +20,9 @@ public sealed class GridSplitterTests
     /// <summary>The initial width of each neighboring track.</summary>
     private const double InitialWidth = 100;
 
+    /// <summary>The tolerance of the sizes the star distribution of the grid computes (Grid.cs, SetFinalSizeMaxDiscrepancy phase 4 multiplies and divides weights).</summary>
+    private const double LayoutTolerance = 1e-9;
+
     /// <summary>The requested pointer delta.</summary>
     private const double Movement = 20;
 
@@ -109,7 +112,7 @@ public sealed class GridSplitterTests
         Arrange(grid);
         _ = System.Windows.Input.Keyboard.Focus(null);
         await Assert.That(preview).IsEqualTo(new(1, GridUnitType.Star));
-        await Assert.That(grid.ColumnDefinitions[0].ActualWidth).IsEqualTo(InitialWidth + Increment);
+        await Assert.That(grid.ColumnDefinitions[0].ActualWidth).IsEqualTo(InitialWidth + Increment).Within(LayoutTolerance);
     }
 
     /// <summary>Keyboard resizing uses the axis derived from alignment and honors minimum bounds.</summary>
@@ -211,8 +214,8 @@ public sealed class GridSplitterTests
         splitter.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.Right) { RoutedEvent = UIElement.KeyDownEvent });
         grid.Measure(new(TwoTrackWidth, GridHeight));
         grid.Arrange(new(0, 0, TwoTrackWidth, GridHeight));
-        await Assert.That(grid.ColumnDefinitions[0].ActualWidth).IsEqualTo(InitialWidth + Increment);
-        await Assert.That(grid.ColumnDefinitions[1].ActualWidth).IsEqualTo(InitialWidth - Increment);
+        await Assert.That(grid.ColumnDefinitions[0].ActualWidth).IsEqualTo(InitialWidth + Increment).Within(LayoutTolerance);
+        await Assert.That(grid.ColumnDefinitions[1].ActualWidth).IsEqualTo(InitialWidth - Increment).Within(LayoutTolerance);
     }
 
     /// <summary>Row resizing uses vertical keys and preserves the splitter row extent.</summary>
@@ -232,7 +235,7 @@ public sealed class GridSplitterTests
         splitter.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.Down) { RoutedEvent = UIElement.KeyDownEvent });
         grid.Measure(new(GridHeight, GridWidth));
         grid.Arrange(new(0, 0, GridHeight, GridWidth));
-        await Assert.That(grid.RowDefinitions[0].ActualHeight).IsEqualTo(InitialWidth + splitter.KeyboardIncrement);
+        await Assert.That(grid.RowDefinitions[0].ActualHeight).IsEqualTo(InitialWidth + splitter.KeyboardIncrement).Within(LayoutTolerance);
         await Assert.That(grid.RowDefinitions[1].ActualHeight).IsEqualTo(SplitterWidth);
     }
 

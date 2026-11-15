@@ -104,7 +104,7 @@ public sealed class GridStarOverflowTests
         await Assert.That(spanningChild.LastMeasureConstraint.Height).IsEqualTo(FiniteExtent);
     }
 
-    /// <summary>Verifies star rows restore natural sizing after an infinite measure.</summary>
+    /// <summary>Verifies star rows restore natural sizing after an infinite measure; the actual height follows the arrange pass (Grid.cs, GetFinalRowDefinitionHeight).</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task FiniteStarRowRestoresItsConstraintAfterInfiniteMeasure()
@@ -113,6 +113,7 @@ public sealed class GridStarOverflowTests
         grid.Measure(new(FiniteExtent, FiniteExtent));
         grid.Arrange(new(0, 0, FiniteExtent, FiniteExtent));
         grid.Measure(new(FiniteExtent, double.PositiveInfinity));
+        grid.Arrange(new(0, 0, FiniteExtent, (EdgeExtent * FixedTrackCount) + NaturalContentExtent));
 
         await Assert.That(grid.DesiredSize.Height).IsEqualTo((EdgeExtent * FixedTrackCount) + NaturalContentExtent);
         await Assert.That(grid.RowDefinitions[1].ActualHeight).IsEqualTo(NaturalContentExtent);

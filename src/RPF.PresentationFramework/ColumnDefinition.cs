@@ -14,7 +14,7 @@ public class ColumnDefinition : DefinitionBase
         nameof(Width),
         typeof(GridLength),
         typeof(ColumnDefinition),
-        new(new GridLength(1, GridUnitType.Star), OnTrackSizePropertyChanged),
+        new(new GridLength(1, GridUnitType.Star), OnUserSizePropertyChanged),
         static value => ((GridLength)value).Value >= 0);
 
     /// <summary>Identifies the MinWidth property.</summary>
@@ -47,10 +47,13 @@ public class ColumnDefinition : DefinitionBase
     public double MaxWidth { get => (double)GetValue(MaxWidthProperty); set => SetValue(MaxWidthProperty, value); }
 
     /// <summary>Gets the arranged width.</summary>
-    public double ActualWidth => ActualSize;
+    public double ActualWidth => Owner is null ? 0 : Owner.GetFinalColumnDefinitionWidth(Owner.ColumnDefinitions.IndexOf(this));
 
     /// <summary>Gets the arranged horizontal offset within the owning grid.</summary>
     public double Offset => Owner is null || IsFirstColumn() ? 0 : FinalOffset;
+
+    /// <inheritdoc/>
+    internal override double ActualSize => ActualWidth;
 
     /// <inheritdoc/>
     internal override GridLength Length => Width;

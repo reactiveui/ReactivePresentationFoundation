@@ -18,6 +18,9 @@ public sealed class RibbonCommandTests
     /// <summary>The identifier of a control in the toolbar.</summary>
     private const string Identifier = "PasteId";
 
+    /// <summary>The number of copies in the toolbar, and of items in the copy of the group.</summary>
+    private const int CopyCount = 2;
+
     /// <summary>Verifies the commands that minimize and maximize the ribbon can run in the state that makes sense, for any element of the ribbon, and change the state.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
@@ -90,6 +93,44 @@ public sealed class RibbonCommandTests
         await Assert.That(canAddAgain).IsFalse();
         await Assert.That(canRemove).IsEqualTo((true, false));
         await Assert.That(removed).IsEqualTo(0);
+    });
+
+    /// <summary>
+    /// Verifies a group that shows its items is added to the toolbar with copies of the items, and a control inside the group is added as a copy of the
+    /// control itself, with its own properties and not those of the container the group wraps it in.
+    /// </summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public Task AGroupWithItemsAndAControlInsideItAreCopied() => OnFreshThread(static async () =>
+    {
+        var button = new RibbonButton { Label = Label };
+        RibbonControlService.SetQuickAccessToolBarId(button, Label);
+        var group = new RibbonGroup { Header = Label };
+        _ = group.Items.Add(button);
+        _ = group.Items.Add(new RibbonCheckBox { Label = Identifier });
+        RibbonControlService.SetQuickAccessToolBarId(group, Identifier);
+        RibbonControlService.SetCanAddToQuickAccessToolBarDirectly(group, true);
+        var tab = new RibbonTab { Header = "Home" };
+        _ = tab.Items.Add(group);
+        using var scene = RibbonScene.Create(tab);
+        scene.Layout();
+        var toolBar = scene.Ribbon.QuickAccessToolBar!;
+        var realized = group.ItemContainerGenerator.ContainerFromIndex(0) is RibbonControl;
+
+        RibbonCommands.AddToQuickAccessToolBarCommand.Execute(null, group);
+        RibbonCommands.AddToQuickAccessToolBarCommand.Execute(null, button);
+        scene.Layout();
+        var groupClone = toolBar.Items.IsEmpty ? null : toolBar.Items[0] as RibbonGroup;
+        var buttonClone = toolBar.Items.Count > 1 ? toolBar.Items[1] as RibbonButton : null;
+        var copiedItems = (groupClone?.Items.Count, groupClone?.Items[0] is RibbonButton { Label: Label }, groupClone?.Items[1] is RibbonCheckBox { Label: Identifier });
+        var shared = ReferenceEquals(groupClone?.Items[0], button) || ReferenceEquals(buttonClone, button);
+
+        await Assert.That(realized).IsTrue();
+        await Assert.That(toolBar.Items.Count).IsEqualTo(CopyCount);
+        await Assert.That(copiedItems).IsEqualTo(((int?)CopyCount, true, true));
+        await Assert.That(buttonClone?.Label).IsEqualTo(Label);
+        await Assert.That(shared).IsFalse();
+        await Assert.That(toolBar.IsMeasureValid).IsTrue();
     });
 
     /// <summary>Verifies a handler of the clone event that makes a copy of its own decides the copy that is added, and the ribbon makes none.</summary>

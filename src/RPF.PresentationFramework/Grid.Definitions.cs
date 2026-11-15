@@ -48,7 +48,12 @@ public partial class Grid
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2305", Justification = "WPF 11 declares a public setter on the Grid definition collections.")]
     public RowDefinitionCollection RowDefinitions
     {
-        get => _rowDefinitions ??= new(this);
+        get
+        {
+            _data ??= new();
+            return _rowDefinitions ??= new(this);
+        }
+
         set
         {
             var target = RowDefinitions;
@@ -71,7 +76,12 @@ public partial class Grid
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2305", Justification = "WPF 11 declares a public setter on the Grid definition collections.")]
     public ColumnDefinitionCollection ColumnDefinitions
     {
-        get => _columnDefinitions ??= new(this);
+        get
+        {
+            _data ??= new();
+            return _columnDefinitions ??= new(this);
+        }
+
         set
         {
             var target = ColumnDefinitions;
@@ -167,11 +177,11 @@ public partial class Grid
     /// <param name="args">The property change.</param>
     private static void CellChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
-        if (target is not UIElement { VisualParent: Grid grid })
+        if (target is not UIElement { VisualParent: Grid { _data: not null, ListenToNotifications: true } grid })
         {
             return;
         }
 
-        grid.InvalidateMeasure();
+        grid.Invalidate();
     }
 }

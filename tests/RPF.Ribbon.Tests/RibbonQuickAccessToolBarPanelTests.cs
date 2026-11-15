@@ -16,10 +16,10 @@ public sealed class RibbonQuickAccessToolBarPanelTests
     private const double Wide = 400;
 
     /// <summary>The width of a toolbar that holds two buttons.</summary>
-    private const double TwoButtons = 120;
+    private const double TwoButtons = 130;
 
     /// <summary>The width of a toolbar that holds three buttons.</summary>
-    private const double ThreeButtons = 170;
+    private const double ThreeButtons = 180;
 
     /// <summary>The number of buttons in a row of buttons.</summary>
     private const int Four = 4;

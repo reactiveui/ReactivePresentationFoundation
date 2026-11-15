@@ -33,19 +33,6 @@ public abstract partial class DefinitionBase
     /// <summary>Gets a value indicating whether the track shares its size with a group.</summary>
     internal bool IsShared => _sharedState is not null;
 
-    /// <summary>Gets the length the grid lays the track out with: the length of the group for a shared track, which is never proportional.</summary>
-    internal GridLength LayoutLength => _sharedState is null ? Length : _sharedState.UserSize;
-
-    /// <summary>Gets the size the grid lays the track out with: its measured size, or the size of its group when that is larger.</summary>
-    internal double LayoutSize
-    {
-        get
-        {
-            var shared = _useSharedMinimum || !_layoutWasUpdated ? _sharedState : null;
-            return shared is null ? MeasuredSize : Math.Max(MeasuredSize, shared.MinSize);
-        }
-    }
-
     /// <summary>Gives an element a shared size scope of its own, or takes it away.</summary>
     /// <param name="d">The element.</param>
     /// <param name="e">The change of <see cref="Grid.IsSharedSizeScopeProperty"/>.</param>
@@ -65,6 +52,7 @@ public abstract partial class DefinitionBase
     internal void OnBeforeLayout(Grid grid)
     {
         UpdateSharedState(grid);
+        _minSize = 0;
         _layoutWasUpdated = true;
         _sharedState?.EnsureDeferredValidation(grid);
     }
@@ -88,17 +76,6 @@ public abstract partial class DefinitionBase
         _sharedState = state;
         _useSharedMinimum = false;
         state?.AddMember(this);
-    }
-
-    /// <summary>Determines whether two sizes differ by no more than rounding.</summary>
-    /// <param name="value1">The first size.</param>
-    /// <param name="value2">The second size.</param>
-    /// <returns>Whether the sizes are the same for layout.</returns>
-    private static bool AreClose(double value1, double value2)
-    {
-        var tolerance = (Math.Abs(value1) + Math.Abs(value2) + ClosePadding) * MachineEpsilon;
-        var delta = value1 - value2;
-        return -tolerance < delta && tolerance > delta;
     }
 
     /// <summary>Moves the tracks of a grid to the groups of the scope the grid now lies in.</summary>
@@ -237,7 +214,7 @@ public abstract partial class DefinitionBase
         }
 
         /// <summary>Marks the shared length as out of date and has the grids of the tracks measure again.</summary>
-        private void Invalidate()
+        internal void Invalidate()
         {
             _userSizeValid = false;
             if (!_broadcastInvalidation)
@@ -247,7 +224,7 @@ public abstract partial class DefinitionBase
 
             foreach (var definition in _registry)
             {
-                definition.Owner?.InvalidateMeasure();
+                definition.Owner?.Invalidate();
             }
 
             _broadcastInvalidation = false;
@@ -286,18 +263,18 @@ public abstract partial class DefinitionBase
             var sharedMinSize = 0D;
             foreach (var definition in _registry)
             {
-                sharedMinSize = Math.Max(sharedMinSize, definition.MeasuredSize);
+                sharedMinSize = Math.Max(sharedMinSize, definition._minSize);
             }
 
             var sharedMinSizeChanged = !AreClose(_minSize, sharedMinSize);
             foreach (var definition in _registry)
             {
-                var useSharedMinimum = !AreClose(definition.MeasuredSize, sharedMinSize);
+                var useSharedMinimum = !AreClose(definition._minSize, sharedMinSize);
                 if (!IsMeasureValid(definition, useSharedMinimum, sharedMinSizeChanged))
                 {
                     definition.Owner?.InvalidateMeasure();
                 }
-                else if (!AreClose(sharedMinSize, definition.ActualSize))
+                else if (!AreClose(sharedMinSize, definition.SizeCache))
                 {
                     definition.Owner?.InvalidateArrange();
                 }
@@ -330,7 +307,7 @@ public abstract partial class DefinitionBase
             // it measured with a shared size that no longer holds.
             return useSharedMinimum
                 ? !sharedMinSizeChanged
-                : definition._layoutWasUpdated && (definition.MeasuredSize > MinSize || AreClose(definition.MeasuredSize, MinSize));
+                : definition._layoutWasUpdated && (definition._minSize > MinSize || AreClose(definition._minSize, MinSize));
         }
     }
 }

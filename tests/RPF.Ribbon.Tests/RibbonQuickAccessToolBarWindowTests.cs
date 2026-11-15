@@ -21,7 +21,7 @@ public sealed class RibbonQuickAccessToolBarWindowTests
     private const double WindowHeight = 300;
 
     /// <summary>The width of a toolbar that holds two buttons.</summary>
-    private const double TwoButtons = 120;
+    private const double TwoButtons = 130;
 
     /// <summary>The number of buttons that fit.</summary>
     private const int Two = 2;

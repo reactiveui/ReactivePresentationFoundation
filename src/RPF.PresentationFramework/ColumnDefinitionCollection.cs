@@ -161,7 +161,7 @@ public sealed class ColumnDefinitionCollection : Collection<ColumnDefinition>, I
             RemoveItem(index + remaining - 1);
         }
 
-        _owner.InvalidateMeasure();
+        OnModified();
     }
 
     /// <summary>Adds a definition through the non-generic interface.</summary>
@@ -214,7 +214,7 @@ public sealed class ColumnDefinitionCollection : Collection<ColumnDefinition>, I
         ValidateForAddition(item);
         base.InsertItem(index, item);
         item.Attach(_owner);
-        _owner.InvalidateMeasure();
+        OnModified();
     }
 
     /// <inheritdoc/>
@@ -226,7 +226,7 @@ public sealed class ColumnDefinitionCollection : Collection<ColumnDefinition>, I
         base.SetItem(index, item);
         previous.Attach(null);
         item.Attach(_owner);
-        _owner.InvalidateMeasure();
+        OnModified();
     }
 
     /// <inheritdoc/>
@@ -235,7 +235,7 @@ public sealed class ColumnDefinitionCollection : Collection<ColumnDefinition>, I
         var previous = this[index];
         base.RemoveItem(index);
         previous.Attach(null);
-        _owner.InvalidateMeasure();
+        OnModified();
     }
 
     /// <inheritdoc/>
@@ -248,7 +248,7 @@ public sealed class ColumnDefinitionCollection : Collection<ColumnDefinition>, I
         }
 
         base.ClearItems();
-        _owner.InvalidateMeasure();
+        OnModified();
     }
 
     /// <summary>Checks that a definition can be attached to this collection.</summary>
@@ -283,6 +283,13 @@ public sealed class ColumnDefinitionCollection : Collection<ColumnDefinition>, I
         }
 
         throw new ArgumentOutOfRangeException(InvalidIndex);
+    }
+
+    /// <summary>Marks the column definitions of the owning grid as changed and has the grid measure again.</summary>
+    private void OnModified()
+    {
+        _owner.ColumnDefinitionCollectionDirty = true;
+        _owner.Invalidate();
     }
 
     /// <summary>Rejects guarded writes during the owning grid's layout callbacks.</summary>
