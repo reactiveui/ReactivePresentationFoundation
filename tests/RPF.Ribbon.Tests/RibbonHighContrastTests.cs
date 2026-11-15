@@ -169,7 +169,8 @@ public sealed class RibbonHighContrastTests
         var normal = (Edge: part.BorderBrush, mark.Data);
 
         var contrasted = InHighContrast(() =>
-            (Edge: part.BorderBrush as LinearGradientBrush, Fill: middle.Background, Mark: mark.Fill, mark.Data, Text: TextElement.GetForeground(main), mark.Opacity));
+            (Edge: part.BorderBrush as LinearGradientBrush, Fill: middle.Background, Mark: mark.Fill, mark.Data, Text: TextElement.GetForeground(main)));
+        var shown = InHighContrast(static () => Find<System.Windows.Shapes.Path>(Prepare(new RibbonCheckBox { IsChecked = true }), "CheckMark").Opacity);
 
         await Assert.That(contrasted.Edge).IsNotNull();
         await Assert.That(contrasted.Edge!.GradientStops[0].Color).IsEqualTo(SystemColors.ControlDarkColor);
@@ -177,7 +178,7 @@ public sealed class RibbonHighContrastTests
         await Assert.That(contrasted.Mark).IsSameReferenceAs(SystemColors.WindowTextBrush);
         await Assert.That(contrasted.Data).IsNotSameReferenceAs(normal.Data);
         await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.MenuTextBrush);
-        await Assert.That(contrasted.Opacity).IsEqualTo(1);
+        await Assert.That(shown).IsEqualTo(1);
         await Assert.That(normal.Edge).IsSameReferenceAs(Brushes.Green);
     }
 

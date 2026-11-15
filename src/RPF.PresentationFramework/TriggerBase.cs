@@ -33,6 +33,9 @@ public abstract class TriggerBase : DependencyObject, IStyleSealable
     /// <summary>Gets the actions to run when the trigger becomes inactive.</summary>
     public TriggerActionCollection ExitActions => _exitActions ??= [];
 
+    /// <summary>Gets a value indicating whether the trigger has actions to run when it becomes active or inactive.</summary>
+    internal bool HasActions => _enterActions is { Count: > 0 } || _exitActions is { Count: > 0 };
+
     /// <summary>Rejects structural changes during or after sealing.</summary>
     internal void CheckMutable()
     {
@@ -42,6 +45,23 @@ public abstract class TriggerBase : DependencyObject, IStyleSealable
         }
 
         throw new InvalidOperationException("A sealed trigger cannot be changed.");
+    }
+
+    /// <summary>Runs the actions for the trigger becoming active or inactive.</summary>
+    /// <param name="active">Whether the trigger became active.</param>
+    /// <param name="element">The element the trigger applies to.</param>
+    /// <param name="template">The template the trigger belongs to, or null for a trigger of a style.</param>
+    internal void InvokeActions(bool active, FrameworkElement element, FrameworkTemplate? template)
+    {
+        if ((active ? _enterActions : _exitActions) is not { Count: > 0 } actions)
+        {
+            return;
+        }
+
+        for (var index = 0; index < actions.Count; index++)
+        {
+            actions[index].InvokeForTemplate(element, template);
+        }
     }
 
     /// <summary>Visits definitions specific to a supported trigger type.</summary>
@@ -72,7 +92,24 @@ public abstract class TriggerBase : DependencyObject, IStyleSealable
         context.Visit(Setters);
         SealAfterSetters();
         PrepareChildren(context);
+        SealActions(_enterActions);
+        SealActions(_exitActions);
         _sealed = true;
         DetachFromDispatcher();
+    }
+
+    /// <summary>Makes actions usable from every thread.</summary>
+    /// <param name="actions">The actions, or null.</param>
+    private static void SealActions(TriggerActionCollection? actions)
+    {
+        if (actions is null)
+        {
+            return;
+        }
+
+        foreach (var action in actions)
+        {
+            action.Seal();
+        }
     }
 }

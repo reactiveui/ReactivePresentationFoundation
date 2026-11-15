@@ -14,6 +14,9 @@ public sealed class BeginStoryboard : TriggerAction
     /// <summary>Stores the storyboards begun by named actions, keyed by element and then by name.</summary>
     private static readonly ConditionalWeakTable<FrameworkElement, Dictionary<string, Storyboard>> NamedStoryboards = new();
 
+    /// <summary>The storyboard of a sealed action, kept outside the property store so that every thread can begin it.</summary>
+    private Storyboard? _sealedStoryboard;
+
     /// <summary>Gets or sets how existing animations on the targets are handled when the storyboard begins.</summary>
     public HandoffBehavior HandoffBehavior { get; set; } = HandoffBehavior.SnapshotAndReplace;
 
@@ -38,13 +41,46 @@ public sealed class BeginStoryboard : TriggerAction
     /// <param name="frameworkElement">The element whose trigger fired.</param>
     internal override void Invoke(FrameworkElement frameworkElement)
     {
-        if (Storyboard is not { } storyboard)
+        if ((_sealedStoryboard ?? Storyboard) is not { } storyboard)
         {
             return;
         }
 
         storyboard.Begin(frameworkElement, HandoffBehavior, true);
         RegisterName(frameworkElement, storyboard);
+    }
+
+    /// <summary>Begins the storyboard for an element, finding the targets it names among the parts of a template.</summary>
+    /// <param name="frameworkElement">The element whose trigger fired.</param>
+    /// <param name="template">The template the trigger belongs to, or null for a trigger of a style.</param>
+    internal override void InvokeForTemplate(FrameworkElement frameworkElement, FrameworkTemplate? template)
+    {
+        if (template is null)
+        {
+            Invoke(frameworkElement);
+            return;
+        }
+
+        if ((_sealedStoryboard ?? Storyboard) is not { } storyboard)
+        {
+            return;
+        }
+
+        storyboard.Begin(frameworkElement, template, HandoffBehavior, true);
+        RegisterName(frameworkElement, storyboard);
+    }
+
+    /// <summary>Freezes the storyboard, so that the action can begin it on every thread.</summary>
+    internal override void Seal()
+    {
+        var storyboard = Storyboard;
+        if (storyboard is { IsFrozen: false, CanFreeze: true })
+        {
+            storyboard.Freeze();
+        }
+
+        _sealedStoryboard = storyboard;
+        base.Seal();
     }
 
     /// <summary>Records a storyboard under the action's name for an element.</summary>

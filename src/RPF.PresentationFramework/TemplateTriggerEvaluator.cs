@@ -57,7 +57,7 @@ internal sealed class TemplateTriggerEvaluator
         }
 
         style.ValidateTemplateTriggers();
-        _conditions = new(control, style, Refresh, ResolveSource);
+        _conditions = new(control, style, Refresh, ResolveSource, template);
         try
         {
             Refresh();

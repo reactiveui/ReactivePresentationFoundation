@@ -15,4 +15,12 @@ public abstract class TriggerAction : DependencyObject
     /// <summary>Runs the action against the element that owns the trigger.</summary>
     /// <param name="frameworkElement">The element that owns the trigger.</param>
     internal abstract void Invoke(FrameworkElement frameworkElement);
+
+    /// <summary>Runs the action for a trigger of a template, whose names the action may refer to.</summary>
+    /// <param name="frameworkElement">The element the template is applied to.</param>
+    /// <param name="template">The template the trigger belongs to, or null for a trigger of a style.</param>
+    internal virtual void InvokeForTemplate(FrameworkElement frameworkElement, FrameworkTemplate? template) => Invoke(frameworkElement);
+
+    /// <summary>Makes the action usable from every thread, as the style or template that owns its trigger is.</summary>
+    internal virtual void Seal() => DetachFromDispatcher();
 }

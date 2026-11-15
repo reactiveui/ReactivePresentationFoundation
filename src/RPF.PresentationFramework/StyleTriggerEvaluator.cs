@@ -30,6 +30,9 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Resolves names only within the selected template instance.</summary>
     private readonly Func<string, DependencyObject>? _resolveSource;
 
+    /// <summary>The template the triggers belong to, whose parts their actions may name; null for the triggers of a style.</summary>
+    private readonly FrameworkTemplate? _template;
+
     /// <summary>Retains the same source object for observation and matching.</summary>
     private readonly Dictionary<object, DependencyObject> _sources = [with(comparer: ReferenceEqualityComparer.Instance)];
 
@@ -51,6 +54,9 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Publishes callbacks only after every condition observation has been retained.</summary>
     private readonly bool _observing;
 
+    /// <summary>Whether each trigger that has enter or exit actions was active when the triggers were last evaluated.</summary>
+    private Dictionary<TriggerBase, bool>? _actionStates;
+
     /// <summary>Rejects notifications captured before observation retirement.</summary>
     private bool _detached;
 
@@ -59,11 +65,18 @@ internal sealed class StyleTriggerEvaluator
     /// <param name="style">The selected style.</param>
     /// <param name="changed">The refresh callback.</param>
     /// <param name="resolveSource">The optional template source name resolver.</param>
-    internal StyleTriggerEvaluator(FrameworkElement element, Style style, Action changed, Func<string, DependencyObject>? resolveSource = null)
+    /// <param name="template">The template the triggers belong to, or null for the triggers of a style.</param>
+    internal StyleTriggerEvaluator(
+        FrameworkElement element,
+        Style style,
+        Action changed,
+        Func<string, DependencyObject>? resolveSource = null,
+        FrameworkTemplate? template = null)
     {
         _element = element;
         _changed = changed;
         _resolveSource = resolveSource;
+        _template = template;
         try
         {
             ObserveTriggers(style);
@@ -90,9 +103,10 @@ internal sealed class StyleTriggerEvaluator
     /// <param name="values">The effective style values.</param>
     internal void CollectValues(Dictionary<DependencyProperty, object?> values)
     {
+        List<(TriggerBase Trigger, bool Active)>? transitions = null;
         foreach (var trigger in _triggers)
         {
-            if (!Matches(trigger))
+            if (!MatchesAndTracks(trigger, ref transitions))
             {
                 continue;
             }
@@ -102,15 +116,18 @@ internal sealed class StyleTriggerEvaluator
                 Style.AddSetterValue(setter, values);
             }
         }
+
+        RunActions(transitions);
     }
 
     /// <summary>Visits active setters while retaining template target names.</summary>
     /// <param name="apply">The setter visitor.</param>
     internal void CollectSetters(Action<Setter> apply)
     {
+        List<(TriggerBase Trigger, bool Active)>? transitions = null;
         foreach (var trigger in _triggers)
         {
-            if (!Matches(trigger))
+            if (!MatchesAndTracks(trigger, ref transitions))
             {
                 continue;
             }
@@ -120,6 +137,8 @@ internal sealed class StyleTriggerEvaluator
                 apply(Style.RequireSetter(setter));
             }
         }
+
+        RunActions(transitions);
     }
 
     /// <summary>Records one observation per source identity and dependency property.</summary>
@@ -314,6 +333,47 @@ internal sealed class StyleTriggerEvaluator
         var retained = new ConditionBindingObserver(_element, binding, changed);
         observation = retained;
         retained.Initialize();
+    }
+
+    /// <summary>
+    /// Tells whether a trigger is active and, for a trigger with enter or exit actions, notes when that changed since the triggers were
+    /// last evaluated. As in WPF, a trigger that is active when it is first evaluated runs its enter actions.
+    /// </summary>
+    /// <param name="trigger">The trigger.</param>
+    /// <param name="transitions">The triggers whose actions are to run once the evaluation is done.</param>
+    /// <returns>Whether the trigger is active.</returns>
+    private bool MatchesAndTracks(TriggerBase trigger, ref List<(TriggerBase Trigger, bool Active)>? transitions)
+    {
+        var active = Matches(trigger);
+        if (!trigger.HasActions)
+        {
+            return active;
+        }
+
+        _actionStates ??= [with(comparer: ReferenceEqualityComparer.Instance)];
+        var known = _actionStates.TryGetValue(trigger, out var previous);
+        _actionStates[trigger] = active;
+        if (known ? previous != active : active)
+        {
+            (transitions ??= []).Add((trigger, active));
+        }
+
+        return active;
+    }
+
+    /// <summary>Runs the enter actions of the triggers that became active and the exit actions of those that stopped being active.</summary>
+    /// <param name="transitions">The triggers that changed, or null when none did.</param>
+    private void RunActions(List<(TriggerBase Trigger, bool Active)>? transitions)
+    {
+        if (transitions is null || _detached)
+        {
+            return;
+        }
+
+        foreach (var (trigger, active) in transitions)
+        {
+            trigger.InvokeActions(active, _element, _template);
+        }
     }
 
     /// <summary>Evaluates one trigger against current effective values.</summary>

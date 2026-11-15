@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 
 namespace System.Windows.Controls.Ribbon;
@@ -86,6 +87,12 @@ public partial class RibbonCheckBox
 
     /// <summary>The opacity of a check mark that is shown.</summary>
     private const double ShownOpacity = 1;
+
+    /// <summary>The time the check mark takes to fade in, in milliseconds.</summary>
+    private const double CheckMarkFadeIn = 200;
+
+    /// <summary>The time the check mark takes to fade out, in milliseconds.</summary>
+    private const double CheckMarkFadeOut = 400;
 
     /// <summary>The thickness of the outline of the check mark.</summary>
     private const double CheckMarkStrokeThickness = 0.4;
@@ -243,6 +250,20 @@ public partial class RibbonCheckBox
             new Setter(TextElement.ForegroundProperty, new DynamicResourceExtension(SystemColors.MenuTextBrushKey), MainBorderName)));
     }
 
+    /// <summary>Creates a storyboard that fades the check mark to an opacity.</summary>
+    /// <param name="opacity">The opacity the check mark ends with.</param>
+    /// <param name="milliseconds">The time the fade takes, in milliseconds.</param>
+    /// <returns>The storyboard.</returns>
+    private static Storyboard CreateCheckMarkFade(double opacity, double milliseconds)
+    {
+        var animation = new DoubleAnimation { To = opacity, Duration = TimeSpan.FromMilliseconds(milliseconds) };
+        Storyboard.SetTargetName(animation, CheckMarkName);
+        Storyboard.SetTargetProperty(animation, new(OpacityProperty));
+        var storyboard = new Storyboard();
+        storyboard.Children.Add(animation);
+        return storyboard;
+    }
+
     /// <summary>Adds the triggers that show the mouse, the checked state, the focus and a press in the box, outside high contrast.</summary>
     /// <param name="triggers">The triggers of the template.</param>
     private static void AddStateTriggers(TriggerCollection triggers)
@@ -250,8 +271,9 @@ public partial class RibbonCheckBox
         triggers.Add(CreateStateTrigger(IsMouseOverProperty, MouseOverBorderBrushProperty, MouseOverBackgroundProperty));
         var isChecked = CreateStateTrigger(IsCheckedProperty, CheckedBorderBrushProperty, CheckedBackgroundProperty);
 
-        // WPF fades the check mark in and out; the check mark of RPF appears and disappears at once.
-        isChecked.Setters.Add(new Setter(OpacityProperty, ShownOpacity, CheckMarkName));
+        // The check mark fades in when the box is checked and out when it is cleared.
+        isChecked.EnterActions.Add(new BeginStoryboard { Storyboard = CreateCheckMarkFade(ShownOpacity, CheckMarkFadeIn) });
+        isChecked.ExitActions.Add(new BeginStoryboard { Storyboard = CreateCheckMarkFade(0, CheckMarkFadeOut) });
         triggers.Add(isChecked);
         triggers.Add(CreateStateTrigger(IsKeyboardFocusedProperty, FocusedBorderBrushProperty, FocusedBackgroundProperty));
         triggers.Add(TemplateTree.CreateTrigger(ShowKeyboardCuesProperty, true, new Setter(VisibilityProperty, Visibility.Visible, FocusVisualName)));

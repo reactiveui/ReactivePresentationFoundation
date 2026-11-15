@@ -115,19 +115,22 @@ public class Storyboard : ParallelTimeline
     /// <summary>Begins the storyboard for a containing element and template.</summary>
     /// <param name="containingObject">The containing object.</param>
     /// <param name="frameworkTemplate">The template that scopes the target names.</param>
-    public void Begin(FrameworkElement containingObject, FrameworkTemplate frameworkTemplate) => BeginCore(containingObject, HandoffBehavior.SnapshotAndReplace, false);
+    public void Begin(FrameworkElement containingObject, FrameworkTemplate frameworkTemplate) =>
+        BeginCore(containingObject, HandoffBehavior.SnapshotAndReplace, false, frameworkTemplate);
 
     /// <summary>Begins the storyboard for a containing element and template.</summary>
     /// <param name="containingObject">The containing object.</param>
     /// <param name="frameworkTemplate">The template that scopes the target names.</param>
     /// <param name="isControllable">Whether the playback can be controlled.</param>
-    public void Begin(FrameworkElement containingObject, FrameworkTemplate frameworkTemplate, bool isControllable) => BeginCore(containingObject, HandoffBehavior.SnapshotAndReplace, isControllable);
+    public void Begin(FrameworkElement containingObject, FrameworkTemplate frameworkTemplate, bool isControllable) =>
+        BeginCore(containingObject, HandoffBehavior.SnapshotAndReplace, isControllable, frameworkTemplate);
 
     /// <summary>Begins the storyboard for a containing element and template.</summary>
     /// <param name="containingObject">The containing object.</param>
     /// <param name="frameworkTemplate">The template that scopes the target names.</param>
     /// <param name="handoffBehavior">How existing animations on the targets are handled.</param>
-    public void Begin(FrameworkElement containingObject, FrameworkTemplate frameworkTemplate, HandoffBehavior handoffBehavior) => BeginCore(containingObject, handoffBehavior, false);
+    public void Begin(FrameworkElement containingObject, FrameworkTemplate frameworkTemplate, HandoffBehavior handoffBehavior) =>
+        BeginCore(containingObject, handoffBehavior, false, frameworkTemplate);
 
     /// <summary>Begins the storyboard for a containing element and template.</summary>
     /// <param name="containingObject">The containing object.</param>
@@ -135,7 +138,7 @@ public class Storyboard : ParallelTimeline
     /// <param name="handoffBehavior">How existing animations on the targets are handled.</param>
     /// <param name="isControllable">Whether the playback can be controlled.</param>
     public void Begin(FrameworkElement containingObject, FrameworkTemplate frameworkTemplate, HandoffBehavior handoffBehavior, bool isControllable) =>
-        BeginCore(containingObject, handoffBehavior, isControllable);
+        BeginCore(containingObject, handoffBehavior, isControllable, frameworkTemplate);
 
     /// <summary>Begins the storyboard for a containing element.</summary>
     /// <param name="containingObject">The containing object.</param>
@@ -354,9 +357,20 @@ public class Storyboard : ParallelTimeline
     /// <summary>Finds the object an animation targets within a containing object.</summary>
     /// <param name="timeline">The animation timeline.</param>
     /// <param name="containingObject">The containing object, or null.</param>
+    /// <param name="template">The template whose parts the target names refer to, or null.</param>
     /// <returns>The target, or null when none resolves.</returns>
-    private static DependencyObject? ResolveTarget(Timeline timeline, DependencyObject? containingObject) =>
-        GetTargetName(timeline) is { Length: > 0 } name ? FindNamedTarget(containingObject, name) : GetTarget(timeline) ?? containingObject;
+    private static DependencyObject? ResolveTarget(Timeline timeline, DependencyObject? containingObject, FrameworkTemplate? template)
+    {
+        if (GetTargetName(timeline) is not { Length: > 0 } name)
+        {
+            return GetTarget(timeline) ?? containingObject;
+        }
+
+        // A storyboard begun for a template names the parts of that template.
+        return template is not null && containingObject is FrameworkElement templatedParent
+            ? template.FindName(name, templatedParent) as DependencyObject
+            : FindNamedTarget(containingObject, name);
+    }
 
     /// <summary>Finds a named object within a containing object.</summary>
     /// <param name="containingObject">The containing object, or null.</param>
@@ -415,7 +429,8 @@ public class Storyboard : ParallelTimeline
     /// <param name="containingObject">The containing object, or null.</param>
     /// <param name="handoffBehavior">How existing animations on the targets are handled.</param>
     /// <param name="isControllable">Whether the playback can be controlled.</param>
-    private void BeginCore(DependencyObject? containingObject, HandoffBehavior handoffBehavior, bool isControllable)
+    /// <param name="template">The template whose parts the target names refer to, or null for the names of the containing object.</param>
+    private void BeginCore(DependencyObject? containingObject, HandoffBehavior handoffBehavior, bool isControllable, FrameworkTemplate? template = null)
     {
         var root = (ClockGroup)CreateClock(isControllable);
         var timelines = new List<Timeline>(Children);
@@ -423,7 +438,7 @@ public class Storyboard : ParallelTimeline
         for (var index = 0; index < timelines.Count && index < clocks.Count; index++)
         {
             if (clocks[index] is AnimationClock clock &&
-                ResolveTarget(timelines[index], containingObject) is { } target &&
+                ResolveTarget(timelines[index], containingObject, template) is { } target &&
                 ResolveProperty(timelines[index], target) is { } property)
             {
                 ApplyToTarget(target, property, clock, handoffBehavior);

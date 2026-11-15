@@ -244,7 +244,7 @@ public sealed class RibbonCheckBoxTests
         await Assert.That(enabled).IsEqualTo(1);
     }
 
-    /// <summary>Verifies a checked check box shows its check mark and takes the checked brushes in its box.</summary>
+    /// <summary>Verifies a checked check box fades its check mark in and takes the checked brushes in its box.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
     public async Task CheckedCheckBoxShowsTheCheckMark()
@@ -253,18 +253,19 @@ public sealed class RibbonCheckBoxTests
         var part = Find<Border>(box, BoxName);
         var middle = Find<Border>(box, MiddleBorderName);
         var mark = Find<System.Windows.Shapes.Path>(box, CheckMarkName);
-        var plain = (Edge: part.BorderBrush, Fill: middle.Background, Mark: mark.Opacity);
+        var plain = (Edge: part.BorderBrush, Fill: middle.Background);
+        var plainMark = (mark.Opacity, mark.HasAnimatedProperties);
 
         box.IsChecked = true;
-        var isChecked = (Edge: part.BorderBrush, InnerEdge: middle.BorderBrush, Fill: middle.Background, Mark: mark.Opacity);
+        var isChecked = (Edge: part.BorderBrush, InnerEdge: middle.BorderBrush, Fill: middle.Background, Fading: mark.HasAnimatedProperties);
         box.IsChecked = false;
-        var restored = (Edge: part.BorderBrush, Fill: middle.Background, Mark: mark.Opacity);
+        var restored = (Edge: part.BorderBrush, Fill: middle.Background);
 
-        await Assert.That(plain.Mark).IsEqualTo(0);
+        await Assert.That(plainMark).IsEqualTo((0, false));
         await Assert.That(isChecked.Edge).IsSameReferenceAs(Brushes.Brown);
         await Assert.That(isChecked.InnerEdge).IsSameReferenceAs(Brushes.Brown);
         await Assert.That(isChecked.Fill).IsSameReferenceAs(Brushes.Orange);
-        await Assert.That(isChecked.Mark).IsEqualTo(1);
+        await Assert.That(isChecked.Fading).IsTrue();
         await Assert.That(restored).IsEqualTo(plain);
     }
 
