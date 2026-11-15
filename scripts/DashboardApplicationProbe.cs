@@ -534,6 +534,23 @@ internal static class DashboardApplicationProbe
         values.Add($"asset-hierarchy-scenario={passed}");
         values.Add($"asset-hierarchy-state=site:{result.SiteExpanded} line:{result.LineExpanded} selected:{result.SensorSelected} removed:{result.SensorRemoved} remaining:{result.RemainingSensors} repeat:{repeat} before:{result.DetailBeforeRemoval}");
         values.Add($"asset-hierarchy-detail=selection:{result.SelectionAfterRemoval ?? "none"} detail:{result.DetailAfterRemoval}");
+        var reset = Descendants(hierarchy).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => button.Content is System.Windows.Controls.TextBlock { Text: "Reset hierarchy" });
+        var add = Descendants(hierarchy).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => button.Content is System.Windows.Controls.TextBlock { Text: "Add pressure sensor" });
+        var remove = Descendants(hierarchy).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => button.Content is System.Windows.Controls.TextBlock { Text: "Remove selected sensor" });
+        reset.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, reset));
+        add.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, add));
+        var added = hierarchy.LineItem.Items.Count == 3 && hierarchy.SiteItem.IsExpanded && hierarchy.LineItem.IsExpanded &&
+            ReferenceEquals(hierarchy.AssetTree.SelectedItem, hierarchy.PressureSensorItem) && hierarchy.SelectedAssetDetail.Contains("4.2 bar", StringComparison.Ordinal);
+        add.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, add));
+        var duplicatePrevented = hierarchy.LineItem.Items.Count == 3;
+        remove.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, remove));
+        var removed = !hierarchy.LineItem.Items.Contains(hierarchy.PressureSensorItem) && hierarchy.LineItem.Items.Count == 2;
+        add.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, add));
+        var readded = hierarchy.LineItem.Items.Contains(hierarchy.PressureSensorItem) && ReferenceEquals(hierarchy.AssetTree.SelectedItem, hierarchy.PressureSensorItem);
+        reset.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, reset));
+        var resetRemoved = !hierarchy.LineItem.Items.Contains(hierarchy.PressureSensorItem) && hierarchy.LineItem.Items.Count == 2 && !hierarchy.SiteItem.IsExpanded;
+        values.Add($"asset-hierarchy-pressure={added && duplicatePrevented && removed && readded && resetRemoved}");
+        values.Add($"asset-hierarchy-pressure-detail=added:{added} duplicate-prevented:{duplicatePrevented} removed:{removed} readded:{readded} reset:{resetRemoved}");
         hierarchy.Close();
         values.Add($"asset-hierarchy-close={!window.LiveViews.Contains(hierarchy)}");
     }

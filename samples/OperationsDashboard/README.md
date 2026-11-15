@@ -14,7 +14,7 @@ The **Template selectors** workspace exercises reusable views across a headered 
 
 The **Keyboard navigation** workspace brings the focus lab into the dashboard. Its full scenario exercises focus lifecycle, tab order, focus scopes, container navigation and directional movement. The automated dashboard check invokes the scenario through a routed button event; physical keyboard input is a separate interactive check.
 
-The **Asset hierarchy** workspace uses a `TreeView` to explore a site, production line and sensor nodes. Selecting a node updates its details; the scenario expands the hierarchy, selects a sensor and removes it. Reset restores the original hierarchy.
+The **Asset hierarchy** workspace uses a `TreeView` to explore a site, production line and sensor nodes. Selecting a node updates its details; the scenario expands the hierarchy, selects a sensor and removes it. **Add pressure sensor** inserts and selects an optional sensor, expands its parents, and prevents duplicate entries. It can be removed and added again. Reset restores the original hierarchy. The dashboard smoke probe invokes these actions through the application and checks selection, details, duplicate prevention, removal, re-addition and reset.
 
 The **System contrast** workspace reads the desktop high-contrast setting and displays window, selection, control, and active and inactive border colors using dynamic system brushes. It observes setting changes while open and provides a refresh action; it does not change operating-system settings. The smoke test verifies that each preview resolves to its corresponding system colors.
 

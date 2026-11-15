@@ -234,6 +234,8 @@ public sealed class DashboardApplicationTests
             if (phase == "asset-hierarchy")
             {
                 await Assert.That(contents).Contains("asset-hierarchy-detail=selection:AssetLine detail:Line: Packaging 01.").Because(diagnostics);
+                await Assert.That(contents).Contains("asset-hierarchy-pressure=True").Because(diagnostics);
+                await Assert.That(contents).Contains("asset-hierarchy-pressure-detail=added:True duplicate-prevented:True removed:True readded:True reset:True").Because(diagnostics);
             }
 
             if (phase == "compiled-bindings")

@@ -16,12 +16,13 @@ public sealed class AssetHierarchyWindow : Window
         Foreground = Brushes.Black;
         var panel = new StackPanel { Margin = new Thickness(18) };
         panel.Children.Add(new TextBlock { Text = "Asset hierarchy", FontSize = 24, Foreground = Brushes.Black });
-        panel.Children.Add(new TextBlock { Text = "Expand Site → Line → Sensors. Select an asset to inspect its live details, or remove the selected sensor.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 8) });
+        panel.Children.Add(new TextBlock { Text = "Expand Site → Line → Sensors. Select an asset to inspect its details, add a pressure sensor, or remove a selected sensor.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 8) });
         AssetTree.SelectedItemChanged += SelectionChanged;
         panel.Children.Add(new ScrollViewer { Content = AssetTree, Height = 230, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         panel.Children.Add(_detail);
         var actions = new WrapPanel();
         AddAction(actions, "AssetHierarchyRun", "Run expand / select / remove", RunScenarioClicked);
+        AddAction(actions, "AssetHierarchyAddPressure", "Add pressure sensor", AddPressureClicked);
         AddAction(actions, "AssetHierarchyRemove", "Remove selected sensor", RemoveSelectedClicked);
         AddAction(actions, "AssetHierarchyReset", "Reset hierarchy", ResetClicked);
         panel.Children.Add(actions);
@@ -45,6 +46,9 @@ public sealed class AssetHierarchyWindow : Window
     /// <summary>Gets the vibration sensor container.</summary>
     public TreeViewItem VibrationSensorItem { get; } = CreateItem("AssetVibrationSensor", "Sensor · Vibration", "Sensor: Vibration. Reading: 1.8 mm/s. State: normal.");
 
+    /// <summary>Gets the optional pressure sensor container.</summary>
+    public TreeViewItem PressureSensorItem { get; } = CreateItem("AssetPressureSensor", "Sensor · Pressure", "Sensor: Pressure. Reading: 4.2 bar. State: normal.");
+
     /// <summary>Gets the details displayed for the current tree selection.</summary>
     public string SelectedAssetDetail => _detail.Text;
 
@@ -61,6 +65,7 @@ public sealed class AssetHierarchyWindow : Window
         LineItem.IsSelected = false;
         TemperatureSensorItem.IsSelected = false;
         VibrationSensorItem.IsSelected = false;
+        PressureSensorItem.IsSelected = false;
         SiteItem.IsExpanded = false;
         LineItem.IsExpanded = false;
         LineItem.Items.Add(TemperatureSensorItem);
@@ -118,6 +123,21 @@ public sealed class AssetHierarchyWindow : Window
     private void RunScenarioClicked(object sender, RoutedEventArgs e) => RunScenario();
 
     private void ResetClicked(object sender, RoutedEventArgs e) => ResetHierarchy();
+
+    private void AddPressureClicked(object sender, RoutedEventArgs e)
+    {
+        if (LineItem.Items.Contains(PressureSensorItem))
+        {
+            _status.Text = "The pressure sensor is already in the hierarchy.";
+            return;
+        }
+
+        LineItem.Items.Add(PressureSensorItem);
+        SiteItem.IsExpanded = true;
+        LineItem.IsExpanded = true;
+        PressureSensorItem.IsSelected = true;
+        _status.Text = "Added and selected the pressure sensor.";
+    }
 
     private void RemoveSelectedClicked(object sender, RoutedEventArgs e)
     {
