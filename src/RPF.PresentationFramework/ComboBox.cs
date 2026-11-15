@@ -173,10 +173,16 @@ public partial class ComboBox : Primitives.Selector
     public string? SelectionBoxItemStringFormat => (string?)GetValue(SelectionBoxItemStringFormatProperty);
 
     /// <summary>Gets the owned dropdown item host.</summary>
-    internal StackPanel DropDownItems => ComboItems.Host;
+    internal Panel DropDownItems => ComboItems.Host;
 
     /// <inheritdoc/>
     internal override bool UsesBaseItemPresentationTree => false;
+
+    /// <inheritdoc/>
+    internal override ItemContainerCoordinator? Containers => _isDropDownPresented ? ComboItems.Coordinator : base.Containers;
+
+    /// <inheritdoc/>
+    internal override bool PresentsContainersItself => _isDropDownPresented;
 
     /// <summary>Gets the lazily created retained-item coordinator.</summary>
     private ComboBoxItems ComboItems => _comboItems ??= CreateComboBoxItems();
@@ -191,6 +197,15 @@ public partial class ComboBox : Primitives.Selector
 
     /// <inheritdoc/>
     internal override bool IsRelativeSourceHost(DependencyObject host) => ReferenceEquals(host, DropDownItems);
+
+    /// <summary>Makes the dropdown item host the panel <see cref="ItemsControl.ItemsPanel"/> describes, before the dropdown shows it.</summary>
+    internal void PrepareDropDownItemsHost()
+    {
+        // Containers the generator created while the dropdown was closed would keep explicit containers away from the dropdown.
+        ReleaseGeneratedContainers();
+        var template = ItemsPanel;
+        ComboItems.UseItemsPanel(ReferenceEquals(template, ItemsPanelProperty.DefaultMetadata.DefaultValue) ? null : template);
+    }
 
     /// <summary>Creates or refreshes the popup's retained containers.</summary>
     internal void RealizeDropDownItems() => ComboItems.Realize();
@@ -556,12 +571,25 @@ public partial class ComboBox : Primitives.Selector
             return;
         }
 
-        if (!IsDropDownOpen || !AffectsDropDownPresentation(property))
+        if (!IsDropDownOpen || !_isDropDownPresented || _dropDown is null)
         {
             return;
         }
 
-        _dropDown?.Refresh();
+        if (property == ItemsPanelProperty)
+        {
+            // The open dropdown shows the previous host: it is taken down and shown again with the new one.
+            _dropDown.Close();
+            _dropDown.Open();
+            return;
+        }
+
+        if (!AffectsDropDownPresentation(property))
+        {
+            return;
+        }
+
+        _dropDown.Refresh();
     }
 
     /// <summary>Updates the selection presentation when an input changes.</summary>

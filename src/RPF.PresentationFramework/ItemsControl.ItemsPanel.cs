@@ -16,10 +16,20 @@ public partial class ItemsControl
     internal Panel ItemsHostPanel => _customItemsHost ?? _itemsHost;
 
     /// <summary>
-    /// Gets a value indicating whether <see cref="ItemsPanel"/> replaces the host of this control. The tab control and the combo box
-    /// present their items without the host panel, so they keep what they have.
+    /// Gets a value indicating whether <see cref="ItemsPanel"/> replaces the host of this control. The tab control presents its
+    /// items in the tab strip of its own, as the template of WPF does, and the combo box hosts its items in its drop-down itself.
     /// </summary>
     private bool HonorsItemsPanel => this is not (TabControl or ComboBox);
+
+    /// <summary>Creates the panel an items panel template describes. The template is sealed by its first use, as every template is.</summary>
+    /// <param name="template">The template.</param>
+    /// <returns>The panel.</returns>
+    /// <exception cref="InvalidOperationException">The root of the template is not a panel.</exception>
+    internal static Panel CreateItemsHost(ItemsPanelTemplate template)
+    {
+        template.Seal();
+        return template.LoadContent() as Panel ?? throw new InvalidOperationException("VisualTree of ItemsPanelTemplate must contain a Panel.");
+    }
 
     /// <summary>
     /// Puts a new host panel where the previous one was, for a control that keeps the host somewhere else than below itself or an
@@ -35,16 +45,6 @@ public partial class ItemsControl
     /// <param name="current">The host that took its place.</param>
     internal virtual void OnItemsHostReplaced(Panel previous, Panel current)
     {
-    }
-
-    /// <summary>Creates the panel an items panel template describes. The template is sealed by its first use, as every template is.</summary>
-    /// <param name="template">The template.</param>
-    /// <returns>The panel.</returns>
-    /// <exception cref="InvalidOperationException">The root of the template is not a panel.</exception>
-    private static Panel CreateItemsHost(ItemsPanelTemplate template)
-    {
-        template.Seal();
-        return template.LoadContent() as Panel ?? throw new InvalidOperationException("VisualTree of ItemsPanelTemplate must contain a Panel.");
     }
 
     /// <summary>Makes the host the panel the current <see cref="ItemsPanel"/> describes, and moves the containers into it at the next refresh.</summary>

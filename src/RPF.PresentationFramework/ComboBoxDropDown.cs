@@ -17,7 +17,7 @@ internal sealed class ComboBoxDropDown(ComboBox owner)
     private Primitives.Popup? _popup;
 
     /// <summary>Stores the current dropdown item host.</summary>
-    private StackPanel? _panel;
+    private Panel? _panel;
 
     /// <summary>Opens an owned dropdown window when the control is presented.</summary>
     internal void Open()
@@ -27,10 +27,13 @@ internal sealed class ComboBoxDropDown(ComboBox owner)
             return;
         }
 
+        _owner.PrepareDropDownItemsHost();
         _panel = _owner.DropDownItems;
         _panel.MinWidth = Math.Max(MinimumWidth, _owner.RenderSize.Width);
         _panel.MaxHeight = _owner.MaxDropDownHeight;
-        _panel.Background = Brushes.White;
+
+        // A panel of an items panel template keeps the background the template gave it.
+        _panel.Background ??= Brushes.White;
         _popup = new()
         {
             DataContext = _owner.DataContext,
@@ -131,7 +134,7 @@ internal sealed class ComboBoxDropDown(ComboBox owner)
 
     /// <summary>Removes routed input handlers from the detached dropdown host.</summary>
     /// <param name="panel">The panel to detach.</param>
-    private void RemovePanelHandlers(StackPanel? panel)
+    private void RemovePanelHandlers(Panel? panel)
     {
         if (panel is null)
         {

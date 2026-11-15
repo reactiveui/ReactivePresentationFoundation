@@ -211,7 +211,7 @@ public sealed class ItemsPanelHostTests
         await Assert.That(host.IsArrangeValid).IsTrue();
     }
 
-    /// <summary>Verifies the tab control and the combo box, which present their items without the host panel, keep working with an items panel set.</summary>
+    /// <summary>Verifies the tab control, which shows its items in its own tab strip, and a closed combo box keep working with an items panel set.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task TabControlAndComboBoxKeepTheirPresentation()

@@ -15,5 +15,29 @@ public partial class ItemsControl
     public ItemContainerGenerator ItemContainerGenerator => _generator ??= new(this);
 
     /// <summary>Gets the container coordinator, or null before the first refresh.</summary>
-    internal ItemContainerCoordinator? Containers => _containers;
+    internal virtual ItemContainerCoordinator? Containers => _containers;
+
+    /// <summary>
+    /// Gets a value indicating whether the control currently shows containers it generates itself, outside the host of the items
+    /// control, as a combo box does in its open drop-down. The generator then reports those containers.
+    /// </summary>
+    internal virtual bool PresentsContainersItself => false;
+
+    /// <summary>
+    /// Releases the containers generated into the host of the items control, for a control that is about to present its items
+    /// itself. They are generated again when they are next asked for.
+    /// </summary>
+    internal void ReleaseGeneratedContainers()
+    {
+        if (_containers is not { } containers)
+        {
+            return;
+        }
+
+        _groupPresentation?.Flatten(containers);
+        containers.RemoveMissing([]);
+        containers.Update([], false);
+        _containers = null;
+        InvalidateItems();
+    }
 }

@@ -9,8 +9,26 @@ internal sealed class ComboBoxItems
     /// <summary>Stores the owning selector.</summary>
     private readonly ComboBox _owner;
 
+    /// <summary>Stores the host used while no items panel is set.</summary>
+    private readonly StackPanel _defaultHost = new();
+
+    /// <summary>Stores the container factory.</summary>
+    private readonly Func<DependencyObject> _create;
+
+    /// <summary>Stores the explicit-container predicate.</summary>
+    private readonly Func<object, bool> _isOwn;
+
+    /// <summary>Stores the preparation hook.</summary>
+    private readonly Action<DependencyObject, object> _prepare;
+
+    /// <summary>Stores the clearing hook.</summary>
+    private readonly Action<DependencyObject, object> _clear;
+
     /// <summary>Stores retained generated and explicit containers.</summary>
-    private readonly ItemContainerCoordinator _containers;
+    private ItemContainerCoordinator _containers;
+
+    /// <summary>Stores the items panel template the host was created from; null while the default host is used.</summary>
+    private ItemsPanelTemplate? _itemsPanel;
 
     /// <summary>Stores the preceding source occurrence order.</summary>
     private object?[] _items = [];
@@ -27,11 +45,19 @@ internal sealed class ComboBoxItems
     internal ComboBoxItems(ComboBox owner, Func<DependencyObject> create, Func<object, bool> isOwn, Action<DependencyObject, object> prepare, Action<DependencyObject, object> clear)
     {
         _owner = owner;
+        _create = create;
+        _isOwn = isOwn;
+        _prepare = prepare;
+        _clear = clear;
+        Host = _defaultHost;
         _containers = new(owner, Host, create, isOwn, prepare, clear);
     }
 
-    /// <summary>Gets the detached host used by the owned popup window.</summary>
-    internal StackPanel Host { get; } = new();
+    /// <summary>Gets the detached host used by the owned popup window: the panel the items panel describes, else a stack panel.</summary>
+    internal Panel Host { get; private set; }
+
+    /// <summary>Gets the coordinator of the containers shown in the dropdown.</summary>
+    internal ItemContainerCoordinator Coordinator => _containers;
 
     /// <summary>Gets whether selection flags are being synchronized.</summary>
     internal bool IsSynchronizing => _events is not null;
@@ -78,6 +104,24 @@ internal sealed class ComboBoxItems
 
         PublishEvents(events, ref failure);
         failure?.Throw();
+    }
+
+    /// <summary>Makes the host the panel an items panel template describes. The containers are generated into it when it is next realized.</summary>
+    /// <param name="template">The template; null for the default stack panel.</param>
+    internal void UseItemsPanel(ItemsPanelTemplate? template)
+    {
+        if (ReferenceEquals(template, _itemsPanel))
+        {
+            return;
+        }
+
+        var host = template is null ? _defaultHost : ItemsControl.CreateItemsHost(template);
+        ReleaseVisuals();
+        _containers.Update([], false);
+        Host.RegisterGeneratedItemsHost(null);
+        Host = host;
+        _containers = new(_owner, host, _create, _isOwn, _prepare, _clear);
+        _itemsPanel = template;
     }
 
     /// <summary>Realizes or refreshes dropdown containers.</summary>

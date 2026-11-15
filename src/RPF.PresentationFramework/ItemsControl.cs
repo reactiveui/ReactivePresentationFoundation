@@ -284,7 +284,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
     internal void RefreshItemContainers()
     {
         VerifyAccess();
-        if (!_itemsDirty)
+        if (!_itemsDirty || PresentsContainersItself)
         {
             return;
         }
