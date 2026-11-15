@@ -252,6 +252,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "layout-controls")
+            {
+                var layoutValues = new List<string>();
+                RunLayoutControls(window, layoutValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, layoutValues);
+                return;
+            }
+
             if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "fleet-scroll")
             {
                 var fleetValues = new List<string>();
@@ -573,6 +582,46 @@ internal static class DashboardApplicationProbe
         values.Add($"system-contrast-scenario={state && colors && selection && control && borders}");
         contrast.Close();
         values.Add($"system-contrast-close={!window.LiveViews.Contains(contrast)}");
+    }
+
+    private static void RunLayoutControls(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Layout lab"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var lab = window.LiveViews.OfType<LayoutControlsWindow>().Single();
+        lab.UpdateLayout();
+        var controls = Descendants(lab).OfType<System.Windows.Controls.Primitives.ButtonBase>().ToArray();
+        void Click(string caption)
+        {
+            var button = controls.Single(item => Equals(item.Content, caption));
+            button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+            lab.UpdateLayout();
+        }
+
+        var probe = Descendants(lab).OfType<RPF.Samples.LayoutControlLab.LayoutProbeControl>().Single();
+        var initial = probe.DesiredSize == new System.Windows.Size(20, 10) && probe.MeasureCalls > 0 && probe.ArrangeCalls > 0;
+        Click("Toggle content size");
+        var expanded = probe.DesiredSize == new System.Windows.Size(90, 50);
+        Click("Toggle content size");
+        var restored = probe.DesiredSize == new System.Windows.Size(20, 10);
+        var first = Descendants(lab).OfType<RPF.Samples.LayoutControlLab.IContentLayoutProbe>().Single();
+        var seen = new HashSet<RPF.Samples.LayoutControlLab.IContentLayoutProbe> { first };
+        var callbacks = first.MeasureCalls > 0 && first.ArrangeCalls > 0;
+        for (var index = 0; index < 10; index++)
+        {
+            Click("Next content layout mode");
+            var scene = Descendants(lab).OfType<RPF.Samples.LayoutControlLab.IContentLayoutProbe>().Single();
+            seen.Add(scene);
+            callbacks &= scene.MeasureCalls > 0 && scene.ArrangeCalls > 0;
+        }
+
+        var returned = ReferenceEquals(first, Descendants(lab).OfType<RPF.Samples.LayoutControlLab.IContentLayoutProbe>().Single());
+        values.Add($"layout-controls-open={ReferenceEquals(lab.Owner, window)}");
+        values.Add($"layout-controls-contrast={HasReadableText(lab, "The red control returns its own size from the canonical WPF overrides.")}");
+        values.Add($"layout-controls-scenario={initial && expanded && restored && seen.Count == 10 && callbacks && returned}");
+        values.Add($"layout-controls-detail=initial:{initial} expanded:{expanded} restored:{restored} modes:{seen.Count} callbacks:{callbacks} returned:{returned}");
+        lab.Close();
+        values.Add($"layout-controls-close={!window.LiveViews.Contains(lab)}");
     }
 
     private static void RunAssetHierarchy(MainWindow window, List<string> values)

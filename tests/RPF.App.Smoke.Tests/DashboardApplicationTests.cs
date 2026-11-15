@@ -111,6 +111,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesAssetHierarchy(CancellationToken cancellationToken) =>
         RunDashboard("asset-hierarchy", cancellationToken);
 
+    /// <summary>Checks the actual layout lab size and mode controls.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesLayoutLab(CancellationToken cancellationToken) =>
+        RunDashboard("layout-controls", cancellationToken);
+
     /// <summary>Checks that fleet rows remain reachable in a short window.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
