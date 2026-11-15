@@ -16,6 +16,9 @@ public sealed class SkiaFontProviderLinuxTests
     /// <summary>The common truetype directory for Debian-style DejaVu font packages.</summary>
     private const string DejaVuDirectory = "/usr/share/fonts/truetype/dejavu";
 
+    /// <summary>The requested family used to exercise glyphs absent from Liberation Sans.</summary>
+    private const string LiberationSans = "Liberation Sans";
+
     /// <summary>Common Liberation font package directories.</summary>
     private static readonly string[] LiberationDirectories =
         ["/usr/share/fonts/truetype/liberation2", "/usr/share/fonts/truetype/liberation", "/usr/share/fonts/liberation-sans-fonts"];
@@ -120,7 +123,7 @@ public sealed class SkiaFontProviderLinuxTests
         var weight = bold ? FontWeights.Bold : FontWeights.Normal;
         var file = bold ? "NotoSansCJK-Bold.ttc" : "NotoSansCJK-Regular.ttc";
         var path = GetFallbackPath(installed, [$"/usr/share/fonts/opentype/noto/{file}", $"/usr/share/fonts/google-noto-sans-cjk-fonts/{file}"]);
-        var requested = new Typeface(new("Liberation Sans"), FontStyles.Italic, weight, FontStretches.Normal);
+        var requested = new Typeface(new(LiberationSans), FontStyles.Italic, weight, FontStretches.Normal);
         var upright = new Typeface(requested.FontFamily, FontStyles.Normal, weight, FontStretches.Normal);
         var ownedFaces = new List<SKTypeface>();
         var regularFallback = await Assert.That(SkiaFontProvider.ResolveFallback(upright, sample, ownedFaces)).IsNotNull();
@@ -159,7 +162,7 @@ public sealed class SkiaFontProviderLinuxTests
             "/usr/share/fonts/google-noto-color-emoji-fonts/Noto-COLRv1.ttf",
         ];
         var path = GetFallbackPath(installed, paths);
-        var requested = new Typeface(new("Liberation Sans"), FontStyles.Italic, FontWeights.Bold, FontStretches.Normal);
+        var requested = new Typeface(new(LiberationSans), FontStyles.Italic, FontWeights.Bold, FontStretches.Normal);
         using var reference = SKTypeface.FromFile(path);
         var expectedStyle = GetExpectedStyle(path, true, true);
         var ownedFaces = new List<SKTypeface>();
@@ -254,6 +257,33 @@ public sealed class SkiaFontProviderLinuxTests
         await Assert.That(ReferenceEquals(first, second)).IsTrue();
         await Assert.That(string.IsNullOrWhiteSpace(first.FamilyName)).IsFalse();
         await Assert.That(font.MeasureText("A")).IsGreaterThan(0);
+    }
+
+    /// <summary>Checks that an installed font outside the known Noto files supplies a mathematical glyph.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ResolveInstalledMathFallbackUsesTheSameFaceForDrawingAndWarmRequests()
+    {
+        const string sample = "\U0001D49C";
+        const int size = 60;
+        var installed = GetInstalledFiles();
+        using var reference = LoadInstalled(installed, "DejaVuMathTeXGyre.ttf", DejaVuDirectory, "/usr/share/fonts/dejavu-serif-fonts");
+        var request = new Typeface(LiberationSans);
+        using var primary = SkiaFontProvider.ResolveFont(request).CreateFont(size);
+        using var math = new SKFont(reference, size);
+        await Assert.That(SkiaFontProvider.Covers(primary, sample)).IsFalse();
+        await Assert.That(SkiaFontProvider.Covers(math, sample)).IsTrue();
+
+        var ownedFaces = new List<SKTypeface>();
+        var first = await Assert.That(SkiaFontProvider.ResolveFallback(request, sample, ownedFaces)).IsNotNull();
+        var repeated = await Assert.That(SkiaFontProvider.ResolveFallback(request, sample, ownedFaces)).IsNotNull();
+        await Assert.That(ReferenceEquals(first.Face, repeated.Face)).IsTrue();
+        await Assert.That(ownedFaces.Count).IsEqualTo(0);
+        await Assert.That(first.Face.FamilyName.StartsWith("Noto Sans CJK", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(first.Face.FamilyName).IsNotEqualTo("Noto Color Emoji");
+
+        using var layout = SkiaTextLayout.Create(sample, size, request);
+        await Assert.That(Draw(layout, size).SequenceEqual(DrawReference(sample, first.Face, first.Style, size, layout.Ascent))).IsTrue();
     }
 
     /// <summary>Draws the layout at a fixed location on a transparent surface.</summary>

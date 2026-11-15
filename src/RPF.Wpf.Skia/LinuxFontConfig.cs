@@ -214,8 +214,9 @@ internal static partial class LinuxFontConfig
     /// <summary>Applies the requested family and style to a Fontconfig pattern.</summary>
     /// <param name="pattern">The pattern to configure.</param>
     /// <param name="request">The requested family and style.</param>
+    /// <param name="config">A borrowed configuration, or zero for the default.</param>
     /// <returns>Whether every property and substitution succeeded.</returns>
-    private static bool ConfigurePattern(nint pattern, Typeface request)
+    private static bool ConfigurePattern(nint pattern, Typeface request, nint config = 0)
     {
         var configSlant = FontConfigSlant.Italic;
         if (request.Style == FontStyles.Normal)
@@ -231,7 +232,7 @@ internal static partial class LinuxFontConfig
             && NativeMethods.PatternAddInteger(pattern, "weight", NativeMethods.WeightFromOpenType(request.Weight.ToOpenTypeWeight())) != 0
             && NativeMethods.PatternAddInteger(pattern, "width", (int)GetWidth(request)) != 0
             && NativeMethods.PatternAddInteger(pattern, "slant", (int)configSlant) != 0
-            && NativeMethods.ConfigSubstitute(0, pattern, 0) != 0;
+            && NativeMethods.ConfigSubstitute(config, pattern, 0) != 0;
     }
 
     /// <summary>Converts the OpenType width class to Fontconfig's width scale.</summary>

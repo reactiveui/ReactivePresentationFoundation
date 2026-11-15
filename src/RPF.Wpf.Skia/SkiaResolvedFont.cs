@@ -6,7 +6,8 @@ namespace RPF.Wpf.Skia;
 /// <summary>Pairs a shared typeface with the rendering adjustments for its request.</summary>
 /// <param name="Face">The physical typeface.</param>
 /// <param name="Style">The synthetic style adjustments.</param>
-internal readonly record struct SkiaResolvedFont(SKTypeface Face, SkiaFontStyle Style = default)
+/// <param name="CanCacheShape">Whether shared shaping resources may retain the face.</param>
+internal readonly record struct SkiaResolvedFont(SKTypeface Face, SkiaFontStyle Style = default, bool CanCacheShape = true)
 {
     /// <summary>Creates a native font with the selected style.</summary>
     /// <param name="size">The requested size.</param>

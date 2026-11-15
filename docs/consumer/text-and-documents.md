@@ -20,7 +20,7 @@ Measurement, hit testing and CPU Skia drawing share grapheme-aware fallback. On 
 
 Linux optionally discovers exact installed primary font families with Fontconfig and matches the nearest installed weight, stretch and slant. Explicit `RPF_FONT_*_PATH` settings override discovery; absent families or unavailable Fontconfig use deterministic DejaVu/Liberation fallbacks. See [rendering configuration](../rendering-options.md) for collection, variable-font and cache limitations. `RPF_FONT_PATH` is an environment variable, not an MSBuild property.
 
-Glyph fallback lazily checks Noto Sans/Serif CJK Regular/Bold collections under `/usr/share/fonts/opentype/noto` and `/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf`. CJK italic requests use available regular/bold fallback.
+Glyph fallback checks installed Noto Sans/Serif CJK regular and bold collections and Noto Color Emoji first. If none covers the whole grapheme, Fontconfig searches other installed fonts using the requested family and style. Fontconfig remains optional and the known Noto files can still supply fallback glyphs without it.
 
 Native font matching paths exist for Windows/macOS; this does not establish macOS execution evidence. Installed coverage determines whether a character or emoji sequence can render. Bidi, IME, complete Unicode shaping and WPF metrics remain incomplete.
 

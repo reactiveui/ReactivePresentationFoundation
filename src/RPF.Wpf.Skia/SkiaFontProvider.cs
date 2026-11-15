@@ -4,7 +4,7 @@
 namespace RPF.Wpf.Skia;
 
 /// <summary>Shares a bounded set of font faces without disposing references held by consumers.</summary>
-internal static class SkiaFontProvider
+internal static partial class SkiaFontProvider
 {
     /// <summary>Defines the maximum number of requested font faces.</summary>
     private const int RequestedFaceCapacity = 32;
@@ -29,6 +29,9 @@ internal static class SkiaFontProvider
 
     /// <summary>Retains a bounded set of glyph fallback candidates.</summary>
     private static readonly List<FallbackFace> FallbackFaces = [];
+
+    /// <summary>Retains ranked results and physical faces for Linux glyph fallback.</summary>
+    private static readonly LinuxFallbackCache LinuxFallback = new();
 
     /// <summary>Lazily stores known Linux fallback font files, including absent files.</summary>
     private static readonly Dictionary<string, SKTypeface?> LinuxFallbackFaces = [with(comparer: StringComparer.Ordinal)];
@@ -94,16 +97,16 @@ internal static class SkiaFontProvider
     /// <returns>The matching face, or null when installed fonts do not cover it.</returns>
     internal static SkiaResolvedFont? ResolveFallback(Typeface request, ReadOnlySpan<char> grapheme, List<SKTypeface> ownedFaces)
     {
+        if (OperatingSystem.IsLinux())
+        {
+            return LinuxFallback.Resolve(request, grapheme);
+        }
+
         var weight = request.Weight.ToOpenTypeWeight();
         var width = request.Stretch.ToOpenTypeStretch();
         var slant = request.Style == FontStyles.Normal ? SKFontStyleSlant.Upright : SKFontStyleSlant.Italic;
         lock (Gate)
         {
-            if (OperatingSystem.IsLinux())
-            {
-                return LoadLinuxFallback(request, grapheme);
-            }
-
             foreach (var cached in FallbackFaces)
             {
                 if (Matches(cached, request, weight, width, slant) && HasCoverage(cached.Face, grapheme))
@@ -166,6 +169,22 @@ internal static class SkiaFontProvider
         }
     }
 
+    /// <summary>Recognizes scalars interpreted by shaping rather than rendered independently.</summary>
+    /// <param name="rune">The Unicode scalar.</param>
+    /// <returns>Whether the scalar need not have a standalone glyph.</returns>
+    internal static bool IsShapingControl(System.Text.Rune rune) => System.Text.Rune.GetUnicodeCategory(rune) == System.Globalization.UnicodeCategory.Format
+        || rune.Value is >= 0xFE00 and <= 0xFE0F or >= 0xE0100 and <= 0xE01EF;
+
+    /// <summary>Checks coverage with the current Skia font API.</summary>
+    /// <param name="face">The candidate face.</param>
+    /// <param name="text">The complete grapheme.</param>
+    /// <returns>Whether the candidate covers all visible scalars.</returns>
+    internal static bool HasCoverage(SKTypeface face, ReadOnlySpan<char> text)
+    {
+        using var font = new SKFont(face);
+        return Covers(font, text);
+    }
+
     /// <summary>Checks a cached fallback's requested family and style.</summary>
     /// <param name="cached">The retained fallback.</param>
     /// <param name="request">The requested family.</param>
@@ -176,22 +195,6 @@ internal static class SkiaFontProvider
     private static bool Matches(in FallbackFace cached, Typeface request, int weight, int width, SKFontStyleSlant slant) => cached.Weight == weight
         && cached.Width == width && cached.Slant == slant
         && string.Equals(cached.Family, request.FontFamily.Source, StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Recognizes scalars interpreted by shaping rather than rendered independently.</summary>
-    /// <param name="rune">The Unicode scalar.</param>
-    /// <returns>Whether the scalar need not have a standalone glyph.</returns>
-    private static bool IsShapingControl(System.Text.Rune rune) => System.Text.Rune.GetUnicodeCategory(rune) == System.Globalization.UnicodeCategory.Format
-        || rune.Value is >= 0xFE00 and <= 0xFE0F or >= 0xE0100 and <= 0xE01EF;
-
-    /// <summary>Checks coverage with the current Skia font API.</summary>
-    /// <param name="face">The candidate face.</param>
-    /// <param name="text">The complete grapheme.</param>
-    /// <returns>Whether the candidate covers all visible scalars.</returns>
-    private static bool HasCoverage(SKTypeface face, ReadOnlySpan<char> text)
-    {
-        using var font = new SKFont(face);
-        return Covers(font, text);
-    }
 
     /// <summary>Matches native system fonts and rejects incomplete grapheme candidates.</summary>
     /// <param name="request">The font request.</param>

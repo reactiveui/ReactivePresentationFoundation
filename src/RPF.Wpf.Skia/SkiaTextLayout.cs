@@ -337,7 +337,7 @@ internal sealed class SkiaTextLayout : IDisposable
         buffer.AddUtf8(spanText);
         buffer.GuessSegmentProperties();
         buffer.Direction = direction;
-        var canCache = true;
+        var canCache = face.CanCacheShape;
         foreach (var ownedFace in _ownedFaces)
         {
             if (ReferenceEquals(ownedFace, face.Face))
