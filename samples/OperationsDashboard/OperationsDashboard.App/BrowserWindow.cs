@@ -198,6 +198,7 @@ public sealed class BrowserPane
         actions.Children.Add(CreateButton("Close child", () => Browser.InvokeScript("eval", "window.close()")));
 #endif
         actions.Children.Add(CreateButton("Water / waves", () => Navigate("https://thorium.rocks/media/webgl-water/")));
+        actions.Children.Add(CreateButton("Singing particles", () => Navigate("https://thorium.rocks/media/singing_particles/singing-particles.html")));
         actions.Children.Add(CreateButton("Laser / sound", () => Navigate("https://thorium.rocks/media/lasr/lasr.html")));
         Grid.SetRow(actions, 1);
         toolbar.Children.Add(actions);

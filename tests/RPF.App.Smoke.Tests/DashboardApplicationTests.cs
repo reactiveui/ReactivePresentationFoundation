@@ -329,6 +329,7 @@ public sealed partial class DashboardApplicationTests
         string[] standard = ["open", "contrast", "scenario", "close"];
         return phase switch
         {
+            "browser-invalid" => [.. standard, "presets"],
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop", "sizing"],
             "relative-bindings" => [.. standard, "limitation"],

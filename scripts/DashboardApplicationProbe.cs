@@ -607,6 +607,8 @@ internal static class DashboardApplicationProbe
         var right = browser.RightPane;
         var rightAddress = right.Address.Text;
         var rightStatus = right.Status.Text;
+        var presets = Descendants(left.View).OfType<System.Windows.Controls.Button>()
+            .Select(button => (button.Content as System.Windows.Controls.TextBlock)?.Text).ToArray();
         left.Address.Text = "not-an-absolute-url";
         var go = Descendants(left.View).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock { Text: "Go" });
         go.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, go));
@@ -615,6 +617,7 @@ internal static class DashboardApplicationProbe
         values.Add($"browser-invalid-open={ReferenceEquals(browser.Owner, window)}");
         values.Add($"browser-invalid-contrast={HasReadableText(browser, "Independent views · local DOM counters · retained tabs · WebGL water and sound presets")}");
         values.Add($"browser-invalid-scenario={rejected && isolated}");
+        values.Add($"browser-invalid-presets={presets.Contains("Water / waves") && presets.Contains("Singing particles") && presets.Contains("Laser / sound")}");
         values.Add($"browser-invalid-detail=rejected:{rejected} isolated:{isolated} left:{left.Status.Text}");
         browser.Close();
         values.Add($"browser-invalid-close={!window.LiveViews.Contains(browser)}");
