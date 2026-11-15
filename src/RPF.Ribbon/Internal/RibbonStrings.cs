@@ -17,6 +17,10 @@ internal static class RibbonStrings
     internal const string InvalidMenuButtonOrItemContainer =
         "'{0}' can only host a RibbonMenuItem, RibbonSplitMenuItem, RibbonGallery or RibbonSeparator. '{1}' is an invalid container.";
 
+    /// <summary>The message for a container template whose root cannot be the container of an application menu.</summary>
+    internal const string InvalidApplicationMenuOrItemContainer =
+        "'{0}' can only host a RibbonApplicationMenuItem, RibbonApplicationSplitMenuItem, RibbonGallery or RibbonSeparator. '{1}' is an invalid container.";
+
     /// <summary>The message for a star layout provider that does not describe its columns.</summary>
     internal const string RibbonGroupsPanelInvalidRegistrationParameter =
         "RibbonGroupsPanel RegisterStarLayoutProvider and UnregisterStarLayoutProvider accepts only IProvideStarLayoutInfo instances.";

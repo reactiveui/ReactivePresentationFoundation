@@ -32,6 +32,9 @@ public sealed class RibbonHighContrastTests
     /// <summary>The name of the check mark of a check box or a menu item.</summary>
     private const string CheckMarkName = "CheckMark";
 
+    /// <summary>The name of the border around the popup of an application menu or item.</summary>
+    private const string PopupBorderName = "PopupBorder";
+
     /// <summary>The name of the border around a control.</summary>
     private const string MainBorderName = "MainBorder";
 
@@ -106,7 +109,7 @@ public sealed class RibbonHighContrastTests
     public async Task QuickAccessToolBarUsesTheSystemColors()
     {
         var qat = Prepare(new RibbonQuickAccessToolBar { Background = Brushes.Red, BorderBrush = Brushes.Gray });
-        var border = Find<Border>(qat, "PopupBorder");
+        var border = Find<Border>(qat, PopupBorderName);
         var shadow = Find<SystemDropShadowChrome>(qat, "Shdw");
         var margin = qat.Margin;
 
@@ -457,6 +460,134 @@ public sealed class RibbonHighContrastTests
         await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.MenuTextBrush);
         await Assert.That(highlighted.Fill).IsSameReferenceAs(SystemColors.HighlightBrush);
         await Assert.That(highlighted.Text).IsSameReferenceAs(SystemColors.HighlightTextBrush);
+    }
+
+    /// <summary>Verifies the application menu item draws its border, its popup and its text in the system colors on the first and the second level, and its states in the highlight colors.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ApplicationMenuItemUsesTheSystemColors()
+    {
+        var top = Prepare(new RibbonApplicationMenuItem { Header = Label, IsChecked = true });
+        var middle = new RibbonApplicationMenuItem { Header = Label };
+        _ = middle.GetType().GetProperty(nameof(RibbonApplicationMenuItem.Level))!.GetSetMethod(true)!.Invoke(middle, [RibbonApplicationMenuItemLevel.Middle]);
+        _ = Prepare(middle);
+        var border = Find<Border>(top, nameof(Border));
+        var popupBorder = Find<Border>(top, PopupBorderName);
+        var overlay = Find<Border>(top, "PopupOverlayBorder");
+        var checkMark = Find<System.Windows.Shapes.Path>(top, CheckMarkName);
+        var arrow = Find<System.Windows.Shapes.Path>(top, "Arrow");
+        var canvas = Find<Canvas>(top, BackgroundCanvasName);
+        var main = Find<Grid>(middle, MainGridName);
+        var scroll = Find<ScrollViewer>(middle, "PART_SubMenuScrollViewer");
+        var normal = (border.CornerRadius.TopLeft, canvas.Visibility, checkMark.Data);
+
+        var contrasted = InHighContrast(() =>
+            (border.CornerRadius.TopLeft, Fill: border.Background, Edge: popupBorder.BorderBrush, Popup: popupBorder.Background, Overlay: overlay.Background, Mark: checkMark.Fill,
+                checkMark.Data, Arrow: arrow.Fill, Text: TextElement.GetForeground(border), Lower: TextElement.GetForeground(main), Scroll: scroll.Foreground, canvas.Visibility));
+        var highlighted = InHighContrast(() =>
+        {
+            top.MouseOverBackground = Brushes.Red;
+            SetHighlighted(top, true);
+            return (Fill: border.Background, Edge: border.BorderBrush, Text: TextElement.GetForeground(border), Arrow: arrow.Fill);
+        });
+
+        await Assert.That(normal.TopLeft).IsEqualTo(SplitCorner);
+        await Assert.That(normal.Visibility).IsEqualTo(Visibility.Visible);
+        await Assert.That(contrasted.TopLeft).IsEqualTo(0);
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Edge).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(contrasted.Popup).IsSameReferenceAs(SystemColors.MenuBrush);
+        await Assert.That(contrasted.Overlay).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Mark).IsSameReferenceAs(SystemColors.MenuTextBrush);
+        await Assert.That(contrasted.Data).IsNotSameReferenceAs(normal.Data);
+        await Assert.That(contrasted.Arrow).IsSameReferenceAs(SystemColors.MenuTextBrush);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.MenuTextBrush);
+        await Assert.That(contrasted.Lower).IsSameReferenceAs(SystemColors.MenuTextBrush);
+        await Assert.That(contrasted.Scroll).IsSameReferenceAs(SystemColors.HighlightTextBrush);
+        await Assert.That(contrasted.Visibility).IsEqualTo(Visibility.Collapsed);
+        await Assert.That(highlighted.Fill).IsSameReferenceAs(SystemColors.HighlightBrush);
+        await Assert.That(highlighted.Edge).IsSameReferenceAs(SystemColors.HighlightTextBrush);
+        await Assert.That(highlighted.Text).IsSameReferenceAs(SystemColors.HighlightTextBrush);
+        await Assert.That(highlighted.Arrow).IsSameReferenceAs(SystemColors.HighlightTextBrush);
+    }
+
+    /// <summary>Verifies the application split menu item draws its parts, its popup and its text in the system colors on every level, and its highlighted state in the highlight colors.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ApplicationSplitMenuItemUsesTheSystemColors()
+    {
+        var top = Prepare(new RibbonApplicationSplitMenuItem { Header = Label });
+        var sub = new RibbonApplicationSplitMenuItem { Header = Label };
+        _ = sub.GetType().GetProperty(nameof(RibbonApplicationSplitMenuItem.Level))!.GetSetMethod(true)!.Invoke(sub, [RibbonApplicationMenuItemLevel.Sub]);
+        _ = Prepare(sub);
+        var left = Find<Border>(top, "HighlightLeftBorder");
+        var popupBorder = Find<Border>(top, PopupBorderName);
+        var overlay = Find<Border>(top, "PopupOverlayBorder");
+        var main = Find<Grid>(top, MainGridName);
+        var subBorder = Find<Border>(sub, MenuBorderName);
+        var normal = left.CornerRadius.TopLeft;
+
+        var contrasted = InHighContrast(() =>
+            (left.CornerRadius.TopLeft, left.Background, Edge: popupBorder.BorderBrush, Fill: popupBorder.Background, Overlay: overlay.Background, Text: TextElement.GetForeground(main),
+                SubEdge: subBorder.BorderBrush, SubFill: subBorder.Background));
+        var highlighted = InHighContrast(() =>
+        {
+            SetHighlighted(top, true);
+            return (Fill: left.Background, Text: TextElement.GetForeground(main));
+        });
+
+        await Assert.That(normal).IsEqualTo(SplitCorner);
+        await Assert.That(contrasted.TopLeft).IsEqualTo(0);
+        await Assert.That(contrasted.Background).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Edge).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(SystemColors.MenuBrush);
+        await Assert.That(contrasted.Overlay).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.MenuTextBrush);
+        await Assert.That(contrasted.SubEdge).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(contrasted.SubFill).IsSameReferenceAs(SystemColors.MenuBrush);
+        await Assert.That(highlighted.Fill).IsSameReferenceAs(SystemColors.HighlightBrush);
+        await Assert.That(highlighted.Text).IsSameReferenceAs(SystemColors.HighlightTextBrush);
+    }
+
+    /// <summary>Verifies the application menu draws its popup, its panes and its button in the system colors.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ApplicationMenuUsesTheSystemColors()
+    {
+        var menu = Prepare(new RibbonApplicationMenu { Label = Label });
+        var popupBorder = Find<Border>(menu, PopupBorderName);
+        var header = Find<Border>(menu, "HeaderBorder");
+        var mainPane = Find<Border>(menu, "MainPaneBorder");
+        var divider = Find<Border>(menu, "VerticalBorder");
+        var footer = Find<Border>(menu, "FooterBorder");
+        var outer = Find<Grid>(menu, "OuterGrid");
+        var canvas = Find<Canvas>(menu, BackgroundCanvasName);
+        var toggle = Find<RibbonToggleButton>(menu, "PART_ToggleButton");
+        _ = toggle.ApplyTemplate();
+        var buttonBorder = (Border)toggle.Template!.FindName(OuterBorderName, toggle)!;
+        var arrow = (System.Windows.Shapes.Path)toggle.Template.FindName("DownArrow", toggle)!;
+        var normal = (popupBorder.CornerRadius.TopLeft, mainPane.Background, buttonBorder.CornerRadius.TopRight);
+
+        var contrasted = InHighContrast(() =>
+            (popupBorder.CornerRadius.TopLeft, Edge: popupBorder.BorderBrush, Fill: popupBorder.Background, Header: header.BorderBrush, Pane: mainPane.Background, Divider: divider.BorderBrush,
+                Footer: footer.BorderBrush, Text: TextElement.GetForeground(outer), canvas.Visibility, Button: buttonBorder.Background, ButtonCorner: buttonBorder.CornerRadius.TopRight,
+                Arrow: arrow.Fill));
+
+        await Assert.That(normal.TopLeft).IsEqualTo(SplitCorner);
+        await Assert.That(normal.TopRight).IsEqualTo(SplitCorner);
+        await Assert.That(contrasted.TopLeft).IsEqualTo(0);
+        await Assert.That(contrasted.Edge).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(SystemColors.ControlBrush);
+        await Assert.That(contrasted.Header).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(contrasted.Pane).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(normal.Background).IsNotSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Divider).IsSameReferenceAs(SystemColors.ControlLightLightBrush);
+        await Assert.That(contrasted.Footer).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(contrasted.Visibility).IsEqualTo(Visibility.Collapsed);
+        await Assert.That(contrasted.Button).IsSameReferenceAs(SystemColors.ControlBrush);
+        await Assert.That(contrasted.ButtonCorner).IsEqualTo(0);
+        await Assert.That(contrasted.Arrow).IsSameReferenceAs(SystemColors.ControlDarkDarkBrush);
     }
 
     /// <summary>Verifies the filter menu button takes the colors of the window in high contrast, and its popup the colors of the menu.</summary>
