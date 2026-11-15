@@ -27,7 +27,7 @@
     <Expander x:Name="CatalogExpander" Header="Reactive alert policy" IsExpanded="True" ExpandDirection="Down" Foreground="#CAD3E8" Margin="0,4,0,8">
      <GroupBox x:Name="CatalogGroupBox" Header="Fleet visibility" Foreground="#CAD3E8" Padding="6">
       <StackPanel Orientation="Horizontal">
-       <RadioButton x:Name="CatalogAllAssets" Content="All assets" GroupName="FleetVisibility" IsChecked="True" Foreground="#CAD3E8" Margin="0,0,12,0"/>
+       <RadioButton x:Name="CatalogAllAssets" Content="All assets" GroupName="FleetVisibility" IsChecked="{Binding ShowAllAssets, Mode=TwoWay}" Foreground="#CAD3E8" Margin="0,0,12,0"/>
        <RadioButton x:Name="CatalogAlarmAssets" Content="Alarm assets" GroupName="FleetVisibility" IsChecked="{Binding AlarmsOnly, Mode=TwoWay}" Foreground="#CAD3E8"/>
       </StackPanel>
      </GroupBox>

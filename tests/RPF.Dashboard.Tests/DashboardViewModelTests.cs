@@ -76,6 +76,32 @@ public sealed class DashboardViewModelTests
         }
     }
 
+    /// <summary>The two fleet filter choices share one state and notify both bindings.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FleetFilterChoicesStayComplementary()
+    {
+        const int expectedNotifications = 3;
+        var model = new DashboardViewModel(SensorCount);
+        var allNotifications = 0;
+        var alarmNotifications = 0;
+        model.PropertyChanged += (_, args) =>
+        {
+            allNotifications += args.PropertyName == nameof(DashboardViewModel.ShowAllAssets) ? 1 : 0;
+            alarmNotifications += args.PropertyName == nameof(DashboardViewModel.AlarmsOnly) ? 1 : 0;
+        };
+        await Assert.That(model.ShowAllAssets).IsTrue();
+        model.AlarmsOnly = true;
+        await Assert.That(model.ShowAllAssets).IsFalse();
+        model.ShowAllAssets = true;
+        await Assert.That(model.AlarmsOnly).IsFalse();
+        model.ShowAllAssets = false;
+        await Assert.That(model.AlarmsOnly).IsTrue();
+        model.ShowAllAssets = false;
+        await Assert.That(allNotifications).IsEqualTo(expectedNotifications);
+        await Assert.That(alarmNotifications).IsEqualTo(expectedNotifications);
+    }
+
     /// <summary>Threshold edits reclassify held readings without advancing telemetry.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

@@ -118,6 +118,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesLayoutLab(CancellationToken cancellationToken) =>
         RunDashboard("layout-controls", cancellationToken);
 
+    /// <summary>Checks that the catalog's filter controls remain synchronized.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardSynchronizesCatalogPolicy(CancellationToken cancellationToken) =>
+        RunDashboard("catalog-policy", cancellationToken);
+
     /// <summary>Checks that fleet rows remain reachable in a short window.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

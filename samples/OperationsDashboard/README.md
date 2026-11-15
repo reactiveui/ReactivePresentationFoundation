@@ -28,6 +28,8 @@ The **System contrast** workspace reads the desktop high-contrast setting and di
 
 In the control catalog, **Change shift accent** replaces brush resources. Direct property references and style setters using string and type keys update together; the button restores the original accent on its next activation.
 
+The catalog's **All assets** and **Alarm assets** options follow the same filter as **Show alarm assets**. Changing any one updates the others and the shared dashboard view model.
+
 ## Run
 
 From the repository root, after building the local RPF verification packages:

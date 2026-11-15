@@ -261,6 +261,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "catalog-policy")
+            {
+                var policyValues = new List<string>();
+                RunCatalogPolicy(window, policyValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, policyValues);
+                return;
+            }
+
             if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "fleet-scroll")
             {
                 var fleetValues = new List<string>();
@@ -582,6 +591,39 @@ internal static class DashboardApplicationProbe
         values.Add($"system-contrast-scenario={state && colors && selection && control && borders}");
         contrast.Close();
         values.Add($"system-contrast-close={!window.LiveViews.Contains(contrast)}");
+    }
+
+    private static void RunCatalogPolicy(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Control catalog"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var catalogWindow = window.LiveViews.OfType<ControlCatalogWindow>().Single();
+        catalogWindow.UpdateLayout();
+        var catalog = (OperationsDashboard.Controls.ControlCatalog)catalogWindow.FindName("Catalog");
+        var all = (System.Windows.Controls.RadioButton)catalog.FindName("CatalogAllAssets");
+        var alarms = (System.Windows.Controls.RadioButton)catalog.FindName("CatalogAlarmAssets");
+        var toggle = (System.Windows.Controls.Primitives.ToggleButton)catalog.FindName("CatalogToggleButton");
+        var model = window.ViewModel;
+        bool State(bool alarmsOnly) => model.AlarmsOnly == alarmsOnly && toggle.IsChecked == alarmsOnly && alarms.IsChecked == alarmsOnly && all.IsChecked == !alarmsOnly;
+        var initial = State(false);
+        toggle.IsChecked = true;
+        var toggledOn = State(true);
+        toggle.IsChecked = false;
+        var toggledOff = State(false);
+        alarms.IsChecked = true;
+        var radioOn = State(true);
+        all.IsChecked = true;
+        var radioOff = State(false);
+        model.AlarmsOnly = true;
+        var modelOn = State(true);
+        model.AlarmsOnly = false;
+        var modelOff = State(false);
+        values.Add($"catalog-policy-open={ReferenceEquals(catalogWindow.Owner, window)}");
+        values.Add($"catalog-policy-contrast={HasLightText(catalogWindow, "WPF CONTROL CATALOG · incremental coverage")}");
+        values.Add($"catalog-policy-scenario={initial && toggledOn && toggledOff && radioOn && radioOff && modelOn && modelOff}");
+        values.Add($"catalog-policy-detail=initial:{initial} toggle-on:{toggledOn} toggle-off:{toggledOff} radio-on:{radioOn} radio-off:{radioOff} model-on:{modelOn} model-off:{modelOff}");
+        catalogWindow.Close();
+        values.Add($"catalog-policy-close={!window.LiveViews.Contains(catalogWindow)}");
     }
 
     private static void RunLayoutControls(MainWindow window, List<string> values)

@@ -26,7 +26,8 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
     public ObservableCollection<string> History { get; } = [];
     public string Search { get => _search; set { if (_search == value) return; _search = value; RefreshFilter(); Changed(nameof(Search)); } }
     public string OperatorName { get => _operatorName; set { _operatorName = value; Changed(nameof(OperatorName)); Changed(nameof(OperatorSummary)); } }
-    public bool AlarmsOnly { get => _alarmsOnly; set { _alarmsOnly = value; RefreshFilter(); Changed(nameof(AlarmsOnly)); } }
+    public bool AlarmsOnly { get => _alarmsOnly; set { if (_alarmsOnly == value) return; _alarmsOnly = value; RefreshFilter(); Changed(nameof(AlarmsOnly)); Changed(nameof(ShowAllAssets)); } }
+    public bool ShowAllAssets { get => !AlarmsOnly; set => AlarmsOnly = !value; }
     public bool Paused { get => _paused; set { _paused = value; Changed(nameof(Paused)); Changed(nameof(StreamStatus)); } }
     public double AlarmThreshold
     {
