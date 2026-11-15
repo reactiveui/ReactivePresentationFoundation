@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/System.Windows.Controls.Ribbon/Microsoft/Windows/Automation/Peers/RibbonMenuItemDataAutomationPeer.cs.
 using System.Windows.Automation.Provider;
+using System.Windows.Controls;
 using System.Windows.Controls.Ribbon;
 
 namespace System.Windows.Automation.Peers;
@@ -94,6 +95,16 @@ public class RibbonMenuItemDataAutomationPeer : ItemAutomationPeer, IExpandColla
     /// <inheritdoc/>
     protected override AutomationControlType GetAutomationControlTypeCore() => GetWrapperPeer()?.GetAutomationControlType() ?? AutomationControlType.MenuItem;
 
+    /// <summary>Determines whether the role of an item is a header: it has items that open in a submenu.</summary>
+    /// <param name="menuItem">The item.</param>
+    /// <returns>True for a top level or a submenu header.</returns>
+    private static bool HasHeaderRole(RibbonMenuItem menuItem) => menuItem.Role is MenuItemRole.TopLevelHeader or MenuItemRole.SubmenuHeader;
+
+    /// <summary>Determines whether the role of an item is a leaf: it has no submenu to open.</summary>
+    /// <param name="menuItem">The item.</param>
+    /// <returns>True for a top level or a submenu item.</returns>
+    private static bool HasLeafRole(RibbonMenuItem menuItem) => menuItem.Role is MenuItemRole.TopLevelItem or MenuItemRole.SubmenuItem;
+
     /// <summary>Determines whether the submenu of an item is open and the user may resize it.</summary>
     /// <param name="menuItem">The item.</param>
     /// <returns>True when the user may resize the open submenu.</returns>
@@ -105,9 +116,9 @@ public class RibbonMenuItemDataAutomationPeer : ItemAutomationPeer, IExpandColla
     /// <returns>The provider of the pattern, or null.</returns>
     private object GetMenuItemPattern(RibbonMenuItem menuItemOwner, PatternInterface patternInterface) => patternInterface switch
     {
-        PatternInterface.ExpandCollapse => menuItemOwner.HasHeaderRole && menuItemOwner.HasItems ? this : null,
+        PatternInterface.ExpandCollapse => HasHeaderRole(menuItemOwner) && menuItemOwner.HasItems ? this : null,
         PatternInterface.Toggle => menuItemOwner.IsCheckable ? this : null,
-        PatternInterface.Invoke => menuItemOwner.HasLeafRole && !menuItemOwner.HasItems ? this : null,
+        PatternInterface.Invoke => HasLeafRole(menuItemOwner) && !menuItemOwner.HasItems ? this : null,
         PatternInterface.Transform => IsResizable(menuItemOwner) ? this : null,
         _ => GetWrapperPeer()?.GetPattern(patternInterface),
     };
@@ -117,7 +128,7 @@ public class RibbonMenuItemDataAutomationPeer : ItemAutomationPeer, IExpandColla
     private ExpandCollapseState GetExpandCollapseState()
     {
         var menuItemOwner = GetMenuItem();
-        if (menuItemOwner.HasLeafRole || !menuItemOwner.HasItems)
+        if (HasLeafRole(menuItemOwner) || !menuItemOwner.HasItems)
         {
             return ExpandCollapseState.LeafNode;
         }
@@ -151,7 +162,7 @@ public class RibbonMenuItemDataAutomationPeer : ItemAutomationPeer, IExpandColla
     {
         VerifyEnabled();
         var menuItemOwner = GetMenuItem();
-        if (!menuItemOwner.HasHeaderRole || !menuItemOwner.HasItems)
+        if (!HasHeaderRole(menuItemOwner) || !menuItemOwner.HasItems)
         {
             throw new InvalidOperationException();
         }

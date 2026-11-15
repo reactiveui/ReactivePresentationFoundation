@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Controls.Ribbon;
+using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Windows.Themes;
 
@@ -148,6 +149,38 @@ public sealed class RibbonFilterMenuButtonTests
         window.Close();
 
         await Assert.That(always.Handled).IsTrue();
+    }
+
+    /// <summary>Verifies the foreground follows the keyboard focus within the button: yellow with the focus in a closed button, white while the drop down is open.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ForegroundFollowsTheKeyboardFocusWithin()
+    {
+        var button = new RibbonFilterMenuButton();
+        var inPopup = new RibbonMenuItem { Header = "All" };
+        _ = button.Items.Add(inPopup);
+        var window = new Window { Content = button, Width = GalleryWidth, Height = GalleryHeight };
+        window.Show();
+        RibbonMenuScene.Pump();
+        var toggle = Find<RibbonToggleButton>(button, ToggleName);
+
+        var before = ((SolidColorBrush)button.Foreground!).Color;
+        _ = toggle.Focus();
+        var focused = (button.IsKeyboardFocusWithin, ((SolidColorBrush)button.Foreground!).Color);
+        button.IsDropDownOpen = true;
+        RibbonMenuScene.Pump();
+        var focusedInPopup = inPopup.Focus();
+        var inside = (focusedInPopup, button.IsKeyboardFocusWithin, ((SolidColorBrush)button.Foreground!).Color);
+        button.IsDropDownOpen = false;
+        _ = Keyboard.Focus(null);
+        var left = (button.IsKeyboardFocusWithin, ((SolidColorBrush)button.Foreground!).Color);
+        window.Close();
+
+        var yellow = Color.FromArgb(0xFF, 0xFF, 0xD2, 0x32);
+        await Assert.That(before).IsEqualTo(Colors.White);
+        await Assert.That(focused).IsEqualTo((true, yellow));
+        await Assert.That(inside).IsEqualTo((true, true, Colors.White));
+        await Assert.That(left).IsEqualTo((false, Colors.White));
     }
 
     /// <summary>Verifies the key tip of the button is placed at its middle.</summary>

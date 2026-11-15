@@ -298,6 +298,23 @@ public sealed class RibbonComboBoxTests
         await Assert.That(cleared).IsEqualTo(string.Empty);
     }
 
+    /// <summary>Verifies clearing the selection of the gallery from code empties the selection box of a combo box that is not editable.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ClearingTheSelectionOfTheGalleryEmptiesTheSelectionBox()
+    {
+        var comboBox = RibbonComboBoxScene.Prepare(RibbonComboBoxScene.Create(false, [Alpha, Beta], [Gamma]));
+        var gallery = RibbonComboBoxScene.FirstGallery(comboBox)!;
+        gallery.SelectedItem = RibbonComboBoxScene.Item(gallery, 1, 0);
+        var selected = comboBox.SelectionBoxItem;
+
+        gallery.SelectedItem = null;
+
+        await Assert.That(selected).IsEqualTo(Gamma);
+        await Assert.That(comboBox.Text).IsEqualTo(string.Empty);
+        await Assert.That(comboBox.SelectionBoxItem).IsEqualTo(string.Empty);
+    }
+
     /// <summary>Verifies a selection that exists when the template is applied is shown at once, before the combo box is measured.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]

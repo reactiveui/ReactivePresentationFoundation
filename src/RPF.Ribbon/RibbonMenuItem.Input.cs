@@ -277,7 +277,7 @@ public partial class RibbonMenuItem
     /// <param name="e">The event data.</param>
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
-        if (MenuRole == MenuItemRole.TopLevelHeader && IsSubmenuOpen)
+        if (Role == MenuItemRole.TopLevelHeader && IsSubmenuOpen)
         {
             UpdateIsPressed();
             e.Handled = true;
@@ -290,7 +290,7 @@ public partial class RibbonMenuItem
     protected override void OnClick()
     {
         base.OnClick();
-        if (StaysOpenOnClick || MenuRole is not (MenuItemRole.SubmenuItem or MenuItemRole.TopLevelItem))
+        if (StaysOpenOnClick || Role is not (MenuItemRole.SubmenuItem or MenuItemRole.TopLevelItem))
         {
             return;
         }

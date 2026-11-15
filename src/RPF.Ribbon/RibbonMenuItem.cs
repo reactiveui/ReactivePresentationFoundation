@@ -11,7 +11,6 @@ using System.Windows.Controls.Ribbon.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using ContextMenuControl = System.Windows.Controls.ContextMenu;
 
 namespace System.Windows.Controls.Ribbon;
 
@@ -369,31 +368,6 @@ public partial class RibbonMenuItem : MenuItem, ISyncKeyTipAndContent
 
     /// <summary>Gets a value indicating whether the item opens a submenu: it has items and is not checkable.</summary>
     internal virtual bool CanOpenSubMenu => HasItems && !IsCheckable;
-
-    /// <summary>
-    /// Gets the role of the item in its menu. The role of the menu item of RPF is not kept up to date, so the role is derived from the parent
-    /// of the item as WPF does: a top level item is in a menu, a submenu item is in a menu item or a context menu.
-    /// </summary>
-    internal MenuItemRole MenuRole
-    {
-        get
-        {
-            var isSubmenu = ItemsControlFromItemContainer(this) is MenuItem or ContextMenuControl;
-            return (isSubmenu, HasItems) switch
-            {
-                (true, true) => MenuItemRole.SubmenuHeader,
-                (true, false) => MenuItemRole.SubmenuItem,
-                (false, true) => MenuItemRole.TopLevelHeader,
-                _ => MenuItemRole.TopLevelItem,
-            };
-        }
-    }
-
-    /// <summary>Gets a value indicating whether the role of the item is a header: it has items that open in a submenu.</summary>
-    internal bool HasHeaderRole => MenuRole is MenuItemRole.TopLevelHeader or MenuItemRole.SubmenuHeader;
-
-    /// <summary>Gets a value indicating whether the role of the item is an item without a submenu.</summary>
-    internal bool HasLeafRole => MenuRole is MenuItemRole.TopLevelItem or MenuItemRole.SubmenuItem;
 
     /// <summary>Gets or sets a value indicating whether the next time the mouse leaves is ignored, to keep the highlight of an item whose submenu closed.</summary>
     private bool IgnoreNextMouseLeave

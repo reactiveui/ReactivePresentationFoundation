@@ -401,6 +401,56 @@ public sealed class RibbonComboBoxWindowTests
         await Assert.That(large.KeyTipVerticalPlacement).IsEqualTo(KeyTipVerticalPlacement.KeyTipCenterAtTargetBottom);
     }
 
+    /// <summary>Verifies an element in the popup that takes the keyboard focus keeps the keyboard focus within the combo box, so nothing is committed.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task FocusInThePopupIsWithinTheComboBox()
+    {
+        var (window, comboBox) = ShowCombo(false);
+        var gallery = RibbonComboBoxScene.FirstGallery(comboBox)!;
+        var inPopup = new RibbonMenuItem { Header = "Command" };
+        _ = comboBox.Items.Add(inPopup);
+        _ = comboBox.Focus();
+        comboBox.IsDropDownOpen = true;
+        RibbonMenuScene.Pump();
+        _ = PressPreview(comboBox, Key.Down);
+        var highlighted = gallery.HighlightedItem;
+
+        var focused = inPopup.Focus();
+        RibbonMenuScene.Pump();
+        var state = (focused, comboBox.IsKeyboardFocusWithin, comboBox.IsDropDownOpen);
+        var selected = gallery.SelectedItem;
+        var stillHighlighted = gallery.HighlightedItem;
+        window.Close();
+
+        await Assert.That(highlighted).IsNotNull();
+        await Assert.That(state).IsEqualTo((true, true, true));
+        await Assert.That(selected).IsNull();
+        await Assert.That(stillHighlighted).IsEqualTo(highlighted);
+    }
+
+    /// <summary>Verifies the pending choice is committed once the keyboard focus leaves the combo box and its popup.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task LeavingTheComboBoxAndItsPopupCommitsTheChoice()
+    {
+        var (window, comboBox) = ShowCombo(false);
+        var gallery = RibbonComboBoxScene.FirstGallery(comboBox)!;
+        _ = comboBox.Focus();
+        comboBox.IsDropDownOpen = true;
+        RibbonMenuScene.Pump();
+        _ = PressPreview(comboBox, Key.Down);
+        var highlighted = gallery.HighlightedItem;
+
+        _ = Keyboard.Focus(null);
+        var committed = RibbonMenuScene.PumpUntil(() => gallery.SelectedItem is not null);
+        var selected = gallery.SelectedItem;
+        window.Close();
+
+        await Assert.That(committed).IsTrue();
+        await Assert.That(selected).IsEqualTo(highlighted);
+    }
+
     /// <summary>Shows a combo box with three items in a window.</summary>
     /// <param name="editable">Whether the combo box is editable.</param>
     /// <returns>The window and the combo box.</returns>

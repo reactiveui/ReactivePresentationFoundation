@@ -362,27 +362,42 @@ public sealed class RibbonMenuItemTests
         await Assert.That(separator.Focusable).IsFalse();
     }
 
-    /// <summary>Verifies the role of the item is derived from its parent and its items.</summary>
+    /// <summary>Verifies the role of the item is kept by the menu item from its items control and its items, as upstream does.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
-    public async Task RoleDependsOnTheParentAndTheItems()
+    public async Task RoleDependsOnTheItemsControlAndTheItems()
     {
-        var topLevel = Prepare(new RibbonMenuButton());
+        var menu = new Menu();
         var leaf = new RibbonMenuItem();
         var header = new RibbonMenuItem { Header = Header };
         _ = header.Items.Add(new RibbonMenuItem());
-        _ = topLevel.Items.Add(leaf);
-        _ = topLevel.Items.Add(header);
-        topLevel.Measure(new(Area, Area));
+        _ = menu.Items.Add(leaf);
+        _ = menu.Items.Add(header);
+        menu.Measure(new(Area, Area));
+        var button = Prepare(new RibbonMenuButton());
+        _ = button.Items.Add(new RibbonMenuItem());
+        _ = button.Items.Add(new RibbonMenuItem { Items = { new RibbonMenuItem() } });
+        button.Measure(new(Area, Area));
         var parent = Prepare(new RibbonMenuItem());
         _ = parent.Items.Add(new RibbonMenuItem());
         _ = parent.Items.Add(new RibbonMenuItem { Items = { new RibbonMenuItem() } });
         parent.Measure(new(Area, Area));
+        var inContextMenu = new RibbonMenuItem();
+        var contextMenu = new RibbonContextMenu();
+        _ = contextMenu.Items.Add(inContextMenu);
+        contextMenu.Measure(new(Area, Area));
+        var checkable = new RibbonMenuItem { IsCheckable = true, Items = { new RibbonMenuItem() } };
+        _ = menu.Items.Add(checkable);
+        menu.Measure(new(Area, Area));
 
         await Assert.That(Role(leaf)).IsEqualTo(MenuItemRole.TopLevelItem);
         await Assert.That(Role(header)).IsEqualTo(MenuItemRole.TopLevelHeader);
         await Assert.That(Role((RibbonMenuItem)parent.ItemContainerGenerator.ContainerFromIndex(0)!)).IsEqualTo(MenuItemRole.SubmenuItem);
         await Assert.That(Role((RibbonMenuItem)parent.ItemContainerGenerator.ContainerFromIndex(1)!)).IsEqualTo(MenuItemRole.SubmenuHeader);
+        await Assert.That(Role((RibbonMenuItem)button.ItemContainerGenerator.ContainerFromIndex(0)!)).IsEqualTo(MenuItemRole.TopLevelItem);
+        await Assert.That(Role((RibbonMenuItem)button.ItemContainerGenerator.ContainerFromIndex(1)!)).IsEqualTo(MenuItemRole.TopLevelHeader);
+        await Assert.That(Role(inContextMenu)).IsEqualTo(MenuItemRole.SubmenuItem);
+        await Assert.That(Role(checkable)).IsEqualTo(MenuItemRole.TopLevelItem);
     }
 
     /// <summary>Reads an internal property of an item.</summary>
@@ -401,7 +416,7 @@ public sealed class RibbonMenuItemTests
     /// <summary>Gets the role of an item.</summary>
     /// <param name="item">The item.</param>
     /// <returns>The role.</returns>
-    private static MenuItemRole Role(RibbonMenuItem item) => (MenuItemRole)typeof(RibbonMenuItem).GetProperty("MenuRole", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(item)!;
+    private static MenuItemRole Role(RibbonMenuItem item) => item.Role;
 
     /// <summary>Makes an item part of a ribbon.</summary>
     /// <param name="element">The item.</param>

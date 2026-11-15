@@ -174,6 +174,66 @@ public sealed class RibbonMenuButtonWindowTests
         await Assert.That(onLastAgain).IsTrue();
     }
 
+    /// <summary>Verifies the keyboard focus within the button continues from an item in the popup to the button, and stops when the focus leaves.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task KeyboardFocusInThePopupIsWithinTheButton()
+    {
+        var (window, button) = Show();
+        button.IsDropDownOpen = true;
+        RibbonMenuScene.Pump();
+        var first = (RibbonMenuItem)button.ItemContainerGenerator.ContainerFromIndex(0)!;
+
+        var focused = first.Focus();
+        var inside = (focused, Keyboard.FocusedElement == first, first.IsKeyboardFocusWithin, button.IsKeyboardFocusWithin);
+        _ = Keyboard.Focus(null);
+        var outside = button.IsKeyboardFocusWithin;
+        window.Close();
+
+        await Assert.That(inside).IsEqualTo((true, true, true, true));
+        await Assert.That(outside).IsFalse();
+    }
+
+    /// <summary>Verifies the focus goes to the current selection of an open drop down when the button gets it, and stays there.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ButtonFocusMovesToTheCurrentSelectionOfTheOpenDropDown()
+    {
+        var (window, button) = Show();
+        var second = (RibbonMenuItem)button.ItemContainerGenerator.ContainerFromIndex(1)!;
+        button.IsDropDownOpen = true;
+        RibbonMenuScene.Pump();
+        SetSelected(second, true);
+
+        _ = Keyboard.Focus(null);
+        _ = button.Focus();
+        RibbonMenuScene.Pump();
+        var state = (Keyboard.FocusedElement == second, button.IsKeyboardFocusWithin, button.IsDropDownOpen);
+        window.Close();
+
+        await Assert.That(state).IsEqualTo((true, true, true));
+    }
+
+    /// <summary>Verifies a routed event raised on an item in the open popup bubbles through the popup to the button that owns it.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task RoutedEventsOfItemsInThePopupReachTheButton()
+    {
+        var (window, button) = Show();
+        button.IsDropDownOpen = true;
+        RibbonMenuScene.Pump();
+        var first = (RibbonMenuItem)button.ItemContainerGenerator.ContainerFromIndex(0)!;
+        List<object?> sources = [];
+        button.AddHandler(MenuItem.ClickEvent, new RoutedEventHandler((_, e) => sources.Add(e.OriginalSource)));
+        var raised = new RoutedEventArgs(MenuItem.ClickEvent, first);
+
+        first.RaiseEvent(raised);
+        window.Close();
+
+        await Assert.That(sources.Count).IsEqualTo(1);
+        await Assert.That(sources[0]).IsSameReferenceAs(first);
+    }
+
     /// <summary>Verifies a closed drop down leaves the navigation keys alone.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]

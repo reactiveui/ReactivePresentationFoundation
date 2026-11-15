@@ -631,8 +631,8 @@ public partial class RibbonGallery
             return;
         }
 
-        InvalidateProperty(SelectedItemProperty);
-        InvalidateProperty(SelectedValueProperty);
+        SetCurrentValue(SelectedItemProperty, null);
+        SetCurrentValue(SelectedValueProperty, null);
         MoveCurrentToPosition(CollectionView, -1);
         MoveCurrentToPosition(SourceCollectionView, -1);
 
