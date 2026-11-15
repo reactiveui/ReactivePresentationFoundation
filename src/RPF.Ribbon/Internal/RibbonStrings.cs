@@ -45,6 +45,12 @@ internal static class RibbonStrings
     /// <summary>The text of the filter that shows all the categories of a gallery.</summary>
     internal const string GalleryAllFilter = "All";
 
+    /// <summary>The title of the tooltip of the button that opens the overflow of the quick access toolbar.</summary>
+    internal const string QuickAccessToolBarOverflowButtonToolTip = "More controls";
+
+    /// <summary>The message for an automation operation the control cannot perform in its state.</summary>
+    internal const string OperationCannotBePerformed = "Cannot perform operation.";
+
     /// <summary>The characters that follow the digits in generated key tips.</summary>
     internal const string QATKeyTipCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 }

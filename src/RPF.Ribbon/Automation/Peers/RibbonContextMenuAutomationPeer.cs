@@ -1,29 +1,37 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/System.Windows.Controls.Ribbon/Microsoft/Windows/Automation/Peers/RibbonContextMenuAutomationPeer.cs.
 using System.Windows.Controls.Ribbon;
 
 namespace System.Windows.Automation.Peers;
 
 #nullable disable annotations
 
-/// <summary>Represents the ribbon context menu automation peer.</summary>
+/// <summary>Exposes a ribbon context menu to UI Automation as a menu, with a ribbon menu item data peer for each of its items.</summary>
 public class RibbonContextMenuAutomationPeer : ItemsControlAutomationPeer
 {
     /// <summary>Initializes a new instance of the <see cref="RibbonContextMenuAutomationPeer"/> class.</summary>
-    /// <param name="owner">The owner.</param>
+    /// <param name="owner">The context menu.</param>
     public RibbonContextMenuAutomationPeer(RibbonContextMenu owner)
         : base(owner)
     {
     }
 
-    /// <summary>Performs the create item automation peer operation.</summary>
-    /// <param name="item">The item.</param>
-    /// <returns>The item automation peer.</returns>
-    protected override ItemAutomationPeer CreateItemAutomationPeer(object item) =>
-        throw new NotSupportedException("RibbonContextMenuAutomationPeer.CreateItemAutomationPeer is not implemented by RPF yet.");
+    /// <summary>Gets the class name of the context menu.</summary>
+    /// <returns>The name of the type of the context menu.</returns>
+    protected override string GetClassNameCore() => Owner.GetType().Name;
 
-    /// <summary>Gets the class name core.</summary>
-    /// <returns>The string.</returns>
-    protected override string GetClassNameCore() => "RibbonContextMenu";
+    /// <summary>Creates the peer of an item.</summary>
+    /// <param name="item">The item.</param>
+    /// <returns>The peer.</returns>
+    protected override ItemAutomationPeer CreateItemAutomationPeer(object item) => new RibbonMenuItemDataAutomationPeer(item, this);
+
+    /// <summary>Gets the control type: a menu.</summary>
+    /// <returns>The control type.</returns>
+    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Menu;
+
+    /// <summary>Tells that the menu is no content element, as UI Automation requires of a menu.</summary>
+    /// <returns>Always false.</returns>
+    protected override bool IsContentElementCore() => false;
 }

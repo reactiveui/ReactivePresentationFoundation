@@ -27,6 +27,12 @@ public sealed class RibbonHighContrastTests
     /// <summary>The width of the caption buttons of a ribbon window under high contrast.</summary>
     private const double HighContrastButtonWidth = 18;
 
+    /// <summary>The left margin of the quick access toolbar under high contrast.</summary>
+    private const double QuickAccessToolBarLeftMargin = 4;
+
+    /// <summary>The right margin of the quick access toolbar under high contrast.</summary>
+    private const double QuickAccessToolBarRightMargin = 6;
+
     /// <summary>The radius of the corners of the border of a control group outside high contrast.</summary>
     private const double GroupCorner = 2;
 
@@ -67,6 +73,29 @@ public sealed class RibbonHighContrastTests
 
         await Assert.That(contrasted.BorderBrush).IsSameReferenceAs(SystemColors.ControlLightLightBrush);
         await Assert.That(contrasted.TopLeft).IsEqualTo(0);
+        await Assert.That(border.BorderBrush).IsSameReferenceAs(Brushes.Gray);
+        await Assert.That(border.CornerRadius.TopLeft).IsEqualTo(GroupCorner);
+    }
+
+    /// <summary>Verifies the quick access toolbar takes the margin of high contrast, and its overflow popup the system colors and square corners.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task QuickAccessToolBarUsesTheSystemColors()
+    {
+        var qat = Prepare(new RibbonQuickAccessToolBar { Background = Brushes.Red, BorderBrush = Brushes.Gray });
+        var border = Find<Border>(qat, "PopupBorder");
+        var shadow = Find<SystemDropShadowChrome>(qat, "Shdw");
+        var margin = qat.Margin;
+
+        var contrasted = InHighContrast(() => (qat.Margin, border.Background, border.BorderBrush, border.CornerRadius.TopLeft, shadow.CornerRadius.TopLeft));
+
+        await Assert.That(contrasted.Margin).IsEqualTo(new(QuickAccessToolBarLeftMargin, 0, QuickAccessToolBarRightMargin, 0));
+        await Assert.That(contrasted.Background).IsSameReferenceAs(SystemColors.ControlBrush);
+        await Assert.That(contrasted.BorderBrush).IsSameReferenceAs(SystemColors.ControlDarkBrush);
+        await Assert.That(contrasted.Item4).IsEqualTo(0);
+        await Assert.That(contrasted.Item5).IsEqualTo(0);
+        await Assert.That(qat.Margin).IsEqualTo(margin);
+        await Assert.That(border.Background).IsSameReferenceAs(Brushes.Red);
         await Assert.That(border.BorderBrush).IsSameReferenceAs(Brushes.Gray);
         await Assert.That(border.CornerRadius.TopLeft).IsEqualTo(GroupCorner);
     }
