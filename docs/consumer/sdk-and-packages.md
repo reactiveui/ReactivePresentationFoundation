@@ -28,7 +28,8 @@ These options are implemented in [Sdk.props](../../src/RPF.Sdk/Sdk/Sdk.props) an
 | `RPFOptionalNativeAssetsRoot` | Unset | Explicit reviewed native engine root (for example Servo) with direct RID subdirectories |
 | `RPFStageServoEngine` | `false` | Stage the reviewed Servo engine from the selected RID subdirectory for a portable browser-enabled app |
 | `RPFOptionalNativeNoticesRoot` | Required with an optional engine root | Configuration-specific notices and provenance copied under `licenses/optional-native` |
-| `RPFOptionalNativeDependency` item | None | Explicit additional native dependencies for the selected payload |
+| `RPFOptionalNativeDependency` item | None | Explicit additional native files copied to the application directory |
+| `RPFOptionalNativeTreeFile` item | None | Explicit additional native files copied to their application-relative `DestinationPath` in build and publish outputs |
 | `RPFIncludeNativeDebugSymbols` | Not enabled; `true` retains them | Keeps native PDBs during portable Release publish |
 | `RPFCompilerPath` | SDK `tools/net10.0/RPF.Xaml.Compiler.dll` | Advanced replacement compiler path; missing compiler is `RPF0005` |
 | `RPFGeneratedDirectory` | `$(BaseIntermediateOutputPath)rpf-xaml/$(Configuration)/$(TargetFramework)` | Advanced generated C# directory override; isolate concurrent builds |
@@ -41,6 +42,19 @@ These options are implemented in [Sdk.props](../../src/RPF.Sdk/Sdk/Sdk.props) an
 | `RPF_FONT_PATH` environment variable | Discovered installed font | Portable font file selection; not an MSBuild property |
 
 `RPFEffectiveBackend`, `RPFPortableWpf`, `RPFOriginalTargetFramework`, `RPFWindowsTarget` and `RPFGeneratedFullPath` are computed implementation properties, not independent backend switches. `EnableWindowsTargeting=true` is set by SDK props so Windows-targeted project evaluation can occur on other hosts.
+
+For external native files that require a directory layout, list each reviewed file and its destination. For example, a Windows x64 payload may need a GStreamer plugin and its scanner in separate directories.
+
+```xml
+<ItemGroup Condition="'$(RuntimeIdentifier)' == 'win-x64'">
+  <RPFOptionalNativeTreeFile Include="$(RPFOptionalNativeAssetsRoot)/win-x64/lib/gstreamer-1.0/gstcoreelements.dll"
+                             DestinationPath="lib/gstreamer-1.0/gstcoreelements.dll" />
+  <RPFOptionalNativeTreeFile Include="$(RPFOptionalNativeAssetsRoot)/win-x64/libexec/gstreamer-1.0/gst-plugin-scanner.exe"
+                             DestinationPath="libexec/gstreamer-1.0/gst-plugin-scanner.exe" />
+</ItemGroup>
+```
+
+Set `RPFOptionalNativeAssetsRoot`, an explicit desktop `RuntimeIdentifier`, and `RPFOptionalNativeNoticesRoot` containing the licenses, notices and provenance for the selected files. Use forward slashes for destination separators. Path components use ASCII letters, digits, underscores and hyphens, with single dots between parts. Destination matching for optional native files is case-insensitive. The SDK stages the declared files. The application distributor must verify the dependency closure, licenses and runtime loader configuration for each selected payload.
 
 Backend-specific compatible packages can be selected while keeping application source unchanged:
 
