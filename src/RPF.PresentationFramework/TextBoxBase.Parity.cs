@@ -231,6 +231,9 @@ public partial class TextBoxBase
     /// <summary>Gets the distance scrolled by a vertical line command.</summary>
     internal virtual double ScrollLineHeight => FontSize * DefaultLineHeightRatio;
 
+    /// <summary>Gets the scroll viewer that scrolls the text of a templated control, or null when the control scrolls its own text.</summary>
+    internal virtual ScrollViewer ScrollHostCore => null;
+
     /// <summary>Gets the current horizontal offset.</summary>
     internal virtual double HorizontalOffsetCore => _horizontalOffset;
 
@@ -443,6 +446,13 @@ public partial class TextBoxBase
         var viewport = ViewportSize;
         horizontal = Math.Clamp(horizontal, 0, Math.Max(0, extent.Width - viewport.Width));
         vertical = Math.Clamp(vertical, 0, Math.Max(0, extent.Height - viewport.Height));
+        if (ScrollHostCore is { } host)
+        {
+            host.ScrollToHorizontalOffset(horizontal);
+            host.ScrollToVerticalOffset(vertical);
+            return;
+        }
+
         if (Math.Abs(horizontal - _horizontalOffset) <= double.Epsilon && Math.Abs(vertical - _verticalOffset) <= double.Epsilon)
         {
             return;

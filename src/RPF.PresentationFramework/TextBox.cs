@@ -1,12 +1,12 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using RPF.Presentation;
 #nullable disable annotations
 
 namespace System.Windows.Controls;
 
 /// <summary>Edits plain text with UTF-16 selection offsets and text-element navigation.</summary>
+[TemplatePart(Name = ContentHostTemplatePart, Type = typeof(FrameworkElement))]
 public partial class TextBox : Primitives.TextBoxBase
 {
     /// <summary>Identifies the text.</summary>
@@ -121,7 +121,7 @@ public partial class TextBox : Primitives.TextBoxBase
         _caret = length == 0 ? _anchor : Boundary((int)Math.Min((long)start + length, Text.Length), true);
         _caretHasUpstreamAffinity = false;
         OnSelectionChanged(new());
-        InvalidateVisual();
+        InvalidateContent();
     }
 
     /// <summary>Removes all text.</summary>
@@ -140,13 +140,19 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <returns>The content size.</returns>
     protected override Size MeasureCore(Size availableSize)
     {
+        if (Template is not null)
+        {
+            _ = ApplyTemplate();
+        }
+
+        if (_view is not null)
+        {
+            return base.MeasureCore(availableSize);
+        }
+
         var contentWidth = ContentWidth(availableSize.Width);
         _lineLayout.Update(Text, TextWrapping, contentWidth, FontSize);
-        var width = 0.0;
-        foreach (var line in _lineLayout.Lines)
-        {
-            width = Math.Max(width, WidthOf(Text.AsSpan(line.Start, line.Length)));
-        }
+        var width = MaxLineWidth(_lineLayout.Lines);
 
         var visibleLines = Math.Min(Math.Max(_lineLayout.Lines.Count, MinLines), MaxLines);
         return new(
@@ -166,42 +172,20 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <param name="drawingContext">The drawing context.</param>
     protected override void OnRender(DrawingContext drawingContext)
     {
+        if (_view is not null)
+        {
+            return;
+        }
+
         var left = BorderThickness.Left + Padding.Left;
         var top = BorderThickness.Top + Padding.Top;
         drawingContext.DrawRectangle(Background ?? Brushes.White, null, new(0, 0, RenderSize.Width, RenderSize.Height));
         DrawBorder(drawingContext);
-        drawingContext.PushClip(new Rect(
-            left,
-            top,
-            Math.Max(0, RenderSize.Width - left - BorderThickness.Right - Padding.Right),
-            Math.Max(0, RenderSize.Height - top - BorderThickness.Bottom - Padding.Bottom)));
-        _lineLayout.Update(Text, TextWrapping, ContentWidth(RenderSize.Width), FontSize);
-        var row = 0;
-        for (var lineIndex = 0; lineIndex < _lineLayout.Lines.Count; lineIndex++)
-        {
-            var visualLine = _lineLayout.Lines[lineIndex];
-            var line = Text.AsSpan(visualLine.Start, visualLine.Length);
-            var start = Math.Clamp(SelectionStart - visualLine.Start, 0, line.Length);
-            var end = Math.Clamp(SelectionStart + SelectionLength - visualLine.Start, 0, line.Length);
-            var y = top - VerticalOffset + (row * LineHeight);
-            var x = left - HorizontalOffset + AlignmentOffset(WidthOf(line));
-            if (end > start)
-            {
-                drawingContext.PushOpacity(SelectionOpacity);
-                drawingContext.DrawRectangle(SelectionBrush, null, new(x + WidthOf(line[..start]), y, WidthOf(line[start..end]), LineHeight));
-                drawingContext.Pop();
-            }
-
-            drawingContext.DrawText(line.ToString(), Foreground, FontSize, new(x, y));
-            if (IsKeyboardFocused && IsCaretOnLine(lineIndex))
-            {
-                drawingContext.DrawRectangle(CaretBrush ?? Foreground, null, new(x + WidthOf(line[..(_caret - visualLine.Start)]), y, 1, LineHeight));
-            }
-
-            row++;
-        }
-
-        drawingContext.Pop();
+        DrawText(
+            drawingContext,
+            new(left, top, Math.Max(0, RenderSize.Width - left - BorderThickness.Right - Padding.Right), Math.Max(0, RenderSize.Height - top - BorderThickness.Bottom - Padding.Bottom)),
+            new(left - HorizontalOffset, top - VerticalOffset),
+            ContentWidth(RenderSize.Width));
     }
 
     /// <summary>Handles text insertion.</summary>
@@ -276,7 +260,7 @@ public partial class TextBox : Primitives.TextBoxBase
         var index = IndexFromPoint(position, true, out var upstream);
         Select(index, 0);
         _caretHasUpstreamAffinity = upstream;
-        InvalidateVisual();
+        InvalidateContent();
     }
 
     /// <summary>Updates selection and publishes text changes.</summary>
@@ -284,6 +268,7 @@ public partial class TextBox : Primitives.TextBoxBase
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        NotifyContentView(e.Property);
         if (e.Property != TextProperty)
         {
             return;
@@ -317,7 +302,15 @@ public partial class TextBox : Primitives.TextBoxBase
 
     /// <summary>Gets a stable width for caret navigation before and after arrangement.</summary>
     /// <returns>The arranged content width, or positive infinity before layout.</returns>
-    private double InputLayoutWidth() => _hasArranged ? ContentWidth(RenderSize.Width) : double.PositiveInfinity;
+    private double InputLayoutWidth()
+    {
+        if (!_hasArranged)
+        {
+            return double.PositiveInfinity;
+        }
+
+        return _view is null ? ContentWidth(RenderSize.Width) : _view.RenderSize.Width;
+    }
 
     /// <summary>Draws each border edge so asymmetric WPF thickness values remain observable.</summary>
     /// <param name="drawingContext">The drawing context.</param>
@@ -384,7 +377,7 @@ public partial class TextBox : Primitives.TextBoxBase
         }
 
         OnSelectionChanged(new());
-        InvalidateVisual();
+        InvalidateContent();
     }
 
     /// <summary>Moves horizontally through source positions and both visual positions at a soft wrap.</summary>
@@ -435,7 +428,7 @@ public partial class TextBox : Primitives.TextBoxBase
         }
 
         _caretHasUpstreamAffinity = !forward;
-        InvalidateVisual();
+        InvalidateContent();
         return true;
     }
 

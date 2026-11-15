@@ -92,18 +92,12 @@ public partial class TextBox
         get
         {
             var lines = UpdateLines();
-            var width = 0.0;
-            foreach (var line in lines)
-            {
-                width = Math.Max(width, WidthOf(Text.AsSpan(line.Start, line.Length)));
-            }
-
-            return new(width, lines.Count * LineHeight);
+            return new(MaxLineWidth(lines), lines.Count * LineHeight);
         }
     }
 
     /// <inheritdoc/>
-    internal override Size ViewportSize => new(
+    internal override Size ViewportSize => _view is not null ? ContentViewport : new(
         Math.Max(0, RenderSize.Width - BorderThickness.Left - BorderThickness.Right - Padding.Left - Padding.Right),
         Math.Max(0, RenderSize.Height - BorderThickness.Top - BorderThickness.Bottom - Padding.Top - Padding.Bottom));
 
@@ -188,9 +182,11 @@ public partial class TextBox
         var visualLine = lines[row];
         var line = Text.AsSpan(visualLine.Start, visualLine.Length);
         var column = Math.Clamp(index - visualLine.Start, 0, line.Length);
-        var x = BorderThickness.Left + Padding.Left - HorizontalOffset + AlignmentOffset(WidthOf(line)) + WidthOf(line[..column]);
-        var y = BorderThickness.Top + Padding.Top - VerticalOffset + (row * LineHeight);
-        return new(x, y, 0, LineHeight);
+        var origin = TextOrigin;
+        var x = origin.X + AlignmentOffset(WidthOf(line)) + WidthOf(line[..column]);
+        var y = origin.Y + (row * LineHeight);
+        var corner = FromTextSpace(new(x, y));
+        return new(corner.X, corner.Y, 0, LineHeight);
     }
 
     /// <summary>Scrolls a line to the top of the viewport.</summary>
@@ -359,7 +355,7 @@ public partial class TextBox
     /// <returns>The horizontal offset.</returns>
     private double AlignmentOffset(double lineWidth)
     {
-        var free = Math.Max(0, ViewportSize.Width - lineWidth);
+        var free = Math.Max(0, AlignmentWidth - lineWidth);
         return TextAlignment switch
         {
             TextAlignment.Right => free,
@@ -377,7 +373,9 @@ public partial class TextBox
     {
         upstream = false;
         var lines = UpdateLines();
-        var rawRow = (int)Math.Floor((position.Y - (BorderThickness.Top + Padding.Top - VerticalOffset)) / LineHeight);
+        position = ToTextSpace(position);
+        var origin = TextOrigin;
+        var rawRow = (int)Math.Floor((position.Y - origin.Y) / LineHeight);
         if (!snapToText && (rawRow < 0 || rawRow >= lines.Count))
         {
             return -1;
@@ -386,7 +384,7 @@ public partial class TextBox
         var visualLine = lines[Math.Clamp(rawRow, 0, lines.Count - 1)];
         var line = Text.AsSpan(visualLine.Start, visualLine.Length);
         var lineWidth = WidthOf(line);
-        var x = position.X - (BorderThickness.Left + Padding.Left - HorizontalOffset + AlignmentOffset(lineWidth));
+        var x = position.X - (origin.X + AlignmentOffset(lineWidth));
         if (!snapToText && (x < 0 || x > lineWidth))
         {
             return -1;
@@ -497,7 +495,7 @@ public partial class TextBox
         _anchor = Boundary(Math.Min(state.Anchor, Text.Length), false);
         _caret = Boundary(Math.Min(state.Caret, Text.Length), false);
         OnSelectionChanged(new());
-        InvalidateVisual();
+        InvalidateContent();
     }
 
     /// <summary>Captures the text and selection of an edit state.</summary>
