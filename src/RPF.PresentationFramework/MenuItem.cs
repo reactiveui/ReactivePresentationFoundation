@@ -31,7 +31,7 @@ public partial class MenuItem : HeaderedItemsControl
         nameof(IsCheckable),
         typeof(bool),
         typeof(MenuItem),
-        new(false));
+        new FrameworkPropertyMetadata(false, static (owner, _) => ((MenuItem)owner).UpdateRole()));
 
     /// <summary>Identifies checked state.</summary>
     public static readonly DependencyProperty IsCheckedProperty = DependencyProperty.Register(
@@ -114,6 +114,7 @@ public partial class MenuItem : HeaderedItemsControl
     {
         IsHighlightedProperty = IsHighlightedPropertyKey.DependencyProperty;
         IsPressedProperty = _isPressedKey.DependencyProperty;
+        RoleProperty = _roleKey.DependencyProperty;
         FocusableProperty.OverrideMetadata(typeof(MenuItem), new FrameworkPropertyMetadata(true));
         InitializeCommandMetadata();
     }
@@ -150,7 +151,15 @@ public partial class MenuItem : HeaderedItemsControl
     internal override bool PresentsItemsInline => false;
 
     /// <summary>Gets or sets the current retained-container owner.</summary>
-    internal MenuNavigation? ParentMenu { get; set; }
+    internal MenuNavigation? ParentMenu
+    {
+        get;
+        set
+        {
+            field = value;
+            UpdateRole();
+        }
+    }
 
     /// <summary>Gets whether the item and every desktop menu owner permit activation.</summary>
     internal bool CanActivate => IsTreeEnabled() && IsMenuOwnerEnabled();
@@ -424,6 +433,7 @@ public partial class MenuItem : HeaderedItemsControl
     protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
     {
         base.OnItemsChanged(e);
+        UpdateRole();
         if (!Items.IsEmpty || !IsSubmenuOpen)
         {
             return;

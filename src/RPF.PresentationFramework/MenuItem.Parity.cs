@@ -9,11 +9,7 @@ namespace System.Windows.Controls;
 public partial class MenuItem
 {
     /// <summary>Identifies the property that reports the role of the item.</summary>
-    public static readonly DependencyProperty RoleProperty = DependencyProperty.RegisterReadOnly(
-        nameof(Role),
-        typeof(MenuItemRole),
-        typeof(MenuItem),
-        new FrameworkPropertyMetadata(MenuItemRole.TopLevelItem)).DependencyProperty;
+    public static readonly DependencyProperty RoleProperty;
 
     /// <summary>Identifies the property that holds text shown for the keyboard gesture of the item.</summary>
     public static readonly DependencyProperty InputGestureTextProperty = DependencyProperty.Register(
@@ -44,6 +40,13 @@ public partial class MenuItem
         typeof(bool),
         typeof(MenuItem),
         new FrameworkPropertyMetadata(false)).DependencyProperty;
+
+    /// <summary>Stores the key that writes <see cref="RoleProperty"/>.</summary>
+    private static readonly DependencyPropertyKey _roleKey = DependencyProperty.RegisterReadOnly(
+        nameof(Role),
+        typeof(MenuItemRole),
+        typeof(MenuItem),
+        new FrameworkPropertyMetadata(MenuItemRole.TopLevelItem));
 
     /// <summary>Stores the key that writes <see cref="IsPressedProperty"/>.</summary>
     private static readonly DependencyPropertyKey _isPressedKey = DependencyProperty.RegisterReadOnly(
@@ -103,6 +106,23 @@ public partial class MenuItem
 
     /// <summary>Gets whether popup animation is suspended.</summary>
     public bool IsSuspendingPopupAnimation => (bool)GetValue(IsSuspendingPopupAnimationProperty);
+
+    /// <summary>
+    /// Derives the role from where the item is and what it holds, as WPF does: an item of a menu is a top-level one, any other a
+    /// submenu one, and an item that has items and is not checkable is a header.
+    /// </summary>
+    private void UpdateRole()
+    {
+        var topLevel = ItemsControlFromItemContainer(this) is Menu || ParentMenu?.Owner is Menu;
+        var header = !IsCheckable && HasItems;
+        SetValue(_roleKey, (topLevel, header) switch
+        {
+            (true, true) => MenuItemRole.TopLevelHeader,
+            (true, false) => MenuItemRole.TopLevelItem,
+            (false, true) => MenuItemRole.SubmenuHeader,
+            _ => MenuItemRole.SubmenuItem,
+        });
+    }
 
     /// <summary>Updates the pressed state.</summary>
     /// <param name="pressed">Whether the item is pressed.</param>
