@@ -309,6 +309,12 @@ public class Ribbon : Selector
     /// <summary>Gets the element the context menu that is open was opened on.</summary>
     internal UIElement ContextMenuOriginalSource { get; private set; }
 
+    /// <summary>
+    /// Gets the popup that shows the groups of the selected tab while the ribbon is minimized. The template of the ribbon is not ported yet, so the popup is
+    /// only found when a template has a part with the name WPF uses.
+    /// </summary>
+    internal Popup ItemsPresenterPopup => GetTemplateChild("PART_ITEMSPRESENTERPOPUP") as Popup;
+
     /// <summary>Gives up the keyboard focus and the mouse capture of the ribbon, unless key tips are shown.</summary>
     /// <param name="force">Whether to give them up while key tips are shown as well.</param>
     internal void RestoreFocusAndCapture(bool force)

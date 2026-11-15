@@ -12,7 +12,7 @@ namespace System.Windows.Controls.Ribbon;
 /// <summary>Represents the ribbon tab.</summary>
 [SuppressMessage("Design", "SST2305", Justification = "WPF declares these collection properties with public setters.")]
 [SuppressMessage("Design", "SST2318", Justification = "Each method raises the routed event carried by its own event data.")]
-public class RibbonTab : HeaderedItemsControl
+public partial class RibbonTab : HeaderedItemsControl
 {
     /// <summary>Identifies the contextual tab group header dependency property.</summary>
     public static readonly DependencyProperty ContextualTabGroupHeaderProperty = DependencyProperty.Register(nameof(ContextualTabGroupHeader), typeof(object), typeof(RibbonTab));

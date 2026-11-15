@@ -57,6 +57,7 @@ public sealed class RibbonToolTipWindowTests
 
         toolTip.IsOpen = true;
         var host = RibbonTestSetup.Hosts.FindOwned(window)!;
+        var groupedLeft = grouped.TransformToAncestor(window).Transform(default).X;
         var opened = (toolTip.IsOpen, host.IsOpen, toolTip.IsPlacementTargetInRibbonGroup, toolTip.Placement);
         var bounds = host.PopupBounds;
         var width = toolTip.ActualWidth;
@@ -65,7 +66,7 @@ public sealed class RibbonToolTipWindowTests
         window.Close();
 
         await Assert.That(opened).IsEqualTo((true, true, true, PlacementMode.Custom));
-        await Assert.That((bounds.X, bounds.Y)).IsEqualTo((TestWindowHost.OriginX, TestWindowHost.OriginY + WindowHeight + 1));
+        await Assert.That((bounds.X, bounds.Y)).IsEqualTo((TestWindowHost.OriginX + groupedLeft, TestWindowHost.OriginY + WindowHeight + 1));
         await Assert.That(bounds.Width).IsEqualTo(width);
         await Assert.That(width).IsLessThan(WidthWithoutImage);
         await Assert.That(closed).IsEqualTo((false, false));

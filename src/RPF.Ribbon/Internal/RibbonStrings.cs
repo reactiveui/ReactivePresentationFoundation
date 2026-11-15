@@ -17,6 +17,10 @@ internal static class RibbonStrings
     internal const string InvalidMenuButtonOrItemContainer =
         "'{0}' can only host a RibbonMenuItem, RibbonSplitMenuItem, RibbonGallery or RibbonSeparator. '{1}' is an invalid container.";
 
+    /// <summary>The message for a star layout provider that does not describe its columns.</summary>
+    internal const string RibbonGroupsPanelInvalidRegistrationParameter =
+        "RibbonGroupsPanel RegisterStarLayoutProvider and UnregisterStarLayoutProvider accepts only IProvideStarLayoutInfo instances.";
+
     /// <summary>The text of the command that removes a control from the quick access toolbar.</summary>
     internal const string RemoveFromQuickAccessToolBar = "_Remove from Quick Access Toolbar";
 
