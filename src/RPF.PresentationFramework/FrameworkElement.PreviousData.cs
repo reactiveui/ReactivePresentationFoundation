@@ -28,6 +28,25 @@ public partial class FrameworkElement
         }
     }
 
+    /// <summary>Notifies previous-data observers and other data context dependents.</summary>
+    /// <param name="args">The committed old and new effective values.</param>
+    private void NotifyDataContextChanged(DependencyPropertyChangedEventArgs args)
+    {
+        ExceptionDispatchInfo? failure = null;
+        NotifyPreviousDataContextChanged(ref failure);
+        try
+        {
+            _dataContextChanged?.Invoke(this, args);
+            RefreshDataContextDependents();
+        }
+        catch (Exception exception)
+        {
+            failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
+    }
+
     /// <summary>Delivers the committed context to all attached bindings before surfacing a callback exception.</summary>
     /// <param name="failure">The first observer failure.</param>
     private void NotifyPreviousDataContextChanged(ref ExceptionDispatchInfo? failure)
