@@ -18,6 +18,18 @@ public partial class Window : ContentControl
     /// <summary>Stores the host.</summary>
     private RPF.Presentation.IWindowHost? _host;
 
+    /// <summary>The latest native client size used for presentation-root layout.</summary>
+    private Size? _clientLayoutSize;
+
+    /// <summary>Tracks whether a newer client layout is waiting to be applied.</summary>
+    private bool _clientLayoutPending;
+
+    /// <summary>Serializes client-size updates across property and layout callbacks.</summary>
+    private bool _updatingClientLayout;
+
+    /// <summary>The native dimension currently being published to the corresponding property.</summary>
+    private (DependencyProperty Property, double Value)? _publishingClientDimension;
+
     /// <summary>Retires the presentation source that presents this window while its native host is attached.</summary>
     private Action? _retirePresentationSource;
 
@@ -98,6 +110,9 @@ public partial class Window : ContentControl
     /// <summary>Gets the native host.</summary>
     public object? NativeHost => _host;
 
+    /// <summary>Gets the current native client layout size, when one has been supplied.</summary>
+    internal Size? ClientLayoutSize => _clientLayoutSize;
+
     /// <summary>Gets whether the window has committed to closing.</summary>
     internal bool IsCloseCommitted => _closed;
 
@@ -142,10 +157,38 @@ public partial class Window : ContentControl
     /// <param name = "size">The size value.</param>
     public void SetClientSize(Size size)
     {
-        Width = size.Width;
-        Height = size.Height;
-        LayoutClientSurface();
-        UpdateLayout();
+        VerifyAccess();
+        if (size.IsEmpty || !double.IsFinite(size.Width) || !double.IsFinite(size.Height))
+        {
+            throw new ArgumentOutOfRangeException(nameof(size));
+        }
+
+        if (_updatingClientLayout && _clientLayoutSize is { } current && current.Equals(size))
+        {
+            return;
+        }
+
+        _clientLayoutSize = size;
+        _clientLayoutPending = true;
+        if (_updatingClientLayout)
+        {
+            return;
+        }
+
+        _updatingClientLayout = true;
+        try
+        {
+            DrainClientLayouts();
+        }
+        catch
+        {
+            InvalidateMeasure();
+            throw;
+        }
+        finally
+        {
+            _updatingClientLayout = false;
+        }
     }
 
     /// <summary>Performs the pump host operation.</summary>
@@ -237,6 +280,18 @@ public partial class Window : ContentControl
     /// <returns>The peer.</returns>
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.WindowAutomationPeer(this);
 
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (!ReferenceEquals(e.Property, WidthProperty) && !ReferenceEquals(e.Property, HeightProperty))
+        {
+            return;
+        }
+
+        RequestNativeDimension(e);
+    }
+
     /// <summary>Draws the window background behind its content.</summary>
     /// <param name="drawingContext">The drawing context.</param>
     protected override void OnRender(DrawingContext drawingContext) =>
@@ -267,6 +322,39 @@ public partial class Window : ContentControl
             failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
     }
+
+    /// <summary>Forwards application dimension changes to the native host.</summary>
+    /// <param name="e">The effective property change.</param>
+    private void RequestNativeDimension(DependencyPropertyChangedEventArgs e)
+    {
+        if (!e.IsValueChange || _host is not RPF.Presentation.IWindowResizeHost resizeHost ||
+            e.NewValue is not double value || !double.IsFinite(value) || !Equals(GetValue(e.Property), value))
+        {
+            return;
+        }
+
+        if (IsClientDimensionPublication(e.Property, value))
+        {
+            return;
+        }
+
+        if (ReferenceEquals(e.Property, WidthProperty))
+        {
+            resizeHost.RequestSize(value, double.NaN);
+        }
+        else if (ReferenceEquals(e.Property, HeightProperty))
+        {
+            resizeHost.RequestSize(double.NaN, value);
+        }
+    }
+
+    /// <summary>Determines whether a change came from the native geometry currently being published.</summary>
+    /// <param name="property">The changed property.</param>
+    /// <param name="value">The published value.</param>
+    /// <returns>Whether this is the matching native publication.</returns>
+    private bool IsClientDimensionPublication(DependencyProperty property, double value) =>
+        _publishingClientDimension is { } publication && ReferenceEquals(publication.Property, property) &&
+        BitConverter.DoubleToInt64Bits(publication.Value) == BitConverter.DoubleToInt64Bits(value);
 
     /// <summary>Accepts a cancelable close or completes mandatory close without recursive notifications.</summary>
     /// <param name="force">Whether cancellation is ignored.</param>
@@ -442,14 +530,85 @@ public partial class Window : ContentControl
         _owner = null;
     }
 
+    /// <summary>Applies the latest client request after any reentrant property or layout callbacks.</summary>
+    private void DrainClientLayouts()
+    {
+        while (_clientLayoutPending && !_closed)
+        {
+            _clientLayoutPending = false;
+            var requested = _clientLayoutSize!.Value;
+            InvalidateMeasure();
+            SetClientDimension(WidthProperty, requested.Width);
+            if (_clientLayoutPending)
+            {
+                continue;
+            }
+
+            SetClientDimension(HeightProperty, requested.Height);
+            if (_clientLayoutPending)
+            {
+                continue;
+            }
+
+            LayoutClientSurface();
+            if (!_clientLayoutPending && !_closed)
+            {
+                UpdateLayout();
+            }
+        }
+    }
+
+    /// <summary>Publishes a native dimension without treating it as an application resize request.</summary>
+    /// <param name="property">The dimension property.</param>
+    /// <param name="value">The client dimension.</param>
+    private void SetClientDimension(DependencyProperty property, double value)
+    {
+        var previous = _publishingClientDimension;
+        _publishingClientDimension = (property, value);
+        try
+        {
+            SetValue(property, value);
+        }
+        finally
+        {
+            _publishingClientDimension = previous;
+        }
+    }
+
     /// <summary>Accepts the current host client size before the dispatcher flushes retained layout requests.</summary>
     private void LayoutClientSurface()
     {
         var width = Width;
         var height = Height;
-        var size = new Size(double.IsNaN(width) ? ActualWidth : width, double.IsNaN(height) ? ActualHeight : height);
+        var size = _clientLayoutSize ?? new Size(double.IsNaN(width) ? ActualWidth : width, double.IsNaN(height) ? ActualHeight : height);
         Measure(size);
         Arrange(new(default(Point), size));
+    }
+
+    /// <summary>Completes initial layout before applying client sizes requested by its callbacks.</summary>
+    private void LayoutInitialClientSurface()
+    {
+        if (_updatingClientLayout)
+        {
+            LayoutClientSurface();
+            UpdateLayout();
+            return;
+        }
+
+        _updatingClientLayout = true;
+        try
+        {
+            LayoutClientSurface();
+            UpdateLayout();
+            if (!_closed)
+            {
+                DrainClientLayouts();
+            }
+        }
+        finally
+        {
+            _updatingClientLayout = false;
+        }
     }
 
     /// <summary>Acquires one real host and preserves the original show failure through mandatory cleanup.</summary>
@@ -523,8 +682,7 @@ public partial class Window : ContentControl
     private bool PrepareShowPresentationSource()
     {
         InitializeSubtree(this);
-        LayoutClientSurface();
-        UpdateLayout();
+        LayoutInitialClientSurface();
         if (_closed && !Dispatcher.HasShutdownStarted)
         {
             return false;

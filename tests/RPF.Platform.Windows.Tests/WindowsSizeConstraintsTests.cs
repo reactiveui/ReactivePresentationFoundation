@@ -49,6 +49,15 @@ public class WindowsSizeConstraintsTests
     /// <summary>Win32 minimize show command.</summary>
     private const int MinimizeCommand = 2;
 
+    /// <summary>Requested width before testing the limits.</summary>
+    private const int RequestedWidth = 500;
+
+    /// <summary>Minimum requested size.</summary>
+    private const int RequestedMinimum = 400;
+
+    /// <summary>Maximum requested size.</summary>
+    private const int RequestedMaximum = 700;
+
     /// <summary>Tracking limits use the current DPI and update without recreating the window.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
@@ -120,6 +129,27 @@ public class WindowsSizeConstraintsTests
         await Assert.That(result.PreviousUnchanged).IsTrue();
     }
 
+    /// <summary>Requested outer sizes use the current DPI and retain position, activation and the other dimension.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task RequestedOuterSizeRespectsDpiAndConstraints()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test(WindowsOnlyReason);
+        }
+
+        var result = await Task.Run(ObserveRequestedResizing);
+        await Assert.That(result.WidthOnly.Width).IsEqualTo((int)Math.Round(RequestedWidth * result.Scale));
+        await Assert.That(result.WidthOnly.Height).IsEqualTo(result.Before.Height);
+        await Assert.That(result.Constrained.Width).IsEqualTo((int)Math.Floor(RequestedMaximum * result.Scale));
+        await Assert.That(result.Constrained.Height).IsEqualTo((int)Math.Ceiling(RequestedMinimum * result.Scale));
+        await Assert.That(result.Constrained.Left).IsEqualTo(result.Before.Left);
+        await Assert.That(result.Constrained.Top).IsEqualTo(result.Before.Top);
+        await Assert.That(result.ActiveUnchanged).IsTrue();
+        await Assert.That(result.PreviousUnchanged).IsTrue();
+    }
+
     /// <summary>Changing limits leaves minimized and maximized windows in their current state and rectangle.</summary>
     /// <param name="showCommand">The Win32 minimize or maximize command.</param>
     /// <returns>A task that completes when the assertions finish.</returns>
@@ -137,6 +167,32 @@ public class WindowsSizeConstraintsTests
         await Assert.That(result.StateBefore).IsNotEqualTo(0);
         await Assert.That(result.StateAfter).IsNotEqualTo(0);
         await Assert.That(result.After).IsEqualTo(result.Before);
+    }
+
+    /// <summary>Measures independent and constrained outer-size requests.</summary>
+    /// <returns>The resulting geometry and window relationships.</returns>
+    private static RequestedResizeObservation ObserveRequestedResizing()
+    {
+        using var backend = new WindowsNativeWindowBackend();
+        var identity = backend.CreateHidden("Requested size"u8, InitialWidth, InitialHeight);
+        var handle = backend.GetWindowHandle(identity);
+        const int left = 120;
+        const int top = 140;
+        const int initialSize = 450;
+        _ = UnsafeNativeMethods.SetWindowPos(handle, 0, left, top, initialSize, initialSize, Win32.SwpNoZOrder | Win32.SwpNoActivate);
+        backend.SetSizeConstraints(identity, RequestedMinimum, RequestedMinimum, RequestedMaximum, RequestedMaximum);
+        var before = GetRect(handle);
+        var scale = UnsafeNativeMethods.GetDpiForWindow(handle) / Win32.DefaultDpi;
+        var activeBefore = UnsafeNativeMethods.GetActiveWindow();
+        const uint previousWindow = 3;
+        var previousBefore = UnsafeNativeMethods.GetWindow(handle, previousWindow);
+        backend.SetRequestedSize(identity, RequestedWidth, double.NaN);
+        var widthOnly = GetRect(handle);
+        const int oversizedWidth = 1000;
+        const int undersizedHeight = 100;
+        backend.SetRequestedSize(identity, oversizedWidth, undersizedHeight);
+        backend.SetRequestedSize(ulong.MaxValue, undersizedHeight, undersizedHeight);
+        return new(before, widthOnly, GetRect(handle), scale, activeBefore == UnsafeNativeMethods.GetActiveWindow(), previousBefore == UnsafeNativeMethods.GetWindow(handle, previousWindow));
     }
 
     /// <summary>Measures the window as its constraints grow and shrink.</summary>
@@ -262,6 +318,15 @@ public class WindowsSizeConstraintsTests
         double Scale,
         bool ActiveUnchanged,
         bool PreviousUnchanged);
+
+    /// <summary>Geometry and window relationships after requested size changes.</summary>
+    /// <param name="Before">The initial rectangle.</param>
+    /// <param name="WidthOnly">The rectangle after updating only the width.</param>
+    /// <param name="Constrained">The rectangle after requesting dimensions outside the limits.</param>
+    /// <param name="Scale">The window DPI scale.</param>
+    /// <param name="ActiveUnchanged">Whether the active window remained unchanged.</param>
+    /// <param name="PreviousUnchanged">Whether the previous window remained unchanged.</param>
+    private sealed record RequestedResizeObservation(NativeRect Before, NativeRect WidthOnly, NativeRect Constrained, double Scale, bool ActiveUnchanged, bool PreviousUnchanged);
 
     /// <summary>Geometry and state of a minimized or maximized window.</summary>
     /// <param name="Before">The initial rectangle.</param>

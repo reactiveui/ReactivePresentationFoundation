@@ -237,7 +237,7 @@ internal static class DashboardApplicationProbe
             if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "fleet-scroll")
             {
                 var fleetValues = new List<string>();
-                RunFleetScroll(window, fleetValues);
+                await RunFleetScrollAsync(window, fleetValues);
                 window.Close();
                 System.IO.File.WriteAllLines(path, fleetValues);
                 return;
@@ -445,14 +445,20 @@ internal static class DashboardApplicationProbe
         values.Add($"collection-view-close={!window.LiveViews.Contains(collectionWindow)}");
     }
 
-    private static void RunFleetScroll(MainWindow window, List<string> values)
+    private static async Task RunFleetScrollAsync(MainWindow window, List<string> values)
     {
         var fleet = window.LiveViews.OfType<FleetWindow>().Single();
         fleet.Height = 400;
+        var deadline = System.Diagnostics.Stopwatch.StartNew();
+        while (fleet.ActualHeight > 600 && deadline.Elapsed < TimeSpan.FromSeconds(5))
+        {
+            await Task.Delay(50);
+        }
+
         fleet.UpdateLayout();
         var scroll = (System.Windows.Controls.ScrollViewer)fleet.FindName("FleetScroll");
         values.Add($"fleet-scroll-open={ReferenceEquals(fleet.Owner, window)}");
-        values.Add($"fleet-scroll-minimum={fleet.MinHeight >= 600 && fleet.ActualHeight >= fleet.MinHeight}");
+        values.Add($"fleet-scroll-minimum={fleet.MinHeight >= 600 && fleet.ActualHeight > 500 && fleet.ActualHeight <= fleet.MinHeight}");
         scroll.ScrollToEnd();
         fleet.UpdateLayout();
         Mark($"fleet scroll: extent={scroll.ExtentHeight}, viewport={scroll.ViewportHeight}, offset={scroll.VerticalOffset}");

@@ -9,7 +9,7 @@ namespace RPF.Platform.Windows;
 
 /// <summary>Provides the host's window services over Win32.</summary>
 internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IHiddenNativeWindowBackend, IWin32OwnedHiddenWindowBackend,
-    IWin32WindowHandleProvider, IWin32WindowOwnerBackend, INativeWindowSizeConstraintsBackend, IDisposable
+    IWin32WindowHandleProvider, IWin32WindowOwnerBackend, INativeWindowSizeConstraintsBackend, INativeWindowResizeBackend, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -74,6 +74,17 @@ internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IHidden
         }
 
         window.SetSizeConstraints(minWidth, minHeight, maxWidth, maxHeight);
+    }
+
+    /// <inheritdoc />
+    public void SetRequestedSize(ulong handle, double width, double height)
+    {
+        if (!_windows.TryGetValue(handle, out var window) || !window.IsOpen)
+        {
+            return;
+        }
+
+        window.SetRequestedSize(width, height);
     }
 
     /// <inheritdoc />

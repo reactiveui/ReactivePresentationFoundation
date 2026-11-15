@@ -101,6 +101,29 @@ internal static unsafe partial class UnsafeNativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial int IsZoomed(nint window);
 
+    /// <summary>Determines whether the window has the visible style.</summary>
+    /// <param name="window">The native window.</param>
+    /// <returns>Nonzero when the window is visible.</returns>
+    [LibraryImport("user32.dll", EntryPoint = "IsWindowVisible")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int IsWindowVisible(nint window);
+
+    /// <summary>Reads the native window's placement.</summary>
+    /// <param name="window">The native window.</param>
+    /// <param name="placement">The placement with its length initialized.</param>
+    /// <returns>Nonzero on success.</returns>
+    [LibraryImport("user32.dll", EntryPoint = "GetWindowPlacement", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int GetWindowPlacement(nint window, NativeWindowPlacement* placement);
+
+    /// <summary>Updates the native window's placement.</summary>
+    /// <param name="window">The native window.</param>
+    /// <param name="placement">The placement with its length initialized.</param>
+    /// <returns>Nonzero on success.</returns>
+    [LibraryImport("user32.dll", EntryPoint = "SetWindowPlacement", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int SetWindowPlacement(nint window, NativeWindowPlacement* placement);
+
     /// <summary>Gets the active window on the calling thread.</summary>
     /// <returns>The active window, or zero.</returns>
     [LibraryImport("user32.dll", EntryPoint = "GetActiveWindow")]

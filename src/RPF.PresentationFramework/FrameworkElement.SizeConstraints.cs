@@ -272,14 +272,18 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
     /// <returns>Whether a dimension differs from its default.</returns>
     private bool HasSizeConstraints()
     {
+        if (this is Window { ClientLayoutSize: not null })
+        {
+            return true;
+        }
+
         if (_sizeConstraintsInitialized && _sizeConstraintChangeDepth == 0)
         {
             return _hasSizeConstraints;
         }
 
         var generation = _sizeConstraintGeneration;
-        var hasSizeConstraints = MinWidth != 0 || MinHeight != 0 || !double.IsPositiveInfinity(MaxWidth) || !double.IsPositiveInfinity(MaxHeight) ||
-            !double.IsNaN(Width) || !double.IsNaN(Height);
+        var hasSizeConstraints = ReadSizeConstraints();
         if (_sizeConstraintChangeDepth == 0 && generation == _sizeConstraintGeneration)
         {
             _hasSizeConstraints = hasSizeConstraints;
@@ -289,6 +293,12 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
         return hasSizeConstraints;
     }
 
+    /// <summary>Reads whether any size property changes the default layout bounds.</summary>
+    /// <returns>Whether explicit constraints are present.</returns>
+    private bool ReadSizeConstraints() => MinWidth != 0 || MinHeight != 0 ||
+        !double.IsPositiveInfinity(MaxWidth) || !double.IsPositiveInfinity(MaxHeight) ||
+        !double.IsNaN(Width) || !double.IsNaN(Height);
+
     /// <summary>Reads the cached effective bounds or resolves live dimensions during publication.</summary>
     /// <param name="minimumWidth">The effective minimum width.</param>
     /// <param name="maximumWidth">The effective maximum width.</param>
@@ -296,6 +306,15 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
     /// <param name="maximumHeight">The effective maximum height.</param>
     private void GetEffectiveDimensionBounds(out double minimumWidth, out double maximumWidth, out double minimumHeight, out double maximumHeight)
     {
+        if (this is Window { ClientLayoutSize: { } clientSize })
+        {
+            minimumWidth = clientSize.Width;
+            maximumWidth = clientSize.Width;
+            minimumHeight = clientSize.Height;
+            maximumHeight = clientSize.Height;
+            return;
+        }
+
         if (_dimensionBoundsInitialized && _sizeConstraintChangeDepth == 0)
         {
             minimumWidth = _effectiveMinimumWidth;

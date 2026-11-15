@@ -294,6 +294,48 @@ internal sealed unsafe class WindowsWindow : IDisposable
         ConstrainCurrentSize();
     }
 
+    /// <summary>Sets the requested logical outer size without moving or activating the window.</summary>
+    /// <param name="width">The width in device-independent units, or NaN to preserve it.</param>
+    /// <param name="height">The height in device-independent units, or NaN to preserve it.</param>
+    internal void SetRequestedSize(double width, double height)
+    {
+        if (Handle == 0 || (double.IsNaN(width) && double.IsNaN(height)))
+        {
+            return;
+        }
+
+        var nonNormal = IsNonNormal();
+        NativeWindowPlacement placement = new() { Length = (uint)sizeof(NativeWindowPlacement) };
+        NativeRect rect = default;
+        if (nonNormal)
+        {
+            if (UnsafeNativeMethods.GetWindowPlacement(Handle, &placement) == 0)
+            {
+                return;
+            }
+
+            rect = placement.NormalPosition;
+        }
+        else if (UnsafeNativeMethods.GetWindowRect(Handle, &rect) == 0)
+        {
+            return;
+        }
+
+        var (physicalWidth, physicalHeight) = ConstrainRequestedSize(width, height, rect);
+        if (physicalWidth == rect.Width && physicalHeight == rect.Height)
+        {
+            return;
+        }
+
+        if (nonNormal)
+        {
+            SetRestoreSize(placement, rect, physicalWidth, physicalHeight);
+            return;
+        }
+
+        _ = UnsafeNativeMethods.SetWindowPos(Handle, 0, 0, 0, physicalWidth, physicalHeight, Win32.SwpNoMove | Win32.SwpNoZOrder | Win32.SwpNoActivate);
+    }
+
     /// <summary>Reads the client size.</summary>
     /// <param name="width">Receives the width in pixels.</param>
     /// <param name="height">Receives the height in pixels.</param>
@@ -485,6 +527,47 @@ internal sealed unsafe class WindowsWindow : IDisposable
     {
         RPF.Presentation.PresentationRuntime.NotifySystemSettingsChanged();
         return Default(window, message, wordParameter, longParameter);
+    }
+
+    /// <summary>Checks whether the current size is managed by a minimized or maximized state.</summary>
+    /// <returns>Whether to update the restore rectangle.</returns>
+    private bool IsNonNormal() => UnsafeNativeMethods.IsIconic(Handle) != 0 || UnsafeNativeMethods.IsZoomed(Handle) != 0;
+
+    /// <summary>Converts and constrains requested dimensions in physical pixels.</summary>
+    /// <param name="width">The requested logical width or NaN.</param>
+    /// <param name="height">The requested logical height or NaN.</param>
+    /// <param name="rect">The current outer bounds.</param>
+    /// <returns>The constrained physical dimensions.</returns>
+    private (int Width, int Height) ConstrainRequestedSize(double width, double height, NativeRect rect)
+    {
+        var scale = Scale;
+        var minWidth = 0;
+        var minHeight = 0;
+        var maxWidth = int.MaxValue;
+        var maxHeight = int.MaxValue;
+        ApplyTrackSize(ref minWidth, ref maxWidth, _minWidth, _maxWidth, scale);
+        ApplyTrackSize(ref minHeight, ref maxHeight, _minHeight, _maxHeight, scale);
+        var physicalWidth = double.IsNaN(width) ? rect.Width : (int)Math.Clamp(Math.Round(width * scale), 0, int.MaxValue);
+        var physicalHeight = double.IsNaN(height) ? rect.Height : (int)Math.Clamp(Math.Round(height * scale), 0, int.MaxValue);
+        return (Math.Clamp(physicalWidth, minWidth, maxWidth), Math.Clamp(physicalHeight, minHeight, maxHeight));
+    }
+
+    /// <summary>Updates the normal restore rectangle without displaying a hidden window.</summary>
+    /// <param name="placement">The current placement.</param>
+    /// <param name="rect">The normal rectangle.</param>
+    /// <param name="width">The requested physical width.</param>
+    /// <param name="height">The requested physical height.</param>
+    private void SetRestoreSize(NativeWindowPlacement placement, NativeRect rect, int width, int height)
+    {
+        rect.Right = (int)Math.Clamp((long)rect.Left + width, int.MinValue, int.MaxValue);
+        rect.Bottom = (int)Math.Clamp((long)rect.Top + height, int.MinValue, int.MaxValue);
+        placement.NormalPosition = rect;
+        if (UnsafeNativeMethods.IsWindowVisible(Handle) == 0)
+        {
+            placement.ShowCommand = 0;
+        }
+
+        _ = UnsafeNativeMethods.SetWindowPlacement(Handle, &placement);
     }
 
     /// <summary>Maps a failure from the window procedure to the next pump.</summary>

@@ -59,8 +59,25 @@ public sealed class NativeWindowSizeConstraintsHostTests
         await Assert.That(backend.Polls).IsEqualTo(previousPolls);
     }
 
+    /// <summary>A prepared hidden native window accepts resize requests before it is shown.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PreparedWindowAcceptsResizeBeforeShow()
+    {
+        const double requestedWidth = 420;
+        var window = new Window();
+        var backend = new ConstraintBackend();
+        using var host = new PlatformWpfWindow(window, backend);
+        host.PrepareHidden();
+        ((IWindowResizeHost)host).RequestSize(requestedWidth, double.NaN);
+
+        await Assert.That(backend.RequestedWidth).IsEqualTo(requestedWidth);
+        await Assert.That(double.IsNaN(backend.RequestedHeight)).IsTrue();
+        await Assert.That(backend.Polls).IsEqualTo(0);
+    }
+
     /// <summary>Records constraints and ordering without opening a native window.</summary>
-    private sealed class ConstraintBackend : InertWindowBackend, INativeWindowBackend, IHiddenNativeWindowBackend, INativeWindowSizeConstraintsBackend
+    private sealed class ConstraintBackend : InertWindowBackend, INativeWindowBackend, IHiddenNativeWindowBackend, INativeWindowSizeConstraintsBackend, INativeWindowResizeBackend
     {
         /// <summary>The fake identity.</summary>
         private const ulong Identity = 42;
@@ -82,6 +99,12 @@ public sealed class NativeWindowSizeConstraintsHostTests
 
         /// <summary>Gets the number of native polls.</summary>
         internal int Polls { get; private set; }
+
+        /// <summary>Gets the requested width.</summary>
+        internal double RequestedWidth { get; private set; }
+
+        /// <summary>Gets the requested height.</summary>
+        internal double RequestedHeight { get; private set; }
 
         /// <inheritdoc />
         public ulong CreateHidden(ReadOnlySpan<byte> title, uint width, uint height)
@@ -108,6 +131,13 @@ public sealed class NativeWindowSizeConstraintsHostTests
         {
             Changes.Add((minWidth, minHeight, maxWidth, maxHeight));
             OnConstraints?.Invoke();
+        }
+
+        /// <inheritdoc />
+        public void SetRequestedSize(ulong handle, double width, double height)
+        {
+            RequestedWidth = width;
+            RequestedHeight = height;
         }
 
         /// <inheritdoc />

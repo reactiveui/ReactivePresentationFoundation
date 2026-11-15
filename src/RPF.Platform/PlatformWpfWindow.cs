@@ -3,12 +3,13 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.ExceptionServices;
+using RPF.Presentation;
 
 namespace RPF.Platform;
 
 /// <summary>Provides rust wpf window behavior.</summary>
 public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin32WindowOwnerHost, IWaylandDialogParentHost,
-    IActiveWindowHost, IDialogOwnerFocusHost, IDialogModalHost, IDialogInputModalHost
+    IActiveWindowHost, IDialogOwnerFocusHost, IDialogModalHost, IDialogInputModalHost, IWindowResizeHost
 {
     /// <summary>The native pointer button press event kind.</summary>
     private const int PointerButtonPressed = 4;
@@ -172,6 +173,26 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
 
     /// <summary>Gets the is open.</summary>
     public bool IsOpen { get; private set; }
+
+    /// <inheritdoc />
+    void IWindowResizeHost.RequestSize(double width, double height)
+    {
+        VerifyAccess();
+        if (!IsOpen || _handle == 0 || _backend is not INativeWindowResizeBackend backend ||
+            PopupPresentationRuntime.TryGetPopupBounds(_window, out _))
+        {
+            return;
+        }
+
+        SynchronizeSizeConstraints();
+        if (!IsOpen || _handle == 0)
+        {
+            return;
+        }
+
+        backend.SetRequestedSize(_handle, width, height);
+        _presentationInvalidation.Invalidate();
+    }
 
     /// <inheritdoc />
     bool IActiveWindowHost.IsActive
@@ -528,7 +549,11 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
     {
         ArgumentNullException.ThrowIfNull(window);
         if (Math.Abs(window.Width - size.Width) <= ClientGeometryTolerance &&
-            Math.Abs(window.Height - size.Height) <= ClientGeometryTolerance)
+            Math.Abs(window.Height - size.Height) <= ClientGeometryTolerance &&
+            (window.Visibility != Visibility.Visible ||
+                (window.IsMeasureValid && window.IsArrangeValid &&
+                 Math.Abs(window.RenderSize.Width - size.Width) <= ClientGeometryTolerance &&
+                 Math.Abs(window.RenderSize.Height - size.Height) <= ClientGeometryTolerance)))
         {
             return false;
         }

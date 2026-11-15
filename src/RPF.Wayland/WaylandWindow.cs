@@ -94,6 +94,27 @@ internal sealed unsafe class WaylandWindow : IDisposable
     /// <summary>Whether the current size is controlled by the compositor.</summary>
     private bool _compositorSized;
 
+    /// <summary>Whether a top-level configure is awaiting its surface configure.</summary>
+    private bool _hasProposedConfigure;
+
+    /// <summary>The latest application width request generation.</summary>
+    private ulong _widthRequestGeneration;
+
+    /// <summary>The latest application height request generation.</summary>
+    private ulong _heightRequestGeneration;
+
+    /// <summary>The width request generation when the compositor proposed a size.</summary>
+    private ulong _proposedWidthGeneration;
+
+    /// <summary>The height request generation when the compositor proposed a size.</summary>
+    private ulong _proposedHeightGeneration;
+
+    /// <summary>The width requested while the compositor controls the window.</summary>
+    private int? _restoreWidth;
+
+    /// <summary>The height requested while the compositor controls the window.</summary>
+    private int? _restoreHeight;
+
     /// <summary>Whether the latest configure reported activation.</summary>
     private bool _proposedActive;
 
@@ -282,6 +303,46 @@ internal sealed unsafe class WaylandWindow : IDisposable
         }
 
         _client.Connection.Flush();
+    }
+
+    /// <summary>Requests a top-level size in logical units, retaining unspecified dimensions.</summary>
+    /// <param name="width">Requested width, or NaN to retain it.</param>
+    /// <param name="height">Requested height, or NaN to retain it.</param>
+    internal void SetRequestedSize(double width, double height)
+    {
+        if (!IsOpen || _toplevel is null)
+        {
+            return;
+        }
+
+        var compositorControlled = _compositorSized || (_hasProposedConfigure && _proposedCompositorSized);
+        if (!double.IsNaN(width))
+        {
+            var requested = _sizeConstraints.ConstrainWidth(ToLogicalSize(width));
+            _widthRequestGeneration++;
+            if (compositorControlled)
+            {
+                _restoreWidth = requested;
+            }
+            else
+            {
+                Width = requested;
+            }
+        }
+
+        if (!double.IsNaN(height))
+        {
+            var requested = _sizeConstraints.ConstrainHeight(ToLogicalSize(height));
+            _heightRequestGeneration++;
+            if (compositorControlled)
+            {
+                _restoreHeight = requested;
+            }
+            else
+            {
+                Height = requested;
+            }
+        }
     }
 
     /// <summary>Starts exporting this live top-level surface without waiting for the compositor.</summary>
@@ -557,6 +618,11 @@ internal sealed unsafe class WaylandWindow : IDisposable
         Repeat = repeat,
     };
 
+    /// <summary>Rounds a requested dimension to a positive protocol-sized logical integer.</summary>
+    /// <param name="value">The requested dimension.</param>
+    /// <returns>The representable dimension.</returns>
+    private static int ToLogicalSize(double value) => (int)Math.Clamp(Math.Round(value), 1, int.MaxValue);
+
     /// <summary>Builds a pointer packet at the current position.</summary>
     /// <param name="kind">The pointer kind.</param>
     /// <param name="button">The button identity.</param>
@@ -636,6 +702,32 @@ internal sealed unsafe class WaylandWindow : IDisposable
         _proposedHeight = height;
         _proposedActive = active;
         _proposedCompositorSized = compositorSized;
+        _proposedWidthGeneration = _widthRequestGeneration;
+        _proposedHeightGeneration = _heightRequestGeneration;
+        _hasProposedConfigure = true;
+    }
+
+    /// <summary>Combines a compositor proposal with newer application requests for one axis.</summary>
+    /// <param name="current">The current size.</param>
+    /// <param name="proposed">The proposed size or zero.</param>
+    /// <param name="stale">Whether a newer application request supersedes the proposal.</param>
+    /// <param name="restore">The request retained during compositor control.</param>
+    /// <param name="constrain">Applies the current limits.</param>
+    /// <returns>The size to use after the configure.</returns>
+    private int ResolveConfiguredSize(int current, int proposed, bool stale, ref int? restore, Func<int, int> constrain)
+    {
+        if (_toplevel is null || _proposedCompositorSized)
+        {
+            return proposed > 0 ? proposed : current;
+        }
+
+        if (restore is { } requested)
+        {
+            restore = null;
+            return constrain(requested);
+        }
+
+        return !stale && proposed > 0 ? constrain(proposed) : current;
     }
 
     /// <summary>Acknowledges a configure batch and applies the proposed size and activation.</summary>
@@ -643,15 +735,8 @@ internal sealed unsafe class WaylandWindow : IDisposable
     private void OnSurfaceConfigured(uint serial)
     {
         _xdgSurface.AckConfigure(serial);
-        if (_proposedWidth > 0)
-        {
-            Width = _toplevel is null || _proposedCompositorSized ? _proposedWidth : _sizeConstraints.ConstrainWidth(_proposedWidth);
-        }
-
-        if (_proposedHeight > 0)
-        {
-            Height = _toplevel is null || _proposedCompositorSized ? _proposedHeight : _sizeConstraints.ConstrainHeight(_proposedHeight);
-        }
+        Width = ResolveConfiguredSize(Width, _proposedWidth, _proposedWidthGeneration != _widthRequestGeneration, ref _restoreWidth, _sizeConstraints.ConstrainWidth);
+        Height = ResolveConfiguredSize(Height, _proposedHeight, _proposedHeightGeneration != _heightRequestGeneration, ref _restoreHeight, _sizeConstraints.ConstrainHeight);
 
         if (IsActive && !_proposedActive)
         {
@@ -665,6 +750,7 @@ internal sealed unsafe class WaylandWindow : IDisposable
 
         IsActive = _proposedActive;
         _compositorSized = _proposedCompositorSized;
+        _hasProposedConfigure = false;
         _configured = true;
     }
 
