@@ -1,80 +1,161 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/System.Windows.Controls.Ribbon/Microsoft/Windows/Automation/Peers/RibbonMenuItemDataAutomationPeer.cs.
 using System.Windows.Automation.Provider;
+using System.Windows.Controls.Ribbon;
 
 namespace System.Windows.Automation.Peers;
 
 #nullable disable annotations
 
-/// <summary>Represents the ribbon menu item data automation peer.</summary>
+/// <summary>An automation peer for the data item of a <see cref="RibbonMenuItem"/>.</summary>
 public class RibbonMenuItemDataAutomationPeer : ItemAutomationPeer, IExpandCollapseProvider, IInvokeProvider, IToggleProvider, ITransformProvider
 {
     /// <summary>Initializes a new instance of the <see cref="RibbonMenuItemDataAutomationPeer"/> class.</summary>
-    /// <param name="item">The item.</param>
-    /// <param name="itemsControlPeer">The items control peer.</param>
+    /// <param name="item">The data item.</param>
+    /// <param name="itemsControlPeer">The peer of the control that holds the item.</param>
     public RibbonMenuItemDataAutomationPeer(object item, ItemsControlAutomationPeer itemsControlPeer)
         : base(item, itemsControlPeer)
     {
     }
 
-    /// <summary>Gets the automation control type core.</summary>
-    /// <returns>The automation control type.</returns>
-    protected override AutomationControlType GetAutomationControlTypeCore() =>
-        throw new NotSupportedException("RibbonMenuItemDataAutomationPeer.GetAutomationControlTypeCore is not implemented by RPF yet.");
-
-    /// <summary>Gets the class name core.</summary>
-    /// <returns>The string.</returns>
-    protected override string GetClassNameCore() => "RibbonMenuItem";
+    /// <inheritdoc/>
+    ExpandCollapseState IExpandCollapseProvider.ExpandCollapseState => GetExpandCollapseState();
 
     /// <inheritdoc/>
-    ExpandCollapseState IExpandCollapseProvider.ExpandCollapseState
+    ToggleState IToggleProvider.ToggleState => GetMenuItem().IsChecked ? ToggleState.On : ToggleState.Off;
+
+    /// <inheritdoc/>
+    bool ITransformProvider.CanMove => false;
+
+    /// <inheritdoc/>
+    bool ITransformProvider.CanResize => GetWrapper() is RibbonMenuItem owner && IsEnabled() && (owner.CanUserResizeVertically || owner.CanUserResizeHorizontally);
+
+    /// <inheritdoc/>
+    bool ITransformProvider.CanRotate => false;
+
+    /// <inheritdoc/>
+    public override object GetPattern(PatternInterface patternInterface) => GetWrapper() switch
     {
-        get => throw new NotSupportedException("RibbonMenuItemDataAutomationPeer.ExpandCollapseState is not implemented by RPF yet.");
+        null => null,
+        RibbonMenuItem menuItemOwner => GetMenuItemPattern(menuItemOwner, patternInterface),
+        _ => GetWrapperPeer()?.GetPattern(patternInterface),
+    };
+
+    /// <inheritdoc/>
+    void IExpandCollapseProvider.Expand() => SetSubmenuOpen(true);
+
+    /// <inheritdoc/>
+    void IExpandCollapseProvider.Collapse() => SetSubmenuOpen(false);
+
+    /// <inheritdoc/>
+    void IInvokeProvider.Invoke()
+    {
+        VerifyEnabled();
+        GetMenuItem().ClickItemInternal();
     }
 
     /// <inheritdoc/>
-    void IExpandCollapseProvider.Collapse() => throw new NotSupportedException("RibbonMenuItemDataAutomationPeer.Collapse is not implemented by RPF yet.");
-
-    /// <inheritdoc/>
-    void IExpandCollapseProvider.Expand() => throw new NotSupportedException("RibbonMenuItemDataAutomationPeer.Expand is not implemented by RPF yet.");
-
-    /// <inheritdoc/>
-    void IInvokeProvider.Invoke() => throw new NotSupportedException("RibbonMenuItemDataAutomationPeer.Invoke is not implemented by RPF yet.");
-
-    /// <inheritdoc/>
-    ToggleState IToggleProvider.ToggleState
+    void IToggleProvider.Toggle()
     {
-        get => throw new NotSupportedException("RibbonMenuItemDataAutomationPeer.ToggleState is not implemented by RPF yet.");
+        VerifyEnabled();
+        var menuItemOwner = GetMenuItem();
+        if (!menuItemOwner.IsCheckable)
+        {
+            throw new InvalidOperationException();
+        }
+
+        menuItemOwner.IsChecked = !menuItemOwner.IsChecked;
     }
 
     /// <inheritdoc/>
-    void IToggleProvider.Toggle() => throw new NotSupportedException("RibbonMenuItemDataAutomationPeer.Toggle is not implemented by RPF yet.");
+    void ITransformProvider.Move(double x, double y) => throw new InvalidOperationException();
 
     /// <inheritdoc/>
-    bool ITransformProvider.CanMove
+    void ITransformProvider.Resize(double width, double height)
     {
-        get => throw new NotSupportedException("RibbonMenuItemDataAutomationPeer.CanMove is not implemented by RPF yet.");
+        VerifyEnabled();
+        var menuItemOwner = GetMenuItem();
+        if (((ITransformProvider)this).CanResize && width > 0 && height > 0 && menuItemOwner.ResizePopupInternal(width, height))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException();
     }
 
     /// <inheritdoc/>
-    bool ITransformProvider.CanResize
+    void ITransformProvider.Rotate(double degrees) => throw new InvalidOperationException();
+
+    /// <inheritdoc/>
+    protected override string GetClassNameCore() => GetWrapperPeer()?.GetClassName() ?? "RibbonMenuItem";
+
+    /// <inheritdoc/>
+    protected override AutomationControlType GetAutomationControlTypeCore() => GetWrapperPeer()?.GetAutomationControlType() ?? AutomationControlType.MenuItem;
+
+    /// <summary>Determines whether the submenu of an item is open and the user may resize it.</summary>
+    /// <param name="menuItem">The item.</param>
+    /// <returns>True when the user may resize the open submenu.</returns>
+    private static bool IsResizable(RibbonMenuItem menuItem) => menuItem.IsSubmenuOpen && (menuItem.CanUserResizeHorizontally || menuItem.CanUserResizeVertically);
+
+    /// <summary>Gets the pattern of a menu item that holds the data item.</summary>
+    /// <param name="menuItemOwner">The menu item.</param>
+    /// <param name="patternInterface">The pattern.</param>
+    /// <returns>The provider of the pattern, or null.</returns>
+    private object GetMenuItemPattern(RibbonMenuItem menuItemOwner, PatternInterface patternInterface) => patternInterface switch
     {
-        get => throw new NotSupportedException("RibbonMenuItemDataAutomationPeer.CanResize is not implemented by RPF yet.");
+        PatternInterface.ExpandCollapse => menuItemOwner.HasHeaderRole && menuItemOwner.HasItems ? this : null,
+        PatternInterface.Toggle => menuItemOwner.IsCheckable ? this : null,
+        PatternInterface.Invoke => menuItemOwner.HasLeafRole && !menuItemOwner.HasItems ? this : null,
+        PatternInterface.Transform => IsResizable(menuItemOwner) ? this : null,
+        _ => GetWrapperPeer()?.GetPattern(patternInterface),
+    };
+
+    /// <summary>Gets the state of the item: a leaf, or expanded or collapsed when it has a submenu.</summary>
+    /// <returns>The state.</returns>
+    private ExpandCollapseState GetExpandCollapseState()
+    {
+        var menuItemOwner = GetMenuItem();
+        if (menuItemOwner.HasLeafRole || !menuItemOwner.HasItems)
+        {
+            return ExpandCollapseState.LeafNode;
+        }
+
+        return menuItemOwner.IsSubmenuOpen ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed;
     }
 
-    /// <inheritdoc/>
-    bool ITransformProvider.CanRotate
+    /// <summary>Throws when the item is disabled.</summary>
+    private void VerifyEnabled()
     {
-        get => throw new NotSupportedException("RibbonMenuItemDataAutomationPeer.CanRotate is not implemented by RPF yet.");
+        if (IsEnabled())
+        {
+            return;
+        }
+
+        throw new ElementNotEnabledException();
     }
 
-    /// <inheritdoc/>
-    void ITransformProvider.Move(double x, double y) => throw new NotSupportedException("RibbonMenuItemDataAutomationPeer.Move is not implemented by RPF yet.");
+    /// <summary>Gets the menu item that holds the data item.</summary>
+    /// <returns>The menu item.</returns>
+    private RibbonMenuItem GetMenuItem() => GetWrapper() switch
+    {
+        null => throw new ElementNotAvailableException(),
+        RibbonMenuItem menuItemOwner => menuItemOwner,
+        _ => throw new InvalidOperationException(),
+    };
 
-    /// <inheritdoc/>
-    void ITransformProvider.Resize(double width, double height) => throw new NotSupportedException("RibbonMenuItemDataAutomationPeer.Resize is not implemented by RPF yet.");
+    /// <summary>Opens or closes the submenu of the menu item that holds the data item.</summary>
+    /// <param name="open">Whether to open the submenu.</param>
+    private void SetSubmenuOpen(bool open)
+    {
+        VerifyEnabled();
+        var menuItemOwner = GetMenuItem();
+        if (!menuItemOwner.HasHeaderRole || !menuItemOwner.HasItems)
+        {
+            throw new InvalidOperationException();
+        }
 
-    /// <inheritdoc/>
-    void ITransformProvider.Rotate(double degrees) => throw new NotSupportedException("RibbonMenuItemDataAutomationPeer.Rotate is not implemented by RPF yet.");
+        menuItemOwner.IsSubmenuOpen = open;
+    }
 }

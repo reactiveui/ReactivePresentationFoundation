@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Reflection;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Ribbon;
 using System.Windows.Documents;
@@ -17,6 +19,12 @@ public sealed class RibbonHighContrastTests
 {
     /// <summary>A label.</summary>
     private const string Label = "Recent";
+
+    /// <summary>The name of the grid that holds a menu item or button.</summary>
+    private const string MainGridName = "MainGrid";
+
+    /// <summary>The name of the check mark of a check box or a menu item.</summary>
+    private const string CheckMarkName = "CheckMark";
 
     /// <summary>The name of the border around a control.</summary>
     private const string MainBorderName = "MainBorder";
@@ -173,7 +181,7 @@ public sealed class RibbonHighContrastTests
         var button = Prepare(new RibbonToggleButton { Label = Label, Background = Brushes.Red, BorderBrush = Brushes.Blue });
         var selected = Prepare(new RibbonToggleButton { Label = Label, IsChecked = true, CheckedBackground = Brushes.Green });
         var outer = Find<Border>(button, OuterBorderName);
-        var grid = Find<Grid>(button, "MainGrid");
+        var grid = Find<Grid>(button, MainGridName);
         var checkedOuter = Find<Border>(selected, OuterBorderName);
 
         var contrasted = InHighContrast(() =>
@@ -196,13 +204,13 @@ public sealed class RibbonHighContrastTests
         var box = Prepare(new RibbonCheckBox { Label = Label, IsChecked = true, CheckedBorderBrush = Brushes.Green });
         var part = Find<Border>(box, "PART_CheckBorder");
         var middle = Find<Border>(box, "MiddleBorder");
-        var mark = Find<System.Windows.Shapes.Path>(box, "CheckMark");
+        var mark = Find<System.Windows.Shapes.Path>(box, CheckMarkName);
         var main = Find<Border>(box, MainBorderName);
         var normal = (Edge: part.BorderBrush, mark.Data);
 
         var contrasted = InHighContrast(() =>
             (Edge: part.BorderBrush as LinearGradientBrush, Fill: middle.Background, Mark: mark.Fill, mark.Data, Text: TextElement.GetForeground(main)));
-        var shown = InHighContrast(static () => Find<System.Windows.Shapes.Path>(Prepare(new RibbonCheckBox { IsChecked = true }), "CheckMark").Opacity);
+        var shown = InHighContrast(static () => Find<System.Windows.Shapes.Path>(Prepare(new RibbonCheckBox { IsChecked = true }), CheckMarkName).Opacity);
 
         await Assert.That(contrasted.Edge).IsNotNull();
         await Assert.That(contrasted.Edge!.GradientStops[0].Color).IsEqualTo(SystemColors.ControlDarkColor);
@@ -275,6 +283,81 @@ public sealed class RibbonHighContrastTests
         await Assert.That(contrasted).IsEqualTo(HighContrastButtonWidth);
         await Assert.That(double.IsNaN(close.Width)).IsTrue();
     }
+
+    /// <summary>Verifies the menu item draws its borders, its check mark and its text in the system colors, and its states in the highlight colors.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task MenuItemUsesTheSystemColors()
+    {
+        var item = Prepare(new RibbonMenuItem { Header = Label, IsChecked = true });
+        var border = Find<Border>(item, nameof(Border));
+        var menuBorder = Find<Border>(item, "MenuBorder");
+        var inner = Find<Border>(item, "SubMenuInnerBorder");
+        var checkMark = Find<System.Windows.Shapes.Path>(item, CheckMarkName);
+        var checkBorder = Find<Border>(item, "CheckMarkBorder");
+        var main = Find<Grid>(item, MainGridName);
+        var canvas = Find<Canvas>(item, "BackgroundCanvas");
+        var normal = (border.CornerRadius.TopLeft, checkMark.Data, canvas.Visibility);
+
+        var contrasted = InHighContrast(() =>
+            (border.CornerRadius.TopLeft, Edge: menuBorder.BorderBrush, Fill: menuBorder.Background, Inner: inner.Background, Mark: checkMark.Fill, checkMark.Data,
+                Box: checkBorder.Background, Text: TextElement.GetForeground(main), canvas.Visibility));
+        var highlighted = InHighContrast(() =>
+        {
+            item.MouseOverBackground = Brushes.Red;
+            SetHighlighted(item, true);
+            return (Fill: border.Background, Edge: border.BorderBrush, Text: TextElement.GetForeground(main));
+        });
+
+        await Assert.That(contrasted.TopLeft).IsEqualTo(0);
+        await Assert.That(contrasted.Edge).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(SystemColors.MenuBrush);
+        await Assert.That(contrasted.Inner).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Mark).IsSameReferenceAs(SystemColors.MenuTextBrush);
+        await Assert.That(contrasted.Data).IsNotSameReferenceAs(normal.Data);
+        await Assert.That(contrasted.Box).IsSameReferenceAs(SystemColors.MenuBrush);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.MenuTextBrush);
+        await Assert.That(contrasted.Visibility).IsEqualTo(Visibility.Collapsed);
+        await Assert.That(normal.Visibility).IsEqualTo(Visibility.Visible);
+        await Assert.That(highlighted.Fill).IsSameReferenceAs(SystemColors.HighlightBrush);
+        await Assert.That(highlighted.Edge).IsSameReferenceAs(SystemColors.HighlightTextBrush);
+        await Assert.That(highlighted.Text).IsSameReferenceAs(SystemColors.HighlightTextBrush);
+    }
+
+    /// <summary>Verifies the menu button draws the border of its popup and its text in the system colors, and a disabled button in the gray text color.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task MenuButtonUsesTheSystemColors()
+    {
+        var button = Prepare(new RibbonMenuButton { Label = Label });
+        var menuBorder = Find<Border>(button, "MenuBorder");
+        var resize = Find<Border>(button, "ResizeControl");
+        var main = Find<Grid>(button, MainGridName);
+        var normal = (menuBorder.CornerRadius.TopLeft, resize.Background);
+
+        var contrasted = InHighContrast(() =>
+            (Edge: menuBorder.BorderBrush, Fill: menuBorder.Background, menuBorder.CornerRadius.TopLeft, Bar: resize.Background, Text: TextElement.GetForeground(main)));
+        var disabled = InHighContrast(() =>
+        {
+            button.IsEnabled = false;
+            return TextElement.GetForeground(main);
+        });
+
+        await Assert.That(contrasted.Edge).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(SystemColors.MenuBrush);
+        await Assert.That(contrasted.TopLeft).IsEqualTo(0);
+        await Assert.That(contrasted.Bar).IsSameReferenceAs(SystemColors.MenuBrush);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.ControlTextBrush);
+        await Assert.That(disabled).IsSameReferenceAs(SystemColors.GrayTextBrush);
+        await Assert.That(normal.TopLeft).IsEqualTo(GroupCorner);
+        await Assert.That(normal.Background).IsNotSameReferenceAs(SystemColors.MenuBrush);
+    }
+
+    /// <summary>Makes a menu item highlighted, the way a selection does.</summary>
+    /// <param name="item">The item.</param>
+    /// <param name="value">Whether it is highlighted.</param>
+    private static void SetHighlighted(RibbonMenuItem item, bool value) =>
+        typeof(MenuItem).GetMethod("SetHighlight", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(item, [value]);
 
     /// <summary>Reads values while a source reports high contrast, and returns to the setting of the desktop afterwards.</summary>
     /// <typeparam name="T">The type of the values.</typeparam>
