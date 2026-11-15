@@ -148,6 +148,22 @@ public sealed partial class DashboardApplicationTests
         await RunDashboard("browser-invalid", cancellationToken, application);
     }
 
+    /// <summary>Checks independent browser documents and the WPF script API in the showcase.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task PublishedDashboardExercisesBrowserScripts(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable("RPF_BROWSER_DASHBOARD_APP");
+        if (application is null)
+        {
+            Skip.Test("Set RPF_BROWSER_DASHBOARD_APP to a dashboard with a working browser engine.");
+            return;
+        }
+
+        await RunDashboard("browser-laboratory", cancellationToken, application);
+    }
+
     /// <summary>Checks that fleet rows remain reachable in a short window.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

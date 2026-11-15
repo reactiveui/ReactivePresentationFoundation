@@ -588,14 +588,42 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid")) return false;
+        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
+        else if (phase == "browser-laboratory") await RunBrowserLaboratoryAsync(window, values);
         else await RunInteractionBackgroundAsync(window, values);
         window.Close();
         System.IO.File.WriteAllLines(path, values);
         return true;
+    }
+
+    private static async Task RunBrowserLaboratoryAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Browser laboratory"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var browser = window.LiveViews.OfType<BrowserWindow>().Single();
+        var left = browser.LeftPane;
+        var right = browser.RightPane;
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        while ((!left.Status.Text.Contains("Loaded", StringComparison.Ordinal) || !right.Status.Text.Contains("Loaded", StringComparison.Ordinal)) && timer.Elapsed < TimeSpan.FromSeconds(10))
+        {
+            await Task.Delay(50);
+        }
+
+        left.IncrementCounter();
+        var leftIncremented = left.Status.Text.EndsWith("= 1", StringComparison.Ordinal);
+        right.IncrementCounter();
+        var independent = right.Status.Text.EndsWith("= 1", StringComparison.Ordinal) && left.Status.Text.EndsWith("= 1", StringComparison.Ordinal);
+        left.IncrementCounter();
+        var repeat = left.Status.Text.EndsWith("= 2", StringComparison.Ordinal) && right.Status.Text.EndsWith("= 1", StringComparison.Ordinal);
+        values.Add($"browser-laboratory-open={ReferenceEquals(browser.Owner, window)}");
+        values.Add($"browser-laboratory-contrast={HasReadableText(browser, "Independent views · local DOM counters · retained tabs · WebGL water and sound presets")}");
+        values.Add($"browser-laboratory-scenario={leftIncremented && independent && repeat}");
+        values.Add($"browser-laboratory-detail=left:{left.Status.Text} right:{right.Status.Text}");
+        browser.Close();
+        values.Add($"browser-laboratory-close={!window.LiveViews.Contains(browser)}");
     }
 
     private static void RunBrowserInvalidAddress(MainWindow window, List<string> values)
