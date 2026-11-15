@@ -1,8 +1,10 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/UIAutomation/UIAutomationClient/System/Windows/Automation/AutomationElement.cs.
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Automation.Provider;
+using MS.Internal.Automation;
 
 namespace System.Windows.Automation;
 
@@ -11,419 +13,631 @@ namespace System.Windows.Automation;
 /// <summary>Represents the automation element.</summary>
 [SuppressMessage("Design", "CA1024", Justification = "WPF declares these members as methods.")]
 [SuppressMessage("Design", "CA1046", Justification = "WPF declares equality operators on this reference type.")]
-public sealed class AutomationElement
+public sealed partial class AutomationElement
 {
     /// <summary>The accelerator key property value.</summary>
-    public static readonly AutomationProperty AcceleratorKeyProperty;
+    public static readonly AutomationProperty AcceleratorKeyProperty = AutomationElementIdentifiers.AcceleratorKeyProperty;
 
     /// <summary>The access key property value.</summary>
-    public static readonly AutomationProperty AccessKeyProperty;
+    public static readonly AutomationProperty AccessKeyProperty = AutomationElementIdentifiers.AccessKeyProperty;
 
     /// <summary>The active text position changed event value.</summary>
-    public static readonly AutomationEvent ActiveTextPositionChangedEvent;
+    public static readonly AutomationEvent ActiveTextPositionChangedEvent = AutomationElementIdentifiers.ActiveTextPositionChangedEvent;
 
     /// <summary>The async content loaded event value.</summary>
-    public static readonly AutomationEvent AsyncContentLoadedEvent;
+    public static readonly AutomationEvent AsyncContentLoadedEvent = AutomationElementIdentifiers.AsyncContentLoadedEvent;
 
     /// <summary>The automation focus changed event value.</summary>
-    public static readonly AutomationEvent AutomationFocusChangedEvent;
+    public static readonly AutomationEvent AutomationFocusChangedEvent = AutomationElementIdentifiers.AutomationFocusChangedEvent;
 
     /// <summary>The automation id property value.</summary>
-    public static readonly AutomationProperty AutomationIdProperty;
+    public static readonly AutomationProperty AutomationIdProperty = AutomationElementIdentifiers.AutomationIdProperty;
 
     /// <summary>The automation property changed event value.</summary>
-    public static readonly AutomationEvent AutomationPropertyChangedEvent;
+    public static readonly AutomationEvent AutomationPropertyChangedEvent = AutomationElementIdentifiers.AutomationPropertyChangedEvent;
 
     /// <summary>The bounding rectangle property value.</summary>
-    public static readonly AutomationProperty BoundingRectangleProperty;
+    public static readonly AutomationProperty BoundingRectangleProperty = AutomationElementIdentifiers.BoundingRectangleProperty;
 
     /// <summary>The class name property value.</summary>
-    public static readonly AutomationProperty ClassNameProperty;
+    public static readonly AutomationProperty ClassNameProperty = AutomationElementIdentifiers.ClassNameProperty;
 
     /// <summary>The clickable point property value.</summary>
-    public static readonly AutomationProperty ClickablePointProperty;
+    public static readonly AutomationProperty ClickablePointProperty = AutomationElementIdentifiers.ClickablePointProperty;
 
     /// <summary>The control type property value.</summary>
-    public static readonly AutomationProperty ControlTypeProperty;
+    public static readonly AutomationProperty ControlTypeProperty = AutomationElementIdentifiers.ControlTypeProperty;
 
     /// <summary>The culture property value.</summary>
-    public static readonly AutomationProperty CultureProperty;
+    public static readonly AutomationProperty CultureProperty = AutomationElementIdentifiers.CultureProperty;
 
     /// <summary>The framework id property value.</summary>
-    public static readonly AutomationProperty FrameworkIdProperty;
+    public static readonly AutomationProperty FrameworkIdProperty = AutomationElementIdentifiers.FrameworkIdProperty;
 
     /// <summary>The has keyboard focus property value.</summary>
-    public static readonly AutomationProperty HasKeyboardFocusProperty;
+    public static readonly AutomationProperty HasKeyboardFocusProperty = AutomationElementIdentifiers.HasKeyboardFocusProperty;
 
     /// <summary>The heading level property value.</summary>
-    public static readonly AutomationProperty HeadingLevelProperty;
+    public static readonly AutomationProperty HeadingLevelProperty = AutomationElementIdentifiers.HeadingLevelProperty;
 
     /// <summary>The help text property value.</summary>
-    public static readonly AutomationProperty HelpTextProperty;
+    public static readonly AutomationProperty HelpTextProperty = AutomationElementIdentifiers.HelpTextProperty;
 
     /// <summary>The is content element property value.</summary>
-    public static readonly AutomationProperty IsContentElementProperty;
+    public static readonly AutomationProperty IsContentElementProperty = AutomationElementIdentifiers.IsContentElementProperty;
 
     /// <summary>The is control element property value.</summary>
-    public static readonly AutomationProperty IsControlElementProperty;
+    public static readonly AutomationProperty IsControlElementProperty = AutomationElementIdentifiers.IsControlElementProperty;
 
     /// <summary>The is dialog property value.</summary>
-    public static readonly AutomationProperty IsDialogProperty;
+    public static readonly AutomationProperty IsDialogProperty = AutomationElementIdentifiers.IsDialogProperty;
 
     /// <summary>The is dock pattern available property value.</summary>
-    public static readonly AutomationProperty IsDockPatternAvailableProperty;
+    public static readonly AutomationProperty IsDockPatternAvailableProperty = AutomationElementIdentifiers.IsDockPatternAvailableProperty;
 
     /// <summary>The is enabled property value.</summary>
-    public static readonly AutomationProperty IsEnabledProperty;
+    public static readonly AutomationProperty IsEnabledProperty = AutomationElementIdentifiers.IsEnabledProperty;
 
     /// <summary>The is expand collapse pattern available property value.</summary>
-    public static readonly AutomationProperty IsExpandCollapsePatternAvailableProperty;
+    public static readonly AutomationProperty IsExpandCollapsePatternAvailableProperty = AutomationElementIdentifiers.IsExpandCollapsePatternAvailableProperty;
 
     /// <summary>The is grid item pattern available property value.</summary>
-    public static readonly AutomationProperty IsGridItemPatternAvailableProperty;
+    public static readonly AutomationProperty IsGridItemPatternAvailableProperty = AutomationElementIdentifiers.IsGridItemPatternAvailableProperty;
 
     /// <summary>The is grid pattern available property value.</summary>
-    public static readonly AutomationProperty IsGridPatternAvailableProperty;
+    public static readonly AutomationProperty IsGridPatternAvailableProperty = AutomationElementIdentifiers.IsGridPatternAvailableProperty;
 
     /// <summary>The is invoke pattern available property value.</summary>
-    public static readonly AutomationProperty IsInvokePatternAvailableProperty;
+    public static readonly AutomationProperty IsInvokePatternAvailableProperty = AutomationElementIdentifiers.IsInvokePatternAvailableProperty;
 
     /// <summary>The is item container pattern available property value.</summary>
-    public static readonly AutomationProperty IsItemContainerPatternAvailableProperty;
+    public static readonly AutomationProperty IsItemContainerPatternAvailableProperty = AutomationElementIdentifiers.IsItemContainerPatternAvailableProperty;
 
     /// <summary>The is keyboard focusable property value.</summary>
-    public static readonly AutomationProperty IsKeyboardFocusableProperty;
+    public static readonly AutomationProperty IsKeyboardFocusableProperty = AutomationElementIdentifiers.IsKeyboardFocusableProperty;
 
     /// <summary>The is multiple view pattern available property value.</summary>
-    public static readonly AutomationProperty IsMultipleViewPatternAvailableProperty;
+    public static readonly AutomationProperty IsMultipleViewPatternAvailableProperty = AutomationElementIdentifiers.IsMultipleViewPatternAvailableProperty;
 
     /// <summary>The is offscreen property value.</summary>
-    public static readonly AutomationProperty IsOffscreenProperty;
+    public static readonly AutomationProperty IsOffscreenProperty = AutomationElementIdentifiers.IsOffscreenProperty;
 
     /// <summary>The is password property value.</summary>
-    public static readonly AutomationProperty IsPasswordProperty;
+    public static readonly AutomationProperty IsPasswordProperty = AutomationElementIdentifiers.IsPasswordProperty;
 
     /// <summary>The is range value pattern available property value.</summary>
-    public static readonly AutomationProperty IsRangeValuePatternAvailableProperty;
+    public static readonly AutomationProperty IsRangeValuePatternAvailableProperty = AutomationElementIdentifiers.IsRangeValuePatternAvailableProperty;
 
     /// <summary>The is required for form property value.</summary>
-    public static readonly AutomationProperty IsRequiredForFormProperty;
+    public static readonly AutomationProperty IsRequiredForFormProperty = AutomationElementIdentifiers.IsRequiredForFormProperty;
 
     /// <summary>The is scroll item pattern available property value.</summary>
-    public static readonly AutomationProperty IsScrollItemPatternAvailableProperty;
+    public static readonly AutomationProperty IsScrollItemPatternAvailableProperty = AutomationElementIdentifiers.IsScrollItemPatternAvailableProperty;
 
     /// <summary>The is scroll pattern available property value.</summary>
-    public static readonly AutomationProperty IsScrollPatternAvailableProperty;
+    public static readonly AutomationProperty IsScrollPatternAvailableProperty = AutomationElementIdentifiers.IsScrollPatternAvailableProperty;
 
     /// <summary>The is selection item pattern available property value.</summary>
-    public static readonly AutomationProperty IsSelectionItemPatternAvailableProperty;
+    public static readonly AutomationProperty IsSelectionItemPatternAvailableProperty = AutomationElementIdentifiers.IsSelectionItemPatternAvailableProperty;
 
     /// <summary>The is selection pattern available property value.</summary>
-    public static readonly AutomationProperty IsSelectionPatternAvailableProperty;
+    public static readonly AutomationProperty IsSelectionPatternAvailableProperty = AutomationElementIdentifiers.IsSelectionPatternAvailableProperty;
 
     /// <summary>The is synchronized input pattern available property value.</summary>
-    public static readonly AutomationProperty IsSynchronizedInputPatternAvailableProperty;
+    public static readonly AutomationProperty IsSynchronizedInputPatternAvailableProperty = AutomationElementIdentifiers.IsSynchronizedInputPatternAvailableProperty;
 
     /// <summary>The is table item pattern available property value.</summary>
-    public static readonly AutomationProperty IsTableItemPatternAvailableProperty;
+    public static readonly AutomationProperty IsTableItemPatternAvailableProperty = AutomationElementIdentifiers.IsTableItemPatternAvailableProperty;
 
     /// <summary>The is table pattern available property value.</summary>
-    public static readonly AutomationProperty IsTablePatternAvailableProperty;
+    public static readonly AutomationProperty IsTablePatternAvailableProperty = AutomationElementIdentifiers.IsTablePatternAvailableProperty;
 
     /// <summary>The is text pattern available property value.</summary>
-    public static readonly AutomationProperty IsTextPatternAvailableProperty;
+    public static readonly AutomationProperty IsTextPatternAvailableProperty = AutomationElementIdentifiers.IsTextPatternAvailableProperty;
 
     /// <summary>The is toggle pattern available property value.</summary>
-    public static readonly AutomationProperty IsTogglePatternAvailableProperty;
+    public static readonly AutomationProperty IsTogglePatternAvailableProperty = AutomationElementIdentifiers.IsTogglePatternAvailableProperty;
 
     /// <summary>The is transform pattern available property value.</summary>
-    public static readonly AutomationProperty IsTransformPatternAvailableProperty;
+    public static readonly AutomationProperty IsTransformPatternAvailableProperty = AutomationElementIdentifiers.IsTransformPatternAvailableProperty;
 
     /// <summary>The is value pattern available property value.</summary>
-    public static readonly AutomationProperty IsValuePatternAvailableProperty;
+    public static readonly AutomationProperty IsValuePatternAvailableProperty = AutomationElementIdentifiers.IsValuePatternAvailableProperty;
 
     /// <summary>The is virtualized item pattern available property value.</summary>
-    public static readonly AutomationProperty IsVirtualizedItemPatternAvailableProperty;
+    public static readonly AutomationProperty IsVirtualizedItemPatternAvailableProperty = AutomationElementIdentifiers.IsVirtualizedItemPatternAvailableProperty;
 
     /// <summary>The is window pattern available property value.</summary>
-    public static readonly AutomationProperty IsWindowPatternAvailableProperty;
+    public static readonly AutomationProperty IsWindowPatternAvailableProperty = AutomationElementIdentifiers.IsWindowPatternAvailableProperty;
 
     /// <summary>The item status property value.</summary>
-    public static readonly AutomationProperty ItemStatusProperty;
+    public static readonly AutomationProperty ItemStatusProperty = AutomationElementIdentifiers.ItemStatusProperty;
 
     /// <summary>The item type property value.</summary>
-    public static readonly AutomationProperty ItemTypeProperty;
+    public static readonly AutomationProperty ItemTypeProperty = AutomationElementIdentifiers.ItemTypeProperty;
 
     /// <summary>The labeled by property value.</summary>
-    public static readonly AutomationProperty LabeledByProperty;
+    public static readonly AutomationProperty LabeledByProperty = AutomationElementIdentifiers.LabeledByProperty;
 
     /// <summary>The layout invalidated event value.</summary>
-    public static readonly AutomationEvent LayoutInvalidatedEvent;
+    public static readonly AutomationEvent LayoutInvalidatedEvent = AutomationElementIdentifiers.LayoutInvalidatedEvent;
 
     /// <summary>The localized control type property value.</summary>
-    public static readonly AutomationProperty LocalizedControlTypeProperty;
+    public static readonly AutomationProperty LocalizedControlTypeProperty = AutomationElementIdentifiers.LocalizedControlTypeProperty;
 
     /// <summary>The menu closed event value.</summary>
-    public static readonly AutomationEvent MenuClosedEvent;
+    public static readonly AutomationEvent MenuClosedEvent = AutomationElementIdentifiers.MenuClosedEvent;
 
     /// <summary>The menu opened event value.</summary>
-    public static readonly AutomationEvent MenuOpenedEvent;
+    public static readonly AutomationEvent MenuOpenedEvent = AutomationElementIdentifiers.MenuOpenedEvent;
 
     /// <summary>The name property value.</summary>
-    public static readonly AutomationProperty NameProperty;
+    public static readonly AutomationProperty NameProperty = AutomationElementIdentifiers.NameProperty;
 
     /// <summary>The native window handle property value.</summary>
-    public static readonly AutomationProperty NativeWindowHandleProperty;
+    public static readonly AutomationProperty NativeWindowHandleProperty = AutomationElementIdentifiers.NativeWindowHandleProperty;
 
     /// <summary>The notification event value.</summary>
-    public static readonly AutomationEvent NotificationEvent;
+    public static readonly AutomationEvent NotificationEvent = AutomationElementIdentifiers.NotificationEvent;
 
     /// <summary>The not supported value.</summary>
-    public static readonly object NotSupported = new();
+    public static readonly object NotSupported = AutomationElementIdentifiers.NotSupported;
 
     /// <summary>The orientation property value.</summary>
-    public static readonly AutomationProperty OrientationProperty;
+    public static readonly AutomationProperty OrientationProperty = AutomationElementIdentifiers.OrientationProperty;
 
     /// <summary>The position in set property value.</summary>
-    public static readonly AutomationProperty PositionInSetProperty;
+    public static readonly AutomationProperty PositionInSetProperty = AutomationElementIdentifiers.PositionInSetProperty;
 
     /// <summary>The process id property value.</summary>
-    public static readonly AutomationProperty ProcessIdProperty;
+    public static readonly AutomationProperty ProcessIdProperty = AutomationElementIdentifiers.ProcessIdProperty;
 
     /// <summary>The runtime id property value.</summary>
-    public static readonly AutomationProperty RuntimeIdProperty;
+    public static readonly AutomationProperty RuntimeIdProperty = AutomationElementIdentifiers.RuntimeIdProperty;
 
     /// <summary>The size of set property value.</summary>
-    public static readonly AutomationProperty SizeOfSetProperty;
+    public static readonly AutomationProperty SizeOfSetProperty = AutomationElementIdentifiers.SizeOfSetProperty;
 
     /// <summary>The structure changed event value.</summary>
-    public static readonly AutomationEvent StructureChangedEvent;
+    public static readonly AutomationEvent StructureChangedEvent = AutomationElementIdentifiers.StructureChangedEvent;
 
     /// <summary>The tool tip closed event value.</summary>
-    public static readonly AutomationEvent ToolTipClosedEvent;
+    public static readonly AutomationEvent ToolTipClosedEvent = AutomationElementIdentifiers.ToolTipClosedEvent;
 
     /// <summary>The tool tip opened event value.</summary>
-    public static readonly AutomationEvent ToolTipOpenedEvent;
+    public static readonly AutomationEvent ToolTipOpenedEvent = AutomationElementIdentifiers.ToolTipOpenedEvent;
 
-    /// <summary>Gets the focused element.</summary>
-    public static AutomationElement FocusedElement { get; }
+    /// <summary>The provider the element presents; the desktop provider for the root element.</summary>
+    private readonly IRawElementProviderSimple _provider;
 
-    /// <summary>Gets the root element.</summary>
-    public static AutomationElement RootElement { get; }
+    /// <summary>Whether the element holds a reference to the provider; false for an element that a request in the mode None returned.</summary>
+    private readonly bool _live;
 
-    /// <summary>Gets the cached.</summary>
-    public AutomationElementInformation Cached { get; }
+    /// <summary>The information a cache request stored with the element, or null when none did.</summary>
+    private readonly ElementCache _cache;
 
-    /// <summary>Gets the cached children.</summary>
-    public AutomationElementCollection CachedChildren { get; }
+    /// <summary>Initializes a new instance of the <see cref="AutomationElement"/> class.</summary>
+    /// <param name="provider">The provider.</param>
+    /// <param name="live">Whether the element can read from the provider.</param>
+    /// <param name="cache">The cache, or null when none is kept.</param>
+    private AutomationElement(IRawElementProviderSimple provider, bool live, ElementCache cache)
+    {
+        _provider = provider;
+        _live = live;
+        _cache = cache;
+    }
 
-    /// <summary>Gets the cached parent.</summary>
-    public AutomationElement CachedParent { get; }
+    /// <summary>Gets the element that has the keyboard focus, or the root element when none of the windows has it.</summary>
+    public static AutomationElement FocusedElement => FromProvider(DesktopProvider.Instance.GetFocus()) ?? RootElement;
 
-    /// <summary>Gets the current.</summary>
-    public AutomationElementInformation Current { get; }
+    /// <summary>Gets the root element, the desktop, whose children are the top-level windows of this process.</summary>
+    public static AutomationElement RootElement => FromProvider(DesktopProvider.Instance)!;
 
-    /// <summary>Performs the from handle operation.</summary>
-    /// <param name="hwnd">The hwnd.</param>
-    /// <returns>The automation element.</returns>
-    public static AutomationElement FromHandle(IntPtr hwnd) => throw new NotSupportedException("AutomationElement.FromHandle is not implemented by RPF yet.");
+    /// <summary>Gets the information that a cache request stored for the element.</summary>
+    public AutomationElementInformation Cached
+    {
+        get
+        {
+            RequireCache();
+            return new(this, true);
+        }
+    }
 
-    /// <summary>Performs the from local provider operation.</summary>
-    /// <param name="localImpl">The local impl.</param>
-    /// <returns>The automation element.</returns>
-    public static AutomationElement FromLocalProvider(IRawElementProviderSimple localImpl) =>
-        throw new NotSupportedException("AutomationElement.FromLocalProvider is not implemented by RPF yet.");
+    /// <summary>Gets the children that a cache request stored for the element.</summary>
+    public AutomationElementCollection CachedChildren
+    {
+        get
+        {
+            RequireCache();
+            return _cache.Children is { } children ? new(children) : throw new InvalidOperationException("The children of the element are not cached.");
+        }
+    }
 
-    /// <summary>Performs the from point operation.</summary>
-    /// <param name="pt">The pt.</param>
-    /// <returns>The automation element.</returns>
-    public static AutomationElement FromPoint(Point pt) => throw new NotSupportedException("AutomationElement.FromPoint is not implemented by RPF yet.");
+    /// <summary>Gets the parent that a cache request stored for the element.</summary>
+    public AutomationElement CachedParent
+    {
+        get
+        {
+            RequireCache();
+            return _cache.Parent ?? throw new InvalidOperationException("The parent of the element is not cached.");
+        }
+    }
 
-    /// <summary>Performs the op  equality operation.</summary>
-    /// <param name="left">The left.</param>
-    /// <param name="right">The right.</param>
-    /// <returns><see langword="true"/> when the operation succeeds; otherwise, <see langword="false"/>.</returns>
+    /// <summary>Gets the current information of the element, which is read from the provider.</summary>
+    public AutomationElementInformation Current
+    {
+        get
+        {
+            RequireLive();
+            return new(this, false);
+        }
+    }
+
+    /// <summary>Gets the element of a window of this process by its native window handle.</summary>
+    /// <param name="hwnd">The handle.</param>
+    /// <returns>The element.</returns>
+    public static AutomationElement FromHandle(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero)
+        {
+            throw new ArgumentException("The handle must not be zero.", nameof(hwnd));
+        }
+
+        return FromProvider(AutomationInteropProvider.HostProviderFromHandle(hwnd)) ?? throw new ElementNotAvailableException();
+    }
+
+    /// <summary>Gets the element for a provider that lives in this process.</summary>
+    /// <param name="localImpl">The provider.</param>
+    /// <returns>The element.</returns>
+    public static AutomationElement FromLocalProvider(IRawElementProviderSimple localImpl)
+    {
+        ArgumentNullException.ThrowIfNull(localImpl);
+        return FromProvider(localImpl)!;
+    }
+
+    /// <summary>Gets the element at a point of the screen.</summary>
+    /// <param name="pt">The point.</param>
+    /// <returns>The element: the deepest one at the point, or the root element when no window is there.</returns>
+    public static AutomationElement FromPoint(Point pt) => FromProvider(DesktopProvider.Instance.ElementProviderFromPoint(pt.X, pt.Y)) ?? RootElement;
+
+    /// <summary>Determines whether two elements represent the same user interface element.</summary>
+    /// <param name="left">The first element.</param>
+    /// <param name="right">The second element.</param>
+    /// <returns>True when they are the same element or both are null.</returns>
     public static bool operator ==(AutomationElement left, AutomationElement right) => Equals(left, right);
 
-    /// <summary>Performs the op  inequality operation.</summary>
-    /// <param name="left">The left.</param>
-    /// <param name="right">The right.</param>
-    /// <returns><see langword="true"/> when the operation succeeds; otherwise, <see langword="false"/>.</returns>
+    /// <summary>Determines whether two elements represent different user interface elements.</summary>
+    /// <param name="left">The first element.</param>
+    /// <param name="right">The second element.</param>
+    /// <returns>True when they are different elements.</returns>
     public static bool operator !=(AutomationElement left, AutomationElement right) => !Equals(left, right);
 
-    /// <summary>Performs the equals operation.</summary>
-    /// <param name="obj">The obj.</param>
-    /// <returns><see langword="true"/> when the operation succeeds; otherwise, <see langword="false"/>.</returns>
-    public override bool Equals(object obj) => throw new NotSupportedException("AutomationElement.Equals is not implemented by RPF yet.");
+    /// <summary>Determines whether another object is an element with the same runtime identifier.</summary>
+    /// <param name="obj">The object.</param>
+    /// <returns>True when the object is the same element.</returns>
+    public override bool Equals(object obj) =>
+        obj is AutomationElement other && (ReferenceEquals(this, other) || Automation.Compare(GetRuntimeId(), other.GetRuntimeId()));
 
-    /// <summary>Performs the find all operation.</summary>
-    /// <param name="scope">The scope.</param>
+    /// <summary>Finds all the elements in a scope that satisfy a condition.</summary>
+    /// <param name="scope">The part of the tree to search.</param>
     /// <param name="condition">The condition.</param>
-    /// <returns>The automation element collection.</returns>
-    public AutomationElementCollection FindAll(TreeScope scope, Condition condition) => throw new NotSupportedException("AutomationElement.FindAll is not implemented by RPF yet.");
+    /// <returns>The elements in the order of the tree; empty when none satisfies the condition.</returns>
+    public AutomationElementCollection FindAll(TreeScope scope, Condition condition)
+    {
+        ValidateSearch(scope, condition);
+        var request = CacheRequest.Current;
+        List<IRawElementProviderSimple> found = [];
+        ElementSearch.Run(_provider, scope, condition, false, found);
+        List<AutomationElement> elements = [with(found.Count)];
+        for (var index = 0; index < found.Count; index++)
+        {
+            elements.Add(CreateCached(found[index], request));
+        }
 
-    /// <summary>Performs the find first operation.</summary>
-    /// <param name="scope">The scope.</param>
+        return new(elements);
+    }
+
+    /// <summary>Finds the first element in a scope that satisfies a condition.</summary>
+    /// <param name="scope">The part of the tree to search.</param>
     /// <param name="condition">The condition.</param>
-    /// <returns>The automation element.</returns>
-    public AutomationElement FindFirst(TreeScope scope, Condition condition) => throw new NotSupportedException("AutomationElement.FindFirst is not implemented by RPF yet.");
+    /// <returns>The element, or null when none satisfies the condition.</returns>
+    public AutomationElement FindFirst(TreeScope scope, Condition condition)
+    {
+        ValidateSearch(scope, condition);
+        List<IRawElementProviderSimple> found = [];
+        ElementSearch.Run(_provider, scope, condition, true, found);
+        return found.Count == 0 ? null : CreateCached(found[0], CacheRequest.Current);
+    }
 
-    /// <summary>Gets the cached pattern.</summary>
+    /// <summary>Gets a pattern that a cache request stored for the element.</summary>
     /// <param name="pattern">The pattern.</param>
-    /// <returns>The object.</returns>
-    public object GetCachedPattern(AutomationPattern pattern) => throw new NotSupportedException("AutomationElement.GetCachedPattern is not implemented by RPF yet.");
+    /// <returns>The pattern, whose Cached information can be read.</returns>
+    public object GetCachedPattern(AutomationPattern pattern)
+    {
+        ArgumentNullException.ThrowIfNull(pattern);
+        return TryGetCachedPattern(pattern, out var found) ? found : throw new InvalidOperationException("The pattern is not cached or the element does not support it.");
+    }
 
-    /// <summary>Gets the cached property value.</summary>
+    /// <summary>Gets the value of a property that a cache request stored for the element.</summary>
     /// <param name="property">The property.</param>
-    /// <returns>The object.</returns>
-    public object GetCachedPropertyValue(AutomationProperty property) => throw new NotSupportedException("AutomationElement.GetCachedPropertyValue is not implemented by RPF yet.");
+    /// <returns>The value, or the default of the property when the element does not support it.</returns>
+    public object GetCachedPropertyValue(AutomationProperty property) => GetCachedPropertyValue(property, false);
 
-    /// <summary>Gets the cached property value.</summary>
+    /// <summary>Gets the value of a property that a cache request stored for the element.</summary>
     /// <param name="property">The property.</param>
-    /// <param name="ignoreDefaultValue">The ignore default value.</param>
-    /// <returns>The object.</returns>
-    public object GetCachedPropertyValue(AutomationProperty property, bool ignoreDefaultValue) =>
-        throw new NotSupportedException("AutomationElement.GetCachedPropertyValue is not implemented by RPF yet.");
+    /// <param name="ignoreDefaultValue">True to get <see cref="NotSupported"/> instead of the default of a property the element does not support.</param>
+    /// <returns>The value.</returns>
+    public object GetCachedPropertyValue(AutomationProperty property, bool ignoreDefaultValue)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        RequireCache();
+        if (!_cache.TryGetProperty(property, out var value))
+        {
+            throw new InvalidOperationException("The property is not cached.");
+        }
 
-    /// <summary>Gets the clickable point.</summary>
+        return value ?? (ignoreDefaultValue ? NotSupported : DefaultOf(property));
+    }
+
+    /// <summary>Gets the point of the element where a click reaches it.</summary>
     /// <returns>The point.</returns>
-    public Point GetClickablePoint() => throw new NotSupportedException("AutomationElement.GetClickablePoint is not implemented by RPF yet.");
+    public Point GetClickablePoint() => TryGetClickablePoint(out var point) ? point : throw new NoClickablePointException();
 
-    /// <summary>Gets the current pattern.</summary>
+    /// <summary>Gets a pattern of the element from its provider.</summary>
     /// <param name="pattern">The pattern.</param>
-    /// <returns>The object.</returns>
-    public object GetCurrentPattern(AutomationPattern pattern) => throw new NotSupportedException("AutomationElement.GetCurrentPattern is not implemented by RPF yet.");
+    /// <returns>The pattern, whose Current information can be read.</returns>
+    public object GetCurrentPattern(AutomationPattern pattern)
+    {
+        ArgumentNullException.ThrowIfNull(pattern);
+        return TryGetCurrentPattern(pattern, out var found) ? found : throw new InvalidOperationException("The element does not support the pattern.");
+    }
 
-    /// <summary>Gets the current property value.</summary>
+    /// <summary>Gets the current value of a property from the provider.</summary>
     /// <param name="property">The property.</param>
-    /// <returns>The object.</returns>
-    public object GetCurrentPropertyValue(AutomationProperty property) =>
-        throw new NotSupportedException("AutomationElement.GetCurrentPropertyValue is not implemented by RPF yet.");
+    /// <returns>The value, or the default of the property when the provider does not support it.</returns>
+    public object GetCurrentPropertyValue(AutomationProperty property) => GetCurrentPropertyValue(property, false);
 
-    /// <summary>Gets the current property value.</summary>
+    /// <summary>Gets the current value of a property from the provider.</summary>
     /// <param name="property">The property.</param>
-    /// <param name="ignoreDefaultValue">The ignore default value.</param>
-    /// <returns>The object.</returns>
-    public object GetCurrentPropertyValue(AutomationProperty property, bool ignoreDefaultValue) =>
-        throw new NotSupportedException("AutomationElement.GetCurrentPropertyValue is not implemented by RPF yet.");
+    /// <param name="ignoreDefaultValue">True to get <see cref="NotSupported"/> instead of the default of a property the provider does not support.</param>
+    /// <returns>The value.</returns>
+    public object GetCurrentPropertyValue(AutomationProperty property, bool ignoreDefaultValue)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        RequireLive();
+        return ReadLive(property) ?? (ignoreDefaultValue ? NotSupported : DefaultOf(property));
+    }
 
-    /// <summary>Gets the hash code.</summary>
-    /// <returns>The int32.</returns>
-    public override int GetHashCode() => throw new NotSupportedException("AutomationElement.GetHashCode is not implemented by RPF yet.");
+    /// <summary>Gets a hash code that agrees with <see cref="Equals(object)"/>.</summary>
+    /// <returns>The hash code.</returns>
+    public override int GetHashCode()
+    {
+        HashCode hash = default;
+        var id = GetRuntimeId();
+        for (var index = 0; index < id.Length; index++)
+        {
+            hash.Add(id[index]);
+        }
 
-    /// <summary>Gets the runtime id.</summary>
-    /// <returns>The int32.</returns>
-    public int[] GetRuntimeId() => throw new NotSupportedException("AutomationElement.GetRuntimeId is not implemented by RPF yet.");
+        return hash.ToHashCode();
+    }
 
-    /// <summary>Gets the supported patterns.</summary>
-    /// <returns>The automation pattern.</returns>
-    public AutomationPattern[] GetSupportedPatterns() => throw new NotSupportedException("AutomationElement.GetSupportedPatterns is not implemented by RPF yet.");
+    /// <summary>Gets the runtime identifier of the element.</summary>
+    /// <returns>The identifier, which is unique among the elements of the tree for the lifetime of the element.</returns>
+    public int[] GetRuntimeId() => _live ? ReadRuntimeId() : (int[])ReadCachedRuntimeId().Clone();
 
-    /// <summary>Gets the supported properties.</summary>
-    /// <returns>The automation property.</returns>
-    public AutomationProperty[] GetSupportedProperties() => throw new NotSupportedException("AutomationElement.GetSupportedProperties is not implemented by RPF yet.");
+    /// <summary>Gets the patterns the provider supports.</summary>
+    /// <returns>The patterns.</returns>
+    public AutomationPattern[] GetSupportedPatterns()
+    {
+        RequireLive();
+        List<AutomationPattern> supported = [];
+        var patterns = Schema.Patterns;
+        for (var index = 0; index < patterns.Length; index++)
+        {
+            if (_provider.GetPatternProvider(patterns[index].Pattern.Id) is not null)
+            {
+                supported.Add(patterns[index].Pattern);
+            }
+        }
 
-    /// <summary>Gets the updated cache.</summary>
+        return supported.ToArray();
+    }
+
+    /// <summary>Gets the properties the provider supports.</summary>
+    /// <returns>The properties, including the properties of the supported patterns and the properties that tell which patterns are supported.</returns>
+    public AutomationProperty[] GetSupportedProperties()
+    {
+        RequireLive();
+        List<AutomationProperty> supported = [];
+        var all = Schema.AllProperties;
+        for (var index = 0; index < all.Length; index++)
+        {
+            if (ReadLive(all[index]) is not null)
+            {
+                supported.Add(all[index]);
+            }
+        }
+
+        return supported.ToArray();
+    }
+
+    /// <summary>Gets a new element for the same user interface element, with the information a cache request asks for.</summary>
     /// <param name="request">The request.</param>
-    /// <returns>The automation element.</returns>
-    public AutomationElement GetUpdatedCache(CacheRequest request) => throw new NotSupportedException("AutomationElement.GetUpdatedCache is not implemented by RPF yet.");
+    /// <returns>The element.</returns>
+    public AutomationElement GetUpdatedCache(CacheRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        RequireLive();
+        return CreateCached(_provider, request);
+    }
 
-    /// <summary>Sets the focus.</summary>
-    public void SetFocus() => throw new NotSupportedException("AutomationElement.SetFocus is not implemented by RPF yet.");
+    /// <summary>Gives the element the keyboard focus.</summary>
+    public void SetFocus()
+    {
+        RequireLive();
+        if (_provider is not IRawElementProviderFragment fragment)
+        {
+            throw new InvalidOperationException("The element cannot be given the keyboard focus.");
+        }
 
-    /// <summary>Performs the try get cached pattern operation.</summary>
-    /// <param name="pattern">The pattern.</param>
-    /// <param name="patternObject">The pattern object.</param>
-    /// <returns><see langword="true"/> when the operation succeeds; otherwise, <see langword="false"/>.</returns>
-    public bool TryGetCachedPattern(AutomationPattern pattern, out object patternObject) =>
-        throw new NotSupportedException("AutomationElement.TryGetCachedPattern is not implemented by RPF yet.");
+        if (ReadLive(AutomationElementIdentifiers.IsKeyboardFocusableProperty) is not true)
+        {
+            throw new InvalidOperationException("The element cannot be given the keyboard focus.");
+        }
 
-    /// <summary>Performs the try get clickable point operation.</summary>
-    /// <param name="pt">The pt.</param>
-    /// <returns><see langword="true"/> when the operation succeeds; otherwise, <see langword="false"/>.</returns>
-    public bool TryGetClickablePoint(out Point pt) => throw new NotSupportedException("AutomationElement.TryGetClickablePoint is not implemented by RPF yet.");
+        fragment.SetFocus();
+    }
 
-    /// <summary>Performs the try get current pattern operation.</summary>
-    /// <param name="pattern">The pattern.</param>
-    /// <param name="patternObject">The pattern object.</param>
-    /// <returns><see langword="true"/> when the operation succeeds; otherwise, <see langword="false"/>.</returns>
-    public bool TryGetCurrentPattern(AutomationPattern pattern, out object patternObject) =>
-        throw new NotSupportedException("AutomationElement.TryGetCurrentPattern is not implemented by RPF yet.");
+    /// <summary>Tries to get a pattern that a cache request stored for the element.</summary>
+    /// <param name="pattern">The pattern to look for.</param>
+    /// <param name="patternObject">The pattern, when it was cached.</param>
+    /// <returns>True when the pattern was cached and the element supports it.</returns>
+    public bool TryGetCachedPattern(AutomationPattern pattern, out object patternObject)
+    {
+        ArgumentNullException.ThrowIfNull(pattern);
+        RequireCache();
+        if (_cache.TryGetPattern(pattern, out var cached) && cached is not null)
+        {
+            patternObject = cached;
+            return true;
+        }
 
-    /// <summary>Represents the automation element information.</summary>
+        patternObject = null;
+        return false;
+    }
+
+    /// <summary>Gets the point of the element where a click reaches it.</summary>
+    /// <param name="pt">The point.</param>
+    /// <returns>True when the element has such a point.</returns>
+    public bool TryGetClickablePoint(out Point pt)
+    {
+        RequireLive();
+        if (ReadLive(AutomationElementIdentifiers.ClickablePointProperty) is Point point)
+        {
+            pt = point;
+            return true;
+        }
+
+        if (ReadLive(AutomationElementIdentifiers.BoundingRectangleProperty) is Rect { IsEmpty: false } bounds
+            && bounds.Width > 0
+            && bounds.Height > 0
+            && ReadLive(AutomationElementIdentifiers.IsOffscreenProperty) is not true)
+        {
+            pt = new(bounds.X + (bounds.Width / HalfDivisor), bounds.Y + (bounds.Height / HalfDivisor));
+            return true;
+        }
+
+        pt = default;
+        return false;
+    }
+
+    /// <summary>Tries to get a pattern of the element from its provider.</summary>
+    /// <param name="pattern">The pattern to look for.</param>
+    /// <param name="patternObject">The pattern, when the element supports it.</param>
+    /// <returns>True when the element supports the pattern.</returns>
+    public bool TryGetCurrentPattern(AutomationPattern pattern, out object patternObject)
+    {
+        ArgumentNullException.ThrowIfNull(pattern);
+        RequireLive();
+        patternObject = CreatePattern(pattern, false);
+        return patternObject is not null;
+    }
+
+    /// <summary>Represents the properties of an element that are read in one go.</summary>
     [SuppressMessage("Performance", "PSH1005", Justification = "WPF declares this structure without equality members.")]
     public readonly struct AutomationElementInformation
     {
+        /// <summary>The element.</summary>
+        private readonly AutomationElement _element;
+
+        /// <summary>Whether the values come from the cache.</summary>
+        private readonly bool _cached;
+
+        /// <summary>Initializes a new instance of the <see cref="AutomationElementInformation"/> struct.</summary>
+        /// <param name="element">The element.</param>
+        /// <param name="cached">Whether the values come from the cache.</param>
+        internal AutomationElementInformation(AutomationElement element, bool cached)
+        {
+            _element = element;
+            _cached = cached;
+        }
+
         /// <summary>Gets the accelerator key.</summary>
-        public string AcceleratorKey { get; }
+        public string AcceleratorKey => (string)Read(AcceleratorKeyProperty);
 
         /// <summary>Gets the access key.</summary>
-        public string AccessKey { get; }
+        public string AccessKey => (string)Read(AccessKeyProperty);
 
-        /// <summary>Gets the automation id.</summary>
-        public string AutomationId { get; }
+        /// <summary>Gets the automation identifier.</summary>
+        public string AutomationId => (string)Read(AutomationIdProperty);
 
         /// <summary>Gets the bounding rectangle.</summary>
-        public Rect BoundingRectangle { get; }
+        public Rect BoundingRectangle => (Rect)Read(BoundingRectangleProperty);
 
         /// <summary>Gets the class name.</summary>
-        public string ClassName { get; }
+        public string ClassName => (string)Read(ClassNameProperty);
 
         /// <summary>Gets the control type.</summary>
-        public ControlType ControlType { get; }
+        public ControlType ControlType => (ControlType)Read(ControlTypeProperty);
 
-        /// <summary>Gets the framework id.</summary>
-        public string FrameworkId { get; }
+        /// <summary>Gets the name of the framework that hosts the element.</summary>
+        public string FrameworkId => (string)Read(FrameworkIdProperty);
 
-        /// <summary>Gets a value indicating whether has keyboard focus applies.</summary>
-        public bool HasKeyboardFocus { get; }
+        /// <summary>Gets a value indicating whether the element has the keyboard focus.</summary>
+        public bool HasKeyboardFocus => (bool)Read(HasKeyboardFocusProperty);
 
         /// <summary>Gets the help text.</summary>
-        public string HelpText { get; }
+        public string HelpText => (string)Read(HelpTextProperty);
 
-        /// <summary>Gets a value indicating whether is content element applies.</summary>
-        public bool IsContentElement { get; }
+        /// <summary>Gets a value indicating whether the element is part of the content view.</summary>
+        public bool IsContentElement => (bool)Read(IsContentElementProperty);
 
-        /// <summary>Gets a value indicating whether is control element applies.</summary>
-        public bool IsControlElement { get; }
+        /// <summary>Gets a value indicating whether the element is part of the control view.</summary>
+        public bool IsControlElement => (bool)Read(IsControlElementProperty);
 
-        /// <summary>Gets a value indicating whether is enabled applies.</summary>
-        public bool IsEnabled { get; }
+        /// <summary>Gets a value indicating whether the element is enabled.</summary>
+        public bool IsEnabled => (bool)Read(IsEnabledProperty);
 
-        /// <summary>Gets a value indicating whether is keyboard focusable applies.</summary>
-        public bool IsKeyboardFocusable { get; }
+        /// <summary>Gets a value indicating whether the element can have the keyboard focus.</summary>
+        public bool IsKeyboardFocusable => (bool)Read(IsKeyboardFocusableProperty);
 
-        /// <summary>Gets a value indicating whether is offscreen applies.</summary>
-        public bool IsOffscreen { get; }
+        /// <summary>Gets a value indicating whether the element is scrolled or clipped out of view.</summary>
+        public bool IsOffscreen => (bool)Read(IsOffscreenProperty);
 
-        /// <summary>Gets a value indicating whether is password applies.</summary>
-        public bool IsPassword { get; }
+        /// <summary>Gets a value indicating whether the element holds a password.</summary>
+        public bool IsPassword => (bool)Read(IsPasswordProperty);
 
-        /// <summary>Gets a value indicating whether is required for form applies.</summary>
-        public bool IsRequiredForForm { get; }
+        /// <summary>Gets a value indicating whether the element is required on a form.</summary>
+        public bool IsRequiredForForm => (bool)Read(IsRequiredForFormProperty);
 
         /// <summary>Gets the item status.</summary>
-        public string ItemStatus { get; }
+        public string ItemStatus => (string)Read(ItemStatusProperty);
 
         /// <summary>Gets the item type.</summary>
-        public string ItemType { get; }
+        public string ItemType => (string)Read(ItemTypeProperty);
 
-        /// <summary>Gets the labeled by.</summary>
-        public AutomationElement LabeledBy { get; }
+        /// <summary>Gets the element that labels this element.</summary>
+        public AutomationElement LabeledBy => (AutomationElement)Read(LabeledByProperty);
 
         /// <summary>Gets the localized control type.</summary>
-        public string LocalizedControlType { get; }
+        public string LocalizedControlType => (string)Read(LocalizedControlTypeProperty);
 
         /// <summary>Gets the name.</summary>
-        public string Name { get; }
+        public string Name => (string)Read(NameProperty);
 
         /// <summary>Gets the native window handle.</summary>
-        public int NativeWindowHandle { get; }
+        public int NativeWindowHandle => (int)Read(NativeWindowHandleProperty);
 
         /// <summary>Gets the orientation.</summary>
-        public OrientationType Orientation { get; }
+        public OrientationType Orientation => (OrientationType)Read(OrientationProperty);
 
-        /// <summary>Gets the process id.</summary>
-        public int ProcessId { get; }
+        /// <summary>Gets the identifier of the process that hosts the element.</summary>
+        public int ProcessId => (int)Read(ProcessIdProperty);
+
+        /// <summary>Reads one property.</summary>
+        /// <param name="property">The property.</param>
+        /// <returns>The value.</returns>
+        private object Read(AutomationProperty property) => _cached ? _element.GetCachedPropertyValue(property) : _element.GetCurrentPropertyValue(property);
     }
 }

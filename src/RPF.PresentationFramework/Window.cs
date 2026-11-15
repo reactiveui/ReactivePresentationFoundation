@@ -406,6 +406,7 @@ public partial class Window : ContentControl
             }
 
             CaptureCleanup(() => RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).CloseWindow(this), ref failure);
+            UnregisterAutomationRoot();
             _owner?._ownedWindows.Remove(this);
             _owner = null;
             var host = _host;
@@ -653,6 +654,7 @@ public partial class Window : ContentControl
             host.Show();
             if (!_closed)
             {
+                RegisterAutomationRoot();
                 notifyingSource = true;
                 NotifySourceInitialized();
                 notifyingSource = false;

@@ -6,7 +6,7 @@ using System.Windows.Automation.Provider;
 namespace System.Windows.Automation.Peers;
 
 /// <summary>Presents an <see cref="AutomationPeer"/> as an <see cref="IRawElementProviderSimple"/> for pattern code that crosses between peers.</summary>
-internal sealed class AutomationPeerProvider : IRawElementProviderSimple
+internal sealed partial class AutomationPeerProvider : IRawElementProviderFragmentRoot
 {
     /// <summary>The first UI Automation pattern identifier, which is the Invoke pattern.</summary>
     private const int FirstPatternId = 10_000;
@@ -17,8 +17,17 @@ internal sealed class AutomationPeerProvider : IRawElementProviderSimple
     /// <summary>The first identifier after Scroll (ExpandCollapse), which sits one place later in the WPF enumeration.</summary>
     private const int FirstShiftedPatternId = 10_005;
 
-    /// <summary>The last identifier of that run (Transform).</summary>
-    private const int LastShiftedPatternId = 10_016;
+    /// <summary>The last identifier of that run (TableItem).</summary>
+    private const int LastShiftedPatternId = 10_013;
+
+    /// <summary>The UI Automation identifier of the Text pattern.</summary>
+    private const int TextPatternId = 10_014;
+
+    /// <summary>The UI Automation identifier of the Toggle pattern.</summary>
+    private const int TogglePatternId = 10_015;
+
+    /// <summary>The UI Automation identifier of the Transform pattern.</summary>
+    private const int TransformPatternId = 10_016;
 
     /// <summary>The UI Automation identifier of the Scroll item pattern, which does not follow the sequence.</summary>
     private const int ScrollItemPatternId = 10_017;
@@ -80,6 +89,30 @@ internal sealed class AutomationPeerProvider : IRawElementProviderSimple
     /// <summary>The item type property identifier.</summary>
     private const int ItemTypeId = 30_021;
 
+    /// <summary>The process identifier property identifier.</summary>
+    private const int ProcessIdId = 30_002;
+
+    /// <summary>The clickable point property identifier.</summary>
+    private const int ClickablePointId = 30_014;
+
+    /// <summary>The labeled by property identifier.</summary>
+    private const int LabeledById = 30_018;
+
+    /// <summary>The native window handle property identifier.</summary>
+    private const int NativeWindowHandleId = 30_020;
+
+    /// <summary>The framework identifier property identifier.</summary>
+    private const int FrameworkIdId = 30_024;
+
+    /// <summary>The position in set property identifier.</summary>
+    private const int PositionInSetId = 30_152;
+
+    /// <summary>The size of set property identifier.</summary>
+    private const int SizeOfSetId = 30_153;
+
+    /// <summary>The dialog property identifier.</summary>
+    private const int IsDialogId = 30_174;
+
     /// <summary>The offscreen property identifier.</summary>
     private const int IsOffscreenId = 30_022;
 
@@ -106,10 +139,10 @@ internal sealed class AutomationPeerProvider : IRawElementProviderSimple
     internal AutomationPeer Peer { get; }
 
     /// <inheritdoc/>
-    public object GetPatternProvider(int patternId) => ToPattern(patternId) is { } pattern ? Peer.GetPattern(pattern)! : null!;
+    public object GetPatternProvider(int patternId) => ToPattern(patternId) is { } pattern ? OnPeerThread(() => Peer.GetPattern(pattern))! : null!;
 
     /// <inheritdoc/>
-    public object GetPropertyValue(int propertyId) => GetValue(propertyId)!;
+    public object GetPropertyValue(int propertyId) => OnPeerThread(() => GetValue(propertyId))!;
 
     /// <summary>Maps a UI Automation pattern identifier to the WPF pattern enumeration.</summary>
     /// <param name="patternId">The identifier.</param>
@@ -118,6 +151,9 @@ internal sealed class AutomationPeerProvider : IRawElementProviderSimple
     {
         >= FirstPatternId and <= LastDirectPatternId => (PatternInterface)(patternId - FirstPatternId),
         ScrollItemPatternId => PatternInterface.ScrollItem,
+        TextPatternId => PatternInterface.Text,
+        TogglePatternId => PatternInterface.Toggle,
+        TransformPatternId => PatternInterface.Transform,
         >= FirstShiftedPatternId and <= LastShiftedPatternId => (PatternInterface)(patternId - FirstPatternId + 1),
         >= FirstItemContainerPatternId and <= LastSynchronizedInputPatternId => (PatternInterface)(patternId - FirstPatternId - 1),
         _ => null,
@@ -127,6 +163,14 @@ internal sealed class AutomationPeerProvider : IRawElementProviderSimple
     /// <param name="rect">The rectangle.</param>
     /// <returns>The four numbers.</returns>
     private static double[] ToArray(Rect rect) => rect.IsEmpty ? [0, 0, 0, 0] : [rect.X, rect.Y, rect.Width, rect.Height];
+
+    /// <summary>Reads the clickable point of the peer as the two numbers UI Automation uses.</summary>
+    /// <returns>The point, or null when the peer has none.</returns>
+    private double[]? ClickablePointOrNull()
+    {
+        var point = Peer.GetClickablePoint();
+        return double.IsNaN(point.X) || double.IsNaN(point.Y) ? null : [point.X, point.Y];
+    }
 
     /// <summary>Reads one property by its UI Automation identifier.</summary>
     /// <param name="propertyId">The identifier.</param>
@@ -152,6 +196,14 @@ internal sealed class AutomationPeerProvider : IRawElementProviderSimple
         IsOffscreenId => Peer.IsOffscreen(),
         OrientationId => (int)Peer.GetOrientation(),
         IsRequiredForFormId => Peer.IsRequiredForForm(),
+        ProcessIdId => Environment.ProcessId,
+        NativeWindowHandleId => 0,
+        FrameworkIdId => "WPF",
+        ClickablePointId => ClickablePointOrNull(),
+        LabeledById => Peer.GetLabeledBy() is { } labeledBy ? ProviderOf(labeledBy) : null,
+        PositionInSetId => Peer.GetPositionInSet(),
+        SizeOfSetId => Peer.GetSizeOfSet(),
+        IsDialogId => Peer.IsDialog(),
         ItemStatusId => Peer.GetItemStatus(),
         _ => null,
     };

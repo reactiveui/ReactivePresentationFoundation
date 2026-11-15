@@ -1,7 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Diagnostics.CodeAnalysis;
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/UIAutomation/UIAutomationClient/System/Windows/Automation/RangeValuePattern.cs.
+using System.Windows.Automation.Provider;
 
 namespace System.Windows.Automation;
 
@@ -11,56 +12,99 @@ namespace System.Windows.Automation;
 public class RangeValuePattern : BasePattern
 {
     /// <summary>The is read only property value.</summary>
-    public static readonly AutomationProperty IsReadOnlyProperty;
+    public static readonly AutomationProperty IsReadOnlyProperty = RangeValuePatternIdentifiers.IsReadOnlyProperty;
 
     /// <summary>The large change property value.</summary>
-    public static readonly AutomationProperty LargeChangeProperty;
+    public static readonly AutomationProperty LargeChangeProperty = RangeValuePatternIdentifiers.LargeChangeProperty;
 
     /// <summary>The maximum property value.</summary>
-    public static readonly AutomationProperty MaximumProperty;
+    public static readonly AutomationProperty MaximumProperty = RangeValuePatternIdentifiers.MaximumProperty;
 
     /// <summary>The minimum property value.</summary>
-    public static readonly AutomationProperty MinimumProperty;
+    public static readonly AutomationProperty MinimumProperty = RangeValuePatternIdentifiers.MinimumProperty;
 
     /// <summary>The pattern value.</summary>
-    public static readonly AutomationPattern Pattern;
+    public static readonly AutomationPattern Pattern = RangeValuePatternIdentifiers.Pattern;
 
     /// <summary>The small change property value.</summary>
-    public static readonly AutomationProperty SmallChangeProperty;
+    public static readonly AutomationProperty SmallChangeProperty = RangeValuePatternIdentifiers.SmallChangeProperty;
 
     /// <summary>The value property value.</summary>
-    public static readonly AutomationProperty ValueProperty;
+    public static readonly AutomationProperty ValueProperty = RangeValuePatternIdentifiers.ValueProperty;
 
-    /// <summary>Gets the cached.</summary>
-    public RangeValuePatternInformation Cached { get; }
+    /// <summary>The provider that does the work.</summary>
+    private readonly IRangeValueProvider _provider;
 
-    /// <summary>Gets the current.</summary>
-    public RangeValuePatternInformation Current { get; }
+    /// <summary>Initializes a new instance of the <see cref="RangeValuePattern"/> class.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="provider">The provider.</param>
+    /// <param name="cached">Whether the pattern reads from the cache.</param>
+    internal RangeValuePattern(AutomationElement element, IRangeValueProvider provider, bool cached)
+        : base(element, cached) => _provider = provider;
 
-    /// <summary>Sets the value.</summary>
+    /// <summary>Gets the information the cache request stored.</summary>
+    public RangeValuePatternInformation Cached
+    {
+        get
+        {
+            RequireCached();
+            return new(Element, true);
+        }
+    }
+
+    /// <summary>Gets the information the provider reports now.</summary>
+    public RangeValuePatternInformation Current
+    {
+        get
+        {
+            RequireCurrent();
+            return new(Element, false);
+        }
+    }
+
+    /// <summary>Sets the value of the element.</summary>
     /// <param name="value">The value.</param>
-    public void SetValue(double value) => throw new NotSupportedException("RangeValuePattern.SetValue is not implemented by RPF yet.");
+    public void SetValue(double value)
+    {
+        RequireCurrent();
+        _provider.SetValue(value);
+    }
 
-    /// <summary>Represents the range value pattern information.</summary>
-    [SuppressMessage("Performance", "PSH1005", Justification = "WPF declares this structure without equality members.")]
+    /// <summary>The properties of the range value pattern.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1005", Justification = "WPF declares this structure without equality members.")]
     public readonly struct RangeValuePatternInformation
     {
-        /// <summary>Gets a value indicating whether is read only applies.</summary>
-        public bool IsReadOnly { get; }
+        /// <summary>The element.</summary>
+        private readonly AutomationElement _element;
 
-        /// <summary>Gets the large change.</summary>
-        public double LargeChange { get; }
+        /// <summary>Whether to read from the cache.</summary>
+        private readonly bool _cached;
 
-        /// <summary>Gets the maximum.</summary>
-        public double Maximum { get; }
+        /// <summary>Initializes a new instance of the <see cref="RangeValuePatternInformation"/> struct.</summary>
+        /// <param name="element">The element.</param>
+        /// <param name="cached">Whether to read from the cache.</param>
+        internal RangeValuePatternInformation(AutomationElement element, bool cached)
+        {
+            _element = element;
+            _cached = cached;
+        }
 
-        /// <summary>Gets the minimum.</summary>
-        public double Minimum { get; }
+        /// <summary>Gets a value indicating whether the value cannot be changed.</summary>
+        public bool IsReadOnly => (bool)_element.GetPatternValue(IsReadOnlyProperty, _cached);
 
-        /// <summary>Gets the small change.</summary>
-        public double SmallChange { get; }
+        /// <summary>Gets the amount the value changes by a large step.</summary>
+        public double LargeChange => (double)_element.GetPatternValue(LargeChangeProperty, _cached);
+
+        /// <summary>Gets the largest value.</summary>
+        public double Maximum => (double)_element.GetPatternValue(MaximumProperty, _cached);
+
+        /// <summary>Gets the smallest value.</summary>
+        public double Minimum => (double)_element.GetPatternValue(MinimumProperty, _cached);
+
+        /// <summary>Gets the amount the value changes by a small step.</summary>
+        public double SmallChange => (double)_element.GetPatternValue(SmallChangeProperty, _cached);
 
         /// <summary>Gets the value.</summary>
-        public double Value { get; }
+        public double Value => (double)_element.GetPatternValue(ValueProperty, _cached);
     }
 }

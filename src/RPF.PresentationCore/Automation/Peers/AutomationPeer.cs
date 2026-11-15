@@ -343,7 +343,7 @@ public abstract class AutomationPeer : Threading.DispatcherObject
     protected IRawElementProviderSimple? ProviderFromPeer(AutomationPeer peer)
     {
         ArgumentNullException.ThrowIfNull(peer);
-        return peer._provider ??= new AutomationPeerProvider(peer);
+        return peer.GetProvider();
     }
 
     /// <summary>Raises the asynchronous content loaded event.</summary>
@@ -379,6 +379,19 @@ public abstract class AutomationPeer : Threading.DispatcherObject
 
     /// <summary>Clears the cached child peers.</summary>
     public void ResetChildrenCache() => InvalidatePeer();
+
+    /// <summary>Gets the provider that presents this peer, creating it on first use.</summary>
+    /// <returns>The provider.</returns>
+    internal AutomationPeerProvider GetProvider()
+    {
+        if (Volatile.Read(ref _provider) is { } existing)
+        {
+            return existing;
+        }
+
+        AutomationPeerProvider created = new(this);
+        return Interlocked.CompareExchange(ref _provider, created, null) ?? created;
+    }
 
     /// <summary>Gets the child peers for reading only, without allocating a list for a peer that has none.</summary>
     /// <returns>The cached child peers; the caller must not change them.</returns>

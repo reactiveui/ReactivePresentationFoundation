@@ -43,6 +43,12 @@ public partial class UIElement
         var element = (UIElement)owner;
         element.OnIsKeyboardFocusedChanged(args);
         element._isKeyboardFocusedChangedHandlers?.Invoke(element, args);
+        if (args.NewValue is not true || !Automation.Provider.AutomationInteropProvider.ClientsAreListening)
+        {
+            return;
+        }
+
+        element.GetAutomationPeer()?.RaiseAutomationEvent(Automation.Peers.AutomationEvents.AutomationFocusChanged);
     }
 
     /// <summary>Allocates shared event storage before validating a keyboard focus handler.</summary>

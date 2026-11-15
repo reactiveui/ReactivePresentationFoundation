@@ -115,6 +115,11 @@ public abstract partial class ButtonBase : ContentControl
     protected virtual void OnClick()
     {
         RaiseEvent(new(ClickEvent) { Source = this });
+        if (Automation.Peers.AutomationPeer.ListenerExists(Automation.Peers.AutomationEvents.InvokePatternOnInvoked))
+        {
+            Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(this)?.RaiseAutomationEvent(Automation.Peers.AutomationEvents.InvokePatternOnInvoked);
+        }
+
         ExecuteCommand();
     }
 

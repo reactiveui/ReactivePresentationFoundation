@@ -75,6 +75,11 @@ public partial class ToggleButton : ButtonBase
             return;
         }
 
+        if (Automation.Peers.AutomationPeer.ListenerExists(Automation.Peers.AutomationEvents.PropertyChanged))
+        {
+            (Automation.Peers.UIElementAutomationPeer.FromElement(this) as Automation.Peers.ToggleButtonAutomationPeer)?.RaiseToggleStatePropertyChangedEvent((bool?)e.OldValue, (bool?)e.NewValue);
+        }
+
         InvalidateVisual();
         if (IsChecked == true)
         {

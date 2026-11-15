@@ -1,7 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/UIAutomation/UIAutomationClient/System/Windows/Automation/TablePattern.cs.
 using System.Diagnostics.CodeAnalysis;
+using System.Windows.Automation.Provider;
 
 namespace System.Windows.Automation;
 
@@ -12,43 +14,80 @@ namespace System.Windows.Automation;
 public class TablePattern : GridPattern
 {
     /// <summary>The column headers property value.</summary>
-    public static readonly AutomationProperty ColumnHeadersProperty;
+    public static readonly AutomationProperty ColumnHeadersProperty = TablePatternIdentifiers.ColumnHeadersProperty;
 
     /// <summary>The pattern value.</summary>
-    public static new readonly AutomationPattern Pattern;
+    public static new readonly AutomationPattern Pattern = TablePatternIdentifiers.Pattern;
 
     /// <summary>The row headers property value.</summary>
-    public static readonly AutomationProperty RowHeadersProperty;
+    public static readonly AutomationProperty RowHeadersProperty = TablePatternIdentifiers.RowHeadersProperty;
 
     /// <summary>The row or column major property value.</summary>
-    public static readonly AutomationProperty RowOrColumnMajorProperty;
+    public static readonly AutomationProperty RowOrColumnMajorProperty = TablePatternIdentifiers.RowOrColumnMajorProperty;
 
-    /// <summary>Gets the cached.</summary>
-    public new TablePatternInformation Cached { get; }
+    /// <summary>Initializes a new instance of the <see cref="TablePattern"/> class.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="cached">Whether the pattern reads from the cache.</param>
+    internal TablePattern(AutomationElement element, bool cached)
+        : base(element, element.Provider.GetPatternProvider(GridPatternIdentifiers.Pattern.Id) as IGridProvider, cached)
+    {
+    }
 
-    /// <summary>Gets the current.</summary>
-    public new TablePatternInformation Current { get; }
+    /// <summary>Gets the information the cache request stored.</summary>
+    public new TablePatternInformation Cached
+    {
+        get
+        {
+            RequireCached();
+            return new(Element, true);
+        }
+    }
 
-    /// <summary>Represents the table pattern information.</summary>
-    [SuppressMessage("Design", "CA1024", Justification = "WPF declares these members as methods.")]
-    [SuppressMessage("Performance", "PSH1005", Justification = "WPF declares this structure without equality members.")]
+    /// <summary>Gets the information the provider reports now.</summary>
+    public new TablePatternInformation Current
+    {
+        get
+        {
+            RequireCurrent();
+            return new(Element, false);
+        }
+    }
+
+    /// <summary>The properties of the table pattern.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1024", Justification = "WPF declares these members as methods.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1005", Justification = "WPF declares this structure without equality members.")]
     public readonly struct TablePatternInformation
     {
-        /// <summary>Gets the column count.</summary>
-        public int ColumnCount { get; }
+        /// <summary>The element.</summary>
+        private readonly AutomationElement _element;
 
-        /// <summary>Gets the row count.</summary>
-        public int RowCount { get; }
+        /// <summary>Whether to read from the cache.</summary>
+        private readonly bool _cached;
 
-        /// <summary>Gets the row or column major.</summary>
-        public RowOrColumnMajor RowOrColumnMajor { get; }
+        /// <summary>Initializes a new instance of the <see cref="TablePatternInformation"/> struct.</summary>
+        /// <param name="element">The element.</param>
+        /// <param name="cached">Whether to read from the cache.</param>
+        internal TablePatternInformation(AutomationElement element, bool cached)
+        {
+            _element = element;
+            _cached = cached;
+        }
+
+        /// <summary>Gets the number of columns.</summary>
+        public int ColumnCount => (int)_element.GetPatternValue(GridPattern.ColumnCountProperty, _cached);
+
+        /// <summary>Gets the number of rows.</summary>
+        public int RowCount => (int)_element.GetPatternValue(GridPattern.RowCountProperty, _cached);
+
+        /// <summary>Gets the major order of the table.</summary>
+        public RowOrColumnMajor RowOrColumnMajor => (RowOrColumnMajor)_element.GetPatternValue(RowOrColumnMajorProperty, _cached);
 
         /// <summary>Gets the column headers.</summary>
-        /// <returns>The automation element.</returns>
-        public AutomationElement[] GetColumnHeaders() => throw new NotSupportedException("TablePatternInformation.GetColumnHeaders is not implemented by RPF yet.");
+        /// <returns>The headers.</returns>
+        public AutomationElement[] GetColumnHeaders() => (AutomationElement[])_element.GetPatternValue(ColumnHeadersProperty, _cached);
 
         /// <summary>Gets the row headers.</summary>
-        /// <returns>The automation element.</returns>
-        public AutomationElement[] GetRowHeaders() => throw new NotSupportedException("TablePatternInformation.GetRowHeaders is not implemented by RPF yet.");
+        /// <returns>The headers.</returns>
+        public AutomationElement[] GetRowHeaders() => (AutomationElement[])_element.GetPatternValue(RowHeadersProperty, _cached);
     }
 }

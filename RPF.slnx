@@ -68,6 +68,7 @@
     <Project Path="tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj" />
     <Project Path="tests/RPF.Printing.Tests/RPF.Printing.Tests.csproj" />
     <Project Path="tests/RPF.Ribbon.Tests/RPF.Ribbon.Tests.csproj" />
+    <Project Path="tests/RPF.UIAutomationClient.Tests/RPF.UIAutomationClient.Tests.csproj" />
     <Project Path="tests/RPF.Themes.Tests/RPF.Themes.Tests.csproj" />
     <Project Path="tests/RPF.Media.Tests/RPF.Media.Tests.csproj" />
     <Project Path="tests/RPF.Wpf.Compatibility.Tests/RPF.Wpf.Compatibility.Tests.csproj" />

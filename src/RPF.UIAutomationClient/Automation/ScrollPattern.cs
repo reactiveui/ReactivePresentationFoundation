@@ -1,7 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/UIAutomation/UIAutomationClient/System/Windows/Automation/ScrollPattern.cs.
 using System.Diagnostics.CodeAnalysis;
+using System.Windows.Automation.Provider;
 
 namespace System.Windows.Automation;
 
@@ -15,71 +17,135 @@ public class ScrollPattern : BasePattern
     public const double NoScroll = -1D;
 
     /// <summary>The horizontally scrollable property value.</summary>
-    public static readonly AutomationProperty HorizontallyScrollableProperty;
+    public static readonly AutomationProperty HorizontallyScrollableProperty = ScrollPatternIdentifiers.HorizontallyScrollableProperty;
 
     /// <summary>The horizontal scroll percent property value.</summary>
-    public static readonly AutomationProperty HorizontalScrollPercentProperty;
+    public static readonly AutomationProperty HorizontalScrollPercentProperty = ScrollPatternIdentifiers.HorizontalScrollPercentProperty;
 
     /// <summary>The horizontal view size property value.</summary>
-    public static readonly AutomationProperty HorizontalViewSizeProperty;
+    public static readonly AutomationProperty HorizontalViewSizeProperty = ScrollPatternIdentifiers.HorizontalViewSizeProperty;
 
     /// <summary>The pattern value.</summary>
-    public static readonly AutomationPattern Pattern;
+    public static readonly AutomationPattern Pattern = ScrollPatternIdentifiers.Pattern;
 
     /// <summary>The vertically scrollable property value.</summary>
-    public static readonly AutomationProperty VerticallyScrollableProperty;
+    public static readonly AutomationProperty VerticallyScrollableProperty = ScrollPatternIdentifiers.VerticallyScrollableProperty;
 
     /// <summary>The vertical scroll percent property value.</summary>
-    public static readonly AutomationProperty VerticalScrollPercentProperty;
+    public static readonly AutomationProperty VerticalScrollPercentProperty = ScrollPatternIdentifiers.VerticalScrollPercentProperty;
 
     /// <summary>The vertical view size property value.</summary>
-    public static readonly AutomationProperty VerticalViewSizeProperty;
+    public static readonly AutomationProperty VerticalViewSizeProperty = ScrollPatternIdentifiers.VerticalViewSizeProperty;
 
-    /// <summary>Gets the cached.</summary>
-    public ScrollPatternInformation Cached { get; }
+    /// <summary>The largest percentage.</summary>
+    private const double MaximumPercent = 100D;
 
-    /// <summary>Gets the current.</summary>
-    public ScrollPatternInformation Current { get; }
+    /// <summary>The provider that does the work.</summary>
+    private readonly IScrollProvider _provider;
 
-    /// <summary>Performs the scroll operation.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ScrollPattern"/> class.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="provider">The provider.</param>
+    /// <param name="cached">Whether the pattern reads from the cache.</param>
+    internal ScrollPattern(AutomationElement element, IScrollProvider provider, bool cached)
+        : base(element, cached) => _provider = provider;
+
+    /// <summary>Gets the information the cache request stored.</summary>
+    public ScrollPatternInformation Cached
+    {
+        get
+        {
+            RequireCached();
+            return new(Element, true);
+        }
+    }
+
+    /// <summary>Gets the information the provider reports now.</summary>
+    public ScrollPatternInformation Current
+    {
+        get
+        {
+            RequireCurrent();
+            return new(Element, false);
+        }
+    }
+
+    /// <summary>Scrolls by amounts in both directions.</summary>
     /// <param name="horizontalAmount">The horizontal amount.</param>
     /// <param name="verticalAmount">The vertical amount.</param>
-    public void Scroll(ScrollAmount horizontalAmount, ScrollAmount verticalAmount) => throw new NotSupportedException("ScrollPattern.Scroll is not implemented by RPF yet.");
+    public void Scroll(ScrollAmount horizontalAmount, ScrollAmount verticalAmount)
+    {
+        RequireCurrent();
+        _provider.Scroll(horizontalAmount, verticalAmount);
+    }
 
-    /// <summary>Performs the scroll horizontal operation.</summary>
+    /// <summary>Scrolls horizontally.</summary>
     /// <param name="amount">The amount.</param>
-    public void ScrollHorizontal(ScrollAmount amount) => throw new NotSupportedException("ScrollPattern.ScrollHorizontal is not implemented by RPF yet.");
+    public void ScrollHorizontal(ScrollAmount amount) => Scroll(amount, ScrollAmount.NoAmount);
 
-    /// <summary>Performs the scroll vertical operation.</summary>
+    /// <summary>Scrolls vertically.</summary>
     /// <param name="amount">The amount.</param>
-    public void ScrollVertical(ScrollAmount amount) => throw new NotSupportedException("ScrollPattern.ScrollVertical is not implemented by RPF yet.");
+    public void ScrollVertical(ScrollAmount amount) => Scroll(ScrollAmount.NoAmount, amount);
 
-    /// <summary>Sets the scroll percent.</summary>
-    /// <param name="horizontalPercent">The horizontal percent.</param>
-    /// <param name="verticalPercent">The vertical percent.</param>
-    public void SetScrollPercent(double horizontalPercent, double verticalPercent) =>
-        throw new NotSupportedException("ScrollPattern.SetScrollPercent is not implemented by RPF yet.");
+    /// <summary>Scrolls to percentages of the scrollable range.</summary>
+    /// <param name="horizontalPercent">The horizontal percentage, or <see cref="NoScroll"/>.</param>
+    /// <param name="verticalPercent">The vertical percentage, or <see cref="NoScroll"/>.</param>
+    public void SetScrollPercent(double horizontalPercent, double verticalPercent)
+    {
+        ValidatePercent(horizontalPercent, nameof(horizontalPercent));
+        ValidatePercent(verticalPercent, nameof(verticalPercent));
+        RequireCurrent();
+        _provider.SetScrollPercent(horizontalPercent, verticalPercent);
+    }
 
-    /// <summary>Represents the scroll pattern information.</summary>
-    [SuppressMessage("Performance", "PSH1005", Justification = "WPF declares this structure without equality members.")]
+    /// <summary>Throws when a percentage is neither in the range nor <see cref="NoScroll"/>.</summary>
+    /// <param name="percent">The percentage.</param>
+    /// <param name="name">The name of the argument.</param>
+    private static void ValidatePercent(double percent, string name)
+    {
+        if (percent is >= 0 and <= MaximumPercent or NoScroll)
+        {
+            return;
+        }
+
+        throw new ArgumentOutOfRangeException(name, percent, "The percentage must be between 0 and 100, or NoScroll.");
+    }
+
+    /// <summary>The properties of the scroll pattern.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1005", Justification = "WPF declares this structure without equality members.")]
     public readonly struct ScrollPatternInformation
     {
-        /// <summary>Gets a value indicating whether horizontally scrollable applies.</summary>
-        public bool HorizontallyScrollable { get; }
+        /// <summary>The element.</summary>
+        private readonly AutomationElement _element;
 
-        /// <summary>Gets the horizontal scroll percent.</summary>
-        public double HorizontalScrollPercent { get; }
+        /// <summary>Whether to read from the cache.</summary>
+        private readonly bool _cached;
 
-        /// <summary>Gets the horizontal view size.</summary>
-        public double HorizontalViewSize { get; }
+        /// <summary>Initializes a new instance of the <see cref="ScrollPatternInformation"/> struct.</summary>
+        /// <param name="element">The element.</param>
+        /// <param name="cached">Whether to read from the cache.</param>
+        internal ScrollPatternInformation(AutomationElement element, bool cached)
+        {
+            _element = element;
+            _cached = cached;
+        }
 
-        /// <summary>Gets a value indicating whether vertically scrollable applies.</summary>
-        public bool VerticallyScrollable { get; }
+        /// <summary>Gets a value indicating whether the element scrolls horizontally.</summary>
+        public bool HorizontallyScrollable => (bool)_element.GetPatternValue(HorizontallyScrollableProperty, _cached);
 
-        /// <summary>Gets the vertical scroll percent.</summary>
-        public double VerticalScrollPercent { get; }
+        /// <summary>Gets the horizontal scroll position as a percentage.</summary>
+        public double HorizontalScrollPercent => (double)_element.GetPatternValue(HorizontalScrollPercentProperty, _cached);
 
-        /// <summary>Gets the vertical view size.</summary>
-        public double VerticalViewSize { get; }
+        /// <summary>Gets the horizontal size of the view as a percentage of the content.</summary>
+        public double HorizontalViewSize => (double)_element.GetPatternValue(HorizontalViewSizeProperty, _cached);
+
+        /// <summary>Gets a value indicating whether the element scrolls vertically.</summary>
+        public bool VerticallyScrollable => (bool)_element.GetPatternValue(VerticallyScrollableProperty, _cached);
+
+        /// <summary>Gets the vertical scroll position as a percentage.</summary>
+        public double VerticalScrollPercent => (double)_element.GetPatternValue(VerticalScrollPercentProperty, _cached);
+
+        /// <summary>Gets the vertical size of the view as a percentage of the content.</summary>
+        public double VerticalViewSize => (double)_element.GetPatternValue(VerticalViewSizeProperty, _cached);
     }
 }

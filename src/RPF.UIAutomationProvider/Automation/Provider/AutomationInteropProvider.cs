@@ -27,12 +27,12 @@ public static class AutomationInteropProvider
     /// <summary>Gets a value indicating whether any accessibility client is listening for events.</summary>
     public static bool ClientsAreListening => Volatile.Read(ref _sink)?.ClientsAreListening == true;
 
-    /// <summary>Gets the host provider for a native window. No native window host exists on a portable platform.</summary>
+    /// <summary>Gets the host provider for a native window: the root provider registered for the handle by a top-level window of this process.</summary>
     /// <param name="hwnd">The window handle.</param>
-    /// <returns>The host provider, or <see langword="null"/> when the platform has none.</returns>
+    /// <returns>The host provider, or <see langword="null"/> when no window of this process has the handle.</returns>
     public static IRawElementProviderSimple HostProviderFromHandle(IntPtr hwnd)
     {
-        return hwnd == IntPtr.Zero ? throw new ArgumentNullException(nameof(hwnd), "Hwnd cannot be IntPtr.Zero or null.") : null;
+        return hwnd == IntPtr.Zero ? throw new ArgumentNullException(nameof(hwnd), "Hwnd cannot be IntPtr.Zero or null.") : AutomationRootRegistry.FromHandle(hwnd);
     }
 
     /// <summary>Answers a native request for a window's provider. Returns zero when the platform has no native request to answer.</summary>

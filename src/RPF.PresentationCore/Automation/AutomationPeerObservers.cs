@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 
 namespace RPF.Presentation.Automation;
 
@@ -15,8 +16,8 @@ public static class AutomationPeerObservers
     /// <summary>Stores the observers; replaced whole so notifications read it without locking.</summary>
     private static IAutomationPeerObserver[] _observers = [];
 
-    /// <summary>Gets a value indicating whether any observer is registered.</summary>
-    public static bool HasObservers => Volatile.Read(ref _observers).Length != 0;
+    /// <summary>Gets a value indicating whether any observer is registered or an in-process automation client is listening.</summary>
+    public static bool HasObservers => Volatile.Read(ref _observers).Length != 0 || AutomationInteropProvider.ClientsAreListening;
 
     /// <summary>Registers an observer.</summary>
     /// <param name="observer">The observer.</param>
@@ -45,6 +46,8 @@ public static class AutomationPeerObservers
         {
             observer.PeerInvalidated(peer, invalidation);
         }
+
+        AutomationInteropBridge.Structure(peer, invalidation);
     }
 
     /// <summary>Reports that the set of top-level windows changed.</summary>
@@ -72,6 +75,8 @@ public static class AutomationPeerObservers
         {
             observer.PropertyChanged(peer, automationProperty, oldValue, newValue);
         }
+
+        AutomationInteropBridge.PropertyChanged(peer, automationProperty, oldValue, newValue);
     }
 
     /// <summary>Reports an automation event.</summary>
@@ -83,6 +88,8 @@ public static class AutomationPeerObservers
         {
             observer.EventRaised(peer, eventId);
         }
+
+        AutomationInteropBridge.Event(peer, eventId);
     }
 
     /// <summary>Reports a notification.</summary>
@@ -97,6 +104,8 @@ public static class AutomationPeerObservers
         {
             observer.NotificationRaised(peer, kind, processing, displayString, activityId);
         }
+
+        AutomationInteropBridge.Notification(peer, kind, processing, displayString, activityId);
     }
 
     /// <summary>Unregisters one observer exactly once.</summary>

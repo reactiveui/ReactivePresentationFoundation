@@ -17,12 +17,7 @@ public class ToggleButtonAutomationPeer : ButtonBaseAutomationPeer, IToggleProvi
     }
 
     /// <inheritdoc/>
-    public ToggleState ToggleState => ((ToggleButton)Owner).IsChecked switch
-    {
-        true => ToggleState.On,
-        false => ToggleState.Off,
-        _ => ToggleState.Indeterminate,
-    };
+    public ToggleState ToggleState => ConvertToToggleState(((ToggleButton)Owner).IsChecked);
 
     /// <inheritdoc/>
     public override object? GetPattern(PatternInterface patternInterface) => patternInterface == PatternInterface.Toggle ? this : base.GetPattern(patternInterface);
@@ -33,6 +28,22 @@ public class ToggleButtonAutomationPeer : ButtonBaseAutomationPeer, IToggleProvi
         EnsureEnabled();
         ((ToggleButton)Owner).OnToggle();
     }
+
+    /// <summary>Converts a checked state to the toggle state.</summary>
+    /// <param name="value">The checked state.</param>
+    /// <returns>The toggle state.</returns>
+    internal static ToggleState ConvertToToggleState(bool? value) => value switch
+    {
+        true => ToggleState.On,
+        false => ToggleState.Off,
+        _ => ToggleState.Indeterminate,
+    };
+
+    /// <summary>Raises the property changed event for the toggle state.</summary>
+    /// <param name="oldValue">The previous checked state.</param>
+    /// <param name="newValue">The new checked state.</param>
+    internal void RaiseToggleStatePropertyChangedEvent(bool? oldValue, bool? newValue) =>
+        RaisePropertyChangedEvent(TogglePatternIdentifiers.ToggleStateProperty, ConvertToToggleState(oldValue), ConvertToToggleState(newValue));
 
     /// <inheritdoc/>
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Button;
