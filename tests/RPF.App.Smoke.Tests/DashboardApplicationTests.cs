@@ -132,6 +132,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesViewportPicking(CancellationToken cancellationToken) =>
         RunDashboard("viewport-picking", cancellationToken);
 
+    /// <summary>Checks dashboard content remains reachable in a smaller window.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardScrollsAtSmallWindowSize(CancellationToken cancellationToken) =>
+        RunDashboard("dashboard-scroll", cancellationToken);
+
     /// <summary>Starts the application and checks one selected probe phase.</summary>
     /// <param name="phase">The optional focused probe phase.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -280,6 +287,7 @@ public sealed partial class DashboardApplicationTests
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop"],
             "viewport-picking" => [standard[0], "layout", "projection", "resize", "empty", standard[3], "closed-rejected"],
+            "dashboard-scroll" => ["resized", "viewport", "horizontal", "vertical", "reachable"],
             _ => standard,
         };
     }

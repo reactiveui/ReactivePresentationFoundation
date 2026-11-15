@@ -2,6 +2,10 @@
 
 A shared-source infrastructure dashboard composed from twelve custom UserControls in a separate control library, a standalone ReactiveUI.Primitives telemetry service, and a WPF application. The main window opens three live views: fleet diagnostics, alert command center, and resource observatory. Every window binds to one view model and one 20 Hz producer.
 
+The main dashboard scrolls in both directions when its content exceeds the available window size. Its application smoke test resizes the window and checks that the lower action buttons remain reachable; it uses programmatic scrolling rather than physical mouse input.
+
+An outstanding Fedora 45 KWin issue occurs when the three owned live views are closed and the main window is resized immediately afterward: the requested size can be replaced by its previous size. The same resize succeeded after a short delay and under Weston. This timing-sensitive case is not covered by the normal scrolling smoke test.
+
 The **Routed commands** workspace exercises command routing, can-execute checks, preview handlers and isolation across two composed controls. Its full scenario reports the results in the window. The dashboard smoke tests open the workspace, run the scenario, check its text contrast and verify that closing it removes the owned window.
 
 The **Trigger states** workspace exercises inherited styles, property and data triggers, precedence, binding-root replacement, two-way bindings and named template targets. Its full scenario checks each transition and displays the result; the dashboard smoke test also checks ownership, readable text and closure.

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Window x:Class="OperationsDashboard.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:OperationsDashboard.Controls;assembly=OperationsDashboard.Controls" Title="Nexus Operations · live infrastructure" Width="1200" Height="900">
   <Grid Background="#10172D">
-    <Border Padding="20">
+    <ScrollViewer x:Name="DashboardScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+    <Border Width="1200" HorizontalAlignment="Left" Padding="20">
       <StackPanel>
         <c:BrandHeader />
         <WrapPanel Margin="0,8,0,0">
@@ -52,5 +53,6 @@
         </StackPanel>
       </StackPanel>
     </Border>
+    </ScrollViewer>
   </Grid>
 </Window>
