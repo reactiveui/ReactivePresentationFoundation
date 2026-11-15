@@ -25,7 +25,7 @@ Bindings retain owner-thread checks and detach their subscriptions when disposed
 
 Normal public collection subscribers retain their positions. When a selected previous-data context changes, RPF attempts the remaining eligible private relative consumers if one throws, then propagates the original error. Late additions, retired subscriptions and superseded outer notifications are excluded. This is the portable error policy pending a native comparison of those exceptional cases.
 
-A nested replacement in a `ListBox` can leave native WPF's container `Content` at the intermediate value while RPF retains the latest value. This observation does not establish behavior for every selector or replacement shape.
+In the verified nested-replacement cases, WPF resumes preparation with the captured intermediate item after a callback replaces it again. RPF follows that ordering for the tested generated presenters and `ListBox` containers, including removal and own-container transitions. These cases do not establish behavior for every selector or replacement shape.
 
 For the verified `ItemContainerGenerator.ItemsChanged` replacement cases, a realized generated container reused for another generated item does not raise a replace notification. Replacing a realized occurrence with or from its own container raises one with the new mapping visible to the handler; replacing an unrealized occurrence does not. Grouped and reentrant cases have separate tests.
 

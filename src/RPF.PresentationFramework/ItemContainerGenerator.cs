@@ -148,6 +148,20 @@ public sealed partial class ItemContainerGenerator : IRecyclingItemContainerGene
         handler(this, new(change.Action, position, count, 0));
     }
 
+    /// <summary>Reports one removal after its visual has been detached.</summary>
+    /// <param name="change">The removal change.</param>
+    /// <param name="position">The realized generator position, if the removed item was realized.</param>
+    internal void NotifyItemRemoved(NotifyCollectionChangedEventArgs change, int? position)
+    {
+        if (position is int realizedIndex)
+        {
+            ItemsChanged?.Invoke(this, new(NotifyCollectionChangedAction.Remove, new(realizedIndex, 0), 1, 1));
+            return;
+        }
+
+        NotifyItemsChanged(change);
+    }
+
     /// <summary>Reports the replacement of one realized visual.</summary>
     /// <param name="position">The realized position, when a visual was replaced.</param>
     internal void NotifyContainerReplacement(int? position)

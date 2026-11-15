@@ -79,6 +79,9 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <summary>Gets whether this control owns content rather than copying another owner's presentation.</summary>
     internal virtual bool OwnsLogicalContent => true;
 
+    /// <summary>Gets whether data presentation establishes its own context from content.</summary>
+    internal virtual bool UsesContentDataContext => false;
+
     /// <summary>Gets current content for exact built-in logical context capture without an enumerator.</summary>
     internal object? RetainedLogicalContent => OwnsLogicalContent ? Content : null;
 
@@ -93,6 +96,11 @@ public partial class ContentControl : Control, Markup.IAddChild
 
     /// <summary>Gets the template that actually generated the current retained data visual.</summary>
     internal DataTemplate? AppliedContentTemplate => _contentVisual is FrameworkElement root ? DataTemplate.GetContentTemplate(root) : null;
+
+    /// <summary>Gets whether a generated content presenter has its built-in presentation available.</summary>
+    private bool HasCurrentGeneratedDefaultTemplate =>
+        _ownsItemContext && UsesContentDataContext && !_contentDirty && Template is null &&
+        ContentTemplate is null && ContentTemplateSelector is null && AppliedContentTemplate is null;
 
     /// <summary>Checks whether this content pipeline still retains a generated root.</summary>
     /// <param name="root">The generated root.</param>
@@ -374,7 +382,7 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <param name="version">The captured presentation revision.</param>
     private void RefreshDirectContentVisual(ulong version)
     {
-        if (RefreshRetainedDataTemplate() || RefreshDefaultContentPresenter(version))
+        if (RefreshRetainedDataTemplate() || RefreshRetainedItemString(version) || RefreshDefaultContentPresenter(version))
         {
             InvalidateMeasure();
             return;
@@ -442,6 +450,27 @@ public partial class ContentControl : Control, Markup.IAddChild
 
         _contentDirty = false;
         DataContext = Content;
+        return true;
+    }
+
+    /// <summary>Keeps the generated presenter's built-in string template current across string replacements.</summary>
+    /// <param name="version">The captured presentation revision.</param>
+    /// <returns>Whether the current fallback string visual handled the content update.</returns>
+    private bool RefreshRetainedItemString(ulong version)
+    {
+        if (!HasCurrentGeneratedDefaultTemplate || !IsCommittedContentProjection || _contentState?.Active?.OldContent is not string ||
+            Content is not string content || _contentVisual is not TextBlock text)
+        {
+            return false;
+        }
+
+        DataContext = content;
+        if (version != ContentPresentationVersion || !ReferenceEquals(_contentVisual, text))
+        {
+            return true;
+        }
+
+        text.Text = GetDefaultContentText(content);
         return true;
     }
 
@@ -715,9 +744,14 @@ public partial class ContentControl : Control, Markup.IAddChild
             return null;
         }
 
-        return template is null
-            ? CreateDefaultContentVisual(content)
-            : CreateTemplatedContentVisual(content, template, version, initializedNodes, out appliedTemplate, out obsolete);
+        if (template is not null)
+        {
+            return CreateTemplatedContentVisual(content, template, version, initializedNodes, out appliedTemplate, out obsolete);
+        }
+
+        // The generated presenter binds its displayed data while choosing fallback content.
+        var contextIsCurrent = !_ownsItemContext || content is UIElement || PrepareCanonicalContentContext(content, version, true);
+        return contextIsCurrent ? CreateDefaultContentVisual(content) : null;
     }
 
     /// <summary>Constructs the selected template under the current presentation request.</summary>
@@ -769,7 +803,7 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <returns>Whether the same content request still owns construction.</returns>
     private bool PrepareCanonicalContentContext(object? content, ulong version, bool canonical)
     {
-        if (this is not ContentPresenter || !canonical)
+        if (!UsesContentDataContext || !canonical)
         {
             return true;
         }
@@ -959,16 +993,15 @@ public partial class ContentControl : Control, Markup.IAddChild
             return visual;
         }
 
-        if (content is null || ReferenceEquals(content, DisconnectedItem))
-        {
-            return null;
-        }
-
-        var text = ContentStringFormat is { } format
-            ? string.Format(Globalization.CultureInfo.CurrentCulture, format, content)
-            : content.ToString() ?? string.Empty;
-        return new TextBlock { Text = text };
+        return content is null || ReferenceEquals(content, DisconnectedItem) ? null : new TextBlock { Text = GetDefaultContentText(content) };
     }
+
+    /// <summary>Formats text displayed by the built-in content presenter.</summary>
+    /// <param name="content">The displayed content.</param>
+    /// <returns>The displayed text.</returns>
+    private string GetDefaultContentText(object content) => ContentStringFormat is { } format
+        ? string.Format(Globalization.CultureInfo.CurrentCulture, format, content)
+        : content.ToString() ?? string.Empty;
 
     /// <summary>Selects explicit, user-selected, exact data-key, or portable type-key presentation.</summary>
     /// <param name="content">The content captured before application callbacks.</param>

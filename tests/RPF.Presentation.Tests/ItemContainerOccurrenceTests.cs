@@ -287,44 +287,59 @@ public sealed class ItemContainerOccurrenceTests
         await Assert.That(replacement.DataContext).IsSameReferenceAs(lastItem);
     }
 
-    /// <summary>A nested replacement from DataContextChanged supersedes the original presentation.</summary>
+    /// <summary>The outer preparation resumes after a nested replacement updates the container mapping.</summary>
     /// <param name="useListBox">Whether the owner also tracks selection occurrences.</param>
+    /// <param name="useText">Whether the items retain the fallback string template across replacements.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task ReentrantReplacementKeepsTheNewestItemOnTheRetainedVisual(bool useListBox)
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task ReentrantReplacementPreparesOuterItemOnTheRetainedVisual(bool useListBox, bool useText)
     {
-        var firstItem = new object();
-        var intermediate = new object();
-        var lastItem = new object();
-        var items = useListBox
-            ? new ListBox { ItemTemplate = new() { Factory = static _ => new Border() } }
-            : CreateItemsControl();
+        var (firstItem, intermediate, lastItem) = useText ? ((object)"first", (object)"outer", (object)"nested") : (new(), new(), new());
+        ItemsControl items = useListBox ? new ListBox() : new ItemsControl();
         _ = items.Items.Add(firstItem);
         Layout(items);
         var container = ContainerAt(items, 0);
+        var observedContent = new List<object?>();
+        var collectionChanges = new List<object?>();
+        var replaced = false;
+        ((INotifyCollectionChanged)items.Items).CollectionChanged += (_, _) => collectionChanges.Add(container.Content);
         container.DataContextChanged += (_, change) =>
         {
-            if (!ReferenceEquals(change.NewValue, intermediate))
+            if (replaced || !ReferenceEquals(change.NewValue, intermediate))
             {
                 return;
             }
 
+            replaced = true;
+            observedContent.Add(container.Content);
             items.Items[0] = lastItem;
+            observedContent.Add(container.Content);
         };
 
         items.Items[0] = intermediate;
         var linkedItem = items.ItemContainerGenerator.ItemFromContainer(container);
+        var contextAfterReplacement = container.DataContext;
         Layout(items);
+        items.UpdateLayout();
 
+        await Assert.That(observedContent.Count).IsEqualTo(PairCount);
+        await Assert.That(observedContent[0]).IsSameReferenceAs(firstItem);
+        await Assert.That(observedContent[1]).IsSameReferenceAs(lastItem);
+        await Assert.That(collectionChanges.Count).IsEqualTo(PairCount);
+        await Assert.That(collectionChanges[0]).IsSameReferenceAs(lastItem);
+        await Assert.That(collectionChanges[1]).IsSameReferenceAs(intermediate);
         await Assert.That(items.Items[0]).IsSameReferenceAs(lastItem);
         await Assert.That(linkedItem).IsSameReferenceAs(lastItem);
         await Assert.That(ContainerAt(items, 0)).IsSameReferenceAs(container);
-        await Assert.That(container.DataContext).IsSameReferenceAs(lastItem);
+        await Assert.That(contextAfterReplacement).IsSameReferenceAs(!useListBox && useText ? intermediate : lastItem);
+        await Assert.That(container.Content).IsSameReferenceAs(intermediate);
+        await Assert.That(container.DataContext).IsSameReferenceAs(useListBox ? lastItem : intermediate);
         if (items is not ListBox list)
         {
-            await Assert.That(container.Content).IsSameReferenceAs(lastItem);
             return;
         }
 
@@ -332,6 +347,168 @@ public sealed class ItemContainerOccurrenceTests
         await Assert.That(list.SelectedItem).IsSameReferenceAs(lastItem);
         await Assert.That(list.SelectedItems[0]).IsSameReferenceAs(lastItem);
         await Assert.That(((ListBoxItem)container).IsSelected).IsTrue();
+    }
+
+    /// <summary>Overridable preparation receives the nested item and then the item captured by the outer replacement.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReentrantLinkInvokesPreparationInStackOrder()
+    {
+        var intermediate = new object();
+        var last = new object();
+        var owner = new ReplacementProbeItemsControl();
+        _ = owner.Items.Add(new());
+        Layout(owner);
+        var container = ContainerAt(owner, 0);
+        var prepared = new List<object>();
+        owner.PrepareItem = prepared.Add;
+        container.DataContextChanged += (_, change) =>
+        {
+            if (!ReferenceEquals(change.NewValue, intermediate))
+            {
+                return;
+            }
+
+            owner.Items[0] = last;
+        };
+
+        owner.Items[0] = intermediate;
+
+        await Assert.That(prepared).IsEquivalentTo([last, intermediate], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+        await Assert.That(container.Content).IsSameReferenceAs(intermediate);
+        await Assert.That(container.DataContext).IsSameReferenceAs(last);
+        await Assert.That(owner.ItemContainerGenerator.ItemFromContainer(container)).IsSameReferenceAs(last);
+    }
+
+    /// <summary>Replacing the linked item with its own container leaves the resumed preparation on the detached wrapper.</summary>
+    /// <param name="useListBox">Whether the owner also tracks selection occurrences.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ReentrantOwnContainerReplacementPreparesDetachedWrapper(bool useListBox)
+    {
+        var intermediate = new object();
+        var own = useListBox ? (ContentControl)new ListBoxItem() : new ContentPresenter();
+        ItemsControl owner = useListBox ? new ListBox() : new ItemsControl();
+        _ = owner.Items.Add(new());
+        Layout(owner);
+        var generator = owner.ItemContainerGenerator;
+        var container = ContainerAt(owner, 0);
+        container.DataContextChanged += (_, change) =>
+        {
+            if (!ReferenceEquals(change.NewValue, intermediate))
+            {
+                return;
+            }
+
+            owner.Items[0] = own;
+        };
+
+        owner.Items[0] = intermediate;
+        Layout(owner);
+
+        await Assert.That(generator.ContainerFromIndex(0)).IsSameReferenceAs(own);
+        await Assert.That(generator.ItemFromContainer(container)).IsSameReferenceAs(DependencyProperty.UnsetValue);
+        await Assert.That(container.VisualParent).IsNull();
+        await Assert.That(container.Content).IsSameReferenceAs(intermediate);
+        await Assert.That(container.DataContext?.ToString()).IsEqualTo(DisconnectedMarker);
+    }
+
+    /// <summary>Removing the linked item leaves the outer preparation on the detached wrapper and invalidates its selector index.</summary>
+    /// <param name="useListBox">Whether the owner validates the replacement position for selection.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ReentrantRemovalPreparesDetachedWrapper(bool useListBox)
+    {
+        var intermediate = new object();
+        ItemsControl owner = useListBox ? new ListBox() : new ItemsControl();
+        _ = owner.Items.Add(new());
+        Layout(owner);
+        var generator = owner.ItemContainerGenerator;
+        var container = ContainerAt(owner, 0);
+        var collectionChanges = new List<NotifyCollectionChangedAction>();
+        var contextChanges = new List<object?>();
+        var generatorChanges = new List<ItemsChangedEventArgs>();
+        object? contextAtRemoval = null;
+        object? contentAtRemoval = null;
+        var initialContent = container.Content;
+        generator.ItemsChanged += (_, change) =>
+        {
+            generatorChanges.Add(change);
+            contextAtRemoval = container.DataContext;
+            contentAtRemoval = container.Content;
+        };
+        ((INotifyCollectionChanged)owner.Items).CollectionChanged += (_, change) => collectionChanges.Add(change.Action);
+        container.DataContextChanged += (_, change) =>
+        {
+            if (!ReferenceEquals(change.NewValue, intermediate))
+            {
+                return;
+            }
+
+            owner.Items.RemoveAt(0);
+        };
+        container.DataContextChanged += (_, change) => contextChanges.Add(change.NewValue);
+
+        if (useListBox)
+        {
+            _ = await Assert.That(() => owner.Items[0] = intermediate).Throws<ArgumentOutOfRangeException>();
+        }
+        else
+        {
+            owner.Items[0] = intermediate;
+        }
+
+        NotifyCollectionChangedAction[] expected = useListBox ? [NotifyCollectionChangedAction.Remove] : [NotifyCollectionChangedAction.Remove, NotifyCollectionChangedAction.Replace];
+        await Assert.That(collectionChanges).IsEquivalentTo(expected, TUnit.Assertions.Enums.CollectionOrdering.Matching);
+        await Assert.That(contextChanges.Count).IsEqualTo(1);
+        await Assert.That(contextChanges[0]).IsSameReferenceAs(intermediate);
+        await Assert.That(generatorChanges.Count).IsEqualTo(1);
+        var removal = generatorChanges[0];
+        await Assert.That(removal.Action).IsEqualTo(NotifyCollectionChangedAction.Remove);
+        await Assert.That(removal.Position).IsEqualTo(new(0, 0));
+        await Assert.That(removal.ItemUICount).IsEqualTo(1);
+        await Assert.That(contextAtRemoval).IsSameReferenceAs(intermediate);
+        await Assert.That(contentAtRemoval).IsSameReferenceAs(initialContent);
+        await Assert.That(owner.Items.Count).IsEqualTo(0);
+        await Assert.That(generator.ItemFromContainer(container)).IsSameReferenceAs(DependencyProperty.UnsetValue);
+        await Assert.That(container.VisualParent).IsNull();
+        await Assert.That(container.Content).IsSameReferenceAs(intermediate);
+        await Assert.That(container.DataContext?.ToString()).IsEqualTo(DisconnectedMarker);
+    }
+
+    /// <summary>Uses committed source positions to report the removed visual after a move without layout.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RemoveAfterMoveReportsSourceOrderedPosition()
+    {
+        var source = new ObservableCollection<object> { new(), new(), new() };
+        var owner = new ItemsControl { ItemsSource = source };
+        Layout(owner);
+        var generator = owner.ItemContainerGenerator;
+        var container = ContainerAt(owner, 0);
+        var removals = new List<ItemsChangedEventArgs>();
+        generator.ItemsChanged += (_, change) =>
+        {
+            if (change.Action != NotifyCollectionChangedAction.Remove)
+            {
+                return;
+            }
+
+            removals.Add(change);
+        };
+
+        source.Move(0, ThirdIndex);
+        source.RemoveAt(ThirdIndex);
+
+        await Assert.That(removals.Count).IsEqualTo(1);
+        var removal = removals[0];
+        await Assert.That(removal.Position).IsEqualTo(new(ThirdIndex, 0));
+        await Assert.That(removal.ItemUICount).IsEqualTo(1);
+        await Assert.That(container.VisualParent).IsNull();
     }
 
     /// <summary>Replacing a selection and restoring its item during preparation does not restore the selected occurrence.</summary>

@@ -247,6 +247,12 @@ public partial class ListBox : Primitives.Selector
     protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
     {
         base.OnItemsChanged(e);
+        if (e.Action == NotifyCollectionChangedAction.Replace && e.NewStartingIndex >= Items.Count)
+        {
+            // The selector looks up the replacement occurrence after the generator has prepared it.
+            _ = Items.GetItemAt(e.NewStartingIndex);
+        }
+
         var next = ReconcileOccurrences(e);
         var failure = ReleaseRemovedOccurrences(next);
         _states = next;

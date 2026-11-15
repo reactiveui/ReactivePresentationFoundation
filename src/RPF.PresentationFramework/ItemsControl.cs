@@ -532,11 +532,13 @@ public partial class ItemsControl : Control, Markup.IAddChild
         SetValue(HasItemsPropertyKey, !Items.IsEmpty);
         UpdateGroupingState();
         InvalidateItems();
+        var generator = ReferenceEquals(_containers, Containers) ? _generator : null;
+        var publishRemoval = CreateSingleRemovalPublication(e, generator);
         ExceptionDispatchInfo? failure = null;
         try
         {
             _groupPresentation?.Flatten(_containers);
-            _containers?.RemoveMissing(SnapshotItems(), e, ReferenceEquals(_containers, Containers) ? _generator : null);
+            _containers?.RemoveMissing(SnapshotItems(), e, generator, publishRemoval);
         }
         catch (Exception exception)
         {
@@ -545,7 +547,11 @@ public partial class ItemsControl : Control, Markup.IAddChild
 
         try
         {
-            _generator?.NotifyItemsChanged(e);
+            if (publishRemoval is null)
+            {
+                _generator?.NotifyItemsChanged(e);
+            }
+
             OnItemsChanged(e);
         }
         catch (Exception exception)
@@ -555,6 +561,16 @@ public partial class ItemsControl : Control, Markup.IAddChild
 
         failure?.Throw();
     }
+
+    /// <summary>Defers reporting one removal until the visual is detached, before it is cleared.</summary>
+    /// <param name="change">The collection change.</param>
+    /// <param name="generator">The generator the local coordinator owns.</param>
+    /// <returns>The pending notification for a single positional removal, if applicable.</returns>
+    private Action<int?>? CreateSingleRemovalPublication(NotifyCollectionChangedEventArgs change, ItemContainerGenerator? generator) =>
+        _containers is not null && generator is not null && !IsGrouping &&
+        change is { Action: NotifyCollectionChangedAction.Remove, OldStartingIndex: >= 0, OldItems.Count: 1 }
+            ? position => generator.NotifyItemRemoved(change, position)
+            : null;
 
     /// <summary>Copies source items before invoking overridable lifecycle callbacks.</summary>
     /// <returns>The item snapshot.</returns>

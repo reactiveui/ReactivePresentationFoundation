@@ -81,9 +81,15 @@ internal sealed class ItemContainerCoordinator
     /// <param name="items">The current source snapshot.</param>
     /// <param name="change">The positional collection change, if available.</param>
     /// <param name="generator">The generator owning the realized entries, if it has been requested.</param>
-    internal void RemoveMissing(object?[] items, NotifyCollectionChangedEventArgs? change = null, ItemContainerGenerator? generator = null)
+    /// <param name="publishRemoval">The notification for one removed item, if sent by this coordinator.</param>
+    internal void RemoveMissing(
+        object?[] items,
+        NotifyCollectionChangedEventArgs? change = null,
+        ItemContainerGenerator? generator = null,
+        Action<int?>? publishRemoval = null)
     {
         int? replacementPosition = null;
+        var removalPosition = GetRealizedRemovalPosition(change, publishRemoval);
         List<(int Position, Entry Entry)>? replacements = null;
         Entry? retiredReplacement = null;
         if (change is not null && IsPositionalChange(change, items.Length))
@@ -115,9 +121,10 @@ internal sealed class ItemContainerCoordinator
         CompleteContainerExchange(retiredReplacement, replacements, generator, replacementPosition, ref failure);
         if (missing is not null)
         {
-            RetireMissingEntries(missing, ref failure);
+            RetireMissingEntries(missing, removalPosition, ref publishRemoval, ref failure);
         }
 
+        TryPublishRemoval(null, ref publishRemoval, ref failure);
         failure?.Throw();
     }
 
@@ -319,6 +326,24 @@ internal sealed class ItemContainerCoordinator
     /// <returns>Whether a generated wrapper can represent the replacement.</returns>
     private static bool CanReuseContainer(bool oldOwn, bool ownsContainer) => !oldOwn && !ownsContainer;
 
+    /// <summary>Reports the removed occurrence while preserving cleanup after notification failure.</summary>
+    /// <param name="position">The realized position, if the removed item had a visual.</param>
+    /// <param name="publishRemoval">The pending notification.</param>
+    /// <param name="failure">The first callback failure.</param>
+    private static void TryPublishRemoval(int? position, ref Action<int?>? publishRemoval, ref ExceptionDispatchInfo? failure)
+    {
+        var publish = publishRemoval;
+        publishRemoval = null;
+        try
+        {
+            publish?.Invoke(position);
+        }
+        catch (Exception exception)
+        {
+            failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
     /// <summary>Stages relinkable wrappers without updating membership during ownership callbacks.</summary>
     /// <param name="items">The latest source snapshot.</param>
     /// <param name="change">The validated positional delta.</param>
@@ -509,6 +534,15 @@ internal sealed class ItemContainerCoordinator
         return count;
     }
 
+    /// <summary>Gets the generator position before the removal changes the committed source indices.</summary>
+    /// <param name="change">The collection change.</param>
+    /// <param name="publishRemoval">The removal notification, if it will publish the position.</param>
+    /// <returns>The source-ordered position of the removed visual, if it was realized.</returns>
+    private int? GetRealizedRemovalPosition(NotifyCollectionChangedEventArgs? change, Action<int?>? publishRemoval) =>
+        publishRemoval is not null && change is { OldStartingIndex: >= 0 } && ContainerFromIndex(change.OldStartingIndex) is not null
+            ? CountRealizedBefore(change.OldStartingIndex)
+            : null;
+
     /// <summary>Maps realized occurrences and commits previously staged replacement wrappers.</summary>
     /// <param name="items">The latest source snapshot.</param>
     /// <param name="change">The validated positional delta.</param>
@@ -552,8 +586,14 @@ internal sealed class ItemContainerCoordinator
 
     /// <summary>Retires removed membership before callbacks and preserves reattached replacements.</summary>
     /// <param name="missing">The removed occurrence snapshot.</param>
+    /// <param name="removalPosition">The realized generator position before membership changed.</param>
+    /// <param name="publishRemoval">The notification to publish between detaching and clearing a single removed visual.</param>
     /// <param name="failure">The first callback failure.</param>
-    private void RetireMissingEntries(List<(Entry Entry, int Index)> missing, ref ExceptionDispatchInfo? failure)
+    private void RetireMissingEntries(
+        List<(Entry Entry, int Index)> missing,
+        int? removalPosition,
+        ref Action<int?>? publishRemoval,
+        ref ExceptionDispatchInfo? failure)
     {
         foreach (var (entry, position) in missing)
         {
@@ -571,8 +611,20 @@ internal sealed class ItemContainerCoordinator
             // Retire occurrence identity before callbacks can mutate or realize the collection.
             _entries.RemoveAt(index);
             var version = ++_version;
-            TryClearEntry(entry, ref failure);
-            TryDetachRetiredEntry(entry.Container, index, version, ref failure);
+            if (publishRemoval is null)
+            {
+                TryClearEntry(entry, ref failure);
+                TryDetachRetiredEntry(entry.Container, index, version, ref failure);
+            }
+            else
+            {
+                TryDetachRetiredEntry(entry.Container, index, version, ref failure);
+                TryPublishRemoval(removalPosition, ref publishRemoval, ref failure);
+                if (!HasCommittedContainer(entry.Container))
+                {
+                    TryClearEntry(entry, ref failure);
+                }
+            }
         }
     }
 
@@ -803,21 +855,14 @@ internal sealed class ItemContainerCoordinator
     /// <summary>Initializes a container's item context before the preparation hook.</summary>
     /// <param name="entry">The staged entry.</param>
     /// <param name="retained">Whether the entry is committed.</param>
-    /// <param name="relinking">Whether callbacks can supersede a replacement association.</param>
+    /// <param name="relinking">Whether this prepares an already realized replacement visual.</param>
     private void PrepareEntry(Entry entry, bool retained, bool relinking = false)
     {
         entry.Container.SetValue(ItemContainerGenerator.ItemForItemContainerProperty, entry.Item);
-        if (relinking && entry.SourceIndex < 0)
-        {
-            return;
-        }
-
         PrepareItemContext(entry);
-        if (relinking && entry.SourceIndex < 0)
-        {
-            return;
-        }
 
+        // WPF prepares the captured item and visual after linking, even if a nested change
+        // relinks the visual again or removes it during DataContextChanged.
         _prepare(entry.Container, entry.Item!);
         if (relinking)
         {

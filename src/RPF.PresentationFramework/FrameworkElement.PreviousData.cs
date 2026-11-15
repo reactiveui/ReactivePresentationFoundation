@@ -36,7 +36,11 @@ public partial class FrameworkElement
         NotifyPreviousDataContextChanged(ref failure);
         try
         {
-            _dataContextChanged?.Invoke(this, args);
+            if (!ReferenceEquals(args.NewValue, Controls.ContentControl.DisconnectedItem))
+            {
+                _dataContextChanged?.Invoke(this, args);
+            }
+
             RefreshDataContextDependents();
         }
         catch (Exception exception)

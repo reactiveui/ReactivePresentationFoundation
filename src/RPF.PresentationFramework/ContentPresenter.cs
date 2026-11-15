@@ -32,6 +32,9 @@ public partial class ContentPresenter : ContentControl
     /// <summary>Gets that copied presentation never reassigns the outer owner's logical content.</summary>
     internal override bool OwnsLogicalContent => false;
 
+    /// <inheritdoc/>
+    internal override bool UsesContentDataContext => true;
+
     /// <summary>Gets whether this presenter shows the content of the control it presents for, which belongs to whoever supplied it to that control.</summary>
     internal bool PresentsOwnerContent => _usesOwnerContent;
 
