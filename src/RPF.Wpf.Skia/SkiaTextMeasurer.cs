@@ -27,7 +27,7 @@ public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.
     {
         ArgumentNullException.ThrowIfNull(text);
         ValidateFontSize(fontSize);
-        using var font = new SKFont(SkiaFontProvider.Default, (float)fontSize);
+        using var font = SkiaFontProvider.CreateDefaultFont((float)fontSize);
         if (SkiaFontProvider.Covers(font, text))
         {
             return new(font.MeasureText(text), font.Spacing);
@@ -90,7 +90,7 @@ public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.
     {
         ArgumentNullException.ThrowIfNull(typeface);
         ValidateFontSize(fontSize);
-        using var font = new SKFont(SkiaFontProvider.Resolve(typeface), (float)fontSize);
+        using var font = SkiaFontProvider.ResolveFont(typeface).CreateFont((float)fontSize);
         return ReadDecorationMetrics(font.Metrics);
     }
 

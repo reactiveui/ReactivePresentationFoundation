@@ -438,7 +438,7 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="text">The retained text command.</param>
     private static void DrawText(SKCanvas canvas, TextDrawCommand text)
     {
-        using var font = new SKFont(SkiaFontProvider.Default, (float)text.FontSize);
+        using var font = SkiaFontProvider.CreateDefaultFont((float)text.FontSize);
         if (SkiaFontProvider.Covers(font, text.Text))
         {
             var bounds = new Rect(text.Origin.X, text.Origin.Y, font.MeasureText(text.Text), font.Spacing);

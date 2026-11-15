@@ -103,6 +103,7 @@ internal sealed class SkiaShapingCache
             BitConverter.SingleToInt32Bits(font.Size),
             BitConverter.SingleToInt32Bits(font.ScaleX),
             BitConverter.SingleToInt32Bits(font.SkewX),
+            font.Embolden,
             buffer.Direction,
             buffer.Script,
             language.Handle.ToInt64(),
@@ -196,6 +197,7 @@ internal sealed class SkiaShapingCache
     /// <param name="Size">The exact font size bits.</param>
     /// <param name="ScaleX">The exact horizontal scale bits.</param>
     /// <param name="SkewX">The exact skew bits.</param>
+    /// <param name="Embolden">Whether the font uses synthetic bold.</param>
     /// <param name="Direction">The effective segment direction.</param>
     /// <param name="Script">The effective segment script.</param>
     /// <param name="LanguageIdentity">The borrowed numeric identity of the process lifetime interned language.</param>
@@ -209,6 +211,7 @@ internal sealed class SkiaShapingCache
         int Size,
         int ScaleX,
         int SkewX,
+        bool Embolden,
         HarfBuzzSharp.Direction Direction,
         HarfBuzzSharp.Script Script,
         long LanguageIdentity,

@@ -13,6 +13,9 @@ public sealed class SkiaFontProviderLinuxTests
     /// <summary>The font size used for fallback measurement.</summary>
     private const float TestFontSize = 16;
 
+    /// <summary>The common truetype directory for Debian-style DejaVu font packages.</summary>
+    private const string DejaVuDirectory = "/usr/share/fonts/truetype/dejavu";
+
     /// <summary>Common Liberation font package directories.</summary>
     private static readonly string[] LiberationDirectories =
         ["/usr/share/fonts/truetype/liberation2", "/usr/share/fonts/truetype/liberation", "/usr/share/fonts/liberation-sans-fonts"];
@@ -23,7 +26,7 @@ public sealed class SkiaFontProviderLinuxTests
     public async Task ResolveInstalledFamiliesReturnsEachRequestedFamily()
     {
         var installed = GetInstalledFiles();
-        using var dejavu = LoadInstalled(installed, "DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/dejavu-sans-fonts");
+        using var dejavu = LoadInstalled(installed, "DejaVuSans.ttf", DejaVuDirectory, "/usr/share/fonts/dejavu-sans-fonts");
         using var liberation = LoadInstalled(installed, "LiberationSans-Regular.ttf", LiberationDirectories);
 
         var first = SkiaFontProvider.Resolve(new(dejavu.FamilyName));
@@ -55,6 +58,52 @@ public sealed class SkiaFontProviderLinuxTests
         await Assert.That(string.Equals(actual.FamilyName, reference.FamilyName, StringComparison.OrdinalIgnoreCase)).IsTrue();
         await Assert.That(actual.FontWeight).IsEqualTo(reference.FontWeight);
         await Assert.That(actual.FontSlant).IsEqualTo(reference.FontSlant);
+        var resolved = SkiaFontProvider.ResolveFont(request);
+        await Assert.That(resolved.Style.Embolden).IsFalse();
+        await Assert.That(resolved.Style.SkewX).IsEqualTo(0);
+    }
+
+    /// <summary>Checks synthetic adjustments on a family shipped with only an upright regular face.</summary>
+    /// <param name="bold">Whether to request bold.</param>
+    /// <param name="italic">Whether to request italic.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(true, true)]
+    public async Task ResolveSyntheticVariantsAdjustsMeasuredAndDrawnInk(bool bold, bool italic)
+    {
+        const string family = "DejaVu Math TeX Gyre";
+        const string sample = "HH";
+        const int size = 60;
+        const int bitmapWidth = 180;
+        const int bitmapHeight = 120;
+        const int offset = 12;
+        var installed = GetInstalledFiles();
+        using var reference = LoadInstalled(installed, "DejaVuMathTeXGyre.ttf", DejaVuDirectory, "/usr/share/fonts/dejavu-serif-fonts");
+        var request = new Typeface(new(family), italic ? FontStyles.Italic : FontStyles.Normal, bold ? FontWeights.Bold : FontWeights.Normal, FontStretches.Normal);
+        var resolved = SkiaFontProvider.ResolveFont(request);
+        await Assert.That(resolved.Face.FontWeight).IsEqualTo(reference.FontWeight);
+        await Assert.That(resolved.Face.FontSlant).IsEqualTo(reference.FontSlant);
+        await Assert.That(resolved.Style.Embolden).IsEqualTo(bold);
+        await Assert.That(resolved.Style.SkewX < 0).IsEqualTo(italic);
+
+        using var standard = SkiaTextLayout.Create(sample, size, new(family));
+        using var synthetic = SkiaTextLayout.Create(sample, size, request);
+        var standardInk = standard.GetInkBounds(size);
+        var syntheticInk = synthetic.GetInkBounds(size);
+        await Assert.That(syntheticInk.Width).IsGreaterThan(standardInk.Width);
+
+        using var standardBitmap = new SKBitmap(bitmapWidth, bitmapHeight);
+        using var syntheticBitmap = new SKBitmap(bitmapWidth, bitmapHeight);
+        using var standardCanvas = new SKCanvas(standardBitmap);
+        using var syntheticCanvas = new SKCanvas(syntheticBitmap);
+        using var paint = new SKPaint { Color = SKColors.Black };
+        standardCanvas.Clear(SKColors.Transparent);
+        syntheticCanvas.Clear(SKColors.Transparent);
+        standard.Draw(standardCanvas, offset, offset, size, paint);
+        synthetic.Draw(syntheticCanvas, offset, offset, size, paint);
+        await Assert.That(standardBitmap.Pixels.SequenceEqual(syntheticBitmap.Pixels)).IsFalse();
     }
 
     /// <summary>Checks Fedora's variable Adwaita font retains its named bold instance.</summary>
@@ -106,7 +155,7 @@ public sealed class SkiaFontProviderLinuxTests
     public async Task ResolveAfterManyRequestsStillHonorsInstalledFamilies()
     {
         var installed = GetInstalledFiles();
-        using var dejavu = LoadInstalled(installed, "DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/dejavu-sans-fonts");
+        using var dejavu = LoadInstalled(installed, "DejaVuSans.ttf", DejaVuDirectory, "/usr/share/fonts/dejavu-sans-fonts");
         using var liberation = LoadInstalled(installed, "LiberationSans-Regular.ttf", LiberationDirectories);
 
         for (var index = 0; index < ChurnCount; index++)

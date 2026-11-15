@@ -135,7 +135,7 @@ internal sealed class SkiaTextLayout : IDisposable
                     continue;
                 }
 
-                using var font = new SKFont(run.Face, (float)fontSize);
+                using var font = run.Font.CreateFont((float)fontSize);
                 var glyphs = glyphBuffer[..count];
                 CopyGlyphs(run, glyphs);
                 var bounds = boundsBuffer[..count];
@@ -194,7 +194,7 @@ internal sealed class SkiaTextLayout : IDisposable
                     continue;
                 }
 
-                using var font = new SKFont(run.Face, fontSize);
+                using var font = run.Font.CreateFont(fontSize);
                 using var builder = new SKTextBlobBuilder();
                 var glyphs = glyphBuffer[..count];
                 CopyGlyphs(run, glyphs);
@@ -261,7 +261,8 @@ internal sealed class SkiaTextLayout : IDisposable
     /// <param name="request">The requested font.</param>
     private void Initialize(string text, double fontSize, Typeface request)
     {
-        using var primary = new SKFont(SkiaFontProvider.Resolve(request), (float)fontSize);
+        var resolved = SkiaFontProvider.ResolveFont(request);
+        using var primary = resolved.CreateFont((float)fontSize);
         Ascent = -primary.Metrics.Ascent;
         _descent = primary.Metrics.Descent;
         _leading = primary.Metrics.Leading;
@@ -272,11 +273,11 @@ internal sealed class SkiaTextLayout : IDisposable
         IsRightToLeft = direction.Direction == HarfBuzzSharp.Direction.RightToLeft;
         if (SkiaFontProvider.Covers(primary, text))
         {
-            _runs.Add(new(0, text.Length, primary.Typeface, SkiaShapingCache.Shared.Shape(text, direction, primary, true), 0));
+            _runs.Add(new(0, text.Length, resolved, SkiaShapingCache.Shared.Shape(text, direction, primary, true), 0));
         }
         else
         {
-            AppendFallbackRuns(text, primary, request, fontSize, direction.Direction);
+            AppendFallbackRuns(text, primary, resolved, request, fontSize, direction.Direction);
         }
 
         var x = 0.0;
@@ -294,20 +295,22 @@ internal sealed class SkiaTextLayout : IDisposable
     /// <summary>Coalesces adjacent graphemes selecting the same native face.</summary>
     /// <param name="text">The complete run.</param>
     /// <param name="primary">The primary native font.</param>
+    /// <param name="resolved">The primary face and rendering adjustments.</param>
     /// <param name="request">The requested font.</param>
     /// <param name="fontSize">The font size.</param>
     /// <param name="direction">The original run direction.</param>
-    private void AppendFallbackRuns(string text, SKFont primary, Typeface request, double fontSize, HarfBuzzSharp.Direction direction)
+    private void AppendFallbackRuns(string text, SKFont primary, SkiaResolvedFont resolved, Typeface request, double fontSize, HarfBuzzSharp.Direction direction)
     {
         var boundaries = System.Globalization.StringInfo.ParseCombiningCharacters(text);
         var start = 0;
-        var selected = primary.Typeface;
+        var selected = resolved;
         for (var index = 0; index < boundaries.Length; index++)
         {
             var end = index + 1 < boundaries.Length ? boundaries[index + 1] : text.Length;
             var grapheme = text.AsSpan(boundaries[index], end - boundaries[index]);
-            var face = SkiaFontProvider.Covers(primary, grapheme) ? primary.Typeface : SkiaFontProvider.ResolveFallback(request, grapheme, _ownedFaces) ?? primary.Typeface;
-            if (index > 0 && face.Handle != selected.Handle)
+            var fallback = SkiaFontProvider.Covers(primary, grapheme) ? null : SkiaFontProvider.ResolveFallback(request, grapheme, _ownedFaces);
+            var face = fallback is null ? resolved : new SkiaResolvedFont(fallback);
+            if (index > 0 && (face.Face.Handle != selected.Face.Handle || face.Style != selected.Style))
             {
                 AppendRun(text, start, boundaries[index] - start, selected, fontSize, direction);
                 start = boundaries[index];
@@ -326,9 +329,9 @@ internal sealed class SkiaTextLayout : IDisposable
     /// <param name="face">The selected face.</param>
     /// <param name="fontSize">The font size.</param>
     /// <param name="direction">The original direction.</param>
-    private void AppendRun(string text, int start, int length, SKTypeface face, double fontSize, HarfBuzzSharp.Direction direction)
+    private void AppendRun(string text, int start, int length, SkiaResolvedFont face, double fontSize, HarfBuzzSharp.Direction direction)
     {
-        using var font = new SKFont(face, (float)fontSize);
+        using var font = face.CreateFont((float)fontSize);
         using var buffer = new HarfBuzzSharp.Buffer();
         var spanText = start == 0 && length == text.Length ? text : text[start..(start + length)];
         buffer.AddUtf8(spanText);
@@ -337,7 +340,7 @@ internal sealed class SkiaTextLayout : IDisposable
         var canCache = true;
         foreach (var ownedFace in _ownedFaces)
         {
-            if (ReferenceEquals(ownedFace, face))
+            if (ReferenceEquals(ownedFace, face.Face))
             {
                 canCache = false;
                 break;
@@ -354,10 +357,10 @@ internal sealed class SkiaTextLayout : IDisposable
     /// <summary>Stores a native shaped span.</summary>
     /// <param name="Start">The original UTF-16 start.</param>
     /// <param name="Length">The UTF-16 length.</param>
-    /// <param name="Face">The selected face.</param>
+    /// <param name="Font">The selected face and rendering adjustments.</param>
     /// <param name="Result">The positioned native glyphs.</param>
     /// <param name="X">The visual span origin.</param>
-    private readonly record struct ShapedRun(int Start, int Length, SKTypeface Face, SkiaSharp.HarfBuzz.SKShaper.Result Result, double X);
+    private readonly record struct ShapedRun(int Start, int Length, SkiaResolvedFont Font, SkiaSharp.HarfBuzz.SKShaper.Result Result, double X);
 
     /// <summary>Stores a cluster's visual advance bounds.</summary>
     /// <param name="Start">The visual start.</param>

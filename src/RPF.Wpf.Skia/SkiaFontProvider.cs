@@ -22,7 +22,7 @@ internal static class SkiaFontProvider
     private static readonly FontCacheLock Gate = new();
 
     /// <summary>Stores shared immutable font faces.</summary>
-    private static readonly Dictionary<FontFaceKey, SKTypeface> Faces = [];
+    private static readonly Dictionary<FontFaceKey, SkiaResolvedFont> Faces = [];
 
     /// <summary>Tracks requested faces in insertion order for bounded eviction.</summary>
     private static readonly Queue<FontFaceKey> FaceInsertionOrder = new();
@@ -37,10 +37,10 @@ internal static class SkiaFontProvider
     private static readonly Typeface DefaultRequest = new("Segoe UI");
 
     /// <summary>Stores the original lazy default face used by plain text rendering.</summary>
-    private static readonly Lazy<SKTypeface> DefaultFace = new(static () => Resolve(DefaultRequest));
+    private static readonly Lazy<SkiaResolvedFont> DefaultFace = new(static () => ResolveFont(DefaultRequest));
 
     /// <summary>Gets the default font face.</summary>
-    internal static SKTypeface Default => DefaultFace.Value;
+    internal static SKTypeface Default => DefaultFace.Value.Face;
 
     /// <summary>Gets the plain text font request.</summary>
     internal static Typeface DefaultTypeface => DefaultRequest;
@@ -56,6 +56,11 @@ internal static class SkiaFontProvider
             }
         }
     }
+
+    /// <summary>Creates the default font with its native rendering adjustments.</summary>
+    /// <param name="size">The requested font size.</param>
+    /// <returns>An owned native font.</returns>
+    internal static SKFont CreateDefaultFont(float size) => DefaultFace.Value.CreateFont(size);
 
     /// <summary>Checks visible glyph coverage without requiring standalone joiner or variation glyphs.</summary>
     /// <param name="font">The native font.</param>
@@ -127,7 +132,12 @@ internal static class SkiaFontProvider
     /// <summary>Resolves a shared font face.</summary>
     /// <param name="face">The requested face.</param>
     /// <returns>The shared face.</returns>
-    internal static SKTypeface Resolve(Typeface face)
+    internal static SKTypeface Resolve(Typeface face) => ResolveFont(face).Face;
+
+    /// <summary>Resolves the native face and its rendering adjustments together.</summary>
+    /// <param name="face">The requested face.</param>
+    /// <returns>The shared face and adjustments.</returns>
+    internal static SkiaResolvedFont ResolveFont(Typeface face)
     {
         var bold = face.Weight.ToOpenTypeWeight() >= BoldWeightThreshold;
         var italic = face.Style != FontStyles.Normal;
@@ -288,25 +298,26 @@ internal static class SkiaFontProvider
     /// <param name="bold">Whether the face is bold.</param>
     /// <param name="italic">Whether the face is italic.</param>
     /// <returns>The loaded font.</returns>
-    private static SKTypeface Load(Typeface face, bool bold, bool italic)
+    private static SkiaResolvedFont Load(Typeface face, bool bold, bool italic)
     {
         var suffix = GetVariant(bold, italic, string.Empty, "BOLD_ITALIC", "ITALIC").ToUpperInvariant();
         var variable = suffix.Length == 0 ? "RPF_FONT_PATH" : $"RPF_FONT_{suffix}_PATH";
         var configured = Environment.GetEnvironmentVariable(variable);
         if (!string.IsNullOrWhiteSpace(configured))
         {
-            return SKTypeface.FromFile(configured) ?? throw new InvalidOperationException($"The configured font is unreadable: {configured}");
+            return new(SKTypeface.FromFile(configured) ?? throw new InvalidOperationException($"The configured font is unreadable: {configured}"));
         }
 
         if (OperatingSystem.IsLinux())
         {
-            return LinuxFontConfig.TryLoad(face) ?? LoadLinuxFont(face, bold, italic, variable);
+            var installed = LinuxFontConfig.TryLoad(face, out var adjustments);
+            return installed is null ? new(LoadLinuxFont(face, bold, italic, variable)) : new(installed, adjustments);
         }
 
         using var style = new SKFontStyle(face.Weight.ToOpenTypeWeight(), face.Stretch.ToOpenTypeStretch(), italic ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright);
-        return SKTypeface.FromFamilyName(face.FontFamily.Source, style)
+        return new(SKTypeface.FromFamilyName(face.FontFamily.Source, style)
             ?? SKTypeface.FromFamilyName("Arial", style)
-            ?? throw new InvalidOperationException("No matching font face is available.");
+            ?? throw new InvalidOperationException("No matching font face is available."));
     }
 
     /// <summary>Loads an actual regular, bold, italic, or bold italic face on Linux.</summary>

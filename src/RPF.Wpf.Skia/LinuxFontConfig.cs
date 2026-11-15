@@ -12,8 +12,15 @@ internal static partial class LinuxFontConfig
     /// <summary>Loads an exact installed family, or leaves selection to the deterministic fallback.</summary>
     /// <param name="request">The requested family and style.</param>
     /// <returns>An owned face, or null if discovery is unavailable or the family is absent.</returns>
-    internal static SKTypeface? TryLoad(Typeface request)
+    internal static SKTypeface? TryLoad(Typeface request) => TryLoad(request, out _);
+
+    /// <summary>Loads an installed face and reads its requested rasterization adjustments.</summary>
+    /// <param name="request">The requested family and style.</param>
+    /// <param name="style">The adjustments from the resolved Fontconfig pattern.</param>
+    /// <returns>An owned face when an installed family matched.</returns>
+    internal static SKTypeface? TryLoad(Typeface request, out SkiaFontStyle style)
     {
+        style = default;
         if (!OperatingSystem.IsLinux())
         {
             return null;
@@ -21,7 +28,7 @@ internal static partial class LinuxFontConfig
 
         try
         {
-            return Load(request);
+            return Load(request, out style);
         }
         catch (DllNotFoundException)
         {
@@ -39,9 +46,11 @@ internal static partial class LinuxFontConfig
 
     /// <summary>Matches the request and verifies that Fontconfig did not substitute another family.</summary>
     /// <param name="request">The requested family and style.</param>
+    /// <param name="style">The adjustments from the resolved Fontconfig pattern.</param>
     /// <returns>An owned matching face, or null.</returns>
-    private static SKTypeface? Load(Typeface request)
+    private static SKTypeface? Load(Typeface request, out SkiaFontStyle style)
     {
+        style = default;
         var pattern = NativeMethods.PatternCreate();
         if (pattern == 0)
         {
@@ -75,6 +84,8 @@ internal static partial class LinuxFontConfig
                 // select the collection face and the upper bits select a named variable instance.
                 // Masking the upper bits silently loads the default instance (often regular).
                 var index = NativeMethods.PatternGetInteger(match, "index", 0, out var value) == 0 ? value : 0;
+                var embolden = NativeMethods.PatternGetBool(match, "embolden", 0, out var bold) == 0 && bold != 0;
+                style = new(embolden, GetSkewX(match));
                 return File.Exists(path) ? SKTypeface.FromFile(path, index) : null;
             }
             finally
@@ -86,6 +97,28 @@ internal static partial class LinuxFontConfig
         {
             NativeMethods.PatternDestroy(pattern);
         }
+    }
+
+    /// <summary>Reads the horizontal shear used for synthetic italic.</summary>
+    /// <param name="pattern">The matched pattern.</param>
+    /// <returns>The horizontal shear in Skia coordinates.</returns>
+    private static float GetSkewX(nint pattern)
+    {
+        if (NativeMethods.PatternGetMatrix(pattern, "matrix", 0, out var pointer) != 0 || pointer == 0)
+        {
+            return 0;
+        }
+
+        const double identityTolerance = 1E-9;
+        var matrix = Marshal.PtrToStructure<FontConfigMatrix>(pointer);
+
+        // Fontconfig uses positive Y upwards. Skia's glyph coordinate system uses positive Y downwards.
+        return Math.Abs(matrix.Xx - 1) <= identityTolerance
+            && Math.Abs(matrix.Yx) <= identityTolerance
+            && Math.Abs(matrix.Yy - 1) <= identityTolerance
+            && float.IsFinite((float)matrix.Xy)
+            ? -(float)matrix.Xy
+            : 0;
     }
 
     /// <summary>Applies the requested family and style to a Fontconfig pattern.</summary>
@@ -143,6 +176,14 @@ internal static partial class LinuxFontConfig
 
         return false;
     }
+
+    /// <summary>The four coefficients of Fontconfig's native FcMatrix in row-major order.</summary>
+    /// <param name="Xx">The horizontal scale.</param>
+    /// <param name="Xy">The horizontal shear.</param>
+    /// <param name="Yx">The vertical shear.</param>
+    /// <param name="Yy">The vertical scale.</param>
+    [StructLayout(LayoutKind.Sequential)]
+    private readonly record struct FontConfigMatrix(double Xx, double Xy, double Yx, double Yy);
 
     /// <summary>Defines source-generated, Native AOT-compatible Fontconfig bindings.</summary>
     private static partial class NativeMethods
@@ -220,6 +261,26 @@ internal static partial class LinuxFontConfig
         [LibraryImport("libfontconfig.so.1", EntryPoint = "FcPatternGetInteger", StringMarshalling = StringMarshalling.Utf8)]
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         internal static partial int PatternGetInteger(nint pattern, string name, int index, out int value);
+
+        /// <summary>Reads a boolean property represented by a native integer.</summary>
+        /// <param name="pattern">The pattern.</param>
+        /// <param name="name">The property name.</param>
+        /// <param name="index">The value index.</param>
+        /// <param name="value">The property value.</param>
+        /// <returns>Zero on success.</returns>
+        [LibraryImport("libfontconfig.so.1", EntryPoint = "FcPatternGetBool", StringMarshalling = StringMarshalling.Utf8)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        internal static partial int PatternGetBool(nint pattern, string name, int index, out int value);
+
+        /// <summary>Reads a matrix owned by the pattern.</summary>
+        /// <param name="pattern">The pattern.</param>
+        /// <param name="name">The property name.</param>
+        /// <param name="index">The value index.</param>
+        /// <param name="value">The borrowed matrix pointer.</param>
+        /// <returns>Zero on success.</returns>
+        [LibraryImport("libfontconfig.so.1", EntryPoint = "FcPatternGetMatrix", StringMarshalling = StringMarshalling.Utf8)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        internal static partial int PatternGetMatrix(nint pattern, string name, int index, out nint value);
 
         /// <summary>Converts an OpenType weight to Fontconfig's weight scale.</summary>
         /// <param name="weight">The OpenType weight.</param>
