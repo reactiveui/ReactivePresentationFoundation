@@ -18,10 +18,3 @@ A scroll viewer, with or without a template, answers the `ScrollBar` commands (`
 ## Template ownership
 
 Content a template gives a content control of its own, such as the content of a scroll viewer inside the template of a menu, is a part of that template: its `TemplatedParent` is the templated control, also when the content control has a template that presents the content later. A binding of such content finds the other parts of its template by `ElementName` across the parts of the inner template.
-
-## Scrolling through an items panel
-
-When the presenter has `CanContentScroll` set and its content is an `ItemsPresenter`, the panel that hosts the items becomes
-the scrolling component if it implements `IScrollInfo`, as in WPF: the panel gets the scroll viewer as its `ScrollOwner`, and
-the viewer reports the extent, viewport and offsets of the panel. With `CanContentScroll` off the presenter scrolls the items
-presenter by pixels as before.
