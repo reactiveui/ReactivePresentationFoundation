@@ -16,11 +16,14 @@
 - Pattern calls (`Invoke`, `SetValue`, ...) run on the calling thread; only the element-level provider calls (properties, navigation, focus, hit testing) are marshalled to the dispatcher.
 - `FindFirst` and `FindAll` search the raw tree. `CacheRequest.TreeFilter` (default: control view) filters cached children only.
 - `AutomationElement.FromPoint` hit-tests the registered windows from the topmost registered one and returns the root element when no window is hit.
-- Window opened and closed events and `ClientSettings` client-side providers are not implemented; `ClientSettings` still declares only.
+- Window opened and closed events are raised by `Window` when it is shown and just before it leaves the registry. `AddAutomationEventHandler` applies the WPF scope rules for `WindowClosedEvent`; where WPF checks that the element has a native window of the window pattern, the client checks that the element supports the window pattern.
+- `ClientSettings.RegisterClientSideProviders` stores the descriptions. `AutomationElement.FromHandle` asks the factory of every description without a class name and image name, newest first, for a handle that no window of this process has; the first provider returned becomes the element. RPF knows no native window class or image for a handle, so descriptions with a class name or an image name are stored but never match. `RegisterClientSideProviderAssembly` only records the assembly name: loading the description table of an assembly needs reflection, which Native AOT does not allow.
+- `WindowAutomationPeer` supplies the window and transform patterns of a window (RPF addition; WPF takes them from the native window proxy). `Expander` now creates its `ExpanderAutomationPeer`.
 - `HeadingLevelProperty` is not supplied by any peer provider; it reports its default.
 - `GetSupportedProperties` returns the properties whose value the provider supplies, plus the pattern availability properties.
 - A pattern a provider supports through an interface the provider does not implement is reported as unsupported.
 - No control of RPF implements `ITextProvider` yet; `TextPattern` and `TextPatternRange` are tested with a local provider through `FromLocalProvider`.
+- Caching the table or table item pattern also caches the grid and grid item properties they report.
 - Property values raised by peers in property changed events are forwarded as the peer raised them (for example `ToggleState` values), not converted.
 
 ## Tests

@@ -65,6 +65,10 @@ public partial class Expander : HeaderedContentControl
     /// <summary>Raises the collapsed routed event.</summary>
     protected virtual void OnCollapsed() => RaiseEvent(new(CollapsedEvent) { Source = this });
 
+    /// <summary>Creates the automation peer for this expander.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ExpanderAutomationPeer(this);
+
     /// <summary>Measures header and content in the expansion direction.</summary>
     /// <param name="constraint">The available space.</param>
     /// <returns>The required size.</returns>

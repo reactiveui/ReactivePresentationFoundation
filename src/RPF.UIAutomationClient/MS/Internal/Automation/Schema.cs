@@ -432,11 +432,25 @@ internal static class Schema
         new(
             TablePatternIdentifiers.Pattern,
             AutomationElementIdentifiers.IsTablePatternAvailableProperty,
-            [TablePatternIdentifiers.RowHeadersProperty, TablePatternIdentifiers.ColumnHeadersProperty, TablePatternIdentifiers.RowOrColumnMajorProperty]),
+            [
+                TablePatternIdentifiers.RowHeadersProperty,
+                TablePatternIdentifiers.ColumnHeadersProperty,
+                TablePatternIdentifiers.RowOrColumnMajorProperty,
+                GridPatternIdentifiers.RowCountProperty,
+                GridPatternIdentifiers.ColumnCountProperty,
+            ]),
         new(
             TableItemPatternIdentifiers.Pattern,
             AutomationElementIdentifiers.IsTableItemPatternAvailableProperty,
-            [TableItemPatternIdentifiers.RowHeaderItemsProperty, TableItemPatternIdentifiers.ColumnHeaderItemsProperty]),
+            [
+                TableItemPatternIdentifiers.RowHeaderItemsProperty,
+                TableItemPatternIdentifiers.ColumnHeaderItemsProperty,
+                GridItemPatternIdentifiers.RowProperty,
+                GridItemPatternIdentifiers.ColumnProperty,
+                GridItemPatternIdentifiers.RowSpanProperty,
+                GridItemPatternIdentifiers.ColumnSpanProperty,
+                GridItemPatternIdentifiers.ContainingGridProperty,
+            ]),
         new(TextPatternIdentifiers.Pattern, AutomationElementIdentifiers.IsTextPatternAvailableProperty, []),
         new(TogglePatternIdentifiers.Pattern, AutomationElementIdentifiers.IsTogglePatternAvailableProperty, [TogglePatternIdentifiers.ToggleStateProperty]),
         new(

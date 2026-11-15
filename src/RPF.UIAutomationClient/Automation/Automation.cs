@@ -81,6 +81,11 @@ public static class Automation
             throw new ArgumentException("Use the method specific to focus, structure and property changed events.", nameof(eventId));
         }
 
+        if (eventId.Id == WindowPattern.WindowClosedEvent.Id)
+        {
+            ValidateWindowClosed(element, scope);
+        }
+
         ValidateScope(scope);
         ClientEventManager.Add(new(EventKind.Automation, eventId, element, scope, eventHandler, null));
     }
@@ -174,6 +179,24 @@ public static class Automation
         ArgumentNullException.ThrowIfNull(element);
         ArgumentNullException.ThrowIfNull(eventHandler);
         ClientEventManager.Remove(EventKind.Structure, null, element, eventHandler);
+    }
+
+    /// <summary>Throws when the scope does not apply to the window closed event.</summary>
+    /// <remarks>Below the root it needs the descendants; elsewhere it needs element, ancestors and descendants together, or the element alone when it is a window.</remarks>
+    /// <param name="element">The element.</param>
+    /// <param name="scope">The scope.</param>
+    private static void ValidateWindowClosed(AutomationElement element, TreeScope scope)
+    {
+        const TreeScope All = TreeScope.Ancestors | TreeScope.Element | TreeScope.Descendants;
+        var valid = Compare(element, AutomationElement.RootElement)
+            ? (scope & TreeScope.Descendants) == TreeScope.Descendants
+            : (scope & All) == All || ((scope & TreeScope.Element) == TreeScope.Element && element.TryGetCurrentPattern(WindowPattern.Pattern, out _));
+        if (valid)
+        {
+            return;
+        }
+
+        throw new ArgumentException("The scope does not apply to the window closed event.", nameof(scope));
     }
 
     /// <summary>Throws when a scope is empty or has bits that no member of <see cref="TreeScope"/> has.</summary>

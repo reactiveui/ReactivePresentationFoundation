@@ -283,7 +283,7 @@ public sealed partial class AutomationElement
             throw new ArgumentException("The handle must not be zero.", nameof(hwnd));
         }
 
-        return FromProvider(AutomationInteropProvider.HostProviderFromHandle(hwnd)) ?? throw new ElementNotAvailableException();
+        return FromProvider(AutomationInteropProvider.HostProviderFromHandle(hwnd) ?? ClientSideProviders.Create(hwnd)) ?? throw new ElementNotAvailableException();
     }
 
     /// <summary>Gets the element for a provider that lives in this process.</summary>
