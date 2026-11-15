@@ -73,6 +73,9 @@ public partial class Popup : FrameworkElement
     /// <summary>The number of times the child is measured at most before its size is taken as it is.</summary>
     private const int MeasurePassLimit = 4;
 
+    /// <summary>The visibility of every popup, boxed once.</summary>
+    private static readonly object CollapsedVisibility = Visibility.Collapsed;
+
     /// <summary>Stores the current transient surface.</summary>
     private Window? _window;
 
@@ -84,6 +87,11 @@ public partial class Popup : FrameworkElement
 
     /// <summary>Prevents property rollback from starting another presentation transition.</summary>
     private bool _rollingBack;
+
+    /// <summary>Initializes static members of the <see cref="Popup"/> class.</summary>
+    /// <remarks>As in WPF, a popup is always collapsed: it takes no space in the layout of its parent, whatever its size properties ask for.</remarks>
+    static Popup() =>
+        VisibilityProperty.OverrideMetadata(typeof(Popup), new FrameworkPropertyMetadata(CollapsedVisibility, null, static (_, _) => CollapsedVisibility));
 
     /// <summary>Initializes a new instance of the <see cref="Popup"/> class.</summary>
     public Popup()

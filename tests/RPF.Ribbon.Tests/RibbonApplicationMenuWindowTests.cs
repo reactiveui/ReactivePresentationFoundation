@@ -241,6 +241,29 @@ public sealed class RibbonApplicationMenuWindowTests
         await Assert.That((up.Handled, intoFooter)).IsEqualTo((true, true));
     }
 
+    /// <summary>
+    /// Verifies no element is predicted below the last element of the footer pane, which is how the menu knows the down key leaves the pane: the
+    /// closed popups of the items take no space, so no item lies below the footer.
+    /// </summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task NothingIsPredictedBelowTheFooterPane()
+    {
+        var (window, menu) = Show();
+        menu.IsDropDownOpen = true;
+        RibbonMenuScene.Pump();
+        var footer = (Button)Find<ContentPresenter>(menu, FooterName).Content;
+        var scrollViewer = (ScrollViewer)menu.Template!.FindName("PART_SubMenuScrollViewer", menu)!;
+
+        _ = footer.Focus();
+        var predicted = footer.PredictFocus(FocusNavigationDirection.Down);
+        var fits = scrollViewer.ExtentHeight <= scrollViewer.ViewportHeight;
+        window.Close();
+
+        await Assert.That(predicted).IsNull();
+        await Assert.That(fits).IsTrue();
+    }
+
     /// <summary>Verifies the left key in the auxiliary pane moves the focus out of the pane to the items.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
