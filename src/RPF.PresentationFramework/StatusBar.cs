@@ -22,6 +22,15 @@ public class StatusBar : ItemsControl
         typeof(StatusBar),
         new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
+    /// <summary>Initializes static members of the <see cref="StatusBar"/> class.</summary>
+    static StatusBar()
+    {
+        // As in WPF, the items of a status bar are docked, and the last one fills the room that is left.
+        var template = new ItemsPanelTemplate { StandaloneFactory = static () => new DockPanel() };
+        template.Seal();
+        ItemsPanelProperty.OverrideMetadata(typeof(StatusBar), new FrameworkPropertyMetadata(template));
+    }
+
     /// <summary>Initializes a new instance of the status bar with horizontal item presentation.</summary>
     public StatusBar() => ItemPresentation.Orientation = Orientation.Horizontal;
 

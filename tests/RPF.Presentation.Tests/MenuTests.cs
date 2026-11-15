@@ -161,7 +161,7 @@ public sealed class MenuTests
         _ = menu.Items.Add("Help");
         menu.Measure(new(SurfaceWidth, SurfaceWidth));
         var size = header.DesiredSize.Height;
-        var host = (StackPanel)menu.VisualChildren[0];
+        var host = (WrapPanel)menu.VisualChildren[0];
         var generated = host.Children[1] as MenuItem;
         menu.Items.RemoveAt(1);
         await Assert.That(size < TallLeafHeight).IsTrue();
@@ -699,7 +699,7 @@ public sealed class MenuTests
             }
 
             menu.Measure(new(SurfaceWidth, SurfaceWidth));
-            var host = (StackPanel)menu.VisualChildren[0];
+            var host = (WrapPanel)menu.VisualChildren[0];
             var retained = menu.Items.Count == 1 && host.Children.Count == 1 && ReferenceEquals(host.Children[0], replacement);
             var attached = ReferenceEquals(replacement.VisualParent, host);
             var preserved = ReferenceEquals(observed, failAfterReentry ? failure : null);
@@ -839,7 +839,7 @@ public sealed class MenuTests
             }
 
             menu.Measure(new(SurfaceWidth, SurfaceWidth));
-            var host = (StackPanel)menu.VisualChildren[0];
+            var host = (WrapPanel)menu.VisualChildren[0];
             var retired = menu.Items.IsEmpty && host.Children.Count == 0 && owner.OwnedWindows.Count == 0;
             owner.Close();
             return (retired, succeeded: observed is null);

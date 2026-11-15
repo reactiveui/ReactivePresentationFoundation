@@ -6,6 +6,15 @@ namespace System.Windows.Controls;
 /// <summary>Displays a horizontal desktop menu with retained nested submenu containers.</summary>
 public partial class Menu : Primitives.MenuBase
 {
+    /// <summary>Initializes static members of the <see cref="Menu"/> class.</summary>
+    static Menu()
+    {
+        // As in WPF, the items of a menu wrap to further rows when they do not fit in one.
+        var template = new ItemsPanelTemplate { StandaloneFactory = static () => new WrapPanel() };
+        template.Seal();
+        ItemsPanelProperty.OverrideMetadata(typeof(Menu), new FrameworkPropertyMetadata(template));
+    }
+
     /// <summary>Initializes a new instance of the <see cref="Menu"/> class.</summary>
     public Menu() => ItemPresentation.Orientation = Orientation.Horizontal;
 
