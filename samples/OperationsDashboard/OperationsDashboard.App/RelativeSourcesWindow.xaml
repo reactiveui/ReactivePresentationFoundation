@@ -7,7 +7,7 @@
   <TextBlock Text="Self: height follows this square's width"/>
   <Border x:Name="SelfSample" Width="48" Height="{Binding Width, RelativeSource={RelativeSource Self}}" Background="#31B89C" HorizontalAlignment="Left"/>
   <Button Content="Resize self-bound square" Click="ResizeSelf" Margin="0,8,0,16"/>
-  <TextBlock Text="FindAncestor: height follows the second Border ancestor"/>
+  <TextBlock Text="FindAncestor: height follows the original second Border ancestor"/>
   <StackPanel Orientation="Horizontal">
    <Border x:Name="FirstOwner" Width="110" MinHeight="170" Margin="0,0,16,0" Background="#23304C">
     <Border x:Name="IntermediateOwner">
@@ -17,7 +17,7 @@
    <Border x:Name="SecondOwner" Width="170" MinHeight="170" Background="#23304C"/>
   </StackPanel>
   <Button Content="Move sample between ancestor owners" Click="MoveAncestor" Margin="0,8,0,16"/>
-  <TextBlock Text="PreviousData: each row shows its preceding data item"/>
+  <TextBlock Text="PreviousData: each row initially shows its preceding data item"/>
   <ItemsControl x:Name="PreviousItems">
    <ItemsControl.ItemTemplate>
     <DataTemplate>
