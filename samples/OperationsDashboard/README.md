@@ -4,7 +4,7 @@ A shared-source infrastructure dashboard composed from twelve custom UserControl
 
 The main dashboard scrolls in both directions when its content exceeds the available window size. Its application smoke test resizes the window and checks that the lower action buttons remain reachable; it uses programmatic scrolling rather than physical mouse input.
 
-An outstanding Fedora 45 KWin issue occurs when the three owned live views are closed and the main window is resized immediately afterward: the requested size can be replaced by its previous size. The same resize succeeded after a short delay and under Weston. This timing-sensitive case is not covered by the normal scrolling smoke test.
+The smoke suite also closes the three owned live views and immediately resizes the main window. This checks that a delayed KWin activation configure cannot restore the old size over the application's request.
 
 The **Routed commands** workspace exercises command routing, can-execute checks, preview handlers and isolation across two composed controls. Its full scenario reports the results in the window. The dashboard smoke tests open the workspace, run the scenario, check its text contrast and verify that closing it removes the owned window.
 

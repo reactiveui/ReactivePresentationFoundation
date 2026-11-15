@@ -115,6 +115,12 @@ internal sealed unsafe class WaylandWindow : IDisposable
     /// <summary>The height requested while the compositor controls the window.</summary>
     private int? _restoreHeight;
 
+    /// <summary>The last width before an unpresented application request.</summary>
+    private int? _widthBeforeRequest;
+
+    /// <summary>The last height before an unpresented application request.</summary>
+    private int? _heightBeforeRequest;
+
     /// <summary>Whether the latest configure reported activation.</summary>
     private bool _proposedActive;
 
@@ -326,6 +332,7 @@ internal sealed unsafe class WaylandWindow : IDisposable
             }
             else
             {
+                RememberPreviousSize(ref _widthBeforeRequest, Width, requested);
                 Width = requested;
             }
         }
@@ -340,6 +347,7 @@ internal sealed unsafe class WaylandWindow : IDisposable
             }
             else
             {
+                RememberPreviousSize(ref _heightBeforeRequest, Height, requested);
                 Height = requested;
             }
         }
@@ -429,6 +437,7 @@ internal sealed unsafe class WaylandWindow : IDisposable
         _surface.Attach(_framebuffer.Submit(slot));
         _surface.DamageBuffer(0, 0, width, height);
         _surface.Commit();
+        RetirePresentedRequests(width, height);
         _client.Connection.Flush();
         return true;
     }
@@ -623,6 +632,20 @@ internal sealed unsafe class WaylandWindow : IDisposable
     /// <returns>The representable dimension.</returns>
     private static int ToLogicalSize(double value) => (int)Math.Clamp(Math.Round(value), 1, int.MaxValue);
 
+    /// <summary>Retains the size preceding a request until its new buffer is presented.</summary>
+    /// <param name="previous">The retained previous dimension.</param>
+    /// <param name="current">The current dimension.</param>
+    /// <param name="requested">The requested dimension.</param>
+    private static void RememberPreviousSize(ref int? previous, int current, int requested) =>
+        previous ??= requested != current ? current : null;
+
+    /// <summary>Determines whether a proposed dimension echoes its previous value.</summary>
+    /// <param name="proposed">The proposed dimension.</param>
+    /// <param name="previous">The previous dimension, if a request is pending.</param>
+    /// <param name="current">The current dimension.</param>
+    /// <returns>Whether the proposal is unspecified or echoes the previous dimension.</returns>
+    private static bool MatchesPreviousSize(int proposed, int? previous, int current) => proposed == 0 || proposed == (previous ?? current);
+
     /// <summary>Builds a pointer packet at the current position.</summary>
     /// <param name="kind">The pointer kind.</param>
     /// <param name="button">The button identity.</param>
@@ -735,8 +758,12 @@ internal sealed unsafe class WaylandWindow : IDisposable
     private void OnSurfaceConfigured(uint serial)
     {
         _xdgSurface.AckConfigure(serial);
-        Width = ResolveConfiguredSize(Width, _proposedWidth, _proposedWidthGeneration != _widthRequestGeneration, ref _restoreWidth, _sizeConstraints.ConstrainWidth);
-        Height = ResolveConfiguredSize(Height, _proposedHeight, _proposedHeightGeneration != _heightRequestGeneration, ref _restoreHeight, _sizeConstraints.ConstrainHeight);
+
+        // An activation-only configure can echo the last submitted size after an application
+        // request but before its new buffer is presented. It is not a new resize proposal.
+        var activationEcho = IsActivationEcho();
+        Width = ResolveConfiguredSize(Width, activationEcho ? 0 : _proposedWidth, _proposedWidthGeneration != _widthRequestGeneration, ref _restoreWidth, _sizeConstraints.ConstrainWidth);
+        Height = ResolveConfiguredSize(Height, activationEcho ? 0 : _proposedHeight, _proposedHeightGeneration != _heightRequestGeneration, ref _restoreHeight, _sizeConstraints.ConstrainHeight);
 
         if (IsActive && !_proposedActive)
         {
@@ -753,6 +780,23 @@ internal sealed unsafe class WaylandWindow : IDisposable
         _hasProposedConfigure = false;
         _configured = true;
     }
+
+    /// <summary>Clears pending requests only when the corresponding buffer dimension is presented.</summary>
+    /// <param name="width">The presented width in pixels.</param>
+    /// <param name="height">The presented height in pixels.</param>
+    private void RetirePresentedRequests(int width, int height)
+    {
+        _widthBeforeRequest = width == (long)Width * Scale ? null : _widthBeforeRequest;
+        _heightBeforeRequest = height == (long)Height * Scale ? null : _heightBeforeRequest;
+    }
+
+    /// <summary>Identifies a focus transition that only echoes the size before a pending request.</summary>
+    /// <returns>Whether the proposal echoes the previous dimensions.</returns>
+    private bool IsActivationEcho() =>
+        _hasProposedConfigure && !_proposedCompositorSized && _proposedActive != IsActive &&
+        (_widthBeforeRequest.HasValue || _heightBeforeRequest.HasValue) &&
+        MatchesPreviousSize(_proposedWidth, _widthBeforeRequest, Width) &&
+        MatchesPreviousSize(_proposedHeight, _heightBeforeRequest, Height);
 
     /// <summary>Wires events, names the window and waits for its first configure.</summary>
     /// <param name="title">The UTF-8 title.</param>

@@ -139,6 +139,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardScrollsAtSmallWindowSize(CancellationToken cancellationToken) =>
         RunDashboard("dashboard-scroll", cancellationToken);
 
+    /// <summary>Checks resizing immediately after the dashboard's owned views close.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardResizesAfterClosingViews(CancellationToken cancellationToken) =>
+        RunDashboard("dashboard-close-resize", cancellationToken);
+
     /// <summary>Starts the application and checks one selected probe phase.</summary>
     /// <param name="phase">The optional focused probe phase.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -287,7 +294,7 @@ public sealed partial class DashboardApplicationTests
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop"],
             "viewport-picking" => [standard[0], "layout", "projection", "resize", "empty", standard[3], "closed-rejected"],
-            "dashboard-scroll" => ["resized", "viewport", "horizontal", "vertical", "reachable"],
+            "dashboard-scroll" or "dashboard-close-resize" => ["resized", "viewport", "horizontal", "vertical", "reachable"],
             _ => standard,
         };
     }

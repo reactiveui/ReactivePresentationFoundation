@@ -279,10 +279,10 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
-            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "dashboard-scroll")
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") is "dashboard-scroll" or "dashboard-close-resize")
             {
                 var scrollValues = new List<string>();
-                await RunDashboardScrollAsync(window, scrollValues);
+                await RunDashboardScrollAsync(window, scrollValues, Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "dashboard-close-resize");
                 window.Close();
                 System.IO.File.WriteAllLines(path, scrollValues);
                 return;
@@ -481,8 +481,13 @@ internal static class DashboardApplicationProbe
         values.Add($"collection-view-close={!window.LiveViews.Contains(collectionWindow)}");
     }
 
-    private static async Task RunDashboardScrollAsync(MainWindow window, List<string> values)
+    private static async Task RunDashboardScrollAsync(MainWindow window, List<string> values, bool closeViews)
     {
+        if (closeViews)
+        {
+            foreach (var view in window.LiveViews.ToArray()) view.Close();
+        }
+
         window.Width = 800;
         window.Height = 600;
         var deadline = System.Diagnostics.Stopwatch.StartNew();
@@ -498,12 +503,13 @@ internal static class DashboardApplicationProbe
         scroll.ScrollToBottom();
         window.UpdateLayout();
         var position = acknowledge.TranslatePoint(new System.Windows.Point(), scroll);
-        values.Add($"dashboard-scroll-resized={window.ActualWidth <= 820 && window.ActualHeight <= 620}");
-        values.Add($"dashboard-scroll-viewport={scroll.ViewportWidth > 0 && scroll.ViewportHeight > 0}");
-        values.Add($"dashboard-scroll-horizontal={scroll.ScrollableWidth > 0 && Math.Abs(scroll.HorizontalOffset - scroll.ScrollableWidth) < 1}");
-        values.Add($"dashboard-scroll-vertical={scroll.ScrollableHeight > 0 && Math.Abs(scroll.VerticalOffset - scroll.ScrollableHeight) < 1}");
-        values.Add($"dashboard-scroll-reachable={position.X >= 0 && position.Y >= 0 && position.X + acknowledge.ActualWidth <= scroll.ViewportWidth && position.Y + acknowledge.ActualHeight <= scroll.ViewportHeight}");
-        values.Add($"dashboard-scroll-detail=viewport:{scroll.ViewportWidth},{scroll.ViewportHeight} offset:{scroll.HorizontalOffset},{scroll.VerticalOffset} button:{position.X},{position.Y}");
+        var phase = closeViews ? "dashboard-close-resize" : "dashboard-scroll";
+        values.Add($"{phase}-resized={window.ActualWidth <= 820 && window.ActualHeight <= 620}");
+        values.Add($"{phase}-viewport={scroll.ViewportWidth > 0 && scroll.ViewportHeight > 0}");
+        values.Add($"{phase}-horizontal={scroll.ScrollableWidth > 0 && Math.Abs(scroll.HorizontalOffset - scroll.ScrollableWidth) < 1}");
+        values.Add($"{phase}-vertical={scroll.ScrollableHeight > 0 && Math.Abs(scroll.VerticalOffset - scroll.ScrollableHeight) < 1}");
+        values.Add($"{phase}-reachable={position.X >= 0 && position.Y >= 0 && position.X + acknowledge.ActualWidth <= scroll.ViewportWidth && position.Y + acknowledge.ActualHeight <= scroll.ViewportHeight}");
+        values.Add($"{phase}-detail=viewport:{scroll.ViewportWidth},{scroll.ViewportHeight} offset:{scroll.HorizontalOffset},{scroll.VerticalOffset} button:{position.X},{position.Y}");
     }
 
     private static async Task RunFleetScrollAsync(MainWindow window, List<string> values)
