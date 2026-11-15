@@ -17,11 +17,17 @@ public partial class ItemsControl
     /// <summary>Gets the container coordinator, or null before the first refresh.</summary>
     internal virtual ItemContainerCoordinator? Containers => _containers;
 
+    /// <summary>Gets the generator if the owner or an observer has already requested it.</summary>
+    internal ItemContainerGenerator? ExistingItemContainerGenerator => _generator;
+
     /// <summary>
     /// Gets a value indicating whether the control currently shows containers it generates itself, outside the host of the items
     /// control, as a combo box does in its open drop-down. The generator then reports those containers.
     /// </summary>
     internal virtual bool PresentsContainersItself => false;
+
+    /// <summary>Realizes the containers used by public generator lookups.</summary>
+    internal virtual void RefreshItemContainersForGenerator() => RefreshItemContainers();
 
     /// <summary>
     /// Releases the containers generated into the host of the items control, for a control that is about to present its items

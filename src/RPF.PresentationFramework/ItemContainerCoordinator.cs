@@ -77,19 +77,23 @@ internal sealed class ItemContainerCoordinator
         CommitEntries(next, retained, visuals, items);
     }
 
-    /// <summary>Relinks or releases realized containers before item change callbacks.</summary>
+    /// <summary>Reconciles realized containers and captures the position of a replaced visual.</summary>
     /// <param name="items">The current source snapshot.</param>
     /// <param name="change">The positional collection change, if available.</param>
-    internal void RemoveMissing(object?[] items, NotifyCollectionChangedEventArgs? change = null)
+    /// <param name="generator">The generator owning the realized entries, if it has been requested.</param>
+    internal void RemoveMissing(object?[] items, NotifyCollectionChangedEventArgs? change = null, ItemContainerGenerator? generator = null)
     {
+        int? replacementPosition = null;
         List<(int Position, Entry Entry)>? replacements = null;
+        Entry? retiredReplacement = null;
         if (change is not null && IsPositionalChange(change, items.Length))
         {
-            if (!TryStageReplacements(items, change, out replacements))
+            if (!TryStageReplacements(items, change, out replacements, out retiredReplacement))
             {
                 return;
             }
 
+            replacementPosition = retiredReplacement is null ? null : CountRealizedBefore(retiredReplacement.SourceIndex);
             MapPositionalEntries(items, change, replacements);
         }
         else
@@ -108,6 +112,7 @@ internal sealed class ItemContainerCoordinator
             }
         }
 
+        CompleteContainerExchange(retiredReplacement, replacements, generator, replacementPosition, ref failure);
         if (missing is not null)
         {
             RetireMissingEntries(missing, ref failure);
@@ -308,55 +313,200 @@ internal sealed class ItemContainerCoordinator
         }
     }
 
-    /// <summary>Checks whether a realized occurrence in the replaced range uses a generated wrapper.</summary>
-    /// <param name="entry">The realized occurrence.</param>
-    /// <param name="start">The start of the overlapping replacement range.</param>
-    /// <param name="count">The length of the overlapping replacement range.</param>
-    /// <returns>Whether ownership of the new item needs to be checked.</returns>
-    private static bool CanRelink(Entry entry, int start, int count) =>
-        entry.SourceIndex >= start && entry.SourceIndex - start < count && !ReferenceEquals(entry.Item, entry.Container);
+    /// <summary>Checks whether replacing an item can relink its generated wrapper.</summary>
+    /// <param name="oldOwn">Whether the old item supplied its own container.</param>
+    /// <param name="ownsContainer">Whether the new item supplies its own container.</param>
+    /// <returns>Whether a generated wrapper can represent the replacement.</returns>
+    private static bool CanReuseContainer(bool oldOwn, bool ownsContainer) => !oldOwn && !ownsContainer;
 
     /// <summary>Stages relinkable wrappers without updating membership during ownership callbacks.</summary>
     /// <param name="items">The latest source snapshot.</param>
     /// <param name="change">The validated positional delta.</param>
     /// <param name="replacements">The retained wrappers and their positions in the realized list.</param>
+    /// <param name="retiredReplacement">The old visual of a replacement that exchanges containers.</param>
     /// <returns>Whether no nested callback superseded this update.</returns>
-    private bool TryStageReplacements(object?[] items, NotifyCollectionChangedEventArgs change, out List<(int Position, Entry Entry)>? replacements)
+    private bool TryStageReplacements(
+        object?[] items,
+        NotifyCollectionChangedEventArgs change,
+        out List<(int Position, Entry Entry)>? replacements,
+        out Entry? retiredReplacement)
     {
         replacements = null;
-        if (change.Action != NotifyCollectionChangedAction.Replace || _host.GeneratedItemsOwner is { IsGrouping: true })
+        retiredReplacement = null;
+        if (!CanStageReplacements(change))
         {
             return true;
         }
 
-        var version = _version;
-        var previous = _sourceItems;
         var start = change.OldStartingIndex;
         var count = Math.Min(change.OldItems!.Count, change.NewItems!.Count);
+        var isSingle = change.OldItems.Count == 1 && change.NewItems.Count == 1;
         for (var position = 0; position < _entries.Count; position++)
         {
             var entry = _entries[position];
             var index = entry.SourceIndex;
-            if (!CanRelink(entry, start, count))
+            if (index < start || index - start >= count)
             {
                 continue;
             }
 
             var item = items[index];
-            var ownsContainer = _isOwn(item!);
-            if (version != _version || !ReferenceEquals(previous, _sourceItems))
+            if (!TryResolveReplacementOwnership(entry, item, isSingle, out var oldOwn, out var ownsContainer))
             {
                 return false;
             }
 
-            if (!ownsContainer)
+            if (CanReuseContainer(oldOwn, ownsContainer))
             {
                 var replacement = new Entry(item, entry.Container, index) { NeedsPreparation = true };
                 (replacements ??= []).Add((position, replacement));
             }
+            else if (isSingle)
+            {
+                retiredReplacement = entry;
+                return TryStageNewContainer(item, ownsContainer, entry, position, out replacements);
+            }
         }
 
         return true;
+    }
+
+    /// <summary>Checks whether the coordinator presents the generator's replaced occurrences.</summary>
+    /// <param name="change">The collection change.</param>
+    /// <returns>Whether the change replaces occurrences in this generator.</returns>
+    private bool CanStageReplacements(NotifyCollectionChangedEventArgs change) =>
+        change.Action == NotifyCollectionChangedAction.Replace && _host.GeneratedItemsOwner is not { IsGrouping: true };
+
+    /// <summary>Resolves the replacement's old and new container ownership across a possible callback.</summary>
+    /// <param name="entry">The old realized occurrence.</param>
+    /// <param name="item">The new source item.</param>
+    /// <param name="isSingle">Whether this replacement can exchange one realized container.</param>
+    /// <param name="oldOwn">Whether the old item supplied its own container.</param>
+    /// <param name="ownsContainer">Whether the new item supplies its own container.</param>
+    /// <returns>Whether a nested callback left the preceding snapshot current.</returns>
+    private bool TryResolveReplacementOwnership(Entry entry, object? item, bool isSingle, out bool oldOwn, out bool ownsContainer)
+    {
+        var version = _version;
+        var previous = _sourceItems;
+        oldOwn = ReferenceEquals(entry.Item, entry.Container);
+        ownsContainer = (!oldOwn || isSingle) && _isOwn(item!);
+        return version == _version && ReferenceEquals(previous, _sourceItems);
+    }
+
+    /// <summary>Creates a new container for a previously realized occurrence.</summary>
+    /// <param name="item">The new item.</param>
+    /// <param name="ownsContainer">Whether the item supplies its visual.</param>
+    /// <param name="previous">The old realized occurrence.</param>
+    /// <param name="position">The position in the committed entries.</param>
+    /// <param name="replacements">The new realized entry.</param>
+    /// <returns>Whether the factory finished without superseding this replacement.</returns>
+    private bool TryStageNewContainer(object? item, bool ownsContainer, Entry previous, int position, out List<(int Position, Entry Entry)>? replacements)
+    {
+        replacements = null;
+        var version = _version;
+        var source = _sourceItems;
+        var container = (ownsContainer ? item : _create()) as UIElement ?? throw new InvalidOperationException("An item container must be a UIElement.");
+        if (version != _version || !ReferenceEquals(source, _sourceItems))
+        {
+            return false;
+        }
+
+        if (ReferenceEquals(previous.Container, container))
+        {
+            return true;
+        }
+
+        ValidateContainer(container, false);
+        replacements = [(position, new Entry(item, container, previous.SourceIndex) { NeedsPreparation = true })];
+        return true;
+    }
+
+    /// <summary>Publishes the new visual before clearing the old item's presentation.</summary>
+    /// <param name="retired">The previous entry, if a single container is exchanged.</param>
+    /// <param name="replacements">The staged replacement entries.</param>
+    /// <param name="generator">The generator owning the occurrence.</param>
+    /// <param name="position">The old occurrence's realized generator position.</param>
+    /// <param name="failure">The first failure from preparation or visual callbacks.</param>
+    private void CompleteContainerExchange(
+        Entry? retired,
+        List<(int Position, Entry Entry)>? replacements,
+        ItemContainerGenerator? generator,
+        int? position,
+        ref ExceptionDispatchInfo? failure)
+    {
+        if (retired is null)
+        {
+            return;
+        }
+
+        var withdrawn = retired.SourceIndex < 0 && replacements is { Count: 1 };
+        if (withdrawn)
+        {
+            ReplaceAttachedContainer(retired, replacements![0].Entry, ref failure);
+        }
+
+        try
+        {
+            generator?.NotifyContainerReplacement(position);
+        }
+        catch (Exception exception)
+        {
+            failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+
+        if (!withdrawn || HasCommittedContainer(retired.Container))
+        {
+            return;
+        }
+
+        TryClearEntry(retired, ref failure);
+    }
+
+    /// <summary>Swaps physical ownership before generator subscribers inspect the new container.</summary>
+    /// <param name="retired">The previous entry whose visual is still attached.</param>
+    /// <param name="replacement">The newly committed entry.</param>
+    /// <param name="failure">The first failure from preparation or visual callbacks.</param>
+    private void ReplaceAttachedContainer(Entry retired, Entry replacement, ref ExceptionDispatchInfo? failure)
+    {
+        var version = _version;
+        var visualIndex = _host.Children.IndexOf(retired.Container);
+        TryDetachRetiredEntry(retired.Container, Math.Max(0, visualIndex), version, ref failure);
+        if (replacement.SourceIndex < 0 || replacement.Container.VisualParent is not null)
+        {
+            return;
+        }
+
+        var position = _entries.IndexOf(replacement);
+        if (position < 0)
+        {
+            return;
+        }
+
+        try
+        {
+            _host.Children.InsertInternal(Math.Min(position, _host.Children.Count), replacement.Container);
+        }
+        catch (Exception exception)
+        {
+            failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Converts a realized source index to its generator position.</summary>
+    /// <param name="sourceIndex">The realized occurrence's source index.</param>
+    /// <returns>The number of realized occurrences before the replacement.</returns>
+    private int CountRealizedBefore(int sourceIndex)
+    {
+        var count = 0;
+        foreach (var entry in _entries)
+        {
+            if (entry.SourceIndex >= 0 && entry.SourceIndex < sourceIndex)
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     /// <summary>Maps realized occurrences and commits previously staged replacement wrappers.</summary>

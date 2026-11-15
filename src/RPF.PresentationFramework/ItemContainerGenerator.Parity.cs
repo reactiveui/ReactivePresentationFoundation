@@ -23,7 +23,7 @@ public sealed partial class ItemContainerGenerator
     {
         get
         {
-            _owner.RefreshItemContainers();
+            _owner.RefreshItemContainersForGenerator();
             var items = new List<object>(_owner.Items.Count);
             foreach (var item in _owner.Items)
             {

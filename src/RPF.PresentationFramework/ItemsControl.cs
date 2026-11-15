@@ -536,7 +536,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
         try
         {
             _groupPresentation?.Flatten(_containers);
-            _containers?.RemoveMissing(SnapshotItems(), e);
+            _containers?.RemoveMissing(SnapshotItems(), e, ReferenceEquals(_containers, Containers) ? _generator : null);
         }
         catch (Exception exception)
         {

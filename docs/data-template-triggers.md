@@ -12,8 +12,8 @@ The triggers of a `DataTemplate` apply to the tree the template created for a co
   precedence of the setters of a control template: above the values the template gave, below local values.
 - Enter and exit actions run when a trigger becomes active or stops being active, and `BeginStoryboard` finds the parts the
   storyboard names in the tree of the template.
-- Triggers are applied when the tree is complete and are released when the content or its template changes, so each new tree gets
-  its own evaluation.
+- Triggers are applied when the tree is complete. When the same data template remains selected after a content change, the tree
+  is retained and its trigger bindings follow the new data context. Changing the selected template releases the old tree's triggers.
 
 Limits: a value a template factory or a `FrameworkElementFactory` sets on a part is a local value of RPF, which a trigger does not
 override; set it as a template value (`SetTemplateValue`) when a trigger has to change it. This is so for control templates too.

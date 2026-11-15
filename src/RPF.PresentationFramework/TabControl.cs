@@ -155,8 +155,22 @@ public class TabControl : Primitives.Selector
     /// <inheritdoc/>
     internal override bool RestoresDefaultItemPresentation => false;
 
+    /// <inheritdoc/>
+    internal override ItemContainerCoordinator? Containers => _containers;
+
+    /// <inheritdoc/>
+    internal override bool PresentsContainersItself => true;
+
     /// <summary>Gets the host that presents the selected tab's content.</summary>
     internal ContentPresenter SelectedContentPresenter => _content;
+
+    /// <inheritdoc/>
+    internal override void RefreshItemContainersForGenerator()
+    {
+        VerifyAccess();
+        RealizeTabs();
+        ExistingItemContainerGenerator?.MarkGenerated();
+    }
 
     /// <inheritdoc/>
     internal override int RelativeSourceIndexFromContainer(UIElement container) => _containers?.IndexFromContainer(container) ?? -1;
@@ -751,7 +765,10 @@ public class TabControl : Primitives.Selector
         var failure = RemoveMissingTabs(snapshot, e);
         try
         {
-            ReconcileCollectionSelection(e, snapshot, index);
+            if (ReferenceEquals(snapshot, _previousItems))
+            {
+                ReconcileCollectionSelection(e, snapshot, index);
+            }
         }
         catch (Exception exception)
         {
@@ -866,14 +883,14 @@ public class TabControl : Primitives.Selector
         ExceptionDispatchInfo? failure = null;
         try
         {
-            _containers?.RemoveMissing(snapshot, change);
+            _containers?.RemoveMissing(snapshot, change, ExistingItemContainerGenerator);
         }
         catch (Exception exception)
         {
             failure = ExceptionDispatchInfo.Capture(exception);
         }
 
-        var presentItems = new HashSet<object?>(snapshot, ReferenceEqualityComparer.Instance);
+        var presentItems = new HashSet<object?>(_previousItems, ReferenceEqualityComparer.Instance);
         foreach (var tab in SnapshotTabs())
         {
             if (_tabs.TryGetValue(tab, out var item) && !presentItems.Contains(item))

@@ -190,10 +190,10 @@ public sealed class DataTemplateTriggerTests
         await Assert.That(exited).IsTrue();
     }
 
-    /// <summary>Verifies replacing the content gives the new tree the triggers again and retires those of the old tree.</summary>
+    /// <summary>Verifies replacing the content retains the template tree and moves its trigger to the new source.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task NewContentGetsTheTriggersAndTheOldTreeLosesThem()
+    public async Task NewContentRetainsTheTreeAndChangesItsTriggerSource()
     {
         var template = CreateTreeTemplate();
         template.Triggers.Add(CreateFlagTrigger());
@@ -210,10 +210,10 @@ public sealed class DataTemplateTriggerTests
         var oldIgnored = newPart.Width;
         second.Flag = true;
 
-        await Assert.That(ReferenceEquals(oldPart, newPart)).IsFalse();
+        await Assert.That(newPart).IsSameReferenceAs(oldPart);
         await Assert.That(double.IsNaN(oldIgnored)).IsTrue();
         await Assert.That(newPart.Width).IsEqualTo(ActiveWidth);
-        await Assert.That(double.IsNaN(oldPart.Width)).IsTrue();
+        await Assert.That(oldPart.Width).IsEqualTo(ActiveWidth);
     }
 
     /// <summary>Verifies the trigger of a data template applies to the content of a content control that composes its own presenter.</summary>

@@ -47,7 +47,7 @@ public sealed partial class ItemContainerGenerator : IRecyclingItemContainerGene
     /// <returns>The container, or null when the item is not realized.</returns>
     public DependencyObject? ContainerFromItem(object item)
     {
-        _owner.RefreshItemContainers();
+        _owner.RefreshItemContainersForGenerator();
         return _owner.Containers?.ContainerFromItem(item);
     }
 
@@ -58,7 +58,7 @@ public sealed partial class ItemContainerGenerator : IRecyclingItemContainerGene
     public DependencyObject? ContainerFromIndex(int index)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        _owner.RefreshItemContainers();
+        _owner.RefreshItemContainersForGenerator();
         return _owner.Containers?.ContainerFromIndex(index);
     }
 
@@ -119,7 +119,7 @@ public sealed partial class ItemContainerGenerator : IRecyclingItemContainerGene
     /// <inheritdoc />
     GeneratorPosition IItemContainerGenerator.GeneratorPositionFromIndex(int itemIndex)
     {
-        _owner.RefreshItemContainers();
+        _owner.RefreshItemContainersForGenerator();
         var count = _owner.Items.Count;
         return itemIndex < 0 || itemIndex >= count ? new(-1, itemIndex + 1) : new(itemIndex, 0);
     }
@@ -131,6 +131,11 @@ public sealed partial class ItemContainerGenerator : IRecyclingItemContainerGene
     /// <param name="change">The change.</param>
     internal void NotifyItemsChanged(NotifyCollectionChangedEventArgs change)
     {
+        if (IsSingleReplacement(change))
+        {
+            return;
+        }
+
         var handler = ItemsChanged;
         if (handler is null)
         {
@@ -143,11 +148,29 @@ public sealed partial class ItemContainerGenerator : IRecyclingItemContainerGene
         handler(this, new(change.Action, position, count, 0));
     }
 
+    /// <summary>Reports the replacement of one realized visual.</summary>
+    /// <param name="position">The realized position, when a visual was replaced.</param>
+    internal void NotifyContainerReplacement(int? position)
+    {
+        if (position is not int realizedIndex)
+        {
+            return;
+        }
+
+        ItemsChanged?.Invoke(this, new(NotifyCollectionChangedAction.Replace, new(realizedIndex, 0), 1, 1));
+    }
+
     /// <summary>Marks the containers as generated.</summary>
     internal void MarkGenerated() => SetStatus(GeneratorStatus.ContainersGenerated);
 
     /// <summary>Discards the prepared state of realized containers so they are prepared again.</summary>
     internal void Refresh() => _owner.InvalidateItemContainers();
+
+    /// <summary>Checks whether a change describes the WPF single-item replacement.</summary>
+    /// <param name="change">The collection change.</param>
+    /// <returns>Whether one old item is replaced by one new item.</returns>
+    private static bool IsSingleReplacement(NotifyCollectionChangedEventArgs change) =>
+        change.Action == NotifyCollectionChangedAction.Replace && change.OldItems?.Count == 1 && change.NewItems?.Count == 1;
 
     /// <summary>Validates a release range.</summary>
     /// <param name="position">The first position.</param>
@@ -187,7 +210,7 @@ public sealed partial class ItemContainerGenerator : IRecyclingItemContainerGene
             throw new InvalidOperationException("Generation is already in progress.");
         }
 
-        _owner.RefreshItemContainers();
+        _owner.RefreshItemContainersForGenerator();
         var index = ((IItemContainerGenerator)this).IndexFromGeneratorPosition(position);
         if (position.Index >= 0 && position.Offset == 0 && !allowStartAtRealizedItem)
         {

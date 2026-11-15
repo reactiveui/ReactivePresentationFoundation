@@ -308,6 +308,12 @@ internal sealed class ComboBoxItems
         var previous = _items;
         _items = next;
         var failure = TryRemoveMissing(next, change);
+        if (!ReferenceEquals(_items, next))
+        {
+            failure?.Throw();
+            return;
+        }
+
         RetireMissingExplicitItems(previous, next);
         selected = AttachExplicitItems(previous, next, selected);
         _owner.CommitSelectionAtIndex(selected);
@@ -354,7 +360,8 @@ internal sealed class ComboBoxItems
     {
         try
         {
-            _containers.RemoveMissing(next, change);
+            var generator = ReferenceEquals(_owner.Containers, _containers) ? _owner.ExistingItemContainerGenerator : null;
+            _containers.RemoveMissing(next, change, generator);
             return null;
         }
         catch (Exception exception)
