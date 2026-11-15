@@ -14,3 +14,9 @@ The window of an open `Popup` has `Continue`, not the `Cycle` of a `Window`: as 
 `PredictFocus` on the last element of a popup returns null instead of an element at the other edge.
 
 Verified on Linux. Not verified on Windows or macOS.
+
+## Scroll viewers
+
+As in WPF, a `ScrollViewer` is no tab stop by default (`IsTabStop` is false) and its directional navigation mode is `Local`.
+Moving the focus into a scroll viewer (`MoveFocus` with `First` or `Last`) therefore reaches an element of its content instead
+of the scroll viewer itself.

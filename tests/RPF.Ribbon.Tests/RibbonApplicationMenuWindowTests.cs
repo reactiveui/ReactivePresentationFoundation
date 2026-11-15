@@ -264,6 +264,25 @@ public sealed class RibbonApplicationMenuWindowTests
         await Assert.That(fits).IsTrue();
     }
 
+    /// <summary>Verifies the down key on the last element of the footer pane moves the focus to the first item.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task DownKeyLeavesTheFooterPaneForTheItems()
+    {
+        var (window, menu) = Show();
+        menu.IsDropDownOpen = true;
+        RibbonMenuScene.Pump();
+        var footer = (Button)Find<ContentPresenter>(menu, FooterName).Content;
+        var first = (RibbonApplicationMenuItem)menu.ItemContainerGenerator.ContainerFromIndex(0)!;
+
+        _ = footer.Focus();
+        var down = PreviewKey(footer, Key.Down);
+        var intoItems = Keyboard.FocusedElement == first;
+        window.Close();
+
+        await Assert.That((down.Handled, intoItems)).IsEqualTo((true, true));
+    }
+
     /// <summary>Verifies the left key in the auxiliary pane moves the focus out of the pane to the items.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]

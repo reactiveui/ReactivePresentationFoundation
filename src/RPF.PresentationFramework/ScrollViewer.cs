@@ -150,6 +150,10 @@ public partial class ScrollViewer : ContentControl
         ComputedVerticalScrollBarVisibilityProperty = ComputedVerticalScrollBarVisibilityPropertyKey.DependencyProperty;
         ContentHorizontalOffsetProperty = ContentHorizontalOffsetPropertyKey.DependencyProperty;
         ContentVerticalOffsetProperty = ContentVerticalOffsetPropertyKey.DependencyProperty;
+
+        // As in WPF, a scroll viewer is no tab stop, so moving the focus into it reaches its content, and directional navigation inside it is local.
+        IsTabStopProperty.OverrideMetadata(typeof(ScrollViewer), new FrameworkPropertyMetadata(false));
+        Input.KeyboardNavigation.DirectionalNavigationProperty.OverrideMetadata(typeof(ScrollViewer), new FrameworkPropertyMetadata(Input.KeyboardNavigationMode.Local));
         RegisterScrollCommands();
     }
 
