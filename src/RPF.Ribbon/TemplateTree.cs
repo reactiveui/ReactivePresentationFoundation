@@ -193,7 +193,7 @@ internal static class TemplateTree
     /// <param name="value">The value the trigger is active for.</param>
     /// <param name="setters">The setters of the trigger.</param>
     /// <returns>The trigger.</returns>
-    internal static Trigger CreateTrigger(DependencyProperty property, object value, params Setter[] setters)
+    internal static Trigger CreateTrigger(DependencyProperty property, object? value, params Setter[] setters)
     {
         var trigger = new Trigger { Property = property, Value = value };
         AddSetters(trigger.Setters, setters);

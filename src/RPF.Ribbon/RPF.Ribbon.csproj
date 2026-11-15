@@ -14,6 +14,7 @@
     <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
     <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
     <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
+    <EmbeddedResource Include="Images/DefaultSystemIcon.png" LogicalName="DefaultSystemIcon.png" />
     <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
   </ItemGroup>
 </Project>

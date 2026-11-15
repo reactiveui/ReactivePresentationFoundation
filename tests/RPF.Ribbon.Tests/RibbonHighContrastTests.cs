@@ -24,6 +24,9 @@ public sealed class RibbonHighContrastTests
     /// <summary>The name of the border that draws the background and the border of a button.</summary>
     private const string OuterBorderName = "OuterBorder";
 
+    /// <summary>The width of the caption buttons of a ribbon window under high contrast.</summary>
+    private const double HighContrastButtonWidth = 18;
+
     /// <summary>The radius of the corners of the border of a control group outside high contrast.</summary>
     private const double GroupCorner = 2;
 
@@ -228,6 +231,20 @@ public sealed class RibbonHighContrastTests
         await Assert.That(contrasted.Marked).IsSameReferenceAs(SystemColors.HighlightBrush);
         await Assert.That(outer.Background).IsSameReferenceAs(Brushes.Red);
         await Assert.That(checkedOuter.Background).IsSameReferenceAs(Brushes.Green);
+    }
+
+    /// <summary>Verifies the caption buttons of the ribbon window shrink to a fixed width under high contrast, and return to the width of the system afterwards.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task RibbonWindowButtonsHaveAFixedWidth()
+    {
+        var window = Prepare(new RibbonWindow());
+        var close = Find<Button>(window, "PART_CloseWindowButton");
+
+        var contrasted = InHighContrast(() => close.Width);
+
+        await Assert.That(contrasted).IsEqualTo(HighContrastButtonWidth);
+        await Assert.That(double.IsNaN(close.Width)).IsTrue();
     }
 
     /// <summary>Reads values while a source reports high contrast, and returns to the setting of the desktop afterwards.</summary>
