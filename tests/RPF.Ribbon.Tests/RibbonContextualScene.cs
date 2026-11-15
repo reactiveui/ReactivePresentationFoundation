@@ -1,14 +1,10 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Collections.ObjectModel;
-using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Controls.Ribbon;
 using System.Windows.Controls.Ribbon.Primitives;
-using static RPF.Ribbon.Tests.RibbonTabScene;
 using WpfRibbon = System.Windows.Controls.Ribbon.Ribbon;
 
 namespace RPF.Ribbon.Tests;
@@ -55,7 +51,6 @@ internal sealed class RibbonContextualScene : IDisposable
         Tabs = tabs;
         Groups = groups;
         Ribbon = new();
-        Ribbon.Connect();
         foreach (var group in groups)
         {
             Ribbon.ContextualTabGroups.Add(group);
@@ -66,7 +61,6 @@ internal sealed class RibbonContextualScene : IDisposable
             _ = Ribbon.Items.Add(tab);
         }
 
-        Ribbon.GroupHeaders.ItemsSource = Ribbon.ContextualTabGroups;
         _window = new() { Content = Ribbon, Width = width, Height = Height };
         _window.Show();
     }
@@ -111,16 +105,12 @@ internal sealed class RibbonContextualScene : IDisposable
         {
             KeyTipScene.Pump();
             _window.UpdateLayout();
-            Ribbon.Settle();
         }
     }
 
-    /// <summary>A ribbon that presents its tabs, their headers, and the headers of its contextual tab groups in a title bar, as the template of the ribbon does in WPF.</summary>
+    /// <summary>A ribbon with a template that presents its tabs, their headers, and the headers of its contextual tab groups in a title bar; the ribbon finds them by name.</summary>
     internal sealed class ContextualRibbon : WpfRibbon
     {
-        /// <summary>The binding flags of the internal members.</summary>
-        private const BindingFlags Internal = BindingFlags.NonPublic | BindingFlags.Instance;
-
         /// <summary>The row of the title bar.</summary>
         private const int TitleRow = 0;
 
@@ -129,6 +119,14 @@ internal sealed class RibbonContextualScene : IDisposable
 
         /// <summary>The row of the tabs.</summary>
         private const int ContentRow = 2;
+
+        /// <summary>Initializes a new instance of the <see cref="ContextualRibbon"/> class with a template that presents the parts.</summary>
+        internal ContextualRibbon()
+        {
+            // The headers show without the scroll viewer: the scroll content presenter measures a scrolling panel with an unlimited width, which gives the panel no space to share.
+            Headers.Template = new(typeof(RibbonTabHeaderItemsControl)) { Factory = static _ => new ItemsPresenter() };
+            Template = new(typeof(WpfRibbon)) { Factory = static owner => ((ContextualRibbon)owner).BuildTemplate() };
+        }
 
         /// <summary>Gets the tab header items control the ribbon shows its headers in.</summary>
         internal RibbonTabHeaderItemsControl Headers { get; } = new();
@@ -145,98 +143,31 @@ internal sealed class RibbonContextualScene : IDisposable
         /// <summary>Gets the element that hosts the title.</summary>
         internal Border TitleBox { get; } = new() { Width = TitleWidth, Height = TitleHeight, MinWidth = TitleMinWidth };
 
-        /// <summary>Makes the ribbon its own ribbon, gives it the parts WPF finds in its template, and a template that presents them.</summary>
-        internal void Connect()
+        /// <summary>Gives an element of the template the name the ribbon finds it by.</summary>
+        /// <param name="names">The names of the template.</param>
+        /// <param name="name">The name.</param>
+        /// <param name="element">The element.</param>
+        private static void Register(NameScope names, string name, FrameworkElement element)
         {
-            SetRibbon(this, this);
-            AddHandler(Selector.SelectedEvent, new RoutedEventHandler(OnTabSelected));
-            Headers.ItemsSource = GetInternal<ObservableCollection<object>>(this, "TabHeaderItemsSource");
-            ItemContainerGenerator.StatusChanged += OnGeneratorStatusChanged;
-
-            // The headers show without the scroll viewer: the scroll content presenter measures a scrolling panel with an unlimited width, which gives the panel no space to share.
-            Headers.Template = new(typeof(RibbonTabHeaderItemsControl)) { Factory = static _ => new ItemsPresenter() };
-            SetInternal(nameof(RibbonTabHeaderItemsControl), Headers);
-            SetInternal("ContextualTabGroupItemsControl", GroupHeaders);
-            SetInternal(nameof(RibbonTitlePanel), TitlePanel);
-            SetInternal("QatTopHost", Qat);
-            SetInternal("TitleHost", TitleBox);
-            Template = new(typeof(WpfRibbon))
-            {
-                Factory = static owner => ((ContextualRibbon)owner).BuildTemplate(),
-            };
+            element.Name = name;
+            names.RegisterName(name, element);
         }
-
-        /// <summary>
-        /// Gives what the ribbon prepares in an order of its own once everything is generated: the groups take their tabs, the tabs take their groups and the headers
-        /// take their tabs, which WPF does while it generates in one order.
-        /// </summary>
-        internal void Settle()
-        {
-            for (var i = 0; i < GroupHeaders.Items.Count; i++)
-            {
-                _ = Call(GroupHeaders.ItemContainerGenerator.ContainerFromIndex(i)!, "RefreshTabs");
-            }
-
-            for (var i = 0; i < Items.Count; i++)
-            {
-                _ = Call(ItemContainerGenerator.ContainerFromIndex(i) ?? throw new InvalidOperationException(), "PrepareRibbonTab");
-                if (Headers.ItemContainerGenerator.ContainerFromIndex(i) is { } header)
-                {
-                    _ = Call(header, "PrepareRibbonTabHeader");
-                }
-            }
-        }
-
-        /// <summary>Gives the selected tab its selected state, which the selector of WPF does for the containers of its items.</summary>
-        /// <param name="e">The change.</param>
-        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
-        {
-            base.OnPropertyChanged(e);
-            if (e.Property != SelectedIndexProperty)
-            {
-                return;
-            }
-
-            for (var i = 0; i < Items.Count; i++)
-            {
-                if (ItemContainerGenerator.ContainerFromIndex(i) is RibbonTab tab)
-                {
-                    tab.IsSelected = i == SelectedIndex;
-                }
-            }
-        }
-
-        /// <summary>Tells that a tab is its own container.</summary>
-        /// <param name="item">The item.</param>
-        /// <returns>Whether the item is a tab.</returns>
-        protected override bool IsItemItsOwnContainerOverride(object item) => item is RibbonTab;
-
-        /// <summary>Creates a tab as the container of an item.</summary>
-        /// <returns>The container.</returns>
-        protected override DependencyObject GetContainerForItemOverride() => new RibbonTab();
-
-        /// <summary>Prepares a tab to show an item, which gives the tab its contextual tab group as the ribbon does.</summary>
-        /// <param name="element">The container.</param>
-        /// <param name="item">The item.</param>
-        protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
-        {
-            base.PrepareContainerForItemOverride(element, item);
-            _ = Call(element, "PrepareRibbonTab");
-        }
-
-        /// <summary>Sets an internal property of the ribbon.</summary>
-        /// <param name="name">The name of the property.</param>
-        /// <param name="value">The value.</param>
-        private void SetInternal(string name, object value) => typeof(WpfRibbon).GetProperty(name, Internal)!.SetValue(this, value);
 
         /// <summary>Builds the tree of the template: the title bar above the tab headers above the tabs.</summary>
         /// <returns>The root.</returns>
         private Grid BuildTemplate()
         {
             var grid = new Grid();
+            var names = new NameScope();
+            NameScope.SetNameScope(grid, names);
             grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
             grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
             grid.RowDefinitions.Add(new() { Height = new(1, GridUnitType.Star) });
+            Register(names, "PART_ContextualTabGroupItemsControl", GroupHeaders);
+            Register(names, "QatTopHost", Qat);
+            Register(names, "PART_TitleHost", TitleBox);
+            Register(names, "PART_TitlePanel", TitlePanel);
+            Register(names, "TabHeaderItemsControl", Headers);
             _ = TitlePanel.Children.Add(GroupHeaders);
             _ = TitlePanel.Children.Add(Qat);
             _ = TitlePanel.Children.Add(TitleBox);
@@ -245,35 +176,10 @@ internal sealed class RibbonContextualScene : IDisposable
             Grid.SetRow(Headers, HeadersRow);
             _ = grid.Children.Add(Headers);
             var presenter = new ItemsPresenter();
+            Register(names, nameof(ItemsPresenter), presenter);
             Grid.SetRow(presenter, ContentRow);
             _ = grid.Children.Add(presenter);
             return grid;
-        }
-
-        /// <summary>Gives the tab header items control the headers of the tabs once the tabs are generated, as the ribbon does.</summary>
-        /// <param name="sender">The generator.</param>
-        /// <param name="e">The event data.</param>
-        private void OnGeneratorStatusChanged(object? sender, EventArgs e)
-        {
-            if (ItemContainerGenerator.Status != GeneratorStatus.ContainersGenerated)
-            {
-                return;
-            }
-
-            _ = Call(this, "RefreshHeaderCollection");
-        }
-
-        /// <summary>Selects the tab that says it was selected.</summary>
-        /// <param name="sender">The ribbon.</param>
-        /// <param name="e">The event data.</param>
-        private void OnTabSelected(object sender, RoutedEventArgs e)
-        {
-            if (e.OriginalSource is not RibbonTab tab)
-            {
-                return;
-            }
-
-            SelectedIndex = ItemContainerGenerator.IndexFromContainer(tab);
         }
     }
 }

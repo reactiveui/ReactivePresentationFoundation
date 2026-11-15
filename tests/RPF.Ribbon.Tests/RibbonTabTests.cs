@@ -224,7 +224,7 @@ public sealed class RibbonTabTests
             first.IsSelected = true;
             var changed = (header.Content, KeyTipService.GetKeyTip(header), header.IsEnabled, header.Visibility, header.IsRibbonTabSelected);
 
-            await Assert.That(initial).IsEqualTo((Home, "H", true, Visibility.Visible, false, first));
+            await Assert.That(initial).IsEqualTo((Home, "H", true, Visibility.Visible, true, first));
             await Assert.That(changed).IsEqualTo((Insert, "I", false, Visibility.Collapsed, true));
     });
 

@@ -269,9 +269,9 @@ public sealed class RibbonContextualTabGroupsPanelTests
             tools,
             pictures);
         var panel = GetInternal<Panel>(scene.Ribbon.GroupHeaders, HostName);
+        scene.Ribbon.BorderBrush = null;
         var withoutBrush = Render(panel).Count;
         scene.Ribbon.BorderBrush = Brushes.Gray;
-        _ = Call(panel, "OnNotifyRibbonBorderBrushChanged");
         var lines = Render(panel);
         var firstX = lines[0].X;
 

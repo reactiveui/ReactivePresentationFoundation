@@ -1,356 +1,312 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/System.Windows.Controls.Ribbon/Microsoft/Windows/Controls/Ribbon/Ribbon.cs.
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls.Primitives;
-using System.Windows.Media;
+using System.Windows.Controls.Ribbon.Primitives;
+using System.Windows.Input;
+using Microsoft.Windows.Controls;
 
 namespace System.Windows.Controls.Ribbon;
 
 #nullable disable annotations
 
-/// <summary>Represents the ribbon.</summary>
-[SuppressMessage("Design", "SST2304", Justification = "WPF declares these events with their own delegate types.")]
-[SuppressMessage("Design", "RCS1159", Justification = "WPF declares these events with their own delegate types.")]
-[SuppressMessage("Design", "SST2318", Justification = "Each method raises the routed event carried by its own event data.")]
+/// <summary>
+/// The main ribbon control, which consists of several tabs that contain groups of controls. The ribbon also provides improved context menus, enhanced screen
+/// tips and keyboard shortcuts.
+/// </summary>
+[SuppressMessage("Design", "SST2304", Justification = "WPF declares these events with the delegate type RoutedEventHandler.")]
+[SuppressMessage("Design", "RCS1159", Justification = "WPF declares these events with the delegate type RoutedEventHandler.")]
+[StyleTypedProperty(Property = nameof(ContextualTabGroupStyle), StyleTargetType = typeof(RibbonContextualTabGroup))]
+[StyleTypedProperty(Property = nameof(TabHeaderStyle), StyleTargetType = typeof(RibbonTabHeader))]
+[TemplatePart(Name = ContextualTabGroupItemsControlTemplateName, Type = typeof(RibbonContextualTabGroupItemsControl))]
+[TemplatePart(Name = TitlePanelTemplateName, Type = typeof(RibbonTitlePanel))]
+[TemplatePart(Name = TitleHostTemplateName, Type = typeof(ContentPresenter))]
+[TemplatePart(Name = QatHostTemplateName, Type = typeof(Grid))]
+[TemplatePart(Name = HelpPaneTemplateName, Type = typeof(ContentPresenter))]
+[TemplatePart(Name = ItemsPresenterPopupTemplateName, Type = typeof(Popup))]
 public partial class Ribbon : Selector
 {
-    /// <summary>Identifies the application menu dependency property.</summary>
-    public static readonly DependencyProperty ApplicationMenuProperty = DependencyProperty.Register(nameof(ApplicationMenu), typeof(RibbonApplicationMenu), typeof(Ribbon));
+    /// <summary>The name of the part that shows the headers of the contextual tab groups.</summary>
+    private const string ContextualTabGroupItemsControlTemplateName = "PART_ContextualTabGroupItemsControl";
 
-    /// <summary>Identifies the checked background dependency property.</summary>
-    public static readonly DependencyProperty CheckedBackgroundProperty = DependencyProperty.Register(nameof(CheckedBackground), typeof(Brush), typeof(Ribbon));
+    /// <summary>The name of the part that lays out the title bar.</summary>
+    private const string TitlePanelTemplateName = "PART_TitlePanel";
 
-    /// <summary>Identifies the checked border brush dependency property.</summary>
-    public static readonly DependencyProperty CheckedBorderBrushProperty = DependencyProperty.Register(nameof(CheckedBorderBrush), typeof(Brush), typeof(Ribbon));
+    /// <summary>The name of the part that shows the title.</summary>
+    private const string TitleHostTemplateName = "PART_TitleHost";
 
-    /// <summary>Identifies the collapsed routed event.</summary>
-    public static readonly RoutedEvent CollapsedEvent = EventManager.RegisterRoutedEvent(nameof(Collapsed), RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(Ribbon));
+    /// <summary>The name of the part that hosts the quick access toolbar above the ribbon.</summary>
+    private const string QatHostTemplateName = "QatTopHost";
 
-    /// <summary>Identifies the contextual tab group header template dependency property.</summary>
-    public static readonly DependencyProperty ContextualTabGroupHeaderTemplateProperty =
-        DependencyProperty.Register(nameof(ContextualTabGroupHeaderTemplate), typeof(DataTemplate), typeof(Ribbon));
+    /// <summary>The name of the part that shows the help pane.</summary>
+    private const string HelpPaneTemplateName = "PART_HelpPane";
 
-    /// <summary>Identifies the contextual tab groups source dependency property.</summary>
-    public static readonly DependencyProperty ContextualTabGroupsSourceProperty =
-        DependencyProperty.Register(nameof(ContextualTabGroupsSource), typeof(IEnumerable), typeof(Ribbon));
+    /// <summary>The name of the popup that shows the groups of the selected tab while the ribbon is minimized.</summary>
+    private const string ItemsPresenterPopupTemplateName = "PART_ITEMSPRESENTERPOPUP";
 
-    /// <summary>Identifies the contextual tab group style dependency property.</summary>
-    public static readonly DependencyProperty ContextualTabGroupStyleProperty = DependencyProperty.Register(nameof(ContextualTabGroupStyle), typeof(Style), typeof(Ribbon));
+    /// <summary>The name of the part that shows the tabs.</summary>
+    private const string ItemsPresenterTemplateName = "ItemsPresenter";
 
-    /// <summary>Identifies the expanded routed event.</summary>
-    public static readonly RoutedEvent ExpandedEvent = EventManager.RegisterRoutedEvent(nameof(Expanded), RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(Ribbon));
+    /// <summary>The name of the part that shows the headers of the tabs.</summary>
+    private const string TabHeaderItemsControlTemplateName = "TabHeaderItemsControl";
 
-    /// <summary>Identifies the focused background dependency property.</summary>
-    public static readonly DependencyProperty FocusedBackgroundProperty = DependencyProperty.Register(nameof(FocusedBackground), typeof(Brush), typeof(Ribbon));
+    /// <summary>The width below which the window collapses the ribbon.</summary>
+    private const double CollapseWidth = 300.0;
 
-    /// <summary>Identifies the focused border brush dependency property.</summary>
-    public static readonly DependencyProperty FocusedBorderBrushProperty = DependencyProperty.Register(nameof(FocusedBorderBrush), typeof(Brush), typeof(Ribbon));
+    /// <summary>The height below which the window collapses the ribbon.</summary>
+    private const double CollapseHeight = 250.0;
 
-    /// <summary>Identifies the help pane content dependency property.</summary>
-    public static readonly DependencyProperty HelpPaneContentProperty = DependencyProperty.Register(nameof(HelpPaneContent), typeof(object), typeof(Ribbon));
+    /// <summary>The accumulated wheel delta that changes the selected tab.</summary>
+    private const double MouseWheelSelectionChangeThreshold = 100;
 
-    /// <summary>Identifies the help pane content template dependency property.</summary>
-    public static readonly DependencyProperty HelpPaneContentTemplateProperty = DependencyProperty.Register(nameof(HelpPaneContentTemplate), typeof(DataTemplate), typeof(Ribbon));
+    /// <summary>The headers the tab header items control shows, one for each tab.</summary>
+    private readonly ObservableCollection<object> _tabHeaderItemsSource = [];
 
-    /// <summary>Identifies the is collapsed dependency property.</summary>
-    public static readonly DependencyProperty IsCollapsedProperty = DependencyProperty.Register(nameof(IsCollapsed), typeof(bool), typeof(Ribbon));
+    /// <summary>The items control that hosts the headers of the tabs.</summary>
+    private RibbonTabHeaderItemsControl _tabHeaderItemsControl;
 
-    /// <summary>Identifies the is drop down open dependency property.</summary>
-    public static readonly DependencyProperty IsDropDownOpenProperty = DependencyProperty.Register(nameof(IsDropDownOpen), typeof(bool), typeof(Ribbon));
+    /// <summary>The popup that shows the groups of the selected tab while the ribbon is minimized.</summary>
+    private Popup _itemsPresenterPopup;
 
-    /// <summary>Identifies the is hosted in ribbon window dependency property.</summary>
-    public static readonly DependencyProperty IsHostedInRibbonWindowProperty;
+    /// <summary>The presenter of the tabs.</summary>
+    private ItemsPresenter _itemsPresenter;
 
-    /// <summary>Identifies the is minimized dependency property.</summary>
-    public static readonly DependencyProperty IsMinimizedProperty = DependencyProperty.Register(nameof(IsMinimized), typeof(bool), typeof(Ribbon));
+    /// <summary>The element that hosts the help pane.</summary>
+    private UIElement _helpPaneHost;
 
-    /// <summary>Identifies the mouse over background dependency property.</summary>
-    public static readonly DependencyProperty MouseOverBackgroundProperty = DependencyProperty.Register(nameof(MouseOverBackground), typeof(Brush), typeof(Ribbon));
+    /// <summary>The element that hosts the quick access toolbar above the ribbon.</summary>
+    private UIElement _qatTopHost;
 
-    /// <summary>Identifies the mouse over border brush dependency property.</summary>
-    public static readonly DependencyProperty MouseOverBorderBrushProperty = DependencyProperty.Register(nameof(MouseOverBorderBrush), typeof(Brush), typeof(Ribbon));
+    /// <summary>The element that shows the title.</summary>
+    private UIElement _titleHost;
 
-    /// <summary>Identifies the pressed background dependency property.</summary>
-    public static readonly DependencyProperty PressedBackgroundProperty = DependencyProperty.Register(nameof(PressedBackground), typeof(Brush), typeof(Ribbon));
+    /// <summary>The control that shows the headers of the contextual tab groups.</summary>
+    private RibbonContextualTabGroupItemsControl _groupHeaderItemsControl;
 
-    /// <summary>Identifies the pressed border brush dependency property.</summary>
-    public static readonly DependencyProperty PressedBorderBrushProperty = DependencyProperty.Register(nameof(PressedBorderBrush), typeof(Brush), typeof(Ribbon));
+    /// <summary>Whether the tab whose header was clicked was selected before.</summary>
+    private bool _selectedTabClicked;
 
-    /// <summary>Identifies the quick access tool bar dependency property.</summary>
-    public static readonly DependencyProperty QuickAccessToolBarProperty =
-        DependencyProperty.Register(nameof(QuickAccessToolBar), typeof(RibbonQuickAccessToolBar), typeof(Ribbon));
+    /// <summary>The sum of the wheel deltas since the selected tab changed.</summary>
+    private double _mouseWheelCumulativeDelta;
 
-    /// <summary>Identifies the show quick access tool bar on top dependency property.</summary>
-    public static readonly DependencyProperty ShowQuickAccessToolBarOnTopProperty = DependencyProperty.Register(nameof(ShowQuickAccessToolBarOnTop), typeof(bool), typeof(Ribbon));
+    /// <summary>Whether a context menu of the ribbon is open.</summary>
+    private bool _inContextMenu;
 
-    /// <summary>Identifies the tab header style dependency property.</summary>
-    public static readonly DependencyProperty TabHeaderStyleProperty =
-        DependencyProperty.Register(nameof(TabHeaderStyle), typeof(Style), typeof(Ribbon), new FrameworkPropertyMetadata(OnTabHeaderPropertyChanged));
+    /// <summary>Whether Escape gives the focus back to the header of the selected tab, which it does while the keyboard was used last.</summary>
+    private bool _retainFocusOnEscape;
 
-    /// <summary>Identifies the tab header template dependency property.</summary>
-    public static readonly DependencyProperty TabHeaderTemplateProperty =
-        DependencyProperty.Register(nameof(TabHeaderTemplate), typeof(DataTemplate), typeof(Ribbon), new FrameworkPropertyMetadata(OnTabHeaderPropertyChanged));
+    /// <summary>The window that hosts the ribbon.</summary>
+    private Window _window;
 
-    /// <summary>Identifies the title dependency property.</summary>
-    public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(nameof(Title), typeof(object), typeof(Ribbon));
+    /// <summary>The listener that takes the focus when key tip mode was entered; the service holds it weakly.</summary>
+    private KeyTipService.KeyTipFocusEventHandler _keyTipEnterFocusHandler;
 
-    /// <summary>Identifies the title template dependency property.</summary>
-    public static readonly DependencyProperty TitleTemplateProperty = DependencyProperty.Register(nameof(TitleTemplate), typeof(DataTemplate), typeof(Ribbon));
+    /// <summary>The listener that restores the focus when key tip mode is left; the service holds it weakly.</summary>
+    private KeyTipService.KeyTipFocusEventHandler _keyTipExitRestoreFocusHandler;
 
-    /// <summary>Identifies the window icon visibility dependency property.</summary>
-    public static readonly DependencyProperty WindowIconVisibilityProperty = DependencyProperty.Register(nameof(WindowIconVisibility), typeof(Visibility), typeof(Ribbon));
-
-    /// <summary>Stores the key that writes the is hosted in ribbon window dependency property.</summary>
-    private static readonly DependencyPropertyKey IsHostedInRibbonWindowPropertyKey =
-        DependencyProperty.RegisterReadOnly(nameof(IsHostedInRibbonWindow), typeof(bool), typeof(Ribbon), new(default(bool)));
-
-    /// <summary>Initializes static members of the <see cref="Ribbon"/> class.</summary>
+    /// <summary>Initializes static members of the <see cref="Ribbon"/> class: its default style, its panel, the commands of its context menu and its class handlers.</summary>
     static Ribbon()
     {
         IsHostedInRibbonWindowProperty = IsHostedInRibbonWindowPropertyKey.DependencyProperty;
         var ownerType = typeof(Ribbon);
-        EventManager.RegisterClassHandler(ownerType, ContextMenuOpeningEvent, new ContextMenuEventHandler(OnContextMenuOpeningThunk), true);
-        EventManager.RegisterClassHandler(ownerType, ContextMenuClosingEvent, new ContextMenuEventHandler(OnContextMenuClosingThunk), true);
+        DefaultStyleKeyProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(ownerType));
+        var itemsPanel = new ItemsPanelTemplate { StandaloneFactory = static () => new RibbonTabsPanel() };
+        itemsPanel.Seal();
+        ItemsPanelProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(itemsPanel));
+        FocusManager.IsFocusScopeProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(true));
+        BorderBrushProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(OnBorderBrushChanged));
+        ContextMenuProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(RibbonHelper.OnContextMenuChanged, RibbonHelper.OnCoerceContextMenu));
+        KeyboardNavigation.DirectionalNavigationProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(KeyboardNavigationMode.Contained));
+        KeyboardNavigation.TabNavigationProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(KeyboardNavigationMode.Cycle));
+        RegisterClassHandlers(ownerType);
+        RegisterCommandBindings(ownerType);
+        DefaultControlStyle.RegisterStyle(ownerType, CreateDefaultStyle());
     }
 
-    /// <summary>Occurs when the collapsed event is raised.</summary>
-    public event RoutedEventHandler Collapsed
+    /// <summary>Initializes a new instance of the <see cref="Ribbon"/> class and hooks the loaded event, which gives the ribbon its default application menu and toolbar.</summary>
+    public Ribbon()
     {
-        add => AddHandler(CollapsedEvent, value);
-        remove => RemoveHandler(CollapsedEvent, value);
-    }
+        Loaded += OnLoaded;
+        Loaded += OnLoadedInWindow;
+        Unloaded += OnUnloadedFromWindow;
+        AddHandler(PresentationSource.SourceChangedEvent, new SourceChangedEventHandler(OnSourceChangedHandler));
+        SetOwnRibbon();
 
-    /// <summary>Occurs when the expanded event is raised.</summary>
-    public event RoutedEventHandler Expanded
-    {
-        add => AddHandler(ExpandedEvent, value);
-        remove => RemoveHandler(ExpandedEvent, value);
-    }
-
-    /// <summary>Gets or sets the application menu.</summary>
-    public RibbonApplicationMenu ApplicationMenu
-    {
-        get => (RibbonApplicationMenu)GetValue(ApplicationMenuProperty);
-        set => SetValue(ApplicationMenuProperty, value);
-    }
-
-    /// <summary>Gets or sets the checked background.</summary>
-    public Brush CheckedBackground
-    {
-        get => (Brush)GetValue(CheckedBackgroundProperty);
-        set => SetValue(CheckedBackgroundProperty, value);
-    }
-
-    /// <summary>Gets or sets the checked border brush.</summary>
-    public Brush CheckedBorderBrush
-    {
-        get => (Brush)GetValue(CheckedBorderBrushProperty);
-        set => SetValue(CheckedBorderBrushProperty, value);
-    }
-
-    /// <summary>Gets or sets the contextual tab group header template.</summary>
-    public DataTemplate ContextualTabGroupHeaderTemplate
-    {
-        get => (DataTemplate)GetValue(ContextualTabGroupHeaderTemplateProperty);
-        set => SetValue(ContextualTabGroupHeaderTemplateProperty, value);
-    }
-
-    /// <summary>Gets the contextual tab groups.</summary>
-    public Collection<RibbonContextualTabGroup> ContextualTabGroups { get; } = new();
-
-    /// <summary>Gets or sets the contextual tab groups source.</summary>
-    public IEnumerable ContextualTabGroupsSource
-    {
-        get => (IEnumerable)GetValue(ContextualTabGroupsSourceProperty);
-        set => SetValue(ContextualTabGroupsSourceProperty, value);
-    }
-
-    /// <summary>Gets or sets the contextual tab group style.</summary>
-    public Style ContextualTabGroupStyle
-    {
-        get => (Style)GetValue(ContextualTabGroupStyleProperty);
-        set => SetValue(ContextualTabGroupStyleProperty, value);
-    }
-
-    /// <summary>Gets or sets the focused background.</summary>
-    public Brush FocusedBackground
-    {
-        get => (Brush)GetValue(FocusedBackgroundProperty);
-        set => SetValue(FocusedBackgroundProperty, value);
-    }
-
-    /// <summary>Gets or sets the focused border brush.</summary>
-    public Brush FocusedBorderBrush
-    {
-        get => (Brush)GetValue(FocusedBorderBrushProperty);
-        set => SetValue(FocusedBorderBrushProperty, value);
-    }
-
-    /// <summary>Gets or sets the help pane content.</summary>
-    public object HelpPaneContent
-    {
-        get => GetValue(HelpPaneContentProperty);
-        set => SetValue(HelpPaneContentProperty, value);
-    }
-
-    /// <summary>Gets or sets the help pane content template.</summary>
-    public DataTemplate HelpPaneContentTemplate
-    {
-        get => (DataTemplate)GetValue(HelpPaneContentTemplateProperty);
-        set => SetValue(HelpPaneContentTemplateProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether is collapsed applies.</summary>
-    public bool IsCollapsed
-    {
-        get => (bool)GetValue(IsCollapsedProperty);
-        set => SetValue(IsCollapsedProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether is drop down open applies.</summary>
-    public bool IsDropDownOpen
-    {
-        get => (bool)GetValue(IsDropDownOpenProperty);
-        set => SetValue(IsDropDownOpenProperty, value);
-    }
-
-    /// <summary>Gets a value indicating whether is hosted in ribbon window applies.</summary>
-    public bool IsHostedInRibbonWindow
-    {
-        get => (bool)GetValue(IsHostedInRibbonWindowProperty);
-    }
-
-    /// <summary>Gets or sets a value indicating whether is minimized applies.</summary>
-    public bool IsMinimized
-    {
-        get => (bool)GetValue(IsMinimizedProperty);
-        set => SetValue(IsMinimizedProperty, value);
-    }
-
-    /// <summary>Gets or sets the mouse over background.</summary>
-    public Brush MouseOverBackground
-    {
-        get => (Brush)GetValue(MouseOverBackgroundProperty);
-        set => SetValue(MouseOverBackgroundProperty, value);
-    }
-
-    /// <summary>Gets or sets the mouse over border brush.</summary>
-    public Brush MouseOverBorderBrush
-    {
-        get => (Brush)GetValue(MouseOverBorderBrushProperty);
-        set => SetValue(MouseOverBorderBrushProperty, value);
-    }
-
-    /// <summary>Gets or sets the pressed background.</summary>
-    public Brush PressedBackground
-    {
-        get => (Brush)GetValue(PressedBackgroundProperty);
-        set => SetValue(PressedBackgroundProperty, value);
-    }
-
-    /// <summary>Gets or sets the pressed border brush.</summary>
-    public Brush PressedBorderBrush
-    {
-        get => (Brush)GetValue(PressedBorderBrushProperty);
-        set => SetValue(PressedBorderBrushProperty, value);
-    }
-
-    /// <summary>Gets or sets the quick access tool bar.</summary>
-    public RibbonQuickAccessToolBar QuickAccessToolBar
-    {
-        get => (RibbonQuickAccessToolBar)GetValue(QuickAccessToolBarProperty);
-        set => SetValue(QuickAccessToolBarProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether show quick access tool bar on top applies.</summary>
-    public bool ShowQuickAccessToolBarOnTop
-    {
-        get => (bool)GetValue(ShowQuickAccessToolBarOnTopProperty);
-        set => SetValue(ShowQuickAccessToolBarOnTopProperty, value);
-    }
-
-    /// <summary>Gets or sets the tab header style.</summary>
-    public Style TabHeaderStyle
-    {
-        get => (Style)GetValue(TabHeaderStyleProperty);
-        set => SetValue(TabHeaderStyleProperty, value);
-    }
-
-    /// <summary>Gets or sets the tab header template.</summary>
-    public DataTemplate TabHeaderTemplate
-    {
-        get => (DataTemplate)GetValue(TabHeaderTemplateProperty);
-        set => SetValue(TabHeaderTemplateProperty, value);
-    }
-
-    /// <summary>Gets or sets the title.</summary>
-    public object Title
-    {
-        get => GetValue(TitleProperty);
-        set => SetValue(TitleProperty, value);
-    }
-
-    /// <summary>Gets or sets the title template.</summary>
-    public DataTemplate TitleTemplate
-    {
-        get => (DataTemplate)GetValue(TitleTemplateProperty);
-        set => SetValue(TitleTemplateProperty, value);
-    }
-
-    /// <summary>Gets or sets the window icon visibility.</summary>
-    public Visibility WindowIconVisibility
-    {
-        get => (Visibility)GetValue(WindowIconVisibilityProperty);
-        set => SetValue(WindowIconVisibilityProperty, value);
+        // The key tip service holds these weakly, so the ribbon keeps them.
+        _keyTipEnterFocusHandler = OnKeyTipEnterFocus;
+        KeyTipService.Current.AddKeyTipEnterFocusHandler(_keyTipEnterFocusHandler);
+        _keyTipExitRestoreFocusHandler = OnKeyTipExitRestoreFocus;
+        KeyTipService.Current.AddKeyTipExitRestoreFocusHandler(_keyTipExitRestoreFocusHandler);
+        ItemContainerGenerator.StatusChanged += OnItemContainerGeneratorStatusChanged;
+        IsVisibleChanged += HandleIsVisibleChanged;
     }
 
     /// <summary>Gets the element the context menu that is open was opened on.</summary>
     internal UIElement ContextMenuOriginalSource { get; private set; }
 
-    /// <summary>
-    /// Gets the popup that shows the groups of the selected tab while the ribbon is minimized. The template of the ribbon is not ported yet, so the popup is
-    /// only found when a template has a part with the name WPF uses.
-    /// </summary>
-    internal Popup ItemsPresenterPopup => GetTemplateChild("PART_ITEMSPRESENTERPOPUP") as Popup;
+    /// <summary>Gets the panel that lays out the title bar.</summary>
+    internal RibbonTitlePanel RibbonTitlePanel { get; private set; }
 
-    /// <summary>Gives up the keyboard focus and the mouse capture of the ribbon, unless key tips are shown.</summary>
-    /// <param name="force">Whether to give them up while key tips are shown as well.</param>
-    internal void RestoreFocusAndCapture(bool force)
+    /// <summary>Gets the control that shows the headers of the contextual tab groups.</summary>
+    internal RibbonContextualTabGroupItemsControl ContextualTabGroupItemsControl
     {
-        if (!force && KeyTipService.Current.State != KeyTipService.KeyTipState.None)
-        {
-            return;
-        }
-
-        RibbonHelper.RestoreFocusAndCapture(this, this);
+        get => _groupHeaderItemsControl;
+        private set => _groupHeaderItemsControl = value;
     }
 
-    /// <summary>Gives up the keyboard focus and the mouse capture when a context menu closed and the ribbon shows no drop down.</summary>
-    internal void RestoreFocusOnContextMenuClose()
+    /// <summary>Gets the element that hosts the quick access toolbar above the ribbon.</summary>
+    internal UIElement QatTopHost
     {
-        if (IsDropDownOpen)
-        {
-            return;
-        }
-
-        RestoreFocusAndCapture(false);
+        get => _qatTopHost;
+        private set => _qatTopHost = value;
     }
 
-    /// <summary>Responds to the create automation peer notification.</summary>
+    /// <summary>Gets the element that shows the title.</summary>
+    internal UIElement TitleHost
+    {
+        get => _titleHost;
+        private set => _titleHost = value;
+    }
+
+    /// <summary>Gets the element that hosts the help pane.</summary>
+    internal UIElement HelpPaneHost
+    {
+        get => _helpPaneHost;
+        private set => _helpPaneHost = value;
+    }
+
+    /// <summary>Gets the map from the position of a tab in the collection to the position of its header on screen; the panel of the tab headers fills it while it arranges.</summary>
+    internal Dictionary<int, int> TabIndexToDisplayIndexMap { get; } = [];
+
+    /// <summary>Gets the map from the position of a tab header on screen to the position of its tab in the collection; the panel of the tab headers fills it while it arranges.</summary>
+    internal Dictionary<int, int> TabDisplayIndexToIndexMap { get; } = [];
+
+    /// <summary>Gets the items control that hosts the headers of the tabs.</summary>
+    internal RibbonTabHeaderItemsControl RibbonTabHeaderItemsControl
+    {
+        get => _tabHeaderItemsControl;
+        private set => _tabHeaderItemsControl = value;
+    }
+
+    /// <summary>Gets the popup that shows the groups of the selected tab while the ribbon is minimized.</summary>
+    internal Popup ItemsPresenterPopup
+    {
+        get => _itemsPresenterPopup;
+        private set => _itemsPresenterPopup = value;
+    }
+
+    /// <summary>Gets the headers of the tabs, which the tab header items control presents.</summary>
+    internal ObservableCollection<object> TabHeaderItemsSource => _tabHeaderItemsSource;
+
+    /// <summary>Gets an enumerator for the logical children of the ribbon: its items, its application menu and its quick access toolbar.</summary>
+    protected internal override IEnumerator LogicalChildren => GetLogicalChildren();
+
+    /// <summary>Finds the parts of the template: the tab headers, the contextual tab groups, the title, the toolbar host and the help pane.</summary>
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        _itemsPresenter = GetTemplateChild(ItemsPresenterTemplateName) as ItemsPresenter;
+        ItemsPresenterPopup = GetTemplateChild(ItemsPresenterPopupTemplateName) as Popup;
+        RibbonTabHeaderItemsControl = GetTemplateChild(TabHeaderItemsControlTemplateName) as RibbonTabHeaderItemsControl;
+        if (_tabHeaderItemsControl is not null && _tabHeaderItemsControl.ItemsSource is null)
+        {
+            _tabHeaderItemsControl.ItemsSource = _tabHeaderItemsSource;
+        }
+
+        ContextualTabGroupItemsControl = GetTemplateChild(ContextualTabGroupItemsControlTemplateName) as RibbonContextualTabGroupItemsControl;
+        InitializeContextualTabGroupItemsControl();
+        RibbonTitlePanel = GetTemplateChild(TitlePanelTemplateName) as RibbonTitlePanel;
+        QatTopHost = GetTemplateChild(QatHostTemplateName) as UIElement;
+        TitleHost = GetTemplateChild(TitleHostTemplateName) as UIElement;
+        HelpPaneHost = GetTemplateChild(HelpPaneTemplateName) as UIElement;
+
+        UpdateItemsPresenterHost();
+
+        // Coerce to get a default context menu if none has been specified.
+        PropertyHelper.TransferProperty(this, ContextMenuProperty);
+        PropertyHelper.TransferProperty(this, RibbonControlService.CanAddToQuickAccessToolBarDirectlyProperty);
+    }
+
+    /// <summary>Creates the automation peer of the ribbon.</summary>
     /// <returns>The automation peer.</returns>
     protected override AutomationPeer OnCreateAutomationPeer() => new RibbonAutomationPeer(this);
 
-    /// <summary>Remembers the element a context menu is opened on.</summary>
-    /// <param name="sender">The ribbon.</param>
-    /// <param name="e">The event data.</param>
-    private static void OnContextMenuOpeningThunk(object sender, ContextMenuEventArgs e) => ((Ribbon)sender).ContextMenuOriginalSource = e.OriginalSource as UIElement;
+    /// <summary>Registers the handlers of the events the ribbon handles for its class: the dismissal of popups, the cloning of controls and the context menu.</summary>
+    /// <param name="ownerType">The type of the ribbon.</param>
+    private static void RegisterClassHandlers(Type ownerType)
+    {
+        EventManager.RegisterClassHandler(ownerType, Mouse.PreviewMouseDownOutsideCapturedElementEvent, new MouseButtonEventHandler(OnClickThroughThunk));
+        EventManager.RegisterClassHandler(ownerType, Mouse.LostMouseCaptureEvent, new MouseEventHandler(OnLostMouseCaptureThunk));
+        EventManager.RegisterClassHandler(ownerType, RibbonControlService.DismissPopupEvent, new RibbonDismissPopupEventHandler(OnDismissPopupThunk));
+        EventManager.RegisterClassHandler(ownerType, RibbonQuickAccessToolBar.CloneEvent, new RibbonQuickAccessToolBarCloneEventHandler(OnCloneThunk));
+        EventManager.RegisterClassHandler(ownerType, ContextMenuOpeningEvent, new ContextMenuEventHandler(OnContextMenuOpeningThunk), true);
+        EventManager.RegisterClassHandler(ownerType, ContextMenuClosingEvent, new ContextMenuEventHandler(OnContextMenuClosingThunk), true);
+    }
 
-    /// <summary>Forgets the element a context menu was opened on.</summary>
+    /// <summary>Gives the ribbon its default application menu and quick access toolbar once it is loaded.</summary>
     /// <param name="sender">The ribbon.</param>
     /// <param name="e">The event data.</param>
-    private static void OnContextMenuClosingThunk(object sender, ContextMenuEventArgs e) => ((Ribbon)sender).ContextMenuOriginalSource = null;
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        Loaded -= OnLoaded;
+
+        // Create the default application menu if none is set.
+        ApplicationMenu ??= new();
+
+        // Create the default quick access toolbar if none is set.
+        QuickAccessToolBar ??= new();
+    }
+
+    /// <summary>Makes the ribbon the ribbon of itself, which every element below it inherits.</summary>
+    private void SetOwnRibbon() => SetValue(RibbonControlService.RibbonPropertyKey, this);
+
+    /// <summary>Gives the contextual tab groups, or their source, to the control that shows their headers.</summary>
+    /// <exception cref="InvalidOperationException">The ribbon has contextual tab groups and a source of them.</exception>
+    private void InitializeContextualTabGroupItemsControl()
+    {
+        if (_groupHeaderItemsControl is null || _groupHeaderItemsControl.ItemsSource is not null)
+        {
+            return;
+        }
+
+        if (ContextualTabGroupsSource is not null && ContextualTabGroups.Count > 0)
+        {
+            throw new InvalidOperationException(RibbonStrings.ContextualTabHeadersSourceInvalid);
+        }
+
+        if (ContextualTabGroupsSource is not null)
+        {
+            _groupHeaderItemsControl.ItemsSource = ContextualTabGroupsSource;
+        }
+        else
+        {
+            _groupHeaderItemsControl.ItemsSource = ContextualTabGroups;
+        }
+    }
+
+    /// <summary>Enumerates the logical children: the items, then the application menu and the quick access toolbar.</summary>
+    /// <returns>The enumerator.</returns>
+    private IEnumerator GetLogicalChildren()
+    {
+        var children = base.LogicalChildren;
+        while (children.MoveNext())
+        {
+            yield return children.Current;
+        }
+
+        if (ApplicationMenu is not null)
+        {
+            yield return ApplicationMenu;
+        }
+
+        if (QuickAccessToolBar is not null)
+        {
+            yield return QuickAccessToolBar;
+        }
+    }
 }

@@ -63,4 +63,7 @@ internal static class RibbonStrings
 
     /// <summary>The characters that follow the digits in generated key tips.</summary>
     internal const string QATKeyTipCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    /// <summary>The message for a ribbon that has contextual tab groups and a source of them.</summary>
+    internal const string ContextualTabHeadersSourceInvalid = "Cannot set both ContextualTabGroupHeadersSource and ContextualTabGroupHeaders.";
 }

@@ -4,6 +4,7 @@
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Controls.Ribbon;
 using System.Windows.Documents;
 using System.Windows.Media;
@@ -53,6 +54,15 @@ public sealed class RibbonHighContrastTests
     /// <summary>The name of the border inside the border of a contextual tab group.</summary>
     private const string ContextualGroupInnerBorderName = "InnerBorder";
 
+    /// <summary>The height of the border around the groups of a ribbon.</summary>
+    private const double GroupsHeight = 91;
+
+    /// <summary>The height of the border around the groups of a ribbon under high contrast.</summary>
+    private const double HighContrastGroupsHeight = 94;
+
+    /// <summary>The width of the lines beside the quick access toolbar in the title bar outside high contrast.</summary>
+    private const double QuickAccessToolBarBorderWidth = 3;
+
     /// <summary>The radius of the upper corners of a tab header outside high contrast.</summary>
     private const double TabHeaderCorner = 3;
 
@@ -64,6 +74,12 @@ public sealed class RibbonHighContrastTests
 
     /// <summary>The width and the height a combo box is measured with.</summary>
     private const double HighContrastArea = 300;
+
+    /// <summary>The margin of the line left of the quick access toolbar under high contrast.</summary>
+    private static readonly Thickness HighContrastLeftMargin = new(10, 1, 2, 2);
+
+    /// <summary>The margin of the line right of the quick access toolbar under high contrast.</summary>
+    private static readonly Thickness HighContrastRightMargin = new(0, 1, 2, 2);
 
     /// <summary>Verifies the separator draws its line, or its label and border, in the system colors.</summary>
     /// <returns>The asynchronous test result.</returns>
@@ -706,6 +722,67 @@ public sealed class RibbonHighContrastTests
         await Assert.That(contrasted.Corners).IsEqualTo(default(CornerRadius));
         await Assert.That(contrasted.InnerFill).IsSameReferenceAs(Brushes.Transparent);
         await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.ActiveCaptionTextBrush);
+    }
+
+    /// <summary>Verifies the ribbon draws its background, its borders, its popup and the lines beside its toolbar in the system colors.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task RibbonUsesTheSystemColors()
+    {
+        var ribbon = Prepare(new System.Windows.Controls.Ribbon.Ribbon());
+        var background = Find<Border>(ribbon, "BackgroundBorder");
+        var groups = Find<Border>(ribbon, "groupsBorder");
+        var bottom = Find<Border>(ribbon, "QatBottomHost");
+        var titleBar = Find<Border>(ribbon, "titleBarBackground");
+        var popupBorder = Find<Border>(ribbon, "CollapsedPopupBackgroundBorder");
+        var popup = Find<Popup>(ribbon, "PART_ITEMSPRESENTERPOPUP");
+        var left = Find<Border>(ribbon, "QatTopHostLeftBorder");
+        var right = Find<Border>(ribbon, "QatTopHostRightBorder");
+        var normalBackground = background.Background;
+        var normalHeight = groups.Height;
+        var normalLight = groups.Background is LinearGradientBrush;
+        var normalWidth = left.Width;
+
+        var contrasted = InHighContrast(() => (
+            background.Background,
+            Edge: background.BorderBrush,
+            Groups: groups.Background,
+            GroupsEdge: groups.BorderBrush,
+            GroupsHeight: groups.Height,
+            Bottom: bottom.BorderBrush,
+            TitleBar: titleBar.Background,
+            TitleBarEdge: titleBar.BorderBrush,
+            Popup: popupBorder.Background,
+            Animation: popup.PopupAnimation,
+            Left: (left.Width, left.BorderThickness, left.CornerRadius, left.Background, left.Margin),
+            Right: (right.Width, right.BorderThickness, right.CornerRadius, right.Background, right.Margin)));
+        var (leftWidth, leftThickness, leftCorners, leftFill, leftMargin) = contrasted.Left;
+        var (rightWidth, rightThickness, rightCorners, rightFill, rightMargin) = contrasted.Right;
+
+        await Assert.That(normalBackground).IsSameReferenceAs(ribbon.Background);
+        await Assert.That(normalHeight).IsEqualTo(GroupsHeight);
+        await Assert.That(normalLight).IsTrue();
+        await Assert.That(normalWidth).IsEqualTo(QuickAccessToolBarBorderWidth);
+        await Assert.That(contrasted.Background).IsSameReferenceAs(SystemColors.ControlBrush);
+        await Assert.That(contrasted.Edge).IsSameReferenceAs(SystemColors.ControlDarkBrush);
+        await Assert.That(contrasted.Groups).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.GroupsEdge).IsSameReferenceAs(SystemColors.ControlDarkBrush);
+        await Assert.That(contrasted.GroupsHeight).IsEqualTo(HighContrastGroupsHeight);
+        await Assert.That(contrasted.Bottom).IsSameReferenceAs(SystemColors.ControlDarkBrush);
+        await Assert.That(contrasted.TitleBar).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.TitleBarEdge).IsSameReferenceAs(SystemColors.ControlDarkBrush);
+        await Assert.That(contrasted.Popup).IsSameReferenceAs(SystemColors.ControlBrush);
+        await Assert.That(contrasted.Animation).IsEqualTo(PopupAnimation.None);
+        await Assert.That(leftWidth).IsEqualTo(1);
+        await Assert.That(leftThickness).IsEqualTo(default(Thickness));
+        await Assert.That(leftCorners).IsEqualTo(default(CornerRadius));
+        await Assert.That(leftFill).IsSameReferenceAs(SystemColors.ControlDarkDarkBrush);
+        await Assert.That(leftMargin).IsEqualTo(HighContrastLeftMargin);
+        await Assert.That(rightWidth).IsEqualTo(1);
+        await Assert.That(rightThickness).IsEqualTo(default(Thickness));
+        await Assert.That(rightCorners).IsEqualTo(default(CornerRadius));
+        await Assert.That(rightFill).IsSameReferenceAs(SystemColors.ControlDarkDarkBrush);
+        await Assert.That(rightMargin).IsEqualTo(HighContrastRightMargin);
     }
 
     /// <summary>Makes a menu item highlighted, the way a selection does.</summary>

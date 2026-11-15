@@ -111,12 +111,13 @@ public sealed class RibbonTabHeaderTests
     [Test]
     public Task DefaultStyleTakesTheColorsOfTheRibbon() => OnFreshThread(static async () =>
     {
-            using var scene = Create(new RibbonTab { Header = Home });
+            // The first tab is selected, which the second is not.
+            using var scene = Create(new RibbonTab { Header = Insert }, new RibbonTab { Header = Home });
             scene.Ribbon.Background = Brushes.Beige;
             scene.Ribbon.BorderBrush = Brushes.Gray;
             scene.Ribbon.MouseOverBorderBrush = Brushes.Red;
             scene.Ribbon.FocusedBorderBrush = Brushes.Blue;
-            var header = scene.HeaderAt(0)!;
+            var header = scene.HeaderAt(1)!;
             var outer = Find<Border>(header, OuterBorderName);
             var inner = Find<Border>(header, InnerBorderName);
             var grid = Find<Grid>(header, MainGridName);
@@ -192,7 +193,9 @@ public sealed class RibbonTabHeaderTests
             var header = scene.HeaderAt(0)!;
             var outer = Find<Border>(header, OuterBorderName);
             var inner = Find<Border>(header, InnerBorderName);
-            var plain = (Border: ColorOf(outer.BorderBrush), Fill: ColorOf(outer.Background), Inner: inner.BorderBrush);
+            var plainHeader = scene.HeaderAt(1)!;
+            var plainOuter = Find<Border>(plainHeader, OuterBorderName);
+            var plain = (Border: ColorOf(plainOuter.BorderBrush), Fill: ColorOf(plainOuter.Background), Inner: Find<Border>(plainHeader, InnerBorderName).BorderBrush);
             first.IsSelected = true;
             var selected = (Border: ColorOf(outer.BorderBrush), Fill: outer.Background, Inner: inner.BorderBrush);
             scene.Ribbon.IsMinimized = true;

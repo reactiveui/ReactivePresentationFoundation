@@ -4,7 +4,6 @@
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Controls.Ribbon;
 using System.Windows.Controls.Ribbon.Primitives;
 using System.Windows.Media;
@@ -13,8 +12,8 @@ using WpfRibbon = System.Windows.Controls.Ribbon.Ribbon;
 namespace RPF.Ribbon.Tests;
 
 /// <summary>
-/// Hosts tabs and their headers the way the ribbon does, which is not ported yet: the tabs are the items of a ribbon that presents them in a stack, and the
-/// headers are the items of a tab header items control, which the ribbon finds in its template in WPF.
+/// Hosts tabs and their headers in a ribbon with a template of its own: the tabs are the items of the ribbon that presents them in a stack, and the headers
+/// are the items of a tab header items control, which the ribbon finds in its template by name.
 /// </summary>
 internal sealed class RibbonTabScene : IDisposable
 {
@@ -36,8 +35,7 @@ internal sealed class RibbonTabScene : IDisposable
     {
         Tabs = tabs;
         Headers = new();
-        Ribbon = new();
-        Ribbon.Connect(Headers);
+        Ribbon = new(Headers);
         foreach (var tab in tabs)
         {
             _ = Ribbon.Items.Add(tab);
@@ -175,86 +173,44 @@ internal sealed class RibbonTabScene : IDisposable
         _window.UpdateLayout();
     }
 
-    /// <summary>A ribbon that presents its tabs and tab headers, as the template of the ribbon does in WPF.</summary>
+    /// <summary>A ribbon with a template that presents its tabs and the tab header items control, which the ribbon finds by name.</summary>
     internal sealed class TestRibbon : WpfRibbon
     {
-        /// <summary>Makes the ribbon its own ribbon, gives it the tab header items control and a template that presents the tabs and the headers.</summary>
+        /// <summary>The name the ribbon finds the tab header items control by.</summary>
+        private const string HeadersName = "TabHeaderItemsControl";
+
+        /// <summary>The name the ribbon finds the presenter of the tabs by.</summary>
+        private const string PresenterName = "ItemsPresenter";
+
+        /// <summary>The tab header items control.</summary>
+        private readonly RibbonTabHeaderItemsControl _headers;
+
+        /// <summary>Initializes a new instance of the <see cref="TestRibbon"/> class.</summary>
         /// <param name="headers">The tab header items control.</param>
-        internal void Connect(RibbonTabHeaderItemsControl headers)
+        internal TestRibbon(RibbonTabHeaderItemsControl headers)
         {
-            SetRibbon(this, this);
-            AddHandler(Selector.SelectedEvent, new RoutedEventHandler(OnTabSelected));
-            headers.ItemsSource = GetInternal<System.Collections.ObjectModel.ObservableCollection<object>>(this, "TabHeaderItemsSource");
-            ItemContainerGenerator.StatusChanged += OnGeneratorStatusChanged;
-            typeof(WpfRibbon).GetProperty(nameof(RibbonTabHeaderItemsControl), Internal)!.SetValue(this, headers);
-            Template = new(typeof(WpfRibbon))
-            {
-                Factory = static owner =>
-                {
-                    var grid = new Grid();
-                    grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
-                    grid.RowDefinitions.Add(new() { Height = new(1, GridUnitType.Star) });
-                    var presenter = new ItemsPresenter();
-                    Grid.SetRow(presenter, 1);
-                    _ = grid.Children.Add(presenter);
-                    _ = grid.Children.Add(GetInternal<RibbonTabHeaderItemsControl>(owner, nameof(RibbonTabHeaderItemsControl)));
-                    return grid;
-                },
-            };
+            _headers = headers;
+            Template = new(typeof(WpfRibbon)) { Factory = CreateTree };
         }
 
-        /// <summary>Gives the selected tab its selected state, which the selector of WPF does for the containers of its items.</summary>
-        /// <param name="e">The change.</param>
-        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+        /// <summary>Builds the tree of the template: the tab headers above the presenter of the tabs, with the names the ribbon looks for.</summary>
+        /// <param name="owner">The ribbon.</param>
+        /// <returns>The root.</returns>
+        private Grid CreateTree(Control owner)
         {
-            base.OnPropertyChanged(e);
-            if (e.Property != SelectedIndexProperty)
-            {
-                return;
-            }
-
-            for (var i = 0; i < Items.Count; i++)
-            {
-                if (ItemContainerGenerator.ContainerFromIndex(i) is RibbonTab tab)
-                {
-                    tab.IsSelected = i == SelectedIndex;
-                }
-            }
-        }
-
-        /// <summary>Tells that a tab is its own container.</summary>
-        /// <param name="item">The item.</param>
-        /// <returns>Whether the item is a tab.</returns>
-        protected override bool IsItemItsOwnContainerOverride(object item) => item is RibbonTab;
-
-        /// <summary>Creates a tab as the container of an item.</summary>
-        /// <returns>The container.</returns>
-        protected override DependencyObject GetContainerForItemOverride() => new RibbonTab();
-
-        /// <summary>Gives the tab header items control the headers of the tabs once the tabs are generated, as the ribbon does.</summary>
-        /// <param name="sender">The generator.</param>
-        /// <param name="e">The event data.</param>
-        private void OnGeneratorStatusChanged(object? sender, EventArgs e)
-        {
-            if (ItemContainerGenerator.Status != GeneratorStatus.ContainersGenerated)
-            {
-                return;
-            }
-
-            _ = Call(this, "RefreshHeaderCollection");
-        }
-
-        /// <summary>Selects the tab that says it was selected.</summary>
-        /// <param name="sender">The ribbon.</param>
-        /// <param name="e">The event data.</param>
-        private void OnTabSelected(object sender, RoutedEventArgs e)
-        {
-            if (e.OriginalSource is not RibbonTab tab)
-            {
-                return;
-            }
-
-            SelectedIndex = ItemContainerGenerator.IndexFromContainer(tab);
+            var grid = new Grid();
+            var names = new NameScope();
+            NameScope.SetNameScope(grid, names);
+            grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
+            grid.RowDefinitions.Add(new() { Height = new(1, GridUnitType.Star) });
+            var presenter = new ItemsPresenter { Name = PresenterName };
+            names.RegisterName(PresenterName, presenter);
+            Grid.SetRow(presenter, 1);
+            _ = grid.Children.Add(presenter);
+            _headers.Name = HeadersName;
+            names.RegisterName(HeadersName, _headers);
+            _ = grid.Children.Add(_headers);
+            return grid;
         }
     }
 }

@@ -325,6 +325,8 @@ public sealed class RibbonComboBoxWindowTests
         var (window, comboBox) = ShowCombo(false);
         var before = comboBox.ShowKeyboardCues;
 
+        // The focus rectangle only shows when the keyboard was used last, so a key is pressed first.
+        _ = Press(comboBox, Key.LeftShift);
         _ = comboBox.Focus();
         var focused = comboBox.ShowKeyboardCues;
         comboBox.IsDropDownOpen = true;

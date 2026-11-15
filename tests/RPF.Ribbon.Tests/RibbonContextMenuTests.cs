@@ -77,9 +77,11 @@ public sealed class RibbonContextMenuTests
     /// <summary>Verifies the items of a default menu follow the placement target: it is the target of their commands, and its ribbon decides their text and command.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
-    public async Task DefaultMenuItemsFollowThePlacementTarget()
+    public Task DefaultMenuItemsFollowThePlacementTarget() => RibbonTabScene.OnFreshThread(static async () =>
     {
-        var ribbon = new WpfRibbon { ShowQuickAccessToolBarOnTop = true };
+        // A ribbon can be minimized only when its tabs are generated.
+        using var scene = RibbonScene.Create(new RibbonTab());
+        var ribbon = scene.Ribbon;
         var button = Prepare(new RibbonButton());
         SetService(button, "SetRibbon", ribbon);
         var menu = (RibbonContextMenu)button.ContextMenu!;
@@ -105,7 +107,7 @@ public sealed class RibbonContextMenuTests
         await Assert.That(minimized).IsEqualTo((true, RibbonCommands.MaximizeRibbonCommand));
         await Assert.That(atBottom).IsEqualTo(("_Show Quick Access Toolbar above the Ribbon", RibbonCommands.ShowQuickAccessToolBarAboveRibbonCommand, other));
         await Assert.That(notMinimized).IsEqualTo((false, RibbonCommands.MinimizeRibbonCommand));
-    }
+    });
 
     /// <summary>Verifies the ribbon itself gets a menu without the quick access toolbar command, and a gallery one that adds the gallery.</summary>
     /// <returns>The asynchronous test result.</returns>
