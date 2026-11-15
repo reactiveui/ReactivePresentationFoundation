@@ -45,6 +45,9 @@ public sealed class RibbonTabHeaderTests
     /// <summary>The name of the root of the template.</summary>
     private const string MainGridName = "MainGrid";
 
+    /// <summary>The number of tabs whose headers do not fit the strip even when they are clipped to the least width.</summary>
+    private const int ManyTabs = 40;
+
     /// <summary>The number of clicks of a double click.</summary>
     private const int DoubleClick = 2;
 
@@ -252,15 +255,20 @@ public sealed class RibbonTabHeaderTests
     [Test]
     public Task KeyTipIsHiddenOutsideTheHeaders() => OnFreshThread(static async () =>
     {
-            var tab = new RibbonTab { Header = Home, KeyTip = "H" };
-            using var scene = Create(tab);
-            scene.Headers.Width = 1;
-            scene.Layout();
-            var header = scene.HeaderAt(0)!;
-            var args = new ActivatingKeyTipEventArgs { RoutedEvent = KeyTipService.ActivatingKeyTipEvent };
-            header.RaiseEvent(args);
+            var tabs = new RibbonTab[ManyTabs];
+            for (var i = 0; i < ManyTabs; i++)
+            {
+                tabs[i] = new RibbonTab { Header = Home + i, KeyTip = "H" };
+            }
 
-            await Assert.That(args.KeyTipVisibility).IsEqualTo(Visibility.Hidden);
+            using var scene = Create(tabs);
+            var first = new ActivatingKeyTipEventArgs { RoutedEvent = KeyTipService.ActivatingKeyTipEvent };
+            var last = new ActivatingKeyTipEventArgs { RoutedEvent = KeyTipService.ActivatingKeyTipEvent };
+            scene.HeaderAt(0)!.RaiseEvent(first);
+            scene.HeaderAt(ManyTabs - 1)!.RaiseEvent(last);
+
+            await Assert.That(first.KeyTipVisibility).IsEqualTo(Visibility.Visible);
+            await Assert.That(last.KeyTipVisibility).IsEqualTo(Visibility.Hidden);
     });
 
     /// <summary>Verifies a click on the header lets the ribbon select the tab, and a double click minimizes the ribbon.</summary>

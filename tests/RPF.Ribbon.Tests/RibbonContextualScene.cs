@@ -123,8 +123,6 @@ internal sealed class RibbonContextualScene : IDisposable
         /// <summary>Initializes a new instance of the <see cref="ContextualRibbon"/> class with a template that presents the parts.</summary>
         internal ContextualRibbon()
         {
-            // The headers show without the scroll viewer: the scroll content presenter measures a scrolling panel with an unlimited width, which gives the panel no space to share.
-            Headers.Template = new(typeof(RibbonTabHeaderItemsControl)) { Factory = static _ => new ItemsPresenter() };
             Template = new(typeof(WpfRibbon)) { Factory = static owner => ((ContextualRibbon)owner).BuildTemplate() };
         }
 

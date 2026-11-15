@@ -88,14 +88,9 @@ public partial class RibbonTabHeadersPanel : Panel, IScrollInfo
         var overflowWidth = desiredSize.Width - availableSize.Width;
         var showRegularTabHeaderToolTips = false;
         var showContextualTabHeaderToolTips = false;
-        if (DoubleUtil.GreaterThan(overflowWidth, 0))
-        {
-            desiredSize = MeasureOverflowing(childConstraint, initial, overflowWidth, out showRegularTabHeaderToolTips, out showContextualTabHeaderToolTips);
-        }
-        else if (countContextualTabs > 0)
-        {
-            desiredSize = GrowContextualTabHeaders(availableSize, childConstraint, desiredSize);
-        }
+        desiredSize = DoubleUtil.GreaterThan(overflowWidth, 0)
+            ? MeasureOverflowing(childConstraint, initial, overflowWidth, out showRegularTabHeaderToolTips, out showContextualTabHeaderToolTips)
+            : ApplyPaddingWithoutOverflow(availableSize, childConstraint, desiredSize, countContextualTabs > 0);
 
         // If the difference between the desired width and the constraint is that small, both are the same, which avoids unnecessary
         // inequalities in the extent and the viewport.
@@ -105,7 +100,7 @@ public partial class RibbonTabHeadersPanel : Panel, IScrollInfo
         }
 
         SpaceAvailable = availableSize.Width - desiredSize.Width;
-        NotifyDesiredWidthChanged();
+        NotifyDesiredWidthChanged(false);
         UpdateToolTips(showRegularTabHeaderToolTips, showContextualTabHeaderToolTips);
         VerifyScrollData(availableSize.Width, desiredSize.Width);
         Ribbon?.ContextualTabGroupItemsControl?.InternalItemsHost?.InvalidateMeasure();
@@ -182,6 +177,23 @@ public partial class RibbonTabHeadersPanel : Panel, IScrollInfo
         }
     }
 
+    /// <summary>Gets the width of the padding of a header.</summary>
+    /// <param name="padding">The padding.</param>
+    /// <returns>The sum of the left and the right padding.</returns>
+    private static double HorizontalPadding(Thickness padding) => padding.Left + padding.Right;
+
+    /// <summary>Gets the width a child had with the default padding, which differs from the width it has while the padding of the header is another.</summary>
+    /// <param name="child">The child, measured without a limit of the width.</param>
+    /// <returns>The width.</returns>
+    private static double WidthAtDefaultPadding(UIElement child) =>
+        child is RibbonTabHeader header ? child.DesiredSize.Width - (HorizontalPadding(header.Padding) - HorizontalPadding(header.DefaultPadding)) : child.DesiredSize.Width;
+
+    /// <summary>Gets the width of a header, as it is or as it would be with the default padding.</summary>
+    /// <param name="header">The header.</param>
+    /// <param name="atDefaultPadding">Whether the width is that with the default padding.</param>
+    /// <returns>The width.</returns>
+    private static double GetWidth(RibbonTabHeader header, bool atDefaultPadding) => atDefaultPadding ? WidthAtDefaultPadding(header) : header.DesiredSize.Width;
+
     /// <summary>Draws a line after each visible header, in the order the headers are displayed.</summary>
     /// <param name="drawingContext">The drawing context.</param>
     /// <param name="ribbon">The ribbon, which knows the order the headers are displayed in.</param>
@@ -220,15 +232,16 @@ public partial class RibbonTabHeadersPanel : Panel, IScrollInfo
 
             if (child is RibbonTabHeader ribbonTabHeader)
             {
-                // The first measure always uses the default padding.
-                ribbonTabHeader.Padding = ribbonTabHeader.DefaultPadding;
-                var tabHeaderPadding = ribbonTabHeader.DefaultPadding.Left + ribbonTabHeader.DefaultPadding.Right;
+                // WPF measures with the default padding, which it assigns first. Assigning it here and the padding of the final layout later would change the
+                // padding twice in every pass, and a change of the padding while the panel measures asks for another pass, which never ends. So the header
+                // is measured with the padding it has, and the width it has with the default padding follows from the difference, as the padding adds to it.
+                var tabHeaderPadding = HorizontalPadding(ribbonTabHeader.DefaultPadding);
                 result.TotalDefaultPaddingAllTabHeaders += tabHeaderPadding;
                 ribbonTabHeader.Measure(constraint);
                 if (!ribbonTabHeader.IsContextualTab)
                 {
                     result.TotalDefaultPaddingRegularTabHeaders += tabHeaderPadding;
-                    result.TotalDesiredWidthRegularTabHeaders += ribbonTabHeader.DesiredSize.Width;
+                    result.TotalDesiredWidthRegularTabHeaders += WidthAtDefaultPadding(ribbonTabHeader);
                     result.CountRegularTabs++;
                 }
             }
@@ -239,7 +252,7 @@ public partial class RibbonTabHeadersPanel : Panel, IScrollInfo
                 result.CountRegularTabs++;
             }
 
-            result.DesiredSize = new(result.DesiredSize.Width + child.DesiredSize.Width, Math.Max(result.DesiredSize.Height, child.DesiredSize.Height));
+            result.DesiredSize = new(result.DesiredSize.Width + WidthAtDefaultPadding(child), Math.Max(result.DesiredSize.Height, child.DesiredSize.Height));
             result.CountVisibleTabs++;
         }
 
@@ -302,36 +315,48 @@ public partial class RibbonTabHeadersPanel : Panel, IScrollInfo
         return FinalMeasure(constraint, reducePaddingContextualTabHeader, reducePaddingRegularTabHeader, maxContextualTabHeaderWidth, maxRegularTabHeaderWidth);
     }
 
-    /// <summary>Gives the headers of contextual tabs the extra padding their group wants, as there is space left over.</summary>
+    /// <summary>
+    /// Gives the headers their default padding, and the headers of contextual tabs the extra padding their group wants, as there is space left over. A
+    /// header gets its padding only when it differs from the one it has.
+    /// </summary>
     /// <param name="availableSize">The space available to the panel.</param>
     /// <param name="childConstraint">The size every child is measured with.</param>
-    /// <param name="desiredSize">The size the headers need.</param>
-    /// <returns>The size the headers need with the extra padding.</returns>
-    private Size GrowContextualTabHeaders(Size availableSize, Size childConstraint, Size desiredSize)
+    /// <param name="desiredSize">The size the headers need with their default padding.</param>
+    /// <param name="hasContextualTabs">Whether a header belongs to a contextual tab group.</param>
+    /// <returns>The size the headers need with the padding they get.</returns>
+    private Size ApplyPaddingWithoutOverflow(Size availableSize, Size childConstraint, Size desiredSize, bool hasContextualTabs)
     {
         // After assigning the default padding, there is extra space left. If contextual tabs need that extra space, they get more padding.
-        NotifyDesiredWidthChanged();
-        var spaceAvailable = availableSize.Width - desiredSize.Width;
-        var availableExtraWidthPerTab = CalculateMaxPadding(spaceAvailable);
+        var availableExtraWidthPerTab = 0.0;
+        if (hasContextualTabs)
+        {
+            NotifyDesiredWidthChanged(true);
+            availableExtraWidthPerTab = CalculateMaxPadding(availableSize.Width - desiredSize.Width);
+        }
+
         foreach (UIElement child in InternalChildren)
         {
-            if (child is not RibbonTabHeader { IsVisible: true, IsContextualTab: true } ribbonTabHeader
-                || ribbonTabHeader.ContextualTabGroup is not { } group
-                || !DoubleUtil.GreaterThan(group.DesiredExtraPaddingPerTab, 0.0))
+            if (child is not RibbonTabHeader { IsVisible: true } ribbonTabHeader)
             {
                 continue;
             }
 
-            var availableExtraWidth = Math.Min(group.DesiredExtraPaddingPerTab, availableExtraWidthPerTab);
-            var newPadding = ribbonTabHeader.Padding;
-            newPadding.Left += availableExtraWidth * PaddingShare;
-            newPadding.Right += availableExtraWidth * PaddingShare;
-            ribbonTabHeader.Padding = newPadding;
+            var widthAtDefault = WidthAtDefaultPadding(ribbonTabHeader);
+            var padding = ribbonTabHeader.DefaultPadding;
+            if (ribbonTabHeader is { IsContextualTab: true, ContextualTabGroup: { } group } && DoubleUtil.GreaterThan(group.DesiredExtraPaddingPerTab, 0.0))
+            {
+                var availableExtraWidth = Math.Min(group.DesiredExtraPaddingPerTab, availableExtraWidthPerTab);
+                padding.Left += availableExtraWidth * PaddingShare;
+                padding.Right += availableExtraWidth * PaddingShare;
+            }
 
-            // Measure again with the added padding.
-            desiredSize.Width -= ribbonTabHeader.DesiredSize.Width;
-            ribbonTabHeader.Measure(new(double.MaxValue, childConstraint.Height));
-            desiredSize.Width += ribbonTabHeader.DesiredSize.Width;
+            if (!ribbonTabHeader.Padding.Equals(padding))
+            {
+                ribbonTabHeader.Padding = padding;
+                ribbonTabHeader.Measure(new(double.MaxValue, childConstraint.Height));
+            }
+
+            desiredSize.Width += ribbonTabHeader.DesiredSize.Width - widthAtDefault;
         }
 
         return desiredSize;
@@ -413,7 +438,7 @@ public partial class RibbonTabHeadersPanel : Panel, IScrollInfo
                     continue;
                 }
 
-                elementSize = elementSize - tabHeader.DefaultPadding.Left - tabHeader.DefaultPadding.Right;
+                elementSize -= HorizontalPadding(tabHeader.Padding);
             }
 
             elementSizes.Add(elementSize);
@@ -497,7 +522,8 @@ public partial class RibbonTabHeadersPanel : Panel, IScrollInfo
     /// Adds up the width of the headers of each contextual tab group, and how much padding per header the group still wants to reach its
     /// ideal width. It is called whenever the headers are measured.
     /// </summary>
-    private void NotifyDesiredWidthChanged()
+    /// <param name="atDefaultPadding">Whether the headers count with their default padding, as before they get the padding of the layout.</param>
+    private void NotifyDesiredWidthChanged(bool atDefaultPadding)
     {
         if (Ribbon?.ContextualTabGroupItemsControl?.InternalItemsHost is { } groupsHost)
         {
@@ -526,7 +552,7 @@ public partial class RibbonTabHeadersPanel : Panel, IScrollInfo
                 previousTabCount = (tabGroup.IdealDesiredWidth - tabGroup.TabsDesiredWidth) / tabGroup.DesiredExtraPaddingPerTab;
             }
 
-            tabGroup.TabsDesiredWidth += tabHeader.DesiredSize.Width;
+            tabGroup.TabsDesiredWidth += GetWidth(tabHeader, atDefaultPadding);
 
             // Compute the new average.
             tabGroup.DesiredExtraPaddingPerTab = (tabGroup.IdealDesiredWidth - tabGroup.TabsDesiredWidth) / (previousTabCount + 1);

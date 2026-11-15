@@ -99,8 +99,11 @@ public sealed class ScrollContentPresenter : ContentPresenter, IScrollInfo
         }
     }
 
-    /// <summary>Gets the content that scrolls itself, or null when physical scrolling applies.</summary>
-    private IScrollInfo? LogicalContent => CanContentScroll ? Content as IScrollInfo : null;
+    /// <summary>
+    /// Gets the content that scrolls itself, or null when physical scrolling applies. As in WPF, that is the content itself or,
+    /// when the content is an items presenter, the panel that hosts the items.
+    /// </summary>
+    private IScrollInfo? LogicalContent => CanContentScroll ? Content as IScrollInfo ?? FindItemsHost(Content as ItemsPresenter) : null;
 
     /// <inheritdoc/>
     public void LineUp() => Scroll(static scroll => scroll.LineUp(), 0, -ScrollMetrics.LineDelta);
@@ -246,6 +249,12 @@ public sealed class ScrollContentPresenter : ContentPresenter, IScrollInfo
 
         return finalSize;
     }
+
+    /// <summary>Finds the panel that hosts the items of an items presenter, when that panel scrolls itself.</summary>
+    /// <param name="presenter">The items presenter, or null.</param>
+    /// <returns>The panel, or null.</returns>
+    private static IScrollInfo? FindItemsHost(ItemsPresenter? presenter) =>
+        presenter is not null && VisualTreeHelper.GetChildrenCount(presenter) > 0 ? VisualTreeHelper.GetChild(presenter, 0) as IScrollInfo : null;
 
     /// <summary>Performs a logical step on delegated content or a physical step on the presented content.</summary>
     /// <param name="logicalStep">The step to forward to delegated content.</param>

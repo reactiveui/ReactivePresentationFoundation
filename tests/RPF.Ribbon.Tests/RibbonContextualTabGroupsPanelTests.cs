@@ -42,6 +42,9 @@ public sealed class RibbonContextualTabGroupsPanelTests
     /// <summary>The height the panel is measured with.</summary>
     private const double PanelHeight = 40;
 
+    /// <summary>The left padding a tab header has before a group asks for more.</summary>
+    private const double DefaultPaddingLeft = 9;
+
     /// <summary>The precision of a comparison of widths.</summary>
     private const double Precision = 0.001;
 
@@ -214,6 +217,23 @@ public sealed class RibbonContextualTabGroupsPanelTests
         await Assert.That(untouched).IsTrue();
         await Assert.That(ideal).IsGreaterThan(tabs);
         await Assert.That(asked).IsFalse();
+    });
+
+    /// <summary>Verifies a group whose header is wider than the headers of its tabs settles: the tab headers take the padding and the layout becomes valid.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public Task AWiderHeaderThanItsTabsSettles() => OnFreshThread(static async () =>
+    {
+        var pictures = new RibbonContextualTabGroup { Header = LongHeader, Visibility = Visibility.Visible };
+        using var scene = RibbonContextualScene.Create([new() { Header = Home }, new() { Header = Layout, ContextualTabGroupHeader = LongHeader }], pictures);
+        var headersValid = scene.Ribbon.Headers.IsMeasureValid;
+        var height = scene.Ribbon.Headers.ActualHeight;
+        var header = (RibbonTabHeader)scene.Ribbon.Headers.ItemContainerGenerator.ContainerFromIndex(1)!;
+        var padded = header.Padding.Left > DefaultPaddingLeft;
+
+        await Assert.That(headersValid).IsTrue();
+        await Assert.That(height).IsGreaterThan(0.0);
+        await Assert.That(padded).IsTrue();
     });
 
     /// <summary>Verifies the panel shows no groups while the ribbon is collapsed.</summary>

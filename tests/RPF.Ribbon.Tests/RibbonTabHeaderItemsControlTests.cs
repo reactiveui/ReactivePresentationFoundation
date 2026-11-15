@@ -39,7 +39,7 @@ public sealed class RibbonTabHeaderItemsControlTests
     private const int HeaderCount = 2;
 
     /// <summary>The number of tabs in the scrolling tests.</summary>
-    private const int Count = 6;
+    private const int Count = 10;
 
     /// <summary>The number of characters of a long header.</summary>
     private const int LongHeader = 30;
@@ -165,8 +165,6 @@ public sealed class RibbonTabHeaderItemsControlTests
             scene.Headers.Width = NarrowWidth;
             scene.Layout();
             var scroll = Find<ScrollViewer>(scene.Headers, ScrollViewerName);
-            var panel = GetInternal<Panel>(scene.Headers, "InternalItemsHost");
-            ((IScrollInfo)panel).ScrollOwner = scroll;
             _ = Call(scene.Headers, ScrollIntoViewName, Count - 1);
             scene.Layout();
             var offset = scroll.HorizontalOffset;
