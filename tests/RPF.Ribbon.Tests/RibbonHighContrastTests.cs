@@ -18,6 +18,12 @@ public sealed class RibbonHighContrastTests
     /// <summary>A label.</summary>
     private const string Label = "Recent";
 
+    /// <summary>The name of the border around a control.</summary>
+    private const string MainBorderName = "MainBorder";
+
+    /// <summary>The name of the border that draws the background and the border of a button.</summary>
+    private const string OuterBorderName = "OuterBorder";
+
     /// <summary>The radius of the corners of the border of a control group outside high contrast.</summary>
     private const double GroupCorner = 2;
 
@@ -30,7 +36,7 @@ public sealed class RibbonHighContrastTests
         var labeled = Prepare(new RibbonSeparator { Label = Label, Background = Brushes.Red });
         var stroke = Find<Line>(line, nameof(Line));
         var highlight = Find<Line>(line, "HighlightLine");
-        var border = Find<Border>(labeled, "MainBorder");
+        var border = Find<Border>(labeled, MainBorderName);
         var text = Find<TextBlock>(labeled, "Text");
 
         var contrasted = InHighContrast(() =>
@@ -52,7 +58,7 @@ public sealed class RibbonHighContrastTests
     public async Task ControlGroupUsesTheSystemColors()
     {
         var group = Prepare(new RibbonControlGroup { BorderBrush = Brushes.Gray });
-        var border = Find<Border>(group, "MainBorder");
+        var border = Find<Border>(group, MainBorderName);
 
         var contrasted = InHighContrast(() => (border.BorderBrush, border.CornerRadius.TopLeft));
 
@@ -112,8 +118,8 @@ public sealed class RibbonHighContrastTests
     {
         var button = Prepare(new RibbonButton { Label = Label, Background = Brushes.Red, BorderBrush = Brushes.Blue });
         var disabled = Prepare(new RibbonButton { Label = Label, IsEnabled = false });
-        var outer = Find<Border>(button, "OuterBorder");
-        var disabledOuter = Find<Border>(disabled, "OuterBorder");
+        var outer = Find<Border>(button, OuterBorderName);
+        var disabledOuter = Find<Border>(disabled, OuterBorderName);
 
         var contrasted = InHighContrast(() =>
             (Fill: outer.Background, Edge: outer.BorderBrush, Text: TextElement.GetForeground(outer), Corner: outer.CornerRadius.TopLeft, Gray: TextElement.GetForeground(disabledOuter)));
@@ -125,6 +131,76 @@ public sealed class RibbonHighContrastTests
         await Assert.That(contrasted.Gray).IsSameReferenceAs(SystemColors.GrayTextBrush);
         await Assert.That(outer.Background).IsSameReferenceAs(Brushes.Red);
         await Assert.That(outer.BorderBrush).IsSameReferenceAs(Brushes.Blue);
+    }
+
+    /// <summary>Verifies the toggle button drops the brushes of the application for the system colors, and highlights itself while it is checked.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ToggleButtonUsesTheSystemColors()
+    {
+        var button = Prepare(new RibbonToggleButton { Label = Label, Background = Brushes.Red, BorderBrush = Brushes.Blue });
+        var selected = Prepare(new RibbonToggleButton { Label = Label, IsChecked = true, CheckedBackground = Brushes.Green });
+        var outer = Find<Border>(button, OuterBorderName);
+        var grid = Find<Grid>(button, "MainGrid");
+        var checkedOuter = Find<Border>(selected, OuterBorderName);
+
+        var contrasted = InHighContrast(() =>
+            (Fill: outer.Background, Edge: outer.BorderBrush, Text: TextElement.GetForeground(grid), Corner: outer.CornerRadius.TopLeft, Marked: checkedOuter.Background));
+
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Edge).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.MenuTextBrush);
+        await Assert.That(contrasted.Corner).IsEqualTo(0);
+        await Assert.That(contrasted.Marked).IsSameReferenceAs(SystemColors.HighlightBrush);
+        await Assert.That(outer.Background).IsSameReferenceAs(Brushes.Red);
+        await Assert.That(checkedOuter.Background).IsSameReferenceAs(Brushes.Green);
+    }
+
+    /// <summary>Verifies the check box draws its box with the gradients and the check mark of high contrast, and shows the check mark when it is checked.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task CheckBoxUsesTheSystemColors()
+    {
+        var box = Prepare(new RibbonCheckBox { Label = Label, IsChecked = true, CheckedBorderBrush = Brushes.Green });
+        var part = Find<Border>(box, "PART_CheckBorder");
+        var middle = Find<Border>(box, "MiddleBorder");
+        var mark = Find<System.Windows.Shapes.Path>(box, "CheckMark");
+        var main = Find<Border>(box, MainBorderName);
+        var normal = (Edge: part.BorderBrush, mark.Data);
+
+        var contrasted = InHighContrast(() =>
+            (Edge: part.BorderBrush as LinearGradientBrush, Fill: middle.Background, Mark: mark.Fill, mark.Data, Text: TextElement.GetForeground(main), mark.Opacity));
+
+        await Assert.That(contrasted.Edge).IsNotNull();
+        await Assert.That(contrasted.Edge!.GradientStops[0].Color).IsEqualTo(SystemColors.ControlDarkColor);
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(SystemColors.ControlBrush);
+        await Assert.That(contrasted.Mark).IsSameReferenceAs(SystemColors.WindowTextBrush);
+        await Assert.That(contrasted.Data).IsNotSameReferenceAs(normal.Data);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.MenuTextBrush);
+        await Assert.That(contrasted.Opacity).IsEqualTo(1);
+        await Assert.That(normal.Edge).IsSameReferenceAs(Brushes.Green);
+    }
+
+    /// <summary>Verifies the radio button drops the brushes of the application for the system colors, and highlights itself while it is checked.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task RadioButtonUsesTheSystemColors()
+    {
+        var button = Prepare(new RibbonRadioButton { Label = Label, Background = Brushes.Red, BorderBrush = Brushes.Blue });
+        var selected = Prepare(new RibbonRadioButton { Label = Label, IsChecked = true, CheckedBackground = Brushes.Green });
+        var outer = Find<Border>(button, OuterBorderName);
+        var checkedOuter = Find<Border>(selected, OuterBorderName);
+
+        var contrasted = InHighContrast(() =>
+            (Fill: outer.Background, Edge: outer.BorderBrush, Text: TextElement.GetForeground(outer), Corner: outer.CornerRadius.TopLeft, Marked: checkedOuter.Background));
+
+        await Assert.That(contrasted.Fill).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Edge).IsSameReferenceAs(Brushes.Transparent);
+        await Assert.That(contrasted.Text).IsSameReferenceAs(SystemColors.MenuTextBrush);
+        await Assert.That(contrasted.Corner).IsEqualTo(0);
+        await Assert.That(contrasted.Marked).IsSameReferenceAs(SystemColors.HighlightBrush);
+        await Assert.That(outer.Background).IsSameReferenceAs(Brushes.Red);
+        await Assert.That(checkedOuter.Background).IsSameReferenceAs(Brushes.Green);
     }
 
     /// <summary>Reads values while a source reports high contrast, and returns to the setting of the desktop afterwards.</summary>

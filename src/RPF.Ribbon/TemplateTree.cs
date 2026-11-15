@@ -15,6 +15,18 @@ internal static class TemplateTree
     /// <summary>The path from an element to a property of the object one of its properties holds, such as its ribbon.</summary>
     private const string TwoStepPath = "(0).(1)";
 
+    /// <summary>The offset of the second color of the inner highlight of a checked control.</summary>
+    private const double CheckedInnerSecondStop = 0.1;
+
+    /// <summary>The offset where the inner highlight of a checked control changes abruptly.</summary>
+    private const double CheckedInnerSplitStop = 0.36;
+
+    /// <summary>The offset where the middle highlight of a checked control changes abruptly for the first time.</summary>
+    private const double CheckedMiddleFirstStop = 0.39;
+
+    /// <summary>The offset where the middle highlight of a checked control changes abruptly for the second time.</summary>
+    private const double CheckedMiddleSecondStop = 0.69;
+
     /// <summary>The time in milliseconds before the tooltip of a ribbon control opens.</summary>
     private const int ToolTipInitialShowDelay = 900;
 
@@ -23,6 +35,22 @@ internal static class TemplateTree
 
     /// <summary>The time in milliseconds in which a second tooltip opens without a delay, which the ribbon does not use.</summary>
     private const int ToolTipBetweenShowDelay = 0;
+
+    /// <summary>Gets the gradient that lights the inner border of a checked toggle button or radio button.</summary>
+    internal static Brush CheckedInnerHighlight { get; } = CreateVerticalGradient(
+        (Color.FromArgb(0xFF, 0xE7, 0xCB, 0xAD), 0),
+        (Color.FromArgb(0xFF, 0xF7, 0xD7, 0xB5), CheckedInnerSecondStop),
+        (Color.FromArgb(0xFF, 0xFF, 0xD3, 0x8C), CheckedInnerSplitStop),
+        (Color.FromArgb(0xFF, 0xFF, 0xC7, 0x5A), CheckedInnerSplitStop),
+        (Color.FromArgb(0xFF, 0xFF, 0xEF, 0xA5), 1));
+
+    /// <summary>Gets the gradient that lies over the background of a checked toggle button while the mouse is over it or it has the focus.</summary>
+    internal static Brush CheckedMiddleHighlight { get; } = CreateVerticalGradient(
+        (Color.FromArgb(0x40, 0xFF, 0xFE, 0xFE), 0),
+        (Color.FromArgb(0x40, 0xFF, 0xFE, 0xFE), CheckedMiddleFirstStop),
+        (Color.FromArgb(0x20, 0xFF, 0xCE, 0x68), CheckedMiddleFirstStop),
+        (Color.FromArgb(0x20, 0xFF, 0xCE, 0x68), CheckedMiddleSecondStop),
+        (Color.FromArgb(0x10, 0xFF, 0xFF, 0xFF), 1));
 
     /// <summary>Gets the key of the margin of the large image of a ribbon control, which each default style defines in its resources.</summary>
     internal static ComponentResourceKey LargeImageMarginKey { get; } = new(typeof(Ribbon), "LargeImageMargin");
@@ -111,6 +139,22 @@ internal static class TemplateTree
         return brush;
     }
 
+    /// <summary>Creates a trigger that is active while every one of its properties of the templated control has its value.</summary>
+    /// <param name="conditions">The properties with the values they must have.</param>
+    /// <param name="setters">The setters of the trigger.</param>
+    /// <returns>The trigger.</returns>
+    internal static MultiTrigger CreateMultiTrigger((DependencyProperty Property, object Value)[] conditions, params Setter[] setters)
+    {
+        var trigger = new MultiTrigger();
+        foreach (var (property, value) in conditions)
+        {
+            trigger.Conditions.Add(new(property, value));
+        }
+
+        AddSetters(trigger.Setters, setters);
+        return trigger;
+    }
+
     /// <summary>Creates a binding to a property of the element the binding is evaluated for.</summary>
     /// <param name="property">The property.</param>
     /// <returns>The binding.</returns>
@@ -174,6 +218,21 @@ internal static class TemplateTree
 
         AddSetters(trigger.Setters, setters);
         return trigger;
+    }
+
+    /// <summary>Creates a frozen gradient that runs from the top to the bottom.</summary>
+    /// <param name="stops">The colors with their offsets.</param>
+    /// <returns>The brush.</returns>
+    private static LinearGradientBrush CreateVerticalGradient(params (Color Color, double Offset)[] stops)
+    {
+        var brush = new LinearGradientBrush { StartPoint = default, EndPoint = new(0, 1) };
+        foreach (var (color, offset) in stops)
+        {
+            brush.GradientStops.Add(new(color, offset));
+        }
+
+        brush.Freeze();
+        return brush;
     }
 
     /// <summary>Adds setters to the collection of a trigger.</summary>

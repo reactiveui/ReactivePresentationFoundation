@@ -17,7 +17,27 @@ public class RibbonRadioButtonAutomationPeer : RadioButtonAutomationPeer
     {
     }
 
-    /// <summary>Gets the class name core.</summary>
-    /// <returns>The string.</returns>
+    /// <inheritdoc/>
+    protected override string GetAccessKeyCore()
+    {
+        var accessKey = ((RibbonRadioButton)Owner).KeyTip;
+        return string.IsNullOrEmpty(accessKey) ? base.GetAccessKeyCore() : accessKey;
+    }
+
+    /// <inheritdoc/>
     protected override string GetClassNameCore() => "RibbonRadioButton";
+
+    /// <inheritdoc/>
+    protected override string GetNameCore()
+    {
+        var name = base.GetNameCore();
+        return string.IsNullOrEmpty(name) ? ((RibbonRadioButton)Owner).Label : name;
+    }
+
+    /// <inheritdoc/>
+    protected override string GetHelpTextCore()
+    {
+        var helpText = base.GetHelpTextCore();
+        return string.IsNullOrEmpty(helpText) && ((RibbonRadioButton)Owner).ToolTip is RibbonToolTip toolTip ? toolTip.Description : helpText;
+    }
 }

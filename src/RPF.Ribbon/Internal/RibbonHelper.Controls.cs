@@ -130,6 +130,35 @@ internal static partial class RibbonHelper
         e.PlacementTarget = mediumPlacementTarget;
     }
 
+    /// <summary>
+    /// Places the key tip of a control that shows a box beside its label, such as a check box or a text box: below a large control,
+    /// at the box otherwise, and at the middle in the quick access toolbar.
+    /// </summary>
+    /// <param name="element">The control.</param>
+    /// <param name="e">The placement of the key tip.</param>
+    /// <param name="nonLargePlacementTarget">The box the key tip is placed at when the control is not large.</param>
+    internal static void SetKeyTipPlacementForTextBox(DependencyObject element, ActivatingKeyTipEventArgs e, UIElement nonLargePlacementTarget)
+    {
+        if (RibbonControlService.GetIsInQuickAccessToolBar(element))
+        {
+            SetDefaultQatKeyTipPlacement(e);
+            return;
+        }
+
+        e.KeyTipHorizontalPlacement = KeyTipHorizontalPlacement.KeyTipCenterAtTargetCenter;
+        e.KeyTipVerticalPlacement = KeyTipVerticalPlacement.KeyTipCenterAtTargetCenter;
+        e.KeyTipHorizontalOffset = 0;
+        e.KeyTipVerticalOffset = 0;
+        if (RibbonControlService.GetControlSizeDefinition(element) is not { ImageSize: not RibbonImageSize.Large })
+        {
+            e.KeyTipVerticalPlacement = KeyTipVerticalPlacement.KeyTipCenterAtTargetBottom;
+            return;
+        }
+
+        e.KeyTipHorizontalPlacement = KeyTipHorizontalPlacement.KeyTipLeftAtTargetCenter;
+        e.PlacementTarget = nonLargePlacementTarget;
+    }
+
     /// <summary>Takes the keyboard focus from an element that has it within, and releases a mouse capture inside an element.</summary>
     /// <param name="targetCapture">The element whose subtree gives up the mouse capture, or null.</param>
     /// <param name="targetFocus">The element that gives up the keyboard focus, or null.</param>
