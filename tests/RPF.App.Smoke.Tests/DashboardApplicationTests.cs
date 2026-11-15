@@ -69,6 +69,13 @@ public sealed class DashboardApplicationTests
     public Task PublishedDashboardExercisesMaintenancePlanner(CancellationToken cancellationToken) =>
         RunDashboard("maintenance-planner", cancellationToken);
 
+    /// <summary>Checks image conversion and navigation in the inspection gallery.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesInspectionGallery(CancellationToken cancellationToken) =>
+        RunDashboard("inspection-gallery", cancellationToken);
+
     /// <summary>Checks collection currency, grouping and editing in an independently bounded application run.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

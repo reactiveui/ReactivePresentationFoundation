@@ -1,3 +1,4 @@
+using System.Windows.Media.Imaging;
 using OperationsDashboard.DataService;
 
 namespace OperationsDashboard.App;
@@ -9,6 +10,7 @@ public sealed class InspectionGalleryWindow : Window
     private readonly Image _image = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly TextBlock _description = new() { Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 8) };
     private readonly TextBlock _status = new() { Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 0) };
+    private readonly CheckBox _monochrome = new() { Content = "Grayscale", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 6, 6), Tag = "GalleryGrayscale" };
     private int _zoom = 1;
 
     /// <summary>Initializes an offline inspection gallery.</summary>
@@ -29,6 +31,9 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Fill frame", (_, _) => SetStretch(Stretch.UniformToFill));
         AddAction(actions, "Actual pixels", (_, _) => SetStretch(Stretch.None));
         AddAction(actions, "Zoom 1× / 2× / 3×", (_, _) => { _zoom = _zoom % 3 + 1; _image.Stretch = Stretch.Uniform; RefreshSize(); });
+        _monochrome.Checked += (_, _) => RefreshImage();
+        _monochrome.Unchecked += (_, _) => RefreshImage();
+        actions.Children.Add(_monochrome);
         header.Children.Add(actions);
         header.Children.Add(new TextBlock { Text = "Synthetic inspection data · no camera, network or files required. Scroll to inspect enlarged imagery.", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 8) });
         DockPanel.SetDock(header, Dock.Top);
@@ -60,7 +65,10 @@ public sealed class InspectionGalleryWindow : Window
 
     private void RefreshImage()
     {
-        _image.Source = BitmapSource.Create(InspectionGallery.Width, InspectionGallery.Height, 96, 96, PixelFormats.Bgra32, null, _gallery.CreatePixels(), InspectionGallery.Width * 4);
+        var original = BitmapSource.Create(InspectionGallery.Width, InspectionGallery.Height, 96, 96, PixelFormats.Bgra32, null, _gallery.CreatePixels(), InspectionGallery.Width * 4);
+        _image.Source = _monochrome.IsChecked == true
+            ? new FormatConvertedBitmap(original, PixelFormats.Gray8, null, 0)
+            : original;
         _description.Text = $"{_gallery.SelectedIndex + 1} / {InspectionGallery.Count} · {_gallery.Title}";
         RefreshSize();
     }
@@ -76,6 +84,6 @@ public sealed class InspectionGalleryWindow : Window
     {
         _image.Width = InspectionGallery.Width * _zoom;
         _image.Height = (_image.Stretch == Stretch.None ? InspectionGallery.Height : InspectionGallery.Height + 60) * _zoom;
-        _status.Text = $"Source {InspectionGallery.Width} × {InspectionGallery.Height} · BGRA32 · {_image.Stretch} · zoom {_zoom}×";
+        _status.Text = $"Source {InspectionGallery.Width} × {InspectionGallery.Height} · {(_monochrome.IsChecked == true ? "Gray8" : "BGRA32")} · {_image.Stretch} · zoom {_zoom}×";
     }
 }

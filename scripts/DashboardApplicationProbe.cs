@@ -198,6 +198,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "inspection-gallery")
+            {
+                var galleryValues = new List<string>();
+                RunInspectionGallery(window, galleryValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, galleryValues);
+                return;
+            }
+
             if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "collection-view")
             {
                 var collectionValues = new List<string>();
@@ -571,6 +580,43 @@ internal static class DashboardApplicationProbe
         values.Add($"style-resources-detail=initial:{initial} updated:{updated} restored:{restored}");
         catalogWindow.Close();
         values.Add($"style-resources-close={!catalogWindow.IsVisible}");
+    }
+
+    private static void RunInspectionGallery(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Inspection gallery"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var gallery = window.LiveViews.OfType<InspectionGalleryWindow>().Single();
+        var toggle = Descendants(gallery).OfType<System.Windows.Controls.CheckBox>().Single(item => Equals(item.Tag, "GalleryGrayscale"));
+        var image = Descendants(gallery).OfType<System.Windows.Controls.Image>().Single();
+        var next = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Next image");
+        var original = (System.Windows.Media.Imaging.BitmapSource)image.Source!;
+        var colorPixels = new byte[original.PixelWidth * original.PixelHeight * 4];
+        original.CopyPixels(colorPixels, original.PixelWidth * 4, 0);
+        toggle.IsChecked = true;
+        var firstGray = (System.Windows.Media.Imaging.BitmapSource)image.Source!;
+        var firstPixels = new byte[firstGray.PixelWidth * firstGray.PixelHeight];
+        firstGray.CopyPixels(firstPixels, firstGray.PixelWidth, 0);
+        next.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, next));
+        var secondGray = (System.Windows.Media.Imaging.BitmapSource)image.Source!;
+        var secondPixels = new byte[secondGray.PixelWidth * secondGray.PixelHeight];
+        secondGray.CopyPixels(secondPixels, secondGray.PixelWidth, 0);
+        var converted = firstGray.Format == System.Windows.Media.PixelFormats.Gray8 && secondGray.Format == System.Windows.Media.PixelFormats.Gray8 &&
+            firstGray.PixelWidth == original.PixelWidth && firstGray.PixelHeight == original.PixelHeight &&
+            secondPixels[0] == byte.MaxValue && !firstPixels.SequenceEqual(secondPixels);
+        next.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, next));
+        next.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, next));
+        toggle.IsChecked = false;
+        var restored = (System.Windows.Media.Imaging.BitmapSource)image.Source!;
+        var restoredPixels = new byte[restored.PixelWidth * restored.PixelHeight * 4];
+        restored.CopyPixels(restoredPixels, restored.PixelWidth * 4, 0);
+        var restoredColor = restored.Format == System.Windows.Media.PixelFormats.Bgra32 && colorPixels.SequenceEqual(restoredPixels);
+        values.Add($"inspection-gallery-open={ReferenceEquals(gallery.Owner, window)}");
+        values.Add($"inspection-gallery-contrast={HasReadableText(gallery, "Inspection gallery · deterministic sample imagery")}");
+        values.Add($"inspection-gallery-scenario={converted && restoredColor}");
+        values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor}");
+        gallery.Close();
+        values.Add($"inspection-gallery-close={!window.LiveViews.Contains(gallery)}");
     }
 
     private static void RunMaintenancePlanner(MainWindow window, List<string> values)
