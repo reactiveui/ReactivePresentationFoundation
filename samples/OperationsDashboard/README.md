@@ -14,6 +14,8 @@ The **Project task board** workspace demonstrates nested observable collections,
 
 The **Binding and style gallery** exercises a live two-way editor, binding inspection and `SetCurrentValue`, focus and disabled template triggers, dynamic resources and observable items. Its smoke test preserves the original gallery's synthetic Unicode editing, template, resource and raster checks.
 
+The **Text input casing** workspace compares normal, lowercase and uppercase entry, including an uppercase field limited to 12 characters. Programmatically assigned mixed-case text remains unchanged. The dashboard smoke test uses synthetic text composition; it does not verify physical keyboard, clipboard or IME input.
+
 The **Trigger states** workspace exercises inherited styles, property and data triggers, precedence, binding-root replacement, two-way bindings and named template targets. Its full scenario checks each transition and displays the result; the dashboard smoke test also checks ownership, readable text and closure.
 
 Its disabled template trigger also uses a dynamic brush resource. Replace the brush while the trigger is active, then re-enable and disable the action to observe resource replacement and trigger restoration.

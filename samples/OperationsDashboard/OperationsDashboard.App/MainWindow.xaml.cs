@@ -99,6 +99,17 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    /// <summary>Opens the text entry casing workspace.</summary>
+    /// <param name="sender">The launcher button.</param>
+    /// <param name="e">The click event.</param>
+    private void OpenTextCasing(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new System.Windows.Window { Title = "Nexus Operations · text input casing", Width = 560, Height = 400, Background = Brushes.White, Foreground = Brushes.Black, Owner = this, Content = new TextCasingCard.TextCasingView() };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     private void OpenRelativeSources(object sender, System.Windows.RoutedEventArgs e)
     {
         var window = new RelativeSourcesWindow { Owner = this };

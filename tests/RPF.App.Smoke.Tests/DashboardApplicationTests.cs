@@ -162,6 +162,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesBindingStyleGallery(CancellationToken cancellationToken) =>
         RunDashboard(BindingStyleGalleryPhase, cancellationToken);
 
+    /// <summary>Checks user input casing and the maximum length in the showcase.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesTextCasing(CancellationToken cancellationToken) =>
+        RunDashboard("text-casing", cancellationToken);
+
     /// <summary>Checks browser address validation and independent panes.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

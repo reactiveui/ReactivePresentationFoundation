@@ -91,7 +91,7 @@ internal static class AdvancedApplicationProbe
     }
 
     // Synthetic committed text: this deliberately does not claim OS keyboard injection.
-    private static void Insert(global::System.Windows.Controls.TextBox editor, string text)
+    internal static void Insert(global::System.Windows.Controls.TextBox editor, string text)
     {
         _ = editor.Focus();
 #if RPF_PORTABLE

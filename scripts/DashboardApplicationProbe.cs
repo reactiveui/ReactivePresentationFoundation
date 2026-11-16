@@ -588,7 +588,7 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "desktop-menus" or "task-board" or "binding-style-gallery")) return false;
+        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
@@ -597,10 +597,39 @@ internal static class DashboardApplicationProbe
         else if (phase == "desktop-menus") await RunDesktopMenusAsync(window, values);
         else if (phase == "task-board") RunTaskBoard(window, values, path);
         else if (phase == "binding-style-gallery") RunBindingStyleGallery(window, values, path);
+        else if (phase == "text-casing") RunTextCasing(window, values);
         else await RunInteractionBackgroundAsync(window, values);
         window.Close();
         System.IO.File.WriteAllLines(path, values);
         return true;
+    }
+
+    private static void RunTextCasing(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Text input casing"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var viewWindow = window.LiveViews.Single(item => item.Content is TextCasingCard.TextCasingView);
+        var view = (TextCasingCard.TextCasingView)viewWindow.Content;
+        var normal = (System.Windows.Controls.TextBox)view.FindName("NormalEditor");
+        var lower = (System.Windows.Controls.TextBox)view.FindName("LowerEditor");
+        var upper = (System.Windows.Controls.TextBox)view.FindName("UpperEditor");
+        var initial = normal.Text == "Mixed programmatic text" && lower.Text == "Mixed programmatic text" && upper.Text == "Mixed";
+        normal.SelectAll();
+        AdvancedApplicationProbe.Insert(normal, "aBc");
+        lower.SelectAll();
+        AdvancedApplicationProbe.Insert(lower, "aBc");
+        upper.SelectAll();
+        AdvancedApplicationProbe.Insert(upper, "aBc");
+        var modes = normal.Text == "aBc" && lower.Text == "abc" && upper.Text == "ABC";
+        upper.SelectAll();
+        AdvancedApplicationProbe.Insert(upper, "abcdefghijklmnop");
+        var limited = upper.Text == "ABCDEFGHIJKL";
+        values.Add($"text-casing-open={ReferenceEquals(viewWindow.Owner, window)}");
+        values.Add($"text-casing-contrast={HasReadableText(viewWindow, "Text entry casing", "Normal input", "Lowercase input")}");
+        values.Add($"text-casing-scenario={initial && modes && limited}");
+        values.Add($"text-casing-detail=initial:{initial} modes:{modes} limited:{limited} normal:{normal.Text} lower:{lower.Text} upper:{upper.Text}");
+        viewWindow.Close();
+        values.Add($"text-casing-close={!window.LiveViews.Contains(viewWindow)}");
     }
 
     private static void RunBindingStyleGallery(MainWindow window, List<string> values, string path)
