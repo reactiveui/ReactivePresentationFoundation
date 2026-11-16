@@ -65,16 +65,24 @@ internal readonly record struct MaterialValues(Vector3 Diffuse, Vector3 Ambient,
         ViewportStatusException.Require(float.IsFinite(layer.SpecularPower) && layer.SpecularPower is >= 0 and <= MaximumSpecularPower, ViewportStatus.InvalidArgument);
     }
 
+    /// <summary>Converts linear packet colors into WPF's sRGB lighting space.</summary>
+    /// <param name="color">The linear packet color.</param>
+    /// <returns>The sRGB lighting color.</returns>
+    private static Vector3 Encoded(NativeColor color) => new(
+        (float)ViewportMath.SrgbLighting(color.Red),
+        (float)ViewportMath.SrgbLighting(color.Green),
+        (float)ViewportMath.SrgbLighting(color.Blue));
+
     /// <summary>Adds one validated layer.</summary>
     /// <param name="layer">The layer.</param>
     /// <returns>The values including the layer.</returns>
     private MaterialValues With(NativeMaterialLayer layer)
     {
-        var color = new Vector3(layer.Color.Red, layer.Color.Green, layer.Color.Blue);
+        var color = Encoded(layer.Color);
         var mask = Mask + (1U << (int)layer.Kind);
         return layer.Kind switch
         {
-            DiffuseKind => this with { Diffuse = color, Ambient = new(layer.Ambient.Red, layer.Ambient.Green, layer.Ambient.Blue), Mask = mask },
+            DiffuseKind => this with { Diffuse = color, Ambient = Encoded(layer.Ambient), Mask = mask },
             SpecularKind => this with { Specular = color, SpecularPower = layer.SpecularPower, Mask = mask },
             _ => this with { Emissive = color, Mask = mask },
         };

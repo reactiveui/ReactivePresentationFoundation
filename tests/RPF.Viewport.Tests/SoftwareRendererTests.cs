@@ -266,6 +266,72 @@ public sealed class SoftwareRendererTests
         }
     }
 
+    /// <summary>A half-facing diffuse surface uses WPF's sRGB lighting response.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task HalfFacingDiffuseSurfaceUsesSrgbLighting()
+    {
+        const float horizontal = 0.8660254F;
+        const float vertical = 0.5F;
+        const byte lower = 126;
+        const byte upper = 129;
+        using var f = new ViewportFixture(Slots, ViewportFixture.DefaultBudget);
+        f.Scene(ViewportFixture.Instance(1, f.Mesh(), f.Material(0, Red), 0));
+        var light = TestLight(LightValues.Directional);
+        light.Direction = new() { X = -horizontal, Y = 0, Z = -vertical };
+        f.SetLights(1, light);
+
+        var pixel = Render(f, Center, Center);
+
+        await Assert.That(pixel[2]).IsBetween(lower, upper);
+        await Assert.That(pixel[1]).IsEqualTo((byte)0);
+        await Assert.That(pixel[0]).IsEqualTo((byte)0);
+    }
+
+    /// <summary>Public scene colors combine like native WPF before being displayed.</summary>
+    /// <param name="brushChannel">The gray brush channel.</param>
+    /// <param name="filterChannel">The gray material filter channel.</param>
+    /// <param name="lightChannel">The gray light channel.</param>
+    /// <param name="expected">The native WPF channel.</param>
+    /// <param name="ambient">Whether the material is lit by an ambient light.</param>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    [Arguments((byte)128, (byte)128, (byte)255, (byte)64, false)]
+    [Arguments((byte)128, (byte)255, (byte)128, (byte)64, false)]
+    [Arguments((byte)255, (byte)255, (byte)128, (byte)127, false)]
+    [Arguments((byte)128, (byte)128, (byte)255, (byte)64, true)]
+    [Arguments((byte)128, (byte)255, (byte)128, (byte)64, true)]
+    [Arguments((byte)255, (byte)128, (byte)255, (byte)127, true)]
+    public async Task PublicDiffuseSceneCombinesSrgbColors(byte brushChannel, byte filterChannel, byte lightChannel, byte expected, bool ambient)
+    {
+        const byte tolerance = 2;
+        const int centerDivisor = 2;
+        const int bytesPerPixel = 4;
+        const int redOffset = 2;
+        var viewport = TestViewport.Create();
+        var visual = (ModelVisual3D)viewport.Children[0];
+        var model = (GeometryModel3D)visual.Content!;
+        var brush = Color.FromRgb(brushChannel, brushChannel, brushChannel);
+        var filter = Color.FromRgb(filterChannel, filterChannel, filterChannel);
+        var lightColor = Color.FromRgb(lightChannel, lightChannel, lightChannel);
+        model.Material = new DiffuseMaterial(new SolidColorBrush(brush)) { Color = filter, AmbientColor = filter };
+        Light light = ambient ? new AmbientLight(lightColor) : new DirectionalLight(lightColor, new(0, 0, -1));
+        viewport.Children.Add(new ModelVisual3D { Content = light });
+        var source = TestViewport.Source(viewport);
+        await using var provider = new SoftwareViewportProvider();
+        using var frame = TestViewport.Frame(provider, source);
+        var offset = ((frame.PixelHeight / centerDivisor) * frame.RowBytes) + ((frame.PixelWidth / centerDivisor) * bytesPerPixel);
+        var blue = Marshal.ReadByte(frame.PixelAddress, offset);
+        var green = Marshal.ReadByte(frame.PixelAddress, offset + 1);
+        var red = Marshal.ReadByte(frame.PixelAddress, offset + redOffset);
+        frame.Dispose();
+        provider.Dispose();
+
+        await Assert.That(red).IsBetween((byte)(expected - tolerance), (byte)(expected + tolerance));
+        await Assert.That(green).IsEqualTo(red);
+        await Assert.That(blue).IsEqualTo(red);
+    }
+
     /// <summary>Point and spot attenuation cannot amplify light, but larger denominators still dim it.</summary>
     /// <param name="kind">The light kind.</param>
     /// <returns>A task that completes when the assertions finish.</returns>

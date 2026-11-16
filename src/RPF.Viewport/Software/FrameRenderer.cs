@@ -195,9 +195,9 @@ internal sealed class FrameRenderer
 
         _depth[index] = depth;
         var offset = index * BytesPerPixel;
-        _pixels[offset] = Quantize((float)ViewportMath.SrgbEncode(color.Z));
-        _pixels[offset + GreenOffset] = Quantize((float)ViewportMath.SrgbEncode(color.Y));
-        _pixels[offset + RedOffset] = Quantize((float)ViewportMath.SrgbEncode(color.X));
+        _pixels[offset] = Quantize(color.Z);
+        _pixels[offset + GreenOffset] = Quantize(color.Y);
+        _pixels[offset + RedOffset] = Quantize(color.X);
         _pixels[offset + AlphaOffset] = Opaque;
     }
 }

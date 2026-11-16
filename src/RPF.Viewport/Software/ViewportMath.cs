@@ -141,9 +141,14 @@ internal static class ViewportMath
     /// <returns>The encoded value.</returns>
     internal static double SrgbEncode(double value)
     {
-        var clamped = Math.Clamp(value, 0, 1);
-        return clamped <= LinearThreshold ? LinearSlope * clamped : (CurveScale * Math.Pow(clamped, 1 / CurveGamma)) - CurveOffset;
+        return SrgbLighting(Math.Clamp(value, 0, 1));
     }
+
+    /// <summary>Encodes nonnegative linear light without clipping intensities above one.</summary>
+    /// <param name="value">The nonnegative linear-light value.</param>
+    /// <returns>The sRGB lighting value.</returns>
+    internal static double SrgbLighting(double value) =>
+        value <= LinearThreshold ? LinearSlope * value : (CurveScale * Math.Pow(value, 1 / CurveGamma)) - CurveOffset;
 
     /// <summary>Eliminates one column of the augmented matrix with partial pivoting.</summary>
     /// <param name="augmented">The matrix and the identity side by side, one array per row.</param>

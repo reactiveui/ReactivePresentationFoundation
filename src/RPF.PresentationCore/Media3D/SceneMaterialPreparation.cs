@@ -150,7 +150,7 @@ internal sealed class SceneMaterialPreparation
             throw new NotSupportedException("The native v1 renderer does not support transparent material layers.");
         }
 
-        var color = Multiply(Linear(brush.Color), Linear(filter));
+        var color = Multiply(brush.Color, filter);
         if (material is DiffuseMaterial { AmbientColor.A: not OpaqueAlpha })
         {
             throw new NotSupportedException("The native v1 renderer requires an opaque ambient filter.");
@@ -158,7 +158,7 @@ internal sealed class SceneMaterialPreparation
 
         if (material is DiffuseMaterial diffuse)
         {
-            layers.Add(new(0, 0, color, Multiply(Linear(brush.Color), Linear(diffuse.AmbientColor)), 0));
+            layers.Add(new(0, 0, color, Multiply(brush.Color, diffuse.AmbientColor), 0));
         }
         else if (material is SpecularMaterial specular)
         {
@@ -180,16 +180,22 @@ internal sealed class SceneMaterialPreparation
     /// <param name="a">The a value.</param>
     /// <param name="b">The b value.</param>
     /// <returns>The computed value.</returns>
-    private static ViewportColor Multiply(ViewportColor a, ViewportColor b) => new(a.R * b.R, a.G * b.G, a.B * b.B, a.A * b.A);
+    private static ViewportColor Multiply(Color a, Color b) => new(
+        ToLinear((a.R / ChannelMaximum) * (b.R / ChannelMaximum)),
+        ToLinear((a.G / ChannelMaximum) * (b.G / ChannelMaximum)),
+        ToLinear((a.B / ChannelMaximum) * (b.B / ChannelMaximum)),
+        (a.A / ChannelMaximum) * (b.A / ChannelMaximum));
 
     /// <summary>Stores the ToLinear value.</summary>
     /// <param name="channel">The channel value.</param>
     /// <returns>The computed value.</returns>
-    private static float ToLinear(byte channel)
-    {
-        var value = channel / ChannelMaximum;
-        return value <= LinearThreshold ? value / LinearSlope : (float)Math.Pow((value + GammaOffset) / GammaScale, GammaExponent);
-    }
+    private static float ToLinear(byte channel) => ToLinear(channel / ChannelMaximum);
+
+    /// <summary>Decodes a normalized sRGB channel to the linear packet representation.</summary>
+    /// <param name="value">The sRGB channel.</param>
+    /// <returns>The linear channel.</returns>
+    private static float ToLinear(float value) =>
+        value <= LinearThreshold ? value / LinearSlope : (float)Math.Pow((value + GammaOffset) / GammaScale, GammaExponent);
 
     /// <summary>Stores the Invalidate value.</summary>
     private void Invalidate()

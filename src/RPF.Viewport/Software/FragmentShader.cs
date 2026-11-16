@@ -22,7 +22,7 @@ internal static class FragmentShader
     /// <param name="eye">The camera position.</param>
     /// <param name="position">The world position of the pixel.</param>
     /// <param name="normal">The world normal of the pixel, already flipped for back faces.</param>
-    /// <returns>The linear colour, or null when the material draws nothing.</returns>
+    /// <returns>The sRGB colour, or null when the material draws nothing.</returns>
     internal static Vector3? Shade(in MaterialValues material, LightValues[] lights, Vector3 eye, Vector3 position, Vector3 normal)
     {
         if (material.Mask == 0)
@@ -61,7 +61,7 @@ internal static class FragmentShader
     /// <param name="normal">The unit normal.</param>
     /// <param name="position">The world position.</param>
     /// <param name="view">The unit direction to the viewer.</param>
-    /// <returns>The linear colour the light adds.</returns>
+    /// <returns>The sRGB colour the light adds.</returns>
     private static Vector3 Contribution(in MaterialValues material, in LightValues light, Vector3 normal, Vector3 position, Vector3 view)
     {
         if (light.Kind == Ambient)

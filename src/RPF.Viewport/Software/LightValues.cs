@@ -6,7 +6,7 @@ namespace RPF.Viewport.Software;
 
 /// <summary>A validated light with its direction normalized and cone angles turned into cosines.</summary>
 /// <param name="Kind">The light kind: 0 ambient, 1 directional, 2 point, 3 spot.</param>
-/// <param name="Color">The linear light colour.</param>
+/// <param name="Color">The sRGB light colour.</param>
 /// <param name="Position">The world position of point and spot lights.</param>
 /// <param name="Range">The distance beyond which a point or spot light has no effect; zero means unlimited.</param>
 /// <param name="Direction">The unit direction light travels, for directional and spot lights.</param>
@@ -55,7 +55,7 @@ internal readonly record struct LightValues(
         ValidateRanges(light);
         return new(
             light.Kind,
-            new(light.Color.X, light.Color.Y, light.Color.Z),
+            new((float)ViewportMath.SrgbLighting(light.Color.X), (float)ViewportMath.SrgbLighting(light.Color.Y), (float)ViewportMath.SrgbLighting(light.Color.Z)),
             new(light.Position.X, light.Position.Y, light.Position.Z),
             light.Range,
             NormalizedDirection(light),
