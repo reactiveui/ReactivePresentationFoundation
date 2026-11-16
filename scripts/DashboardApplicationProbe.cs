@@ -1130,10 +1130,32 @@ internal static class DashboardApplicationProbe
 
         left.IncrementCounter();
         var stream = left.Status.Text.EndsWith("= 1", StringComparison.Ordinal) && right.Status.Text.EndsWith("= 1", StringComparison.Ordinal);
+        var destinations = new List<string>();
+        System.Windows.Navigation.NavigatingCancelEventHandler captureDestination = (_, args) =>
+        {
+            destinations.Add(args.Uri?.AbsoluteUri ?? string.Empty);
+            args.Cancel = true;
+        };
+        left.Browser.Navigating += captureDestination;
+        ClickBrowserAction(left, "Water / waves");
+        await WaitForBrowserConditionAsync(() => destinations.Count >= 1);
+        ClickBrowserAction(left, "Singing particles");
+        await WaitForBrowserConditionAsync(() => destinations.Count >= 2);
+        ClickBrowserAction(left, "Laser / sound");
+        await WaitForBrowserConditionAsync(() => destinations.Count >= 3);
+        left.Browser.Navigating -= captureDestination;
+        var presetRoutes = destinations.SequenceEqual(new[]
+        {
+            "https://thorium.rocks/media/webgl-water/",
+            "https://thorium.rocks/media/singing_particles/singing-particles.html",
+            "https://thorium.rocks/media/lasr/lasr.html",
+        });
         values.Add($"browser-laboratory-open={ReferenceEquals(browser.Owner, window)}");
         values.Add($"browser-laboratory-contrast={HasReadableText(browser, "Independent views · local DOM counters · retained tabs · WebGL water and sound presets")}");
         values.Add($"browser-laboratory-scenario={leftIncremented && independent && repeat}");
         values.Add($"browser-laboratory-stream={stream}");
+        values.Add($"browser-laboratory-preset-routes={presetRoutes}");
+        values.Add($"browser-laboratory-preset-destinations={string.Join(",", destinations)}");
         values.Add($"browser-laboratory-detail=left:{left.Status.Text} right:{right.Status.Text}");
         browser.Close();
         values.Add($"browser-laboratory-close={!window.LiveViews.Contains(browser)}");

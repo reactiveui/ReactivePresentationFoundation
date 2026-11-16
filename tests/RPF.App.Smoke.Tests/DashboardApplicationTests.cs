@@ -537,7 +537,7 @@ public sealed partial class DashboardApplicationTests
             "runtime-xaml" => [standard[0], "repeat", "event", "reload", standard[3]],
             "browser-invalid" => [.. standard, "presets"],
             "browser-dialogs" => [.. standard, "compact"],
-            "browser-laboratory" => [.. standard, "stream"],
+            "browser-laboratory" => [.. standard, "stream", "preset-routes"],
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop", "sizing"],
             "relative-bindings" => [.. standard, "limitation"],
