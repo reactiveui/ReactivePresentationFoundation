@@ -11,9 +11,8 @@ then applies the requested increment. Consequently the first patch release is
 `0.1.1`. Prerelease numbers increment for the same version and channel. Existing
 tags cannot be released again. Release runs are serialized.
 
-The reusable Portable SDK workflow builds the Rust core/window pair and first-party
-Servo adapter on all six desktop targets. Each build and sample/test gate uses a
-matching native runner:
+The Portable SDK workflow packs the SDK on Linux and runs its sample/test gate on
+six desktop targets, each using a matching native runner:
 
 | OS | x64 RID | ARM64 RID |
 | --- | --- | --- |
@@ -23,20 +22,16 @@ matching native runner:
 
 The runner labels are listed in GitHub's [hosted runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
 
-Linux also runs the opt-in native X11 event-capture regression separately on each
-managed runtime, using an isolated virtual display and the XTest runtime library.
-
-Packing requires all twelve core/window libraries and all six adapters, validates
-source fingerprints, binary hashes and architecture, and copies verified inputs
-into an isolated package snapshot. With the foundation migration it produces twenty-two NuGet packages with managed
-.NET 8–11 runtime assets and compiler tooling for .NET 10/11. All six hosts build,
-publish and run the TUnit and unchanged-source sample fixtures against that exact
-package set. Signing waits for every gate to finish successfully. This workflow
-configuration is not evidence that those hosts have executed successfully; local
-verification currently covers Windows x64 and Linux x64, with macOS and ARM64
-execution pending. External Servo engine binaries are not bundled; the current
-verified integration engine is Linux x64. Mobile and WebAssembly experiments are
-outside this desktop release matrix.
+The package job runs `Build.cs -- pack` and inspects the resulting packages. The
+runtime targets are .NET 10 and .NET 11. The six smoke jobs build, publish and
+test application and control-library fixtures against the downloaded package set;
+Linux uses a headless Wayland compositor. A separate Linux x64 job publishes and
+runs core TUnit tests as Native AOT executables for both target frameworks.
+Signing waits for the package, smoke and core AOT gates. Workflow configuration
+alone does not establish that any particular run succeeded. Servo engine binaries
+and their dependencies are not bundled by this workflow; their reviewed staging
+and host verification are described in the [native distribution guide](servo-native-distribution.md).
+Mobile and WebAssembly experiments are outside this desktop release matrix.
 
 The [Manipulations package integration record](validation/manipulations-package-integration-2026-10-17/README.md) retains the actual twenty-one-package version-525 Linux partial-native pack, 50/50 CLI cases and the complete sixty-case consumer/evaluation profile. Its 100% line/branch result covers selected changed tool code only. The pack used dirty integration source at recorded HEAD `388b28294157256545a5d814bfa822e905642d17`; it is not a commit-only provenance or signing/release claim. Windows/full SDK, complete native assets, signing/trust and publication gates remain HOLD.
 
@@ -82,8 +77,8 @@ during GitHub release creation can leave its tag or draft release requiring
 inspection before retrying.
 
 The WPF facade public-sign keys define the assembly identities used for binding.
-Certum signs first-party managed DLLs under `lib/` and `tools/`, plus Windows native
-`rpf_native.dll`, `rpf_window.dll` and `rpf_servo.dll`, with Authenticode before author-signing the
+Certum signs first-party managed DLLs under `lib/` and `tools/`, plus any included
+first-party Windows `rpf_servo.dll`, with Authenticode before author-signing the
 NuGet packages. The helper checks that assembly names, versions, module IDs,
 public keys, and strong-name signature bytes remain identical after signing.
 `osslsigncode` verifies each PE's signature, trust, timestamp, and expected SHA256
