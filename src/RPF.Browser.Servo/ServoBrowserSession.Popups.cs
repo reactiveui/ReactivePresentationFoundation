@@ -75,6 +75,15 @@ public sealed partial class ServoBrowserSession
         return true;
     }
 
+    /// <summary>Observes native closure before routing a queued input event.</summary>
+    /// <returns>Whether the native view has closed.</returns>
+    internal bool RefreshPopupClosure()
+    {
+        VerifyAvailable();
+        UpdatePopupClosure();
+        return IsClosed;
+    }
+
     /// <summary>Publishes closure only for sessions that enabled the optional popup capability.</summary>
     private void UpdatePopupClosure()
     {

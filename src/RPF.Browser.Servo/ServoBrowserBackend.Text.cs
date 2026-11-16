@@ -22,6 +22,11 @@ public sealed partial class ServoBrowserBackend
     public bool SendKey(RPF.Presentation.BrowserKeyEvent input)
     {
         VerifyAccess();
+        if (_session.RefreshPopupClosure())
+        {
+            return false;
+        }
+
         SynchronizeTextGeneration();
         var key = MapKey(input.Key, input.Modifiers);
         if (key.Code.Length == 0)
@@ -64,6 +69,11 @@ public sealed partial class ServoBrowserBackend
     {
         ArgumentNullException.ThrowIfNull(text);
         VerifyAccess();
+        if (_session.RefreshPopupClosure())
+        {
+            return false;
+        }
+
         if (text.Length == 0)
         {
             return false;

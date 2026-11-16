@@ -93,6 +93,11 @@ public sealed partial class ServoBrowserBackend
     public void SetFocus(bool focused)
     {
         VerifyAccess();
+        if (_session.RefreshPopupClosure())
+        {
+            return;
+        }
+
         if (!focused)
         {
             ClearTextCorrelation();
@@ -105,6 +110,12 @@ public sealed partial class ServoBrowserBackend
     public void SendPointer(RPF.Presentation.BrowserPointerEvent input)
     {
         VerifyAccess();
+        if (_session.RefreshPopupClosure())
+        {
+            _pressedPointerButtons.Clear();
+            return;
+        }
+
         var modifiers = MapModifiers(input.Modifiers);
         var x = input.Position.X * _inputScale;
         var y = input.Position.Y * _inputScale;
@@ -147,6 +158,11 @@ public sealed partial class ServoBrowserBackend
     public bool SendWheel(RPF.Presentation.BrowserWheelEvent input)
     {
         VerifyAccess();
+        if (_session.RefreshPopupClosure())
+        {
+            return false;
+        }
+
         var lines = -input.Delta / WheelDetentDelta * WheelLinesPerDetent;
         _session.Wheel(
             input.Position.X * _inputScale,

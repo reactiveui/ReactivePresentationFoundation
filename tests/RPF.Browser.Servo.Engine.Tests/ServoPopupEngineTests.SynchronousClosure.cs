@@ -6,6 +6,39 @@ namespace RPF.Browser.Servo.Engine.Tests;
 /// <content>Checks native popup closure during synchronous owner-loop evaluation.</content>
 public sealed partial class ServoPopupEngineTests
 {
+    /// <summary>Tests the opener's view of the child closure state.</summary>
+    private const string PopupClosedScript = "popup.closed";
+
+    /// <summary>Tests continued script execution in the opener.</summary>
+    private const string ParentAnswerScript = "6 * 7";
+
+    /// <summary>Queued input observes child closure without terminating its parent browser.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task InputAfterNativePopupClosurePublishesClosureAndPreservesParent()
+    {
+        var result = await ServoEngineThread.InvokeAsync(static () => WithFixture(static parent =>
+        {
+            parent.AllowNewWindows = true;
+            _ = Evaluate(parent, OpenPopupScript);
+            var child = TakePopup(parent);
+            using var backend = new ServoBrowserBackend(child);
+            WaitForChild(parent, child);
+            _ = Evaluate(parent, "popup.close(); true");
+            PumpUntil([parent], () => Evaluate(parent, PopupClosedScript).Boolean);
+            var beforeInput = child.IsClosed;
+            backend.SendPointer(new(RPF.Presentation.BrowserPointerAction.Moved, new(1, 1), 0));
+            backend.SetFocus(false);
+            var textAccepted = backend.SendText("ignored");
+            return (BeforeInput: beforeInput, Closed: child.IsClosed, TextAccepted: textAccepted,
+                ParentValue: Evaluate(parent, ParentAnswerScript).Number);
+        }));
+        await Assert.That(result.BeforeInput).IsFalse();
+        await Assert.That(result.Closed).IsTrue();
+        await Assert.That(result.TextAccepted).IsFalse();
+        await Assert.That(result.ParentValue).IsEqualTo(ExpectedAnswer);
+    }
+
     /// <summary>Verifies a self-closing synchronous evaluation publishes closure and releases its opener.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -32,7 +65,7 @@ public sealed partial class ServoPopupEngineTests
             var closedOnReturn = child.IsClosed;
             child.Pump();
             return (Failure: failure, ClosedOnReturn: closedOnReturn, States: observer.States.ToArray(),
-                ScriptClosed: Evaluate(parent, "popup.closed").Boolean, ParentValue: Evaluate(parent, "6 * 7").Number);
+                ScriptClosed: Evaluate(parent, PopupClosedScript).Boolean, ParentValue: Evaluate(parent, ParentAnswerScript).Number);
         }));
         await Assert.That(result.Failure).IsNotNull();
         await Assert.That(result.ClosedOnReturn).IsTrue();
@@ -69,7 +102,7 @@ public sealed partial class ServoPopupEngineTests
             var closedOnReturn = child.GetBrowserClosedState();
             child.PumpBrowser();
             return (Failure: failure, ClosedOnReturn: closedOnReturn, States: observer.States.ToArray(),
-                ScriptClosed: parent.InvokeScript("eval", ["popup.closed"]), ParentValue: parent.InvokeScript("eval", ["6 * 7"]));
+                ScriptClosed: parent.InvokeScript("eval", [PopupClosedScript]), ParentValue: parent.InvokeScript("eval", [ParentAnswerScript]));
         }));
         await Assert.That(result.Failure).IsNotNull();
         await Assert.That(result.ClosedOnReturn).IsTrue();
