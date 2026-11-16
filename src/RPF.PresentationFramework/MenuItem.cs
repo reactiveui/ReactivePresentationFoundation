@@ -138,6 +138,7 @@ public partial class MenuItem : HeaderedItemsControl
         RoleProperty = _roleKey.DependencyProperty;
         FocusableProperty.OverrideMetadata(typeof(MenuItem), new FrameworkPropertyMetadata(true));
         InitializeCommandMetadata();
+        EventManager.RegisterClassHandler(typeof(MenuItem), AccessKeyManager.AccessKeyPressedEvent, new AccessKeyPressedEventHandler(OnAccessKeyPressed));
     }
 
     /// <summary>Initializes a new instance of the <see cref="MenuItem"/> class.</summary>

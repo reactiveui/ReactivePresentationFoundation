@@ -329,6 +329,7 @@ public partial class Window
 
         _dialogResult = null;
         _showingAsDialog = true;
+        EnsureDialogCommand();
         var frame = new DispatcherFrame();
         EventHandler stop = (_, _) => frame.Continue = false;
         Closed += stop;

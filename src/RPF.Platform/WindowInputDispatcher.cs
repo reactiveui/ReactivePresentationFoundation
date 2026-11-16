@@ -427,6 +427,15 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
         }
     }
 
+    /// <summary>
+    /// Reports whether a character typed with these modifiers is system text: Alt without Control, which is not AltGr, as WPF reports it.
+    /// macOS has no access keys and uses Option, which arrives as Alt, to type characters, so text typed there is always text.
+    /// </summary>
+    /// <param name="modifiers">The held modifiers.</param>
+    /// <returns>Whether the character is system text.</returns>
+    private static bool IsSystemText(ModifierKeys modifiers) => !OperatingSystem.IsMacOS() &&
+        (modifiers & ModifierKeys.Alt) != 0 && (modifiers & ModifierKeys.Control) == 0;
+
     /// <summary>Distinguishes text-suppressing shortcuts from AltGr text entry.</summary>
     /// <param name="modifiers">The held modifiers.</param>
     /// <returns>Whether a shortcut should suppress committed text.</returns>
@@ -654,7 +663,9 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
         var text = new Rune((int)scalar).ToString();
 
         // The text composition manager of the input pipeline stages the bubbling text input event behind an unhandled preview event.
-        var composition = new TextComposition(InputManager.Current, target, text, TextCompositionAutoComplete.Off);
+        var composition = IsSystemText((ModifierKeys)modifiers)
+            ? new SystemTextComposition(InputManager.Current, target!, text)
+            : new TextComposition(InputManager.Current, target, text, TextCompositionAutoComplete.Off);
         Stage(target, new TextCompositionEventArgs(Keyboard.PrimaryDevice, composition) { RoutedEvent = UIElement.PreviewTextInputEvent });
     }
 

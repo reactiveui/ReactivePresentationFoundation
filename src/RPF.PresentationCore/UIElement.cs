@@ -957,11 +957,9 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
     /// <returns>The peer, or null when the element has no peer.</returns>
     protected virtual Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => null;
 
-    /// <summary>Handles an access key directed to this element.</summary>
+    /// <summary>Handles an access key directed to this element. By default the element takes keyboard focus, as in WPF.</summary>
     /// <param name="e">The access-key event.</param>
-    protected virtual void OnAccessKey(Input.AccessKeyEventArgs e)
-    {
-    }
+    protected virtual void OnAccessKey(Input.AccessKeyEventArgs e) => _ = Focus();
 
     /// <summary>Handles a physical key press.</summary>
     /// <param name="e">The key event.</param>

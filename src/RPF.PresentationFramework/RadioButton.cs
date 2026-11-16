@@ -6,7 +6,7 @@ using System.ComponentModel;
 namespace System.Windows.Controls;
 
 /// <summary>Selects one option among buttons sharing a parent or named window group.</summary>
-public class RadioButton : Primitives.ToggleButton
+public partial class RadioButton : Primitives.ToggleButton
 {
     /// <summary>Identifies the optional named group.</summary>
     public static readonly DependencyProperty GroupNameProperty = DependencyProperty.Register(nameof(GroupName), typeof(string), typeof(RadioButton), new(string.Empty));

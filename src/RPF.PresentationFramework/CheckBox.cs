@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Displays a checked indicator beside toggleable content; the indicator comes from the theme template.</summary>
-public class CheckBox : Primitives.ToggleButton
+public partial class CheckBox : Primitives.ToggleButton
 {
     /// <summary>Selects the theme style of the check box by its type, as WPF does.</summary>
     static CheckBox() => DefaultStyleKeyProperty.OverrideMetadata(typeof(CheckBox), new FrameworkPropertyMetadata(typeof(CheckBox)));

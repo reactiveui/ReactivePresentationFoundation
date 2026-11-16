@@ -42,15 +42,29 @@ public sealed class ControlMetadataSubtypeParityTests
         await Assert.That(() => metadata.DefaultValue = !focusable).Throws<InvalidOperationException>();
     }
 
+    /// <summary>
+    /// As in WPF, Button overrides the enabled metadata with framework metadata of its own, which follows the enabled state for
+    /// IsDefaulted, and keeps the enabled default.
+    /// </summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ButtonOverridesTheEnabledMetadataWithFrameworkMetadata()
+    {
+        var metadata = UIElement.IsEnabledProperty.GetMetadata(new Button());
+        await Assert.That(metadata.GetType()).IsEqualTo(typeof(FrameworkPropertyMetadata));
+        await Assert.That((bool)metadata.DefaultValue).IsTrue();
+        await Assert.That(metadata.PropertyChangedCallback).IsNotNull();
+    }
+
     /// <summary>Both command-source overrides preserve the inherited enabled callback and core coercion.</summary>
-    /// <param name="menuItem">Whether to use a menu item rather than a button.</param>
+    /// <param name="menuItem">Whether to use a menu item rather than a repeat button, a button base that adds no metadata of its own.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
     public async Task CommandSourcesRetainUiEnabledMetadata(bool menuItem)
     {
-        Control control = menuItem ? new MenuItem() : new Button();
+        Control control = menuItem ? new MenuItem() : new RepeatButton();
         var metadata = UIElement.IsEnabledProperty.GetMetadata(control);
         var ownerMetadata = UIElement.IsEnabledProperty.GetMetadata(typeof(UIElement));
         var initial = control.IsEnabled;

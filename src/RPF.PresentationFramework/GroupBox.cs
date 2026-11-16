@@ -1,10 +1,12 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Input;
+
 namespace System.Windows.Controls;
 
 /// <summary>Displays a header above content enclosed by a border.</summary>
-public class GroupBox : HeaderedContentControl
+public partial class GroupBox : HeaderedContentControl
 {
     /// <summary>The inset separating content from the border.</summary>
     private const double ContentInset = 8;
@@ -16,6 +18,7 @@ public class GroupBox : HeaderedContentControl
     static GroupBox()
     {
         FocusableProperty.OverrideMetadata(typeof(GroupBox), new FrameworkPropertyMetadata(false));
+        EventManager.RegisterClassHandler(typeof(GroupBox), AccessKeyManager.AccessKeyPressedEvent, new AccessKeyPressedEventHandler(OnAccessKeyPressed));
         DefaultControlStyle.Register(typeof(GroupBox), null, horizontalContentAlignment: HorizontalAlignment.Stretch, verticalContentAlignment: VerticalAlignment.Stretch);
     }
 

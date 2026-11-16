@@ -12,6 +12,9 @@ public sealed class AccessKeyManagerTests
     /// <summary>The access key used by the checks.</summary>
     private const string Key = "A";
 
+    /// <summary>The access key queries raised by processing a key with one target and then with two.</summary>
+    private const int QueriesForOneThenTwoTargets = 3;
+
     /// <summary>A registered key is reported in its scope until it is unregistered.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -60,32 +63,91 @@ public sealed class AccessKeyManagerTests
         }
     }
 
-    /// <summary>Processing a registered key raises the access-key event on the element, which can handle it.</summary>
+    /// <summary>
+    /// Processing a key invokes the first target in the scope and, as in WPF, reports whether more targets match after it: a key with one
+    /// target returns false, a key with two returns true.
+    /// </summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ProcessingARegisteredKeyRaisesTheEventOnTheElement()
+    public async Task ProcessingAKeyReportsWhetherMoreTargetsMatch()
+    {
+        var root = new StackPanel();
+        var first = new Border();
+        var second = new Border();
+        _ = root.Children.Add(first);
+        _ = root.Children.Add(second);
+        var keys = new List<string>();
+        AccessKeyPressedEventHandler handler = (sender, e) =>
+        {
+            keys.Add(e.Key);
+            e.Target = (UIElement)sender;
+        };
+
+        AccessKeyManager.AddAccessKeyPressedHandler(first, handler);
+        AccessKeyManager.AddAccessKeyPressedHandler(second, handler);
+        AccessKeyManager.Register(Key, first);
+        bool single;
+        bool shared;
+        try
+        {
+            single = AccessKeyManager.ProcessKey(root, Key, false);
+            AccessKeyManager.Register(Key, second);
+            shared = AccessKeyManager.ProcessKey(root, Key, false);
+        }
+        finally
+        {
+            AccessKeyManager.Unregister(Key, first);
+            AccessKeyManager.Unregister(Key, second);
+        }
+
+        await Assert.That(single).IsFalse();
+        await Assert.That(shared).IsTrue();
+        await Assert.That(keys.Count).IsEqualTo(QueriesForOneThenTwoTargets);
+        await Assert.That(keys[0]).IsEqualTo(Key);
+    }
+
+    /// <summary>An element that handles the query without naming a target is not invoked.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AnElementWithoutATargetIsNotInvoked()
     {
         var border = new Border();
         AccessKeyManager.Register(Key, border);
-        var keys = new List<string>();
-        AccessKeyPressedEventHandler handler = (_, e) =>
-        {
-            keys.Add(e.Key);
-            e.Handled = true;
-        };
-
+        AccessKeyPressedEventHandler handler = static (_, e) => e.Handled = true;
         AccessKeyManager.AddAccessKeyPressedHandler(border, handler);
         try
         {
-            await Assert.That(AccessKeyManager.ProcessKey(border, Key, false)).IsTrue();
+            await Assert.That(AccessKeyManager.ProcessKey(border, Key, false)).IsFalse();
+            await Assert.That(AccessKeyManager.IsKeyRegistered(border, Key)).IsFalse();
         }
         finally
         {
             AccessKeyManager.RemoveAccessKeyPressedHandler(border, handler);
+            AccessKeyManager.Unregister(Key, border);
         }
+    }
 
-        await Assert.That(keys.Count).IsEqualTo(1);
-        await Assert.That(keys[0]).IsEqualTo(Key);
+    /// <summary>Keys are compared without case and must be a single text element.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task KeysAreCaseInsensitiveSingleCharacters()
+    {
+        var border = new Border();
+        AccessKeyManager.AddAccessKeyPressedHandler(border, (_, e) =>
+        {
+            e.Scope = border;
+            e.Target = border;
+        });
+        AccessKeyManager.Register("a", border);
+        try
+        {
+            await Assert.That(AccessKeyManager.IsKeyRegistered(border, "A")).IsTrue();
+            await Assert.That(() => AccessKeyManager.Register("ab", border)).Throws<ArgumentException>();
+        }
+        finally
+        {
+            AccessKeyManager.Unregister("a", border);
+        }
     }
 
     /// <summary>Processing a key that no element registered does not handle it and raises nothing.</summary>

@@ -9,16 +9,12 @@ namespace System.Windows.Input;
 public class AccessKeyPressedEventArgs : RoutedEventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="AccessKeyPressedEventArgs"/> class.</summary>
-    public AccessKeyPressedEventArgs()
-    {
-    }
+    public AccessKeyPressedEventArgs() => RoutedEvent = AccessKeyManager.AccessKeyPressedEvent;
 
     /// <summary>Initializes a new instance of the <see cref="AccessKeyPressedEventArgs"/> class.</summary>
     /// <param name="key">The pressed access key.</param>
     public AccessKeyPressedEventArgs(string key)
-    {
-        Key = key;
-    }
+        : this() => Key = key;
 
     /// <summary>Gets the pressed access key.</summary>
     public string Key { get; }

@@ -10,12 +10,8 @@ namespace System.Windows.Controls.Primitives;
 /// <summary>Provides the editing, selection, undo and scrolling surface shared by text editing controls.</summary>
 public partial class TextBoxBase
 {
-    /// <summary>Identifies whether return inserts a new line.</summary>
-    public static readonly DependencyProperty AcceptsReturnProperty = DependencyProperty.Register(
-        nameof(AcceptsReturn),
-        typeof(bool),
-        typeof(TextBoxBase),
-        new FrameworkPropertyMetadata(false));
+    /// <summary>Identifies whether return inserts a new line. As in WPF this is <see cref="KeyboardNavigation.AcceptsReturnProperty"/> with this class as an owner.</summary>
+    public static readonly DependencyProperty AcceptsReturnProperty = KeyboardNavigation.AcceptsReturnProperty.AddOwner(typeof(TextBoxBase));
 
     /// <summary>Identifies whether a drag selects whole words.</summary>
     public static readonly DependencyProperty AutoWordSelectionProperty = DependencyProperty.Register(

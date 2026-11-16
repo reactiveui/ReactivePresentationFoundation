@@ -5,8 +5,13 @@ namespace System.Windows.Input
     {
         /// <summary>Initializes access-key event data.</summary>
         /// <param name="key">The access key that was pressed.</param>
-        /// <param name="isMultiple">Whether the key participates in a multi-key access sequence.</param>
-        internal AccessKeyEventArgs(string key, bool isMultiple) { Key = key; IsMultiple = isMultiple; }
+        /// <param name="isMultiple">Whether other elements are targeted by the same key.</param>
+        /// <param name="userInitiated">Whether the key comes from user input.</param>
+        internal AccessKeyEventArgs(string key, bool isMultiple, bool userInitiated) { Key = key; IsMultiple = isMultiple; UserInitiated = userInitiated; }
+        /// <summary>Gets whether the key comes from user input, until the target has handled it.</summary>
+        internal bool UserInitiated { get; private set; }
+        /// <summary>Clears the user-input flag once the target has handled the key.</summary>
+        internal void ClearUserInitiated() => UserInitiated = false;
         /// <summary>Gets the access key that was pressed.</summary>
         public string Key { get; }
         /// <summary>Gets whether the key participates in a multi-key access sequence.</summary>

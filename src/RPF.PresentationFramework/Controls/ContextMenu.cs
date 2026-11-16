@@ -3,11 +3,12 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 
 namespace System.Windows.Controls;
 
 /// <summary>Presents a list of items as a transient menu that is attached to an element.</summary>
-public class ContextMenu : MenuBase
+public partial class ContextMenu : MenuBase
 {
     /// <summary>Identifies the horizontal displacement from the placement origin.</summary>
     public static readonly DependencyProperty HorizontalOffsetProperty = ContextMenuService.HorizontalOffsetProperty.AddOwner(typeof(ContextMenu));
@@ -68,6 +69,7 @@ public class ContextMenu : MenuBase
     static ContextMenu()
     {
         IsTabStopProperty.OverrideMetadata(typeof(ContextMenu), new FrameworkPropertyMetadata(false));
+        EventManager.RegisterClassHandler(typeof(ContextMenu), AccessKeyManager.AccessKeyPressedEvent, new AccessKeyPressedEventHandler(OnAccessKeyPressed));
         DefaultControlStyle.Register(typeof(ContextMenu), Brushes.Black, Brushes.White);
     }
 

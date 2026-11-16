@@ -49,6 +49,7 @@ public abstract partial class ButtonBase : ContentControl
         IsPressedProperty = IsPressedPropertyKey.DependencyProperty;
         InitializeCommandMetadata();
         FocusableProperty.OverrideMetadata(typeof(ButtonBase), new FrameworkPropertyMetadata(true));
+        EventManager.RegisterClassHandler(typeof(ButtonBase), AccessKeyManager.AccessKeyPressedEvent, new AccessKeyPressedEventHandler(OnAccessKeyPressed));
     }
 
     /// <summary>Initializes a new instance of the <see cref="ButtonBase"/> class.</summary>

@@ -137,6 +137,7 @@ public static partial class Keyboard
         if (!ReferenceEquals(previous, _focusedElement))
         {
             CommandManager.InvalidateRequerySuggested();
+            NotifyFocusChanged(ref failure);
         }
 
         failure?.Throw();

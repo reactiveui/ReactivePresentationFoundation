@@ -6,8 +6,13 @@ namespace System.Windows.Controls;
 /// <summary>Provides button behavior.</summary>
 public partial class Button : Primitives.ButtonBase
 {
-    /// <summary>Selects the theme style of the button by its type, as WPF does.</summary>
-    static Button() => DefaultStyleKeyProperty.OverrideMetadata(typeof(Button), new FrameworkPropertyMetadata(typeof(Button)));
+    /// <summary>Selects the theme style of the button by its type and follows its enabled state, as WPF does.</summary>
+    static Button()
+    {
+        IsDefaultedProperty = IsDefaultedPropertyKey.DependencyProperty;
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(Button), new FrameworkPropertyMetadata(typeof(Button)));
+        IsEnabledProperty.OverrideMetadata(typeof(Button), new FrameworkPropertyMetadata(OnIsEnabledChanged));
+    }
 
     /// <summary>Creates the automation peer for this button.</summary>
     /// <returns>The peer.</returns>

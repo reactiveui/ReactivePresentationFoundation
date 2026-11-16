@@ -36,7 +36,11 @@ public partial class TabItem : HeaderedContentControl
     private DataTemplateSelector? _preparedHeaderTemplateSelector;
 
     /// <summary>Initializes static members of the <see cref="TabItem"/> class.</summary>
-    static TabItem() => TabStripPlacementProperty = TabStripPlacementPropertyKey.DependencyProperty;
+    static TabItem()
+    {
+        TabStripPlacementProperty = TabStripPlacementPropertyKey.DependencyProperty;
+        EventManager.RegisterClassHandler(typeof(TabItem), AccessKeyManager.AccessKeyPressedEvent, new AccessKeyPressedEventHandler(OnAccessKeyPressed));
+    }
 
     /// <summary>Initializes a new instance of the <see cref="TabItem"/> class.</summary>
     public TabItem()
