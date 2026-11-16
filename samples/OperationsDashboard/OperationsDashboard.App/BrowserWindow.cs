@@ -135,6 +135,9 @@ public sealed class BrowserPane
         var counter=0;
         function incrementCounter(){counter++;document.getElementById('counter').textContent=counter;return counter;}
         function readCounter(){return counter;}
+        function showSampleAlert(){alert('This message comes from the local page.');document.getElementById('dialog-result').textContent='alert acknowledged';return 'alert acknowledged';}
+        function showSampleConfirm(){var result=confirm('Accept this local confirmation?')?'accepted':'canceled';document.getElementById('dialog-result').textContent=result;return result;}
+        function showSamplePrompt(){var answer=prompt('Enter a local response:','default');var result=answer===null?'canceled':'text:'+answer;document.getElementById('dialog-result').textContent=result;return result;}
         function openLocalPopup(){
             var child=window.open('about:blank','_blank');
             if(!child)return false;
@@ -147,7 +150,7 @@ public sealed class BrowserPane
         }
         window.addEventListener('load',function(){document.getElementById('event').textContent='Window load event received';});
         </script>
-        </head><body><h2>Independent local document</h2><p id="event">Waiting for window load</p><p>DOM counter: <span id="counter">0</span></p><button onclick="incrementCounter()">Increment in page</button><button onclick="window.open('about:blank','_blank')">Open blank popup</button><a href="https://example.com" target="_blank">Open link popup</a><button onclick="window.close()">Close child view</button><p><input placeholder="Type here to test browser input"></p><p>Use the C# counter button, then switch tabs and return. Each document keeps its own counter.</p></body></html>
+        </head><body><h2>Independent local document</h2><p id="event">Waiting for window load</p><p>DOM counter: <span id="counter">0</span></p><button onclick="incrementCounter()">Increment in page</button><button onclick="window.open('about:blank','_blank')">Open blank popup</button><a href="https://example.com" target="_blank">Open link popup</a><button onclick="window.close()">Close child view</button><p><input placeholder="Type here to test browser input"></p><p>Script dialogs: <button onclick="showSampleAlert()">Alert</button><button onclick="showSampleConfirm()">Confirm</button><button onclick="showSamplePrompt()">Prompt</button></p><p id="dialog-result">No dialog response yet</p><p>Use the C# counter button, then switch tabs and return. Each document keeps its own counter.</p></body></html>
         """;
     private static readonly string FixtureUri = new Uri("data:text/html;charset=utf-8;base64," + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(Fixture))).AbsoluteUri;
     private bool _started;
@@ -176,7 +179,7 @@ public sealed class BrowserPane
         View = new Grid { Margin = new Thickness(4), Background = Brushes.White };
         View.RowDefinitions.Add(new RowDefinition());
         View.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var toolbar = new Grid { Background = Brushes.WhiteSmoke, VerticalAlignment = VerticalAlignment.Top };
+        var toolbar = new Grid { Name = name + "Toolbar", Background = Brushes.WhiteSmoke, VerticalAlignment = VerticalAlignment.Top };
         toolbar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         toolbar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var addressRow = new Grid();
@@ -199,26 +202,35 @@ public sealed class BrowserPane
         actions.Children.Add(CreateButton("Popups → tab", () => EnablePopups(true)));
         actions.Children.Add(CreateButton("C# popup", OpenLocalPopup));
         actions.Children.Add(CreateButton("Close child", () => Browser.InvokeScript("eval", "window.close()")));
+        var dialogAnswer = new TextBox { Name = name + "DialogAnswer", Text = "Hello from RPF", MaxLength = 1024, MinWidth = 130, Margin = new Thickness(3), Foreground = Brushes.Black, Background = Brushes.White };
+        actions.Children.Add(new Label { Content = "Sample reply (shared with pages):", Target = dialogAnswer, Foreground = Brushes.Black, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3) });
+        actions.Children.Add(dialogAnswer);
+        actions.Children.Add(CreateButton("Accept dialogs", () => ConfigureDialogs(true, dialogAnswer.Text)));
+        actions.Children.Add(CreateButton("Cancel dialogs", () => ConfigureDialogs(false, dialogAnswer.Text)));
+        actions.Children.Add(CreateButton("Default dialogs", ResetDialogs));
 #endif
         actions.Children.Add(CreateButton("Water / waves", () => Navigate("https://thorium.rocks/media/webgl-water/")));
         actions.Children.Add(CreateButton("Singing particles", () => Navigate("https://thorium.rocks/media/singing_particles/singing-particles.html")));
         actions.Children.Add(CreateButton("Laser / sound", () => Navigate("https://thorium.rocks/media/lasr/lasr.html")));
-        Grid.SetRow(actions, 1);
-        toolbar.Children.Add(actions);
 #if RPF_PORTABLE
-        View.Children.Add(Browser);
-        Panel.SetZIndex(toolbar, 1);
-        View.Children.Add(toolbar);
-#else
-        // Native WPF browsers use an HWND; reserve toolbar space above its airspace.
+        var overlay = new CheckBox { Name = name + "Overlay", Content = "Overlay toolbar", Foreground = Brushes.Black, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3) };
+        actions.Children.Add(overlay);
+#endif
+        var actionScroll = new ScrollViewer { Name = name + "Actions", Content = actions, MaxHeight = 90, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        Grid.SetRow(actionScroll, 1);
+        toolbar.Children.Add(actionScroll);
         var browserArea = new Grid();
         browserArea.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         browserArea.RowDefinitions.Add(new RowDefinition());
-        browserArea.Children.Add(toolbar);
         Grid.SetRow(Browser, 1);
         browserArea.Children.Add(Browser);
-        View.Children.Add(browserArea);
+        browserArea.Children.Add(toolbar);
+#if RPF_PORTABLE
+        Panel.SetZIndex(toolbar, 1);
+        overlay.Checked += (_, _) => { Grid.SetRow(Browser, 0); Grid.SetRowSpan(Browser, 2); };
+        overlay.Unchecked += (_, _) => { Grid.SetRowSpan(Browser, 1); Grid.SetRow(Browser, 1); };
 #endif
+        View.Children.Add(browserArea);
         Grid.SetRow(Status, 1);
         View.Children.Add(Status);
         Browser.Navigating += (_, e) => Status.Text = title + " · Loading " + FormatLocation(e.Uri);
@@ -262,6 +274,19 @@ public sealed class BrowserPane
         PopupPolicyEnabled = true;
         PopupsInTab = useTab;
         Status.Text = useTab ? "Popups will open in retained tabs" : "Popups will open in independent windows";
+    }
+
+    private void ConfigureDialogs(bool accept, string answer)
+    {
+        RPF.Presentation.WebBrowserDialogExtensions.SetBrowserDialogHandler(Browser, request =>
+            new RPF.Presentation.BrowserDialogResponse(accept, accept && request.Kind == RPF.Presentation.BrowserDialogKind.Prompt ? answer : null));
+        Status.Text = accept ? "Pages in this pane can read the selected sample reply." : "This pane will cancel script confirmations and prompts.";
+    }
+
+    private void ResetDialogs()
+    {
+        RPF.Presentation.WebBrowserDialogExtensions.SetBrowserDialogHandler(Browser, null);
+        Status.Text = "Default dialog policy: acknowledge alerts; cancel confirmations and prompts.";
     }
 
     private void OpenLocalPopup()

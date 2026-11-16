@@ -576,7 +576,7 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene")) return false;
+        if (phase is not ("catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "initialization-lifecycle") await RunInitializationLifecycleAsync(window, values);
@@ -588,6 +588,7 @@ internal static class DashboardApplicationProbe
         else if (phase == "browser-history") await RunBrowserHistoryAsync(window, values);
 #if RPF_PORTABLE
         else if (phase == "browser-popups") await RunBrowserPopupsAsync(window, values);
+        else if (phase == "browser-dialogs") await RunBrowserDialogsAsync(window, values);
 #endif
         else if (phase == "desktop-menus") await RunDesktopMenusAsync(window, values);
         else if (phase == "task-board") RunTaskBoard(window, values, path);
@@ -861,6 +862,52 @@ internal static class DashboardApplicationProbe
     }
 
 #if RPF_PORTABLE
+    private static async Task RunBrowserDialogsAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Browser laboratory"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var browser = window.LiveViews.OfType<BrowserWindow>().Single();
+        var left = browser.LeftPane;
+        var right = browser.RightPane;
+        await WaitForBrowserConditionAsync(() => left.Status.Text.Contains("Loaded", StringComparison.Ordinal) && right.Status.Text.Contains("Loaded", StringComparison.Ordinal));
+        var answer = Descendants(left.View).OfType<System.Windows.Controls.TextBox>().Single(item => item.Name == "LeftBrowserDialogAnswer");
+        answer.Text = "hello 世界";
+        ClickBrowserAction(left, "Accept dialogs");
+        var alert = Convert.ToString(left.Browser.InvokeScript("showSampleAlert"), CultureInfo.InvariantCulture) == "alert acknowledged";
+        var confirm = Convert.ToString(left.Browser.InvokeScript("showSampleConfirm"), CultureInfo.InvariantCulture) == "accepted";
+        var prompt = Convert.ToString(left.Browser.InvokeScript("showSamplePrompt"), CultureInfo.InvariantCulture) == "text:hello 世界";
+        var independent = Convert.ToString(right.Browser.InvokeScript("showSampleConfirm"), CultureInfo.InvariantCulture) == "canceled";
+        answer.Text = string.Empty;
+        ClickBrowserAction(left, "Accept dialogs");
+        var empty = Convert.ToString(left.Browser.InvokeScript("showSamplePrompt"), CultureInfo.InvariantCulture) == "text:";
+        ClickBrowserAction(left, "Default dialogs");
+        var reset = Convert.ToString(left.Browser.InvokeScript("showSamplePrompt"), CultureInfo.InvariantCulture) == "canceled";
+        ClickBrowserAction(left, "Cancel dialogs");
+        var canceled = Convert.ToString(left.Browser.InvokeScript("showSampleConfirm"), CultureInfo.InvariantCulture) == "canceled" &&
+            Convert.ToString(left.Browser.InvokeScript("showSamplePrompt"), CultureInfo.InvariantCulture) == "canceled";
+        browser.Width = 800;
+        browser.Height = 600;
+        await Task.Delay(250);
+        browser.UpdateLayout();
+        var toolbar = Descendants(left.View).OfType<System.Windows.Controls.Grid>().Single(item => item.Name == "LeftBrowserToolbar");
+        var actions = Descendants(left.View).OfType<System.Windows.Controls.ScrollViewer>().Single(item => item.Name == "LeftBrowserActions");
+        actions.ScrollToBottom();
+        var overlay = Descendants(left.View).OfType<System.Windows.Controls.CheckBox>().Single(item => item.Name == "LeftBrowserOverlay");
+        var reserved = System.Windows.Controls.Grid.GetRow(left.Browser) == 1 && System.Windows.Controls.Grid.GetRowSpan(left.Browser) == 1;
+        overlay.IsChecked = true;
+        var overlapping = System.Windows.Controls.Grid.GetRow(left.Browser) == 0 && System.Windows.Controls.Grid.GetRowSpan(left.Browser) == 2;
+        overlay.IsChecked = false;
+        var restored = System.Windows.Controls.Grid.GetRow(left.Browser) == 1 && System.Windows.Controls.Grid.GetRowSpan(left.Browser) == 1 && System.Windows.Controls.Grid.GetRow(right.Browser) == 1;
+        var compact = left.Browser.ActualHeight >= 50 && toolbar.ActualHeight > 0 && actions.ExtentHeight > actions.ViewportHeight && actions.VerticalOffset > 0 && reserved && overlapping && restored;
+        values.Add($"browser-dialogs-open={ReferenceEquals(browser.Owner, window)}");
+        values.Add($"browser-dialogs-contrast={HasReadableText(browser, "Independent views · local DOM counters · retained tabs · WebGL water and sound presets")}");
+        values.Add($"browser-dialogs-scenario={alert && confirm && prompt && independent && empty && canceled && reset}");
+        values.Add($"browser-dialogs-compact={compact}");
+        values.Add($"browser-dialogs-detail=alert:{alert} confirm:{confirm} prompt:{prompt} independent:{independent} empty:{empty} canceled:{canceled} reset:{reset} reserved:{reserved} overlay:{overlapping} restored:{restored} browser:{left.Browser.ActualHeight} toolbar:{toolbar.ActualHeight} extent:{actions.ExtentHeight} viewport:{actions.ViewportHeight} offset:{actions.VerticalOffset}");
+        browser.Close();
+        values.Add($"browser-dialogs-close={!window.LiveViews.Contains(browser)}");
+    }
+
     private static async Task RunBrowserPopupsAsync(MainWindow window, List<string> values)
     {
         Mark("browser popups: opening laboratory");

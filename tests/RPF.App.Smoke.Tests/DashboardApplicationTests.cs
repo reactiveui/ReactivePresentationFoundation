@@ -291,6 +291,22 @@ public sealed partial class DashboardApplicationTests
         await RunDashboard("browser-popups", cancellationToken, application);
     }
 
+    /// <summary>Checks per-pane alert, confirm and prompt responses through the portable browser.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task PublishedDashboardExercisesBrowserDialogs(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable("RPF_PORTABLE_BROWSER_DASHBOARD_APP");
+        if (application is null)
+        {
+            Skip.Test("Set RPF_PORTABLE_BROWSER_DASHBOARD_APP to a portable dashboard with a working browser engine.");
+            return;
+        }
+
+        await RunDashboard("browser-dialogs", cancellationToken, application);
+    }
+
     /// <summary>Checks that fleet rows remain reachable in a short window.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -520,6 +536,7 @@ public sealed partial class DashboardApplicationTests
         {
             "runtime-xaml" => [standard[0], "repeat", "event", "reload", standard[3]],
             "browser-invalid" => [.. standard, "presets"],
+            "browser-dialogs" => [.. standard, "compact"],
             "browser-laboratory" => [.. standard, "stream"],
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop", "sizing"],
