@@ -14,9 +14,12 @@ What was checked against WPF 11.0.0 and what changed.
   window cover the menu button, the combo box (the choice is not committed while an element of the popup has the focus, and is committed
   when the focus leaves both) and the foreground triggers of the filter menu button.
 - Routed events raised on an item in the open popup of a menu button reach the button.
+- The drop down of a menu button puts the button in menu mode: see [menu-mode.md](menu-mode.md).
+- The tab header items control and the contextual tab group items control no longer prepare their containers again when the generator is
+  done: the containers are attached and linked to their items before they are prepared, as in WPF.
 
-Not changed: the style of a tab header. See the report of the work: the header style of a ribbon tab is applied at the moment
-`HeaderStyle` or `Ribbon.TabHeaderStyle` changes, but a later resource refresh of the header evaluates the coerce callback of `Style`
-outside of the property transfer and drops it.
+The style of a tab header follows `RibbonTab.HeaderStyle` and `Ribbon.TabHeaderStyle` through the coerce callback of `Style`, as in WPF:
+`RibbonTabHeader.Style` returns the style that was transferred, the header applies it, and it survives layout and resource changes. The
+framework fix is described in [style-coercion.md](style-coercion.md).
 
 Verified on Linux. Not verified on Windows or macOS.

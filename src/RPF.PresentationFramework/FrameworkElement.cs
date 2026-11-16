@@ -229,7 +229,7 @@ public partial class FrameworkElement : UIElement
     public Style Style
 #nullable restore annotations
     {
-        get => HasExplicitStyleValue() ? GetValue(StyleProperty) as Style : CoerceSelectedStyle(ReadResourceLookupStyle());
+        get => GetValue(StyleProperty) as Style;
         set => SetValue(StyleProperty, value);
     }
 
@@ -1111,17 +1111,6 @@ public partial class FrameworkElement : UIElement
     /// <returns>Whether an explicit style source exists, including a null value.</returns>
     private bool HasExplicitStyleValue() => HasLocalValue(StyleProperty) || HasTemplateValue(StyleProperty);
 
-    /// <summary>
-    /// Gives the type of the element the last word on a style that was not set on the element: as in WPF, a coerce callback of
-    /// the style property receives the style found for the element and returns the one to use.
-    /// </summary>
-    /// <param name="style">The style found for the element, or null.</param>
-    /// <returns>The style to use.</returns>
-    private Style? CoerceSelectedStyle(Style? style) =>
-        StyleProperty.GetMetadata(GetType()).CoerceValueCallback is { } coerce && coerce(this, style!) is var coerced && !ReferenceEquals(coerced, DependencyProperty.UnsetValue)
-            ? coerced as Style
-            : style;
-
     /// <summary>Reads the explicit style without entering the resource-refresh override.</summary>
     /// <returns>The explicit effective style.</returns>
     private Style? ReadExplicitResourceStyle() => base.GetValueCore(StyleProperty) as Style;
@@ -1174,22 +1163,28 @@ public partial class FrameworkElement : UIElement
         {
             var canCache = true;
             var style = ReadResourceLookupStyle(out canCache);
-            if (HasExplicitStyleValue())
+            var styleIsLocal = HasExplicitStyleValue();
+            if (styleIsLocal)
             {
                 style = base.GetValueCore(StyleProperty) as Style;
                 canCache = true;
             }
             else
             {
-                style = CoerceSelectedStyle(style);
+                // The engine coerces the style found for the element; what it settles on is the style to apply.
+                PublishSelectedStyle(style, false);
+                style = base.GetValueCore(StyleProperty) as Style;
             }
 
-            var styleIsLocal = HasExplicitStyleValue();
             CollectStyleSetterValues(style);
             ObserveStyle(style, ref failure);
             _triggerEvaluator?.CollectValues(_styleTriggerValues);
             ResolveStyleBindings();
-            PublishSelectedStyle(style, styleIsLocal);
+            if (styleIsLocal)
+            {
+                PublishSelectedStyle(style, true);
+            }
+
             if (_styleApplication is { } application)
             {
                 application.ResourceVersion = version;

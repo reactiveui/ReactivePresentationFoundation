@@ -183,9 +183,9 @@ public partial class RibbonMenuButton
             return;
         }
 
-        // WPF also leaves the menu mode of the menu base here, which RPF does not have.
         PseudoIsKeyboardFocusWithin = false;
         base.OnIsKeyboardFocusWithinChanged(e);
+        LeaveMenuModeOfFocus();
     }
 
     /// <summary>Gives the focus to the selection of the open drop down when the button got the focus and the drop down has none.</summary>
@@ -264,7 +264,7 @@ public partial class RibbonMenuButton
         _resizeThumb.DragDelta += OnPopupResize;
     }
 
-    /// <summary>Tells the menu base for the first time that the keyboard focus is within the button, which was deferred.</summary>
+    /// <summary>Tells the menu base for the first time that the keyboard focus is within the button, which was deferred, and enters menu mode.</summary>
     private void BaseOnIsKeyboardFocusWithin()
     {
         if (PseudoIsKeyboardFocusWithin || !IsKeyboardFocusWithin)
@@ -274,6 +274,54 @@ public partial class RibbonMenuButton
 
         PseudoIsKeyboardFocusWithin = true;
         base.OnIsKeyboardFocusWithinChanged(new(IsKeyboardFocusWithinProperty, false, true));
+
+        EnterMenuModeOfFocus();
+    }
+
+    /// <summary>Remembers the element that had the keyboard focus before the focus came to the button, unless it is in the button.</summary>
+    /// <param name="oldFocus">The element that had the keyboard focus.</param>
+    private void RememberFocusBeforeButton(IInputElement oldFocus)
+    {
+        if (oldFocus is null || IsFocusWithinMenu(oldFocus))
+        {
+            return;
+        }
+
+        _focusBeforeButton = oldFocus;
+    }
+
+    /// <summary>
+    /// Enters menu mode when the keyboard focus came within the button, as the menu base of WPF does. The menu base of RPF enters it from its items, which the items of the
+    /// ribbon do not use.
+    /// </summary>
+    private void EnterMenuModeOfFocus()
+    {
+        if (IsMenuMode)
+        {
+            return;
+        }
+
+        EnterMenuMode(false, _focusBeforeButton);
+    }
+
+    /// <summary>
+    /// Leaves the menu mode when the keyboard focus left the button, unless its context menu is open. The menu base of WPF does it unless the menu lost the capture
+    /// to a context menu. Not calling the base of the menu base would leave the menu mode pushed, so it is popped, as WPF does.
+    /// </summary>
+    private void LeaveMenuModeOfFocus()
+    {
+        if (IsMenuMode && !InContextMenu)
+        {
+            IsMenuMode = false;
+        }
+
+        // Not calling the base when the focus came within can leave the menu mode pushed without IsMenuMode being true.
+        if (!HasPushedMenuMode)
+        {
+            return;
+        }
+
+        PopMenuMode();
     }
 
     /// <summary>Moves through the items of the open drop down, or the focus when the focus is in an item.</summary>

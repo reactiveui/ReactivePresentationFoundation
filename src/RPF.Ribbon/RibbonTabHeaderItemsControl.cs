@@ -29,9 +29,6 @@ public partial class RibbonTabHeaderItemsControl : ItemsControl
         DefaultControlStyle.RegisterStyle(ownerType, CreateDefaultStyle());
     }
 
-    /// <summary>Initializes a new instance of the <see cref="RibbonTabHeaderItemsControl"/> class.</summary>
-    public RibbonTabHeaderItemsControl() => ItemContainerGenerator.StatusChanged += OnGeneratorStatusChanged;
-
     /// <summary>Gets or sets the panel that hosts the headers.</summary>
     internal Panel InternalItemsHost { get; set; }
 
@@ -89,25 +86,6 @@ public partial class RibbonTabHeaderItemsControl : ItemsControl
     /// <summary>Creates the automation peer of the control.</summary>
     /// <returns>The automation peer.</returns>
     protected override AutomationPeer OnCreateAutomationPeer() => new RibbonTabHeaderItemsControlAutomationPeer(this);
-
-    /// <summary>
-    /// Prepares the headers again once they are generated. WPF prepares a header after its panel has it, so the header finds its tab then; RPF prepares
-    /// it before the generator knows its position.
-    /// </summary>
-    /// <param name="sender">The generator.</param>
-    /// <param name="e">The event data.</param>
-    private void OnGeneratorStatusChanged(object sender, EventArgs e)
-    {
-        if (ItemContainerGenerator.Status != GeneratorStatus.ContainersGenerated)
-        {
-            return;
-        }
-
-        for (var i = 0; i < Items.Count; i++)
-        {
-            (ItemContainerGenerator.ContainerFromIndex(i) as RibbonTabHeader)?.PrepareRibbonTabHeader();
-        }
-    }
 
     /// <summary>Scrolls the header at a position into view, and to an end of the headers when it is the first or the last displayed.</summary>
     /// <param name="arg">The position, boxed.</param>

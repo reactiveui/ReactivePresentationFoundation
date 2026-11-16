@@ -131,6 +131,7 @@ public partial class RibbonMenuButton
     private static void OnGotKeyboardFocusThunk(object sender, KeyboardFocusChangedEventArgs e)
     {
         var menuButton = (RibbonMenuButton)sender;
+        menuButton.RememberFocusBeforeButton(e.OldFocus);
         if (ReferenceEquals(e.OriginalSource, menuButton) || !menuButton.IsEnabled || TreeHelper.IsVisualAncestorOf(menuButton, e.OriginalSource as DependencyObject))
         {
             return;

@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/System.Windows.Controls.Ribbon/Microsoft/Windows/Controls/Ribbon/RibbonContextualTabGroupItemsControl.cs.
 using System.Windows.Automation.Peers;
-using System.Windows.Controls.Primitives;
 using System.Windows.Controls.Ribbon.Primitives;
 using Microsoft.Windows.Controls;
 
@@ -37,9 +36,6 @@ public partial class RibbonContextualTabGroupItemsControl : ItemsControl
         ItemsPanelProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(itemsPanel));
         DefaultControlStyle.RegisterStyle(ownerType, CreateDefaultStyle());
     }
-
-    /// <summary>Initializes a new instance of the <see cref="RibbonContextualTabGroupItemsControl"/> class.</summary>
-    public RibbonContextualTabGroupItemsControl() => ItemContainerGenerator.StatusChanged += OnGeneratorStatusChanged;
 
     /// <summary>Gets the ribbon the control belongs to.</summary>
     public Ribbon Ribbon => RibbonControlService.GetRibbon(this);
@@ -195,25 +191,6 @@ public partial class RibbonContextualTabGroupItemsControl : ItemsControl
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// Gives the groups to their tabs again once the groups are generated. WPF prepares a group after its panel has it, so the group finds its ribbon then;
-    /// RPF prepares it before the group is in the tree.
-    /// </summary>
-    /// <param name="sender">The generator.</param>
-    /// <param name="e">The event data.</param>
-    private void OnGeneratorStatusChanged(object sender, EventArgs e)
-    {
-        if (ItemContainerGenerator.Status != GeneratorStatus.ContainersGenerated)
-        {
-            return;
-        }
-
-        for (var i = 0; i < Items.Count; i++)
-        {
-            (ItemContainerGenerator.ContainerFromIndex(i) as RibbonContextualTabGroup)?.RefreshTabs();
-        }
     }
 
     /// <summary>Takes the item template and the item container style from the ribbon.</summary>

@@ -175,9 +175,6 @@ public partial class RibbonContextualTabGroup : Control
         SetValue(HeaderStringFormatProperty, itemStringFormat);
     }
 
-    /// <summary>Gives the group to its tabs again, which the items control calls once the groups are generated and have their ribbon.</summary>
-    internal void RefreshTabs() => UpdateTabs(false);
-
     /// <summary>Takes the group off its tabs, which the items control calls when it clears the group.</summary>
     internal void ClearTabGroupHeader() => UpdateTabs(true);
 

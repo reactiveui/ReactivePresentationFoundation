@@ -21,3 +21,19 @@ Menu mode ends when the menu dismisses (Escape on the menu or its top-level item
 header, input outside the open popup, the focus moving to an element outside of the menu, Alt or F10 in the menu). Leaving closes the
 open submenus, clears the selection, pops the menu mode of the input manager, and gives the keyboard focus back to the element that had it
 before, if the focus is still in the menu. Escape in a submenu first closes it and keeps menu mode, as in WPF.
+
+## Ribbon menu buttons
+
+`RibbonMenuButton` is a `Menu`, and the items of the ribbon do not use the menu mode logic of `MenuItem`, as in WPF. The only use of the menu
+mode in the ribbon of WPF is in `RibbonMenuButton.OnIsKeyboardFocusWithinChanged`: when the focus leaves the button, it pops the menu
+mode that the menu base pushed (`HasPushedMenuMode`, `PopMenuMode`; WPF reads them by reflection, the ribbon of RPF through
+`InternalsVisibleTo`). That is ported.
+
+RPF adds one thing, because its menu base enters menu mode from the focus of its items and not from `IsKeyboardFocusWithin`, which is
+what the menu base of WPF does: when the button tells its menu base that the focus is within it (the drop down opens or an element of
+the drop down gets the focus), it enters menu mode and remembers the element that had the focus before the button; when the focus
+leaves, it leaves menu mode (not while its context menu is open, where WPF checks the mouse capture) and pops. Leaving menu mode with
+`KeyboardLeaveMenuMode` gives the focus back to the element that had it before the button. Escape and Alt close the drop down as in
+WPF (`RibbonHelper.HandleDropDownKeyDown`); the menu mode ends when the focus leaves the button.
+
+The menu mode of RPF does not take the mouse capture as the menu mode of WPF does.

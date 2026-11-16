@@ -135,16 +135,33 @@ public partial class DependencyObject
                 return;
             }
 
-            NotifyAcceptedFrameworkMetadata(change, publication.Phase);
-            if (CanPublishValue(change.Property, publication))
-            {
-                OnPropertyChanged(change);
-            }
+            DeliverCommittedChange(change, publication);
         }
         catch
         {
             publication.Phase?.InheritedPropagation?.RecordNativeFailure();
             throw;
+        }
+    }
+
+    /// <summary>Delivers an accepted change to the metadata callback and the virtual notification while the attempt is marked as delivering.</summary>
+    /// <param name="change">The accepted effective identities.</param>
+    /// <param name="publication">The exact accepting authority.</param>
+    private void DeliverCommittedChange(DependencyPropertyChangedEventArgs change, in ValuePublication publication)
+    {
+        var phase = publication.Phase;
+        var previousDelivery = phase?.EnterDelivery() ?? false;
+        try
+        {
+            NotifyAcceptedFrameworkMetadata(change, phase);
+            if (CanPublishValue(change.Property, publication))
+            {
+                OnPropertyChanged(change);
+            }
+        }
+        finally
+        {
+            phase?.ExitDelivery(previousDelivery);
         }
     }
 
@@ -165,6 +182,7 @@ public partial class DependencyObject
         {
             if (ReferenceEquals(older.Owner, this) && ReferenceEquals(older.Property, property) &&
                 !(preservesHigherExpression && older.ProtectsHigherExpression(priority)) &&
+                !older.SurvivesUnchangedAcceptance(phase) &&
                 !PreservesAdmittedCandidate(older, phase, priority))
             {
                 older.Invalidated = true;
@@ -326,6 +344,7 @@ public partial class DependencyObject
         var actualPrevious = store.GetValue(change.Property.Storage);
         CaptureInheritedPublicationPrevious(change, publication.Phase);
         var acceptedValue = SelectAcceptedStorageValue(change.Property, change.NewValue, publication.Phase);
+        MarkUnchangedAcceptance(change.Property, publication.Phase, actualPrevious, acceptedValue);
         AcceptEffectiveEntry(change.Property, acceptedValue, publication.Phase);
         var acceptedPublication = publication;
         var changed = false;
@@ -378,6 +397,41 @@ public partial class DependencyObject
         }
 
         return changed;
+    }
+
+    /// <summary>Records on an attempt whether it only accepts the value that an enclosing attempt already committed and is delivering.</summary>
+    /// <param name="property">The property.</param>
+    /// <param name="phase">The accepting attempt, or null.</param>
+    /// <param name="stored">The effective value that is stored now.</param>
+    /// <param name="accepted">The value the attempt accepts.</param>
+    private void MarkUnchangedAcceptance(DependencyProperty property, ValuePublicationPhase? phase, object? stored, object? accepted)
+    {
+        if (phase is null)
+        {
+            return;
+        }
+
+        phase.AcceptsUnchangedValue = phase.IsRecoercion && IsCommittedValueUnchanged(property, phase, stored, accepted);
+    }
+
+    /// <summary>
+    /// Determines whether an attempt only accepts the value that an enclosing attempt already committed, so that the enclosing attempt
+    /// stays current while it delivers its change.
+    /// </summary>
+    /// <param name="property">The property.</param>
+    /// <param name="phase">The accepting attempt.</param>
+    /// <param name="stored">The effective value that is stored now.</param>
+    /// <param name="accepted">The value this attempt accepts.</param>
+    /// <returns>Whether an enclosing attempt is delivering its change and the accepted value equals the stored one.</returns>
+    private bool IsCommittedValueUnchanged(DependencyProperty property, ValuePublicationPhase phase, object? stored, object? accepted)
+    {
+        var delivering = false;
+        for (var older = phase.Previous; older is not null && !delivering; older = older.Previous)
+        {
+            delivering = older.IsDeliveringNotification && ReferenceEquals(older.Owner, this) && ReferenceEquals(older.Property, property);
+        }
+
+        return delivering && (ReferenceEquals(stored, accepted) || (stored is not DeferredPropertyValue && property.Storage.Comparer.Equals(stored, accepted)));
     }
 
     /// <summary>Projects demanded prior history without evaluating a superseded pending publication.</summary>
@@ -754,6 +808,15 @@ public partial class DependencyObject
         /// <summary>Gets or sets whether a later accepted mutation permanently obsoleted this attempt.</summary>
         internal bool Invalidated { get; set; }
 
+        /// <summary>Gets or sets whether this attempt already committed its value and is delivering the change to callbacks and observers.</summary>
+        internal bool IsDeliveringNotification { get; set; }
+
+        /// <summary>Gets or sets whether this attempt only recomputes the effective value from the values that are stored, without writing one.</summary>
+        internal bool IsRecoercion { get; set; }
+
+        /// <summary>Gets or sets whether this attempt accepts the value that an enclosing attempt that delivers its change has already committed.</summary>
+        internal bool AcceptsUnchangedValue { get; set; }
+
         /// <summary>Gets or sets the separately admitted generic mutation.</summary>
         internal EffectiveValueCandidate? Candidate { get; set; }
 
@@ -858,6 +921,24 @@ public partial class DependencyObject
             InheritedStructuralParent = null;
             InheritedNextValue = null;
         }
+
+        /// <summary>Checks whether this attempt stays current when another attempt only accepts the value it committed.</summary>
+        /// <param name="accepting">The attempt that accepts a value, or null.</param>
+        /// <returns>Whether this attempt is delivering its change and the accepting attempt leaves the value unchanged.</returns>
+        internal bool SurvivesUnchangedAcceptance(ValuePublicationPhase? accepting) => IsDeliveringNotification && accepting?.AcceptsUnchangedValue == true;
+
+        /// <summary>Marks the attempt as delivering its committed change.</summary>
+        /// <returns>Whether the attempt was delivering before.</returns>
+        internal bool EnterDelivery()
+        {
+            var previous = IsDeliveringNotification;
+            IsDeliveringNotification = true;
+            return previous;
+        }
+
+        /// <summary>Restores the delivery mark of the attempt.</summary>
+        /// <param name="previous">Whether the attempt was delivering before.</param>
+        internal void ExitDelivery(bool previous) => IsDeliveringNotification = previous;
 
         /// <summary>Copies only callback-free source certificate scalars into the transient producer.</summary>
         /// <param name="priority">The actually accepted raw layer.</param>

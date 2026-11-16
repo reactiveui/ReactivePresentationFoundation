@@ -165,6 +165,9 @@ public partial class RibbonMenuButton : Menu
     /// <summary>The number of galleries among the containers.</summary>
     private int _galleryCount;
 
+    /// <summary>The element that had the keyboard focus before the focus came to the button, which menu mode gives the focus back to.</summary>
+    private IInputElement _focusBeforeButton;
+
     /// <summary>The flags of the button.</summary>
     private BitVector32 _bits = new(0);
 

@@ -275,6 +275,7 @@ public partial class DependencyObject
             PreparedExpression = prepared.HasValue ? expression : null,
         };
         phase.Candidate = candidate;
+        phase.IsRecoercion = recoerce;
         phase.IsPreparingCandidate = false;
         try
         {

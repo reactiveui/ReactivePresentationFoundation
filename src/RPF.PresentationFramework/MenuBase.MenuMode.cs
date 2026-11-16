@@ -53,7 +53,7 @@ public abstract partial class MenuBase
     }
 
     /// <summary>Gets whether the input manager was told that this menu is in menu mode.</summary>
-    private bool HasPushedMenuMode => _pushedMenuMode is not null;
+    internal bool HasPushedMenuMode => _pushedMenuMode is not null;
 
     /// <summary>Enters menu mode, remembering where the keyboard focus was.</summary>
     /// <param name="openOnMouseEnter">Whether the top-level items open when the mouse enters them.</param>
@@ -82,6 +82,19 @@ public abstract partial class MenuBase
 
         _navigation.Dismiss();
         RestorePreviousFocus();
+    }
+
+    /// <summary>Tells the input manager that menu mode ends.</summary>
+    internal void PopMenuMode()
+    {
+        var source = _pushedMenuMode;
+        _pushedMenuMode = null;
+        if (source is null)
+        {
+            return;
+        }
+
+        InputManager.Current.PopMenuMode(source);
     }
 
     /// <summary>Determines whether an element is the menu, one of its items or something shown by one of them.</summary>
@@ -162,19 +175,6 @@ public abstract partial class MenuBase
 
         _pushedMenuMode = source;
         InputManager.Current.PushMenuMode(source);
-    }
-
-    /// <summary>Tells the input manager that menu mode ends.</summary>
-    private void PopMenuMode()
-    {
-        var source = _pushedMenuMode;
-        _pushedMenuMode = null;
-        if (source is null)
-        {
-            return;
-        }
-
-        InputManager.Current.PopMenuMode(source);
     }
 
     /// <summary>Gives the keyboard focus back to the element that had it before the menu, if the focus is still in the menu.</summary>
