@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Input;
 using RPF.Presentation;
 
 namespace System.Windows.Controls;
@@ -94,14 +95,7 @@ public class GridSplitter : Primitives.Thumb
         }
 
         var columns = ResolveColumns();
-        var direction = e.Key switch
-        {
-            Input.Key.Left when columns => -1,
-            Input.Key.Right when columns => 1,
-            Input.Key.Up when !columns => -1,
-            Input.Key.Down when !columns => 1,
-            _ => 0,
-        };
+        var direction = GetKeyDirection(e.Key, columns);
         if (direction == 0 || IsDragging)
         {
             return;
@@ -113,7 +107,9 @@ public class GridSplitter : Primitives.Thumb
             return;
         }
 
-        resize.Apply(direction * KeyboardIncrement);
+        // Keyboard keys are unaffected by FlowDirection, so the change flips with it, as GridSplitter.KeyboardMoveSplitter does.
+        var flow = columns && FlowDirection == FlowDirection.RightToLeft ? -1 : 1;
+        resize.Apply(direction * flow * KeyboardIncrement);
         e.Handled = true;
     }
 
@@ -149,6 +145,43 @@ public class GridSplitter : Primitives.Thumb
         preview.Arrange(rectangle);
         drawingContext.DrawVisual(preview);
     }
+
+    /// <summary>Converts the pointer movement, which is measured in the coordinates of the root, into the coordinates of the grid, which a mirrored or scaled grid changes.</summary>
+    /// <param name="grid">The grid that is resized.</param>
+    /// <param name="e">The incremental pointer movement.</param>
+    /// <param name="columns">Whether columns are resized.</param>
+    /// <returns>The movement along the resized axis in the coordinates of the grid.</returns>
+    private static double GetChangeAlongGrid(Grid grid, Primitives.DragDeltaEventArgs e, bool columns)
+    {
+        Visual root = grid;
+        while (VisualTreeHelper.GetParent(root) is Visual parent)
+        {
+            root = parent;
+        }
+
+        var change = columns ? e.HorizontalChange : e.VerticalChange;
+        if (ReferenceEquals(root, grid) || !double.IsFinite(change) || root.TransformToDescendant(grid) is not { } transform)
+        {
+            return change;
+        }
+
+        var origin = transform.Transform(default);
+        var moved = transform.Transform(new(e.HorizontalChange, e.VerticalChange));
+        return columns ? moved.X - origin.X : moved.Y - origin.Y;
+    }
+
+    /// <summary>Maps an arrow key to the direction of a resize along the axis that is resized.</summary>
+    /// <param name="key">The key.</param>
+    /// <param name="columns">Whether columns are resized.</param>
+    /// <returns>Minus one, plus one, or zero when the key does not resize.</returns>
+    private static int GetKeyDirection(Key key, bool columns) => key switch
+    {
+        Input.Key.Left when columns => -1,
+        Input.Key.Right when columns => 1,
+        Input.Key.Up when !columns => -1,
+        Input.Key.Down when !columns => 1,
+        _ => 0,
+    };
 
     /// <summary>Validates finite positive resize increments.</summary>
     /// <param name="value">The requested increment.</param>
@@ -246,7 +279,7 @@ public class GridSplitter : Primitives.Thumb
             return;
         }
 
-        _distance += resize.Columns ? e.HorizontalChange : e.VerticalChange;
+        _distance += GetChangeAlongGrid(resize.Grid, e, resize.Columns);
         if (!double.IsFinite(_distance))
         {
             CancelDrag();

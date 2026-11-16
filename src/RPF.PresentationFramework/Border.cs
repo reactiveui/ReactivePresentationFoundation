@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Provides border behavior.</summary>
-public class Border : Decorator
+public partial class Border : Decorator
 {
     /// <summary>Identifies the Background dependency property.</summary>
     public static readonly DependencyProperty BackgroundProperty = Panel.BackgroundProperty.AddOwner(
@@ -35,7 +35,12 @@ public class Border : Decorator
         static value => value is Thickness thickness && IsValidThickness(thickness));
 
     /// <summary>Identifies the CornerRadius dependency property.</summary>
-    public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(nameof(CornerRadius), typeof(CornerRadius), typeof(Border));
+    public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(
+        nameof(CornerRadius),
+        typeof(CornerRadius),
+        typeof(Border),
+        new FrameworkPropertyMetadata(default(CornerRadius), FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
+        static value => value is CornerRadius radius && IsValidCornerRadius(radius));
 
     /// <summary>Gets or sets the background.</summary>
     public Brush? Background { get => (Brush?)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
@@ -77,6 +82,7 @@ public class Border : Decorator
             Padding.Top + borders.Top,
             Math.Max(0, finalSize.Width - Padding.Left - Padding.Right - borders.Left - borders.Right),
             Math.Max(0, finalSize.Height - Padding.Top - Padding.Bottom - borders.Top - borders.Bottom)));
+        _isGeometryCacheValid = false;
         return finalSize;
     }
 
@@ -85,27 +91,31 @@ public class Border : Decorator
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        _isGeometryCacheValid = false;
         InvalidateRenderOnly();
     }
 
-    /// <summary>Performs the on render operation.</summary>
-    /// <param name = "drawingContext">The drawingContext value.</param>
+    /// <summary>Draws the background and the border.</summary>
+    /// <param name="drawingContext">The context to draw into.</param>
     protected override void OnRender(DrawingContext drawingContext)
     {
-        if (double.IsNaN(CornerRadius.TopLeft) ||
-            !CornerRadius.TopLeft.CompareTo(CornerRadius.TopRight).Equals(0) ||
-            !CornerRadius.TopLeft.CompareTo(CornerRadius.BottomLeft).Equals(0) ||
-            !CornerRadius.TopLeft.CompareTo(CornerRadius.BottomRight).Equals(0))
+        var radii = CornerRadius;
+        var borders = GetLayoutBorderThickness();
+        var uniformCorners = AreUniformCorners(radii);
+        var uniformBorders = IsUniformThickness(borders);
+        if (uniformCorners && uniformBorders)
         {
-            throw new NotSupportedException("Only uniform corner radii are supported.");
+            DrawUniformBorder(drawingContext, radii.TopLeft);
+            return;
         }
 
-        drawingContext.DrawRoundedRectangle(
-            Background,
-            BorderBrush is null ? null : new(BorderBrush, GetLayoutRounder().RoundX(BorderThickness.Left)),
-            new(0, 0, ActualWidth, ActualHeight),
-            CornerRadius.TopLeft,
-            CornerRadius.TopLeft);
+        if (!uniformCorners || UsesGeometryForUniformCorners(radii, uniformBorders))
+        {
+            DrawGeometryBorder(drawingContext, borders);
+            return;
+        }
+
+        DrawSidedBorder(drawingContext, borders);
     }
 
     /// <summary>Validates finite nonnegative border and padding values.</summary>

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/ViewBox.cs.
 using System.Windows.Media;
 
 namespace System.Windows.Controls;
@@ -15,23 +16,19 @@ public class Viewbox : Decorator
         nameof(Stretch),
         typeof(Stretch),
         typeof(Viewbox),
-        new(Stretch.Uniform));
+        new FrameworkPropertyMetadata(Stretch.Uniform, FrameworkPropertyMetadataOptions.AffectsMeasure),
+        static value => value is Stretch.Uniform or Stretch.None or Stretch.Fill or Stretch.UniformToFill);
 
     /// <summary>Identifies the StretchDirection dependency property.</summary>
     public static readonly DependencyProperty StretchDirectionProperty = DependencyProperty.Register(
         nameof(StretchDirection),
         typeof(StretchDirection),
         typeof(Viewbox),
-        new(StretchDirection.Both));
+        new FrameworkPropertyMetadata(StretchDirection.Both, FrameworkPropertyMetadataOptions.AffectsMeasure),
+        static value => value is StretchDirection.Both or StretchDirection.DownOnly or StretchDirection.UpOnly);
 
     /// <summary>The scale used when the child is not scaled.</summary>
     private const double NoScale = 1;
-
-    /// <summary>The horizontal scale applied to the child.</summary>
-    private double _scaleX = NoScale;
-
-    /// <summary>The vertical scale applied to the child.</summary>
-    private double _scaleY = NoScale;
 
     /// <summary>Gets or sets how the child is stretched to fill the viewbox.</summary>
     public Stretch Stretch
@@ -47,7 +44,34 @@ public class Viewbox : Decorator
         set => SetValue(StretchDirectionProperty, value);
     }
 
-    /// <summary>Measures the child without bounds and returns the size of the scaled child that fits the constraint.</summary>
+    /// <summary>Computes the factors that scale content of a size to fit the available size under a stretch and a stretch direction.</summary>
+    /// <param name="availableSize">The space available to the viewbox, which may be infinite.</param>
+    /// <param name="contentSize">The size of the content.</param>
+    /// <param name="stretch">How the content is stretched.</param>
+    /// <param name="stretchDirection">Whether the content may be scaled up, down, or both.</param>
+    /// <returns>The horizontal and vertical scale factors.</returns>
+    internal static Size ComputeScaleFactor(Size availableSize, Size contentSize, Stretch stretch, StretchDirection stretchDirection)
+    {
+        var isConstrainedWidth = !double.IsPositiveInfinity(availableSize.Width);
+        var isConstrainedHeight = !double.IsPositiveInfinity(availableSize.Height);
+        if (stretch == Stretch.None || (!isConstrainedWidth && !isConstrainedHeight))
+        {
+            return new(NoScale, NoScale);
+        }
+
+        var scale = new Size(
+            LayoutTransformMath.IsZero(contentSize.Width) ? 0 : availableSize.Width / contentSize.Width,
+            LayoutTransformMath.IsZero(contentSize.Height) ? 0 : availableSize.Height / contentSize.Height);
+        scale = ApplyStretch(scale, stretch, isConstrainedWidth, isConstrainedHeight);
+        return stretchDirection switch
+        {
+            StretchDirection.UpOnly => new(Math.Max(scale.Width, NoScale), Math.Max(scale.Height, NoScale)),
+            StretchDirection.DownOnly => new(Math.Min(scale.Width, NoScale), Math.Min(scale.Height, NoScale)),
+            _ => scale,
+        };
+    }
+
+    /// <summary>Measures the child without bounds and returns the size of the scaled child.</summary>
     /// <param name="constraint">The space available to the viewbox.</param>
     /// <returns>The size of the scaled child.</returns>
     protected override Size MeasureOverride(Size constraint)
@@ -59,13 +83,13 @@ public class Viewbox : Decorator
 
         Child.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
         var content = Child.DesiredSize;
-        ComputeScale(constraint, content);
-        return new(Math.Min(content.Width * _scaleX, constraint.Width), Math.Min(content.Height * _scaleY, constraint.Height));
+        var scale = ComputeScaleFactor(constraint, content, Stretch, StretchDirection);
+        return new(scale.Width * content.Width, scale.Height * content.Height);
     }
 
     /// <summary>Arranges the child at its desired size and scales it to the arranged space.</summary>
     /// <param name="arrangeSize">The space given to the viewbox.</param>
-    /// <returns>The space used by the viewbox.</returns>
+    /// <returns>The size of the scaled child.</returns>
     protected override Size ArrangeOverride(Size arrangeSize)
     {
         if (Child is null)
@@ -74,59 +98,32 @@ public class Viewbox : Decorator
         }
 
         var content = Child.DesiredSize;
-        ComputeScale(arrangeSize, content);
+        var scale = ComputeScaleFactor(arrangeSize, content, Stretch, StretchDirection);
         if (Child is FrameworkElement element)
         {
-            element.LayoutTransform = new ScaleTransform(_scaleX, _scaleY);
+            element.SetParentContentScale(scale.Width, scale.Height);
         }
 
         Child.Arrange(new(default, content));
-        return arrangeSize;
+        return new(scale.Width * content.Width, scale.Height * content.Height);
     }
 
-    /// <summary>Gets the scale that makes a length fit the available length.</summary>
-    /// <param name="available">The available length, which may be infinite.</param>
-    /// <param name="content">The length of the child.</param>
-    /// <returns>The scale, which is 1 when the available length is infinite or the child has no length.</returns>
-    private static double ScaleFor(double available, double content) =>
-        double.IsFinite(available) && content > 0 ? available / content : NoScale;
-
-    /// <summary>Computes the scale for the child from the space available and its size, applying the stretch and its direction.</summary>
-    /// <param name="available">The space available to the viewbox.</param>
-    /// <param name="content">The size of the child.</param>
-    private void ComputeScale(Size available, Size content)
+    /// <summary>Applies the stretch to the scales that fill the width and the height of the space.</summary>
+    /// <param name="scale">The scales that fill the width and the height.</param>
+    /// <param name="stretch">How the content is stretched.</param>
+    /// <param name="isConstrainedWidth">Whether the width is finite.</param>
+    /// <param name="isConstrainedHeight">Whether the height is finite.</param>
+    /// <returns>The scale factors.</returns>
+    private static Size ApplyStretch(Size scale, Stretch stretch, bool isConstrainedWidth, bool isConstrainedHeight)
     {
-        var scaleX = ScaleFor(available.Width, content.Width);
-        var scaleY = ScaleFor(available.Height, content.Height);
-        if (Stretch == Stretch.None)
+        if (!isConstrainedWidth || !isConstrainedHeight)
         {
-            scaleX = NoScale;
-            scaleY = NoScale;
-        }
-        else if (Stretch == Stretch.Uniform)
-        {
-            scaleX = Math.Min(scaleX, scaleY);
-            scaleY = scaleX;
-        }
-        else if (Stretch == Stretch.UniformToFill)
-        {
-            scaleX = Math.Max(scaleX, scaleY);
-            scaleY = scaleX;
+            var only = isConstrainedWidth ? scale.Width : scale.Height;
+            return new(only, only);
         }
 
-        if (StretchDirection == StretchDirection.UpOnly)
-        {
-            scaleX = Math.Max(scaleX, NoScale);
-            scaleY = Math.Max(scaleY, NoScale);
-        }
-        else if (StretchDirection == StretchDirection.DownOnly)
-        {
-            scaleX = Math.Min(scaleX, NoScale);
-            scaleY = Math.Min(scaleY, NoScale);
-        }
-
-        _scaleX = scaleX;
-        _scaleY = scaleY;
+        var uniform = stretch == Stretch.Uniform ? Math.Min(scale.Width, scale.Height) : Math.Max(scale.Width, scale.Height);
+        return stretch is Stretch.Uniform or Stretch.UniformToFill ? new(uniform, uniform) : scale;
     }
 }
 

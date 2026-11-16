@@ -20,6 +20,12 @@ public partial class FrameworkElement
     /// <param name="finalSize">The allocated content size.</param>
     protected override void ArrangeCore(Size finalSize)
     {
+        if (_layoutTransformData is { } layoutTransform)
+        {
+            ArrangeTransformedContent(finalSize, layoutTransform);
+            return;
+        }
+
         var slot = ArrangingSlot;
         var margin = Margin;
         var rounder = GetLayoutRounder();

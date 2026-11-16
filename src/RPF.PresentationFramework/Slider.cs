@@ -115,10 +115,15 @@ public partial class Slider : Primitives.RangeBase
         }
 
         var direction = IsDirectionReversed ? -1 : 1;
+
+        // A mirrored horizontal slider is inverted for the left and right keys, as Slider.IsInverted does.
+        var horizontal = IsDirectionReversed != (FlowDirection == FlowDirection.RightToLeft) ? -1 : 1;
         var value = e.Key switch
         {
-            Input.Key.Right or Input.Key.Up => Value + (SmallChange * direction),
-            Input.Key.Left or Input.Key.Down => Value - (SmallChange * direction),
+            Input.Key.Right => Value + (SmallChange * horizontal),
+            Input.Key.Up => Value + (SmallChange * direction),
+            Input.Key.Left => Value - (SmallChange * horizontal),
+            Input.Key.Down => Value - (SmallChange * direction),
             Input.Key.PageUp => Value + (LargeChange * direction),
             Input.Key.PageDown => Value - (LargeChange * direction),
             Input.Key.Home => Minimum,

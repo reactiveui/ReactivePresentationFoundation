@@ -218,7 +218,7 @@ public partial class TreeView : ItemsControl
             Key.End => visible[^1],
             Key.Down => visible[Math.Min(index + 1, visible.Count - 1)],
             Key.Up => visible[Math.Max(index - 1, 0)],
-            Key.Left or Key.Right when current is not null => NavigateBranch(current, e.Key),
+            Key.Left or Key.Right when current is not null => NavigateBranch(current, ToLogicalHorizontalKey(e.Key, current.FlowDirection)),
             _ => null,
         };
         if (target is null && e.Key is not Key.Left and not Key.Right)

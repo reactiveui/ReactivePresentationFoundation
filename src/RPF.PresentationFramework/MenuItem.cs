@@ -588,7 +588,7 @@ public partial class MenuItem : HeaderedItemsControl
         Key.Escape => RetreatKey(),
         Key.Enter or Key.Space => ActivateKey(e),
         Key.Home => SelectFirstKey(),
-        _ => ParentMenu?.Owner is Menu ? HandleTopLevelKey(e.Key) : HandleSubmenuKey(e.Key),
+        _ => ParentMenu?.Owner is Menu ? HandleTopLevelKey(ToLogicalHorizontalKey(e.Key, FlowDirection)) : HandleSubmenuKey(ToLogicalHorizontalKey(e.Key, FlowDirection)),
     };
 
     /// <summary>Handles the common branch retreat key.</summary>

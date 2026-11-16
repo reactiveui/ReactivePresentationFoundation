@@ -685,57 +685,6 @@ public partial class FrameworkElement : UIElement
         RefreshDataContextDependents();
     }
 
-    /// <summary>Performs the arrange operation.</summary>
-    /// <param name = "finalRect">The finalRect value.</param>
-    protected override void ArrangeLayoutCore(Rect finalRect)
-    {
-        var margin = Margin;
-        var rounder = GetLayoutRounder();
-        var slot = GetLayoutClippingSize(finalRect.Size, rounder.GetMarginExtent(margin));
-        if (rounder.IsEnabled || HasSizeConstraints() || IsLayoutSizeSmaller(slot, _unclippedDesiredSize))
-        {
-            base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(finalRect, slot, margin));
-        }
-        else
-        {
-            _constraintLayoutClip = null;
-            _needsLayoutClip = false;
-            _arrangeMaximumSize = new(double.PositiveInfinity, double.PositiveInfinity);
-            var contentSize = new Size(
-                HorizontalAlignment == HorizontalAlignment.Stretch ? slot.Width : _unclippedDesiredSize.Width,
-                VerticalAlignment == VerticalAlignment.Stretch ? slot.Height : _unclippedDesiredSize.Height);
-            var offset = GetLayoutAlignmentOffset(slot, contentSize);
-            base.ArrangeLayoutCore(new(finalRect.X + margin.Left + offset.X, finalRect.Y + margin.Top + offset.Y, contentSize.Width, contentSize.Height));
-        }
-
-        RecordRenderSizeClipping(slot);
-    }
-
-    /// <summary>Measures content and includes explicit dimensions and margins.</summary>
-    /// <param name="availableSize">The available layout space.</param>
-    /// <returns>The desired layout size.</returns>
-    protected override Size MeasureLayoutCore(Size availableSize)
-    {
-        _unclippedDesiredSizeFollowsDesiredSize = false;
-        if (UseLayoutRounding)
-        {
-            return MeasureRoundedLayout(availableSize);
-        }
-
-        if (HasSizeConstraints())
-        {
-            return MeasureConstrainedLayout(availableSize);
-        }
-
-        var margin = Margin;
-        var available = new Size(Math.Max(0, availableSize.Width - margin.Left - margin.Right), Math.Max(0, availableSize.Height - margin.Top - margin.Bottom));
-        var desired = base.MeasureLayoutCore(available);
-        _unclippedDesiredSize = desired;
-        return new(
-            Math.Max(0, Math.Min(availableSize.Width, desired.Width + margin.Left + margin.Right)),
-            Math.Max(0, Math.Min(availableSize.Height, desired.Height + margin.Top + margin.Bottom)));
-    }
-
     /// <inheritdoc/>
     protected override object? BeginPropertyChange(DependencyPropertyChangedEventArgs args)
     {

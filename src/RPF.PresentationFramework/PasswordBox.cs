@@ -575,8 +575,8 @@ public sealed partial class PasswordBox : Control
     /// <returns>The safe position, or null for another key.</returns>
     private int? NavigationTarget(Key key, bool shift) => key switch
     {
-        Input.Key.Left => HorizontalTarget(shift, false),
-        Input.Key.Right => HorizontalTarget(shift, true),
+        Input.Key.Left => HorizontalTarget(shift, FlowDirection == FlowDirection.RightToLeft),
+        Input.Key.Right => HorizontalTarget(shift, FlowDirection != FlowDirection.RightToLeft),
         Input.Key.Home => 0,
         Input.Key.End => _password.Length,
         _ => null,

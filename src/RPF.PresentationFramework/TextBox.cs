@@ -456,7 +456,7 @@ public partial class TextBox : Primitives.TextBoxBase
             return false;
         }
 
-        MoveHorizontal(extend, e.Key == System.Windows.Input.Key.Right);
+        MoveHorizontal(extend, (e.Key == System.Windows.Input.Key.Right) != (FlowDirection == FlowDirection.RightToLeft));
         e.Handled = true;
         return true;
     }

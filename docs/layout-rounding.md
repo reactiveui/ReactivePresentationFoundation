@@ -17,6 +17,8 @@ rounded to a multiple of `1 / scale`; at scale 1 `Math.Round` is used, which rou
 - `FrameworkElement` arrange (`ResolveConstrainedArrangeRect`, `ArrangeCore`): the margins, the minimum and maximum, the size handed to
   `ArrangeOverride`, the render size, the client size and the final offset.
 - `FrameworkElement` layout clip (`GetLayoutClip`): the maximum and the clip rectangles.
+- `LayoutTransform` branches (`FrameworkElement.LayoutTransform.cs`): the margins, the minimum and maximum, the available size, the transformed desired size,
+  the unrounded transformed desired size the arrange pass compares against, the render size, the bounding box and the offset (see layout-transform.md).
 - `Grid`: the sizes of the definitions (`Grid.Arrange.cs`, phase 5 of the arrange), using the shared `UIElement.RoundLayoutValue`.
 - `Border`: the border thickness in measure and arrange, and the pen thickness in `OnRender`.
 - `GridSplitter`: the accumulated drag distance, rounded to a device pixel on the axis being resized.
@@ -35,10 +37,7 @@ records its drawing.
 
 - The renderer (`RPF.Wpf.Skia`) does not read `VisualXSnappingGuidelines` or `VisualYSnappingGuidelines`, so snapping has no effect on the pixels
   that are drawn. WPF's `GuidelineSet` support in the renderer does not exist either (see the guideline set handling in `SkiaVisualRenderer`).
-- `LayoutTransform` takes no part in RPF layout (`FrameworkElement.MeasureLayoutCore` and `ArrangeLayoutCore` do not read it), so the layout
-  transform branches of WPF's `MeasureCore`, `ArrangeCore` and `GetLayoutClip` are not ported.
-- `Border` draws one rounded rectangle for the background and the border, not WPF's separate border and background geometry, so only the
-  layout and the pen thickness round.
+- `Border` rounds the thickness of the sides in measure, arrange and the geometry path; the uniform case draws one rounded rectangle (see border-rendering.md).
 - `VirtualizingStackPanel` is not WPF's anchoring implementation. The rounding of the anchor offsets and of the average container size has
   no counterpart and is not ported, and neither is the trace output.
 - `GridSplitter` rounds the accumulated distance of a drag, not each change, because the RPF resize keeps a baseline-relative distance.

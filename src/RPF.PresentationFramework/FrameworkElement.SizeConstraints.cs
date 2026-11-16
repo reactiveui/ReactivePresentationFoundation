@@ -102,15 +102,27 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
     public double MaxHeight { get => (double)GetValue(MaxHeightProperty)!; set => SetValue(MaxHeightProperty, value); }
 
     /// <summary>Gets the clip computed by the latest arrangement.</summary>
-    Rect? RPF.Presentation.IVisualLayoutClipProvider.LayoutClip => IsReadingSupplementalLayoutClip ? null : _constraintLayoutClip;
+    Rect? RPF.Presentation.IVisualLayoutClipProvider.LayoutClip =>
+        IsReadingSupplementalLayoutClip || _layoutTransformData is not null || _isMirrored ? null : _constraintLayoutClip;
 
     /// <inheritdoc />
 #nullable disable annotations
     protected override Geometry GetLayoutClip(Size layoutSlotSize)
 #nullable restore annotations
     {
+        if (_layoutTransformData is { } layoutTransform)
+        {
+            return CreateTransformedLayoutClip(layoutSlotSize, layoutTransform);
+        }
+
         var clipToBounds = ClipToBounds;
-        return _needsLayoutClip || clipToBounds ? CreateFrameworkLayoutClip(layoutSlotSize, clipToBounds) : null;
+        var clip = _needsLayoutClip || clipToBounds ? CreateFrameworkLayoutClip(layoutSlotSize, clipToBounds) : null;
+        if (clip is not null && GetMirrorMatrix() is { } mirror)
+        {
+            clip.Transform = FreezeMatrix(mirror);
+        }
+
+        return clip;
     }
 
     /// <summary>Computes the available content size inside the layout margins.</summary>

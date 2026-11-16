@@ -63,8 +63,14 @@ public partial class UIElement
         typeof(UIElement),
         new UIPropertyMetadata(false, static (owner, _) => ((UIElement)owner).OnSnapsToDevicePixelsChanged()));
 
+    /// <summary>The factor of the origin in the matrix that flips text about the center of its box.</summary>
+    private const double FlipFactor = 2;
+
     /// <summary>The handlers of the layout updated event.</summary>
     private EventHandler? _layoutUpdated;
+
+    /// <summary>Stores whether the visual transform currently holds the layout and render transform of this element.</summary>
+    private bool _publishedRenderTransform;
 
     /// <summary>Occurs when the layout of the visual tree changes.</summary>
     public event EventHandler LayoutUpdated
@@ -153,6 +159,9 @@ public partial class UIElement
     /// <summary>Gets whether any handler is attached to the layout updated event.</summary>
     internal bool HasLayoutUpdatedHandlers => _layoutUpdated is not null;
 
+    /// <summary>Gets whether glyphs are drawn under a mirror transform of this element and have to be flipped back about their own box.</summary>
+    internal virtual bool IsMirroredForText => false;
+
     /// <summary>Returns the element at a point that can receive input.</summary>
     /// <param name="point">The point in this element's coordinate space.</param>
     /// <returns>The enabled element at the point, otherwise the topmost input element, or null.</returns>
@@ -204,22 +213,72 @@ public partial class UIElement
     internal void RaiseLayoutUpdated() => _layoutUpdated?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Combines the render transform with its origin and publishes it as the visual transform.</summary>
-    private void UpdateRenderTransform()
+    internal void UpdateRenderTransform()
     {
+        var matrix = GetLayoutTransformMatrix();
         var transform = RenderTransform;
-        if (transform?.Value.IsIdentity ?? true)
+        if (!(transform?.Value.IsIdentity ?? true))
         {
-            VisualTransform = null!;
+            var origin = RenderTransformOrigin;
+            var x = origin.X * RenderSize.Width;
+            var y = origin.Y * RenderSize.Height;
+            matrix.Translate(-x, -y);
+            matrix *= transform.Value;
+            matrix.Translate(x, y);
+        }
+
+        matrix *= GetParentContentMatrix();
+
+        if (matrix.IsIdentity)
+        {
+            if (_publishedRenderTransform)
+            {
+                _publishedRenderTransform = false;
+                VisualTransform = null!;
+            }
+
             return;
         }
 
-        var origin = RenderTransformOrigin;
-        var x = origin.X * RenderSize.Width;
-        var y = origin.Y * RenderSize.Height;
-        var matrix = Matrix.Identity;
-        matrix.Translate(-x, -y);
-        matrix *= transform.Value;
-        matrix.Translate(x, y);
+        if (_publishedRenderTransform && VisualTransform is MatrixTransform current && current.Matrix == matrix)
+        {
+            return;
+        }
+
+        _publishedRenderTransform = true;
         VisualTransform = new MatrixTransform(matrix);
+    }
+
+    /// <summary>Gets the matrix that maps the arranged local space into the layout space of the parent before the render transform applies.</summary>
+    /// <returns>The identity for elements without layout transforms or mirroring.</returns>
+    internal virtual Matrix GetLayoutTransformMatrix() => Matrix.Identity;
+
+    /// <summary>Gets the matrix a layout parent applies to this element and to its offset after layout, as WPF does with the container visual of a Viewbox.</summary>
+    /// <returns>The identity unless the parent scales its content.</returns>
+    internal virtual Matrix GetParentContentMatrix() => Matrix.Identity;
+
+    /// <summary>Copies the commands of a recording, flipping formatted text back where the element is mirrored so that glyphs are not drawn reversed.</summary>
+    /// <param name="recorded">The recorded commands.</param>
+    /// <returns>The commands to retain.</returns>
+    private DrawCommand[] CopyRecordedCommands(IReadOnlyList<DrawCommand> recorded)
+    {
+        var mirrored = IsMirroredForText;
+        var commands = new List<DrawCommand>(recorded.Count);
+        foreach (var command in recorded)
+        {
+            if (mirrored && command is FormattedTextDrawCommand text)
+            {
+                var flip = new MatrixTransform(-1, 0, 0, 1, (FlipFactor * text.Origin.X) + text.Text.WidthIncludingTrailingWhitespace, 0);
+                flip.Freeze();
+                commands.Add(new RPF.Presentation.TransformDrawCommand(flip));
+                commands.Add(command);
+                commands.Add(new PopDrawCommand());
+                continue;
+            }
+
+            commands.Add(command);
+        }
+
+        return [.. commands];
     }
 }

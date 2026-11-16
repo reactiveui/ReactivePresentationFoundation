@@ -522,14 +522,9 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
                 using RPF.Presentation.DrawingRecorder recording = new();
                 OnRender(recording);
                 recording.Close();
-                var commands = new Media.DrawCommand[recording.Commands.Count];
-                for (var i = 0; i < commands.Length; i++)
-                {
-                    commands[i] = recording.Commands[i];
-                }
 
                 // Keep completed ink while an invalidation requests another recording.
-                _renderCommands = commands;
+                _renderCommands = CopyRecordedCommands(recording.Commands);
                 _recordedRenderVersion = version;
                 UpdatePixelSnappingGuidelines();
             }
@@ -906,6 +901,14 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
             IsResolvingLayoutBounds = false;
         }
 
+        var content = GetParentContentMatrix();
+        if (!content.IsIdentity)
+        {
+            var scaled = Bounds;
+            Bounds = new(scaled.X * content.M11, scaled.Y * content.M22, scaled.Width, scaled.Height);
+        }
+
+        UpdateRenderTransform();
         PublishLayoutVisualOffset();
     }
 

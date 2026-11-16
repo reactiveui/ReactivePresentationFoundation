@@ -510,8 +510,8 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <returns>The target offset, or null for other keys.</returns>
     private int? NavigationTarget(Key key, bool shift, bool control) => key switch
     {
-        Input.Key.Left => HorizontalTarget(shift, false),
-        Input.Key.Right => HorizontalTarget(shift, true),
+        Input.Key.Left => HorizontalTarget(shift, FlowDirection == FlowDirection.RightToLeft),
+        Input.Key.Right => HorizontalTarget(shift, FlowDirection != FlowDirection.RightToLeft),
         Input.Key.Home => control ? 0 : LineStart(CaretOffset),
         Input.Key.End => control ? Text.Length : LineEnd(CaretOffset),
         Input.Key.Up => VerticalTarget(-1),

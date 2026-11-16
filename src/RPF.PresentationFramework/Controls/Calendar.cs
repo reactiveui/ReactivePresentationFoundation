@@ -132,7 +132,7 @@ public partial class Calendar
         }
 
         const int daysInWeek = 7;
-        var days = e.Key switch
+        var days = ToLogicalHorizontalKey(e.Key, FlowDirection) switch
         {
             Key.Left => -1,
             Key.Right => 1,
