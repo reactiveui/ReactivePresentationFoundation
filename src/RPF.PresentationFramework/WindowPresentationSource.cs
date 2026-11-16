@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace System.Windows;
@@ -29,6 +30,10 @@ internal sealed class WindowPresentationSource : PresentationSource, IDisposable
 
     /// <inheritdoc/>
     internal override Point GetScreenOrigin() => RootVisual is Window window ? ReadScreenOrigin(window) : default;
+
+    /// <inheritdoc/>
+    internal override bool SetCursor(Cursor cursor) =>
+        RootVisual is Window { NativeHost: RPF.Presentation.ICursorWindowHost host } && host.SetCursor(cursor.GetCursorType(), cursor.GetData());
 
     /// <inheritdoc/>
     protected override CompositionTarget GetCompositionTargetCore() => _compositionTarget;

@@ -7,7 +7,7 @@ using RPF.Wayland.Protocol;
 namespace RPF.Wayland;
 
 /// <summary>Connects to a compositor, binds the globals windows need and routes seat input to windows.</summary>
-internal sealed class WaylandClient : IDisposable
+internal sealed partial class WaylandClient : IDisposable
 {
     /// <summary>The clipboard manager interface name.</summary>
     internal const string DataDeviceManagerInterface = "wl_data_device_manager";
@@ -532,6 +532,7 @@ internal sealed class WaylandClient : IDisposable
     private void OnPointerEntered(uint surface, double x, double y)
     {
         _pointerSurface = surface;
+        ApplyWindowCursor(PointerWindow());
         PointerWindow()?.OnPointerMoved(x, y);
     }
 

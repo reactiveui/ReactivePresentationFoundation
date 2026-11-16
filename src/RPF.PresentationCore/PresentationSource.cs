@@ -183,6 +183,11 @@ public abstract class PresentationSource : Threading.DispatcherObject
     /// <returns>The screen position, or the origin when the host does not report one.</returns>
     internal virtual Point GetScreenOrigin() => default;
 
+    /// <summary>Shows a cursor over the surface that presents this source.</summary>
+    /// <param name="cursor">The cursor to show.</param>
+    /// <returns>Whether the surface applied the cursor.</returns>
+    internal virtual bool SetCursor(System.Windows.Input.Cursor cursor) => false;
+
     /// <summary>Gets the composition target that renders this source.</summary>
     /// <returns>The composition target.</returns>
     protected abstract CompositionTarget GetCompositionTargetCore();

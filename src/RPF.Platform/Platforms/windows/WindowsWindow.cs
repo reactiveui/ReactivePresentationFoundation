@@ -8,7 +8,7 @@ using RPF.Platform.Windows.Interop;
 namespace RPF.Platform.Windows;
 
 /// <summary>A Win32 window that reports ordered input and shows frames drawn by the host.</summary>
-internal sealed unsafe class WindowsWindow : IDisposable
+internal sealed unsafe partial class WindowsWindow : IDisposable
 {
     /// <summary>The name of the window class every window uses.</summary>
     private const string ClassName = "RpfPresentationWindow";
@@ -648,6 +648,7 @@ internal sealed unsafe class WindowsWindow : IDisposable
         Win32.WmActivate => Activate(wordParameter),
         Win32.WmEraseBackground => 1,
         Win32.WmPaint => RepaintRequested(),
+        Win32.WmSetCursor => CursorRequested(window, message, wordParameter, longParameter),
         Win32.WmMouseActivate => _isPopup ? Win32.MouseNoActivate : Default(window, message, wordParameter, longParameter),
         Win32.WmMouseMove => PointerMoved(longParameter),
         Win32.WmMouseLeave => PointerLeft(),

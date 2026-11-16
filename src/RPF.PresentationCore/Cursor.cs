@@ -18,7 +18,7 @@ public sealed class Cursor : IDisposable
     private const int DirectoryCountOffset = 4;
 
     /// <summary>The directory type value that identifies a cursor.</summary>
-    private const ushort CursorType = 2;
+    private const ushort CursorDirectoryType = 2;
 
     /// <summary>The offset of the form type in an animated cursor RIFF container.</summary>
     private const int AnimatedFormOffset = 8;
@@ -31,6 +31,9 @@ public sealed class Cursor : IDisposable
 
     /// <summary>Stores whether the cursor scales with the display DPI.</summary>
     private readonly bool _scaleWithDpi;
+
+    /// <summary>Stores the predefined cursor kind, which is <see cref="CursorType.None"/> for a cursor loaded from data.</summary>
+    private readonly CursorType _type;
 
     /// <summary>Stores the cursor bytes, which are empty for a predefined system cursor.</summary>
     private byte[] _data;
@@ -69,8 +72,10 @@ public sealed class Cursor : IDisposable
     /// <param name="data">The cursor bytes.</param>
     /// <param name="name">The label that identifies the cursor source.</param>
     /// <param name="scaleWithDpi">Whether the cursor scales with the display DPI.</param>
-    private Cursor(byte[] data, string name, bool scaleWithDpi)
+    /// <param name="type">The predefined cursor kind, or None for a cursor loaded from data.</param>
+    private Cursor(byte[] data, string name, bool scaleWithDpi, CursorType type = CursorType.None)
     {
+        _type = type;
         _data = data;
         _name = name;
         _scaleWithDpi = scaleWithDpi;
@@ -83,14 +88,18 @@ public sealed class Cursor : IDisposable
     /// <returns>The system cursor name, the file path, or the stream label.</returns>
     public override string ToString() => _name;
 
-    /// <summary>Gets a predefined system cursor by name.</summary>
-    /// <param name="name">The system cursor name.</param>
+    /// <summary>Gets a predefined system cursor.</summary>
+    /// <param name="type">The cursor kind.</param>
     /// <returns>The system cursor.</returns>
-    internal static Cursor CreateSystem(string name) => new([], name, false);
+    internal static Cursor CreateSystem(CursorType type) => new([], type.ToString(), false, type);
 
     /// <summary>Gets the cursor bytes, which are empty for a predefined system cursor.</summary>
     /// <returns>The cursor bytes.</returns>
     internal byte[] GetData() => _data;
+
+    /// <summary>Gets the predefined cursor kind.</summary>
+    /// <returns>The kind, which is None for the none cursor and for cursors loaded from data.</returns>
+    internal CursorType GetCursorType() => _type;
 
     /// <summary>Gets whether the cursor scales with the display DPI.</summary>
     /// <returns>Whether the cursor scales with the display DPI.</returns>
@@ -136,7 +145,7 @@ public sealed class Cursor : IDisposable
         data.Length >= MinimumCursorLength
         && data[0] == 0
         && data[1] == 0
-        && BitConverter.ToUInt16(data, DirectoryTypeOffset) == CursorType
+        && BitConverter.ToUInt16(data, DirectoryTypeOffset) == CursorDirectoryType
         && BitConverter.ToUInt16(data, DirectoryCountOffset) >= 1;
 
     /// <summary>Reports whether the bytes start with an animated cursor RIFF container.</summary>

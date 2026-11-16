@@ -198,6 +198,7 @@ public partial class Window : ContentControl
     internal void PumpHost()
     {
         _host?.Pump();
+        SynchronizeNativeWindowState();
         if (_host?.IsOpen != false)
         {
             return;
@@ -657,6 +658,7 @@ public partial class Window : ContentControl
             host.Show();
             if (!_closed)
             {
+                ApplyInitialWindowState(host);
                 RegisterAutomationRoot();
                 notifyingSource = true;
                 NotifySourceInitialized();

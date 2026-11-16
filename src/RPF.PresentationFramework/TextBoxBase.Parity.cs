@@ -108,7 +108,11 @@ public partial class TextBoxBase
     private int _changeBlockDepth;
 
     /// <summary>Initializes static state.</summary>
-    static TextBoxBase() => IsSelectionActiveProperty = IsSelectionActivePropertyKey.DependencyProperty;
+    static TextBoxBase()
+    {
+        IsSelectionActiveProperty = IsSelectionActivePropertyKey.DependencyProperty;
+        TextCursorQuery.Register(typeof(TextBoxBase));
+    }
 
     /// <summary>Gets or sets whether return inserts a new line.</summary>
     public bool AcceptsReturn

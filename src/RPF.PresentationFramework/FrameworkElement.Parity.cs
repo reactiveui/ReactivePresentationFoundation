@@ -18,14 +18,14 @@ public partial class FrameworkElement
         nameof(Cursor),
         typeof(Cursor),
         typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(null));
+        new FrameworkPropertyMetadata(null, 0, CursorQuery.OnChanged));
 
     /// <summary>Identifies the property that forces the cursor on child elements.</summary>
     public static readonly DependencyProperty ForceCursorProperty = DependencyProperty.Register(
         nameof(ForceCursor),
         typeof(bool),
         typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(false));
+        new FrameworkPropertyMetadata(false, 0, CursorQuery.OnChanged));
 
     /// <summary>Identifies the event raised when a tool tip opens.</summary>
     public static readonly RoutedEvent ToolTipOpeningEvent = Controls.ToolTipService.ToolTipOpeningEvent.AddOwner(typeof(FrameworkElement));

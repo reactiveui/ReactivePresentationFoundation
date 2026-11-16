@@ -15,6 +15,9 @@ internal sealed class WlPointer : WaylandObject
     /// <summary>The horizontal scroll axis.</summary>
     internal const uint HorizontalAxis = 1;
 
+    /// <summary>The set_cursor request opcode.</summary>
+    private const int SetCursorRequest = 0;
+
     /// <summary>The release request opcode, available since version 3.</summary>
     private const int ReleaseRequest = 1;
 
@@ -61,6 +64,9 @@ internal sealed class WlPointer : WaylandObject
     {
     }
 
+    /// <summary>Gets the serial of the latest enter event, which a cursor request has to quote.</summary>
+    internal uint EnterSerial { get; private set; }
+
     /// <summary>Gets or sets the handler called when the pointer enters a surface, with the surface id, x and y.</summary>
     internal Action<uint, double, double>? Entered { get; set; }
 
@@ -81,6 +87,21 @@ internal sealed class WlPointer : WaylandObject
 
     /// <summary>Gets or sets the handler called when a group of pointer events is complete.</summary>
     internal Action? FrameEnded { get; set; }
+
+    /// <summary>Hides the cursor, or shows the contents of a surface as the cursor, while the pointer is over a surface of this client.</summary>
+    /// <param name="serial">The serial of the pointer enter event.</param>
+    /// <param name="surface">The cursor surface id, or zero to hide the cursor.</param>
+    /// <param name="hotspotX">The horizontal hotspot in surface coordinates.</param>
+    /// <param name="hotspotY">The vertical hotspot in surface coordinates.</param>
+    internal void SetCursor(uint serial, uint surface, int hotspotX, int hotspotY)
+    {
+        var writer = Request(SetCursorRequest);
+        writer.WriteUInt(serial);
+        writer.WriteUInt(surface);
+        writer.WriteInt(hotspotX);
+        writer.WriteInt(hotspotY);
+        writer.End();
+    }
 
     /// <summary>Retires this device and releases it on versions supporting the request.</summary>
     /// <param name="version">The bound seat version inherited by the device.</param>
@@ -144,6 +165,7 @@ internal sealed class WlPointer : WaylandObject
     private bool AnnounceEnter(ref WireReader body)
     {
         Connection.InputSerial = body.ReadUInt();
+        EnterSerial = Connection.InputSerial;
         var surface = body.ReadUInt();
         var x = body.ReadFixed();
         var y = body.ReadFixed();

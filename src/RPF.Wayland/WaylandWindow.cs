@@ -8,7 +8,7 @@ using RPF.Wayland.Protocol;
 namespace RPF.Wayland;
 
 /// <summary>A top-level window drawn from shared-memory frames, with ordered input.</summary>
-internal sealed unsafe class WaylandWindow : IDisposable
+internal sealed unsafe partial class WaylandWindow : IDisposable
 {
     /// <summary>The xdg_wm_base version that adds popup repositioning and reactive positioners.</summary>
     private const uint RepositionVersion = 3;
@@ -208,6 +208,9 @@ internal sealed unsafe class WaylandWindow : IDisposable
 
     /// <summary>Gets the pointer y position in buffer pixels.</summary>
     internal float PointerY { get; private set; }
+
+    /// <summary>Gets or sets the cursor shape shown while the pointer is over this window, from <see cref="CursorShapes"/>.</summary>
+    internal uint CursorShape { get; set; } = CursorShapes.Default;
 
     /// <summary>Gets whether the primary button is held.</summary>
     internal bool LeftButtonDown { get; private set; }
@@ -776,6 +779,7 @@ internal sealed unsafe class WaylandWindow : IDisposable
         }
 
         IsActive = _proposedActive;
+        IsMinimized = IsMinimized && !_proposedActive;
         _compositorSized = _proposedCompositorSized;
         _hasProposedConfigure = false;
         _configured = true;
@@ -804,6 +808,7 @@ internal sealed unsafe class WaylandWindow : IDisposable
     {
         _toplevel!.Configured = OnToplevelConfigured;
         _toplevel.CloseRequested = OnToplevelCloseRequested;
+        _toplevel.MaximizedChanged = maximized => IsMaximized = maximized;
         _xdgSurface.Configured = OnSurfaceConfigured;
         _surface.PreferredScaleChanged = scale => Scale = Math.Max(1, scale);
         _toplevel.SetTitle(title);

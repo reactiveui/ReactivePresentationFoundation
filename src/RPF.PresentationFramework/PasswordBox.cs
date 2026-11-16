@@ -103,6 +103,7 @@ public sealed partial class PasswordBox : Control
     /// <summary>Initializes independent default password chrome.</summary>
     static PasswordBox()
     {
+        TextCursorQuery.Register(typeof(PasswordBox));
         IsSelectionActiveProperty = IsSelectionActivePropertyKey.DependencyProperty;
         InputMethod.IsInputMethodEnabledProperty.OverrideMetadata(typeof(PasswordBox), new(false));
         DefaultControlStyle.Register(typeof(PasswordBox), Brushes.Black, Brushes.White);

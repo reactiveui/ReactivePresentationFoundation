@@ -168,7 +168,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         _pointerExited = _ => DispatchPointerExit();
         _pointerMoved = pointer => DispatchPointerMove(new(pointer.X / _scale, pointer.Y / _scale));
         _pointerPressed = pointer => DispatchPointerPress(new(pointer.X / _scale, pointer.Y / _scale));
-        _pointerReleased = pointer => _input.PointerReleased(new(pointer.X / _scale, pointer.Y / _scale));
+        _pointerReleased = pointer => DispatchPointerRelease(new(pointer.X / _scale, pointer.Y / _scale));
         _window.IsEnabledChanged += OnEnabledChanged;
     }
 
@@ -998,7 +998,17 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
             return;
         }
 
-        _input.PointerMoved(position);
+        _deferCursor = true;
+        try
+        {
+            _input.PointerMoved(position);
+        }
+        finally
+        {
+            _deferCursor = false;
+        }
+
+        UpdateCursor(position);
     }
 
     /// <summary>Dismisses outside transient surfaces before beginning a pointer gesture.</summary>
@@ -1016,7 +1026,34 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
             return;
         }
 
-        _input.PointerPressed(position);
+        _deferCursor = true;
+        try
+        {
+            _input.PointerPressed(position);
+        }
+        finally
+        {
+            _deferCursor = false;
+        }
+
+        UpdateCursor(position);
+    }
+
+    /// <summary>Completes a pointer gesture and shows the cursor of the element then under the pointer.</summary>
+    /// <param name="position">The logical client point.</param>
+    private void DispatchPointerRelease(Point position)
+    {
+        _deferCursor = true;
+        try
+        {
+            _input.PointerReleased(position);
+        }
+        finally
+        {
+            _deferCursor = false;
+        }
+
+        UpdateCursor(position);
     }
 
     /// <summary>Applies the topmost state to an existing native window.</summary>

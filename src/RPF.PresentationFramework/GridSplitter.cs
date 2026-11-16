@@ -14,7 +14,7 @@ public class GridSplitter : Primitives.Thumb
         nameof(ResizeDirection),
         typeof(GridResizeDirection),
         typeof(GridSplitter),
-        new(GridResizeDirection.Auto),
+        new FrameworkPropertyMetadata(GridResizeDirection.Auto, static (d, _) => d.CoerceValue(CursorProperty)),
         static value => value is GridResizeDirection.Auto or GridResizeDirection.Columns or GridResizeDirection.Rows);
 
     /// <summary>Identifies the neighboring tracks selected for resizing.</summary>
@@ -50,7 +50,11 @@ public class GridSplitter : Primitives.Thumb
     private GridSplitterPreview? _previewControl;
 
     /// <summary>Enables keyboard resizing of the default splitter.</summary>
-    static GridSplitter() => FocusableProperty.OverrideMetadata(typeof(GridSplitter), new FrameworkPropertyMetadata(true));
+    static GridSplitter()
+    {
+        FocusableProperty.OverrideMetadata(typeof(GridSplitter), new FrameworkPropertyMetadata(true));
+        CursorProperty.OverrideMetadata(typeof(GridSplitter), new FrameworkPropertyMetadata(null, 0, CursorQuery.OnChanged, CoerceCursor));
+    }
 
     /// <summary>Initializes a new instance of the <see cref="GridSplitter"/> class.</summary>
     public GridSplitter()
@@ -194,6 +198,20 @@ public class GridSplitter : Primitives.Thumb
     private static bool ChangesResizeGeometry(DependencyProperty property) =>
         property == ResizeDirectionProperty || property == ResizeBehaviorProperty || property == ShowsPreviewProperty ||
         property == Grid.RowProperty || property == Grid.ColumnProperty || property == Grid.RowSpanProperty || property == Grid.ColumnSpanProperty;
+
+    /// <summary>Shows the resize cursor of the axis when no cursor was set.</summary>
+    /// <param name="d">The splitter.</param>
+    /// <param name="value">The cursor that was set.</param>
+    /// <returns>The cursor to use.</returns>
+    private static object? CoerceCursor(DependencyObject d, object? value)
+    {
+        if (value is not null || DependencyPropertyHelper.GetValueSource(d, CursorProperty).BaseValueSource != BaseValueSource.Default)
+        {
+            return value;
+        }
+
+        return ((GridSplitter)d).ResolveColumns() ? Cursors.SizeWE : Cursors.SizeNS;
+    }
 
     /// <summary>Chooses the explicit axis or derives it from alignment and shape.</summary>
     /// <returns>Whether columns should be resized.</returns>

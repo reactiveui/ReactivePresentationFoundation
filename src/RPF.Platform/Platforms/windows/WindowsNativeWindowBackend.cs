@@ -9,7 +9,7 @@ namespace RPF.Platform.Windows;
 
 /// <summary>Provides the host's window services over Win32.</summary>
 internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IHiddenNativeWindowBackend, IWin32OwnedHiddenWindowBackend,
-    IWin32WindowHandleProvider, IWin32WindowOwnerBackend, INativeWindowSizeConstraintsBackend, INativeWindowResizeBackend, IDisposable
+    IWin32WindowHandleProvider, IWin32WindowOwnerBackend, INativeWindowSizeConstraintsBackend, INativeWindowResizeBackend, INativeCursorBackend, INativeWindowStateBackend, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -75,6 +75,27 @@ internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IHidden
 
         window.SetSizeConstraints(minWidth, minHeight, maxWidth, maxHeight);
     }
+
+    /// <inheritdoc />
+    public bool SetCursor(ulong handle, CursorType type, byte[] customCursor) =>
+        _windows.TryGetValue(handle, out var window) && window.IsOpen && window.SetCursor(type, customCursor);
+
+    /// <inheritdoc />
+    public WindowState GetWindowState(ulong handle) => _windows.TryGetValue(handle, out var window) ? window.State() : WindowState.Normal;
+
+    /// <inheritdoc />
+    public void SetWindowState(ulong handle, WindowState state)
+    {
+        if (!_windows.TryGetValue(handle, out var window) || !window.IsOpen)
+        {
+            return;
+        }
+
+        window.SetState(state);
+    }
+
+    /// <inheritdoc />
+    public bool BeginMove(ulong handle) => _windows.TryGetValue(handle, out var window) && window.IsOpen && window.BeginMove();
 
     /// <inheritdoc />
     public void SetRequestedSize(ulong handle, double width, double height)

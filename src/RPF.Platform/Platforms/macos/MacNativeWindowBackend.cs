@@ -8,7 +8,7 @@ using CoreGraphics;
 namespace RPF.Platform.MacOS;
 
 /// <summary>Provides the host's window services over Cocoa.</summary>
-internal sealed class MacNativeWindowBackend : INativeWindowBackend, IInputSuppressionBackend, IDialogModalBackend, IDisposable
+internal sealed class MacNativeWindowBackend : INativeWindowBackend, IInputSuppressionBackend, IDialogModalBackend, INativeCursorBackend, INativeWindowStateBackend, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -141,6 +141,35 @@ internal sealed class MacNativeWindowBackend : INativeWindowBackend, IInputSuppr
         window.SetTopmost(topmost != 0);
         return 0;
     }
+
+    /// <inheritdoc />
+    public bool SetCursor(ulong handle, CursorType type, byte[] customCursor)
+    {
+        if (!_windows.TryGetValue(handle, out var window))
+        {
+            return false;
+        }
+
+        window.SetCursor(customCursor.Length == 0 ? type : CursorType.Arrow);
+        return customCursor.Length == 0;
+    }
+
+    /// <inheritdoc />
+    public WindowState GetWindowState(ulong handle) => _windows.TryGetValue(handle, out var window) ? window.State() : WindowState.Normal;
+
+    /// <inheritdoc />
+    public void SetWindowState(ulong handle, WindowState state)
+    {
+        if (!_windows.TryGetValue(handle, out var window))
+        {
+            return;
+        }
+
+        window.SetState(state);
+    }
+
+    /// <inheritdoc />
+    public bool BeginMove(ulong handle) => _windows.TryGetValue(handle, out var window) && window.BeginMove();
 
     /// <inheritdoc />
     public int NextEvent(ulong handle, uint version, uint size, out NativeWindowEvent input)

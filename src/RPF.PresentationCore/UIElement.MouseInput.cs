@@ -246,9 +246,7 @@ public partial class UIElement
         RaiseEvent(preview);
         var bubble = new MouseEventArgs(mouse, timestamp) { RoutedEvent = Input.Mouse.MouseMoveEvent, Handled = preview.Handled };
         RaiseEvent(bubble);
-        var query = new QueryCursorEventArgs(mouse, timestamp) { RoutedEvent = Input.Mouse.QueryCursorEvent, Handled = bubble.Handled };
-        RaiseEvent(query);
-        _ = query.Handled && query.Cursor is not null && mouse.SetCursor(query.Cursor);
+        _ = mouse.QueryCursorOver(this);
     }
 
     /// <summary>Handles a mouse button press over this element, before the bubbling route.</summary>

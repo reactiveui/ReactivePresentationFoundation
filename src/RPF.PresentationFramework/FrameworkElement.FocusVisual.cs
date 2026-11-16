@@ -19,6 +19,7 @@ public partial class FrameworkElement : RPF.Presentation.IFocusVisualProvider
     static FrameworkElement()
     {
         InitializeSystemFontMetadata();
+        CursorQuery.Register(typeof(FrameworkElement));
         EventManager.RegisterClassHandler(typeof(FrameworkElement), ToolTipOpeningEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkElement)sender).OnToolTipOpening(e)));
         EventManager.RegisterClassHandler(typeof(FrameworkElement), ToolTipClosingEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkElement)sender).OnToolTipClosing(e)));
         AllowDropProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));

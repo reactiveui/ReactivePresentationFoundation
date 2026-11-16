@@ -10,7 +10,7 @@ using Foundation;
 namespace RPF.Platform.MacOS;
 
 /// <summary>A Cocoa window that reports ordered input and shows frames drawn by the host.</summary>
-internal sealed class MacWindow : IDisposable
+internal sealed partial class MacWindow : IDisposable
 {
     /// <summary>The maximum native events processed before yielding to managed work.</summary>
     private const int NativeEventBurst = 64;
@@ -375,6 +375,7 @@ internal sealed class MacWindow : IDisposable
     private bool PointerMoved(NSEvent nativeEvent)
     {
         Locate(nativeEvent);
+        ApplyCursor();
         Input.Push(PointerPacket(InputPacket.PointerMoved, 0));
         return true;
     }
@@ -383,6 +384,7 @@ internal sealed class MacWindow : IDisposable
     /// <returns>Always <see langword="true"/>.</returns>
     private bool PointerLeft()
     {
+        ReleasePointer();
         Input.Push(PointerPacket(InputPacket.PointerExited, 0));
         return true;
     }
@@ -395,6 +397,7 @@ internal sealed class MacWindow : IDisposable
     private bool ButtonChanged(NSEvent nativeEvent, uint button, bool pressed)
     {
         Locate(nativeEvent);
+        _lastPress = pressed ? nativeEvent : _lastPress;
         LeftButtonDown = button == LeftButton ? pressed : LeftButtonDown;
         Input.Push(PointerPacket(pressed ? InputPacket.PointerPressed : InputPacket.PointerReleased, button));
         return true;

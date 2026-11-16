@@ -28,11 +28,23 @@ internal sealed class XdgToplevel : WaylandObject
     /// <summary>The set_app_id request opcode.</summary>
     private const int SetAppIdRequest = 3;
 
+    /// <summary>The move request opcode.</summary>
+    private const int MoveRequest = 5;
+
     /// <summary>The set_max_size request opcode.</summary>
     private const int SetMaxSizeRequest = 7;
 
     /// <summary>The set_min_size request opcode.</summary>
     private const int SetMinSizeRequest = 8;
+
+    /// <summary>The set_maximized request opcode.</summary>
+    private const int SetMaximizedRequest = 9;
+
+    /// <summary>The unset_maximized request opcode.</summary>
+    private const int UnsetMaximizedRequest = 10;
+
+    /// <summary>The set_minimized request opcode.</summary>
+    private const int SetMinimizedRequest = 13;
 
     /// <summary>The configure event opcode.</summary>
     private const int ConfigureEvent = 0;
@@ -52,6 +64,9 @@ internal sealed class XdgToplevel : WaylandObject
 
     /// <summary>Gets or sets the handler for size, activation and compositor-controlled sizing.</summary>
     internal Action<int, int, bool, bool>? Configured { get; set; }
+
+    /// <summary>Gets or sets the handler called on every configure event with whether the toplevel is maximized.</summary>
+    internal Action<bool>? MaximizedChanged { get; set; }
 
     /// <summary>Gets or sets the handler called when the user asks to close the window.</summary>
     internal Action? CloseRequested { get; set; }
@@ -93,6 +108,27 @@ internal sealed class XdgToplevel : WaylandObject
         var writer = Request(SetMinSizeRequest);
         writer.WriteInt(width);
         writer.WriteInt(height);
+        writer.End();
+    }
+
+    /// <summary>Asks the compositor to maximize the toplevel.</summary>
+    internal void SetMaximized() => Request(SetMaximizedRequest).End();
+
+    /// <summary>Asks the compositor to restore the toplevel from the maximized state.</summary>
+    internal void UnsetMaximized() => Request(UnsetMaximizedRequest).End();
+
+    /// <summary>Asks the compositor to minimize the toplevel.</summary>
+    internal void SetMinimized() => Request(SetMinimizedRequest).End();
+
+    /// <summary>Starts an interactive move of the toplevel with the pointer press that has the serial.</summary>
+    /// <param name="seat">The seat that owns the pointer.</param>
+    /// <param name="serial">The serial of the button press.</param>
+    internal void Move(WlSeat seat, uint serial)
+    {
+        ArgumentNullException.ThrowIfNull(seat);
+        var writer = Request(MoveRequest);
+        writer.WriteUInt(seat.Id);
+        writer.WriteUInt(serial);
         writer.End();
     }
 
@@ -149,6 +185,7 @@ internal sealed class XdgToplevel : WaylandObject
         var states = body.ReadArray();
         var activated = ContainsState(states, StateActivated);
         var compositorSized = ContainsState(states, StateMaximized) || ContainsState(states, StateFullscreen);
+        MaximizedChanged?.Invoke(ContainsState(states, StateMaximized));
         Configured?.Invoke(width, height, activated, compositorSized);
         return true;
     }

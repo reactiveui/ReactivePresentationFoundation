@@ -384,8 +384,12 @@ public partial class Window
         return true;
     }
 
-    /// <summary>Starts a drag of the window; it does nothing when the platform host cannot move windows.</summary>
-    public void DragMove() => VerifyAccess();
+    /// <summary>Starts an operating system move of the window; it does nothing when the platform host cannot move windows or no pointer press is in progress.</summary>
+    public void DragMove()
+    {
+        VerifyAccess();
+        _ = _host is RPF.Presentation.IWindowStateHost host && host.BeginNativeMove();
+    }
 
     /// <summary>Raises the <see cref="Activated"/> event.</summary>
     /// <param name="e">The event data.</param>

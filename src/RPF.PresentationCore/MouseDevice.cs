@@ -24,6 +24,12 @@ public abstract class MouseDevice : InputDevice
     /// <summary>Stores the element that most recently received mouse input.</summary>
     private IInputElement _target;
 
+    /// <summary>Stores the deepest element under the pointer, which a platform window found by hit testing, or null.</summary>
+    private IInputElement _cursorTarget;
+
+    /// <summary>Stores the cursor that overrides the cursors of elements.</summary>
+    private Cursor _overrideCursor;
+
     /// <summary>Initializes a new instance of the <see cref="MouseDevice"/> class.</summary>
     internal MouseDevice()
     {
@@ -61,7 +67,15 @@ public abstract class MouseDevice : InputDevice
     public MouseButtonState XButton2 => _buttons[ButtonIndex(MouseButton.XButton2)];
 
     /// <summary>Gets or sets the cursor that overrides the cursors of elements.</summary>
-    public Cursor OverrideCursor { get; set; }
+    public Cursor OverrideCursor
+    {
+        get => _overrideCursor;
+        set
+        {
+            _overrideCursor = value;
+            _ = UpdateCursorPrivate();
+        }
+    }
 
     /// <summary>Gets the element that most recently received mouse input.</summary>
     public override IInputElement Target => _target;
@@ -109,13 +123,15 @@ public abstract class MouseDevice : InputDevice
         return MouseGeometry.Transform(RequireSource(), LastLocalPosition, relativeTo);
     }
 
-    /// <summary>Requests a cursor for the pointer.</summary>
-    /// <param name="cursor">The cursor to show, or null to show the default cursor.</param>
-    /// <returns>Whether the cursor request was recorded.</returns>
+    /// <summary>Requests a cursor for the pointer, which applies to the whole desktop.</summary>
+    /// <param name="cursor">The cursor to show, or null to hide the cursor. The override cursor replaces it when one is set.</param>
+    /// <returns>Whether the window under the pointer applied the cursor.</returns>
     public bool SetCursor(Cursor cursor)
     {
+        cursor = _overrideCursor ?? cursor ?? Cursors.None;
         CurrentCursor = cursor;
-        return true;
+        var source = LastSource is null ? null : PresentationSource.FromVisual(LastSource);
+        return source?.SetCursor(cursor) == true;
     }
 
     /// <summary>Synchronizes the device state with the platform.</summary>
@@ -124,10 +140,45 @@ public abstract class MouseDevice : InputDevice
         // Button and position state is updated as pointer input arrives, so there is nothing further to read.
     }
 
-    /// <summary>Applies the requested cursor to the pointer.</summary>
-    public void UpdateCursor()
+    /// <summary>Asks the element under the pointer for its cursor and shows it.</summary>
+    public void UpdateCursor() => _ = UpdateCursorPrivate();
+
+    /// <summary>Records the deepest element under the pointer, so that the cursor is queried from it again later.</summary>
+    /// <param name="target">The element, or null.</param>
+    internal void RecordCursorTarget(IInputElement target) => _cursorTarget = target;
+
+    /// <summary>Asks an element for its cursor with a query cursor event and shows the answer.</summary>
+    /// <param name="target">The element the pointer is over, or the element that captured the mouse.</param>
+    /// <returns>Whether an element handled the query.</returns>
+    internal bool QueryCursorOver(IInputElement target)
     {
-        // The platform window applies the requested cursor when it presents a frame.
+        var cursor = ResolveCursor(target, out var handled);
+        _ = SetCursor(cursor);
+        return handled;
+    }
+
+    /// <summary>Asks an element for its cursor with a query cursor event, without showing the answer.</summary>
+    /// <param name="target">The element the pointer is over, or the element that captured the mouse.</param>
+    /// <param name="handled">Whether an element handled the query.</param>
+    /// <returns>The cursor to show, which is the override cursor when one is set.</returns>
+    internal Cursor ResolveCursor(IInputElement target, out bool handled)
+    {
+        var query = new QueryCursorEventArgs(this, Environment.TickCount) { RoutedEvent = Mouse.QueryCursorEvent, Cursor = Cursors.Arrow };
+        if (target is UIElement element)
+        {
+            element.RaiseEvent(query);
+        }
+        else if (target is ContentElement content)
+        {
+            content.RaiseEvent(query);
+        }
+        else if (target is UIElement3D visual3D)
+        {
+            visual3D.RaiseEvent(query);
+        }
+
+        handled = query.Handled;
+        return _overrideCursor ?? query.Cursor ?? Cursors.None;
     }
 
     /// <summary>Gets the state of a mouse button for the framework's event data.</summary>
@@ -144,6 +195,7 @@ public abstract class MouseDevice : InputDevice
         LastSource = source;
         LastLocalPosition = localPosition;
         _directlyOver = source;
+        _cursorTarget = null;
         _target = source;
         if (ReferenceEquals(previous, source))
         {
@@ -292,6 +344,10 @@ public abstract class MouseDevice : InputDevice
 
         (element as ContentElement)?.RaiseEvent(args);
     }
+
+    /// <summary>Queries the cursor of the element that captured the mouse, or of the element under the pointer.</summary>
+    /// <returns>Whether an element handled the query.</returns>
+    private bool UpdateCursorPrivate() => QueryCursorOver(_captured ?? _cursorTarget ?? _directlyOver);
 
     /// <summary>Gets the recorded source, failing when no pointer has produced input yet.</summary>
     /// <returns>The source element.</returns>
