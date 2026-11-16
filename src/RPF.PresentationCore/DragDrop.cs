@@ -4,8 +4,8 @@
 
 namespace System.Windows;
 
-/// <summary>Provides the drag-and-drop events and starts drag operations. No drag loop runs on this platform, so a started operation ends at once with no effect.</summary>
-public static class DragDrop
+/// <summary>Provides the drag-and-drop events and starts drag operations.</summary>
+public static partial class DragDrop
 {
     /// <summary>Identifies the DragEnter routed event.</summary>
     public static readonly RoutedEvent DragEnterEvent =
@@ -115,17 +115,16 @@ public static class DragDrop
     /// <param name="handler">The handler to add.</param>
     public static void AddQueryContinueDragHandler(DependencyObject element, QueryContinueDragEventHandler handler) => AddHandler(element, QueryContinueDragEvent, handler);
 
-    /// <summary>Starts a drag operation. No drag loop runs on this platform, so the operation ends at once with no effect.</summary>
+    /// <summary>Starts a drag operation and returns when the data is dropped or the drag is cancelled.</summary>
     /// <param name="dragSource">The element the drag starts from.</param>
     /// <param name="data">The data to drag.</param>
     /// <param name="allowedEffects">The effects the drag source allows.</param>
-    /// <returns>The effect that a target applied, which is always <see cref="DragDropEffects.None"/> on this platform.</returns>
+    /// <returns>The effect that a target applied, or <see cref="DragDropEffects.None"/> when the drag was cancelled or no target accepted the data.</returns>
     public static DragDropEffects DoDragDrop(DependencyObject dragSource, object data, DragDropEffects allowedEffects)
     {
         ArgumentNullException.ThrowIfNull(dragSource);
         ArgumentNullException.ThrowIfNull(data);
-        _ = allowedEffects;
-        return DragDropEffects.None;
+        return RunDragDrop(dragSource, data as DataObject ?? new DataObject(data), allowedEffects);
     }
 
     /// <summary>Removes a handler for the DragEnter event of an element.</summary>

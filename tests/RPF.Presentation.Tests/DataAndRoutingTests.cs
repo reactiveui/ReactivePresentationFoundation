@@ -83,7 +83,7 @@ public sealed class DataAndRoutingTests
         await Assert.That(() => route.Add(target, null!, false)).Throws<ArgumentNullException>();
     }
 
-    /// <summary>Drag event data keeps the dragged data, the keys held, the allowed effects, and the effect the target sets.</summary>
+    /// <summary>Drag event data keeps the dragged data, the keys held, the allowed effects, and the effect the target sets. The effect starts as the allowed effects.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task DragEventArgsKeepTheirValues()
@@ -94,7 +94,7 @@ public sealed class DataAndRoutingTests
         await Assert.That(args.Data).IsSameReferenceAs(data);
         await Assert.That(args.KeyStates).IsEqualTo(DragDropKeyStates.LeftMouseButton);
         await Assert.That(args.AllowedEffects).IsEqualTo(DragDropEffects.Copy);
-        await Assert.That(args.Effects).IsEqualTo(DragDropEffects.None);
+        await Assert.That(args.Effects).IsEqualTo(DragDropEffects.Copy);
 
         args.Effects = DragDropEffects.Copy;
         await Assert.That(args.Effects).IsEqualTo(DragDropEffects.Copy);

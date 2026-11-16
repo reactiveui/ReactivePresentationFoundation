@@ -338,6 +338,11 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
     public void DispatchPointerMoved(Point position)
     {
         VerifyAccess();
+        if (DragDropSession.TryHandlePointer(this, position, released: false))
+        {
+            return;
+        }
+
         if (!IsEnabled || Visibility != Visibility.Visible)
         {
             return;
@@ -352,6 +357,11 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
     public void DispatchPointerReleased(Point position)
     {
         VerifyAccess();
+        if (DragDropSession.TryHandlePointer(this, position, released: true))
+        {
+            return;
+        }
+
         RaiseButtonTransition(Input.MouseButton.Left, position, false);
         OnPointerReleased(position);
     }

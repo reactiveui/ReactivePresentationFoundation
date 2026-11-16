@@ -103,6 +103,9 @@ internal sealed class WireWriter
     /// <param name="value">The text.</param>
     internal void WriteString(string value) => WriteString(Encoding.UTF8.GetBytes(value));
 
+    /// <summary>Writes a null string, which is a length of zero without any bytes.</summary>
+    internal void WriteNullString() => WriteUInt(0);
+
     /// <summary>Discards the bytes sent and moves any unsent remainder to the start.</summary>
     /// <param name="sent">The number of bytes the socket accepted.</param>
     internal void Consume(int sent)

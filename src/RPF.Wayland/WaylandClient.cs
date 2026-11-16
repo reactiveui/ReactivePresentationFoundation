@@ -394,6 +394,7 @@ internal sealed partial class WaylandClient : IDisposable
             _clipboard?.Retire();
             _clipboard = null;
             _clipboardCreated = false;
+            RetireDragDrop();
             OnCapabilities(seat, 0);
             seat.Release(_seatVersion);
             Seat = null;

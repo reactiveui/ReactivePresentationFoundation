@@ -437,7 +437,9 @@ public sealed class TextBoxTests
         }
 
         var selectionRectangles = rectangleCount - ChromeRectangleCount;
-        box.DispatchPointerPressed(new(DefaultContentLeft + (FontSize * PointerBoundaryOffset), DefaultContentTop + (FontSize * LineHeightRatioForTest * PointerBoundaryOffset)));
+        var pointer = new Point(DefaultContentLeft + (FontSize * PointerBoundaryOffset), DefaultContentTop + (FontSize * LineHeightRatioForTest * PointerBoundaryOffset));
+        box.DispatchPointerPressed(pointer);
+        box.DispatchPointerReleased(pointer);
 
         await Assert.That(wrappedHeight).IsEqualTo((FontSize * LineHeightRatioForTest * WrappedLineCount) + DefaultContentTop + DefaultContentBottom);
         await Assert.That(drawnLines.Count).IsEqualTo(WrappedLineCount);

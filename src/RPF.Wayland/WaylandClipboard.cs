@@ -71,6 +71,44 @@ internal sealed unsafe class WaylandClipboard
         return new(client, manager, device);
     }
 
+    /// <summary>Reads everything from a pipe until it closes or the deadline passes.</summary>
+    /// <param name="descriptor">The pipe's read end.</param>
+    /// <returns>The bytes, or null on timeout or when the data exceeds the limit.</returns>
+    internal static byte[]? ReadAll(int descriptor)
+    {
+        using MemoryStream bytes = new();
+        var chunk = new byte[ReadChunk];
+        var start = Stopwatch.GetTimestamp();
+        while (Stopwatch.GetElapsedTime(start).TotalMilliseconds < TransferTimeoutMilliseconds)
+        {
+            var poll = new PollDescriptor { Descriptor = descriptor, Events = LibC.PollIn };
+            if (LibC.Poll(&poll, 1, PollSliceMilliseconds) <= 0)
+            {
+                continue;
+            }
+
+            nint count;
+            fixed (byte* buffer = chunk)
+            {
+                count = LibC.Read(descriptor, buffer, ReadChunk);
+            }
+
+            if (count == 0)
+            {
+                return bytes.ToArray();
+            }
+
+            if (count < 0 || bytes.Length + count > ClipboardPacket.MaximumBytes)
+            {
+                return null;
+            }
+
+            bytes.Write(chunk, 0, (int)count);
+        }
+
+        return null;
+    }
+
     /// <summary>Retires the seat's clipboard channel without pumping the connection.</summary>
     internal void Retire()
     {
@@ -206,44 +244,6 @@ internal sealed unsafe class WaylandClipboard
         {
             _ = LibC.Close(descriptor);
         }
-    }
-
-    /// <summary>Reads everything from a pipe until it closes or the deadline passes.</summary>
-    /// <param name="descriptor">The pipe's read end.</param>
-    /// <returns>The bytes, or null on timeout or when the data exceeds the limit.</returns>
-    private static byte[]? ReadAll(int descriptor)
-    {
-        using MemoryStream bytes = new();
-        var chunk = new byte[ReadChunk];
-        var start = Stopwatch.GetTimestamp();
-        while (Stopwatch.GetElapsedTime(start).TotalMilliseconds < TransferTimeoutMilliseconds)
-        {
-            var poll = new PollDescriptor { Descriptor = descriptor, Events = LibC.PollIn };
-            if (LibC.Poll(&poll, 1, PollSliceMilliseconds) <= 0)
-            {
-                continue;
-            }
-
-            nint count;
-            fixed (byte* buffer = chunk)
-            {
-                count = LibC.Read(descriptor, buffer, ReadChunk);
-            }
-
-            if (count == 0)
-            {
-                return bytes.ToArray();
-            }
-
-            if (count < 0 || bytes.Length + count > ClipboardPacket.MaximumBytes)
-            {
-                return null;
-            }
-
-            bytes.Write(chunk, 0, (int)count);
-        }
-
-        return null;
     }
 
     /// <summary>Gets the payload for a MIME type and writes it on a worker so a slow reader cannot stall the window.</summary>

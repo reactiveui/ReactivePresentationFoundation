@@ -16,11 +16,26 @@ internal sealed class WlDataSource : WaylandObject
     /// <summary>The destroy request opcode.</summary>
     private const int DestroyRequest = 1;
 
+    /// <summary>The set_actions request opcode.</summary>
+    private const int SetActionsRequest = 2;
+
+    /// <summary>The target event opcode.</summary>
+    private const int TargetEvent = 0;
+
     /// <summary>The send event opcode.</summary>
     private const int SendEvent = 1;
 
     /// <summary>The cancelled event opcode.</summary>
     private const int CancelledEvent = 2;
+
+    /// <summary>The dnd_drop_performed event opcode.</summary>
+    private const int DropPerformedEvent = 3;
+
+    /// <summary>The dnd_finished event opcode.</summary>
+    private const int FinishedEvent = 4;
+
+    /// <summary>The action event opcode.</summary>
+    private const int ActionEvent = 5;
 
     /// <summary>Whether replacement or cancellation has already retired this source.</summary>
     private bool _destroyed;
@@ -38,12 +53,33 @@ internal sealed class WlDataSource : WaylandObject
     /// <summary>Gets or sets the handler called when another client replaced this selection.</summary>
     internal Action? Cancelled { get; set; }
 
+    /// <summary>Gets or sets the method that is called with the MIME type the destination accepts, or null when it accepts none.</summary>
+    internal Action<string?>? Targeted { get; set; }
+
+    /// <summary>Gets or sets the method that is called when the user released the pointer over a destination.</summary>
+    internal Action? DropPerformed { get; set; }
+
+    /// <summary>Gets or sets the method that is called when the destination read all the data and finished.</summary>
+    internal Action? Finished { get; set; }
+
+    /// <summary>Gets or sets the method that is called with the action the compositor selected, as <see cref="DragActions"/>.</summary>
+    internal Action<uint>? ActionSelected { get; set; }
+
     /// <summary>Advertises a MIME type this source can provide.</summary>
     /// <param name="mimeType">The MIME type.</param>
     internal void Offer(string mimeType)
     {
         var writer = Request(OfferRequest);
         writer.WriteString(mimeType);
+        writer.End();
+    }
+
+    /// <summary>Tells the compositor which actions a drag with this source allows.</summary>
+    /// <param name="actions">The allowed actions, as a mask of <see cref="DragActions"/>.</param>
+    internal void SetActions(uint actions)
+    {
+        var writer = Request(SetActionsRequest);
+        writer.WriteUInt(actions);
         writer.End();
     }
 
@@ -58,6 +94,10 @@ internal sealed class WlDataSource : WaylandObject
         _destroyed = true;
         SendRequested = null;
         Cancelled = null;
+        Targeted = null;
+        DropPerformed = null;
+        Finished = null;
+        ActionSelected = null;
         var writer = Request(DestroyRequest);
         writer.End();
     }
@@ -69,6 +109,10 @@ internal sealed class WlDataSource : WaylandObject
         {
             SendEvent => AnnounceSend(ref body),
             CancelledEvent => AnnounceCancelled(),
+            TargetEvent => AnnounceTarget(ref body),
+            DropPerformedEvent => Announce(DropPerformed),
+            FinishedEvent => Announce(Finished),
+            ActionEvent => AnnounceAction(ref body),
             _ => false,
         };
     }
@@ -89,6 +133,50 @@ internal sealed class WlDataSource : WaylandObject
             handler(mimeType, descriptor);
         }
 
+        return true;
+    }
+
+    /// <summary>Reports the MIME type the destination accepts.</summary>
+    /// <param name="body">The event body.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceTarget(ref WireReader body)
+    {
+        var mime = body.ReadString();
+        if (_destroyed)
+        {
+            return true;
+        }
+
+        Targeted?.Invoke(mime.IsEmpty ? null : Encoding.UTF8.GetString(mime));
+        return true;
+    }
+
+    /// <summary>Reports the action the compositor selected.</summary>
+    /// <param name="body">The event body.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceAction(ref WireReader body)
+    {
+        var action = body.ReadUInt();
+        if (_destroyed)
+        {
+            return true;
+        }
+
+        ActionSelected?.Invoke(action);
+        return true;
+    }
+
+    /// <summary>Calls a notification that carries no data.</summary>
+    /// <param name="notification">The notification, which is not called once the source is destroyed.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool Announce(Action? notification)
+    {
+        if (_destroyed)
+        {
+            return true;
+        }
+
+        notification?.Invoke();
         return true;
     }
 

@@ -9,6 +9,9 @@ namespace RPF.Wayland.Protocol;
 /// <summary>The clipboard and drag-and-drop channel of one seat (wl_data_device).</summary>
 internal sealed class WlDataDevice : WaylandObject
 {
+    /// <summary>The start_drag request opcode.</summary>
+    private const int StartDragRequest = 0;
+
     /// <summary>The set_selection request opcode.</summary>
     private const int SetSelectionRequest = 1;
 
@@ -20,6 +23,18 @@ internal sealed class WlDataDevice : WaylandObject
 
     /// <summary>The data_offer event opcode.</summary>
     private const int DataOfferEvent = 0;
+
+    /// <summary>The enter event opcode.</summary>
+    private const int EnterEvent = 1;
+
+    /// <summary>The leave event opcode.</summary>
+    private const int LeaveEvent = 2;
+
+    /// <summary>The motion event opcode.</summary>
+    private const int MotionEvent = 3;
+
+    /// <summary>The drop event opcode.</summary>
+    private const int DropEvent = 4;
 
     /// <summary>The selection event opcode.</summary>
     private const int SelectionEvent = 5;
@@ -40,6 +55,50 @@ internal sealed class WlDataDevice : WaylandObject
     /// <summary>Gets the offer currently holding the clipboard, or null when it is empty or ours.</summary>
     internal WlDataOffer? Selection { get; private set; }
 
+    /// <summary>Gets the offer of the drag that is over a surface of this client, or null.</summary>
+    internal WlDataOffer? DragOffer { get; private set; }
+
+    /// <summary>Gets or sets the method that is called when a drag enters a surface, with the serial, the surface id, the position and its offer.</summary>
+    internal Action<uint, uint, double, double, WlDataOffer?>? DragEntered { get; set; }
+
+    /// <summary>Gets or sets the method that is called when the drag leaves the surface it entered.</summary>
+    internal Action? DragLeft { get; set; }
+
+    /// <summary>Gets or sets the method that is called with the time and the position when the drag moves over the surface.</summary>
+    internal Action<uint, double, double>? DragMoved { get; set; }
+
+    /// <summary>Gets or sets the method that is called when the drag is dropped on the surface.</summary>
+    internal Action? Dropped { get; set; }
+
+    /// <summary>Starts a drag with a data source.</summary>
+    /// <param name="source">The source of the data, or null for a drag that only another surface of this client can take.</param>
+    /// <param name="origin">The id of the surface the drag starts from.</param>
+    /// <param name="icon">The id of the surface that is shown at the pointer during the drag, or 0.</param>
+    /// <param name="serial">The serial of the button press that started the drag.</param>
+    internal void StartDrag(WlDataSource? source, uint origin, uint icon, uint serial)
+    {
+        var writer = Request(StartDragRequest);
+        writer.WriteUInt(source?.Id ?? 0);
+        writer.WriteUInt(origin);
+        writer.WriteUInt(icon);
+        writer.WriteUInt(serial);
+        writer.End();
+    }
+
+    /// <summary>Destroys the offer of the drag once the drag ended on this client.</summary>
+    internal void EndDrag()
+    {
+        var offer = DragOffer;
+        DragOffer = null;
+        if (offer is null)
+        {
+            return;
+        }
+
+        _ = _offers.Remove(offer.Id);
+        offer.Destroy();
+    }
+
     /// <summary>Retires this device and its outstanding offers.</summary>
     /// <param name="version">The bound data-device manager version.</param>
     internal void Release(uint version)
@@ -57,6 +116,11 @@ internal sealed class WlDataDevice : WaylandObject
 
         _offers.Clear();
         Selection = null;
+        DragOffer = null;
+        DragEntered = null;
+        DragLeft = null;
+        DragMoved = null;
+        Dropped = null;
         if (version < ReleaseVersion)
         {
             return;
@@ -83,6 +147,10 @@ internal sealed class WlDataDevice : WaylandObject
         _ = opcode switch
         {
             DataOfferEvent => AnnounceOffer(ref body),
+            EnterEvent => AnnounceEnter(ref body),
+            LeaveEvent => AnnounceLeave(),
+            MotionEvent => AnnounceMotion(ref body),
+            DropEvent => AnnounceDrop(),
             SelectionEvent => AnnounceSelection(ref body),
             _ => false,
         };
@@ -104,6 +172,69 @@ internal sealed class WlDataDevice : WaylandObject
         return true;
     }
 
+    /// <summary>Reports a drag that entered a surface of this client.</summary>
+    /// <param name="body">The event body.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceEnter(ref WireReader body)
+    {
+        var serial = body.ReadUInt();
+        var surface = body.ReadUInt();
+        var x = body.ReadFixed();
+        var y = body.ReadFixed();
+        var id = body.ReadUInt();
+        if (_released)
+        {
+            return true;
+        }
+
+        DragOffer = _offers.GetValueOrDefault(id);
+        DragEntered?.Invoke(serial, surface, x, y, DragOffer);
+        return true;
+    }
+
+    /// <summary>Reports that the drag left the surface it entered.</summary>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceLeave()
+    {
+        if (_released)
+        {
+            return true;
+        }
+
+        DragLeft?.Invoke();
+        return true;
+    }
+
+    /// <summary>Reports the position of the drag over the surface.</summary>
+    /// <param name="body">The event body.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceMotion(ref WireReader body)
+    {
+        var time = body.ReadUInt();
+        var x = body.ReadFixed();
+        var y = body.ReadFixed();
+        if (_released)
+        {
+            return true;
+        }
+
+        DragMoved?.Invoke(time, x, y);
+        return true;
+    }
+
+    /// <summary>Reports that the drag was dropped on the surface.</summary>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceDrop()
+    {
+        if (_released)
+        {
+            return true;
+        }
+
+        Dropped?.Invoke();
+        return true;
+    }
+
     /// <summary>Switches to the offer the compositor named and frees the offers it replaced.</summary>
     /// <param name="body">The event arguments.</param>
     /// <returns>Always <see langword="true"/>.</returns>
@@ -118,7 +249,7 @@ internal sealed class WlDataDevice : WaylandObject
         Selection = _offers.GetValueOrDefault(id);
         foreach (var (key, offer) in _offers)
         {
-            if (key == id)
+            if (key == id || ReferenceEquals(offer, DragOffer))
             {
                 continue;
             }
@@ -127,6 +258,11 @@ internal sealed class WlDataDevice : WaylandObject
         }
 
         _offers.Clear();
+        if (DragOffer is not null)
+        {
+            _offers[DragOffer.Id] = DragOffer;
+        }
+
         if (Selection is null)
         {
             return true;

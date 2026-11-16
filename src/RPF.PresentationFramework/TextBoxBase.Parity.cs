@@ -111,6 +111,7 @@ public partial class TextBoxBase
     static TextBoxBase()
     {
         IsSelectionActiveProperty = IsSelectionActivePropertyKey.DependencyProperty;
+        AllowDropProperty.OverrideMetadata(typeof(TextBoxBase), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.Inherits));
         TextCursorQuery.Register(typeof(TextBoxBase));
     }
 

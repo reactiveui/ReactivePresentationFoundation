@@ -223,6 +223,7 @@ public partial class RichTextBox
             }
 
             DrawCaret(drawingContext, layout);
+            DrawDropCaret(drawingContext);
         }
         finally
         {

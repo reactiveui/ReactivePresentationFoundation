@@ -61,6 +61,10 @@ public partial class RichTextBox
         {
             child.DispatchPointerMoved(new(position.X - child.Bounds.X, position.Y - child.Bounds.Y));
         }
+        else if (_dragPending)
+        {
+            ContinuePendingDrag(position);
+        }
         else if (_selectingWithPointer)
         {
             MoveCaret(HitTestOffset(position), true);
@@ -90,6 +94,11 @@ public partial class RichTextBox
             return;
         }
 
+        if (TryBeginSelectionDrag(position))
+        {
+            return;
+        }
+
         _selectingWithPointer = true;
         MoveCaret(HitTestOffset(position), (Input.Keyboard.Modifiers & Input.ModifierKeys.Shift) != 0);
         EnsureCaretVisible();
@@ -115,11 +124,11 @@ public partial class RichTextBox
         }
         else if (_pressedHyperlink is { } hyperlink)
         {
-            _pressedHyperlink = null;
-            if (IsEnabled && IsDocumentEnabled && ReferenceEquals(hyperlink, FindHyperlink(FindInteractiveGlyph(position)?.Element)))
-            {
-                hyperlink.DoClick();
-            }
+            ReleaseHyperlink(hyperlink, position);
+        }
+        else if (_dragPending)
+        {
+            EndPendingDrag(position);
         }
         else if (_selectingWithPointer)
         {
@@ -146,6 +155,20 @@ public partial class RichTextBox
         }
 
         return null;
+    }
+
+    /// <summary>Clicks a pressed hyperlink when the pointer is released over it.</summary>
+    /// <param name="hyperlink">The pressed hyperlink.</param>
+    /// <param name="position">The control-relative position.</param>
+    private void ReleaseHyperlink(Documents.Hyperlink hyperlink, Point position)
+    {
+        _pressedHyperlink = null;
+        if (!IsEnabled || !IsDocumentEnabled || !ReferenceEquals(hyperlink, FindHyperlink(FindInteractiveGlyph(position)?.Element)))
+        {
+            return;
+        }
+
+        hyperlink.DoClick();
     }
 
     /// <summary>Finds a document cluster directly under the pointer.</summary>

@@ -279,6 +279,11 @@ public partial class TextBox : Primitives.TextBoxBase
         CompleteImeComposition();
         base.OnPointerPressed(position);
         _ = Focus();
+        if (TryBeginSelectionDrag(position))
+        {
+            return;
+        }
+
         var index = IndexFromPoint(position, true, out var upstream);
         Select(index, 0);
         _caretHasUpstreamAffinity = upstream;
