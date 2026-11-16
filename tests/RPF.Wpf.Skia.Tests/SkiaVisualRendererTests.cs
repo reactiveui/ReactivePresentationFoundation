@@ -145,7 +145,11 @@ public sealed class SkiaVisualRendererTests
         _ = root.Children.Add(child);
         root.Measure(new(RootSurfaceSize, RootSurfaceSize));
         root.Arrange(new(0, 0, RootSurfaceSize, RootSurfaceSize));
-        await Assert.That(VisualHitTester.HitTest(root, new(ChildInteriorCoordinate, ChildInteriorCoordinate))).IsEqualTo(child);
+
+        // The hit is the deepest visual, a part of the template of the button, as in WPF.
+        var hit = VisualHitTester.HitTest(root, new(ChildInteriorCoordinate, ChildInteriorCoordinate));
+        object? owner = hit is FrameworkElement { TemplatedParent: { } templatedParent } ? templatedParent : hit;
+        await Assert.That(owner).IsEqualTo(child);
         await Assert.That(VisualHitTester.HitTest(root, new(RootSurfaceSize, RootSurfaceSize))).IsNull();
     }
 }
