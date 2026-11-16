@@ -588,9 +588,10 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene")) return false;
+        if (phase is not ("catalog-policy" or "progress-feedback" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
+        else if (phase == "progress-feedback") RunProgressFeedback(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
         else if (phase == "browser-laboratory") await RunBrowserLaboratoryAsync(window, values);
         else if (phase == "browser-tabs") await RunBrowserTabsAsync(window, values);
@@ -1154,6 +1155,30 @@ internal static class DashboardApplicationProbe
         values.Add($"interaction-background-detail=complete:{complete} bounded:{bounded} rows:{rows.Length} stop:{stopped}");
         lab.Close();
         values.Add($"interaction-background-close={!window.LiveViews.Contains(lab)}");
+    }
+
+    private static void RunProgressFeedback(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Progress feedback"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var progressWindow = window.LiveViews.Single(view => view.Content is ProgressFeedbackCard.ProgressFeedbackView);
+        var view = (ProgressFeedbackCard.ProgressFeedbackView)progressWindow.Content;
+        var progress = (System.Windows.Controls.ProgressBar)view.FindName("Feedback");
+        var description = (System.Windows.Controls.TextBlock)view.FindName("FeedbackDescription");
+        var initial = progress.IsIndeterminate && description.Text.StartsWith("Unknown duration", StringComparison.Ordinal);
+        var actual = Descendants(view).OfType<System.Windows.Controls.Button>().Single(button => Equals(button.Content, "Use actual value"));
+        actual.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, actual));
+        var determinate = !progress.IsIndeterminate && progress.Value == 75 && description.Text == "Known duration: actual value 75%";
+        var continuous = Descendants(view).OfType<System.Windows.Controls.Button>().Single(button => Equals(button.Content, "Show continuous feedback"));
+        continuous.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, continuous));
+        var restored = progress.IsIndeterminate && progress.Value == 75 && description.Text.StartsWith("Unknown duration", StringComparison.Ordinal);
+        var fixedTrack = Descendants(view).OfType<System.Windows.Controls.ProgressBar>().Single(item => !ReferenceEquals(item, progress));
+        values.Add($"progress-feedback-open={ReferenceEquals(progressWindow.Owner, window)}");
+        values.Add($"progress-feedback-contrast={HasReadableText(progressWindow, "Reusable progress feedback", "Known duration: an actual range value")}");
+        values.Add($"progress-feedback-scenario={initial && determinate && restored && !fixedTrack.IsIndeterminate && fixedTrack.Value == 75}");
+        values.Add($"progress-feedback-detail=initial:{initial} determinate:{determinate} continuous:{restored} fixed:{fixedTrack.Value}");
+        progressWindow.Close();
+        values.Add($"progress-feedback-close={!window.LiveViews.Contains(progressWindow)}");
     }
 
     private static void RunCatalogPolicy(MainWindow window, List<string> values)

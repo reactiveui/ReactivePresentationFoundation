@@ -334,6 +334,26 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    /// <summary>Opens determinate and indeterminate progress feedback as an owned window.</summary>
+    /// <param name="sender">The launcher button.</param>
+    /// <param name="e">The click event.</param>
+    private void OpenProgressFeedback(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new Window
+        {
+            Title = "Progress feedback",
+            Width = 520,
+            Height = 360,
+            Owner = this,
+            Background = Brushes.White,
+            Foreground = Brushes.Black,
+            Content = new ProgressFeedbackCard.ProgressFeedbackView(),
+        };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     private void Acknowledge(object sender, System.Windows.RoutedEventArgs e) => ViewModel.Acknowledge();
     private void WindowClosed(object? sender, EventArgs e) => Dispose();
     public void Dispose()

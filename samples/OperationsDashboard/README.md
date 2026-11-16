@@ -44,6 +44,8 @@ In the control catalog, **Change shift accent** replaces brush resources. Direct
 
 The catalog's **All assets** and **Alarm assets** options follow the same filter as **Show alarm assets**. Changing any one updates the others and the shared dashboard view model.
 
+The **Progress feedback** workspace compares an indeterminate track with a fixed 75% track. Its buttons switch the first track between continuous feedback and the actual value while preserving the range value.
+
 The **Browser laboratory** opens independent browser panes with a local HTML fixture and address controls. The address follows committed navigation, including history, page scripts, and redirects. Portable RPF requires a separately deployed, compatible Servo engine; without it, opening the lab fails with a deployment diagnostic. See the [browser provider guide](../../src/RPF.Browser.Servo/README.md). The browser application tests use `RPF_BROWSER_DASHBOARD_APP` for a browser-capable build and `RPF_PORTABLE_BROWSER_DASHBOARD_APP` for popup adoption tests; portable runs also need the engine configured. They check address and history behavior, invalid-address feedback, pane isolation, retained tabs, and popup tab and window lifecycles, not full browser or rendering parity.
 
 ## Run

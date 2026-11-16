@@ -19,10 +19,15 @@ public partial class ProgressFeedbackView : System.Windows.Controls.UserControl
     {
         Feedback.Value = DemonstrationValue;
         Feedback.IsIndeterminate = false;
+        FeedbackDescription.Text = "Known duration: actual value 75%";
     }
 
     /// <summary>Displays continuous feedback when no actual duration is available.</summary>
     /// <param name="sender">The actual activation source.</param>
     /// <param name="args">The actual routed click.</param>
-    private void ShowContinuousFeedback(object sender, System.Windows.RoutedEventArgs args) => Feedback.IsIndeterminate = true;
+    private void ShowContinuousFeedback(object sender, System.Windows.RoutedEventArgs args)
+    {
+        Feedback.IsIndeterminate = true;
+        FeedbackDescription.Text = "Unknown duration: continuous feedback, without a percentage claim";
+    }
 }

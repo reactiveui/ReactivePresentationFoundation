@@ -190,6 +190,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesViewport3DScene(CancellationToken cancellationToken) =>
         RunDashboard("viewport-3d-scene", cancellationToken);
 
+    /// <summary>Checks the progress feedback workspace and its determinate and indeterminate modes.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesProgressFeedback(CancellationToken cancellationToken) =>
+        RunDashboard("progress-feedback", cancellationToken);
+
     /// <summary>Checks browser address validation and independent panes.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
