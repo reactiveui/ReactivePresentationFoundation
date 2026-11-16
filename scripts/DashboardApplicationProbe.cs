@@ -588,12 +588,13 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-popups" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene")) return false;
+        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
         else if (phase == "browser-laboratory") await RunBrowserLaboratoryAsync(window, values);
         else if (phase == "browser-tabs") await RunBrowserTabsAsync(window, values);
+        else if (phase == "browser-history") await RunBrowserHistoryAsync(window, values);
 #if RPF_PORTABLE
         else if (phase == "browser-popups") await RunBrowserPopupsAsync(window, values);
 #endif
@@ -914,6 +915,8 @@ internal static class DashboardApplicationProbe
         values.Add($"browser-popups-close={!window.LiveViews.Contains(browser)}");
     }
 
+#endif
+
     private static void ClickBrowserAction(BrowserPane pane, string label)
     {
         var button = Descendants(pane.View).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == label);
@@ -924,9 +927,112 @@ internal static class DashboardApplicationProbe
     {
         var timer = System.Diagnostics.Stopwatch.StartNew();
         while (!condition() && timer.Elapsed < TimeSpan.FromSeconds(8)) await Task.Delay(50);
-        if (!condition()) throw new TimeoutException("The browser popup condition did not become true.");
+        if (!condition()) throw new TimeoutException("The browser condition did not become true.");
     }
-#endif
+
+    private static async Task RunBrowserHistoryAsync(MainWindow window, List<string> values)
+    {
+        await using var server = new BrowserHistoryServer();
+        {
+            var root = server.Root;
+            var first = root + "/first";
+            var second = root + "/second";
+            var third = root + "/third";
+            var fourth = root + "/fourth";
+            var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Browser laboratory"));
+            launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+            var browser = window.LiveViews.OfType<BrowserWindow>().Single();
+            var pane = browser.LeftPane;
+            await WaitForBrowserConditionAsync(() => pane.Status.Text.Contains("Loaded", StringComparison.Ordinal));
+            var fixtureAddress = pane.Address.Text == "about:blank";
+            pane.Address.Text = first;
+            ClickBrowserAction(pane, "Go");
+            await WaitForBrowserConditionAsync(() => pane.Browser.Source?.AbsoluteUri == first && pane.Status.Text.Contains("Loaded", StringComparison.Ordinal));
+            pane.Address.Text = second;
+            ClickBrowserAction(pane, "Go");
+            await WaitForBrowserConditionAsync(() => pane.Browser.Source?.AbsoluteUri == second && pane.Status.Text.Contains("Loaded", StringComparison.Ordinal));
+            await WaitForBrowserConditionAsync(() => pane.Browser.CanGoBack);
+            ClickBrowserAction(pane, "Back");
+            await WaitForBrowserConditionAsync(() => pane.Browser.Source?.AbsoluteUri == first && pane.Status.Text.Contains("Loaded", StringComparison.Ordinal));
+            var back = pane.Address.Text == first;
+            await WaitForBrowserConditionAsync(() => pane.Browser.CanGoForward);
+            ClickBrowserAction(pane, "Forward");
+            await WaitForBrowserConditionAsync(() => pane.Browser.Source?.AbsoluteUri == second && pane.Status.Text.Contains("Loaded", StringComparison.Ordinal));
+            var forward = pane.Address.Text == second;
+            _ = pane.Browser.InvokeScript("navigateThird");
+            await WaitForBrowserConditionAsync(() => pane.Browser.Source?.AbsoluteUri == third && pane.Status.Text.Contains("Loaded", StringComparison.Ordinal));
+            var pageNavigation = pane.Address.Text == third;
+            pane.Address.Text = root + "/redirect";
+            ClickBrowserAction(pane, "Go");
+            await WaitForBrowserConditionAsync(() => pane.Browser.Source?.AbsoluteUri == fourth && pane.Status.Text.Contains("Loaded", StringComparison.Ordinal));
+            var redirect = pane.Address.Text == fourth;
+            ClickBrowserAction(pane, "Local fixture");
+            await WaitForBrowserConditionAsync(() => pane.Status.Text.Contains("Loaded", StringComparison.Ordinal));
+            var fixtureReload = pane.Address.Text == "about:blank";
+            values.Add($"browser-history-open={ReferenceEquals(browser.Owner, window)}");
+            values.Add($"browser-history-contrast={HasReadableText(browser, "Independent views · local DOM counters · retained tabs · WebGL water and sound presets")}");
+            values.Add($"browser-history-scenario={fixtureAddress && back && forward && pageNavigation && redirect && fixtureReload}");
+            values.Add($"browser-history-detail=fixture:{fixtureAddress} back:{back} forward:{forward} page:{pageNavigation} redirect:{redirect} fixture-reload:{fixtureReload} address:{pane.Address.Text}");
+            browser.Close();
+            values.Add($"browser-history-close={!window.LiveViews.Contains(browser)}");
+        }
+    }
+
+    private sealed class BrowserHistoryServer : IAsyncDisposable
+    {
+        private readonly System.Net.Sockets.TcpListener _listener = new(System.Net.IPAddress.Loopback, 0);
+        private readonly CancellationTokenSource _cancellation = new();
+        private readonly Task _server;
+
+        public BrowserHistoryServer()
+        {
+            _listener.Start();
+            Root = $"http://127.0.0.1:{((System.Net.IPEndPoint)_listener.LocalEndpoint).Port}";
+            _server = ServeBrowserHistoryAsync(_listener, _cancellation.Token);
+        }
+
+        public string Root { get; }
+
+        public async ValueTask DisposeAsync()
+        {
+            _cancellation.Cancel();
+            _listener.Stop();
+            try { await _server; }
+            catch (OperationCanceledException) { }
+            catch (System.Net.Sockets.SocketException) when (_cancellation.IsCancellationRequested) { }
+            finally
+            {
+                ((IDisposable)_listener).Dispose();
+                _cancellation.Dispose();
+            }
+        }
+    }
+
+    private static async Task ServeBrowserHistoryAsync(System.Net.Sockets.TcpListener listener, CancellationToken cancellationToken)
+    {
+        while (!cancellationToken.IsCancellationRequested)
+        {
+            using var client = await listener.AcceptTcpClientAsync(cancellationToken);
+            await using var stream = client.GetStream();
+            using var reader = new StreamReader(stream, leaveOpen: true);
+            var request = await reader.ReadLineAsync(cancellationToken);
+            string? line;
+            do { line = await reader.ReadLineAsync(cancellationToken); }
+            while (!string.IsNullOrEmpty(line));
+            if (request?.StartsWith("GET /redirect ", StringComparison.Ordinal) == true)
+            {
+                var redirect = System.Text.Encoding.ASCII.GetBytes("HTTP/1.1 302 Found\r\nLocation: /fourth\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                await stream.WriteAsync(redirect, cancellationToken);
+                continue;
+            }
+
+            const string body = "<!doctype html><html><head><meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"><script>function navigateThird(){window.location.href='/third';return true;}</script></head><body>Local history fixture</body></html>";
+            var bytes = System.Text.Encoding.UTF8.GetBytes(body);
+            var header = System.Text.Encoding.ASCII.GetBytes($"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {bytes.Length}\r\nConnection: close\r\n\r\n");
+            await stream.WriteAsync(header, cancellationToken);
+            await stream.WriteAsync(bytes, cancellationToken);
+        }
+    }
 
     private static async Task RunBrowserTabsAsync(MainWindow window, List<string> values)
     {

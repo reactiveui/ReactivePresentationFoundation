@@ -238,6 +238,22 @@ public sealed partial class DashboardApplicationTests
         await RunDashboard("browser-tabs", cancellationToken, application);
     }
 
+    /// <summary>Checks the address field follows history and page-initiated navigation.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task PublishedDashboardUpdatesBrowserAddress(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(BrowserApplicationVariable);
+        if (application is null)
+        {
+            Skip.Test(BrowserApplicationRequired);
+            return;
+        }
+
+        await RunDashboard("browser-history", cancellationToken, application);
+    }
+
     /// <summary>Checks adopted browser popup tabs and windows in the portable showcase.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
