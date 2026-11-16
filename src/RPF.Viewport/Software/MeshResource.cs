@@ -89,7 +89,7 @@ internal sealed class MeshResource : IDisposable
             ViewportStatus.InvalidArgument);
         var vertices = ViewportValidation.ReadArray<ViewportVertex>(description.Vertices, description.VertexCount, description.VertexStride, sizeof(float));
         var indices = ViewportValidation.ReadArray<uint>(description.Indices, description.IndexCount, sizeof(uint), sizeof(uint));
-        var floats = CopyValidatedVertices(vertices, description.NormalMode);
+        var floats = CopyValidatedVertices(vertices);
         foreach (var index in indices)
         {
             ViewportStatusException.Require(index < description.VertexCount, ViewportStatus.InvalidArgument);
@@ -101,16 +101,14 @@ internal sealed class MeshResource : IDisposable
 
     /// <summary>Validates vertices and copies them into a flat float array.</summary>
     /// <param name="vertices">The caller's vertices.</param>
-    /// <param name="normalMode">The normal mode.</param>
     /// <returns>The flat vertex floats.</returns>
-    private static float[] CopyValidatedVertices(ReadOnlySpan<ViewportVertex> vertices, uint normalMode)
+    private static float[] CopyValidatedVertices(ReadOnlySpan<ViewportVertex> vertices)
     {
         var floats = new float[vertices.Length * FloatsPerVertex];
         for (var i = 0; i < vertices.Length; i++)
         {
             var v = vertices[i];
             ViewportValidation.RequireFinite(v.X, v.Y, v.Z, v.NormalX, v.NormalY, v.NormalZ, v.U, v.V);
-            ViewportStatusException.Require(normalMode != 0 || v.NormalX is not 0 || v.NormalY is not 0 || v.NormalZ is not 0, ViewportStatus.InvalidArgument);
             var target = floats.AsSpan(i * FloatsPerVertex, FloatsPerVertex);
             target[PositionX] = v.X;
             target[PositionY] = v.Y;

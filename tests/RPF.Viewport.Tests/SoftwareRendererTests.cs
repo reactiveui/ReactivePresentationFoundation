@@ -325,6 +325,28 @@ public sealed class SoftwareRendererTests
         await Assert.That(clippedAway).IsEquivalentTo(ClearPixel);
     }
 
+    /// <summary>Zero normals are accepted and receive no directional diffuse light.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ZeroNormalsProduceNoDirectionalDiffuseLight()
+    {
+        using var f = new ViewportFixture(Slots, ViewportFixture.DefaultBudget);
+        var vertices = ViewportFixture.TriangleAt(ViewportFixture.DefaultDepth);
+        for (var index = 0; index < vertices.Length; index++)
+        {
+            vertices[index] = vertices[index] with { NormalZ = 0 };
+        }
+
+        var mesh = f.UploadMesh(0, 1, vertices, ViewportFixture.SingleTriangle, 0, out var status);
+        f.Scene(ViewportFixture.Instance(1, mesh, f.Material(0, Red), 0));
+        f.SetLights(1, TestLight(LightValues.Directional));
+        var pixel = Render(f, Center, Center);
+
+        await Assert.That(status).IsEqualTo(ViewportStatus.Ok);
+        await Assert.That(pixel[2]).IsEqualTo((byte)0);
+        await Assert.That(pixel[3]).IsEqualTo(Opaque);
+    }
+
     /// <summary>Public scene colors combine like native WPF before being displayed.</summary>
     /// <param name="brushChannel">The gray brush channel.</param>
     /// <param name="filterChannel">The gray material filter channel.</param>

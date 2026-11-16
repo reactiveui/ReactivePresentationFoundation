@@ -123,10 +123,62 @@ internal sealed class SceneMeshPreparation
         var explicitCoordinates = coordinates is { Count: > 0 };
         for (var index = 0; index < count; index++)
         {
-            vertices[index] = CreateVertex(positions![index], explicitNormals ? normals![index] : default, explicitCoordinates ? coordinates![index] : default);
+            vertices[index] = CreateVertex(positions![index], explicitNormals && index < normals!.Count ? normals[index] : default, explicitCoordinates ? coordinates![index] : default);
         }
 
         return vertices;
+    }
+
+    /// <summary>Generates WPF-style equally weighted vertex normals and overlays supplied normals.</summary>
+    /// <param name="vertices">The validated vertex buffer.</param>
+    /// <param name="indices">The validated triangle indices.</param>
+    /// <param name="supplied">The optional supplied normals.</param>
+    private static void PrepareNormals(ViewportVertex[] vertices, uint[] indices, Vector3DCollection? supplied)
+    {
+        if (supplied is null || supplied.Count < vertices.Length)
+        {
+            var sums = new Vector3D[vertices.Length];
+            for (var index = 0; index < indices.Length; index += VerticesPerTriangle)
+            {
+                var first = (int)indices[index];
+                var second = (int)indices[index + 1];
+                var third = (int)indices[index + VerticesPerTriangle - 1];
+                var a = vertices[first];
+                var b = vertices[second];
+                var c = vertices[third];
+                var edge1 = new Vector3D(b.X - (double)a.X, b.Y - (double)a.Y, b.Z - (double)a.Z);
+                var edge2 = new Vector3D(c.X - (double)a.X, c.Y - (double)a.Y, c.Z - (double)a.Z);
+                var normal = Unit(Vector3D.CrossProduct(edge1, edge2));
+                sums[first] += normal;
+                sums[second] += normal;
+                sums[third] += normal;
+            }
+
+            for (var index = 0; index < vertices.Length; index++)
+            {
+                var normal = Unit(sums[index]);
+                vertices[index] = vertices[index] with { NormalX = ToFloat(normal.X), NormalY = ToFloat(normal.Y), NormalZ = ToFloat(normal.Z) };
+            }
+        }
+
+        for (var index = 0; index < Math.Min(supplied?.Count ?? 0, vertices.Length); index++)
+        {
+            var normal = supplied![index];
+            vertices[index] = vertices[index] with { NormalX = ToFloat(normal.X), NormalY = ToFloat(normal.Y), NormalZ = ToFloat(normal.Z) };
+        }
+    }
+
+    /// <summary>Normalizes a nonzero vector and leaves degenerate normals at zero.</summary>
+    /// <param name="value">The vector.</param>
+    /// <returns>The unit or zero vector.</returns>
+    private static Vector3D Unit(Vector3D value)
+    {
+        if (value.X != 0 || value.Y != 0 || value.Z != 0)
+        {
+            value.Normalize();
+        }
+
+        return value;
     }
 
     /// <summary>Stores the Invalidate value.</summary>
@@ -156,20 +208,15 @@ internal sealed class SceneMeshPreparation
             var normals = mesh.Normals;
             var coordinates = mesh.TextureCoordinates;
             var count = positions?.Count ?? 0;
-            if (normals is { Count: > 0 } && normals.Count != count)
-            {
-                throw new ArgumentException("An explicit normal collection must match the position count.");
-            }
-
             if (coordinates is { Count: > 0 } && coordinates.Count != count)
             {
                 throw new ArgumentException("An explicit UV collection must match the position count.");
             }
 
             var vertices = CreateVertices(positions, normals, coordinates, count);
-            var normalMode = normals is { Count: > 0 } ? 0U : 1U;
             var indices = CreateIndices(mesh.TriangleIndices, count);
-            _snapshot = new(_id, _revision, vertices, indices, normalMode);
+            PrepareNormals(vertices, indices, normals);
+            _snapshot = new(_id, _revision, vertices, indices, 0);
             return _snapshot;
         }
     }

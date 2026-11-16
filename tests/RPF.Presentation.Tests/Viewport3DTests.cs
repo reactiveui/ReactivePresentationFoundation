@@ -9,6 +9,48 @@ namespace RPF.Presentation.Tests;
 /// <summary>Checks viewport ownership, prepared deltas and independent double ray mathematics.</summary>
 public sealed class Viewport3DTests
 {
+    /// <summary>Missing indexed normals average adjacent unit face normals and supplied prefixes override them.</summary>
+    /// <returns>The asynchronous assertion sequence.</returns>
+    [Test]
+    public async Task MissingMeshNormalsAverageAdjacentFacesWithoutMutatingTheCollection()
+    {
+        const int extent = 100;
+        const double longEdge = 3;
+        const double wideEdge = 2;
+        const int topVertex = 2;
+        const int sideVertex = 3;
+        const float minimum = 0.706F;
+        const float maximum = 0.709F;
+        var mesh = new MeshGeometry3D
+        {
+            Positions = [new(0, 0, 0), new(wideEdge, 0, 0), new(0, 1, 0), new(0, 0, longEdge), new(0, 0, 0)],
+            TriangleIndices = [0, 1, topVertex, 0, sideVertex, 1],
+        };
+        var viewport = new Viewport3DVisual { Camera = Camera(), Viewport = new(0, 0, extent, extent) };
+        viewport.Children.Add(new ModelVisual3D { Content = new GeometryModel3D(mesh, new DiffuseMaterial(Brushes.White)) });
+        var source = Source(viewport);
+        var first = source.Prepare(1, 1)!.Meshes.Span[0];
+        var generated = first.Vertices.ToArray();
+        var originalCount = mesh.Normals.Count;
+        mesh.Normals.Add(new(1, 0, 0));
+        var withPrefix = source.Prepare(1, 1)!.Meshes.Span[0].Vertices.ToArray();
+
+        await Assert.That(first.NormalMode).IsEqualTo(0U);
+        await Assert.That(originalCount).IsEqualTo(0);
+        await Assert.That(generated[0].NormalY).IsBetween(minimum, maximum);
+        await Assert.That(generated[0].NormalZ).IsBetween(minimum, maximum);
+        await Assert.That(generated[1].NormalY).IsBetween(minimum, maximum);
+        await Assert.That(generated[1].NormalZ).IsBetween(minimum, maximum);
+        await Assert.That(generated[2].NormalZ).IsEqualTo(1F);
+        await Assert.That(generated[3].NormalY).IsEqualTo(1F);
+        await Assert.That(generated[4].NormalX).IsEqualTo(0F);
+        await Assert.That(generated[4].NormalY).IsEqualTo(0F);
+        await Assert.That(generated[4].NormalZ).IsEqualTo(0F);
+        await Assert.That(withPrefix[0].NormalX).IsEqualTo(1F);
+        await Assert.That(withPrefix[1].NormalY).IsBetween(minimum, maximum);
+        await Assert.That(withPrefix[1].NormalZ).IsBetween(minimum, maximum);
+    }
+
     /// <summary>Checks actual visual-tree ownership and that layout does not treat model bounds as desired size.</summary>
     /// <returns>The asynchronous assertion sequence.</returns>
     [Test]
