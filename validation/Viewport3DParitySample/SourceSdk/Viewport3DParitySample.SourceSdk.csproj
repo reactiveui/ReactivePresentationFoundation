@@ -29,6 +29,7 @@
     <ProjectReference Include="../../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
     <ProjectReference Include="../../../src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj" />
     <ProjectReference Include="../../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
+    <ProjectReference Include="../../../src/RPF.Platform/RPF.Platform.csproj" />
     <ProjectReference Include="../../../src/RPF.Platform.Linux/RPF.Platform.Linux.csproj" />
     <ProjectReference Include="../../../src/RPF.Viewport/RPF.Viewport.csproj" />
     <ProjectReference Include="../../../src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj" />
@@ -36,6 +37,6 @@
   </ItemGroup>
   <Import Project="../../../src/RPF.Sdk/Sdk/Sdk.targets" />
   <ItemGroup>
-    <PackageReference Remove="RPF.PresentationFramework;RPF.Reactive;RPF.System.Xaml;RPF.Input.Manipulations;RPF.WindowsBase.Facade;RPF.Wpf.Skia;RPF.Platform.Linux;RPF.Viewport;RPF.Wpf.Compatibility;RPF.Baml" />
+    <PackageReference Remove="RPF.PresentationFramework;RPF.Reactive;RPF.System.Xaml;RPF.Input.Manipulations;RPF.WindowsBase.Facade;RPF.Wpf.Skia;RPF.Platform;RPF.Platform.Linux;RPF.Viewport;RPF.Wpf.Compatibility;RPF.Baml" />
   </ItemGroup>
 </Project>
