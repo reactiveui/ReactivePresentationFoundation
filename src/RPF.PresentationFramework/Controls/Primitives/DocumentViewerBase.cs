@@ -14,6 +14,7 @@ namespace System.Windows.Controls.Primitives;
 
 /// <summary>Provides the base class for controls that display paginated documents.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1496", Justification = "WPF declares DocumentViewerBase abstract with no abstract members; the public contract requires it.")]
+[ContentProperty("Document")]
 public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
 {
     /// <summary>Identifies the document displayed by the viewer.</summary>

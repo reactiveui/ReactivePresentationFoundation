@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 
 namespace System.Windows.Controls;
 
@@ -31,12 +32,15 @@ public partial class ItemsControl
     }
 
     /// <summary>Gets the group styles, indexed by nesting level and repeating the final style at deeper levels.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public ObservableCollection<GroupStyle> GroupStyle { get; } = [];
 
     /// <summary>Gets or sets the callback that selects a style for each group and nesting level.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public GroupStyleSelector? GroupStyleSelector { get => (GroupStyleSelector?)GetValue(GroupStyleSelectorProperty); set => SetValue(GroupStyleSelectorProperty, value); }
 
     /// <summary>Gets whether the active item view supplies a group hierarchy.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool IsGrouping => (bool)GetValue(IsGroupingProperty)!;
 
     /// <summary>Gets the current invalidation revision for selector reentry detection.</summary>

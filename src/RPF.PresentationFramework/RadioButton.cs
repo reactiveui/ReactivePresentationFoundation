@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Controls;
 
 /// <summary>Selects one option among buttons sharing a parent or named window group.</summary>
@@ -13,6 +15,7 @@ public class RadioButton : Primitives.ToggleButton
     static RadioButton() => DefaultStyleKeyProperty.OverrideMetadata(typeof(RadioButton), new FrameworkPropertyMetadata(typeof(RadioButton)));
 
     /// <summary>Gets or sets the named group; an empty name groups immediate siblings.</summary>
+    [DefaultValue("")]
     public string GroupName { get => (string?)GetValue(GroupNameProperty) ?? string.Empty; set => SetValue(GroupNameProperty, value); }
 
     /// <summary>Selects the option without deselecting it on repeated activation.</summary>

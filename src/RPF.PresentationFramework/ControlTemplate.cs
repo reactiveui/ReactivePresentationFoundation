@@ -62,6 +62,7 @@ public class ControlTemplate : FrameworkTemplate
     }
 
     /// <summary>Gets or sets the factory.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Func<Control, FrameworkElement> Factory
     {
         get => field;

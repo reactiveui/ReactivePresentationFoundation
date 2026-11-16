@@ -1,11 +1,14 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+using System.Windows.Markup;
 using System.Windows.Media.Animation;
 
 namespace System.Windows;
 
 /// <summary>Describes the transition between two visual states of a group.</summary>
+[ContentProperty("Storyboard")]
 public class VisualTransition : DependencyObject
 {
     /// <summary>Gets or sets the state the transition starts from, or null for any state.</summary>
@@ -15,6 +18,7 @@ public class VisualTransition : DependencyObject
     public string? To { get; set; }
 
     /// <summary>Gets or sets the duration of a generated transition.</summary>
+    [TypeConverter(typeof(DurationConverter))]
     public Duration GeneratedDuration { get; set; }
 
     /// <summary>Gets or sets the easing function of a generated transition.</summary>

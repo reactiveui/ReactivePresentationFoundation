@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.ComponentModel;
 using System.Runtime.ExceptionServices;
 
 namespace System.Windows.Controls;
@@ -61,6 +62,7 @@ public partial class ListBox : Primitives.Selector
     public ListBox() => InitializeSelectedItems();
 
     /// <summary>Gets the selected items. Mutations require a multiple selection mode.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public IList SelectedItems => (IList)GetValue(SelectedItemsProperty)!;
 
     /// <summary>Gets or sets how selection gestures operate.</summary>

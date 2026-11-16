@@ -86,6 +86,7 @@ public partial class MultiBinding
 
     /// <summary>Gets or sets a callback that converts source-update exceptions into error content.</summary>
     [DefaultValue(null)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public UpdateSourceExceptionFilterCallback? UpdateSourceExceptionFilter { get; set; }
 
     /// <summary>Reports whether the validation rules participate in serialization.</summary>

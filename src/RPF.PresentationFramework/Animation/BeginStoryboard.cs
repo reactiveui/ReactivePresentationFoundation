@@ -1,11 +1,15 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Windows.Markup;
 
 namespace System.Windows.Media.Animation;
 
 /// <summary>Begins a storyboard when its trigger fires, so later controllable actions can reach it by name.</summary>
+[ContentProperty("Storyboard")]
+[RuntimeNameProperty("Name")]
 public sealed class BeginStoryboard : TriggerAction
 {
     /// <summary>Identifies the storyboard this action begins.</summary>
@@ -18,12 +22,15 @@ public sealed class BeginStoryboard : TriggerAction
     private Storyboard? _sealedStoryboard;
 
     /// <summary>Gets or sets how existing animations on the targets are handled when the storyboard begins.</summary>
+    [DefaultValue(HandoffBehavior.SnapshotAndReplace)]
     public HandoffBehavior HandoffBehavior { get; set; } = HandoffBehavior.SnapshotAndReplace;
 
     /// <summary>Gets or sets the name that controllable actions use to reach this storyboard.</summary>
+    [DefaultValue(null)]
     public string? Name { get; set; }
 
     /// <summary>Gets or sets the storyboard this action begins.</summary>
+    [DefaultValue(null)]
     public Storyboard? Storyboard
     {
         get => (Storyboard?)GetValue(StoryboardProperty);

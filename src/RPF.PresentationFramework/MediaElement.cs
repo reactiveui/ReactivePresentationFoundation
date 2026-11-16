@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Windows.Markup;
 using RPF.Presentation;
 using WpfMediaPlayer = System.Windows.Media.MediaPlayer;
@@ -261,6 +262,7 @@ public class MediaElement : FrameworkElement, IUriContext
     }
 
     /// <summary>Gets or sets the genuine forward clock that supplies source and timing authority.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public MediaClock? Clock
     {
         get

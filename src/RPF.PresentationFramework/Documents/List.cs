@@ -2,12 +2,15 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Markup;
 
 namespace System.Windows.Documents;
 
 #nullable disable annotations
 
 /// <summary>Shows its list items with a marker, such as a bullet or a number.</summary>
+[ContentProperty("ListItems")]
 public class List : Block
 {
     /// <summary>Identifies the MarkerOffset dependency property.</summary>
@@ -51,9 +54,11 @@ public class List : Block
     }
 
     /// <summary>Gets the list items of the list.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public ListItemCollection ListItems => _listItems ??= new(this);
 
     /// <summary>Gets or sets the horizontal offset of the markers from the list item content.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double MarkerOffset
     {
         get => (double)GetValue(MarkerOffsetProperty);

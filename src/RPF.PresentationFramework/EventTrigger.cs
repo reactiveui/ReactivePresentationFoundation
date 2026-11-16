@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Windows.Markup;
 
 namespace System.Windows;
@@ -8,6 +9,7 @@ namespace System.Windows;
 #nullable disable annotations
 
 /// <summary>Runs its actions when a routed event reaches the element that the trigger applies to.</summary>
+[ContentProperty("Actions")]
 public class EventTrigger : TriggerBase, IAddChild
 {
     /// <summary>The canonical diagnostic for a child that is not a trigger action.</summary>
@@ -29,6 +31,7 @@ public class EventTrigger : TriggerBase, IAddChild
     public EventTrigger(RoutedEvent routedEvent) => RoutedEvent = routedEvent;
 
     /// <summary>Gets the actions that run when the event occurs.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public TriggerActionCollection Actions => _actions;
 
     /// <summary>Gets or sets the routed event that starts the actions.</summary>
@@ -43,6 +46,7 @@ public class EventTrigger : TriggerBase, IAddChild
     }
 
     /// <summary>Gets or sets the name of the element that raises the event, or null for the trigger's own element.</summary>
+    [DefaultValue(null)]
     public string SourceName
     {
         get;

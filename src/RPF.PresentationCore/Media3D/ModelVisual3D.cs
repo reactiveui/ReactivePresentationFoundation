@@ -1,11 +1,13 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Windows.Markup;
 
 namespace System.Windows.Media.Media3D;
 
 /// <summary>Associates shareable model content with an owned tree of three-dimensional visuals.</summary>
+[ContentProperty("Children")]
 public class ModelVisual3D : Visual3D, IAddChild
 {
     /// <summary>Identifies the model content dependency property.</summary>
@@ -22,6 +24,7 @@ public class ModelVisual3D : Visual3D, IAddChild
     private Visual3DCollection? _children;
 
     /// <summary>Gets the owned child visual collection.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public Visual3DCollection Children
     {
         get

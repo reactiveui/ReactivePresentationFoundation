@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Controls;
 
 /// <summary>Presents explanatory content in an independent transient desktop surface.</summary>
@@ -82,6 +84,7 @@ public partial class ToolTip : ContentControl
     public event RoutedEventHandler Closed { add => AddHandler(ClosedEvent, value); remove => RemoveHandler(ClosedEvent, value); }
 
     /// <summary>Gets or sets whether the explanatory surface is open.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool IsOpen { get => (bool)GetValue(IsOpenProperty)!; set => SetValue(IsOpenProperty, value); }
 
     /// <summary>Gets or sets whether outside interaction leaves the tooltip open.</summary>
@@ -91,15 +94,18 @@ public partial class ToolTip : ContentControl
     public Primitives.PlacementMode Placement { get => (Primitives.PlacementMode)GetValue(PlacementProperty)!; set => SetValue(PlacementProperty, value); }
 
     /// <summary>Gets or sets the placement reference element.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public UIElement? PlacementTarget { get => (UIElement?)GetValue(PlacementTargetProperty); set => SetValue(PlacementTargetProperty, value); }
 
     /// <summary>Gets or sets the target-relative placement rectangle.</summary>
     public Rect PlacementRectangle { get => (Rect)GetValue(PlacementRectangleProperty)!; set => SetValue(PlacementRectangleProperty, value); }
 
     /// <summary>Gets or sets the horizontal displacement.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double HorizontalOffset { get => (double)GetValue(HorizontalOffsetProperty)!; set => SetValue(HorizontalOffsetProperty, value); }
 
     /// <summary>Gets or sets the vertical displacement.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double VerticalOffset { get => (double)GetValue(VerticalOffsetProperty)!; set => SetValue(VerticalOffsetProperty, value); }
 
     /// <summary>Gets or sets the custom target-relative placement provider.</summary>

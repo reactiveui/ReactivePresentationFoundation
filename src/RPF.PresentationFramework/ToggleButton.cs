@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Cycles between checked states when activated.</summary>
@@ -44,6 +46,7 @@ public partial class ToggleButton : ButtonBase
     public ToggleButton() => Click += OnClick;
 
     /// <summary>Gets or sets the checked state.</summary>
+    [TypeConverter(typeof(NullableBoolConverter))]
     public bool? IsChecked { get => (bool?)GetValue(IsCheckedProperty); set => SetValue(IsCheckedProperty, value); }
 
     /// <summary>Gets or sets whether activation cycles through indeterminate.</summary>

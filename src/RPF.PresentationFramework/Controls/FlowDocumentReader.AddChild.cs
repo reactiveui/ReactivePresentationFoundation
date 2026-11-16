@@ -7,6 +7,7 @@ using System.Windows.Markup;
 namespace System.Windows.Controls;
 
 /// <summary>Accepts the document supplied by markup.</summary>
+[ContentProperty("Document")]
 public partial class FlowDocumentReader : IAddChild
 {
 #nullable disable annotations

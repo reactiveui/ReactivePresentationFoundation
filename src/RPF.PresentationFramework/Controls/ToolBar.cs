@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Windows.Automation.Peers;
 using System.Windows.Input;
 
@@ -118,6 +119,7 @@ public class ToolBar : HeaderedItemsControl
     public bool HasOverflowItems => (bool)GetValue(HasOverflowItemsProperty)!;
 
     /// <summary>Gets or sets a value that indicates whether the overflow of the tool bar is open.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool IsOverflowOpen
     {
         get => (bool)GetValue(IsOverflowOpenProperty)!;

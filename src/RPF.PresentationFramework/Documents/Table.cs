@@ -3,13 +3,16 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Windows.Automation.Peers;
+using System.Windows.Markup;
 
 namespace System.Windows.Documents;
 
 #nullable disable annotations
 
 /// <summary>Shows content in rows and columns of cells.</summary>
+[ContentProperty("RowGroups")]
 public class Table : Block
 {
     /// <summary>Identifies the CellSpacing dependency property.</summary>
@@ -29,6 +32,7 @@ public class Table : Block
     private TableRowGroupCollection _rowGroups;
 
     /// <summary>Gets or sets the space between the cells of the table.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double CellSpacing
     {
         get => (double)GetValue(CellSpacingProperty);
@@ -36,9 +40,11 @@ public class Table : Block
     }
 
     /// <summary>Gets the columns of the table.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public TableColumnCollection Columns => _columns ??= new();
 
     /// <summary>Gets the row groups of the table.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public TableRowGroupCollection RowGroups => _rowGroups ??= new(this);
 
     /// <summary>Gets the content of the table, which is its row groups.</summary>

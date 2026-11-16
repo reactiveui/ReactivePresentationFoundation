@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using System.Windows.Markup;
 
 namespace System.Windows.Shell;
 
@@ -12,6 +13,7 @@ namespace System.Windows.Shell;
 
 /// <summary>Describes the jump list of an application, which holds its tasks and recent items.</summary>
 /// <remarks>The taskbar integration reads the list when it is applied. Where no taskbar jump list is available, applying the list records it without changing the taskbar.</remarks>
+[ContentProperty("JumpItems")]
 public sealed class JumpList : ISupportInitialize
 {
     /// <summary>The recent items added to the recent category of every application.</summary>

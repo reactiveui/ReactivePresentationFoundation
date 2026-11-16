@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
+using System.ComponentModel;
 using System.Globalization;
 
 namespace System.Windows.Input;
@@ -72,6 +73,7 @@ public sealed class InputLanguageManager : Threading.DispatcherObject
     public IEnumerable AvailableInputLanguages => _inputLanguageSource is null ? Array.Empty<CultureInfo>() : _inputLanguageSource.InputLanguageList;
 
     /// <summary>Gets or sets the current input language.</summary>
+    [TypeConverter(typeof(CultureInfoIetfLanguageTagConverter))]
     public CultureInfo CurrentInputLanguage
     {
         get => _inputLanguageSource is null ? _currentInputLanguage : _inputLanguageSource.CurrentInputLanguage;

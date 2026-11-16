@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Automation.Peers;
 using System.Windows.Input;
@@ -131,6 +132,7 @@ public class ScrollBar : RangeBase
     public Track? Track { get; private set; }
 
     /// <summary>Gets or sets the size of the visible part of the content, in the range units.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double ViewportSize
     {
         get => (double)GetValue(ViewportSizeProperty)!;

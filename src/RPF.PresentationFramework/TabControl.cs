@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Runtime.ExceptionServices;
 
 namespace System.Windows.Controls;
@@ -135,12 +136,15 @@ public class TabControl : Primitives.Selector
     public Dock TabStripPlacement { get => (Dock)GetValue(TabStripPlacementProperty)!; set => SetValue(TabStripPlacementProperty, value); }
 
     /// <summary>Gets the unformatted content represented by the selected tab.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public object? SelectedContent => GetValue(SelectedContentProperty);
 
     /// <summary>Gets the selected content's explicit template.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public DataTemplate? SelectedContentTemplate => (DataTemplate?)GetValue(SelectedContentTemplateProperty);
 
     /// <summary>Gets the selected content's template selector.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public DataTemplateSelector? SelectedContentTemplateSelector => (DataTemplateSelector?)GetValue(SelectedContentTemplateSelectorProperty);
 
     /// <summary>Gets the selected content's composite format.</summary>

@@ -1,13 +1,16 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Windows.Markup;
 using System.Windows.Media.Effects;
 using RPF.Presentation;
 
 namespace System.Windows.Media.Media3D;
 
 /// <summary>Owns three-dimensional visuals and projects their retained scene into a two-dimensional rectangle.</summary>
+[ContentProperty("Children")]
 public sealed class Viewport3DVisual : Visual
 {
     /// <summary>Identifies the camera dependency property.</summary>
@@ -53,6 +56,7 @@ public sealed class Viewport3DVisual : Visual
     }
 
     /// <summary>Gets the owned three-dimensional visual children.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public Visual3DCollection Children
     {
         get

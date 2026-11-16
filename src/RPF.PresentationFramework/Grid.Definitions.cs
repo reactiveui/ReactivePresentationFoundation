@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Controls;
 
 /// <summary>Provides track definitions and attached cell coordinates.</summary>
@@ -46,6 +48,7 @@ public partial class Grid
 
     /// <summary>Gets or sets the row definitions. Setting moves the supplied definitions into this grid.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2305", Justification = "WPF 11 declares a public setter on the Grid definition collections.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public RowDefinitionCollection RowDefinitions
     {
         get
@@ -74,6 +77,7 @@ public partial class Grid
 
     /// <summary>Gets or sets the column definitions. Setting moves the supplied definitions into this grid.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2305", Justification = "WPF 11 declares a public setter on the Grid definition collections.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public ColumnDefinitionCollection ColumnDefinitions
     {
         get

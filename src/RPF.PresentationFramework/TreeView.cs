@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Controls;
 
 /// <summary>Displays a hierarchy of selectable, expandable item containers.</summary>
@@ -53,9 +55,11 @@ public partial class TreeView : ItemsControl
     }
 
     /// <summary>Gets the selected item, or null when there is no selection.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public object? SelectedItem => GetValue(SelectedItemProperty);
 
     /// <summary>Gets the selected value resolved against <see cref="SelectedValuePath"/>.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public object? SelectedValue => GetValue(SelectedValueProperty);
 
     /// <summary>Gets or sets the public member path used to obtain the selected value.</summary>

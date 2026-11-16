@@ -1,12 +1,13 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using MS.Internal;
 
 namespace System.Windows.Media.Imaging;
 
 /// <summary>Loads a first-frame bitmap from a URI or caller-owned stream.</summary>
-public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.ISupportInitialize
+public sealed partial class BitmapImage : BitmapSource, ISupportInitialize
 {
     /// <summary>Stores initialization state or image data.</summary>
     private bool _initializing;
@@ -60,6 +61,7 @@ public sealed partial class BitmapImage : BitmapSource, System.ComponentModel.IS
     }
 
     /// <summary>Gets or sets the caller-owned source stream during initialization.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Stream? StreamSource
     {
         get

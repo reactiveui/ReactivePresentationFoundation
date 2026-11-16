@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Windows.Markup;
 
 namespace System.Windows.Documents;
@@ -9,6 +10,7 @@ namespace System.Windows.Documents;
 #nullable disable annotations
 
 /// <summary>Holds the content of one item of a list.</summary>
+[ContentProperty("Blocks")]
 public class ListItem : TextElement
 {
     /// <summary>Identifies the BorderBrush dependency property.</summary>
@@ -83,6 +85,7 @@ public class ListItem : TextElement
     }
 
     /// <summary>Gets the blocks of the list item.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public BlockCollection Blocks => _blocks ??= new(this);
 
     /// <summary>Gets or sets the brush of the border around the list item.</summary>
@@ -107,6 +110,7 @@ public class ListItem : TextElement
     }
 
     /// <summary>Gets or sets the height of each line of the list item.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double LineHeight
     {
         get => (double)GetValue(LineHeightProperty);

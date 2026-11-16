@@ -3,10 +3,13 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Globalization;
+using System.Windows.Markup;
 
 namespace System.Windows.Input;
 
 /// <summary>Matches a physical key and an exact modifier combination.</summary>
+[TypeConverter(typeof(KeyGestureConverter))]
+[ValueSerializer(typeof(KeyGestureValueSerializer))]
 public class KeyGesture : InputGesture
 {
     /// <summary>Allocates space for four modifiers and one key.</summary>

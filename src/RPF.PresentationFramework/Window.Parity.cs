@@ -169,6 +169,7 @@ public partial class Window
     }
 
     /// <summary>Gets or sets the position of the window's left edge.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double Left
     {
         get => (double)GetValue(LeftProperty);
@@ -176,6 +177,7 @@ public partial class Window
     }
 
     /// <summary>Gets or sets the position of the window's top edge.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double Top
     {
         get => (double)GetValue(TopProperty);
@@ -252,6 +254,7 @@ public partial class Window
 
     /// <summary>Gets or sets the position the window uses when it is first shown.</summary>
     /// <exception cref="InvalidEnumArgumentException">The value is not a defined location.</exception>
+    [DefaultValue(WindowStartupLocation.Manual)]
     public WindowStartupLocation WindowStartupLocation
     {
         get => _windowStartupLocation;
@@ -286,6 +289,8 @@ public partial class Window
 
     /// <summary>Gets or sets the dialog result of a window opened with <see cref="ShowDialog"/>.</summary>
     /// <exception cref="InvalidOperationException">The window was not opened with <see cref="ShowDialog"/>.</exception>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [TypeConverter(typeof(DialogResultConverter))]
     public bool? DialogResult
     {
         get => _dialogResult;

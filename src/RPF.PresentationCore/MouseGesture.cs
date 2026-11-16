@@ -2,12 +2,15 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Windows.Markup;
 
 namespace System.Windows.Input;
 
 #nullable disable annotations
 
 /// <summary>Describes a mouse action with the modifiers that must be held when it occurs.</summary>
+[TypeConverter(typeof(MouseGestureConverter))]
+[ValueSerializer(typeof(MouseGestureValueSerializer))]
 public class MouseGesture : InputGesture
 {
     /// <summary>The click count of a single click.</summary>

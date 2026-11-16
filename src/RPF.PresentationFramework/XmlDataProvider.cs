@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Threading;
 using System.Windows.Markup;
 using System.Xml;
@@ -12,6 +13,7 @@ namespace System.Windows.Data;
 #nullable disable
 
 /// <summary>Supplies an XML document, or the nodes an XPath query selects from it, as the data of a binding source.</summary>
+[ContentProperty("XmlSerializer")]
 public class XmlDataProvider : DataSourceProvider, IUriContext
 {
     /// <summary>Serializes the document the provider holds, created on first use.</summary>
@@ -42,6 +44,7 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
     private int _queryVersion;
 
     /// <summary>Gets or sets the XML document that the provider uses.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public XmlDocument Document
     {
         get => _document;
@@ -62,6 +65,7 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
     }
 
     /// <summary>Gets or sets a value that indicates whether the query runs asynchronously.</summary>
+    [DefaultValue(true)]
     public bool IsAsynchronous
     {
         get => _isAsynchronous;
@@ -96,6 +100,7 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
     }
 
     /// <summary>Gets or sets the namespaces that the XPath query uses.</summary>
+    [DefaultValue(null)]
     public XmlNamespaceManager XmlNamespaceManager
     {
         get => _namespaceManager;
@@ -113,9 +118,11 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
     }
 
     /// <summary>Gets the serializer for the document that the provider holds.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public IXmlSerializable XmlSerializer => _xmlSerializer ??= new DocumentSerializer(this);
 
     /// <summary>Gets or sets the XPath query that selects the data from the document.</summary>
+    [DesignerSerializationOptions(DesignerSerializationOptions.SerializeAsAttribute)]
     public string XPath
     {
         get => _xpathExpression;

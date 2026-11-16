@@ -4,6 +4,7 @@
 // Portions adapted from .NET WPF, licensed to the .NET Foundation under the MIT license.
 using System.Collections;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows.Automation.Peers;
 using System.Windows.Ink;
 using System.Windows.Input;
@@ -217,9 +218,11 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     }
 
     /// <summary>Gets a value indicating whether a gesture recognizer is available.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool IsGestureRecognizerAvailable => (_gestureRecognizer ??= new GestureRecognizer()).IsRecognizerAvailable;
 
     /// <summary>Gets the collection of child elements hosted by the canvas.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public UIElementCollection Children => _innerCanvas.Children;
 
     /// <summary>Gets or sets the attributes new strokes are created with.</summary>
@@ -230,6 +233,7 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     }
 
     /// <summary>Gets or sets the shape of the eraser.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public StylusShape EraserShape
     {
         get
@@ -264,6 +268,7 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     }
 
     /// <summary>Gets or sets a value indicating whether the application supplies the cursor.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool UseCustomCursor
     {
         get
@@ -312,6 +317,7 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     }
 
     /// <summary>Gets or sets the stylus point description new strokes are created with.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public StylusPointDescription DefaultStylusPointDescription
     {
         get
@@ -329,6 +335,7 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     }
 
     /// <summary>Gets or sets the clipboard formats tried when pasting.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public IEnumerable<InkCanvasClipboardFormat> PreferredPasteFormats
     {
         get

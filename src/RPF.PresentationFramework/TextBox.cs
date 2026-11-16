@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 #nullable disable annotations
 using System.Windows.Documents;
 
@@ -68,12 +70,14 @@ public partial class TextBox : Primitives.TextBoxBase
     }
 
     /// <summary>Gets or sets the text.</summary>
+    [DefaultValue("")]
     public string Text { get => (string)GetValue(TextProperty) ?? string.Empty; set => SetValue(TextProperty, value); }
 
     /// <summary>Gets or sets the casing of manually entered characters; programmatic edits retain their case.</summary>
     public CharacterCasing CharacterCasing { get => (CharacterCasing)GetValue(CharacterCasingProperty)!; set => SetValue(CharacterCasingProperty, value); }
 
     /// <summary>Gets or sets the maximum user input length, or zero for unlimited input.</summary>
+    [DefaultValue(0)]
     public int MaxLength
     {
         get => (int?)GetValue(MaxLengthProperty) ?? 0;
@@ -88,15 +92,21 @@ public partial class TextBox : Primitives.TextBoxBase
     public TextWrapping TextWrapping { get => (TextWrapping)GetValue(TextWrappingProperty)!; set => SetValue(TextWrappingProperty, value); }
 
     /// <summary>Gets or sets the insertion offset.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int CaretIndex { get => _caret; set => Select(value, 0); }
 
     /// <summary>Gets or sets the first selected offset.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [DefaultValue(0)]
     public int SelectionStart { get => Math.Min(_anchor, _caret); set => Select(value, SelectionLength); }
 
     /// <summary>Gets or sets the selected UTF-16 length.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [DefaultValue(0)]
     public int SelectionLength { get => Math.Abs(_anchor - _caret); set => Select(SelectionStart, value); }
 
     /// <summary>Gets or sets the selected text.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string SelectedText
     {
         get => Text.Substring(SelectionStart, SelectionLength);

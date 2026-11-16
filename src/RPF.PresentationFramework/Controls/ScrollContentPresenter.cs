@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Portions adapted from .NET WPF, licensed to the .NET Foundation under the MIT license.
+using System.ComponentModel;
 using System.Windows.Controls.Primitives;
 
 namespace System.Windows.Controls;
@@ -83,12 +84,15 @@ public sealed class ScrollContentPresenter : ContentPresenter, IScrollInfo
     public double ViewportHeight => LogicalContent?.ViewportHeight ?? _metrics.Viewport.Height;
 
     /// <inheritdoc/>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double HorizontalOffset => LogicalContent?.HorizontalOffset ?? _metrics.Offset.X;
 
     /// <inheritdoc/>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double VerticalOffset => LogicalContent?.VerticalOffset ?? _metrics.Offset.Y;
 
     /// <inheritdoc/>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public ScrollViewer ScrollOwner
     {
         get => _metrics.ScrollOwner!;

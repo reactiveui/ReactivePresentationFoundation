@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Controls;
 
 /// <summary>Displays a visual, a data template, or text content.</summary>
@@ -65,6 +67,7 @@ public partial class ContentControl : Control, Markup.IAddChild
     public DataTemplate? ContentTemplate { get => (DataTemplate?)GetValue(ContentTemplateProperty); set => SetValue(ContentTemplateProperty, value); }
 
     /// <summary>Gets or sets the selector used when no explicit content template is supplied.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public DataTemplateSelector? ContentTemplateSelector { get => (DataTemplateSelector?)GetValue(ContentTemplateSelectorProperty); set => SetValue(ContentTemplateSelectorProperty, value); }
 
     /// <summary>Gets or sets the composite format used for textual content.</summary>

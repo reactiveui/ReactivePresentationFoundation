@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Media.Animation;
 
 /// <summary>Controls a storyboard that a named <see cref="BeginStoryboard"/> began on the same element.</summary>
@@ -12,6 +14,7 @@ public abstract class ControllableStoryboardAction : TriggerAction
     }
 
     /// <summary>Gets or sets the name of the begin action whose storyboard this action controls.</summary>
+    [DefaultValue(null)]
     public string? BeginStoryboardName { get; set; }
 
     /// <summary>Applies this action to the storyboard that the named begin action started.</summary>

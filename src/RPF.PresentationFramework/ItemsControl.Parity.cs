@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.ComponentModel;
 using System.Windows.Data;
 
 namespace System.Windows.Controls;
@@ -75,6 +76,7 @@ public partial class ItemsControl
     public Style? ItemContainerStyle { get => (Style?)GetValue(ItemContainerStyleProperty); set => SetValue(ItemContainerStyleProperty, value); }
 
     /// <summary>Gets or sets the selector of the style applied to item containers.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public StyleSelector? ItemContainerStyleSelector { get => (StyleSelector?)GetValue(ItemContainerStyleSelectorProperty); set => SetValue(ItemContainerStyleSelectorProperty, value); }
 
     /// <summary>Gets or sets the template that creates the panel for the items.</summary>

@@ -3,10 +3,12 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Globalization;
+using System.Windows.Markup;
 
 namespace System.Windows.Media.Animation;
 
 /// <summary>Describes one independent clock's timing. Clocks capture immutable snapshots.</summary>
+[RuntimeNameProperty("Name")]
 public abstract class Timeline : Animatable
 {
     /// <summary>Identifies the fraction of an iteration spent accelerating.</summary>

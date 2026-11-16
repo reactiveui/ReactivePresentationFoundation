@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 #nullable disable annotations
 
 namespace System.Windows.Controls;
@@ -105,6 +107,7 @@ public partial class MenuItem
     public bool IsPressed { get => (bool)GetValue(IsPressedProperty); protected set => SetValue(_isPressedKey, value); }
 
     /// <summary>Gets whether popup animation is suspended.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool IsSuspendingPopupAnimation => (bool)GetValue(IsSuspendingPopupAnimationProperty);
 
     /// <summary>

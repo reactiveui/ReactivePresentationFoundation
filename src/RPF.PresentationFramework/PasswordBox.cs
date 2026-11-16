@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Windows.Input;
 using RPF.Presentation;
 
@@ -110,6 +111,8 @@ public sealed partial class PasswordBox : Control
     /// <summary>Gets or sets the password. Assignment bypasses MaxLength and resets selection to the end; null clears it.</summary>
     /// <remarks>This is deliberately not a dependency property. Each read creates a plaintext string whose lifetime the caller controls.</remarks>
     [global::System.Diagnostics.CodeAnalysis.AllowNull]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [DefaultValue("")]
     public string Password
     {
         get
@@ -128,6 +131,7 @@ public sealed partial class PasswordBox : Control
     }
 
     /// <summary>Gets an independent read-only secure-string snapshot which the caller must dispose.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Security.SecureString SecurePassword
     {
         get
@@ -157,6 +161,7 @@ public sealed partial class PasswordBox : Control
 
     /// <summary>Gets or sets the maximum UTF-16 user-input length, or zero for unlimited input within secure-string capacity.</summary>
     /// <remarks>Changing this value never truncates an existing password, and Password assignment bypasses this input limit.</remarks>
+    [DefaultValue(0)]
     public int MaxLength { get => (int)GetValue(MaxLengthProperty)!; set => SetValue(MaxLengthProperty, value); }
 
     /// <summary>Gets or sets the caret brush, or null to use Foreground.</summary>

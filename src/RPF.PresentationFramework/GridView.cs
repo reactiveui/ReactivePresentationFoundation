@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Reflection;
 using System.Windows.Automation.Peers;
 using System.Windows.Markup;
@@ -88,6 +89,7 @@ public class GridView : ViewBase, IAddChild
     public static ResourceKey GridViewItemContainerStyleKey { get; } = new GridViewResourceKey(nameof(GridViewItemContainerStyleKey));
 
     /// <summary>Gets the collection of columns of the view.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public GridViewColumnCollection Columns => _columns ??= new() { Owner = this };
 
     /// <summary>Gets or sets the style applied to the column headers.</summary>
@@ -97,6 +99,7 @@ public class GridView : ViewBase, IAddChild
     public DataTemplate? ColumnHeaderTemplate { get => (DataTemplate?)GetValue(ColumnHeaderTemplateProperty); set => SetValue(ColumnHeaderTemplateProperty, value); }
 
     /// <summary>Gets or sets the selector that picks the template of the column headers.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public DataTemplateSelector? ColumnHeaderTemplateSelector
     {
         get => (DataTemplateSelector?)GetValue(ColumnHeaderTemplateSelectorProperty);

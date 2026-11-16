@@ -2,10 +2,12 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Automation.Peers;
+using System.Windows.Markup;
 
 namespace System.Windows.Media.Media3D;
 
 /// <summary>Hosts a single three-dimensional model that participates in input.</summary>
+[ContentProperty("Model")]
 public sealed class ModelUIElement3D : UIElement3D
 {
     /// <summary>Identifies the <see cref="Model"/> dependency property.</summary>

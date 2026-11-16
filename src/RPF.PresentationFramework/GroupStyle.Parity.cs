@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Controls;
 
 /// <summary>Parity members for group styles.</summary>
@@ -10,6 +12,7 @@ public partial class GroupStyle
     public static readonly ItemsPanelTemplate DefaultGroupPanel = new(new FrameworkElementFactory(typeof(StackPanel)));
 
     /// <summary>Gets or sets the number of alternating group containers.</summary>
+    [DefaultValue(0)]
     public int AlternationCount
     {
         get;

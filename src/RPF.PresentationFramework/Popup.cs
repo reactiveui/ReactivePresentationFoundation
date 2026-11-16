@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Presents a child in an independent owned desktop surface.</summary>
@@ -120,15 +122,18 @@ public partial class Popup : FrameworkElement
     public PlacementMode Placement { get => (PlacementMode)GetValue(PlacementProperty)!; set => SetValue(PlacementProperty, value); }
 
     /// <summary>Gets or sets the reference element for placement and native ownership.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public UIElement? PlacementTarget { get => (UIElement?)GetValue(PlacementTargetProperty); set => SetValue(PlacementTargetProperty, value); }
 
     /// <summary>Gets or sets the rectangle used instead of the target's full bounds.</summary>
     public Rect PlacementRectangle { get => (Rect)GetValue(PlacementRectangleProperty)!; set => SetValue(PlacementRectangleProperty, value); }
 
     /// <summary>Gets or sets the horizontal displacement.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double HorizontalOffset { get => (double)GetValue(HorizontalOffsetProperty)!; set => SetValue(HorizontalOffsetProperty, value); }
 
     /// <summary>Gets or sets the vertical displacement.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double VerticalOffset { get => (double)GetValue(VerticalOffsetProperty)!; set => SetValue(VerticalOffsetProperty, value); }
 
     /// <summary>Gets or sets the preferred custom target-relative placement provider.</summary>

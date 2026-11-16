@@ -29,6 +29,10 @@ public sealed class StyleValueProvenanceTests
     public async Task EqualExplicitSetterRetiresAndRestoresThemeOrigin(bool basedOn)
     {
         var target = new Button();
+
+        // As in WPF, an element takes its theme style when it is initialized.
+        target.BeginInit();
+        target.EndInit();
         var foreground = target.Foreground;
         var theme = target.ReadStoredStyleValueSource(Control.ForegroundProperty);
         var definition = new Style(typeof(Button));

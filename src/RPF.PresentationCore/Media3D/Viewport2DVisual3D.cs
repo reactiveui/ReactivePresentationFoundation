@@ -1,9 +1,12 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Markup;
+
 namespace System.Windows.Media.Media3D;
 
 /// <summary>Hosts a two-dimensional visual on a three-dimensional surface.</summary>
+[ContentProperty("Visual")]
 public sealed class Viewport2DVisual3D : Visual3D
 {
     /// <summary>Identifies the <see cref="Visual"/> dependency property.</summary>

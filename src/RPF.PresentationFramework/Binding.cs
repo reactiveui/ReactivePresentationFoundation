@@ -84,6 +84,7 @@ public class Binding : BindingBase
     }
 
     /// <summary>Gets or sets the relative source.</summary>
+    [DefaultValue(null)]
     public RelativeSource? RelativeSource
     {
         get;
@@ -123,6 +124,7 @@ public class Binding : BindingBase
     }
 
     /// <summary>Gets or sets the source name resolved in the target's nearest name scope.</summary>
+    [DefaultValue(null)]
     public string? ElementName
     {
         get;
@@ -136,6 +138,7 @@ public class Binding : BindingBase
     }
 
     /// <summary>Gets or sets the synchronization direction.</summary>
+    [DefaultValue(BindingMode.Default)]
     public BindingMode Mode
     {
         get;
@@ -147,6 +150,7 @@ public class Binding : BindingBase
     } = BindingMode.Default;
 
     /// <summary>Gets or sets when edits update the source.</summary>
+    [DefaultValue(UpdateSourceTrigger.Default)]
     public UpdateSourceTrigger UpdateSourceTrigger
     {
         get;
@@ -158,6 +162,7 @@ public class Binding : BindingBase
     }
 
     /// <summary>Gets or sets the value converter.</summary>
+    [DefaultValue(null)]
     public IValueConverter? Converter
     {
         get;
@@ -169,6 +174,7 @@ public class Binding : BindingBase
     }
 
     /// <summary>Gets or sets the converter parameter.</summary>
+    [DefaultValue(null)]
     public object? ConverterParameter
     {
         get;
@@ -180,6 +186,8 @@ public class Binding : BindingBase
     }
 
     /// <summary>Gets or sets the converter culture.</summary>
+    [TypeConverter(typeof(CultureInfoIetfLanguageTagConverter))]
+    [DefaultValue(null)]
     public Globalization.CultureInfo? ConverterCulture
     {
         get;
@@ -194,6 +202,7 @@ public class Binding : BindingBase
     public Collection<ValidationRule> ValidationRules { get; } = new NonNullValidationRuleCollection();
 
     /// <summary>Gets or sets whether source-update exceptions become validation errors.</summary>
+    [DefaultValue(false)]
     public bool ValidatesOnExceptions
     {
         get;
@@ -210,6 +219,7 @@ public class Binding : BindingBase
     }
 
     /// <summary>Gets or sets whether <see cref="IDataErrorInfo"/> is queried after a source update.</summary>
+    [DefaultValue(false)]
     public bool ValidatesOnDataErrors
     {
         get;
@@ -226,6 +236,7 @@ public class Binding : BindingBase
     }
 
     /// <summary>Gets or sets whether <see cref="INotifyDataErrorInfo"/> is queried and observed.</summary>
+    [DefaultValue(true)]
     public bool ValidatesOnNotifyDataErrors
     {
         get;
@@ -242,6 +253,7 @@ public class Binding : BindingBase
     } = true;
 
     /// <summary>Gets or sets whether validation changes raise the bubbling Validation.Error event.</summary>
+    [DefaultValue(false)]
     public bool NotifyOnValidationError
     {
         get;
@@ -258,9 +270,11 @@ public class Binding : BindingBase
     }
 
     /// <summary>Gets or sets an application callback that converts source-update exceptions into error content.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public UpdateSourceExceptionFilterCallback? UpdateSourceExceptionFilter { get; set; }
 
     /// <summary>Gets or sets whether TargetUpdated is raised when a value is transferred to the target.</summary>
+    [DefaultValue(false)]
     public bool NotifyOnTargetUpdated
     {
         get;
@@ -272,6 +286,7 @@ public class Binding : BindingBase
     }
 
     /// <summary>Gets or sets whether SourceUpdated is raised when a value is transferred to the source.</summary>
+    [DefaultValue(false)]
     public bool NotifyOnSourceUpdated
     {
         get;
@@ -283,6 +298,7 @@ public class Binding : BindingBase
     }
 
     /// <summary>Gets or sets whether the source is read on a background thread.</summary>
+    [DefaultValue(false)]
     public bool IsAsync
     {
         get;
@@ -294,6 +310,7 @@ public class Binding : BindingBase
     }
 
     /// <summary>Gets or sets the value used by an asynchronous data source.</summary>
+    [DefaultValue(null)]
     public object? AsyncState
     {
         get;
@@ -305,6 +322,7 @@ public class Binding : BindingBase
     }
 
     /// <summary>Gets or sets the XPath query used against an XML source.</summary>
+    [DefaultValue(null)]
     public string? XPath
     {
         get;

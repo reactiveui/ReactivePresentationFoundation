@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Windows.Controls.Primitives;
 
 namespace System.Windows.Controls;
@@ -86,15 +87,19 @@ public class ContextMenu : MenuBase
     public event RoutedEventHandler Closed { add => AddHandler(ClosedEvent, value); remove => RemoveHandler(ClosedEvent, value); }
 
     /// <summary>Gets or sets the horizontal displacement from the placement origin.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double HorizontalOffset { get => (double)GetValue(HorizontalOffsetProperty)!; set => SetValue(HorizontalOffsetProperty, value); }
 
     /// <summary>Gets or sets the vertical displacement from the placement origin.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double VerticalOffset { get => (double)GetValue(VerticalOffsetProperty)!; set => SetValue(VerticalOffsetProperty, value); }
 
     /// <summary>Gets or sets whether the menu is open.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool IsOpen { get => (bool)GetValue(IsOpenProperty)!; set => SetValue(IsOpenProperty, value); }
 
     /// <summary>Gets or sets the element the menu is positioned relative to.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public UIElement? PlacementTarget { get => (UIElement?)GetValue(PlacementTargetProperty); set => SetValue(PlacementTargetProperty, value); }
 
     /// <summary>Gets or sets the rectangle the menu is positioned relative to.</summary>

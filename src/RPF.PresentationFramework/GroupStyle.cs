@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 
 namespace System.Windows.Controls;
 
@@ -24,6 +25,7 @@ public partial class GroupStyle : INotifyPropertyChanged
     public static GroupStyle Default { get; } = new();
 
     /// <summary>Gets or sets the template used for a group header.</summary>
+    [DefaultValue(null)]
     public DataTemplate? HeaderTemplate
     {
         get => field;
@@ -35,6 +37,7 @@ public partial class GroupStyle : INotifyPropertyChanged
     }
 
     /// <summary>Gets or sets the selector used when no explicit header template is supplied.</summary>
+    [DefaultValue(null)]
     public DataTemplateSelector? HeaderTemplateSelector
     {
         get => field;
@@ -46,6 +49,7 @@ public partial class GroupStyle : INotifyPropertyChanged
     }
 
     /// <summary>Gets or sets the composite format used for a textual header.</summary>
+    [DefaultValue(null)]
     public string? HeaderStringFormat
     {
         get => field;
@@ -57,6 +61,7 @@ public partial class GroupStyle : INotifyPropertyChanged
     }
 
     /// <summary>Gets or sets the style applied to generated group containers.</summary>
+    [DefaultValue(null)]
     public Style? ContainerStyle
     {
         get => field;
@@ -68,6 +73,7 @@ public partial class GroupStyle : INotifyPropertyChanged
     }
 
     /// <summary>Gets or sets the selector used when no explicit container style is supplied.</summary>
+    [DefaultValue(null)]
     public StyleSelector? ContainerStyleSelector
     {
         get => field;
@@ -79,6 +85,7 @@ public partial class GroupStyle : INotifyPropertyChanged
     }
 
     /// <summary>Gets or sets whether groups with no leaf items are hidden.</summary>
+    [DefaultValue(false)]
     public bool HidesIfEmpty
     {
         get => field;

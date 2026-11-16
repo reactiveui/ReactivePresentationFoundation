@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 
 namespace System.Windows.Data;
 
@@ -16,9 +17,11 @@ public partial class MultiBinding : BindingBase, Markup.IAddChild
     private BindingCollection? _bindings;
 
     /// <summary>Gets the ordered child bindings.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public Collection<BindingBase> Bindings => _bindings ??= new(this);
 
     /// <summary>Gets or sets the synchronization direction.</summary>
+    [DefaultValue(BindingMode.Default)]
     public BindingMode Mode
     {
         get;
@@ -30,6 +33,7 @@ public partial class MultiBinding : BindingBase, Markup.IAddChild
     } = BindingMode.Default;
 
     /// <summary>Gets or sets when target edits update the sources.</summary>
+    [DefaultValue(UpdateSourceTrigger.PropertyChanged)]
     public UpdateSourceTrigger UpdateSourceTrigger
     {
         get;
@@ -41,6 +45,7 @@ public partial class MultiBinding : BindingBase, Markup.IAddChild
     }
 
     /// <summary>Gets or sets the converter that combines the child values.</summary>
+    [DefaultValue(null)]
     public IMultiValueConverter? Converter
     {
         get;
@@ -52,6 +57,7 @@ public partial class MultiBinding : BindingBase, Markup.IAddChild
     }
 
     /// <summary>Gets or sets the converter parameter.</summary>
+    [DefaultValue(null)]
     public object? ConverterParameter
     {
         get;
@@ -63,6 +69,8 @@ public partial class MultiBinding : BindingBase, Markup.IAddChild
     }
 
     /// <summary>Gets or sets the converter culture.</summary>
+    [TypeConverter(typeof(CultureInfoIetfLanguageTagConverter))]
+    [DefaultValue(null)]
     public Globalization.CultureInfo? ConverterCulture
     {
         get;

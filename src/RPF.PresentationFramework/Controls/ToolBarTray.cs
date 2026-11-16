@@ -3,12 +3,14 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows.Markup;
 using System.Windows.Media;
 
 namespace System.Windows.Controls;
 
 /// <summary>Arranges tool bars in bands, where each band is a row of tool bars along the tray orientation.</summary>
+[ContentProperty("ToolBars")]
 public class ToolBarTray : FrameworkElement, IAddChild
 {
     /// <summary>Identifies the Background dependency property.</summary>
@@ -57,6 +59,7 @@ public class ToolBarTray : FrameworkElement, IAddChild
     }
 
     /// <summary>Gets the tool bars of the tray.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public Collection<ToolBar> ToolBars => Bars;
 
     /// <summary>Gets the logical children, which are the tool bars of the tray.</summary>

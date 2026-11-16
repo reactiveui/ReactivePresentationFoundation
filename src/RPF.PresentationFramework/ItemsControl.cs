@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.ComponentModel;
 using System.Runtime.ExceptionServices;
 
 namespace System.Windows.Controls;
@@ -109,6 +110,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
     public DataTemplate? ItemTemplate { get => (DataTemplate?)GetValue(ItemTemplateProperty); set => SetValue(ItemTemplateProperty, value); }
 
     /// <summary>Gets or sets the selector used when no explicit item template is supplied.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public DataTemplateSelector? ItemTemplateSelector { get => (DataTemplateSelector?)GetValue(ItemTemplateSelectorProperty); set => SetValue(ItemTemplateSelectorProperty, value); }
 
     /// <summary>Gets or sets the public member path used to display each item.</summary>

@@ -2,13 +2,16 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Windows.Automation.Peers;
+using System.Windows.Markup;
 
 namespace System.Windows.Documents;
 
 #nullable disable annotations
 
 /// <summary>Holds the content of one cell of a table row.</summary>
+[ContentProperty("Blocks")]
 public class TableCell : TextElement
 {
     /// <summary>Identifies the BorderBrush dependency property.</summary>
@@ -93,6 +96,7 @@ public class TableCell : TextElement
     }
 
     /// <summary>Gets the blocks of the cell.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public BlockCollection Blocks => _blocks ??= new(this);
 
     /// <summary>Gets or sets the brush of the border around the cell.</summary>
@@ -124,6 +128,7 @@ public class TableCell : TextElement
     }
 
     /// <summary>Gets or sets the height of each line of the cell.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double LineHeight
     {
         get => (double)GetValue(LineHeightProperty);

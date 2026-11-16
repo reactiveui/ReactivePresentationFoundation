@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Controls;
 
 /// <summary>Displays one selected item with a clickable dropdown list.</summary>
@@ -149,6 +151,7 @@ public partial class ComboBox : Primitives.Selector
     public bool IsDropDownOpen { get => (bool)GetValue(IsDropDownOpenProperty)!; set => SetValue(IsDropDownOpenProperty, value); }
 
     /// <summary>Gets or sets the maximum dropdown height.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double MaxDropDownHeight { get => (double)GetValue(MaxDropDownHeightProperty)!; set => SetValue(MaxDropDownHeightProperty, value); }
 
     /// <summary>Gets or sets whether text can be edited.</summary>

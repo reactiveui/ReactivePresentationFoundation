@@ -1,16 +1,16 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Markup/XamlWriter.cs.
+using System.Globalization;
+using System.Text;
 using System.Windows.Markup.Primitives;
+using System.Xml;
 
-#nullable disable annotations
+#nullable disable
 namespace System.Windows.Markup;
 
-/// <summary>Writes the XAML representation of an object graph.</summary>
-/// <remarks>
-/// The writer serializes the local dependency-property values and the serializable CLR properties of each object.
-/// Expressions are written as their current values, whatever the <see cref="XamlWriterMode"/> is.
-/// </remarks>
+/// <summary>Serializes the run-time state of an object graph to XAML.</summary>
 public static class XamlWriter
 {
     /// <summary>Serializes an object to a XAML string.</summary>
@@ -19,20 +19,10 @@ public static class XamlWriter
     public static string Save(object obj)
     {
         ArgumentNullException.ThrowIfNull(obj);
-        using var writer = new StringWriter();
+        var sb = new StringBuilder();
+        using var writer = new StringWriter(sb, CultureInfo.InvariantCulture);
         Save(obj, writer);
-        return writer.ToString();
-    }
-
-    /// <summary>Serializes an object to a stream as UTF-8 XAML.</summary>
-    /// <param name="obj">The object to serialize.</param>
-    /// <param name="stream">The destination stream.</param>
-    public static void Save(object obj, Stream stream)
-    {
-        ArgumentNullException.ThrowIfNull(obj);
-        ArgumentNullException.ThrowIfNull(stream);
-        using var writer = System.Xml.XmlWriter.Create(stream, CreateSettings(true));
-        Save(obj, writer);
+        return sb.ToString();
     }
 
     /// <summary>Serializes an object to a text writer.</summary>
@@ -42,40 +32,43 @@ public static class XamlWriter
     {
         ArgumentNullException.ThrowIfNull(obj);
         ArgumentNullException.ThrowIfNull(writer);
-        using var xmlWriter = System.Xml.XmlWriter.Create(writer, CreateSettings(false));
-        Save(obj, xmlWriter);
+        MarkupWriter.SaveAsXml(new XmlTextWriter(writer), obj);
+    }
+
+    /// <summary>Serializes an object to a stream as UTF-8 XAML.</summary>
+    /// <param name="obj">The object to serialize.</param>
+    /// <param name="stream">The destination stream.</param>
+    public static void Save(object obj, Stream stream)
+    {
+        ArgumentNullException.ThrowIfNull(obj);
+        ArgumentNullException.ThrowIfNull(stream);
+        MarkupWriter.SaveAsXml(new XmlTextWriter(stream, null), obj);
     }
 
     /// <summary>Serializes an object to an XML writer.</summary>
     /// <param name="obj">The object to serialize.</param>
     /// <param name="xmlWriter">The destination writer.</param>
-    public static void Save(object obj, System.Xml.XmlWriter xmlWriter)
+    public static void Save(object obj, XmlWriter xmlWriter)
     {
         ArgumentNullException.ThrowIfNull(obj);
         ArgumentNullException.ThrowIfNull(xmlWriter);
-        Save(obj, new XamlDesignerSerializationManager(xmlWriter));
+        try
+        {
+            MarkupWriter.SaveAsXml(xmlWriter, obj);
+        }
+        finally
+        {
+            xmlWriter.Flush();
+        }
     }
 
     /// <summary>Serializes an object using a serialization manager.</summary>
     /// <param name="obj">The object to serialize.</param>
-    /// <param name="manager">The manager that supplies the destination writer.</param>
+    /// <param name="manager">The manager that supplies the destination writer and the writing mode.</param>
     public static void Save(object obj, XamlDesignerSerializationManager manager)
     {
         ArgumentNullException.ThrowIfNull(obj);
         ArgumentNullException.ThrowIfNull(manager);
-        var writer = manager.XmlWriter ?? throw new ArgumentException("The serialization manager has no XML writer.", nameof(manager));
-        new XamlMarkupSerializer(writer).Write(MarkupWriter.GetMarkupObjectFor(obj, manager));
-        writer.Flush();
+        MarkupWriter.SaveAsXml(manager.XmlWriter, obj, manager);
     }
-
-    /// <summary>Creates the settings used for text and stream output.</summary>
-    /// <param name="utf8">Whether the output is a UTF-8 stream.</param>
-    /// <returns>The writer settings.</returns>
-    private static System.Xml.XmlWriterSettings CreateSettings(bool utf8) => new()
-    {
-        Indent = true,
-        OmitXmlDeclaration = true,
-        Encoding = utf8 ? new System.Text.UTF8Encoding(false) : System.Text.Encoding.Unicode,
-        CloseOutput = false,
-    };
 }

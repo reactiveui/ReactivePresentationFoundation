@@ -4,6 +4,8 @@
 // Adapted from dotnet/wpf Trigger.cs, DataTrigger.cs and TriggerBase.cs at commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+using System.ComponentModel;
+
 namespace System.Windows;
 
 /// <summary>Defines setters applied while a trigger is active.</summary>
@@ -28,9 +30,11 @@ public abstract class TriggerBase : DependencyObject, IStyleSealable
     public SetterBaseCollection Setters { get; } = [];
 
     /// <summary>Gets the actions to run when the trigger becomes active.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public TriggerActionCollection EnterActions => _enterActions ??= [];
 
     /// <summary>Gets the actions to run when the trigger becomes inactive.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public TriggerActionCollection ExitActions => _exitActions ??= [];
 
     /// <summary>Gets a value indicating whether the trigger has actions to run when it becomes active or inactive.</summary>

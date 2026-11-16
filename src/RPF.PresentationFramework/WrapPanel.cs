@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Controls;
 
 /// <summary>Positions child elements consecutively, wrapping them to additional lines.</summary>
@@ -34,9 +36,11 @@ public class WrapPanel : Panel
     public Orientation Orientation { get => (Orientation)GetValue(OrientationProperty)!; set => SetValue(OrientationProperty, value); }
 
     /// <summary>Gets or sets the uniform width assigned to each child, or <see cref="double.NaN"/> to use its desired width.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double ItemWidth { get => (double)GetValue(ItemWidthProperty)!; set => SetValue(ItemWidthProperty, value); }
 
     /// <summary>Gets or sets the uniform height assigned to each child, or <see cref="double.NaN"/> to use its desired height.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double ItemHeight { get => (double)GetValue(ItemHeightProperty)!; set => SetValue(ItemHeightProperty, value); }
 
     /// <summary>Invalidates layout when a wrap property changes.</summary>

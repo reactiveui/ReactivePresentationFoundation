@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Windows.Markup;
 using System.Windows.Media.Media3D;
 using RPF.Presentation;
@@ -8,6 +9,7 @@ using RPF.Presentation;
 namespace System.Windows.Controls;
 
 /// <summary>Arranges a native-rendered three-dimensional scene within the ordinary desktop layout tree.</summary>
+[ContentProperty("Children")]
 public class Viewport3D : FrameworkElement, IAddChild
 {
     /// <summary>Identifies the camera dependency property.</summary>
@@ -55,6 +57,7 @@ public class Viewport3D : FrameworkElement, IAddChild
     }
 
     /// <summary>Gets the actual viewport visual's owned three-dimensional children.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public Visual3DCollection Children => (Visual3DCollection)GetValue(ChildrenProperty)!;
 
     /// <inheritdoc/>

@@ -2,12 +2,14 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.InteropServices;
+using System.Windows.Markup;
 
 namespace System.Windows.Media.Effects;
 
 #nullable disable annotations
 
 /// <summary>Groups several bitmap effects. Bitmap effects are retired, so the group is recorded but not applied.</summary>
+[ContentProperty("Children")]
 public sealed class BitmapEffectGroup : BitmapEffect
 {
     /// <summary>Identifies the Children dependency property.</summary>

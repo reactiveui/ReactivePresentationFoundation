@@ -3,10 +3,13 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
 using System.Collections.ObjectModel;
+using System.Windows.Markup;
 
 namespace System.Windows;
 
 /// <summary>Holds a set of mutually exclusive visual states and the transitions between them.</summary>
+[ContentProperty("States")]
+[RuntimeNameProperty("Name")]
 public class VisualStateGroup : DependencyObject
 {
     /// <summary>Raised after the current state changes.</summary>

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Reflection;
 using System.Threading;
 
@@ -36,6 +37,7 @@ public class ObjectDataProvider : DataSourceProvider
     public IList ConstructorParameters => _constructorParameters;
 
     /// <summary>Gets or sets a value that indicates whether the query runs asynchronously.</summary>
+    [DefaultValue(false)]
     public bool IsAsynchronous
     {
         get => _isAsynchronous;
@@ -52,6 +54,7 @@ public class ObjectDataProvider : DataSourceProvider
     }
 
     /// <summary>Gets or sets the name of the method to call.</summary>
+    [DefaultValue(null)]
     public string MethodName
     {
         get => _methodName;

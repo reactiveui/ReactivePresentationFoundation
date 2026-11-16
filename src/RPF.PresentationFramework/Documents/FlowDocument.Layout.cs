@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections;
+using System.ComponentModel;
 using System.Windows.Automation.Peers;
 using System.Windows.Markup;
 
@@ -155,15 +156,18 @@ public partial class FlowDocument : IDocumentPaginatorSource, IServiceProvider, 
     public new Brush? Background { get => (Brush?)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
 
     /// <summary>Gets or sets the space between columns.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double ColumnGap { get => (double)GetValue(ColumnGapProperty)!; set => SetValue(ColumnGapProperty, value); }
 
     /// <summary>Gets or sets the brush of the rule between columns.</summary>
     public Brush? ColumnRuleBrush { get => (Brush?)GetValue(ColumnRuleBrushProperty); set => SetValue(ColumnRuleBrushProperty, value); }
 
     /// <summary>Gets or sets the width of the rule between columns.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double ColumnRuleWidth { get => (double)GetValue(ColumnRuleWidthProperty)!; set => SetValue(ColumnRuleWidthProperty, value); }
 
     /// <summary>Gets or sets the preferred column width.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double ColumnWidth { get => (double)GetValue(ColumnWidthProperty)!; set => SetValue(ColumnWidthProperty, value); }
 
     /// <summary>Gets or sets the flow direction of the document.</summary>
@@ -173,6 +177,7 @@ public partial class FlowDocument : IDocumentPaginatorSource, IServiceProvider, 
     public new FontFamily FontFamily { get => (FontFamily)GetValue(FontFamilyProperty)!; set => SetValue(FontFamilyProperty, value); }
 
     /// <summary>Gets or sets the font size of the document.</summary>
+    [TypeConverter(typeof(FontSizeConverter))]
     public new double FontSize { get => (double)GetValue(FontSizeProperty)!; set => SetValue(FontSizeProperty, value); }
 
     /// <summary>Gets or sets the font stretch of the document.</summary>
@@ -197,21 +202,27 @@ public partial class FlowDocument : IDocumentPaginatorSource, IServiceProvider, 
     public bool IsOptimalParagraphEnabled { get => (bool)GetValue(IsOptimalParagraphEnabledProperty)!; set => SetValue(IsOptimalParagraphEnabledProperty, value); }
 
     /// <summary>Gets or sets the maximum page height.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double MaxPageHeight { get => (double)GetValue(MaxPageHeightProperty)!; set => SetValue(MaxPageHeightProperty, value); }
 
     /// <summary>Gets or sets the maximum page width.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double MaxPageWidth { get => (double)GetValue(MaxPageWidthProperty)!; set => SetValue(MaxPageWidthProperty, value); }
 
     /// <summary>Gets or sets the minimum page height.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double MinPageHeight { get => (double)GetValue(MinPageHeightProperty)!; set => SetValue(MinPageHeightProperty, value); }
 
     /// <summary>Gets or sets the minimum page width.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double MinPageWidth { get => (double)GetValue(MinPageWidthProperty)!; set => SetValue(MinPageWidthProperty, value); }
 
     /// <summary>Gets or sets the page height.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double PageHeight { get => (double)GetValue(PageHeightProperty)!; set => SetValue(PageHeightProperty, value); }
 
     /// <summary>Gets or sets the page width.</summary>
+    [TypeConverter(typeof(LengthConverter))]
     public double PageWidth { get => (double)GetValue(PageWidthProperty)!; set => SetValue(PageWidthProperty, value); }
 
     /// <summary>Gets or sets the padding of a page.</summary>

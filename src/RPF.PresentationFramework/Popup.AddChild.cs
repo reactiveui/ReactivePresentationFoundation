@@ -6,6 +6,7 @@ using System.Windows.Markup;
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Accepts the popup child supplied by markup.</summary>
+[ContentProperty("Child")]
 public partial class Popup : IAddChild
 {
 #nullable disable annotations

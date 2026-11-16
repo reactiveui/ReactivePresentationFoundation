@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Controls;
 
 /// <summary>Physical scrolling support for <see cref="StackPanel"/>.</summary>
@@ -25,6 +27,7 @@ public partial class StackPanel
     private Vector _offset;
 
     /// <summary>Gets or sets a value indicating whether the panel can scroll horizontally.</summary>
+    [DefaultValue(false)]
     public bool CanHorizontallyScroll
     {
         get => _canHorizontallyScroll;
@@ -41,6 +44,7 @@ public partial class StackPanel
     }
 
     /// <summary>Gets or sets a value indicating whether the panel can scroll vertically.</summary>
+    [DefaultValue(false)]
     public bool CanVerticallyScroll
     {
         get => _canVerticallyScroll;
@@ -63,12 +67,15 @@ public partial class StackPanel
     public double ExtentWidth => _extent.Width;
 
     /// <summary>Gets the horizontal offset of the viewport into the content.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double HorizontalOffset => _offset.X;
 
     /// <summary>Gets or sets the scroll viewer that owns the panel.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public ScrollViewer ScrollOwner { get => _scrollOwner!; set => _scrollOwner = value; }
 
     /// <summary>Gets the vertical offset of the viewport into the content.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double VerticalOffset => _offset.Y;
 
     /// <summary>Gets the height of the viewport.</summary>

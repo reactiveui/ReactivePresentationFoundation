@@ -6,6 +6,7 @@ using System.Windows.Markup;
 namespace System.Windows.Controls;
 
 /// <summary>Accepts the text supplied by markup.</summary>
+[ContentProperty("Text")]
 public partial class TextBox : IAddChild
 {
 #nullable disable annotations

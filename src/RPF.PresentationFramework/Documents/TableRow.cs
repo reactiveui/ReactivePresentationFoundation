@@ -2,18 +2,22 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Markup;
 
 namespace System.Windows.Documents;
 
 #nullable disable annotations
 
 /// <summary>Holds the cells of one table row.</summary>
+[ContentProperty("Cells")]
 public class TableRow : TextElement
 {
     /// <summary>Stores the cells of the row.</summary>
     private TableCellCollection _cells;
 
     /// <summary>Gets the cells of the row.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public TableCellCollection Cells => _cells ??= new(this);
 
     /// <summary>Gets the content of the row, which is its cells.</summary>

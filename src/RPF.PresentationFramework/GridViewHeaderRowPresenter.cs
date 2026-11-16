@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls.Primitives;
 
@@ -65,6 +66,7 @@ public class GridViewHeaderRowPresenter : GridViewRowPresenterBase
     public DataTemplate? ColumnHeaderTemplate { get => (DataTemplate?)GetValue(ColumnHeaderTemplateProperty); set => SetValue(ColumnHeaderTemplateProperty, value); }
 
     /// <summary>Gets or sets the selector that picks the template of generated column headers.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public DataTemplateSelector? ColumnHeaderTemplateSelector
     {
         get => (DataTemplateSelector?)GetValue(ColumnHeaderTemplateSelectorProperty);
@@ -72,6 +74,7 @@ public class GridViewHeaderRowPresenter : GridViewRowPresenterBase
     }
 
     /// <summary>Gets or sets the format applied to a string header.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string? ColumnHeaderStringFormat { get => (string?)GetValue(ColumnHeaderStringFormatProperty); set => SetValue(ColumnHeaderStringFormatProperty, value); }
 
     /// <summary>Gets or sets a value indicating whether columns can be reordered.</summary>

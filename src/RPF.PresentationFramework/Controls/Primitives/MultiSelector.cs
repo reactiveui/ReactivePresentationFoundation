@@ -4,6 +4,7 @@
 
 using System.Collections;
 using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
 namespace System.Windows.Controls.Primitives;
@@ -30,6 +31,7 @@ public abstract class MultiSelector : Selector
     protected MultiSelector() => _selectedItems = new(this);
 
     /// <summary>Gets the items that are selected.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public IList SelectedItems => _selectedItems;
 
     /// <summary>Gets a value indicating whether the base selector keeps the selection flags of the containers; a multiple selector does it itself.</summary>
