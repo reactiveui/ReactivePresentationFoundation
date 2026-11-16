@@ -266,6 +266,36 @@ public sealed class SoftwareRendererTests
         }
     }
 
+    /// <summary>Point and spot attenuation cannot amplify light, but larger denominators still dim it.</summary>
+    /// <param name="kind">The light kind.</param>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    [Arguments(2U)]
+    [Arguments(3U)]
+    public async Task PointAndSpotAttenuationNeverAmplifiesLight(uint kind)
+    {
+        const float materialStrength = 0.25F;
+        const float belowOneAttenuation = 0.5F;
+        const float aboveOneAttenuation = 2;
+        using var f = new ViewportFixture(Slots, ViewportFixture.DefaultBudget);
+        var material = f.Material(0, ViewportFixture.Color(materialStrength, 0, 0, 1));
+        f.Scene(ViewportFixture.Instance(1, f.Mesh(), material, 0));
+        var light = TestLight(kind);
+        light.ConstantAttenuation = belowOneAttenuation;
+        f.SetLights(1, light);
+        var belowOne = Render(f, Center, Center);
+        light.ConstantAttenuation = 1;
+        f.SetLights(Second, light);
+        var one = Render(f, Center, Center);
+        light.ConstantAttenuation = aboveOneAttenuation;
+        f.SetLights(Third, light);
+        var aboveOne = Render(f, Center, Center);
+
+        await Assert.That(belowOne[2]).IsEqualTo(one[2]);
+        await Assert.That(aboveOne[2]).IsLessThan(one[2]);
+        await Assert.That(aboveOne[2]).IsGreaterThan((byte)0);
+    }
+
     /// <summary>With one slot a second frame is refused until the first is released, other threads are rejected, and a new camera moves the image.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]

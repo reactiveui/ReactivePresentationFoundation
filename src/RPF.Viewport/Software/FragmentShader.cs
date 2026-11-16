@@ -13,8 +13,8 @@ internal static class FragmentShader
     /// <summary>The mask bit of a specular layer.</summary>
     private const uint SpecularBit = 2;
 
-    /// <summary>The smallest attenuation denominator, which avoids dividing by zero.</summary>
-    private const float MinimumDenominator = 0.00000001F;
+    /// <summary>The minimum attenuation denominator; WPF lights cannot amplify their intensity.</summary>
+    private const float MinimumDenominator = 1F;
 
     /// <summary>Shades one pixel.</summary>
     /// <param name="material">The material facing the viewer.</param>
