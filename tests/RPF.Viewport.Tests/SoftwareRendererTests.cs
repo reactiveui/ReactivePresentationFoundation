@@ -244,11 +244,15 @@ public sealed class SoftwareRendererTests
         await Assert.That(flipped).IsEquivalentTo(RedPixel);
     }
 
-    /// <summary>Ambient, directional, point and spot lights each light a front-facing diffuse surface fully.</summary>
+    /// <summary>Each light kind contributes its vertex-interpolated diffuse response.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
     public async Task EveryLightKindLightsADiffuseSurface()
     {
+        const byte pointMinimum = 220;
+        const byte pointMaximum = 224;
+        const byte spotMinimum = 138;
+        const byte spotMaximum = 142;
         using var f = new ViewportFixture(Slots, ViewportFixture.DefaultBudget);
         var mesh = f.Mesh();
         f.Scene(ViewportFixture.Instance(1, mesh, f.Material(0, Red), 0));
@@ -261,9 +265,13 @@ public sealed class SoftwareRendererTests
 
         foreach (var pixel in pixels)
         {
-            await Assert.That(pixel[2]).IsGreaterThanOrEqualTo(FullyLit);
             await Assert.That(pixel[0]).IsEqualTo((byte)0);
         }
+
+        await Assert.That(pixels[0][2]).IsGreaterThanOrEqualTo(FullyLit);
+        await Assert.That(pixels[1][2]).IsGreaterThanOrEqualTo(FullyLit);
+        await Assert.That(pixels[2][2]).IsBetween(pointMinimum, pointMaximum);
+        await Assert.That(pixels[3][2]).IsBetween(spotMinimum, spotMaximum);
     }
 
     /// <summary>A half-facing diffuse surface uses WPF's sRGB lighting response.</summary>
@@ -286,6 +294,35 @@ public sealed class SoftwareRendererTests
         await Assert.That(pixel[2]).IsBetween(lower, upper);
         await Assert.That(pixel[1]).IsEqualTo((byte)0);
         await Assert.That(pixel[0]).IsEqualTo((byte)0);
+    }
+
+    /// <summary>Interpolates diffuse lighting calculated at the vertices rather than renormalizing an interpolated normal.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task DiffuseLightingInterpolatesVertexResponses()
+    {
+        const byte lower = 128;
+        const byte upper = 132;
+        const float clippedDepth = -0.5F;
+        const int clippedRow = 16;
+        using var f = new ViewportFixture(Slots, ViewportFixture.DefaultBudget);
+        var vertices = ViewportFixture.TriangleAt(ViewportFixture.DefaultDepth);
+        vertices[2] = vertices[2] with { NormalX = 1, NormalZ = 0 };
+        var mesh = f.UploadMesh(0, 1, vertices, ViewportFixture.SingleTriangle, 0, out _);
+        f.Scene(ViewportFixture.Instance(1, mesh, f.Material(0, Red), 0));
+        f.SetLights(1, TestLight(LightValues.Directional));
+
+        var pixel = Render(f, Center, Center);
+        vertices[2] = vertices[2] with { Z = clippedDepth };
+        _ = f.UploadMesh(mesh, Second, vertices, ViewportFixture.SingleTriangle, 0, out _);
+        var clippedPixel = Render(f, Center, Center);
+        var clippedAway = Render(f, Center, clippedRow);
+
+        await Assert.That(pixel[2]).IsBetween(lower, upper);
+        await Assert.That(pixel[1]).IsEqualTo((byte)0);
+        await Assert.That(pixel[0]).IsEqualTo((byte)0);
+        await Assert.That(clippedPixel[2]).IsEqualTo(pixel[2]);
+        await Assert.That(clippedAway).IsEquivalentTo(ClearPixel);
     }
 
     /// <summary>Public scene colors combine like native WPF before being displayed.</summary>
@@ -426,11 +463,13 @@ public sealed class SoftwareRendererTests
     [Test]
     public async Task LayerGroupWithNonUniformNormals()
     {
+        const byte specularMinimum = 81;
+        const byte specularMaximum = 85;
         using var f = new ViewportFixture(Slots, ViewportFixture.DefaultBudget);
         var instance = LayeredInstance(f);
         f.Scene(instance);
 
-        // The inverse transpose turns (1, 0, 1) into (0.5, 0, 1). Light and camera line up with it so the half vector has unit dot.
+        // The inverse transpose turns (1, 0, 1) into (0.5, 0, 1). The camera aligns at the centre, while vertex specular responses are lower.
         var length = MathF.Sqrt(StretchedNormalSquared);
         var normalX = NormalComponent / length;
         var normalZ = 1F / length;
@@ -447,7 +486,7 @@ public sealed class SoftwareRendererTests
         var lit = Render(f, Center, Center);
 
         await Assert.That(lit[0]).IsBetween(LayeredMinimum, LayeredMaximum);
-        await Assert.That(lit[1]).IsBetween(LayeredMinimum, LayeredMaximum);
+        await Assert.That(lit[1]).IsBetween(specularMinimum, specularMaximum);
         await Assert.That(lit[2]).IsBetween(LayeredMinimum, LayeredMaximum);
         await Assert.That(lit[3]).IsEqualTo(Opaque);
     }

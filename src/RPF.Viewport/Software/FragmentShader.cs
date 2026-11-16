@@ -4,7 +4,7 @@
 
 namespace RPF.Viewport.Software;
 
-/// <summary>Per-pixel opaque lighting: ambient, diffuse, specular and emissive terms over up to a context's light limit.</summary>
+/// <summary>Opaque vertex lighting: ambient, diffuse, specular and emissive terms over up to a context's light limit.</summary>
 internal static class FragmentShader
 {
     /// <summary>The kind of an ambient light.</summary>
@@ -16,12 +16,12 @@ internal static class FragmentShader
     /// <summary>The minimum attenuation denominator; WPF lights cannot amplify their intensity.</summary>
     private const float MinimumDenominator = 1F;
 
-    /// <summary>Shades one pixel.</summary>
+    /// <summary>Shades one vertex.</summary>
     /// <param name="material">The material facing the viewer.</param>
     /// <param name="lights">The scene lights.</param>
     /// <param name="eye">The camera position.</param>
-    /// <param name="position">The world position of the pixel.</param>
-    /// <param name="normal">The world normal of the pixel, already flipped for back faces.</param>
+    /// <param name="position">The world position of the vertex.</param>
+    /// <param name="normal">The world normal of the vertex, already flipped for back faces.</param>
     /// <returns>The sRGB colour, or null when the material draws nothing.</returns>
     internal static Vector3? Shade(in MaterialValues material, LightValues[] lights, Vector3 eye, Vector3 position, Vector3 normal)
     {
@@ -55,7 +55,7 @@ internal static class FragmentShader
         return scaled / MathF.Sqrt(Vector3.Dot(scaled, scaled));
     }
 
-    /// <summary>Computes what one light adds to a pixel.</summary>
+    /// <summary>Computes what one light adds to a vertex.</summary>
     /// <param name="material">The material.</param>
     /// <param name="light">The light.</param>
     /// <param name="normal">The unit normal.</param>

@@ -9,7 +9,9 @@ namespace RPF.Viewport.Software;
 /// <param name="Position">The world-space position.</param>
 /// <param name="Normal">The world-space normal.</param>
 /// <param name="Texture">The texture coordinates.</param>
-internal readonly record struct ClipVertex(Vector4 Clip, Vector3 Position, Vector3 Normal, Vector2 Texture)
+/// <param name="FrontColor">The lit front-face colour.</param>
+/// <param name="BackColor">The lit back-face colour.</param>
+internal readonly record struct ClipVertex(Vector4 Clip, Vector3 Position, Vector3 Normal, Vector2 Texture, Vector3 FrontColor = default, Vector3 BackColor = default)
 {
     /// <summary>Interpolates every field linearly, which is exact in clip space.</summary>
     /// <param name="from">The vertex at <paramref name="amount"/> zero.</param>
@@ -20,5 +22,7 @@ internal readonly record struct ClipVertex(Vector4 Clip, Vector3 Position, Vecto
         Vector4.Lerp(from.Clip, to.Clip, amount),
         Vector3.Lerp(from.Position, to.Position, amount),
         Vector3.Lerp(from.Normal, to.Normal, amount),
-        Vector2.Lerp(from.Texture, to.Texture, amount));
+        Vector2.Lerp(from.Texture, to.Texture, amount),
+        Vector3.Lerp(from.FrontColor, to.FrontColor, amount),
+        Vector3.Lerp(from.BackColor, to.BackColor, amount));
 }

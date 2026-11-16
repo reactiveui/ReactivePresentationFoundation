@@ -58,9 +58,6 @@ internal sealed class FrameRenderer
     /// <summary>Whether the triangle being filled is treated as a front face.</summary>
     private bool _front;
 
-    /// <summary>The unit face normal of the triangle being filled, used by flat shading.</summary>
-    private Vector3 _flatNormal;
-
     /// <summary>Whether the mesh being drawn shades each face flat.</summary>
     private bool _flatShaded;
 
@@ -122,15 +119,18 @@ internal sealed class FrameRenderer
     /// <param name="draw">The instance and its resources.</param>
     private void DrawTriangle(in ClipVertex a, in ClipVertex b, in ClipVertex c, in DrawItem draw)
     {
+        var faceNormal = FragmentShader.Unit(Vector3.Cross(b.Position - a.Position, c.Position - a.Position));
+        var first = LightVertex(a, faceNormal, draw);
+        var second = LightVertex(b, faceNormal, draw);
+        var third = LightVertex(c, faceNormal, draw);
         Span<ClipVertex> polygon = stackalloc ClipVertex[TriangleClipper.MaximumVertices];
         Span<ClipVertex> scratch = stackalloc ClipVertex[TriangleClipper.MaximumVertices];
-        var count = TriangleClipper.Clip(a, b, c, polygon, scratch);
+        var count = TriangleClipper.Clip(first, second, third, polygon, scratch);
         if (count == 0)
         {
             return;
         }
 
-        _flatNormal = FragmentShader.Unit(Vector3.Cross(b.Position - a.Position, c.Position - a.Position));
         var mirrored = draw.Instance.Mirrored != _viewport.CameraMirrored;
         var policy = draw.Instance.Record.FrontFacePolicy != 0;
         for (var k = 1; k + 1 < count; k++)
@@ -138,6 +138,19 @@ internal sealed class FrameRenderer
             var triangle = new ScreenTriangle(polygon[0], polygon[k], polygon[k + 1], _width, _height);
             FillTriangle(triangle, triangle.IsFrontWinding != (policy && mirrored), draw);
         }
+    }
+
+    /// <summary>Calculates both face colours before clipping, as WPF's vertex lighting does.</summary>
+    /// <param name="vertex">The original transformed vertex.</param>
+    /// <param name="faceNormal">The face normal used for flat meshes.</param>
+    /// <param name="draw">The instance and its resources.</param>
+    /// <returns>The vertex with lit front and back colours.</returns>
+    private ClipVertex LightVertex(in ClipVertex vertex, Vector3 faceNormal, in DrawItem draw)
+    {
+        var normal = _flatShaded ? faceNormal : FragmentShader.Unit(vertex.Normal);
+        var front = FragmentShader.Shade(draw.Front, _viewport.Lights, _viewport.Eye, vertex.Position, normal) ?? Vector3.Zero;
+        var back = FragmentShader.Shade(draw.Back, _viewport.Lights, _viewport.Eye, vertex.Position, -normal) ?? Vector3.Zero;
+        return vertex with { FrontColor = Vector3.Clamp(front, Vector3.Zero, Vector3.One), BackColor = Vector3.Clamp(back, Vector3.Zero, Vector3.One) };
     }
 
     /// <summary>Rasterizes one clipped triangle.</summary>
@@ -186,12 +199,9 @@ internal sealed class FrameRenderer
         var a = (float)(q0 * scale);
         var b = (float)(q1 * scale);
         var c = (float)(q2 * scale);
-        var position = (triangle.A.Position * a) + (triangle.B.Position * b) + (triangle.C.Position * c);
-        var normal = _flatShaded ? _flatNormal : FragmentShader.Unit((triangle.A.Normal * a) + (triangle.B.Normal * b) + (triangle.C.Normal * c));
-        if (FragmentShader.Shade(_material, _viewport.Lights, _viewport.Eye, position, _front ? normal : -normal) is not { } color)
-        {
-            return;
-        }
+        var color = _front
+            ? (triangle.A.FrontColor * a) + (triangle.B.FrontColor * b) + (triangle.C.FrontColor * c)
+            : (triangle.A.BackColor * a) + (triangle.B.BackColor * b) + (triangle.C.BackColor * c);
 
         _depth[index] = depth;
         var offset = index * BytesPerPixel;
