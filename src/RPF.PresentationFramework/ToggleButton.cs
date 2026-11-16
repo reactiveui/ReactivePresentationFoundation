@@ -37,6 +37,9 @@ public partial class ToggleButton : ButtonBase
         typeof(RoutedEventHandler),
         typeof(ToggleButton));
 
+    /// <summary>Selects the theme style of the toggle button by its type, as WPF does.</summary>
+    static ToggleButton() => DefaultStyleKeyProperty.OverrideMetadata(typeof(ToggleButton), new FrameworkPropertyMetadata(typeof(ToggleButton)));
+
     /// <summary>Initializes a new instance of the <see cref="ToggleButton"/> class.</summary>
     public ToggleButton() => Click += OnClick;
 

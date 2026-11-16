@@ -34,11 +34,11 @@ public class RepeatButton : ButtonBase
     /// <summary>Tracks whether the timer is waiting for the first repeated click.</summary>
     private bool _waitingForDelay;
 
-    /// <summary>Initializes press activation and default button colors.</summary>
+    /// <summary>Initializes press activation and selects the theme style of the repeat button by its type.</summary>
     static RepeatButton()
     {
         ClickModeProperty.OverrideMetadata(typeof(RepeatButton), new(ClickMode.Press));
-        DefaultControlStyle.Register(typeof(RepeatButton), Brushes.Black, new SolidColorBrush(Color.Parse("#DDDDDD")));
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(RepeatButton), new FrameworkPropertyMetadata(typeof(RepeatButton)));
     }
 
     /// <summary>Gets or sets the delay before the first repeated click, in milliseconds.</summary>

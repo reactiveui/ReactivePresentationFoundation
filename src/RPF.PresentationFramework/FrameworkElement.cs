@@ -153,7 +153,7 @@ public partial class FrameworkElement : UIElement
     /// <summary>Stores the observation of the triggers of the default style; null when it has none.</summary>
     private StyleTriggerEvaluator? _themeTriggerEvaluator;
 
-    /// <summary>Stores whether the default style was asked for its triggers, which happens once: the default style of a type does not change.</summary>
+    /// <summary>Stores whether the default style was asked for its triggers; it is asked again when the theme style of the element changes.</summary>
     private bool _themeTriggersObserved;
 
     /// <summary>Tracks condition changes while style values are being applied.</summary>
@@ -1300,7 +1300,7 @@ public partial class FrameworkElement : UIElement
         _styleTriggerValues.Clear();
         _styleTraversal.Clear();
         _styleEventSetters.Clear();
-        Controls.DefaultControlStyle.CollectValues(GetType(), _styleTraversal, _styleSetterValues, _themeStyleInitialized);
+        Controls.DefaultControlStyle.CollectValues(this, _styleTraversal, _styleSetterValues, _themeStyleInitialized);
         CollectThemeTriggerValues();
         if (_styleSetterValues.Count > 0)
         {

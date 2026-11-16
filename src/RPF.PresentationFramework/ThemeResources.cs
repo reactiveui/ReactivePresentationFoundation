@@ -30,8 +30,8 @@ internal static class ThemeResources
     {
         if (resourceKey is not ComponentResourceKey || !Factories.TryGetValue(resourceKey, out var factory))
         {
-            resource = null;
-            return false;
+            // The theme dictionary of the current theme and the generic dictionaries come after the resources built here.
+            return SystemResources.TryFindThemeResource(resourceKey, out resource);
         }
 
         resource = Created.GetOrAdd(resourceKey, static (_, create) => new(create), factory).Value;

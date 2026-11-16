@@ -76,6 +76,9 @@ internal static class SystemParameterChanges
 
         SystemColorPalette.NotifyHighContrastChanged();
 
+        // High contrast turns the visual style off, which selects other theme dictionaries.
+        SystemResources.OnThemeChanged();
+
         Listener[] listeners;
         lock (Gate)
         {

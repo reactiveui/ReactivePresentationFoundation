@@ -17,9 +17,6 @@ public sealed class ContentAndItemsTests
     /// <summary>The item and drawing pair count.</summary>
     private const int PairCount = 2;
 
-    /// <summary>The checked box plus seven font-independent glyph segments.</summary>
-    private const int CheckedIndicatorCommandCount = 8;
-
     /// <summary>The observed checked-state count.</summary>
     private const int StateCount = 4;
 
@@ -106,7 +103,10 @@ public sealed class ContentAndItemsTests
         box.Arrange(new(0, 0, AvailableExtent, BoxHeight));
         using var drawing = new DrawingRecorder();
         box.RenderDrawing(drawing);
-        await Assert.That(drawing.Commands.Count).IsEqualTo(PairCount);
+
+        // As in WPF the check box draws nothing itself: its theme template shows the indeterminate mark.
+        await Assert.That(drawing.Commands.Count).IsEqualTo(0);
+        await Assert.That(((FrameworkElement)box.Template!.FindName("indeterminateMark", box)).Opacity).IsEqualTo(1.0);
         box.RaiseEvent(new(ButtonBase.ClickEvent));
         await Assert.That(box.IsChecked).IsFalse();
         await Assert.That(values.Count).IsEqualTo(StateCount);
@@ -273,13 +273,13 @@ public sealed class ContentAndItemsTests
         box.Template = null;
         box.Measure(new(AvailableExtent, AvailableExtent));
         box.Arrange(new(0, 0, AvailableExtent, BoxHeight));
-        using var uncheckedDrawing = new DrawingRecorder();
-        box.RenderDrawing(uncheckedDrawing);
-        await Assert.That(uncheckedDrawing.Commands.Count).IsEqualTo(1);
         box.IsChecked = true;
         using var checkedDrawing = new DrawingRecorder();
         box.RenderDrawing(checkedDrawing);
-        await Assert.That(checkedDrawing.Commands.Count).IsEqualTo(CheckedIndicatorCommandCount);
+
+        // A null local template replaces the theme template too, and as in WPF a check box without a template draws nothing.
+        await Assert.That(box.Template).IsNull();
+        await Assert.That(checkedDrawing.Commands.Count).IsEqualTo(0);
     }
 
     /// <summary>Verifies source items are visible through Items and direct mutation is rejected.</summary>
