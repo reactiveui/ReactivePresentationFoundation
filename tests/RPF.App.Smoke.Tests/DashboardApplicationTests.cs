@@ -183,6 +183,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesLogicalTreeResources(CancellationToken cancellationToken) =>
         RunDashboard("logical-tree-resources", cancellationToken);
 
+    /// <summary>Checks typed 3D scene resources, camera changes and projected picking.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesViewport3DScene(CancellationToken cancellationToken) =>
+        RunDashboard("viewport-3d-scene", cancellationToken);
+
     /// <summary>Checks browser address validation and independent panes.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

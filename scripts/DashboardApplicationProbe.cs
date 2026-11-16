@@ -588,7 +588,7 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources")) return false;
+        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
@@ -600,10 +600,53 @@ internal static class DashboardApplicationProbe
         else if (phase == "text-casing") RunTextCasing(window, values);
         else if (phase == "retained-drawing") await RunRetainedDrawingAsync(window, values);
         else if (phase == "logical-tree-resources") RunLogicalTreeResources(window, values);
+        else if (phase == "viewport-3d-scene") await RunViewport3DSceneAsync(window, values, path);
         else await RunInteractionBackgroundAsync(window, values);
         window.Close();
         System.IO.File.WriteAllLines(path, values);
         return true;
+    }
+
+    private static async Task RunViewport3DSceneAsync(MainWindow window, List<string> values, string path)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "3D picking workspace"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var viewport = window.LiveViews.OfType<Viewport3DParitySample.MainWindow>().Single();
+        viewport.UpdateLayout();
+        var status = (System.Windows.Controls.TextBlock)viewport.FindName("Status");
+        var receipt = (System.Windows.Controls.TextBlock)viewport.FindName("Receipt");
+        var scene = (System.Windows.Controls.Viewport3D)viewport.FindName("Scene");
+        var loadedDeadline = System.Diagnostics.Stopwatch.StartNew();
+        while (status.Text == "Waiting for the first arranged frame." && loadedDeadline.Elapsed < TimeSpan.FromSeconds(5)) await Task.Delay(50);
+        var initial = status.Text == "Initial perspective depth pick: PASS";
+        var initialDetail = $"size:{scene.ActualWidth},{scene.ActualHeight} " + status.Text + " | " + receipt.Text;
+        var run = Descendants(viewport).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run full scenario"));
+        run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
+        string[] checks = ["near-first", "moved-far-first", "orthographic-far-first", "barycentric", "ancestry", "named", "shared-mesh", "material"];
+        var passed = status.Text == "Full transform, camera, material, ancestry, and picking scenario: PASS" && checks.All(check => receipt.Text.Contains(check + "=True", StringComparison.Ordinal));
+        var scenarioDetail = status.Text + " | " + receipt.Text;
+        run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
+        var repeated = status.Text == "Full transform, camera, material, ancestry, and picking scenario: PASS" && checks.All(check => receipt.Text.Contains(check + "=True", StringComparison.Ordinal));
+        var resetButton = Descendants(viewport).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Reset"));
+        resetButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, resetButton));
+        var reset = status.Text == "Scene reset to the initial perspective depth stack.";
+        var contrast = HasReadableText(viewport, "Viewport3D transform and picking parity", "Compatibility receipt");
+        viewport.Width = 700;
+        viewport.Height = 500;
+        var deadline = System.Diagnostics.Stopwatch.StartNew();
+        while ((viewport.ActualWidth > 720 || viewport.ActualHeight > 520) && deadline.Elapsed < TimeSpan.FromSeconds(5)) await Task.Delay(50);
+        viewport.UpdateLayout();
+        var scroll = (System.Windows.Controls.ScrollViewer)viewport.FindName("WorkspaceScroll");
+        scroll.ScrollToRightEnd();
+        scroll.ScrollToBottom();
+        viewport.UpdateLayout();
+        var reachable = viewport.ActualWidth <= 720 && viewport.ActualHeight <= 520 && scroll.ScrollableWidth > 0 && scroll.ScrollableHeight > 0 && Math.Abs(scroll.HorizontalOffset - scroll.ScrollableWidth) < 1 && Math.Abs(scroll.VerticalOffset - scroll.ScrollableHeight) < 1;
+        values.Add($"viewport-3d-scene-open={ReferenceEquals(viewport.Owner, window)}");
+        values.Add($"viewport-3d-scene-contrast={contrast}");
+        values.Add($"viewport-3d-scene-scenario={initial && passed && repeated && reset && reachable}");
+        values.Add($"viewport-3d-scene-detail=initial:{initial} passed:{passed} repeated:{repeated} reset:{reset} scroll:{reachable} size:{viewport.ActualWidth},{viewport.ActualHeight} extent:{scroll.ScrollableWidth},{scroll.ScrollableHeight} offset:{scroll.HorizontalOffset},{scroll.VerticalOffset} initial-receipt:{initialDetail} full-receipt:{scenarioDetail}");
+        viewport.Close();
+        values.Add($"viewport-3d-scene-close={!window.LiveViews.Contains(viewport)}");
     }
 
     private static void RunLogicalTreeResources(MainWindow window, List<string> values)

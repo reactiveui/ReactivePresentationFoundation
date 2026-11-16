@@ -20,6 +20,8 @@ The **Retained drawing** workspace demonstrates visual ownership, live brush and
 
 The **Logical tree resources** workspace traverses a FlowDocument, changes its nearest resource scope and reparents a named Run into another document. It displays the actual logical parent chain and each operation's receipt. The dashboard smoke test checks every transition and the observed parent paths.
 
+The **3D picking workspace** uses a shared XAML mesh with two overlapping models to demonstrate depth picking, composed transforms, mutable materials, visual ancestry and perspective and orthographic cameras. Its full scenario checks the nearest hit and scene identities; the dashboard smoke test repeats the scenario, resets it and checks scrolling at a smaller size. Raster lighting and physical input are not covered by that test.
+
 The **Trigger states** workspace exercises inherited styles, property and data triggers, precedence, binding-root replacement, two-way bindings and named template targets. Its full scenario checks each transition and displays the result; the dashboard smoke test also checks ownership, readable text and closure.
 
 Its disabled template trigger also uses a dynamic brush resource. Replace the brush while the trigger is active, then re-enable and disable the action to observe resource replacement and trigger restoration.

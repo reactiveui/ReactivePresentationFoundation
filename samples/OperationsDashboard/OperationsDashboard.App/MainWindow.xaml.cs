@@ -132,6 +132,17 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    /// <summary>Opens the typed 3D scene, camera and point-picking workspace.</summary>
+    /// <param name="sender">The launcher button.</param>
+    /// <param name="e">The click event.</param>
+    private void OpenViewportPicking(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new Viewport3DParitySample.MainWindow { Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     private void OpenRelativeSources(object sender, System.Windows.RoutedEventArgs e)
     {
         var window = new RelativeSourcesWindow { Owner = this };

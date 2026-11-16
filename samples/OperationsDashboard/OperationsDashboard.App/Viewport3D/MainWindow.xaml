@@ -20,7 +20,8 @@
       <media3d:SpecularMaterial Brush="#FFFFF0D8" SpecularPower="20" />
     </media3d:MaterialGroup>
   </Window.Resources>
-  <Grid Margin="24">
+  <ScrollViewer x:Name="WorkspaceScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+  <Grid Margin="24" Width="960" MinHeight="640">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
@@ -104,4 +105,5 @@
       </Border>
     </Grid>
   </Grid>
+  </ScrollViewer>
 </Window>

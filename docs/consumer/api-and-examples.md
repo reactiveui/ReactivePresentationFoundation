@@ -30,7 +30,7 @@ The window sets `DataContext = this` after `InitializeComponent()`, and its clic
 | Typed portable binding | [Compiled bindings](../compiled-bindings.md) | [CompiledBindingsSample](../../samples/CompiledBindingsSample) |
 | Reactive properties, events and UI scheduling | [Reactive programming](reactive-programming.md) | [OperationsDashboard](../../samples/OperationsDashboard) |
 | Text editing and documents | [Text and documents](text-and-documents.md) | [Dashboard text input casing](../../samples/OperationsDashboard/README.md) |
-| Browser, audio, video and 3D | [Browser, media and 3D](browser-media-and-3d.md) | [Viewport3DParitySample](../../samples/Viewport3DParitySample) |
+| Browser, audio, video and 3D | [Browser, media and 3D](browser-media-and-3d.md) | [Dashboard 3D picking workspace](../../samples/OperationsDashboard/README.md) |
 | Runtime XAML readers and writers | [XAML services](../xaml-services.md) | [XAML object writer](../xaml-object-writer.md) |
 
 For member-level contracts, explore the [documentation index](../README.md), source XML comments and the [missing API inventory](../missing-api-by-assembly.md). The [control ledger](../control-compatibility.md) describes bounded behavior and known gaps. Native WPF and portable implementations can differ even when source compiles for both.

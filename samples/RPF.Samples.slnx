@@ -14,5 +14,4 @@
   <Project Path="RoutedCommandParitySample/RoutedCommandParitySample.csproj" />
   <Project Path="SelectorCompositionSample/SelectorCompositionSample.csproj" />
   <Project Path="TriggerStateParitySample/TriggerStateParitySample.csproj" />
-  <Project Path="Viewport3DParitySample/Viewport3DParitySample.csproj" />
 </Solution>

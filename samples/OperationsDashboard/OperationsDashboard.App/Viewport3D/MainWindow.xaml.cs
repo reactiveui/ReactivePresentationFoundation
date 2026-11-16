@@ -61,6 +61,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Loaded += WindowLoaded;
+        Scene.SizeChanged += SceneSizeChanged;
         ResetScene(updateReceipt: false);
     }
 
@@ -134,6 +135,23 @@ public partial class MainWindow : Window
     private void WindowLoaded(object sender, RoutedEventArgs args)
     {
         Loaded -= WindowLoaded;
+        EvaluateInitialStateWhenArranged();
+    }
+
+    /// <summary>Waits for a non-empty viewport before computing the initial center ray.</summary>
+    /// <param name="sender">The viewport.</param>
+    /// <param name="args">The size change.</param>
+    private void SceneSizeChanged(object sender, SizeChangedEventArgs args) => EvaluateInitialStateWhenArranged();
+
+    /// <summary>Evaluates the initial scene once layout has supplied a usable viewport.</summary>
+    private void EvaluateInitialStateWhenArranged()
+    {
+        if (!IsLoaded || Scene.ActualWidth <= 0 || Scene.ActualHeight <= 0)
+        {
+            return;
+        }
+
+        Scene.SizeChanged -= SceneSizeChanged;
         EvaluateInitialState();
     }
 
