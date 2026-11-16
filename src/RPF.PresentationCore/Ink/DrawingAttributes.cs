@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Globalization;
+using System.Windows.Ink.Serialization;
 using System.Windows.Media;
 
 namespace System.Windows.Ink;
@@ -23,11 +25,29 @@ public class DrawingAttributes : INotifyPropertyChanged
     /// <summary>The largest height a stroke can have.</summary>
     public static readonly double MaxHeight = 162329.461417323;
 
+    /// <summary>The number of fraction steps per unit that the Ink Serialized Format keeps of a width or height.</summary>
+    internal const float StylusPrecision = 1000.0F;
+
+    /// <summary>The width that a new stroke has.</summary>
+    internal const double DefaultWidth = DefaultSize;
+
+    /// <summary>The height that a new stroke has.</summary>
+    internal const double DefaultHeight = DefaultSize;
+
     /// <summary>The width and height a new stroke has.</summary>
     private const double DefaultSize = 2.0031496062992127;
 
     /// <summary>Stores the custom property data.</summary>
     private ExtendedPropertyCollection _properties = new();
+
+    /// <summary>Stores the raster operation of the first version of the Ink Serialized Format.</summary>
+    private uint _rasterOperation = DrawingAttributeSerializer.RasterOperationDefaultV1;
+
+    /// <summary>Stores the curve fitting error, or null when it was not set.</summary>
+    private int? _fittingError;
+
+    /// <summary>Stores whether the height was set to the width to keep the look of a circular pen of the first version of the format.</summary>
+    private bool _heightChangedForCompatabity;
 
     /// <summary>Stores the color.</summary>
     private Color _color = Colors.Black;
@@ -142,6 +162,7 @@ public class DrawingAttributes : INotifyPropertyChanged
         get => _isHighlighter;
         set
         {
+            _rasterOperation = value ? DrawingAttributeSerializer.RasterOperationMaskPen : DrawingAttributeSerializer.RasterOperationDefaultV1;
             if (_isHighlighter == value)
             {
                 return;
@@ -221,6 +242,37 @@ public class DrawingAttributes : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Gets or sets the drawing flags, which the Ink Serialized Format stores as a whole.</summary>
+    internal DrawingFlags DrawingFlags
+    {
+        get => _flags;
+        set => _flags = value;
+    }
+
+    /// <summary>Gets or sets the curve fitting error, which is zero until it is set.</summary>
+    internal int FittingError
+    {
+        get => _fittingError.GetValueOrDefault();
+        set => _fittingError = value;
+    }
+
+    /// <summary>Gets a value indicating whether the curve fitting error was set.</summary>
+    internal bool HasFittingError => _fittingError.HasValue;
+
+    /// <summary>Gets or sets the raster operation of the first version of the Ink Serialized Format, which is 9 for a highlighter.</summary>
+    internal uint RasterOperation
+    {
+        get => _rasterOperation;
+        set => _rasterOperation = value;
+    }
+
+    /// <summary>Gets or sets a value indicating whether the height was set to the width when the attributes were read.</summary>
+    internal bool HeightChangedForCompatabity
+    {
+        get => _heightChangedForCompatabity;
+        set => _heightChangedForCompatabity = value;
+    }
+
     /// <summary>Determines whether two attribute sets are equal.</summary>
     /// <param name="first">The first attributes.</param>
     /// <param name="second">The second attributes.</param>
@@ -255,6 +307,9 @@ public class DrawingAttributes : INotifyPropertyChanged
             _isHighlighter = _isHighlighter,
             _stylusTip = _stylusTip,
             _stylusTipTransform = _stylusTipTransform,
+            _rasterOperation = _rasterOperation,
+            _fittingError = _fittingError,
+            _heightChangedForCompatabity = _heightChangedForCompatabity,
         };
         clone._properties = _properties.Clone();
         return clone;
@@ -306,19 +361,63 @@ public class DrawingAttributes : INotifyPropertyChanged
             return false;
         }
 
-        return _color == other._color
-            && _flags == other._flags
-            && SameValue(_width, other._width)
-            && SameValue(_height, other._height)
-            && _isHighlighter == other._isHighlighter
-            && _stylusTip == other._stylusTip
-            && _stylusTipTransform == other._stylusTipTransform
-            && _properties.ValueEquals(other._properties);
+        return SameAppearance(other) && _fittingError == other._fittingError && _properties.ValueEquals(other._properties);
     }
 
     /// <summary>Gets a hash code for the attributes. They are mutable, so every instance shares one code, which agrees with <see cref="Equals(object)"/>.</summary>
     /// <returns>The hash code.</returns>
     public override int GetHashCode() => typeof(DrawingAttributes).GetHashCode();
+
+    /// <summary>Gets the property data that the Ink Serialized Format stores besides the color, size, flags and fitting error, in the order it is written.</summary>
+    /// <returns>The stylus tip transform and the stylus tip when they differ from their defaults, whether the attributes are a highlighter, and the custom property data.</returns>
+    internal ExtendedPropertyCollection GetPersistedProperties()
+    {
+        var persisted = new ExtendedPropertyCollection();
+        if (_stylusTipTransform != Matrix.Identity)
+        {
+            _ = persisted.Set(DrawingAttributeIds.StylusTipTransform, _stylusTipTransform.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (_stylusTip != StylusTip.Ellipse)
+        {
+            _ = persisted.Set(DrawingAttributeIds.StylusTip, _stylusTip);
+        }
+
+        if (_isHighlighter)
+        {
+            _ = persisted.Set(DrawingAttributeIds.IsHighlighter, true);
+        }
+
+        for (var index = 0; index < _properties.Count; index++)
+        {
+            if (!IsDrawingAttributeId(_properties.IdAt(index)))
+            {
+                _ = persisted.Set(_properties.IdAt(index), _properties.ValueAt(index));
+            }
+        }
+
+        return persisted;
+    }
+
+    /// <summary>Applies a property that was read from an Ink Serialized Format stream, which sets the attribute when the property is one of them.</summary>
+    /// <param name="propertyDataId">The identifier of the property.</param>
+    /// <param name="propertyData">The value of the property.</param>
+    internal void SetDecodedPropertyData(Guid propertyDataId, object propertyData)
+    {
+        ExtendedPropertySerializer.Validate(propertyDataId, propertyData);
+        if (propertyDataId == DrawingAttributeIds.IsHighlighter)
+        {
+            _isHighlighter = (bool)propertyData;
+        }
+        else if (propertyDataId == DrawingAttributeIds.StylusTip)
+        {
+            StylusTip = (StylusTip)Convert.ToInt32(propertyData, CultureInfo.InvariantCulture);
+        }
+        else
+        {
+            AddPropertyData(propertyDataId, propertyData);
+        }
+    }
 
     /// <summary>Raises the attribute change event.</summary>
     /// <param name="e">The event data.</param>
@@ -331,6 +430,14 @@ public class DrawingAttributes : INotifyPropertyChanged
     /// <summary>Raises the property data change event.</summary>
     /// <param name="e">The event data.</param>
     protected virtual void OnPropertyDataChanged(PropertyDataChangedEventArgs e) => _propertyDataChanged?.Invoke(this, e);
+
+    /// <summary>Reports whether an identifier names one of the drawing attributes, which the Ink Serialized Format stores in its own way.</summary>
+    /// <param name="id">The identifier.</param>
+    /// <returns>Whether the identifier names a drawing attribute.</returns>
+    private static bool IsDrawingAttributeId(Guid id) =>
+        id == DrawingAttributeIds.Color || id == DrawingAttributeIds.DrawingFlags || id == DrawingAttributeIds.IsHighlighter
+        || id == DrawingAttributeIds.StylusHeight || id == DrawingAttributeIds.StylusTip || id == DrawingAttributeIds.StylusTipTransform
+        || id == DrawingAttributeIds.StylusWidth || id == KnownIds.Transparency || id == KnownIds.CurveFittingError;
 
     /// <summary>Gets why a stylus tip transform cannot be used, or null when it can.</summary>
     /// <param name="value">The transform to check.</param>
@@ -351,6 +458,18 @@ public class DrawingAttributes : INotifyPropertyChanged
     /// <returns>Whether the sizes are exactly equal.</returns>
     private static bool SameValue(double left, double right) =>
         BitConverter.DoubleToInt64Bits(left) == BitConverter.DoubleToInt64Bits(right);
+
+    /// <summary>Reports whether other attributes have the same color, flags, size, tip and highlighter flag.</summary>
+    /// <param name="other">The attributes to compare with.</param>
+    /// <returns>Whether the values are equal.</returns>
+    private bool SameAppearance(DrawingAttributes other) =>
+        _color == other._color
+        && _flags == other._flags
+        && SameValue(_width, other._width)
+        && SameValue(_height, other._height)
+        && _isHighlighter == other._isHighlighter
+        && _stylusTip == other._stylusTip
+        && _stylusTipTransform == other._stylusTipTransform;
 
     /// <summary>Sets or clears a drawing flag, raising the change events only when the flags change.</summary>
     /// <param name="flag">The flag to set or clear.</param>

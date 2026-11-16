@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Generic;
+using System.Windows.Ink.Serialization;
 
 namespace System.Windows.Ink;
 
@@ -18,6 +19,16 @@ internal sealed class ExtendedPropertyCollection
 
     /// <summary>Gets the number of property data items.</summary>
     internal int Count => _items.Count;
+
+    /// <summary>Gets the identifier of a property data item.</summary>
+    /// <param name="index">The position of the item, in the order the items were added.</param>
+    /// <returns>The identifier.</returns>
+    internal Guid IdAt(int index) => _items[index].Key;
+
+    /// <summary>Gets the value of a property data item.</summary>
+    /// <param name="index">The position of the item, in the order the items were added.</param>
+    /// <returns>The value.</returns>
+    internal object ValueAt(int index) => _items[index].Value;
 
     /// <summary>Gets the identifiers of the property data items, in the order they were added.</summary>
     /// <returns>The identifiers.</returns>
@@ -63,6 +74,7 @@ internal sealed class ExtendedPropertyCollection
         }
 
         ArgumentNullException.ThrowIfNull(propertyData, nameof(propertyData));
+        ExtendedPropertySerializer.Validate(id, propertyData);
         var index = IndexOf(id);
         if (index < 0)
         {
@@ -96,7 +108,11 @@ internal sealed class ExtendedPropertyCollection
     internal ExtendedPropertyCollection Clone()
     {
         var copy = new ExtendedPropertyCollection();
-        copy._items.AddRange(_items);
+        foreach (var item in _items)
+        {
+            copy._items.Add(new(item.Key, item.Value is Array array ? array.Clone() : item.Value));
+        }
+
         return copy;
     }
 
@@ -113,7 +129,34 @@ internal sealed class ExtendedPropertyCollection
         foreach (var item in _items)
         {
             var index = other.IndexOf(item.Key);
-            if (index < 0 || !object.Equals(other._items[index].Value, item.Value))
+            if (index < 0 || !ValuesEqual(other._items[index].Value, item.Value))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Reports whether two property values are equal, where arrays are equal when they hold equal items.</summary>
+    /// <param name="left">The first value.</param>
+    /// <param name="right">The second value.</param>
+    /// <returns>Whether the values are equal.</returns>
+    private static bool ValuesEqual(object left, object right)
+    {
+        if (left is not Array leftArray || right is not Array rightArray)
+        {
+            return object.Equals(left, right);
+        }
+
+        if (leftArray.GetType() != rightArray.GetType() || leftArray.Length != rightArray.Length)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < leftArray.Length; index++)
+        {
+            if (!object.Equals(leftArray.GetValue(index), rightArray.GetValue(index)))
             {
                 return false;
             }

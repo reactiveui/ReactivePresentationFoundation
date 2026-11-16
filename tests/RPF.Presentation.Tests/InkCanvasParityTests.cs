@@ -392,26 +392,6 @@ public sealed class InkCanvasParityTests
         await Assert.That(((TextBox)canvas.Children[0]).Text).IsEqualTo("pasted");
     }
 
-    /// <summary>Verifies cut leaves selected elements alone because they are not copied.</summary>
-    /// <returns>A task that completes when the assertions finish.</returns>
-    [Test]
-    public async Task CutKeepsElementsThatWereNotCopied()
-    {
-        _ = InMemoryClipboardBackend.Install();
-        var canvas = new InkCanvas();
-        var stroke = CreateStroke();
-        canvas.Strokes.Add(stroke);
-        var element = new Border();
-        _ = canvas.Children.Add(element);
-        canvas.Select([stroke], [element]);
-
-        canvas.CutSelection();
-
-        await Assert.That(canvas.Strokes.Count).IsEqualTo(0);
-        await Assert.That(canvas.Children.Count).IsEqualTo(1);
-        await Assert.That(canvas.GetSelectedElements().Count).IsEqualTo(1);
-    }
-
     /// <summary>Verifies paste places the content at the requested point.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]

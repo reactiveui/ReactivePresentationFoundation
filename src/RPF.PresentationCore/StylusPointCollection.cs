@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.ObjectModel;
+using System.Windows.Ink.Serialization;
+using System.Windows.Media;
 
 namespace System.Windows.Input;
 
@@ -61,6 +63,32 @@ public class StylusPointCollection : Collection<StylusPoint>
     {
         ArgumentNullException.ThrowIfNull(stylusPointDescription);
         Description = stylusPointDescription;
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="StylusPointCollection"/> class from raw packet data and a transform.</summary>
+    /// <param name="stylusPointDescription">The description of the points.</param>
+    /// <param name="rawPacketData">The values of all points, one group of values after the other.</param>
+    /// <param name="tabletToViewMatrix">The transform that is applied to the positions.</param>
+    internal StylusPointCollection(StylusPointDescription stylusPointDescription, int[] rawPacketData, Matrix tabletToViewMatrix)
+        : this(stylusPointDescription, rawPacketData.Length / stylusPointDescription.GetInputArrayLengthPerPoint())
+    {
+        var lengthPerPoint = stylusPointDescription.GetInputArrayLengthPerPoint();
+        var logicalPointCount = rawPacketData.Length / lengthPerPoint;
+        var containsTruePressure = stylusPointDescription.ContainsTruePressure;
+        var startIndex = containsTruePressure ? StylusPointDescription.RequiredCountOfProperties : StylusPointDescription.RequiredPressureIndex;
+        for (int count = 0, offset = 0; count < logicalPointCount; count++, offset += lengthPerPoint)
+        {
+            var position = tabletToViewMatrix.Transform(new Point(rawPacketData[offset], rawPacketData[offset + 1]));
+            var dataLength = lengthPerPoint - startIndex;
+            var data = dataLength > 0 ? rawPacketData.AsSpan(offset + startIndex, dataLength).ToArray() : null;
+            var newPoint = new StylusPoint(position.X, position.Y, StylusPoint.DefaultPressure, stylusPointDescription, data, false, false);
+            if (containsTruePressure)
+            {
+                newPoint.SetPropertyValue(StylusPointProperties.NormalPressure, rawPacketData[offset + StylusPointDescription.RequiredPressureIndex]);
+            }
+
+            Items.Add(newPoint);
+        }
     }
 
     /// <summary>Occurs when the collection changes.</summary>
@@ -146,6 +174,36 @@ public class StylusPointCollection : Collection<StylusPoint>
         return values.ToArray();
     }
 
+    /// <summary>Converts the points into the arrays of values that the Ink Serialized Format writes, one array for each property.</summary>
+    /// <param name="output">Receives the X values, the Y values, the pressure values and the values of the other properties, in HIMETRIC units for the positions.</param>
+    /// <param name="shouldPersistPressure">Receives whether the pressure is written, which is when its metrics or any of its values are not the defaults.</param>
+    internal void ToISFReadyArrays(out int[][] output, out bool shouldPersistPressure)
+    {
+        var lengthPerPoint = Description.GetOutputArrayLengthPerPoint();
+        if (Description.ButtonCount > 0)
+        {
+            lengthPerPoint--;
+        }
+
+        output = new int[lengthPerPoint][];
+        for (var index = 0; index < lengthPerPoint; index++)
+        {
+            output[index] = new int[Count];
+        }
+
+        var pressureInfo = Description.GetPropertyInfo(StylusPointPropertyIds.NormalPressure);
+        shouldPersistPressure = !StylusPointPropertyInfo.AreCompatible(pressureInfo, StylusPointPropertyInfoDefaults.NormalPressure);
+        for (var point = 0; point < Count; point++)
+        {
+            var stylusPoint = this[point];
+            output[0][point] = (int)Math.Round(stylusPoint.X * StrokeCollectionSerializer.AvalonToHimetricMultiplier);
+            output[1][point] = (int)Math.Round(stylusPoint.Y * StrokeCollectionSerializer.AvalonToHimetricMultiplier);
+            output[StylusPointDescription.RequiredPressureIndex][point] = stylusPoint.GetPropertyValue(StylusPointProperties.NormalPressure);
+            shouldPersistPressure |= !stylusPoint.HasDefaultPressure;
+            CopyAdditionalData(stylusPoint, output, point, lengthPerPoint);
+        }
+    }
+
     /// <summary>Inserts a point after validating its description.</summary>
     /// <param name="index">The insertion index.</param>
     /// <param name="item">The point to insert.</param>
@@ -184,6 +242,26 @@ public class StylusPointCollection : Collection<StylusPoint>
     /// <summary>Raises the change notification.</summary>
     /// <param name="e">The change event data.</param>
     protected virtual void OnChanged(EventArgs e) => Changed?.Invoke(this, e);
+
+    /// <summary>Copies the values of the properties after X, Y and pressure of a point into the arrays of values.</summary>
+    /// <param name="stylusPoint">The point.</param>
+    /// <param name="output">Receives the values.</param>
+    /// <param name="point">The index of the point.</param>
+    /// <param name="lengthPerPoint">The number of arrays.</param>
+    private static void CopyAdditionalData(StylusPoint stylusPoint, int[][] output, int point, int lengthPerPoint)
+    {
+        if (lengthPerPoint <= StylusPointDescription.RequiredCountOfProperties)
+        {
+            return;
+        }
+
+        var additionalData = stylusPoint.GetAdditionalData();
+        var countToCopy = lengthPerPoint - StylusPointDescription.RequiredCountOfProperties;
+        for (var index = 0; index < countToCopy; index++)
+        {
+            output[index + StylusPointDescription.RequiredCountOfProperties][point] = additionalData[index];
+        }
+    }
 
     /// <summary>Takes the description of the first point, or the default when there are no points.</summary>
     /// <param name="stylusPoints">The source points.</param>

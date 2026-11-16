@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.IO;
+using System.Windows.Ink.Serialization;
 using System.Windows.Media;
 
 namespace System.Windows.Ink;
@@ -15,14 +16,14 @@ namespace System.Windows.Ink;
 /// <summary>Holds a collection of strokes, and edits, tests, and draws them together.</summary>
 public class StrokeCollection : Collection<Stroke>, INotifyCollectionChanged, INotifyPropertyChanged
 {
-    /// <summary>The name of the Ink Serialized Format, which this platform cannot read or write.</summary>
+    /// <summary>The name of the Ink Serialized Format, which is the name of the clipboard format that holds saved strokes.</summary>
     public static readonly string InkSerializedFormat = "Ink Serialized Format";
-
-    /// <summary>The message for a serialization request, which this platform does not support.</summary>
-    private const string SerializationMessage = "Ink Serialized Format is not supported on this platform.";
 
     /// <summary>The percentage that covers the whole of a stroke.</summary>
     private const int FullPercentage = 100;
+
+    /// <summary>The number of bytes that are read from a stream that cannot seek, at a time.</summary>
+    private const int ReadBufferSize = 4096;
 
     /// <summary>Stores the custom property data of the collection.</summary>
     private ExtendedPropertyCollection _properties = new();
@@ -55,13 +56,23 @@ public class StrokeCollection : Collection<Stroke>, INotifyCollectionChanged, IN
         }
     }
 
-    /// <summary>Initializes a new instance of the <see cref="StrokeCollection"/> class from a stream in the Ink Serialized Format, which this platform does not support.</summary>
-    /// <param name="stream">The stream to read.</param>
-    /// <exception cref="NotSupportedException">Always thrown, because this platform does not read the Ink Serialized Format.</exception>
+    /// <summary>Initializes a new instance of the <see cref="StrokeCollection"/> class from a stream in the Ink Serialized Format.</summary>
+    /// <param name="stream">The stream to read, which must be readable and hold data from its position on.</param>
     public StrokeCollection(Stream stream)
+        : this(Read(stream))
     {
-        ArgumentNullException.ThrowIfNull(stream);
-        throw new NotSupportedException(SerializationMessage);
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="StrokeCollection"/> class that takes over the strokes and property data that were read from a stream.</summary>
+    /// <param name="decoded">The collection that the strokes and property data were read into.</param>
+    private StrokeCollection(DecodedStrokes decoded)
+    {
+        foreach (var stroke in decoded.Collection)
+        {
+            Items.Add(stroke);
+        }
+
+        _properties = decoded.Collection._properties;
     }
 
     /// <summary>Occurs when the collection's custom property data changes.</summary>
@@ -95,6 +106,9 @@ public class StrokeCollection : Collection<Stroke>, INotifyCollectionChanged, IN
         add => _propertyChanged += value;
         remove => _propertyChanged -= value;
     }
+
+    /// <summary>Gets the custom property data of the collection, which the Ink Serialized Format code reads and writes.</summary>
+    internal ExtendedPropertyCollection ExtendedProperties => _properties;
 
     /// <summary>Adds the strokes of another collection to this one.</summary>
     /// <param name="strokes">The strokes to add, which must not be null.</param>
@@ -342,20 +356,22 @@ public class StrokeCollection : Collection<Stroke>, INotifyCollectionChanged, IN
         Notify(added, removed, NotifyCollectionChangedAction.Reset);
     }
 
-    /// <summary>Saves the strokes in the Ink Serialized Format, which this platform does not support.</summary>
-    /// <param name="stream">The stream to write to.</param>
-    /// <exception cref="NotSupportedException">Always thrown.</exception>
-    public void Save(Stream stream) => Save(stream, false);
+    /// <summary>Saves the strokes and their custom property data in the Ink Serialized Format, compressed.</summary>
+    /// <param name="stream">The stream to write to, which must be writable.</param>
+    public void Save(Stream stream) => Save(stream, true);
 
-    /// <summary>Saves the strokes in the Ink Serialized Format, which this platform does not support.</summary>
-    /// <param name="stream">The stream to write to.</param>
-    /// <param name="compress">Whether to compress the data.</param>
-    /// <exception cref="NotSupportedException">Always thrown.</exception>
+    /// <summary>Saves the strokes and their custom property data in the Ink Serialized Format.</summary>
+    /// <param name="stream">The stream to write to, which must be writable.</param>
+    /// <param name="compress">Whether to compress the data, which makes the output smaller and the save slower.</param>
     public virtual void Save(Stream stream, bool compress)
     {
         ArgumentNullException.ThrowIfNull(stream);
-        _ = compress;
-        throw new NotSupportedException(SerializationMessage);
+        if (!stream.CanWrite)
+        {
+            throw new ArgumentException(IsfMessages.StreamWrite, nameof(stream));
+        }
+
+        SaveIsf(stream, compress);
     }
 
     /// <summary>Transforms every stroke, and optionally its stylus tip.</summary>
@@ -369,6 +385,22 @@ public class StrokeCollection : Collection<Stroke>, INotifyCollectionChanged, IN
         }
 
         Notify([], [], NotifyCollectionChangedAction.Reset);
+    }
+
+    /// <summary>Adds a stroke without raising any change notification, which the Ink Serialized Format reader uses while it fills the collection.</summary>
+    /// <param name="stroke">The stroke to add.</param>
+    internal void AddWithoutEvent(Stroke stroke) => Items.Add(stroke);
+
+    /// <summary>Writes the strokes in the Ink Serialized Format.</summary>
+    /// <param name="stream">The stream to write to.</param>
+    /// <param name="compress">Whether to compress the data.</param>
+    internal void SaveIsf(Stream stream, bool compress)
+    {
+        var serializer = new StrokeCollectionSerializer(this)
+        {
+            CurrentCompressionMode = compress ? CompressionMode.Compressed : CompressionMode.NoCompression,
+        };
+        serializer.EncodeISF(stream);
     }
 
     /// <summary>Clears the collection, notifying listeners of the removed strokes.</summary>
@@ -419,6 +451,46 @@ public class StrokeCollection : Collection<Stroke>, INotifyCollectionChanged, IN
         var removed = this[index];
         base.SetItem(index, item);
         Notify([item], [removed], NotifyCollectionChangedAction.Replace);
+    }
+
+    /// <summary>Reads the strokes of a stream in the Ink Serialized Format.</summary>
+    /// <param name="stream">The stream to read, which must be readable and hold data from its position on.</param>
+    /// <returns>The strokes and property data that were read.</returns>
+    private static DecodedStrokes Read(Stream stream)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        if (!stream.CanRead)
+        {
+            throw new ArgumentException(IsfMessages.StreamRead, nameof(stream));
+        }
+
+        var seekableStream = GetSeekableStream(stream) ?? throw new ArgumentException(IsfMessages.DataLength, nameof(stream));
+        var collection = new StrokeCollection();
+        new StrokeCollectionSerializer(collection).DecodeISF(seekableStream);
+        return new(collection);
+    }
+
+    /// <summary>Gets a stream that holds the data of a stream that may not seek, so that the reader can look at it more than once.</summary>
+    /// <param name="stream">The stream to read, which must be readable.</param>
+    /// <returns>The stream itself when it can seek, or a copy of its data when it cannot, or null when there is nothing to read.</returns>
+    private static Stream GetSeekableStream(Stream stream)
+    {
+        if (stream.CanSeek)
+        {
+            return stream.Length - stream.Position < 1 ? null : stream;
+        }
+
+        var copy = new MemoryStream();
+        var buffer = new byte[ReadBufferSize];
+        var count = ReadBufferSize;
+        while (count == ReadBufferSize)
+        {
+            count = stream.Read(buffer, 0, ReadBufferSize);
+            copy.Write(buffer, 0, count);
+        }
+
+        copy.Position = 0;
+        return copy;
     }
 
     /// <summary>Replaces every item with the items that a function returns for it.</summary>
@@ -482,6 +554,10 @@ public class StrokeCollection : Collection<Stroke>, INotifyCollectionChanged, IN
             : new(action, (System.Collections.IList)added, (System.Collections.IList)removed));
         OnPropertyChanged(new(nameof(Count)));
     }
+
+    /// <summary>Holds a collection that was filled from a stream, so that another collection can take it over.</summary>
+    /// <param name="Collection">The collection that was filled.</param>
+    private sealed record DecodedStrokes(StrokeCollection Collection);
 }
 
 #nullable restore annotations

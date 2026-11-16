@@ -18,6 +18,7 @@ namespace System.Windows.Controls;
 /// protected <c>DynamicRenderer</c> property is stored only. Because the mouse has no inverted tip, the
 /// <see cref="ActiveEditingMode"/> always follows <see cref="EditingMode"/>.
 /// </remarks>
+[ContentProperty(nameof(Children))]
 public partial class InkCanvas : FrameworkElement, IAddChild
 {
     /// <summary>Identifies the <see cref="Background"/> dependency property.</summary>

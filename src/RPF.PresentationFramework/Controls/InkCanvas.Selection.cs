@@ -10,8 +10,8 @@ namespace System.Windows.Controls;
 
 /// <summary>Selection and clipboard behaviour of the <see cref="InkCanvas"/>.</summary>
 /// <remarks>
-/// Strokes are copied to the clipboard in ink serialized format; selected elements are not copied because RPF has no object graph serializer,
-/// so <see cref="CutSelection"/> leaves them alone. Ink, text and XAML are pasted in the order of <see cref="PreferredPasteFormats"/>.
+/// A copy writes the strokes in ink serialized format and the selection, with a copy of every selected element, as XAML that holds an ink canvas.
+/// Ink, text and XAML are pasted in the order of <see cref="PreferredPasteFormats"/>.
 /// </remarks>
 public partial class InkCanvas
 {
@@ -78,7 +78,7 @@ public partial class InkCanvas
         return InkCanvasSelectionGeometry.HitTest(GetSelectionBounds(), point);
     }
 
-    /// <summary>Copies the selected strokes to the clipboard in ink serialized format.</summary>
+    /// <summary>Copies the selected strokes in ink serialized format, and the selection as XAML, to the clipboard.</summary>
     public void CopySelection()
     {
         VerifyAccess();
@@ -378,6 +378,7 @@ public partial class InkCanvas
         copy.Transform(transform, applyToStylusTip: false);
         DataObject data = new();
         var formats = InkCanvasClipboard.CopyStrokes(data, copy);
+        formats |= InkCanvasClipboard.CopyXaml(data, [.. _selectedElements], transform, bounds.Size);
         if (formats != InkCanvasClipboardDataFormats.None)
         {
             InkCanvasClipboard.SetDataObject(data);

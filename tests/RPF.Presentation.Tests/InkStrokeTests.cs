@@ -232,25 +232,34 @@ public sealed class InkStrokeTests
         await Assert.That(collection.ContainsPropertyData(DataId)).IsFalse();
     }
 
-    /// <summary>The Ink Serialized Format is named, and reading or writing it is not supported on this platform.</summary>
+    /// <summary>The Ink Serialized Format is named, a stream without data is rejected, and a collection is saved to a stream.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task SerializationIsNotSupported()
+    public async Task SerializedFormatIsNamedAndSaved()
     {
         await Assert.That(StrokeCollection.InkSerializedFormat).IsEqualTo("Ink Serialized Format");
-        await Assert.That(static () => new StrokeCollection(new MemoryStream())).Throws<NotSupportedException>();
-        var collection = new StrokeCollection();
-        await Assert.That(() => collection.Save(new MemoryStream())).Throws<NotSupportedException>();
+        await Assert.That(static () => new StrokeCollection(new MemoryStream())).Throws<ArgumentException>();
+        var collection = new StrokeCollection { CreateLine() };
+        await using var stream = new MemoryStream();
+        collection.Save(stream);
+        stream.Position = 0;
+        await Assert.That(new StrokeCollection(stream).Count).IsEqualTo(1);
     }
 
-    /// <summary>The stroke collection converter accepts the serialized format as a type, but does not convert it.</summary>
+    /// <summary>The stroke collection converter turns a collection into base 64 text and back, and describes how to construct it.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ConverterRefusesTheSerializedFormat()
+    public async Task ConverterConvertsToAndFromBase64Text()
     {
         var converter = new StrokeCollectionConverter();
-        await Assert.That(converter.CanConvertFrom(typeof(byte[]))).IsTrue();
-        await Assert.That(() => converter.ConvertFrom(null!, CultureInfo.InvariantCulture, Array.Empty<byte>())).Throws<NotSupportedException>();
+        await Assert.That(converter.CanConvertFrom(typeof(string))).IsTrue();
+        await Assert.That(converter.CanConvertTo(typeof(System.ComponentModel.Design.Serialization.InstanceDescriptor))).IsTrue();
+        var text = (string)converter.ConvertTo(null, CultureInfo.InvariantCulture, new StrokeCollection { CreateLine() }, typeof(string))!;
+        var strokes = (StrokeCollection)converter.ConvertFrom(null, CultureInfo.InvariantCulture, text)!;
+        await Assert.That(strokes.Count).IsEqualTo(1);
+        await Assert.That(((StrokeCollection)converter.ConvertFrom(null, CultureInfo.InvariantCulture, " ")!).Count).IsEqualTo(0);
+        var descriptor = converter.ConvertTo(null, CultureInfo.InvariantCulture, new StrokeCollection { CreateLine() }, typeof(System.ComponentModel.Design.Serialization.InstanceDescriptor));
+        await Assert.That(descriptor).IsNotNull();
     }
 
     /// <summary>The stroke hit tester reports a stroke once when an eraser passes over it.</summary>

@@ -68,6 +68,16 @@ public class Stroke : INotifyPropertyChanged
         _drawingAttributes.AttributeChanged += OnDrawingAttributesAttributeChanged;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="Stroke"/> class that holds extended properties that were read from a stream.</summary>
+    /// <param name="stylusPoints">The stylus points of the stroke, which must not be empty.</param>
+    /// <param name="drawingAttributes">The drawing attributes of the stroke.</param>
+    /// <param name="extendedProperties">The custom property data of the stroke, or null when it has none.</param>
+    internal Stroke(StylusPointCollection stylusPoints, DrawingAttributes drawingAttributes, ExtendedPropertyCollection extendedProperties)
+        : this(stylusPoints, drawingAttributes)
+    {
+        _properties = extendedProperties ?? _properties;
+    }
+
     /// <summary>Occurs when the drawing attributes of the stroke change.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "The canonical WPF contract requires the PropertyDataChangedEventHandler delegate identity.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "The canonical WPF contract requires the PropertyDataChangedEventHandler delegate identity.")]
@@ -167,6 +177,9 @@ public class Stroke : INotifyPropertyChanged
             OnInvalidated(EventArgs.Empty);
         }
     }
+
+    /// <summary>Gets the custom property data of the stroke.</summary>
+    internal ExtendedPropertyCollection ExtendedProperties => _properties;
 
     /// <summary>Adds custom property data to the stroke.</summary>
     /// <param name="propertyDataId">The identifier of the property data, which must not be empty.</param>
