@@ -176,6 +176,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesRetainedDrawing(CancellationToken cancellationToken) =>
         RunDashboard("retained-drawing", cancellationToken);
 
+    /// <summary>Checks document logical ownership and live resource transitions in the showcase.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesLogicalTreeResources(CancellationToken cancellationToken) =>
+        RunDashboard("logical-tree-resources", cancellationToken);
+
     /// <summary>Checks browser address validation and independent panes.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -337,6 +344,7 @@ public sealed partial class DashboardApplicationTests
     private static async Task VerifySupplementaryEvidence(string? phase, string contents, string report, string diagnostics)
     {
         await VerifyProbeDiagnostics(phase, diagnostics);
+        await VerifyLogicalTreePaths(phase, contents, diagnostics);
         if (phase is not ("task-board" or BindingStyleGalleryPhase))
         {
             return;
@@ -353,6 +361,24 @@ public sealed partial class DashboardApplicationTests
         }
 
         await AdvancedApplicationTests.VerifyImage(report, gallery ? GalleryWidth : BoardWidth, gallery ? GalleryHeight : BoardHeight);
+    }
+
+    /// <summary>Checks the observed document ancestry before and after reparenting.</summary>
+    /// <param name="phase">The selected probe phase.</param>
+    /// <param name="contents">The captured report.</param>
+    /// <param name="diagnostics">The captured application output.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    private static async Task VerifyLogicalTreePaths(string? phase, string contents, string diagnostics)
+    {
+        if (phase != "logical-tree-resources")
+        {
+            return;
+        }
+
+        await Assert.That(contents).Contains(
+            "TargetRun -> PrimarySpan -> PrimaryParagraph -> PrimarySection -> PrimaryDocument -> DocumentHost -> Grid -> DockPanel -> MainWindow -> null").Because(diagnostics);
+        await Assert.That(contents).Contains(
+            "TargetRun -> SecondaryParagraph -> SecondaryDocument -> DocumentHost -> Grid -> DockPanel -> MainWindow -> null").Because(diagnostics);
     }
 
     /// <summary>Checks the aggregate probe emits its progress markers.</summary>

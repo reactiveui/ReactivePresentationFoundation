@@ -588,7 +588,7 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing")) return false;
+        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
@@ -599,10 +599,46 @@ internal static class DashboardApplicationProbe
         else if (phase == "binding-style-gallery") RunBindingStyleGallery(window, values, path);
         else if (phase == "text-casing") RunTextCasing(window, values);
         else if (phase == "retained-drawing") await RunRetainedDrawingAsync(window, values);
+        else if (phase == "logical-tree-resources") RunLogicalTreeResources(window, values);
         else await RunInteractionBackgroundAsync(window, values);
         window.Close();
         System.IO.File.WriteAllLines(path, values);
         return true;
+    }
+
+    private static void RunLogicalTreeResources(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Logical tree resources"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var logical = window.LiveViews.OfType<LogicalTreeResourceSample.MainWindow>().Single();
+        var status = (System.Windows.Controls.TextBlock)logical.FindName("ResultStatus");
+        var traversal = (System.Windows.Controls.TextBlock)logical.FindName("TraversalStatus");
+        var resources = (System.Windows.Controls.TextBlock)logical.FindName("ResourceStatus");
+        bool CheckStage(int stage) => status.Text.Contains($"PASS | stage={stage}", StringComparison.Ordinal) && traversal.Text.Contains("Run text child=True", StringComparison.Ordinal) && resources.Text.Contains("identity=True", StringComparison.Ordinal);
+        void Click(string caption)
+        {
+            var action = Descendants(logical).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, caption));
+            action.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, action));
+        }
+
+        var initial = CheckStage(0);
+        Click("Use paragraph scope");
+        var scoped = CheckStage(1);
+        Click("Change live resource");
+        var replaced = CheckStage(2);
+        Click("Move to second document");
+        var moved = CheckStage(3);
+        var movedPath = traversal.Text;
+        Click("Run full scenario");
+        var full = CheckStage(3);
+        Click("Reset");
+        var reset = CheckStage(0);
+        values.Add($"logical-tree-resources-open={ReferenceEquals(logical.Owner, window)}");
+        values.Add($"logical-tree-resources-contrast={HasReadableText(logical, "Logical tree and document resource parity", "Live FlowDocument")}");
+        values.Add($"logical-tree-resources-scenario={initial && scoped && replaced && moved && full && reset}");
+        values.Add($"logical-tree-resources-detail=initial:{initial} scoped:{scoped} replaced:{replaced} moved:{moved} full:{full} reset:{reset} initial-path:{traversal.Text} moved-path:{movedPath}");
+        logical.Close();
+        values.Add($"logical-tree-resources-close={!window.LiveViews.Contains(logical)}");
     }
 
     private static async Task RunRetainedDrawingAsync(MainWindow window, List<string> values)

@@ -18,6 +18,8 @@ The **Text input casing** workspace compares normal, lowercase and uppercase ent
 
 The **Retained drawing** workspace demonstrates visual ownership, live brush and geometry mutation, clipping, hit testing, gradient resources and controllable animation clocks. Its full scenario reports the individual semantic checks. The workspace scrolls on smaller windows; the smoke test runs the scenario and checks the scroll extents and offsets programmatically.
 
+The **Logical tree resources** workspace traverses a FlowDocument, changes its nearest resource scope and reparents a named Run into another document. It displays the actual logical parent chain and each operation's receipt. The dashboard smoke test checks every transition and the observed parent paths.
+
 The **Trigger states** workspace exercises inherited styles, property and data triggers, precedence, binding-root replacement, two-way bindings and named template targets. Its full scenario checks each transition and displays the result; the dashboard smoke test also checks ownership, readable text and closure.
 
 Its disabled template trigger also uses a dynamic brush resource. Replace the brush while the trigger is active, then re-enable and disable the action to observe resource replacement and trigger restoration.

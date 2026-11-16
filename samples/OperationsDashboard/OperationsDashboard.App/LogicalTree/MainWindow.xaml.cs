@@ -251,7 +251,7 @@ public partial class MainWindow : Window
     /// <returns>The explanatory receipt text.</returns>
     private string DescribeMutation() => _stage switch
     {
-        InitialStage => "Initial state resolves the Window resource through the RichTextBox formatting owner while the public logical parent chain stops at the FlowDocument.",
+        InitialStage => "Initial state resolves the Window resource through the RichTextBox formatting owner.",
         ParagraphScopeStage => "A nearer Paragraph.Resources entry now wins without replacing the live resource expression.",
         UpdatedResourceStage => "Replacing the same Paragraph resource updates the Run foreground on the next effective-value read.",
         _ => "The Run was removed from its Span, attached to another Paragraph and FlowDocument, found only from the new root, and resolved the second document's resource.",
@@ -259,7 +259,24 @@ public partial class MainWindow : Window
 
     /// <summary>Describes the current public logical parent chain.</summary>
     /// <returns>The formatted path from the Run to its root.</returns>
-    private string DescribePath() => _stage == ReparentedStage
-        ? $"{_targetRun.Name} -> {_secondParagraph.Name} -> {_secondDocument.Name} -> null"
-        : $"{_targetRun.Name} -> {_firstSpan.Name} -> {_firstParagraph.Name} -> {_firstSection.Name} -> {_firstDocument.Name} -> null";
+    private string DescribePath()
+    {
+        var names = new List<string>();
+        var seen = new HashSet<DependencyObject>();
+        DependencyObject? node = _targetRun;
+        while (node is not null && seen.Add(node))
+        {
+            var name = node switch
+            {
+                FrameworkElement element => element.Name,
+                FrameworkContentElement content => content.Name,
+                _ => string.Empty,
+            };
+            names.Add(string.IsNullOrEmpty(name) ? node.GetType().Name : name);
+            node = LogicalTreeHelper.GetParent(node);
+        }
+
+        names.Add(node is null ? "null" : "cycle");
+        return string.Join(" -> ", names);
+    }
 }

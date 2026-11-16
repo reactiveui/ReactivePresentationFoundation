@@ -6,7 +6,6 @@
   <Project Path="CollectionViewWorkspaceSample/CollectionViewWorkspaceSample.csproj" />
   <Project Path="HeaderedTemplateVisualSample/HeaderedTemplateVisualSample.csproj" />
   <Project Path="KeyboardFocusSample/KeyboardFocusSample.csproj" />
-  <Project Path="LogicalTreeResourceSample/LogicalTreeResourceSample.csproj" />
   <Project Path="MultiBindingParitySample/MultiBindingParitySample.csproj" />
   <Project Path="OperationsDashboard/OperationsDashboard.App/OperationsDashboard.App.csproj" />
   <Project Path="OperationsDashboard/OperationsDashboard.Controls/OperationsDashboard.Controls.csproj" />
