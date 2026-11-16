@@ -588,16 +588,83 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs")) return false;
+        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "desktop-menus")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
         else if (phase == "browser-laboratory") await RunBrowserLaboratoryAsync(window, values);
         else if (phase == "browser-tabs") await RunBrowserTabsAsync(window, values);
+        else if (phase == "desktop-menus") await RunDesktopMenusAsync(window, values);
         else await RunInteractionBackgroundAsync(window, values);
         window.Close();
         System.IO.File.WriteAllLines(path, values);
         return true;
+    }
+
+    private static async Task RunDesktopMenusAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Desktop menus"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var menuWindow = window.LiveViews.OfType<DesktopMenuWindow>().Single();
+        var menu = (System.Windows.Controls.MenuItem)menuWindow.FindName("OpenSensorsCommandItem");
+        var button = (System.Windows.Controls.Button)menuWindow.FindName("OpenDashboardButton");
+        var enabled = (System.Windows.Controls.CheckBox)menuWindow.FindName("AllowDashboardCommand");
+        var file = (System.Windows.Controls.MenuItem)menuWindow.FindName("FileMenu");
+        var recent = (System.Windows.Controls.MenuItem)menuWindow.FindName("RecentMenu");
+        var status = (System.Windows.Controls.TextBlock)menuWindow.FindName("Status");
+        var shared = ReferenceEquals(menu.Command, button.Command) && menu.IsEnabled && button.IsEnabled;
+        typeof(System.Windows.Controls.MenuItem).GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(menu, null);
+        await WaitForMenuStateAsync(() => status.Text == "Command executed: menu:Factory sensors");
+        var menuExecuted = status.Text == "Command executed: menu:Factory sensors";
+        typeof(System.Windows.Controls.Button).GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(button, null);
+        var buttonExecuted = status.Text == "Command executed: button:Command center";
+        file.IsSubmenuOpen = true;
+        recent.IsSubmenuOpen = true;
+        var toggle = typeof(System.Windows.Controls.Primitives.ToggleButton).GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, Type.EmptyTypes, null)!;
+        toggle.Invoke(enabled, null);
+        await WaitForMenuStateAsync(() => !menu.IsEnabled && !button.IsEnabled);
+        var disabled = !menu.IsEnabled && !button.IsEnabled;
+        var disabledDetail = $"check:{enabled.IsChecked} menu:{menu.IsEnabled} button:{button.IsEnabled} query:{menu.Command?.CanExecute(menu.CommandParameter)} status:{status.Text}";
+        toggle.Invoke(enabled, null);
+        await WaitForMenuStateAsync(() => menu.IsEnabled && button.IsEnabled);
+        var restored = menu.IsEnabled && button.IsEnabled && ReferenceEquals(menu.Command, button.Command);
+        file.IsSubmenuOpen = false;
+        var view = (System.Windows.Controls.MenuItem)menuWindow.FindName("ViewMenu");
+        var theme = (System.Windows.Controls.MenuItem)menuWindow.FindName("ThemeMenu");
+        var light = (System.Windows.Controls.MenuItem)menuWindow.FindName("LightTheme");
+        var dark = (System.Windows.Controls.MenuItem)menuWindow.FindName("DarkTheme");
+        var showStatus = (System.Windows.Controls.MenuItem)menuWindow.FindName("ShowStatus");
+        var clickMenu = typeof(System.Windows.Controls.MenuItem).GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        view.IsSubmenuOpen = true;
+        theme.IsSubmenuOpen = true;
+        clickMenu.Invoke(dark, null);
+        await WaitForMenuStateAsync(() => status.Text == "Dark theme");
+        var darkSelected = dark.IsChecked && !light.IsChecked && status.Text == "Dark theme";
+        view.IsSubmenuOpen = true;
+        theme.IsSubmenuOpen = true;
+        clickMenu.Invoke(light, null);
+        await WaitForMenuStateAsync(() => status.Text == "Light theme");
+        var lightSelected = light.IsChecked && !dark.IsChecked && status.Text == "Light theme";
+        view.IsSubmenuOpen = true;
+        clickMenu.Invoke(showStatus, null);
+        await WaitForMenuStateAsync(() => status.Visibility == System.Windows.Visibility.Collapsed);
+        var hidden = status.Visibility == System.Windows.Visibility.Collapsed;
+        clickMenu.Invoke(showStatus, null);
+        await WaitForMenuStateAsync(() => status.Visibility == System.Windows.Visibility.Visible);
+        var shown = status.Visibility == System.Windows.Visibility.Visible;
+        values.Add($"desktop-menus-open={ReferenceEquals(menuWindow.Owner, window)}");
+        values.Add($"desktop-menus-contrast={HasReadableText(menuWindow, "Desktop dashboard menu")}");
+        values.Add($"desktop-menus-scenario={shared && menuExecuted && buttonExecuted && disabled && restored && darkSelected && lightSelected && hidden && shown}");
+        values.Add($"desktop-menus-detail=shared:{shared} menu:{menuExecuted} button:{buttonExecuted} disabled:{disabled} restored:{restored} disabled-state:{disabledDetail} restored-state:check:{enabled.IsChecked} menu:{menu.IsEnabled} button:{button.IsEnabled} status:{status.Text}");
+        values.Add($"desktop-menus-checkable=dark:{darkSelected} light:{lightSelected} hidden:{hidden} shown:{shown}");
+        menuWindow.Close();
+        values.Add($"desktop-menus-close={!window.LiveViews.Contains(menuWindow)}");
+    }
+
+    private static async Task WaitForMenuStateAsync(Func<bool> predicate)
+    {
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        while (!predicate() && timer.Elapsed < TimeSpan.FromSeconds(2)) await Task.Delay(20);
     }
 
     private static async Task RunBrowserTabsAsync(MainWindow window, List<string> values)

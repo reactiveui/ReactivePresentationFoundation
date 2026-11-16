@@ -47,6 +47,8 @@ dotnet tests/RPF.Sdk.Tests/bin/Debug/net10.0/RPF.Sdk.Tests.dll --treenode-filter
 dotnet src/RPF.Xaml.Compiler/bin/Debug/net10.0/RPF.Xaml.Compiler.dll samples/DesktopMenuSample /tmp/rpf-menu-generated DesktopMenuSample
 ```
 
+The final command is historical: it uses `samples/DesktopMenuSample` from the recorded revision. That fixture was subsequently migrated into the Operations Dashboard and removed as a standalone application; use the recorded revision to reproduce this exact compiler invocation.
+
 The generated-consumer helper project contains absolute paths recording the actual local inputs. For another checkout, adapt those paths to the matching product outputs and generated directory, keeping its source fixture unchanged. The consumer includes the actual SDK bootstrap; it does not substitute an empty `InitializeComponent` or synthetic menu tree.
 
 ## Receipt interpretation and remaining gates

@@ -8,6 +8,8 @@ The smoke suite also closes the three owned live views and immediately resizes t
 
 The **Routed commands** workspace exercises command routing, can-execute checks, preview handlers and isolation across two composed controls. Its full scenario reports the results in the window. The dashboard smoke tests open the workspace, run the scenario, check its text contrast and verify that closing it removes the owned window.
 
+The **Desktop menus** workspace demonstrates nested File and Recent menus, checkable status and theme items, and a shared command used by a menu item and a button with different parameters. The smoke test opens the submenu and invokes control click paths programmatically to check execution, command eligibility and owned-window cleanup; it does not test physical input or popup navigation.
+
 The **Trigger states** workspace exercises inherited styles, property and data triggers, precedence, binding-root replacement, two-way bindings and named template targets. Its full scenario checks each transition and displays the result; the dashboard smoke test also checks ownership, readable text and closure.
 
 Its disabled template trigger also uses a dynamic brush resource. Replace the brush while the trigger is active, then re-enable and disable the action to observe resource replacement and trigger restoration.

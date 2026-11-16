@@ -138,6 +138,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesBackgroundUpdates(CancellationToken cancellationToken) =>
         RunDashboard("interaction-background", cancellationToken);
 
+    /// <summary>Checks the shared command across the desktop menu and button.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesDesktopMenus(CancellationToken cancellationToken) =>
+        RunDashboard("desktop-menus", cancellationToken);
+
     /// <summary>Checks browser address validation and independent panes.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

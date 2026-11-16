@@ -1,8 +1,8 @@
 using System.Windows.Input;
 
-namespace DesktopMenuSample;
+namespace OperationsDashboard.App;
 
-public partial class MainWindow : System.Windows.Window
+public partial class DesktopMenuWindow : System.Windows.Window
 {
     private readonly DashboardCommand _openDashboardCommand;
 
@@ -10,7 +10,7 @@ public partial class MainWindow : System.Windows.Window
 
     private int _dashboardCommandExecutions;
 
-    public MainWindow()
+    public DesktopMenuWindow()
     {
         _openDashboardCommand = new DashboardCommand(ExecuteDashboardCommand, CanExecuteDashboardCommand);
         InitializeComponent();

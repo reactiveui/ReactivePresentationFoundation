@@ -9,6 +9,7 @@
           <Button Content="Rich report editor" Style="{StaticResource Action}" Click="OpenRichReport" Margin="0,0,8,0" />
           <Button Content="Control catalog" Style="{StaticResource Action}" Click="OpenCatalog" Margin="0,0,8,0" />
           <Button Content="Interaction lab" Style="{StaticResource Action}" Click="OpenInteractionLab" Margin="0,0,8,0" />
+          <Button Content="Desktop menus" Style="{StaticResource Action}" Click="OpenDesktopMenus" Margin="0,0,8,0" />
           <Button Content="Media and 3D lab" Style="{StaticResource Action}" Click="OpenMediaViewportLab" Margin="0,0,8,0" />
           <Button Content="Relative bindings" Style="{StaticResource Action}" Click="OpenRelativeSources" Margin="0,0,8,0" />
           <Button Content="Runtime XAML" Style="{StaticResource Action}" Click="OpenRuntimeXaml" Margin="0,0,8,0" />
