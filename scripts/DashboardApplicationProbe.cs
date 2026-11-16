@@ -331,19 +331,7 @@ internal static class DashboardApplicationProbe
             window.OpenLiveViews();
             values.Add($"live-views-with-auxiliary={window.LiveViews.Count == initialLiveViews.Length + 1 && window.LiveViews.Contains(auxiliaryView)}");
             auxiliaryView.Close();
-            var runtimeLauncher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Runtime XAML"));
-            runtimeLauncher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, runtimeLauncher));
-            var runtimeWindow = window.LiveViews.OfType<RuntimeXamlSample.MainWindow>().Single();
-            var runtimeStatus = (System.Windows.Controls.TextBlock)runtimeWindow.FindName("StatusText");
-            values.Add($"runtime-xaml-open={ReferenceEquals(runtimeWindow.Owner, window) && runtimeStatus.Text.Contains("Source round trip: PASS", StringComparison.Ordinal)}");
-            var repeat = Descendants(runtimeWindow).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Round trip again"));
-            repeat.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, repeat));
-            values.Add($"runtime-xaml-repeat={runtimeStatus.Text.Contains("Repeated round trip: PASS", StringComparison.Ordinal)}");
-            var runtimeAction = Descendants(runtimeWindow).OfType<System.Windows.Controls.Primitives.ButtonBase>().First(button => Equals(button.Content, "Runtime routed event"));
-            runtimeAction.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, runtimeAction));
-            values.Add($"runtime-xaml-event={runtimeStatus.Text.Contains("Activations: 1", StringComparison.Ordinal)}");
-            runtimeWindow.Close();
-            values.Add($"runtime-xaml-close={!window.LiveViews.Contains(runtimeWindow)}");
+            RunRuntimeXaml(window, values);
             Mark("aggregate: collection views");
             await RunCollectionViewsAsync(window, values);
             Mark("aggregate: telemetry and catalog");
@@ -588,9 +576,10 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "progress-feedback" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene")) return false;
+        if (phase is not ("catalog-policy" or "progress-feedback" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
+        else if (phase == "runtime-xaml") RunRuntimeXaml(window, values);
         else if (phase == "progress-feedback") RunProgressFeedback(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
         else if (phase == "browser-laboratory") await RunBrowserLaboratoryAsync(window, values);
@@ -1155,6 +1144,26 @@ internal static class DashboardApplicationProbe
         values.Add($"interaction-background-detail=complete:{complete} bounded:{bounded} rows:{rows.Length} stop:{stopped}");
         lab.Close();
         values.Add($"interaction-background-close={!window.LiveViews.Contains(lab)}");
+    }
+
+    private static void RunRuntimeXaml(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Runtime XAML"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var runtimeWindow = window.LiveViews.OfType<RuntimeXamlSample.MainWindow>().Single();
+        var status = (System.Windows.Controls.TextBlock)runtimeWindow.FindName("StatusText");
+        values.Add($"runtime-xaml-open={ReferenceEquals(runtimeWindow.Owner, window) && status.Text.Contains("Source round trip: PASS", StringComparison.Ordinal)}");
+        var repeat = Descendants(runtimeWindow).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Round trip again"));
+        repeat.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, repeat));
+        values.Add($"runtime-xaml-repeat={status.Text.Contains("Repeated round trip: PASS", StringComparison.Ordinal)}");
+        var actions = Descendants(runtimeWindow).OfType<System.Windows.Controls.Primitives.ButtonBase>().Where(button => Equals(button.Content, "Runtime routed event")).ToArray();
+        foreach (var action in actions) action.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, action));
+        values.Add($"runtime-xaml-event={actions.Length == 2 && status.Text.Contains("Activations: 2", StringComparison.Ordinal)}");
+        var reload = Descendants(runtimeWindow).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Reload source"));
+        reload.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, reload));
+        values.Add($"runtime-xaml-reload={status.Text.Contains("Source round trip: PASS", StringComparison.Ordinal)}");
+        runtimeWindow.Close();
+        values.Add($"runtime-xaml-close={!window.LiveViews.Contains(runtimeWindow)}");
     }
 
     private static void RunProgressFeedback(MainWindow window, List<string> values)

@@ -197,6 +197,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesProgressFeedback(CancellationToken cancellationToken) =>
         RunDashboard("progress-feedback", cancellationToken);
 
+    /// <summary>Checks parsing, serialization, routed events, and reload in the runtime XAML workspace.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesRuntimeXaml(CancellationToken cancellationToken) =>
+        RunDashboard("runtime-xaml", cancellationToken);
+
     /// <summary>Checks browser address validation and independent panes.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -504,6 +511,7 @@ public sealed partial class DashboardApplicationTests
         string[] standard = ["open", "contrast", "scenario", "close"];
         return phase switch
         {
+            "runtime-xaml" => [standard[0], "repeat", "event", "reload", standard[3]],
             "browser-invalid" => [.. standard, "presets"],
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop", "sizing"],
