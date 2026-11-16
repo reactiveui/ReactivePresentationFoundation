@@ -61,7 +61,7 @@ public sealed class HeaderedDashboardCompilerExecutionTests
             view.DataContext = new DashboardSource { Selected = third, Rows = rows };
             view.Measure(new global::System.Windows.Size(500, 500));
             if (view.Queue.Items.Count != 2 || !ReferenceEquals(itemHost.VisualChildren[0], retainedSecond)) return false;
-            if (!ReferenceEquals(headerHost.Content, third) || oldHeader.VisualParent is not null) return false;
+            if (!ReferenceEquals(headerHost.Content, third) || !ReferenceEquals(headerHost.VisualChildren[0], oldHeader)) return false;
             if (((global::System.Windows.Controls.TextBlock)headerHost.VisualChildren[0]).Text != "Sensor C") return false;
             var explicitRoot = new global::System.Windows.Controls.Border { Width = 400, Height = 40 };
             view.Queue.Template = new global::System.Windows.Controls.ControlTemplate { Factory = _ => explicitRoot };
