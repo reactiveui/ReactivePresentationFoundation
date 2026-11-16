@@ -63,5 +63,6 @@
     <Compile Include="$(RPFApplicationProbeSource)" Condition="'$(RPFApplicationProbeSource)' != ''" />
     <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/DashboardProbeReadiness.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
     <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/DashboardRichTextProbe.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
+    <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/AdvancedApplicationProbe.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
   </ItemGroup>
 </Project>

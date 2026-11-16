@@ -25,7 +25,7 @@ The window sets `DataContext = this` after `InitializeComponent()`, and its clic
 
 | Task | Starting point | Working example |
 | --- | --- | --- |
-| Layout, controls, events and templates | [Controls and XAML](controls-and-xaml.md) | [ControlGallery](../../samples/ControlGallery) |
+| Layout, controls, events and templates | [Controls and XAML](controls-and-xaml.md) | [Dashboard binding and style gallery](../../samples/OperationsDashboard/README.md) |
 | Two-way editing and observable collections | [Binding guidance](controls-and-xaml.md#bindings-resources-and-templates-in-practice) | [Dashboard task board](../../samples/OperationsDashboard/README.md) |
 | Typed portable binding | [Compiled bindings](../compiled-bindings.md) | [CompiledBindingsSample](../../samples/CompiledBindingsSample) |
 | Reactive properties, events and UI scheduling | [Reactive programming](reactive-programming.md) | [OperationsDashboard](../../samples/OperationsDashboard) |

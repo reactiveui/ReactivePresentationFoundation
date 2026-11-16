@@ -588,7 +588,7 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "desktop-menus" or "task-board")) return false;
+        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "desktop-menus" or "task-board" or "binding-style-gallery")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
@@ -596,10 +596,27 @@ internal static class DashboardApplicationProbe
         else if (phase == "browser-tabs") await RunBrowserTabsAsync(window, values);
         else if (phase == "desktop-menus") await RunDesktopMenusAsync(window, values);
         else if (phase == "task-board") RunTaskBoard(window, values, path);
+        else if (phase == "binding-style-gallery") RunBindingStyleGallery(window, values, path);
         else await RunInteractionBackgroundAsync(window, values);
         window.Close();
         System.IO.File.WriteAllLines(path, values);
         return true;
+    }
+
+    private static void RunBindingStyleGallery(MainWindow window, List<string> values, string path)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Binding and style gallery"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var gallery = window.LiveViews.OfType<ControlGallery.MainWindow>().Single();
+        gallery.UpdateLayout();
+        values.Add($"binding-style-gallery-open={ReferenceEquals(gallery.Owner, window)}");
+        var label = (System.Windows.Controls.Label)gallery.FindName("Heading");
+        values.Add($"binding-style-gallery-contrast={label.Foreground is System.Windows.Media.SolidColorBrush brush && brush.Color.G > brush.Color.R + 50 && brush.Color.B > brush.Color.R + 50}");
+        AdvancedApplicationProbe.Gallery(gallery, values);
+        AdvancedApplicationProbe.Capture(gallery, path);
+        values.Add("binding-style-gallery-scenario=True");
+        gallery.Close();
+        values.Add($"binding-style-gallery-close={!window.LiveViews.Contains(gallery)}");
     }
 
     private static void RunTaskBoard(MainWindow window, List<string> values, string path)

@@ -12,6 +12,9 @@ public sealed partial class DashboardApplicationTests
     /// <summary>Explains the prerequisite for browser smoke tests.</summary>
     private const string BrowserApplicationRequired = "Set RPF_BROWSER_DASHBOARD_APP to a dashboard with a working browser engine.";
 
+    /// <summary>Names the binding and style gallery probe phase.</summary>
+    private const string BindingStyleGalleryPhase = "binding-style-gallery";
+
     /// <summary>Checks normal application startup, data updates, editing and shutdown.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -151,6 +154,13 @@ public sealed partial class DashboardApplicationTests
     [Test]
     public Task PublishedDashboardExercisesTaskBoard(CancellationToken cancellationToken) =>
         RunDashboard("task-board", cancellationToken);
+
+    /// <summary>Checks binding, style, template and resource behavior in the showcase gallery.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesBindingStyleGallery(CancellationToken cancellationToken) =>
+        RunDashboard(BindingStyleGalleryPhase, cancellationToken);
 
     /// <summary>Checks browser address validation and independent panes.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -304,7 +314,7 @@ public sealed partial class DashboardApplicationTests
         await VerifySupplementaryEvidence(phase, contents, report, diagnostics);
     }
 
-    /// <summary>Checks aggregate diagnostics and the task board's behavioral and raster evidence.</summary>
+    /// <summary>Checks aggregate diagnostics and the gallery or task board's behavioral and raster evidence.</summary>
     /// <param name="phase">The selected probe phase.</param>
     /// <param name="contents">The captured report.</param>
     /// <param name="report">The report and image path.</param>
@@ -313,19 +323,22 @@ public sealed partial class DashboardApplicationTests
     private static async Task VerifySupplementaryEvidence(string? phase, string contents, string report, string diagnostics)
     {
         await VerifyProbeDiagnostics(phase, diagnostics);
-        if (phase != "task-board")
+        if (phase is not ("task-board" or BindingStyleGalleryPhase))
         {
             return;
         }
 
         const int BoardWidth = 900;
         const int BoardHeight = 720;
-        foreach (var expected in AdvancedApplicationTests.ExpectedReportLines(false))
+        const int GalleryWidth = 820;
+        const int GalleryHeight = 680;
+        var gallery = phase == BindingStyleGalleryPhase;
+        foreach (var expected in AdvancedApplicationTests.ExpectedReportLines(gallery))
         {
             await Assert.That(contents).Contains(expected).Because(diagnostics);
         }
 
-        await AdvancedApplicationTests.VerifyImage(report, BoardWidth, BoardHeight);
+        await AdvancedApplicationTests.VerifyImage(report, gallery ? GalleryWidth : BoardWidth, gallery ? GalleryHeight : BoardHeight);
     }
 
     /// <summary>Checks the aggregate probe emits its progress markers.</summary>

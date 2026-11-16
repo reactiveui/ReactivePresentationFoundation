@@ -3,70 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 namespace RPF.App.Smoke.Tests;
 
-/// <summary>Verifies complete sample applications using their normal startup path.</summary>
-public sealed class AdvancedApplicationTests
+/// <summary>Provides shared behavioral and raster assertions for showcase workspaces.</summary>
+internal static class AdvancedApplicationTests
 {
-    /// <summary>Checks live editing, nested data, templates, resources and rendered glyphs.</summary>
-    /// <param name="applicationVariable">The environment variable containing the published application.</param>
-    /// <param name="cancellationToken">Cancellation of the test run.</param>
-    /// <returns>A task representing the asynchronous test.</returns>
-    [Test]
-    [Arguments("RPF_GALLERY_APP")]
-    public async Task PublishedApplicationUpdatesBoundVisuals(string applicationVariable, CancellationToken cancellationToken)
-    {
-        const int ShutdownTimeoutSeconds = 30;
-        const int GalleryWidth = 820;
-        const int GalleryHeight = 680;
-        const int BoardWidth = 900;
-        const int BoardHeight = 720;
-        var app = Environment.GetEnvironmentVariable(applicationVariable);
-        if (app is null)
-        {
-            Skip.Test("Build the advanced fixtures using the repository smoke command.");
-            return;
-        }
-
-        var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT")
-            ?? Path.GetDirectoryName(app) ?? throw new InvalidOperationException("The application path is required.");
-        _ = Directory.CreateDirectory(directory);
-        var output = Path.Combine(directory, $"advanced-{Guid.NewGuid():N}");
-        using var process = new Process
-        {
-            StartInfo = new("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true },
-        };
-        process.StartInfo.ArgumentList.Add(app);
-        process.StartInfo.Environment["RPF_SMOKE_REPORT"] = output;
-        _ = process.Start();
-        var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);
-        var stderr = process.StandardError.ReadToEndAsync(cancellationToken);
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(ShutdownTimeoutSeconds));
-        try
-        {
-            await process.WaitForExitAsync(timeout.Token);
-        }
-        finally
-        {
-            if (!process.HasExited)
-            {
-                process.Kill(entireProcessTree: true);
-                await process.WaitForExitAsync(CancellationToken.None);
-            }
-        }
-
-        var diagnostics = await stdout + await stderr;
-        await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
-        await Assert.That(File.Exists(output)).IsTrue().Because(diagnostics);
-        var report = await File.ReadAllTextAsync(output, cancellationToken);
-        var gallery = applicationVariable == "RPF_GALLERY_APP";
-        foreach (var expected in ExpectedReportLines(gallery))
-        {
-            await Assert.That(report).Contains(expected);
-        }
-
-        await VerifyImage(output, gallery ? GalleryWidth : BoardWidth, gallery ? GalleryHeight : BoardHeight);
-    }
-
     /// <summary>Lists the observable application states required by each fixture.</summary>
     /// <param name="gallery">Whether to verify the gallery rather than task board.</param>
     /// <returns>The expected report lines.</returns>

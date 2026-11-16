@@ -485,18 +485,8 @@ namespace RPF.Tools
 
         /// <summary>Builds the original Microsoft SDK projects against the same application sources.</summary>
         /// <returns>A task representing native baseline verification.</returns>
-        private async Task BuildNativeApplicationBaselines()
-        {
-            foreach (var name in new[] { "ControlGallery" })
-            {
-                var project = $"samples/{name}/{name}.csproj";
-                await ValidateSdkOnlySwitch(project);
-                var baseline = CopyNativeBaseline(name);
-                await Run(DotNet, [BuildCommand, baseline, "-c", ReleaseConfiguration, DisableBuildServers]);
-            }
-
-            await Run(DotNet, [BuildCommand, CopyDashboardBaseline(), "-c", ReleaseConfiguration, WindowsBackend, DisableBuildServers]);
-        }
+        private Task BuildNativeApplicationBaselines() =>
+            Run(DotNet, [BuildCommand, CopyDashboardBaseline(), "-c", ReleaseConfiguration, WindowsBackend, DisableBuildServers]);
 
         /// <summary>Copies the dashboard source closure into a pure Microsoft SDK baseline.</summary>
         /// <returns>The independent dashboard project path.</returns>
@@ -561,37 +551,6 @@ namespace RPF.Tools
                     File.Copy(file, Path.Combine(output, Path.GetFileName(file)));
                 }
             }
-        }
-
-        /// <summary>Copies identical sample sources into an isolated Microsoft SDK baseline directory.</summary>
-        /// <param name="name">The sample application name.</param>
-        /// <returns>The isolated baseline project path.</returns>
-        private string CopyNativeBaseline(string name)
-        {
-            var source = Full($"samples/{name}");
-            var output = Full($"artifacts/native-baselines/{name}");
-            ResetPublishedOutput(output);
-            _ = Directory.CreateDirectory(output);
-            foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
-            {
-                var relative = Path.GetRelativePath(source, file);
-                if (relative.StartsWith($"obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
-                    || relative.StartsWith($"bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
-                    || relative.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
-                    || relative.EndsWith(".before", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                var destination = Path.Combine(output, relative);
-                _ = Directory.CreateDirectory(Path.GetDirectoryName(destination) ?? output);
-                File.Copy(file, destination);
-            }
-
-            var project = Path.Combine(output, $"{name}.csproj");
-            File.Copy(Path.Combine(source, $"{name}.csproj.before"), project);
-            File.Copy(Full(SampleBuildProperties), Path.Combine(output, BuildProperties));
-            return project;
         }
 
         /// <summary>Builds a probed sample and runs its smoke tests with coverage.</summary>
@@ -696,32 +655,10 @@ namespace RPF.Tools
         /// <returns>The smoke environment variables and application paths.</returns>
         private async Task<Dictionary<string, string>> PublishAdvancedApplications(bool native)
         {
-            var applications = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var (name, variable) in new[] { ("ControlGallery", "RPF_GALLERY_APP") })
+            return new(StringComparer.Ordinal)
             {
-                var project = $"samples/{name}/{name}.csproj";
-                await ValidateSdkOnlySwitch(project);
-                var output = Full($"artifacts/{name.ToLowerInvariant()}-{(native ? "windows" : "portable")}/Release");
-                ResetPublishedOutput(output);
-                var arguments = new List<string>
-                {
-                    PublishCommand, project, "-c", ReleaseConfiguration,
-                    "-r", HostRid(), SelfContainedOption, FrameworkDependent, "-o", output,
-                    $"-p:RPFAdvancedProbeSource={Full("scripts/AdvancedApplicationProbe.cs")}",
-                    DisableBuildServers
-                };
-                AddVerificationFramework(arguments, native);
-                if (!native)
-                {
-                    arguments.Add(PortableBackend);
-                }
-
-                await Run(DotNet, arguments);
-                applications.Add(variable, Path.Combine(output, $"{name}.dll"));
-            }
-
-            applications.Add("RPF_DASHBOARD_APP", await PublishDashboard(native));
-            return applications;
+                ["RPF_DASHBOARD_APP"] = await PublishDashboard(native),
+            };
         }
 
         /// <summary>Publishes the multiwindow dashboard with an independent startup probe.</summary>

@@ -91,7 +91,7 @@ With SDK resolution configured, replace `Microsoft.NET.Sdk` with `RPF.Sdk`. Pres
 </Project>
 ```
 
-[WpfSdkSwitch](../../samples/WpfSdkSwitch) and [ControlGallery](../../samples/ControlGallery) include `.csproj.before` files recording this SDK-only change. Windows uses the original WPF implementation; the portable compiler generates `InitializeComponent`, named fields, resource factories and application startup from supported source XAML.
+[WpfSdkSwitch](../../samples/WpfSdkSwitch) includes a `.csproj.before` file recording this SDK-only change. Windows uses the original WPF implementation; the portable compiler generates `InitializeComponent`, named fields, resource factories and application startup from supported source XAML.
 
 For a reusable library, change its SDK too, retain `UseWPF=true`, and use `OutputType=Library` or omit `OutputType`. [CompatibilityControls](../../samples/CompatibilityControls) demonstrates a separately compiled UserControl and theme dictionary referenced by [CompatibilityApp](../../samples/CompatibilityApp). The SDK adds the portable presentation and reactive packages to libraries; applications additionally receive rendering, window hosting and binary compatibility packages. A control library does not need its own native window assets.
 

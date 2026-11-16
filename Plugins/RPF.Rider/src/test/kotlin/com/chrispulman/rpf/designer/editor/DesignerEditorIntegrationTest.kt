@@ -66,7 +66,7 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
         val views = mapOf(
             "OperationsDashboard/OperationsDashboard.App/TaskBoard/MainWindow.xaml" to "Window",
             "OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml" to "UserControl",
-            "ControlGallery/MainWindow.xaml" to "Window",
+            "OperationsDashboard/OperationsDashboard.App/ControlGallery/MainWindow.xaml" to "Window",
             "CompatibilityApp/MainWindow.xaml" to "Window",
             "CompatibilityControls/CompatibilityCard.xaml" to "UserControl",
             "OperationsDashboard/OperationsDashboard.App/MainWindow.xaml" to "Window",

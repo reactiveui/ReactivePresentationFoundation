@@ -13,15 +13,15 @@
 After packages have been built, run the sample natively on Windows or portably on any supported host:
 
 ```text
-dotnet run --project samples/ControlGallery -c Release
-dotnet run --project samples/ControlGallery -c Release -p:RPFBackend=Portable
+dotnet run --project samples/OperationsDashboard/OperationsDashboard.App -c Release -f net10.0-windows -p:RPFBackend=WindowsWpf
+dotnet run --project samples/OperationsDashboard/OperationsDashboard.App -c Release -f net10.0 -p:RPFBackend=Portable
 ```
 
 A Windows-source-TFM application can be published for Windows and Linux:
 
 ```text
-dotnet publish samples/OperationsDashboard/OperationsDashboard.App -c Release -f net10.0 -r win-x64 --self-contained false -o artifacts/publish/dashboard-win-x64
-dotnet publish samples/OperationsDashboard/OperationsDashboard.App -c Release -f net10.0 -r linux-x64 --self-contained false -o artifacts/publish/dashboard-linux-x64
+dotnet publish samples/OperationsDashboard/OperationsDashboard.App -c Release -f net10.0 -r win-x64 --self-contained false -p:RPFBackend=Portable -o artifacts/publish/dashboard-win-x64
+dotnet publish samples/OperationsDashboard/OperationsDashboard.App -c Release -f net10.0 -r linux-x64 --self-contained false -p:RPFBackend=Portable -o artifacts/publish/dashboard-linux-x64
 # macOS needs a macOS-targeted framework and matching Cocoa assets; see platforms guide.
 ```
 

@@ -1,41 +1,10 @@
 // Test-only instrumentation compiled after the ordinary WPF application is built.
 internal static class AdvancedApplicationProbe
 {
-    private static global::System.Windows.Threading.DispatcherTimer? _timer;
-#if !RPF_DASHBOARD_APP_PROBE
-    [global::System.Runtime.CompilerServices.ModuleInitializer]
-#endif
-    internal static void Initialize()
-    {
-        _timer = new(global::System.Windows.Threading.DispatcherPriority.Normal) { Interval = global::System.TimeSpan.FromMilliseconds(500) };
-        _timer.Tick += Observe;
-        _timer.Start();
-    }
-
-    private static void Observe(object? sender, global::System.EventArgs args)
-    {
-        var window = global::System.Windows.Application.Current.MainWindow;
-        if (window is null || !window.IsLoaded) return;
-        _timer?.Stop();
-        var report = global::System.Environment.GetEnvironmentVariable("RPF_SMOKE_REPORT") ?? throw new global::System.InvalidOperationException("Missing report path.");
-        try
-        {
-            window.UpdateLayout();
-            var values = new global::System.Collections.Generic.List<string>();
-            if (window.GetType().Namespace == "ControlGallery") Gallery(window, values);
-            else Board(window, values);
-            window.UpdateLayout();
-            Capture(window, report);
-            global::System.IO.File.WriteAllLines(report, values);
-        }
-        catch (global::System.Exception error) { global::System.IO.File.WriteAllText(report, "error=" + error); }
-        finally { window.Close(); }
-    }
-
     private static T Named<T>(global::System.Windows.FrameworkElement root, string name) where T : global::System.Windows.DependencyObject
         => (T)(root.FindName(name) ?? throw new global::System.InvalidOperationException("Missing " + name));
 
-    private static void Gallery(global::System.Windows.Window window, global::System.Collections.Generic.List<string> values)
+    internal static void Gallery(global::System.Windows.Window window, global::System.Collections.Generic.List<string> values)
     {
         var editor = Named<global::System.Windows.Controls.TextBox>(window, "Editor");
         var preview = Named<global::System.Windows.Controls.TextBlock>(window, "Preview");
