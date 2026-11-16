@@ -588,7 +588,7 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing")) return false;
+        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
@@ -598,10 +598,41 @@ internal static class DashboardApplicationProbe
         else if (phase == "task-board") RunTaskBoard(window, values, path);
         else if (phase == "binding-style-gallery") RunBindingStyleGallery(window, values, path);
         else if (phase == "text-casing") RunTextCasing(window, values);
+        else if (phase == "retained-drawing") await RunRetainedDrawingAsync(window, values);
         else await RunInteractionBackgroundAsync(window, values);
         window.Close();
         System.IO.File.WriteAllLines(path, values);
         return true;
+    }
+
+    private static async Task RunRetainedDrawingAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Retained drawing"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var drawing = window.LiveViews.OfType<RetainedDrawingParitySample.MainWindow>().Single();
+        drawing.UpdateLayout();
+        var run = Descendants(drawing).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run full scenario"));
+        run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
+        var status = (System.Windows.Controls.TextBlock)drawing.FindName("Status");
+        var receipt = (System.Windows.Controls.TextBlock)drawing.FindName("Receipt");
+        string[] checks = ["baseline", "live-paint", "live-geometry", "geometry-clone-freeze", "replaced", "cleared", "restored", "gradient-baseline", "gradient-mutation", "gradient-repeat", "gradient-absolute", "gradient-scRGB", "gradient-reflect", "gradient-boundary-stress", "gradient-frozen-clone", "gradient-animation-clock", "gradient-dynamic-resource"];
+        var passed = status.Text == "Full retained drawing and linear-gradient scenario: PASS" && checks.All(check => receipt.Text.Contains(check + "=True", StringComparison.Ordinal));
+        drawing.Width = 700;
+        drawing.Height = 500;
+        var deadline = System.Diagnostics.Stopwatch.StartNew();
+        while ((drawing.ActualWidth > 720 || drawing.ActualHeight > 520) && deadline.Elapsed < TimeSpan.FromSeconds(5)) await Task.Delay(50);
+        drawing.UpdateLayout();
+        var scroll = (System.Windows.Controls.ScrollViewer)drawing.FindName("WorkspaceScroll");
+        scroll.ScrollToRightEnd();
+        scroll.ScrollToBottom();
+        drawing.UpdateLayout();
+        var reachable = drawing.ActualWidth <= 720 && drawing.ActualHeight <= 520 && scroll.ScrollableWidth > 0 && scroll.ScrollableHeight > 0 && Math.Abs(scroll.HorizontalOffset - scroll.ScrollableWidth) < 1 && Math.Abs(scroll.VerticalOffset - scroll.ScrollableHeight) < 1;
+        values.Add($"retained-drawing-open={ReferenceEquals(drawing.Owner, window)}");
+        values.Add($"retained-drawing-contrast={HasReadableText(drawing, "Retained DrawingVisual parity", "Compatibility receipt")}");
+        values.Add($"retained-drawing-scenario={passed && reachable}");
+        values.Add($"retained-drawing-detail=scroll:{reachable} size:{drawing.ActualWidth},{drawing.ActualHeight} extent:{scroll.ScrollableWidth},{scroll.ScrollableHeight} offset:{scroll.HorizontalOffset},{scroll.VerticalOffset} {status.Text} | {receipt.Text}");
+        drawing.Close();
+        values.Add($"retained-drawing-close={!window.LiveViews.Contains(drawing)}");
     }
 
     private static void RunTextCasing(MainWindow window, List<string> values)

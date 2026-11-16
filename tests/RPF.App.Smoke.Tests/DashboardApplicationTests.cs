@@ -169,6 +169,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesTextCasing(CancellationToken cancellationToken) =>
         RunDashboard("text-casing", cancellationToken);
 
+    /// <summary>Checks retained drawing and gradient mutation scenarios in the showcase.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesRetainedDrawing(CancellationToken cancellationToken) =>
+        RunDashboard("retained-drawing", cancellationToken);
+
     /// <summary>Checks browser address validation and independent panes.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

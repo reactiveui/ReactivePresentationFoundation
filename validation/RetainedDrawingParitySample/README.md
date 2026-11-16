@@ -1,6 +1,6 @@
 # RetainedDrawingParitySample source validation
 
-This wrapper builds the exact C# and XAML files in `samples/RetainedDrawingParitySample` through repository-local RPF projects. It does not copy or fork the sample source.
+This wrapper builds the C# and XAML files in `samples/OperationsDashboard/OperationsDashboard.App/RetainedDrawing` through repository-local RPF projects. The workspace was moved into the dashboard; the wrapper retains its own test-only application entry point.
 
 From the repository root on Windows:
 
@@ -22,16 +22,12 @@ app_dir=/tmp/rpf-retained-drawing/bin/RetainedDrawingParitySample.SourceSdk/Rele
 dotnet build validation/RetainedDrawingParitySample/SourceSdk/RetainedDrawingParitySample.SourceSdk.csproj \
   -c Release -p:RPFBackend=Portable -p:CustomBeforeDirectoryBuildProps="$repo/validation/RetainedDrawingParitySample/Wsl.Isolated.props"
 
-# WSLg/X11 path
-RPF_RETAINED_DRAWING_SCENARIO=full DISPLAY=:0 LD_LIBRARY_PATH="$app_dir" \
-  env -u WAYLAND_DISPLAY dotnet "$app_dir/RetainedDrawingParitySample.SourceSdk.dll"
-
 # Native Wayland path
 RPF_RETAINED_DRAWING_SCENARIO=full WAYLAND_DISPLAY=wayland-0 LD_LIBRARY_PATH="$app_dir" \
   env -u DISPLAY dotnet "$app_dir/RetainedDrawingParitySample.SourceSdk.dll"
 ```
 
-All four hosts must report the same retained-drawing and linear-gradient full-scenario `PASS` receipt, including `live-geometry=True`, `geometry-clone-freeze=True`, `gradient-animation-clock=True`, `gradient-dynamic-resource=True`, a green live accent, and `can-freeze=False` for the expression-bearing brush. Exact ellipse bounds, shape-aware fill/stroke/clip hits, live center/radius mutation, visual identity, ancestry, clipping, point-hit winners, shared gradient identity, nested stop state, mapping/spread state, DynamicResource replacement, expression/current-value clone behavior, deep-freeze state, paused/resumed controller publication, repeat/reverse/fill boundaries, clone snapshots, clock handoff, and removal are semantic gates. Focused Skia raster tests supply numeric pixel assertions for primitive geometry, animated render paths, clipping, duplicate stops, and near-black scRGB output; the four live hosts provide side-by-side visual comparison, where font rasterization and edge antialiasing may differ.
+The full scenario should report a `PASS` receipt, including `live-geometry=True`, `geometry-clone-freeze=True`, `gradient-animation-clock=True`, `gradient-dynamic-resource=True`, a green live accent, and `can-freeze=False` for the expression-bearing brush. Exact ellipse bounds, shape-aware fill/stroke/clip hits, live center/radius mutation, visual identity, ancestry, clipping, point-hit winners, shared gradient identity, nested stop state, mapping/spread state, DynamicResource replacement, expression/current-value clone behavior, deep-freeze state, paused/resumed controller publication, repeat/reverse/fill boundaries, clone snapshots, clock handoff, and removal are semantic gates. Focused Skia raster tests supply numeric pixel assertions for primitive geometry, animated render paths, clipping, duplicate stops, and near-black scRGB output. The historical records below include four-host visual comparisons; the current Linux backend uses Wayland.
 
 The [2026-10-18 DynamicResource Freezable record](../../docs/validation/dynamic-resource-freezable-parity-2026-10-18/README.md) contains the Microsoft WPF oracle, four-host screenshots, hashes, focused coverage, and serial regression totals.
 

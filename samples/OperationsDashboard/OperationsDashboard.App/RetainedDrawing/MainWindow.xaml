@@ -6,7 +6,8 @@
         Width="1040"
         Height="980"
         Background="#FFF5F8FC">
-  <Grid Margin="24">
+  <ScrollViewer x:Name="WorkspaceScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+  <Grid Margin="24" MinWidth="960" MinHeight="900">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
@@ -62,4 +63,5 @@
 
     <local:GradientParityCard x:Name="GradientCard" Grid.Row="4" Margin="0,14,0,0" />
   </Grid>
+  </ScrollViewer>
 </Window>
