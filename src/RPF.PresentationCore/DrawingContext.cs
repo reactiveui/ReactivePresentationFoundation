@@ -84,7 +84,7 @@ public abstract partial class DrawingContext : DispatcherObject, IDisposable
 
         if (formattedText.IsPlain)
         {
-            Recorder.RecordText(formattedText, origin);
+            Recorder.RecordText(formattedText, formattedText.GetPlainOrigin(origin));
             return;
         }
 
@@ -109,6 +109,15 @@ public abstract partial class DrawingContext : DispatcherObject, IDisposable
     /// <param name="fontSize">The font size.</param>
     /// <param name="origin">The origin.</param>
     internal void RecordText(string text, Brush foreground, double fontSize, Point origin) => Recorder.RecordText(text, foreground, fontSize, origin);
+
+    /// <summary>Records a presentation-specific text command that is shaped in one direction.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="foreground">The foreground brush.</param>
+    /// <param name="fontSize">The font size.</param>
+    /// <param name="origin">The top-left origin.</param>
+    /// <param name="rightToLeft">Whether the text is shaped from right to left.</param>
+    internal void RecordText(string text, Brush foreground, double fontSize, Point origin, bool rightToLeft) =>
+        Recorder.RecordText(text, foreground, fontSize, origin, rightToLeft);
 
     /// <summary>Records a presentation-specific visual command.</summary>
     /// <param name="visual">The visual.</param>

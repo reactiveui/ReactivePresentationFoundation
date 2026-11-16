@@ -150,7 +150,7 @@ public partial class TextBlock
         {
             if (fragment.Text is { } text && x >= fragment.X && x <= fragment.X + fragment.Size.Width)
             {
-                return fragment.Start + FindClusterOffset(text, x - fragment.X);
+                return fragment.Start + FindClusterOffset(line, fragment, text, x - fragment.X);
             }
         }
 
@@ -163,15 +163,24 @@ public partial class TextBlock
     }
 
     /// <summary>Finds the caret offset within shaped text nearest a horizontal coordinate.</summary>
+    /// <param name="line">The line of the fragment.</param>
+    /// <param name="fragment">The fragment.</param>
     /// <param name="text">The fragment text.</param>
     /// <param name="x">The fragment-relative coordinate.</param>
     /// <returns>The offset within the fragment text.</returns>
-    private static int FindClusterOffset(FormattedText text, double x)
+    private static int FindClusterOffset(InlineLayoutLine line, InlineLayoutFragment fragment, FormattedText text, double x)
     {
-        var offset = 0;
-        foreach (var cluster in TextServices.ShapeFormatted(text.Text, text.FontSize, text.Typeface))
+        var box = ToInlineFragmentBox(line, fragment, x);
+        var clusters = RPF.Media.TextRunServices.Shape(text.Text, text.FontSize, text.Typeface, text.ShapingOptions);
+        if (fragment.IsRightToLeft)
         {
-            if (x < cluster.X + (cluster.Width * ClusterMidpoint))
+            return FindRightToLeftClusterOffset(clusters, box, fragment.Size.Width, text.Text.Length);
+        }
+
+        var offset = 0;
+        foreach (var cluster in clusters)
+        {
+            if (box < cluster.X + (cluster.Width * ClusterMidpoint))
             {
                 return cluster.Start;
             }
@@ -180,6 +189,25 @@ public partial class TextBlock
         }
 
         return offset;
+    }
+
+    /// <summary>Finds the caret offset in right-to-left shaped text, whose logical start is at the right of the glyph box.</summary>
+    /// <param name="clusters">The clusters of the text.</param>
+    /// <param name="box">The coordinate in the glyph box.</param>
+    /// <param name="width">The width of the box.</param>
+    /// <param name="length">The length of the text.</param>
+    /// <returns>The offset within the text.</returns>
+    private static int FindRightToLeftClusterOffset(IReadOnlyList<TextCluster> clusters, double box, double width, int length)
+    {
+        foreach (var cluster in clusters)
+        {
+            if (box >= cluster.X && box <= cluster.X + cluster.Width)
+            {
+                return box > cluster.X + (cluster.Width * ClusterMidpoint) ? cluster.Start : cluster.Start + cluster.Length;
+            }
+        }
+
+        return box > width * ClusterMidpoint ? 0 : length;
     }
 
     /// <summary>Finds the laid-out line containing a vertical coordinate.</summary>

@@ -210,7 +210,8 @@ public partial class TextBlock
         List<InlineLayoutLine> prefix = [];
         AddInlineLine(text, line.Start, end, ranges, defaultStyle, prefix);
         var result = prefix[0];
-        result.Fragments.Add(symbol with { X = result.Width, Start = end, End = end });
+        var level = defaultStyle.Direction == FlowDirection.RightToLeft ? RPF.Media.Bidi.RightToLeftLevel : RPF.Media.Bidi.LeftToRightLevel;
+        result.Fragments.Add(symbol with { X = result.Width, Start = end, End = end, Level = level });
         result.Width += symbol.Size.Width;
         result.Y = line.Y;
         result.StartsParagraph = line.StartsParagraph;

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Documents;
+using RPF.Media;
 
 namespace System.Windows.Controls;
 
@@ -79,38 +80,39 @@ public partial class TextBlock
         {
             if (offset <= fragment.Start)
             {
-                return fragment.X;
+                return GetInlineFragmentLeadingX(line, fragment);
             }
 
             if (offset < fragment.End)
             {
-                return fragment.X + FindFragmentX(fragment, offset - fragment.Start);
+                return fragment.X + FindFragmentX(line, fragment, offset - fragment.Start);
             }
         }
 
-        return line.Width;
+        return line.Fragments.Count == 0 ? line.Offset : GetInlineFragmentTrailingX(line, line.Fragments[^1]);
     }
 
     /// <summary>Finds the horizontal position of an offset inside a fragment.</summary>
+    /// <param name="line">The line of the fragment.</param>
     /// <param name="fragment">The fragment.</param>
     /// <param name="offset">The offset from the start of the fragment.</param>
     /// <returns>The position relative to the fragment.</returns>
-    private static double FindFragmentX(InlineLayoutFragment fragment, int offset)
+    private static double FindFragmentX(InlineLayoutLine line, InlineLayoutFragment fragment, int offset)
     {
         if (fragment.Text is not { } text)
         {
             return 0;
         }
 
-        foreach (var cluster in TextServices.ShapeFormatted(text.Text, text.FontSize, text.Typeface))
+        foreach (var cluster in TextRunServices.Shape(text.Text, text.FontSize, text.Typeface, text.ShapingOptions))
         {
             if (cluster.Start >= offset)
             {
-                return cluster.IsRightToLeft ? cluster.X + cluster.Width : cluster.X;
+                return ToInlineFragmentBox(line, fragment, cluster.IsRightToLeft ? cluster.X + cluster.Width : cluster.X);
             }
         }
 
-        return fragment.Size.Width;
+        return IsInlineFragmentForward(line, fragment) ? fragment.Size.Width : 0;
     }
 
     /// <summary>Gets what the content after a position adds to the laid out source.</summary>

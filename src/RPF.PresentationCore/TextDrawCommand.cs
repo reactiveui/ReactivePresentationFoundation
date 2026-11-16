@@ -8,4 +8,8 @@ namespace System.Windows.Media;
 /// <param name = "Foreground">The Foreground value.</param>
 /// <param name = "FontSize">The FontSize value.</param>
 /// <param name = "Origin">The Origin value.</param>
-public sealed record TextDrawCommand(string Text, Brush Foreground, double FontSize, Point Origin) : DrawCommand;
+public sealed record TextDrawCommand(string Text, Brush Foreground, double FontSize, Point Origin) : DrawCommand
+{
+    /// <summary>Gets the direction the text is shaped in, or null to let the backend choose from the text.</summary>
+    public bool? IsRightToLeft { get; init; }
+}

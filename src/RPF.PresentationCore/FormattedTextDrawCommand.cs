@@ -6,4 +6,8 @@ namespace System.Windows.Media;
 /// <summary>Draws text using a particular font face.</summary>
 /// <param name = "Text">The text descriptor.</param>
 /// <param name = "Origin">The top left origin.</param>
-public sealed record FormattedTextDrawCommand(FormattedText Text, Point Origin) : DrawCommand;
+public sealed record FormattedTextDrawCommand(FormattedText Text, Point Origin) : DrawCommand
+{
+    /// <summary>Gets the direction and OpenType features the single run of the text is shaped with.</summary>
+    public TextShapingOptions Shaping { get; init; }
+}

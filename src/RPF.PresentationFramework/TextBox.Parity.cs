@@ -190,7 +190,7 @@ public partial class TextBox
         var line = Text.AsSpan(visualLine.Start, visualLine.Length);
         var column = Math.Clamp(index - visualLine.Start, 0, line.Length);
         var origin = TextOrigin;
-        var x = origin.X + AlignmentOffset(WidthOf(line)) + WidthOf(line[..column]);
+        var x = origin.X + (PlaceLine(visualLine) is { Count: > 0 } runs ? GetRunCaretX(runs, visualLine.Start + column) : AlignmentOffset(WidthOf(line)) + WidthOf(line[..column]));
         var y = origin.Y + (row * LineHeight);
         var corner = FromTextSpace(new(x, y));
         return new(corner.X, corner.Y, 0, LineHeight);
@@ -389,6 +389,13 @@ public partial class TextBox
         }
 
         var visualLine = lines[Math.Clamp(rawRow, 0, lines.Count - 1)];
+        if (PlaceLine(visualLine) is { Count: > 0 } runs)
+        {
+            var placed = GetPlacedIndex(runs, position.X - origin.X, snapToText);
+            upstream = placed == visualLine.End && !visualLine.EndsParagraph;
+            return placed;
+        }
+
         var line = Text.AsSpan(visualLine.Start, visualLine.Length);
         var lineWidth = WidthOf(line);
         var x = position.X - (origin.X + AlignmentOffset(lineWidth));

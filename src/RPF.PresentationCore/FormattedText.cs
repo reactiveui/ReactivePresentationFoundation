@@ -613,5 +613,6 @@ public partial class FormattedText
     {
         _layout = null;
         _minWidth = null;
+        _levelsResolved = false;
     }
 }

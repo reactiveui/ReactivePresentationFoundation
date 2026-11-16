@@ -257,7 +257,17 @@ public partial class UIElement
     /// <returns>The identity unless the parent scales its content.</returns>
     internal virtual Matrix GetParentContentMatrix() => Matrix.Identity;
 
-    /// <summary>Copies the commands of a recording, flipping formatted text back where the element is mirrored so that glyphs are not drawn reversed.</summary>
+    /// <summary>Gets the horizontal extent of a text command, about whose center the command is flipped in a mirrored element.</summary>
+    /// <param name="command">The recorded command.</param>
+    /// <returns>The left edge and width, or null for a command that is not text.</returns>
+    private static (double Left, double Width)? GetTextBox(DrawCommand command) => command switch
+    {
+        FormattedTextDrawCommand text => (text.Origin.X, text.Text.WidthIncludingTrailingWhitespace),
+        TextDrawCommand text when TextServices.Measurer is not null => (text.Origin.X, TextServices.Measure(text.Text, text.FontSize).Width),
+        _ => null,
+    };
+
+    /// <summary>Copies the commands of a recording, flipping text back where the element is mirrored so that glyphs are not drawn reversed.</summary>
     /// <param name="recorded">The recorded commands.</param>
     /// <returns>The commands to retain.</returns>
     private DrawCommand[] CopyRecordedCommands(IReadOnlyList<DrawCommand> recorded)
@@ -266,9 +276,9 @@ public partial class UIElement
         var commands = new List<DrawCommand>(recorded.Count);
         foreach (var command in recorded)
         {
-            if (mirrored && command is FormattedTextDrawCommand text)
+            if (mirrored && GetTextBox(command) is { } box)
             {
-                var flip = new MatrixTransform(-1, 0, 0, 1, (FlipFactor * text.Origin.X) + text.Text.WidthIncludingTrailingWhitespace, 0);
+                var flip = new MatrixTransform(-1, 0, 0, 1, (FlipFactor * box.Left) + box.Width, 0);
                 flip.Freeze();
                 commands.Add(new RPF.Presentation.TransformDrawCommand(flip));
                 commands.Add(command);

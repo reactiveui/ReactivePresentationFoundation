@@ -23,6 +23,12 @@ internal sealed class SkiaTextLayout : IDisposable
     /// <summary>Stores the maximum interline leading.</summary>
     private float _leading;
 
+    /// <summary>Stores the parsed OpenType features, or null for the defaults of the font.</summary>
+    private HarfBuzzSharp.Feature[]? _features;
+
+    /// <summary>Stores the canonical feature text that identifies the features in the shaping cache.</summary>
+    private string? _featureKey;
+
     /// <summary>Initializes a new instance of the <see cref="SkiaTextLayout"/> class.</summary>
     private SkiaTextLayout()
     {
@@ -55,13 +61,16 @@ internal sealed class SkiaTextLayout : IDisposable
     /// <param name="text">The complete text run.</param>
     /// <param name="fontSize">The font size.</param>
     /// <param name="request">The requested font.</param>
+    /// <param name="options">The direction and OpenType features; the default lets HarfBuzz guess the direction and keeps the font's features.</param>
     /// <returns>The owned layout.</returns>
-    internal static SkiaTextLayout Create(string text, double fontSize, Typeface request)
+    internal static SkiaTextLayout Create(string text, double fontSize, Typeface request, RPF.Media.TextShapingOptions options = default)
     {
         var layout = new SkiaTextLayout();
         try
         {
-            layout.Initialize(text, fontSize, request);
+            layout._features = SkiaFeatureParser.Parse(options.Features);
+            layout._featureKey = layout._features is null ? null : options.Features;
+            layout.Initialize(text, fontSize, request, options.IsRightToLeft);
             return layout;
         }
         catch
@@ -106,6 +115,19 @@ internal sealed class SkiaTextLayout : IDisposable
         }
 
         return clusters;
+    }
+
+    /// <summary>Gets the glyph identifiers of every run, in run order and, within a run, in visual order.</summary>
+    /// <returns>The glyph identifiers.</returns>
+    internal List<uint> GetGlyphs()
+    {
+        List<uint> glyphs = [];
+        foreach (var run in _runs)
+        {
+            glyphs.AddRange(run.Result.Codepoints);
+        }
+
+        return glyphs;
     }
 
     /// <summary>Computes visible glyph ink relative to the layout's top-left drawing origin.</summary>
@@ -260,7 +282,8 @@ internal sealed class SkiaTextLayout : IDisposable
     /// <param name="text">The complete text run.</param>
     /// <param name="fontSize">The font size.</param>
     /// <param name="request">The requested font.</param>
-    private void Initialize(string text, double fontSize, Typeface request)
+    /// <param name="rightToLeft">The forced direction, or null to guess it from the text.</param>
+    private void Initialize(string text, double fontSize, Typeface request, bool? rightToLeft)
     {
         var resolved = SkiaFontProvider.ResolveFont(request);
         using var primary = resolved.CreateFont((float)fontSize);
@@ -271,10 +294,15 @@ internal sealed class SkiaTextLayout : IDisposable
         using var direction = new HarfBuzzSharp.Buffer();
         direction.AddUtf8(text);
         direction.GuessSegmentProperties();
+        if (rightToLeft is { } forced)
+        {
+            direction.Direction = forced ? HarfBuzzSharp.Direction.RightToLeft : HarfBuzzSharp.Direction.LeftToRight;
+        }
+
         IsRightToLeft = direction.Direction == HarfBuzzSharp.Direction.RightToLeft;
         if (SkiaFontProvider.Covers(primary, text))
         {
-            _runs.Add(new(0, text.Length, resolved, SkiaShapingCache.Shared.Shape(text, direction, primary, true), 0));
+            _runs.Add(new(0, text.Length, resolved, SkiaShapingCache.Shared.Shape(text, direction, primary, true, _features, _featureKey), 0));
         }
         else
         {
@@ -348,7 +376,7 @@ internal sealed class SkiaTextLayout : IDisposable
             }
         }
 
-        _runs.Add(new(start, length, face, SkiaShapingCache.Shared.Shape(spanText, buffer, font, canCache), 0));
+        _runs.Add(new(start, length, face, SkiaShapingCache.Shared.Shape(spanText, buffer, font, canCache, _features, _featureKey), 0));
         Ascent = Math.Max(Ascent, -font.Metrics.Ascent);
         _descent = Math.Max(_descent, font.Metrics.Descent);
         _leading = Math.Max(_leading, font.Metrics.Leading);

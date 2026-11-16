@@ -14,7 +14,7 @@ public partial class FormattedText
 
     /// <summary>Gets a value indicating whether the text can be recorded as a single unmodified run.</summary>
     internal bool IsPlain =>
-        _maxTextWidth <= 0 && _maxTextWidths is null && !Text.AsSpan().ContainsAny('\r', '\n') && AllStylesAreBase();
+        _maxTextWidth <= 0 && _maxTextWidths is null && !Text.AsSpan().ContainsAny('\r', '\n') && AllStylesAreBase() && IsSingleDirection();
 
     /// <summary>Draws the text as plain single-style runs and decoration lines.</summary>
     /// <param name="context">The destination context.</param>
@@ -25,9 +25,10 @@ public partial class FormattedText
         {
             if (piece.Text.Length > 0 && piece.Style.Foreground is { } brush)
             {
-                FormattedText run = new(piece.Text, piece.Style.Culture, _flowDirection, piece.Style.Face, piece.Style.Size, brush)
+                FormattedText run = new(piece.Text, piece.Style.Culture, FlowDirection.LeftToRight, piece.Style.Face, piece.Style.Size, brush)
                 {
                     PixelsPerDip = _pixelsPerDip,
+                    ShapingOptions = ShapingOptions with { IsRightToLeft = piece.RightToLeft ?? ShapingOptions.IsRightToLeft },
                 };
                 if (piece.Style.Numbers is { } numbers)
                 {
@@ -90,6 +91,16 @@ public partial class FormattedText
         TextDecorationUnit.FontRenderingEmSize => fontSize,
         _ => 1,
     };
+
+    /// <summary>Reverses the characters of a right-to-left piece into visual order.</summary>
+    /// <param name="text">The piece text in logical order.</param>
+    /// <returns>The characters from left to right.</returns>
+    private static char[] ReverseText(string text)
+    {
+        var characters = text.ToCharArray();
+        Array.Reverse(characters);
+        return characters;
+    }
 
     /// <summary>Checks that no character has been restyled.</summary>
     /// <returns>True when every character uses the base style.</returns>
@@ -300,7 +311,7 @@ public partial class FormattedText
         {
             var style = _styles[runStart];
             var piece = Text.Substring(runStart, runLength);
-            var size = TextServices.MeasureFormatted(piece, style.Size, style.Face);
+            var size = TextRunServices.Measure(piece, style.Size, style.Face, ShapingOptions);
             width += size.Width;
             height = Math.Max(height, size.Height);
             baseline = Math.Max(baseline, TextServices.MeasureBaseline(piece, style.Size, style.Face));
@@ -490,10 +501,18 @@ public partial class FormattedText
     {
         List<Piece> pieces = [];
         var layout = GetLayout();
+        var bidi = UsesBidiLayout;
         var y = origin.Y;
         for (var lineIndex = 0; lineIndex < layout.Lines.Count; lineIndex++)
         {
             var line = layout.Lines[lineIndex];
+            if (bidi)
+            {
+                AppendBidiPieces(pieces, line, lineIndex, origin, y);
+                y += line.Height;
+                continue;
+            }
+
             var x = origin.X + GetAlignmentOffset(line, lineIndex);
             var runs = line.Length == 0 ? [(line.Start, 0)] : GetRuns(line.Start, line.Length);
             for (var runIndex = 0; runIndex < runs.Count; runIndex++)
@@ -506,7 +525,7 @@ public partial class FormattedText
                 }
 
                 var style = StyleAt(runStart);
-                var width = TextServices.MeasureFormatted(text, style.Size, style.Face).Width;
+                var width = TextRunServices.Measure(text, style.Size, style.Face, ShapingOptions).Width;
                 pieces.Add(new(text, style, x, y, width, line.Height, line.Baseline));
                 x += width;
             }
@@ -553,7 +572,7 @@ public partial class FormattedText
         var widths = face.AdvanceWidths;
         List<ushort> glyphs = [];
         List<double> advances = [];
-        foreach (var character in piece.Text)
+        foreach (var character in piece.RightToLeft == true ? ReverseText(piece.Text) : piece.Text.ToCharArray())
         {
             var glyph = map.TryGetValue(character, out var index) ? index : (ushort)0;
             glyphs.Add(glyph);
@@ -570,6 +589,11 @@ public partial class FormattedText
     /// <returns>The geometry, or null when nothing is covered.</returns>
     private PathGeometry? CreateHighlightGeometry(Point origin, int startIndex, int count)
     {
+        if (UsesBidiLayout)
+        {
+            return CreateBidiHighlightGeometry(origin, startIndex, count);
+        }
+
         PathGeometry? result = null;
         var layout = GetLayout();
         var y = origin.Y;
@@ -610,7 +634,17 @@ public partial class FormattedText
     /// <param name="Width">The width.</param>
     /// <param name="LineHeight">The line height.</param>
     /// <param name="LineBaseline">The line baseline offset.</param>
-    private readonly record struct Piece(string Text, Style Style, double X, double Y, double Width, double LineHeight, double LineBaseline);
+    private readonly record struct Piece(string Text, Style Style, double X, double Y, double Width, double LineHeight, double LineBaseline)
+    {
+        /// <summary>Gets the direction the piece is shaped in, or null outside bidirectional lines.</summary>
+        internal bool? RightToLeft { get; init; }
+
+        /// <summary>Gets the first source character of the piece.</summary>
+        internal int Start { get; init; }
+
+        /// <summary>Gets the number of source characters of the piece, without an appended ellipsis.</summary>
+        internal int SourceLength { get; init; }
+    }
 
     /// <summary>A resolved decoration stroke.</summary>
     /// <param name="Left">The left edge.</param>

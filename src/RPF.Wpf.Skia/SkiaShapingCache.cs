@@ -30,6 +30,9 @@ internal sealed class SkiaShapingCache
     /// <summary>Reuses exclusive shapers only for process-lifetime faces.</summary>
     private static readonly SkiaShaperPool Shapers = new(ShaperCapacity);
 
+    /// <summary>Reuses exclusive feature shapers only for process-lifetime faces.</summary>
+    private static readonly SkiaFeatureShaperPool FeatureShapers = new(ShaperCapacity);
+
     /// <summary>Serializes only managed cache access.</summary>
     private readonly FontCacheLock _gate = new();
 
@@ -74,25 +77,34 @@ internal sealed class SkiaShapingCache
     /// <param name="buffer">The configured, unshaped buffer.</param>
     /// <param name="font">The native font for this call.</param>
     /// <param name="canCache">Whether the face has process lifetime ownership.</param>
+    /// <param name="features">The OpenType features, or null for the defaults of the font.</param>
+    /// <param name="featureKey">The canonical text of the features, which is part of the cache identity.</param>
     /// <returns>The internally read only managed shaping result.</returns>
-    internal SkiaSharp.HarfBuzz.SKShaper.Result Shape(string text, HarfBuzzSharp.Buffer buffer, SKFont font, bool canCache)
+    internal SkiaSharp.HarfBuzz.SKShaper.Result Shape(
+        string text,
+        HarfBuzzSharp.Buffer buffer,
+        SKFont font,
+        bool canCache,
+        HarfBuzzSharp.Feature[]? features = null,
+        string? featureKey = null)
     {
         if (!canCache || text.Length > MaximumTextLength)
         {
-            return Shapers.Shape(buffer, font, canCache);
+            return ShapeNative(buffer, font, canCache, features);
         }
 
         // Capture properties before HarfBuzz changes the buffer from text to glyphs.
-        var key = CreateKey(text, buffer, font);
-        return Find(key) ?? ShapeAndAdmit(key, buffer, font);
+        var key = CreateKey(text, buffer, font, featureKey);
+        return Find(key) ?? ShapeAndAdmit(key, buffer, font, features);
     }
 
     /// <summary>Captures all configured properties before native shaping mutates the buffer.</summary>
     /// <param name="text">The exact run text.</param>
     /// <param name="buffer">The configured native buffer.</param>
     /// <param name="font">The call's native font.</param>
+    /// <param name="featureKey">The canonical text of the features.</param>
     /// <returns>The complete shaping identity.</returns>
-    private static ShapeKey CreateKey(string text, HarfBuzzSharp.Buffer buffer, SKFont font)
+    private static ShapeKey CreateKey(string text, HarfBuzzSharp.Buffer buffer, SKFont font, string? featureKey)
     {
         // HarfBuzz interns languages until atexit; the copied numeric identity owns no resource.
         // The binding's buffer getter does not populate Language.Name.
@@ -110,23 +122,28 @@ internal sealed class SkiaShapingCache
             buffer.Flags,
             buffer.ClusterLevel,
             buffer.ReplacementCodepoint,
-            buffer.InvisibleGlyph);
+            buffer.InvisibleGlyph,
+            featureKey);
     }
 
-    /// <summary>Uses an exclusive pooled native shaper on a cache miss.</summary>
+    /// <summary>Uses an exclusive pooled native shaper, with the features when there are any.</summary>
     /// <param name="buffer">The configured native buffer.</param>
     /// <param name="font">The call's native font.</param>
+    /// <param name="canReuse">Whether the face has process lifetime ownership.</param>
+    /// <param name="features">The OpenType features, or null.</param>
     /// <returns>The managed glyph result.</returns>
-    private static SkiaSharp.HarfBuzz.SKShaper.Result ShapeNative(HarfBuzzSharp.Buffer buffer, SKFont font) => Shapers.Shape(buffer, font, true);
+    private static SkiaSharp.HarfBuzz.SKShaper.Result ShapeNative(HarfBuzzSharp.Buffer buffer, SKFont font, bool canReuse, HarfBuzzSharp.Feature[]? features) =>
+        features is { Length: > 0 } ? FeatureShapers.Shape(buffer, font, features, canReuse) : Shapers.Shape(buffer, font, canReuse);
 
     /// <summary>Shapes a miss and excludes unexpectedly expanded glyph results.</summary>
     /// <param name="key">The pre-shape configuration.</param>
     /// <param name="buffer">The configured native buffer.</param>
     /// <param name="font">The call's native font.</param>
+    /// <param name="features">The OpenType features, or null.</param>
     /// <returns>The managed glyph result.</returns>
-    private SkiaSharp.HarfBuzz.SKShaper.Result ShapeAndAdmit(in ShapeKey key, HarfBuzzSharp.Buffer buffer, SKFont font)
+    private SkiaSharp.HarfBuzz.SKShaper.Result ShapeAndAdmit(in ShapeKey key, HarfBuzzSharp.Buffer buffer, SKFont font, HarfBuzzSharp.Feature[]? features)
     {
-        var result = ShapeNative(buffer, font);
+        var result = ShapeNative(buffer, font, true, features);
         return result.Codepoints.Length > MaximumGlyphCount || result.Clusters.Length > MaximumGlyphCount || result.Points.Length > MaximumGlyphCount
             ? result
             : Admit(key, result);
@@ -205,6 +222,7 @@ internal sealed class SkiaShapingCache
     /// <param name="ClusterLevel">The configured cluster policy.</param>
     /// <param name="ReplacementCodepoint">The configured invalid text replacement.</param>
     /// <param name="InvisibleGlyph">The configured invisible glyph.</param>
+    /// <param name="Features">The canonical text of the OpenType features, or null for the defaults of the font.</param>
     private readonly record struct ShapeKey(
         FaceIdentity Face,
         string Text,
@@ -218,7 +236,8 @@ internal sealed class SkiaShapingCache
         HarfBuzzSharp.BufferFlags Flags,
         HarfBuzzSharp.ClusterLevel ClusterLevel,
         uint ReplacementCodepoint,
-        uint InvisibleGlyph);
+        uint InvisibleGlyph,
+        string? Features);
 
     /// <summary>Stores only a managed shaping result and its accounted size.</summary>
     /// <param name="Result">The internally read only managed arrays.</param>

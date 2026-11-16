@@ -126,6 +126,12 @@ public partial class TextBlock
 
         /// <summary>Gets or sets the line's total ascent and descent.</summary>
         internal double Height { get; set; }
+
+        /// <summary>Gets a value indicating whether the paragraph of the line runs from right to left, so that its glyph boxes are drawn mirrored.</summary>
+        internal bool RightToLeft { get; init; }
+
+        /// <summary>Gets or sets the alignment offset of the line's leading edge.</summary>
+        internal double Offset { get; set; }
     }
 
     /// <summary>Captures the effective font and brush, independent of logical inline boundaries.</summary>
@@ -149,6 +155,15 @@ public partial class TextBlock
     {
         /// <summary>Gets the complete requested typeface.</summary>
         internal Typeface Typeface { get; } = new(Family, Style, Weight, Stretch);
+
+        /// <summary>Gets the OpenType features compiled from the typography properties, or null for the defaults of the font.</summary>
+        internal string? Features { get; init; }
+
+        /// <summary>Gets the paragraph flow direction, which only the host appearance carries.</summary>
+        internal FlowDirection Direction { get; init; }
+
+        /// <summary>Gets the paragraph alignment, which only the host appearance carries.</summary>
+        internal TextAlignment ParagraphAlignment { get; init; }
     }
 
     /// <summary>Stores one measured text or visual fragment at its line advance.</summary>
@@ -181,6 +196,12 @@ public partial class TextBlock
 
         /// <summary>Gets the ordered decoration strokes mapped to this fragment's advances.</summary>
         internal List<InlineLayoutDecoration> Decorations { get; init; } = [];
+
+        /// <summary>Gets the bidirectional embedding level of the fragment.</summary>
+        internal byte Level { get; init; }
+
+        /// <summary>Gets a value indicating whether the fragment is shaped and read from right to left.</summary>
+        internal bool IsRightToLeft => (Level & 1) != 0;
     }
 
     /// <summary>Captures a decoration's values and the brush belonging to its defining scope.</summary>

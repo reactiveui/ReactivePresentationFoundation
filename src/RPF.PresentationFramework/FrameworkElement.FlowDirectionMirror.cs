@@ -16,8 +16,8 @@ public partial class FrameworkElement
     /// <summary>Gets whether the last arrange mirrored this element because its flow direction differs from the one of its visual parent.</summary>
     internal bool IsMirrored => _isMirrored;
 
-    /// <inheritdoc />
-    internal override bool IsMirroredForText => _isMirrored;
+    /// <summary>Gets whether glyphs are drawn mirrored: every right-to-left element is, by its own mirror or an ancestor's, since the root flows left to right.</summary>
+    internal override bool IsMirroredForText => FlowDirection == FlowDirection.RightToLeft;
 
     /// <summary>Gets whether the mirror transform applies between a parent and an element with the given flow directions.</summary>
     /// <param name="parentFlowDirection">The flow direction above where the transform goes.</param>

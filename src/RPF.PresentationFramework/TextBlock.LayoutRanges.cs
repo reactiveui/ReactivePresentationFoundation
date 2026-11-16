@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Text;
 using System.Windows.Documents;
+using RPF.Media;
 
 using InlineTextEffectCapture = System.Windows.Controls.TextEffectRenderSupport.TextEffectCapture;
 using InlineTextEffectRange = System.Windows.Controls.TextEffectRenderSupport.TextEffectRange;
@@ -75,7 +76,10 @@ public partial class TextBlock
             inline.FontSize,
             inline.Foreground,
             inline.RenderingBackground,
-            alignmentScope ?? inline.BaselineAlignment);
+            alignmentScope ?? inline.BaselineAlignment)
+        {
+            Features = TypographyFeatures.Compile(inline),
+        };
         if (inline is Run run)
         {
             AppendLayoutRun(run, style, text, ranges, decorations, effectCapture, alignmentScope);
@@ -248,7 +252,7 @@ public partial class TextBlock
             var rangeEnd = Math.Min(end, range.End);
             if (rangeEnd > rangeStart)
             {
-                width += range.Child?.DesiredSize.Width ?? TextServices.MeasureFormatted(text[rangeStart..rangeEnd], range.Style.Size, range.Style.Typeface).Width;
+                width += range.Child?.DesiredSize.Width ?? TextRunServices.Measure(text[rangeStart..rangeEnd], range.Style.Size, range.Style.Typeface, new(null, range.Style.Features)).Width;
             }
         }
 
@@ -264,41 +268,12 @@ public partial class TextBlock
     /// <param name="lines">The unpublished formatted lines.</param>
     private static void AddInlineLine(string text, int start, int end, List<InlineLayoutRange> ranges, InlineLayoutStyle defaultStyle, List<InlineLayoutLine> lines)
     {
-        var line = new InlineLayoutLine { Start = start, End = end };
+        var line = new InlineLayoutLine { Start = start, End = end, RightToLeft = defaultStyle.Direction == FlowDirection.RightToLeft };
+        var split = InlineLineSplit.Create(text, start, end, defaultStyle);
         var descent = 0.0;
         foreach (var range in ranges)
         {
-            var rangeStart = Math.Max(start, range.Start);
-            var rangeEnd = Math.Min(end, range.End);
-            if (rangeEnd <= rangeStart)
-            {
-                continue;
-            }
-
-            var foreground = ResolveInlineEffectForeground(range.Style.Foreground, range.Effects);
-            var formatted = range.Container is null
-                ? new FormattedText(text[rangeStart..rangeEnd], Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, range.Style.Typeface, range.Style.Size, foreground)
-                : null;
-            var size = range.Child?.DesiredSize ?? TextServices.MeasureFormatted(formatted!.Text, range.Style.Size, range.Style.Typeface);
-            var baseline = formatted?.Baseline ?? GetBaselineOffset(range.Child!);
-            if (double.IsNaN(baseline))
-            {
-                baseline = size.Height;
-            }
-
-            var decorations = LayoutInlineDecorations(range, rangeStart, rangeEnd, formatted, size.Width, baseline);
-            line.Fragments.Add(new(formatted, range.Container, range.Child, size, baseline, line.Width, range.Style.Background)
-            {
-                Start = rangeStart,
-                End = rangeEnd,
-                Content = [.. range.Content],
-                Decorations = decorations,
-                Alignment = range.Style.Alignment,
-                Effects = range.Effects,
-            });
-            line.Width += size.Width;
-            line.Baseline = Math.Max(line.Baseline, baseline);
-            descent = Math.Max(descent, size.Height - baseline);
+            descent = Math.Max(descent, AddInlineRangeFragments(text, line, range, Math.Max(start, range.Start), Math.Min(end, range.End), split));
         }
 
         if (line.Fragments.Count == 0)
@@ -312,5 +287,81 @@ public partial class TextBlock
         line.Height = line.Baseline + descent;
         AdjustInlineBaselineAlignment(line);
         lines.Add(line);
+    }
+
+    /// <summary>Adds the fragments of the part of an appearance range on a line, split at the boundaries of the line.</summary>
+    /// <param name="text">The combined content.</param>
+    /// <param name="line">The line being built.</param>
+    /// <param name="range">The appearance range.</param>
+    /// <param name="start">The start of the part on the line.</param>
+    /// <param name="end">The end of the part on the line.</param>
+    /// <param name="split">The levels and boundaries of the line, or null.</param>
+    /// <returns>The largest descent below the baseline, or zero.</returns>
+    private static double AddInlineRangeFragments(string text, InlineLayoutLine line, InlineLayoutRange range, int start, int end, InlineLineSplit? split)
+    {
+        var descent = 0.0;
+        while (start < end)
+        {
+            var segmentEnd = split?.NextBoundary(start, end) ?? end;
+            descent = Math.Max(descent, AddInlineFragment(text, line, range, start, segmentEnd, split));
+            start = segmentEnd;
+        }
+
+        return descent;
+    }
+
+    /// <summary>Creates the glyph text of a fragment, or null for an embedded object.</summary>
+    /// <param name="text">The text of the fragment.</param>
+    /// <param name="range">The appearance range.</param>
+    /// <param name="options">The direction and features.</param>
+    /// <returns>The formatted text, or null.</returns>
+    private static FormattedText? CreateInlineFragmentText(string text, InlineLayoutRange range, TextShapingOptions options)
+    {
+        if (range.Container is not null)
+        {
+            return null;
+        }
+
+        var foreground = ResolveInlineEffectForeground(range.Style.Foreground, range.Effects);
+        return new(text, Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, range.Style.Typeface, range.Style.Size, foreground)
+        {
+            ShapingOptions = options,
+        };
+    }
+
+    /// <summary>Adds the fragment of one appearance range segment, shaped in the direction of its level.</summary>
+    /// <param name="text">The combined content.</param>
+    /// <param name="line">The line being built.</param>
+    /// <param name="range">The appearance range.</param>
+    /// <param name="start">The segment start.</param>
+    /// <param name="end">The segment end.</param>
+    /// <param name="split">The levels and boundaries of the line, or null when the line needs neither.</param>
+    /// <returns>The descent of the fragment below its baseline.</returns>
+    private static double AddInlineFragment(string text, InlineLayoutLine line, InlineLayoutRange range, int start, int end, InlineLineSplit? split)
+    {
+        var level = split?.LevelAt(start) ?? 0;
+        var options = new TextShapingOptions(split?.HasLevels == true ? Bidi.IsRightToLeft(level) : null, range.Style.Features);
+        var formatted = CreateInlineFragmentText(text[start..end], range, options);
+        var size = range.Child?.DesiredSize ?? TextRunServices.Measure(formatted!.Text, range.Style.Size, range.Style.Typeface, options);
+        var baseline = formatted?.Baseline ?? GetBaselineOffset(range.Child!);
+        if (double.IsNaN(baseline))
+        {
+            baseline = size.Height;
+        }
+
+        var decorations = LayoutInlineDecorations(range, start, end, formatted, size.Width, baseline);
+        line.Fragments.Add(new(formatted, range.Container, range.Child, size, baseline, line.Width, range.Style.Background)
+        {
+            Start = start,
+            End = end,
+            Content = [.. range.Content],
+            Decorations = decorations,
+            Alignment = range.Style.Alignment,
+            Effects = range.Effects,
+            Level = level,
+        });
+        line.Width += size.Width;
+        line.Baseline = Math.Max(line.Baseline, baseline);
+        return size.Height - baseline;
     }
 }

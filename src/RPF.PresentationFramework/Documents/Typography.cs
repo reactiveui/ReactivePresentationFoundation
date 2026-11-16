@@ -17,301 +17,387 @@ public sealed class Typography
         nameof(AnnotationAlternates),
         typeof(int),
         typeof(Typography),
-        new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            0,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the Capitals attached property.</summary>
     public static readonly DependencyProperty CapitalsProperty = DependencyProperty.RegisterAttached(
         nameof(Capitals),
         typeof(FontCapitals),
         typeof(Typography),
-        new FrameworkPropertyMetadata(FontCapitals.Normal, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            FontCapitals.Normal,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the CapitalSpacing attached property.</summary>
     public static readonly DependencyProperty CapitalSpacingProperty = DependencyProperty.RegisterAttached(
         nameof(CapitalSpacing),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the CaseSensitiveForms attached property.</summary>
     public static readonly DependencyProperty CaseSensitiveFormsProperty = DependencyProperty.RegisterAttached(
         nameof(CaseSensitiveForms),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the ContextualAlternates attached property.</summary>
     public static readonly DependencyProperty ContextualAlternatesProperty = DependencyProperty.RegisterAttached(
         nameof(ContextualAlternates),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            true,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the ContextualLigatures attached property.</summary>
     public static readonly DependencyProperty ContextualLigaturesProperty = DependencyProperty.RegisterAttached(
         nameof(ContextualLigatures),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            true,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the ContextualSwashes attached property.</summary>
     public static readonly DependencyProperty ContextualSwashesProperty = DependencyProperty.RegisterAttached(
         nameof(ContextualSwashes),
         typeof(int),
         typeof(Typography),
-        new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            0,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the DiscretionaryLigatures attached property.</summary>
     public static readonly DependencyProperty DiscretionaryLigaturesProperty = DependencyProperty.RegisterAttached(
         nameof(DiscretionaryLigatures),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the EastAsianExpertForms attached property.</summary>
     public static readonly DependencyProperty EastAsianExpertFormsProperty = DependencyProperty.RegisterAttached(
         nameof(EastAsianExpertForms),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the EastAsianLanguage attached property.</summary>
     public static readonly DependencyProperty EastAsianLanguageProperty = DependencyProperty.RegisterAttached(
         nameof(EastAsianLanguage),
         typeof(FontEastAsianLanguage),
         typeof(Typography),
-        new FrameworkPropertyMetadata(FontEastAsianLanguage.Normal, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            FontEastAsianLanguage.Normal,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the EastAsianWidths attached property.</summary>
     public static readonly DependencyProperty EastAsianWidthsProperty = DependencyProperty.RegisterAttached(
         nameof(EastAsianWidths),
         typeof(FontEastAsianWidths),
         typeof(Typography),
-        new FrameworkPropertyMetadata(FontEastAsianWidths.Normal, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            FontEastAsianWidths.Normal,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the Fraction attached property.</summary>
     public static readonly DependencyProperty FractionProperty = DependencyProperty.RegisterAttached(
         nameof(Fraction),
         typeof(FontFraction),
         typeof(Typography),
-        new FrameworkPropertyMetadata(FontFraction.Normal, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            FontFraction.Normal,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the HistoricalForms attached property.</summary>
     public static readonly DependencyProperty HistoricalFormsProperty = DependencyProperty.RegisterAttached(
         nameof(HistoricalForms),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the HistoricalLigatures attached property.</summary>
     public static readonly DependencyProperty HistoricalLigaturesProperty = DependencyProperty.RegisterAttached(
         nameof(HistoricalLigatures),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the Kerning attached property.</summary>
     public static readonly DependencyProperty KerningProperty = DependencyProperty.RegisterAttached(
         nameof(Kerning),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            true,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the MathematicalGreek attached property.</summary>
     public static readonly DependencyProperty MathematicalGreekProperty = DependencyProperty.RegisterAttached(
         nameof(MathematicalGreek),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the NumeralAlignment attached property.</summary>
     public static readonly DependencyProperty NumeralAlignmentProperty = DependencyProperty.RegisterAttached(
         nameof(NumeralAlignment),
         typeof(FontNumeralAlignment),
         typeof(Typography),
-        new FrameworkPropertyMetadata(FontNumeralAlignment.Normal, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            FontNumeralAlignment.Normal,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the NumeralStyle attached property.</summary>
     public static readonly DependencyProperty NumeralStyleProperty = DependencyProperty.RegisterAttached(
         nameof(NumeralStyle),
         typeof(FontNumeralStyle),
         typeof(Typography),
-        new FrameworkPropertyMetadata(FontNumeralStyle.Normal, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            FontNumeralStyle.Normal,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the SlashedZero attached property.</summary>
     public static readonly DependencyProperty SlashedZeroProperty = DependencyProperty.RegisterAttached(
         nameof(SlashedZero),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StandardLigatures attached property.</summary>
     public static readonly DependencyProperty StandardLigaturesProperty = DependencyProperty.RegisterAttached(
         nameof(StandardLigatures),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            true,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StandardSwashes attached property.</summary>
     public static readonly DependencyProperty StandardSwashesProperty = DependencyProperty.RegisterAttached(
         nameof(StandardSwashes),
         typeof(int),
         typeof(Typography),
-        new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            0,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticAlternates attached property.</summary>
     public static readonly DependencyProperty StylisticAlternatesProperty = DependencyProperty.RegisterAttached(
         nameof(StylisticAlternates),
         typeof(int),
         typeof(Typography),
-        new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            0,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet1 attached property.</summary>
     public static readonly DependencyProperty StylisticSet1Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet1),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet10 attached property.</summary>
     public static readonly DependencyProperty StylisticSet10Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet10),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet11 attached property.</summary>
     public static readonly DependencyProperty StylisticSet11Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet11),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet12 attached property.</summary>
     public static readonly DependencyProperty StylisticSet12Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet12),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet13 attached property.</summary>
     public static readonly DependencyProperty StylisticSet13Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet13),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet14 attached property.</summary>
     public static readonly DependencyProperty StylisticSet14Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet14),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet15 attached property.</summary>
     public static readonly DependencyProperty StylisticSet15Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet15),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet16 attached property.</summary>
     public static readonly DependencyProperty StylisticSet16Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet16),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet17 attached property.</summary>
     public static readonly DependencyProperty StylisticSet17Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet17),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet18 attached property.</summary>
     public static readonly DependencyProperty StylisticSet18Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet18),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet19 attached property.</summary>
     public static readonly DependencyProperty StylisticSet19Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet19),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet2 attached property.</summary>
     public static readonly DependencyProperty StylisticSet2Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet2),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet20 attached property.</summary>
     public static readonly DependencyProperty StylisticSet20Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet20),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet3 attached property.</summary>
     public static readonly DependencyProperty StylisticSet3Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet3),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet4 attached property.</summary>
     public static readonly DependencyProperty StylisticSet4Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet4),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet5 attached property.</summary>
     public static readonly DependencyProperty StylisticSet5Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet5),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet6 attached property.</summary>
     public static readonly DependencyProperty StylisticSet6Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet6),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet7 attached property.</summary>
     public static readonly DependencyProperty StylisticSet7Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet7),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet8 attached property.</summary>
     public static readonly DependencyProperty StylisticSet8Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet8),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the StylisticSet9 attached property.</summary>
     public static readonly DependencyProperty StylisticSet9Property = DependencyProperty.RegisterAttached(
         nameof(StylisticSet9),
         typeof(bool),
         typeof(Typography),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the Variants attached property.</summary>
     public static readonly DependencyProperty VariantsProperty = DependencyProperty.RegisterAttached(
         nameof(Variants),
         typeof(FontVariants),
         typeof(Typography),
-        new FrameworkPropertyMetadata(FontVariants.Normal, FrameworkPropertyMetadataOptions.Inherits));
+        new FrameworkPropertyMetadata(
+            FontVariants.Normal,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Stores the element that the values belong to, or a private store when there is none.</summary>
     private readonly DependencyObject _target;

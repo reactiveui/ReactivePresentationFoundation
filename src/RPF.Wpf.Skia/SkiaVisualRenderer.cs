@@ -445,7 +445,7 @@ public sealed partial class SkiaVisualRenderer
     {
         using var font = SkiaFontProvider.CreateDefaultFont((float)text.FontSize);
         SkiaHintState.ApplyToFont(font);
-        if (SkiaFontProvider.Covers(font, text.Text))
+        if (text.IsRightToLeft != true && SkiaFontProvider.Covers(font, text.Text))
         {
             var bounds = new Rect(text.Origin.X, text.Origin.Y, font.MeasureText(text.Text), font.Spacing);
             using var paint = SkiaBrushPaintFactory.Create(text.Foreground, bounds);
@@ -453,10 +453,13 @@ public sealed partial class SkiaVisualRenderer
         }
         else
         {
-            using var layout = SkiaTextLayout.Create(text.Text, text.FontSize, SkiaFontProvider.DefaultTypeface);
+            using var layout = SkiaTextLayout.Create(text.Text, text.FontSize, SkiaFontProvider.DefaultTypeface, new(text.IsRightToLeft, null));
             var bounds = new Rect(text.Origin.X, text.Origin.Y, layout.Width, layout.Height);
             using var paint = SkiaBrushPaintFactory.Create(text.Foreground, bounds);
-            layout.Draw(canvas, (float)text.Origin.X, (float)text.Origin.Y, (float)text.FontSize, paint);
+
+            // A right-to-left run shares the baseline of the direct path, which the left-to-right runs of its line use.
+            var top = text.IsRightToLeft == true ? (float)text.Origin.Y + font.Metrics.CapHeight - layout.Ascent : (float)text.Origin.Y;
+            layout.Draw(canvas, (float)text.Origin.X, top, (float)text.FontSize, paint);
         }
     }
 
@@ -689,7 +692,7 @@ public sealed partial class SkiaVisualRenderer
         }
         else if (command is FormattedTextDrawCommand formatted)
         {
-            using var layout = SkiaTextLayout.Create(formatted.Text.Text, formatted.Text.FontSize, formatted.Text.Typeface);
+            using var layout = SkiaTextLayout.Create(formatted.Text.Text, formatted.Text.FontSize, formatted.Text.Typeface, formatted.Shaping);
             var bounds = new Rect(formatted.Origin.X, formatted.Origin.Y, layout.Width, layout.Height);
             using var paint = SkiaBrushPaintFactory.Create(formatted.Text.Foreground, bounds);
             layout.Draw(canvas, (float)formatted.Origin.X, (float)formatted.Origin.Y, (float)formatted.Text.FontSize, paint);

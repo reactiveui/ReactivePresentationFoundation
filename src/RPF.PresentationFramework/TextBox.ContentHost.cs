@@ -111,6 +111,12 @@ public partial class TextBox
             var start = Math.Clamp(SelectionStart - visualLine.Start, 0, line.Length);
             var end = Math.Clamp(SelectionStart + SelectionLength - visualLine.Start, 0, line.Length);
             var y = origin.Y + (row * LineHeight);
+            if (TryDrawPlacedLine(drawingContext, visualLine, lineIndex, origin.X, y))
+            {
+                row++;
+                continue;
+            }
+
             var x = origin.X + AlignmentOffset(WidthOf(line));
             if (end > start)
             {

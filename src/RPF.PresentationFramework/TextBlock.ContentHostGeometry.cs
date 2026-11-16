@@ -36,7 +36,7 @@ public partial class TextBlock
             var relative = x - fragment.X;
             if (relative >= 0 && relative <= fragment.Size.Width)
             {
-                return HitInlineFragment(fragment, relative);
+                return HitInlineFragment(fragment, ToInlineFragmentBox(line, fragment, relative));
             }
         }
 
@@ -45,7 +45,7 @@ public partial class TextBlock
 
     /// <summary>Finds the physical leaf at a positioned text cluster.</summary>
     /// <param name="fragment">The accepted shaped fragment.</param>
-    /// <param name="x">The fragment-relative horizontal point.</param>
+    /// <param name="x">The horizontal point in the coordinates of the fragment's glyph box.</param>
     /// <returns>The leaf or embedded object, if represented.</returns>
     private static Inline? HitInlineFragment(InlineLayoutFragment fragment, double x)
     {
@@ -59,7 +59,7 @@ public partial class TextBlock
             return null;
         }
 
-        foreach (var cluster in TextServices.ShapeFormatted(text.Text, text.FontSize, text.Typeface))
+        foreach (var cluster in RPF.Media.TextRunServices.Shape(text.Text, text.FontSize, text.Typeface, text.ShapingOptions))
         {
             if (x < cluster.X || x > cluster.X + cluster.Width)
             {
@@ -111,6 +111,27 @@ public partial class TextBlock
         rectangles.Add(last);
     }
 
+    /// <summary>Adds the bounds of the clusters of a fragment that overlap a source range, mirrored in a right-to-left line.</summary>
+    /// <param name="line">The accepted line.</param>
+    /// <param name="fragment">The accepted fragment.</param>
+    /// <param name="clusters">The clusters of the fragment.</param>
+    /// <param name="start">The range start.</param>
+    /// <param name="end">The range end.</param>
+    /// <param name="origin">The top-left corner of the fragment in the host.</param>
+    /// <param name="rectangles">The resulting bounds.</param>
+    private static void AppendClusterRectangles(InlineLayoutLine line, InlineLayoutFragment fragment, IReadOnlyList<TextCluster> clusters, int start, int end, Point origin, List<Rect> rectangles)
+    {
+        foreach (var cluster in clusters)
+        {
+            var clusterStart = fragment.Start + cluster.Start;
+            if (clusterStart < end && clusterStart + cluster.Length > start && cluster.Width > 0)
+            {
+                var left = line.RightToLeft ? fragment.Size.Width - cluster.X - cluster.Width : cluster.X;
+                rectangles.Add(new(origin.X + left, origin.Y, cluster.Width, line.Height));
+            }
+        }
+    }
+
     /// <summary>Adds only bounds supported by the fragment's measured geometry.</summary>
     /// <param name="child">The requested content scope.</param>
     /// <param name="line">The accepted line.</param>
@@ -141,15 +162,8 @@ public partial class TextBlock
                 continue;
             }
 
-            clusters ??= TextServices.ShapeFormatted(text.Text, text.FontSize, text.Typeface);
-            foreach (var cluster in clusters)
-            {
-                var clusterStart = fragment.Start + cluster.Start;
-                if (clusterStart < end && clusterStart + cluster.Length > start && cluster.Width > 0)
-                {
-                    rectangles.Add(new(x + cluster.X, y, cluster.Width, line.Height));
-                }
-            }
+            clusters ??= RPF.Media.TextRunServices.Shape(text.Text, text.FontSize, text.Typeface, text.ShapingOptions);
+            AppendClusterRectangles(line, fragment, clusters, start, end, new(x, y), rectangles);
         }
     }
 }

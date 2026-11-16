@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Text;
+using System.Windows.Documents;
 
 using InlineTextEffectCapture = System.Windows.Controls.TextEffectRenderSupport.TextEffectCapture;
 
@@ -112,6 +113,7 @@ public partial class TextBlock
             _inlineHasParagraphEllipses = false;
         }
 
+        ArrangeInlineLines(contentWidth, lines, defaultStyle.ParagraphAlignment);
         size = AddInlinePadding(measuredWidth, measuredHeight, padding);
         var currentLineHeight = LineHeight;
         var currentLineStackingStrategy = LineStackingStrategy;
@@ -149,7 +151,12 @@ public partial class TextBlock
     {
         var content = new StringBuilder();
         ranges = [];
-        defaultStyle = new(FontFamily, FontStyle, FontWeight, FontStretch, FontSize, Foreground, null);
+        defaultStyle = new(FontFamily, FontStyle, FontWeight, FontStretch, FontSize, Foreground, null)
+        {
+            Direction = FlowDirection,
+            ParagraphAlignment = TextAlignment,
+            Features = TypographyFeatures.Compile(this),
+        };
         var decorations = CaptureInlineDecorations(TextDecorations, Foreground, []);
         var effectCapture = new InlineTextEffectCapture();
         if (_inlines is null)

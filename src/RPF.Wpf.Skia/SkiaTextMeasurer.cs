@@ -4,7 +4,7 @@
 namespace RPF.Wpf.Skia;
 
 /// <summary>Provides skia text measurer behavior.</summary>
-public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.ITextBaselineProvider, RPF.Media.ITextDecorationMetricsProvider
+public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.ITextBaselineProvider, RPF.Media.ITextDecorationMetricsProvider, RPF.Media.ITextRunShaper
 {
     /// <inheritdoc/>
     /// <param name = "text">The text value.</param>
@@ -38,6 +38,16 @@ public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.
     }
 
     /// <inheritdoc/>
+    public Size Measure(string text, double fontSize, Typeface typeface, RPF.Media.TextShapingOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(typeface);
+        ValidateFontSize(fontSize);
+        using var layout = SkiaTextLayout.Create(text, fontSize, typeface, options);
+        return new(layout.Width, layout.Height);
+    }
+
+    /// <inheritdoc/>
     public Rect MeasureInk(string text, double fontSize)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -66,6 +76,16 @@ public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.
         ArgumentNullException.ThrowIfNull(typeface);
         ValidateFontSize(fontSize);
         using var layout = SkiaTextLayout.Create(text, fontSize, typeface);
+        return layout.GetClusters(text);
+    }
+
+    /// <inheritdoc/>
+    public IReadOnlyList<TextCluster> Shape(string text, double fontSize, Typeface typeface, RPF.Media.TextShapingOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(typeface);
+        ValidateFontSize(fontSize);
+        using var layout = SkiaTextLayout.Create(text, fontSize, typeface, options);
         return layout.GetClusters(text);
     }
 

@@ -136,7 +136,7 @@ public partial class DrawingRecorder : DrawingContext
     internal void RecordText(FormattedText formattedText, Point origin)
     {
         VerifyApiNonstructuralChange();
-        _commands.Add(new FormattedTextDrawCommand(formattedText, origin));
+        _commands.Add(new FormattedTextDrawCommand(formattedText, origin) { Shaping = formattedText.GetPlainShapingOptions() });
     }
 
     /// <summary>Records presentation-specific text.</summary>
@@ -150,6 +150,20 @@ public partial class DrawingRecorder : DrawingContext
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(foreground);
         _commands.Add(new TextDrawCommand(text, foreground, fontSize, origin));
+    }
+
+    /// <summary>Records presentation-specific text that is shaped in one direction.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="foreground">The brush.</param>
+    /// <param name="fontSize">The font size.</param>
+    /// <param name="origin">The top-left origin.</param>
+    /// <param name="rightToLeft">Whether the text is shaped from right to left.</param>
+    internal new void RecordText(string text, Brush foreground, double fontSize, Point origin, bool rightToLeft)
+    {
+        VerifyApiNonstructuralChange();
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(foreground);
+        _commands.Add(new TextDrawCommand(text, foreground, fontSize, origin) { IsRightToLeft = rightToLeft });
     }
 
     /// <summary>Records an attached visual.</summary>
