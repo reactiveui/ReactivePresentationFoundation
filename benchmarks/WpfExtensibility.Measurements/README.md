@@ -4,7 +4,7 @@ These standalone C# observers measure ResourceDictionary and the FontFamily/Draw
 
 Build the normal managed products first, or set `ReferenceDirectory` to an immutable directory containing the six managed assemblies. The local build policy uses compiler warnings as errors and excludes repository product analyzers. The genuine helper/factory projects compile against the installed Microsoft WindowsDesktop 10.0.13 public reference pack; they execute on RPF through the observers, not on a Microsoft runtime. The body wrapper targets `net10.0-windows` to honor the genuine helper's platform annotation, with `EnableWindowsTargeting` and without `UseWPF`. Its runtime configuration requires only Microsoft.NETCore.App, and all seven cases have also run successfully on Linux with RPF. This is not a native Windows execution claim.
 
-From the repository root, using .NET SDK 11 RC2 selected by global.json:
+From the repository root, using the latest .NET 11 SDK:
 
 ```text
 dotnet build benchmarks/WpfExtensibility.Measurements/Genuine/CanonicalFontBinding.csproj -c Release -m:1 -p:UseSharedCompilation=false

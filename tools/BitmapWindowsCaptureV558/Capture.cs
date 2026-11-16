@@ -39,7 +39,7 @@ try
     var inputs = Path.Combine(output, "build-inputs");
     _ = Directory.CreateDirectory(inputs);
     File.Copy(Path.Combine(runner, "Capture.cs"), Path.Combine(inputs, "Capture.cs"));
-    foreach (var name in new[] { "Program.cs", "BitmapWindowsCapture.csproj", "Directory.Build.props", "Directory.Build.targets", "global.json" })
+    foreach (var name in new[] { "Program.cs", "BitmapWindowsCapture.csproj", "Directory.Build.props", "Directory.Build.targets"})
     {
         File.Copy(Path.Combine(source, name), Path.Combine(inputs, name));
     }

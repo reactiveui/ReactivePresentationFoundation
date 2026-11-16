@@ -76,7 +76,7 @@ internal sealed class Session(string project, string root, string output, string
     }
     private void RetainSource()
     {
-        var sourceNames = new[] { "PixelFormatWindowsCapture.csproj", "Program.cs", "Directory.Build.props", "Directory.Build.targets", "global.json", "README.md", "LICENSE", "EVIDENCE-SEARCH.txt", "SOURCE-SHA256.txt", "Oracle/Oracle.csproj", "Oracle/Program.cs" };
+        var sourceNames = new[] { "PixelFormatWindowsCapture.csproj", "Program.cs", "Directory.Build.props", "Directory.Build.targets", "README.md", "LICENSE", "EVIDENCE-SEARCH.txt", "SOURCE-SHA256.txt", "Oracle/Oracle.csproj", "Oracle/Program.cs" };
         var destination = Path.Combine(output, "build-inputs");
         foreach (var name in sourceNames)
         {

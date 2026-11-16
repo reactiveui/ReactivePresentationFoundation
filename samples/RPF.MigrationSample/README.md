@@ -38,7 +38,7 @@ The SDK README ([src/RPF.Sdk/README.md](../../src/RPF.Sdk/README.md)) gives a sh
 
 `RPF.Sdk` is not yet published to nuget.org. The sample resolves it from the local feed:
 
-1. From the repository root, `dotnet run tools/Build.cs -- pack` publishes the XAML compiler to `artifacts/compiler`, packs `RPF.Sdk` and the first-party packages into `artifacts/packages`, and writes `samples/global.json`. That file pins `msbuild-sdks` `RPF.Sdk` to the packed version.
+1. From the repository root, `dotnet run tools/Build.cs -- pack` publishes the XAML compiler to `artifacts/compiler`, packs `RPF.Sdk` and the first-party packages into `artifacts/packages`, and sets `RPF.Sdk` to the packed version in the sample project declarations.
 2. [samples/NuGet.Config](../NuGet.Config) adds `../artifacts/packages` as the `RPFLocal` source and keeps nuget.org for dependencies.
 3. `Sdk="RPF.Sdk"` in the csproj resolves through that `msbuild-sdks` entry, so the csproj carries no version.
 

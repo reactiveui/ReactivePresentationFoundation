@@ -271,7 +271,6 @@ internal static class Driver
         File.Copy(c.Config, Path.Combine(path, "NuGet.Config"));
         File.Copy(Path.Combine(c.Repo, "validation/ManipulationsConsumerV389/Consumer/Program.cs"), Path.Combine(path, "Program.cs"));
         new XDocument(new XElement("Project", new XElement("PropertyGroup", new XElement("DirectoryPackagesPropsPath", Path.Combine(c.Repo, "Directory.Packages.props"))))).Save(Path.Combine(path, "Directory.Build.props")); File.WriteAllText(Path.Combine(path, "Directory.Build.targets"), "<Project />");
-        if (sdk) File.WriteAllText(Path.Combine(path, "global.json"), new JsonObject { ["msbuild-sdks"] = new JsonObject { ["RPF.Sdk"] = c.Version } }.ToJsonString(Json));
         var items = new XElement("ItemGroup");
         // Auto-selection evaluation has no explicit Manipulations reference: this tests the real SDK lists.
         if (!evaluation) items.Add(new XElement(sdk ? "RPFPortablePackageReference" : "PackageReference", new XAttribute("Include", ProductId)));

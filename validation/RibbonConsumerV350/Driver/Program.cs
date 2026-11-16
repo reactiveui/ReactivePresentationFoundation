@@ -343,8 +343,6 @@ internal static class Driver
         File.Copy(c.Config, Path.Combine(path, "NuGet.Config"));
         File.Copy(Path.Combine(c.Repo, "validation/RibbonConsumerV350/Consumer/Program.cs"), Path.Combine(path, "Program.cs"));
         new XDocument(new XElement("Project", new XElement("PropertyGroup", new XElement("DirectoryPackagesPropsPath", Path.Combine(c.Repo, "Directory.Packages.props"))))).Save(Path.Combine(path, "Directory.Build.props")); File.WriteAllText(Path.Combine(path, "Directory.Build.targets"), "<Project />");
-        // The hyphenated key is intentional: NuGet's actual SDK resolver consumes this map.
-        if (sdk) File.WriteAllText(Path.Combine(path, "global.json"), new JsonObject { ["msbuild-sdks"] = new JsonObject { ["RPF.Sdk"] = c.Version } }.ToJsonString(Json));
         var itemName = sdk ? "RPFPortablePackageReference" : "PackageReference";
         XElement Reference(string id) => new(itemName, new XAttribute("Include", id));
         var items = new XElement("ItemGroup", Reference("RPF.Ribbon"));

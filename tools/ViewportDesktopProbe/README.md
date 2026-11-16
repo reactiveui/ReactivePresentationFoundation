@@ -8,7 +8,7 @@ The [older desktop validation record](../../docs/validation/viewport-desktop/REA
 
 ## Build
 
-Use the SDK selected by the repository's `global.json` and install the .NET 10 runtime. On Linux the window backend needs a Wayland compositor. Publish the tool for the host RID:
+Use the latest .NET 11 SDK and install the .NET 10 runtime. On Linux the window backend needs a Wayland compositor. Publish the tool for the host RID:
 
 ```sh
 dotnet publish tools/ViewportDesktopProbe/ViewportDesktopProbe.csproj -c Release -f net10.0 -r linux-x64 --self-contained false -o artifacts/viewport-desktop-probe/linux-x64

@@ -39,8 +39,8 @@ internal static class ReceiptChecks
         using var deps=read(Path.Combine(native,"BitmapWindowsCapture.deps.json"));
         require(deps.RootElement.GetProperty("libraries").EnumerateObject().Select(x=>x.Name).SequenceEqual(new[]{"BitmapWindowsCapture/1.0.0"}),"unexpected deps library");
         var maps=new Dictionary<string,string>{["Program.cs"]="validation/BitmapWindowsCaptureV558/Program.cs",["Calls.cs"]="validation/BitmapSizeOptionsParityV552/GenuineCaller/Calls.cs"};
-        foreach(string n in new[]{"capture.ps1","BitmapWindowsCapture.csproj","Directory.Build.props","Directory.Build.targets","global.json"}) maps[n]="validation/BitmapWindowsCaptureV558/"+n;
-        foreach(string n in new[]{"README.md","Program.cs","LocalWindowsCapture.csproj","global.json","Directory.Build.targets","Directory.Build.props"}) maps["local-runner/"+n]="validation/LocalWindowsCaptureV810/"+n;
+        foreach(string n in new[]{"capture.ps1","BitmapWindowsCapture.csproj","Directory.Build.props","Directory.Build.targets"}) maps[n]="validation/BitmapWindowsCaptureV558/"+n;
+        foreach(string n in new[]{"README.md","Program.cs","LocalWindowsCapture.csproj","Directory.Build.targets","Directory.Build.props"}) maps["local-runner/"+n]="validation/LocalWindowsCaptureV810/"+n;
         foreach(var map in maps) require(File.ReadAllBytes(Path.Combine(capture,"build-inputs",map.Key)).SequenceEqual(GitBytes(repo,map.Value)),"exact-commit build input: "+map.Key);
     }
     internal static byte[] GitBytes(string repo,string path)

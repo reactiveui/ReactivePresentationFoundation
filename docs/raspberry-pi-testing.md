@@ -6,7 +6,7 @@ This procedure prepares a 64-bit Raspberry Pi OS desktop environment for the RPF
 
 Use Raspberry Pi Imager to install **Raspberry Pi OS (64-bit)** with the desktop on a supported Pi 3, 4 or 5. The current official documentation describes Raspberry Pi OS as Debian Trixie based; record the exact image version and image SHA-256 used. Lite lacks a desktop and is unsuitable for the interactive acceptance run. Select a user, Wi-Fi/network configuration and optional SSH public key in Imager. Keep the default graphics driver, connect a display and audio output, and sign into the desktop as the same user that runs the browser.
 
-Install the .NET SDK version required by `global.json` for Linux ARM64 and Rust/rustup using their official installation instructions. Clone this repository on the Pi at a known revision. The utility does not install those SDKs or rewrite the SDK pin. Allow enough storage and memory for Servo's Rust/C++ build; compiling it directly on a Pi can be expensive. Record any swap configuration, cooling and throttling because they affect performance.
+Install the latest .NET 11 SDK for Linux ARM64 and Rust/rustup using their official installation instructions. Clone this repository on the Pi at a known revision. The utility does not install those SDKs. Allow enough storage and memory for Servo's Rust/C++ build; compiling it directly on a Pi can be expensive. Record any swap configuration, cooling and throttling because they affect performance.
 
 ## Check and prepare
 

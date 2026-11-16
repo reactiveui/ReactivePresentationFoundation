@@ -10,7 +10,7 @@
 
 ## Get started
 
-Use the .NET SDK selected by [global.json](../../global.json): **11.0.100-rc.3.26522.148**, rolling forward to compatible installed patches with prereleases enabled. The packaged XAML compiler runs on .NET 10, so install a .NET 10 runtime alongside the build SDK. The window, input, rendering, media and Viewport3D layers are managed code, so building and running them needs no Rust. The Servo provider is also managed; its separately deployed Servo engine remains native. Linux windows use Wayland; media playback needs the FFmpeg shared libraries and an audio server such as PulseAudio or PipeWire.
+Use the latest .NET 11 SDK. The packaged XAML compiler runs on .NET 10, so install a .NET 10 runtime alongside the build SDK. The window, input, rendering, media and Viewport3D layers are managed code, so building and running them needs no Rust. The Servo provider is also managed; its separately deployed Servo engine remains native. Linux windows use Wayland; media playback needs the FFmpeg shared libraries and an audio server such as PulseAudio or PipeWire.
 
 From this repository, build a local package set:
 
@@ -19,7 +19,7 @@ dotnet run tools/Build.cs -- pack
 dotnet run --project samples/WpfSdkSwitch -c Release
 ```
 
-First-party packages contain managed implementations; they require no first-party Rust adapter build or six-RID native payload collection. The separately licensed Servo engine and its dependencies remain external deployment inputs. Packing writes packages to `artifacts/packages`, generates `samples/global.json` with the actual SDK package version, and generates the sample package-version props. [samples/NuGet.Config](../../samples/NuGet.Config) resolves that feed and nuget.org using an isolated verification cache.
+First-party packages contain managed implementations; they require no first-party Rust adapter build or six-RID native payload collection. The separately licensed Servo engine and its dependencies remain external deployment inputs. Packing writes packages to `artifacts/packages`, sets the actual SDK package version in the sample project declarations, and generates the sample package-version props. [samples/NuGet.Config](../../samples/NuGet.Config) resolves that feed and nuget.org using an isolated verification cache.
 
 ### Fedora development host
 
@@ -54,7 +54,7 @@ For an application outside this repository:
 
 1. Obtain a complete RPF package set or build local packages above.
 2. Add its directory to your application's `NuGet.Config`. Keep nuget.org available for dependencies.
-3. Resolve `RPF.Sdk` at the **actual version in your package set**, either with `Project Sdk="RPF.Sdk/ACTUAL_PACKAGE_VERSION"` or a `global.json` `msbuild-sdks` entry.
+3. Resolve `RPF.Sdk` at the **actual version in your package set** with `Project Sdk="RPF.Sdk/ACTUAL_PACKAGE_VERSION"`.
 4. Restore and build using a suitable SDK for the application's TFM, with the .NET 10 compiler runtime installed. Do not copy the literal version placeholder below.
 
 ```xml

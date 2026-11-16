@@ -72,7 +72,7 @@ NUGET_PACKAGES="$rpf_cache" dotnet build samples/OperationsDashboard/OperationsD
   --artifacts-path "$rpf_output" -m:1 -p:BuildInParallel=false -p:UseSharedCompilation=false
 ```
 
-Run this from the repository root after preparing the local verification packages; the generated `samples/global.json` must select the same packed SDK version. Use the same isolated cache for restore and build, and do not use `--no-restore` after changing the package version or cache.
+Run this from the repository root after preparing the local verification packages; the sample project declarations must select the same packed SDK version. Use the same isolated cache for restore and build, and do not use `--no-restore` after changing the package version or cache.
 
 Both UI projects include `.csproj.before` files whose only difference is `Microsoft.NET.Sdk` instead of `RPF.Sdk`. Build those baseline projects with `RPFBackend=WindowsWpf` to select the Windows framework matrix. No backend-specific application or control implementation is used. The optional benchmark probe is injected through `RPFAdvancedProbeSource`; it is separate instrumentation for software rendering.
 

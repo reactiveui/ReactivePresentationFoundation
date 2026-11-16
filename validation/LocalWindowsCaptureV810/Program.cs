@@ -95,11 +95,11 @@ private void SnapshotBuildInputs()
     var inputs = Path.Combine(output, "build-inputs");
     Directory.CreateDirectory(inputs);
     File.Copy(Path.Combine(root, "tools", "BitmapWindowsCaptureV558", "Capture.cs"), Path.Combine(inputs, "Capture.cs"));
-    foreach (var name in new[] { "Program.cs", "BitmapWindowsCapture.csproj", "Directory.Build.props", "Directory.Build.targets", "global.json" }) File.Copy(Path.Combine(capture, name), Path.Combine(inputs, name));
+    foreach (var name in new[] { "Program.cs", "BitmapWindowsCapture.csproj", "Directory.Build.props", "Directory.Build.targets"}) File.Copy(Path.Combine(capture, name), Path.Combine(inputs, name));
     File.Copy(Path.Combine(root, "validation", "BitmapSizeOptionsParityV552", "GenuineCaller", "Calls.cs"), Path.Combine(inputs, "Calls.cs"));
     var localInputs = Path.Combine(inputs, "local-runner");
     Directory.CreateDirectory(localInputs);
-    foreach (var name in new[] { "Program.cs", "LocalWindowsCapture.csproj", "Directory.Build.props", "Directory.Build.targets", "global.json", "README.md" }) File.Copy(Path.Combine(root, "validation", "LocalWindowsCaptureV810", name), Path.Combine(localInputs, name));
+    foreach (var name in new[] { "Program.cs", "LocalWindowsCapture.csproj", "Directory.Build.props", "Directory.Build.targets", "README.md" }) File.Copy(Path.Combine(root, "validation", "LocalWindowsCaptureV810", name), Path.Combine(localInputs, name));
 }
 
 private void PinRuntimeConfiguration(string binary)

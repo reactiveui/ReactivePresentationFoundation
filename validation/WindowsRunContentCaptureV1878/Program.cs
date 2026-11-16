@@ -80,7 +80,7 @@ internal sealed class CaptureSession(string capture, string output, string? expe
     {
         var destination = Path.Combine(output, "build-inputs");
         Directory.CreateDirectory(destination);
-        var paths = new[] { "Program.cs", "Evidence.cs", "WindowsRunContentCapture.csproj", "Directory.Build.props", "Directory.Build.targets", "global.json", "README.md", "SOURCE-REVIEW.md", "Oracle/Program.cs", "Oracle/Cases.cs", "Oracle/Oracle.csproj" };
+        var paths = new[] { "Program.cs", "Evidence.cs", "WindowsRunContentCapture.csproj", "Directory.Build.props", "Directory.Build.targets", "README.md", "SOURCE-REVIEW.md", "Oracle/Program.cs", "Oracle/Cases.cs", "Oracle/Oracle.csproj" };
         foreach (var relative in paths)
         {
             var target = Path.Combine(destination, relative);

@@ -9,8 +9,6 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using RPF.BuildTools;
 
@@ -75,11 +73,8 @@ namespace RPF.Tools
         /// <summary>The managed target used by SDK build-time tools.</summary>
         private const string CompilerHostFramework = "net10.0";
 
-        /// <summary>The SDK selection configuration filename.</summary>
+        /// <summary>The test runner configuration filename.</summary>
         private const string GlobalJson = "global.json";
-
-        /// <summary>The generated SDK selection configuration for samples.</summary>
-        private const string SampleGlobalJson = "samples/global.json";
 
         /// <summary>The shared project properties filename.</summary>
         private const string BuildProperties = "Directory.Build.props";
@@ -98,12 +93,6 @@ namespace RPF.Tools
 
         /// <summary>The SolutionFile command or configuration value ("RPF.slnx").</summary>
         private const string SolutionFile = "RPF.slnx";
-
-        /// <summary>Indented JSON formatting for generated sample configuration.</summary>
-        private static readonly JsonSerializerOptions JsonOptions = new()
-        {
-            WriteIndented = true
-        };
 
         /// <summary>The absolute repository directory.</summary>
         private readonly string _root = FindRoot();
@@ -350,9 +339,33 @@ namespace RPF.Tools
             return version;
         }
 
+        /// <summary>Resolves sample SDK packages in their project declarations.</summary>
+        /// <param name="directory">The sample project directory.</param>
+        /// <param name="version">The packed SDK version.</param>
+        /// <param name="cancellationToken">Cancels file reads and writes.</param>
+        /// <returns>A task representing the project updates.</returns>
+        private static async Task ConfigureSampleSdkVersions(string directory, string version, CancellationToken cancellationToken)
+        {
+            foreach (var project in Directory.EnumerateFiles(directory, "*.csproj", SearchOption.AllDirectories))
+            {
+                var document = XDocument.Parse(await File.ReadAllTextAsync(project, cancellationToken), LoadOptions.PreserveWhitespace);
+                if (document.Root is not XElement root)
+                {
+                    continue;
+                }
+
+                var sdk = root.Attribute("Sdk")?.Value;
+                if (sdk == RpfSdk || sdk?.StartsWith($"{RpfSdk}/", StringComparison.Ordinal) == true)
+                {
+                    root.SetAttributeValue("Sdk", $"{RpfSdk}/{version}");
+                    await File.WriteAllTextAsync(project, document.ToString(SaveOptions.DisableFormatting), cancellationToken);
+                }
+            }
+        }
+
         /// <summary>Resolves a repository-relative path.</summary>
-        /// <param name = "path">The native asset or repository-relative path.</param>
-        /// <returns>The resolved absolute path.</returns>
+        /// <param name="path">The relative path.</param>
+        /// <returns>The absolute path.</returns>
         private string Full(string path) => Path.Combine(_root, path.Replace('/', Path.DirectorySeparatorChar));
 
         /// <summary>Publishes the compiler and packs the first-party NuGet packages.</summary>
@@ -454,12 +467,7 @@ namespace RPF.Tools
                 throw new InvalidDataException($"Packed SDK version {version} differs from central RPFPackageVersion {centralVersion}; repack the verification feed.");
             }
 
-            var global = JsonNode.Parse(await File.ReadAllTextAsync(Full(GlobalJson))) ?? throw new InvalidDataException("Repository global.json is empty.");
-            global["msbuild-sdks"] = new JsonObject
-            {
-                [RpfSdk] = version
-            };
-            await File.WriteAllTextAsync(Full(SampleGlobalJson), global.ToJsonString(JsonOptions));
+            await ConfigureSampleSdkVersions(Full("samples"), version, CancellationToken.None);
 
             await Log($"Samples resolve RPF.Sdk and first-party packages at {version}.");
         }
@@ -697,7 +705,7 @@ namespace RPF.Tools
                 throw new InvalidDataException($"The baseline for {project} must use Microsoft.NET.Sdk.");
             }
 
-            root.SetAttributeValue("Sdk", RpfSdk);
+            root.SetAttributeValue("Sdk", $"{RpfSdk}/{await ReadCentralPackageVersion()}");
             if (XNode.DeepEquals(before, after))
             {
                 return;
@@ -786,11 +794,12 @@ namespace RPF.Tools
         {
             var directory = Full("artifacts/sdk-guide-library");
             _ = Directory.CreateDirectory(directory);
-            File.Copy(Full(SampleGlobalJson), Path.Combine(directory, GlobalJson), true);
+            File.Copy(Full(GlobalJson), Path.Combine(directory, GlobalJson), true);
             File.Copy(Full(SampleBuildProperties), Path.Combine(directory, BuildProperties), true);
             var project = Path.Combine(directory, "GuideLibrary.csproj");
-            await File.WriteAllTextAsync(project, """
-                <Project Sdk="RPF.Sdk">
+            var version = await ReadCentralPackageVersion();
+            await File.WriteAllTextAsync(project, $$"""
+                <Project Sdk="RPF.Sdk/{{version}}">
                   <PropertyGroup>
                     <UseWPF>true</UseWPF>
                     <TargetFramework />
@@ -872,7 +881,7 @@ namespace RPF.Tools
         {
             var directory = Full("artifacts/sdk-binary-contracts");
             _ = Directory.CreateDirectory(directory);
-            File.Copy(Full(SampleGlobalJson), Path.Combine(directory, GlobalJson), true);
+            File.Copy(Full(GlobalJson), Path.Combine(directory, GlobalJson), true);
             File.Copy(Full(SampleBuildProperties), Path.Combine(directory, BuildProperties), true);
             foreach (var connector in new[] { false, true })
             {
@@ -884,7 +893,7 @@ namespace RPF.Tools
                 _ = Directory.CreateDirectory(Path.GetDirectoryName(project)!);
                 new XDocument(new XElement(
                     "Project",
-                    new XAttribute("Sdk", RpfSdk),
+                    new XAttribute("Sdk", $"{RpfSdk}/{await ReadCentralPackageVersion()}"),
                     new XElement(
                         "PropertyGroup",
                         new XElement("TargetFramework", "net10.0-windows"),

@@ -14,7 +14,7 @@ The validation records below describe dated source snapshots. The SDK, platform 
 
 | Question | Authoritative source |
 | --- | --- |
-| Build SDK and test runner | [global.json](../global.json): .NET 11 RC3 SDK and Microsoft.Testing.Platform |
+| Build SDK and test runner | Latest .NET 11 SDK; [global.json](../global.json) selects Microsoft.Testing.Platform only |
 | Runtime target frameworks | [Directory.Build.props](../Directory.Build.props): net10.0/net11.0, with Windows and workload-dependent Apple variants |
 | Native WPF versus portable selection | [SDK targets](../src/RPF.Sdk/Sdk/Sdk.targets): backend defaults, package references and portable target conversion |
 | Compiler host | [SDK targets](../src/RPF.Sdk/Sdk/Sdk.targets): packaged net10.0 XAML compiler |

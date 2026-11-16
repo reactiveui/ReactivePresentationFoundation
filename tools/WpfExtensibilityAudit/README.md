@@ -6,7 +6,7 @@ The initial audit used main `b85db399b36ab25a2e4d3c572b6d93bcbcd8663b`, fourteen
 
 ## Run
 
-Use the repository's SDK from global.json on Windows or Linux. Activate the environment's existing SDK setup where needed; this cloud workspace uses `/workspace/setup/activate.sh`. Supply one assembly path per line in each input list. Select physical own-project outputs once per assembly, rather than their many copy-local duplicates; include the WindowsBase facade. Keep published input hashes and the corresponding source/producer receipts alongside the lists.
+Use the latest .NET 11 SDK on Windows or Linux. Activate the environment's existing SDK setup where needed; this cloud workspace uses `/workspace/setup/activate.sh`. Supply one assembly path per line in each input list. Select physical own-project outputs once per assembly, rather than their many copy-local duplicates; include the WindowsBase facade. Keep published input hashes and the corresponding source/producer receipts alongside the lists.
 
 ```sh
 dotnet build tools/WpfExtensibilityAudit/WpfExtensibilityAudit.csproj -c Release --disable-build-servers -m:1 -p:UseSharedCompilation=false -warnaserror

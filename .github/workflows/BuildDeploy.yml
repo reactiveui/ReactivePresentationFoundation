@@ -53,7 +53,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
+          dotnet-version: 11.0.x
       - name: Resolve source SHA and compute release version
         id: version
         env:
@@ -78,7 +78,6 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
           dotnet-version: 11.0.x
       - name: Publish core TUnit tests as a native executable
         run: dotnet publish tests/RPF.Core.Tests/RPF.Core.Tests.csproj -c Release -f ${{ matrix.framework }} -r linux-x64 -p:PublishAot=true -p:CppCompilerAndLinker=gcc -p:PublishDocumentationFile=false -o artifacts/core-aot/${{ matrix.framework }}
@@ -98,7 +97,6 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
           dotnet-version: 11.0.x
       - run: dotnet run tools/Build.cs -- pack
       - run: dotnet run tools/InspectPackages.cs
@@ -131,7 +129,6 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
           dotnet-version: 11.0.x
       - name: Reclaim unused SDK storage for desktop verification
         if: runner.os == 'Linux'
@@ -177,7 +174,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
+          dotnet-version: 11.0.x
       - uses: actions/download-artifact@v8
         with:
           name: sdk-packages
@@ -215,7 +212,6 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
           dotnet-version: 11.0.x
       - uses: actions/setup-node@v7
         with:
@@ -266,7 +262,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
+          dotnet-version: 11.0.x
       - uses: actions/download-artifact@v8
         with:
           name: signed-nuget
@@ -305,7 +301,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
+          dotnet-version: 11.0.x
       - uses: actions/download-artifact@v8
         with:
           name: signed-nuget

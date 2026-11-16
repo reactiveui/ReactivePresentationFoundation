@@ -18,9 +18,9 @@ dotnet run tools/Wsl2/SetupWsl2.cs -- `
 
 The default installation location is `%LOCALAPPDATA%\RPF\WSL\RPF-Fedora45-Dev`. Keep the disk and optional reference bundle outside the repository. Provisioning downloads the full KDE environment and toolchain and requires several GiB of disk space and network traffic. Creating/exporting a reference image requires additional space for the tar archive.
 
-[profile.json](../validation/wsl2/profile.json) pins the official Fedora WSL 45 Beta 1.3 x64 base image by SHA-256 and the repository's .NET 11 RC3 SDK plus .NET 10.0.13 runtimes by SHA-512. The SDK matches the current `global.json`; this is not a claim that final Fedora 45 media were used. If a download mirror returns HTML or different bytes, setup fails before import. Download the same official image separately and pass `--image-path C:\Downloads\Fedora-WSL-Base-45_Beta-1.3.x86_64.wsl` to use a local verified copy.
+[profile.json](../validation/wsl2/profile.json) pins the official Fedora WSL 45 Beta 1.3 x64 base image by SHA-256 and its .NET 11 RC3 SDK plus .NET 10.0.13 runtimes by SHA-512 for reproducible provisioning. Repository builds use the latest installed .NET 11 SDK. This is not a claim that final Fedora 45 media were used. If a download mirror returns HTML or different bytes, setup fails before import. Download the same official image separately and pass `--image-path C:\Downloads\Fedora-WSL-Base-45_Beta-1.3.x86_64.wsl` to use a local verified copy.
 
-The original [reference/clone receipt](../validation/wsl2/validation.json) records the historical RC2 profile. RC2 bundles have a different profile hash: use their original repository revision for historical reproduction, or create a fresh RC3 reference bundle for the current revision. The profile consistency test prevents a repository SDK update from silently leaving new WSL installations on the previous SDK.
+The original [reference/clone receipt](../validation/wsl2/validation.json) records the historical RC2 profile. RC2 bundles have a different profile hash: use their original repository revision for historical reproduction, or create a fresh RC3 reference bundle for the current revision.
 
 The Linux helpers install:
 

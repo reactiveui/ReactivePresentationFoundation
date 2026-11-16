@@ -14,7 +14,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
           dotnet-version: 11.0.x
       - uses: ./.github/actions/setup-safesign
       - name: Build release drivers without credentials

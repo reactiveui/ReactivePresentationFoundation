@@ -12,7 +12,7 @@
 
 | Symptom / diagnostic | Action |
 | --- | --- |
-| SDK cannot be resolved | Check the package feed, actual SDK version and nearest `global.json`; pack before opening samples |
+| SDK cannot be resolved | Check the package feed, actual SDK version in the project declaration; pack before opening samples |
 | `RPF0003` | Use exactly `Portable` or `WindowsWpf` for `RPFBackend` |
 | `RPF0005` | Restore a complete SDK containing the .NET 10 XAML compiler; check `RPFCompilerPath` overrides |
 | `RPF0006` | Native WPF needs a Windows TFM such as `net10.0-windows` |
