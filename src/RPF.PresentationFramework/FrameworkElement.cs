@@ -1270,6 +1270,7 @@ public partial class FrameworkElement : UIElement
             return;
         }
 
+        var sameStyle = ReferenceEquals(style, _observedStyle);
         var retired = _triggerEvaluator;
         _triggerEvaluator = null;
         _observedStyle = null;
@@ -1287,7 +1288,13 @@ public partial class FrameworkElement : UIElement
             return;
         }
 
-        _triggerEvaluator = new(this, style, RequestTriggerRefresh);
+        var replacement = new StyleTriggerEvaluator(this, style, RequestTriggerRefresh);
+        if (sameStyle && retired is not null)
+        {
+            replacement.CopyActionStatesFrom(retired);
+        }
+
+        _triggerEvaluator = replacement;
         _observedStyle = style;
     }
 

@@ -82,6 +82,119 @@ public sealed class TriggerEnterExitActionTests
         await Assert.That(exited).IsTrue();
     }
 
+    /// <summary>Verifies an unrelated trigger definition does not erase an active trigger's exit transition.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DataTriggerExitSurvivesUnrelatedStyleChange()
+    {
+        var trigger = new DataTrigger { Binding = new Binding { RelativeSource = new(RelativeSourceMode.Self), Path = new(FrameworkElement.TagProperty) }, Value = Enter };
+        AddActions(trigger, null);
+        var style = new Style(typeof(Border));
+        style.Triggers.Add(trigger);
+        var border = new Border { Style = style };
+        _ = border.Opacity;
+        border.Tag = Enter;
+        var entered = Began(border, Enter);
+
+        _ = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+        border.Tag = Exit;
+        var exited = Began(border, Exit);
+
+        await Assert.That(entered).IsTrue();
+        await Assert.That(exited).IsTrue();
+    }
+
+    /// <summary>Verifies an unrelated trigger definition does not restart an active enter action.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DataTriggerEnterIsNotRestartedByUnrelatedStyleChange()
+    {
+        var trigger = new DataTrigger { Binding = new Binding { RelativeSource = new(RelativeSourceMode.Self), Path = new(FrameworkElement.TagProperty) }, Value = Enter };
+        AddActions(trigger, null);
+        var style = new Style(typeof(Border));
+        style.Triggers.Add(trigger);
+        var border = new Border { Style = style };
+        _ = border.Opacity;
+        border.Tag = Enter;
+        var storyboard = FindStoryboard(border, Enter)!;
+        var before = FindClock(storyboard, border);
+
+        _ = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+        _ = border.Opacity;
+        var after = FindClock(storyboard, border);
+
+        await Assert.That(before).IsNotNull();
+        await Assert.That(ReferenceEquals(before, after)).IsTrue();
+    }
+
+    /// <summary>Verifies a different style runs its enter action even when it shares a trigger definition.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReplacingStyleRunsSharedTriggerEnterAction()
+    {
+        var trigger = new DataTrigger { Binding = new Binding { RelativeSource = new(RelativeSourceMode.Self), Path = new(FrameworkElement.TagProperty) }, Value = Enter };
+        AddActions(trigger, null);
+        var first = new Style(typeof(Border));
+        var second = new Style(typeof(Border));
+        first.Triggers.Add(trigger);
+        second.Triggers.Add(trigger);
+        var border = new Border { Tag = Enter, Style = first };
+        _ = border.Opacity;
+        var storyboard = FindStoryboard(border, Enter)!;
+        var before = FindClock(storyboard, border);
+
+        border.Style = second;
+        var after = FindClock(storyboard, border);
+
+        await Assert.That(before).IsNotNull();
+        await Assert.That(after).IsNotNull();
+        await Assert.That(ReferenceEquals(before, after)).IsFalse();
+    }
+
+    /// <summary>Verifies resource invalidation keeps ordinary style values when no trigger has actions.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task StyleWithoutActionsSurvivesUnrelatedTriggerDefinition()
+    {
+        var style = new Style(typeof(Border));
+        style.Setters.Add(new Setter(UIElement.OpacityProperty, Faded));
+        var border = new Border { Style = style };
+        var before = border.Opacity;
+
+        _ = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+        var after = border.Opacity;
+
+        await Assert.That(before).IsEqualTo(Faded);
+        await Assert.That(after).IsEqualTo(Faded);
+    }
+
+    /// <summary>Verifies controls sharing a style retain their own trigger transition histories.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SharedStyleRetainsIndependentTriggerStatesAfterInvalidation()
+    {
+        var trigger = new DataTrigger { Binding = new Binding { RelativeSource = new(RelativeSourceMode.Self), Path = new(FrameworkElement.TagProperty) }, Value = Enter };
+        AddActions(trigger, null);
+        var style = new Style(typeof(Border));
+        style.Triggers.Add(trigger);
+        var active = new Border { Tag = Enter, Style = style };
+        var inactive = new Border { Style = style };
+        _ = active.Opacity;
+        _ = inactive.Opacity;
+        var storyboard = FindStoryboard(active, Enter)!;
+        var activeClock = FindClock(storyboard, active);
+
+        _ = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+        _ = active.Opacity;
+        _ = inactive.Opacity;
+        var inactiveStayedInactive = !Began(inactive, Enter);
+        inactive.Tag = Enter;
+
+        await Assert.That(activeClock).IsNotNull();
+        await Assert.That(ReferenceEquals(activeClock, FindClock(storyboard, active))).IsTrue();
+        await Assert.That(inactiveStayedInactive && Began(inactive, Enter)).IsTrue();
+    }
+
     /// <summary>Verifies an action of a template trigger animates the part of the template its storyboard names.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -145,6 +258,19 @@ public sealed class TriggerEnterExitActionTests
     /// <param name="element">The element.</param>
     /// <param name="name">The name of the begin action.</param>
     /// <returns>Whether the storyboard was begun.</returns>
-    private static bool Began(FrameworkElement element, string name) =>
-        typeof(BeginStoryboard).GetMethod("FindStoryboard", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [element, name]) is not null;
+    private static bool Began(FrameworkElement element, string name) => FindStoryboard(element, name) is not null;
+
+    /// <summary>Finds a storyboard started by a named action.</summary>
+    /// <param name="element">The owning element.</param>
+    /// <param name="name">The action name.</param>
+    /// <returns>The started storyboard, if any.</returns>
+    private static Storyboard? FindStoryboard(FrameworkElement element, string name) =>
+        (Storyboard?)typeof(BeginStoryboard).GetMethod(nameof(FindStoryboard), BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [element, name]);
+
+    /// <summary>Finds the controllable clock associated with a storyboard and element.</summary>
+    /// <param name="storyboard">The started storyboard.</param>
+    /// <param name="element">The owning element.</param>
+    /// <returns>The current clock, if any.</returns>
+    private static object? FindClock(Storyboard storyboard, FrameworkElement element) =>
+        typeof(Storyboard).GetMethod("ClockFor", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(storyboard, [element]);
 }

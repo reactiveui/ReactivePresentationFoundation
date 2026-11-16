@@ -105,6 +105,25 @@ internal sealed class StyleTriggerEvaluator
         failure?.Throw();
     }
 
+    /// <summary>Preserves transition history for trigger definitions retained by the same style.</summary>
+    /// <param name="previous">The retired observation of that style.</param>
+    internal void CopyActionStatesFrom(StyleTriggerEvaluator previous)
+    {
+        if (previous._actionStates is not { } states)
+        {
+            return;
+        }
+
+        foreach (var trigger in _triggers)
+        {
+            if (states.TryGetValue(trigger, out var active))
+            {
+                _actionStates ??= [with(comparer: ReferenceEqualityComparer.Instance)];
+                _actionStates[trigger] = active;
+            }
+        }
+    }
+
     /// <summary>Collects active trigger setters above ordinary style setters.</summary>
     /// <param name="values">The effective style values.</param>
     internal void CollectValues(Dictionary<DependencyProperty, object?> values)
