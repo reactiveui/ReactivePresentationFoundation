@@ -165,7 +165,7 @@ internal static partial class SkiaBrushPaintFactory
         };
         using var shader = SKShader.CreateBitmap(tile, tileX, tileY);
         using var transformed = shader.WithLocalMatrix(SKMatrix.Concat(BrushMatrix(brush, bounds), placement));
-        return new SKPaint { Color = SKColors.White.WithAlpha(ToChannelByte(brush.Opacity)), IsAntialias = true, Shader = transformed };
+        return new SKPaint { Color = SKColors.White.WithAlpha(ToChannelByte(brush.Opacity)), IsAntialias = SkiaHintState.Antialias, Shader = transformed };
     }
 
     /// <summary>Maps relative rectangles against their content bounds.</summary>

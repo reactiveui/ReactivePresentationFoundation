@@ -60,10 +60,10 @@ public sealed class TerminalLineDrawingRenderingTests
         }
     }
 
-    /// <summary>Checks cloned dynamic guidelines permit an empty group, but reject a subsequent child.</summary>
+    /// <summary>Checks cloned dynamic guidelines permit an empty group and still draw a subsequent child.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ClonedDynamicGuidelinesOnlyPermitEmptyGroups()
+    public async Task ClonedDynamicGuidelinesPermitEmptyAndPopulatedGroups()
     {
         var terminal = CreateTerminalGroup();
         using var bitmap = new SKBitmap(SurfaceSize, SurfaceSize);
@@ -84,28 +84,29 @@ public sealed class TerminalLineDrawingRenderingTests
             await Assert.That(bitmap.GetPixel(0, 0)).IsEqualTo(SKColors.White);
             await Assert.That(canvas.SaveCount).IsEqualTo(saved);
             group.Children.Add(new GeometryDrawing(Brushes.Red, null, new RectangleGeometry(new(0, 0, OriginX, OriginX))));
-            await Assert.That(() => new SkiaVisualRenderer().Render(visual, canvas)).Throws<NotSupportedException>();
+            new SkiaVisualRenderer().Render(visual, canvas);
+            await Assert.That(bitmap.GetPixel(1, 1)).IsEqualTo(SKColors.Red);
             await Assert.That(canvas.SaveCount).IsEqualTo(saved);
         }
     }
 
-    /// <summary>Checks public guidelines remain unsupported even on empty groups.</summary>
+    /// <summary>Checks public guidelines on an empty group render without error and restore the canvas.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task OrdinaryGuidelinesRemainUnsupported()
+    public async Task OrdinaryGuidelinesOnEmptyGroupsRender()
     {
         var visual = Record(new DrawingGroup { GuidelineSet = new([0], null) });
         using var bitmap = new SKBitmap(SurfaceSize, SurfaceSize);
         using var canvas = new SKCanvas(bitmap);
         var saved = canvas.SaveCount;
-        await Assert.That(() => new SkiaVisualRenderer().Render(visual, canvas)).Throws<NotSupportedException>();
+        new SkiaVisualRenderer().Render(visual, canvas);
         await Assert.That(canvas.SaveCount).IsEqualTo(saved);
     }
 
-    /// <summary>Checks the effective dynamic marker controls guideline acceptance.</summary>
+    /// <summary>Checks the effective dynamic marker only changes how guideline values are read.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task DynamicGuidelinesUseCurrentMarkerValue()
+    public async Task DynamicGuidelinesReadCurrentMarkerValue()
     {
         var guidelines = CreateTerminalGroup().GuidelineSet!.Clone();
         DependencyProperty? marker = null;
@@ -126,28 +127,13 @@ public sealed class TerminalLineDrawingRenderingTests
         var saved = canvas.SaveCount;
         guidelines.SetCurrentValue(marker!, false);
         await Assert.That((bool)guidelines.GetValue(marker!)!).IsFalse();
-        await Assert.That(() => new SkiaVisualRenderer().Render(visual, canvas)).Throws<NotSupportedException>();
+        new SkiaVisualRenderer().Render(visual, canvas);
         await Assert.That(canvas.SaveCount).IsEqualTo(saved);
         guidelines.SetCurrentValue(marker!, true);
         await Assert.That((bool)guidelines.GetValue(marker!)!).IsTrue();
         canvas.Clear(SKColors.White);
         new SkiaVisualRenderer().Render(visual, canvas);
         await Assert.That(bitmap.GetPixel(0, 0)).IsEqualTo(SKColors.White);
-        await Assert.That(canvas.SaveCount).IsEqualTo(saved);
-    }
-
-    /// <summary>Checks empty dynamic groups still validate their vector opacity mask.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task DynamicGroupStillValidatesOpacityMask()
-    {
-        var group = CreateTerminalGroup();
-        group.OpacityMask = new DrawingBrush(new DrawingGroup { GuidelineSet = new([0], null) });
-        var visual = Record(group);
-        using var bitmap = new SKBitmap(SurfaceSize, SurfaceSize);
-        using var canvas = new SKCanvas(bitmap);
-        var saved = canvas.SaveCount;
-        await Assert.That(() => new SkiaVisualRenderer().Render(visual, canvas)).Throws<NotSupportedException>();
         await Assert.That(canvas.SaveCount).IsEqualTo(saved);
     }
 

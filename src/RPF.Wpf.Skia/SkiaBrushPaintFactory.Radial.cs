@@ -48,7 +48,7 @@ internal static partial class SkiaBrushPaintFactory
         return new()
         {
             Color = SKColors.White,
-            IsAntialias = true,
+            IsAntialias = SkiaHintState.Antialias,
             Shader = transformed,
         };
     }

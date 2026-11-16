@@ -51,7 +51,7 @@ internal static class DrawingGroupRecording
 
         if (command is RPF.Presentation.TransformDrawCommand transform)
         {
-            return new() { Transform = transform.Transform };
+            return new() { Transform = transform.Transform, GuidelineSet = transform.Guidelines };
         }
 
         if (command is RPF.Presentation.OpacityMaskDrawCommand mask)

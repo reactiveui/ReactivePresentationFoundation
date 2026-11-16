@@ -113,7 +113,7 @@ public sealed class DrawingOpacityMaskFailureTests
         context.PushOpacityMask(mask);
         if (unsupported)
         {
-            DrawingGroup group = new() { GuidelineSet = new([0], null) };
+            var group = UnsupportedDrawing.Create();
             context.DrawDrawing(group);
         }
 

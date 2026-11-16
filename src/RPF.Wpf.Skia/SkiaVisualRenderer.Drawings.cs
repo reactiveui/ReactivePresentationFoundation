@@ -91,7 +91,6 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="active">The active recursion path.</param>
     private static void ValidateDrawingGroupResources(DrawingGroup group, HashSet<Drawing> active)
     {
-        ValidateDrawingGroup(group);
         ValidateMaskBrush(group.OpacityMask, active);
         if (group.Children is not { } children)
         {
@@ -145,23 +144,10 @@ public sealed partial class SkiaVisualRenderer
     /// <returns>Whether the resource is a supported leaf type.</returns>
     private static bool IsSupportedDrawingLeaf(Drawing drawing) => drawing is GeometryDrawing or ImageDrawing or VideoDrawing;
 
-    /// <summary>Rejects composition operations that this backend cannot reproduce.</summary>
-    /// <param name="group">The retained group.</param>
-    private static void ValidateDrawingGroup(DrawingGroup group)
-    {
-        if (group.Children is { Count: 0 } && group.GuidelineSet is { } emptyGuidelines && HasDynamicGuidelines(emptyGuidelines))
-        {
-            return;
-        }
-
-        var unsupported = group.GuidelineSet is { } guidelines && (guidelines.GuidelinesX.Count != 0 || guidelines.GuidelinesY.Count != 0);
-        if (!unsupported)
-        {
-            return;
-        }
-
-        throw new NotSupportedException("Drawing-image guidelines are not supported by this backend.");
-    }
+    /// <summary>Checks whether a guideline set has any coordinate.</summary>
+    /// <param name="guidelines">The guideline set.</param>
+    /// <returns>Whether snapping applies.</returns>
+    private static bool HasGuidelines(GuidelineSet guidelines) => guidelines.GuidelinesX.Count != 0 || guidelines.GuidelinesY.Count != 0;
 
     /// <summary>Reads the retained internal WPF marker without reflective access.</summary>
     /// <param name="guidelines">The guideline resource.</param>
@@ -287,6 +273,57 @@ public sealed partial class SkiaVisualRenderer
                 canvas.Concat(in matrix);
             }
 
+            PaintGuidedGroup(canvas, group, children);
+        }
+        finally
+        {
+            canvas.RestoreToCount(saved);
+        }
+    }
+
+    /// <summary>Paints a group once per guideline cell, or once when it has no guidelines.</summary>
+    /// <param name="canvas">The mapped canvas.</param>
+    /// <param name="group">The retained group.</param>
+    /// <param name="children">The group children.</param>
+    private static void PaintGuidedGroup(SKCanvas canvas, DrawingGroup group, DrawingCollection children)
+    {
+        var guidelines = group.GuidelineSet;
+        var plan = guidelines is not null && HasGuidelines(guidelines)
+            ? SkiaGuidelinePlan.Create(
+                canvas.TotalMatrix,
+                SkiaGuidelinePlan.Read(guidelines.GuidelinesX, HasDynamicGuidelines(guidelines)),
+                SkiaGuidelinePlan.Read(guidelines.GuidelinesY, HasDynamicGuidelines(guidelines)))
+            : null;
+        if (plan is null)
+        {
+            PaintGroupBody(canvas, group, children);
+            return;
+        }
+
+        for (var cell = 0; cell < plan.Count; cell++)
+        {
+            var saved = canvas.Save();
+            try
+            {
+                plan.Enter(canvas, cell);
+                PaintGroupBody(canvas, group, children);
+            }
+            finally
+            {
+                canvas.RestoreToCount(saved);
+            }
+        }
+    }
+
+    /// <summary>Paints a group's clip, opacity layer and children.</summary>
+    /// <param name="canvas">The mapped canvas.</param>
+    /// <param name="group">The retained group.</param>
+    /// <param name="children">The group children.</param>
+    private static void PaintGroupBody(SKCanvas canvas, DrawingGroup group, DrawingCollection children)
+    {
+        var saved = canvas.Save();
+        try
+        {
             if (group.ClipGeometry is { } clip)
             {
                 PushClip(canvas, new(clip.Bounds, clip));

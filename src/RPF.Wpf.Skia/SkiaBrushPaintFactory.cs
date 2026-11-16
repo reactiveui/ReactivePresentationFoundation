@@ -54,7 +54,7 @@ internal static partial class SkiaBrushPaintFactory
     private static SKPaint CreateSolid(Color color, double opacity) => new()
     {
         Color = ToSkiaColor(color, opacity),
-        IsAntialias = true,
+        IsAntialias = SkiaHintState.Antialias,
     };
 
     /// <summary>Creates a linear-gradient shader with WPF mapping, spread, interpolation, and opacity semantics.</summary>
@@ -86,7 +86,7 @@ internal static partial class SkiaBrushPaintFactory
         var paint = new SKPaint
         {
             Color = SKColors.White,
-            IsAntialias = true,
+            IsAntialias = SkiaHintState.Antialias,
         };
         using var transformed = shader.WithLocalMatrix(BrushMatrix(brush, bounds));
         paint.Shader = transformed;

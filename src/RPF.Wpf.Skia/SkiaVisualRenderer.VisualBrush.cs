@@ -26,6 +26,7 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="visual">The source visual.</param>
     internal static void PaintBrushVisual(SKCanvas canvas, Visual visual)
     {
+        NoteLiveContent();
         _visualBrushDepth++;
         try
         {
@@ -42,6 +43,7 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="visual">The cache target.</param>
     internal static void PaintBitmapCacheVisual(SKCanvas canvas, Visual visual)
     {
+        NoteLiveContent();
         visual.VerifyAccess();
         var active = EnterBrushVisualPath(visual);
         _visualBrushDepth++;

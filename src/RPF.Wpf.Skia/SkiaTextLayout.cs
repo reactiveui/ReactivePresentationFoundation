@@ -195,6 +195,7 @@ internal sealed class SkiaTextLayout : IDisposable
                 }
 
                 using var font = run.Font.CreateFont(fontSize);
+                SkiaHintState.ApplyToFont(font);
                 using var builder = new SKTextBlobBuilder();
                 var glyphs = glyphBuffer[..count];
                 CopyGlyphs(run, glyphs);

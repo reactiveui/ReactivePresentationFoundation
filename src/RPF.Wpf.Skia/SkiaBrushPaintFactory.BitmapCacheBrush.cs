@@ -89,7 +89,7 @@ internal static partial class SkiaBrushPaintFactory
             };
             using var shader = SKShader.CreateBitmap(tile, SKShaderTileMode.Repeat, SKShaderTileMode.Repeat);
             using var transformed = shader.WithLocalMatrix(placement);
-            return new SKPaint { Color = SKColors.White, IsAntialias = true, Shader = transformed };
+            return new SKPaint { Color = SKColors.White, IsAntialias = SkiaHintState.Antialias, Shader = transformed };
         }
         finally
         {

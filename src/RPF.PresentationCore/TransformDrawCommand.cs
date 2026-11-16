@@ -5,6 +5,7 @@ using System.Windows.Media;
 
 namespace RPF.Presentation;
 
-/// <summary>Retains a transformation scope, including a null identity scope.</summary>
+/// <summary>Retains a transformation scope, including a null identity scope, optionally carrying guidelines.</summary>
 /// <param name="Transform">The live transformation resource.</param>
-public sealed record TransformDrawCommand(Transform? Transform) : DrawCommand;
+/// <param name="Guidelines">The guideline set pushed by this scope, or null.</param>
+public sealed record TransformDrawCommand(Transform? Transform, GuidelineSet? Guidelines = null) : DrawCommand;

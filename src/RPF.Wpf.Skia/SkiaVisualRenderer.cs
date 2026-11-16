@@ -32,6 +32,10 @@ public sealed partial class SkiaVisualRenderer
         var previousPath = _activeVisuals;
         var previousRenderer = _activeRenderer;
         _activeRenderer = this;
+        var previousScale = _rootScale;
+        var rootMatrix = canvas.TotalMatrix;
+        _rootScale = (MathF.Sqrt((rootMatrix.ScaleX * rootMatrix.ScaleX) + (rootMatrix.SkewY * rootMatrix.SkewY)),
+            MathF.Sqrt((rootMatrix.SkewX * rootMatrix.SkewX) + (rootMatrix.ScaleY * rootMatrix.ScaleY)));
         if (_visualBrushDepth == 0)
         {
             _activeVisuals = null;
@@ -45,6 +49,7 @@ public sealed partial class SkiaVisualRenderer
         {
             _activeVisuals = previousPath;
             _activeRenderer = previousRenderer;
+            _rootScale = previousScale;
         }
     }
 
@@ -369,7 +374,7 @@ public sealed partial class SkiaVisualRenderer
 
         var rect = command.GetCurrentRectangle();
         var destination = new SKRect((float)rect.X, (float)rect.Y, (float)rect.Right, (float)rect.Bottom);
-        canvas.DrawImage(cached, destination, new SKSamplingOptions(SKFilterMode.Linear));
+        canvas.DrawImage(cached, destination, SkiaHintState.ImageSampling);
     }
 
     /// <summary>Creates an owned native image from the current bitmap snapshot.</summary>
@@ -414,7 +419,7 @@ public sealed partial class SkiaVisualRenderer
         using var image = SKImage.FromPixelCopy(info, lease.PixelAddress, (int)frame.RowBytes)
             ?? throw new InvalidOperationException("The media frame could not be uploaded to Skia.");
         var rectangle = command.GetRectangle();
-        canvas.DrawImage(image, new SKRect((float)rectangle.X, (float)rectangle.Y, (float)rectangle.Right, (float)rectangle.Bottom), new SKSamplingOptions(SKFilterMode.Linear));
+        canvas.DrawImage(image, new SKRect((float)rectangle.X, (float)rectangle.Y, (float)rectangle.Right, (float)rectangle.Bottom), SkiaHintState.ImageSampling);
     }
 
     /// <summary>Creates the existing opacity layer paint for one visual.</summary>
@@ -439,6 +444,7 @@ public sealed partial class SkiaVisualRenderer
     private static void DrawText(SKCanvas canvas, TextDrawCommand text)
     {
         using var font = SkiaFontProvider.CreateDefaultFont((float)text.FontSize);
+        SkiaHintState.ApplyToFont(font);
         if (SkiaFontProvider.Covers(font, text.Text))
         {
             var bounds = new Rect(text.Origin.X, text.Origin.Y, font.MeasureText(text.Text), font.Spacing);
@@ -476,7 +482,7 @@ public sealed partial class SkiaVisualRenderer
             (geometry.Transform?.Value.IsIdentity == false || geometry is not RectangleGeometry and not EllipseGeometry))
         {
             using var path = CreateGeometryPath(GetRenderingPathGeometry(geometry), filledFiguresOnly: true);
-            canvas.ClipPath(path, antialias: true);
+            canvas.ClipPath(path, antialias: SkiaHintState.Antialias);
             return;
         }
 
@@ -486,7 +492,7 @@ public sealed partial class SkiaVisualRenderer
                 clipRect,
                 clipRect.Width / EllipseDiameterScale,
                 clipRect.Height / EllipseDiameterScale);
-            canvas.ClipRoundRect(ellipseClip, antialias: true);
+            canvas.ClipRoundRect(ellipseClip, antialias: SkiaHintState.Antialias);
         }
         else if (clip.CurrentRadiusX > 0 && clip.CurrentRadiusY > 0)
         {
@@ -494,7 +500,7 @@ public sealed partial class SkiaVisualRenderer
                 clipRect,
                 (float)clip.CurrentRadiusX,
                 (float)clip.CurrentRadiusY);
-            canvas.ClipRoundRect(roundedClip, antialias: true);
+            canvas.ClipRoundRect(roundedClip, antialias: SkiaHintState.Antialias);
         }
         else
         {
@@ -595,10 +601,31 @@ public sealed partial class SkiaVisualRenderer
 
         var active = EnterBrushVisualPath(visual);
         var savedState = canvas.Save();
+        var inheritedHints = SkiaHintState.Current;
         try
         {
+            SkiaHintState.Current = SkiaRenderHints.Resolve(visual, inheritedHints);
             canvas.Translate((float)visual.Bounds.X, (float)visual.Bounds.Y);
-            ApplyRetainedVisualState(visual, canvas);
+            ApplyRetainedVisualTransform(visual, canvas);
+            RenderGuidedVisual(visual, canvas);
+        }
+        finally
+        {
+            SkiaHintState.Current = inheritedHints;
+            canvas.RestoreToCount(savedState);
+            _ = active.Remove(visual);
+        }
+    }
+
+    /// <summary>Draws a visual's clip, layers and content after its offset, transform and guidelines are applied.</summary>
+    /// <param name="visual">The source visual.</param>
+    /// <param name="canvas">The target canvas.</param>
+    private void RenderVisualBody(Visual visual, SKCanvas canvas)
+    {
+        var savedState = canvas.Save();
+        try
+        {
+            ApplyRetainedVisualClip(visual, canvas);
             if (IVisualLayoutClipProvider.GetSupplementalLayoutClip(visual) is { } layoutClip)
             {
                 canvas.ClipRect(new((float)layoutClip.X, (float)layoutClip.Y, (float)layoutClip.Right, (float)layoutClip.Bottom));
@@ -611,7 +638,7 @@ public sealed partial class SkiaVisualRenderer
                 _ = canvas.SaveLayer(opacity);
             }
 
-            RenderVisualContent(visual, canvas);
+            RenderVisualLayer(visual, canvas);
             if (mask is not null)
             {
                 var bounds = mask is SolidColorBrush ? default : DrawingCommandBounds.MeasureOpacityMask(visual);
@@ -621,7 +648,6 @@ public sealed partial class SkiaVisualRenderer
         finally
         {
             canvas.RestoreToCount(savedState);
-            _ = active.Remove(visual);
         }
     }
 
@@ -713,6 +739,7 @@ public sealed partial class SkiaVisualRenderer
     {
         if (command is ViewportDrawCommand viewport)
         {
+            NoteLiveContent();
             DrawViewport(canvas, viewport);
             return true;
         }
@@ -722,6 +749,7 @@ public sealed partial class SkiaVisualRenderer
             return false;
         }
 
+        NoteLiveContent();
         DrawVideo(canvas, video);
         return true;
     }

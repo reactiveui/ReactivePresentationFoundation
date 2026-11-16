@@ -57,7 +57,7 @@ public sealed class DrawDrawingRenderingTests
         DrawingVisual visual = new();
         using (var context = visual.RenderOpen())
         {
-            context.DrawDrawing(new DrawingGroup { GuidelineSet = new([0], null) });
+            context.DrawDrawing(UnsupportedDrawing.Create());
         }
 
         using var bitmap = new SKBitmap(OutputSize, OutputSize);

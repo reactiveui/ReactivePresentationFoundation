@@ -50,7 +50,7 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         nameof(CacheMode),
         typeof(Media.CacheMode),
         typeof(UIElement),
-        new UIPropertyMetadata(null, static (owner, _) => ((UIElement)owner).InvalidateVisualResource()));
+        new UIPropertyMetadata(null, static (owner, _) => ((UIElement)owner).PushCacheMode()));
 
     /// <summary>Identifies bubbling wheel input.</summary>
 #nullable disable annotations
@@ -173,6 +173,7 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
     /// <summary>Initializes shared read-only property identities.</summary>
     static UIElement()
     {
+        RegisterRenderHintMetadata();
         IsKeyboardFocusedProperty = IsKeyboardFocusedPropertyKey.DependencyProperty;
         IsFocusedProperty = IsFocusedPropertyKey.DependencyProperty;
         IsVisibleProperty = IsVisiblePropertyKey.DependencyProperty;

@@ -83,6 +83,12 @@ public sealed partial class SkiaVisualRenderer
                 RenderMaskedCommands(canvas, commands, index + 1, pop, mask, maskDepth);
                 index = pop;
             }
+            else if (commands[index] is TransformDrawCommand { Guidelines: { } guidelines } && HasGuidelines(guidelines))
+            {
+                var pop = FindMaskPop(commands, index + 1, end);
+                RenderGuidedCommands(canvas, commands, index + 1, pop, guidelines, maskDepth);
+                index = pop;
+            }
             else
             {
                 RenderCommand(canvas, commands[index]);

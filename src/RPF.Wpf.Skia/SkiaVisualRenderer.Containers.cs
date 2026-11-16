@@ -6,16 +6,24 @@ namespace RPF.Wpf.Skia;
 /// <summary>Applies retained visual transforms and geometry clips to their complete subtrees.</summary>
 public sealed partial class SkiaVisualRenderer
 {
-    /// <summary>Applies state after the visual offset and before drawing its local content.</summary>
+    /// <summary>Applies the retained transform after the visual offset and before guidelines.</summary>
     /// <param name="visual">The retained visual.</param>
     /// <param name="canvas">The target canvas.</param>
-    private static void ApplyRetainedVisualState(Visual visual, SKCanvas canvas)
+    private static void ApplyRetainedVisualTransform(Visual visual, SKCanvas canvas)
     {
-        if (VisualTreeHelper.GetTransform(visual) is { } transform)
+        if (VisualTreeHelper.GetTransform(visual) is not { } transform)
         {
-            PushDrawingTransform(canvas, new(transform));
+            return;
         }
 
+        PushDrawingTransform(canvas, new(transform));
+    }
+
+    /// <summary>Applies the retained geometry clip before the visual's layers.</summary>
+    /// <param name="visual">The retained visual.</param>
+    /// <param name="canvas">The target canvas.</param>
+    private static void ApplyRetainedVisualClip(Visual visual, SKCanvas canvas)
+    {
         if (VisualTreeHelper.GetClip(visual) is not { } clip)
         {
             return;

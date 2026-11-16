@@ -61,10 +61,7 @@ public sealed class DrawingStateScopeFailureTests
     [Test]
     public async Task ThrowingContentRestoresCanvasStateAndLaterRendering()
     {
-        GuidelineSet guidelines = new();
-        guidelines.GuidelinesX.Add(0);
-        DrawingGroup unsupported = new() { GuidelineSet = guidelines };
-        unsupported.Children.Add(new GeometryDrawing(Brushes.Red, null, new RectangleGeometry(new Rect(0, 0, Extent, Extent))));
+        var unsupported = UnsupportedDrawing.Create();
         DrawingVisual failing = new();
         using (var context = failing.RenderOpen())
         {

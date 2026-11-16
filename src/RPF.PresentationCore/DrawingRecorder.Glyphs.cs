@@ -28,7 +28,7 @@ public partial class DrawingRecorder
         VerifyApiNonstructuralChange();
         ArgumentNullException.ThrowIfNull(guidelines);
 
-        // Guidelines only snap device pixels, so the scope is recorded as an identity transform.
-        RecordState(new TransformDrawCommand(null));
+        // The scope is an identity transform that carries the guidelines for the renderer.
+        RecordState(new TransformDrawCommand(null, guidelines));
     }
 }

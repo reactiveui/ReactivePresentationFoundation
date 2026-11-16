@@ -134,7 +134,7 @@ public sealed class DrawingImageRenderingTests
     [Test]
     public async Task RejectsUnsupportedCompositionAndResourceCycles()
     {
-        DrawingGroup group = new() { GuidelineSet = new([0], null) };
+        var group = UnsupportedDrawing.Create();
         var unsupported = Record(new(group), new(0, 0, ContentSize, ContentSize));
         using var bitmap = new SKBitmap(SurfaceSize, SurfaceSize);
         using var canvas = new SKCanvas(bitmap);
