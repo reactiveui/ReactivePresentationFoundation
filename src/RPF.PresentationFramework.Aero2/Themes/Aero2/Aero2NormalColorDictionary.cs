@@ -1,0 +1,51 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.Aero2/Themes/Aero2.NormalColor.xaml.
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Shapes;
+using Microsoft.Windows.Themes;
+using ShapePath = System.Windows.Shapes.Path;
+
+[assembly: ThemeDictionaryProvider(typeof(Aero2NormalColorDictionary))]
+
+namespace Microsoft.Windows.Themes;
+
+/// <summary>
+/// Registers themes/aero2.normalcolor, the theme dictionary WPF compiles from Aero2.NormalColor.xaml into this assembly. PresentationFramework
+/// runs the static constructor when it first needs the dictionary of the Aero2 theme.
+/// </summary>
+internal static class Aero2NormalColorDictionary
+{
+    /// <summary>The name of this assembly, which holds the dictionary.</summary>
+    internal const string AssemblyName = "PresentationFramework.Aero2";
+
+    /// <summary>The resource name of the dictionary.</summary>
+    internal const string ResourceName = "themes/aero2.normalcolor";
+
+    /// <summary>Initializes static members of the <see cref="Aero2NormalColorDictionary"/> class: registers the dictionary and the element types its templates create.</summary>
+    static Aero2NormalColorDictionary()
+    {
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Border));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ContentPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Grid));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ColumnDefinition));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ShapePath));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Rectangle));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Ellipse));
+        SystemResources.RegisterThemeDictionary(AssemblyName, ResourceName, Create);
+    }
+
+    /// <summary>Builds the dictionary from the styles of the control families ported so far.</summary>
+    /// <returns>The dictionary.</returns>
+    internal static ResourceDictionary Create()
+    {
+        var dictionary = new ResourceDictionary();
+        FocusVisualStyles.AddTo(dictionary);
+        ButtonStyles.AddTo(dictionary);
+        CheckBoxStyles.AddTo(dictionary);
+        RadioButtonStyles.AddTo(dictionary);
+        return dictionary;
+    }
+}

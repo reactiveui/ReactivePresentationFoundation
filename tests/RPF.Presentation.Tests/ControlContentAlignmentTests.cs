@@ -18,6 +18,9 @@ public sealed class ControlContentAlignmentTests
     /// <summary>The trailing content offset.</summary>
     private const double EndOffset = 80;
 
+    /// <summary>The inset of the content of a button: the border and the padding of the Aero2 theme style.</summary>
+    private const double ThemeContentInset = 2;
+
     /// <summary>Control and UserControl use separate, nonlocal defaults.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -172,13 +175,13 @@ public sealed class ControlContentAlignmentTests
         var child = new NaturalContent();
         var button = new Button { Content = child };
         Layout(button);
-        await Assert.That(child.Bounds).IsEqualTo(new(CenterOffset, CenterOffset, ChildExtent, ChildExtent));
+        await Assert.That(BoundsIn(child, button)).IsEqualTo(new(CenterOffset, CenterOffset, ChildExtent, ChildExtent));
         await Assert.That(button.ReadLocalValue(Control.HorizontalContentAlignmentProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);
         var style = new Style(typeof(Button));
         style.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Left));
         button.Style = style;
         Layout(button);
-        await Assert.That(child.Bounds.X).IsEqualTo(0);
+        await Assert.That(BoundsIn(child, button).X).IsEqualTo(ThemeContentInset);
     }
 
     /// <summary>The default Window presenter retains a full client slot without changing public property defaults.</summary>
@@ -214,7 +217,7 @@ public sealed class ControlContentAlignmentTests
             control.HorizontalContentAlignment = HorizontalAlignment.Right;
             control.VerticalContentAlignment = VerticalAlignment.Bottom;
             Layout(control);
-            await Assert.That(child.Bounds).IsEqualTo(new(EndOffset, EndOffset, ChildExtent, ChildExtent));
+            await Assert.That(BoundsIn(child, control)).IsEqualTo(new(EndOffset, EndOffset, ChildExtent, ChildExtent));
         }
     }
 
@@ -347,6 +350,13 @@ public sealed class ControlContentAlignmentTests
         await Assert.That(writeFailure).IsTypeOf<InvalidOperationException>();
         await Assert.That(control.VerticalContentAlignment).IsEqualTo(VerticalAlignment.Stretch);
     }
+
+    /// <summary>Gets the bounds of an element in the coordinates of an ancestor, such as the control whose template holds it.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="ancestor">The ancestor.</param>
+    /// <returns>The bounds.</returns>
+    private static Rect BoundsIn(FrameworkElement element, Visual ancestor) =>
+        new(element.TranslatePoint(default, (UIElement)ancestor), element.RenderSize);
 
     /// <summary>Runs ordinary public layout.</summary>
     /// <param name="control">The measured control.</param>

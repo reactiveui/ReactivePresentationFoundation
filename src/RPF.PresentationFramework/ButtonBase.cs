@@ -34,21 +34,6 @@ public abstract partial class ButtonBase : ContentControl
         typeof(ButtonBase),
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    /// <summary>Darkens the effective button background during activation.</summary>
-    private static readonly Brush PressedOverlay = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#20000000"));
-
-    /// <summary>Fades the effective button background while disabled.</summary>
-    private static readonly Brush DisabledOverlay = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#80FFFFFF"));
-
-    /// <summary>Draws the normal default button outline.</summary>
-    private static readonly Pen NormalOutline = RPF.Presentation.FrozenPens.Create(RPF.Presentation.FrozenBrushes.Create(Color.Parse("#707070")), 1);
-
-    /// <summary>Draws the activated default button outline.</summary>
-    private static readonly Pen PressedOutline = RPF.Presentation.FrozenPens.Create(RPF.Presentation.FrozenBrushes.Create(Color.Parse("#404040")), 1);
-
-    /// <summary>Draws the disabled default button outline.</summary>
-    private static readonly Pen DisabledOutline = RPF.Presentation.FrozenPens.Create(RPF.Presentation.FrozenBrushes.Create(Color.Parse("#B8B8B8")), 1);
-
     /// <summary>Tracks the captured pointer gesture.</summary>
     private bool _pointerHeld;
 
@@ -121,26 +106,6 @@ public abstract partial class ButtonBase : ContentControl
         }
 
         ExecuteCommand();
-    }
-
-    /// <summary>Draws portable default button states before the content visual is rendered.</summary>
-    /// <param name="drawingContext">The drawing command collector.</param>
-    protected override void OnRender(DrawingContext drawingContext)
-    {
-        base.OnRender(drawingContext);
-        if (Template is not null || this is not (Button or RepeatButton))
-        {
-            return;
-        }
-
-        var bounds = new Rect(0, 0, RenderSize.Width, RenderSize.Height);
-        drawingContext.DrawRectangle(Background, null, bounds);
-        var enabled = CanActivate();
-        var activeOverlay = IsPressed ? PressedOverlay : null;
-        var activeOutline = IsPressed ? PressedOutline : NormalOutline;
-        var overlay = enabled ? activeOverlay : DisabledOverlay;
-        var outline = enabled ? activeOutline : DisabledOutline;
-        drawingContext.DrawRectangle(overlay, outline, bounds);
     }
 
     /// <summary>Begins a captured pointer gesture and activates press-mode buttons.</summary>

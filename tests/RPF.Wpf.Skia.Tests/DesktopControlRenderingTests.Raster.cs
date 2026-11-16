@@ -13,6 +13,13 @@ public sealed partial class DesktopControlRenderingTests
     /// <returns>The caller-owned raster image.</returns>
     private static SKBitmap Render(FrameworkElement element, int width, int height)
     {
+        // As in WPF, an element that is in no tree and has no content takes its theme style when it is initialized.
+        if (!element.IsInitialized)
+        {
+            element.BeginInit();
+            element.EndInit();
+        }
+
         element.Measure(new(width, height));
         element.Arrange(new(0, 0, width, height));
         var bitmap = new SKBitmap(width, height);

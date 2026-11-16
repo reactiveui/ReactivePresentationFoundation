@@ -7,6 +7,8 @@
     <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogOptions.cs" Link="FolderDialogOptions.cs" />
     <Compile Include="../../src/RPF.Platform/Platforms/macos/FolderTreeVisibility.cs" Link="FolderTreeVisibility.cs" />
     <ProjectReference Include="../RPF.Xaml.NamespaceFixture/RPF.Xaml.NamespaceFixture.csproj" />
+    <!-- The theme assembly PresentationFramework loads by name for its theme dictionary, as an application references it through the SDK. -->
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="Aero2Theme" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotScheduler.cs" Link="GtkFolderSnapshotScheduler.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchCommand.cs" Link="GtkRecentLaunchCommand.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchSuffixMode.cs" Link="GtkRecentLaunchSuffixMode.cs" />

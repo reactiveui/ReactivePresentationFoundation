@@ -5,7 +5,7 @@ using System.Windows.Controls;
 
 namespace RPF.Wpf.Skia.Tests;
 
-/// <summary>Verifies checked toggle indicators remain visible against their backgrounds.</summary>
+/// <summary>Verifies the toggle indicators of the theme: the marks have the glyph color of the theme and the box has the background of the control, as in WPF.</summary>
 [NotInParallel]
 public sealed class ToggleIndicatorContrastTests
 {
@@ -15,8 +15,8 @@ public sealed class ToggleIndicatorContrastTests
     /// <summary>The shared toggle label.</summary>
     private const string ChoiceText = "Choice";
 
-    /// <summary>Samples the checked checkbox fill away from its glyph.</summary>
-    private const int CheckFillPixel = 5;
+    /// <summary>The fewest pixels the solid mark of an indeterminate checkbox covers.</summary>
+    private const int MinimumIndeterminatePixels = 16;
 
     /// <summary>Samples the lower arm of the checked checkbox glyph.</summary>
     private const int CheckMarkX = 8;
@@ -27,16 +27,13 @@ public sealed class ToggleIndicatorContrastTests
     /// <summary>Renders the radio center where its selection mark is expected.</summary>
     private const int RadioMarkPixel = 10;
 
-    /// <summary>Renders the upper portion of an indeterminate checkbox mark.</summary>
-    private const int IndeterminateMarkY = 9;
-
-    /// <summary>The Windows selection accent used by the default portable checkbox.</summary>
-    private static readonly SKColor SelectionAccent = new(0x00, 0x78, 0xD4);
+    /// <summary>The color of the option marks of the Aero2 theme (OptionMark.Static.Glyph).</summary>
+    private static readonly SKColor ThemeGlyph = new(0x21, 0x21, 0x21);
 
     /// <summary>The dark surface used by the operations dashboard.</summary>
     private static readonly SKColor DashboardSurface = new(0x1B, 0x25, 0x42);
 
-    /// <summary>A white label foreground does not make a checked checkbox mark disappear on white.</summary>
+    /// <summary>A white label foreground does not make a checked checkbox mark disappear on white: the mark has the glyph color of the theme.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task CheckedCheckBoxUsesVisibleMarkAgainstWhiteBackground()
@@ -50,15 +47,12 @@ public sealed class ToggleIndicatorContrastTests
             Background = Brushes.White,
         };
         using var bitmap = RenderWithText(checkBox);
-        var fill = bitmap.GetPixel(CheckFillPixel, CheckFillPixel);
-        var mark = bitmap.GetPixel(CheckMarkX, CheckMarkY);
 
         await Assert.That(checkBox.Foreground).IsSameReferenceAs(whiteForeground);
-        await Assert.That(fill).IsEqualTo(SelectionAccent);
-        await Assert.That(mark).IsEqualTo(SKColors.White);
+        await Assert.That(CountPixels(bitmap, ThemeGlyph)).IsGreaterThan(0);
     }
 
-    /// <summary>A checked checkbox remains unmistakable on the dashboard's dark surface.</summary>
+    /// <summary>A checked checkbox remains unmistakable on the dashboard's dark surface: its box has the background of the control and its mark the glyph color of the theme.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task CheckedCheckBoxUsesNativeLikeSelectionAgainstDarkHost()
@@ -72,8 +66,8 @@ public sealed class ToggleIndicatorContrastTests
         };
         using var bitmap = RenderWithText(checkBox, DashboardSurface);
 
-        await Assert.That(bitmap.GetPixel(CheckFillPixel, CheckFillPixel)).IsEqualTo(SelectionAccent);
-        await Assert.That(bitmap.GetPixel(CheckMarkX, CheckMarkY)).IsEqualTo(SKColors.White);
+        await Assert.That(CountPixels(bitmap, SKColors.White)).IsGreaterThan(0);
+        await Assert.That(CountPixels(bitmap, ThemeGlyph)).IsGreaterThan(0);
     }
 
     /// <summary>A white label foreground does not make a selected radio mark disappear on white.</summary>
@@ -90,10 +84,9 @@ public sealed class ToggleIndicatorContrastTests
             Background = Brushes.White,
         };
         using var bitmap = RenderWithText(radioButton);
-        var mark = bitmap.GetPixel(RadioMarkPixel, RadioMarkPixel);
 
         await Assert.That(radioButton.Foreground).IsSameReferenceAs(whiteForeground);
-        await Assert.That(mark).IsEqualTo(SKColors.Black);
+        await Assert.That(CountPixels(bitmap, ThemeGlyph)).IsGreaterThan(0);
     }
 
     /// <summary>Unchecked controls omit the interior selection marks.</summary>
@@ -104,11 +97,11 @@ public sealed class ToggleIndicatorContrastTests
         using var checkBox = Render(new CheckBox { Background = Brushes.White });
         using var radioButton = Render(new RadioButton { Background = Brushes.White });
 
-        await Assert.That(checkBox.GetPixel(CheckMarkX, CheckMarkY)).IsEqualTo(SKColors.White);
-        await Assert.That(radioButton.GetPixel(RadioMarkPixel, RadioMarkPixel)).IsEqualTo(SKColors.White);
+        await Assert.That(CountPixels(checkBox, ThemeGlyph)).IsEqualTo(0);
+        await Assert.That(CountPixels(radioButton, ThemeGlyph)).IsEqualTo(0);
     }
 
-    /// <summary>Dark backgrounds select a light indicator without changing the label foreground.</summary>
+    /// <summary>A dark background fills the box of the indicator, as in WPF, and the marks keep the glyph color of the theme; the label foreground is not changed.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task CheckedControlsUseVisibleMarksAgainstBlackBackground()
@@ -121,9 +114,10 @@ public sealed class ToggleIndicatorContrastTests
 
         await Assert.That(checkBox.Foreground).IsSameReferenceAs(blackForeground);
         await Assert.That(radioButton.Foreground).IsSameReferenceAs(blackForeground);
-        await Assert.That(checkBoxBitmap.GetPixel(CheckFillPixel, CheckFillPixel)).IsEqualTo(SelectionAccent);
-        await Assert.That(checkBoxBitmap.GetPixel(CheckMarkX, CheckMarkY)).IsEqualTo(SKColors.White);
-        await Assert.That(radioButtonBitmap.GetPixel(RadioMarkPixel, RadioMarkPixel)).IsEqualTo(SKColors.White);
+        await Assert.That(CountPixels(checkBoxBitmap, SKColors.Black)).IsGreaterThan(0);
+        await Assert.That(CountPixels(checkBoxBitmap, ThemeGlyph)).IsGreaterThan(0);
+        await Assert.That(CountPixels(radioButtonBitmap, SKColors.Black)).IsGreaterThan(0);
+        await Assert.That(CountPixels(radioButtonBitmap, ThemeGlyph)).IsGreaterThan(0);
     }
 
     /// <summary>An indeterminate checkbox draws a visible mixed-state mark.</summary>
@@ -139,8 +133,7 @@ public sealed class ToggleIndicatorContrastTests
         };
         using var bitmap = Render(checkBox);
 
-        await Assert.That(bitmap.GetPixel(CheckMarkX, IndeterminateMarkY)).IsEqualTo(SKColors.White);
-        await Assert.That(bitmap.GetPixel(CheckFillPixel, CheckFillPixel)).IsEqualTo(SelectionAccent);
+        await Assert.That(CountPixels(bitmap, ThemeGlyph)).IsGreaterThan(MinimumIndeterminatePixels);
     }
 
     /// <summary>A custom control template replaces the default checkbox indicator drawing.</summary>
@@ -177,6 +170,24 @@ public sealed class ToggleIndicatorContrastTests
         await Assert.That(bitmap.GetPixel(RadioMarkPixel, RadioMarkPixel)).IsEqualTo(SKColors.White);
     }
 
+    /// <summary>Counts the pixels of a bitmap that have a color.</summary>
+    /// <param name="bitmap">The bitmap.</param>
+    /// <param name="color">The color.</param>
+    /// <returns>The number of pixels with exactly that color.</returns>
+    private static int CountPixels(SKBitmap bitmap, SKColor color)
+    {
+        var count = 0;
+        for (var y = 0; y < bitmap.Height; y++)
+        {
+            for (var x = 0; x < bitmap.Width; x++)
+            {
+                count += bitmap.GetPixel(x, y) == color ? 1 : 0;
+            }
+        }
+
+        return count;
+    }
+
     /// <summary>Measures and renders a text-bearing control with a temporary Skia measurer.</summary>
     /// <param name="control">The control to render.</param>
     /// <param name="surface">The optional canvas surface color.</param>
@@ -201,6 +212,13 @@ public sealed class ToggleIndicatorContrastTests
     /// <returns>The rendered bitmap.</returns>
     private static SKBitmap Render(Control control, SKColor? surface = null)
     {
+        // As in WPF, a control that is in no tree and has no content takes its theme style when it is initialized.
+        if (!control.IsInitialized)
+        {
+            control.BeginInit();
+            control.EndInit();
+        }
+
         control.Measure(new(Extent, Extent));
         control.Arrange(new(0, 0, Extent, Extent));
         var bitmap = new SKBitmap(Extent, Extent);

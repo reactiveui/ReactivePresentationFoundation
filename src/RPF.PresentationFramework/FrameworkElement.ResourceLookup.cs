@@ -55,7 +55,7 @@ public partial class FrameworkElement
                 return styledValue;
             }
 
-            if (Controls.DefaultControlStyle.TryFindResource(ancestor.GetType(), resourceKey, out var themeValue, out canCache))
+            if (Controls.DefaultControlStyle.TryFindResource(ancestor, resourceKey, out var themeValue, out canCache))
             {
                 canCache &= scopesCanCache;
                 found = true;

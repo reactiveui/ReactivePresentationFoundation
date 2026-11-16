@@ -290,7 +290,10 @@ public sealed class ClassicBorderDecoratorTests
         await Assert.That(tiny.Count).IsEqualTo(0);
     }
 
-    /// <summary>Verifies drawing leaves guidelines at the edges of every line of the border, and a change of the style clears them.</summary>
+    /// <summary>
+    /// Verifies drawing leaves guidelines at the edges of the lines of the border, and a change of the style clears them. As in WPF, the element
+    /// then moves the last guideline to its extent (UIElement.updatePixelSnappingGuidelines), which replaces the innermost far edge.
+    /// </summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
     public async Task GuidelinesFollowTheLinesOfTheBorder()
@@ -301,8 +304,8 @@ public sealed class ClassicBorderDecoratorTests
         double[] vertical = [.. VisualTreeHelper.GetYSnappingGuidelines(decorator)];
         decorator.BorderStyle = ClassicBorderStyle.Sunken;
 
-        await Assert.That(horizontal).IsEquivalentTo([0, Width, 1, Width - 1, TwoLines, Width - TwoLines, ButtonBorder, Width - ButtonBorder]);
-        await Assert.That(vertical).IsEquivalentTo([0, Height, 1, Height - 1, TwoLines, Height - TwoLines, ButtonBorder, Height - ButtonBorder]);
+        await Assert.That(horizontal).IsEquivalentTo([0, Width, 1, Width - 1, TwoLines, Width - TwoLines, ButtonBorder, Width]);
+        await Assert.That(vertical).IsEquivalentTo([0, Height, 1, Height - 1, TwoLines, Height - TwoLines, ButtonBorder, Height]);
         await Assert.That(VisualTreeHelper.GetXSnappingGuidelines(decorator)).IsNull();
     }
 

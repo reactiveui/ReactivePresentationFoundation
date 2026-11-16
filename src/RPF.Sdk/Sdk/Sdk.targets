@@ -61,6 +61,10 @@
     <DefineConstants Condition="'$(RPFEnableMedia)' == 'true'">$(DefineConstants);RPF_RUST_MEDIA</DefineConstants>
     <DefineConstants Condition="'$(RPFEnableViewport3D)' == 'true'">$(DefineConstants);RPF_RUST_VIEWPORT</DefineConstants>
   </PropertyGroup>
+  <!-- PresentationFramework loads the theme assembly of the current theme by name, as WPF does, so trimming must keep it. -->
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(PublishTrimmed)' == 'true' or '$(PublishAot)' == 'true')">
+    <TrimmerRootAssembly Include="PresentationFramework.Aero2" />
+  </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' != 'true'">
     <PackageReference Include="RPF.PresentationFramework" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.PresentationFramework.Aero" Version="$(RPFVersion)" />

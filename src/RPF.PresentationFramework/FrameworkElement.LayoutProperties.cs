@@ -52,7 +52,7 @@ public partial class FrameworkElement
         nameof(OverridesDefaultStyle),
         typeof(bool),
         typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure));
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure, OnThemeStyleKeyChanged));
 #nullable restore annotations
 
     /// <summary>Identifies the key used to find this element's theme style.</summary>
@@ -61,7 +61,7 @@ public partial class FrameworkElement
         nameof(DefaultStyleKey),
         typeof(object),
         typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure));
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure, OnThemeStyleKeyChanged));
 #nullable restore annotations
 
     /// <summary>Whether a change to the actual width has been delivered.</summary>

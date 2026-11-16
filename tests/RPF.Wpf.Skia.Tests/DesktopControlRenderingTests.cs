@@ -51,7 +51,7 @@ public sealed partial class DesktopControlRenderingTests
         }
     }
 
-    /// <summary>Default button faces expose pressed and disabled states and restore their resting pixels.</summary>
+    /// <summary>Default button faces expose pressed and disabled states and leave the pressed face on release.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task ButtonAndRepeatButtonPaintPressedDisabledAndReleasedFaces()
@@ -71,7 +71,9 @@ public sealed partial class DesktopControlRenderingTests
             using var disabled = Render(button, Width, Height);
             await Assert.That(pressed.GetPixel(CenterX, CenterY)).IsNotEqualTo(normal.GetPixel(CenterX, CenterY));
             await Assert.That(disabled.GetPixel(CenterX, CenterY)).IsNotEqualTo(normal.GetPixel(CenterX, CenterY));
-            await Assert.That(CountDifferentPixels(normal, released)).IsEqualTo(0);
+
+            // The pointer is still over the button after the release, so the released face is the hover face of the theme, as in WPF.
+            await Assert.That(CountDifferentPixels(pressed, released)).IsGreaterThan(0);
         }
     }
 }

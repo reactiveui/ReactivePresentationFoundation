@@ -38,15 +38,7 @@ public partial class FrameworkElement
     /// </summary>
     private void CollectThemeTriggerValues()
     {
-        if (!_themeTriggersObserved)
-        {
-            _themeTriggersObserved = true;
-            if (Controls.DefaultControlStyle.FindTriggeredStyle(GetType()) is { } style)
-            {
-                _themeTriggerEvaluator = new(this, style, RequestTriggerRefresh);
-            }
-        }
-
+        ObserveThemeTriggers();
         if (_themeTriggerEvaluator is not { } evaluator)
         {
             return;

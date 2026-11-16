@@ -6,11 +6,8 @@ namespace System.Windows.Controls;
 /// <summary>Provides button behavior.</summary>
 public partial class Button : Primitives.ButtonBase
 {
-    /// <summary>Initializes the default text and button face brushes.</summary>
-    static Button()
-    {
-        DefaultControlStyle.Register(typeof(Button), Brushes.Black, new SolidColorBrush(Color.Parse("#DDDDDD")), HorizontalAlignment.Center, VerticalAlignment.Center);
-    }
+    /// <summary>Selects the theme style of the button by its type, as WPF does.</summary>
+    static Button() => DefaultStyleKeyProperty.OverrideMetadata(typeof(Button), new FrameworkPropertyMetadata(typeof(Button)));
 
     /// <summary>Creates the automation peer for this button.</summary>
     /// <returns>The peer.</returns>

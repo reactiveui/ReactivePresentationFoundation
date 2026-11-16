@@ -19,6 +19,7 @@ public partial class FrameworkElementFactory
     /// <param name="value">The retained definition value.</param>
     private static void ApplyOrdinaryValue(DependencyObject instance, DependencyProperty property, object value)
     {
+        var literal = value is not (MarkupExtension or Expression);
         if (value is MarkupExtension extension)
         {
             value = extension.ProvideValue(new FactoryValueServiceProvider(instance, property));
@@ -28,7 +29,8 @@ public partial class FrameworkElementFactory
             value = freezable.Clone();
         }
 
-        if (property == FrameworkElement.DataContextProperty && instance is FrameworkElement { RawTemplatedParent: not null })
+        // As in WPF a literal value of a template part has the precedence of the template, so that the triggers of the template replace it.
+        if ((literal || property == FrameworkElement.DataContextProperty) && instance is FrameworkElement { RawTemplatedParent: not null })
         {
             instance.SetTemplateValue(property, value);
         }

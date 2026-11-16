@@ -7,7 +7,10 @@ namespace System.Windows.Controls;
 internal static class DefaultControlStyle
 {
     /// <summary>Stores first-party theme definitions by control type.</summary>
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, (Style Definition, bool HasTemplate, bool DeferValues)> Styles = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, DefaultStyleEntry> Styles = new();
+
+    /// <summary>The entries of the styles found in theme dictionaries, which are sealed once.</summary>
+    private static readonly Runtime.CompilerServices.ConditionalWeakTable<Style, DefaultStyleEntry> ThemeEntries = [];
 
     /// <summary>The number of registered default styles that have resources; while it is zero no resource lookup asks them.</summary>
     private static int _stylesWithResources;
@@ -59,89 +62,148 @@ internal static class DefaultControlStyle
         Add(type, style, hasTemplate);
     }
 
-    /// <summary>Collects the nearest control theme before application setters.</summary>
-    /// <param name="type">The styled element type.</param>
+    /// <summary>Collects the theme style values of an element before application setters.</summary>
+    /// <param name="element">The styled element.</param>
     /// <param name="visited">The reusable cycle validation path.</param>
     /// <param name="values">The effective setter values.</param>
     /// <param name="themeInitialized">Whether this instance has crossed its theme initialization boundary.</param>
-    internal static void CollectValues(Type type, HashSet<Style> visited, Dictionary<DependencyProperty, object?> values, bool themeInitialized)
+    internal static void CollectValues(FrameworkElement element, HashSet<Style> visited, Dictionary<DependencyProperty, object?> values, bool themeInitialized)
     {
-        for (var current = type; current is not null; current = current.BaseType)
+        if (Find(element) is not { } style || (style.DeferValues && !themeInitialized))
         {
-            if (Styles.TryGetValue(current, out var style))
-            {
-                if (style.DeferValues && !themeInitialized)
-                {
-                    return;
-                }
-
-                style.Definition.CollectValues(type, visited, values);
-                if (!themeInitialized)
-                {
-                    _ = values.Remove(Control.TemplateProperty);
-                }
-
-                return;
-            }
-        }
-    }
-
-    /// <summary>Reports whether the nearest registered theme needs a template activation boundary.</summary>
-    /// <param name="type">The styled element type.</param>
-    /// <returns>Whether its selected theme contains a deferred template.</returns>
-    internal static bool HasTemplate(Type type)
-    {
-        for (var current = type; current is not null; current = current.BaseType)
-        {
-            if (Styles.TryGetValue(current, out var style))
-            {
-                return style.HasTemplate;
-            }
+            return;
         }
 
-        return false;
+        style.Definition.CollectValues(element.GetType(), visited, values);
+        if (themeInitialized)
+        {
+            return;
+        }
+
+        _ = values.Remove(Control.TemplateProperty);
     }
 
-    /// <summary>Finds a resource of the default style of a control type, which WPF looks up as a resource of the theme style.</summary>
-    /// <param name="type">The type of the element the lookup passes.</param>
+    /// <summary>Reports whether the theme style of an element needs a template activation boundary.</summary>
+    /// <param name="element">The styled element.</param>
+    /// <returns>Whether its theme style contains a deferred template.</returns>
+    internal static bool HasTemplate(FrameworkElement element) => Find(element)?.HasTemplate == true;
+
+    /// <summary>Finds a resource of the theme style of an element, which WPF looks up as a resource of the theme style.</summary>
+    /// <param name="element">The element the lookup passes.</param>
     /// <param name="resourceKey">The key of the resource.</param>
     /// <param name="value">The resource.</param>
     /// <param name="canCache">Whether the resource may be cached.</param>
-    /// <returns>True when the nearest default style for the type has the resource.</returns>
-    internal static bool TryFindResource(Type type, object resourceKey, out object? value, out bool canCache)
+    /// <returns>True when the theme style of the element has the resource.</returns>
+    internal static bool TryFindResource(DependencyObject element, object resourceKey, out object? value, out bool canCache)
     {
         value = null;
         canCache = true;
-        if (Volatile.Read(ref _stylesWithResources) == 0)
+        return Volatile.Read(ref _stylesWithResources) != 0 &&
+            Find(element) is { } style &&
+            style.Definition.TryFindResource(resourceKey, out value, out canCache);
+    }
+
+    /// <summary>Finds the theme style of an element when it has triggers.</summary>
+    /// <param name="element">The styled element.</param>
+    /// <returns>The theme style; null when there is none, or it has no triggers.</returns>
+    internal static Style? FindTriggeredStyle(FrameworkElement element) =>
+        Find(element) is { } style && HasTriggers(style.Definition) ? style.Definition : null;
+
+    /// <summary>Gets the entry of a style found in a theme dictionary, sealing it with its templates the first time.</summary>
+    /// <param name="style">The style.</param>
+    /// <returns>The entry.</returns>
+    internal static DefaultStyleEntry GetThemeEntry(Style style)
+    {
+        if (ThemeEntries.TryGetValue(style, out var entry))
         {
-            return false;
+            return entry;
         }
 
-        for (var current = type; current is not null; current = current.BaseType)
+        var hasTemplate = false;
+        for (var current = style; current is not null; current = current.BasedOn)
         {
-            if (Styles.TryGetValue(current, out var style))
+            hasTemplate |= SealStyleTemplates(current);
+            SealResources(current);
+        }
+
+        style.Seal();
+        entry = new(style, hasTemplate, false);
+        ThemeEntries.AddOrUpdate(style, entry);
+        if (HasResources(style))
+        {
+            _ = Interlocked.Increment(ref _stylesWithResources);
+        }
+
+        return entry;
+    }
+
+    /// <summary>
+    /// Finds the theme style of an element. As in WPF there is none while the element overrides the default style, and the style found
+    /// for its default style key in the theme dictionaries comes next. The styles RPF registers in code for control types stand in for
+    /// theme dictionary entries: one registered for a type below the default style key, whose control did not choose a key of its own,
+    /// comes first, and the others are found by the type of the element when the dictionaries have no style.
+    /// </summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The theme style, or null.</returns>
+    private static DefaultStyleEntry? Find(DependencyObject element)
+    {
+        if (!TryReadDefaultStyleKey(element, out var key))
+        {
+            return null;
+        }
+
+        var keyType = key as Type;
+        var current = element.GetType();
+        for (; current is not null && current != keyType; current = current.BaseType)
+        {
+            if (Styles.TryGetValue(current, out var registered))
             {
-                return style.Definition.TryFindResource(resourceKey, out value, out canCache);
+                return registered;
             }
         }
 
-        return false;
-    }
-
-    /// <summary>Finds the default style of a control type when it has triggers.</summary>
-    /// <param name="type">The control type.</param>
-    /// <returns>The style of the nearest type that has a default style; null when there is none, or it has no triggers.</returns>
-    internal static Style? FindTriggeredStyle(Type type)
-    {
-        for (var current = type; current is not null; current = current.BaseType)
+        if (key is not null && SystemResources.FindThemeStyle(key) is { } themed)
         {
-            if (Styles.TryGetValue(current, out var style))
+            return themed;
+        }
+
+        for (; current is not null; current = current.BaseType)
+        {
+            if (Styles.TryGetValue(current, out var registered))
             {
-                return HasTriggers(style.Definition) ? style.Definition : null;
+                return registered;
             }
         }
 
         return null;
+    }
+
+    /// <summary>Reads the default style key of an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="key">The default style key, or null.</param>
+    /// <returns>False while the element overrides the default style, which leaves it without a theme style.</returns>
+    private static bool TryReadDefaultStyleKey(DependencyObject element, out object? key)
+    {
+        key = null;
+        if (element is not FrameworkElement framework)
+        {
+            return true;
+        }
+
+        if (!framework.CheckAccess())
+        {
+            // Another thread may only ask which theme style the type of the element has.
+            key = FrameworkElement.DefaultStyleKeyProperty.GetMetadata(element.GetType()).DefaultValue;
+            return true;
+        }
+
+        if (framework.ReadEffectiveValue(FrameworkElement.OverridesDefaultStyleProperty) is true)
+        {
+            return false;
+        }
+
+        key = framework.ReadEffectiveValue(FrameworkElement.DefaultStyleKeyProperty);
+        return true;
     }
 
     /// <summary>Gets whether a style or a style it is based on has resources.</summary>
@@ -185,7 +247,7 @@ internal static class DefaultControlStyle
     private static void Add(Type type, Style style, bool hasTemplate, bool deferValues = false)
     {
         style.Seal();
-        if (Styles.TryAdd(type, (style, hasTemplate, deferValues)))
+        if (Styles.TryAdd(type, new(style, hasTemplate, deferValues)))
         {
             if (HasResources(style))
             {

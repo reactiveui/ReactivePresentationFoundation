@@ -127,7 +127,7 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
         }
 
         _isInitialized = true;
-        if (!_themeStyleInitialized && Controls.DefaultControlStyle.HasTemplate(GetType()))
+        if (!_themeStyleInitialized && Controls.DefaultControlStyle.HasTemplate(this))
         {
             UpdateDefaultStyle();
         }

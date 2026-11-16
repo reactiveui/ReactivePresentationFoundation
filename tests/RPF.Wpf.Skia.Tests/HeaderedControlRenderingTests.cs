@@ -11,6 +11,9 @@ public sealed class HeaderedControlRenderingTests
     /// <summary>The rendering surface extent.</summary>
     private const int Extent = 100;
 
+    /// <summary>The color of the option marks of the Aero2 theme (RadioButton.Static.Glyph).</summary>
+    private static readonly SKColor ThemeGlyph = new(0x21, 0x21, 0x21);
+
     /// <summary>Expanded content renders and hits; collapse prunes its subtree immediately.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -65,21 +68,33 @@ public sealed class HeaderedControlRenderingTests
         await Assert.That(bitmap.GetPixel(0, BorderY).Red).IsLessThan(byte.MaxValue);
     }
 
-    /// <summary>The radio indicator renders as a round outline with a selected center.</summary>
+    /// <summary>The radio indicator of the theme renders its selected mark in the glyph color of the theme, away from the corner.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task RadioButtonRendersRoundSelectedIndicator()
     {
-        const int Center = 10;
         const int Corner = 3;
         var radio = new RadioButton { IsChecked = true, Foreground = Brushes.Black };
+
+        // As in WPF, a control that is in no tree and has no content takes its theme style when it is initialized.
+        radio.BeginInit();
+        radio.EndInit();
         radio.Measure(new(Extent, Extent));
         radio.Arrange(new(0, 0, Extent, Extent));
         using var bitmap = new SKBitmap(Extent, Extent);
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.White);
         new SkiaVisualRenderer().Render(radio, canvas);
-        await Assert.That(bitmap.GetPixel(Center, Center)).IsEqualTo(SKColors.Black);
+        var glyphPixels = 0;
+        for (var y = 0; y < Extent; y++)
+        {
+            for (var x = 0; x < Extent; x++)
+            {
+                glyphPixels += bitmap.GetPixel(x, y) == ThemeGlyph ? 1 : 0;
+            }
+        }
+
+        await Assert.That(glyphPixels).IsGreaterThan(0);
         await Assert.That(bitmap.GetPixel(Corner, Corner)).IsEqualTo(SKColors.White);
     }
 }
