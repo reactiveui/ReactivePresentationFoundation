@@ -30,6 +30,15 @@ internal static class ViewportPackets
         Kind = value.Kind, TextureHandle = 0, Color = Color(value.Color), Ambient = Color(value.Ambient), SpecularPower = value.SpecularPower,
     };
 
+    /// <summary>Packs a layer and its optional independent brush.</summary>
+    /// <param name="value">The prepared layer.</param>
+    /// <returns>The extended layer record.</returns>
+    internal static NativeMaterialLayerExtended ExtendedLayer(in ViewportMaterialLayer value) => new()
+    {
+        Layer = Layer(value),
+        Brush = Color(value.Brush ?? new ViewportColor(1, 1, 1, 1)),
+    };
+
     /// <summary>Creates the supported light record with checked float narrowing.</summary>
     /// <param name="value">The value.</param>
     /// <returns>The world-space light record.</returns>

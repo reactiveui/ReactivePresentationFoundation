@@ -150,6 +150,50 @@ internal sealed class NativeResourceCache(INativeViewportApi api, ulong context)
     private unsafe void UploadMaterial(ViewportMaterialResource resource, NativeResourceState state)
     {
         var layers = resource.Layers.Span;
+        var hasBrush = false;
+        foreach (var layer in layers)
+        {
+            hasBrush |= layer.Brush.HasValue;
+        }
+
+        if (!hasBrush)
+        {
+            UploadLegacyMaterial(resource, state);
+            return;
+        }
+
+        if (api is not IExtendedMaterialViewportApi extendedApi)
+        {
+            throw new NotSupportedException("The viewport provider does not support independent material brushes.");
+        }
+
+        Span<NativeMaterialLayerExtended> records = layers.Length <= MaximumStackLayers
+            ? stackalloc NativeMaterialLayerExtended[layers.Length]
+            : new NativeMaterialLayerExtended[layers.Length];
+        for (var index = 0; index < layers.Length; index++)
+        {
+            records[index] = ViewportPackets.ExtendedLayer(in layers[index]);
+        }
+
+        fixed (NativeMaterialLayerExtended* address = records)
+        {
+            var descriptor = new NativeMaterial
+            {
+                Header = NativeAbi.Header<NativeMaterial>(), Handle = state.Handle, Revision = resource.Revision,
+                Layers = checked((ulong)address), LayerCount = checked((uint)records.Length), LayerStride = NativeAbi.ExtendedLayerBytes,
+            };
+            ViewportPackets.RequireSuccess(extendedApi.UploadMaterialExtended(context, ref descriptor, out var handle), "extended material upload");
+            state.Handle = handle;
+            state.Revision = resource.Revision;
+        }
+    }
+
+    /// <summary>Uploads the unchanged version-one layer records.</summary>
+    /// <param name="resource">The resource.</param>
+    /// <param name="state">The state.</param>
+    private unsafe void UploadLegacyMaterial(ViewportMaterialResource resource, NativeResourceState state)
+    {
+        var layers = resource.Layers.Span;
         Span<NativeMaterialLayer> records = layers.Length <= MaximumStackLayers
             ? stackalloc NativeMaterialLayer[layers.Length]
             : new NativeMaterialLayer[layers.Length];

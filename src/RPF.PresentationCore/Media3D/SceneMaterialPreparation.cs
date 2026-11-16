@@ -158,7 +158,7 @@ internal sealed class SceneMaterialPreparation
 
         if (material is DiffuseMaterial diffuse)
         {
-            layers.Add(new(0, 0, color, Multiply(brush.Color, diffuse.AmbientColor), 0));
+            layers.Add(new(0, 0, color, Multiply(brush.Color, diffuse.AmbientColor), 0) { Brush = Linear(brush.Color) });
         }
         else if (material is SpecularMaterial specular)
         {
@@ -168,11 +168,11 @@ internal sealed class SceneMaterialPreparation
                 throw new ArgumentOutOfRangeException(nameof(material), "Specular power must be nonnegative.");
             }
 
-            layers.Add(new(1, 0, color, new(0, 0, 0, 1), power));
+            layers.Add(new(1, 0, color, new(0, 0, 0, 1), power) { Brush = Linear(brush.Color) });
         }
         else
         {
-            layers.Add(new(EmissiveKind, 0, color, new(0, 0, 0, 1), 0));
+            layers.Add(new(EmissiveKind, 0, color, new(0, 0, 0, 1), 0) { Brush = Linear(brush.Color) });
         }
     }
 

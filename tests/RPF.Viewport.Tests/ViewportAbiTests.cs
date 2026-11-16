@@ -15,6 +15,9 @@ public sealed class ViewportAbiTests
     /// <summary>Defines image pointer offset for the retained viewport.</summary>
     private const long ImagePointerOffset = 48;
 
+    /// <summary>Defines the brush offset after the unchanged version-one material layer.</summary>
+    private const long ExtendedBrushOffset = 64;
+
     /// <summary>Defines expected matrix bytes for the retained viewport.</summary>
     private const int ExpectedMatrixBytes = 128;
 
@@ -48,6 +51,7 @@ public sealed class ViewportAbiTests
         await Assert.That(Marshal.OffsetOf<NativeCamera>("_view").ToInt64()).IsEqualTo(CameraMatrixOffset);
         await Assert.That(Marshal.OffsetOf<NativeInstance>("_world").ToInt64()).IsEqualTo(InstanceMatrixOffset);
         await Assert.That(Marshal.OffsetOf<NativeImage>("_pixels").ToInt64()).IsEqualTo(ImagePointerOffset);
+        await Assert.That(Marshal.OffsetOf<NativeMaterialLayerExtended>("<Brush>k__BackingField").ToInt64()).IsEqualTo(ExtendedBrushOffset);
         await Assert.That(Unsafe.SizeOf<NativeMatrix>()).IsEqualTo(ExpectedMatrixBytes);
     }
 

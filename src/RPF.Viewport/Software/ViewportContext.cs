@@ -121,21 +121,13 @@ internal sealed partial class ViewportContext
     /// <param name="description">The upload record.</param>
     /// <returns>The material handle.</returns>
     internal ulong UploadMaterial(NativeMaterial description)
-    {
-        ViewportValidation.RequireHeader<NativeMaterial>(description.Header);
-        CheckUpload(description.Handle, description.Revision, MaterialKind, _materials.Count, _config.MaxMaterials);
-        ViewportStatusException.Require(description.LayerCount is >= 1 and <= MaximumLayers, ViewportStatus.Unsupported);
-        var layers = ViewportValidation.ReadArray<NativeMaterialLayer>(description.Layers, description.LayerCount, description.LayerStride, sizeof(ulong));
-        var candidate = MaterialResource.Create(description.Revision, layers, _budget);
-        var handle = description.Handle == 0 ? _handles.Mint(MaterialKind) : description.Handle;
-        if (_materials.Remove(handle, out var previous))
-        {
-            previous.Dispose();
-        }
+        => UploadMaterialCore(description, false);
 
-        _materials[handle] = candidate;
-        return handle;
-    }
+    /// <summary>Uploads a material with independently supplied brush colors.</summary>
+    /// <param name="description">The upload record.</param>
+    /// <returns>The material handle.</returns>
+    internal ulong UploadMaterialExtended(NativeMaterial description)
+        => UploadMaterialCore(description, true);
 
     /// <summary>Releases a mesh or material that no instance uses.</summary>
     /// <param name="handle">The resource handle.</param>
@@ -211,6 +203,34 @@ internal sealed partial class ViewportContext
     {
         ViewportStatusException.Require(_frames.Remove(frame, out var state), ViewportStatus.StaleHandle);
         state!.Release();
+    }
+
+    /// <summary>Validates and installs a legacy or extended material.</summary>
+    /// <param name="description">The upload record.</param>
+    /// <param name="extended">Whether the layers include brush colors.</param>
+    /// <returns>The material handle.</returns>
+    private ulong UploadMaterialCore(NativeMaterial description, bool extended)
+    {
+        ViewportValidation.RequireHeader<NativeMaterial>(description.Header);
+        CheckUpload(description.Handle, description.Revision, MaterialKind, _materials.Count, _config.MaxMaterials);
+        ViewportStatusException.Require(description.LayerCount is >= 1 and <= MaximumLayers, ViewportStatus.Unsupported);
+        var candidate = extended
+            ? MaterialResource.Create(
+                description.Revision,
+                ViewportValidation.ReadArray<NativeMaterialLayerExtended>(description.Layers, description.LayerCount, description.LayerStride, sizeof(ulong)),
+                _budget)
+            : MaterialResource.Create(
+                description.Revision,
+                ViewportValidation.ReadArray<NativeMaterialLayer>(description.Layers, description.LayerCount, description.LayerStride, sizeof(ulong)),
+                _budget);
+        var handle = description.Handle == 0 ? _handles.Mint(MaterialKind) : description.Handle;
+        if (_materials.Remove(handle, out var previous))
+        {
+            previous.Dispose();
+        }
+
+        _materials[handle] = candidate;
+        return handle;
     }
 
     /// <summary>Looks up the revision of a live resource.</summary>

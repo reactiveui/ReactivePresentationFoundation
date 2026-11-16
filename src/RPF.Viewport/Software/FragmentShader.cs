@@ -31,13 +31,18 @@ internal static class FragmentShader
         }
 
         var view = Unit(eye - position);
-        var rgb = material.Emissive;
+        var diffuse = Vector3.Zero;
+        var specular = Vector3.Zero;
         foreach (var light in lights)
         {
-            rgb += Contribution(material, light, normal, position, view);
+            var contribution = Contribution(material, light, normal, position, view);
+            diffuse += contribution.Diffuse;
+            specular += contribution.Specular;
         }
 
-        return rgb;
+        return (Vector3.Clamp(diffuse, Vector3.Zero, Vector3.One) * material.DiffuseBrush)
+            + (Vector3.Clamp(specular, Vector3.Zero, Vector3.One) * material.SpecularBrush)
+            + material.Emissive;
     }
 
     /// <summary>Scales a vector to unit length without overflow or a division by zero.</summary>
@@ -61,12 +66,12 @@ internal static class FragmentShader
     /// <param name="normal">The unit normal.</param>
     /// <param name="position">The world position.</param>
     /// <param name="view">The unit direction to the viewer.</param>
-    /// <returns>The sRGB colour the light adds.</returns>
-    private static Vector3 Contribution(in MaterialValues material, in LightValues light, Vector3 normal, Vector3 position, Vector3 view)
+    /// <returns>The separate diffuse and specular light responses.</returns>
+    private static (Vector3 Diffuse, Vector3 Specular) Contribution(in MaterialValues material, in LightValues light, Vector3 normal, Vector3 position, Vector3 view)
     {
         if (light.Kind == Ambient)
         {
-            return material.Ambient * light.Color;
+            return (material.Ambient * light.Color, Vector3.Zero);
         }
 
         var toward = -light.Direction;
@@ -77,7 +82,7 @@ internal static class FragmentShader
             var distance = displacement.Length();
             if (light.Range > 0 && distance > light.Range)
             {
-                return Vector3.Zero;
+                return (Vector3.Zero, Vector3.Zero);
             }
 
             toward = Unit(displacement);
@@ -87,7 +92,7 @@ internal static class FragmentShader
                 var coneFactor = ConeFactor(light, toward);
                 if (coneFactor < 0)
                 {
-                    return Vector3.Zero;
+                    return (Vector3.Zero, Vector3.Zero);
                 }
 
                 intensity *= coneFactor;
@@ -95,17 +100,18 @@ internal static class FragmentShader
         }
 
         var normalLight = MathF.Max(Vector3.Dot(normal, toward), 0);
-        var response = material.Diffuse * normalLight;
+        var diffuse = material.Diffuse * normalLight;
+        var specular = Vector3.Zero;
         if (normalLight > 0 && (material.Mask & SpecularBit) != 0)
         {
             var normalHalf = MathF.Max(Vector3.Dot(normal, Unit(toward + view)), 0);
             if (normalHalf > 0)
             {
-                response += material.Specular * MathF.Pow(normalHalf, material.SpecularPower);
+                specular = material.Specular * MathF.Pow(normalHalf, material.SpecularPower);
             }
         }
 
-        return response * light.Color * intensity;
+        return (diffuse * light.Color * intensity, specular * light.Color * intensity);
     }
 
     /// <summary>Computes the spot cone falloff.</summary>

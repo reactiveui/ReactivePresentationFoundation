@@ -36,6 +36,10 @@ internal sealed partial class TestNativeApi
     }
 
     /// <inheritdoc/>
+    public int UploadMaterialExtended(ulong context, ref NativeMaterial descriptor, out ulong handle)
+        => UploadMaterial(context, ref descriptor, out handle);
+
+    /// <inheritdoc/>
     public int ReleaseResource(ulong context, ulong handle)
     {
         Touch();

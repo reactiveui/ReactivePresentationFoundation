@@ -256,6 +256,33 @@ internal sealed class ViewportFixture : IDisposable
         return created;
     }
 
+    /// <summary>Uploads an extended material through either the legacy or opt-in entry point.</summary>
+    /// <param name="handle">The handle to replace, or zero.</param>
+    /// <param name="revision">The revision.</param>
+    /// <param name="layer">The extended layer.</param>
+    /// <param name="extended">Whether to use the extension entry point.</param>
+    /// <param name="status">Receives the status.</param>
+    /// <returns>The created or replaced handle.</returns>
+    internal ulong UploadExtendedMaterial(ulong handle, ulong revision, in NativeMaterialLayerExtended layer, bool extended, out int status)
+    {
+        var pinned = GC.AllocateArray<NativeMaterialLayerExtended>(1, pinned: true);
+        pinned[0] = layer;
+        var material = new NativeMaterial
+        {
+            Header = NativeAbi.Header<NativeMaterial>(),
+            Handle = handle,
+            Revision = revision,
+            Layers = Address(pinned),
+            LayerCount = 1,
+            LayerStride = NativeAbi.ExtendedLayerBytes,
+        };
+        status = extended
+            ? Api.UploadMaterialExtended(Context, ref material, out var created)
+            : Api.UploadMaterial(Context, ref material, out created);
+        GC.KeepAlive(pinned);
+        return created;
+    }
+
     /// <summary>Applies a scene change and returns its status.</summary>
     /// <param name="revision">The scene revision.</param>
     /// <param name="upserts">The upserts.</param>

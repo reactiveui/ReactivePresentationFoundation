@@ -9,9 +9,11 @@ namespace RPF.Viewport.Software;
 /// <param name="Ambient">The ambient colour.</param>
 /// <param name="Specular">The specular colour.</param>
 /// <param name="Emissive">The emissive colour.</param>
+/// <param name="DiffuseBrush">The diffuse brush colour.</param>
+/// <param name="SpecularBrush">The specular brush colour.</param>
 /// <param name="SpecularPower">The specular exponent.</param>
 /// <param name="Mask">The bit set of layer kinds present: 1 diffuse, 2 specular, 4 emissive.</param>
-internal readonly record struct MaterialValues(Vector3 Diffuse, Vector3 Ambient, Vector3 Specular, Vector3 Emissive, float SpecularPower, uint Mask)
+internal readonly record struct MaterialValues(Vector3 Diffuse, Vector3 Ambient, Vector3 Specular, Vector3 Emissive, Vector3 DiffuseBrush, Vector3 SpecularBrush, float SpecularPower, uint Mask)
 {
     /// <summary>The number of layers a material may hold.</summary>
     private const int MaximumLayers = 3;
@@ -35,18 +37,21 @@ internal readonly record struct MaterialValues(Vector3 Diffuse, Vector3 Ambient,
     /// <param name="layers">The layers, ordered by strictly increasing kind.</param>
     /// <returns>The shading inputs.</returns>
     /// <exception cref="ViewportStatusException">The layers are invalid or unsupported.</exception>
-    internal static MaterialValues From(ReadOnlySpan<NativeMaterialLayer> layers)
+    internal static MaterialValues From(ReadOnlySpan<NativeMaterialLayerExtended> layers)
     {
         ViewportStatusException.Require(layers.Length is >= 1 and <= MaximumLayers, ViewportStatus.Unsupported);
         var values = default(MaterialValues);
         uint? previous = null;
         foreach (var layer in layers)
         {
-            ValidateLayer(layer);
+            ValidateLayer(layer.Layer);
+            ViewportValidation.RequireColor(layer.Brush, true);
+            RequireBrushModulation(layer.Layer.Color, layer.Brush);
+            RequireBrushModulation(layer.Layer.Ambient, layer.Brush);
             ViewportStatusException.Require(
-                (previous is null || previous < layer.Kind) && (layers.Length == 1 || layer.TextureHandle == 0),
+                (previous is null || previous < layer.Layer.Kind) && (layers.Length == 1 || layer.Layer.TextureHandle == 0),
                 ViewportStatus.Unsupported);
-            previous = layer.Kind;
+            previous = layer.Layer.Kind;
             values = values.With(layer);
         }
 
@@ -73,17 +78,34 @@ internal readonly record struct MaterialValues(Vector3 Diffuse, Vector3 Ambient,
         (float)ViewportMath.SrgbLighting(color.Green),
         (float)ViewportMath.SrgbLighting(color.Blue));
 
+    /// <summary>Requires modulated channels to be representable by their brush.</summary>
+    /// <param name="color">The modulated color.</param>
+    /// <param name="brush">The brush color.</param>
+    private static void RequireBrushModulation(NativeColor color, NativeColor brush) =>
+        ViewportStatusException.Require(color.Red <= brush.Red && color.Green <= brush.Green && color.Blue <= brush.Blue, ViewportStatus.InvalidArgument);
+
+    /// <summary>Recovers filter channels from brush-modulated colors without dividing by zero.</summary>
+    /// <param name="color">The brush-modulated color.</param>
+    /// <param name="brush">The brush color.</param>
+    /// <returns>The bounded filter color.</returns>
+    private static Vector3 Divide(Vector3 color, Vector3 brush) => new(
+        brush.X == 0 ? 0 : Math.Clamp(color.X / brush.X, 0, 1),
+        brush.Y == 0 ? 0 : Math.Clamp(color.Y / brush.Y, 0, 1),
+        brush.Z == 0 ? 0 : Math.Clamp(color.Z / brush.Z, 0, 1));
+
     /// <summary>Adds one validated layer.</summary>
-    /// <param name="layer">The layer.</param>
+    /// <param name="extended">The layer and brush.</param>
     /// <returns>The values including the layer.</returns>
-    private MaterialValues With(NativeMaterialLayer layer)
+    private MaterialValues With(in NativeMaterialLayerExtended extended)
     {
+        var layer = extended.Layer;
+        var brush = Encoded(extended.Brush);
         var color = Encoded(layer.Color);
         var mask = Mask + (1U << (int)layer.Kind);
         return layer.Kind switch
         {
-            DiffuseKind => this with { Diffuse = color, Ambient = Encoded(layer.Ambient), Mask = mask },
-            SpecularKind => this with { Specular = color, SpecularPower = layer.SpecularPower, Mask = mask },
+            DiffuseKind => this with { Diffuse = Divide(color, brush), Ambient = Divide(Encoded(layer.Ambient), brush), DiffuseBrush = brush, Mask = mask },
+            SpecularKind => this with { Specular = Divide(color, brush), SpecularBrush = brush, SpecularPower = layer.SpecularPower, Mask = mask },
             _ => this with { Emissive = color, Mask = mask },
         };
     }

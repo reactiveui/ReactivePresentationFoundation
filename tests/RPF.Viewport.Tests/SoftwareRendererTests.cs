@@ -391,6 +391,127 @@ public sealed class SoftwareRendererTests
         await Assert.That(blue).IsEqualTo(red);
     }
 
+    /// <summary>Multiple lights saturate before the diffuse brush is applied, as in native WPF.</summary>
+    /// <param name="mixed">Whether ambient and filtered directional light are combined.</param>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DiffuseBrushLimitsAccumulatedLight(bool mixed)
+    {
+        const byte gray = 128;
+        const byte minimum = 126;
+        const byte maximum = 130;
+        const int centerDivisor = 2;
+        const int bytesPerPixel = 4;
+        const int redOffset = 2;
+        const byte lightChannel = 192;
+        var viewport = TestViewport.Create();
+        var model = (GeometryModel3D)((ModelVisual3D)viewport.Children[0]).Content!;
+        var grayColor = Color.FromRgb(gray, gray, gray);
+        var lightColor = mixed ? Color.FromRgb(lightChannel, lightChannel, lightChannel) : Colors.White;
+        model.Material = new DiffuseMaterial(new SolidColorBrush(grayColor)) { Color = mixed ? grayColor : Colors.White };
+        Light firstLight = mixed ? new AmbientLight(lightColor) : new DirectionalLight(lightColor, new(0, 0, -1));
+        viewport.Children.Add(new ModelVisual3D { Content = firstLight });
+        viewport.Children.Add(new ModelVisual3D { Content = new DirectionalLight(lightColor, new(0, 0, -1)) });
+        var source = TestViewport.Source(viewport);
+        await using var provider = new SoftwareViewportProvider();
+        using var frame = TestViewport.Frame(provider, source);
+        var offset = ((frame.PixelHeight / centerDivisor) * frame.RowBytes) + ((frame.PixelWidth / centerDivisor) * bytesPerPixel);
+        var red = Marshal.ReadByte(frame.PixelAddress, offset + redOffset);
+        frame.Dispose();
+        provider.Dispose();
+
+        await Assert.That(red).IsBetween(minimum, maximum);
+    }
+
+    /// <summary>The extended upload is opt-in, and invalid brush data cannot replace a live material.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ExtendedMaterialValidationPreservesLegacyAndExistingResources()
+    {
+        using var f = new ViewportFixture(Slots, ViewportFixture.DefaultBudget);
+        var white = ViewportFixture.Color(1, 1, 1, 1);
+        var layer = new NativeMaterialLayerExtended(ViewportFixture.Layer(0, Red, Red), white);
+        _ = f.UploadExtendedMaterial(0, 1, layer, false, out var legacyStatus);
+        var material = f.UploadExtendedMaterial(0, 1, layer, true, out var createdStatus);
+        f.Scene(ViewportFixture.Instance(1, f.Mesh(), material, 0));
+        f.SetLights(1, TestLight(LightValues.Directional));
+        var original = Render(f, Center, Center);
+        var invalid = layer with { Brush = ViewportFixture.Color(float.NaN, 1, 1, 1) };
+        _ = f.UploadExtendedMaterial(material, Second, invalid, true, out var invalidStatus);
+        var inconsistent = layer with { Brush = ViewportFixture.Color(0, 1, 1, 1) };
+        _ = f.UploadExtendedMaterial(material, Second, inconsistent, true, out var inconsistentStatus);
+        var preserved = Render(f, Center, Center);
+
+        await Assert.That(legacyStatus).IsEqualTo(ViewportStatus.AbiMismatch);
+        await Assert.That(createdStatus).IsEqualTo(ViewportStatus.Ok);
+        await Assert.That(invalidStatus).IsEqualTo(ViewportStatus.InvalidArgument);
+        await Assert.That(inconsistentStatus).IsEqualTo(ViewportStatus.InvalidArgument);
+        await Assert.That(original).IsEquivalentTo(RedPixel);
+        await Assert.That(preserved).IsEquivalentTo(RedPixel);
+    }
+
+    /// <summary>Diffuse and specular layers produce the native WPF response for a lit plane.</summary>
+    /// <param name="includeSpecular">Whether the specular layer is included.</param>
+    /// <param name="separateBrushes">Whether diffuse and specular use different color channels.</param>
+    /// <param name="expectedRed">The expected red channel.</param>
+    /// <param name="expectedBlue">The expected blue channel.</param>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    [Arguments(false, false, (byte)96, (byte)96)]
+    [Arguments(true, false, (byte)189, (byte)189)]
+    [Arguments(true, true, (byte)96, (byte)93)]
+    public async Task DiffuseAndSpecularLayersMatchWpf(bool includeSpecular, bool separateBrushes, byte expectedRed, byte expectedBlue)
+    {
+        const int size = 200;
+        const int cameraDistance = 3;
+        const int cameraWidth = 4;
+        const int centerDivisor = 2;
+        const int bytesPerPixel = 4;
+        const int redOffset = 2;
+        const int secondVertex = 2;
+        const int lastVertex = 3;
+        const byte brushChannel = 128;
+        const byte lightChannel = 192;
+        const byte tolerance = 3;
+        var mesh = new MeshGeometry3D
+        {
+            Positions = [new(-1, -1, 0), new(1, -1, 0), new(1, 1, 0), new(-1, 1, 0)],
+            TriangleIndices = [0, 1, secondVertex, 0, secondVertex, lastVertex],
+            Normals = [new(0, 0, 1), new(0, 0, 1), new(0, 0, 1), new(0, 0, 1)],
+        };
+        var diffuseColor = separateBrushes ? Color.FromRgb(brushChannel, 0, 0) : Color.FromRgb(brushChannel, brushChannel, brushChannel);
+        var specularColor = separateBrushes ? Color.FromRgb(0, 0, brushChannel) : diffuseColor;
+        var brush = new SolidColorBrush(diffuseColor);
+        var material = new MaterialGroup();
+        material.Children.Add(new DiffuseMaterial(brush));
+        if (includeSpecular)
+        {
+            material.Children.Add(new SpecularMaterial(new SolidColorBrush(specularColor), 1));
+        }
+
+        var viewport = new Viewport3DVisual
+        {
+            Viewport = new(0, 0, size, size),
+            Camera = new OrthographicCamera(new(0, 0, cameraDistance), new(0, 0, -1), new(0, 1, 0), cameraWidth),
+        };
+        var light = Color.FromRgb(lightChannel, lightChannel, lightChannel);
+        viewport.Children.Add(new ModelVisual3D { Content = new DirectionalLight(light, new(0, 0, -1)) });
+        viewport.Children.Add(new ModelVisual3D { Content = new GeometryModel3D(mesh, material) });
+        var source = TestViewport.Source(viewport);
+        await using var provider = new SoftwareViewportProvider();
+        using var frame = TestViewport.Frame(provider, source);
+        var offset = ((frame.PixelHeight / centerDivisor) * frame.RowBytes) + ((frame.PixelWidth / centerDivisor) * bytesPerPixel);
+        var red = Marshal.ReadByte(frame.PixelAddress, offset + redOffset);
+        var blue = Marshal.ReadByte(frame.PixelAddress, offset);
+        frame.Dispose();
+        provider.Dispose();
+
+        await Assert.That(red).IsBetween((byte)(expectedRed - tolerance), (byte)(expectedRed + tolerance));
+        await Assert.That(blue).IsBetween((byte)(expectedBlue - tolerance), (byte)(expectedBlue + tolerance));
+    }
+
     /// <summary>Point and spot attenuation cannot amplify light, but larger denominators still dim it.</summary>
     /// <param name="kind">The light kind.</param>
     /// <returns>A task that completes when the assertions finish.</returns>

@@ -150,7 +150,7 @@ internal sealed class FrameRenderer
         var normal = _flatShaded ? faceNormal : FragmentShader.Unit(vertex.Normal);
         var front = FragmentShader.Shade(draw.Front, _viewport.Lights, _viewport.Eye, vertex.Position, normal) ?? Vector3.Zero;
         var back = FragmentShader.Shade(draw.Back, _viewport.Lights, _viewport.Eye, vertex.Position, -normal) ?? Vector3.Zero;
-        return vertex with { FrontColor = Vector3.Clamp(front, Vector3.Zero, Vector3.One), BackColor = Vector3.Clamp(back, Vector3.Zero, Vector3.One) };
+        return vertex with { FrontColor = front, BackColor = back };
     }
 
     /// <summary>Rasterizes one clipped triangle.</summary>

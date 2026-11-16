@@ -51,6 +51,9 @@ internal static class NativeAbi
     /// <summary>Defines one material layer size.</summary>
     internal const uint LayerBytes = 64;
 
+    /// <summary>Defines the additive material layer record with a brush color.</summary>
+    internal const uint ExtendedLayerBytes = 80;
+
     /// <summary>Defines one instance size.</summary>
     internal const uint InstanceBytes = 176;
 
@@ -124,6 +127,7 @@ internal static class NativeAbi
         RequireSize<ViewportVertex>(checked((int)VertexBytes));
         RequireSize<NativeMaterial>(MaterialBytes);
         RequireSize<NativeMaterialLayer>(checked((int)LayerBytes));
+        RequireSize<NativeMaterialLayerExtended>(checked((int)ExtendedLayerBytes));
         RequireSize<NativeViewport>(ViewportBytes);
         RequireSize<NativeCamera>(CameraBytes);
         RequireSize<NativeInstance>(checked((int)InstanceBytes));

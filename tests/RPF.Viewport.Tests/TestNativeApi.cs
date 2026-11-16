@@ -4,7 +4,7 @@
 namespace RPF.Viewport.Tests;
 
 /// <summary>Records real adapter call ordering/threading and leases without claiming GPU pixels.</summary>
-internal sealed partial class TestNativeApi : INativeViewportApi, IDisposable
+internal sealed partial class TestNativeApi : INativeViewportApi, IExtendedMaterialViewportApi, IDisposable
 {
     /// <summary>Defines full capabilities for the retained viewport.</summary>
     private const uint FullCapabilities = 511;

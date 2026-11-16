@@ -63,6 +63,7 @@ internal static class ViewportSnapshotValidation
 
             ValidateColor(layer.Color);
             ValidateColor(layer.Ambient);
+            ValidateBrush(layer.Brush);
             if (!float.IsFinite(layer.SpecularPower) || layer.SpecularPower < 0 || layer.SpecularPower > MaximumSpecularPower)
             {
                 throw new NotSupportedException("The native specular exponent is outside the supported range.");
@@ -70,6 +71,18 @@ internal static class ViewportSnapshotValidation
 
             previous = layer.Kind;
         }
+    }
+
+    /// <summary>Validates an optional independent brush color.</summary>
+    /// <param name="brush">The optional brush.</param>
+    private static void ValidateBrush(ViewportColor? brush)
+    {
+        if (brush is not { } color)
+        {
+            return;
+        }
+
+        ValidateColor(color);
     }
 
     /// <summary>Requires opaque bounded finite linear material colors.</summary>

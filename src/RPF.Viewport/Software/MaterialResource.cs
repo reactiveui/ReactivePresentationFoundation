@@ -8,10 +8,13 @@ namespace RPF.Viewport.Software;
 internal sealed class MaterialResource : IDisposable
 {
     /// <summary>The fixed bytes charged per material.</summary>
-    private const ulong BaseBytes = 80;
+    private const ulong BaseBytes = 104;
 
     /// <summary>The bytes charged per layer.</summary>
     private const ulong LayerBytes = 64;
+
+    /// <summary>The maximum number of layers kept on the stack.</summary>
+    private const int MaximumStackLayers = 3;
 
     /// <summary>The budget charge for the material.</summary>
     private readonly BudgetCharge _charge;
@@ -44,10 +47,26 @@ internal sealed class MaterialResource : IDisposable
     /// <exception cref="ViewportStatusException">The layers are invalid, unsupported or name a texture that does not exist.</exception>
     internal static MaterialResource Create(ulong revision, ReadOnlySpan<NativeMaterialLayer> layers, ViewportBudget budget)
     {
-        var values = MaterialValues.From(layers);
+        Span<NativeMaterialLayerExtended> extended = layers.Length <= MaximumStackLayers
+            ? stackalloc NativeMaterialLayerExtended[layers.Length]
+            : new NativeMaterialLayerExtended[layers.Length];
+        for (var index = 0; index < layers.Length; index++)
+        {
+            extended[index] = new() { Layer = layers[index], Brush = new() { Red = 1, Green = 1, Blue = 1, Alpha = 1 } };
+        }
 
-        // Textures cannot be uploaded through this contract, so any texture reference is a missing resource.
-        ViewportStatusException.Require(layers[0].TextureHandle == 0, ViewportStatus.MissingResource);
+        return Create(revision, extended, budget);
+    }
+
+    /// <summary>Validates layers with independent brush colors and creates the material.</summary>
+    /// <param name="revision">The revision of the upload.</param>
+    /// <param name="layers">The extended layers.</param>
+    /// <param name="budget">The budget to charge.</param>
+    /// <returns>The material.</returns>
+    internal static MaterialResource Create(ulong revision, ReadOnlySpan<NativeMaterialLayerExtended> layers, ViewportBudget budget)
+    {
+        var values = MaterialValues.From(layers);
+        ViewportStatusException.Require(layers[0].Layer.TextureHandle == 0, ViewportStatus.MissingResource);
         return new(revision, values, budget.Reserve(BaseBytes + ((ulong)layers.Length * LayerBytes)));
     }
 }

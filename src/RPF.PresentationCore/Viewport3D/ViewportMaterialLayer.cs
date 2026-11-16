@@ -9,4 +9,9 @@ namespace RPF.Presentation;
 /// <param name="Color">The linear-light response color.</param>
 /// <param name="Ambient">The linear-light ambient response.</param>
 /// <param name="SpecularPower">The specular exponent.</param>
-public readonly record struct ViewportMaterialLayer(uint Kind, ulong TextureId, ViewportColor Color, ViewportColor Ambient, float SpecularPower);
+public readonly record struct ViewportMaterialLayer(uint Kind, ulong TextureId, ViewportColor Color, ViewportColor Ambient, float SpecularPower)
+{
+    /// <summary>Gets or initializes the optional linear-light brush color used after lighting saturation.</summary>
+    /// <remarks>When present, <see cref="Color"/> and <see cref="Ambient"/> contain brush-modulated response colors. When absent, the response colors use an opaque white brush.</remarks>
+    public ViewportColor? Brush { get; init; }
+}
