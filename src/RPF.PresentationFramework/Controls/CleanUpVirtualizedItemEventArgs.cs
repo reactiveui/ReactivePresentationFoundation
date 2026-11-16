@@ -10,6 +10,7 @@ public class CleanUpVirtualizedItemEventArgs : RoutedEventArgs
     /// <param name="value">The data item whose container is being cleaned up.</param>
     /// <param name="element">The container being cleaned up.</param>
     public CleanUpVirtualizedItemEventArgs(object value, UIElement element)
+        : base(VirtualizingStackPanel.CleanUpVirtualizedItemEvent)
     {
         Value = value;
         UIElement = element;

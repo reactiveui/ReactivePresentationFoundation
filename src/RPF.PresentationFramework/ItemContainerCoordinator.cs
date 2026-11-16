@@ -7,7 +7,7 @@ using System.Runtime.ExceptionServices;
 namespace System.Windows.Controls;
 
 /// <summary>Coordinates retained item containers independently of control inheritance.</summary>
-internal sealed class ItemContainerCoordinator
+internal sealed partial class ItemContainerCoordinator
 {
     /// <summary>Provides a dictionary key for null item occurrences.</summary>
     private static readonly object NullItem = new();
@@ -66,6 +66,12 @@ internal sealed class ItemContainerCoordinator
     {
         if (!_host.IsItemsHost)
         {
+            return;
+        }
+
+        if (GeneratesOnDemand)
+        {
+            UpdateOnDemand(items, refresh);
             return;
         }
 

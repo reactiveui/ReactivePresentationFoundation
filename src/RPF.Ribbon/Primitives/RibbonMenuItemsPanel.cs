@@ -27,6 +27,9 @@ public class RibbonMenuItemsPanel : VirtualizingStackPanel, ISupportStarLayout
     /// <summary>Gets the size the items need when the width is not limited, below which the menu cannot be resized.</summary>
     internal Size CachedAutoSize { get; private set; }
 
+    /// <summary>Gets a value indicating that the ribbon menu keeps a container for every item: its star layout measures them all.</summary>
+    internal override bool GeneratesContainersOnDemand => false;
+
     /// <summary>Registers a provider that takes a share of the space the other items leave.</summary>
     /// <param name="starLayoutInfoProvider">The provider.</param>
     public void RegisterStarLayoutProvider(IProvideStarLayoutInfoBase starLayoutInfoProvider)

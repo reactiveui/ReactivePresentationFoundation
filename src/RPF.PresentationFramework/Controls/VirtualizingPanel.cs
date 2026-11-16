@@ -8,7 +8,10 @@ using System.Windows.Controls.Primitives;
 namespace System.Windows.Controls;
 
 /// <summary>Provides a framework for panels that virtualize their child data collection.</summary>
-/// <remarks>RPF item controls retain their generated containers, so the virtualization hooks are available to derived panels but are not raised by the built-in item presentation.</remarks>
+/// <remarks>
+/// A <see cref="VirtualizingStackPanel"/> that hosts the items of an items control realizes their containers itself through
+/// <see cref="ItemContainerGenerator"/>; other derived panels get every container from the items control, as non-virtualizing panels do.
+/// </remarks>
 [SuppressMessage("Design", "SST1496", Justification = "WPF declares VirtualizingPanel abstract without abstract members; derived panels supply the layout.")]
 public abstract class VirtualizingPanel : Panel
 {
@@ -45,7 +48,7 @@ public abstract class VirtualizingPanel : Panel
         "CacheLength",
         typeof(VirtualizationCacheLength),
         typeof(VirtualizingPanel),
-        new FrameworkPropertyMetadata(new VirtualizationCacheLength(0), FrameworkPropertyMetadataOptions.AffectsMeasure, OnVirtualizationPropertyChanged),
+        new FrameworkPropertyMetadata(new VirtualizationCacheLength(1), FrameworkPropertyMetadataOptions.AffectsMeasure, OnVirtualizationPropertyChanged),
         static value => IsValidCacheLength((VirtualizationCacheLength)value));
 
     /// <summary>Identifies the CacheLengthUnit attached property.</summary>
@@ -87,6 +90,9 @@ public abstract class VirtualizingPanel : Panel
             return generator!;
         }
     }
+
+    /// <summary>Gets a value indicating whether the panel realizes the containers of the items it hosts itself, through the generator.</summary>
+    internal virtual bool GeneratesContainersOnDemand => false;
 
     /// <summary>Gets whether the panel can virtualize and scroll hierarchical content.</summary>
     protected virtual bool CanHierarchicallyScrollAndVirtualizeCore => false;

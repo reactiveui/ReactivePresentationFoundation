@@ -548,15 +548,37 @@ public partial class ListBox : Primitives.Selector
         Input.Key.End => _states.Count - 1,
         Input.Key.Down => index + 1,
         Input.Key.Up => index < 0 ? _states.Count - 1 : index - 1,
+        Input.Key.PageDown => GetPageTarget(index, true),
+        Input.Key.PageUp => GetPageTarget(index, false),
         _ => int.MinValue,
     };
+
+    /// <summary>Computes the target of a page step as WPF does: the last or first item in view, or a page further when the current item is already there.</summary>
+    /// <param name="index">The current occurrence index.</param>
+    /// <param name="down">Whether the step goes toward the end.</param>
+    /// <returns>The candidate, or a sentinel when the items host does not page.</returns>
+    private int GetPageTarget(int index, bool down)
+    {
+        if (ItemsHostPanel is not VirtualizingStackPanel panel || panel.VisibleItemRange() is not { } range)
+        {
+            return int.MinValue;
+        }
+
+        var page = Math.Max(1, range.Last - range.First);
+        if (down)
+        {
+            return index < range.Last ? range.Last : Math.Min(_states.Count - 1, index + page);
+        }
+
+        return index > range.First ? range.First : Math.Max(0, index - page);
+    }
 
     /// <summary>Moves focus past disabled occurrences and optionally selects the target.</summary>
     /// <param name="target">The first candidate index.</param>
     /// <param name="e">The navigation gesture.</param>
     private void NavigateToItem(int target, KeyEventArgs e)
     {
-        var step = e.Key is Input.Key.Up or Input.Key.End ? -1 : 1;
+        var step = e.Key is Input.Key.Up or Input.Key.End or Input.Key.PageUp ? -1 : 1;
         for (; target >= 0 && target < _states.Count; target += step)
         {
             if (!CanActivate(_states[target]))
@@ -565,7 +587,9 @@ public partial class ListBox : Primitives.Selector
             }
 
             _current = _states[target];
-            _ = _current.Container?.Focus();
+
+            // A virtualizing host realizes the target first, so that it can take the focus.
+            _ = (BringItemIndexIntoView(target) as UIElement ?? _current.Container)?.Focus();
             if (ShouldSelectNavigation(e.Modifiers))
             {
                 ApplyGesture(_current, e.Modifiers);

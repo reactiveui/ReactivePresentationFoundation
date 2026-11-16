@@ -6,7 +6,7 @@ namespace RPF.Presentation.Tests;
 /// <summary>Verifies virtualized item cleanup data, including the cancel flag.</summary>
 public sealed class CleanUpVirtualizedItemEventArgsTests
 {
-    /// <summary>The constructor stores the item and its container and leaves cleanup enabled.</summary>
+    /// <summary>The constructor stores the item and its container, names the clean-up event and leaves cleanup enabled.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ConstructorStoresItemAndContainer()
@@ -17,6 +17,7 @@ public sealed class CleanUpVirtualizedItemEventArgsTests
         await Assert.That(args.Value).IsSameReferenceAs(item);
         await Assert.That(args.UIElement).IsSameReferenceAs(container);
         await Assert.That(args.Cancel).IsFalse();
+        await Assert.That(args.RoutedEvent).IsSameReferenceAs(VirtualizingStackPanel.CleanUpVirtualizedItemEvent);
     }
 
     /// <summary>The cancel flag can be set and read back.</summary>

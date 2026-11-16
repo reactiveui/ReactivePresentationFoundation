@@ -24,11 +24,6 @@ public partial class ListBox
     public void ScrollIntoView(object item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        if (ItemContainerGenerator.ContainerFromItem(item) is not FrameworkElement container)
-        {
-            return;
-        }
-
-        container.BringIntoView();
+        BringItemIntoView(item);
     }
 }

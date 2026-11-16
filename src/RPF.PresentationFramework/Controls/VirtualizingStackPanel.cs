@@ -9,12 +9,12 @@ namespace System.Windows.Controls;
 
 /// <summary>Arranges and scrolls child elements in a single line that is oriented horizontally or vertically.</summary>
 /// <remarks>
-/// RPF item controls retain their generated containers, so this panel lays out and scrolls every child it holds rather than
-/// generating and recycling containers on demand. <see cref="VirtualizingPanel.ScrollUnitProperty"/> selects item or pixel offsets,
-/// and the virtualization hooks are available to derived panels. <see cref="ScrollViewer"/> does not yet read scroll
-/// information from its content, so offsets are driven through the <see cref="IScrollInfo"/> members.
+/// When the panel hosts the items of an items control it realizes the containers of the items in the viewport and its cache through
+/// the item container generator, and removes or recycles the others as it scrolls; without a scroll owner, or with
+/// <see cref="VirtualizingPanel.IsVirtualizingProperty"/> false, it realizes every item. A panel used directly lays out and scrolls
+/// the children it holds. <see cref="VirtualizingPanel.ScrollUnitProperty"/> selects item or pixel offsets.
 /// </remarks>
-public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
+public partial class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
 {
     /// <summary>Identifies the IsVirtualizing attached property.</summary>
     public static new readonly DependencyProperty IsVirtualizingProperty = VirtualizingPanel.IsVirtualizingProperty.AddOwner(typeof(VirtualizingStackPanel));
@@ -171,10 +171,10 @@ public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     public virtual void MouseWheelRight() => Scroll(false, 1, ScrollStep.Wheel);
 
     /// <inheritdoc/>
-    public void SetHorizontalOffset(double offset) => InvalidateIf(_metrics.SetHorizontal(NormalizeOffset(ScrollMetrics.ValidateInputOffset(offset, nameof(offset)), !IsVertical)));
+    public void SetHorizontalOffset(double offset) => OnOffsetChanged(_metrics.SetHorizontal(NormalizeOffset(ScrollMetrics.ValidateInputOffset(offset, nameof(offset)), !IsVertical)));
 
     /// <inheritdoc/>
-    public void SetVerticalOffset(double offset) => InvalidateIf(_metrics.SetVertical(NormalizeOffset(ScrollMetrics.ValidateInputOffset(offset, nameof(offset)), IsVertical)));
+    public void SetVerticalOffset(double offset) => OnOffsetChanged(_metrics.SetVertical(NormalizeOffset(ScrollMetrics.ValidateInputOffset(offset, nameof(offset)), IsVertical)));
 
     /// <inheritdoc/>
     public Rect MakeVisible(Visual visual, Rect rectangle)
@@ -188,7 +188,13 @@ public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
         var vertical = IsVertical;
         var origin = ScrollMetrics.OffsetWithin(child, visual!);
         var target = new Rect(rectangle.X + origin.X, rectangle.Y + origin.Y, rectangle.Width, rectangle.Height);
-        var along = RevealAlong(InternalChildren.IndexOf(child), vertical ? target.Top : target.Left, vertical ? target.Bottom : target.Right);
+        var (index, start) = LocateChild(child, vertical);
+        if (index < 0)
+        {
+            return Rect.Empty;
+        }
+
+        var along = RevealAlong(index, start + (vertical ? target.Top : target.Left), start + (vertical ? target.Bottom : target.Right));
         SetOffsets(vertical, along, RevealAcross(target, vertical));
 
         return Rect.Intersect(rectangle, new(0, 0, visual!.Bounds.Width, visual.Bounds.Height));
@@ -198,6 +204,12 @@ public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     /// <param name="index">The index of the item to reveal.</param>
     protected internal override void BringIndexIntoView(int index)
     {
+        if (ItemContainerCoordinator.OnDemandFor(this) is { } containers)
+        {
+            BringIndexIntoViewOnDemand(containers, index);
+            return;
+        }
+
         var children = InternalChildren;
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Math.Max(children.Count, ItemsControl.GetItemsOwner(this)?.Items.Count ?? 0));
@@ -218,6 +230,13 @@ public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     protected override double GetItemOffsetCore(UIElement child)
     {
         ArgumentNullException.ThrowIfNull(child);
+        if (ItemContainerCoordinator.OnDemandFor(this) is { } containers)
+        {
+            var itemIndex = containers.IndexFromContainer(child);
+            ArgumentOutOfRangeException.ThrowIfNegative(itemIndex, nameof(child));
+            return IsPixelBased ? _lengths.Distance(containers, 0, itemIndex) : itemIndex;
+        }
+
         var children = InternalChildren;
         var index = children.IndexOf(child);
         ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(child));
@@ -247,6 +266,11 @@ public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     /// <returns>The size required by the children, bounded by the availableSize when the panel scrolls.</returns>
     protected override Size MeasureOverride(Size availableSize)
     {
+        if (ItemContainerCoordinator.OnDemandFor(this) is { } containers)
+        {
+            return MeasureOnDemand(containers, availableSize);
+        }
+
         var vertical = IsVertical;
         var children = InternalChildren;
         var childConstraint = Compose(
@@ -268,6 +292,12 @@ public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     /// <returns>The size used by the panel.</returns>
     protected override Size ArrangeOverride(Size finalSize)
     {
+        if (ItemContainerCoordinator.OnDemandFor(this) is { } containers)
+        {
+            ArrangeOnDemand(containers, finalSize);
+            return finalSize;
+        }
+
         var vertical = IsVertical;
         var children = InternalChildren;
         Refresh(finalSize, vertical);
@@ -292,6 +322,11 @@ public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     protected override void OnItemsChanged(object sender, ItemsChangedEventArgs args)
     {
         base.OnItemsChanged(sender, args);
+        if (args.Action == NotifyCollectionChangedAction.Reset)
+        {
+            _lengths.Clear();
+        }
+
         InvalidateMeasure();
     }
 
@@ -472,6 +507,19 @@ public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
         InvalidateMeasure();
     }
 
+    /// <summary>Measures again and tells the scroll owner after an offset changed, as WPF does.</summary>
+    /// <param name="changed">Whether the offset changed.</param>
+    private void OnOffsetChanged(bool changed)
+    {
+        InvalidateIf(changed);
+        if (!changed)
+        {
+            return;
+        }
+
+        _metrics.ScrollOwner?.InvalidateScrollInfo();
+    }
+
     /// <summary>Gets the size of one scroll step.</summary>
     /// <param name="verticalAxis">Whether the step scrolls the vertical axis.</param>
     /// <param name="kind">The kind of step.</param>
@@ -527,9 +575,7 @@ public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
         var viewportAlong = ViewportAlong(children, extentAlong, availableAlong, vertical);
         var availableAcross = AcrossLength(available, vertical);
         var viewportAcross = ScrollsAcross(vertical) && !double.IsInfinity(availableAcross) ? availableAcross : _acrossTotal;
-        var oldViewport = _metrics.Viewport;
-        var oldOffset = _metrics.Offset;
-        NotifyChanges(_metrics.Update(Compose(extentAlong, _acrossTotal, vertical), Compose(viewportAlong, viewportAcross, vertical)), oldViewport, oldOffset);
+        PublishMetrics(Compose(extentAlong, _acrossTotal, vertical), Compose(viewportAlong, viewportAcross, vertical));
     }
 
     /// <summary>Computes the offset across the stacking axis that reveals a rectangle.</summary>
@@ -569,6 +615,18 @@ public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
         return Math.Max(ItemsInViewport(children, first, availableAlong, vertical), ItemsInViewport(children, tailFirst, availableAlong, vertical));
     }
 
+    /// <summary>Publishes new extent and viewport sizes, keeping the offsets in range, and reports the changes.</summary>
+    /// <param name="extent">The extent.</param>
+    /// <param name="viewport">The viewport.</param>
+    /// <param name="previousOffset">The offset before the layout pass that moved it, or null to compare with the current offset.</param>
+    private void PublishMetrics(Size extent, Size viewport, Vector? previousOffset = null)
+    {
+        var oldViewport = _metrics.Viewport;
+        var oldOffset = previousOffset ?? _metrics.Offset;
+        var changed = _metrics.Update(extent, viewport);
+        NotifyChanges(changed || oldOffset != _metrics.Offset, oldViewport, oldOffset);
+    }
+
     /// <summary>Raises the viewport change notifications.</summary>
     /// <param name="changed">Whether the metrics changed.</param>
     /// <param name="oldViewport">The previous viewport.</param>
@@ -582,5 +640,6 @@ public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
 
         OnViewportSizeChanged(oldViewport, _metrics.Viewport);
         OnViewportOffsetChanged(oldOffset, _metrics.Offset);
+        _metrics.ScrollOwner?.InvalidateScrollInfo();
     }
 }
