@@ -26,7 +26,7 @@ public sealed class ContentControlCanonicalPresenterTests
         var template = deferred
             ? (DataTemplate)XamlReader.Parse(markup)
             : new DataTemplate { VisualTree = new(typeof(AdornedElementPlaceholder)) };
-        var owner = new ContentControl { Content = Item, ContentTemplate = template };
+        var owner = new ContentControl { OverridesDefaultStyle = true, Content = Item, ContentTemplate = template };
         owner.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
         var presenter = (ContentPresenter)VisualTreeHelper.GetChild(owner, 0);
         var placeholder = (AdornedElementPlaceholder)VisualTreeHelper.GetChild(presenter, 0);
@@ -46,6 +46,7 @@ public sealed class ContentControlCanonicalPresenterTests
     {
         var owner = new ContentControl
         {
+            OverridesDefaultStyle = true,
             Content = Item,
             ContentTemplate = new() { VisualTree = new(typeof(AdornedElementPlaceholder)) },
         };
@@ -69,6 +70,7 @@ public sealed class ContentControlCanonicalPresenterTests
     {
         var owner = new ContentControl
         {
+            OverridesDefaultStyle = true,
             Content = Item,
             ContentTemplate = new() { VisualTree = new(typeof(AdornedElementPlaceholder)) },
         };
@@ -90,7 +92,7 @@ public sealed class ContentControlCanonicalPresenterTests
     public async Task ReentrantTemplateReplacementClearsAbandonedOwnership()
     {
         var replacement = new DataTemplate { VisualTree = new(typeof(Border)) };
-        var owner = new ContentControl { Content = Item };
+        var owner = new ContentControl { OverridesDefaultStyle = true, Content = Item };
         ControlTemplateInitializationTests.InitializationElement? abandoned = null;
         var factory = new FrameworkElementFactory(typeof(ControlTemplateInitializationTests.InitializationElement));
         factory.SetValue(

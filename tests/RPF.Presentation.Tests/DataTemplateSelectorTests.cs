@@ -70,8 +70,10 @@ public sealed class DataTemplateSelectorTests
         await Assert.That(callsWithExplicitTemplate).IsEqualTo(0);
         await Assert.That(implicitText).IsEqualTo("implicit");
         await Assert.That(selector.Calls.Count).IsEqualTo(PairCount);
-        await Assert.That(selector.Calls[0].Container).IsSameReferenceAs(control);
-        await Assert.That(VisualTreeHelper.GetChild(control, 0)).IsSameReferenceAs(visual);
+
+        // As in WPF, the content presenter of the theme template selects the template and presents the content.
+        await Assert.That(((FrameworkElement)selector.Calls[0].Container).TemplatedParent).IsSameReferenceAs(control);
+        await Assert.That(((FrameworkElement)VisualTreeHelper.GetParent(visual)!).TemplatedParent).IsSameReferenceAs(control);
     }
 
     /// <summary>Selector reentry retires the obsolete template before its factory can observe replacement content.</summary>
@@ -158,7 +160,7 @@ public sealed class DataTemplateSelectorTests
         var pathFirst = new ItemsControl { DisplayMemberPath = nameof(QueueItem.Title) };
 
         Layout(templateFirst);
-        var host = (StackPanel)VisualTreeHelper.GetChild(templateFirst, 0);
+        var host = (StackPanel)ThemeTemplateTree.ItemsHost(templateFirst);
         var container = (ContentPresenter)host.Children[0];
 
         await Assert.That(ChildText(container)).IsEqualTo("template");
@@ -257,10 +259,10 @@ public sealed class DataTemplateSelectorTests
         element.UpdateLayout();
     }
 
-    /// <summary>Reads the generated text child from a direct content adapter.</summary>
+    /// <summary>Reads the generated text of a content control, below the content presenter of its theme template.</summary>
     /// <param name="control">The content control.</param>
     /// <returns>The generated text.</returns>
-    private static string ChildText(ContentControl control) => ((TextBlock)VisualTreeHelper.GetChild(control, 0)).Text;
+    private static string ChildText(ContentControl control) => ThemeTemplateTree.FindDescendant<TextBlock>(control)!.Text;
 
     /// <summary>Searches a realized subtree for a text value.</summary>
     /// <param name="root">The subtree root.</param>

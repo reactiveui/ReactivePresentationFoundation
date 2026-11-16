@@ -8,12 +8,12 @@ namespace System.Windows.Controls;
 /// <summary>Displays descriptive content.</summary>
 public partial class Label : ContentControl
 {
-    /// <summary>Initializes the default label text brush.</summary>
+    /// <summary>Initializes the default focus behavior and the theme style key of the label.</summary>
     static Label()
     {
         FocusableProperty.OverrideMetadata(typeof(Label), new FrameworkPropertyMetadata(false));
         EventManager.RegisterClassHandler(typeof(Label), AccessKeyManager.AccessKeyPressedEvent, new AccessKeyPressedEventHandler(OnAccessKeyPressed));
-        DefaultControlStyle.Register(typeof(Label), Brushes.Black);
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(Label), new FrameworkPropertyMetadata(typeof(Label)));
     }
 
     /// <summary>Creates the automation peer for this label.</summary>

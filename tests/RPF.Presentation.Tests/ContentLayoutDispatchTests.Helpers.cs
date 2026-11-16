@@ -256,6 +256,9 @@ public sealed partial class ContentLayoutDispatchTests
     /// <summary>Records the inherited canonical Control slots without declaring product-owned ContentControl slots.</summary>
     private class ContentProbe : ContentControl
     {
+        /// <summary>Initializes a new instance of the <see cref="ContentProbe"/> class without a theme style, so that it keeps RPF's presentation without a template.</summary>
+        public ContentProbe() => OverridesDefaultStyle = true;
+
         /// <summary>Gets actual application callback observations.</summary>
         public HookState Hooks { get; } = new();
 

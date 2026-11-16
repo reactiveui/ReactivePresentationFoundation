@@ -11,7 +11,7 @@ public sealed partial class ContentControlLogicalOwnershipTests
     [Test]
     public async Task ForeignFrameworkElementAdoptionDoesNotThrowBeforeLayout()
     {
-        var foreignOwner = new ContentControl();
+        var foreignOwner = new ContentControl { OverridesDefaultStyle = true };
         var child = new FrameworkElement();
         foreignOwner.Content = child;
         var owner = new ObservedContent();
@@ -108,7 +108,7 @@ public sealed partial class ContentControlLogicalOwnershipTests
     [Test]
     public async Task ForeignLogicalOwnerTransfersItsChildWithoutChangingItsContent()
     {
-        var foreignOwner = new ContentControl();
+        var foreignOwner = new ContentControl { OverridesDefaultStyle = true };
         var foreign = new ContentNode();
         foreignOwner.Content = foreign;
         var owner = new ObservedContent();

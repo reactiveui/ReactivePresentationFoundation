@@ -140,6 +140,7 @@ public sealed class RibbonGalleryItemsPanelTests
         var category = RibbonGalleryScene.CategoryAt(Prepare(gallery), 0);
         RibbonGalleryScene.ItemAt(category, 1).Height = TallItemHeight;
         RibbonGalleryScene.Relayout(gallery, GalleryWidth, GalleryHeight);
+        gallery.UpdateLayout();
         var panel = RibbonGalleryScene.FindDescendant<RibbonGalleryItemsPanel>(gallery);
         var columns = (int)(RibbonGalleryScene.FindDescendant<ScrollViewer>(gallery).ViewportWidth / RibbonGalleryScene.ItemWidth);
         var rows = (ItemCount + columns - 1) / columns;
@@ -220,6 +221,9 @@ public sealed class RibbonGalleryItemsPanelTests
     private static RibbonGallery Prepare(RibbonGallery gallery)
     {
         RibbonGalleryScene.Layout(gallery, GalleryWidth, GalleryHeight);
+
+        // As in WPF, the scroll viewer takes its viewport from its scroll content presenter after the layout.
+        gallery.UpdateLayout();
         return gallery;
     }
 }

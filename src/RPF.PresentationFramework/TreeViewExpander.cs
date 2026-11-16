@@ -21,6 +21,9 @@ internal sealed class TreeViewExpander : Primitives.ButtonBase
     /// <summary>The midpoint divisor.</summary>
     private const double MidpointDivisor = 2;
 
+    /// <summary>Initializes static members of the <see cref="TreeViewExpander"/> class: the type is the default style key, as in WPF.</summary>
+    static TreeViewExpander() => DefaultStyleKeyProperty.OverrideMetadata(typeof(TreeViewExpander), new FrameworkPropertyMetadata(typeof(TreeViewExpander)));
+
     /// <summary>Initializes a new instance of the <see cref="TreeViewExpander"/> class.</summary>
     public TreeViewExpander() => Focusable = false;
 

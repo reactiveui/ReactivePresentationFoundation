@@ -34,6 +34,16 @@ internal static class Aero2NormalColorDictionary
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ShapePath));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Rectangle));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Ellipse));
+
+        // The scrolling family: scroll bars, their parts and the thumb.
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(RowDefinition));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.RepeatButton));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.Track));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.Thumb));
+
+        // The content and item families.
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(StackPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ItemsPresenter));
         SystemResources.RegisterThemeDictionary(AssemblyName, ResourceName, Create);
     }
 
@@ -46,6 +56,9 @@ internal static class Aero2NormalColorDictionary
         ButtonStyles.AddTo(dictionary);
         CheckBoxStyles.AddTo(dictionary);
         RadioButtonStyles.AddTo(dictionary);
+        ContentStyles.AddTo(dictionary);
+        ItemsStyles.AddTo(dictionary);
+        ScrollBarStyles.AddTo(dictionary);
         return dictionary;
     }
 }

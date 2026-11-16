@@ -18,19 +18,19 @@ public sealed class ScrollViewerTests
     /// <summary>The initial viewer height.</summary>
     private const int AllocationHeight = 80;
 
-    /// <summary>The viewport width with visible scrollbars.</summary>
-    private const int GutterViewportWidth = 88;
+    /// <summary>The viewport width beside the 17 pixel vertical scroll bar of the theme.</summary>
+    private const int GutterViewportWidth = 83;
 
-    /// <summary>The viewport height with visible scrollbars.</summary>
-    private const int GutterViewportHeight = 68;
+    /// <summary>The viewport height above the 17 pixel horizontal scroll bar of the theme.</summary>
+    private const int GutterViewportHeight = 63;
 
     /// <summary>The horizontal range with visible scrollbars.</summary>
-    private const int GutterScrollableWidth = 212;
+    private const int GutterScrollableWidth = 217;
 
     /// <summary>The vertical range with visible scrollbars.</summary>
-    private const int GutterScrollableHeight = 132;
+    private const int GutterScrollableHeight = 137;
 
-    /// <summary>The width that overflows after the vertical gutter appears.</summary>
+    /// <summary>The width that overflows once the vertical scroll bar appears.</summary>
     private const int CrossAxisContentWidth = 95;
 
     /// <summary>The delta of one wheel packet.</summary>
@@ -100,7 +100,10 @@ public sealed class ScrollViewerTests
         await Assert.That(viewer.IsMeasureValid).IsTrue();
     }
 
-    /// <summary>Verifies disabled axes constrain measurement and reject offsets.</summary>
+    /// <summary>
+    /// Verifies disabled axes measure the content within the viewport and show no scroll bar. As in WPF, content that is larger than the
+    /// viewport anyway can still be scrolled to an offset.
+    /// </summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task DisabledAxesConstrainContentAndStayAtZero()
@@ -109,9 +112,10 @@ public sealed class ScrollViewerTests
         var viewer = Create(child, ScrollBarVisibility.Disabled, ScrollBarVisibility.Disabled);
         viewer.ScrollToHorizontalOffset(AllocationWidth);
         viewer.ScrollToVerticalOffset(AllocationWidth);
+        viewer.UpdateLayout();
         await Assert.That(child.Constraint).IsEqualTo(new(AllocationWidth, AllocationHeight));
-        await Assert.That(viewer.HorizontalOffset).IsEqualTo(0);
-        await Assert.That(viewer.VerticalOffset).IsEqualTo(0);
+        await Assert.That(viewer.HorizontalOffset).IsEqualTo(AllocationWidth);
+        await Assert.That(viewer.VerticalOffset).IsEqualTo(AllocationWidth);
         await Assert.That(viewer.ComputedHorizontalScrollBarVisibility).IsEqualTo(Visibility.Collapsed);
     }
 
@@ -135,6 +139,7 @@ public sealed class ScrollViewerTests
         var viewer = Create(new SizedChild(new(ContentWidth, ContentHeight)), ScrollBarVisibility.Hidden, ScrollBarVisibility.Hidden);
         viewer.ScrollToHorizontalOffset(double.PositiveInfinity);
         viewer.ScrollToVerticalOffset(double.PositiveInfinity);
+        viewer.UpdateLayout();
         await Assert.That(viewer.HorizontalOffset).IsEqualTo(ScrollableWidth);
         await Assert.That(viewer.VerticalOffset).IsEqualTo(ScrollableHeight);
         Layout(viewer, new(ResizedWidth, ResizedHeight));
@@ -154,14 +159,17 @@ public sealed class ScrollViewerTests
         var viewer = Create(new SizedChild(new(ContentWidth, ContentHeight)), ScrollBarVisibility.Hidden, ScrollBarVisibility.Hidden);
         viewer.PageRight();
         viewer.PageDown();
+        viewer.UpdateLayout();
         await Assert.That(viewer.HorizontalOffset).IsEqualTo(AllocationWidth);
         await Assert.That(viewer.VerticalOffset).IsEqualTo(AllocationHeight);
         viewer.ScrollToRightEnd();
         viewer.ScrollToBottom();
+        viewer.UpdateLayout();
         await Assert.That(viewer.HorizontalOffset).IsEqualTo(ScrollableWidth);
         await Assert.That(viewer.VerticalOffset).IsEqualTo(ScrollableHeight);
         viewer.ScrollToLeftEnd();
         viewer.ScrollToTop();
+        viewer.UpdateLayout();
         await Assert.That(viewer.HorizontalOffset).IsEqualTo(0);
         await Assert.That(viewer.VerticalOffset).IsEqualTo(0);
     }
@@ -175,6 +183,7 @@ public sealed class ScrollViewerTests
         var values = new List<object?>();
         using var observation = viewer.ObserveValue(ScrollViewer.VerticalOffsetProperty).Subscribe(new Observer<object?>(values.Add));
         viewer.ScrollToVerticalOffset(SmallContentSize);
+        viewer.UpdateLayout();
         await Assert.That(values).IsEquivalentTo(ExpectedObservedOffsets);
         await Assert.That(() => viewer.SetValue(ScrollViewer.VerticalOffsetProperty, RejectedOffset)).Throws<InvalidOperationException>();
         await Assert.That(() => viewer.ClearValue(ScrollViewer.ExtentHeightProperty)).Throws<InvalidOperationException>();
@@ -182,21 +191,25 @@ public sealed class ScrollViewerTests
         await Assert.That(viewer.IsMeasureValid).IsTrue();
     }
 
-    /// <summary>Verifies wheel input bubbles from a viewer when its offset cannot change.</summary>
+    /// <summary>Verifies the viewer handles wheel input, as WPF does, also at the end of the content where it cannot scroll further.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task WheelAtBoundaryBubblesToParent()
+    public async Task WheelIsHandledAlsoAtTheBoundary()
     {
         var viewer = Create(new SizedChild(new(ContentWidth, ContentHeight)), ScrollBarVisibility.Hidden, ScrollBarVisibility.Hidden);
         var parent = new ContentControl { Content = viewer };
         var bubbled = 0;
         parent.MouseWheel += (_, _) => bubbled++;
         viewer.DispatchMouseWheel(new(PointerPosition, PointerPosition), -WheelDelta);
+        viewer.UpdateLayout();
         await Assert.That(viewer.VerticalOffset).IsGreaterThan(0);
         await Assert.That(bubbled).IsEqualTo(0);
         viewer.ScrollToBottom();
+        viewer.UpdateLayout();
         viewer.DispatchMouseWheel(new(PointerPosition, PointerPosition), -WheelDelta);
-        await Assert.That(bubbled).IsEqualTo(1);
+        viewer.UpdateLayout();
+        await Assert.That(bubbled).IsEqualTo(0);
+        await Assert.That(viewer.VerticalOffset).IsEqualTo(ScrollableHeight);
     }
 
     /// <summary>Verifies preview cancellation and horizontal wheel packet direction.</summary>
@@ -206,9 +219,11 @@ public sealed class ScrollViewerTests
     {
         var viewer = Create(new SizedChild(new(ContentWidth, ContentHeight)), ScrollBarVisibility.Hidden, ScrollBarVisibility.Hidden);
         viewer.DispatchMouseWheel(new(PointerPosition, PointerPosition), WheelDelta, true);
+        viewer.UpdateLayout();
         await Assert.That(viewer.HorizontalOffset).IsGreaterThan(0);
         viewer.PreviewMouseWheel += static (_, args) => args.Handled = true;
         viewer.DispatchMouseWheel(new(PointerPosition, PointerPosition), -WheelDelta);
+        viewer.UpdateLayout();
         await Assert.That(viewer.VerticalOffset).IsEqualTo(0);
     }
 
@@ -231,6 +246,7 @@ public sealed class ScrollViewerTests
     {
         viewer.Measure(size);
         viewer.Arrange(new(0, 0, size.Width, size.Height));
+        viewer.UpdateLayout();
     }
 
     /// <summary>Provides deterministic physical dimensions.</summary>

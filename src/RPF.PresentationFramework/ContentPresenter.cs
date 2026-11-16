@@ -24,6 +24,8 @@ public partial class ContentPresenter : ContentControl
     /// <summary>Initializes the nonfocusable content presentation default.</summary>
     static ContentPresenter()
     {
+        // A content presenter is not a control in WPF and has no theme style; RPF's presenter derives from ContentControl, so it clears the key.
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata((object?)null));
         FocusableProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata(false));
         HorizontalContentAlignmentProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata(HorizontalAlignment.Stretch, FrameworkPropertyMetadataOptions.None));
         VerticalContentAlignmentProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata(VerticalAlignment.Stretch, FrameworkPropertyMetadataOptions.None));
@@ -52,19 +54,19 @@ public partial class ContentPresenter : ContentControl
             _ownerInitialized = true;
         }
 
-        if (!ApplyOwnerAppearance(owner, version) || !_usesOwnerContent || owner is not ContentControl content)
+        if (!ApplyOwnerAppearance(owner, version) || !_usesOwnerContent || ReadOwnerContent(owner, ContentSource) is not { } ownerContent)
         {
             return;
         }
 
-        ApplyOwnerContent(content, owner, version);
+        ApplyOwnerContent(ownerContent, owner, version);
     }
 
     /// <summary>Copies the content contract while the owner request remains current.</summary>
-    /// <param name="content">The content owner.</param>
+    /// <param name="content">The content the owner supplies for the content source of this presenter.</param>
     /// <param name="owner">The template owner.</param>
     /// <param name="version">The captured owner revision.</param>
-    private void ApplyOwnerContent(ContentControl content, Control owner, ulong version)
+    private void ApplyOwnerContent(OwnerContent content, Control owner, ulong version)
     {
         SetTemplateValue(ContentProperty, content.Content);
         if (!IsCurrentOwner(owner, version))
@@ -72,19 +74,19 @@ public partial class ContentPresenter : ContentControl
             return;
         }
 
-        SetTemplateValue(ContentTemplateProperty, content.ContentTemplate);
+        SetTemplateValue(ContentTemplateProperty, content.Template);
         if (!IsCurrentOwner(owner, version))
         {
             return;
         }
 
-        SetTemplateValue(ContentTemplateSelectorProperty, content.ContentTemplateSelector);
+        SetTemplateValue(ContentTemplateSelectorProperty, content.TemplateSelector);
         if (!IsCurrentOwner(owner, version))
         {
             return;
         }
 
-        SetTemplateValue(ContentStringFormatProperty, content.ContentStringFormat);
+        SetTemplateValue(ContentStringFormatProperty, content.StringFormat);
     }
 
     /// <summary>Refreshes appearance delegated by the template to its owner.</summary>

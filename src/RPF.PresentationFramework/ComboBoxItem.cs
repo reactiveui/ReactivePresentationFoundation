@@ -17,7 +17,11 @@ public class ComboBoxItem : ListBoxItem
         new(false));
 
     /// <summary>Initializes the highlighted dependency property.</summary>
-    static ComboBoxItem() => IsHighlightedProperty = IsHighlightedPropertyKey.DependencyProperty;
+    static ComboBoxItem()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(ComboBoxItem), new FrameworkPropertyMetadata(typeof(ComboBoxItem)));
+        IsHighlightedProperty = IsHighlightedPropertyKey.DependencyProperty;
+    }
 
     /// <summary>Gets or sets whether this item is highlighted in the dropdown.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(

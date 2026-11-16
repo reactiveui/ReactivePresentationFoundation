@@ -113,11 +113,14 @@ public sealed class HeaderedControlsTests
         var control = new HeaderedContentControl { Header = "value", HeaderStringFormat = "Header: {0}", Content = new Border { Height = ContentHeight } };
         control.Measure(new(Extent, Extent));
         control.Arrange(new(0, 0, Extent, Extent));
-        var first = (TextBlock)control.VisualChildren[0].VisualChildren[0];
-        var contentY = control.VisualChildren[1].Bounds.Y;
+
+        // As in WPF, the theme template stacks a presenter of the header above a presenter of the content.
+        var panel = control.VisualChildren[0];
+        var first = ThemeTemplateTree.FindDescendant<TextBlock>(panel.VisualChildren[0])!;
+        var contentY = panel.VisualChildren[1].Bounds.Y;
         control.HeaderStringFormat = "Updated: {0}";
-        control.Measure(new(Extent, Extent));
-        var second = (TextBlock)control.VisualChildren[0].VisualChildren[0];
+        control.UpdateLayout();
+        var second = ThemeTemplateTree.FindDescendant<TextBlock>(panel.VisualChildren[0])!;
         control.Template = new ControlTemplate { Factory = static _ => new Border() };
         control.Measure(new(Extent, Extent));
         control.Arrange(new(0, 0, Extent, Extent));

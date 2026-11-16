@@ -27,7 +27,7 @@ public partial class FrameworkElementFactory
             throw new InvalidOperationException("Must have non-null type.");
         }
 
-        if (_firstChild is not null && !typeof(IAddChild).IsAssignableFrom(_type))
+        if (_firstChild is not null && !CanHaveChildren(_type))
         {
             throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, ContentMessage, _type.Name));
         }
@@ -49,6 +49,11 @@ public partial class FrameworkElementFactory
             child.Seal();
         }
     }
+
+    /// <summary>Tells whether a factory of a type can have children: one that adds children, or a track, whose children are its parts.</summary>
+    /// <param name="type">The type of the factory.</param>
+    /// <returns>Whether the type can have children.</returns>
+    private static bool CanHaveChildren(Type type) => typeof(IAddChild).IsAssignableFrom(type) || typeof(Controls.Primitives.Track).IsAssignableFrom(type);
 
     /// <summary>Seals each live property occurrence and writes it back in canonical order.</summary>
     private void SealValues()

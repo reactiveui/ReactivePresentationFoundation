@@ -171,9 +171,12 @@ public partial class UIElement
     {
         VerifyAccess();
         IInputElement? first = null;
+
+        // As WPF's input hit test filter does, skip an element that is not hit-test visible, with its children. The geometric
+        // VisualTreeHelper.HitTest still finds such elements.
         VisualTreeHelper.HitTest(
             this,
-            null,
+            static node => node is UIElement { IsHitTestVisible: false } ? HitTestFilterBehavior.ContinueSkipSelfAndChildren : HitTestFilterBehavior.Continue,
             result =>
             {
                 for (var visual = result.VisualHit; visual is not null; visual = VisualTreeHelper.GetParent(visual))

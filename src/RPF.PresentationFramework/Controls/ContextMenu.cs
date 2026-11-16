@@ -68,6 +68,7 @@ public partial class ContextMenu : MenuBase
     /// <summary>Initializes the default menu behavior.</summary>
     static ContextMenu()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(ContextMenu), new FrameworkPropertyMetadata(typeof(ContextMenu)));
         IsTabStopProperty.OverrideMetadata(typeof(ContextMenu), new FrameworkPropertyMetadata(false));
         EventManager.RegisterClassHandler(typeof(ContextMenu), AccessKeyManager.AccessKeyPressedEvent, new AccessKeyPressedEventHandler(OnAccessKeyPressed));
         DefaultControlStyle.Register(typeof(ContextMenu), Brushes.Black, Brushes.White);

@@ -11,7 +11,7 @@ public class RepeatButton : ButtonBase
         nameof(Delay),
         typeof(int),
         typeof(RepeatButton),
-        new(DefaultDelay),
+        new FrameworkPropertyMetadata(GetKeyboardDelay()),
         static value => value is int delay && delay >= 0);
 
     /// <summary>Identifies the interval between repeated clicks, in milliseconds.</summary>
@@ -19,14 +19,23 @@ public class RepeatButton : ButtonBase
         nameof(Interval),
         typeof(int),
         typeof(RepeatButton),
-        new(DefaultInterval),
+        new FrameworkPropertyMetadata(GetKeyboardSpeed()),
         static value => value is int interval && interval > 0);
 
-    /// <summary>The default initial repeat delay in milliseconds.</summary>
-    private const int DefaultDelay = 250;
+    /// <summary>The step between two keyboard delay settings, in milliseconds.</summary>
+    private const int KeyboardDelayStep = 250;
 
-    /// <summary>The default repeat cadence in milliseconds.</summary>
-    private const int DefaultInterval = 33;
+    /// <summary>The highest keyboard delay setting.</summary>
+    private const int MaxKeyboardDelay = 3;
+
+    /// <summary>The highest keyboard speed setting.</summary>
+    private const int MaxKeyboardSpeed = 31;
+
+    /// <summary>The repeat interval at the lowest keyboard speed, in milliseconds.</summary>
+    private const int SlowestInterval = 400;
+
+    /// <summary>The repeat interval at the highest keyboard speed, in milliseconds: one thirtieth of a second.</summary>
+    private const int FastestInterval = 1000 / 30;
 
     /// <summary>Retains one timer and one subscription for the lifetime of the control.</summary>
     private Threading.DispatcherTimer? _timer;
@@ -46,6 +55,32 @@ public class RepeatButton : ButtonBase
 
     /// <summary>Gets or sets the interval between repeated clicks, in milliseconds.</summary>
     public int Interval { get => (int)GetValue(IntervalProperty)!; set => SetValue(IntervalProperty, value); }
+
+    /// <summary>Gets the delay before a key repeats, from the keyboard delay setting: 250 to 1000 milliseconds, as WPF computes it.</summary>
+    /// <returns>The delay in milliseconds.</returns>
+    internal static int GetKeyboardDelay()
+    {
+        var delay = SystemParameters.KeyboardDelay;
+        if (delay is < 0 or > MaxKeyboardDelay)
+        {
+            delay = 0;
+        }
+
+        return (delay + 1) * KeyboardDelayStep;
+    }
+
+    /// <summary>Gets the interval between key repeats, from the keyboard speed setting: about 33 to 400 milliseconds, as WPF computes it.</summary>
+    /// <returns>The interval in milliseconds.</returns>
+    internal static int GetKeyboardSpeed()
+    {
+        var speed = SystemParameters.KeyboardSpeed;
+        if (speed is < 0 or > MaxKeyboardSpeed)
+        {
+            speed = MaxKeyboardSpeed;
+        }
+
+        return ((MaxKeyboardSpeed - speed) * (SlowestInterval - FastestInterval) / MaxKeyboardSpeed) + FastestInterval;
+    }
 
     /// <summary>Creates the automation peer for this repeat button.</summary>
     /// <returns>The peer.</returns>

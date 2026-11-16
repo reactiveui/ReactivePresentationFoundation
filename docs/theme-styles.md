@@ -46,7 +46,10 @@ dictionaries are built in C# instead of being loaded from BAML.
   value of the type's `Style` property metadata is used. `BasedOn` chains work inside a dictionary. Resources a theme style needs from its
   own dictionary are direct object references, which is the equivalent of `StaticResource`. `DynamicResource` lookups and `FindResource`
   reach the theme and generic dictionaries last, after the tree and the application, for every `ResourceKey`, including
-  `ComponentResourceKey` and `SystemParameters.FocusVisualStyleKey`.
+  `ComponentResourceKey` and `SystemParameters.FocusVisualStyleKey`. This holds for a type key too, as in WPF: `FindResource(typeof(Button))`, `TryFindResource`, `StaticResource` and `DynamicResource`
+  with a type key return the theme style when the tree and the application have none, so `BasedOn="{StaticResource {x:Type Button}}"` works.
+  Only the implicit style lookup of an element (`FrameworkElement.TryFindResource` with `isImplicitStyleLookup`) stops at the application resources,
+  as WPF's `FindImplicitStyleResource` does.
 - **Coexistence with `DefaultControlStyle`.** The styles that RPF registers in code with `DefaultControlStyle` stand in for theme
   dictionary entries until their control families are ported. That includes the ribbon and the controls not ported yet. A registration
   for a type below the element's `DefaultStyleKey` wins, because such a control did not choose a key of its own (for example
@@ -64,30 +67,76 @@ dictionaries are built in C# instead of being loaded from BAML.
 | `Button`, `ToggleButton`, `RepeatButton` | lines 7200-7300: the button brushes and the shared button style | `typeof(Button)`, `typeof(ToggleButton)`, `typeof(RepeatButton)` |
 | `CheckBox` | lines 7302-7386: the option mark brushes, style and template | `typeof(CheckBox)` |
 | `RadioButton` | lines 4500-4578: the radio button brushes, style and template | `typeof(RadioButton)` |
+| `ContentControl` | lines 563-576: a content presenter alone | `typeof(ContentControl)` |
+| `HeaderedContentControl` | lines 2397-2412: a stack panel with a presenter of the header (`ContentSource="Header"`) above a presenter of the content | `typeof(HeaderedContentControl)` |
+| `ItemsControl` | lines 2451-2469: a border that takes the background, border and padding, around an items presenter | `typeof(ItemsControl)` |
+| `GroupItem` and `CollectionViewGroup` | lines 555-560 and 2379-2395: the data template of a group (its name) and a stack panel with the `PART_Header` presenter above the `ItemsPresenter`, indented by 5 | `DataTemplateKey(typeof(CollectionViewGroup))`, `typeof(GroupItem)` |
+| `Label` | lines 2476-2509: foreground, background, padding, alignments, border and presenter, disabled trigger | `typeof(Label)` |
+| `UserControl` | lines 6323-6340: border and presenter | `typeof(UserControl)` |
+| `ScrollBar` and its parts | lines 4639-4960: the scroll bar brushes, the transparent page button style, the line button style, the two thumb styles and the scroll bar style with its vertical template and the horizontal template of its orientation trigger | `typeof(ScrollBar)`, Ƈ-Ɩ (brushes), Ɨ, Ƙ, ƙ, ƚ |
+| `ScrollViewer` | lines 4961-4972: the style with the disabled trigger; the template is the default template of the control, as in WPF | `typeof(ScrollViewer)` |
+| `Thumb` | lines 5939-5975: the thumb style with its raised edge | `typeof(Thumb)` |
 
-`Button`, `ToggleButton`, `RepeatButton`, `CheckBox` and `RadioButton` now override `DefaultStyleKey` with their own types, as in WPF.
+`Button`, `ToggleButton`, `RepeatButton`, `CheckBox`, `RadioButton`, `Label` and `UserControl` now override `DefaultStyleKey` with their own types, as in WPF. So do `ScrollBar`, `ScrollViewer`, `Thumb` and `GridSplitter`; `GridSplitter` has no Aero2 style yet and keeps its own drawing instead of
+taking the thumb style. The track of a scroll bar template is built as a `FrameworkElementFactory` of `Track` whose child factories are its
+parts: the first repeat button is the decrease button, the second the increase button and a thumb is the thumb. This stands in for the
+property elements `Track.DecreaseRepeatButton`, `Track.IncreaseRepeatButton` and `Track.Thumb` of the XAML. The `ResizeGrip` style is not
+ported. See [scroll viewers and scroll bars](templated-scroll-viewer.md) for the control code.
 
 ## Framework fixes this needed
 
+- `ContentPresenter.ContentSource` is honoured: a presenter whose source is `Header` takes the header, header template, selector and format of a
+  `HeaderedContentControl` or `HeaderedItemsControl`, as the XAML loader of WPF binds them.
+- `Button.IsDefaulted` follows `UpdateIsDefaulted` of WPF: `IsDefault` and `IsCancel` register the Enter and Escape access keys, a default button
+  follows the keyboard focus of its thread (through `Keyboard.AddFocusedElementChanged`, held weakly), and `ButtonBase` makes itself the target of an
+  unclaimed `AccessKeyPressed` event. `AccessKeyPressedEventArgs` sets its routed event, as WPF does. Pressing Enter or Escape does not invoke the
+  button yet: `AccessKeyManager` does not process those keys and `Window.DialogCancelCommand` does not exist.
 - A literal value that a `FrameworkElementFactory` gives a template part now has the precedence of the template (`ParentTemplate`) rather
   than that of a local value, as in WPF. Before this change, a template trigger with a `TargetName` setter could not replace it, for
   example the `Opacity` of the option mark of a check box.
 - A `ContentPresenter` nested inside another template part (for example inside the `Border` of a button template) now takes the content
-  of its templated control when it is first measured, if template application has not given it the content yet. Before this change, the
-  first measure of a templated button left out its content.
+  of its templated control when the template is applied. The cause was that a template root is admitted, and given its owner, when its
+  factory creates it, before its descendants exist; `Control.ApplyTemplateFactory` now assigns the owners again once the whole tree is built.
+  The measure-time fallback of phase 1 is gone.
+- Content that a template gives a content control of the template (for example the groups host of the ribbon template, a `ContentControl`
+  whose content is a border around an `ItemsPresenter`) belongs to the template also when that content control presents it through the
+  `ContentPresenter` of its own theme template, as in WPF: the items presenter inside it then takes the items host of the templated items
+  control.
 
 ## Deviations from WPF
 
-- `FindResource(typeof(Button))` does not return the theme style. A type key reaches the theme dictionaries only through the theme style
-  lookup. This keeps the implicit style lookup from ever taking the theme style for an application style.
+- A `ContentControl`, `HeaderedContentControl`, `ItemsControl`, `HeaderedItemsControl` or `GroupItem` whose `Template` is null (for example with
+  `OverridesDefaultStyle` set, or a root element that was never initialized and so never looked up its theme style) still presents its
+  content, header and items in RPF's own layout; WPF shows nothing then. RPF's `ContentPresenter` derives from `ContentControl` and uses this
+  presentation, and the controls whose theme styles are not ported yet (list, tab, tree, menu, tool tip, expander, group box and others)
+  rely on it.
 - If the theme assembly of the current theme registers no dictionary for PresentationFramework, `PresentationFramework.Aero2`'s
   `themes/aero2.normalcolor` is used instead of no theme style. This affects the classic theme used under high contrast, until the Classic
   theme is ported. WPF would find the classic dictionary there.
 - The Windows visual style name is not read from `uxtheme.dll`. Every supported Windows version reports "aero", which maps to Aero2.
 - When another thread asks for the theme style of an element, for example from `EndInit` on a worker thread, the answer comes from the
   `DefaultStyleKey` metadata of the element's type, because its local values cannot be read from that thread.
-- `Button.IsDefaulted` is never true in RPF yet, because the property's key is never used. The template has the `IsDefaulted` trigger,
-  but it cannot take effect.
 - The face of `ComboBox` is an internal `Button`, so it now has the Aero2 button look until `ComboBox` gets its own Aero2 template.
+
+## Default style keys of the content and item controls
+
+As in WPF, `ContentControl`, `HeaderedContentControl`, `ItemsControl` and `GroupItem` set their own types as `DefaultStyleKey`, and so do the
+controls WPF gives a key of their own that derive from them: `ComboBox`, `ComboBoxItem`, `ContextMenu`, `DataGrid`, `DataGridCell`,
+`DataGridCellsPresenter`, `DataGridColumnHeader`, `DataGridColumnHeadersPresenter`, `DataGridDetailsPresenter`, `DataGridRowHeader`, `Expander`,
+`Frame`, `GridViewColumnHeader`, `GroupBox`, `ListBox`, `ListBoxItem`, `Menu`, `MenuItem`, `NavigationWindow`, `StatusBar`, `StatusBarItem`,
+`TabControl`, `TabItem`, `ToolBar`, `ToolTip`, `TreeView`, `TreeViewItem` and `Window`. The controls WPF gives no key of their own take the key of
+their base: a plain `HeaderedItemsControl` takes the `ItemsControl` style and shows no header, as in WPF, and `ListView` takes the key of
+`ListBox`. Until their own theme styles are ported, the controls with a key of their own keep the styles registered with `DefaultControlStyle`
+or their presentation without a template. `ContentPresenter`, which derives from `ContentControl` in RPF but is no control in WPF, clears the
+key and has no theme style. The internal `TreeViewExpander` has a key of its own so that it keeps its drawing.
+
+A data template for content is found by the type of the content or, as in WPF, by its nearest base type below `object` (the keys are tried in
+that order, through the tree, the application and the theme), which the group template of the theme needs. `FrameworkElement.ToolTipProperty`
+is now assigned in the static constructor of `FrameworkElement`: its field initializer ran the static constructors of the tool tip service,
+the popup and the window before `DefaultStyleKeyProperty` was assigned.
+
+## Not ported yet
+
+The styles of `Window` and `Page` are not ported. `Page` does not use the template machinery of `Control`.
 
 Verified on Linux. Not verified on Windows or macOS, not verified under a Native AOT publish, and not compared with WPF's pixels.

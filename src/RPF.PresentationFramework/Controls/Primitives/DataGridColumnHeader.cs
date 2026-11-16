@@ -57,6 +57,7 @@ public class DataGridColumnHeader : ButtonBase
     /// <summary>Initializes static members of the <see cref="DataGridColumnHeader"/> class.</summary>
     static DataGridColumnHeader()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(DataGridColumnHeader), new FrameworkPropertyMetadata(typeof(DataGridColumnHeader)));
         CanUserSortProperty = CanUserSortPropertyKey.DependencyProperty;
         DisplayIndexProperty = DisplayIndexPropertyKey.DependencyProperty;
         IsFrozenProperty = IsFrozenPropertyKey.DependencyProperty;

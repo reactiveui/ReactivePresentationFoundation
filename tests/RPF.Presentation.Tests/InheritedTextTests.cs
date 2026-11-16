@@ -83,11 +83,8 @@ public sealed class InheritedTextTests
             LayoutTestServices.RestoreMeasurer(previous);
         }
 
-        using var children = label.VisualChildren.GetEnumerator();
-        if (!children.MoveNext() || children.Current is not TextBlock text)
-        {
-            throw new InvalidOperationException("The label did not create text content.");
-        }
+        // As in WPF, the content presenter of the theme template of the content control generates the text.
+        var text = ThemeTemplateTree.FindDescendant<TextBlock>(label) ?? throw new InvalidOperationException("The label did not create text content.");
 
         var initial = text.Foreground;
         root.Foreground = Brushes.White;

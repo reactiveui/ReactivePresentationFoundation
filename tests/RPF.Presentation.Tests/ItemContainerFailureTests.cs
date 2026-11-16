@@ -27,7 +27,7 @@ public sealed class ItemContainerFailureTests
     [Test]
     public async Task UpdateDuplicateOwnContainerPreservesCommittedVisual()
     {
-        var items = new ItemsControl();
+        var items = new ItemsControl { OverridesDefaultStyle = true };
         var container = new Border();
         _ = items.Items.Add(container);
         items.Measure(new(AvailableSize, AvailableSize));
@@ -45,7 +45,7 @@ public sealed class ItemContainerFailureTests
     [Test]
     public async Task UpdateParentedIncomingContainerPreservesCommittedVisualAndCanRetry()
     {
-        var items = new ItemsControl();
+        var items = new ItemsControl { OverridesDefaultStyle = true };
         var committedContainer = new Border();
         _ = items.Items.Add(committedContainer);
         items.Measure(new(AvailableSize, AvailableSize));
@@ -78,6 +78,7 @@ public sealed class ItemContainerFailureTests
     {
         var items = new ItemsControl
         {
+            OverridesDefaultStyle = true,
             ItemTemplate = new DataTemplate
             {
                 Factory = static item => item is string value && value == ThrowingItemValue
@@ -111,6 +112,7 @@ public sealed class ItemContainerFailureTests
     {
         var items = new ItemsControl
         {
+            OverridesDefaultStyle = true,
             ItemTemplate = new DataTemplate { Factory = static _ => new Border() }
         };
         var firstItem = new EqualItem(EqualItemValue);

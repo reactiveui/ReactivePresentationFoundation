@@ -76,6 +76,12 @@ public sealed class ScrollViewerRenderingTests
         viewer.Arrange(new(ViewerOrigin, ViewerOrigin, ViewerWidth, ViewerHeight));
         viewer.ScrollToHorizontalOffset(HorizontalScrollOffset);
         viewer.ScrollToVerticalOffset(VerticalScrollOffset);
+
+        // As in WPF, the scroll commands run on the scroll content presenter after the next layout.
+        viewer.UpdateLayout();
+
+        // The layout arranges a root at the origin, as WPF's layout manager does, so the viewer is put back where the test draws it.
+        viewer.Arrange(new(ViewerOrigin, ViewerOrigin, ViewerWidth, ViewerHeight));
         using var bitmap = new SKBitmap(SurfaceExtent, SurfaceExtent);
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.White);
@@ -124,6 +130,9 @@ public sealed class ScrollViewerRenderingTests
         viewer.Arrange(new(0, 0, ViewerWidth, ViewerHeight));
         viewer.ScrollToHorizontalOffset(HorizontalScrollOffset);
         viewer.ScrollToVerticalOffset(VerticalScrollOffset);
+
+        // As in WPF, the scroll commands run on the scroll content presenter after the next layout.
+        viewer.UpdateLayout();
         await Assert.That(VisualHitTester.HitTest(viewer, new(ContentPixelCoordinate, ContentPixelCoordinate))).IsSameReferenceAs(content);
         await Assert.That(VisualHitTester.HitTest(viewer, new(RightGutterHitTestX, ContentPixelCoordinate))).IsNotSameReferenceAs(content);
         await Assert.That(VisualHitTester.HitTest(viewer, new(ContentPixelCoordinate, BottomGutterHitTestY))).IsNotSameReferenceAs(content);

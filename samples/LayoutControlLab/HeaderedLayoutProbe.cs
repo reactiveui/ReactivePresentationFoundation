@@ -40,6 +40,10 @@ public class HeaderedLayoutProbe : HeaderedItemsControl, IContentLayoutProbe
     public HeaderedLayoutProbe(bool forwardToBase)
     {
         ForwardToBase = forwardToBase;
+
+        // A plain headered items control takes the theme style of an items control, which shows no header, as in WPF; the probe keeps
+        // RPF's presentation of the header and the items without a template.
+        OverridesDefaultStyle = true;
         Header = _header;
         if (!forwardToBase)
         {

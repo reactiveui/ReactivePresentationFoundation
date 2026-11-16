@@ -25,8 +25,8 @@ public sealed class RepeatButtonTests
     /// <summary>The expected count after three immediate restart clicks and one repeat.</summary>
     private const int RestartedGestureClicks = 4;
 
-    /// <summary>The portable initial-delay default.</summary>
-    private const int DefaultDelayMilliseconds = 250;
+    /// <summary>The initial-delay default WPF computes from the default keyboard delay setting of 1: (1 + 1) * 250 milliseconds.</summary>
+    private const int DefaultDelayMilliseconds = 500;
 
     /// <summary>The portable repeated-click interval default.</summary>
     private const int DefaultIntervalMilliseconds = 33;

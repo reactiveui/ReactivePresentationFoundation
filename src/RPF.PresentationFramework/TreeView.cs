@@ -36,6 +36,7 @@ public partial class TreeView : ItemsControl
     /// <summary>Initializes the read-only selected property identities.</summary>
     static TreeView()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(typeof(TreeView)));
         SelectedItemProperty = SelectedItemPropertyKey.DependencyProperty;
         SelectedValueProperty = SelectedValuePropertyKey.DependencyProperty;
         BackgroundProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(Brushes.White));

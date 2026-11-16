@@ -9,7 +9,11 @@ namespace System.Windows.Controls.Primitives;
 public class StatusBarItem : ContentControl
 {
     /// <summary>Initializes status bar item defaults.</summary>
-    static StatusBarItem() => FocusableProperty.OverrideMetadata(typeof(StatusBarItem), new FrameworkPropertyMetadata(false));
+    static StatusBarItem()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(StatusBarItem), new FrameworkPropertyMetadata(typeof(StatusBarItem)));
+        FocusableProperty.OverrideMetadata(typeof(StatusBarItem), new FrameworkPropertyMetadata(false));
+    }
 
     /// <summary>Creates the automation peer for the status bar item.</summary>
     /// <returns>The automation peer, or null when none is supplied.</returns>

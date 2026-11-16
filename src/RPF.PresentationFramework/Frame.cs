@@ -78,6 +78,7 @@ public class Frame : ContentControl, Markup.IUriContext, INavigatorHost
     /// <summary>Initializes static members of the <see cref="Frame"/> class.</summary>
     static Frame()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(Frame), new FrameworkPropertyMetadata(typeof(Frame)));
         ContentProperty.OverrideMetadata(typeof(Frame), new FrameworkPropertyMetadata(null, null, CoerceContent));
         JournalProperties.RegisterCommands(typeof(Frame));
     }

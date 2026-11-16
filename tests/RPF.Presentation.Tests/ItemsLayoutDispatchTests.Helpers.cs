@@ -63,6 +63,9 @@ public sealed partial class ItemsLayoutDispatchTests
     /// <summary>Records canonical overrides without adding a product-owned protected slot.</summary>
     private class Probe : ItemsControl
     {
+        /// <summary>Initializes a new instance of the <see cref="Probe"/> class without a theme style, so that it keeps RPF's presentation without a template.</summary>
+        public Probe() => OverridesDefaultStyle = true;
+
         /// <summary>Gets or sets whether the application requests default container layout.</summary>
         public bool Forward { get; set; } = true;
 

@@ -121,7 +121,7 @@ public sealed partial class ContentControlMarkupTests
     [Test]
     public async Task MarkupReentryDuringARealContentFactoryKeepsTheCurrentWinner()
     {
-        var owner = new ContentControl();
+        var owner = new ContentControl { OverridesDefaultStyle = true };
         var winner = new PaintedLeaf();
         var obsolete = new PaintedLeaf();
         var calls = new CallbackCount();
@@ -149,7 +149,7 @@ public sealed partial class ContentControlMarkupTests
         var first = new object();
         var second = new object();
         var source = new ContentSource { Value = first };
-        var owner = new ContentControl();
+        var owner = new ContentControl { OverridesDefaultStyle = true };
         var expression = owner.SetBinding(ContentControl.ContentProperty, new Binding(nameof(ContentSource.Value)) { Source = source });
         var failure = Capture(() => ((IAddChild)owner).AddChild(new()));
         var bindingRetained = failure is InvalidOperationException && ReferenceEquals(owner.GetBindingExpression(ContentControl.ContentProperty), expression);

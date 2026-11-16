@@ -62,6 +62,7 @@ public class NavigationWindow : Window, Markup.IUriContext, INavigatorHost
     /// <summary>Initializes static members of the <see cref="NavigationWindow"/> class.</summary>
     static NavigationWindow()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(NavigationWindow), new FrameworkPropertyMetadata(typeof(NavigationWindow)));
         ContentProperty.OverrideMetadata(typeof(NavigationWindow), new FrameworkPropertyMetadata(null, null, CoerceContent));
         JournalProperties.RegisterCommands(typeof(NavigationWindow));
     }

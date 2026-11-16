@@ -11,6 +11,8 @@ public partial class Menu : Primitives.MenuBase
     /// <summary>Initializes static members of the <see cref="Menu"/> class.</summary>
     static Menu()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(Menu), new FrameworkPropertyMetadata(typeof(Menu)));
+
         // As in WPF, the items of a menu wrap to further rows when they do not fit in one.
         var template = new ItemsPanelTemplate { StandaloneFactory = static () => new WrapPanel() };
         template.Seal();

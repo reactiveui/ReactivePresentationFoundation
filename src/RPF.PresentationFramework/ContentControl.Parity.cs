@@ -14,6 +14,9 @@ public partial class ContentControl
     /// <summary>Identifies the key of the read-only content-presence property.</summary>
     private static DependencyPropertyKey _hasContentPropertyKey;
 
+    /// <summary>Initializes static members of the <see cref="ContentControl"/> class: the type is the default style key, as in WPF.</summary>
+    static ContentControl() => DefaultStyleKeyProperty.OverrideMetadata(typeof(ContentControl), new FrameworkPropertyMetadata(typeof(ContentControl)));
+
     /// <summary>Gets whether the control has content.</summary>
     public bool HasContent => (bool)GetValue(HasContentProperty);
 

@@ -72,6 +72,7 @@ public class ToolBar : HeaderedItemsControl
     /// <summary>Initializes the public read-only properties from their keys.</summary>
     static ToolBar()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(ToolBar), new FrameworkPropertyMetadata(typeof(ToolBar)));
         HasOverflowItemsProperty = HasOverflowItemsPropertyKey.DependencyProperty;
         IsOverflowItemProperty = IsOverflowItemPropertyKey.DependencyProperty;
         OrientationProperty = OrientationPropertyKey.DependencyProperty;

@@ -233,6 +233,7 @@ public sealed class TextBoxContentHostTests
         var reported = box.HorizontalOffset;
         var index = box.GetCharacterIndexFromPoint(new(TemplateBorder + PastBoundary, TemplateBorder + PastBoundary), true);
         box.ScrollToHome();
+        box.UpdateLayout();
         var home = host.HorizontalOffset;
         await Assert.That(scrolled).IsEqualTo(ScrollOffset);
         await Assert.That(viewOrigin).IsEqualTo(TemplateBorder - ScrollOffset);

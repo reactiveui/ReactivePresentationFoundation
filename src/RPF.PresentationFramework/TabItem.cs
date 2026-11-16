@@ -38,6 +38,7 @@ public partial class TabItem : HeaderedContentControl
     /// <summary>Initializes static members of the <see cref="TabItem"/> class.</summary>
     static TabItem()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(TabItem), new FrameworkPropertyMetadata(typeof(TabItem)));
         TabStripPlacementProperty = TabStripPlacementPropertyKey.DependencyProperty;
         EventManager.RegisterClassHandler(typeof(TabItem), AccessKeyManager.AccessKeyPressedEvent, new AccessKeyPressedEventHandler(OnAccessKeyPressed));
     }

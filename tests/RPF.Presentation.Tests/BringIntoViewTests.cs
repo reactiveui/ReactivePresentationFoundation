@@ -61,10 +61,12 @@ public sealed class BringIntoViewTests
         _ = content.Children.Add(target);
         viewer.Measure(new(ViewportWidth, ViewportHeight));
         viewer.Arrange(new(0, 0, ViewportWidth, ViewportHeight));
+        viewer.UpdateLayout();
 
         try
         {
             var accepted = target.Focus();
+            viewer.UpdateLayout();
 
             await Assert.That(accepted).IsTrue();
             await Assert.That(viewer.VerticalOffset).IsGreaterThan(0);
@@ -94,10 +96,12 @@ public sealed class BringIntoViewTests
         _ = innerContent.Children.Add(target);
         outer.Measure(new(ViewportWidth, ViewportHeight));
         outer.Arrange(new(0, 0, ViewportWidth, ViewportHeight));
+        outer.UpdateLayout();
 
         try
         {
             var accepted = target.Focus();
+            outer.UpdateLayout();
 
             await Assert.That(accepted).IsTrue();
             await Assert.That(inner.VerticalOffset).IsGreaterThan(0);
@@ -122,10 +126,13 @@ public sealed class BringIntoViewTests
         _ = content.Children.Add(target);
         viewer.Measure(new(ViewportWidth, ViewportHeight));
         viewer.Arrange(new(0, 0, ViewportWidth, ViewportHeight));
+        viewer.UpdateLayout();
 
         target.BringIntoView();
+        viewer.UpdateLayout();
         var firstOffset = viewer.VerticalOffset;
         target.BringIntoView();
+        viewer.UpdateLayout();
 
         await Assert.That(firstOffset).IsGreaterThan(0);
         await Assert.That(viewer.VerticalOffset).IsEqualTo(firstOffset);

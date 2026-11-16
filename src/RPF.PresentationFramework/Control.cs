@@ -293,18 +293,32 @@ public partial class Control : FrameworkElement
     }
 
     /// <summary>
-    /// Finds the element a part of a template holds outside its visual tree and was given by the template itself: the content of a
-    /// content control that has not presented it yet, or the child of a popup. Such an element is a part of the template too. An
-    /// element that comes from a binding belongs to whoever supplied it.
+    /// Finds the element a part of a template holds outside its own visual children and was given by the template itself: the content of a
+    /// content control, also one that presents it through the presenter of its own template, or the child of a popup. Such an element is a
+    /// part of the template too. An element that comes from a binding belongs to whoever supplied it, and the content of a presenter is the
+    /// content of the control it presents for unless the template set it locally.
     /// </summary>
     /// <param name="element">A part of the template.</param>
     /// <returns>The element the part holds, or null.</returns>
     private static FrameworkElement? FindTemplateDeclaredContent(FrameworkElement element) => element switch
     {
-        ContentControl holder => holder.ReadLocalValue(ContentControl.ContentProperty) as FrameworkElement,
+        ContentPresenter presenter => presenter.ReadLocalValue(ContentControl.ContentProperty) as FrameworkElement,
+        ContentControl holder => ReadDeclaredElement(holder, ContentControl.ContentProperty),
         Primitives.Popup popup => popup.ReadLocalValue(Primitives.Popup.ChildProperty) as FrameworkElement,
         _ => null,
     };
+
+    /// <summary>
+    /// Reads the element a part of a template holds in a property, when the value is local or comes from the template, and is no expression.
+    /// </summary>
+    /// <param name="element">A part of the template.</param>
+    /// <param name="property">The property that holds the element.</param>
+    /// <returns>The element, or null.</returns>
+    private static FrameworkElement? ReadDeclaredElement(FrameworkElement element, DependencyProperty property)
+    {
+        var source = element.ReadValueSource(property, out var modifiers);
+        return !modifiers.IsExpression && source is BaseValueSourceInternal.Local or BaseValueSourceInternal.ParentTemplate ? element.GetValue(property) as FrameworkElement : null;
+    }
 
     /// <summary>
     /// Tells whether a child of a content presenter is the content of the control the presenter presents for, which belongs to whoever supplied
@@ -355,6 +369,12 @@ public partial class Control : FrameworkElement
             }
 
             if (!AdmitTemplateRoot(root, version))
+            {
+                return false;
+            }
+
+            // The root was admitted and given its owner when it was created, before its descendants existed.
+            if (!AssignOwner(root, version))
             {
                 return false;
             }

@@ -56,7 +56,11 @@ public partial class ListBox : Primitives.Selector
     private List<(ListBoxItem Container, bool Selected)> _containerEvents = [];
 
     /// <summary>Initializes the read-only selection collection property.</summary>
-    static ListBox() => SelectedItemsProperty = SelectedItemsPropertyKey.DependencyProperty;
+    static ListBox()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(ListBox), new FrameworkPropertyMetadata(typeof(ListBox)));
+        SelectedItemsProperty = SelectedItemsPropertyKey.DependencyProperty;
+    }
 
     /// <summary>Initializes a new instance of the <see cref="ListBox"/> class.</summary>
     public ListBox() => InitializeSelectedItems();

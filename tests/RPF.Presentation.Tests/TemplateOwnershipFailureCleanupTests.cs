@@ -81,7 +81,7 @@ public sealed class TemplateOwnershipFailureCleanupTests
     [Test]
     public async Task ThrowingHeaderDetachStillRetiresBothDefaultHosts()
     {
-        var control = new HeaderedItemsControl { DataContext = new(), Header = new Border() };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, DataContext = new(), Header = new Border() };
         _ = control.Items.Add(new Border());
         control.Measure(new(LayoutExtent, LayoutExtent));
         var items = control.VisualChildren[0];

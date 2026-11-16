@@ -132,6 +132,7 @@ public partial class ComboBox : Primitives.Selector
     /// <summary>Enables text search by default for combo boxes.</summary>
     static ComboBox()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(ComboBox), new FrameworkPropertyMetadata(typeof(ComboBox)));
         SelectionBoxItemProperty = SelectionBoxItemPropertyKey.DependencyProperty;
         SelectionBoxItemTemplateProperty = SelectionBoxItemTemplatePropertyKey.DependencyProperty;
         SelectionBoxItemStringFormatProperty = SelectionBoxItemStringFormatPropertyKey.DependencyProperty;

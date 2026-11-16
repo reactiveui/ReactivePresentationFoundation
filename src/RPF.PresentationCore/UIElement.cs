@@ -348,7 +348,7 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
             return;
         }
 
-        RaiseMouseMove(position);
+        RaiseMouseMoveFromDirectlyOver(position);
         OnPointerMoved(position);
     }
 
@@ -436,7 +436,8 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         try
         {
             DesiredSize = MeasureLayoutCore(availableSize);
-            IsMeasureValid = version == _measureVersion;
+            SettleDescendantInvalidations();
+            IsMeasureValid = version == _measureVersion || _absorbMeasureInvalidations;
             _retainedMeasureInvalidation &= !IsMeasureValid;
             CompleteMeasureLayout();
         }
@@ -448,6 +449,8 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         finally
         {
             _measuring = false;
+            _absorbMeasureInvalidations = false;
+            _descendantsInvalidatedDuringMeasure?.Clear();
             layout.Exit();
         }
 

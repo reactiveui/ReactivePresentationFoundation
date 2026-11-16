@@ -16,21 +16,20 @@ internal static class RangeConstraints
     /// <returns>Whether the increment is valid.</returns>
     internal static bool IsValidChange(object? value) => value is double number && double.IsFinite(number) && number >= 0;
 
-    /// <summary>Keeps the maximum at least as large as the minimum.</summary>
+    /// <summary>Keeps the maximum of a range control at least as large as its minimum; an added owner such as a track is not coerced.</summary>
     /// <param name="owner">The range control.</param>
     /// <param name="value">The requested maximum.</param>
     /// <returns>The effective maximum.</returns>
     internal static object? CoerceMaximum(DependencyObject owner, object? value)
-        => (double?)value < ((RangeBase)owner).Minimum ? ((RangeBase)owner).Minimum : value;
+        => owner is RangeBase range && (double?)value < range.Minimum ? range.Minimum : value;
 
-    /// <summary>Constrains the requested value without discarding it.</summary>
+    /// <summary>Constrains the requested value of a range control without discarding it; an added owner such as a track is not coerced.</summary>
     /// <param name="owner">The range control.</param>
     /// <param name="value">The requested value.</param>
     /// <returns>The effective value.</returns>
     internal static object ConstrainToRange(DependencyObject owner, object? value)
     {
-        var range = (RangeBase)owner;
-        return Math.Clamp((double?)value ?? 0, range.Minimum, range.Maximum);
+        return owner is not RangeBase range ? value ?? 0D : Math.Clamp((double?)value ?? 0, range.Minimum, range.Maximum);
     }
 
     /// <summary>Raises the routed effective value change.</summary>

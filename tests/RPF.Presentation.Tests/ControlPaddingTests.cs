@@ -24,7 +24,7 @@ public sealed class ControlPaddingTests
     /// <summary>The available layout extent.</summary>
     private const double Extent = 100;
 
-    /// <summary>Padding adds to desired size and offsets the child.</summary>
+    /// <summary>Padding adds to desired size and offsets the child, through the border of the theme template of a user control, as in WPF.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
     public async Task PaddingMeasuresAndArrangesDefaultContent()
@@ -36,19 +36,20 @@ public sealed class ControlPaddingTests
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Top,
         };
-        var control = new ContentControl { Content = child, Padding = new(Inset) };
+        var control = new UserControl { Content = child, Padding = new(Inset) };
         var parent = new Grid();
         _ = parent.Children.Add(control);
         parent.Measure(new(Extent, Extent));
         var desired = control.DesiredSize;
         parent.Arrange(new(0, 0, Extent, Extent));
         await Assert.That(desired).IsEqualTo(new(ContentWidth + BothInsets, ContentHeight + BothInsets));
-        await Assert.That(child.Bounds.X).IsEqualTo(Inset);
-        await Assert.That(child.Bounds.Y).IsEqualTo(Inset);
+        await Assert.That(child.TranslatePoint(default, control)).IsEqualTo(new(Inset, Inset));
         await Assert.That(control.IsMeasureValid).IsTrue();
         await Assert.That(parent.IsMeasureValid).IsTrue();
         control.Padding = new(UpdatedInset);
-        await Assert.That(control.IsMeasureValid).IsFalse();
+
+        // As in WPF, padding affects the measure of the parent, and the template border that takes it measures again.
+        await Assert.That(((UIElement)VisualTreeHelper.GetChild(control, 0)).IsMeasureValid).IsFalse();
         await Assert.That(parent.IsMeasureValid).IsFalse();
     }
 

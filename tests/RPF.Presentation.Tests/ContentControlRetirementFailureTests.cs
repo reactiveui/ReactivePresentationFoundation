@@ -57,7 +57,7 @@ public sealed class ContentControlRetirementFailureTests
     public async Task RetirementDoesNotDetachReadmittedPresenter(bool sameOwner)
     {
         ContentPresenter? presenter = null;
-        var replacementOwner = new ContentControl();
+        var replacementOwner = new ContentControl { OverridesDefaultStyle = true };
         RetirementHost? owner = null;
         owner = CreateOwner(_ =>
         {
@@ -95,6 +95,9 @@ public sealed class ContentControlRetirementFailureTests
     /// <summary>Exposes application-authored visual reparenting and owner notifications.</summary>
     public sealed class RetirementHost : ContentControl
     {
+        /// <summary>Initializes a new instance of the <see cref="RetirementHost"/> class without a theme style, so that it keeps RPF's presentation without a template.</summary>
+        public RetirementHost() => OverridesDefaultStyle = true;
+
         /// <summary>Gets or sets an optional application callback for visual membership changes.</summary>
         public Action? VisualChange { get; set; }
 

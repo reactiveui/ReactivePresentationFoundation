@@ -1006,20 +1006,13 @@ public partial class ContentControl : Control, Markup.IAddChild
         ? string.Format(Globalization.CultureInfo.CurrentCulture, format, content)
         : content.ToString() ?? string.Empty;
 
-    /// <summary>Selects explicit, user-selected, exact data-key, or portable type-key presentation.</summary>
+    /// <summary>Selects explicit, user-selected, data-key (for the type or a base type) or portable type-key presentation.</summary>
     /// <param name="content">The content captured before application callbacks.</param>
     /// <returns>The selected template, or null for built-in content presentation.</returns>
     private DataTemplate? SelectContentTemplate(object? content)
     {
         var template = ContentTemplate ?? ContentTemplateSelector?.SelectTemplate(content, this);
-        if (template is not null || content is null || content is UIElement)
-        {
-            return template;
-        }
-
-        var dataType = content.GetType();
-        return (dataType != typeof(object) ? TryFindResource(new DataTemplateKey(dataType)) as DataTemplate : null)
-            ?? TryFindResource(dataType) as DataTemplate;
+        return template is not null || content is null || content is UIElement ? template : FindImplicitDataTemplate(this, content);
     }
 
     /// <summary>Detaches the previous content tree.</summary>

@@ -293,6 +293,9 @@ public partial class UIElement
         /// <summary>Bounds one synchronous drain before yielding to other dispatcher work.</summary>
         private const int IterationLimit = 153;
 
+        /// <summary>Bounds the layout passes that LayoutUpdated handlers request within one update, as WPF bounds its layout loop.</summary>
+        private const int LayoutUpdatedPassLimit = 153;
+
         /// <summary>Allows a small number of weak tickets to accumulate before the first compaction.</summary>
         private const int MinimumSizeChangePruneCount = 32;
 
@@ -450,8 +453,16 @@ public partial class UIElement
             UIElement? currentElement = null;
             try
             {
-                Drain(ref currentElement);
-                RaiseLayoutUpdated();
+                // As in WPF, layout that LayoutUpdated handlers request runs in the same update, so that UpdateLayout returns settled.
+                for (var passes = 0; passes < LayoutUpdatedPassLimit; passes++)
+                {
+                    Drain(ref currentElement);
+                    RaiseLayoutUpdated();
+                    if (!HasLayoutRequests || _yielding)
+                    {
+                        break;
+                    }
+                }
             }
             catch
             {

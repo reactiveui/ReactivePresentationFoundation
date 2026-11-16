@@ -9,6 +9,7 @@ public class UserControl : ContentControl
     /// <summary>Initializes the default user control focus behavior.</summary>
     static UserControl()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(typeof(UserControl)));
         FocusableProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(false));
         IsTabStopProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(false));
         HorizontalContentAlignmentProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(HorizontalAlignment.Stretch, FrameworkPropertyMetadataOptions.None));

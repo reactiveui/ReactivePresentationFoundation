@@ -49,10 +49,11 @@ public class GridSplitter : Primitives.Thumb
     /// <summary>Stores the preview control created once at gesture start.</summary>
     private GridSplitterPreview? _previewControl;
 
-    /// <summary>Enables keyboard resizing of the default splitter.</summary>
+    /// <summary>Enables keyboard resizing of the default splitter and selects the theme style of the splitter by its type, as WPF does.</summary>
     static GridSplitter()
     {
         FocusableProperty.OverrideMetadata(typeof(GridSplitter), new FrameworkPropertyMetadata(true));
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(GridSplitter), new FrameworkPropertyMetadata(typeof(GridSplitter)));
         CursorProperty.OverrideMetadata(typeof(GridSplitter), new FrameworkPropertyMetadata(null, 0, CursorQuery.OnChanged, CoerceCursor));
     }
 
@@ -133,6 +134,12 @@ public class GridSplitter : Primitives.Thumb
     protected override void OnRender(DrawingContext drawingContext)
     {
         base.OnRender(drawingContext);
+        if (Template is null && Background is { } background)
+        {
+            // Without a theme style for the splitter, RPF paints its background, as the thumb it derives from used to.
+            drawingContext.DrawRectangle(background, null, new(0, 0, RenderSize.Width, RenderSize.Height));
+        }
+
         if (!_preview || _resize is not { } resize)
         {
             return;

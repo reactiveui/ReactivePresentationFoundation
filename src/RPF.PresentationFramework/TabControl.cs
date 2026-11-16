@@ -105,6 +105,7 @@ public class TabControl : Primitives.Selector
     /// <summary>Initializes static members of the <see cref="TabControl"/> class.</summary>
     static TabControl()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(TabControl), new FrameworkPropertyMetadata(typeof(TabControl)));
         SelectedContentProperty = SelectedContentPropertyKey.DependencyProperty;
         SelectedContentTemplateProperty = SelectedContentTemplatePropertyKey.DependencyProperty;
         SelectedContentTemplateSelectorProperty = SelectedContentTemplateSelectorPropertyKey.DependencyProperty;

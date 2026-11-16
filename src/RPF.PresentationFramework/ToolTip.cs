@@ -63,6 +63,7 @@ public partial class ToolTip : ContentControl
     /// <summary>Initializes portable explanatory content colors and nonfocusable behavior.</summary>
     static ToolTip()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(ToolTip), new FrameworkPropertyMetadata(typeof(ToolTip)));
         FocusableProperty.OverrideMetadata(typeof(ToolTip), new FrameworkPropertyMetadata(false));
         PaddingProperty.OverrideMetadata(typeof(ToolTip), new FrameworkPropertyMetadata(new Thickness(DefaultPadding)));
         DefaultControlStyle.Register(typeof(ToolTip), Brushes.Black, Brushes.LightYellow);

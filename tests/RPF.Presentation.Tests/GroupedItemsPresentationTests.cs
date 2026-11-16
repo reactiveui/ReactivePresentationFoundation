@@ -383,6 +383,9 @@ public sealed class GroupedItemsPresentationTests
     {
         element.Measure(new(Extent, Extent));
         element.Arrange(new(0, 0, Extent, Extent));
+
+        // As in WPF, a part of a template whose values changed lays out again in the queued layout pass.
+        element.UpdateLayout();
     }
 
     /// <summary>Collects descendants of one visual type in presentation order.</summary>

@@ -1,12 +1,12 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/ScrollViewer.cs.
 using System.Diagnostics.CodeAnalysis;
-using System.Windows.Controls.Primitives;
 
 namespace System.Windows.Controls;
 
-/// <summary>Panning, deferred scrolling, content offsets and scroll-changed notification for <see cref="ScrollViewer"/>.</summary>
+/// <content>Panning, deferred scrolling, content offsets and the scroll-changed notification.</content>
 public partial class ScrollViewer
 {
     /// <summary>Identifies the scroll-changed routed event.</summary>
@@ -16,11 +16,11 @@ public partial class ScrollViewer
         typeof(ScrollChangedEventHandler),
         typeof(ScrollViewer));
 
-    /// <summary>Identifies the ContentHorizontalOffset property.</summary>
-    public static readonly DependencyProperty ContentHorizontalOffsetProperty;
-
     /// <summary>Identifies the ContentVerticalOffset property.</summary>
     public static readonly DependencyProperty ContentVerticalOffsetProperty;
+
+    /// <summary>Identifies the ContentHorizontalOffset property.</summary>
+    public static readonly DependencyProperty ContentHorizontalOffsetProperty;
 
     /// <summary>Identifies the IsDeferredScrollingEnabled attached property.</summary>
     public static readonly DependencyProperty IsDeferredScrollingEnabledProperty = DependencyProperty.RegisterAttached(
@@ -34,8 +34,7 @@ public partial class ScrollViewer
         nameof(PanningMode),
         typeof(PanningMode),
         typeof(ScrollViewer),
-        new FrameworkPropertyMetadata(PanningMode.None),
-        static value => value is >= PanningMode.None and <= PanningMode.VerticalFirst);
+        new FrameworkPropertyMetadata(PanningMode.None, OnPanningModeChanged));
 
     /// <summary>Identifies the PanningDeceleration attached property.</summary>
     public static readonly DependencyProperty PanningDecelerationProperty = DependencyProperty.RegisterAttached(
@@ -43,40 +42,23 @@ public partial class ScrollViewer
         typeof(double),
         typeof(ScrollViewer),
         new FrameworkPropertyMetadata(0.001),
-        IsFiniteNonNegative);
+        CheckFiniteNonNegative);
 
     /// <summary>Identifies the PanningRatio attached property.</summary>
     public static readonly DependencyProperty PanningRatioProperty = DependencyProperty.RegisterAttached(
         nameof(PanningRatio),
         typeof(double),
         typeof(ScrollViewer),
-        new FrameworkPropertyMetadata(1.0),
-        IsFiniteNonNegative);
-
-    /// <summary>Authorizes updates to ContentHorizontalOffset.</summary>
-    private static readonly DependencyPropertyKey ContentHorizontalOffsetPropertyKey = DependencyProperty.RegisterReadOnly(
-        nameof(ContentHorizontalOffset),
-        typeof(double),
-        typeof(ScrollViewer),
-        new FrameworkPropertyMetadata(0.0));
+        new FrameworkPropertyMetadata(1D),
+        CheckFiniteNonNegative);
 
     /// <summary>Authorizes updates to ContentVerticalOffset.</summary>
-    private static readonly DependencyPropertyKey ContentVerticalOffsetPropertyKey = DependencyProperty.RegisterReadOnly(
-        nameof(ContentVerticalOffset),
-        typeof(double),
-        typeof(ScrollViewer),
-        new FrameworkPropertyMetadata(0.0));
+    private static readonly DependencyPropertyKey ContentVerticalOffsetPropertyKey = RegisterReadOnlyDouble(nameof(ContentVerticalOffset));
 
-    /// <summary>The scroll metrics last reported through <see cref="ScrollChanged"/>.</summary>
-    private Vector _reportedOffset;
+    /// <summary>Authorizes updates to ContentHorizontalOffset.</summary>
+    private static readonly DependencyPropertyKey ContentHorizontalOffsetPropertyKey = RegisterReadOnlyDouble(nameof(ContentHorizontalOffset));
 
-    /// <summary>The extent last reported through <see cref="ScrollChanged"/>.</summary>
-    private Size _reportedExtent;
-
-    /// <summary>The viewport last reported through <see cref="ScrollChanged"/>.</summary>
-    private Size _reportedViewport;
-
-    /// <summary>Occurs when the scroll offset, extent or viewport changes.</summary>
+    /// <summary>Occurs when the offsets, the extent or the viewport of the content change.</summary>
     [SuppressMessage("Design", "SST2304", Justification = "WPF 10.0 declares ScrollChanged with the ScrollChangedEventHandler delegate, so the public contract keeps it.")]
     [SuppressMessage("Design", "RCS1159", Justification = "WPF 10.0 declares ScrollChanged with the ScrollChangedEventHandler delegate, so the public contract keeps it.")]
     public event ScrollChangedEventHandler ScrollChanged
@@ -85,45 +67,47 @@ public partial class ScrollViewer
         remove => RemoveHandler(ScrollChangedEvent, value);
     }
 
-    /// <summary>Gets the horizontal offset of the scrolled content.</summary>
-    public double ContentHorizontalOffset => (double)GetValue(ContentHorizontalOffsetProperty)!;
+    /// <summary>Gets the vertical offset of the content, which unlike <see cref="VerticalOffset"/> does not follow a deferred thumb drag.</summary>
+    public double ContentVerticalOffset
+    {
+        get => (double)GetValue(ContentVerticalOffsetProperty)!;
+        private set => SetValue(ContentVerticalOffsetPropertyKey, value);
+    }
 
-    /// <summary>Gets the vertical offset of the scrolled content.</summary>
-    public double ContentVerticalOffset => (double)GetValue(ContentVerticalOffsetProperty)!;
+    /// <summary>Gets the horizontal offset of the content, which unlike <see cref="HorizontalOffset"/> does not follow a deferred thumb drag.</summary>
+    public double ContentHorizontalOffset
+    {
+        get => (double)GetValue(ContentHorizontalOffsetProperty)!;
+        private set => SetValue(ContentHorizontalOffsetPropertyKey, value);
+    }
 
-    /// <summary>Gets or sets a value indicating whether scrolling is deferred until the thumb is released.</summary>
+    /// <summary>Gets or sets a value indicating whether the content stays where it is while the thumb is dragged, and scrolls when it is released.</summary>
     public bool IsDeferredScrollingEnabled
     {
-        get => GetIsDeferredScrollingEnabled(this);
-        set => SetIsDeferredScrollingEnabled(this, value);
+        get => (bool)GetValue(IsDeferredScrollingEnabledProperty)!;
+        set => SetValue(IsDeferredScrollingEnabledProperty, value);
     }
 
     /// <summary>Gets or sets how touch manipulation pans the content.</summary>
     public PanningMode PanningMode
     {
-        get => GetPanningMode(this);
-        set => SetPanningMode(this, value);
+        get => (PanningMode)GetValue(PanningModeProperty)!;
+        set => SetValue(PanningModeProperty, value);
     }
 
-    /// <summary>Gets or sets the rate at which touch panning decelerates.</summary>
+    /// <summary>Gets or sets the rate at which touch panning decelerates, in device-independent units per square millisecond.</summary>
     public double PanningDeceleration
     {
-        get => GetPanningDeceleration(this);
-        set => SetPanningDeceleration(this, value);
+        get => (double)GetValue(PanningDecelerationProperty)!;
+        set => SetValue(PanningDecelerationProperty, value);
     }
 
-    /// <summary>Gets or sets the ratio of scrolled pixels to panned pixels.</summary>
+    /// <summary>Gets or sets the ratio of scrolled distance to panned distance.</summary>
     public double PanningRatio
     {
-        get => GetPanningRatio(this);
-        set => SetPanningRatio(this, value);
+        get => (double)GetValue(PanningRatioProperty)!;
+        set => SetValue(PanningRatioProperty, value);
     }
-
-    /// <summary>Gets a value indicating whether the viewer handles keyboard scrolling itself.</summary>
-    protected internal override bool HandlesScrolling => TemplatedParent is Control { HandlesScrolling: true };
-
-    /// <summary>Gets or sets the logical scrolling provider used by the viewer.</summary>
-    protected internal IScrollInfo? ScrollInfo { get; set; }
 
     /// <summary>Gets whether deferred scrolling is enabled on an element.</summary>
     /// <param name="element">The element.</param>
@@ -197,53 +181,35 @@ public partial class ScrollViewer
         element.SetValue(PanningRatioProperty, value);
     }
 
-    /// <summary>Re-measures the viewer so that it picks up changed scroll metrics.</summary>
-    public void InvalidateScrollInfo()
-    {
-        if (Template is not null && ScrollInfo is not null && !SyncScrollInfo())
-        {
-            return;
-        }
-
-        InvalidateMeasure();
-    }
-
     /// <summary>Raises <see cref="ScrollChanged"/>.</summary>
     /// <param name="e">The event data.</param>
     protected virtual void OnScrollChanged(ScrollChangedEventArgs e) => RaiseEvent(e);
 
-    /// <summary>Validates that a panning value is finite and not negative.</summary>
+    /// <summary>Validates that a panning value is not negative and not infinite.</summary>
     /// <param name="value">The value.</param>
     /// <returns>True when valid.</returns>
-    private static bool IsFiniteNonNegative(object? value) => value is double number && double.IsFinite(number) && number >= 0;
+    private static bool CheckFiniteNonNegative(object? value) =>
+        value is double number && Primitives.ScrollDoubleUtil.GreaterThanOrClose(number, 0) && !double.IsInfinity(number);
 
-    /// <summary>Publishes content offsets and raises <see cref="ScrollChanged"/> when the metrics moved.</summary>
-    private void NotifyScrollMetrics()
+    /// <summary>Applies a new panning mode to a scroll viewer.</summary>
+    /// <param name="d">The element.</param>
+    /// <param name="e">The property change.</param>
+    private static void OnPanningModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => (d as ScrollViewer)?.OnPanningModeChanged();
+
+    /// <summary>Enables manipulation on a viewer with a template while panning is on, as WPF does; RPF does not pan by touch yet.</summary>
+    private void OnPanningModeChanged()
     {
-        SetValue(ContentHorizontalOffsetPropertyKey, HorizontalOffset);
-        SetValue(ContentVerticalOffsetPropertyKey, VerticalOffset);
-        var offset = new Vector(HorizontalOffset, VerticalOffset);
-        var extent = new Size(ExtentWidth, ExtentHeight);
-        var viewport = new Size(ViewportWidth, ViewportHeight);
-        if (offset == _reportedOffset && extent == _reportedExtent && viewport == _reportedViewport)
+        if (TemplateRoot is null)
         {
             return;
         }
 
-        var args = new ScrollChangedEventArgs(
-            offset,
-            offset - _reportedOffset,
-            extent,
-            new Vector(extent.Width - _reportedExtent.Width, extent.Height - _reportedExtent.Height),
-            viewport,
-            new Vector(viewport.Width - _reportedViewport.Width, viewport.Height - _reportedViewport.Height))
+        InvalidateProperty(IsManipulationEnabledProperty);
+        if (PanningMode == PanningMode.None)
         {
-            RoutedEvent = ScrollChangedEvent,
-            Source = this,
-        };
-        _reportedOffset = offset;
-        _reportedExtent = extent;
-        _reportedViewport = viewport;
-        OnScrollChanged(args);
+            return;
+        }
+
+        SetCurrentValue(IsManipulationEnabledProperty, true);
     }
 }

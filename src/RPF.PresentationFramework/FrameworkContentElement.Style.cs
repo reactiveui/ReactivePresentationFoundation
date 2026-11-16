@@ -203,7 +203,7 @@ public partial class FrameworkContentElement
         _selectingContentStyle = true;
         try
         {
-            var value = FrameworkElement.TryFindResource(this, GetType(), out canCache, out found, StyleProperty);
+            var value = FrameworkElement.TryFindResource(this, GetType(), out canCache, out found, StyleProperty, isImplicitStyleLookup: true);
             if (HasLocalValue(StyleProperty))
             {
                 return ReadExplicitContentStyle();

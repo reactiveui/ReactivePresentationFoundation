@@ -26,6 +26,7 @@ public partial class ItemsControl
     /// <summary>Initializes static members of the <see cref="ItemsControl"/> class.</summary>
     static ItemsControl()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(ItemsControl), new FrameworkPropertyMetadata(typeof(ItemsControl)));
         HasItemsProperty = HasItemsPropertyKey.DependencyProperty;
         AlternationIndexProperty = AlternationIndexPropertyKey.DependencyProperty;
         IsGroupingProperty = IsGroupingPropertyKey.DependencyProperty;

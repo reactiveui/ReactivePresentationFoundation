@@ -60,6 +60,7 @@ public sealed class MenuScrollViewerStyleTests
         var atBottom = buttons.Count == Buttons ? (buttons[0].Visibility, buttons[1].Visibility) : default;
         var bottom = viewer.VerticalOffset;
         ((RoutedCommand)buttons[0].Command!).Execute(null, buttons[0].CommandTarget);
+        viewer.UpdateLayout();
         var afterLineUp = viewer.VerticalOffset;
 
         await Assert.That(policies).IsEqualTo((ScrollBarVisibility.Hidden, ScrollBarVisibility.Auto, true, Buttons));
@@ -107,5 +108,6 @@ public sealed class MenuScrollViewerStyleTests
     {
         viewer.Measure(new(ViewportWidth, ViewportHeight));
         viewer.Arrange(new(0, 0, ViewportWidth, ViewportHeight));
+        viewer.UpdateLayout();
     }
 }

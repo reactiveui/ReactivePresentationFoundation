@@ -224,7 +224,7 @@ public sealed class DataTemplateTriggerTests
         var template = CreateFactoryTemplate();
         template.Triggers.Add(CreateFlagTrigger());
         var item = new Item();
-        var control = new ContentControl { Content = item, ContentTemplate = template };
+        var control = new ContentControl { OverridesDefaultStyle = true, Content = item, ContentTemplate = template };
         control.Measure(new(MeasureExtent, MeasureExtent));
         var part = (Border)((Border)VisualTreeHelper.GetChild(control, 0)).Child!;
 

@@ -102,6 +102,30 @@ internal static class ThemeParts
         return presenter;
     }
 
+    /// <summary>Creates the border of a content control template, which takes the background, border and padding of the control.</summary>
+    /// <returns>The factory of the border.</returns>
+    internal static FrameworkElementFactory CreateContentBorder()
+    {
+        var border = new FrameworkElementFactory(typeof(Border));
+        TemplateBind(border, Border.BackgroundProperty, Control.BackgroundProperty);
+        TemplateBind(border, Border.BorderBrushProperty, Control.BorderBrushProperty);
+        TemplateBind(border, Border.BorderThicknessProperty, Control.BorderThicknessProperty);
+        TemplateBind(border, Border.PaddingProperty, Control.PaddingProperty);
+        border.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
+        return border;
+    }
+
+    /// <summary>Creates a content presenter that takes the content alignments of the control as its alignments.</summary>
+    /// <returns>The factory of the presenter.</returns>
+    internal static FrameworkElementFactory CreateAlignedPresenter()
+    {
+        var presenter = new FrameworkElementFactory(typeof(ContentPresenter));
+        TemplateBind(presenter, FrameworkElement.HorizontalAlignmentProperty, Control.HorizontalContentAlignmentProperty);
+        TemplateBind(presenter, FrameworkElement.VerticalAlignmentProperty, Control.VerticalContentAlignmentProperty);
+        TemplateBind(presenter, UIElement.SnapsToDevicePixelsProperty, UIElement.SnapsToDevicePixelsProperty);
+        return presenter;
+    }
+
     /// <summary>
     /// Creates the root of a check box or radio button template: a transparent grid whose first, automatically sized column holds the
     /// box with the option mark and whose second column holds the content.

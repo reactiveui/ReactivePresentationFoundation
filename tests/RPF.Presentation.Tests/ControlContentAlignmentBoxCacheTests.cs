@@ -27,7 +27,7 @@ public sealed class ControlContentAlignmentBoxCacheTests
     public async Task AllDefinedAssignmentsPreserveLayoutBindingsAndNotifications()
     {
         var child = new Border { Width = ChildExtent, Height = ChildExtent };
-        var source = new UserControl { Content = child };
+        var source = new UserControl { Content = child, OverridesDefaultStyle = true };
         var target = new Control();
         var horizontal = new List<object?>();
         var vertical = new List<object?>();

@@ -37,6 +37,11 @@ public partial class FrameworkElementFactory
             return;
         }
 
+        if (!isText && parent is Controls.Primitives.Track track && TryAddTrackPart(track, value))
+        {
+            return;
+        }
+
         if (parent is not IAddChild receiver)
         {
             throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, ContentMessage, parent.GetType().Name));
@@ -50,6 +55,38 @@ public partial class FrameworkElementFactory
         {
             receiver.AddChild(value);
         }
+    }
+
+    /// <summary>
+    /// Sets the parts of a track from its children, which stand in for the property elements of a XAML template: the first repeat button
+    /// is the decrease button, the second the increase button, and a thumb is the thumb.
+    /// </summary>
+    /// <param name="track">The parent track.</param>
+    /// <param name="value">The child object.</param>
+    /// <returns>Whether the child was a part of the track.</returns>
+    private static bool TryAddTrackPart(Controls.Primitives.Track track, object value)
+    {
+        if (value is Controls.Primitives.Thumb thumb)
+        {
+            track.Thumb = thumb;
+            return true;
+        }
+
+        if (value is not Controls.Primitives.RepeatButton button)
+        {
+            return false;
+        }
+
+        if (track.DecreaseRepeatButton is null)
+        {
+            track.DecreaseRepeatButton = button;
+        }
+        else
+        {
+            track.IncreaseRepeatButton = button;
+        }
+
+        return true;
     }
 
     /// <summary>Attaches legacy direct grid definition children to their collections.</summary>

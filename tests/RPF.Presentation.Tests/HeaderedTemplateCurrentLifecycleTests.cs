@@ -40,7 +40,7 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
     {
         var data = new object();
         var part = new Border { Width = LargeExtent, Height = SmallExtent };
-        var control = new HeaderedItemsControl { HeaderStringFormat = "Header: {0}" };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, HeaderStringFormat = "Header: {0}" };
         control.Resources[typeof(object)] = new DataTemplate { Factory = _ => part };
         control.Header = data;
         control.Measure(new(LayoutExtent, LayoutExtent));
@@ -60,7 +60,7 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
     {
         var oldPart = new Border { Width = SmallExtent, Height = SmallExtent };
         var newPart = new Border { Width = LargeExtent, Height = MediumExtent };
-        var control = new HeaderedItemsControl { Header = new() };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = new() };
         control.Resources[typeof(object)] = new DataTemplate { Factory = _ => oldPart };
         control.Measure(new(LayoutExtent, LayoutExtent));
         control.Resources[typeof(object)] = new DataTemplate { Factory = _ => newPart };
@@ -86,7 +86,7 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
         var newPart = new Border { Width = MediumExtent, Height = MediumExtent };
         first.Resources[typeof(object)] = new DataTemplate { Factory = _ => oldPart };
         second.Resources[typeof(object)] = new DataTemplate { Factory = _ => newPart };
-        var control = new HeaderedItemsControl { Header = new() };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = new() };
         first.Child = control;
         first.Measure(new(LayoutExtent, LayoutExtent));
         first.Child = null;
@@ -105,7 +105,7 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
     {
         var header = new Border { Width = HeaderExtent, Height = MediumExtent };
         var item = new Border { Width = SmallExtent, Height = SmallExtent };
-        var control = new HeaderedItemsControl { Header = header };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = header };
         _ = control.Items.Add(item);
         control.Measure(new(LayoutExtent, LayoutExtent));
         control.Header = null;
@@ -218,7 +218,7 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
         var part = new Border();
         var parent = new Border { DataContext = OwnerContext };
         parent.Resources[typeof(object)] = new DataTemplate { Factory = _ => part };
-        var control = new HeaderedItemsControl { Header = new() };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = new() };
         var expected = new InvalidOperationException("Original parent-context failure");
         var initialContext = control.DataContext;
         var parentContext = parent.DataContext;

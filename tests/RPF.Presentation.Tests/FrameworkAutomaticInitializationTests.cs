@@ -357,7 +357,7 @@ public sealed class FrameworkAutomaticInitializationTests
     {
         var result = await OnOwnerAsync(static () =>
         {
-            var control = new ContentControl();
+            var control = new ContentControl { OverridesDefaultStyle = true };
             var first = new FrameworkElement();
             var second = new FrameworkElement();
             var sawCommit = false;
@@ -501,7 +501,7 @@ public sealed class FrameworkAutomaticInitializationTests
     {
         var result = await OnOwnerAsync(() =>
         {
-            var control = new ContentControl();
+            var control = new ContentControl { OverridesDefaultStyle = true };
             var first = new FrameworkElement();
             var second = new FrameworkElement();
             var expected = new InvalidOperationException("original template factory failure after replacement");

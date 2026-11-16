@@ -52,10 +52,11 @@ public class Thumb : Control
     /// <summary>Prevents completion callbacks from replacing a partially completed gesture.</summary>
     private bool _completingDrag;
 
-    /// <summary>Initializes the default focus behavior for drag handles.</summary>
+    /// <summary>Initializes static members of the <see cref="Thumb"/> class: its theme style key and the focus default of drag handles.</summary>
     static Thumb()
     {
         IsDraggingProperty = IsDraggingPropertyKey.DependencyProperty;
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(Thumb), new FrameworkPropertyMetadata(typeof(Thumb)));
         FocusableProperty.OverrideMetadata(typeof(Thumb), new FrameworkPropertyMetadata(false));
     }
 
@@ -92,18 +93,6 @@ public class Thumb : Control
 
     /// <inheritdoc/>
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ThumbAutomationPeer(this);
-
-    /// <inheritdoc/>
-    protected override void OnRender(DrawingContext drawingContext)
-    {
-        base.OnRender(drawingContext);
-        if (Template is not null || Background is not { } background)
-        {
-            return;
-        }
-
-        drawingContext.DrawRectangle(background, null, new(0, 0, RenderSize.Width, RenderSize.Height));
-    }
 
     /// <inheritdoc/>
     protected override void OnPointerPressed(Point position)

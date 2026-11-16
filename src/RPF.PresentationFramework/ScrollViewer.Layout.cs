@@ -1,193 +1,248 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using RPF.Presentation;
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/ScrollViewer.cs.
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 
 namespace System.Windows.Controls;
 
-/// <summary>Resolves physical content extents and viewport bounds.</summary>
+/// <content>
+/// The measure passes: the template is measured with the scroll bars the visibility settings ask for, measured again when an automatic
+/// scroll bar has to appear, and once more when that leaves the other automatic scroll bar needed; a scroll bar never disappears within
+/// one measure, which keeps automatic scroll bars from flip-flopping.
+/// </content>
 public partial class ScrollViewer
 {
-    /// <summary>The width of each visible scrollbar gutter.</summary>
-    private const double ScrollGutter = 12;
+    /// <summary>Whether the template root is being measured a second or third time inside this measure.</summary>
+    private bool _inChildInvalidateMeasure;
 
-    /// <summary>The maximum number of cross-axis visibility passes.</summary>
-    private const int VisibilityPasses = 4;
+    /// <summary>Whether the last arrange left the measure invalid, so that a later scroll info change does not measure again.</summary>
+    private bool _invalidatedMeasureFromArrange;
 
-    /// <summary>The current viewport rectangle.</summary>
-    private Rect _viewportBounds;
+    /// <summary>Whether this viewer is being measured.</summary>
+    private bool _measureInProgress;
 
-    /// <summary>Tracks whether the viewport can be arranged immediately after scrolling.</summary>
-    private bool _hasViewport;
+    /// <summary>Whether this viewer is being arranged.</summary>
+    private bool _arrangeInProgress;
 
-    /// <summary>The horizontal request awaiting the initial finite viewport.</summary>
-    private double? _pendingHorizontalOffset;
+    /// <summary>The templated parent whose scrolling properties the viewer is bound to.</summary>
+    private DependencyObject? _boundTemplatedParent;
 
-    /// <summary>The vertical request awaiting the initial finite viewport.</summary>
-    private double? _pendingVerticalOffset;
+    /// <summary>Gets or sets a value indicating whether the template root is being measured again inside this measure.</summary>
+    internal bool InChildInvalidateMeasure { get => _inChildInvalidateMeasure; set => _inChildInvalidateMeasure = value; }
 
-    /// <summary>Measures content with unrestricted scrolling axes.</summary>
-    /// <param name="constraint">The available allocation.</param>
-    /// <returns>The bounded desired size.</returns>
+    /// <summary>Gets or sets a value indicating whether the last arrange left the measure invalid.</summary>
+    private bool InvalidatedMeasureFromArrange { get => _invalidatedMeasureFromArrange; set => _invalidatedMeasureFromArrange = value; }
+
+    /// <summary>Measures the template, showing the automatic scroll bars the extent of the content needs.</summary>
+    /// <param name="constraint">The available size.</param>
+    /// <returns>The desired size of the template.</returns>
     protected override Size MeasureOverride(Size constraint)
     {
-        if (Template is null)
+        _measureInProgress = true;
+        try
         {
-            return ResolveViewport(constraint, false);
-        }
+            var desiredSize = MeasureTemplate(constraint);
 
-        // The template is measured again while the scroll bars its metrics ask for appear or go, which changes the room of the content.
-        PrepareTemplateMeasure();
-        var desired = base.MeasureOverride(constraint);
-        for (var pass = 1; pass < TemplateMeasurePassLimit && SyncScrollInfo(); pass++)
+            // As in WPF, the scroll bars this measure showed or hid do not ask for another measure of the viewer.
+            AbsorbMeasureInvalidationsDuringMeasure();
+            return desiredSize;
+        }
+        finally
         {
-            desired = base.MeasureOverride(constraint);
+            _measureInProgress = false;
         }
-
-        return desired;
     }
 
-    /// <summary>Arranges the clipped viewport and translated content.</summary>
-    /// <param name="arrangeBounds">The assigned allocation.</param>
-    /// <returns>The size the element was given.</returns>
+    /// <summary>Arranges the template, remembering whether the arrange left the measure invalid.</summary>
+    /// <param name="arrangeBounds">The size the viewer is given.</param>
+    /// <returns>The arranged size.</returns>
     protected override Size ArrangeOverride(Size arrangeBounds)
     {
-        if (Template is not null)
+        _arrangeInProgress = true;
+        try
         {
-            _ = base.ArrangeOverride(arrangeBounds);
-            _ = SyncScrollInfo();
-            return arrangeBounds;
+            var previouslyInvalidatedMeasureFromArrange = InvalidatedMeasureFromArrange;
+            var size = base.ArrangeOverride(arrangeBounds);
+            InvalidatedMeasureFromArrange = !previouslyInvalidatedMeasureFromArrange && !IsMeasureValid;
+            return size;
         }
-
-        _ = ResolveViewport(arrangeBounds, true);
-        _hasViewport = double.IsFinite(ViewportWidth) && double.IsFinite(ViewportHeight);
-        if (_hasViewport)
+        finally
         {
-            _pendingHorizontalOffset = null;
-            _pendingVerticalOffset = null;
+            _arrangeInProgress = false;
         }
-
-        ArrangeViewport();
-
-        return arrangeBounds;
     }
 
-    /// <summary>Draws the composed subtree inside the viewport clip.</summary>
-    /// <param name="drawingContext">The drawing drawingContext.</param>
-    protected override void OnRender(DrawingContext drawingContext)
+    /// <summary>Tells whether the content overflows the viewport along an axis.</summary>
+    /// <param name="scrollInfo">The scrolling component.</param>
+    /// <param name="vertical">Whether the axis is vertical.</param>
+    /// <returns>Whether the extent is greater than the viewport.</returns>
+    private static bool Overflows(IScrollInfo scrollInfo, bool vertical) => vertical
+        ? ScrollDoubleUtil.GreaterThan(scrollInfo.ExtentHeight, scrollInfo.ViewportHeight)
+        : ScrollDoubleUtil.GreaterThan(scrollInfo.ExtentWidth, scrollInfo.ViewportWidth);
+
+    /// <summary>Measures the template root once, and again while automatic scroll bars appear.</summary>
+    /// <param name="constraint">The available size.</param>
+    /// <returns>The desired size of the template root.</returns>
+    private Size MeasureTemplate(Size constraint)
     {
-        base.OnRender(drawingContext);
-        if (Template is not null)
+        InChildInvalidateMeasure = false;
+        BindToTemplatedParent();
+        var verticalVisibility = VerticalScrollBarVisibility;
+        var horizontalVisibility = HorizontalScrollBarVisibility;
+        SetScrollBarVisibility(true, verticalVisibility == ScrollBarVisibility.Visible ? Visibility.Visible : Visibility.Collapsed);
+        SetScrollBarVisibility(false, horizontalVisibility == ScrollBarVisibility.Visible ? Visibility.Visible : Visibility.Collapsed);
+        if (ScrollInfo is { } current)
+        {
+            current.CanHorizontallyScroll = horizontalVisibility != ScrollBarVisibility.Disabled;
+            current.CanVerticallyScroll = verticalVisibility != ScrollBarVisibility.Disabled;
+        }
+
+        // The first pass applies the template, whose scroll content presenter becomes the scrolling component.
+        var desiredSize = base.MeasureOverride(constraint);
+        if (VisualChildrenCount > 0 && GetVisualChild(0) is UIElement child && ScrollInfo is { } scrollInfo)
+        {
+            desiredSize = MeasureAutoScrollBars(child, scrollInfo, constraint, horizontalVisibility == ScrollBarVisibility.Auto, verticalVisibility == ScrollBarVisibility.Auto);
+        }
+
+        if (IsArrangeValid && InvalidatedMeasureFromArrange)
+        {
+            InvalidatedMeasureFromArrange = false;
+        }
+
+        return desiredSize;
+    }
+
+    /// <summary>Shows the automatic scroll bars the content overflows, measuring the template again for each change.</summary>
+    /// <param name="child">The template root.</param>
+    /// <param name="scrollInfo">The scrolling component.</param>
+    /// <param name="constraint">The available size.</param>
+    /// <param name="horizontalAuto">Whether the horizontal scroll bar is automatic.</param>
+    /// <param name="verticalAuto">Whether the vertical scroll bar is automatic.</param>
+    /// <returns>The desired size of the template root.</returns>
+    private Size MeasureAutoScrollBars(UIElement child, IScrollInfo scrollInfo, Size constraint, bool horizontalAuto, bool verticalAuto)
+    {
+        if (!horizontalAuto && !verticalAuto)
+        {
+            return child.DesiredSize;
+        }
+
+        var makeHorizontalBarVisible = horizontalAuto && Overflows(scrollInfo, false);
+        var makeVerticalBarVisible = verticalAuto && Overflows(scrollInfo, true);
+        ShowScrollBars(child, constraint, makeHorizontalBarVisible, makeVerticalBarVisible);
+
+        // A scroll bar that appeared takes room from the other axis, which may then overflow too.
+        if (horizontalAuto && verticalAuto && makeHorizontalBarVisible != makeVerticalBarVisible)
+        {
+            ShowOtherScrollBar(child, scrollInfo, constraint, makeHorizontalBarVisible);
+        }
+
+        return child.DesiredSize;
+    }
+
+    /// <summary>Shows the other automatic scroll bar when the scroll bar that appeared made its axis overflow.</summary>
+    /// <param name="child">The template root.</param>
+    /// <param name="scrollInfo">The scrolling component.</param>
+    /// <param name="constraint">The available size.</param>
+    /// <param name="horizontalAppeared">Whether the horizontal scroll bar appeared, rather than the vertical one.</param>
+    private void ShowOtherScrollBar(UIElement child, IScrollInfo scrollInfo, Size constraint, bool horizontalAppeared)
+    {
+        var makeHorizontalBarVisible2 = !horizontalAppeared && Overflows(scrollInfo, false);
+        var makeVerticalBarVisible2 = horizontalAppeared && Overflows(scrollInfo, true);
+        ShowScrollBars(child, constraint, makeHorizontalBarVisible2, makeVerticalBarVisible2);
+    }
+
+    /// <summary>Shows the scroll bars that have to appear and measures the template root again for them.</summary>
+    /// <param name="child">The template root.</param>
+    /// <param name="constraint">The available size.</param>
+    /// <param name="horizontal">Whether the horizontal scroll bar appears.</param>
+    /// <param name="vertical">Whether the vertical scroll bar appears.</param>
+    private void ShowScrollBars(UIElement child, Size constraint, bool horizontal, bool vertical)
+    {
+        if (horizontal)
+        {
+            SetScrollBarVisibility(false, Visibility.Visible);
+        }
+
+        if (vertical)
+        {
+            SetScrollBarVisibility(true, Visibility.Visible);
+        }
+
+        if (!horizontal && !vertical)
         {
             return;
         }
 
-        drawingContext.PushClip(_viewportBounds);
-        drawingContext.DrawVisual(_viewport);
-        drawingContext.Pop();
-        DrawScrollBars(drawingContext);
+        MeasureChildAgain(child, constraint);
     }
 
-    /// <summary>Subtracts padding and a visible gutter from one viewport dimension.</summary>
-    /// <param name="length">The assigned length.</param>
-    /// <param name="padding">The combined padding.</param>
-    /// <param name="gutter">Whether the opposite gutter is visible.</param>
-    /// <returns>The nonnegative viewport length.</returns>
-    private static double ViewportLength(double length, double padding, bool gutter) => Math.Max(0, length - padding - (gutter ? ScrollGutter : 0));
-
-    /// <summary>Chooses the content measurement constraint for one axis.</summary>
-    /// <param name="viewport">The viewport length.</param>
-    /// <param name="policy">The axis policy.</param>
-    /// <returns>The content constraint.</returns>
-    private static double MeasureLength(double viewport, ScrollBarVisibility policy) => policy == ScrollBarVisibility.Disabled ? viewport : double.PositiveInfinity;
-
-    /// <summary>Resolves overflow while preserving gutters added during the current pass.</summary>
-    /// <param name="visible">Whether the gutter is already visible.</param>
-    /// <param name="policy">The axis policy.</param>
-    /// <param name="extent">The content length.</param>
-    /// <param name="viewport">The viewport length.</param>
-    /// <returns>Whether the gutter is needed.</returns>
-    private static bool RequiresScrollBar(bool visible, ScrollBarVisibility policy, double extent, double viewport) => visible || (policy == ScrollBarVisibility.Auto && extent > viewport);
-
-    /// <summary>Computes the maximum allowed offset for one axis.</summary>
-    /// <param name="extent">The content length.</param>
-    /// <param name="viewport">The viewport length.</param>
-    /// <param name="policy">The axis policy.</param>
-    /// <returns>The maximum offset.</returns>
-    private static double ScrollableLength(double extent, double viewport, ScrollBarVisibility policy) => policy == ScrollBarVisibility.Disabled ? 0 : Math.Max(0, extent - viewport);
-
-    /// <summary>Resolves bounded scrollbar visibility and publishes layout metrics.</summary>
-    /// <param name="size">The viewer allocation.</param>
-    /// <param name="publishViewport">Whether to publish arranged metrics and offsets.</param>
-    /// <returns>The desired viewer size.</returns>
-    private Size ResolveViewport(Size size, bool publishViewport)
+    /// <summary>Measures the template root again after a scroll bar appeared.</summary>
+    /// <param name="child">The template root.</param>
+    /// <param name="constraint">The available size.</param>
+    private void MeasureChildAgain(UIElement child, Size constraint)
     {
-        var horizontal = HorizontalScrollBarVisibility == ScrollBarVisibility.Visible;
-        var vertical = VerticalScrollBarVisibility == ScrollBarVisibility.Visible;
-        Rect viewport = default;
-        for (var pass = 0; pass < VisibilityPasses; pass++)
+        InChildInvalidateMeasure = true;
+        child.InvalidateMeasure();
+        child.Measure(constraint);
+    }
+
+    /// <summary>Records the computed visibility of a scroll bar and publishes it when it changed.</summary>
+    /// <param name="vertical">Whether the scroll bar is the vertical one.</param>
+    /// <param name="visibility">The visibility.</param>
+    private void SetScrollBarVisibility(bool vertical, Visibility visibility)
+    {
+        if (vertical)
         {
-            var width = ViewportLength(size.Width, Padding.Left + Padding.Right, vertical);
-            var height = ViewportLength(size.Height, Padding.Top + Padding.Bottom, horizontal);
-            viewport = new(Padding.Left, Padding.Top, width, height);
-            _presentation.Measure(new(
-                MeasureLength(width, HorizontalScrollBarVisibility),
-                MeasureLength(height, VerticalScrollBarVisibility)));
-            var nextHorizontal = RequiresScrollBar(horizontal, HorizontalScrollBarVisibility, _presentation.DesiredSize.Width, width);
-            var nextVertical = RequiresScrollBar(vertical, VerticalScrollBarVisibility, _presentation.DesiredSize.Height, height);
-            if (nextHorizontal == horizontal && nextVertical == vertical)
+            if (_scrollVisibilityY == visibility)
             {
-                break;
+                return;
             }
 
-            horizontal = nextHorizontal;
-            vertical = nextVertical;
+            _scrollVisibilityY = visibility;
+            SetValue(ComputedVerticalScrollBarVisibilityPropertyKey, visibility);
+            return;
         }
 
-        var desired = new Size(
-            Math.Min(size.Width, _presentation.DesiredSize.Width + Padding.Left + Padding.Right + (vertical ? ScrollGutter : 0)),
-            Math.Min(size.Height, _presentation.DesiredSize.Height + Padding.Top + Padding.Bottom + (horizontal ? ScrollGutter : 0)));
-        if (!publishViewport)
+        if (_scrollVisibilityX == visibility)
         {
-            return desired;
+            return;
         }
 
-        PublishViewport(viewport, horizontal, vertical);
-        return desired;
+        _scrollVisibilityX = visibility;
+        SetValue(ComputedHorizontalScrollBarVisibilityPropertyKey, visibility);
     }
 
-    /// <summary>Publishes arranged viewport metrics and clamps requested offsets.</summary>
-    /// <param name="viewport">The resolved viewport rectangle.</param>
-    /// <param name="horizontal">Whether the horizontal gutter is visible.</param>
-    /// <param name="vertical">Whether the vertical gutter is visible.</param>
-    private void PublishViewport(Rect viewport, bool horizontal, bool vertical)
+    /// <summary>
+    /// Binds the scrolling properties of a viewer in a template to its templated parent, as WPF does before it applies the template of
+    /// the viewer: the scroll bar visibilities, the content scrolling preference, deferred scrolling and the panning mode. A property the
+    /// viewer already has a value for keeps it.
+    /// </summary>
+    private void BindToTemplatedParent()
     {
-        _viewportBounds = viewport;
-        SetValue(ExtentWidthPropertyKey, _presentation.DesiredSize.Width);
-        SetValue(ExtentHeightPropertyKey, _presentation.DesiredSize.Height);
-        SetValue(ViewportWidthPropertyKey, _viewportBounds.Width);
-        SetValue(ViewportHeightPropertyKey, _viewportBounds.Height);
-        SetValue(ScrollableWidthPropertyKey, ScrollableLength(ExtentWidth, ViewportWidth, HorizontalScrollBarVisibility));
-        SetValue(ScrollableHeightPropertyKey, ScrollableLength(ExtentHeight, ViewportHeight, VerticalScrollBarVisibility));
-        SetValue(ComputedHorizontalScrollBarVisibilityPropertyKey, horizontal ? Visibility.Visible : Visibility.Collapsed);
-        SetValue(ComputedVerticalScrollBarVisibilityPropertyKey, vertical ? Visibility.Visible : Visibility.Collapsed);
-        SetValue(HorizontalOffsetPropertyKey, Math.Clamp(_pendingHorizontalOffset ?? HorizontalOffset, 0, ScrollableWidth));
-        SetValue(VerticalOffsetPropertyKey, Math.Clamp(_pendingVerticalOffset ?? VerticalOffset, 0, ScrollableHeight));
-        NotifyScrollMetrics();
+        if (TemplatedParent is not { } templatedParent || ReferenceEquals(_boundTemplatedParent, templatedParent))
+        {
+            return;
+        }
+
+        _boundTemplatedParent = templatedParent;
+        BindToTemplatedParent(HorizontalScrollBarVisibilityProperty);
+        BindToTemplatedParent(VerticalScrollBarVisibilityProperty);
+        BindToTemplatedParent(CanContentScrollProperty);
+        BindToTemplatedParent(IsDeferredScrollingEnabledProperty);
+        BindToTemplatedParent(PanningModeProperty);
     }
 
-    /// <summary>Positions the content subtree inside the viewport.</summary>
-    private void ArrangeViewport()
+    /// <summary>Binds a property of the viewer to the same property of its templated parent, unless the viewer has a value of its own.</summary>
+    /// <param name="property">The property.</param>
+    private void BindToTemplatedParent(DependencyProperty property)
     {
-        _viewport.Arrange(_viewportBounds);
-        _presentation.Arrange(new(-HorizontalOffset, -VerticalOffset, Math.Max(ViewportWidth, ExtentWidth), Math.Max(ViewportHeight, ExtentHeight)));
-    }
+        if (HasNonDefaultValueSource(property))
+        {
+            return;
+        }
 
-    /// <summary>Provides an intermediate visual whose bounds exclude scrollbar gutters.</summary>
-    private sealed class ViewportHost : FrameworkElement
-    {
-        /// <summary>Attaches the content presenter.</summary>
-        /// <param name="content">The composed presenter.</param>
-        internal void SetContent(UIElement content) => AttachVisual(content);
+        _ = SetBinding(property, new Binding { RelativeSource = RelativeSource.TemplatedParent, Path = new(property) });
     }
 }

@@ -143,6 +143,9 @@ public sealed partial class ContentControlLogicalOwnershipTests
     /// <summary>Uses the canonical ContentControl hook and logical enumerator.</summary>
     private class ObservedContent : ContentControl
     {
+        /// <summary>Initializes a new instance of the <see cref="ObservedContent"/> class without a theme style, so that it keeps RPF's presentation without a template.</summary>
+        internal ObservedContent() => OverridesDefaultStyle = true;
+
         /// <summary>Gets observations independent of logical membership storage.</summary>
         internal HookLog Log { get; } = new();
 
@@ -163,6 +166,9 @@ public sealed partial class ContentControlLogicalOwnershipTests
     /// <summary>Uses the same canonical hook inherited through an ordinary UserControl.</summary>
     private sealed class ObservedView : UserControl
     {
+        /// <summary>Initializes a new instance of the <see cref="ObservedView"/> class without a theme style, so that it keeps RPF's presentation without a template.</summary>
+        internal ObservedView() => OverridesDefaultStyle = true;
+
         /// <summary>Gets observations independent of logical membership storage.</summary>
         internal HookLog Log { get; } = new();
 

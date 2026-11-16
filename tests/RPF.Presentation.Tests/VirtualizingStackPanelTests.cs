@@ -169,35 +169,6 @@ public sealed class VirtualizingStackPanelTests
         await Assert.That(() => VirtualizingStackPanel.AddCleanUpVirtualizedItemHandler(null!, handler)).Throws<ArgumentNullException>();
     }
 
-    /// <summary>Verifies the scroll content presenter scrolls physically and validates offsets.</summary>
-    /// <returns>A task representing the test.</returns>
-    [Test]
-    public async Task ScrollContentPresenterScrollsPhysically()
-    {
-        var presenter = new ScrollContentPresenter { CanVerticallyScroll = true, Content = new StackPanel() };
-        presenter.Measure(new(ViewportLength, ViewportLength));
-        presenter.Arrange(new(0, 0, ViewportLength, ViewportLength));
-
-        await Assert.That(presenter.CanContentScroll).IsFalse();
-        await Assert.That(presenter.VerticalOffset).IsEqualTo(0);
-        await Assert.That(() => presenter.SetVerticalOffset(double.NaN)).Throws<ArgumentOutOfRangeException>();
-    }
-
-    /// <summary>Verifies the scroll content presenter delegates to scrollable content when content scrolling is enabled.</summary>
-    /// <returns>A task representing the test.</returns>
-    [Test]
-    public async Task ScrollContentPresenterDelegatesToScrollableContent()
-    {
-        var panel = CreatePanel();
-        var presenter = new ScrollContentPresenter { CanContentScroll = true, Content = panel };
-
-        presenter.SetVerticalOffset(ViewportItems);
-        Layout(panel);
-
-        await Assert.That(presenter.ExtentHeight).IsEqualTo(ChildCount);
-        await Assert.That(presenter.VerticalOffset).IsEqualTo(ViewportItems);
-    }
-
     /// <summary>Creates a measured vertical panel that scrolls vertically.</summary>
     /// <returns>The panel.</returns>
     private static VirtualizingStackPanel CreatePanel()

@@ -355,9 +355,46 @@ internal sealed class StyleTriggerEvaluator
             return;
         }
 
-        var retained = new ConditionBindingObserver(_bindingElement, binding, changed);
+        var retained = new ConditionBindingObserver(_bindingElement, ResolveTemplateElementName(binding), changed);
         observation = retained;
         retained.Initialize();
+    }
+
+    /// <summary>
+    /// Points a condition binding of a template trigger that names a part of the template (ElementName) at that part, as WPF resolves such
+    /// names in the name scope of the template; other bindings are used as they are.
+    /// </summary>
+    /// <param name="binding">The condition binding.</param>
+    /// <returns>The binding to observe.</returns>
+    private Data.BindingBase ResolveTemplateElementName(Data.BindingBase binding)
+    {
+        if (_template is null || _resolveSource is null || binding is not Data.Binding { ElementName: { Length: > 0 } name } named)
+        {
+            return binding;
+        }
+
+        DependencyObject source;
+        try
+        {
+            source = _resolveSource(name);
+        }
+        catch (InvalidOperationException)
+        {
+            return binding;
+        }
+
+        return new Data.Binding
+        {
+            Source = source,
+            Path = named.Path,
+            Mode = Data.BindingMode.OneWay,
+            Converter = named.Converter,
+            ConverterParameter = named.ConverterParameter,
+            ConverterCulture = named.ConverterCulture,
+            FallbackValue = named.FallbackValue,
+            TargetNullValue = named.TargetNullValue,
+            StringFormat = named.StringFormat,
+        };
     }
 
     /// <summary>

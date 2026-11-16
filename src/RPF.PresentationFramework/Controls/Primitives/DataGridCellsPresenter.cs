@@ -10,6 +10,9 @@ namespace System.Windows.Controls.Primitives;
 /// <summary>Lays out the cells of one <see cref="DataGridRow"/> horizontally, one cell per visible column.</summary>
 public class DataGridCellsPresenter : ItemsControl
 {
+    /// <summary>Initializes static members of the <see cref="DataGridCellsPresenter"/> class: the type is the default style key, as in WPF.</summary>
+    static DataGridCellsPresenter() => DefaultStyleKeyProperty.OverrideMetadata(typeof(DataGridCellsPresenter), new FrameworkPropertyMetadata(typeof(DataGridCellsPresenter)));
+
     /// <summary>Initializes a new instance of the <see cref="DataGridCellsPresenter"/> class.</summary>
     public DataGridCellsPresenter() => ItemPresentation.Orientation = Orientation.Horizontal;
 

@@ -24,8 +24,9 @@ public partial class FrameworkElement
     /// <param name="canCache">Whether the value can be cached.</param>
     /// <param name="found">Whether a scope contains the key.</param>
     /// <param name="property">The consuming property, when available.</param>
+    /// <param name="isImplicitStyleLookup">Whether the lookup selects the implicit style of an element, which stops at the application resources.</param>
     /// <returns>The resolved resource or null.</returns>
-    internal static object? TryFindResource(DependencyObject owner, object resourceKey, out bool canCache, out bool found, DependencyProperty? property = null)
+    internal static object? TryFindResource(DependencyObject owner, object resourceKey, out bool canCache, out bool found, DependencyProperty? property = null, bool isImplicitStyleLookup = false)
     {
         ArgumentNullException.ThrowIfNull(resourceKey);
         owner.VerifyAccess();
@@ -71,7 +72,7 @@ public partial class FrameworkElement
             }
         }
 
-        return FindBeyondTree(resourceKey, InheritanceBoundary.IncludesApplicationResources(boundary), scopesCanCache, out canCache, out found);
+        return FindBeyondTree(resourceKey, InheritanceBoundary.IncludesApplicationResources(boundary), isImplicitStyleLookup, scopesCanCache, out canCache, out found);
     }
 
     /// <summary>Selects an applicable style while excluding a starting owner's Style dependency.</summary>
@@ -113,11 +114,12 @@ public partial class FrameworkElement
     /// <summary>Finds a resource past the element tree: in the resources of the application, when those count, and last among the values of the system.</summary>
     /// <param name="resourceKey">The resource key.</param>
     /// <param name="includeApplication">Whether the resources of the application are searched.</param>
+    /// <param name="isImplicitStyleLookup">Whether the lookup selects an implicit style, which never reaches the system and theme resources.</param>
     /// <param name="scopesCanCache">Whether preceding scopes permit caching.</param>
     /// <param name="canCache">Whether the result may be cached.</param>
     /// <param name="found">Whether the key was found.</param>
     /// <returns>The value, including a stored null.</returns>
-    private static object? FindBeyondTree(object resourceKey, bool includeApplication, bool scopesCanCache, out bool canCache, out bool found)
+    private static object? FindBeyondTree(object resourceKey, bool includeApplication, bool isImplicitStyleLookup, bool scopesCanCache, out bool canCache, out bool found)
     {
         if (includeApplication)
         {
@@ -128,8 +130,15 @@ public partial class FrameworkElement
             }
         }
 
-        // As in WPF the values of the system and of the theme come last, whatever boundary ended the walk through the tree.
         canCache = scopesCanCache;
+        if (isImplicitStyleLookup)
+        {
+            // As in WPF an implicit style lookup stops at the application, so that the theme style is not taken for an implicit style.
+            found = false;
+            return null;
+        }
+
+        // As in WPF the values of the system and of the theme come last, whatever boundary ended the walk through the tree.
         if (ThemeResources.TryFind(resourceKey, out var themeResource))
         {
             found = true;
@@ -200,7 +209,7 @@ public partial class FrameworkElement
         _selectingResourceStyle = true;
         try
         {
-            var value = TryFindResource(this, GetType(), out canCache, out var found, StyleProperty) as Style;
+            var value = TryFindResource(this, GetType(), out canCache, out var found, StyleProperty, isImplicitStyleLookup: true) as Style;
             canCache &= context.IsCurrent();
             if (canCache)
             {

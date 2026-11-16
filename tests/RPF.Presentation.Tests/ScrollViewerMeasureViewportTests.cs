@@ -35,6 +35,7 @@ public sealed class ScrollViewerMeasureViewportTests
         Layout(viewer, new(ViewportWidth, ViewportHeight));
         viewer.ScrollToHorizontalOffset(double.PositiveInfinity);
         viewer.ScrollToVerticalOffset(double.PositiveInfinity);
+        viewer.UpdateLayout();
         var horizontalOffset = viewer.HorizontalOffset;
         var verticalOffset = viewer.VerticalOffset;
         viewer.InvalidateMeasure();
@@ -78,6 +79,7 @@ public sealed class ScrollViewerMeasureViewportTests
         // Native WPF applies pending offsets after the viewport is measured at its finite size again.
         viewer.Measure(new(ViewportWidth, ViewportHeight));
         viewer.Arrange(new(0, 0, ViewportWidth, ViewportHeight));
+        viewer.UpdateLayout();
 
         await Assert.That(viewer.HorizontalOffset).IsEqualTo(requestedHorizontalOffset);
         await Assert.That(viewer.VerticalOffset).IsEqualTo(requestedVerticalOffset);
@@ -110,6 +112,7 @@ public sealed class ScrollViewerMeasureViewportTests
     {
         viewer.Measure(size);
         viewer.Arrange(new(0, 0, size.Width, size.Height));
+        viewer.UpdateLayout();
     }
 
     /// <summary>Provides fixed physical content dimensions.</summary>

@@ -98,6 +98,7 @@ public sealed class ItemsHostScrollInfoTests
     {
         control.Measure(new(Viewport, Viewport));
         control.Arrange(new(0, 0, Viewport, Viewport));
+        control.UpdateLayout();
     }
 
     /// <summary>Finds the stack panel that hosts the items of a control.</summary>

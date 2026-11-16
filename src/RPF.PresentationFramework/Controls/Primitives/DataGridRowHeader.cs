@@ -32,7 +32,11 @@ public class DataGridRowHeader : ButtonBase
     private static readonly Brush DefaultSeparator = FrozenBrushes.Create(Color.FromRgb(204, 204, 204));
 
     /// <summary>Initializes static members of the <see cref="DataGridRowHeader"/> class.</summary>
-    static DataGridRowHeader() => IsRowSelectedProperty = IsRowSelectedPropertyKey.DependencyProperty;
+    static DataGridRowHeader()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(DataGridRowHeader), new FrameworkPropertyMetadata(typeof(DataGridRowHeader)));
+        IsRowSelectedProperty = IsRowSelectedPropertyKey.DependencyProperty;
+    }
 
     /// <summary>Gets a value indicating whether the row of the header is selected.</summary>
     public bool IsRowSelected => (bool)GetValue(IsRowSelectedProperty)!;

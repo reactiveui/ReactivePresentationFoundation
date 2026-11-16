@@ -124,16 +124,13 @@ internal static partial class SystemResources
         }
     }
 
-    /// <summary>
-    /// Finds a resource of a theme or generic dictionary for a lookup through the tree, which reaches these dictionaries last.
-    /// A type key is left out, so that the theme style of a control is never taken for its implicit style.
-    /// </summary>
-    /// <param name="key">The resource key.</param>
+    /// <summary>Finds a resource of a theme or generic dictionary for a lookup through the tree, which reaches these dictionaries last.</summary>
+    /// <param name="key">The resource key, which only finds a resource when it is a type or a resource key.</param>
     /// <param name="resource">The resource.</param>
     /// <returns>Whether a theme or generic dictionary has the resource.</returns>
     internal static bool TryFindThemeResource(object key, [NotNullWhen(true)] out object? resource)
     {
-        resource = key is ResourceKey ? FindResourceInternal(key) : null;
+        resource = FindResourceInternal(key);
         return resource is not null;
     }
 

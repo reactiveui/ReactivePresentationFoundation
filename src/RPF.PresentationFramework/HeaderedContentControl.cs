@@ -34,7 +34,11 @@ public class HeaderedContentControl : ContentControl
     private readonly ContentPresenter _contentPresentation = new();
 
     /// <summary>Initializes static members of the <see cref="HeaderedContentControl"/> class.</summary>
-    static HeaderedContentControl() => HasHeaderProperty = HasHeaderPropertyKey.DependencyProperty;
+    static HeaderedContentControl()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(HeaderedContentControl), new FrameworkPropertyMetadata(typeof(HeaderedContentControl)));
+        HasHeaderProperty = HasHeaderPropertyKey.DependencyProperty;
+    }
 
     /// <summary>Initializes a new instance of the <see cref="HeaderedContentControl"/> class.</summary>
     public HeaderedContentControl()

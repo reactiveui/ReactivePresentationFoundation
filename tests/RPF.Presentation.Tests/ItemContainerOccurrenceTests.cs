@@ -118,7 +118,7 @@ public sealed class ItemContainerOccurrenceTests
         await Assert.That(first.DataContext).IsSameReferenceAs(item);
         await Assert.That(removedParent).IsNull();
         await Assert.That(second.DataContext?.ToString()).IsEqualTo(DisconnectedMarker);
-        await Assert.That(items.VisualChildren[0].VisualChildren.Count).IsEqualTo(PairCount);
+        await Assert.That(HostOf(items).VisualChildren.Count).IsEqualTo(PairCount);
     }
 
     /// <summary>Several external moves and removal before layout preserve the surviving repeated occurrence.</summary>
@@ -273,7 +273,7 @@ public sealed class ItemContainerOccurrenceTests
 
         items.Items[0] = own;
         Layout(items);
-        var ownVisual = items.VisualChildren[0].VisualChildren[0];
+        var ownVisual = HostOf(items).VisualChildren[0];
         items.Items[0] = lastItem;
         Layout(items);
         var replacement = ContainerAt(items, 0);
@@ -877,7 +877,7 @@ public sealed class ItemContainerOccurrenceTests
         await Assert.That(second.VisualParent).IsNull();
         await Assert.That(first.IsSelected).IsFalse();
         await Assert.That(second.IsSelected).IsFalse();
-        await Assert.That(list.VisualChildren[0].VisualChildren).IsEmpty();
+        await Assert.That(HostOf(list).VisualChildren).IsEmpty();
         var replacement = new ListBoxItem { Content = new Border() };
         source.Add(replacement);
         Layout(list);
@@ -928,7 +928,13 @@ public sealed class ItemContainerOccurrenceTests
     /// <param name="control">The item owner.</param>
     /// <param name="index">The source position.</param>
     /// <returns>The generated container.</returns>
-    private static ContentControl ContainerAt(FrameworkElement control, int index) => (ContentControl)control.VisualChildren[0].VisualChildren[index];
+    private static ContentControl ContainerAt(FrameworkElement control, int index) => (ContentControl)HostOf(control).VisualChildren[index];
+
+    /// <summary>Gets the panel that hosts the containers: inside the items presenter of a theme template, or the first visual child without one.</summary>
+    /// <param name="control">The items control.</param>
+    /// <returns>The panel.</returns>
+    private static Visual HostOf(FrameworkElement control) =>
+        ThemeTemplateTree.FindDescendant<ItemsPresenter>(control) is { } presenter ? presenter.VisualChildren[0] : control.VisualChildren[0];
 
     /// <summary>Provides stable text dimensions for generated list and tab content.</summary>
     private sealed class TestTextMeasurer : ITextMeasurer

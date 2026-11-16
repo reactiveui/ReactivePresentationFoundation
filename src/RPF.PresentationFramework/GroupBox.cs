@@ -17,6 +17,7 @@ public partial class GroupBox : HeaderedContentControl
     /// <summary>Initializes the default group box focus behavior.</summary>
     static GroupBox()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(GroupBox), new FrameworkPropertyMetadata(typeof(GroupBox)));
         FocusableProperty.OverrideMetadata(typeof(GroupBox), new FrameworkPropertyMetadata(false));
         EventManager.RegisterClassHandler(typeof(GroupBox), AccessKeyManager.AccessKeyPressedEvent, new AccessKeyPressedEventHandler(OnAccessKeyPressed));
         DefaultControlStyle.Register(typeof(GroupBox), null, horizontalContentAlignment: HorizontalAlignment.Stretch, verticalContentAlignment: VerticalAlignment.Stretch);

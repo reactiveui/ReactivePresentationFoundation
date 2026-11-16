@@ -32,7 +32,11 @@ public partial class TreeViewItem : HeaderedItemsControl
     private static readonly DependencyPropertyKey IsSelectionActivePropertyKey = DependencyProperty.RegisterReadOnly(nameof(IsSelectionActive), typeof(bool), typeof(TreeViewItem), new(false));
 
     /// <summary>Initializes the read-only active selection identity.</summary>
-    static TreeViewItem() => IsSelectionActiveProperty = IsSelectionActivePropertyKey.DependencyProperty;
+    static TreeViewItem()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(TreeViewItem), new FrameworkPropertyMetadata(typeof(TreeViewItem)));
+        IsSelectionActiveProperty = IsSelectionActivePropertyKey.DependencyProperty;
+    }
 
     /// <summary>Initializes a new instance of the <see cref="TreeViewItem"/> class.</summary>
     public TreeViewItem()

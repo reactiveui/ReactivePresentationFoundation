@@ -138,13 +138,7 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
         ValidateWheelPacket(input);
 
         var position = new Point(input.X, input.Y);
-        var hit = VisualHitTester.HitTest(root, position);
-        while (hit is not null && hit is not UIElement)
-        {
-            hit = hit.VisualParent;
-        }
-
-        if (hit is not UIElement target || !IsEnabled(target))
+        if (FindWheelTarget(position) is not { } target)
         {
             return;
         }
@@ -566,6 +560,22 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
         }
 
         target.DispatchPointerEntered(LocalPosition(target, position));
+    }
+
+    /// <summary>Finds the element a wheel turn goes to: the deepest enabled element under the pointer, as WPF's input hit test finds it.</summary>
+    /// <param name="position">The root-local point.</param>
+    /// <returns>The enabled element, if the pointer is over one.</returns>
+    private UIElement? FindWheelTarget(Point position)
+    {
+        for (var current = root.InputHitTest(position) as DependencyObject; current is not null; current = VisualTreeHelper.GetParent(current))
+        {
+            if (current is UIElement element)
+            {
+                return IsEnabled(element) ? element : null;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Checks that a captured element still belongs to this enabled window.</summary>

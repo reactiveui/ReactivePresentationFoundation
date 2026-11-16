@@ -62,11 +62,13 @@ public sealed class ScrollViewerParityTests
         viewer.ScrollChanged += (_, _) => changes++;
         viewer.Measure(new(ViewSize, ViewSize));
         viewer.Arrange(new(0, 0, ViewSize, ViewSize));
+        viewer.UpdateLayout();
         var initial = changes;
 
         viewer.ScrollToVerticalOffset(Target);
         viewer.Measure(new(ViewSize, ViewSize));
         viewer.Arrange(new(0, 0, ViewSize, ViewSize));
+        viewer.UpdateLayout();
 
         await Assert.That(initial).IsGreaterThan(0);
         await Assert.That(changes).IsGreaterThan(initial);

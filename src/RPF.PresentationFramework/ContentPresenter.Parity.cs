@@ -46,14 +46,7 @@ public partial class ContentPresenter
     {
         var content = Content;
         var template = ContentTemplate ?? ContentTemplateSelector?.SelectTemplate(content, this);
-        if (template is not null || content is null || content is UIElement)
-        {
-            return template;
-        }
-
-        var dataType = content.GetType();
-        return (dataType != typeof(object) ? TryFindResource(new DataTemplateKey(dataType)) as DataTemplate : null)
-            ?? TryFindResource(dataType) as DataTemplate;
+        return template is not null || content is null || content is UIElement ? template : FindImplicitDataTemplate(this, content);
     }
 
     /// <summary>Responds after the template that presents the content changes.</summary>

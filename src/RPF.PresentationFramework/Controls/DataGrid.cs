@@ -41,6 +41,7 @@ public partial class DataGrid : MultiSelector
     /// <summary>Initializes static members of the <see cref="DataGrid"/> class.</summary>
     static DataGrid()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(DataGrid), new FrameworkPropertyMetadata(typeof(DataGrid)));
         CellsPanelHorizontalOffsetProperty = CellsPanelHorizontalOffsetPropertyKey.DependencyProperty;
         NewItemMarginProperty = NewItemMarginPropertyKey.DependencyProperty;
         NonFrozenColumnsViewportHorizontalOffsetProperty = NonFrozenColumnsViewportHorizontalOffsetPropertyKey.DependencyProperty;

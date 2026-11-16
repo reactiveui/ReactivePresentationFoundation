@@ -24,6 +24,9 @@ public partial class GroupItem : ContentControl
     /// <summary>Stores the header format assigned by group preparation.</summary>
     private string? _preparedHeaderStringFormat;
 
+    /// <summary>Initializes static members of the <see cref="GroupItem"/> class: the type is the default style key, as in WPF.</summary>
+    static GroupItem() => DefaultStyleKeyProperty.OverrideMetadata(typeof(GroupItem), new FrameworkPropertyMetadata(typeof(GroupItem)));
+
     /// <summary>Initializes a new instance of the <see cref="GroupItem"/> class.</summary>
     public GroupItem()
     {

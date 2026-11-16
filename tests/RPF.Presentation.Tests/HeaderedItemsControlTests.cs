@@ -33,7 +33,7 @@ public sealed class HeaderedItemsControlTests
         const double FinalFontSize = 36;
         var header = new Border { Width = HeaderHeight, Height = HeaderHeight };
         var item = new Border { Width = ItemWidth, Height = ItemHeight };
-        var control = new HeaderedItemsControl { Header = header, FontSize = FirstFontSize, Foreground = Brushes.Red };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = header, FontSize = FirstFontSize, Foreground = Brushes.Red };
         var presenter = (ContentControl)control.VisualChildren[1];
         var inheritedBeforeMeasure = presenter.FontSize;
         _ = control.Items.Add(item);
@@ -74,7 +74,7 @@ public sealed class HeaderedItemsControlTests
     {
         var first = new Border();
         var second = new Border();
-        var control = new HeaderedItemsControl { Header = first };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = first };
         var initiallyPresent = control.HasHeader;
         control.Header = second;
         var replacementParent = second.VisualParent;
@@ -97,7 +97,7 @@ public sealed class HeaderedItemsControlTests
         var selected = new Border { Width = HeaderHeight, Height = HeaderHeight };
         var explicitHeader = new Border { Width = ItemWidth, Height = ItemHeight };
         var selector = new HeaderSelector(selected);
-        var control = new HeaderedItemsControl { Header = data, HeaderTemplateSelector = selector };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = data, HeaderTemplateSelector = selector };
         control.Measure(new(Extent, Extent));
         var selectedContext = selected.DataContext;
         control.HeaderTemplate = new DataTemplate { Factory = _ => explicitHeader };
@@ -115,7 +115,7 @@ public sealed class HeaderedItemsControlTests
     [Test]
     public async Task HeaderFormatUpdatesAndNullRemovesFormattedPresentation()
     {
-        var control = new HeaderedItemsControl { Header = "value", HeaderStringFormat = "Header: {0}" };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = "value", HeaderStringFormat = "Header: {0}" };
         var presenter = (ContentControl)control.VisualChildren[1];
         var first = presenter.Content;
         control.HeaderStringFormat = "Updated: {0}";
@@ -134,7 +134,7 @@ public sealed class HeaderedItemsControlTests
         var firstHeader = new Border { Height = HeaderHeight };
         var nextHeader = new Border { Height = HeaderHeight };
         var item = new Border { Width = ItemWidth, Height = ItemHeight };
-        var control = new HeaderedItemsControl { Header = firstHeader };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = firstHeader };
         _ = control.Items.Add(item);
         control.Measure(new(Extent, Extent));
         var retainedHost = item.VisualParent;
@@ -170,7 +170,7 @@ public sealed class HeaderedItemsControlTests
         var second = new Border { Height = ItemHeight };
         var header = new Border { Height = HeaderHeight };
         var items = new ObservableCollection<object> { first, second };
-        var control = new HeaderedItemsControl { Header = header, ItemsSource = items };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = header, ItemsSource = items };
         control.Measure(new(Extent, Extent));
         var retainedParent = second.VisualParent;
         _ = items.Remove(first);

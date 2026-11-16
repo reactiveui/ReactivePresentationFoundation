@@ -63,7 +63,7 @@ public sealed partial class ContentControlLogicalOwnershipTests
     public async Task HeaderedContentPresenterDoesNotReadoptItsOuterContent()
     {
         var child = new Border { Width = InitialInherited, Height = InitialInherited };
-        var owner = new HeaderedContentControl { Header = new Border(), Content = child };
+        var owner = new HeaderedContentControl { OverridesDefaultStyle = true, Header = new Border(), Content = child };
         owner.Measure(Available);
         owner.Arrange(new(default, Available));
         var logical = ReferenceEquals(child.Parent, owner);

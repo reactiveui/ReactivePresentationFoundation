@@ -55,15 +55,21 @@ public sealed class TemplatedScrollViewerTests
         viewer.ScrollChanged += (_, _) => changes++;
 
         viewer.ScrollToVerticalOffset(Offset);
+
+        viewer.UpdateLayout();
         Layout(viewer);
         var scrolled = (viewer.VerticalOffset, VisualTreeHelper.GetOffset(content).Y, changes > 0);
         viewer.LineDown();
+        viewer.UpdateLayout();
         var line = viewer.VerticalOffset;
         viewer.ScrollToBottom();
+        viewer.UpdateLayout();
         var bottom = viewer.VerticalOffset;
         viewer.ScrollToHorizontalOffset(Offset);
+        viewer.UpdateLayout();
         var horizontal = viewer.HorizontalOffset;
         viewer.ScrollToHome();
+        viewer.UpdateLayout();
         var home = viewer.VerticalOffset;
 
         await Assert.That(scrolled).IsEqualTo((Offset, -Offset, true));
@@ -85,11 +91,16 @@ public sealed class TemplatedScrollViewerTests
 
         ScrollBar.LineDownCommand.Execute(null, templated);
         ScrollBar.LineDownCommand.Execute(null, plain);
+        templated.UpdateLayout();
+        plain.UpdateLayout();
         var lines = (templated.VerticalOffset, plain.VerticalOffset);
         ScrollBar.ScrollToVerticalOffsetCommand.Execute(Offset, templated);
         ScrollBar.ScrollToBottomCommand.Execute(null, plain);
+        templated.UpdateLayout();
+        plain.UpdateLayout();
         var offsets = (templated.VerticalOffset, plain.VerticalOffset);
         ScrollBar.LineUpCommand.Execute(null, templated);
+        templated.UpdateLayout();
         var up = templated.VerticalOffset;
 
         await Assert.That(lines).IsEqualTo((Line, Line));
@@ -106,6 +117,7 @@ public sealed class TemplatedScrollViewerTests
         viewer.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
         Layout(viewer);
         viewer.ScrollToVerticalOffset(Offset);
+        viewer.UpdateLayout();
         var result = (viewer.VerticalOffset, viewer.ScrollableHeight, viewer.ComputedVerticalScrollBarVisibility);
 
         await Assert.That(result).IsEqualTo((0, 0, Visibility.Collapsed));
@@ -123,6 +135,7 @@ public sealed class TemplatedScrollViewerTests
         _ = button.ApplyTemplate();
         button.Measure(new(ViewportWidth, ViewportHeight));
         button.Arrange(new(0, 0, ViewportWidth, ViewportHeight));
+        button.UpdateLayout();
         var viewer = (ScrollViewer)button.Template!.FindName(ViewerName, button)!;
         var content = (Border)viewer.Content!;
         var owners = (ReferenceEquals(content.TemplatedParent, button), ReferenceEquals(viewer.TemplatedParent, button), VisualTreeHelper.GetParent(content) is ScrollContentPresenter);
@@ -181,5 +194,6 @@ public sealed class TemplatedScrollViewerTests
     {
         viewer.Measure(new(ViewportWidth, ViewportHeight));
         viewer.Arrange(new(0, 0, ViewportWidth, ViewportHeight));
+        viewer.UpdateLayout();
     }
 }

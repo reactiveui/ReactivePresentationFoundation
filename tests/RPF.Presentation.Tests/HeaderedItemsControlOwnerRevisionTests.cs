@@ -32,7 +32,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
         var current = new Border();
         var obsoleteTemplate = new DataTemplate { Factory = _ => obsolete };
         var currentTemplate = new DataTemplate { Factory = _ => current };
-        var control = new HeaderedItemsControl { Header = firstData };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = firstData };
         control.HeaderTemplateSelector = new CallbackSelector((item, owner) =>
         {
             if (ReferenceEquals(item, firstData))
@@ -67,7 +67,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
         var current = new Border();
         var obsoleteTemplate = new DataTemplate { Factory = _ => obsolete };
         var currentTemplate = new DataTemplate { Factory = _ => current };
-        var control = new HeaderedItemsControl { Header = data };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = data };
         control.HeaderTemplateSelector = new CallbackSelector((_, owner) =>
         {
             owner.HeaderTemplate = currentTemplate;
@@ -96,7 +96,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
         var obsoleteTemplate = new DataTemplate { Factory = _ => obsolete };
         var currentTemplate = new DataTemplate { Factory = _ => current };
         var state = new CallbackState();
-        var control = new HeaderedItemsControl { Header = data };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = data };
         control.HeaderTemplateSelector = new CallbackSelector((_, owner) =>
         {
             if (!state.Entered)
@@ -130,7 +130,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
     {
         const string currentText = "current";
         const string format = "Header: {0}";
-        var control = new HeaderedItemsControl { HeaderStringFormat = format };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, HeaderStringFormat = format };
         control.Header = new CallbackFormattingHeader(() => control.Header = currentText);
         var presenter = (ContentControl)control.VisualChildren[1];
         var header = control.Header;
@@ -146,7 +146,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
     {
         var header = new Border();
         var item = new Border();
-        var control = new HeaderedItemsControl { DataContext = OwnerContext, Header = header };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, DataContext = OwnerContext, Header = header };
         _ = control.Items.Add(item);
         control.Measure(new(LayoutExtent, LayoutExtent));
         var itemHost = control.VisualChildren[0];
@@ -190,7 +190,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
     {
         var first = new Border();
         var second = new Border();
-        var control = new HeaderedItemsControl();
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true };
         control.HeaderTemplate = new DataTemplate
         {
             Factory = _ =>
@@ -221,7 +221,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
     public async Task ForeignHeaderIsRejectedBeforeHeaderAndReadOnlyStateChange()
     {
         var header = new Border();
-        var control = new HeaderedItemsControl { Header = header };
+        var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = header };
         var presenter = (ContentControl)control.VisualChildren[1];
         var observation = new ForeignVisualObservation();
         var thread = new Thread(() => observation.Visual = new()) { IsBackground = true };

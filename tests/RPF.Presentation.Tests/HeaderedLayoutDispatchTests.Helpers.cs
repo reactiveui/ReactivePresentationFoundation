@@ -60,6 +60,9 @@ public sealed partial class HeaderedLayoutDispatchTests
     /// <summary>Records canonical calls without adding protected product-owned slots.</summary>
     private class Probe : HeaderedItemsControl
     {
+        /// <summary>Initializes a new instance of the <see cref="Probe"/> class without a theme style, so that it keeps RPF's presentation without a template.</summary>
+        public Probe() => OverridesDefaultStyle = true;
+
         /// <summary>Gets or sets whether the application requests default header layout.</summary>
         public bool Forward { get; set; } = true;
 
@@ -135,6 +138,9 @@ public sealed partial class HeaderedLayoutDispatchTests
     /// <summary>Isolates Selector's already-correct inherited canonical route.</summary>
     private sealed class SelectorProbe : Selector
     {
+        /// <summary>Initializes a new instance of the <see cref="SelectorProbe"/> class without a theme style, so that it keeps RPF's presentation without a template.</summary>
+        public SelectorProbe() => OverridesDefaultStyle = true;
+
         /// <summary>Gets actual measurement entries.</summary>
         public int Measures { get; private set; }
 

@@ -54,6 +54,7 @@ public class GridViewColumnHeader : ButtonBase
     /// <summary>Initializes static members of the <see cref="GridViewColumnHeader"/> class.</summary>
     static GridViewColumnHeader()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(GridViewColumnHeader), new FrameworkPropertyMetadata(typeof(GridViewColumnHeader)));
         ColumnProperty = ColumnPropertyKey.DependencyProperty;
         RoleProperty = RolePropertyKey.DependencyProperty;
         FocusableProperty.OverrideMetadata(typeof(GridViewColumnHeader), new FrameworkPropertyMetadata(false));

@@ -34,12 +34,14 @@ public sealed class ContentAlignmentRenderingTests
         await Assert.That(bitmap.GetPixel(Near, Near)).IsEqualTo(SKColors.Red);
         user.HorizontalContentAlignment = HorizontalAlignment.Right;
         user.VerticalContentAlignment = VerticalAlignment.Bottom;
-        user.Arrange(new(0, 0, Extent, Extent));
+
+        // As in WPF, the content presenter of the theme template takes the alignments and is arranged again in the next layout.
+        user.UpdateLayout();
         canvas.Clear(SKColors.White);
         renderer.Render(user, canvas);
         await Assert.That(bitmap.GetPixel(Near, Near)).IsEqualTo(SKColors.White);
         await Assert.That(bitmap.GetPixel(Far, Far)).IsEqualTo(SKColors.Red);
         await Assert.That(VisualHitTester.HitTest(user, new(Far, Far))).IsSameReferenceAs(child);
-        await Assert.That(VisualHitTester.HitTest(user, new(Near, Near))).IsSameReferenceAs(user);
+        await Assert.That(VisualHitTester.HitTest(user, new(Near, Near))).IsSameReferenceAs(VisualTreeHelper.GetChild(user, 0));
     }
 }

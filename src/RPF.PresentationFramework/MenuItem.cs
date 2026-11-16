@@ -133,6 +133,7 @@ public partial class MenuItem : HeaderedItemsControl
     /// <summary>Initializes static members of the <see cref="MenuItem"/> class.</summary>
     static MenuItem()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(MenuItem), new FrameworkPropertyMetadata(typeof(MenuItem)));
         IsHighlightedProperty = IsHighlightedPropertyKey.DependencyProperty;
         IsPressedProperty = _isPressedKey.DependencyProperty;
         RoleProperty = _roleKey.DependencyProperty;

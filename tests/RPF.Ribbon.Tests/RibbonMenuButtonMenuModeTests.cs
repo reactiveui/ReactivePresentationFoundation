@@ -82,12 +82,13 @@ public sealed class RibbonMenuButtonMenuModeTests
         await Assert.That(restored).IsEqualTo((true, false, false));
     }
 
-    /// <summary>Verifies Escape closes the drop down, and the focus that leaves the closed popup takes the button out of menu mode and pops it.</summary>
+    /// <summary>Verifies Escape after mouse input closes the drop down, and the focus that leaves the closed popup takes the button out of menu mode and pops it.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
     public async Task EscapeClosesTheDropDownAndLeavesMenuMode()
     {
         var (window, _, button) = Show();
+        MarkMostRecentInput(keyboard: false);
         button.IsDropDownOpen = true;
         RibbonMenuScene.Pump();
 
@@ -98,6 +99,25 @@ public sealed class RibbonMenuButtonMenuModeTests
         window.Close();
 
         await Assert.That(state).IsEqualTo((true, false, false, false, false));
+    }
+
+    /// <summary>Verifies Escape keeps the focus in the button when the keyboard is the most recent input device, as WPF does.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task EscapeAfterKeyboardInputKeepsTheFocusInTheButton()
+    {
+        var (window, _, button) = Show();
+        MarkMostRecentInput(keyboard: true);
+        button.IsDropDownOpen = true;
+        RibbonMenuScene.Pump();
+
+        var escape = new KeyEventArgs(Key.Escape) { RoutedEvent = Keyboard.KeyDownEvent, Source = button };
+        button.RaiseEvent(escape);
+        RibbonMenuScene.Pump();
+        var state = (escape.Handled, button.IsDropDownOpen, button.IsKeyboardFocusWithin);
+        window.Close();
+
+        await Assert.That(state).IsEqualTo((true, false, true));
     }
 
     /// <summary>Verifies the Alt key closes the open drop down by dismissing the popups and leaves menu mode once the focus left.</summary>
@@ -140,6 +160,11 @@ public sealed class RibbonMenuButtonMenuModeTests
 
         await Assert.That(onItem).IsEqualTo((true, true, true));
     }
+
+    /// <summary>Makes the mouse or the keyboard the most recent input device of this thread, which decides whether Escape keeps the focus.</summary>
+    /// <param name="keyboard">Whether the keyboard is the most recent input device.</param>
+    private static void MarkMostRecentInput(bool keyboard) =>
+        typeof(Keyboard).GetMethod(keyboard ? "NotifyKeyboardInput" : "NotifyPointerInput", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, null);
 
     /// <summary>Reads whether a button is in menu mode.</summary>
     /// <param name="button">The button.</param>

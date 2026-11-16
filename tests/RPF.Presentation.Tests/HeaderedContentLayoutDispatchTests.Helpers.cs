@@ -63,6 +63,9 @@ public sealed partial class HeaderedContentLayoutDispatchTests
     /// <summary>Counts inherited canonical entries before any default header/content work.</summary>
     private class Probe : HeaderedContentControl
     {
+        /// <summary>Initializes a new instance of the <see cref="Probe"/> class without a theme style, so that it keeps RPF's presentation without a template.</summary>
+        public Probe() => OverridesDefaultStyle = true;
+
         /// <summary>Gets or sets whether callbacks request current default presentation.</summary>
         public bool Forward { get; set; } = true;
 

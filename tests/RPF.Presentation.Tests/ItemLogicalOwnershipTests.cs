@@ -33,7 +33,7 @@ public sealed class ItemLogicalOwnershipTests
     [Test]
     public async Task DirectItemInitializationPrecedesCollectionNotification()
     {
-        var owner = new ItemsControl();
+        var owner = new ItemsControl { OverridesDefaultStyle = true };
         var child = new Border();
         var initialized = false;
         var published = false;
@@ -63,7 +63,7 @@ public sealed class ItemLogicalOwnershipTests
     [Test]
     public async Task InitializationFailureRollsBackAddAndAllowsRetry()
     {
-        var owner = new ItemsControl();
+        var owner = new ItemsControl { OverridesDefaultStyle = true };
         var child = new Border();
         var notifications = 0;
         child.Initialized += static (_, _) => throw new InvalidOperationException(InitializationFailure);
@@ -86,10 +86,10 @@ public sealed class ItemLogicalOwnershipTests
     [Test]
     public async Task DuplicateAndForeignItemsAreRejectedBeforePublication()
     {
-        var owner = new ItemsControl();
+        var owner = new ItemsControl { OverridesDefaultStyle = true };
         var child = new Border();
         _ = owner.Items.Add(child);
-        var other = new ItemsControl();
+        var other = new ItemsControl { OverridesDefaultStyle = true };
         var notifications = 0;
         ((INotifyCollectionChanged)owner.Items).CollectionChanged += (_, _) => notifications++;
         ((INotifyCollectionChanged)other.Items).CollectionChanged += (_, _) => notifications++;
@@ -109,7 +109,7 @@ public sealed class ItemLogicalOwnershipTests
     [Test]
     public async Task SameItemReplacementIsRejected()
     {
-        var owner = new ItemsControl();
+        var owner = new ItemsControl { OverridesDefaultStyle = true };
         var child = new Border();
         _ = owner.Items.Add(child);
 
@@ -125,7 +125,7 @@ public sealed class ItemLogicalOwnershipTests
     [Test]
     public async Task FailedReplacementRetainsOldSlotAndNewLogicalParent()
     {
-        var owner = new ItemsControl();
+        var owner = new ItemsControl { OverridesDefaultStyle = true };
         var previous = new Border();
         var next = new Border();
         _ = owner.Items.Add(previous);
@@ -147,7 +147,7 @@ public sealed class ItemLogicalOwnershipTests
     public async Task SourceItemRemainsWithoutLogicalParentAfterMeasure()
     {
         var child = new Border();
-        var owner = new ItemsControl { ItemsSource = new object[] { child } };
+        var owner = new ItemsControl { OverridesDefaultStyle = true, ItemsSource = new object[] { child } };
 
         owner.Measure(new(LayoutExtent, LayoutExtent));
 
@@ -160,7 +160,7 @@ public sealed class ItemLogicalOwnershipTests
     [Test]
     public async Task NonemptyLocalItemsRejectSourceAssignment()
     {
-        var owner = new ItemsControl();
+        var owner = new ItemsControl { OverridesDefaultStyle = true };
         var child = new Border();
         _ = owner.Items.Add(child);
 
@@ -177,7 +177,7 @@ public sealed class ItemLogicalOwnershipTests
     [Test]
     public async Task RejectedSourceRequiresARealValueTransitionBeforeRetry()
     {
-        var owner = new ItemsControl();
+        var owner = new ItemsControl { OverridesDefaultStyle = true };
         _ = owner.Items.Add(new());
         object[] source = [new()];
         await Assert.That(() => owner.ItemsSource = source).Throws<InvalidOperationException>();
@@ -231,7 +231,7 @@ public sealed class ItemLogicalOwnershipTests
     [Test]
     public async Task GeneratedHostPreservesSplitOwnershipAndRejectsPublicMutation()
     {
-        var owner = new ItemsControl();
+        var owner = new ItemsControl { OverridesDefaultStyle = true };
         var child = new Border();
         _ = owner.Items.Add(child);
         owner.Measure(new(LayoutExtent, LayoutExtent));
@@ -253,7 +253,7 @@ public sealed class ItemLogicalOwnershipTests
     [Test]
     public async Task PrecachedManualCollectionCannotBypassGeneratedOwnership()
     {
-        var owner = new ItemsControl();
+        var owner = new ItemsControl { OverridesDefaultStyle = true };
         var host = (Panel)owner.VisualChildren[FirstIndex];
         var manual = host.Children;
         var previous = new Border();
@@ -274,7 +274,7 @@ public sealed class ItemLogicalOwnershipTests
     [Test]
     public async Task DisabledGeneratedHostRetainsVisualOnlyCollection()
     {
-        var owner = new ItemsControl();
+        var owner = new ItemsControl { OverridesDefaultStyle = true };
         var item = new Border();
         _ = owner.Items.Add(item);
         owner.Measure(new(LayoutExtent, LayoutExtent));

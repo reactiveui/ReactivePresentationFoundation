@@ -50,6 +50,7 @@ public class DataGridCell : ContentControl
     /// <summary>Initializes static members of the <see cref="DataGridCell"/> class.</summary>
     static DataGridCell()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(DataGridCell), new FrameworkPropertyMetadata(typeof(DataGridCell)));
         ColumnProperty = ColumnPropertyKey.DependencyProperty;
         IsReadOnlyProperty = IsReadOnlyPropertyKey.DependencyProperty;
     }

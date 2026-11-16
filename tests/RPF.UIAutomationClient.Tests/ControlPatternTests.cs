@@ -123,6 +123,9 @@ public sealed class ControlPatternTests
             pattern.ScrollHorizontal(ScrollAmount.LargeIncrement);
             pattern.ScrollVertical(ScrollAmount.SmallIncrement);
             pattern.Scroll(ScrollAmount.NoAmount, ScrollAmount.NoAmount);
+
+            // As in WPF, the scroll viewer runs the scroll commands of the pattern after the next layout.
+            scene.Window.UpdateLayout();
             var scrolled = viewer.VerticalOffset > 0 && viewer.HorizontalOffset > 0;
             return UiaFind.Join(pattern.Current.HorizontallyScrollable, pattern.Current.VerticallyScrollable, before, scrolled, pattern.Current.VerticalViewSize < FullView);
         });

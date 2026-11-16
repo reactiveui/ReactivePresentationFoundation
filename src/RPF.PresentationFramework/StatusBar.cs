@@ -25,6 +25,8 @@ public class StatusBar : ItemsControl
     /// <summary>Initializes static members of the <see cref="StatusBar"/> class.</summary>
     static StatusBar()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(StatusBar), new FrameworkPropertyMetadata(typeof(StatusBar)));
+
         // As in WPF, the items of a status bar are docked, and the last one fills the room that is left.
         var template = new ItemsPanelTemplate { StandaloneFactory = static () => new DockPanel() };
         template.Seal();

@@ -163,7 +163,7 @@ public class StaticResourceExtension : MarkupExtension
         return false;
     }
 
-    /// <summary>Checks the current application after the ambient scope search.</summary>
+    /// <summary>Checks the current application and then the theme dictionaries after the ambient scope search.</summary>
     /// <returns>The application resource value or throws when the key is missing.</returns>
     private object FindApplicationResource()
     {
@@ -174,6 +174,12 @@ public class StaticResourceExtension : MarkupExtension
             && applicationValue is not null)
         {
             return applicationValue;
+        }
+
+        // As in WPF the theme and generic dictionaries are searched last, for every key.
+        if (ThemeResources.TryFind(ResourceKey, out var themeValue))
+        {
+            return themeValue;
         }
 
         ThrowMissingResource();

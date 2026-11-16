@@ -18,6 +18,9 @@ public partial class FrameworkElement : RPF.Presentation.IFocusVisualProvider
     /// <summary>Initializes framework metadata and the focus-visual property.</summary>
     static FrameworkElement()
     {
+        // Assigned after the field initializers of every part of the class: the tool tip service reaches the popup and the window, whose
+        // static constructors override the metadata of properties such as DefaultStyleKeyProperty.
+        ToolTipProperty = Controls.ToolTipService.ToolTipProperty.AddOwner(typeof(FrameworkElement));
         InitializeSystemFontMetadata();
         CursorQuery.Register(typeof(FrameworkElement));
         EventManager.RegisterClassHandler(typeof(FrameworkElement), ToolTipOpeningEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkElement)sender).OnToolTipOpening(e)));

@@ -18,6 +18,9 @@ public partial class ListBoxItem : ContentControl
     /// <summary>Stores the default selection background.</summary>
     private static readonly Brush SelectionBackground = RPF.Presentation.FrozenBrushes.Create(Color.FromRgb(207, 226, 250));
 
+    /// <summary>Initializes static members of the <see cref="ListBoxItem"/> class: the type is the default style key, as in WPF.</summary>
+    static ListBoxItem() => DefaultStyleKeyProperty.OverrideMetadata(typeof(ListBoxItem), new FrameworkPropertyMetadata(typeof(ListBoxItem)));
+
     /// <summary>Gets or sets whether this item is selected.</summary>
     public bool IsSelected { get => (bool)GetValue(IsSelectedProperty)!; set => SetValue(IsSelectedProperty, value); }
 

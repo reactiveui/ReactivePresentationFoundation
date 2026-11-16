@@ -45,21 +45,20 @@ public sealed class ControlContentAlignmentTests
         await Assert.That(control.VerticalContentAlignment).IsEqualTo(VerticalAlignment.Top);
     }
 
-    /// <summary>Changing only owner alignment rearranges an already measured content tree.</summary>
+    /// <summary>Changing only owner alignment moves the content presenter of the theme template of a user control, as in WPF.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task AlignmentMovesDefaultContentAndRetainsChildValues()
     {
         var child = new NaturalContent();
-        var control = new ContentControl { Content = child };
+        var control = new UserControl { Content = child, HorizontalContentAlignment = HorizontalAlignment.Left, VerticalContentAlignment = VerticalAlignment.Top };
         Layout(control);
-        await Assert.That(child.Bounds).IsEqualTo(new(0, 0, ChildExtent, ChildExtent));
+        await Assert.That(BoundsIn(child, control)).IsEqualTo(new(0, 0, ChildExtent, ChildExtent));
         control.HorizontalContentAlignment = HorizontalAlignment.Center;
         control.VerticalContentAlignment = VerticalAlignment.Bottom;
-        await Assert.That(control.IsArrangeValid).IsFalse();
         await Assert.That(control.IsMeasureValid).IsTrue();
-        control.Arrange(new(0, 0, Extent, Extent));
-        await Assert.That(child.Bounds).IsEqualTo(new(CenterOffset, EndOffset, ChildExtent, ChildExtent));
+        control.UpdateLayout();
+        await Assert.That(BoundsIn(child, control)).IsEqualTo(new(CenterOffset, EndOffset, ChildExtent, ChildExtent));
         await Assert.That(child.HorizontalAlignment).IsEqualTo(HorizontalAlignment.Stretch);
         await Assert.That(child.ReadLocalValue(FrameworkElement.HorizontalAlignmentProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);
         control.HorizontalContentAlignment = HorizontalAlignment.Stretch;
@@ -93,31 +92,31 @@ public sealed class ControlContentAlignmentTests
         await Assert.That(next.RenderSize.Width).IsEqualTo(ChildExtent);
     }
 
-    /// <summary>Both owner and child styles remain below their local overrides.</summary>
+    /// <summary>Both owner and child styles remain below their local overrides; the owner is a user control, whose theme template takes the content alignments.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task StylesAndLocalClearingAffectActualPlacement()
     {
-        var ownerStyle = new Style(typeof(ContentControl));
+        var ownerStyle = new Style(typeof(UserControl));
         ownerStyle.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Right));
         ownerStyle.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Bottom));
         var child = new NaturalContent();
-        var control = new ContentControl { Content = child, Style = ownerStyle };
+        var control = new UserControl { Content = child, Style = ownerStyle };
         Layout(control);
-        await Assert.That(child.Bounds.X).IsEqualTo(EndOffset);
+        await Assert.That(BoundsIn(child, control).X).IsEqualTo(EndOffset);
         control.HorizontalContentAlignment = HorizontalAlignment.Left;
         Layout(control);
-        await Assert.That(child.Bounds.X).IsEqualTo(0);
+        await Assert.That(BoundsIn(child, control).X).IsEqualTo(0);
         control.ClearValue(Control.HorizontalContentAlignmentProperty);
         Layout(control);
-        await Assert.That(child.Bounds.X).IsEqualTo(EndOffset);
+        await Assert.That(BoundsIn(child, control).X).IsEqualTo(EndOffset);
         var childStyle = new Style(typeof(NaturalContent));
         childStyle.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Stretch));
         child.Style = childStyle;
         Layout(control);
         await Assert.That(child.RenderSize.Width).IsEqualTo(ChildExtent);
-        await Assert.That(child.Bounds.X).IsEqualTo(EndOffset);
-        await Assert.That(child.Bounds.Y).IsEqualTo(EndOffset);
+        await Assert.That(BoundsIn(child, control).X).IsEqualTo(EndOffset);
+        await Assert.That(BoundsIn(child, control).Y).IsEqualTo(EndOffset);
         control.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         Layout(control);
         await Assert.That(child.RenderSize.Width).IsEqualTo(Extent);
@@ -129,7 +128,7 @@ public sealed class ControlContentAlignmentTests
         await Assert.That(child.RenderSize.Width).IsEqualTo(Extent);
     }
 
-    /// <summary>Owner alignment establishes a slot; child alignment composes inside that slot.</summary>
+    /// <summary>Owner alignment establishes a slot through the theme template of a user control; child alignment composes inside that slot.</summary>
     /// <param name="ownerAlignment">The owner's alignment on each axis.</param>
     /// <param name="childAlignment">The child's explicit alignment on each axis.</param>
     /// <param name="expectedOffset">The independently specified child position.</param>
@@ -155,16 +154,32 @@ public sealed class ControlContentAlignmentTests
     public async Task OwnerAndChildAlignmentCompose(HorizontalAlignment ownerAlignment, HorizontalAlignment childAlignment, double expectedOffset, double expectedExtent)
     {
         var child = new NaturalContent { HorizontalAlignment = childAlignment, VerticalAlignment = (VerticalAlignment)childAlignment };
-        var control = new ContentControl
+        var control = new UserControl
         {
             Content = child,
             HorizontalContentAlignment = ownerAlignment,
             VerticalContentAlignment = (VerticalAlignment)ownerAlignment,
         };
         Layout(control);
-        await Assert.That(child.Bounds).IsEqualTo(new(expectedOffset, expectedOffset, expectedExtent, expectedExtent));
+        await Assert.That(BoundsIn(child, control)).IsEqualTo(new(expectedOffset, expectedOffset, expectedExtent, expectedExtent));
         await Assert.That(child.HorizontalAlignment).IsEqualTo(childAlignment);
         await Assert.That(child.VerticalAlignment).IsEqualTo((VerticalAlignment)childAlignment);
+    }
+
+    /// <summary>The theme template of a content control is a content presenter alone, which ignores the content alignments, as in WPF.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ContentControlTemplateIgnoresContentAlignment()
+    {
+        var child = new NaturalContent();
+        var control = new ContentControl { Content = child, HorizontalContentAlignment = HorizontalAlignment.Right, VerticalContentAlignment = VerticalAlignment.Bottom };
+        Layout(control);
+        var stretched = BoundsIn(child, control);
+        child.HorizontalAlignment = HorizontalAlignment.Right;
+        Layout(control);
+
+        await Assert.That(stretched).IsEqualTo(new(0, 0, Extent, Extent));
+        await Assert.That(BoundsIn(child, control)).IsEqualTo(new(EndOffset, 0, ChildExtent, Extent));
     }
 
     /// <summary>Button theme centering remains replaceable by an application style.</summary>
@@ -289,7 +304,7 @@ public sealed class ControlContentAlignmentTests
     [Test]
     public async Task ReentrantContentFactoryAndDetachRemainCoherent()
     {
-        var user = new UserControl();
+        var user = new UserControl { OverridesDefaultStyle = true };
         var child = new NaturalContent();
         user.Content = "data";
         user.ContentTemplate = new()

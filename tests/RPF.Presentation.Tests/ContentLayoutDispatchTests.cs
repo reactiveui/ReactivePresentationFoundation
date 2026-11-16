@@ -19,7 +19,7 @@ public sealed partial class ContentLayoutDispatchTests
         ContentControl owner;
         if (userControl)
         {
-            var user = new UserProbe();
+            var user = new UserProbe { OverridesDefaultStyle = true };
             user.Hooks.Forward = false;
             hooks = user.Hooks;
             owner = user;
@@ -54,7 +54,7 @@ public sealed partial class ContentLayoutDispatchTests
         HookState hooks;
         if (userControl)
         {
-            var user = new UserProbe();
+            var user = new UserProbe { OverridesDefaultStyle = true };
             owner = user;
             hooks = user.Hooks;
         }

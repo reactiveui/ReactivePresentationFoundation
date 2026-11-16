@@ -17,7 +17,7 @@ public sealed partial class ContentControlMarkupTests
     /// <summary>Creates an actual stock content control.</summary>
     /// <param name="userControl">Whether to use the inherited UserControl interface.</param>
     /// <returns>The real owner.</returns>
-    private static ContentControl CreateOwner(bool userControl) => userControl ? new UserControl() : new ContentControl();
+    private static ContentControl CreateOwner(bool userControl) => userControl ? new UserControl { OverridesDefaultStyle = true } : new ContentControl { OverridesDefaultStyle = true };
 
     /// <summary>Creates ordinary derived controls sharing only an independent observation object.</summary>
     /// <param name="userControl">Whether to derive from UserControl.</param>
@@ -26,11 +26,11 @@ public sealed partial class ContentControlMarkupTests
     {
         if (userControl)
         {
-            var owner = new TrackedView();
+            var owner = new TrackedView { OverridesDefaultStyle = true };
             return (owner, owner.Log);
         }
 
-        var content = new TrackedContent();
+        var content = new TrackedContent { OverridesDefaultStyle = true };
         return (content, content.Log);
     }
 

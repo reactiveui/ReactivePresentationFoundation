@@ -11,9 +11,8 @@ public partial class FrameworkElement : UIElement
 {
     /// <summary>Identifies the explanatory content property.</summary>
 #nullable disable annotations
-    public static readonly DependencyProperty ToolTipProperty =
+    public static readonly DependencyProperty ToolTipProperty;
 #nullable restore annotations
-        Controls.ToolTipService.ToolTipProperty.AddOwner(typeof(FrameworkElement));
 
     /// <summary>Stores the data context property.</summary>
 #nullable disable annotations
@@ -828,7 +827,7 @@ public partial class FrameworkElement : UIElement
 
         if (NeedsPropertyMeasure(property, metadata) && ShouldInvalidatePropertyMeasure(change))
         {
-            InvalidateMeasureForLayoutChange();
+            InvalidateMeasureForPropertyChange();
         }
         else if (metadata?.AffectsArrange == true)
         {

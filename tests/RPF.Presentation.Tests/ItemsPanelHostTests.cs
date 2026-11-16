@@ -58,7 +58,9 @@ public sealed class ItemsPanelHostTests
 
         await Assert.That(host).IsNotNull();
         await Assert.That(host!.IsItemsHost).IsTrue();
-        await Assert.That(VisualTreeHelper.GetParent(host)).IsSameReferenceAs(control);
+
+        // As in WPF, the items presenter of the theme template presents the panel.
+        await Assert.That(((ItemsPresenter)VisualTreeHelper.GetParent(host)!).TemplatedParent).IsSameReferenceAs(control);
         await Assert.That(host.Children.Count).IsEqualTo(control.Items.Count);
         await Assert.That(host.Children[1]).IsSameReferenceAs(second);
         await Assert.That(control.ItemContainerGenerator.ContainerFromIndex(0)).IsSameReferenceAs(first);
@@ -207,7 +209,9 @@ public sealed class ItemsPanelHostTests
         var host = VisualTreeHelper.GetParent(item) as WrapPanel;
 
         await Assert.That(host).IsNotNull();
-        await Assert.That(VisualTreeHelper.GetParent(host!)).IsSameReferenceAs(control);
+
+        // As in WPF, a headered items control takes the theme template of an items control, whose items presenter presents the panel.
+        await Assert.That(((ItemsPresenter)VisualTreeHelper.GetParent(host!)!).TemplatedParent).IsSameReferenceAs(control);
         await Assert.That(host.IsArrangeValid).IsTrue();
     }
 
@@ -247,5 +251,8 @@ public sealed class ItemsPanelHostTests
     {
         control.Measure(new(Available, Available));
         control.Arrange(new(0, 0, Available, Available));
+
+        // As in WPF, a part of a template whose values changed lays out again in the queued layout pass.
+        control.UpdateLayout();
     }
 }

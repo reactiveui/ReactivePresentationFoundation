@@ -52,10 +52,12 @@ public sealed class ContentAndItemsTests
             ContentTemplate = new DataTemplate { Factory = static item => new TextBlock { Text = item?.ToString() ?? string.Empty } }
         };
         control.Measure(new(AvailableExtent, AvailableExtent));
-        var first = (TextBlock)VisualTreeHelper.GetChild(control, 0);
+
+        // As in WPF, the content presenter of the theme template generates the content.
+        var first = ThemeTemplateTree.FindDescendant<TextBlock>(control)!;
         control.Content = SecondText;
         control.Measure(new(AvailableExtent, AvailableExtent));
-        var second = (TextBlock)VisualTreeHelper.GetChild(control, 0);
+        var second = ThemeTemplateTree.FindDescendant<TextBlock>(control)!;
         control.Arrange(new(0, 0, AvailableExtent, BoxHeight));
         await Assert.That(first.VisualParent).IsNull();
         await Assert.That(second.Text).IsEqualTo(SecondText);
@@ -222,8 +224,8 @@ public sealed class ContentAndItemsTests
     [Test]
     public async Task DirectContentAttachesBeforeLayout()
     {
-        var leaf = new Label { Content = "leaf" };
-        var view = new UserControl { Content = leaf };
+        var leaf = new Label { Content = "leaf", OverridesDefaultStyle = true };
+        var view = new UserControl { Content = leaf, OverridesDefaultStyle = true };
         var window = new Window { Content = view };
         window.Resources.Add(SecondText, SecondText);
         await Assert.That(view.VisualParent).IsSameReferenceAs(window);
