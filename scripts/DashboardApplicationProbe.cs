@@ -588,17 +588,34 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "desktop-menus")) return false;
+        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "desktop-menus" or "task-board")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
         else if (phase == "browser-laboratory") await RunBrowserLaboratoryAsync(window, values);
         else if (phase == "browser-tabs") await RunBrowserTabsAsync(window, values);
         else if (phase == "desktop-menus") await RunDesktopMenusAsync(window, values);
+        else if (phase == "task-board") RunTaskBoard(window, values, path);
         else await RunInteractionBackgroundAsync(window, values);
         window.Close();
         System.IO.File.WriteAllLines(path, values);
         return true;
+    }
+
+    private static void RunTaskBoard(MainWindow window, List<string> values, string path)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Project task board"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var board = window.LiveViews.OfType<TaskBoard.MainWindow>().Single();
+        board.UpdateLayout();
+        values.Add($"task-board-open={ReferenceEquals(board.Owner, window)}");
+        var label = VisualDescendants(board).OfType<System.Windows.Controls.Label>().First(item => Equals(item.Content, "Project task board"));
+        values.Add($"task-board-contrast={label.Foreground is System.Windows.Media.SolidColorBrush brush && brush.Color.G > brush.Color.R + 50 && brush.Color.B > brush.Color.R + 50}");
+        AdvancedApplicationProbe.Board(board, values);
+        AdvancedApplicationProbe.Capture(board, path);
+        values.Add("task-board-scenario=True");
+        board.Close();
+        values.Add($"task-board-close={!window.LiveViews.Contains(board)}");
     }
 
     private static async Task RunDesktopMenusAsync(MainWindow window, List<string> values)

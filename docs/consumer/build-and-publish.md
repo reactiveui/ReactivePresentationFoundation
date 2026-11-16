@@ -20,8 +20,8 @@ dotnet run --project samples/ControlGallery -c Release -p:RPFBackend=Portable
 A Windows-source-TFM application can be published for Windows and Linux:
 
 ```text
-dotnet publish samples/TaskBoard -c Release -r win-x64 --self-contained false -o artifacts/publish/taskboard-win-x64
-dotnet publish samples/TaskBoard -c Release -r linux-x64 --self-contained false -o artifacts/publish/taskboard-linux-x64
+dotnet publish samples/OperationsDashboard/OperationsDashboard.App -c Release -f net10.0 -r win-x64 --self-contained false -o artifacts/publish/dashboard-win-x64
+dotnet publish samples/OperationsDashboard/OperationsDashboard.App -c Release -f net10.0 -r linux-x64 --self-contained false -o artifacts/publish/dashboard-linux-x64
 # macOS needs a macOS-targeted framework and matching Cocoa assets; see platforms guide.
 ```
 

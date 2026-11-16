@@ -10,6 +10,8 @@ The **Routed commands** workspace exercises command routing, can-execute checks,
 
 The **Desktop menus** workspace demonstrates nested File and Recent menus, checkable status and theme items, and a shared command used by a menu item and a button with different parameters. The smoke test opens the submenu and invokes control click paths programmatically to check execution, command eligibility and owned-window cleanup; it does not test physical input or popup navigation.
 
+The **Project task board** workspace demonstrates nested observable collections, reusable task cards, two-way editing, completion conversion and hiding completed tasks. It also uses a merged theme dictionary and a named template trigger. Its smoke test exercises the board through the dashboard, including synthetic Unicode input, filtering and rendered pixels; it does not inject physical keyboard input.
+
 The **Trigger states** workspace exercises inherited styles, property and data triggers, precedence, binding-root replacement, two-way bindings and named template targets. Its full scenario checks each transition and displays the result; the dashboard smoke test also checks ownership, readable text and closure.
 
 Its disabled template trigger also uses a dynamic brush resource. Replace the brush while the trigger is active, then re-enable and disable the action to observe resource replacement and trigger restoration.

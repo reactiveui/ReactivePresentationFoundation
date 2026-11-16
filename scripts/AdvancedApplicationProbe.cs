@@ -2,7 +2,9 @@
 internal static class AdvancedApplicationProbe
 {
     private static global::System.Windows.Threading.DispatcherTimer? _timer;
+#if !RPF_DASHBOARD_APP_PROBE
     [global::System.Runtime.CompilerServices.ModuleInitializer]
+#endif
     internal static void Initialize()
     {
         _timer = new(global::System.Windows.Threading.DispatcherPriority.Normal) { Interval = global::System.TimeSpan.FromMilliseconds(500) };
@@ -83,7 +85,7 @@ internal static class AdvancedApplicationProbe
         window.UpdateLayout(); values.Add("item-glyphs=" + CountTexts(entries, "Café 漢字 🚀"));
     }
 
-    private static void Board(global::System.Windows.Window window, global::System.Collections.Generic.List<string> values)
+    internal static void Board(global::System.Windows.Window window, global::System.Collections.Generic.List<string> values)
     {
         var editor = Named<global::System.Windows.Controls.TextBox>(window, "NewTask");
         var add = Named<global::System.Windows.Controls.Button>(window, "AddTask");
@@ -179,7 +181,7 @@ internal static class AdvancedApplicationProbe
         return count;
     }
 
-    private static void Capture(global::System.Windows.Window window, string report)
+    internal static void Capture(global::System.Windows.Window window, string report)
     {
         var width = (int)window.Width;
         var height = (int)window.Height;

@@ -43,7 +43,7 @@ mkdir -p artifacts/packages
 dotnet restore RPF.slnx
 dotnet build RPF.slnx -c Release -m:2 --disable-build-servers -nr:false --no-restore
 dotnet run tools/RunUnderWeston.cs -- dotnet run tools/Build.cs -- smoke
-dotnet run --project samples/TaskBoard -c Release -p:RPFBackend=Portable
+dotnet run --project samples/OperationsDashboard/OperationsDashboard.App -c Release -f net10.0 -p:RPFBackend=Portable
 ```
 
 The smoke command publishes and exercises the SDK-switch fixture, reusable-control application, gallery, task board and dashboard on .NET 10 and 11. `tools/RunUnderWeston.cs` starts a private headless Weston compositor for the command; when supported, it requests Weston's fake seat so clipboard-dependent checks have an input serial. Older Weston versions without that option can still run the compositor, but clipboard-dependent smoke checks need a compositor with a seat. This does not verify physical display hardware. Media and Viewport3D are managed and need no extra build step; see [Viewport3D](../native-viewport.md) and [media](../native-media.md) for the FFmpeg and audio requirements.
@@ -91,7 +91,7 @@ With SDK resolution configured, replace `Microsoft.NET.Sdk` with `RPF.Sdk`. Pres
 </Project>
 ```
 
-[WpfSdkSwitch](../../samples/WpfSdkSwitch), [ControlGallery](../../samples/ControlGallery) and [TaskBoard](../../samples/TaskBoard) include `.csproj.before` files recording this SDK-only change. Windows uses the original WPF implementation; the portable compiler generates `InitializeComponent`, named fields, resource factories and application startup from supported source XAML.
+[WpfSdkSwitch](../../samples/WpfSdkSwitch) and [ControlGallery](../../samples/ControlGallery) include `.csproj.before` files recording this SDK-only change. Windows uses the original WPF implementation; the portable compiler generates `InitializeComponent`, named fields, resource factories and application startup from supported source XAML.
 
 For a reusable library, change its SDK too, retain `UseWPF=true`, and use `OutputType=Library` or omit `OutputType`. [CompatibilityControls](../../samples/CompatibilityControls) demonstrates a separately compiled UserControl and theme dictionary referenced by [CompatibilityApp](../../samples/CompatibilityApp). The SDK adds the portable presentation and reactive packages to libraries; applications additionally receive rendering, window hosting and binary compatibility packages. A control library does not need its own native window assets.
 

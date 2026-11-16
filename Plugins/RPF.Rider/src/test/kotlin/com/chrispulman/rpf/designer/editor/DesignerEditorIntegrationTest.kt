@@ -64,8 +64,8 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
 
     fun testSampleViewsOpenAndRender() {
         val views = mapOf(
-            "TaskBoard/MainWindow.xaml" to "Window",
-            "TaskBoard/TaskCard.xaml" to "UserControl",
+            "OperationsDashboard/OperationsDashboard.App/TaskBoard/MainWindow.xaml" to "Window",
+            "OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml" to "UserControl",
             "ControlGallery/MainWindow.xaml" to "Window",
             "CompatibilityApp/MainWindow.xaml" to "Window",
             "CompatibilityControls/CompatibilityCard.xaml" to "UserControl",
@@ -88,7 +88,7 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
     }
 
     fun testClickSelectsElementAndMovesCaret() {
-        val (_, editor) = open("TaskBoard/TaskCard.xaml")
+        val (_, editor) = open("OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml")
         waitForRender(editor)
         val design = editor.design
         val target = design.surface.elements.first { it.type == "TextBox" }
@@ -102,7 +102,7 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
     }
 
     fun testEditsApplyToDocumentRerenderAndUndo() {
-        val (vf, editor) = open("TaskBoard/TaskCard.xaml")
+        val (vf, editor) = open("OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml")
         waitForRender(editor)
         val design = editor.design
         val document = FileDocumentManager.getInstance().getDocument(vf)!!
@@ -151,7 +151,7 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
     }
 
     fun testSyntaxErrorKeepsLastGoodImageAndReportsLine() {
-        val (vf, editor) = open("TaskBoard/TaskCard.xaml")
+        val (vf, editor) = open("OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml")
         waitForRender(editor)
         val document = FileDocumentManager.getInstance().getDocument(vf)!!
         val good = editor.design.surface.image
@@ -171,7 +171,7 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
     }
 
     fun testClickingAComponentShowsItsFullPropertyEditor() {
-        val (vf, editor) = open("TaskBoard/TaskCard.xaml")
+        val (vf, editor) = open("OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml")
         waitForRender(editor)
         val design = editor.design
         val document = FileDocumentManager.getInstance().getDocument(vf)!!
@@ -214,7 +214,7 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
     }
 
     fun testTypingInTheXamlUpdatesTheLiveView() {
-        val (vf, editor) = open("TaskBoard/TaskCard.xaml")
+        val (vf, editor) = open("OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml")
         waitForRender(editor)
         val design = editor.design
         val document = FileDocumentManager.getInstance().getDocument(vf)!!
@@ -236,7 +236,7 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
     }
 
     fun testUnsupportedControlsAreNotOffered() {
-        val (_, editor) = open("TaskBoard/TaskCard.xaml")
+        val (_, editor) = open("OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml")
         waitForRender(editor)
         val toolbox = editor.design.toolbox
         val capabilities = checkNotNull(project.getService(com.chrispulman.rpf.designer.host.DesignerHost::class.java).capabilities)

@@ -487,7 +487,7 @@ namespace RPF.Tools
         /// <returns>A task representing native baseline verification.</returns>
         private async Task BuildNativeApplicationBaselines()
         {
-            foreach (var name in new[] { "ControlGallery", "TaskBoard" })
+            foreach (var name in new[] { "ControlGallery" })
             {
                 var project = $"samples/{name}/{name}.csproj";
                 await ValidateSdkOnlySwitch(project);
@@ -697,7 +697,7 @@ namespace RPF.Tools
         private async Task<Dictionary<string, string>> PublishAdvancedApplications(bool native)
         {
             var applications = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var (name, variable) in new[] { ("ControlGallery", "RPF_GALLERY_APP"), ("TaskBoard", "RPF_TASKBOARD_APP") })
+            foreach (var (name, variable) in new[] { ("ControlGallery", "RPF_GALLERY_APP") })
             {
                 var project = $"samples/{name}/{name}.csproj";
                 await ValidateSdkOnlySwitch(project);

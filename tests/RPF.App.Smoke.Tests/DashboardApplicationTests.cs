@@ -145,6 +145,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesDesktopMenus(CancellationToken cancellationToken) =>
         RunDashboard("desktop-menus", cancellationToken);
 
+    /// <summary>Checks nested task editing, filtering, theme resources and rendering in the showcase.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesTaskBoard(CancellationToken cancellationToken) =>
+        RunDashboard("task-board", cancellationToken);
+
     /// <summary>Checks browser address validation and independent panes.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -293,8 +300,32 @@ public sealed partial class DashboardApplicationTests
         await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         var contents = await File.ReadAllTextAsync(report, cancellationToken);
-        await VerifyProbeDiagnostics(phase, diagnostics);
         await VerifyPhase(phase, contents, diagnostics);
+        await VerifySupplementaryEvidence(phase, contents, report, diagnostics);
+    }
+
+    /// <summary>Checks aggregate diagnostics and the task board's behavioral and raster evidence.</summary>
+    /// <param name="phase">The selected probe phase.</param>
+    /// <param name="contents">The captured report.</param>
+    /// <param name="report">The report and image path.</param>
+    /// <param name="diagnostics">The captured application output.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    private static async Task VerifySupplementaryEvidence(string? phase, string contents, string report, string diagnostics)
+    {
+        await VerifyProbeDiagnostics(phase, diagnostics);
+        if (phase != "task-board")
+        {
+            return;
+        }
+
+        const int BoardWidth = 900;
+        const int BoardHeight = 720;
+        foreach (var expected in AdvancedApplicationTests.ExpectedReportLines(false))
+        {
+            await Assert.That(contents).Contains(expected).Because(diagnostics);
+        }
+
+        await AdvancedApplicationTests.VerifyImage(report, BoardWidth, BoardHeight);
     }
 
     /// <summary>Checks the aggregate probe emits its progress markers.</summary>

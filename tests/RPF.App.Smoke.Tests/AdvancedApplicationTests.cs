@@ -12,7 +12,6 @@ public sealed class AdvancedApplicationTests
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     [Arguments("RPF_GALLERY_APP")]
-    [Arguments("RPF_TASKBOARD_APP")]
     public async Task PublishedApplicationUpdatesBoundVisuals(string applicationVariable, CancellationToken cancellationToken)
     {
         const int ShutdownTimeoutSeconds = 30;
@@ -71,7 +70,7 @@ public sealed class AdvancedApplicationTests
     /// <summary>Lists the observable application states required by each fixture.</summary>
     /// <param name="gallery">Whether to verify the gallery rather than task board.</param>
     /// <returns>The expected report lines.</returns>
-    private static string[] ExpectedReportLines(bool gallery) =>
+    internal static string[] ExpectedReportLines(bool gallery) =>
         gallery
             ? new[]
             {
@@ -96,7 +95,7 @@ public sealed class AdvancedApplicationTests
     /// <param name="width">The expected screenshot width.</param>
     /// <param name="height">The expected screenshot height.</param>
     /// <returns>A task representing the asynchronous verification.</returns>
-    private static async Task VerifyImage(string output, int width, int height)
+    internal static async Task VerifyImage(string output, int width, int height)
     {
         const int ImageInset = 25;
         const int ColorSeparation = 10;

@@ -55,6 +55,7 @@
   </ItemGroup>
   <PropertyGroup>
     <DefineConstants Condition="'$(RPFAdvancedProbeSource)' != ''">$(DefineConstants);RPF_DASHBOARD_BENCHMARK</DefineConstants>
+    <DefineConstants Condition="'$(RPFApplicationProbeSource)' != ''">$(DefineConstants);RPF_DASHBOARD_APP_PROBE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(RPFAdvancedProbeSource)" Condition="'$(RPFAdvancedProbeSource)' != ''" />
@@ -63,5 +64,6 @@
     <Compile Include="$(RPFApplicationProbeSource)" Condition="'$(RPFApplicationProbeSource)' != ''" />
     <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/DashboardProbeReadiness.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
     <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/DashboardRichTextProbe.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
+    <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/AdvancedApplicationProbe.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
   </ItemGroup>
 </Project>

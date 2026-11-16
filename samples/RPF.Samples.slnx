@@ -15,7 +15,6 @@
   <Project Path="RuntimeXamlSample/RuntimeXamlSample.csproj" />
   <Project Path="RoutedCommandParitySample/RoutedCommandParitySample.csproj" />
   <Project Path="SelectorCompositionSample/SelectorCompositionSample.csproj" />
-  <Project Path="TaskBoard/TaskBoard.csproj" />
   <Project Path="TriggerStateParitySample/TriggerStateParitySample.csproj" />
   <Project Path="Viewport3DParitySample/Viewport3DParitySample.csproj" />
 </Solution>
