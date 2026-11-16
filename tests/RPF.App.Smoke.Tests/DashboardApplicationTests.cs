@@ -238,6 +238,22 @@ public sealed partial class DashboardApplicationTests
         await RunDashboard("browser-tabs", cancellationToken, application);
     }
 
+    /// <summary>Checks adopted browser popup tabs and windows in the portable showcase.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task PublishedDashboardExercisesBrowserPopups(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable("RPF_PORTABLE_BROWSER_DASHBOARD_APP");
+        if (application is null)
+        {
+            Skip.Test("Set RPF_PORTABLE_BROWSER_DASHBOARD_APP to a portable dashboard with a working browser engine.");
+            return;
+        }
+
+        await RunDashboard("browser-popups", cancellationToken, application);
+    }
+
     /// <summary>Checks that fleet rows remain reachable in a short window.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

@@ -44,7 +44,7 @@ In the control catalog, **Change shift accent** replaces brush resources. Direct
 
 The catalog's **All assets** and **Alarm assets** options follow the same filter as **Show alarm assets**. Changing any one updates the others and the shared dashboard view model.
 
-The **Browser laboratory** opens independent browser panes with a local HTML fixture and address controls. Portable RPF requires a separately deployed, compatible Servo engine; without it, opening the lab fails with a deployment diagnostic. See the [browser provider guide](../../src/RPF.Browser.Servo/README.md). The browser application test requires `RPF_BROWSER_DASHBOARD_APP` to point to a browser-capable dashboard build; portable runs also need the engine configured. It checks invalid-address feedback and pane isolation, not full browser or rendering parity.
+The **Browser laboratory** opens independent browser panes with a local HTML fixture and address controls. Portable RPF requires a separately deployed, compatible Servo engine; without it, opening the lab fails with a deployment diagnostic. See the [browser provider guide](../../src/RPF.Browser.Servo/README.md). The browser application tests use `RPF_BROWSER_DASHBOARD_APP` for a browser-capable build and `RPF_PORTABLE_BROWSER_DASHBOARD_APP` for popup adoption tests; portable runs also need the engine configured. They check invalid-address feedback, pane isolation, retained tabs, and popup tab and window lifecycles, not full browser or rendering parity.
 
 ## Run
 

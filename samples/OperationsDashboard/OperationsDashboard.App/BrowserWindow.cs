@@ -138,6 +138,7 @@ public sealed class BrowserPane
         function openLocalPopup(){
             var child=window.open('about:blank','_blank');
             if(!child)return false;
+            window.lastOpenedPopup=child;
             child.document.open();
             child.document.write('<!doctype html><html><head><title>Adopted local popup</title><style>body{font:18px sans-serif;background:#e6f2ff;color:#14243c;padding:160px 24px 24px}</style></head><body><h2>Actual adopted child document</h2><p>DOM counter: <span id="counter">0</span></p><button onclick="incrementCounter()">Increment child</button><button onclick="window.close()">Close child</button></body></html>');
             child.document.close();

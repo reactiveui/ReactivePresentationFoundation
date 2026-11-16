@@ -588,12 +588,15 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene")) return false;
+        if (phase is not ("catalog-policy" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-popups" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
         else if (phase == "browser-laboratory") await RunBrowserLaboratoryAsync(window, values);
         else if (phase == "browser-tabs") await RunBrowserTabsAsync(window, values);
+#if RPF_PORTABLE
+        else if (phase == "browser-popups") await RunBrowserPopupsAsync(window, values);
+#endif
         else if (phase == "desktop-menus") await RunDesktopMenusAsync(window, values);
         else if (phase == "task-board") RunTaskBoard(window, values, path);
         else if (phase == "binding-style-gallery") RunBindingStyleGallery(window, values, path);
@@ -852,6 +855,66 @@ internal static class DashboardApplicationProbe
         var timer = System.Diagnostics.Stopwatch.StartNew();
         while (!predicate() && timer.Elapsed < TimeSpan.FromSeconds(2)) await Task.Delay(20);
     }
+
+#if RPF_PORTABLE
+    private static async Task RunBrowserPopupsAsync(MainWindow window, List<string> values)
+    {
+        Mark("browser popups: opening laboratory");
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Browser laboratory"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var browser = window.LiveViews.OfType<BrowserWindow>().Single();
+        var parent = browser.LeftPane;
+        await WaitForBrowserConditionAsync(() => parent.Status.Text.Contains("Loaded", StringComparison.Ordinal));
+        Mark("browser popups: parent ready");
+        var initialPanes = browser.BrowserPanes.Count;
+        var initialTabs = browser.BrowserTabs.Items.Count;
+        ClickBrowserAction(parent, "Popups → tab");
+        ClickBrowserAction(parent, "C# popup");
+        await WaitForBrowserConditionAsync(() => browser.BrowserPanes.Count == initialPanes + 1);
+        Mark("browser popups: tab adopted");
+        var child = browser.BrowserPanes.Single(pane => pane.Browser.Name.StartsWith("PopupBrowser", StringComparison.Ordinal));
+        await WaitForBrowserConditionAsync(() => child.Status.Text.Contains("Loaded", StringComparison.Ordinal));
+        var adoptedTab = browser.BrowserTabs.Items.Count == initialTabs + 1 && browser.BrowserTabs.SelectedIndex == initialTabs;
+        child.IncrementCounter();
+        parent.IncrementCounter();
+        var independent = child.Status.Text.EndsWith("= 1", StringComparison.Ordinal) && parent.Status.Text.EndsWith("= 1", StringComparison.Ordinal);
+        _ = parent.Browser.InvokeScript("eval", "window.lastOpenedPopup.close(); true");
+        await WaitForBrowserConditionAsync(() => browser.BrowserPanes.Count == initialPanes && browser.BrowserTabs.Items.Count == initialTabs);
+        Mark("browser popups: tab closed");
+        var closedTab = browser.BrowserPanes.Count == initialPanes && browser.BrowserTabs.Items.Count == initialTabs;
+        ClickBrowserAction(parent, "Popups → window");
+        ClickBrowserAction(parent, "C# popup");
+        await WaitForBrowserConditionAsync(() => browser.BrowserPanes.Count == initialPanes + 1);
+        Mark("browser popups: window adopted");
+        var windowChild = browser.BrowserPanes.Single(pane => pane.Browser.Name.StartsWith("PopupBrowser", StringComparison.Ordinal));
+        var popupWindow = System.Windows.Application.Current.Windows.Cast<System.Windows.Window>().Single(item => ReferenceEquals(item.Content, windowChild.View));
+        var adoptedWindow = ReferenceEquals(popupWindow.Owner, browser);
+        popupWindow.Close();
+        await WaitForBrowserConditionAsync(() => browser.BrowserPanes.Count == initialPanes);
+        Mark("browser popups: window closed");
+        parent.IncrementCounter();
+        var closedWindow = browser.BrowserPanes.Count == initialPanes && parent.Status.Text.EndsWith("= 2", StringComparison.Ordinal);
+        values.Add($"browser-popups-open={ReferenceEquals(browser.Owner, window)}");
+        values.Add($"browser-popups-contrast={HasReadableText(browser, "Independent views · local DOM counters · retained tabs · WebGL water and sound presets")}");
+        values.Add($"browser-popups-scenario={adoptedTab && independent && closedTab && adoptedWindow && closedWindow}");
+        values.Add($"browser-popups-detail=tab:{adoptedTab} independent:{independent} tab-closed:{closedTab} window:{adoptedWindow} window-closed:{closedWindow}");
+        browser.Close();
+        values.Add($"browser-popups-close={!window.LiveViews.Contains(browser)}");
+    }
+
+    private static void ClickBrowserAction(BrowserPane pane, string label)
+    {
+        var button = Descendants(pane.View).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == label);
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+    }
+
+    private static async Task WaitForBrowserConditionAsync(Func<bool> condition)
+    {
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        while (!condition() && timer.Elapsed < TimeSpan.FromSeconds(8)) await Task.Delay(50);
+        if (!condition()) throw new TimeoutException("The browser popup condition did not become true.");
+    }
+#endif
 
     private static async Task RunBrowserTabsAsync(MainWindow window, List<string> values)
     {
