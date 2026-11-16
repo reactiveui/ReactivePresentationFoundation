@@ -28,9 +28,6 @@ internal sealed partial class ViewportContext
     /// <summary>The capability flags the software renderer provides: every feature except GPU texture sharing.</summary>
     private const ulong CapabilityFlags = 511;
 
-    /// <summary>The most layers a material may have.</summary>
-    private const uint MaximumLayers = 3;
-
     /// <summary>The resident-bytes budget.</summary>
     private readonly ViewportBudget _budget;
 
@@ -213,7 +210,7 @@ internal sealed partial class ViewportContext
     {
         ViewportValidation.RequireHeader<NativeMaterial>(description.Header);
         CheckUpload(description.Handle, description.Revision, MaterialKind, _materials.Count, _config.MaxMaterials);
-        ViewportStatusException.Require(description.LayerCount is >= 1 and <= MaximumLayers, ViewportStatus.Unsupported);
+        ViewportStatusException.Require(description.LayerCount >= 1, ViewportStatus.Unsupported);
         var candidate = extended
             ? MaterialResource.Create(
                 description.Revision,

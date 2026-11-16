@@ -455,14 +455,17 @@ public sealed class SoftwareRendererTests
     /// <summary>Diffuse and specular layers produce the native WPF response for a lit plane.</summary>
     /// <param name="includeSpecular">Whether the specular layer is included.</param>
     /// <param name="separateBrushes">Whether diffuse and specular use different color channels.</param>
+    /// <param name="order">The specular layer order and repetition.</param>
     /// <param name="expectedRed">The expected red channel.</param>
     /// <param name="expectedBlue">The expected blue channel.</param>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
-    [Arguments(false, false, (byte)96, (byte)96)]
-    [Arguments(true, false, (byte)189, (byte)189)]
-    [Arguments(true, true, (byte)96, (byte)93)]
-    public async Task DiffuseAndSpecularLayersMatchWpf(bool includeSpecular, bool separateBrushes, byte expectedRed, byte expectedBlue)
+    [Arguments(false, false, 0, (byte)96, (byte)96)]
+    [Arguments(true, false, 0, (byte)189, (byte)189)]
+    [Arguments(true, true, 0, (byte)96, (byte)93)]
+    [Arguments(true, false, 1, (byte)96, (byte)96)]
+    [Arguments(true, false, 2, (byte)254, (byte)254)]
+    public async Task DiffuseAndSpecularLayersMatchWpf(bool includeSpecular, bool separateBrushes, int order, byte expectedRed, byte expectedBlue)
     {
         const int size = 200;
         const int cameraDistance = 3;
@@ -483,13 +486,7 @@ public sealed class SoftwareRendererTests
         };
         var diffuseColor = separateBrushes ? Color.FromRgb(brushChannel, 0, 0) : Color.FromRgb(brushChannel, brushChannel, brushChannel);
         var specularColor = separateBrushes ? Color.FromRgb(0, 0, brushChannel) : diffuseColor;
-        var brush = new SolidColorBrush(diffuseColor);
-        var material = new MaterialGroup();
-        material.Children.Add(new DiffuseMaterial(brush));
-        if (includeSpecular)
-        {
-            material.Children.Add(new SpecularMaterial(new SolidColorBrush(specularColor), 1));
-        }
+        var material = CreateSpecularLayers(diffuseColor, specularColor, includeSpecular, order);
 
         var viewport = new Viewport3DVisual
         {
@@ -508,8 +505,105 @@ public sealed class SoftwareRendererTests
         frame.Dispose();
         provider.Dispose();
 
-        await Assert.That(red).IsBetween((byte)(expectedRed - tolerance), (byte)(expectedRed + tolerance));
-        await Assert.That(blue).IsBetween((byte)(expectedBlue - tolerance), (byte)(expectedBlue + tolerance));
+        await Assert.That(red).IsBetween((byte)(expectedRed - tolerance), (byte)Math.Min(byte.MaxValue, expectedRed + tolerance));
+        await Assert.That(blue).IsBetween((byte)(expectedBlue - tolerance), (byte)Math.Min(byte.MaxValue, expectedBlue + tolerance));
+    }
+
+    /// <summary>Opaque material layers are applied in their declared order, including repeated kinds.</summary>
+    /// <param name="scenario">The layer sequence.</param>
+    /// <param name="expected">The native WPF center channel.</param>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    [Arguments(0, (byte)96)]
+    [Arguments(1, (byte)223)]
+    [Arguments(2, (byte)254)]
+    [Arguments(3, (byte)223)]
+    public async Task MaterialGroupPreservesLayerOrder(int scenario, byte expected)
+    {
+        const byte brushChannel = 128;
+        const byte lightChannel = 192;
+        const int centerDivisor = 2;
+        const int bytesPerPixel = 4;
+        const int redOffset = 2;
+        const byte tolerance = 3;
+        const int repeated = 2;
+        const int longSequence = 3;
+        var viewport = TestViewport.Create();
+        var model = (GeometryModel3D)((ModelVisual3D)viewport.Children[0]).Content!;
+        var brush = new SolidColorBrush(Color.FromRgb(brushChannel, brushChannel, brushChannel));
+        var group = new MaterialGroup();
+        if (scenario is 0 or longSequence)
+        {
+            group.Children.Add(new EmissiveMaterial(brush));
+        }
+
+        group.Children.Add(new DiffuseMaterial(brush));
+        if (scenario is not 0)
+        {
+            group.Children.Add(new EmissiveMaterial(brush));
+        }
+
+        if (scenario is repeated or longSequence)
+        {
+            group.Children.Add(new EmissiveMaterial(brush));
+        }
+
+        if (scenario is longSequence)
+        {
+            var nested = new MaterialGroup();
+            nested.Children.Add(new DiffuseMaterial(brush));
+            nested.Children.Add(new EmissiveMaterial(brush));
+            group.Children.Add(nested);
+        }
+
+        model.Material = group;
+        var light = Color.FromRgb(lightChannel, lightChannel, lightChannel);
+        viewport.Children.Add(new ModelVisual3D { Content = new DirectionalLight(light, new(0, 0, -1)) });
+        var source = TestViewport.Source(viewport);
+        await using var provider = new SoftwareViewportProvider();
+        using var frame = TestViewport.Frame(provider, source);
+        var offset = ((frame.PixelHeight / centerDivisor) * frame.RowBytes) + ((frame.PixelWidth / centerDivisor) * bytesPerPixel);
+        var red = Marshal.ReadByte(frame.PixelAddress, offset + redOffset);
+        frame.Dispose();
+        provider.Dispose();
+
+        await Assert.That(red).IsBetween((byte)(expected - tolerance), (byte)Math.Min(byte.MaxValue, expected + tolerance));
+    }
+
+    /// <summary>Legacy material uploads retain order and reject an invalid later layer without changing the live resource.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task LegacyOrderedMaterialReplacementIsAtomic()
+    {
+        using var f = new ViewportFixture(Slots, ViewportFixture.DefaultBudget);
+        var material = f.Emissive(Red);
+        f.Scene(ViewportFixture.Instance(1, f.Mesh(), material, 0));
+        f.SetLights(1, TestLight(LightValues.Directional));
+        var original = Render(f, Center, Center);
+        _ = f.Api.Capabilities(f.Context, out var before);
+        var invalid = ViewportFixture.Layer(0, Red, Red);
+        invalid.Reserved = 1;
+        NativeMaterialLayer[] layers =
+        [
+            ViewportFixture.Layer(EmissiveLayer, BlueColor, BlueColor),
+            ViewportFixture.Layer(EmissiveLayer, Green, Green),
+            ViewportFixture.Layer(0, Red, Red),
+            ViewportFixture.Layer(EmissiveLayer, BlueColor, BlueColor),
+            invalid,
+        ];
+        _ = f.UploadMaterial(material, Second, layers, out var rejected);
+        var preserved = Render(f, Center, Center);
+        _ = f.Api.Capabilities(f.Context, out var after);
+        layers[^1] = ViewportFixture.Layer(0, Red, Red);
+        _ = f.UploadMaterial(material, Second, layers, out var accepted);
+        var replaced = Render(f, Center, Center);
+
+        await Assert.That(rejected).IsEqualTo(ViewportStatus.InvalidArgument);
+        await Assert.That(after.ResidentBytes).IsEqualTo(before.ResidentBytes);
+        await Assert.That(original).IsEquivalentTo(RedPixel);
+        await Assert.That(preserved).IsEquivalentTo(RedPixel);
+        await Assert.That(accepted).IsEqualTo(ViewportStatus.Ok);
+        await Assert.That(replaced).IsEquivalentTo(RedPixel);
     }
 
     /// <summary>Point and spot attenuation cannot amplify light, but larger denominators still dim it.</summary>
@@ -725,6 +819,32 @@ public sealed class SoftwareRendererTests
         await Assert.That(caps.ResidentBytes).IsLessThanOrEqualTo(TightBudget);
     }
 
+    /// <summary>A material exceeding the resident budget leaves the previous revision usable.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task OversizedMaterialReplacementPreservesTheExistingRender()
+    {
+        using var f = new ViewportFixture(1, TightBudget);
+        var material = f.Emissive(Red);
+        f.Scene(ViewportFixture.Instance(1, f.Mesh(), material, 0));
+        var original = Render(f, Center, Center);
+        _ = f.Api.Capabilities(f.Context, out var before);
+        var layers = new NativeMaterialLayer[OversizedVertices];
+        Array.Fill(layers, ViewportFixture.Layer(EmissiveLayer, BlueColor, BlueColor));
+        _ = f.UploadMaterial(material, Second, layers, out var rejected);
+        _ = f.Api.Capabilities(f.Context, out var after);
+        var preserved = Render(f, Center, Center);
+        _ = f.UploadMaterial(material, Second, [ViewportFixture.Layer(EmissiveLayer, BlueColor, BlueColor)], out var accepted);
+        var replaced = Render(f, Center, Center);
+
+        await Assert.That(rejected).IsEqualTo(ViewportStatus.BudgetExceeded);
+        await Assert.That(after.ResidentBytes).IsEqualTo(before.ResidentBytes);
+        await Assert.That(original).IsEquivalentTo(RedPixel);
+        await Assert.That(preserved).IsEquivalentTo(RedPixel);
+        await Assert.That(accepted).IsEqualTo(ViewportStatus.Ok);
+        await Assert.That(replaced).IsEquivalentTo(BluePixel);
+    }
+
     /// <summary>Destroying a context keeps outstanding images valid until the owner thread releases them.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
@@ -757,6 +877,36 @@ public sealed class SoftwareRendererTests
         await Assert.That(releasedAgain).IsEqualTo(ViewportStatus.StaleHandle);
         await Assert.That(destroyedAgain).IsEqualTo(ViewportStatus.StaleHandle);
         await Assert.That(pollStale).IsEqualTo(ViewportStatus.StaleHandle);
+    }
+
+    /// <summary>Creates the ordered diffuse and specular layers used by the lighting test.</summary>
+    /// <param name="diffuse">The diffuse brush color.</param>
+    /// <param name="specular">The specular brush color.</param>
+    /// <param name="includeSpecular">Whether to add specular layers.</param>
+    /// <param name="order">The layer ordering and repetition.</param>
+    /// <returns>The material group.</returns>
+    private static MaterialGroup CreateSpecularLayers(Color diffuse, Color specular, bool includeSpecular, int order)
+    {
+        const int reverseOrder = 1;
+        const int repeated = 2;
+        var material = new MaterialGroup();
+        if (includeSpecular && order == reverseOrder)
+        {
+            material.Children.Add(new SpecularMaterial(new SolidColorBrush(specular), 1));
+        }
+
+        material.Children.Add(new DiffuseMaterial(new SolidColorBrush(diffuse)));
+        if (includeSpecular && order != reverseOrder)
+        {
+            material.Children.Add(new SpecularMaterial(new SolidColorBrush(specular), 1));
+        }
+
+        if (includeSpecular && order == repeated)
+        {
+            material.Children.Add(new SpecularMaterial(new SolidColorBrush(specular), 1));
+        }
+
+        return material;
     }
 
     /// <summary>Renders a frame, reads one pixel and releases the frame.</summary>

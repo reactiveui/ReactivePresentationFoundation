@@ -328,11 +328,11 @@ internal sealed partial class ViewportContext
     /// <summary>Resolves a material handle; zero means the side draws nothing.</summary>
     /// <param name="handle">The material handle.</param>
     /// <returns>The shading inputs.</returns>
-    private MaterialValues MaterialFor(ulong handle)
+    private MaterialValues[] MaterialFor(ulong handle)
     {
         if (handle == 0)
         {
-            return MaterialValues.Absent;
+            return [];
         }
 
         ViewportStatusException.Require(_materials.TryGetValue(handle, out var material), ViewportStatus.MissingResource);

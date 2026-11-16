@@ -11,10 +11,7 @@ internal sealed class MaterialResource : IDisposable
     private const ulong BaseBytes = 104;
 
     /// <summary>The bytes charged per layer.</summary>
-    private const ulong LayerBytes = 64;
-
-    /// <summary>The maximum number of layers kept on the stack.</summary>
-    private const int MaximumStackLayers = 3;
+    private const ulong LayerBytes = 80;
 
     /// <summary>The budget charge for the material.</summary>
     private readonly BudgetCharge _charge;
@@ -23,7 +20,7 @@ internal sealed class MaterialResource : IDisposable
     /// <param name="revision">The revision of the upload.</param>
     /// <param name="values">The shading inputs.</param>
     /// <param name="charge">The budget charge.</param>
-    internal MaterialResource(ulong revision, in MaterialValues values, BudgetCharge charge)
+    internal MaterialResource(ulong revision, MaterialValues[] values, BudgetCharge charge)
     {
         Revision = revision;
         Values = values;
@@ -34,7 +31,7 @@ internal sealed class MaterialResource : IDisposable
     internal ulong Revision { get; }
 
     /// <summary>Gets the shading inputs.</summary>
-    internal MaterialValues Values { get; }
+    internal MaterialValues[] Values { get; }
 
     /// <inheritdoc />
     public void Dispose() => _charge.Dispose();
@@ -47,15 +44,23 @@ internal sealed class MaterialResource : IDisposable
     /// <exception cref="ViewportStatusException">The layers are invalid, unsupported or name a texture that does not exist.</exception>
     internal static MaterialResource Create(ulong revision, ReadOnlySpan<NativeMaterialLayer> layers, ViewportBudget budget)
     {
-        Span<NativeMaterialLayerExtended> extended = layers.Length <= MaximumStackLayers
-            ? stackalloc NativeMaterialLayerExtended[layers.Length]
-            : new NativeMaterialLayerExtended[layers.Length];
-        for (var index = 0; index < layers.Length; index++)
+        var charge = budget.Reserve(BaseBytes + ((ulong)layers.Length * LayerBytes));
+        try
         {
-            extended[index] = new() { Layer = layers[index], Brush = new() { Red = 1, Green = 1, Blue = 1, Alpha = 1 } };
-        }
+            var values = new MaterialValues[layers.Length];
+            for (var index = 0; index < layers.Length; index++)
+            {
+                var layer = new NativeMaterialLayerExtended(layers[index], new() { Red = 1, Green = 1, Blue = 1, Alpha = 1 });
+                values[index] = MaterialValues.From(layer);
+            }
 
-        return Create(revision, extended, budget);
+            return new(revision, values, charge);
+        }
+        catch
+        {
+            charge.Dispose();
+            throw;
+        }
     }
 
     /// <summary>Validates layers with independent brush colors and creates the material.</summary>
@@ -65,8 +70,21 @@ internal sealed class MaterialResource : IDisposable
     /// <returns>The material.</returns>
     internal static MaterialResource Create(ulong revision, ReadOnlySpan<NativeMaterialLayerExtended> layers, ViewportBudget budget)
     {
-        var values = MaterialValues.From(layers);
-        ViewportStatusException.Require(layers[0].Layer.TextureHandle == 0, ViewportStatus.MissingResource);
-        return new(revision, values, budget.Reserve(BaseBytes + ((ulong)layers.Length * LayerBytes)));
+        var charge = budget.Reserve(BaseBytes + ((ulong)layers.Length * LayerBytes));
+        try
+        {
+            var values = new MaterialValues[layers.Length];
+            for (var index = 0; index < layers.Length; index++)
+            {
+                values[index] = MaterialValues.From(layers[index]);
+            }
+
+            return new(revision, values, charge);
+        }
+        catch
+        {
+            charge.Dispose();
+            throw;
+        }
     }
 }

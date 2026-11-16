@@ -53,7 +53,7 @@ internal sealed class FrameRenderer
     private readonly int _height;
 
     /// <summary>The material facing the viewer for the triangle being filled.</summary>
-    private MaterialValues _material;
+    private MaterialValues[] _material = [];
 
     /// <summary>Whether the triangle being filled is treated as a front face.</summary>
     private bool _front;
@@ -161,7 +161,7 @@ internal sealed class FrameRenderer
     {
         _front = front;
         _material = front ? draw.Front : draw.Back;
-        if (!triangle.IsDrawable || _material.Mask == 0)
+        if (!triangle.IsDrawable || _material.Length == 0)
         {
             return;
         }

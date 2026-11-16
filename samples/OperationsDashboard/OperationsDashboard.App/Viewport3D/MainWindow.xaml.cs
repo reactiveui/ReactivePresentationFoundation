@@ -56,6 +56,9 @@ public partial class MainWindow : Window
     /// <summary>Tracks whether the orthographic camera is active.</summary>
     private bool _orthographic;
 
+    /// <summary>Tracks which material layer ordering is displayed on the far cube.</summary>
+    private bool _diffuseLast;
+
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
     public MainWindow()
     {
@@ -212,6 +215,33 @@ public partial class MainWindow : Window
             $"Material color={_nearBrush.Color}; shared mesh={ReferenceEquals(NearModel.Geometry, FarModel.Geometry)}");
     }
 
+    /// <summary>Changes the order of repeated emissive layers and an opaque diffuse layer.</summary>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="args">The routed event data.</param>
+    private void ChangeLayerOrder(object sender, RoutedEventArgs args)
+    {
+        const byte orangeGreen = 140;
+        const byte blueChannel = 139;
+        _diffuseLast = !_diffuseLast;
+        var layers = new MaterialGroup();
+        if (!_diffuseLast)
+        {
+            layers.Children.Add(new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(byte.MaxValue, orangeGreen, 0))));
+        }
+
+        layers.Children.Add(new EmissiveMaterial(new SolidColorBrush(Color.FromRgb(0, 0, blueChannel))));
+        layers.Children.Add(new EmissiveMaterial(new SolidColorBrush(Color.FromRgb(0, 0, blueChannel))));
+        if (_diffuseLast)
+        {
+            layers.Children.Add(new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(byte.MaxValue, orangeGreen, 0))));
+        }
+
+        FarModel.Material = layers;
+        FarModel.BackMaterial = layers;
+        Status.Text = _diffuseLast ? "Far material: emissive, emissive, diffuse." : "Far material: diffuse, emissive, emissive.";
+        Receipt.Text = "Repeated layers are rendered in their declared order. Move the near cube to see the far cube.";
+    }
+
     /// <summary>Switches between perspective and orthographic cameras.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="args">The routed event data.</param>
@@ -307,6 +337,9 @@ public partial class MainWindow : Window
         nearTransform.Children.Add(_nearOffset);
         NearVisual.Transform = nearTransform;
         FarVisual.Transform = new TranslateTransform3D(0, 0, FarDepthOffset);
+        _diffuseLast = false;
+        FarModel.Material = (MaterialGroup)Resources["FarMaterial"];
+        FarModel.BackMaterial = FarModel.Material;
 
         var material = ((MaterialGroup)Resources["NearMaterial"]).Clone();
         NearModel.Material = material;

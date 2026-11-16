@@ -627,6 +627,7 @@ internal static class DashboardApplicationProbe
         var scenarioDetail = status.Text + " | " + receipt.Text;
         run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
         var repeated = status.Text == "Full transform, camera, material, ancestry, and picking scenario: PASS" && checks.All(check => receipt.Text.Contains(check + "=True", StringComparison.Ordinal));
+        var layerOrder = CheckViewportMaterialLayers(viewport);
         var resetButton = Descendants(viewport).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Reset"));
         resetButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, resetButton));
         var reset = status.Text == "Scene reset to the initial perspective depth stack.";
@@ -643,10 +644,22 @@ internal static class DashboardApplicationProbe
         var reachable = viewport.ActualWidth <= 720 && viewport.ActualHeight <= 520 && scroll.ScrollableWidth > 0 && scroll.ScrollableHeight > 0 && Math.Abs(scroll.HorizontalOffset - scroll.ScrollableWidth) < 1 && Math.Abs(scroll.VerticalOffset - scroll.ScrollableHeight) < 1;
         values.Add($"viewport-3d-scene-open={ReferenceEquals(viewport.Owner, window)}");
         values.Add($"viewport-3d-scene-contrast={contrast}");
-        values.Add($"viewport-3d-scene-scenario={initial && passed && repeated && reset && reachable}");
-        values.Add($"viewport-3d-scene-detail=initial:{initial} passed:{passed} repeated:{repeated} reset:{reset} scroll:{reachable} size:{viewport.ActualWidth},{viewport.ActualHeight} extent:{scroll.ScrollableWidth},{scroll.ScrollableHeight} offset:{scroll.HorizontalOffset},{scroll.VerticalOffset} initial-receipt:{initialDetail} full-receipt:{scenarioDetail}");
+        values.Add($"viewport-3d-scene-scenario={initial && passed && repeated && layerOrder && reset && reachable}");
+        values.Add($"viewport-3d-scene-detail=initial:{initial} passed:{passed} repeated:{repeated} layers:{layerOrder} reset:{reset} scroll:{reachable} size:{viewport.ActualWidth},{viewport.ActualHeight} extent:{scroll.ScrollableWidth},{scroll.ScrollableHeight} offset:{scroll.HorizontalOffset},{scroll.VerticalOffset} initial-receipt:{initialDetail} full-receipt:{scenarioDetail}");
         viewport.Close();
         values.Add($"viewport-3d-scene-close={!window.LiveViews.Contains(viewport)}");
+    }
+
+    private static bool CheckViewportMaterialLayers(Viewport3DParitySample.MainWindow viewport)
+    {
+        var button = Descendants(viewport).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(item => Equals(item.Content, "Change material layer order"));
+        var model = (System.Windows.Media.Media3D.GeometryModel3D)viewport.FindName("FarModel");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var first = (System.Windows.Media.Media3D.MaterialGroup)model.Material;
+        var diffuseLast = first.Children.Count == 3 && first.Children[0] is System.Windows.Media.Media3D.EmissiveMaterial && first.Children[1] is System.Windows.Media.Media3D.EmissiveMaterial && first.Children[2] is System.Windows.Media.Media3D.DiffuseMaterial && ReferenceEquals(model.Material, model.BackMaterial);
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var second = (System.Windows.Media.Media3D.MaterialGroup)model.Material;
+        return diffuseLast && second.Children.Count == 3 && second.Children[0] is System.Windows.Media.Media3D.DiffuseMaterial && second.Children[1] is System.Windows.Media.Media3D.EmissiveMaterial && second.Children[2] is System.Windows.Media.Media3D.EmissiveMaterial && ReferenceEquals(model.Material, model.BackMaterial);
     }
 
     private static void RunLogicalTreeResources(MainWindow window, List<string> values)

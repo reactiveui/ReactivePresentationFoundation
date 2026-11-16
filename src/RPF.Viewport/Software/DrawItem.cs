@@ -9,4 +9,4 @@ namespace RPF.Viewport.Software;
 /// <param name="Front">The material for front faces.</param>
 /// <param name="Back">The material for back faces.</param>
 /// <param name="Instance">The placement.</param>
-internal readonly record struct DrawItem(MeshResource Mesh, MaterialValues Front, MaterialValues Back, SceneInstance Instance);
+internal readonly record struct DrawItem(MeshResource Mesh, MaterialValues[] Front, MaterialValues[] Back, SceneInstance Instance);

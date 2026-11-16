@@ -17,32 +17,28 @@ internal static class FragmentShader
     private const float MinimumDenominator = 1F;
 
     /// <summary>Shades one vertex.</summary>
-    /// <param name="material">The material facing the viewer.</param>
+    /// <param name="materials">The ordered material layers facing the viewer.</param>
     /// <param name="lights">The scene lights.</param>
     /// <param name="eye">The camera position.</param>
     /// <param name="position">The world position of the vertex.</param>
     /// <param name="normal">The world normal of the vertex, already flipped for back faces.</param>
     /// <returns>The sRGB colour, or null when the material draws nothing.</returns>
-    internal static Vector3? Shade(in MaterialValues material, LightValues[] lights, Vector3 eye, Vector3 position, Vector3 normal)
+    internal static Vector3? Shade(ReadOnlySpan<MaterialValues> materials, LightValues[] lights, Vector3 eye, Vector3 position, Vector3 normal)
     {
-        if (material.Mask == 0)
+        if (materials.IsEmpty)
         {
             return null;
         }
 
         var view = Unit(eye - position);
-        var diffuse = Vector3.Zero;
-        var specular = Vector3.Zero;
-        foreach (var light in lights)
+        var color = Vector3.Zero;
+        foreach (var material in materials)
         {
-            var contribution = Contribution(material, light, normal, position, view);
-            diffuse += contribution.Diffuse;
-            specular += contribution.Specular;
+            var layer = ShadeLayer(material, lights, normal, position, view);
+            color = material.Mask == 1 ? layer : color + layer;
         }
 
-        return (Vector3.Clamp(diffuse, Vector3.Zero, Vector3.One) * material.DiffuseBrush)
-            + (Vector3.Clamp(specular, Vector3.Zero, Vector3.One) * material.SpecularBrush)
-            + material.Emissive;
+        return color;
     }
 
     /// <summary>Scales a vector to unit length without overflow or a division by zero.</summary>
@@ -58,6 +54,29 @@ internal static class FragmentShader
 
         var scaled = vector / scale;
         return scaled / MathF.Sqrt(Vector3.Dot(scaled, scaled));
+    }
+
+    /// <summary>Calculates the saturated response of one material layer.</summary>
+    /// <param name="material">The material layer.</param>
+    /// <param name="lights">The scene lights.</param>
+    /// <param name="normal">The unit normal.</param>
+    /// <param name="position">The world position.</param>
+    /// <param name="view">The unit direction to the viewer.</param>
+    /// <returns>The brush-modulated layer response.</returns>
+    private static Vector3 ShadeLayer(in MaterialValues material, LightValues[] lights, Vector3 normal, Vector3 position, Vector3 view)
+    {
+        var diffuse = Vector3.Zero;
+        var specular = Vector3.Zero;
+        foreach (var light in lights)
+        {
+            var contribution = Contribution(material, light, normal, position, view);
+            diffuse += contribution.Diffuse;
+            specular += contribution.Specular;
+        }
+
+        return (Vector3.Clamp(diffuse, Vector3.Zero, Vector3.One) * material.DiffuseBrush)
+            + (Vector3.Clamp(specular, Vector3.Zero, Vector3.One) * material.SpecularBrush)
+            + material.Emissive;
     }
 
     /// <summary>Computes what one light adds to a vertex.</summary>

@@ -15,9 +15,6 @@ namespace RPF.Viewport.Software;
 /// <param name="Mask">The bit set of layer kinds present: 1 diffuse, 2 specular, 4 emissive.</param>
 internal readonly record struct MaterialValues(Vector3 Diffuse, Vector3 Ambient, Vector3 Specular, Vector3 Emissive, Vector3 DiffuseBrush, Vector3 SpecularBrush, float SpecularPower, uint Mask)
 {
-    /// <summary>The number of layers a material may hold.</summary>
-    private const int MaximumLayers = 3;
-
     /// <summary>The highest layer kind: diffuse, specular, emissive.</summary>
     private const uint MaximumKind = 2;
 
@@ -30,32 +27,18 @@ internal readonly record struct MaterialValues(Vector3 Diffuse, Vector3 Ambient,
     /// <summary>The largest specular exponent.</summary>
     private const float MaximumSpecularPower = 1024;
 
-    /// <summary>Gets the values of a material that draws nothing.</summary>
-    internal static MaterialValues Absent { get; }
-
-    /// <summary>Validates layers and distils their shading inputs.</summary>
-    /// <param name="layers">The layers, ordered by strictly increasing kind.</param>
-    /// <returns>The shading inputs.</returns>
-    /// <exception cref="ViewportStatusException">The layers are invalid or unsupported.</exception>
-    internal static MaterialValues From(ReadOnlySpan<NativeMaterialLayerExtended> layers)
+    /// <summary>Validates one layer and distils its shading inputs.</summary>
+    /// <param name="layer">The layer and brush.</param>
+    /// <returns>The layer's shading inputs.</returns>
+    /// <exception cref="ViewportStatusException">The layer is invalid or unsupported.</exception>
+    internal static MaterialValues From(in NativeMaterialLayerExtended layer)
     {
-        ViewportStatusException.Require(layers.Length is >= 1 and <= MaximumLayers, ViewportStatus.Unsupported);
-        var values = default(MaterialValues);
-        uint? previous = null;
-        foreach (var layer in layers)
-        {
-            ValidateLayer(layer.Layer);
-            ViewportValidation.RequireColor(layer.Brush, true);
-            RequireBrushModulation(layer.Layer.Color, layer.Brush);
-            RequireBrushModulation(layer.Layer.Ambient, layer.Brush);
-            ViewportStatusException.Require(
-                (previous is null || previous < layer.Layer.Kind) && (layers.Length == 1 || layer.Layer.TextureHandle == 0),
-                ViewportStatus.Unsupported);
-            previous = layer.Layer.Kind;
-            values = values.With(layer);
-        }
-
-        return values;
+        ValidateLayer(layer.Layer);
+        ViewportValidation.RequireColor(layer.Brush, true);
+        RequireBrushModulation(layer.Layer.Color, layer.Brush);
+        RequireBrushModulation(layer.Layer.Ambient, layer.Brush);
+        ViewportStatusException.Require(layer.Layer.TextureHandle == 0, ViewportStatus.MissingResource);
+        return default(MaterialValues).With(layer);
     }
 
     /// <summary>Checks the fixed fields and ranges of one layer.</summary>
@@ -101,7 +84,7 @@ internal readonly record struct MaterialValues(Vector3 Diffuse, Vector3 Ambient,
         var layer = extended.Layer;
         var brush = Encoded(extended.Brush);
         var color = Encoded(layer.Color);
-        var mask = Mask + (1U << (int)layer.Kind);
+        var mask = 1U << (int)layer.Kind;
         return layer.Kind switch
         {
             DiffuseKind => this with { Diffuse = Divide(color, brush), Ambient = Divide(Encoded(layer.Ambient), brush), DiffuseBrush = brush, Mask = mask },

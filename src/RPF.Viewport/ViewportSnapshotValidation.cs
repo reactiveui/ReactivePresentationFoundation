@@ -9,9 +9,6 @@ internal static class ViewportSnapshotValidation
     /// <summary>Defines emissive kind for the retained viewport.</summary>
     private const uint EmissiveKind = 2;
 
-    /// <summary>Defines maximum layers for the retained viewport.</summary>
-    private const int MaximumLayers = 3;
-
     /// <summary>Defines maximum specular power for the retained viewport.</summary>
     private const float MaximumSpecularPower = 1024;
 
@@ -44,21 +41,20 @@ internal static class ViewportSnapshotValidation
         ValidateMatrix(snapshot.Projection, false);
     }
 
-    /// <summary>Rejects material groups unsupported by the version-one renderer.</summary>
+    /// <summary>Rejects unsupported material layer values.</summary>
     /// <param name="layers">The layers.</param>
     private static void ValidateLayers(ReadOnlySpan<ViewportMaterialLayer> layers)
     {
-        if (layers.Length is 0 or > MaximumLayers)
+        if (layers.Length is 0)
         {
             throw new NotSupportedException("The native v1 renderer requires a supported ordered opaque material group.");
         }
 
-        uint? previous = null;
         foreach (var layer in layers)
         {
-            if (layer.Kind > EmissiveKind || layer.TextureId != 0 || previous >= layer.Kind)
+            if (layer.Kind > EmissiveKind || layer.TextureId != 0)
             {
-                throw new NotSupportedException("The prepared material contains unsupported repeated, reordered or textured layers.");
+                throw new NotSupportedException("The prepared material contains an unsupported or textured layer.");
             }
 
             ValidateColor(layer.Color);
@@ -68,8 +64,6 @@ internal static class ViewportSnapshotValidation
             {
                 throw new NotSupportedException("The native specular exponent is outside the supported range.");
             }
-
-            previous = layer.Kind;
         }
     }
 

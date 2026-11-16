@@ -36,13 +36,16 @@
                  Text="One shared WPF scene proves typed XAML resources, opaque lighting, shared meshes, nested transforms, perspective and orthographic cameras, live material changes, and deterministic CPU picking." />
     </StackPanel>
 
-    <StackPanel Grid.Row="1" Margin="0,14,0,10" Orientation="Horizontal">
+    <StackPanel Grid.Row="1" Margin="0,14,0,10">
+      <StackPanel Orientation="Horizontal">
       <Button Padding="12,7" Click="PickCenter" Content="Pick viewport center" />
       <Button Margin="8,0,0,0" Padding="12,7" Click="MoveNearCube" Content="Move and rotate near cube" />
       <Button Margin="8,0,0,0" Padding="12,7" Click="ChangeMaterial" Content="Change live material" />
       <Button Margin="8,0,0,0" Padding="12,7" Click="ToggleCamera" Content="Toggle camera" />
       <Button Margin="8,0,0,0" Padding="12,7" Click="RunFullScenario" Content="Run full scenario" />
       <Button Margin="8,0,0,0" Padding="12,7" Click="Reset" Content="Reset" />
+      </StackPanel>
+      <Button Margin="0,6,0,0" HorizontalAlignment="Left" Padding="12,7" Click="ChangeLayerOrder" Content="Change material layer order" />
     </StackPanel>
 
     <Border Grid.Row="2" Padding="12" BorderBrush="#FF5CB8B2" BorderThickness="1" Background="#FFE7FBF9">

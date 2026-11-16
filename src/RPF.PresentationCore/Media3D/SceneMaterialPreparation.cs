@@ -35,9 +35,6 @@ internal sealed class SceneMaterialPreparation
     /// <summary>Defines the native emissive response kind.</summary>
     private const uint EmissiveKind = 2;
 
-    /// <summary>Defines the native ordered response limit.</summary>
-    private const int MaximumResponses = 3;
-
     /// <summary>Stores the Caches value.</summary>
     private static readonly Runtime.CompilerServices.ConditionalWeakTable<Material, SceneMaterialPreparation> Caches = new();
 
@@ -222,19 +219,6 @@ internal sealed class SceneMaterialPreparation
 
             List<ViewportMaterialLayer> layers = [];
             AddLayers(material, layers, [with(comparer: ReferenceEqualityComparer.Instance)]);
-            if (layers.Count > MaximumResponses)
-            {
-                throw new NotSupportedException("The native opaque renderer supports at most three canonical material responses.");
-            }
-
-            for (var index = 1; index < layers.Count; index++)
-            {
-                if (layers[index].Kind <= layers[index - 1].Kind)
-                {
-                    throw new NotSupportedException("Native grouped material responses must be ordered diffuse, specular, emissive without repeated kinds.");
-                }
-            }
-
             _snapshot = new(_id, _revision, layers.ToArray());
             return _snapshot;
         }
