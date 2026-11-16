@@ -75,10 +75,10 @@ public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     }
 
     /// <inheritdoc/>
-    public double ExtentWidth => _metrics.Extent.Width;
+    public double ExtentWidth => GetLayoutRounder().RoundX(_metrics.Extent.Width);
 
     /// <inheritdoc/>
-    public double ExtentHeight => _metrics.Extent.Height;
+    public double ExtentHeight => GetLayoutRounder().RoundY(_metrics.Extent.Height);
 
     /// <inheritdoc/>
     public double ViewportWidth => _metrics.Viewport.Width;

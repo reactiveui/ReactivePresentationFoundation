@@ -117,9 +117,16 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
     /// <param name="slotSize">The parent-assigned size.</param>
     /// <param name="margin">The element's margin.</param>
     /// <returns>The nonnegative content slot size.</returns>
-    private static Size GetLayoutClippingSize(Size slotSize, Thickness margin) => new(
-        Math.Max(0, slotSize.Width - (margin.Left + margin.Right)),
-        Math.Max(0, slotSize.Height - (margin.Top + margin.Bottom)));
+    private static Size GetLayoutClippingSize(Size slotSize, Thickness margin) =>
+        GetLayoutClippingSize(slotSize, new Vector(margin.Left + margin.Right, margin.Top + margin.Bottom));
+
+    /// <summary>Computes the available content size inside the layout margins.</summary>
+    /// <param name="slotSize">The parent-assigned size.</param>
+    /// <param name="marginExtent">The horizontal extent in x and the vertical extent in y of the element's margin.</param>
+    /// <returns>The nonnegative content slot size.</returns>
+    private static Size GetLayoutClippingSize(Size slotSize, Vector marginExtent) => new(
+        Math.Max(0, slotSize.Width - marginExtent.X),
+        Math.Max(0, slotSize.Height - marginExtent.Y));
 
     /// <summary>Builds the local clip from effective maximum dimensions or the ink size for unbounded axes.</summary>
     /// <param name="ink">The render size.</param>
@@ -211,11 +218,14 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
             return clipToBounds ? new RectangleGeometry(Rect.Empty) : null;
         }
 
+        var rounder = GetLayoutRounder();
         var maximumWidth = double.PositiveInfinity;
         var maximumHeight = double.PositiveInfinity;
         if (HasSizeConstraints())
         {
             GetEffectiveDimensionBounds(out _, out maximumWidth, out _, out maximumHeight);
+            maximumWidth = rounder.RoundX(maximumWidth);
+            maximumHeight = rounder.RoundY(maximumHeight);
         }
 
         var inkSize = new Size(Math.Min(renderSize.Width, maximumWidth), Math.Min(renderSize.Height, maximumHeight));
@@ -226,14 +236,14 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
             return null;
         }
 
-        var localClip = GetLocalLayoutClipRect(renderSize, maximumWidth, maximumHeight);
+        var localClip = rounder.RoundRect(GetLocalLayoutClipRect(renderSize, maximumWidth, maximumHeight));
         if (!clipToSlot)
         {
             return new(localClip);
         }
 
         var offset = GetLayoutAlignmentOffset(slot, inkSize);
-        var slotClip = new Rect(-offset.X, -offset.Y, slot.Width, slot.Height);
+        var slotClip = rounder.RoundRect(new(-offset.X, -offset.Y, slot.Width, slot.Height));
         if (clipLocally)
         {
             slotClip.Intersect(localClip);
@@ -380,24 +390,33 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
     /// <returns>The resolved element bounds.</returns>
     private Rect ResolveConstrainedArrangeRect(Rect finalRect, Size slot, Thickness margin)
     {
+        var rounder = GetLayoutRounder();
         GetEffectiveDimensionBounds(out var minimumWidth, out var maximumWidth, out var minimumHeight, out var maximumHeight);
+        minimumWidth = rounder.RoundX(minimumWidth);
+        maximumWidth = rounder.RoundX(maximumWidth);
+        minimumHeight = rounder.RoundY(minimumHeight);
+        maximumHeight = rounder.RoundY(maximumHeight);
         _arrangeMaximumSize = new(maximumWidth, maximumHeight);
+        var unclipped = GetArrangeUnclippedSize(rounder, margin);
         var stretchWidth = HorizontalAlignment == HorizontalAlignment.Stretch;
         var stretchHeight = VerticalAlignment == VerticalAlignment.Stretch;
-        var width = GetConstrainedArrangeDimension(_unclippedDesiredSize.Width, slot.Width, minimumWidth, maximumWidth, stretchWidth);
-        var height = GetConstrainedArrangeDimension(_unclippedDesiredSize.Height, slot.Height, minimumHeight, maximumHeight, stretchHeight);
-        _needsLayoutClip = IsLayoutSizeSmaller(slot, _unclippedDesiredSize) ||
+        var width = GetConstrainedArrangeDimension(unclipped.Width, slot.Width, minimumWidth, maximumWidth, stretchWidth);
+        var height = GetConstrainedArrangeDimension(unclipped.Height, slot.Height, minimumHeight, maximumHeight, stretchHeight);
+        _needsLayoutClip = IsLayoutSizeSmaller(slot, unclipped) ||
             (stretchWidth && IsLayoutDimensionSmaller(width, slot.Width)) ||
             (stretchHeight && IsLayoutDimensionSmaller(height, slot.Height));
-        var ink = new Size(Math.Min(width, maximumWidth), Math.Min(height, maximumHeight));
-        var offset = GetLayoutAlignmentOffset(slot, ink);
+        var arrangeSize = rounder.RoundSize(new(width, height));
+        width = arrangeSize.Width;
+        height = arrangeSize.Height;
+        var ink = rounder.RoundSize(new(Math.Min(width, maximumWidth), Math.Min(height, maximumHeight)));
+        var offset = GetLayoutAlignmentOffset(rounder.RoundSize(slot), ink);
         var clipX = Math.Max(0, -offset.X);
         var clipY = Math.Max(0, -offset.Y);
         var clipWidth = Math.Max(0, Math.Min(ink.Width, slot.Width - offset.X) - clipX);
         var clipHeight = Math.Max(0, Math.Min(ink.Height, slot.Height - offset.Y) - clipY);
         _constraintLayoutClip = clipX <= 0 && clipY <= 0 && clipWidth >= width && clipHeight >= height
             ? null
-            : new(clipX, clipY, clipWidth, clipHeight);
-        return new(finalRect.X + margin.Left + offset.X, finalRect.Y + margin.Top + offset.Y, width, height);
+            : rounder.RoundRect(new(clipX, clipY, clipWidth, clipHeight));
+        return new(rounder.RoundX(finalRect.X + margin.Left + offset.X), rounder.RoundY(finalRect.Y + margin.Top + offset.Y), width, height);
     }
 }

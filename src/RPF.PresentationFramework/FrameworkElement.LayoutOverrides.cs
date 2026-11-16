@@ -22,16 +22,22 @@ public partial class FrameworkElement
     {
         var slot = ArrangingSlot;
         var margin = Margin;
-        var arrangedSize = ArrangeOverride(finalSize);
+        var rounder = GetLayoutRounder();
+        var arrangedSize = rounder.RoundSize(ArrangeOverride(finalSize));
         RenderSize = arrangedSize;
         if (arrangedSize.Equals(finalSize))
         {
             return;
         }
 
-        var ink = new Size(Math.Min(arrangedSize.Width, _arrangeMaximumSize.Width), Math.Min(arrangedSize.Height, _arrangeMaximumSize.Height));
-        var offset = GetLayoutAlignmentOffset(GetLayoutClippingSize(slot.Size, margin), ink);
-        Bounds = new(slot.X + margin.Left + offset.X, slot.Y + margin.Top + offset.Y, arrangedSize.Width, arrangedSize.Height);
+        var ink = rounder.RoundSize(new(Math.Min(arrangedSize.Width, _arrangeMaximumSize.Width), Math.Min(arrangedSize.Height, _arrangeMaximumSize.Height)));
+        var client = rounder.RoundSize(GetLayoutClippingSize(slot.Size, rounder.GetMarginExtent(margin)));
+        var offset = GetLayoutAlignmentOffset(client, ink);
+        Bounds = new(
+            rounder.RoundX(slot.X + margin.Left + offset.X),
+            rounder.RoundY(slot.Y + margin.Top + offset.Y),
+            arrangedSize.Width,
+            arrangedSize.Height);
     }
 
     /// <summary>Arranges the custom element's content.</summary>

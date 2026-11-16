@@ -138,10 +138,10 @@ public partial class TextBoxBase
     }
 
     /// <summary>Gets the height of the scrollable content.</summary>
-    public double ExtentHeight => ExtentSize.Height;
+    public double ExtentHeight => GetLayoutRounder().RoundY(ExtentSize.Height);
 
     /// <summary>Gets the width of the scrollable content.</summary>
-    public double ExtentWidth => ExtentSize.Width;
+    public double ExtentWidth => GetLayoutRounder().RoundX(ExtentSize.Width);
 
     /// <summary>Gets the horizontal scroll offset.</summary>
     public double HorizontalOffset => HorizontalOffsetCore;

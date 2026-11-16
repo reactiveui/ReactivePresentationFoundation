@@ -251,7 +251,8 @@ public partial class Grid : Panel
     /// <param name="visualRemoved">The removed child.</param>
     protected internal override void OnVisualChildrenChanged(DependencyObject visualAdded, DependencyObject visualRemoved)
     {
-        CellsStructureDirty = true;
+        // The grid lines renderer is not a cell, so attaching it leaves the cell cache valid.
+        CellsStructureDirty |= visualAdded is not GridLinesRenderer && visualRemoved is not GridLinesRenderer;
         base.OnVisualChildrenChanged(visualAdded, visualRemoved);
     }
 

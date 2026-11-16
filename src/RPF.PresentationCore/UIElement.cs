@@ -469,6 +469,7 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
             return;
         }
 
+        finalRect = RoundArrangeSlot(finalRect);
         var version = _arrangeVersion;
         var previousSize = RenderSize;
         _hasArranged = true;
@@ -529,6 +530,7 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
                 // Keep completed ink while an invalidation requests another recording.
                 _renderCommands = commands;
                 _recordedRenderVersion = version;
+                UpdatePixelSnappingGuidelines();
             }
             finally
             {

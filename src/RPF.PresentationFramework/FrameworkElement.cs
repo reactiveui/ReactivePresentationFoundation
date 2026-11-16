@@ -690,8 +690,9 @@ public partial class FrameworkElement : UIElement
     protected override void ArrangeLayoutCore(Rect finalRect)
     {
         var margin = Margin;
-        var slot = GetLayoutClippingSize(finalRect.Size, margin);
-        if (HasSizeConstraints() || IsLayoutSizeSmaller(slot, _unclippedDesiredSize))
+        var rounder = GetLayoutRounder();
+        var slot = GetLayoutClippingSize(finalRect.Size, rounder.GetMarginExtent(margin));
+        if (rounder.IsEnabled || HasSizeConstraints() || IsLayoutSizeSmaller(slot, _unclippedDesiredSize))
         {
             base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(finalRect, slot, margin));
         }
@@ -715,6 +716,12 @@ public partial class FrameworkElement : UIElement
     /// <returns>The desired layout size.</returns>
     protected override Size MeasureLayoutCore(Size availableSize)
     {
+        _unclippedDesiredSizeFollowsDesiredSize = false;
+        if (UseLayoutRounding)
+        {
+            return MeasureRoundedLayout(availableSize);
+        }
+
         if (HasSizeConstraints())
         {
             return MeasureConstrainedLayout(availableSize);

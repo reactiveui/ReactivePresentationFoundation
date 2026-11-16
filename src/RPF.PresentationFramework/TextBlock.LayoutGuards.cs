@@ -165,9 +165,10 @@ public partial class TextBlock
 
                 if (fragment.Container is { } container && fragment.Child is { } child && ReferenceEquals(container.Child, child) && GetInlineUIContainerVisual(container) is { } island)
                 {
+                    var rounder = GetLayoutRounder();
                     island.Offset = new(
-                        _inlineContentPadding.Left + fragment.X,
-                        _inlineContentPadding.Top + line.Y + line.Baseline + fragment.BaselineDisplacement - fragment.Baseline);
+                        rounder.RoundX(_inlineContentPadding.Left + fragment.X),
+                        rounder.RoundY(_inlineContentPadding.Top + line.Y + line.Baseline + fragment.BaselineDisplacement - fragment.Baseline));
                     ArrangeInlineChild(child, fragment.Size);
                 }
             }

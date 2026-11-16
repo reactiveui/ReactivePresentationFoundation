@@ -25,6 +25,9 @@ public partial class Grid
                 SetFinalSize(DefinitionsU, finalSize.Width, true);
                 SetFinalSize(DefinitionsV, finalSize.Height, false);
                 ArrangeCells();
+
+                // Update the render bounds of the grid lines renderer, which exists only while the lines are shown.
+                EnsureGridLinesRenderer()?.UpdateRenderBounds(finalSize);
             }
         }
         finally
@@ -94,21 +97,6 @@ public partial class Grid
         return size;
     }
 
-    /// <summary>Calculates the value that produces layout rounding on screen at high DPI.</summary>
-    /// <param name="value">The value to round.</param>
-    /// <param name="dpiScale">The ratio of the DPI of the screen to the layout DPI.</param>
-    /// <returns>The rounded value, or the value itself when rounding produces one that layout cannot use.</returns>
-    private static double RoundLayoutValue(double value, double dpiScale)
-    {
-        if (DefinitionBase.AreClose(dpiScale, 1.0))
-        {
-            return Math.Round(value);
-        }
-
-        var newValue = Math.Round(value * dpiScale) / dpiScale;
-        return double.IsNaN(newValue) || double.IsInfinity(newValue) || DefinitionBase.AreClose(newValue, double.MaxValue) ? value : newValue;
-    }
-
     /// <summary>Arranges every child with the final size, as a grid that never touched its definitions does.</summary>
     /// <param name="finalSize">The final extent.</param>
     private void ArrangeWithoutDefinitions(Size finalSize)
@@ -164,7 +152,7 @@ public partial class Grid
     /// <param name="columns">Whether the definitions are columns, otherwise rows.</param>
     private void ApplyLayoutRounding(DefinitionBase[] definitions, double finalSize, bool columns)
     {
-        var dpiScale = VisualTreeHelper.GetDpi(this);
+        var dpiScale = GetDpi();
         var dpi = columns ? dpiScale.DpiScaleX : dpiScale.DpiScaleY;
         var roundingErrors = RoundingErrors;
         var roundedTakenSize = 0.0;
@@ -173,7 +161,7 @@ public partial class Grid
         for (var i = 0; i < definitions.Length; ++i)
         {
             var definition = definitions[i];
-            var roundedSize = RoundLayoutValue(definition.SizeCache, dpi);
+            var roundedSize = UIElement.RoundLayoutValue(definition.SizeCache, dpi);
             roundingErrors[i] = roundedSize - definition.SizeCache;
             definition.SizeCache = roundedSize;
             roundedTakenSize += roundedSize;

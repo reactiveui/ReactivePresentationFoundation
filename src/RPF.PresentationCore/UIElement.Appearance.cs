@@ -61,7 +61,7 @@ public partial class UIElement
         nameof(SnapsToDevicePixels),
         typeof(bool),
         typeof(UIElement),
-        new UIPropertyMetadata(false, static (owner, _) => ((UIElement)owner).InvalidateVisualResource()));
+        new UIPropertyMetadata(false, static (owner, _) => ((UIElement)owner).OnSnapsToDevicePixelsChanged()));
 
     /// <summary>The handlers of the layout updated event.</summary>
     private EventHandler? _layoutUpdated;

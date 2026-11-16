@@ -138,7 +138,7 @@ public class GridSplitter : Primitives.Thumb
             return;
         }
 
-        var distance = resize.Clamp(SnappedDistance());
+        var distance = resize.Clamp(SnappedDistance(resize.Columns));
         var rectangle = resize.Columns ? new Rect(distance, 0, RenderSize.Width, RenderSize.Height) : new Rect(0, distance, RenderSize.Width, RenderSize.Height);
         if (_previewControl is not { } preview)
         {
@@ -259,7 +259,7 @@ public class GridSplitter : Primitives.Thumb
         }
         else
         {
-            resize.Apply(SnappedDistance());
+            resize.Apply(SnappedDistance(resize.Columns));
             if (ReferenceEquals(_resize, resize) && !resize.IsValid)
             {
                 CancelDrag();
@@ -282,7 +282,7 @@ public class GridSplitter : Primitives.Thumb
             }
             else if (_preview)
             {
-                resize.Apply(SnappedDistance());
+                resize.Apply(SnappedDistance(resize.Columns));
             }
         }
 
@@ -291,11 +291,16 @@ public class GridSplitter : Primitives.Thumb
         InvalidateVisual();
     }
 
-    /// <summary>Quantizes the accumulated movement without losing substep motion.</summary>
+    /// <summary>Quantizes the accumulated movement without losing substep motion and, with layout rounding, rounds it to a device pixel.</summary>
+    /// <param name="columns">Whether the movement resizes columns, otherwise rows.</param>
     /// <returns>The baseline-relative movement.</returns>
-    private double SnappedDistance()
+    private double SnappedDistance(bool columns)
     {
         var steps = _distance / DragIncrement;
-        return double.IsFinite(steps) ? Math.Round(steps) * DragIncrement : _distance;
+        var distance = double.IsFinite(steps) ? Math.Round(steps) * DragIncrement : _distance;
+
+        // WPF rounds the delta to a whole device pixel so that the children do not grow the bounds of the grid at high DPI.
+        var rounder = GetLayoutRounder();
+        return columns ? rounder.RoundX(distance) : rounder.RoundY(distance);
     }
 }

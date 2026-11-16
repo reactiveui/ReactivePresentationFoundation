@@ -18,7 +18,7 @@ public partial class Grid
         nameof(ShowGridLines),
         typeof(bool),
         typeof(Grid),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(false, OnShowGridLinesPropertyChanged));
 
     /// <summary>Gets or sets whether grid lines are visible.</summary>
     public bool ShowGridLines
@@ -73,5 +73,19 @@ public partial class Grid
         {
             definition.UpdateSharedState(this);
         }
+    }
+
+    /// <summary>Redraws the grid, which adds or removes the grid lines renderer when it arranges.</summary>
+    /// <param name="d">The grid.</param>
+    /// <param name="e">The property change.</param>
+    private static void OnShowGridLinesPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        // A grid without definitions is one cell and has no lines to show.
+        if (d is not Grid { _data: not null, ListenToNotifications: true } grid)
+        {
+            return;
+        }
+
+        grid.InvalidateVisual();
     }
 }

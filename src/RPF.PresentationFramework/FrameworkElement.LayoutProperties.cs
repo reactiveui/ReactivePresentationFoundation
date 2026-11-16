@@ -137,7 +137,8 @@ public partial class FrameworkElement
         ReferenceEquals(property, IsVisibleProperty) || ReferenceEquals(property, ClipProperty)
             ? metadata?.AffectsMeasure == true
             : !ReferenceEquals(property, OpacityProperty) && !ReferenceEquals(property, ClipToBoundsProperty) &&
-                !ReferenceEquals(property, VisibilityProperty) && !ReferenceEquals(property, FocusableProperty) && NeedsMeasure(metadata);
+                !ReferenceEquals(property, VisibilityProperty) && !ReferenceEquals(property, FocusableProperty) &&
+                !ReferenceEquals(property, SnapsToDevicePixelsProperty) && NeedsMeasure(metadata);
 
     /// <summary>Holds the read-only size registrations until their public identifiers are initialized.</summary>
     private static class ActualSizeProperties

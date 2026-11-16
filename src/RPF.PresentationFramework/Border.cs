@@ -57,8 +57,9 @@ public class Border : Decorator
     /// <returns>The decorated desired size.</returns>
     protected override Size MeasureOverride(Size constraint)
     {
-        var horizontal = Padding.Left + Padding.Right + BorderThickness.Left + BorderThickness.Right;
-        var vertical = Padding.Top + Padding.Bottom + BorderThickness.Top + BorderThickness.Bottom;
+        var borders = GetLayoutBorderThickness();
+        var horizontal = Padding.Left + Padding.Right + borders.Left + borders.Right;
+        var vertical = Padding.Top + Padding.Bottom + borders.Top + borders.Bottom;
         Child?.Measure(new(Math.Max(0, constraint.Width - horizontal), Math.Max(0, constraint.Height - vertical)));
         return new((Child?.DesiredSize.Width ?? 0) + horizontal, (Child?.DesiredSize.Height ?? 0) + vertical);
     }
@@ -70,11 +71,12 @@ public class Border : Decorator
     [SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF Border override parameter name.")]
     protected override Size ArrangeOverride(Size finalSize)
     {
+        var borders = GetLayoutBorderThickness();
         Child?.Arrange(new(
-            Padding.Left + BorderThickness.Left,
-            Padding.Top + BorderThickness.Top,
-            Math.Max(0, finalSize.Width - Padding.Left - Padding.Right - BorderThickness.Left - BorderThickness.Right),
-            Math.Max(0, finalSize.Height - Padding.Top - Padding.Bottom - BorderThickness.Top - BorderThickness.Bottom)));
+            Padding.Left + borders.Left,
+            Padding.Top + borders.Top,
+            Math.Max(0, finalSize.Width - Padding.Left - Padding.Right - borders.Left - borders.Right),
+            Math.Max(0, finalSize.Height - Padding.Top - Padding.Bottom - borders.Top - borders.Bottom)));
         return finalSize;
     }
 
@@ -100,7 +102,7 @@ public class Border : Decorator
 
         drawingContext.DrawRoundedRectangle(
             Background,
-            BorderBrush is null ? null : new(BorderBrush, BorderThickness.Left),
+            BorderBrush is null ? null : new(BorderBrush, GetLayoutRounder().RoundX(BorderThickness.Left)),
             new(0, 0, ActualWidth, ActualHeight),
             CornerRadius.TopLeft,
             CornerRadius.TopLeft);
@@ -114,4 +116,15 @@ public class Border : Decorator
         && double.IsFinite(thickness.Top) && thickness.Top >= 0
         && double.IsFinite(thickness.Right) && thickness.Right >= 0
         && double.IsFinite(thickness.Bottom) && thickness.Bottom >= 0;
+
+    /// <summary>Gets the border thickness with layout rounding applied to each side, as Border measure and arrange use it.</summary>
+    /// <returns>The border thickness, rounded to device pixels when layout rounding is on.</returns>
+    private Thickness GetLayoutBorderThickness()
+    {
+        var rounder = GetLayoutRounder();
+        var thickness = BorderThickness;
+        return rounder.IsEnabled
+            ? new(rounder.RoundX(thickness.Left), rounder.RoundY(thickness.Top), rounder.RoundX(thickness.Right), rounder.RoundY(thickness.Bottom))
+            : thickness;
+    }
 }
