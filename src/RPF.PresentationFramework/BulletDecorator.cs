@@ -62,9 +62,9 @@ public class BulletDecorator : Decorator
                 items.Add(_bullet);
             }
 
-            if (RetainedChild is not null)
+            if (DeclaredChild is { } child)
             {
-                items.Add(RetainedChild);
+                items.Add(child);
             }
 
             return items.GetEnumerator();
@@ -72,7 +72,7 @@ public class BulletDecorator : Decorator
     }
 
     /// <summary>Gets the declared visual child count, including the bullet when present.</summary>
-    protected override int VisualChildrenCount => (_bullet is null ? 0 : 1) + (RetainedChild is null ? 0 : 1);
+    protected override int VisualChildrenCount => (_bullet is null ? 0 : 1) + (DeclaredChild is null ? 0 : 1);
 
     /// <summary>Gets the bullet at index zero and then the child.</summary>
     /// <param name="index">The visual child index.</param>
@@ -84,7 +84,7 @@ public class BulletDecorator : Decorator
             return _bullet;
         }
 
-        var child = RetainedChild;
+        var child = DeclaredChild;
         if (child is not null && index == (_bullet is null ? 0 : 1))
         {
             return child;

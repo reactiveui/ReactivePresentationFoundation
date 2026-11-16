@@ -19,19 +19,31 @@ public class Decorator : FrameworkElement, Markup.IAddChild
     /// <summary>Stores the authoritative single-child membership independently of virtual accessors.</summary>
     private UIElement? _child;
 
+    /// <summary>Exposes the proposed slot during owner initialization before either parent link is committed.</summary>
+    private UIElement? _initializingChild;
+
+    /// <summary>Tracks child assignment attempts that can invalidate an outer transaction.</summary>
+    private ulong _childAssignmentVersion;
+
     /// <summary>Gets or sets the single logical and visual child.</summary>
     [DefaultValue(null)]
 #nullable disable annotations
     public virtual UIElement Child
 #nullable restore annotations
     {
-        get => _child;
+        get => DeclaredChild;
 
         set => SetChild(value);
     }
 
+    /// <summary>Gets the current child assignment authority.</summary>
+    internal ulong ChildAssignmentVersion => _childAssignmentVersion;
+
     /// <summary>Gets actual single-child storage for exact-type context capture without a temporary enumerator.</summary>
     internal UIElement? RetainedChild => _child;
+
+    /// <summary>Gets the slot exposed through the public and protected child queries.</summary>
+    internal UIElement? DeclaredChild => _initializingChild ?? _child;
 
     /// <summary>Gets a snapshot enumerator for the derived logical content model.</summary>
     protected internal override IEnumerator LogicalChildren
@@ -39,12 +51,12 @@ public class Decorator : FrameworkElement, Markup.IAddChild
         get
         {
             VerifyAccess();
-            return new ChildEnumerator(_child);
+            return new ChildEnumerator(DeclaredChild);
         }
     }
 
     /// <summary>Gets the declared visual child count.</summary>
-    protected override int VisualChildrenCount => _child is null ? 0 : 1;
+    protected override int VisualChildrenCount => DeclaredChild is null ? 0 : 1;
 
     /// <summary>Gets the single declared visual child.</summary>
     /// <param name="index">The child index, which must be zero.</param>
@@ -53,12 +65,12 @@ public class Decorator : FrameworkElement, Markup.IAddChild
     protected override Visual GetVisualChild(int index)
 #nullable restore annotations
     {
-        if (index != 0 || _child is null)
+        if (index != 0 || DeclaredChild is not { } child)
         {
             throw new ArgumentOutOfRangeException(nameof(index));
         }
 
-        return _child;
+        return child;
     }
 
     /// <summary>Measures the single child within the available content area.</summary>
@@ -126,17 +138,23 @@ public class Decorator : FrameworkElement, Markup.IAddChild
     private void SetChild(UIElement? value)
     {
         VerifyAccess();
-        if (ReferenceEquals(_child, value))
+        if (ReferenceEquals(DeclaredChild, value))
         {
             return;
         }
 
         if (value is not null)
         {
-            PrepareChildAttachment(value);
-            PrepareLogicalChildAttachment(value);
+            PrepareReplacement(value);
         }
 
+        _childAssignmentVersion = unchecked(_childAssignmentVersion + 1);
+        if (value is not null && CanCompleteInitialization && !InitializeOwnerForChild(value))
+        {
+            return;
+        }
+
+        _initializingChild = null;
         var previous = _child;
         var oldVisual = previous is null ? null : CommitChildDetachment(previous);
         var oldLogical = previous is null ? null : CommitLogicalChildDetachment(previous);
@@ -144,6 +162,38 @@ public class Decorator : FrameworkElement, Markup.IAddChild
         var newLogical = value is null ? null : CommitPreparedLogicalChildAttachment(value);
         _child = value;
         PublishReplacement(oldLogical, oldVisual, newLogical, newVisual, value);
+    }
+
+    /// <summary>Validates both routes before any retained membership changes.</summary>
+    /// <param name="value">The proposed child.</param>
+    private void PrepareReplacement(UIElement value)
+    {
+        PrepareChildAttachment(value);
+        PrepareLogicalChildAttachment(value);
+    }
+
+    /// <summary>Runs owner initialization while the proposed child is observable and permits a callback to replace it.</summary>
+    /// <param name="value">The proposed child.</param>
+    /// <returns>Whether the original assignment remains current.</returns>
+    private bool InitializeOwnerForChild(UIElement value)
+    {
+        _initializingChild = value;
+        try
+        {
+            CompleteInitialization();
+            if (!ReferenceEquals(_initializingChild, value))
+            {
+                return false;
+            }
+        }
+        finally
+        {
+            _initializingChild = null;
+        }
+
+        // The callback can independently attach the proposal to a different owner.
+        PrepareReplacement(value);
+        return true;
     }
 
     /// <summary>Publishes committed phases and invalidates layout without overwriting callback winners.</summary>

@@ -11,6 +11,23 @@ The first DLL is frozen as `f70dbee5ff5e1074b351241d7a87f6429f007a01237334771f38
 
 The final PF DLL hash is `8edd83a53940ef7fdd4160b2707998a3d04430b291297a04232e7c865fa3a75a`. Its selected Decorator declarations, Border constructor/layout overrides, attribute payloads, enum constants and oblivious Child annotations match the pinned Microsoft 10.0.13 public reference metadata. This selected projection does not claim complete Border or WPF parity. [Standalone callers](STANDALONE-FIXTURES.md) separately cover old RPF MemberRefs and bounded weak release.
 
+## Child assignment and owner initialization
+
+In native WPF 11.0.0, assigning the first child raises the owner's `Initialized` event with `Child` already set and with neither parent link committed. Assigning null to an empty slot leaves the owner uninitialized. An open `BeginInit` batch defers the owner's event until `EndInit`. RPF matches those observations for ordinary assignments. [WPF Decorator implementation](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/Decorator.cs)
+
+The two implementations still differ when assignment fails or runs inside a callback.
+
+| Scenario | Native WPF 11.0.0 | RPF |
+| --- | --- | --- |
+| Assign an occupied child | Initializes a fresh owner, then throws with the occupied child in its slot. Any previous child has already been detached. | Rejects the assignment before the owner callback and preserves the existing slot and parent links. |
+| The owner's initialization handler throws | Retains the proposed child in the slot without its parent links. Reassigning that same child leaves the links unset. | Propagates the handler's exception and allows the proposed child to be assigned again. |
+| The owner's initialization handler assigns a different child | Keeps the new slot while both children report the decorator as their logical and visual parent. | Keeps the new slot and links only the replacement child. |
+| The child's initialization handler assigns a replacement | The handler runs after logical attachment and before visual attachment. The original child can retain a visual parent after replacement. | The handler observes both parent links. The superseded child loses both links. |
+
+Native WPF also completes the owner-handler replacement on `AdornerDecorator` with the replacement in the slot and one topmost adorner layer. RPF preserves that layer order and still leaves the superseded child detached. Reassigning the same proposal in the owner callback defers layer attachment until the outer assignment completes. [WPF AdornerDecorator implementation](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/AdornerDecorator.cs)
+
+Both implementations expose the first proposed `Child` through `BulletDecorator`'s declared child enumeration during the owner event. The separate `Bullet` setter initializes a fresh decorator in native WPF. RPF still attaches a bullet visually without initiating that owner event. [WPF BulletDecorator implementation](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/Primitives/BulletDecorator.cs)
+
 ## Build and freeze
 
 Use the SDK pinned by the repository's `global.json`. From the repository root:

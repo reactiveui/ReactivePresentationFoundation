@@ -30,9 +30,14 @@ public class AdornerDecorator : Decorator
         get => base.Child;
         set
         {
-            RemoveVisualChild(_adornerLayer);
-            base.Child = value;
-            AddVisualChild(_adornerLayer);
+            VerifyAccess();
+            var previous = base.Child;
+            if (ReferenceEquals(previous, value))
+            {
+                return;
+            }
+
+            ReplaceChild(value, ChildAssignmentVersion);
         }
     }
 
@@ -81,6 +86,60 @@ public class AdornerDecorator : Decorator
         var size = base.ArrangeOverride(arrangeSize);
         _adornerLayer.Arrange(new(0, 0, arrangeSize.Width, arrangeSize.Height));
         return size;
+    }
+
+#nullable restore annotations
+    /// <summary>Reorders the layer around a child replacement and restores it after a failed replacement.</summary>
+    /// <param name="value">The proposed child.</param>
+    /// <param name="version">The child assignment authority before layer removal.</param>
+    private void ReplaceChild(UIElement? value, ulong version)
+    {
+        var ownsLayerRemoval = ReferenceEquals(_adornerLayer.VisualParent, this);
+        try
+        {
+            RemoveVisualChild(_adornerLayer);
+            if (ChildAssignmentVersion != version)
+            {
+                return;
+            }
+
+            base.Child = value;
+        }
+        catch (Exception failure)
+        {
+            if (ownsLayerRemoval)
+            {
+                RestoreLayerAfterFailure(failure);
+            }
+
+            throw;
+        }
+
+        if (ReferenceEquals(_adornerLayer.VisualParent, this))
+        {
+            return;
+        }
+
+        AddVisualChild(_adornerLayer);
+    }
+
+    /// <summary>Retains both exceptions if restoring the previous layer also fails.</summary>
+    /// <param name="failure">The original assignment failure.</param>
+    private void RestoreLayerAfterFailure(Exception failure)
+    {
+        if (_adornerLayer.VisualParent is not null)
+        {
+            return;
+        }
+
+        try
+        {
+            AddVisualChild(_adornerLayer);
+        }
+        catch (Exception restorationFailure)
+        {
+            throw new AggregateException("Child assignment and adorner layer restoration both failed.", failure, restorationFailure);
+        }
     }
 }
 

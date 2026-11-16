@@ -32,6 +32,9 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
     [EditorBrowsable(EditorBrowsableState.Advanced)]
     public bool IsInitialized => _isInitialized;
 
+    /// <summary>Gets whether an automatic initialization boundary can run now.</summary>
+    internal bool CanCompleteInitialization => !_initializationPending && !_isInitialized;
+
     /// <summary>Begins an explicit batch of element configuration.</summary>
     public virtual void BeginInit()
     {
@@ -115,6 +118,23 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
         }
     }
 
+    /// <summary>Commits one element before its ordinary virtual hook and multicast callback.</summary>
+    internal void CompleteInitialization()
+    {
+        if (!CanCompleteInitialization)
+        {
+            return;
+        }
+
+        _isInitialized = true;
+        if (!_themeStyleInitialized && Controls.DefaultControlStyle.HasTemplate(GetType()))
+        {
+            UpdateDefaultStyle();
+        }
+
+        OnInitialized(EventArgs.Empty);
+    }
+
     /// <summary>Retries retained initialization only after this element has crossed an initialization boundary.</summary>
     internal override void OnLayoutStarting()
     {
@@ -142,21 +162,4 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
     bool Markup.IQueryAmbient.IsAmbientPropertyAvailable(string propertyName) =>
         !string.Equals(propertyName, nameof(Resources), StringComparison.Ordinal) ||
         (_resources is { } resources && (resources.Count != 0 || resources.MergedDictionaries.Count != 0));
-
-    /// <summary>Commits one element before its ordinary virtual hook and multicast callback.</summary>
-    private void CompleteInitialization()
-    {
-        if (_initializationPending || _isInitialized)
-        {
-            return;
-        }
-
-        _isInitialized = true;
-        if (!_themeStyleInitialized && Controls.DefaultControlStyle.HasTemplate(GetType()))
-        {
-            UpdateDefaultStyle();
-        }
-
-        OnInitialized(EventArgs.Empty);
-    }
 }
