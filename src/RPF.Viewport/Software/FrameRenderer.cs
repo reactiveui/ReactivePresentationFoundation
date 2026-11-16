@@ -4,7 +4,7 @@
 
 namespace RPF.Viewport.Software;
 
-/// <summary>Draws opaque indexed triangle meshes into a BGRA image with a depth test, matching the GPU renderer this replaces.</summary>
+/// <summary>Draws indexed triangle meshes into a BGRA image with depth-tested opaque and additive materials.</summary>
 internal sealed class FrameRenderer
 {
     /// <summary>The bytes per pixel.</summary>
@@ -61,6 +61,9 @@ internal sealed class FrameRenderer
     /// <summary>Whether the mesh being drawn shades each face flat.</summary>
     private bool _flatShaded;
 
+    /// <summary>Whether the triangle uses a material without an opaque diffuse layer.</summary>
+    private bool _additive;
+
     /// <summary>Initializes a new instance of the <see cref="FrameRenderer"/> class.</summary>
     /// <param name="viewport">The viewport to draw.</param>
     /// <param name="targets">The targets that hold the depth buffer.</param>
@@ -111,6 +114,28 @@ internal sealed class FrameRenderer
     /// <param name="value">The channel in zero through one.</param>
     /// <returns>The byte.</returns>
     private static byte Quantize(float value) => (byte)MathF.Floor((Math.Clamp(value, 0, 1) * ByteMaximum) + RoundingOffset);
+
+    /// <summary>Determines whether a material contributes light without an opaque diffuse layer.</summary>
+    /// <param name="layers">The material layers.</param>
+    /// <returns>True when no layer supplies opaque diffuse coverage.</returns>
+    private static bool IsAdditive(ReadOnlySpan<MaterialValues> layers)
+    {
+        foreach (var layer in layers)
+        {
+            if (layer.Mask == 1)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Adds an illuminated channel to a premultiplied destination channel.</summary>
+    /// <param name="destination">The existing eight-bit channel.</param>
+    /// <param name="value">The additive channel.</param>
+    /// <returns>The saturated channel.</returns>
+    private static byte Add(byte destination, float value) => (byte)Math.Min(byte.MaxValue, destination + Quantize(value));
 
     /// <summary>Clips a triangle and fills the pieces.</summary>
     /// <param name="a">The first vertex.</param>
@@ -166,6 +191,7 @@ internal sealed class FrameRenderer
             return;
         }
 
+        _additive = IsAdditive(_material);
         var (minX, maxX, minY, maxY) = triangle.Bounds(_width, _height);
         for (var y = minY; y <= maxY; y++)
         {
@@ -203,8 +229,16 @@ internal sealed class FrameRenderer
             ? (triangle.A.FrontColor * a) + (triangle.B.FrontColor * b) + (triangle.C.FrontColor * c)
             : (triangle.A.BackColor * a) + (triangle.B.BackColor * b) + (triangle.C.BackColor * c);
 
-        _depth[index] = depth;
         var offset = index * BytesPerPixel;
+        if (_additive)
+        {
+            _pixels[offset] = Add(_pixels[offset], color.Z);
+            _pixels[offset + GreenOffset] = Add(_pixels[offset + GreenOffset], color.Y);
+            _pixels[offset + RedOffset] = Add(_pixels[offset + RedOffset], color.X);
+            return;
+        }
+
+        _depth[index] = depth;
         _pixels[offset] = Quantize(color.Z);
         _pixels[offset + GreenOffset] = Quantize(color.Y);
         _pixels[offset + RedOffset] = Quantize(color.X);

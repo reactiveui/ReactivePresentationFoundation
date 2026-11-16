@@ -53,11 +53,17 @@ public partial class MainWindow : Window
     /// <summary>The mutable brush cloned from the near material resource.</summary>
     private SolidColorBrush _nearBrush = null!;
 
+    /// <summary>The opaque near material restored after the additive demonstration.</summary>
+    private MaterialGroup _nearMaterial = null!;
+
     /// <summary>Tracks whether the orthographic camera is active.</summary>
     private bool _orthographic;
 
     /// <summary>Tracks which material layer ordering is displayed on the far cube.</summary>
     private bool _diffuseLast;
+
+    /// <summary>Tracks whether the near cube uses an additive-only material.</summary>
+    private bool _additiveNear;
 
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
     public MainWindow()
@@ -242,6 +248,22 @@ public partial class MainWindow : Window
         Receipt.Text = "Repeated layers are rendered in their declared order. Move the near cube to see the far cube.";
     }
 
+    /// <summary>Switches the near cube between its opaque material and an additive emissive material.</summary>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="args">The routed event data.</param>
+    private void ToggleAdditiveMaterial(object sender, RoutedEventArgs args)
+    {
+        const byte redChannel = 120;
+        _additiveNear = !_additiveNear;
+        Material material = _additiveNear
+            ? new EmissiveMaterial(new SolidColorBrush(Color.FromRgb(redChannel, 0, 0)))
+            : _nearMaterial;
+        NearModel.Material = material;
+        NearModel.BackMaterial = material;
+        Status.Text = _additiveNear ? "Near cube uses additive emissive light." : "Near cube uses its opaque material.";
+        Receipt.Text = "With the cubes overlapping, additive light combines with the far cube; moving the near cube reveals its transparent contribution.";
+    }
+
     /// <summary>Switches between perspective and orthographic cameras.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="args">The routed event data.</param>
@@ -342,6 +364,8 @@ public partial class MainWindow : Window
         FarModel.BackMaterial = FarModel.Material;
 
         var material = ((MaterialGroup)Resources["NearMaterial"]).Clone();
+        _nearMaterial = material;
+        _additiveNear = false;
         NearModel.Material = material;
         NearModel.BackMaterial = material;
         _nearBrush = (SolidColorBrush)((DiffuseMaterial)material.Children[0]).Brush;

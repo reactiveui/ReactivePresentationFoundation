@@ -13,6 +13,9 @@ internal sealed partial class NativeViewportScene(SoftwareViewportActor actor, I
     /// <summary>Stores instances for the retained viewport.</summary>
     private readonly Dictionary<ulong, ViewportInstance> _instances = [];
 
+    /// <summary>Stores the prior scene position of each instance.</summary>
+    private readonly Dictionary<ulong, uint> _instancePositions = [];
+
     /// <summary>Stores owned resources for the retained viewport.</summary>
     private HashSet<NativeResourceKey> _ownedResources = [];
 
@@ -156,6 +159,7 @@ internal sealed partial class NativeViewportScene(SoftwareViewportActor actor, I
         resources.Commit(_ownedResources, []);
         _ownedResources = [];
         _instances.Clear();
+        _instancePositions.Clear();
         _wanted = null;
         _targetRevision = 0;
         _cameraRevision = 0;

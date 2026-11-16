@@ -6,6 +6,48 @@ namespace RPF.Wpf.Skia.Tests;
 /// <summary>Checks opacity composition of a standalone viewport through the Skia renderer.</summary>
 public sealed class ViewportOpacityRenderingTests
 {
+    /// <summary>Checks real additive viewport pixels over a colored background against WPF.</summary>
+    /// <param name="opacity">The viewport opacity.</param>
+    /// <param name="red">The expected red component.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0D, 20)]
+    [Arguments(0.5D, 84)]
+    [Arguments(1D, 147)]
+    public async Task AdditiveViewportComposesOverColoredBackground(double opacity, int red)
+    {
+        const byte backgroundRed = 20;
+        const byte backgroundGreen = 40;
+        const byte backgroundBlue = 60;
+        const byte emissiveRed = 128;
+        const int sample = ViewportRasterFixture.Dimension / 2;
+        const int timeoutMilliseconds = 5000;
+        const int tolerance = 3;
+        var viewport = ViewportRasterFixture.Visual();
+        var model = (System.Windows.Media.Media3D.GeometryModel3D)((System.Windows.Media.Media3D.ModelVisual3D)viewport.Children[0]).Content!;
+        model.Material = new System.Windows.Media.Media3D.EmissiveMaterial(new SolidColorBrush(Color.FromRgb(emissiveRed, 0, 0)));
+        var source = ViewportRasterFixture.Source(viewport);
+        await using var provider = new RPF.Viewport.SoftwareViewportProvider();
+        RPF.Presentation.IViewportFrameLease? frame = null;
+        if (!SpinWait.SpinUntil(() => (frame = provider.AcquireFrame(source, 1, 1)) is not null, timeoutMilliseconds))
+        {
+            throw new TimeoutException("The viewport frame was not produced.");
+        }
+
+        using var acquired = frame ?? throw new TimeoutException("The viewport frame was not produced.");
+        viewport.Opacity = opacity;
+        var renderer = new SkiaVisualRenderer { ViewportFrameProvider = provider };
+        using var bitmap = new SKBitmap(ViewportRasterFixture.Dimension, ViewportRasterFixture.Dimension);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Clear(new(backgroundRed, backgroundGreen, backgroundBlue));
+        renderer.Render(viewport, canvas);
+        var actual = bitmap.GetPixel(sample, sample);
+        await Assert.That((int)actual.Red).IsBetween(red - tolerance, red + tolerance);
+        await Assert.That(actual.Green).IsEqualTo(backgroundGreen);
+        await Assert.That(actual.Blue).IsEqualTo(backgroundBlue);
+        await Assert.That(actual.Alpha).IsEqualTo(byte.MaxValue);
+    }
+
     /// <summary>Checks pixel output across visible, transparent, and recovered rendering.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

@@ -14,6 +14,12 @@ namespace RPF.Viewport;
 [StructLayout(LayoutKind.Sequential, Pack = NativeAbi.Alignment)]
 internal struct NativeInstance
 {
+    /// <summary>Indicates that the remaining flag bits encode a scene order.</summary>
+    internal const uint ExplicitOrderFlag = 0x80000000;
+
+    /// <summary>The maximum explicitly encoded scene position.</summary>
+    internal const uint MaximumOrder = 0x3fffffff;
+
     /// <summary>Stores the native Id field.</summary>
     private ulong _id;
 

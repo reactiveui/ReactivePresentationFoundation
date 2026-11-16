@@ -631,6 +631,7 @@ internal static class DashboardApplicationProbe
         run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
         var repeated = status.Text == "Full transform, camera, material, ancestry, and picking scenario: PASS" && checks.All(check => receipt.Text.Contains(check + "=True", StringComparison.Ordinal));
         var layerOrder = CheckViewportMaterialLayers(viewport);
+        var additive = CheckViewportAdditiveMaterial(viewport);
         var resetButton = Descendants(viewport).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Reset"));
         resetButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, resetButton));
         var reset = status.Text == "Scene reset to the initial perspective depth stack.";
@@ -647,8 +648,8 @@ internal static class DashboardApplicationProbe
         var reachable = viewport.ActualWidth <= 720 && viewport.ActualHeight <= 520 && scroll.ScrollableWidth > 0 && scroll.ScrollableHeight > 0 && Math.Abs(scroll.HorizontalOffset - scroll.ScrollableWidth) < 1 && Math.Abs(scroll.VerticalOffset - scroll.ScrollableHeight) < 1;
         values.Add($"viewport-3d-scene-open={ReferenceEquals(viewport.Owner, window)}");
         values.Add($"viewport-3d-scene-contrast={contrast}");
-        values.Add($"viewport-3d-scene-scenario={initial && passed && repeated && layerOrder && reset && reachable}");
-        values.Add($"viewport-3d-scene-detail=initial:{initial} passed:{passed} repeated:{repeated} layers:{layerOrder} reset:{reset} scroll:{reachable} size:{viewport.ActualWidth},{viewport.ActualHeight} extent:{scroll.ScrollableWidth},{scroll.ScrollableHeight} offset:{scroll.HorizontalOffset},{scroll.VerticalOffset} initial-receipt:{initialDetail} full-receipt:{scenarioDetail}");
+        values.Add($"viewport-3d-scene-scenario={initial && passed && repeated && layerOrder && additive && reset && reachable}");
+        values.Add($"viewport-3d-scene-detail=initial:{initial} passed:{passed} repeated:{repeated} layers:{layerOrder} additive:{additive} reset:{reset} scroll:{reachable} size:{viewport.ActualWidth},{viewport.ActualHeight} extent:{scroll.ScrollableWidth},{scroll.ScrollableHeight} offset:{scroll.HorizontalOffset},{scroll.VerticalOffset} initial-receipt:{initialDetail} full-receipt:{scenarioDetail}");
         viewport.Close();
         values.Add($"viewport-3d-scene-close={!window.LiveViews.Contains(viewport)}");
     }
@@ -663,6 +664,17 @@ internal static class DashboardApplicationProbe
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
         var second = (System.Windows.Media.Media3D.MaterialGroup)model.Material;
         return diffuseLast && second.Children.Count == 3 && second.Children[0] is System.Windows.Media.Media3D.DiffuseMaterial && second.Children[1] is System.Windows.Media.Media3D.EmissiveMaterial && second.Children[2] is System.Windows.Media.Media3D.EmissiveMaterial && ReferenceEquals(model.Material, model.BackMaterial);
+    }
+
+    private static bool CheckViewportAdditiveMaterial(Viewport3DParitySample.MainWindow viewport)
+    {
+        var button = Descendants(viewport).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(item => Equals(item.Content, "Toggle additive near cube"));
+        var model = (System.Windows.Media.Media3D.GeometryModel3D)viewport.FindName("NearModel");
+        var original = model.Material;
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var additive = model.Material is System.Windows.Media.Media3D.EmissiveMaterial && ReferenceEquals(model.Material, model.BackMaterial);
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        return additive && ReferenceEquals(model.Material, original) && ReferenceEquals(model.Material, model.BackMaterial);
     }
 
     private static void RunLogicalTreeResources(MainWindow window, List<string> values)

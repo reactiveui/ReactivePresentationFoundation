@@ -45,6 +45,12 @@ internal sealed class SceneInstance : IDisposable
     /// <summary>Gets a value indicating whether the instance is drawn.</summary>
     internal bool Visible => (Record.Flags & VisibleFlag) != 0;
 
+    /// <summary>Gets whether the record specifies an explicit scene position.</summary>
+    internal bool HasExplicitOrder => (Record.Flags & NativeInstance.ExplicitOrderFlag) != 0;
+
+    /// <summary>Gets the explicit scene position.</summary>
+    internal uint Order => (Record.Flags & ~NativeInstance.ExplicitOrderFlag) >> 1;
+
     /// <inheritdoc />
     public void Dispose() => _charge.Dispose();
 
@@ -52,7 +58,9 @@ internal sealed class SceneInstance : IDisposable
     /// <param name="record">The record.</param>
     /// <exception cref="ViewportStatusException">The record is invalid.</exception>
     internal static void ValidateScalars(NativeInstance record) =>
-        ViewportStatusException.Require(record.Id != 0 && (record.Flags & ~VisibleFlag) == 0 && record.FrontFacePolicy <= 1, ViewportStatus.InvalidArgument);
+        ViewportStatusException.Require(
+            record.Id != 0 && ((record.Flags & NativeInstance.ExplicitOrderFlag) != 0 || (record.Flags & ~VisibleFlag) == 0) && record.FrontFacePolicy <= 1,
+            ViewportStatus.InvalidArgument);
 
     /// <summary>Reads and validates the world matrix of a record.</summary>
     /// <param name="record">The record.</param>

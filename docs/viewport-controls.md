@@ -174,7 +174,7 @@ Use coordinates local to the queried visual, in layout units. Standalone control
 
 ## Current rendering and XAML limits
 
-The managed native preparation supports indexed mesh geometry, depth, front/back materials, implemented camera/light types and opaque solid-color material responses. A material group supports at most three canonical responses ordered diffuse, specular, emissive without repeating a kind. Unsupported material forms report errors.
+The managed native preparation supports indexed mesh geometry, depth, front/back materials, implemented camera/light types and solid-color material responses. Material groups retain the declared order, including repeated and nested layers. Additive-only emissive and specular surfaces contribute color without adding alpha or writing depth. As in WPF, scene submission order matters: an opaque surface drawn later can overwrite an earlier additive contribution even when the opaque surface is farther away. Unsupported material forms report errors.
 
 Material opacity and transparent material layers are unsupported: solid brush opacity and participating material color alpha must be fully opaque. Applying 2D opacity when composing a completed viewport image is separate from transparent surfaces inside its 3D scene. The native engine's opaque texture capability does not yet establish managed WPF texture-brush snapshot support. Native world/view transforms must be finite, invertible and affine, and the projection must be finite.
 

@@ -147,6 +147,18 @@ public sealed class SoftwareRendererTests
     /// <summary>Opaque blue as blue, green, red, alpha.</summary>
     private static readonly byte[] BluePixel = [255, 0, 0, 255];
 
+    /// <summary>Opaque magenta as blue, green, red, alpha.</summary>
+    private static readonly byte[] MagentaPixel = [255, 0, 255, 255];
+
+    /// <summary>Additive red as blue, green, red, alpha.</summary>
+    private static readonly byte[] AdditiveRedPixel = [0, 0, 255, 0];
+
+    /// <summary>Additive blue as blue, green, red, alpha.</summary>
+    private static readonly byte[] AdditiveBluePixel = [255, 0, 0, 0];
+
+    /// <summary>Overlapping additive red and green as blue, green, red, alpha.</summary>
+    private static readonly byte[] AdditiveYellowPixel = [0, 255, 255, 0];
+
     /// <summary>A transparent black pixel.</summary>
     private static readonly byte[] ClearPixel = [0, 0, 0, 0];
 
@@ -202,7 +214,7 @@ public sealed class SoftwareRendererTests
         f.Release(secondFrame);
         var releasedFrameAgain = f.Api.ReleaseFrame(f.Context, first);
 
-        await Assert.That(centerPixel).IsEquivalentTo(RedPixel);
+        await Assert.That(centerPixel.SequenceEqual(AdditiveYellowPixel)).IsTrue();
         await Assert.That(cornerPixel).IsEquivalentTo(ClearPixel);
         await Assert.That(invalidStatus).IsEqualTo(ViewportStatus.InvalidArgument);
         await Assert.That(unchanged).IsEqualTo(0UL);
@@ -211,7 +223,7 @@ public sealed class SoftwareRendererTests
         await Assert.That(released).IsEqualTo(ViewportStatus.Ok);
         await Assert.That(releasedAgain).IsEqualTo(ViewportStatus.StaleHandle);
         await Assert.That(clearPixel).IsEquivalentTo(ClearPixel);
-        await Assert.That(survivingPixel).IsEquivalentTo(RedPixel);
+        await Assert.That(survivingPixel.SequenceEqual(AdditiveYellowPixel)).IsTrue();
         await Assert.That(releasedFrameAgain).IsEqualTo(ViewportStatus.StaleHandle);
     }
 
@@ -238,10 +250,10 @@ public sealed class SoftwareRendererTests
         f.Scene(instance);
         var flipped = Render(f, PlacedColumn, PlacedRow);
 
-        await Assert.That(placed).IsEquivalentTo(RedPixel);
+        await Assert.That(placed.SequenceEqual(AdditiveRedPixel)).IsTrue();
         await Assert.That(empty).IsEquivalentTo(ClearPixel);
-        await Assert.That(mirrored).IsEquivalentTo(BluePixel);
-        await Assert.That(flipped).IsEquivalentTo(RedPixel);
+        await Assert.That(mirrored.SequenceEqual(AdditiveBluePixel)).IsTrue();
+        await Assert.That(flipped.SequenceEqual(AdditiveRedPixel)).IsTrue();
     }
 
     /// <summary>Each light kind contributes its vertex-interpolated diffuse response.</summary>
@@ -448,8 +460,8 @@ public sealed class SoftwareRendererTests
         await Assert.That(createdStatus).IsEqualTo(ViewportStatus.Ok);
         await Assert.That(invalidStatus).IsEqualTo(ViewportStatus.InvalidArgument);
         await Assert.That(inconsistentStatus).IsEqualTo(ViewportStatus.InvalidArgument);
-        await Assert.That(original).IsEquivalentTo(RedPixel);
-        await Assert.That(preserved).IsEquivalentTo(RedPixel);
+        await Assert.That(original.SequenceEqual(RedPixel)).IsTrue();
+        await Assert.That(preserved.SequenceEqual(RedPixel)).IsTrue();
     }
 
     /// <summary>Diffuse and specular layers produce the native WPF response for a lit plane.</summary>
@@ -600,10 +612,10 @@ public sealed class SoftwareRendererTests
 
         await Assert.That(rejected).IsEqualTo(ViewportStatus.InvalidArgument);
         await Assert.That(after.ResidentBytes).IsEqualTo(before.ResidentBytes);
-        await Assert.That(original).IsEquivalentTo(RedPixel);
-        await Assert.That(preserved).IsEquivalentTo(RedPixel);
+        await Assert.That(original.SequenceEqual(AdditiveRedPixel)).IsTrue();
+        await Assert.That(preserved.SequenceEqual(AdditiveRedPixel)).IsTrue();
         await Assert.That(accepted).IsEqualTo(ViewportStatus.Ok);
-        await Assert.That(replaced).IsEquivalentTo(RedPixel);
+        await Assert.That(replaced.SequenceEqual(RedPixel)).IsTrue();
     }
 
     /// <summary>Point and spot attenuation cannot amplify light, but larger denominators still dim it.</summary>
@@ -664,7 +676,7 @@ public sealed class SoftwareRendererTests
         await Assert.That(before.Backend).IsEqualTo(NativeAbi.SoftwareBackend);
         await Assert.That(before.DeviceKind).IsEqualTo(CpuDevice);
         await Assert.That(before.DeviceGeneration).IsNotEqualTo(0UL);
-        await Assert.That(shiftedPixel).IsEquivalentTo(RedPixel);
+        await Assert.That(shiftedPixel.SequenceEqual(AdditiveRedPixel)).IsTrue();
         await Assert.That(after.MeshUploadBytes).IsEqualTo(before.MeshUploadBytes);
         await Assert.That(old.CameraRevision).IsEqualTo(1UL);
         await Assert.That(shifted.CameraRevision).IsEqualTo(Second);
@@ -692,7 +704,44 @@ public sealed class SoftwareRendererTests
 
         await Assert.That(status).IsEqualTo(ViewportStatus.InvalidArgument);
         await Assert.That(image.SceneRevision).IsEqualTo(1UL);
-        await Assert.That(pixel).IsEquivalentTo(RedPixel);
+        await Assert.That(pixel.SequenceEqual(AdditiveRedPixel)).IsTrue();
+    }
+
+    /// <summary>Explicit native ordering is validated atomically and leaves legacy flags intact.</summary>
+    /// <returns>A task that completes after the assertions.</returns>
+    [Test]
+    public async Task ExplicitSceneOrderRejectsInvalidPositionsAtomically()
+    {
+        const uint secondPositionFlag = 3;
+        using var f = new ViewportFixture(Slots, ViewportFixture.DefaultBudget);
+        var black = ViewportFixture.Color(0, 0, 0, 1);
+        var diffuse = f.UploadMaterial(0, 1, [ViewportFixture.Layer(0, BlueColor, black)], out var created);
+        var near = ViewportFixture.Instance(1, f.Mesh(NearDepth), f.Emissive(Red), 0);
+        var far = ViewportFixture.Instance(FarObject, f.Mesh(FarDepth), diffuse, 0);
+        near.Flags = NativeInstance.ExplicitOrderFlag | 1;
+        far.Flags = NativeInstance.ExplicitOrderFlag | secondPositionFlag;
+        f.SetLights(1, TestLight(LightValues.Directional));
+        f.Scene(near, far);
+        var first = Render(f, Center, Center);
+        near.Revision = Second;
+        far.Revision = Second;
+        near.Flags = NativeInstance.ExplicitOrderFlag | secondPositionFlag;
+        far.Flags = NativeInstance.ExplicitOrderFlag | 1;
+        f.Scene(near, far);
+        var reordered = Render(f, Center, Center);
+        near.Revision = Third;
+        near.Flags = uint.MaxValue;
+        var rejected = f.ApplyScene(Third, [near], []);
+        var preserved = Render(f, Center, Center);
+        near.Flags = NativeInstance.ExplicitOrderFlag | secondPositionFlag;
+        var accepted = f.ApplyScene(Third, [near], []);
+
+        await Assert.That(created).IsEqualTo(ViewportStatus.Ok);
+        await Assert.That(first.SequenceEqual(BluePixel)).IsTrue();
+        await Assert.That(reordered.SequenceEqual(MagentaPixel)).IsTrue();
+        await Assert.That(rejected).IsEqualTo(ViewportStatus.InvalidArgument);
+        await Assert.That(preserved.SequenceEqual(reordered)).IsTrue();
+        await Assert.That(accepted).IsEqualTo(ViewportStatus.Ok);
     }
 
     /// <summary>A layer group blends diffuse, specular and emissive terms with inverse-transposed normals.</summary>
@@ -792,7 +841,7 @@ public sealed class SoftwareRendererTests
 
         await Assert.That(overlayPixel).IsEquivalentTo(HalfBluePixel);
         await Assert.That(releasedViewport).IsEqualTo(ViewportStatus.Ok);
-        await Assert.That(firstPixel).IsEquivalentTo(RedPixel);
+        await Assert.That(firstPixel.SequenceEqual(AdditiveRedPixel)).IsTrue();
         await Assert.That(overlayPixelAfter).IsEquivalentTo(HalfBluePixel);
     }
 
@@ -814,7 +863,7 @@ public sealed class SoftwareRendererTests
         var imageBytes = (ulong)ViewportFixture.Size * ViewportFixture.Size * ViewportFixture.BytesPerPixel;
 
         await Assert.That(status).IsEqualTo(ViewportStatus.BudgetExceeded);
-        await Assert.That(pixel).IsEquivalentTo(RedPixel);
+        await Assert.That(pixel.SequenceEqual(AdditiveRedPixel)).IsTrue();
         await Assert.That(caps.ResidentBytes).IsGreaterThanOrEqualTo(imageBytes * Second);
         await Assert.That(caps.ResidentBytes).IsLessThanOrEqualTo(TightBudget);
     }
@@ -839,10 +888,10 @@ public sealed class SoftwareRendererTests
 
         await Assert.That(rejected).IsEqualTo(ViewportStatus.BudgetExceeded);
         await Assert.That(after.ResidentBytes).IsEqualTo(before.ResidentBytes);
-        await Assert.That(original).IsEquivalentTo(RedPixel);
-        await Assert.That(preserved).IsEquivalentTo(RedPixel);
+        await Assert.That(original.SequenceEqual(AdditiveRedPixel)).IsTrue();
+        await Assert.That(preserved.SequenceEqual(AdditiveRedPixel)).IsTrue();
         await Assert.That(accepted).IsEqualTo(ViewportStatus.Ok);
-        await Assert.That(replaced).IsEquivalentTo(BluePixel);
+        await Assert.That(replaced.SequenceEqual(AdditiveBluePixel)).IsTrue();
     }
 
     /// <summary>Destroying a context keeps outstanding images valid until the owner thread releases them.</summary>
@@ -867,7 +916,7 @@ public sealed class SoftwareRendererTests
         var pollStale = f.Api.Poll(f.Context);
 
         await Assert.That(destroyed).IsEqualTo(ViewportStatus.Ok);
-        await Assert.That(pixel).IsEquivalentTo(RedPixel);
+        await Assert.That(pixel.SequenceEqual(AdditiveRedPixel)).IsTrue();
         await Assert.That(acquiredStatus).IsEqualTo(ViewportStatus.Ok);
         await Assert.That(reacquired.Pixels).IsEqualTo(image.Pixels);
         await Assert.That(otherThread).IsEqualTo(ViewportStatus.WrongThread);

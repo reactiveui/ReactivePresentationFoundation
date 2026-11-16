@@ -4,6 +4,10 @@
 namespace RPF.Presentation;
 
 /// <summary>Retains a bounded, top-row-first BGRA8888 premultiplied sRGB viewport image until independent disposal.</summary>
+/// <remarks>
+/// As with WPF's Pbgra32 3D output, additive lighting can produce color channels greater than alpha,
+/// including nonzero color with zero alpha. Consumers must preserve those values for source-over composition.
+/// </remarks>
 public interface IViewportFrameLease : IDisposable
 {
     /// <summary>Gets the immutable frame identity used to cache copied image data.</summary>

@@ -162,6 +162,29 @@ internal sealed partial class ViewportContext
         }
     }
 
+    /// <summary>Orders explicit scene positions before legacy identity-ordered instances.</summary>
+    /// <param name="left">The first instance.</param>
+    /// <param name="right">The second instance.</param>
+    /// <returns>The ordering comparison.</returns>
+    private static int CompareDrawOrder(SceneInstance left, SceneInstance right)
+    {
+        if (left.HasExplicitOrder != right.HasExplicitOrder)
+        {
+            return left.HasExplicitOrder ? -1 : 1;
+        }
+
+        if (left.HasExplicitOrder)
+        {
+            var order = left.Order.CompareTo(right.Order);
+            if (order != 0)
+            {
+                return order;
+            }
+        }
+
+        return left.Record.Id.CompareTo(right.Record.Id);
+    }
+
     /// <summary>Applies validated changes to a viewport.</summary>
     /// <param name="viewport">The viewport.</param>
     /// <param name="candidates">The new instances.</param>
@@ -273,6 +296,11 @@ internal sealed partial class ViewportContext
     private void ValidateUpsert(ViewportState viewport, NativeInstance upsert)
     {
         SceneInstance.ValidateScalars(upsert);
+        if ((upsert.Flags & NativeInstance.ExplicitOrderFlag) != 0)
+        {
+            ViewportStatusException.Require(((upsert.Flags & ~NativeInstance.ExplicitOrderFlag) >> 1) < _config.MaxInstances, ViewportStatus.InvalidArgument);
+        }
+
         ViewportValidation.RequireNewer(upsert.Revision, viewport.RevisionOf(upsert.Id));
         _ = SceneInstance.ReadWorld(upsert);
         ViewportStatusException.Require(
@@ -307,15 +335,14 @@ internal sealed partial class ViewportContext
 
     /// <summary>Resolves the visible instances of a viewport in a stable order.</summary>
     /// <param name="viewport">The viewport.</param>
-    /// <returns>The draws, ordered by object identity.</returns>
+    /// <returns>The draws, ordered by explicit scene position or legacy object identity.</returns>
     private List<DrawItem> CollectDraws(ViewportState viewport)
     {
-        var ids = new List<ulong>(viewport.Instances.Keys);
-        ids.Sort();
-        var draws = new List<DrawItem>(ids.Count);
-        foreach (var id in ids)
+        var instances = new List<SceneInstance>(viewport.Instances.Values);
+        instances.Sort(CompareDrawOrder);
+        var draws = new List<DrawItem>(instances.Count);
+        foreach (var instance in instances)
         {
-            var instance = viewport.Instances[id];
             if (instance.Visible)
             {
                 draws.Add(new(_meshes[instance.Record.Mesh], MaterialFor(instance.Record.FrontMaterial), MaterialFor(instance.Record.BackMaterial), instance));

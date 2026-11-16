@@ -11,15 +11,20 @@ internal sealed partial class NativeViewportScene
     private unsafe void SetInstances(ViewportSceneSnapshot snapshot)
     {
         var records = snapshot.Instances.Span;
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(records.Length, checked((int)NativeInstance.MaximumOrder + 1));
         var desired = new Dictionary<ulong, ViewportInstance>(records.Length);
         var upserts = new List<NativeInstance>();
+        uint position = 0;
         foreach (var record in records)
         {
             desired.Add(record.Id, record);
-            if (!_instances.TryGetValue(record.Id, out var old) || old != record)
+            if (!_instances.TryGetValue(record.Id, out var old) || old != record ||
+                !_instancePositions.TryGetValue(record.Id, out var previousPosition) || previousPosition != position)
             {
-                upserts.Add(ToInstance(in record));
+                upserts.Add(ToInstance(in record, position, snapshot.SceneRevision));
             }
+
+            position++;
         }
 
         var removals = new List<NativeRemoval>();
@@ -27,7 +32,7 @@ internal sealed partial class NativeViewportScene
         {
             if (!desired.ContainsKey(record.Id))
             {
-                removals.Add(new() { Id = record.Id, Revision = checked(record.Revision + 1) });
+                removals.Add(new() { Id = record.Id, Revision = snapshot.SceneRevision });
             }
         }
 
@@ -49,22 +54,28 @@ internal sealed partial class NativeViewportScene
         }
 
         _instances.Clear();
-        foreach (var pair in desired)
+        _instancePositions.Clear();
+        position = 0;
+        foreach (var record in records)
         {
-            _instances.Add(pair.Key, pair.Value);
+            _instances.Add(record.Id, record);
+            _instancePositions.Add(record.Id, position);
+            position++;
         }
     }
 
     /// <summary>Resolves persistent native resource handles for one prepared instance.</summary>
     /// <param name="record">The record.</param>
+    /// <param name="position">The scene traversal position.</param>
+    /// <param name="revision">The current scene revision.</param>
     /// <returns>The operation result.</returns>
-    private NativeInstance ToInstance(in ViewportInstance record) => new()
+    private NativeInstance ToInstance(in ViewportInstance record, uint position, ulong revision) => new()
     {
-        Id = record.Id, Revision = record.Revision,
+        Id = record.Id, Revision = revision,
         Mesh = resources.Resolve(NativeResourceCache.MeshKind, record.MeshId),
         FrontMaterial = resources.Resolve(NativeResourceCache.MaterialKind, record.FrontMaterialId),
         BackMaterial = resources.Resolve(NativeResourceCache.MaterialKind, record.BackMaterialId),
-        Flags = 1, FrontFacePolicy = 0, World = ViewportPackets.Matrix(record.World),
+        Flags = NativeInstance.ExplicitOrderFlag | (position << 1) | 1, FrontFacePolicy = 0, World = ViewportPackets.Matrix(record.World),
     };
 
     /// <summary>Transfers changed immutable world-space light records.</summary>
