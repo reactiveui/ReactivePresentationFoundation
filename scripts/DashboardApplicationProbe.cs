@@ -576,9 +576,10 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "progress-feedback" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene")) return false;
+        if (phase is not ("catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
+        else if (phase == "initialization-lifecycle") await RunInitializationLifecycleAsync(window, values);
         else if (phase == "runtime-xaml") RunRuntimeXaml(window, values);
         else if (phase == "progress-feedback") RunProgressFeedback(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
@@ -1073,9 +1074,19 @@ internal static class DashboardApplicationProbe
         var independent = right.Status.Text.EndsWith("= 1", StringComparison.Ordinal) && left.Status.Text.EndsWith("= 1", StringComparison.Ordinal);
         left.IncrementCounter();
         var repeat = left.Status.Text.EndsWith("= 2", StringComparison.Ordinal) && right.Status.Text.EndsWith("= 1", StringComparison.Ordinal);
+        left.LoadStreamFixture();
+        timer.Restart();
+        while (!left.Status.Text.Contains("Loaded", StringComparison.Ordinal) && timer.Elapsed < TimeSpan.FromSeconds(10))
+        {
+            await Task.Delay(50);
+        }
+
+        left.IncrementCounter();
+        var stream = left.Status.Text.EndsWith("= 1", StringComparison.Ordinal) && right.Status.Text.EndsWith("= 1", StringComparison.Ordinal);
         values.Add($"browser-laboratory-open={ReferenceEquals(browser.Owner, window)}");
         values.Add($"browser-laboratory-contrast={HasReadableText(browser, "Independent views · local DOM counters · retained tabs · WebGL water and sound presets")}");
         values.Add($"browser-laboratory-scenario={leftIncremented && independent && repeat}");
+        values.Add($"browser-laboratory-stream={stream}");
         values.Add($"browser-laboratory-detail=left:{left.Status.Text} right:{right.Status.Text}");
         browser.Close();
         values.Add($"browser-laboratory-close={!window.LiveViews.Contains(browser)}");
@@ -1144,6 +1155,24 @@ internal static class DashboardApplicationProbe
         values.Add($"interaction-background-detail=complete:{complete} bounded:{bounded} rows:{rows.Length} stop:{stopped}");
         lab.Close();
         values.Add($"interaction-background-close={!window.LiveViews.Contains(lab)}");
+    }
+
+    private static async Task RunInitializationLifecycleAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Initialization lifecycle"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var view = window.LiveViews.OfType<InitializationWindow>().Single();
+        var normal = view.NormalOrder.SequenceEqual(["content", "leaf", "border", "panel", "window"]);
+        var compiled = view.Compiled.InitializationOrder.SequenceEqual(["CompiledLeaf", "CompiledPanel", "compiled root", "TemplateLeaf", "TemplateLeaf"]);
+        var templates = !ReferenceEquals(view.FirstTemplate, view.SecondTemplate) && view.FirstTemplate.IsInitialized && view.SecondTemplate.IsInitialized;
+        values.Add($"initialization-lifecycle-open={ReferenceEquals(view.Owner, window)}");
+        values.Add($"initialization-lifecycle-contrast={HasReadableText(view, "Initialization lifecycle", "A C# content tree")}");
+        values.Add($"initialization-lifecycle-scenario={normal && compiled && templates && view.CallbacksSawInitialized && view.Compiled.ObservedInitialized && view.LoadedSawInitialized}");
+        values.Add($"initialization-lifecycle-detail=normal:{string.Join(",", view.NormalOrder)} compiled:{string.Join(",", view.Compiled.InitializationOrder)} templates:{templates} callbacks:{view.CallbacksSawInitialized}/{view.Compiled.ObservedInitialized} loaded:{view.LoadedSawInitialized}");
+        view.Close();
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        while (!view.CompiledUnloaded && timer.Elapsed < TimeSpan.FromSeconds(3)) await Task.Delay(20);
+        values.Add($"initialization-lifecycle-close={!window.LiveViews.Contains(view) && view.ClosedCallbacks == 1 && view.CompiledUnloaded}");
     }
 
     private static void RunRuntimeXaml(MainWindow window, List<string> values)

@@ -192,6 +192,7 @@ public sealed class BrowserPane
         actions.Children.Add(CreateButton("Forward", () => { if (Browser.CanGoForward) Browser.GoForward(); }));
         actions.Children.Add(CreateButton("Reload", Browser.Refresh));
         actions.Children.Add(CreateButton("Local fixture", LoadLocalFixture));
+        actions.Children.Add(CreateButton("Stream fixture", LoadStreamFixture));
         actions.Children.Add(CreateButton("C# counter", IncrementCounter));
 #if RPF_PORTABLE
         actions.Children.Add(CreateButton("Popups → window", () => EnablePopups(false)));
@@ -282,6 +283,16 @@ public sealed class BrowserPane
         Address.Text = "about:blank";
         Status.Text = "Loading local fixture";
         Browser.NavigateToString(Fixture);
+    }
+
+    /// <summary>Loads the same document through the WPF stream navigation API.</summary>
+    public void LoadStreamFixture()
+    {
+        Address.Text = "about:blank";
+        Status.Text = "Loading stream fixture";
+        // WPF reads this stream asynchronously after navigating to about:blank.
+        var stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(Fixture));
+        Browser.NavigateToStream(stream);
     }
 
     /// <summary>Increments this document's DOM counter through the WPF script API.</summary>

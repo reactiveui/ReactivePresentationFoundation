@@ -204,6 +204,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesRuntimeXaml(CancellationToken cancellationToken) =>
         RunDashboard("runtime-xaml", cancellationToken);
 
+    /// <summary>Checks C# and compiled-XAML initialization and independent template instances.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesInitializationLifecycle(CancellationToken cancellationToken) =>
+        RunDashboard("initialization-lifecycle", cancellationToken);
+
     /// <summary>Checks browser address validation and independent panes.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -513,6 +520,7 @@ public sealed partial class DashboardApplicationTests
         {
             "runtime-xaml" => [standard[0], "repeat", "event", "reload", standard[3]],
             "browser-invalid" => [.. standard, "presets"],
+            "browser-laboratory" => [.. standard, "stream"],
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop", "sizing"],
             "relative-bindings" => [.. standard, "limitation"],
