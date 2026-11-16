@@ -5,7 +5,7 @@
 namespace RPF.Platform.Linux;
 
 /// <summary>Provides the host's window services over a pure managed Wayland client.</summary>
-internal sealed class WaylandNativeWindowBackend : INativeWindowBackend, INativeWindowSizeConstraintsBackend, INativeWindowResizeBackend, IWaylandDialogParentBackend,
+internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend, INativeTextInputBackend, INativeWindowSizeConstraintsBackend, INativeWindowResizeBackend, IWaylandDialogParentBackend,
     IDialogOwnerFocusBackend, IInputSuppressionBackend, IDialogModalBackend, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>

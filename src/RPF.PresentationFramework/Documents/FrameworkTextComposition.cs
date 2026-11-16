@@ -14,6 +14,12 @@ public class FrameworkTextComposition : TextComposition
     /// <summary>The captured symbol length.</summary>
     private int _length;
 
+    /// <summary>Tracks whether the captured range is the range of the composing text.</summary>
+    private bool _hasCompositionRange;
+
+    /// <summary>Tracks whether the captured range is the range of the committed text.</summary>
+    private bool _hasResultRange;
+
     /// <summary>Initializes a new instance of the <see cref="FrameworkTextComposition"/> class.</summary>
     /// <param name="inputManager">The input manager.</param>
     /// <param name="source">The receiving input element.</param>
@@ -22,16 +28,16 @@ public class FrameworkTextComposition : TextComposition
         : base(inputManager, source, string.Empty, TextCompositionAutoComplete.Off) => Owner = owner;
 
     /// <summary>Gets the document offset of the committed text, or -1 during composition.</summary>
-    public int ResultOffset => ResultStartPosition is null ? -1 : _offset;
+    public int ResultOffset => _hasResultRange ? _offset : -1;
 
     /// <summary>Gets the committed text length, or -1 during composition.</summary>
-    public int ResultLength => ResultStartPosition is null ? -1 : _length;
+    public int ResultLength => _hasResultRange ? _length : -1;
 
     /// <summary>Gets the document offset of the composing text, or -1 after commitment.</summary>
-    public int CompositionOffset => CompositionStartPosition is null ? -1 : _offset;
+    public int CompositionOffset => _hasCompositionRange ? _offset : -1;
 
     /// <summary>Gets the composing text length, or -1 after commitment.</summary>
-    public int CompositionLength => CompositionStartPosition is null ? -1 : _length;
+    public int CompositionLength => _hasCompositionRange ? _length : -1;
 
     /// <summary>Gets the start of committed text.</summary>
     internal TextPointer? ResultStartPosition { get; private set; }
@@ -44,6 +50,12 @@ public class FrameworkTextComposition : TextComposition
 
     /// <summary>Gets the end of composing text.</summary>
     internal TextPointer? CompositionEndPosition { get; private set; }
+
+    /// <summary>Gets or sets the caret index in the composition text that the input method reports, or -1 when the caret goes to the end.</summary>
+    internal int PreeditCaret { get; set; } = -1;
+
+    /// <summary>Gets or sets the clause styles that the input method reports for the composition text.</summary>
+    internal IReadOnlyList<RPF.Presentation.ImePreeditRun>? PreeditRuns { get; set; }
 
     /// <summary>Gets whether completion was requested.</summary>
     internal bool PendingComplete { get; private set; }
@@ -70,6 +82,8 @@ public class FrameworkTextComposition : TextComposition
         CompositionEndPosition = null;
         Text = text;
         CompositionText = string.Empty;
+        _hasResultRange = true;
+        _hasCompositionRange = false;
         _offset = start.SymbolOffset;
         _length = length;
     }
@@ -90,7 +104,43 @@ public class FrameworkTextComposition : TextComposition
         ResultEndPosition = null;
         Text = string.Empty;
         CompositionText = text;
+        _hasCompositionRange = true;
+        _hasResultRange = false;
         _offset = start.SymbolOffset;
+        _length = length;
+    }
+
+    /// <summary>Captures the offsets of the composing text for an editor that has no text pointers.</summary>
+    /// <param name="offset">The offset of the start of the composing text.</param>
+    /// <param name="length">The length of the composing text.</param>
+    /// <param name="text">The composing text.</param>
+    internal void SetCompositionOffsets(int offset, int length, string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ResultStartPosition = null;
+        ResultEndPosition = null;
+        Text = string.Empty;
+        CompositionText = text;
+        _hasCompositionRange = true;
+        _hasResultRange = false;
+        _offset = offset;
+        _length = length;
+    }
+
+    /// <summary>Captures the offsets of the committed text for an editor that has no text pointers.</summary>
+    /// <param name="offset">The offset of the start of the range that the committed text replaces.</param>
+    /// <param name="length">The length of the range that the committed text replaces.</param>
+    /// <param name="text">The committed text.</param>
+    internal void SetResultOffsets(int offset, int length, string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        CompositionStartPosition = null;
+        CompositionEndPosition = null;
+        Text = text;
+        CompositionText = string.Empty;
+        _hasResultRange = true;
+        _hasCompositionRange = false;
+        _offset = offset;
         _length = length;
     }
 

@@ -8,8 +8,8 @@ using RPF.Presentation;
 namespace RPF.Platform;
 
 /// <summary>Provides rust wpf window behavior.</summary>
-public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin32WindowOwnerHost, IWaylandDialogParentHost,
-    IActiveWindowHost, IDialogOwnerFocusHost, IDialogModalHost, IDialogInputModalHost, IWindowResizeHost
+public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin32WindowOwnerHost, IWaylandDialogParentHost,
+    IActiveWindowHost, IDialogOwnerFocusHost, IDialogModalHost, IDialogInputModalHost, IWindowResizeHost, ITextInputWindowHost
 {
     /// <summary>The native pointer button press event kind.</summary>
     private const int PointerButtonPressed = 4;
@@ -163,6 +163,7 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
         _backend = backend;
         _gpu = gpu;
         _input = new(window);
+        _input.ResetNativeTextInput = ResetNativeTextInput;
         _pointerCanceled = _ => _input.PointerCanceled();
         _pointerExited = _ => DispatchPointerExit();
         _pointerMoved = pointer => DispatchPointerMove(new(pointer.X / _scale, pointer.Y / _scale));
@@ -449,6 +450,7 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
         }
 
         DrainOrderedInput();
+        DrainTextInput();
         if (!CanPump)
         {
             return;

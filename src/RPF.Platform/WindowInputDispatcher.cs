@@ -9,7 +9,7 @@ namespace RPF.Platform;
 
 /// <summary>Routes platform keyboard and pointer input to a single visual tree.</summary>
 /// <param name="root">The window visual root.</param>
-internal sealed class WindowInputDispatcher(UIElement root)
+internal sealed partial class WindowInputDispatcher(UIElement root)
 {
     /// <summary>The committed-text packet kind.</summary>
     private const uint TextKind = 3;
@@ -652,9 +652,10 @@ internal sealed class WindowInputDispatcher(UIElement root)
 
         var target = FocusedTarget();
         var text = new Rune((int)scalar).ToString();
-        var preview = new TextCompositionEventArgs(text) { RoutedEvent = UIElement.PreviewTextInputEvent };
-        Stage(target, preview);
-        Stage(target, new TextCompositionEventArgs(text) { RoutedEvent = UIElement.TextInputEvent, Handled = preview.Handled });
+
+        // The text composition manager of the input pipeline stages the bubbling text input event behind an unhandled preview event.
+        var composition = new TextComposition(InputManager.Current, target, text, TextCompositionAutoComplete.Off);
+        Stage(target, new TextCompositionEventArgs(Keyboard.PrimaryDevice, composition) { RoutedEvent = UIElement.PreviewTextInputEvent });
     }
 
     /// <summary>Moves focus through enabled visual descendants when no framework navigation service accepts the request.</summary>

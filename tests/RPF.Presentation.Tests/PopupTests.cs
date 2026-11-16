@@ -735,7 +735,7 @@ public sealed class PopupTests
 
     /// <summary>Records presentation operations without allocating a native surface.</summary>
     /// <param name="failShow">Whether showing throws a deterministic failure.</param>
-    internal sealed class TestHost(bool failShow) : IPopupWindowHost
+    internal sealed class TestHost(bool failShow) : IPopupWindowHost, ITextInputWindowHost
     {
         /// <summary>Gets whether the host is open.</summary>
         public bool IsOpen { get; private set; }
@@ -760,6 +760,15 @@ public sealed class PopupTests
         /// <summary>Gets whether disposal released the surface.</summary>
         internal bool Disposed { get; private set; }
 
+        /// <summary>Gets or sets the router that completes a composition when the host is told to reset the input method.</summary>
+        internal ImeCompositionRouter? Router { get; set; }
+
+        /// <summary>Gets the calls that text controls made to the input method of the window, in order.</summary>
+        internal List<string> TextInputCalls { get; } = [];
+
+        /// <summary>Gets the caret rectangles that text controls reported.</summary>
+        internal List<Rect> CaretRectangles { get; } = [];
+
         /// <summary>Opens the surface or throws the requested test failure.</summary>
         public void Show()
         {
@@ -778,6 +787,28 @@ public sealed class PopupTests
         {
             PopupBounds = bounds;
             ClientOrigin = new(bounds.X, bounds.Y);
+        }
+
+        /// <summary>Records that the input method was enabled or disabled.</summary>
+        /// <param name="enabled">Whether the input method is enabled.</param>
+        /// <param name="purpose">The kind of text.</param>
+        public void SetTextInputEnabled(bool enabled, TextInputPurpose purpose) => TextInputCalls.Add($"enabled:{enabled}:{purpose}");
+
+        /// <summary>Records the caret rectangle.</summary>
+        /// <param name="caret">The caret rectangle.</param>
+        public void SetTextInputCursorRectangle(Rect caret) => CaretRectangles.Add(caret);
+
+        /// <summary>Records the surrounding text.</summary>
+        /// <param name="text">The text.</param>
+        /// <param name="cursor">The caret index.</param>
+        /// <param name="anchor">The anchor index.</param>
+        public void SetTextInputSurroundingText(string text, int cursor, int anchor) => TextInputCalls.Add($"surrounding:{text}:{cursor}:{anchor}");
+
+        /// <summary>Records the reset and completes the composition of the router, as the window of a platform does.</summary>
+        public void ResetTextInput()
+        {
+            TextInputCalls.Add("reset");
+            Router?.Complete();
         }
 
         /// <summary>Pumps the deterministic surface.</summary>

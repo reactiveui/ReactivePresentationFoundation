@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Windows.Input;
 
 namespace RPF.Presentation.Tests;
@@ -15,31 +16,40 @@ public sealed class TextCompositionTests
     /// <summary>The text used by the event data checks.</summary>
     private const string TypedText = "x";
 
-    /// <summary>A new composition reports its result text on every text property and defaults to no auto-completion.</summary>
+    /// <summary>An auto-complete value that the enumeration does not define.</summary>
+    private const int UndefinedAutoComplete = 5;
+
+    /// <summary>A new composition keeps its result text apart from the other texts and completes automatically by default.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task CompositionReportsResultTextAndDefaults()
     {
         var composition = new TextComposition(InputManager.Current, null, CommittedText);
         await Assert.That(composition.Text).IsEqualTo(CommittedText);
-        await Assert.That(composition.ControlText).IsEqualTo(CommittedText);
-        await Assert.That(composition.SystemText).IsEqualTo(CommittedText);
-        await Assert.That(composition.AutoComplete).IsEqualTo(TextCompositionAutoComplete.Off);
-        var automatic = new TextComposition(InputManager.Current, null, CommittedText, TextCompositionAutoComplete.On);
-        await Assert.That(automatic.AutoComplete).IsEqualTo(TextCompositionAutoComplete.On);
+        await Assert.That(composition.CompositionText).IsEqualTo(string.Empty);
+        await Assert.That(composition.ControlText).IsEqualTo(string.Empty);
+        await Assert.That(composition.SystemText).IsEqualTo(string.Empty);
+        await Assert.That(composition.SystemCompositionText).IsEqualTo(string.Empty);
+        await Assert.That(composition.AutoComplete).IsEqualTo(TextCompositionAutoComplete.On);
+        var manual = new TextComposition(InputManager.Current, null, CommittedText, TextCompositionAutoComplete.Off);
+        await Assert.That(manual.AutoComplete).IsEqualTo(TextCompositionAutoComplete.Off);
     }
 
-    /// <summary>A composition needs an input manager and a non-null composition for its events.</summary>
+    /// <summary>The constructors reject a null result text and an undefined auto-complete value, and the manager rejects null and managerless compositions.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task CompositionRequiresNonNullArguments()
+    public async Task CompositionRejectsInvalidArguments()
     {
-        await Assert.That(static () => new TextComposition(null!, null, CommittedText)).Throws<ArgumentNullException>();
+        await Assert.That(static () => new TextComposition(InputManager.Current, null, null!)).Throws<ArgumentException>();
+        await Assert.That(static () => new TextComposition(InputManager.Current, null, CommittedText, (TextCompositionAutoComplete)UndefinedAutoComplete)).Throws<InvalidEnumArgumentException>();
         await Assert.That(static () => TextCompositionManager.StartComposition(null!)).Throws<ArgumentNullException>();
+        await Assert.That(static () => TextCompositionManager.UpdateComposition(null!)).Throws<ArgumentNullException>();
         await Assert.That(static () => TextCompositionManager.CompleteComposition(null!)).Throws<ArgumentNullException>();
+        var withoutManager = new TextComposition(null!, null, CommittedText);
+        await Assert.That(() => TextCompositionManager.StartComposition(withoutManager)).Throws<ArgumentException>();
     }
 
-    /// <summary>Completing a composition raises the text input event with the composition text.</summary>
+    /// <summary>Completing a started composition raises the text input event with the composition text.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task CompletedCompositionRaisesTextInput()
@@ -50,8 +60,9 @@ public sealed class TextCompositionTests
         TextCompositionManager.AddTextInputHandler(border, handler);
         try
         {
-            var completed = TextCompositionManager.CompleteComposition(new(InputManager.Current, border, CommittedText));
-            await Assert.That(completed).IsTrue();
+            var composition = new TextComposition(InputManager.Current, border, CommittedText, TextCompositionAutoComplete.Off);
+            await Assert.That(TextCompositionManager.StartComposition(composition)).IsFalse();
+            await Assert.That(TextCompositionManager.CompleteComposition(composition)).IsFalse();
         }
         finally
         {
@@ -62,7 +73,7 @@ public sealed class TextCompositionTests
         await Assert.That(texts[0]).IsEqualTo(CommittedText);
     }
 
-    /// <summary>A handled preview completion cancels the text input of the same composition.</summary>
+    /// <summary>A handled preview completion cancels the text input of the same composition and reports the input as handled.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task HandledPreviewCancelsCompletion()
@@ -75,8 +86,9 @@ public sealed class TextCompositionTests
         TextCompositionManager.AddTextInputHandler(border, input);
         try
         {
-            var completed = TextCompositionManager.CompleteComposition(new(InputManager.Current, border, CommittedText));
-            await Assert.That(completed).IsFalse();
+            var composition = new TextComposition(InputManager.Current, border, CommittedText, TextCompositionAutoComplete.Off);
+            _ = TextCompositionManager.StartComposition(composition);
+            await Assert.That(TextCompositionManager.CompleteComposition(composition)).IsTrue();
         }
         finally
         {
@@ -101,9 +113,9 @@ public sealed class TextCompositionTests
         TextCompositionManager.AddTextInputUpdateHandler(border, update);
         try
         {
-            var composition = new TextComposition(InputManager.Current, border, CommittedText);
-            await Assert.That(TextCompositionManager.StartComposition(composition)).IsTrue();
-            await Assert.That(TextCompositionManager.UpdateComposition(composition)).IsTrue();
+            var composition = new TextComposition(InputManager.Current, border, CommittedText, TextCompositionAutoComplete.Off);
+            await Assert.That(TextCompositionManager.StartComposition(composition)).IsFalse();
+            await Assert.That(TextCompositionManager.UpdateComposition(composition)).IsFalse();
         }
         finally
         {
@@ -115,15 +127,15 @@ public sealed class TextCompositionTests
         await Assert.That(updates).IsEqualTo(1);
     }
 
-    /// <summary>Text input data built from a string reports that text and the keyboard that produced it.</summary>
+    /// <summary>Text input data built from a string reports that text, no control or system text, and the keyboard that produced it.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task TextInputDataFromStringCarriesTextAndDevice()
     {
         var args = new TextCompositionEventArgs(TypedText);
         await Assert.That(args.Text).IsEqualTo(TypedText);
-        await Assert.That(args.ControlText).IsEqualTo(TypedText);
-        await Assert.That(args.SystemText).IsEqualTo(TypedText);
+        await Assert.That(args.ControlText).IsEqualTo(string.Empty);
+        await Assert.That(args.SystemText).IsEqualTo(string.Empty);
         await Assert.That(args.Device).IsSameReferenceAs(Keyboard.PrimaryDevice);
         await Assert.That(args.TextComposition.Text).IsEqualTo(TypedText);
     }

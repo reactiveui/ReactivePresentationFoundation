@@ -72,6 +72,12 @@ internal sealed class WaylandClient : IDisposable
     /// <summary>The optional foreign-surface exporter, bound on first use.</summary>
     private XdgExporter? _exporter;
 
+    /// <summary>The text input protocol state of the seat, created on first use.</summary>
+    private WaylandTextInput? _textInput;
+
+    /// <summary>The manager that creates the text input of the seat.</summary>
+    private ZwpTextInputManagerV3? _textInputManager;
+
     /// <summary>The pointer associated with the current seat capability.</summary>
     private WlPointer? _pointer;
 
@@ -217,6 +223,7 @@ internal sealed class WaylandClient : IDisposable
         }
 
         _ = _windows.Remove(surfaceId);
+        _textInput?.Forget(surfaceId);
         _pointerSurface = _pointerSurface == surfaceId ? NoSurface : _pointerSurface;
     }
 
@@ -281,6 +288,34 @@ internal sealed class WaylandClient : IDisposable
         }
 
         return _clipboardManager;
+    }
+
+    /// <summary>Gets the text input of the seat, which sends input method state and receives preedit and commit text.</summary>
+    /// <returns>The text input, or null when the compositor offers no text input protocol or no seat.</returns>
+    internal WaylandTextInput? GetTextInput()
+    {
+        if (_textInput is not null || Seat is not { } seat)
+        {
+            return _textInput;
+        }
+
+        if (_textInputManager is null && TryBindGlobal("zwp_text_input_manager_v3"u8, ZwpTextInputManagerV3.InterfaceName, 1, static c => new ZwpTextInputManagerV3(c), out var manager))
+        {
+            _textInputManager = manager;
+        }
+
+        if (_textInputManager is null)
+        {
+            return null;
+        }
+
+        _textInput = new(_textInputManager.GetTextInput(seat));
+        if (_keyboardSurface != NoSurface)
+        {
+            _textInput.Focus(_keyboardSurface);
+        }
+
+        return _textInput;
     }
 
     /// <summary>Gets the optional foreign-surface exporter.</summary>
@@ -354,6 +389,8 @@ internal sealed class WaylandClient : IDisposable
     {
         if (_seats.Remove(name) && name == _seatName && Seat is { } seat)
         {
+            _textInput?.Retire();
+            _textInput = null;
             _clipboard?.Retire();
             _clipboard = null;
             _clipboardCreated = false;

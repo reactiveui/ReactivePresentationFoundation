@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Input/TextCompositionManager.cs.
 namespace System.Windows.Input;
 
 #nullable disable annotations
@@ -51,9 +52,15 @@ public sealed class TextCompositionManager : Threading.DispatcherObject
             typeof(TextCompositionEventHandler),
             typeof(TextCompositionManager));
 
+    /// <summary>Stores the input manager whose pipeline this manager completes the composition routes for.</summary>
+    private readonly InputManager _inputManager;
+
     /// <summary>Initializes a new instance of the <see cref="TextCompositionManager"/> class.</summary>
-    internal TextCompositionManager()
+    /// <param name="inputManager">The input manager whose pipeline the manager follows.</param>
+    internal TextCompositionManager(InputManager inputManager)
     {
+        _inputManager = inputManager;
+        _inputManager.PostProcessInput += PostProcessInput;
     }
 
     /// <summary>Adds a handler for the tunneling text input event of an element.</summary>
@@ -118,58 +125,101 @@ public sealed class TextCompositionManager : Threading.DispatcherObject
 
     /// <summary>Starts a composition and raises its preview and start events.</summary>
     /// <param name="composition">The composition to start.</param>
-    /// <returns>Whether the composition started, which is false when a preview handler cancels it.</returns>
-    public static bool StartComposition(TextComposition composition)
-    {
-        ArgumentNullException.ThrowIfNull(composition);
-        return RaiseComposition(composition, PreviewTextInputStartEvent, TextInputStartEvent);
-    }
+    /// <returns>Whether a handler marked the start events as handled.</returns>
+    public static bool StartComposition(TextComposition composition) => UnsafeStartComposition(composition);
 
     /// <summary>Updates a composition and raises its preview and update events.</summary>
     /// <param name="composition">The composition to update.</param>
-    /// <returns>Whether the update was applied, which is false when a preview handler cancels it.</returns>
-    public static bool UpdateComposition(TextComposition composition)
-    {
-        ArgumentNullException.ThrowIfNull(composition);
-        return RaiseComposition(composition, PreviewTextInputUpdateEvent, TextInputUpdateEvent);
-    }
+    /// <returns>Whether a handler marked the update events as handled.</returns>
+    public static bool UpdateComposition(TextComposition composition) => UnsafeUpdateComposition(composition);
 
     /// <summary>Completes a composition and raises its preview and text input events.</summary>
     /// <param name="composition">The composition to complete.</param>
-    /// <returns>Whether the text was input, which is false when a preview handler cancels it.</returns>
-    public static bool CompleteComposition(TextComposition composition)
+    /// <returns>Whether a handler marked the text input events as handled.</returns>
+    public static bool CompleteComposition(TextComposition composition) => UnsafeCompleteComposition(composition);
+
+    /// <summary>Starts a composition, which routes the preview start event first.</summary>
+    /// <param name="composition">The composition to start.</param>
+    /// <returns>Whether the input was handled.</returns>
+    private static bool UnsafeStartComposition(TextComposition composition)
     {
         ArgumentNullException.ThrowIfNull(composition);
-        return RaiseComposition(composition, PreviewTextInputEvent, TextInputEvent);
-    }
-
-    /// <summary>Raises a preview event and, when it is not handled, the matching bubbling event.</summary>
-    /// <param name="composition">The composition that the events describe.</param>
-    /// <param name="previewEvent">The tunneling event.</param>
-    /// <param name="bubbleEvent">The bubbling event.</param>
-    /// <returns>Whether the bubbling event was not handled.</returns>
-    private static bool RaiseComposition(TextComposition composition, RoutedEvent previewEvent, RoutedEvent bubbleEvent)
-    {
-        var device = composition.InputManager.PrimaryKeyboardDevice;
-        var preview = new TextCompositionEventArgs(device, composition) { RoutedEvent = previewEvent };
-        RaiseOn(composition.Source, preview);
-        var bubble = new TextCompositionEventArgs(device, composition) { RoutedEvent = bubbleEvent, Handled = preview.Handled };
-        RaiseOn(composition.Source, bubble);
-        return !preview.Handled;
-    }
-
-    /// <summary>Raises a routed event on an element that can receive routed events.</summary>
-    /// <param name="element">The element to raise the event on, or null.</param>
-    /// <param name="args">The event data.</param>
-    private static void RaiseOn(IInputElement element, RoutedEventArgs args)
-    {
-        if (element is UIElement target)
+        RequireInputManager(composition);
+        if (composition.Stage != TextCompositionStage.None)
         {
-            target.RaiseEvent(args);
-            return;
+            throw new ArgumentException("'composition' has already started.", nameof(composition));
         }
 
-        (element as ContentElement)?.RaiseEvent(args);
+        composition.Stage = TextCompositionStage.Started;
+        return ProcessComposition(composition, PreviewTextInputStartEvent);
+    }
+
+    /// <summary>Updates a composition, which routes the preview update event first.</summary>
+    /// <param name="composition">The composition to update.</param>
+    /// <returns>Whether the input was handled.</returns>
+    private static bool UnsafeUpdateComposition(TextComposition composition)
+    {
+        ArgumentNullException.ThrowIfNull(composition);
+        RequireInputManager(composition);
+        RequireStarted(composition);
+        return ProcessComposition(composition, PreviewTextInputUpdateEvent);
+    }
+
+    /// <summary>Completes a composition, which routes the preview text input event first.</summary>
+    /// <param name="composition">The composition to complete.</param>
+    /// <returns>Whether the input was handled.</returns>
+    private static bool UnsafeCompleteComposition(TextComposition composition)
+    {
+        ArgumentNullException.ThrowIfNull(composition);
+        RequireInputManager(composition);
+        RequireStarted(composition);
+        composition.Stage = TextCompositionStage.Done;
+        return ProcessComposition(composition, PreviewTextInputEvent);
+    }
+
+    /// <summary>Requires the composition to have an input manager.</summary>
+    /// <param name="composition">The composition to check.</param>
+    private static void RequireInputManager(TextComposition composition) =>
+        _ = composition.InputManager ?? throw new ArgumentException("'composition' does not have a valid InputManager.", nameof(composition));
+
+    /// <summary>Requires the composition to have started and not to have finished.</summary>
+    /// <param name="composition">The composition to check.</param>
+    private static void RequireStarted(TextComposition composition)
+    {
+        if (composition.Stage == TextCompositionStage.None)
+        {
+            throw new ArgumentException("'composition' has not yet started.", nameof(composition));
+        }
+
+        _ = composition.Stage == TextCompositionStage.Done ? throw new ArgumentException("'composition' has already finished.", nameof(composition)) : 0;
+    }
+
+    /// <summary>Stages the first event of a composition step in the input pipeline of its input manager.</summary>
+    /// <param name="composition">The composition that the event describes.</param>
+    /// <param name="routedEvent">The preview event that starts the step.</param>
+    /// <returns>Whether any event of the step was handled.</returns>
+    private static bool ProcessComposition(TextComposition composition, RoutedEvent routedEvent)
+    {
+        var args = new TextCompositionEventArgs(composition.InputDevice, composition) { RoutedEvent = routedEvent, Source = composition.Source };
+        return composition.InputManager.ProcessInputHandled(args);
+    }
+
+    /// <summary>Returns the bubbling event that follows a preview composition event.</summary>
+    /// <param name="routedEvent">The routed event that was just routed.</param>
+    /// <returns>The bubbling event that follows it, or null when the event is not a preview composition event.</returns>
+    private static RoutedEvent BubbleEventFor(RoutedEvent routedEvent)
+    {
+        if (ReferenceEquals(routedEvent, PreviewTextInputStartEvent))
+        {
+            return TextInputStartEvent;
+        }
+
+        if (ReferenceEquals(routedEvent, PreviewTextInputUpdateEvent))
+        {
+            return TextInputUpdateEvent;
+        }
+
+        return ReferenceEquals(routedEvent, PreviewTextInputEvent) ? TextInputEvent : null;
     }
 
     /// <summary>Adds a handler for a routed event on an input element.</summary>
@@ -199,6 +249,29 @@ public sealed class TextCompositionManager : Threading.DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(element);
         return element as IInputElement ?? throw new ArgumentException("The element must be an input element.", nameof(element));
+    }
+
+    /// <summary>Stages the bubbling event that follows an unhandled preview composition event, and completes automatic compositions.</summary>
+    /// <param name="sender">The input manager.</param>
+    /// <param name="e">The staged input that was just routed.</param>
+    private static void PostProcessInput(object sender, ProcessInputEventArgs e)
+    {
+        if (e.StagingItem.Input is not TextCompositionEventArgs textArgs || textArgs.Handled)
+        {
+            return;
+        }
+
+        var routedEvent = textArgs.RoutedEvent;
+        var bubbleEvent = BubbleEventFor(routedEvent);
+        if (bubbleEvent is not null)
+        {
+            var text = new TextCompositionEventArgs(textArgs.Device, textArgs.TextComposition) { RoutedEvent = bubbleEvent, Source = textArgs.TextComposition.Source };
+            _ = e.PushInput(text, e.StagingItem);
+            return;
+        }
+
+        textArgs.Handled = ReferenceEquals(routedEvent, TextInputStartEvent) && textArgs.TextComposition.AutoComplete == TextCompositionAutoComplete.On &&
+            UnsafeCompleteComposition(textArgs.TextComposition);
     }
 }
 

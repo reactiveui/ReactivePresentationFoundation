@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 #nullable disable annotations
+using System.Windows.Documents;
 
 namespace System.Windows.Controls;
 
@@ -196,6 +197,13 @@ public partial class TextBox : Primitives.TextBoxBase
     protected override void OnTextInput(TextCompositionEventArgs e)
     {
         base.OnTextInput(e);
+        if (e.TextComposition is FrameworkTextComposition composition && ReferenceEquals(composition.Owner, this))
+        {
+            CompleteIme(composition);
+            e.Handled = true;
+            return;
+        }
+
         if (IsReadOnly)
         {
             return;
@@ -258,6 +266,7 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <param name="position">The local pointer location.</param>
     protected override void OnPointerPressed(Point position)
     {
+        CompleteImeComposition();
         base.OnPointerPressed(position);
         _ = Focus();
         var index = IndexFromPoint(position, true, out var upstream);
@@ -272,6 +281,7 @@ public partial class TextBox : Primitives.TextBoxBase
     {
         base.OnPropertyChanged(e);
         NotifyContentView(e.Property);
+        OnImePropertyChanged(e.Property);
         if (e.Property != TextProperty)
         {
             return;
@@ -279,6 +289,7 @@ public partial class TextBox : Primitives.TextBoxBase
 
         if (!_isApplyingEdit)
         {
+            AbandonImeComposition();
             _undoStates.Clear();
             _redoStates.Clear();
             _typingCaret = -1;

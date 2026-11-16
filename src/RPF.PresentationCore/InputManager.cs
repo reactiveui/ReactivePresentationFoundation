@@ -52,7 +52,7 @@ public sealed class InputManager : Threading.DispatcherObject
     public event PreProcessInputEventHandler PreProcessInput;
 
     /// <summary>Gets the input manager for the current thread.</summary>
-    public static InputManager Current => _current ??= new();
+    public static InputManager Current => _current ??= Create();
 
     /// <summary>Gets the input providers registered with the manager, which is empty until a provider is registered.</summary>
     public ICollection InputProviders { get; } = new List<object>();
@@ -113,7 +113,29 @@ public sealed class InputManager : Threading.DispatcherObject
     {
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(input);
-        return ProcessItem(new(input));
+        var handled = false;
+        return ProcessItem(new(input), ref handled);
+    }
+
+    /// <summary>Processes an input event through the pipeline, including the inputs the pipeline stages behind it.</summary>
+    /// <param name="input">The input event to process.</param>
+    /// <returns>Whether the input or any input staged behind it was handled.</returns>
+    internal bool ProcessInputHandled(InputEventArgs input)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(input);
+        var handled = false;
+        _ = ProcessItem(new(input), ref handled);
+        return handled;
+    }
+
+    /// <summary>Creates the input manager of a thread together with the manager that follows its text composition inputs.</summary>
+    /// <returns>The new input manager.</returns>
+    private static InputManager Create()
+    {
+        InputManager manager = new();
+        _ = new TextCompositionManager(manager);
+        return manager;
     }
 
     /// <summary>Routes an input event to the element that is its source, or else to the element its device targets, as WPF does.</summary>
@@ -166,8 +188,9 @@ public sealed class InputManager : Threading.DispatcherObject
 
     /// <summary>Notifies observers, routes one staged item, and then processes the inputs staged behind it.</summary>
     /// <param name="item">The staged item.</param>
+    /// <param name="handled">Set to true when the item or an input staged behind it is handled.</param>
     /// <returns>Whether the item was processed rather than cancelled.</returns>
-    private bool ProcessItem(StagingAreaInputItem item)
+    private bool ProcessItem(StagingAreaInputItem item, ref bool handled)
     {
         UpdateKeyboardModifiers(item.Input);
         PreNotifyInput?.Invoke(this, new NotifyInputEventArgs(this, item));
@@ -181,9 +204,10 @@ public sealed class InputManager : Threading.DispatcherObject
         Route(item.Input);
         var process = new ProcessInputEventArgs(this, item);
         PostProcessInput?.Invoke(this, process);
+        handled |= item.Input.Handled;
         for (var next = process.PopInput(); next is not null; next = process.PopInput())
         {
-            _ = ProcessItem(next);
+            _ = ProcessItem(next, ref handled);
         }
 
         PostNotifyInput?.Invoke(this, new NotifyInputEventArgs(this, item));

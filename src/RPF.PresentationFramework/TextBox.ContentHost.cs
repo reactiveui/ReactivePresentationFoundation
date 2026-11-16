@@ -120,6 +120,7 @@ public partial class TextBox
             }
 
             drawingContext.DrawText(line.ToString(), Foreground, FontSize, new(x, y));
+            DrawImeUnderline(drawingContext, visualLine, line, x, y);
             if (IsKeyboardFocused && IsCaretOnLine(lineIndex))
             {
                 drawingContext.DrawRectangle(CaretBrush ?? Foreground, null, new(x + WidthOf(line[..(_caret - visualLine.Start)]), y, CaretWidth, LineHeight));
