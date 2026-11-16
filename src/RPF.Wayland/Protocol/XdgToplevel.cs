@@ -37,6 +37,9 @@ internal sealed class XdgToplevel : WaylandObject
     /// <summary>The set_min_size request opcode.</summary>
     private const int SetMinSizeRequest = 8;
 
+    /// <summary>The resize request opcode.</summary>
+    private const int ResizeRequest = 6;
+
     /// <summary>The set_maximized request opcode.</summary>
     private const int SetMaximizedRequest = 9;
 
@@ -129,6 +132,20 @@ internal sealed class XdgToplevel : WaylandObject
         var writer = Request(MoveRequest);
         writer.WriteUInt(seat.Id);
         writer.WriteUInt(serial);
+        writer.End();
+    }
+
+    /// <summary>Starts an interactive resize of the toplevel with the pointer press that has the serial.</summary>
+    /// <param name="seat">The seat that owns the pointer.</param>
+    /// <param name="serial">The serial of the button press.</param>
+    /// <param name="edges">The xdg_toplevel resize_edge value.</param>
+    internal void Resize(WlSeat seat, uint serial, uint edges)
+    {
+        ArgumentNullException.ThrowIfNull(seat);
+        var writer = Request(ResizeRequest);
+        writer.WriteUInt(seat.Id);
+        writer.WriteUInt(serial);
+        writer.WriteUInt(edges);
         writer.End();
     }
 

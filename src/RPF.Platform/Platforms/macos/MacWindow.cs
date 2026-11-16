@@ -130,25 +130,30 @@ internal sealed partial class MacWindow : IDisposable
         }
     }
 
-    /// <summary>Creates a titled window and shows it.</summary>
+    /// <summary>Creates a titled window and shows it unless it is created hidden.</summary>
     /// <param name="title">The window title.</param>
     /// <param name="width">The client width in points.</param>
     /// <param name="height">The client height in points.</param>
-    /// <returns>The shown window.</returns>
-    internal static MacWindow Create(string title, int width, int height)
+    /// <param name="show">Whether the window is shown at once.</param>
+    /// <param name="chrome">The chrome of the window, or null for a window with a title bar, a sizing border and all buttons.</param>
+    /// <returns>The created window.</returns>
+    internal static MacWindow Create(string title, int width, int height, bool show = true, NativeWindowChrome? chrome = null)
     {
         EnsureApplication();
-        const NSWindowStyle Style = NSWindowStyle.Titled | NSWindowStyle.Closable | NSWindowStyle.Miniaturizable | NSWindowStyle.Resizable;
-        NSWindow window = new(new CGRect(0, 0, width, height), Style, NSBackingStore.Buffered, false)
-        {
-            Title = title,
-            AcceptsMouseMovedEvents = true,
-        };
+        var requested = chrome ?? new(WindowStyle.SingleBorderWindow, ResizeMode.CanResize, true, false);
+        var window = CreateCocoaWindow(new CGRect(0, 0, width, height), requested);
+        window.Title = title;
+        window.AcceptsMouseMovedEvents = true;
         window.ReleaseWhenClosed(false);
         window.Center();
-        MacWindow created = new(window);
+        MacWindow created = new(window) { _transparent = requested.AllowsTransparency };
+        created.ApplyChromeDetails(requested);
         created.PrepareContent();
-        window.MakeKeyAndOrderFront(null);
+        if (show)
+        {
+            window.MakeKeyAndOrderFront(null);
+        }
+
         return created;
     }
 
@@ -266,7 +271,7 @@ internal sealed partial class MacWindow : IDisposable
 
         Marshal.Copy(pixels, _pixels, 0, size);
         using var space = CGColorSpace.CreateDeviceRGB();
-        using CGBitmapContext context = new(_pixels, width, height, BitsPerComponent, width * BytesPerPixel, space, CGBitmapFlags.NoneSkipFirst | CGBitmapFlags.ByteOrder32Little);
+        using CGBitmapContext context = new(_pixels, width, height, BitsPerComponent, width * BytesPerPixel, space, (_transparent ? CGBitmapFlags.PremultipliedFirst : CGBitmapFlags.NoneSkipFirst) | CGBitmapFlags.ByteOrder32Little);
         using var image = context.ToImage();
         if (Math.Abs(_layerScale - Scale) > double.Epsilon)
         {

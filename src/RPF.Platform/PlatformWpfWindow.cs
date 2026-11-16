@@ -388,13 +388,9 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
                 return;
             }
         }
-        else
+        else if (!OpenNativeWindow())
         {
-            _handle = CreateNativeWindow();
-            if (_nativeOwner != 0)
-            {
-                ApplyNativeOwner();
-            }
+            return;
         }
 
         if (_handle == 0)
@@ -411,7 +407,9 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         }
 
         SynchronizeInputSuppression();
+        ApplyInitialPlacementOnce();
         ApplyApplicationIcon();
+        ApplyWindowIcon();
         Topmost = _window.Topmost;
         Pump();
     }
@@ -579,9 +577,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         _nativeOwner = owner;
         var width = ConstrainedDimension(_window.Width, _window.MinWidth, _window.MaxWidth);
         var height = ConstrainedDimension(_window.Height, _window.MinHeight, _window.MaxHeight);
-        _handle = owner != 0 && _backend is IWin32OwnedHiddenWindowBackend owned
-            ? owned.CreateHiddenOwned(title, width, height, owner)
-            : hidden.CreateHidden(title, width, height);
+        _handle = CreatePreparedWindow(hidden, title, width, height, owner);
         if (_handle == 0)
         {
             throw new InvalidOperationException("The hidden native window could not be created.");
@@ -695,13 +691,43 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
             return false;
         }
 
-        if (((IHiddenNativeWindowBackend)_backend).ShowPrepared(_handle) != 0)
+        ApplyInitialPlacementOnce();
+        var status = _backend is INativeWindowShowBackend show
+            ? show.ShowPrepared(_handle, _window.ShowActivated)
+            : ((IHiddenNativeWindowBackend)_backend).ShowPrepared(_handle);
+        if (status != 0)
         {
             throw new InvalidOperationException("The prepared native window could not be shown.");
         }
 
         _prepared = false;
         return true;
+    }
+
+    /// <summary>Creates the hidden native window that a prepared host owns.</summary>
+    /// <param name="hidden">The hidden-window backend.</param>
+    /// <param name="title">The UTF-8 title.</param>
+    /// <param name="width">The client width.</param>
+    /// <param name="height">The client height.</param>
+    /// <param name="owner">The borrowed Win32 owner handle, or zero.</param>
+    /// <returns>The native window identity, or zero on failure.</returns>
+    private ulong CreatePreparedWindow(IHiddenNativeWindowBackend hidden, byte[] title, uint width, uint height, nint owner)
+    {
+        if (_backend is INativeWindowChromeBackend chrome)
+        {
+            var created = chrome.CreateWindow(title, width, height, CurrentChrome(), hidden: true);
+            if (created != 0 && owner != 0)
+            {
+                _handle = created;
+                ApplyNativeOwner();
+            }
+
+            return created;
+        }
+
+        return owner != 0 && _backend is IWin32OwnedHiddenWindowBackend owned
+            ? owned.CreateHiddenOwned(title, width, height, owner)
+            : hidden.CreateHidden(title, width, height);
     }
 
     /// <summary>Creates regular or registered popup windows with their initial native policy.</summary>
@@ -711,10 +737,11 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         var title = Encoding.UTF8.GetBytes(_window.Title ?? string.Empty);
         if (!PopupPresentationRuntime.TryGetPopupBounds(_window, out var bounds))
         {
-            return _backend.Create(
-                title,
-                ConstrainedDimension(_window.Width, _window.MinWidth, _window.MaxWidth),
-                ConstrainedDimension(_window.Height, _window.MinHeight, _window.MaxHeight));
+            var width = ConstrainedDimension(_window.Width, _window.MinWidth, _window.MaxWidth);
+            var height = ConstrainedDimension(_window.Height, _window.MinHeight, _window.MaxHeight);
+            return _backend is INativeWindowChromeBackend chrome
+                ? chrome.CreateWindow(title, width, height, CurrentChrome(), hidden: false)
+                : _backend.Create(title, width, height);
         }
 
         var configuration = _popupConfiguration ?? CreatePopupConfiguration(bounds, false);
@@ -1026,6 +1053,11 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
             return;
         }
 
+        if (TryStartChromeGesture(position))
+        {
+            return;
+        }
+
         _deferCursor = true;
         try
         {
@@ -1076,7 +1108,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         if (_bitmap is null || _bitmap.Width != width || _bitmap.Height != height)
         {
             _bitmap?.Dispose();
-            _bitmap = new(checked((int)width), checked((int)height), SKColorType.Bgra8888, SKAlphaType.Opaque);
+            _bitmap = new(checked((int)width), checked((int)height), SKColorType.Bgra8888, _window.AllowsTransparency ? SKAlphaType.Premul : SKAlphaType.Opaque);
         }
 
         _window.UpdateLayout();

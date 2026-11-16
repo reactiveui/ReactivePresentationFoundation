@@ -127,6 +127,7 @@ public partial class Window : ContentControl
     {
         VerifyAccess();
         VerifyCanShow();
+        VerifyShowConsistency();
         if (_showInProgress)
         {
             return;
@@ -166,6 +167,11 @@ public partial class Window : ContentControl
             throw new ArgumentOutOfRangeException(nameof(size));
         }
 
+        if (IsSizeToContentEcho(size))
+        {
+            return;
+        }
+
         if (_updatingClientLayout && _clientLayoutSize is { } current && current.Equals(size))
         {
             return;
@@ -199,6 +205,7 @@ public partial class Window : ContentControl
     {
         _host?.Pump();
         SynchronizeNativeWindowState();
+        SynchronizeNativePosition();
         if (_host?.IsOpen != false)
         {
             return;
@@ -586,6 +593,7 @@ public partial class Window : ContentControl
         var width = Width;
         var height = Height;
         var size = _clientLayoutSize ?? new Size(double.IsNaN(width) ? ActualWidth : width, double.IsNaN(height) ? ActualHeight : height);
+        size = ApplySizeToContent(size);
         Measure(size);
         Arrange(new(default(Point), size));
     }
@@ -659,6 +667,7 @@ public partial class Window : ContentControl
             if (!_closed)
             {
                 ApplyInitialWindowState(host);
+                SynchronizeNativePosition();
                 RegisterAutomationRoot();
                 notifyingSource = true;
                 NotifySourceInitialized();

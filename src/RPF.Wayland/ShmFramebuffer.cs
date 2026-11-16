@@ -28,7 +28,8 @@ internal sealed unsafe class ShmFramebuffer : IDisposable
     /// <param name="width">The frame width in pixels.</param>
     /// <param name="height">The frame height in pixels.</param>
     /// <param name="count">The number of buffers.</param>
-    internal ShmFramebuffer(WaylandConnection connection, WlShm shm, int width, int height, int count)
+    /// <param name="format">The wl_shm pixel format of the buffers.</param>
+    internal ShmFramebuffer(WaylandConnection connection, WlShm shm, int width, int height, int count, uint format = WlShm.Xrgb8888)
     {
         ArgumentNullException.ThrowIfNull(connection);
         ArgumentNullException.ThrowIfNull(shm);
@@ -56,7 +57,7 @@ internal sealed unsafe class ShmFramebuffer : IDisposable
         _busy = new bool[count];
         for (var slot = 0; slot < count; slot++)
         {
-            var buffer = pool.CreateBuffer(slot * FrameSize, width, height, Stride, WlShm.Xrgb8888);
+            var buffer = pool.CreateBuffer(slot * FrameSize, width, height, Stride, format);
             _buffers[slot] = buffer;
             buffer.Released = ReleaseHandler(slot);
         }

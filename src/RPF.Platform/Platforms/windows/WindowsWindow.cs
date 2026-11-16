@@ -148,6 +148,7 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
         IsOpen = false;
         _ = UnsafeNativeMethods.DestroyWindow(handle);
         _ = Windows.Remove(handle);
+        ReleaseOwnedIcon();
     }
 
     /// <summary>Combines one dimension's native and requested tracking sizes.</summary>
@@ -177,20 +178,29 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
     /// <param name="height">The client height in device-independent units.</param>
     /// <param name="show">Whether to show the window immediately.</param>
     /// <param name="owner">The owner HWND, or zero.</param>
+    /// <param name="chrome">The chrome of the window, or null for a window with a caption, a sizing border and a taskbar button.</param>
     /// <returns>The created window.</returns>
-    internal static WindowsWindow Create(string title, int width, int height, bool show = true, nint owner = 0)
+    internal static WindowsWindow Create(string title, int width, int height, bool show = true, nint owner = 0, NativeWindowChrome? chrome = null)
     {
         EnsureClass();
         WindowsWindow window = new(isPopup: false);
         var scale = SystemScale();
         var rect = new NativeRect { Right = (int)Math.Ceiling(width * scale), Bottom = (int)Math.Ceiling(height * scale) };
         var dpi = (uint)Math.Round(scale * Win32.DefaultDpi);
-        _ = UnsafeNativeMethods.AdjustWindowRectExForDpi(&rect, Win32.OverlappedWindow, 0, 0, dpi);
+        var style = Win32.OverlappedWindow;
+        var extendedStyle = 0U;
+        if (chrome is { } requested)
+        {
+            window._chrome = requested;
+            (style, extendedStyle) = WindowsChromeStyles.Compute(requested);
+        }
+
+        _ = UnsafeNativeMethods.AdjustWindowRectExForDpi(&rect, style, 0, extendedStyle, dpi);
         window.Handle = UnsafeNativeMethods.CreateWindowEx(
-            0,
+            extendedStyle,
             ClassName,
             title,
-            Win32.OverlappedWindow,
+            style,
             Win32.UseDefault,
             Win32.UseDefault,
             rect.Width,
@@ -202,6 +212,12 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
         try
         {
             window.Register();
+            window._explicitOwner = owner;
+            if (chrome is { ShowInTaskbar: false })
+            {
+                _ = window.ApplyOwner();
+            }
+
             if (show)
             {
                 window.Show();
@@ -728,6 +744,11 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
     /// <returns>Whether anything was drawn.</returns>
     private bool Paint()
     {
+        if (_chrome.AllowsTransparency)
+        {
+            return PaintLayered();
+        }
+
         if (_frame.Length == 0 || Handle == 0)
         {
             return false;

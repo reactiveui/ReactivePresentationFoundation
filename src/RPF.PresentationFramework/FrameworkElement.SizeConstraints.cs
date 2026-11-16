@@ -105,6 +105,21 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
     Rect? RPF.Presentation.IVisualLayoutClipProvider.LayoutClip =>
         IsReadingSupplementalLayoutClip || _layoutTransformData is not null || _isMirrored ? null : _constraintLayoutClip;
 
+    /// <summary>Reads the bounds that fix the layout size of an element that is laid out at the size of a native window.</summary>
+    /// <param name="minimumWidth">Receives the minimum width.</param>
+    /// <param name="maximumWidth">Receives the maximum width.</param>
+    /// <param name="minimumHeight">Receives the minimum height.</param>
+    /// <param name="maximumHeight">Receives the maximum height.</param>
+    /// <returns>Whether the element has such bounds.</returns>
+    internal virtual bool TryGetClientLayoutBounds(out double minimumWidth, out double maximumWidth, out double minimumHeight, out double maximumHeight)
+    {
+        minimumWidth = 0;
+        maximumWidth = 0;
+        minimumHeight = 0;
+        maximumHeight = 0;
+        return false;
+    }
+
     /// <inheritdoc />
 #nullable disable annotations
     protected override Geometry GetLayoutClip(Size layoutSlotSize)
@@ -328,12 +343,8 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
     /// <param name="maximumHeight">The effective maximum height.</param>
     private void GetEffectiveDimensionBounds(out double minimumWidth, out double maximumWidth, out double minimumHeight, out double maximumHeight)
     {
-        if (this is Window { ClientLayoutSize: { } clientSize })
+        if (TryGetClientLayoutBounds(out minimumWidth, out maximumWidth, out minimumHeight, out maximumHeight))
         {
-            minimumWidth = clientSize.Width;
-            maximumWidth = clientSize.Width;
-            minimumHeight = clientSize.Height;
-            maximumHeight = clientSize.Height;
             return;
         }
 

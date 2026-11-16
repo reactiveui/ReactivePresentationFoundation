@@ -8,7 +8,7 @@ using CoreGraphics;
 namespace RPF.Platform.MacOS;
 
 /// <summary>Provides the host's window services over Cocoa.</summary>
-internal sealed class MacNativeWindowBackend : INativeWindowBackend, IInputSuppressionBackend, IDialogModalBackend, INativeCursorBackend, INativeWindowStateBackend, IDisposable
+internal sealed partial class MacNativeWindowBackend : INativeWindowBackend, IInputSuppressionBackend, IDialogModalBackend, INativeCursorBackend, INativeWindowStateBackend, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;

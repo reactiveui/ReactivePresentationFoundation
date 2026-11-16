@@ -51,6 +51,17 @@ internal sealed class WaylandSizeConstraints
         return true;
     }
 
+    /// <summary>Sends the limits that were committed last again, which removes a fixed size.</summary>
+    /// <param name="toplevel">The top-level role.</param>
+    /// <param name="surface">Its underlying surface.</param>
+    internal void Resend(XdgToplevel toplevel, WlSurface surface)
+    {
+        var limits = _committed ?? default;
+        toplevel.SetMinSize(limits.MinWidth, limits.MinHeight);
+        toplevel.SetMaxSize(limits.MaxWidth, limits.MaxHeight);
+        surface.Commit();
+    }
+
     /// <summary>Rounds a minimum upward, with zero representing no minimum.</summary>
     /// <param name="value">The logical minimum.</param>
     /// <returns>The protocol minimum.</returns>

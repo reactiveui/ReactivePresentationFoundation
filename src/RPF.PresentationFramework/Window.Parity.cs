@@ -33,28 +33,28 @@ public partial class Window
         nameof(Left),
         typeof(double),
         typeof(Window),
-        new FrameworkPropertyMetadata(double.NaN, static (d, _) => ((Window)d).OnLocationChanged(EventArgs.Empty)));
+        new FrameworkPropertyMetadata(double.NaN, static (d, _) => ((Window)d).OnLeftOrTopValueChanged()));
 
     /// <summary>Identifies the Top dependency property.</summary>
     public static readonly DependencyProperty TopProperty = DependencyProperty.Register(
         nameof(Top),
         typeof(double),
         typeof(Window),
-        new FrameworkPropertyMetadata(double.NaN, static (d, _) => ((Window)d).OnLocationChanged(EventArgs.Empty)));
+        new FrameworkPropertyMetadata(double.NaN, static (d, _) => ((Window)d).OnLeftOrTopValueChanged()));
 
     /// <summary>Identifies the Icon dependency property.</summary>
     public static readonly DependencyProperty IconProperty = DependencyProperty.Register(
         nameof(Icon),
         typeof(ImageSource),
         typeof(Window),
-        new FrameworkPropertyMetadata(null));
+        new FrameworkPropertyMetadata(null, static (d, e) => ((Window)d).OnIconValueChanged((ImageSource)e.NewValue)));
 
     /// <summary>Identifies the ResizeMode dependency property.</summary>
     public static readonly DependencyProperty ResizeModeProperty = DependencyProperty.Register(
         nameof(ResizeMode),
         typeof(ResizeMode),
         typeof(Window),
-        new FrameworkPropertyMetadata(ResizeMode.CanResize),
+        new FrameworkPropertyMetadata(ResizeMode.CanResize, static (d, _) => ((Window)d).UpdateNativeChrome()),
         static value => Enum.IsDefined((ResizeMode)value));
 
     /// <summary>Identifies the WindowStyle dependency property.</summary>
@@ -62,7 +62,7 @@ public partial class Window
         nameof(WindowStyle),
         typeof(WindowStyle),
         typeof(Window),
-        new FrameworkPropertyMetadata(WindowStyle.SingleBorderWindow),
+        new FrameworkPropertyMetadata(WindowStyle.SingleBorderWindow, static (d, _) => ((Window)d).UpdateNativeChrome(), static (d, value) => ((Window)d).CoerceWindowStyle((WindowStyle)value)),
         static value => Enum.IsDefined((WindowStyle)value));
 
     /// <summary>Identifies the SizeToContent dependency property.</summary>
@@ -70,7 +70,7 @@ public partial class Window
         nameof(SizeToContent),
         typeof(SizeToContent),
         typeof(Window),
-        new FrameworkPropertyMetadata(SizeToContent.Manual),
+        new FrameworkPropertyMetadata(SizeToContent.Manual, static (d, _) => ((Window)d).OnSizeToContentValueChanged()),
         static value => Enum.IsDefined((SizeToContent)value));
 
     /// <summary>Identifies the ShowInTaskbar dependency property.</summary>
@@ -78,7 +78,7 @@ public partial class Window
         nameof(ShowInTaskbar),
         typeof(bool),
         typeof(Window),
-        new FrameworkPropertyMetadata(true));
+        new FrameworkPropertyMetadata(true, static (d, _) => ((Window)d).UpdateNativeChrome()));
 
     /// <summary>Identifies the ShowActivated dependency property.</summary>
     public static readonly DependencyProperty ShowActivatedProperty = DependencyProperty.Register(
@@ -92,7 +92,7 @@ public partial class Window
         nameof(AllowsTransparency),
         typeof(bool),
         typeof(Window),
-        new FrameworkPropertyMetadata(false));
+        new FrameworkPropertyMetadata(false, (PropertyChangedCallback)null, static (d, value) => ((Window)d).CoerceAllowsTransparency(value)));
 
     /// <summary>Identifies the TaskbarItemInfo dependency property.</summary>
     public static readonly DependencyProperty TaskbarItemInfoProperty = DependencyProperty.Register(
@@ -227,19 +227,11 @@ public partial class Window
     }
 
     /// <summary>Gets or sets whether the client area supports transparency.</summary>
-    /// <exception cref="InvalidOperationException">The window already has a native host.</exception>
+    /// <exception cref="InvalidOperationException">The window already has a native window.</exception>
     public bool AllowsTransparency
     {
         get => (bool)GetValue(AllowsTransparencyProperty);
-        set
-        {
-            if (_host is not null)
-            {
-                throw new InvalidOperationException("AllowsTransparency cannot be changed after the window has a native source.");
-            }
-
-            SetValue(AllowsTransparencyProperty, value);
-        }
+        set => SetValue(AllowsTransparencyProperty, value);
     }
 
     /// <summary>Gets or sets the taskbar item information.</summary>

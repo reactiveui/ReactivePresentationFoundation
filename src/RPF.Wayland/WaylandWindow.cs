@@ -148,13 +148,28 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <summary>The number of native dialog-owner modal intervals.</summary>
     private int _dialogModalCount;
 
+    /// <summary>The chrome that was asked for when the window was created.</summary>
+    private WaylandWindowChrome _chrome;
+
+    /// <summary>The decoration object of the toplevel, or null when the compositor offers none or the window was created without chrome.</summary>
+    private ZxdgToplevelDecorationV1? _decoration;
+
+    /// <summary>Whether the window negotiates its decoration with the compositor.</summary>
+    private bool _negotiatesDecoration;
+
+    /// <summary>Whether the size limits of the toplevel currently pin it to one size.</summary>
+    private bool _wasFixed;
+
     /// <summary>Initializes a new instance of the <see cref="WaylandWindow"/> class and creates its protocol objects.</summary>
     /// <param name="client">The client.</param>
     /// <param name="width">The initial logical width.</param>
     /// <param name="height">The initial logical height.</param>
-    private WaylandWindow(WaylandClient client, int width, int height)
+    /// <param name="chrome">The chrome of the window, or null to leave the decoration to the compositor.</param>
+    private WaylandWindow(WaylandClient client, int width, int height, WaylandWindowChrome? chrome)
     {
         _client = client;
+        _chrome = chrome ?? default;
+        _negotiatesDecoration = chrome is not null;
         Width = width;
         Height = height;
         Scale = client.OutputScale;
@@ -232,6 +247,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         _client.Detach(_surface.Id);
         _framebuffer?.Dispose();
         _popup?.Destroy();
+        _decoration?.Destroy();
         _toplevel?.Destroy();
         _xdgSurface.Destroy();
         _surface.Destroy();
@@ -244,11 +260,12 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <param name="title">The UTF-8 title.</param>
     /// <param name="width">The initial logical width.</param>
     /// <param name="height">The initial logical height.</param>
+    /// <param name="chrome">The chrome of the window, or null to leave the decoration to the compositor.</param>
     /// <returns>The configured window.</returns>
-    internal static WaylandWindow Open(WaylandClient client, ReadOnlySpan<byte> title, int width, int height)
+    internal static WaylandWindow Open(WaylandClient client, ReadOnlySpan<byte> title, int width, int height, WaylandWindowChrome? chrome = null)
     {
         ArgumentNullException.ThrowIfNull(client);
-        WaylandWindow window = new(client, width, height);
+        WaylandWindow window = new(client, width, height, chrome);
         window.Initialize(title);
         return window;
     }
@@ -311,6 +328,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
             Height = _sizeConstraints.ConstrainHeight(Height);
         }
 
+        ApplyFixedSize();
         _client.Connection.Flush();
     }
 
@@ -354,6 +372,8 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
                 Height = requested;
             }
         }
+
+        ApplyFixedSize();
     }
 
     /// <summary>Starts exporting this live top-level surface without waiting for the compositor.</summary>
@@ -420,7 +440,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         if (_framebuffer is null || _framebuffer.Width != width || _framebuffer.Height != height)
         {
             _framebuffer?.Dispose();
-            _framebuffer = new(_client.Connection, _client.Shm, width, height, BufferCount);
+            _framebuffer = new(_client.Connection, _client.Shm, width, height, BufferCount, _chrome.Transparent ? WlShm.Argb8888 : WlShm.Xrgb8888);
         }
 
         var slot = WaitForFreeBuffer();
@@ -815,6 +835,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         _toplevel.SetAppId(ApplicationId());
         _client.Attach(_surface.Id, this);
         IsOpen = true;
+        CreateDecoration();
         _surface.Commit();
         AwaitFirstConfigure();
     }

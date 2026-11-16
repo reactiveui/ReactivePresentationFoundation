@@ -28,6 +28,11 @@ public partial class Window
     private void OnWindowStateValueChanged(WindowState state)
     {
         OnStateChanged(EventArgs.Empty);
+        if (state == WindowState.Maximized)
+        {
+            DisableSizeToContent();
+        }
+
         if (_host is not RPF.Presentation.IWindowStateHost host || host.NativeWindowState == state)
         {
             return;
@@ -40,7 +45,7 @@ public partial class Window
     /// <param name="host">The host that showed the native window.</param>
     private void ApplyInitialWindowState(RPF.Presentation.IWindowHost host)
     {
-        if (WindowState == WindowState.Normal || host is not RPF.Presentation.IWindowStateHost stateHost)
+        if (WindowState == WindowState.Normal || host is not RPF.Presentation.IWindowStateHost stateHost || stateHost.NativeWindowState == WindowState)
         {
             return;
         }

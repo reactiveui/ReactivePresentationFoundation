@@ -46,6 +46,20 @@ internal sealed partial class WaylandWindow
         IsMinimized = true;
     }
 
+    /// <summary>Starts an interactive resize with the pointer press that is in progress.</summary>
+    /// <param name="edges">The xdg_toplevel resize_edge value of the edge or corner.</param>
+    /// <returns>Whether the compositor was asked to resize the window.</returns>
+    internal bool BeginResize(uint edges)
+    {
+        if (_toplevel is null || !IsOpen || _client.Seat is not { } seat || _client.Connection.InputSerial == 0)
+        {
+            return false;
+        }
+
+        _toplevel.Resize(seat, _client.Connection.InputSerial, edges);
+        return true;
+    }
+
     /// <summary>Starts an interactive move with the pointer press that is in progress.</summary>
     /// <returns>Whether the compositor was asked to move the window.</returns>
     internal bool BeginMove()
