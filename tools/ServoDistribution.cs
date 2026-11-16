@@ -29,7 +29,7 @@ internal static partial class ServoDistribution
         var engine = rid switch
         {
             "win-x64" => "servo_capi.dll",
-            "linux-x64" => "libservo_capi.so",
+            "linux-x64" or "linux-arm64" => "libservo_capi.so",
             _ => throw new ArgumentException($"Unsupported Servo distribution RID '{rid}'."),
         };
 

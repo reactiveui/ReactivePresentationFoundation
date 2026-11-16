@@ -1,6 +1,6 @@
 # Stage a reviewed Servo native distribution
 
-Run the [Servo engine builder](../tools/BuildServoEngine.cs) first. Prepare a separate input directory for each target, using `win-x64` on Windows and `linux-x64` on Fedora. Place `servo_capi.dll` or `libservo_capi.so` at the input root. Copy the required runtime libraries, plugins, plugin scanner and other redistributable files into the paths they should occupy relative to the application. Use the exact engine configuration and GStreamer build you reviewed. A library needed by the OS loader may belong beside the engine while a dynamically discovered plugin may belong in a nested directory.
+Run the [Servo engine builder](../tools/BuildServoEngine.cs) first. Prepare a separate input directory for each target, using `win-x64` on Windows and `linux-x64` or `linux-arm64` on Linux. Place `servo_capi.dll` or `libservo_capi.so` at the input root. Copy the required runtime libraries, plugins, plugin scanner and other redistributable files into the paths they should occupy relative to the application. Use the exact engine configuration and GStreamer build you reviewed. A library needed by the OS loader may belong beside the engine while a dynamically discovered plugin may belong in a nested directory.
 
 Include these configuration-specific records in the input directory.
 
@@ -18,6 +18,8 @@ dotnet run --file tools/PackageServoDistribution.cs -- win-x64 ./reviewed-win-x6
 ```bash
 dotnet run --file tools/PackageServoDistribution.cs -- linux-x64 ./reviewed-linux-x64 ./linux-x64.inventory.tsv ./servo-dist-linux-x64
 ```
+
+For a Linux ARM64 target, substitute `linux-arm64` and the corresponding reviewed input, inventory, and output paths. Build and verify the native engine on an ARM64 host; staging an inventory on another architecture does not verify that the binaries run on the target.
 
 On Fedora, use real regular files with the required loader names and scanner execute permissions. Resolve any required distro symlink aliases into separately reviewed regular files in the input tree. The Linux run carries executable bits into the staged distribution. Keep the output together when transferring it and use an archive format that preserves Unix modes.
 
