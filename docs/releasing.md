@@ -3,7 +3,7 @@
 The manually dispatched `BuildDeploy` workflow releases from an optional `sourceRef`
 (branch, tag, or commit). It resolves that ref to a commit SHA once and pins every
 subsequent checkout to that SHA. The repository uses the .NET SDK in `global.json`
-(currently 11.0.100-rc.2.26504.105), the root `RPF.slnx`, and a MinVer minimum of 0.1.
+(currently 11.0.100), the root `RPF.slnx`, and a MinVer minimum of 0.1.
 
 Choose `patch`, `minor`, or `major` and `none`, `alpha`, `beta`, or `rc`. The C#
 release helper takes the greater of the highest stable `vX.Y.Z` tag and `0.1.0`,

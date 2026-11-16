@@ -8,7 +8,6 @@
     <ProjectReference Include="../../src/RPF.Accessibility/RPF.Accessibility.csproj" />
     <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <PackageReference Include="BenchmarkDotNet" />
-    <PackageReference Include="Tmds.DBus.Protocol" />
     <Using Include="BenchmarkDotNet.Attributes" />
     <Using Include="System.Windows" />
     <Using Include="System.Windows.Controls" />

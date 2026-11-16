@@ -17,10 +17,10 @@
     <PackageVersion Include="PerformanceSharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
     <PackageVersion Include="SecuritySharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
-    <PackageVersion Include="ReactiveUI.Primitives" Version="9.0.0" />
+    <PackageVersion Include="ReactiveUI.Primitives" Version="10.0.0" />
     <PackageVersion Include="AngleSharp" Version="1.10.3" />
-    <PackageVersion Include="TUnit" Version="1.84.0" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
-    <PackageVersion Include="TUnit" Version="1.84.0" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
+    <PackageVersion Include="TUnit" Version="1.85.0" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
+    <PackageVersion Include="TUnit" Version="1.85.0" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
     <PackageVersion Include="SafeSign.Signing" Version="1.2.0" />
     <PackageVersion Include="SafeSign.Providers" Version="1.2.0" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
@@ -35,13 +35,11 @@
     <PackageVersion Include="System.Windows.Extensions" Version="[10.0.13]" Condition="'$(MSBuildProjectName)' == 'RPF.System.Xaml' or '$(MSBuildProjectName)' == 'RPF.WindowsBase'" />
     <PackageVersion Include="System.Windows.Extensions" Version="[11.0.0]" Condition="'$(MSBuildProjectName)' != 'RPF.System.Xaml' and '$(MSBuildProjectName)' != 'RPF.WindowsBase'" />
     <PackageVersion Include="Clipper2" Version="2.0.0" />
-    <PackageVersion Include="SkiaSharp" Version="4.156.0" />
-    <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.156.0" />
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.4.0.100" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.156.0" />
+    <PackageVersion Include="SkiaSharp" Version="4.156.1" />
+    <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.156.1" />
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.4.0.101" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.156.1" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
-    <PackageVersion Include="System.Formats.Nrbf" Version="11.0.0" />
-    <PackageVersion Include="UserWidgets" Version="1.0.0-preview.0" />
     <PackageVersion Include="RPF.Accessibility" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Baml" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Browser.Servo" Version="$(RPFPackageVersion)" />
