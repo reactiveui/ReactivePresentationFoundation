@@ -55,7 +55,7 @@ The current source-build helper targets Servo v0.8.0 and is invoked from the rep
 
 Set `RPF_SERVO_BUILD_CACHE` to an absolute directory to select the source and Cargo cache. On Windows, a short path can reduce native tool path and command-line lengths. The helper verifies the source revision and rejects a modified checkout before applying its temporary patches.
 
-The source build restores WebGL user read and draw framebuffer bindings after presentation and canvas resizing, including when the default drawing buffer is not retained. The separate `preserveDrawingBuffer` pixel-retention issue remains under investigation; binding restoration alone does not establish that retained color, depth, or stencil contents survive presentation.
+The source build restores WebGL user read and draw framebuffer bindings and default framebuffer read/draw routing after presentation and canvas resizing, including when the default drawing buffer is not retained. The separate `preserveDrawingBuffer` pixel-retention issue remains under investigation; binding restoration alone does not establish that retained color, depth, or stencil contents survive presentation.
 
 In a Fedora 45 run with the v0.8.0 engine, the genuine-engine suite exposed a lost initial pointer move when hit testing raced scene publication at device scale 2. The focused scaled-input cases passed in isolation, but the full-suite failure remains unresolved. Do not treat a successful engine build or the isolated test as proof of complete input behavior.
 

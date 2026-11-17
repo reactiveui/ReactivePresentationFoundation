@@ -23,6 +23,10 @@ public sealed class ServoFramebufferExtensionTests
         await Assert.That(result).Contains("draw_framebuffer: Option<gl::NativeFramebuffer>");
         await Assert.That(result).Contains("bind_framebuffer(gl::READ_FRAMEBUFFER, self.read_framebuffer)");
         await Assert.That(result).Contains("bind_framebuffer(gl::DRAW_FRAMEBUFFER, self.draw_framebuffer)");
+        await Assert.That(result).Contains("read_buffer: gl.get_parameter_i32(gl::READ_BUFFER) as u32");
+        await Assert.That(result).Contains("draw_buffer: gl.get_parameter_i32(gl::DRAW_BUFFER0) as u32");
+        await Assert.That(result).Contains("gl.read_buffer(self.read_buffer)");
+        await Assert.That(result).Contains("gl.draw_buffers(&[self.draw_buffer])");
         await Assert.That(result).DoesNotContain(ServoFramebufferExtension.EarlyReturnAnchor);
     }
 

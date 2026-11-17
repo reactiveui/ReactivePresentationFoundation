@@ -58,12 +58,36 @@ internal static class ServoFramebufferExtension
                 viewport: [GLint; 4],
                 read_framebuffer: Option<gl::NativeFramebuffer>,
                 draw_framebuffer: Option<gl::NativeFramebuffer>,
+                read_buffer: u32,
+                draw_buffer: u32,
             }
             """);
-        text = ReplaceOnce(text, ConstructorAnchor, "FramebufferRebindingInfo { flags, viewport, read_framebuffer, draw_framebuffer }");
+        text = ReplaceOnce(text, ConstructorAnchor, """
+            FramebufferRebindingInfo {
+                flags, viewport, read_framebuffer, draw_framebuffer,
+                read_buffer: gl.get_parameter_i32(gl::READ_BUFFER) as u32,
+                draw_buffer: gl.get_parameter_i32(gl::DRAW_BUFFER0) as u32,
+            }
+            """);
         text = ReplaceOnce(text, EarlyReturnAnchor, string.Empty);
-        text = ReplaceOnce(text, ReadAnchor, $"{ReadAnchor} else {{\n            unsafe {{ gl.bind_framebuffer(gl::READ_FRAMEBUFFER, self.read_framebuffer) }};\n        }}");
-        return ReplaceOnce(text, DrawAnchor, $"{DrawAnchor} else {{\n            unsafe {{ gl.bind_framebuffer(gl::DRAW_FRAMEBUFFER, self.draw_framebuffer) }};\n        }}");
+        text = ReplaceOnce(text, ReadAnchor, """
+                    unsafe {
+                        gl.bind_framebuffer(gl::READ_FRAMEBUFFER, context_surface_framebuffer);
+                        gl.read_buffer(self.read_buffer);
+                    }
+                } else {
+                    unsafe { gl.bind_framebuffer(gl::READ_FRAMEBUFFER, self.read_framebuffer) };
+                }
+            """);
+        return ReplaceOnce(text, DrawAnchor, """
+                    unsafe {
+                        gl.bind_framebuffer(gl::DRAW_FRAMEBUFFER, context_surface_framebuffer);
+                        gl.draw_buffers(&[self.draw_buffer]);
+                    }
+                } else {
+                    unsafe { gl.bind_framebuffer(gl::DRAW_FRAMEBUFFER, self.draw_framebuffer) };
+                }
+            """);
     }
 
     /// <summary>Replaces exactly one source anchor.</summary>
