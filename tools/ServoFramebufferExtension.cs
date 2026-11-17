@@ -15,6 +15,20 @@ internal static class ServoFramebufferExtension
     /// <summary>The pinned shared WebGL script implementation.</summary>
     internal const string WebGlSourcePath = "components/script/dom/webgl/webglrenderingcontext.rs";
 
+    /// <summary>The pinned script-side framebuffer implementation.</summary>
+    internal const string FramebufferSourcePath = "components/script/dom/webgl/webglframebuffer.rs";
+
+    /// <summary>The pinned script-side texture implementation.</summary>
+    internal const string TextureSourcePath = "components/script/dom/webgl/webgltexture.rs";
+
+    /// <summary>The pinned renderbuffer-only blit attachment format lookup.</summary>
+    internal const string AttachmentFormatAnchor = "let color = match self.attachment(constants::COLOR_ATTACHMENT0) {\n" +
+        "            Some(WebGLFramebufferAttachmentRoot::Renderbuffer(rb)) => Some(rb.internal_format()),\n            _ => None,\n        };\n" +
+        "        let depth = match self.attachment(constants::DEPTH_ATTACHMENT) {\n" +
+        "            Some(WebGLFramebufferAttachmentRoot::Renderbuffer(rb)) => Some(rb.internal_format()),\n            _ => None,\n        };\n" +
+        "        let stencil = match self.attachment(constants::STENCIL_ATTACHMENT) {\n" +
+        "            Some(WebGLFramebufferAttachmentRoot::Renderbuffer(rb)) => Some(rb.internal_format()),\n            _ => None,\n        };";
+
     /// <summary>The pinned draw-framebuffer rebind following a canvas resize.</summary>
     internal const string ResizeDrawAnchor = "self.send_command(WebGLCommand::BindFramebuffer(constants::FRAMEBUFFER, id));";
 
@@ -26,6 +40,16 @@ internal static class ServoFramebufferExtension
 
     /// <summary>The pinned default WebGL 2 read-buffer update.</summary>
     internal const string ReadBufferUpdateAnchor = "self.default_fb_readbuffer.set(src);";
+
+    /// <summary>The pinned overly broad antialiased default framebuffer blit check.</summary>
+    internal const string DefaultBlitCheckAnchor = "// All attempts to blit to an antialiased back buffer should fail.\n" +
+        "            if attributes.antialias {\n                return Err(InvalidOperation);\n            };\n";
+
+    /// <summary>The pinned destination format selection for framebuffer blits.</summary>
+    internal const string BlitDestinationAnchor = "let (dst_color, dst_depth, dst_stencil) = match dst_fb {";
+
+    /// <summary>The pinned source format selection for framebuffer blits.</summary>
+    internal const string BlitSourceAnchor = "let (src_color, src_depth, src_stencil) = match src_fb {";
 
     /// <summary>The pinned read-framebuffer validation.</summary>
     internal const string ReadValidationAnchor = """
@@ -43,6 +67,28 @@ internal static class ServoFramebufferExtension
 
     /// <summary>The pinned source format selection for framebuffer-to-texture copies.</summary>
     internal const string CopyFormatAnchor = "let framebuffer_format = match self.bound_draw_framebuffer.get() {\n            Some(fb) => match fb.attachment(constants::COLOR_ATTACHMENT0)";
+
+    /// <summary>The pinned effective texture format computation following initialization.</summary>
+    internal const string TextureMetadataAnchor = "let internal_format = self\n            .extension_manager\n" +
+        "            .get_effective_tex_internal_format(internal_format, data_type.as_gl_constant());";
+
+    /// <summary>The pinned initial image metadata.</summary>
+    internal const string TextureInitAnchor = "let image_info = ImageInfo {\n            width,\n            height,\n            depth,\n            internal_format,\n            data_type,";
+
+    /// <summary>The pinned generated mipmap image metadata.</summary>
+    internal const string TextureMipmapAnchor = "internal_format: base_image_info.internal_format,\n                data_type: base_image_info.data_type,";
+
+    /// <summary>The pinned immutable-storage image metadata.</summary>
+    internal const string TextureStorageAnchor = "depth,\n                internal_format,\n                data_type: None,";
+
+    /// <summary>The pinned image metadata fields.</summary>
+    internal const string TextureFieldsAnchor = "internal_format: TexFormat,\n    #[no_trace]\n    data_type: Option<TexDataType>,";
+
+    /// <summary>The pinned image metadata setter insertion point.</summary>
+    internal const string TextureSetterAnchor = "fn set_image_infos_at_level(&self, level: u32, image_info: ImageInfo) {";
+
+    /// <summary>The pinned image metadata accessor insertion point.</summary>
+    internal const string TextureGetterAnchor = "pub(crate) fn data_type(&self) -> Option<TexDataType> {";
 
     /// <summary>The pinned read-pixels validation target.</summary>
     internal const string ReadPixelsAnchor = "let fb_slot = self.base.get_draw_framebuffer_slot();\n        let fb_readbuffer_valid";
@@ -98,6 +144,16 @@ internal static class ServoFramebufferExtension
     internal static string Transform(string relativePath, string text)
     {
         var path = relativePath.Replace('\\', '/');
+        if (string.Equals(path, TextureSourcePath, StringComparison.Ordinal))
+        {
+            return TransformTextureMetadata(text);
+        }
+
+        if (string.Equals(path, FramebufferSourcePath, StringComparison.Ordinal))
+        {
+            return TransformAttachmentFormats(text);
+        }
+
         if (string.Equals(path, WebGlSourcePath, StringComparison.Ordinal))
         {
             return TransformWebGl(text);
@@ -108,11 +164,14 @@ internal static class ServoFramebufferExtension
             return TransformWebGl2(text);
         }
 
-        if (!string.Equals(path, SourcePath, StringComparison.Ordinal))
-        {
-            return text;
-        }
+        return string.Equals(path, SourcePath, StringComparison.Ordinal) ? TransformWebGlThread(text) : text;
+    }
 
+    /// <summary>Restores framebuffer bindings across Surfman surface changes.</summary>
+    /// <param name="text">The pinned WebGL thread source.</param>
+    /// <returns>The modified source.</returns>
+    private static string TransformWebGlThread(string text)
+    {
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
         text = ReplaceOnce(text, MissingChainAnchor, """
                     } else {
@@ -166,9 +225,23 @@ internal static class ServoFramebufferExtension
         text = ReplaceOnce(text, ReadPixelsAnchor, ReadPixelsAnchor.Replace("get_draw_framebuffer_slot", "get_read_framebuffer_slot", StringComparison.Ordinal));
         text = ReplaceOnce(text, DrawQueryAnchor, DrawQueryAnchor.Replace("get_read_framebuffer_slot", "get_draw_framebuffer_slot", StringComparison.Ordinal));
         text = ReplaceOnce(text, DefaultDrawQueryAnchor, DefaultDrawQueryAnchor.Replace("default_fb_readbuffer", "default_fb_drawbuffer", StringComparison.Ordinal));
-        return ReplaceOnce(text, ReadBufferUpdateAnchor, """
+        text = ReplaceOnce(text, ReadBufferUpdateAnchor, """
             self.default_fb_readbuffer.set(src);
             self.base.set_default_read_buffer(src);
+            """);
+        text = ReplaceOnce(text, DefaultBlitCheckAnchor, string.Empty);
+        text = ReplaceOnce(text, BlitSourceAnchor, """
+            if src_fb.is_none() && attributes.antialias &&
+                (src_x0 != dst_x0 || src_y0 != dst_y0 || src_x1 != dst_x1 || src_y1 != dst_y1) {
+                return self.base.webgl_error(InvalidOperation);
+            }
+            let (src_color, src_depth, src_stencil) = match src_fb {
+            """);
+        return ReplaceOnce(text, BlitDestinationAnchor, """
+            if dst_fb.is_none() && attributes.antialias {
+                return self.base.webgl_error(InvalidOperation);
+            }
+            let (dst_color, dst_depth, dst_stencil) = match dst_fb {
             """);
     }
 
@@ -179,6 +252,7 @@ internal static class ServoFramebufferExtension
     {
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
         text = AddReadBufferState(text);
+        text = PreserveTextureInternalFormat(text);
         text = ReplaceOnce(text, ReadValidationAnchor, """
             fn framebuffer_for_read(&self) -> Option<DomRoot<WebGLFramebuffer>> {
                 if self.webgl_version() == WebGLVersion::WebGL2 {
@@ -231,6 +305,83 @@ internal static class ServoFramebufferExtension
         };
         self.send_command(WebGLCommand::BindFramebuffer(target, id));
         """);
+    }
+
+    /// <summary>Records the requested texture format without changing the existing upload metadata.</summary>
+    /// <param name="text">The pinned script source.</param>
+    /// <returns>The modified source.</returns>
+    private static string PreserveTextureInternalFormat(string text)
+    {
+        return ReplaceOnce(text, TextureMetadataAnchor, """
+            texture.set_requested_internal_format(target, level, internal_format);
+            let internal_format = self
+                .extension_manager
+                .get_effective_tex_internal_format(internal_format, data_type.as_gl_constant());
+            """);
+    }
+
+    /// <summary>Includes texture-backed attachments in framebuffer blit format checks.</summary>
+    /// <param name="text">The pinned framebuffer source.</param>
+    /// <returns>The modified source.</returns>
+    private static string TransformAttachmentFormats(string text) => ReplaceOnce(text.Replace("\r\n", "\n", StringComparison.Ordinal), AttachmentFormatAnchor, """
+        let attachment_format = |attachment| {
+            self.attachment_binding(attachment).and_then(|binding| {
+                match &*binding.borrow() {
+                    Some(WebGLFramebufferAttachment::Renderbuffer(rb)) => Some(rb.internal_format()),
+                    Some(WebGLFramebufferAttachment::Texture { texture, level }) => texture
+                        .image_info_at_face(0, *level as u32)
+                        .map(|info| info.requested_internal_format().as_gl_constant()),
+                    None => None,
+                }
+            })
+        };
+        let color = attachment_format(constants::COLOR_ATTACHMENT0);
+        let depth = attachment_format(constants::DEPTH_ATTACHMENT);
+        let stencil = attachment_format(constants::STENCIL_ATTACHMENT);
+        """);
+
+    /// <summary>Preserves requested image formats through initialization, mipmaps and storage.</summary>
+    /// <param name="text">The pinned texture source.</param>
+    /// <returns>The modified source.</returns>
+    private static string TransformTextureMetadata(string text)
+    {
+        text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        text = ReplaceOnce(text, TextureInitAnchor, TextureInitAnchor.Replace(
+            "            data_type,",
+            "            requested_internal_format: internal_format,\n            data_type,",
+            StringComparison.Ordinal));
+        text = ReplaceOnce(text, TextureMipmapAnchor, TextureMipmapAnchor.Replace(
+            "                data_type:",
+            "                requested_internal_format: base_image_info.requested_internal_format,\n                data_type:",
+            StringComparison.Ordinal));
+        text = ReplaceOnce(text, TextureStorageAnchor, TextureStorageAnchor.Replace(
+            "                data_type:",
+            "                requested_internal_format: internal_format,\n                data_type:",
+            StringComparison.Ordinal));
+        text = ReplaceOnce(text, TextureFieldsAnchor, """
+            internal_format: TexFormat,
+            #[no_trace]
+            requested_internal_format: TexFormat,
+            #[no_trace]
+            data_type: Option<TexDataType>,
+            """);
+        text = ReplaceOnce(text, TextureSetterAnchor, """
+            pub(crate) fn set_requested_internal_format(&self, target: TexImageTarget, level: u32, format: TexFormat) {
+                let face = self.face_index_for_target(&target);
+                let mut info = self.image_info_at_face(face, level).expect("initialized texture image");
+                info.requested_internal_format = format;
+                self.set_image_infos_at_level_and_face(level, face, info);
+            }
+
+            fn set_image_infos_at_level(&self, level: u32, image_info: ImageInfo) {
+            """);
+        return ReplaceOnce(text, TextureGetterAnchor, """
+            pub(crate) fn requested_internal_format(&self) -> TexFormat {
+                self.requested_internal_format
+            }
+
+            pub(crate) fn data_type(&self) -> Option<TexDataType> {
+            """);
     }
 
     /// <summary>Tracks the WebGL 2 default read-buffer selection in the shared context.</summary>
