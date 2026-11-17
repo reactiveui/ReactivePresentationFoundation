@@ -366,6 +366,7 @@ public partial class ComboBox : Primitives.Selector
         container.HorizontalAlignment = HorizontalAlignment.Stretch;
         container.HorizontalContentAlignment = HorizontalContentAlignment;
         container.VerticalContentAlignment = VerticalContentAlignment;
+        ComboItems.SynchronizePrepared(container);
     }
 
     /// <inheritdoc/>
@@ -398,6 +399,7 @@ public partial class ComboBox : Primitives.Selector
     protected override void OnSelectionChanged(SelectionChangedEventArgs e)
     {
         ComboItems.Synchronize();
+        _dropDown?.RevealSelectedItem();
         SetCurrentValue(TextProperty, GetItemText(SelectedItem));
         RefreshFace();
         base.OnSelectionChanged(e);
@@ -715,8 +717,18 @@ public partial class ComboBox : Primitives.Selector
                 return;
             }
 
-            (_dropDown ??= new(this)).Open();
+            // The dropdown realizes its containers while it opens, which needs it to present them.
             _isDropDownPresented = true;
+            try
+            {
+                (_dropDown ??= new(this)).Open();
+            }
+            catch
+            {
+                _isDropDownPresented = false;
+                throw;
+            }
+
             OnDropDownOpened(EventArgs.Empty);
             return;
         }

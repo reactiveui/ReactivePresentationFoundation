@@ -77,7 +77,10 @@ As in WPF, the default items panel and the virtualization properties depend on t
   does this in `ItemsControl.ThemeItemsPanel` until the theme style exists. A tree view passes `IsVirtualizing`,
   `IsVirtualizingWhenGrouping`, `VirtualizationMode` and `ScrollUnit` on to its items at every level.
 - `ComboBox` keeps the `StackPanel` of `ItemsControl`, as WPF does; set `ItemsPanel` to a `VirtualizingStackPanel` to virtualize
-  the drop-down.
+  the drop-down. The drop-down puts a virtualizing host into a scroll viewer with `CanContentScroll` (WPF: the `ScrollViewer` of
+  the `ComboBox` template, which RPF does not have yet), so the same on-demand path realizes only the items in view. Opening the
+  drop-down scrolls the selected item into view, and selecting an item while it is open realizes its container. Closing it
+  releases the containers.
 - While the items are grouped the default `ScrollUnit` is `Pixel` (as the WPF items control coerces it), unless it was set.
 
 A virtualizing items panel generates containers while it is measured. As in WPF, `ItemContainerGenerator.ContainerFromIndex`
@@ -112,7 +115,6 @@ of a list that was not laid out yet returns null.
 
 ## Not implemented yet
 
-- The `ComboBox` drop-down hosts its items in its own panel and does not virtualize.
 - Type-ahead: the RPF `ListBox` has no text search yet.
 
 Verified on Linux. Not verified on Windows or macOS.

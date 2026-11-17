@@ -124,6 +124,40 @@ internal sealed class ComboBoxItems
         _itemsPanel = template;
     }
 
+    /// <summary>Gives a container the selection and highlight flags of its item after the panel of the dropdown realized and prepared it on demand.</summary>
+    /// <param name="container">The prepared container.</param>
+    internal void SynchronizePrepared(ComboBoxItem container)
+    {
+        if (!_containers.GeneratesOnDemand || !ReferenceEquals(container.ComboBoxOwner, _owner))
+        {
+            return;
+        }
+
+        var index = _containers.IndexFromContainer(container);
+        if (index < 0)
+        {
+            return;
+        }
+
+        var events = new List<(ListBoxItem Container, bool Selected)>();
+        var preceding = _events;
+        _events = events;
+        try
+        {
+            var selected = index == _owner.SelectedIndex;
+            container.SetCurrentValue(ListBoxItem.IsSelectedProperty, selected);
+            container.SetHighlighted(selected && _owner.IsDropDownOpen);
+        }
+        finally
+        {
+            _events = preceding;
+        }
+
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        PublishEvents(events, ref failure);
+        failure?.Throw();
+    }
+
     /// <summary>Realizes or refreshes dropdown containers.</summary>
     internal void Realize()
     {
