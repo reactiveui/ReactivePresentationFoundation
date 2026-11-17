@@ -77,7 +77,94 @@ internal static class ServoFramebufferExtension
     internal const string ReadSizeAnchor = "pub(crate) fn get_current_framebuffer_size(&self) -> Option<(i32, i32)> {\n        match self.bound_draw_framebuffer.get()";
 
     /// <summary>The pinned source format selection for framebuffer-to-texture copies.</summary>
-    internal const string CopyFormatAnchor = "let framebuffer_format = match self.bound_draw_framebuffer.get() {\n            Some(fb) => match fb.attachment(constants::COLOR_ATTACHMENT0)";
+    internal const string CopyFormatAnchor = """
+        let framebuffer_format = match self.bound_draw_framebuffer.get() {
+                    Some(fb) => match fb.attachment(constants::COLOR_ATTACHMENT0) {
+                        Some(WebGLFramebufferAttachmentRoot::Renderbuffer(rb)) => {
+                            TexFormat::from_gl_constant(rb.internal_format())
+                        },
+                        Some(WebGLFramebufferAttachmentRoot::Texture(texture)) => texture
+                            .image_info_for_target(&target, 0)
+                            .map(|info| info.internal_format()),
+                        None => None,
+                    },
+        """;
+
+    /// <summary>The pinned texture import in the framebuffer module.</summary>
+    internal const string AttachmentTextureImportAnchor = "use crate::dom::webgl::webgltexture::WebGLTexture;";
+
+    /// <summary>The pinned texture attachment metadata.</summary>
+    internal const string AttachmentTextureFieldAnchor = "texture: Dom<WebGLTexture>,\n        level: i32,";
+
+    /// <summary>The pinned attachment methods.</summary>
+    internal const string AttachmentMethodsAnchor = "impl WebGLFramebufferAttachment {";
+
+    /// <summary>The pinned texture completeness lookup.</summary>
+    internal const string AttachmentCompletenessAnchor = """
+        Some(WebGLFramebufferAttachment::Texture {
+                        texture: att_tex,
+                        level,
+                    }) => match att_tex.image_info_at_face(0, *level as u32) {
+        """;
+
+    /// <summary>The pinned source of attachment information for object queries.</summary>
+    internal const string AttachmentRootAnchor = "pub(crate) fn attachment(&self, attachment: u32) -> Option<WebGLFramebufferAttachmentRoot> {";
+
+    /// <summary>The pinned return of cached status for nonopaque framebuffers.</summary>
+    internal const string AttachmentStatusAnchor = "self.status.get()\n        // TODO: if a framebuffer has an attachment which is invalid due to";
+
+    /// <summary>The pinned texture attachment restoration.</summary>
+    internal const string AttachmentRestoreAnchor = """
+        WebGLFramebufferAttachment::Texture { ref texture, level } => {
+                            texture.attach_to_framebuffer(self);
+                            webgl_object.send_command(WebGLCommand::FramebufferTexture2D(
+                                self.target.get().unwrap(),
+                                attachment_point,
+                                texture.target().expect("missing texture target"),
+                                Some(texture.id()),
+                                level,
+                            ));
+                        },
+        """;
+
+    /// <summary>The pinned attachment assignment shared by 2D and layer attachment methods.</summary>
+    internal const string AttachmentAssignmentAnchor = "texture: Dom::from_ref(texture),\n                    level,";
+
+    /// <summary>The end of the pinned texture assignment branches.</summary>
+    internal const string AttachmentAssignmentEnd = """
+
+                        });
+                        self.mirror_alias(binding, attachment);
+                        texture.attach_to_framebuffer(self);
+
+                        Some(texture.id())
+                    },
+        """;
+
+    /// <summary>The pinned completeness check for matching depth and stencil attachments.</summary>
+    internal const string AttachmentDepthStencilAnchor = """
+        use WebGLFramebufferAttachment::{Renderbuffer, Texture};
+                        match (&*z, &*s) {
+                            (Some(Renderbuffer(a)), Some(Renderbuffer(b))) => a.id() == b.id(),
+                            (Some(Texture { texture: a, .. }), Some(Texture { texture: b, .. })) => {
+                                a.id() == b.id()
+                            },
+                            _ => !has_z || !has_s,
+                        }
+        """;
+
+    /// <summary>The pinned attachment query check for matching depth and stencil attachments.</summary>
+    internal const string AttachmentQueryDepthStencilAnchor = """
+        let a = fb.attachment(constants::DEPTH_ATTACHMENT);
+                        let b = fb.attachment(constants::STENCIL_ATTACHMENT);
+                        match (a, b) {
+                            (Some(Renderbuffer(ref a)), Some(Renderbuffer(ref b))) if a.id() == b.id() => {
+                            },
+                            (Some(Texture(ref a)), Some(Texture(ref b))) if a.id() == b.id() => {},
+                            (None, None) => {},
+                            _ => return Err(InvalidOperation),
+                        }
+        """;
 
     /// <summary>The pinned effective texture format computation following initialization.</summary>
     internal const string TextureMetadataAnchor = "let internal_format = self\n            .extension_manager\n" +
@@ -100,6 +187,9 @@ internal static class ServoFramebufferExtension
 
     /// <summary>The pinned image metadata accessor insertion point.</summary>
     internal const string TextureGetterAnchor = "pub(crate) fn data_type(&self) -> Option<TexDataType> {";
+
+    /// <summary>The pinned texture cube completeness check.</summary>
+    internal const string TextureCubeCompletenessAnchor = "fn is_cube_complete(&self) -> bool {";
 
     /// <summary>The pinned read-pixels validation target.</summary>
     internal const string ReadPixelsAnchor = "let fb_slot = self.base.get_draw_framebuffer_slot();\n        let fb_readbuffer_valid";
@@ -236,6 +326,11 @@ internal static class ServoFramebufferExtension
         text = ReplaceOnce(text, ReadPixelsAnchor, ReadPixelsAnchor.Replace("get_draw_framebuffer_slot", "get_read_framebuffer_slot", StringComparison.Ordinal));
         text = ReplaceOnce(text, DrawQueryAnchor, DrawQueryAnchor.Replace("get_read_framebuffer_slot", "get_draw_framebuffer_slot", StringComparison.Ordinal));
         text = ReplaceOnce(text, DefaultDrawQueryAnchor, DefaultDrawQueryAnchor.Replace("default_fb_readbuffer", "default_fb_drawbuffer", StringComparison.Ordinal));
+        text = ReplaceOnce(text, AttachmentQueryDepthStencilAnchor, """
+            if !fb.depth_stencil_attachments_match() {
+                                return Err(InvalidOperation);
+                            }
+            """);
         text = ReplaceOnce(text, ReadBufferUpdateAnchor, """
             self.default_fb_readbuffer.set(src);
             self.base.set_default_read_buffer(src);
@@ -303,11 +398,11 @@ internal static class ServoFramebufferExtension
         text = ReplaceOnce(text, ReadSizeAnchor, ReadSizeAnchor.Replace("self.bound_draw_framebuffer.get()", "self.framebuffer_for_read()", StringComparison.Ordinal));
         text = ReplaceOnce(text, CopyFormatAnchor, """
             let framebuffer_format = match self.framebuffer_for_read() {
-                Some(fb) => match fb.attachment(if self.webgl_version() == WebGLVersion::WebGL2 {
-                    fb.read_buffer()
-                } else {
-                    constants::COLOR_ATTACHMENT0
-                })
+                        Some(fb) => fb.attachment_image_format(if self.webgl_version() == WebGLVersion::WebGL2 {
+                            fb.read_buffer()
+                        } else {
+                            constants::COLOR_ATTACHMENT0
+                        }),
             """);
         return ReplaceOnce(text, ResizeDrawAnchor, """
         let target = if self.webgl_version() == WebGLVersion::WebGL2 {
@@ -332,25 +427,144 @@ internal static class ServoFramebufferExtension
             """);
     }
 
-    /// <summary>Includes texture-backed attachments in framebuffer blit format checks.</summary>
+    /// <summary>Resolves framebuffer metadata from the attached texture image.</summary>
     /// <param name="text">The pinned framebuffer source.</param>
     /// <returns>The modified source.</returns>
-    private static string TransformAttachmentFormats(string text) => ReplaceOnce(text.Replace("\r\n", "\n", StringComparison.Ordinal), AttachmentFormatAnchor, """
-        let attachment_format = |attachment| {
-            self.attachment_binding(attachment).and_then(|binding| {
-                match &*binding.borrow() {
-                    Some(WebGLFramebufferAttachment::Renderbuffer(rb)) => Some(rb.internal_format()),
-                    Some(WebGLFramebufferAttachment::Texture { texture, level }) => texture
-                        .image_info_at_face(0, *level as u32)
-                        .map(|info| info.requested_internal_format().as_gl_constant()),
-                    None => None,
+    private static string TransformAttachmentFormats(string text)
+    {
+        text = TrackAttachedImages(text.Replace("\r\n", "\n", StringComparison.Ordinal));
+        text = RestoreAttachedImages(text);
+        text = ReplaceOnce(text, AttachmentStatusAnchor, $$"""
+            // Texture redefinition only updates one framebuffer's cached status.
+                    // Check cube attachments again here so shared cube maps stay current.
+                    if self.colors.iter().chain([&self.depth, &self.stencil, &self.depthstencil]).any(|binding| {
+                        matches!(&*binding.borrow(), Some(WebGLFramebufferAttachment::Texture { texture, .. })
+                            if texture.target() == Some(constants::TEXTURE_CUBE_MAP))
+                    }) {
+                        self.update_status();
+                    }
+
+                    {{AttachmentStatusAnchor}}
+            """);
+        return ReplaceOnce(text, AttachmentFormatAnchor, """
+            let attachment_format = |attachment| {
+                self.attachment_binding(attachment).and_then(|binding| {
+                    match &*binding.borrow() {
+                        Some(WebGLFramebufferAttachment::Renderbuffer(rb)) => Some(rb.internal_format()),
+                        Some(WebGLFramebufferAttachment::Texture { texture, level, image }) => image
+                            .info(texture, *level)
+                            .map(|info| info.requested_internal_format().as_gl_constant()),
+                        None => None,
+                    }
+                })
+            };
+            let color = attachment_format(constants::COLOR_ATTACHMENT0);
+            let depth = attachment_format(constants::DEPTH_ATTACHMENT);
+            let stencil = attachment_format(constants::STENCIL_ATTACHMENT);
+            """);
+    }
+
+    /// <summary>Records and resolves the exact image used for a texture attachment.</summary>
+    /// <param name="text">The pinned framebuffer source.</param>
+    /// <returns>The modified source.</returns>
+    private static string TrackAttachedImages(string text)
+    {
+        text = ReplaceOnce(text, AttachmentTextureImportAnchor, """
+            use servo_canvas_traits::webgl::TexFormat;
+            use crate::dom::webgl::validations::types::TexImageTarget;
+            use crate::dom::webgl::webgltexture::{ImageInfo, WebGLTexture};
+            """);
+        text = ReplaceOnce(text, AttachmentTextureFieldAnchor, $"{AttachmentTextureFieldAnchor}\n        #[no_trace]\n        image: TextureAttachmentImage,");
+        text = ReplaceOnce(text, AttachmentMethodsAnchor, """
+            #[derive(Clone, Copy, PartialEq, MallocSizeOf)]
+            enum TextureAttachmentImage {
+                Target(u32),
+                Layer(i32),
+            }
+
+            impl TextureAttachmentImage {
+                fn info(self, texture: &WebGLTexture, level: i32) -> Option<ImageInfo> {
+                    match self {
+                        Self::Target(target) => {
+                            let target = TexImageTarget::from_gl_constant(target)?;
+                            if target.is_cubic() && !texture.is_cube_complete() {
+                                return None;
+                            }
+                            texture.image_info_for_target(&target, level as u32)
+                        },
+                        Self::Layer(_) => texture.image_info_at_face(0, level as u32),
+                    }
                 }
-            })
-        };
-        let color = attachment_format(constants::COLOR_ATTACHMENT0);
-        let depth = attachment_format(constants::DEPTH_ATTACHMENT);
-        let stencil = attachment_format(constants::STENCIL_ATTACHMENT);
-        """);
+            }
+
+            impl WebGLFramebufferAttachment {
+            """);
+        text = ReplaceOnce(text, AttachmentCompletenessAnchor, """
+            Some(WebGLFramebufferAttachment::Texture {
+                            texture: att_tex,
+                            level,
+                            image,
+                        }) => match image.info(att_tex, *level) {
+            """);
+        const string assignment = AttachmentAssignmentAnchor + AttachmentAssignmentEnd;
+        const string targetAssignment = $"{assignment}\n\n            _ => None,";
+        const string layerAssignment = $"{assignment}\n            _ => None,";
+        const string targetImage = $"{AttachmentAssignmentAnchor}\n                    image: TextureAttachmentImage::Target(textarget),";
+        const string layerImage = $"{AttachmentAssignmentAnchor}\n                    image: TextureAttachmentImage::Layer(layer),";
+        text = ReplaceOnce(text, targetAssignment, targetAssignment.Replace(AttachmentAssignmentAnchor, targetImage, StringComparison.Ordinal));
+        return ReplaceOnce(text, layerAssignment, layerAssignment.Replace(AttachmentAssignmentAnchor, layerImage, StringComparison.Ordinal));
+    }
+
+    /// <summary>Preserves the selected image when restoring or querying attachments.</summary>
+    /// <param name="text">The pinned framebuffer source.</param>
+    /// <returns>The modified source.</returns>
+    private static string RestoreAttachedImages(string text)
+    {
+        text = ReplaceOnce(text, AttachmentDepthStencilAnchor, "!has_z || !has_s || self.depth_stencil_attachments_match()");
+        text = ReplaceOnce(text, AttachmentRestoreAnchor, """
+            WebGLFramebufferAttachment::Texture { ref texture, level, image } => {
+                                texture.attach_to_framebuffer(self);
+                                let target = self.target.get().unwrap();
+                                let command = match image {
+                                    TextureAttachmentImage::Target(textarget) => WebGLCommand::FramebufferTexture2D(
+                                        target, attachment_point, textarget, Some(texture.id()), level,
+                                    ),
+                                    TextureAttachmentImage::Layer(layer) => WebGLCommand::FramebufferTextureLayer(
+                                        target, attachment_point, Some(texture.id()), level, layer,
+                                    ),
+                                };
+                                webgl_object.send_command(command);
+                            },
+            """);
+        return ReplaceOnce(text, AttachmentRootAnchor, """
+            pub(crate) fn depth_stencil_attachments_match(&self) -> bool {
+                    use WebGLFramebufferAttachment::{Renderbuffer, Texture};
+                    match (&*self.depth.borrow(), &*self.stencil.borrow()) {
+                        (Some(Renderbuffer(a)), Some(Renderbuffer(b))) => a.id() == b.id(),
+                        (Some(Texture { texture: a, level: a_level, image: a_image }),
+                         Some(Texture { texture: b, level: b_level, image: b_image })) => {
+                            a.id() == b.id() && a_level == b_level && a_image == b_image
+                        },
+                        (None, None) => true,
+                        _ => false,
+                    }
+                }
+
+                pub(crate) fn attachment_image_format(&self, attachment: u32) -> Option<TexFormat> {
+                    let binding = self.attachment_binding(attachment)?;
+                    let attachment = binding.borrow();
+                    match &*attachment {
+                        Some(WebGLFramebufferAttachment::Renderbuffer(rb)) => TexFormat::from_gl_constant(rb.internal_format()),
+                        Some(WebGLFramebufferAttachment::Texture { texture, level, image }) => image
+                            .info(texture, *level)
+                            .map(|info| info.internal_format()),
+                        None => None,
+                    }
+                }
+
+                pub(crate) fn attachment(&self, attachment: u32) -> Option<WebGLFramebufferAttachmentRoot> {
+            """);
+    }
 
     /// <summary>Preserves requested image formats through initialization, mipmaps and storage.</summary>
     /// <param name="text">The pinned texture source.</param>
@@ -358,6 +572,7 @@ internal static class ServoFramebufferExtension
     private static string TransformTextureMetadata(string text)
     {
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        text = ReplaceOnce(text, TextureCubeCompletenessAnchor, $"pub(crate) {TextureCubeCompletenessAnchor}");
         text = ReplaceOnce(text, TextureInitAnchor, TextureInitAnchor.Replace(
             "            data_type,",
             "            requested_internal_format: internal_format,\n            data_type,",

@@ -14,16 +14,49 @@ public sealed class ServoFramebufferExtensionTests
         $"{ServoFramebufferExtension.EarlyReturnAnchor}\n{ServoFramebufferExtension.ReadAnchor}\n{ServoFramebufferExtension.DrawAnchor}\n" +
         $"{ServoFramebufferExtension.MissingChainAnchor}\n";
 
+    /// <summary>The framebuffer anchors for texture image selection and attachment restoration.</summary>
+    private const string AttachmentFixture = $"{ServoFramebufferExtension.AttachmentTextureImportAnchor}\n{ServoFramebufferExtension.AttachmentTextureFieldAnchor}\n" +
+        $"{ServoFramebufferExtension.AttachmentMethodsAnchor}\n{ServoFramebufferExtension.AttachmentCompletenessAnchor}\n" +
+        $"{ServoFramebufferExtension.AttachmentDepthStencilAnchor}\n{ServoFramebufferExtension.AttachmentRootAnchor}\n{ServoFramebufferExtension.AttachmentRestoreAnchor}\n" +
+        $"{ServoFramebufferExtension.AttachmentAssignmentAnchor}{ServoFramebufferExtension.AttachmentAssignmentEnd}\n\n            _ => None,\n" +
+        $"{ServoFramebufferExtension.AttachmentAssignmentAnchor}{ServoFramebufferExtension.AttachmentAssignmentEnd}\n            _ => None,\n" +
+        $"{ServoFramebufferExtension.AttachmentFormatAnchor}\n{ServoFramebufferExtension.AttachmentStatusAnchor}";
+
     /// <summary>Checks that blit validation resolves texture and renderbuffer formats.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task TransformIncludesTextureAttachmentFormats()
     {
-        var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.FramebufferSourcePath, ServoFramebufferExtension.AttachmentFormatAnchor);
-        await Assert.That(result).Contains("WebGLFramebufferAttachment::Texture { texture, level }");
+        var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.FramebufferSourcePath, AttachmentFixture);
+        await Assert.That(result).Contains("WebGLFramebufferAttachment::Texture { texture, level, image }");
         await Assert.That(result).Contains("requested_internal_format().as_gl_constant()");
         await Assert.That(result).Contains("WebGLFramebufferAttachment::Renderbuffer(rb)");
         await Assert.That(static () => ServoFramebufferExtension.Transform(ServoFramebufferExtension.FramebufferSourcePath, string.Empty))
+            .Throws<InvalidDataException>();
+    }
+
+    /// <summary>Checks attachment metadata is used for cube faces, mip levels, and layer restoration.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TransformUsesTheAttachedTextureImage()
+    {
+        var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.FramebufferSourcePath, AttachmentFixture);
+        await Assert.That(result).Contains("image: TextureAttachmentImage::Target(textarget)");
+        await Assert.That(result).Contains("image: TextureAttachmentImage::Layer(layer)");
+        await Assert.That(result).Contains("TexImageTarget::from_gl_constant(target)?");
+        await Assert.That(result).Contains("if target.is_cubic() && !texture.is_cube_complete()");
+        await Assert.That(result).Contains("texture.image_info_for_target(&target, level as u32)");
+        await Assert.That(result).Contains("match image.info(att_tex, *level)");
+        await Assert.That(result).Contains("a_level == b_level && a_image == b_image");
+        await Assert.That(result).Contains("if texture.target() == Some(constants::TEXTURE_CUBE_MAP))");
+        await Assert.That(result).Contains("self.update_status();");
+        await Assert.That(result).Contains("target, attachment_point, textarget, Some(texture.id()), level");
+        await Assert.That(result).Contains("target, attachment_point, Some(texture.id()), level, layer");
+        await Assert.That(result).DoesNotContain("att_tex.image_info_at_face(0");
+        const string duplicate = AttachmentFixture + ServoFramebufferExtension.AttachmentCompletenessAnchor;
+        await Assert.That(static () => ServoFramebufferExtension.Transform(
+            ServoFramebufferExtension.FramebufferSourcePath,
+            duplicate))
             .Throws<InvalidDataException>();
     }
 
@@ -34,12 +67,14 @@ public sealed class ServoFramebufferExtensionTests
     {
         const string fixture = $"{ServoFramebufferExtension.TextureInitAnchor}\n{ServoFramebufferExtension.TextureMipmapAnchor}\n" +
             $"{ServoFramebufferExtension.TextureStorageAnchor}\n{ServoFramebufferExtension.TextureFieldsAnchor}\n" +
-            $"{ServoFramebufferExtension.TextureSetterAnchor}\n{ServoFramebufferExtension.TextureGetterAnchor}";
+            $"{ServoFramebufferExtension.TextureSetterAnchor}\n{ServoFramebufferExtension.TextureGetterAnchor}\n" +
+            ServoFramebufferExtension.TextureCubeCompletenessAnchor;
         var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.TextureSourcePath, fixture);
         await Assert.That(result).Contains("requested_internal_format: internal_format");
         await Assert.That(result).Contains("requested_internal_format: base_image_info.requested_internal_format");
         await Assert.That(result).Contains("set_requested_internal_format");
         await Assert.That(result).Contains("pub(crate) fn requested_internal_format(&self) -> TexFormat");
+        await Assert.That(result).Contains("pub(crate) fn is_cube_complete(&self) -> bool");
         await Assert.That(static () => ServoFramebufferExtension.Transform(ServoFramebufferExtension.TextureSourcePath, string.Empty))
             .Throws<InvalidDataException>();
     }
@@ -58,6 +93,8 @@ public sealed class ServoFramebufferExtensionTests
         await Assert.That(result).Contains("WebGL2RenderingContextConstants::DRAW_FRAMEBUFFER");
         await Assert.That(result).Contains("self.bound_read_framebuffer.get()");
         await Assert.That(result).Contains("match self.framebuffer_for_read()");
+        await Assert.That(result).Contains("Some(fb) => fb.attachment_image_format(");
+        await Assert.That(result).DoesNotContain(".image_info_for_target(&target, 0)");
         await Assert.That(result).Contains("fb.read_buffer()");
         await Assert.That(result).Contains("self.default_read_buffer.get() == constants::NONE");
         await Assert.That(result).Contains("texture.set_requested_internal_format(target, level, internal_format)");
@@ -74,12 +111,13 @@ public sealed class ServoFramebufferExtensionTests
         const string fixture = $"{ServoFramebufferExtension.ReadPixelsAnchor}\n{ServoFramebufferExtension.DrawQueryAnchor}\n" +
             $"{ServoFramebufferExtension.DefaultDrawQueryAnchor}\n{ServoFramebufferExtension.ReadBufferUpdateAnchor}\n" +
             $"{ServoFramebufferExtension.DefaultBlitCheckAnchor}\n{ServoFramebufferExtension.BlitSourceAnchor}\n{ServoFramebufferExtension.BlitDestinationAnchor}\n" +
-            ServoFramebufferExtension.BlitOverflowAnchor;
+            $"{ServoFramebufferExtension.BlitOverflowAnchor}\n{ServoFramebufferExtension.AttachmentQueryDepthStencilAnchor}";
         var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGl2SourcePath, fixture);
         await Assert.That(result).Contains("let fb_slot = self.base.get_read_framebuffer_slot()");
         await Assert.That(result).Contains("let buffer = match self.base.get_draw_framebuffer_slot().get()");
         await Assert.That(result).Contains("self.default_fb_drawbuffer.get()");
         await Assert.That(result).Contains("self.base.set_default_read_buffer(src)");
+        await Assert.That(result).Contains("if !fb.depth_stencil_attachments_match()");
         await Assert.That(result).Contains("if dst_fb.is_none() && attributes.antialias");
         await Assert.That(result).Contains("if src_fb.is_none() && attributes.antialias");
         await Assert.That(result).Contains(ServoFramebufferExtension.BlitOverflowAnchor.Replace("InvalidOperation", "InvalidValue", StringComparison.Ordinal));
