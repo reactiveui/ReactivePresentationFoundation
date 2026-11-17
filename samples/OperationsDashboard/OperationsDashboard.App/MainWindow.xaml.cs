@@ -323,6 +323,17 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    /// <summary>Opens the virtualized items laboratory as an owned dashboard window.</summary>
+    /// <param name="sender">The launcher button.</param>
+    /// <param name="e">The click event.</param>
+    private void OpenVirtualizationLab(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new VirtualizationWindow { Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     /// <summary>Opens the browser laboratory as an owned dashboard window.</summary>
     /// <param name="sender">The launcher button.</param>
     /// <param name="e">The click event.</param>

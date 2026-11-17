@@ -421,6 +421,7 @@ public sealed partial class DashboardApplicationTests
     {
         await VerifyProbeDiagnostics(phase, diagnostics);
         await VerifyLogicalTreePaths(phase, contents, diagnostics);
+        await VerifyVirtualizationScenario(phase, contents, diagnostics);
         if (phase is not ("task-board" or BindingStyleGalleryPhase))
         {
             return;
