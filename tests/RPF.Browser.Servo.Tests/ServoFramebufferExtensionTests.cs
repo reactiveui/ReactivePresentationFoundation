@@ -19,9 +19,14 @@ public sealed class ServoFramebufferExtensionTests
     [Test]
     public async Task TransformRebindsOnlyTheWebGl2DrawTargetOnResize()
     {
-        var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGlSourcePath, ServoFramebufferExtension.ResizeDrawAnchor);
+        const string fixture = $"{ServoFramebufferExtension.ReadValidationAnchor}\n{ServoFramebufferExtension.ReadSizeAnchor}\n" +
+            $"{ServoFramebufferExtension.CopyFormatAnchor}\n{ServoFramebufferExtension.ResizeDrawAnchor}";
+        var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGlSourcePath, fixture);
         await Assert.That(result).Contains("self.webgl_version() == WebGLVersion::WebGL2");
         await Assert.That(result).Contains("WebGL2RenderingContextConstants::DRAW_FRAMEBUFFER");
+        await Assert.That(result).Contains("self.bound_read_framebuffer.get()");
+        await Assert.That(result).Contains("match self.framebuffer_for_read()");
+        await Assert.That(result).Contains("fb.read_buffer()");
         await Assert.That(result).Contains("constants::FRAMEBUFFER");
         await Assert.That(static () => ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGlSourcePath, string.Empty))
             .Throws<InvalidDataException>();

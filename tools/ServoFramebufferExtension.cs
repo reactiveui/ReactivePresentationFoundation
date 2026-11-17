@@ -18,6 +18,23 @@ internal static class ServoFramebufferExtension
     /// <summary>The pinned draw-framebuffer rebind following a canvas resize.</summary>
     internal const string ResizeDrawAnchor = "self.send_command(WebGLCommand::BindFramebuffer(constants::FRAMEBUFFER, id));";
 
+    /// <summary>The pinned read-framebuffer validation.</summary>
+    internal const string ReadValidationAnchor = """
+        pub(crate) fn validate_read_framebuffer(&self) -> WebGLResult<()> {
+                self.validate_framebuffer()?;
+                match self.bound_draw_framebuffer.get() {
+                    Some(framebuffer) if !framebuffer.has_color_attachment() => Err(InvalidOperation),
+                    _ => Ok(()),
+                }
+            }
+        """;
+
+    /// <summary>The pinned size query used by framebuffer reads.</summary>
+    internal const string ReadSizeAnchor = "pub(crate) fn get_current_framebuffer_size(&self) -> Option<(i32, i32)> {\n        match self.bound_draw_framebuffer.get()";
+
+    /// <summary>The pinned source format selection for framebuffer-to-texture copies.</summary>
+    internal const string CopyFormatAnchor = "let framebuffer_format = match self.bound_draw_framebuffer.get() {\n            Some(fb) => match fb.attachment(constants::COLOR_ATTACHMENT0)";
+
     /// <summary>The pinned read-pixels validation target.</summary>
     internal const string ReadPixelsAnchor = "let fb_slot = self.base.get_draw_framebuffer_slot();\n        let fb_readbuffer_valid";
 
@@ -145,7 +162,43 @@ internal static class ServoFramebufferExtension
     /// <summary>Preserves the read target when WebGL 2 resizes its drawing buffer.</summary>
     /// <param name="text">The pinned script source.</param>
     /// <returns>The modified script source.</returns>
-    private static string TransformWebGl(string text) => ReplaceOnce(text.Replace("\r\n", "\n", StringComparison.Ordinal), ResizeDrawAnchor, """
+    private static string TransformWebGl(string text)
+    {
+        text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        text = ReplaceOnce(text, ReadValidationAnchor, """
+            fn framebuffer_for_read(&self) -> Option<DomRoot<WebGLFramebuffer>> {
+                if self.webgl_version() == WebGLVersion::WebGL2 {
+                    self.bound_read_framebuffer.get()
+                } else {
+                    self.bound_draw_framebuffer.get()
+                }
+            }
+
+            pub(crate) fn validate_read_framebuffer(&self) -> WebGLResult<()> {
+                match self.framebuffer_for_read() {
+                    Some(framebuffer) => {
+                        if matches!(framebuffer.check_status_for_rendering(), CompleteForRendering::Incomplete) {
+                            return Err(InvalidFramebufferOperation);
+                        }
+                        if !framebuffer.has_color_attachment() {
+                            return Err(InvalidOperation);
+                        }
+                        Ok(())
+                    },
+                    None => Ok(()),
+                }
+            }
+            """);
+        text = ReplaceOnce(text, ReadSizeAnchor, ReadSizeAnchor.Replace("self.bound_draw_framebuffer.get()", "self.framebuffer_for_read()", StringComparison.Ordinal));
+        text = ReplaceOnce(text, CopyFormatAnchor, """
+            let framebuffer_format = match self.framebuffer_for_read() {
+                Some(fb) => match fb.attachment(if self.webgl_version() == WebGLVersion::WebGL2 {
+                    fb.read_buffer()
+                } else {
+                    constants::COLOR_ATTACHMENT0
+                })
+            """);
+        return ReplaceOnce(text, ResizeDrawAnchor, """
         let target = if self.webgl_version() == WebGLVersion::WebGL2 {
             WebGL2RenderingContextConstants::DRAW_FRAMEBUFFER
         } else {
@@ -153,6 +206,7 @@ internal static class ServoFramebufferExtension
         };
         self.send_command(WebGLCommand::BindFramebuffer(target, id));
         """);
+    }
 
     /// <summary>Replaces exactly one source anchor.</summary>
     /// <param name="text">The source content.</param>

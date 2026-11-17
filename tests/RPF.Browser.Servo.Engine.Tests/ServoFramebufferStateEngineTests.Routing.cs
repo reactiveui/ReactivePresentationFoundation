@@ -14,7 +14,7 @@ public sealed partial class ServoFramebufferStateEngineTests
     {
         var result = await ServoEngineThread.InvokeAsync(ReadIndependentRouting);
         await Assert.That(result.Presented).IsTrue();
-        await Assert.That(result.State).IsEqualTo("true:true:true:true:0,255,0,255:0:1282");
+        await Assert.That(result.State).IsEqualTo("true:true:true:true:0,255,0,255:0:1282:0,0,0,1286:0,255,0,255,7,7,7,7:0");
     }
 
     /// <summary>Checks that NONE routing remains effective when Servo replaces the default surface.</summary>
@@ -130,7 +130,16 @@ public sealed partial class ServoFramebufferStateEngineTests
                 gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);gl.readBuffer(gl.NONE);
                 gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,fb);let d=gl.getParameter(gl.DRAW_BUFFER0)===gl.COLOR_ATTACHMENT0;
                 gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));let f=gl.getError();
-                return [a,b,c,d,Array.from(p).join(','),e,f].join(':');})()
+                gl.readBuffer(gl.BACK);let incomplete=gl.createFramebuffer();gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,incomplete);
+                gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));let g=gl.getError();
+                let copy=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,copy);
+                gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGBA,0,0,1,1,0);let h=gl.getError();
+                gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,1,1);let i=gl.getError();
+                gl.bindFramebuffer(gl.READ_FRAMEBUFFER,incomplete);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,fb);
+                gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));let j=gl.getError();
+                gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+                let clipped=new Uint8Array([7,7,7,7,7,7,7,7]);gl.readPixels(0,0,2,1,gl.RGBA,gl.UNSIGNED_BYTE,clipped);let k=gl.getError();
+                return [a,b,c,d,Array.from(p).join(','),e,f,[g,h,i,j].join(','),Array.from(clipped).join(','),k].join(':');})()
                 """;
             return (presented, session.EvaluateJavaScript(Check, ScriptTimeout).Text);
         }
