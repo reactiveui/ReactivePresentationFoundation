@@ -750,6 +750,7 @@ public sealed class ItemContainerOccurrenceTests
         await Assert.That(tabs.SelectedIndex).IsEqualTo(expectedIndex);
         await Assert.That(list.SelectedItem).IsSameReferenceAs(selectedItem);
         await Assert.That(tabs.SelectedItem).IsSameReferenceAs(selectedItem);
+        await Assert.That(HostOf(list).VisualChildren.Count).IsEqualTo(expectedCount);
         await Assert.That(ContainerAt(list, expectedIndex)).IsSameReferenceAs(selectedListContainer);
         await Assert.That(ContainerAt(tabs, expectedIndex)).IsSameReferenceAs(selectedTabContainer);
         await Assert.That(selectedListContainer.IsSelected).IsTrue();
@@ -916,12 +917,13 @@ public sealed class ItemContainerOccurrenceTests
     /// <returns>The items control.</returns>
     private static ItemsControl CreateItemsControl() => new() { ItemTemplate = new DataTemplate { Factory = static _ => new Border() } };
 
-    /// <summary>Measures and arranges retained item visuals.</summary>
+    /// <summary>Measures and arranges retained item visuals, then lays out the template parts that their own changes invalidated.</summary>
     /// <param name="control">The control to lay out.</param>
     private static void Layout(FrameworkElement control)
     {
         control.Measure(new(Extent, Extent));
         control.Arrange(new(0, 0, Extent, Extent));
+        control.UpdateLayout();
     }
 
     /// <summary>Gets a generated container at a source position.</summary>

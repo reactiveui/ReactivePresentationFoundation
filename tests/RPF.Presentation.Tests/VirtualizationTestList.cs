@@ -54,6 +54,11 @@ internal sealed class VirtualizationTestList : ListBox
             };
             Template = new(typeof(ListBox)) { Factory = _ => Viewer };
         }
+        else
+        {
+            // The default list box template shows the items in a scroll viewer, as WPF's theme template does.
+            Template = new(typeof(ListBox)) { Factory = static _ => new ItemsPresenter() };
+        }
 
         ItemsSource = Source;
     }

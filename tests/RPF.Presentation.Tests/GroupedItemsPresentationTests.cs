@@ -129,7 +129,7 @@ public sealed class GroupedItemsPresentationTests
         var retainedGroup = Descendants<GroupItem>(list)[0];
         view.GroupDescriptions.Clear();
         Layout(list);
-        var host = (Panel)VisualTreeHelper.GetChild(list, 0);
+        var host = (Panel)VisualTreeHelper.GetChild(Descendants<ItemsPresenter>(list)[0], 0);
 
         await Assert.That(updatedText).IsEqualTo("updated");
         await Assert.That(retainedGroup).IsSameReferenceAs(group);
@@ -239,7 +239,7 @@ public sealed class GroupedItemsPresentationTests
         list.GroupStyle.Add(new() { HeaderTemplate = NameTemplate(), ContainerStyle = style });
         Layout(list);
 
-        await Assert.That(Descendants<ItemsPresenter>(list).Count).IsEqualTo(GroupCount);
+        await Assert.That(Descendants<ItemsPresenter>(list).Count).IsEqualTo(GroupCount + 1);
         await Assert.That(Descendants<ListBoxItem>(list).Count).IsEqualTo(RowCount);
         await Assert.That(list.Items.Count).IsEqualTo(RowCount);
     }
