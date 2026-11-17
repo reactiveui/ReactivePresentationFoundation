@@ -6,12 +6,9 @@ using System.Windows.Data;
 
 namespace RPF.Presentation.Tests;
 
-/// <summary>Checks that a list box without a custom style provides its own scroll viewer.</summary>
+/// <summary>Checks that a list box in a tree shows its items in the scroll viewer of its theme template.</summary>
 public sealed class ListBoxDefaultScrollTemplateTests
 {
-    /// <summary>The default scroll viewer's template-part name.</summary>
-    private const string ViewerName = "PART_ScrollViewer";
-
     /// <summary>Items used for the grouped and ungrouped list.</summary>
     private static readonly string[] Items = ["one", "two", "three"];
 
@@ -22,8 +19,9 @@ public sealed class ListBoxDefaultScrollTemplateTests
     {
         var view = new ListCollectionView(Items);
         var list = new ListBox { ItemsSource = view };
+        _ = new StackPanel().Children.Add(list);
         ItemsLayout.Run(list);
-        var viewer = (ScrollViewer)list.Template!.FindName(ViewerName, list)!;
+        var viewer = ThemeTemplateTree.FindDescendant<ScrollViewer>(list)!;
         await Assert.That(viewer.CanContentScroll).IsTrue();
         await Assert.That(viewer.HorizontalScrollBarVisibility).IsEqualTo(ScrollBarVisibility.Auto);
         await Assert.That(viewer.VerticalScrollBarVisibility).IsEqualTo(ScrollBarVisibility.Auto);
@@ -41,12 +39,13 @@ public sealed class ListBoxDefaultScrollTemplateTests
     [Test]
     public async Task DefaultTemplateHostsItemsInConfiguredScrollViewer()
     {
-        var list = new ListBox { ItemsSource = new[] { "one", "two", "three" } };
+        var list = new ListBox { ItemsSource = Items };
+        _ = new StackPanel().Children.Add(list);
         ScrollViewer.SetCanContentScroll(list, true);
         ScrollViewer.SetVerticalScrollBarVisibility(list, ScrollBarVisibility.Auto);
         ItemsLayout.Run(list);
 
-        var viewer = list.Template?.FindName(ViewerName, list) as ScrollViewer;
+        var viewer = ThemeTemplateTree.FindDescendant<ScrollViewer>(list);
         await Assert.That(viewer).IsNotNull();
         await Assert.That(viewer!.CanContentScroll).IsTrue();
         await Assert.That(viewer.VerticalScrollBarVisibility).IsEqualTo(ScrollBarVisibility.Auto);
@@ -63,7 +62,7 @@ public sealed class ListBoxDefaultScrollTemplateTests
         await Assert.That(list.ItemContainerGenerator.ContainerFromIndex(0)).IsNotNull();
         list.ClearValue(Control.TemplateProperty);
         ItemsLayout.Run(list);
-        var restored = list.Template?.FindName(ViewerName, list) as ScrollViewer;
+        var restored = ThemeTemplateTree.FindDescendant<ScrollViewer>(list);
         await Assert.That(restored).IsNotNull();
         await Assert.That(list.ItemContainerGenerator.ContainerFromIndex(0)).IsNotNull();
     }

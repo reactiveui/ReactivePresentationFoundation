@@ -81,6 +81,9 @@ dictionaries are built in C# instead of being loaded from BAML.
 | `Expander` | lines 1679-2184: the focus visual, the four styles of the toggle button of the header (circle, arrow and presenter; turned by a layout transform for `Up`, `Left` and `Right`) and the style with its dock panel and the triggers of `IsExpanded`, `ExpandDirection` and `IsEnabled` | `typeof(Expander)`, ĥ-İ (brushes), ı-ĵ (focus visual and header styles) |
 | `Separator` | lines 4975-4995: a border of one pixel height in the dark control color | `typeof(Separator)` |
 | `StatusBar`, `StatusBarItem` | lines 5377-5475: the status bar with its border around the items presenter, the style of its separators and the style of its items with the disabled trigger | `typeof(StatusBar)`, `StatusBar.SeparatorStyleKey`, `typeof(StatusBarItem)` |
+| `ListBox`, `ListBoxItem` | lines 2512-2639: the border brush that the list box shares with the tree view and the text box, the list box brushes, the list box style (a border around a scroll viewer around the items presenter, the disabled trigger and the trigger that turns content scrolling off for grouped items that are not virtualized) and the item style (the border with the brushes of the mouse over, active selection, inactive selection and disabled states) | `typeof(ListBox)`, `typeof(ListBoxItem)`, ł-Ő (brushes) |
+| `ComboBox`, `ComboBoxItem` | lines 7388-7900: the toggle button style with its triggers for an editable and a non-editable combo box, the style of the text box of an editable combo box, the two templates (a grid of the popup with the drop shadow, border, scroll viewer and items presenter, the toggle button and the presenter of the selected item or the text box in a white border), the style that switches them with `IsEditable`, and the item style | `typeof(ComboBox)`, `typeof(ComboBoxItem)`, ï-ÿ and Ā-ě (brushes, styles and templates) |
+| `TreeView`, `TreeViewItem` | lines 6021-6317: the tree view style (a border around a scroll viewer that scrolls by pixel unless the items are virtualized, and the trigger that sets the virtualizing stack panel as the items panel), the toggle button of an item with its rotated triangle, and the item style (grid of the toggle button, the header border with `PART_Header` and the `ItemsHost` items presenter, with the triggers of expansion, selection, inactive selection and disabled) | `typeof(TreeView)`, `typeof(TreeViewItem)`, Ǖ-ǟ (brushes, geometry and styles) |
 
 `Button`, `ToggleButton`, `RepeatButton`, `CheckBox`, `RadioButton`, `Label` and `UserControl` now override `DefaultStyleKey` with their own types, as in WPF. So do `ScrollBar`, `ScrollViewer`, `Thumb` and `GridSplitter`; `GridSplitter` has no Aero2 style yet and keeps its own drawing instead of
 taking the thumb style. The track of a scroll bar template is built as a `FrameworkElementFactory` of `Track` whose child factories are its
@@ -111,12 +114,28 @@ ported. See [scroll viewers and scroll bars](templated-scroll-viewer.md) for the
 - When a template is replaced, the presenters of the retired template release the content of the templated control that they presented, so that the presenter of the new template can take the same element. Before this, a header button whose style changed with `ExpandDirection` failed with "A visual already has a parent".
 - `Expander` follows `Expander.cs` of WPF: `IsExpanded` and `ExpandDirection` bind two way by default, `IsExpanded` is journaled, the expander is no tab stop, `OnApplyTemplate` finds the toggle button `HeaderSite` (the header button, which now handles the pointer and the keys), and the automation peer raises the expand and collapse event and marks the events source of the header button. `GroupBox`, `ToolTip` (which now overrides only the default background with the info brush) and `Separator` lost their own drawing, measuring and arranging. `StatusBar` takes separators as their own containers, with the status bar separator style, and is no tab stop; `StatusBarItem` is no tab stop and is no longer given `Focusable` false, which WPF does not do.
 
+- `Selector.IsSelectionActive` is read-only, as in WPF, and is maintained: a selector sets it to false locally when it is created, and sets it
+  while the keyboard focus is within it or in another focus scope of its window (`OnIsKeyboardFocusWithinChanged` of `Selector`). `TreeView`
+  does the same, and `TreeViewItem.IsSelectionActiveProperty` is an owner of the property of `Selector`, so that the items of a tree view
+  inherit the value as in WPF. Before, the property was writable by nobody and `TreeViewItem` kept a value of its own.
+- `ListBox`, `TreeView` and `ComboBox` no longer draw or lay out anything of their own while they have a theme template: the code template of
+  `ListBox`, the scrolling defaults of its attached properties, the border, padding and brush overrides of `TreeView`, the glyph, header
+  rectangle and indentation of `TreeViewItem`, the internal expander `TreeViewExpander` and the face button and editor of `ComboBox` are gone.
+  The values the controls had are in the theme styles. A tree view takes its virtualizing items panel from the trigger of the theme style (as
+  in WPF) and no longer from code.
+- A `ComboBox` finds `PART_Popup` and `PART_EditableTextBox` in `OnApplyTemplate`. The drop-down is shown in the popup of the template: the
+  combo box puts the host of its items into the items presenter of that popup and opens the popup itself, so that the first layout of the popup
+  shows the items. It keeps its own popup for a template that has no `PART_Popup`. `SelectionBoxItem`, its template and its string format are
+  what the presenter of the template shows; a selected visual is shown through a projection of it, as WPF shows a rectangle with a visual brush.
+- `TreeViewItem` is no tab stop, as in WPF. Its header element for hierarchical virtualization is `PART_Header` of the template while it has
+  one, and the offset of its items host is where the template laid the `ItemsHost` presenter.
+
 ## Deviations from WPF
 
 - A `ContentControl`, `HeaderedContentControl`, `ItemsControl`, `HeaderedItemsControl` or `GroupItem` whose `Template` is null (for example with
   `OverridesDefaultStyle` set, or a root element that was never initialized and so never looked up its theme style) still presents its
   content, header and items in RPF's own layout; WPF shows nothing then. RPF's `ContentPresenter` derives from `ContentControl` and uses this
-  presentation, and the controls whose theme styles are not ported yet (list, tab, tree, menu and others)
+  presentation, and the controls whose theme styles are not ported yet (tab, menu and others)
   rely on it.
 - If the theme assembly of the current theme registers no dictionary for PresentationFramework, `PresentationFramework.Aero2`'s
   `themes/aero2.normalcolor` is used instead of no theme style. This affects the classic theme used under high contrast, until the Classic
@@ -124,7 +143,15 @@ ported. See [scroll viewers and scroll bars](templated-scroll-viewer.md) for the
 - The Windows visual style name is not read from `uxtheme.dll`. Every supported Windows version reports "aero", which maps to Aero2.
 - When another thread asks for the theme style of an element, for example from `EndInit` on a worker thread, the answer comes from the
   `DefaultStyleKey` metadata of the element's type, because its local values cannot be read from that thread.
-- The face of `ComboBox` is an internal `Button`, so it now has the Aero2 button look until `ComboBox` gets its own Aero2 template.
+- The popup of the combo box template has no binding of `IsOpen` to `IsDropDownOpen`: the combo box opens and closes the popup itself (see above), and the
+  popup reports a close by the user (a click outside, the loss of the window) back to the combo box. The toggle button is bound two way, as in WPF.
+  `AccessibilitySwitches.UseNetFx47CompatibleAccessibilityFeatures` and `FrameworkAppContextSwitches.UseAdornerForTextboxSelectionRendering` do not
+  exist: the setters of the text box style of the combo box that WPF applies while the first is false (the automation name, labeled-by and help
+  text of the combo box) are applied always, and the ones it applies while the second is false are left out, as its default is true.
+- `GridView` has no theme styles yet (`GridViewStyleKey`, `GridViewItemContainerStyleKey`, the scroll viewer and column header styles), so a `ListView`
+  with a `GridView` has no template and keeps its own presentation of the header row above the rows, while one without a view takes the style of
+  `ListBox`. The key `ł` (the border brush that the list box shares with the tree view and the text box) and the key of the white brush of the text box
+  of an editable combo box (U+010F) are defined with their families; the author of the `TextBox` style must not define them again.
 
 ## Default style keys of the content and item controls
 
@@ -136,7 +163,7 @@ controls WPF gives a key of their own that derive from them: `ComboBox`, `ComboB
 their base: a plain `HeaderedItemsControl` takes the `ItemsControl` style and shows no header, as in WPF, and `ListView` takes the key of
 `ListBox`. Until their own theme styles are ported, the controls with a key of their own keep the styles registered with `DefaultControlStyle`
 or their presentation without a template. `ContentPresenter`, which derives from `ContentControl` in RPF but is no control in WPF, clears the
-key and has no theme style. The internal `TreeViewExpander` has a key of its own so that it keeps its drawing.
+key and has no theme style.
 
 A data template for content is found by the type of the content or, as in WPF, by its nearest base type below `object` (the keys are tried in
 that order, through the tree, the application and the theme), which the group template of the theme needs. `FrameworkElement.ToolTipProperty`

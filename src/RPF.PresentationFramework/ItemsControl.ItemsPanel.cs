@@ -13,7 +13,10 @@ public partial class ItemsControl
     private ItemsPanelTemplate? _customItemsPanel;
 
     /// <summary>Gets the panel that hosts the item containers: the one <see cref="ItemsPanel"/> describes, else the default stack panel.</summary>
-    internal Panel ItemsHostPanel => _customItemsHost ?? _itemsHost;
+    internal Panel ItemsHostPanel => ItemsHostOverride ?? _customItemsHost ?? _itemsHost;
+
+    /// <summary>Gets or sets a panel that stands in for the host of the items while a control shows its items in a host it keeps itself, as a combo box does in the popup of its template.</summary>
+    internal Panel? ItemsHostOverride { get; set; }
 
     /// <summary>
     /// Gets a value indicating whether <see cref="ItemsPanel"/> replaces the host of this control. The tab control presents its
@@ -53,7 +56,7 @@ public partial class ItemsControl
         var template = HonorsItemsPanel ? ItemsPanel : null;
         if (ReferenceEquals(template, ItemsPanelProperty.DefaultMetadata.DefaultValue))
         {
-            template = ThemeItemsPanel;
+            template = null;
         }
 
         if (ReferenceEquals(template, _customItemsPanel))

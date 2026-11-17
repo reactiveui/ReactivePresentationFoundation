@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 
 namespace Microsoft.Windows.Themes;
@@ -78,6 +79,33 @@ internal static class ThemeParts
 
         return trigger;
     }
+
+    /// <summary>Creates a multi trigger with its setters.</summary>
+    /// <param name="conditions">The conditions that must all hold.</param>
+    /// <param name="setters">The setters.</param>
+    /// <returns>The trigger.</returns>
+    internal static MultiTrigger CreateMultiTrigger(Condition[] conditions, params Setter[] setters)
+    {
+        var trigger = new MultiTrigger();
+        foreach (var condition in conditions)
+        {
+            trigger.Conditions.Add(condition);
+        }
+
+        foreach (var setter in setters)
+        {
+            trigger.Setters.Add(setter);
+        }
+
+        return trigger;
+    }
+
+    /// <summary>Creates a binding to a property of the nearest ancestor of a type, as {Binding Path, RelativeSource={RelativeSource AncestorType=...}} does.</summary>
+    /// <param name="ancestorType">The type of the ancestor.</param>
+    /// <param name="property">The property of the ancestor.</param>
+    /// <returns>The binding.</returns>
+    internal static Binding CreateAncestorBinding(Type ancestorType, DependencyProperty property) =>
+        new() { RelativeSource = new(RelativeSourceMode.FindAncestor) { AncestorType = ancestorType }, Path = new(property) };
 
     /// <summary>
     /// Creates the content presenter of a button, check box or radio button template: it recognizes access keys, takes the padding as its

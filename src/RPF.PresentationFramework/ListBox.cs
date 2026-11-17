@@ -59,10 +59,6 @@ public partial class ListBox : Primitives.Selector
     static ListBox()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(ListBox), new FrameworkPropertyMetadata(typeof(ListBox)));
-        TemplateProperty.OverrideMetadata(typeof(ListBox), new FrameworkPropertyMetadata(CreateDefaultControlTemplate()));
-        ScrollViewer.CanContentScrollProperty.OverrideMetadata(typeof(ListBox), new FrameworkPropertyMetadata(true));
-        ScrollViewer.HorizontalScrollBarVisibilityProperty.OverrideMetadata(typeof(ListBox), new FrameworkPropertyMetadata(ScrollBarVisibility.Auto));
-        ScrollViewer.VerticalScrollBarVisibilityProperty.OverrideMetadata(typeof(ListBox), new FrameworkPropertyMetadata(ScrollBarVisibility.Auto));
         SelectedItemsProperty = SelectedItemsPropertyKey.DependencyProperty;
 
         // As in WPF, the items of a list box are hosted in a virtualizing stack panel.

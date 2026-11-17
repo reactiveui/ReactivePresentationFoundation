@@ -69,29 +69,17 @@ public partial class ComboBox : Primitives.Selector
     /// <summary>Identifies the read-only selected face string format.</summary>
     public static readonly DependencyProperty SelectionBoxItemStringFormatProperty;
 
-    /// <summary>Stores the width reserved for the dropdown button.</summary>
-    private const double DropDownButtonWidth = 24;
-
-    /// <summary>Stores the minimum selection face width.</summary>
-    private const double MinimumFaceWidth = 48;
-
-    /// <summary>Stores the vertical font padding.</summary>
-    private const double FontPadding = 10;
-
-    /// <summary>Stores the indicator inset.</summary>
-    private const double IndicatorInset = 16;
-
-    /// <summary>Stores the indicator width.</summary>
-    private const double IndicatorWidth = 8;
-
-    /// <summary>Stores the indicator thickness.</summary>
-    private const double IndicatorThickness = 2;
-
     /// <summary>Stores the search timeout in milliseconds.</summary>
     private const long SearchTimeout = 1000;
 
-    /// <summary>Stores generated dropdown item padding.</summary>
-    private const double ItemPadding = 6;
+    /// <summary>The name of the text box of an editable combo box in the template.</summary>
+    private const string EditableTextBoxTemplateName = "PART_EditableTextBox";
+
+    /// <summary>The name of the popup that shows the drop-down in the template.</summary>
+    private const string PopupTemplateName = "PART_Popup";
+
+    /// <summary>The name of the items presenter that shows the items in the popup of the template.</summary>
+    private const string ItemsPresenterTemplateName = "ItemsPresenter";
 
     /// <summary>Authorizes selected face item updates.</summary>
     private static readonly DependencyPropertyKey SelectionBoxItemPropertyKey =
@@ -105,14 +93,14 @@ public partial class ComboBox : Primitives.Selector
     private static readonly DependencyPropertyKey SelectionBoxItemStringFormatPropertyKey =
         DependencyProperty.RegisterReadOnly(nameof(SelectionBoxItemStringFormat), typeof(string), typeof(ComboBox), new((object?)null));
 
-    /// <summary>Stores the clickable selected-item face.</summary>
-    private readonly Button _face = new() { Padding = new(6, 3, DropDownButtonWidth, 3) };
-
-    /// <summary>Stores the editable selection text.</summary>
-    private readonly TextBox _editor = new();
-
     /// <summary>Coordinates retained item containers and source occurrences.</summary>
     private ComboBoxItems? _comboItems;
+
+    /// <summary>Stores the popup of the template, or null while the template has none.</summary>
+    private Primitives.Popup? _popupPart;
+
+    /// <summary>Stores the text box of the template of an editable combo box, or null while the template has none.</summary>
+    private TextBox? _editableTextBoxSite;
 
     /// <summary>Stores the popup adapter.</summary>
     private ComboBoxDropDown? _dropDown;
@@ -137,15 +125,6 @@ public partial class ComboBox : Primitives.Selector
         SelectionBoxItemTemplateProperty = SelectionBoxItemTemplatePropertyKey.DependencyProperty;
         SelectionBoxItemStringFormatProperty = SelectionBoxItemStringFormatPropertyKey.DependencyProperty;
         IsTextSearchEnabledProperty.OverrideMetadata(typeof(ComboBox), new FrameworkPropertyMetadata(true));
-    }
-
-    /// <summary>Initializes a new instance of the <see cref="ComboBox"/> class.</summary>
-    public ComboBox()
-    {
-        AddChildVisual(_face);
-        AddChildVisual(_editor);
-        _editor.TextChanged += HandleEditorTextChanged;
-        _face.Click += (_, _) => SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
     }
 
     /// <summary>Gets or sets whether the dropdown is open.</summary>
@@ -179,6 +158,12 @@ public partial class ComboBox : Primitives.Selector
     /// <summary>Gets the owned dropdown item host.</summary>
     internal Panel DropDownItems => ComboItems.Host;
 
+    /// <summary>Gets the popup the template of the combo box shows the drop-down in, or null while the template has none.</summary>
+    internal Primitives.Popup? TemplatePopup => _popupPart;
+
+    /// <summary>Gets the presenter that shows the items in the popup of the template, or null while the template has none.</summary>
+    internal ItemsPresenter? TemplateItemsPresenter => GetTemplateChild(ItemsPresenterTemplateName) as ItemsPresenter;
+
     /// <inheritdoc/>
     internal override bool SynchronizesContainerSelection => false;
 
@@ -193,6 +178,17 @@ public partial class ComboBox : Primitives.Selector
 
     /// <summary>Gets the lazily created retained-item coordinator.</summary>
     private ComboBoxItems ComboItems => _comboItems ??= CreateComboBoxItems();
+
+    /// <summary>Finds the popup and the text box of the template, and connects the text box to the text of the combo box.</summary>
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        DetachTemplateParts();
+        _editableTextBoxSite = GetTemplateChild(EditableTextBoxTemplateName) as TextBox;
+        _popupPart = GetTemplateChild(PopupTemplateName) as Primitives.Popup;
+        _editableTextBoxSite?.TextChanged += HandleEditorTextChanged;
+        RefreshSelectionBox();
+    }
 
     /// <summary>Leaves collection reconciliation to the occurrence-aware combo adapter.</summary>
     internal override void ReconcileSelectionAfterItemsChanged()
@@ -224,7 +220,7 @@ public partial class ComboBox : Primitives.Selector
     internal void RefreshSelectedItem()
     {
         SetCurrentValue(TextProperty, GetItemText(SelectedItem));
-        RefreshFace();
+        RefreshSelectionBox();
         InvalidateMeasure();
     }
 
@@ -360,12 +356,6 @@ public partial class ComboBox : Primitives.Selector
 
         base.PrepareContainerForItemOverride(element, item);
         container.ComboBoxOwner = this;
-        container.Padding = new(ItemPadding);
-        container.FontSize = FontSize;
-        container.Foreground = Foreground;
-        container.HorizontalAlignment = HorizontalAlignment.Stretch;
-        container.HorizontalContentAlignment = HorizontalContentAlignment;
-        container.VerticalContentAlignment = VerticalContentAlignment;
         ComboItems.SynchronizePrepared(container);
     }
 
@@ -401,52 +391,8 @@ public partial class ComboBox : Primitives.Selector
         ComboItems.Synchronize();
         _dropDown?.RevealSelectedItem();
         SetCurrentValue(TextProperty, GetItemText(SelectedItem));
-        RefreshFace();
+        RefreshSelectionBox();
         base.OnSelectionChanged(e);
-    }
-
-    /// <summary>Measures the selected-item face.</summary>
-    /// <param name="constraint">The available space.</param>
-    /// <returns>The required size.</returns>
-    protected override Size MeasureOverride(Size constraint)
-    {
-        RefreshFace();
-        _face.Measure(constraint);
-        _editor.Measure(new(Math.Max(0, constraint.Width - DropDownButtonWidth), constraint.Height));
-        var desiredWidth = IsEditable ? _editor.DesiredSize.Width + DropDownButtonWidth : _face.DesiredSize.Width;
-        var desiredHeight = IsEditable ? _editor.DesiredSize.Height : _face.DesiredSize.Height;
-        return new(Math.Max(MinimumFaceWidth, desiredWidth), Math.Max(FontSize + FontPadding, desiredHeight));
-    }
-
-    /// <summary>Arranges the clickable face.</summary>
-    /// <param name="arrangeBounds">The final space.</param>
-    /// <returns>The size the element was given.</returns>
-    protected override Size ArrangeOverride(Size arrangeBounds)
-    {
-        var faceBounds = IsEditable
-            ? new Rect(
-        Math.Max(0, arrangeBounds.Width - DropDownButtonWidth),
-        0,
-        Math.Min(DropDownButtonWidth, arrangeBounds.Width),
-        arrangeBounds.Height)
-            : new(0, 0, arrangeBounds.Width, arrangeBounds.Height);
-        _face.Arrange(faceBounds);
-        _editor.Arrange(new(0, 0, Math.Max(0, arrangeBounds.Width - DropDownButtonWidth), arrangeBounds.Height));
-
-        return arrangeBounds;
-    }
-
-    /// <summary>Draws the dropdown indicator.</summary>
-    /// <param name="drawingContext">The drawing context.</param>
-    protected override void OnRender(DrawingContext drawingContext)
-    {
-        base.OnRender(drawingContext);
-        var indicatorBounds = new Rect(
-        Math.Max(0, RenderSize.Width - IndicatorInset),
-        Math.Max(0, (RenderSize.Height / IndicatorThickness) - 1),
-        IndicatorWidth,
-        IndicatorThickness);
-        drawingContext.DrawRectangle(Foreground, null, indicatorBounds);
     }
 
     /// <summary>Updates dropdown lifetime and selected-item presentation.</summary>
@@ -458,11 +404,11 @@ public partial class ComboBox : Primitives.Selector
             (e.Property == SelectedIndexProperty || e.Property == SelectedItemProperty || e.Property == SelectedValueProperty))
         {
             _comboItems.Synchronize();
-            RefreshFace();
+            RefreshSelectionBox();
         }
 
         UpdateDropDownIfNeeded(e.Property);
-        RefreshSelectionFaceIfNeeded(e.Property);
+        RefreshSelectionBoxIfNeeded(e.Property);
     }
 
     /// <summary>Handles selection navigation and dropdown activation.</summary>
@@ -531,6 +477,14 @@ public partial class ComboBox : Primitives.Selector
     private static bool IsNavigationKey(Key key) =>
         key is Input.Key.Up or Input.Key.Down or Input.Key.Home or Input.Key.End;
 
+    /// <summary>Disconnects the parts of a template that is replaced.</summary>
+    private void DetachTemplateParts()
+    {
+        _editableTextBoxSite?.TextChanged -= HandleEditorTextChanged;
+        _editableTextBoxSite = null;
+        _popupPart = null;
+    }
+
     /// <summary>Creates the retained-item coordinator after construction has completed.</summary>
     /// <returns>The retained-item coordinator.</returns>
     private ComboBoxItems CreateComboBoxItems() =>
@@ -591,8 +545,7 @@ public partial class ComboBox : Primitives.Selector
         if (property == ItemsPanelProperty)
         {
             // The open dropdown shows the previous host: it is taken down and shown again with the new one.
-            _dropDown.Close();
-            _dropDown.Open();
+            _dropDown.Reopen();
             return;
         }
 
@@ -606,47 +559,32 @@ public partial class ComboBox : Primitives.Selector
 
     /// <summary>Updates the selection presentation when an input changes.</summary>
     /// <param name="property">The changed property.</param>
-    private void RefreshSelectionFaceIfNeeded(DependencyProperty property)
+    private void RefreshSelectionBoxIfNeeded(DependencyProperty property)
     {
         if (!AffectsSelectionFace(property))
         {
             return;
         }
 
-        RefreshFace();
+        RefreshSelectionBox();
         InvalidateMeasure();
     }
 
-    /// <summary>Updates the composed selection face.</summary>
-    private void RefreshFace()
+    /// <summary>Updates the properties that describe the selection box, and the text of the text box of an editable combo box.</summary>
+    private void RefreshSelectionBox()
     {
-        if (_face is null)
+        var content = GetSelectedContent();
+        var template = GetSelectedTemplate();
+        var templateSelector = GetSelectedTemplateSelector();
+        SetValue(SelectionBoxItemPropertyKey, ProjectSelectionContent(content, template, templateSelector) ?? string.Empty);
+        SetValue(SelectionBoxItemTemplatePropertyKey, template);
+        SetValue(SelectionBoxItemStringFormatPropertyKey, ItemStringFormat);
+        if (_editableTextBoxSite is not { } site || site.Text == Text)
         {
             return;
         }
 
-        var content = GetSelectedContent();
-        var template = GetSelectedTemplate();
-        var templateSelector = GetSelectedTemplateSelector();
-        var projectedContent = ProjectSelectionContent(content, template, templateSelector);
-
-        _face.Content = IsEditable ? null : projectedContent;
-        SetValue(SelectionBoxItemPropertyKey, content ?? string.Empty);
-        SetValue(SelectionBoxItemTemplatePropertyKey, template);
-        _face.ContentTemplate = template;
-        _face.ContentTemplateSelector = templateSelector;
-        _face.FontSize = FontSize;
-        _face.Foreground = Foreground;
-        _face.IsEnabled = IsEnabled;
-        _face.HorizontalContentAlignment = HorizontalContentAlignment;
-        _face.VerticalContentAlignment = VerticalContentAlignment;
-        _editor.Visibility = IsEditable ? Visibility.Visible : Visibility.Collapsed;
-        _editor.IsReadOnly = IsReadOnly;
-        _editor.Text = Text;
-        _editor.FontSize = FontSize;
-        _editor.Foreground = Foreground;
-        _editor.HorizontalContentAlignment = HorizontalContentAlignment;
-        _editor.VerticalContentAlignment = VerticalContentAlignment;
+        site.Text = Text;
     }
 
     /// <summary>Gets selected content using explicit-container and display-path precedence.</summary>
@@ -693,11 +631,11 @@ public partial class ComboBox : Primitives.Selector
         return _selectionVisual;
     }
 
-    /// <summary>Rejects a drawing projection that would recursively draw its own face.</summary>
+    /// <summary>Rejects a drawing projection that would recursively draw its own selection box.</summary>
     /// <param name="visual">The selected visual.</param>
     private void ValidateSelectionVisual(UIElement visual)
     {
-        for (Visual? ancestor = _face; ancestor is not null; ancestor = ancestor.VisualParent)
+        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.VisualParent)
         {
             if (ReferenceEquals(ancestor, visual))
             {
@@ -791,11 +729,11 @@ public partial class ComboBox : Primitives.Selector
     /// <param name="args">The text change.</param>
     private void HandleEditorTextChanged(object? sender, TextChangedEventArgs args)
     {
-        if (!IsEditable || Text == _editor.Text)
+        if (!IsEditable || sender is not TextBox editor || Text == editor.Text)
         {
             return;
         }
 
-        SetCurrentValue(TextProperty, _editor.Text);
+        SetCurrentValue(TextProperty, editor.Text);
     }
 }

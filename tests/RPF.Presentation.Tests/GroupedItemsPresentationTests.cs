@@ -381,6 +381,12 @@ public sealed class GroupedItemsPresentationTests
     /// <param name="element">The root element.</param>
     private static void Layout(FrameworkElement element)
     {
+        // As in WPF, an element in a tree takes the template of its theme style.
+        if (element.Parent is null && element is ListBox)
+        {
+            _ = new StackPanel().Children.Add(element);
+        }
+
         element.Measure(new(Extent, Extent));
         element.Arrange(new(0, 0, Extent, Extent));
 

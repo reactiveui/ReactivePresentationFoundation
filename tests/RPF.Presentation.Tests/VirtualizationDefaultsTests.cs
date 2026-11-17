@@ -91,6 +91,7 @@ public sealed class VirtualizationDefaultsTests
     public async Task TreeViewDoesNotVirtualizeByDefault()
     {
         var tree = new TreeView { ItemsSource = new int[RowCount] };
+        _ = new StackPanel().Children.Add(tree);
         ItemsLayout.Run(tree);
 
         await Assert.That(VirtualizingPanel.GetIsVirtualizing(tree)).IsFalse();
@@ -107,8 +108,11 @@ public sealed class VirtualizationDefaultsTests
         _ = parent.Items.Add(new TreeViewItem { Header = "child" });
         var tree = new TreeView();
         _ = tree.Items.Add(parent);
+        _ = new StackPanel().Children.Add(tree);
         ItemsLayout.Run(tree);
         VirtualizingPanel.SetIsVirtualizing(tree, true);
+        ItemsLayout.Run(tree);
+        tree.Dispatcher.Pump();
         ItemsLayout.Run(tree);
         var item = parent;
 

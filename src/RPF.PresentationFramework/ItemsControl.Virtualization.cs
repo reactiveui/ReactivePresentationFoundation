@@ -7,17 +7,8 @@ namespace System.Windows.Controls;
 /// <content>Brings items into view, realizing their containers first when a virtualizing items host has not realized them, and applies the virtualization defaults.</content>
 public partial class ItemsControl
 {
-    /// <summary>Stores the items panel that the WPF theme gives a virtualizing tree view and tree view item.</summary>
-    private static readonly ItemsPanelTemplate VirtualizingTreePanel = CreateVirtualizingTreePanel();
-
     /// <summary>Stores whether the next coercion of the scroll unit may replace a default value, as WPF only coerces after a change it observed.</summary>
     private bool _shouldCoerceScrollUnit;
-
-    /// <summary>
-    /// Gets the items panel that the WPF theme styles of <see cref="TreeView"/> and <see cref="TreeViewItem"/> set while
-    /// <see cref="VirtualizingPanel.IsVirtualizingProperty"/> is true, or null when the default panel applies.
-    /// </summary>
-    private ItemsPanelTemplate? ThemeItemsPanel => this is TreeView or TreeViewItem && VirtualizingPanel.GetIsVirtualizing(this) ? VirtualizingTreePanel : null;
 
     /// <summary>Coerces the scroll unit again after the grouping state changed, because a default unit is pixels while grouping.</summary>
     internal void OnGroupingStateChanged()
@@ -25,9 +16,6 @@ public partial class ItemsControl
         _shouldCoerceScrollUnit = true;
         CoerceValue(VirtualizingPanel.ScrollUnitProperty);
     }
-
-    /// <summary>Makes the items host follow a change of <see cref="VirtualizingPanel.IsVirtualizingProperty"/>, as the theme trigger of a tree view does.</summary>
-    internal void OnIsVirtualizingChanged() => UpdateItemsHost();
 
     /// <summary>Brings the container of an item into view, as the WPF items control does for <c>ScrollIntoView</c>.</summary>
     /// <param name="item">The item.</param>
@@ -95,14 +83,5 @@ public partial class ItemsControl
         ((ItemsControl)d)._shouldCoerceScrollUnit = true;
         d.CoerceValue(VirtualizingPanel.ScrollUnitProperty);
         VirtualizingPanel.OnVirtualizationPropertyChanged(d, e);
-    }
-
-    /// <summary>Creates the virtualizing stack panel template of the tree view theme styles.</summary>
-    /// <returns>The sealed template.</returns>
-    private static ItemsPanelTemplate CreateVirtualizingTreePanel()
-    {
-        var template = new ItemsPanelTemplate { StandaloneFactory = static () => new VirtualizingStackPanel() };
-        template.Seal();
-        return template;
     }
 }

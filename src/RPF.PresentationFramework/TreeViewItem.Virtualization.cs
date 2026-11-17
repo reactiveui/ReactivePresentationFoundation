@@ -23,12 +23,14 @@ public partial class TreeViewItem
     /// <returns>The distance along the stack.</returns>
     internal double ItemsHostInset(bool vertical)
     {
-        if (Template is not null)
+        // A template places its items presenter below or beside its header, where its layout has put it.
+        if (Template is not null && GetTemplateChild(ItemsHostPartName) is FrameworkElement host)
         {
-            return vertical ? HeaderPresentation.DesiredSize.Height : 0;
+            var offset = host.VisualOffset;
+            return vertical ? Math.Max(offset.Y, HeaderElement.DesiredSize.Height) : offset.X;
         }
 
-        return vertical ? Math.Max(MinimumHeaderHeight, HeaderPresentation.DesiredSize.Height) : IndentWidth;
+        return vertical ? HeaderPresentation.DesiredSize.Height : 0;
     }
 
     /// <summary>Gives a child the value a parent has for a property.</summary>

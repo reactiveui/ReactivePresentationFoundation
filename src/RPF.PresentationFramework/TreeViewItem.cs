@@ -13,8 +13,8 @@ public partial class TreeViewItem : HeaderedItemsControl
     public static readonly DependencyProperty IsSelectedProperty =
         DependencyProperty.Register(nameof(IsSelected), typeof(bool), typeof(TreeViewItem), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
-    /// <summary>Identifies whether the owning tree has keyboard focus.</summary>
-    public static readonly DependencyProperty IsSelectionActiveProperty;
+    /// <summary>Identifies whether the selection is active: the keyboard focus is within the tree view that holds the item.</summary>
+    public static readonly DependencyProperty IsSelectionActiveProperty = Primitives.Selector.IsSelectionActiveProperty.AddOwner(typeof(TreeViewItem));
 
     /// <summary>Identifies the bubbling expansion event.</summary>
     public static readonly RoutedEvent ExpandedEvent = EventManager.RegisterRoutedEvent(nameof(Expanded), RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(TreeViewItem));
@@ -28,15 +28,18 @@ public partial class TreeViewItem : HeaderedItemsControl
     /// <summary>Identifies the bubbling deselection event.</summary>
     public static readonly RoutedEvent UnselectedEvent = EventManager.RegisterRoutedEvent(nameof(Unselected), RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(TreeViewItem));
 
-    /// <summary>IsSelectionActivePropertyKey supports hierarchy state and container lifecycle.</summary>
-    private static readonly DependencyPropertyKey IsSelectionActivePropertyKey = DependencyProperty.RegisterReadOnly(nameof(IsSelectionActive), typeof(bool), typeof(TreeViewItem), new(false));
+    /// <summary>The name of the presenter of the header in the template.</summary>
+    private const string HeaderPartName = "PART_Header";
 
-    /// <summary>Initializes the read-only active selection identity.</summary>
+    /// <summary>The name of the presenter of the items in the template.</summary>
+    private const string ItemsHostPartName = "ItemsHost";
+
+    /// <summary>Initializes static members of the <see cref="TreeViewItem"/> class.</summary>
     static TreeViewItem()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(TreeViewItem), new FrameworkPropertyMetadata(typeof(TreeViewItem)));
-        IsSelectionActiveProperty = IsSelectionActivePropertyKey.DependencyProperty;
         VirtualizingPanel.IsVirtualizingProperty.OverrideMetadata(typeof(TreeViewItem), new FrameworkPropertyMetadata(false));
+        IsTabStopProperty.OverrideMetadata(typeof(TreeViewItem), new FrameworkPropertyMetadata(false));
     }
 
     /// <summary>Initializes a new instance of the <see cref="TreeViewItem"/> class.</summary>
@@ -44,7 +47,6 @@ public partial class TreeViewItem : HeaderedItemsControl
     {
         Focusable = true;
         ItemsHostPanel.Visibility = Visibility.Collapsed;
-        AddChildVisual(_expander);
     }
 
     /// <summary>Occurs when child items expand.</summary>
@@ -86,6 +88,9 @@ public partial class TreeViewItem : HeaderedItemsControl
         _ => null,
     };
 
+    /// <summary>Gets the element that shows the header: the <c>PART_Header</c> presenter of the template, or the header presentation of the control while it has no template.</summary>
+    internal FrameworkElement HeaderElement => Template is not null && GetTemplateChild(HeaderPartName) is FrameworkElement header ? header : HeaderPresentation;
+
     /// <summary>Expands this item and every descendant item.</summary>
     public void ExpandSubtree()
     {
@@ -115,6 +120,10 @@ public partial class TreeViewItem : HeaderedItemsControl
 
         return false;
     }
+
+    /// <inheritdoc/>
+    internal override void OnItemsHostReplaced(Panel previous, Panel current) =>
+        current.Visibility = IsExpanded ? Visibility.Visible : Visibility.Collapsed;
 
     /// <inheritdoc/>
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.TreeViewItemAutomationPeer(this);
@@ -174,7 +183,6 @@ public partial class TreeViewItem : HeaderedItemsControl
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        RefreshDefaultPresentation(e.Property);
         if (e.Property == IsExpandedProperty)
         {
             ItemsHostPanel.Visibility = IsExpanded ? Visibility.Visible : Visibility.Collapsed;
@@ -208,19 +216,12 @@ public partial class TreeViewItem : HeaderedItemsControl
     protected override void OnGotFocus(RoutedEventArgs e)
     {
         base.OnGotFocus(e);
-        if (ReferenceEquals(e.Source, this))
+        if (!ReferenceEquals(e.Source, this))
         {
-            SetCurrentValue(IsSelectedProperty, true);
+            return;
         }
 
-        SetValue(IsSelectionActivePropertyKey, true);
-    }
-
-    /// <inheritdoc/>
-    protected override void OnLostFocus(RoutedEventArgs e)
-    {
-        base.OnLostFocus(e);
-        SetValue(IsSelectionActivePropertyKey, false);
+        SetCurrentValue(IsSelectedProperty, true);
     }
 
     /// <inheritdoc/>

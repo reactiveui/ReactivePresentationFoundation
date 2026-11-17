@@ -50,9 +50,18 @@ public sealed class ComboBoxInputTests
         }
         finally
         {
-            parent.Close();
-            PresentationRuntime.HostFactory = previous;
-            TextServices.Measurer = previousMeasurer;
+            try
+            {
+                parent.Close();
+
+                // The text of the template of the combo box is laid out with the text services of this test, before they are restored.
+                parent.UpdateLayout();
+            }
+            finally
+            {
+                PresentationRuntime.HostFactory = previous;
+                TextServices.Measurer = previousMeasurer;
+            }
         }
     }
 

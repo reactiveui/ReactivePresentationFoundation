@@ -34,7 +34,7 @@ public sealed class ComboBoxRenderingTests
         try
         {
             parent.Show();
-            var face = FindButton(combo);
+            var face = FindToggleButton(combo);
             face.RaiseEvent(new(ButtonBase.ClickEvent));
             var popup = factory.Windows[^1];
             var panel = GetPopupPanel(popup);
@@ -98,7 +98,7 @@ public sealed class ComboBoxRenderingTests
             var releasedContext = !ReferenceEquals(generated.DataContext, data);
             var explicitDetached = explicitItem.VisualParent is null;
             var generatedDetached = generated.VisualParent is null;
-            var firstPopupDetached = firstPopup.Content is null;
+            var firstPopupDetached = !firstPopup.IsVisible;
             combo.IsDropDownOpen = true;
             var secondPanel = GetPopupPanel(factory.Windows[^1]);
             var regenerated = (ComboBoxItem)secondPanel.Children[0];
@@ -130,13 +130,32 @@ public sealed class ComboBoxRenderingTests
         }
     }
 
-    /// <summary>Gets the item panel presented inside the popup surface.</summary>
+    /// <summary>Gets the item panel presented inside the popup surface: the panel of the items presenter of the template of the combo box.</summary>
     /// <param name="popup">The popup surface.</param>
     /// <returns>The dropdown item panel.</returns>
     private static StackPanel GetPopupPanel(Window popup) =>
-        popup.Content is ContentPresenter { Content: StackPanel panel }
-            ? panel
-            : throw new InvalidOperationException("Expected a dropdown panel inside the popup presenter.");
+        FindItemPanel(popup) ?? throw new InvalidOperationException("Expected a dropdown panel inside the popup surface.");
+
+    /// <summary>Finds the first stack panel below a visual that holds combo box items.</summary>
+    /// <param name="root">The root of the search.</param>
+    /// <returns>The panel, or null.</returns>
+    private static StackPanel? FindItemPanel(Visual root)
+    {
+        if (root is StackPanel { Children.Count: > 0 } panel && panel.Children[0] is ComboBoxItem)
+        {
+            return panel;
+        }
+
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            if (FindItemPanel((Visual)VisualTreeHelper.GetChild(root, index)) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Finds the dropdown item containing a hit visual.</summary>
     /// <param name="visual">The hit visual.</param>
@@ -154,23 +173,28 @@ public sealed class ComboBoxRenderingTests
         return null;
     }
 
-    /// <summary>Provides FindButton.</summary>
-    /// <param name = "combo">The combo value.</param>
-    /// <returns>The operation result.</returns>
-    private static Button FindButton(ComboBox combo)
-    {
-        var found = new List<Button>();
-        foreach (var child in combo.VisualChildren)
-        {
-            if (child is not Button button)
-            {
-                continue;
-            }
+    /// <summary>Finds the toggle button of the template of a combo box, which opens the drop-down.</summary>
+    /// <param name = "combo">The combo box.</param>
+    /// <returns>The toggle button.</returns>
+    private static ToggleButton FindToggleButton(ComboBox combo) =>
+        FindToggleButton((Visual)combo) ?? throw new InvalidOperationException("Expected a toggle button in the template of the combo box.");
 
-            found.Add(button);
+    /// <summary>Finds the first toggle button below a visual.</summary>
+    /// <param name = "root">The root of the search.</param>
+    /// <returns>The toggle button, or null.</returns>
+    private static ToggleButton? FindToggleButton(Visual root)
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = (Visual)VisualTreeHelper.GetChild(root, index);
+            var found = child as ToggleButton ?? FindToggleButton(child);
+            if (found is not null)
+            {
+                return found;
+            }
         }
 
-        return found.Count == 1 ? found[0] : throw new InvalidOperationException("Expected exactly one button in the combo box visual children.");
+        return null;
     }
 
     /// <summary>Creates hosts without launching a platform window.</summary>

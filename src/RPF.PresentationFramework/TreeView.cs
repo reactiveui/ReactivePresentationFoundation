@@ -39,9 +39,6 @@ public partial class TreeView : ItemsControl
         DefaultStyleKeyProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(typeof(TreeView)));
         SelectedItemProperty = SelectedItemPropertyKey.DependencyProperty;
         SelectedValueProperty = SelectedValuePropertyKey.DependencyProperty;
-        BackgroundProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(Brushes.White));
-        BorderBrushProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(DefaultBorderBrush));
-        BorderThicknessProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(new Thickness(1)));
 
         // As in WPF, a tree view does not virtualize unless asked to, and it scrolls in pixels because its rows nest.
         VirtualizingPanel.IsVirtualizingProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(false));
@@ -287,6 +284,20 @@ public partial class TreeView : ItemsControl
         }
 
         SetValue(SelectedValuePropertyKey, Primitives.Selector.ReadMemberPath(SelectedItem, SelectedValuePath));
+    }
+
+    /// <summary>Updates <see cref="Primitives.Selector.IsSelectionActiveProperty"/>, which the items of the tree view inherit, as WPF does.</summary>
+    /// <param name="e">The change of the property.</param>
+    protected override void OnIsKeyboardFocusWithinChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnIsKeyboardFocusWithinChanged(e);
+        var active = Primitives.Selector.IsSelectionActiveFor(this, (bool)e.NewValue!);
+        if (Primitives.Selector.GetIsSelectionActive(this) == active)
+        {
+            return;
+        }
+
+        SetValue(Primitives.Selector.IsSelectionActivePropertyKey, active);
     }
 
     /// <inheritdoc/>

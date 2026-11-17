@@ -248,12 +248,6 @@ public abstract class VirtualizingPanel : Panel
             return;
         }
 
-        if (args.Property == IsVirtualizingProperty && owner is TreeView or TreeViewItem)
-        {
-            owner.OnIsVirtualizingChanged();
-            host = owner.ItemsHostPanel;
-        }
-
         host.InvalidateMeasure();
         if (owner is not TreeView tree || !IsPropagatedProperty(args.Property))
         {

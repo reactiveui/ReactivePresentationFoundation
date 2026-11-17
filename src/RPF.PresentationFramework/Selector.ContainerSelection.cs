@@ -19,6 +19,7 @@ public abstract partial class Selector
     /// <summary>Initializes static members of the <see cref="Selector"/> class.</summary>
     static Selector()
     {
+        IsSelectionActiveProperty = IsSelectionActivePropertyKey.DependencyProperty;
         EventManager.RegisterClassHandler(typeof(Selector), SelectedEvent, new RoutedEventHandler(OnContainerSelected));
         EventManager.RegisterClassHandler(typeof(Selector), UnselectedEvent, new RoutedEventHandler(OnContainerUnselected));
     }

@@ -3,7 +3,7 @@
 `VirtualizingStackPanel` realizes item containers on demand when it hosts the items of an `ItemsControl`: only the items in the
 viewport and its cache get a container, and the others are removed or recycled as the panel scrolls, as in WPF.
 
-The default `ListBox` template supplies a scroll viewer around its items presenter and forwards the list's attached scroll settings. A custom control template can replace this host.
+The theme template of `ListBox` (see [theme styles](theme-styles.md)) supplies a scroll viewer around its items presenter, and the scroll viewer takes the attached scroll settings of the list from its templated parent. A custom control template can replace this host. A list box that is not in a tree has not looked up its theme style and so has no template; it then shows its items in the layout of RPF without a scroll viewer.
 
 ## Design: how the on-demand path sits next to the container coordinator
 
@@ -73,12 +73,12 @@ As in WPF, the default items panel and the virtualization properties depend on t
 - `DataGrid` hosts its rows in a `DataGridRowsPresenter` in `Recycling` mode. `VirtualizingPanel.IsVirtualizing` follows
   `EnableRowVirtualization` once that is set.
 - `TreeView` and `TreeViewItem` do not virtualize by default (`IsVirtualizing` is false, the `TreeView` scroll unit is pixels).
-  WPF puts a `VirtualizingStackPanel` into the items panel with a trigger of its theme style when `IsVirtualizing` is true; RPF
-  does this in `ItemsControl.ThemeItemsPanel` until the theme style exists. A tree view passes `IsVirtualizing`,
+  As in WPF, the trigger of the theme styles of both controls puts a `VirtualizingStackPanel` into the items panel while `IsVirtualizing` is
+  true, and the trigger of the template of the tree view lets its scroll viewer scroll by content then. A tree view that is not in a tree has no
+  theme style, and so keeps the stack panel. A tree view passes `IsVirtualizing`,
   `IsVirtualizingWhenGrouping`, `VirtualizationMode` and `ScrollUnit` on to its items at every level.
 - `ComboBox` keeps the `StackPanel` of `ItemsControl`, as WPF does; set `ItemsPanel` to a `VirtualizingStackPanel` to virtualize
-  the drop-down. The drop-down puts a virtualizing host into a scroll viewer with `CanContentScroll` (WPF: the `ScrollViewer` of
-  the `ComboBox` template, which RPF does not have yet), so the same on-demand path realizes only the items in view. Opening the
+  the drop-down. The drop-down shows the host in the items presenter of the popup of the theme template, inside the scroll viewer `DropDownScrollViewer` with `CanContentScroll`, as in WPF (a template without `PART_Popup` gets a popup and a scroll viewer of the combo box), so the same on-demand path realizes only the items in view. Opening the
   drop-down scrolls the selected item into view, and selecting an item while it is open realizes its container. Closing it
   releases the containers.
 - While the items are grouped the default `ScrollUnit` is `Pixel` (as the WPF items control coerces it), unless it was set.

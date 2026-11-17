@@ -1,12 +1,12 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using RPF.Presentation;
 
 namespace RPF.Presentation.Tests;
 
-/// <summary>Checks default tree chrome, indentation, and independent expansion targets.</summary>
+/// <summary>Checks the chrome a tree view and its items take from their theme templates: indentation, borders and independent expansion targets.</summary>
 [NotInParallel]
 public sealed class TreeViewPresentationTests
 {
@@ -40,8 +40,11 @@ public sealed class TreeViewPresentationTests
     /// <summary>The fixture dimension or coordinate.</summary>
     private const int BorderBottom = 5;
 
-    /// <summary>The collapsed triangle's tip probe coordinate.</summary>
-    private const int GlyphTipX = 11;
+    /// <summary>The name of the toggle button of an item.</summary>
+    private const string ExpanderName = nameof(Expander);
+
+    /// <summary>The padding of the tree view of the null brush probe.</summary>
+    private const int Inset = 1;
 
     /// <summary>Expanding a branch leaves selection unchanged and indents its descendants.</summary>
     /// <returns>The assertion task.</returns>
@@ -54,24 +57,16 @@ public sealed class TreeViewPresentationTests
         _ = root.Items.Add(leaf);
         _ = tree.Items.Add(root);
         Layout(tree);
-        var expander = FindExpander(root);
-        await Assert.That(expander).IsNotNull();
-        using var collapsedGlyph = new DrawingRecorder();
-        expander!.RenderDrawing(collapsedGlyph);
-        var collapsedShape = await Assert.That(collapsedGlyph.Commands[0]).IsTypeOf<GeometryDrawCommand>();
-        var glyphTip = new Point(GlyphTipX, HeaderPointerY);
-        await Assert.That(collapsedShape!.Geometry.FillContains(glyphTip)).IsTrue();
-        expander!.DispatchPointerPressed(new(ExpanderPointerX, HeaderPointerY));
+        var expander = Aero2ButtonThemeTests.Part<ToggleButton>(root, ExpanderName);
+        await Assert.That(expander.IsChecked).IsFalse();
+        expander.DispatchPointerPressed(new(ExpanderPointerX, HeaderPointerY));
         expander.DispatchPointerReleased(new(ExpanderPointerX, HeaderPointerY));
         Layout(tree);
         await Assert.That(root.IsExpanded).IsTrue();
+        await Assert.That(expander.IsChecked).IsTrue();
         await Assert.That(tree.SelectedItem).IsNull();
         await Assert.That(root.IsSelected).IsFalse();
-        using var expandedGlyph = new DrawingRecorder();
-        expander.RenderDrawing(expandedGlyph);
-        var expandedShape = await Assert.That(expandedGlyph.Commands[0]).IsTypeOf<GeometryDrawCommand>();
-        await Assert.That(expandedShape!.Geometry.FillContains(glyphTip)).IsFalse();
-        await Assert.That(VisualTreeHelper.GetOffset(leaf.VisualParent!).X).IsEqualTo(IndentWidth);
+        await Assert.That(leaf.TranslatePoint(default, root).X).IsEqualTo(IndentWidth);
         leaf.DispatchPointerPressed(new(HeaderPointerX, HeaderPointerY));
         await Assert.That(tree.SelectedItem).IsEqualTo(leaf);
         await Assert.That(root.IsSelected).IsFalse();
@@ -80,81 +75,72 @@ public sealed class TreeViewPresentationTests
         await Assert.That(root.IsExpanded).IsFalse();
     }
 
-    /// <summary>Explicit null brushes suppress default chrome while preserving border layout.</summary>
+    /// <summary>Explicit null brushes suppress the chrome of the theme while its border thickness and padding still place the items.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task DefaultSurfaceHonorsNullBrushesAndAsymmetricBorder()
+    public async Task ThemeChromeHonorsNullBrushesAndAsymmetricBorder()
     {
-        var tree = new TreeView { Background = null, BorderBrush = null, BorderThickness = new(BorderLeft, BorderTop, BorderRight, BorderBottom), Padding = new(1) };
+        var tree = new TreeView { Background = null, BorderBrush = null, BorderThickness = new(BorderLeft, BorderTop, BorderRight, BorderBottom), Padding = new(Inset) };
         var root = new TreeViewItem();
         _ = tree.Items.Add(root);
         Layout(tree);
-        await Assert.That(VisualTreeHelper.GetOffset(root.VisualParent!)).IsEqualTo(new(BorderTop, BorderRight));
+        await Assert.That(root.TranslatePoint(default, tree)).IsEqualTo(new(BorderLeft + Inset, BorderTop + Inset));
         await Assert.That(VisualTreeHelper.GetContentBounds(tree).IsEmpty).IsTrue();
     }
 
-    /// <summary>Default chrome and selected header ink are retained and invalidated on deselection.</summary>
+    /// <summary>The tree view draws the border of its template, and a selected header draws its selection brush until it is deselected.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task SelectionChangesHeaderInkAndDefaultTreeHasBoundary()
+    public async Task SelectionChangesHeaderInkAndTreeHasBoundary()
     {
         var tree = new TreeView();
         var root = new TreeViewItem();
         _ = tree.Items.Add(root);
         Layout(tree);
-        await Assert.That(VisualTreeHelper.GetContentBounds(tree)).IsEqualTo(new(0, 0, TestWidth, TestHeight));
-        await Assert.That(VisualTreeHelper.GetContentBounds(root).IsEmpty).IsTrue();
+        var header = Aero2ButtonThemeTests.Part<Border>(root, "Bd");
+        var box = Aero2ButtonThemeTests.Part<Border>(tree, "Bd");
+        await Assert.That(VisualTreeHelper.GetContentBounds(box).IsEmpty).IsFalse();
+        await Assert.That(header.Background).IsSameReferenceAs(Brushes.Transparent);
         root.IsSelected = true;
-        await Assert.That(VisualTreeHelper.GetContentBounds(root).IsEmpty).IsFalse();
+        await Assert.That(header.Background).IsSameReferenceAs(SystemColors.InactiveSelectionHighlightBrush);
         root.IsSelected = false;
-        await Assert.That(VisualTreeHelper.GetContentBounds(root).IsEmpty).IsTrue();
+        await Assert.That(header.Background).IsSameReferenceAs(Brushes.Transparent);
     }
 
-    /// <summary>Explicit templates own all chrome and removing them restores expansion.</summary>
+    /// <summary>Explicit templates own all chrome and removing them restores the templates of the theme with their expansion toggles.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task CustomTemplatesReplaceDefaultChromeAndRestoreExpansion()
+    public async Task CustomTemplatesReplaceThemeChromeAndClearingRestoresIt()
     {
         var tree = new TreeView();
         var root = new TreeViewItem { IsSelected = true };
         _ = root.Items.Add(new TreeViewItem());
         _ = tree.Items.Add(root);
         Layout(tree);
-        var expander = FindExpander(root)!;
         root.Template = new(typeof(TreeViewItem)) { VisualTree = new(typeof(Border)) };
         tree.Template = new(typeof(TreeView)) { VisualTree = new(typeof(Border)) };
         Layout(tree);
-        await Assert.That(expander.Visibility).IsEqualTo(Visibility.Collapsed);
+        await Assert.That(ThemeTemplateTree.FindDescendant<ToggleButton>(root)).IsNull();
         await Assert.That(VisualTreeHelper.GetContentBounds(root).IsEmpty).IsTrue();
         await Assert.That(VisualTreeHelper.GetContentBounds(tree).IsEmpty).IsTrue();
-        tree.Template = null;
-        root.Template = null;
+        tree.ClearValue(Control.TemplateProperty);
+        root.ClearValue(Control.TemplateProperty);
         Layout(tree);
-        await Assert.That(expander.Visibility).IsEqualTo(Visibility.Visible);
-        await Assert.That(VisualTreeHelper.GetContentBounds(root).IsEmpty).IsFalse();
+        await Assert.That(Aero2ButtonThemeTests.Part<ToggleButton>(root, ExpanderName).Visibility).IsEqualTo(Visibility.Visible);
+        await Assert.That(VisualTreeHelper.GetContentBounds(Aero2ButtonThemeTests.Part<Border>(root, "Bd")).IsEmpty).IsFalse();
     }
 
-    /// <summary>Finds the independent glyph in the default visual composition.</summary>
-    /// <param name="item">The branch to inspect.</param>
-    /// <returns>The glyph target.</returns>
-    private static FrameworkElement? FindExpander(TreeViewItem item)
-    {
-        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(item); index++)
-        {
-            if (VisualTreeHelper.GetChild(item, index) is FrameworkElement child && child.GetType().Name == "TreeViewExpander")
-            {
-                return child;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>Runs both layout passes at a fixed viewport.</summary>
+    /// <summary>Runs both layout passes at a fixed viewport, with the tree view in a panel so that it takes the template of its theme.</summary>
     /// <param name="tree">The tree to lay out.</param>
     private static void Layout(TreeView tree)
     {
+        if (tree.Parent is null)
+        {
+            _ = new StackPanel().Children.Add(tree);
+        }
+
         tree.Measure(new(TestWidth, TestHeight));
         tree.Arrange(new(0, 0, TestWidth, TestHeight));
+        tree.UpdateLayout();
     }
 }

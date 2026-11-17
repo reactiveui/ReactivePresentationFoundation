@@ -194,7 +194,8 @@ public sealed class ItemsPanelHostTests
         await Assert.That(branchHost).IsNotNull();
         await Assert.That(collapsed).IsEqualTo(Visibility.Collapsed);
         await Assert.That(branchHost!.Visibility).IsEqualTo(Visibility.Visible);
-        await Assert.That(VisualTreeHelper.GetParent(branchHost)).IsSameReferenceAs(branch);
+        await Assert.That(VisualTreeHelper.GetParent(branchHost)).IsTypeOf<ItemsPresenter>();
+        await Assert.That(((ItemsPresenter)VisualTreeHelper.GetParent(branchHost)!).TemplatedParent).IsSameReferenceAs(branch);
     }
 
     /// <summary>Verifies a headered items control places the panel of its items panel template below itself, where its default host was.</summary>

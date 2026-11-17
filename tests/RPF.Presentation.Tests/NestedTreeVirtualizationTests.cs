@@ -94,7 +94,8 @@ public sealed class NestedTreeVirtualizationTests
 
             var tree = new VirtualizationTestTree(0);
             VirtualizingPanel.SetVirtualizationMode(tree, VirtualizationMode.Recycling);
-            var line = new TreeViewItem { Header = "line", ItemsSource = sensors, IsExpanded = true };
+            var rowTemplate = new DataTemplate { Factory = static _ => new Border { Height = VirtualizationTestTree.ItemLength } };
+            var line = new TreeViewItem { Header = new Border { Height = VirtualizationTestTree.ItemLength }, ItemTemplate = rowTemplate, ItemsSource = sensors, IsExpanded = true };
             tree.Root.ItemsSource = new[] { line };
             VirtualizingPanel.SetScrollUnit(tree, ScrollUnit.Pixel);
             tree.LayoutAndPump();

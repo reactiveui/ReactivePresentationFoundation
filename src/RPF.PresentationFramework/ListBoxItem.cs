@@ -15,9 +15,6 @@ public partial class ListBoxItem : ContentControl
     /// <summary>Identifies the item deselection event.</summary>
     public static readonly RoutedEvent UnselectedEvent = Primitives.Selector.UnselectedEvent;
 
-    /// <summary>Stores the default selection background.</summary>
-    private static readonly Brush SelectionBackground = RPF.Presentation.FrozenBrushes.Create(Color.FromRgb(207, 226, 250));
-
     /// <summary>Initializes static members of the <see cref="ListBoxItem"/> class: the type is the default style key, as in WPF.</summary>
     static ListBoxItem() => DefaultStyleKeyProperty.OverrideMetadata(typeof(ListBoxItem), new FrameworkPropertyMetadata(typeof(ListBoxItem)));
 
@@ -89,16 +86,5 @@ public partial class ListBoxItem : ContentControl
         base.OnPointerPressed(position);
         Owner?.ActivateContainer(this, Input.Keyboard.Modifiers);
         ComboBoxOwner?.ActivateContainer(this);
-    }
-
-    /// <inheritdoc/>
-    protected override void OnRender(DrawingContext drawingContext)
-    {
-        if (Template is null)
-        {
-            drawingContext.DrawRectangle(IsSelected ? SelectionBackground : Background, null, new(0, 0, RenderSize.Width, RenderSize.Height));
-        }
-
-        base.OnRender(drawingContext);
     }
 }

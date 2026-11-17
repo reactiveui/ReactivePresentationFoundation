@@ -114,7 +114,7 @@ public sealed class ComboBoxItemsPanelTests
         await Assert.That(result.restored).IsEqualTo((true, true, 1, 0));
     }
 
-    /// <summary>Verifies the panel of the template keeps the background the template gave it, and gets a white one otherwise.</summary>
+    /// <summary>Verifies the panel of the template keeps its background, and has none otherwise: the border of the theme template gives the drop-down its background.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task PanelOfTheTemplateKeepsItsBackground()
@@ -131,7 +131,7 @@ public sealed class ComboBoxItemsPanelTests
             combo.IsDropDownOpen = true;
             var templated = ReferenceEquals((explicitItem.VisualParent as Panel)?.Background, Brushes.Red);
             combo.ItemsPanel = CreatePanelTemplate<WrapPanel>();
-            var defaulted = ReferenceEquals((explicitItem.VisualParent as Panel)?.Background, Brushes.White);
+            var defaulted = (explicitItem.VisualParent as Panel)?.Background is null;
             owner.Close();
             return (templated, defaulted);
         });

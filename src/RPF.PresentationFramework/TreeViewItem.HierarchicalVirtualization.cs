@@ -36,7 +36,7 @@ public partial class TreeViewItem : IHierarchicalVirtualizationAndScrollInfo
     {
         get
         {
-            var pixelSize = IsVisible ? HeaderPresentation.DesiredSize : default;
+            var pixelSize = IsVisible ? HeaderElement.DesiredSize : default;
             return new(new(pixelSize.Width > 0 ? 1 : 0, pixelSize.Height > 0 ? 1 : 0), pixelSize);
         }
     }

@@ -199,7 +199,7 @@ public sealed class ComboBoxItemTests
         await Assert.That(combo.SelectedItem).IsNull();
     }
 
-    /// <summary>A selected visual keeps its item parent while the face draws a separate projection.</summary>
+    /// <summary>A selected visual keeps its item parent while the selection box shows a separate projection.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task SelectedVisualKeepsExplicitContentOwnership()
@@ -208,11 +208,14 @@ public sealed class ComboBoxItemTests
         var item = new ComboBoxItem { Content = leaf, IsSelected = true };
         var combo = new ComboBox();
         _ = combo.Items.Add(item);
+        _ = new StackPanel().Children.Add(combo);
         combo.Measure(new(ControlWidth, ControlHeight));
         combo.Arrange(new(0, 0, ControlWidth, ControlHeight));
         await Assert.That(leaf.Parent).IsSameReferenceAs(item);
         await Assert.That(combo.SelectedItem).IsSameReferenceAs(item);
-        await Assert.That(combo.SelectionBoxItem).IsSameReferenceAs(leaf);
+        await Assert.That(combo.SelectionBoxItem).IsNotSameReferenceAs(leaf);
+        await Assert.That(combo.SelectionBoxItem?.GetType().Name).IsEqualTo("ComboBoxSelectionVisual");
+        await Assert.That(Aero2ButtonThemeTests.Part<ContentPresenter>(combo, "contentPresenter").Content).IsSameReferenceAs(combo.SelectionBoxItem);
         await Assert.That(combo.Text).IsEqualTo("visual selection");
         await Assert.That(leaf.DesiredSize.Width).IsGreaterThan(0);
     }

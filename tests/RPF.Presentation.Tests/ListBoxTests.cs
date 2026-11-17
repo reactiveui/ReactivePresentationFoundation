@@ -319,14 +319,14 @@ public sealed class ListBoxTests
         _ = list.Items.Add(data);
         Layout(list);
         var container = ContainerAt(list, 0);
-        var firstText = ((TextBlock)container.VisualChildren[0]).Text;
+        var firstText = ThemeTemplateTree.FindDescendant<TextBlock>(container)!.Text;
         list.ItemTemplate = new() { Factory = static _ => new TextBlock { Text = "updated" } };
         Layout(list);
         await Assert.That(container.Content).IsSameReferenceAs(data);
         await Assert.That(container.DataContext).IsSameReferenceAs(data);
         await Assert.That(firstText).IsEqualTo("templated");
         await Assert.That(ContainerAt(list, 0)).IsSameReferenceAs(container);
-        await Assert.That(((TextBlock)container.VisualChildren[0]).Text).IsEqualTo("updated");
+        await Assert.That(ThemeTemplateTree.FindDescendant<TextBlock>(container)!.Text).IsEqualTo("updated");
     }
 
     /// <summary>SelectAll and mode changes publish one coherent batch each.</summary>
@@ -464,7 +464,10 @@ public sealed class ListBoxTests
         Layout(list);
         await Assert.That(hostVisibility).IsEqualTo(Visibility.Collapsed);
         await Assert.That(rootWidth).IsGreaterThan(0);
-        await Assert.That(list.VisualChildren.Count).IsEqualTo(0);
+        await Assert.That(root.VisualParent).IsNull();
+        await Assert.That(list.VisualChildren.Count).IsEqualTo(1);
+        await Assert.That(list.VisualChildren[0]).IsSameReferenceAs(host);
+        await Assert.That(host.Visibility).IsEqualTo(Visibility.Visible);
     }
 
     /// <summary>Creates a measured list with three distinguishable text items.</summary>
