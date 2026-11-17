@@ -63,11 +63,7 @@ namespace RPF.Tools
             {
                 var (runtime, rustTarget, libraryName) = ValidateHost(args);
                 var useSystemToolchain = args.Length == 1;
-                var root = Directory.GetCurrentDirectory();
-                if (!File.Exists(Path.Combine(root, "tools", "BuildServoEngine.cs")))
-                {
-                    throw new InvalidOperationException("Run this helper from the ReactivePresentationFoundation repository root.");
-                }
+                var root = GetRepositoryRoot();
 
                 var cache = GetCacheDirectory();
                 _ = Directory.CreateDirectory(cache);
@@ -113,6 +109,19 @@ namespace RPF.Tools
                 await Console.Error.WriteLineAsync($"Servo engine build failed: {exception.Message}");
                 return 1;
             }
+        }
+
+        /// <summary>Validates the working directory used to locate repository build inputs.</summary>
+        /// <returns>The repository root.</returns>
+        private static string GetRepositoryRoot()
+        {
+            var root = Directory.GetCurrentDirectory();
+            if (!File.Exists(Path.Combine(root, "tools", "BuildServoEngine.cs")))
+            {
+                throw new InvalidOperationException("Run this helper from the ReactivePresentationFoundation repository root.");
+            }
+
+            return root;
         }
 
         /// <summary>Copies the license documents shipped in the pinned Servo checkout.</summary>

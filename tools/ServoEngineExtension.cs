@@ -12,13 +12,28 @@ internal sealed class ServoEngineExtension
     /// <summary>The independently authored Servo module directory.</summary>
     private const string ServoDirectory = "rpf-servo";
 
+    /// <summary>The engine extension module filename.</summary>
     private const string EngineModule = "engine-extension.rs";
+
+    /// <summary>The navigation extension module filename.</summary>
     private const string NavigationModule = "engine-navigation-extension.rs";
+
+    /// <summary>The popup extension module filename.</summary>
     private const string PopupModule = "engine-popup-extension.rs";
+
+    /// <summary>The dialog extension module filename.</summary>
     private const string DialogModule = "engine-dialog-extension.rs";
+
+    /// <summary>The navigation web view module filename.</summary>
     private const string NavigationWebViewModule = "engine-navigation-webview.rs";
+
+    /// <summary>The navigation constellation module filename.</summary>
     private const string NavigationConstellationModule = "engine-navigation-constellation.rs";
+
+    /// <summary>The navigation body module filename.</summary>
     private const string NavigationBodyModule = "engine-navigation-body.rs";
+
+    /// <summary>The pointer cancellation module filename.</summary>
     private const string PointerCancellationModule = "engine-pointer-cancellation.rs";
 
     /// <summary>The temporary changes in installation order.</summary>
@@ -26,20 +41,6 @@ internal sealed class ServoEngineExtension
 
     /// <summary>Tracks whether cleanup has completed.</summary>
     private bool _restored;
-
-    /// <summary>Gets the first-party native modules installed by this patch pipeline.</summary>
-    internal static string[] RepositoryModules =>
-    [
-        EngineModule, NavigationModule, PopupModule, DialogModule,
-        NavigationWebViewModule, NavigationConstellationModule, NavigationBodyModule, PointerCancellationModule,
-        .. ServoTextInputExtension.Modules.Select(module => module.RepositoryModuleName),
-        .. ServoFrameNavigationExtension.Modules.Select(module => module.RepositoryModuleName),
-        .. ServoAudioExtension.Modules.Select(module => module.RepositoryModuleName),
-        .. ServoDelayExtension.Modules.Select(module => module.RepositoryModuleName),
-        .. ServoDelayGraphExtension.Modules.Select(module => module.RepositoryModuleName),
-        .. ServoWaveShaperExtension.Modules.Select(module => module.RepositoryModuleName),
-        .. ServoWaveShaperDspExtension.Modules.Select(module => module.RepositoryModuleName),
-    ];
 
     /// <summary>Initializes a new instance of the <see cref="ServoEngineExtension"/> class.</summary>
     /// <param name="root">The RPF repository root.</param>
@@ -96,6 +97,20 @@ internal sealed class ServoEngineExtension
             throw;
         }
     }
+
+    /// <summary>Gets the first-party native modules installed by this patch pipeline.</summary>
+    internal static string[] RepositoryModules =>
+    [
+        EngineModule, NavigationModule, PopupModule, DialogModule,
+        NavigationWebViewModule, NavigationConstellationModule, NavigationBodyModule, PointerCancellationModule,
+        .. GetRepositoryModuleNames(ServoTextInputExtension.Modules),
+        .. GetRepositoryModuleNames(ServoFrameNavigationExtension.Modules),
+        .. GetRepositoryModuleNames(ServoAudioExtension.Modules),
+        .. GetRepositoryModuleNames(ServoDelayExtension.Modules),
+        .. GetRepositoryModuleNames(ServoDelayGraphExtension.Modules),
+        .. GetRepositoryModuleNames(ServoWaveShaperExtension.Modules),
+        .. GetRepositoryModuleNames(ServoWaveShaperDspExtension.Modules),
+    ];
 
     /// <summary>Restores only unchanged owned patches after verifying the entire applied set.</summary>
     internal void Restore()
@@ -364,6 +379,20 @@ internal sealed class ServoEngineExtension
         }
 
         return patches;
+    }
+
+    /// <summary>Gets the repository filenames for a set of independently authored modules.</summary>
+    /// <param name="modules">The owned module destinations and filenames.</param>
+    /// <returns>The repository module filenames in their original order.</returns>
+    private static string[] GetRepositoryModuleNames((string ExternalRelativePath, string RepositoryModuleName)[] modules)
+    {
+        var names = new string[modules.Length];
+        for (var index = 0; index < modules.Length; ++index)
+        {
+            names[index] = modules[index].RepositoryModuleName;
+        }
+
+        return names;
     }
 
     /// <summary>Creates reversible patches for a set of independently authored modules.</summary>
