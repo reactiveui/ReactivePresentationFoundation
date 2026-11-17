@@ -284,7 +284,7 @@ public sealed class GridSplitterTests
         await Assert.That(lastLength).IsEqualTo(new(1, GridUnitType.Star));
     }
 
-    /// <summary>The default splitter paints its arranged grip before any deferred preview.</summary>
+    /// <summary>The border of the template of the splitter paints the grip, and the splitter itself draws only the deferred preview.</summary>
     /// <param name="preview">Whether a deferred drag is active.</param>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -292,7 +292,6 @@ public sealed class GridSplitterTests
     [Arguments(true)]
     public async Task DefaultGripPaintsBackgroundWithAndWithoutPreview(bool preview)
     {
-        const int PreviewCommands = 2;
         var (grid, splitter) = CreateGrid();
         splitter.ShowsPreview = preview;
         Arrange(grid);
@@ -307,14 +306,14 @@ public sealed class GridSplitterTests
 
         using var drawing = new DrawingRecorder();
         splitter.RenderDrawing(drawing);
-        var grip = (RectangleDrawCommand)drawing.Commands[0];
+        var grip = Aero2ButtonThemeTests.Record((Border)VisualTreeHelper.GetChild(splitter, 0));
         var commands = drawing.Commands.Count;
-        var expectedCommands = preview ? PreviewCommands : 1;
+        var expectedCommands = preview ? 1 : 0;
         splitter.CancelDrag();
         _ = System.Windows.Input.Keyboard.Focus(null);
         await Assert.That(measureValid).IsTrue();
         await Assert.That(arrangeValid).IsTrue();
-        await Assert.That(((SolidColorBrush)grip.Brush!).Color).IsEqualTo(Colors.Black);
+        await Assert.That(grip.Background).IsEqualTo(Aero2ButtonThemeTests.ColorOf(Brushes.Black));
         await Assert.That(grip.Rect).IsEqualTo(new(0, 0, SplitterWidth, GridHeight));
         await Assert.That(commands).IsEqualTo(expectedCommands);
     }

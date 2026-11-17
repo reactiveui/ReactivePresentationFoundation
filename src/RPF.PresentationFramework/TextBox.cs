@@ -35,9 +35,6 @@ public partial class TextBox : Primitives.TextBoxBase
         typeof(TextBox),
         new FrameworkPropertyMetadata(TextWrapping.NoWrap, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
-    /// <summary>Defines the default inset between the border and editable text.</summary>
-    private const double DefaultContentInset = 3;
-
     /// <summary>Defines the line height relative to the font size.</summary>
     private const double LineHeightRatio = 1.4;
 
@@ -56,18 +53,8 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <summary>Tracks whether a rendered viewport has been established, including a zero-width viewport.</summary>
     private bool _hasArranged;
 
-    /// <summary>Initializes text chrome defaults independently of ancestor text brushes.</summary>
-    static TextBox()
-    {
-        BorderBrushProperty.OverrideMetadata(typeof(TextBox), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
-        BorderThicknessProperty.OverrideMetadata(
-            typeof(TextBox),
-            new FrameworkPropertyMetadata(new Thickness(1), FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
-        PaddingProperty.OverrideMetadata(
-            typeof(TextBox),
-            new FrameworkPropertyMetadata(new Thickness(DefaultContentInset), FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
-        DefaultControlStyle.Register(typeof(TextBox), Brushes.Black, Brushes.White);
-    }
+    /// <summary>Initializes static members of the <see cref="TextBox"/> class: a text box selects its theme style by its own type, as WPF does.</summary>
+    static TextBox() => DefaultStyleKeyProperty.OverrideMetadata(typeof(TextBox), new FrameworkPropertyMetadata(typeof(TextBox)));
 
     /// <summary>Gets or sets the text.</summary>
     [DefaultValue("")]
@@ -193,8 +180,6 @@ public partial class TextBox : Primitives.TextBoxBase
 
         var left = BorderThickness.Left + Padding.Left;
         var top = BorderThickness.Top + Padding.Top;
-        drawingContext.DrawRectangle(Background ?? Brushes.White, null, new(0, 0, RenderSize.Width, RenderSize.Height));
-        DrawBorder(drawingContext);
         DrawText(
             drawingContext,
             new(left, top, Math.Max(0, RenderSize.Width - left - BorderThickness.Right - Padding.Right), Math.Max(0, RenderSize.Height - top - BorderThickness.Bottom - Padding.Bottom)),
@@ -346,27 +331,6 @@ public partial class TextBox : Primitives.TextBoxBase
         }
 
         return _view is null ? ContentWidth(RenderSize.Width) : _view.RenderSize.Width;
-    }
-
-    /// <summary>Draws each border edge so asymmetric WPF thickness values remain observable.</summary>
-    /// <param name="drawingContext">The drawing context.</param>
-    private void DrawBorder(DrawingContext drawingContext)
-    {
-        if (BorderBrush is not { } brush)
-        {
-            return;
-        }
-
-        var width = RenderSize.Width;
-        var height = RenderSize.Height;
-        drawingContext.DrawRectangle(brush, null, new(0, 0, width, Math.Min(height, BorderThickness.Top)));
-        drawingContext.DrawRectangle(brush, null, new(0, Math.Max(0, height - BorderThickness.Bottom), width, Math.Min(height, BorderThickness.Bottom)));
-        var middleHeight = Math.Max(0, height - BorderThickness.Top - BorderThickness.Bottom);
-        drawingContext.DrawRectangle(brush, null, new(0, BorderThickness.Top, Math.Min(width, BorderThickness.Left), middleHeight));
-        drawingContext.DrawRectangle(
-            brush,
-            null,
-            new(Math.Max(0, width - BorderThickness.Right), BorderThickness.Top, Math.Min(width, BorderThickness.Right), middleHeight));
     }
 
     /// <summary>Finds a text-element boundary around a UTF-16 offset.</summary>

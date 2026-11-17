@@ -120,7 +120,8 @@ public class VisualStateManager : DependencyObject
             FindTransition(group, previous?.Name, state.Name)?.Storyboard?.Begin(stateGroupsRoot, HandoffBehavior.SnapshotAndReplace);
         }
 
-        state.Storyboard?.Begin(stateGroupsRoot, HandoffBehavior.SnapshotAndReplace);
+        BeginStateStoryboard(stateGroupsRoot, previous, state);
+
         group.SetCurrentState(state);
         RaiseCurrentStateChanged(group, previous, state, control, stateGroupsRoot);
         return true;
@@ -143,6 +144,21 @@ public class VisualStateManager : DependencyObject
     /// <param name="stateGroupsRoot">The element that holds the state groups.</param>
     protected void RaiseCurrentStateChanged(VisualStateGroup stateGroup, VisualState? oldState, VisualState newState, FrameworkElement control, FrameworkElement stateGroupsRoot) =>
         stateGroup.OnCurrentStateChanged(new(control, stateGroupsRoot, oldState, newState));
+
+    /// <summary>Begins the storyboard of a state, and then stops the storyboard of the state the group leaves, as WPF does.</summary>
+    /// <param name="stateGroupsRoot">The element that holds the state groups.</param>
+    /// <param name="previous">The state the group leaves, or null.</param>
+    /// <param name="state">The state the group enters.</param>
+    private static void BeginStateStoryboard(FrameworkElement stateGroupsRoot, VisualState? previous, VisualState state)
+    {
+        state.Storyboard?.Begin(stateGroupsRoot, HandoffBehavior.SnapshotAndReplace, true);
+        if (previous?.Storyboard is not { } leaving || ReferenceEquals(leaving, state.Storyboard))
+        {
+            return;
+        }
+
+        leaving.Remove(stateGroupsRoot);
+    }
 
     /// <summary>Gets the element that holds a control's state groups: its first visual child, or the control itself.</summary>
     /// <param name="control">The control.</param>

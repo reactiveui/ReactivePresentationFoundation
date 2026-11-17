@@ -24,8 +24,8 @@ public sealed class SliderTests
     /// <summary>The binding's initial value.</summary>
     private const double InitialValue = 4;
 
-    /// <summary>The value after one keyboard increment.</summary>
-    private const double EditedValue = 5;
+    /// <summary>The value after one Right key: the initial value plus the small change of 0.1 a slider takes from RangeBase.</summary>
+    private const double EditedValue = InitialValue + 0.1;
 
     /// <summary>The later source value.</summary>
     private const double LaterValue = 7;
@@ -35,6 +35,30 @@ public sealed class SliderTests
 
     /// <summary>The track click coordinate.</summary>
     private const double TrackClick = 90;
+
+    /// <summary>The name of the track of the template.</summary>
+    private const string TrackName = "PART_Track";
+
+    /// <summary>Where the tests grab the thumb.</summary>
+    private const double ThumbGrab = 5;
+
+    /// <summary>The distance the thumb travels from one end of the track to the other.</summary>
+    private const double FullTravel = 89;
+
+    /// <summary>The divisor that halves a distance.</summary>
+    private const double HalfDivisor = 2;
+
+    /// <summary>The position along the track of the center of the thumb at the start.</summary>
+    private const double FirstThumbCenter = 5.5;
+
+    /// <summary>The position along the track of the center of the thumb at the end.</summary>
+    private const double LastThumbCenter = 94.5;
+
+    /// <summary>The extent of the border behind the track along the track: its borders and its margins.</summary>
+    private const double TrackBackgroundExtent = 12;
+
+    /// <summary>The extent of the thumb across the track.</summary>
+    private const double ThumbLong = 18;
 
     /// <summary>The layout constraint.</summary>
     private const double AvailableExtent = 200;
@@ -91,41 +115,40 @@ public sealed class SliderTests
         await Assert.That(handled).IsEqualTo(InitialValue);
     }
 
-    /// <summary>Drags the thumb and stops updating after release.</summary>
+    /// <summary>Dragging the thumb of the template moves the value, and the value stops following the pointer after the release.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task ThumbDragStopsAfterRelease()
     {
-        var slider = new Slider();
-        slider.Arrange(new(0, 0, TrackLength, CrossExtent));
-        slider.DispatchPointerPressed(new(StartCenter, CrossCenter));
-        slider.DispatchPointerMoved(new(EndCenter, CrossCenter));
+        var slider = HostSlider(new());
+        var thumb = Aero2ButtonThemeTests.Part<Track>(slider, TrackName).Thumb!;
+        thumb.DispatchPointerPressed(new(ThumbGrab, CrossCenter));
+        thumb.DispatchPointerMoved(new(ThumbGrab + FullTravel, CrossCenter));
         var dragged = slider.Value;
-        slider.DispatchPointerReleased(new(EndCenter, CrossCenter));
-        slider.DispatchPointerMoved(new(StartCenter, CrossCenter));
+        thumb.DispatchPointerReleased(new(ThumbGrab + FullTravel, CrossCenter));
+        thumb.DispatchPointerMoved(new(ThumbGrab, CrossCenter));
         var released = slider.Value;
         _ = System.Windows.Input.Keyboard.Focus(null);
         await Assert.That(dragged).IsEqualTo(CrossCenter);
         await Assert.That(released).IsEqualTo(CrossCenter);
     }
 
-    /// <summary>Grabbing the thumb away from its center preserves the pointer offset.</summary>
+    /// <summary>A drag moves the value by the part of the range that the distance of the thumb is of the track, wherever the thumb was grabbed.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task ThumbDragPreservesGrabOffset()
+    public async Task ThumbDragMovesTheValueByTheDistance()
     {
-        const double Offset = 3;
-        var slider = new Slider();
-        slider.Arrange(new(0, 0, TrackLength, CrossExtent));
-        slider.DispatchPointerPressed(new(StartCenter + Offset, CrossCenter));
-        slider.DispatchPointerMoved(new(StartCenter + Offset, CrossCenter));
+        var slider = HostSlider(new());
+        var thumb = Aero2ButtonThemeTests.Part<Track>(slider, TrackName).Thumb!;
+        thumb.DispatchPointerPressed(new(ThumbGrab, CrossCenter));
+        thumb.DispatchPointerMoved(new(ThumbGrab, CrossCenter));
         var stationary = slider.Value;
-        slider.DispatchPointerMoved(new(EndCenter + Offset, CrossCenter));
+        thumb.DispatchPointerMoved(new(ThumbGrab + (FullTravel / HalfDivisor), CrossCenter));
         var dragged = slider.Value;
-        slider.DispatchPointerReleased(new(EndCenter + Offset, CrossCenter));
+        thumb.DispatchPointerReleased(new(ThumbGrab + (FullTravel / HalfDivisor), CrossCenter));
         _ = System.Windows.Input.Keyboard.Focus(null);
         await Assert.That(stationary).IsEqualTo(0);
-        await Assert.That(dragged).IsEqualTo(CrossCenter);
+        await Assert.That(dragged).IsEqualTo(CrossCenter / HalfDivisor);
     }
 
     /// <summary>Keyboard edits preserve a default two-way binding.</summary>
@@ -144,26 +167,25 @@ public sealed class SliderTests
         await Assert.That(refreshed).IsEqualTo(LaterValue);
     }
 
-    /// <summary>Maps horizontal and vertical pointer positions to opposite axis endpoints.</summary>
+    /// <summary>With move to point enabled, a click moves the thumb to the point along the track, for both orientations and for a reversed direction, and a disabled slider ignores it.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task PointerMappingRespectsOrientationAndDirection()
+    public async Task MoveToPointFollowsTheClickedPoint()
     {
-        var slider = new Slider { IsMoveToPointEnabled = true };
-        slider.Measure(new(TrackLength, CrossExtent));
-        slider.Arrange(new(0, 0, TrackLength, CrossExtent));
-        slider.DispatchPointerPressed(new(EndCenter, CrossCenter));
+        var slider = HostSlider(new() { IsMoveToPointEnabled = true });
+        slider.DispatchPointerPressed(new(LastThumbCenter, CrossCenter));
         var horizontal = slider.Value;
         slider.IsDirectionReversed = true;
-        slider.DispatchPointerPressed(new(EndCenter, CrossCenter));
+        LayOut(slider, TrackLength, CrossExtent);
+        slider.DispatchPointerPressed(new(LastThumbCenter, CrossCenter));
         var reversed = slider.Value;
         slider.IsDirectionReversed = false;
         slider.Orientation = Orientation.Vertical;
-        slider.Arrange(new(0, 0, CrossExtent, TrackLength));
-        slider.DispatchPointerPressed(new(CrossCenter, StartCenter));
+        LayOut(slider, CrossExtent, TrackLength);
+        slider.DispatchPointerPressed(new(CrossCenter, FirstThumbCenter));
         var vertical = slider.Value;
         slider.IsEnabled = false;
-        slider.DispatchPointerPressed(new(CrossCenter, EndCenter));
+        slider.DispatchPointerPressed(new(CrossCenter, LastThumbCenter));
         var disabled = slider.Value;
         _ = System.Windows.Input.Keyboard.Focus(null);
         await Assert.That(horizontal).IsEqualTo(CrossCenter);
@@ -172,33 +194,60 @@ public sealed class SliderTests
         await Assert.That(disabled).IsEqualTo(CrossCenter);
     }
 
-    /// <summary>Track clicks use the page increment unless move-to-point is enabled.</summary>
+    /// <summary>A click on the page button of the track runs the large change command, unless move to point is enabled.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task TrackClickUsesLargeChange()
     {
-        var slider = new Slider { LargeChange = PageIncrement };
-        slider.Arrange(new(0, 0, TrackLength, CrossExtent));
-        slider.DispatchPointerPressed(new(TrackClick, CrossCenter));
+        var slider = HostSlider(new() { LargeChange = PageIncrement });
+        var increase = Aero2ButtonThemeTests.Part<Track>(slider, TrackName).IncreaseRepeatButton!;
+        increase.DispatchPointerPressed(new(1, 1));
+        increase.DispatchPointerReleased(new(1, 1));
         var value = slider.Value;
         _ = System.Windows.Input.Keyboard.Focus(null);
         await Assert.That(value).IsEqualTo(PageIncrement);
     }
 
-    /// <summary>Measures an axis-appropriate default size and retains a user template.</summary>
+    /// <summary>The slider measures what its template needs: the border behind the track along the main axis and the thumb across it, for each orientation.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task MeasureUsesOrientationAndTemplate()
+    public async Task MeasureUsesTheThumbOfTheTemplate()
     {
-        var slider = new Slider { Orientation = Orientation.Vertical };
+        var slider = Aero2ButtonThemeTests.Host(new Slider());
         slider.Measure(new(AvailableExtent, AvailableExtent));
-        var size = slider.DesiredSize;
+        var horizontal = slider.DesiredSize;
+        slider.Orientation = Orientation.Vertical;
+        _ = slider.ApplyTemplate();
+        slider.Measure(new(AvailableExtent, AvailableExtent));
+        var vertical = slider.DesiredSize;
         slider.Template = new ControlTemplate { Factory = static _ => new Border { Width = TemplateWidth, Height = TemplateHeight } };
         slider.Measure(new(AvailableExtent, AvailableExtent));
         var templateSize = slider.DesiredSize;
-        await Assert.That(size.Width).IsEqualTo(CrossExtent);
-        await Assert.That(size.Height).IsEqualTo(TrackLength);
+        await Assert.That(horizontal).IsEqualTo(new(TrackBackgroundExtent, ThumbLong));
+        await Assert.That(vertical).IsEqualTo(new(ThumbLong, TrackBackgroundExtent));
         await Assert.That(templateSize.Width).IsEqualTo(TemplateWidth);
         await Assert.That(templateSize.Height).IsEqualTo(TemplateHeight);
+    }
+
+    /// <summary>Hosts a slider of the size of the tests, which applies its theme template and lays it out.</summary>
+    /// <param name="slider">The slider.</param>
+    /// <returns>The same slider, laid out.</returns>
+    private static Slider HostSlider(Slider slider)
+    {
+        _ = Aero2ButtonThemeTests.Host(slider);
+        LayOut(slider, TrackLength, CrossExtent);
+        return slider;
+    }
+
+    /// <summary>Lays a slider out in a size.</summary>
+    /// <param name="slider">The slider.</param>
+    /// <param name="width">The width.</param>
+    /// <param name="height">The height.</param>
+    private static void LayOut(Slider slider, double width, double height)
+    {
+        _ = slider.ApplyTemplate();
+        slider.Measure(new(width, height));
+        slider.Arrange(new(0, 0, width, height));
+        slider.UpdateLayout();
     }
 }

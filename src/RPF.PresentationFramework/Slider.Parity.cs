@@ -52,14 +52,16 @@ public partial class Slider
         nameof(SelectionEnd),
         typeof(double),
         typeof(Slider),
-        new(0.0, null, CoerceSelectionEnd));
+        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnSelectionEndChanged, CoerceSelectionEnd),
+        IsValidDoubleValue);
 
     /// <summary>Identifies the start of the selection range.</summary>
     public static readonly DependencyProperty SelectionStartProperty = DependencyProperty.Register(
         nameof(SelectionStart),
         typeof(double),
         typeof(Slider),
-        new(0.0, OnSelectionStartChanged, CoerceSelectionStart));
+        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnSelectionStartChanged, CoerceSelectionStart),
+        IsValidDoubleValue);
 
     /// <summary>Identifies the distance between automatic ticks.</summary>
     public static readonly DependencyProperty TickFrequencyProperty = DependencyProperty.Register(
@@ -136,60 +138,23 @@ public partial class Slider
     [SuppressMessage("Design", "SST2305", Justification = "WPF declares Ticks as a settable DoubleCollection dependency property.")]
     public DoubleCollection Ticks { get => (DoubleCollection)GetValue(TicksProperty)!; set => SetValue(TicksProperty, value); }
 
-    /// <summary>Decreases the value by the large change.</summary>
-    protected virtual void OnDecreaseLarge() => MoveBy(-LargeChange);
+    /// <summary>Decreases the value by the large change, to the previous tick when ticks are in use.</summary>
+    protected virtual void OnDecreaseLarge() => MoveToNextTick(-LargeChange);
 
     /// <summary>Decreases the value by the small change.</summary>
-    protected virtual void OnDecreaseSmall() => MoveBy(-SmallChange);
+    protected virtual void OnDecreaseSmall() => MoveToNextTick(-SmallChange);
 
     /// <summary>Increases the value by the large change.</summary>
-    protected virtual void OnIncreaseLarge() => MoveBy(LargeChange);
+    protected virtual void OnIncreaseLarge() => MoveToNextTick(LargeChange);
 
     /// <summary>Increases the value by the small change.</summary>
-    protected virtual void OnIncreaseSmall() => MoveBy(SmallChange);
+    protected virtual void OnIncreaseSmall() => MoveToNextTick(SmallChange);
 
     /// <summary>Moves the value to the maximum.</summary>
     protected virtual void OnMaximizeValue() => SetCurrentValue(ValueProperty, Maximum);
 
     /// <summary>Moves the value to the minimum.</summary>
     protected virtual void OnMinimizeValue() => SetCurrentValue(ValueProperty, Minimum);
-
-    /// <summary>Ends a thumb drag.</summary>
-    /// <param name="e">The drag event data.</param>
-    protected virtual void OnThumbDragCompleted(DragCompletedEventArgs e)
-    {
-        ArgumentNullException.ThrowIfNull(e);
-        _isDragging = false;
-    }
-
-    /// <summary>Moves the value by a thumb drag distance.</summary>
-    /// <param name="e">The drag event data.</param>
-    protected virtual void OnThumbDragDelta(DragDeltaEventArgs e)
-    {
-        ArgumentNullException.ThrowIfNull(e);
-        var horizontal = Orientation == Orientation.Horizontal;
-        var extent = (horizontal ? RenderSize.Width : RenderSize.Height) - ThumbExtent;
-        if (extent <= 0)
-        {
-            return;
-        }
-
-        var change = horizontal ? e.HorizontalChange : e.VerticalChange;
-        if ((Orientation == Orientation.Vertical) != IsDirectionReversed)
-        {
-            change = -change;
-        }
-
-        MoveBy(change / extent * (Maximum - Minimum), false);
-    }
-
-    /// <summary>Begins a thumb drag.</summary>
-    /// <param name="e">The drag event data.</param>
-    protected virtual void OnThumbDragStarted(DragStartedEventArgs e)
-    {
-        ArgumentNullException.ThrowIfNull(e);
-        _isDragging = true;
-    }
 
     /// <summary>Registers the class command bindings.</summary>
     private static void RegisterCommands()
@@ -210,85 +175,182 @@ public partial class Slider
 
     /// <summary>Coerces the selection start into the range.</summary>
     /// <param name="d">The slider.</param>
-    /// <param name="baseValue">The requested value.</param>
+    /// <param name="value">The requested value.</param>
     /// <returns>The coerced value.</returns>
     [SuppressMessage("Performance", "CA1859", Justification = "The method is a CoerceValueCallback and must return object.")]
-    private static object CoerceSelectionStart(DependencyObject d, object baseValue)
+    private static object CoerceSelectionStart(DependencyObject d, object value)
     {
         var slider = (Slider)d;
-        var value = (double)baseValue;
-        return Math.Clamp(value, slider.Minimum, Math.Max(slider.Minimum, slider.Maximum));
+        var selection = (double)value;
+        if (selection < slider.Minimum)
+        {
+            return slider.Minimum;
+        }
+
+        return selection > slider.Maximum ? slider.Maximum : value;
     }
 
-    /// <summary>Coerces the selection end into the range.</summary>
+    /// <summary>Coerces the selection end into the range from the selection start to the maximum.</summary>
     /// <param name="d">The slider.</param>
-    /// <param name="baseValue">The requested value.</param>
+    /// <param name="value">The requested value.</param>
     /// <returns>The coerced value.</returns>
     [SuppressMessage("Performance", "CA1859", Justification = "The method is a CoerceValueCallback and must return object.")]
-    private static object CoerceSelectionEnd(DependencyObject d, object baseValue)
+    private static object CoerceSelectionEnd(DependencyObject d, object value)
     {
         var slider = (Slider)d;
-        var value = (double)baseValue;
-        var start = slider.SelectionStart;
-        return Math.Clamp(value, start, Math.Max(start, slider.Maximum));
+        var selection = (double)value;
+        if (selection < slider.SelectionStart)
+        {
+            return slider.SelectionStart;
+        }
+
+        return selection > slider.Maximum ? slider.Maximum : value;
     }
 
-    /// <summary>Re-evaluates the selection end after the start changes.</summary>
+    /// <summary>Coerces the selection end and sizes the selection range element again after the selection start changes.</summary>
     /// <param name="d">The slider.</param>
     /// <param name="e">The change data.</param>
-    private static void OnSelectionStartChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-        d.CoerceValue(SelectionEndProperty);
-
-    /// <summary>Tracks the nearest candidate tick.</summary>
-    /// <param name="candidate">The candidate tick.</param>
-    /// <param name="value">The target value.</param>
-    /// <param name="best">The best tick so far.</param>
-    /// <param name="distance">The best distance so far.</param>
-    private static void Nearest(double candidate, double value, ref double best, ref double distance)
+    private static void OnSelectionStartChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        var gap = Math.Abs(candidate - value);
-        if (gap >= distance)
+        var slider = (Slider)d;
+        slider.CoerceValue(SelectionEndProperty);
+        slider.UpdateSelectionRangeElementPositionAndSize();
+    }
+
+    /// <summary>Sizes the selection range element again after the selection end changes.</summary>
+    /// <param name="d">The slider.</param>
+    /// <param name="e">The change data.</param>
+    private static void OnSelectionEndChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((Slider)d).UpdateSelectionRangeElementPositionAndSize();
+
+    /// <summary>Finds the two explicit ticks around a value.</summary>
+    /// <param name="ticks">The ticks.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="previous">The nearest tick below the value, starting at the lower boundary.</param>
+    /// <param name="next">The nearest tick above the value, starting at the upper boundary.</param>
+    /// <returns>Whether no tick lies on the value.</returns>
+    private static bool TryFindSurroundingTicks(DoubleCollection ticks, double value, ref double previous, ref double next)
+    {
+        foreach (var tick in ticks)
+        {
+            if (LayoutTransformMath.AreClose(tick, value))
+            {
+                return false;
+            }
+
+            if (LayoutTransformMath.LessThan(tick, value) && !LayoutTransformMath.LessThanOrClose(tick, previous))
+            {
+                previous = tick;
+            }
+            else if (!LayoutTransformMath.LessThanOrClose(tick, value) && LayoutTransformMath.LessThan(tick, next))
+            {
+                next = tick;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Finds the explicit tick next to a value in a direction.</summary>
+    /// <param name="ticks">The ticks.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="next">The value after snapping.</param>
+    /// <param name="greaterThan">Whether the search goes up.</param>
+    /// <returns>The tick, or <paramref name="next"/> when none is found.</returns>
+    private static double FindNeighborExplicitTick(DoubleCollection ticks, double value, double next, bool greaterThan)
+    {
+        var unmoved = LayoutTransformMath.AreClose(next, value);
+        foreach (var tick in ticks)
+        {
+            var above = greaterThan && !LayoutTransformMath.LessThanOrClose(tick, value) && (LayoutTransformMath.LessThan(tick, next) || unmoved);
+            var below = !greaterThan && LayoutTransformMath.LessThan(tick, value) && (!LayoutTransformMath.LessThanOrClose(tick, next) || unmoved);
+            if (above || below)
+            {
+                next = tick;
+                unmoved = false;
+            }
+        }
+
+        return next;
+    }
+
+    /// <summary>Gets the ticks of the slider when the application gave it some.</summary>
+    /// <returns>The ticks, or null while the slider has the default ticks.</returns>
+    private DoubleCollection? GetExplicitTicks() =>
+        DependencyPropertyHelper.GetValueSource(this, TicksProperty).BaseValueSource != BaseValueSource.Default ? Ticks : null;
+
+    /// <summary>Moves a value to the tick before or after it, whichever is nearer, when the slider snaps to ticks.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The value on the nearest tick, or the value itself.</returns>
+    private double SnapToTick(double value)
+    {
+        if (!IsSnapToTickEnabled)
+        {
+            return value;
+        }
+
+        var previous = Minimum;
+        var next = Maximum;
+        if (GetExplicitTicks() is { Count: > 0 } ticks)
+        {
+            if (!TryFindSurroundingTicks(ticks, value, ref previous, ref next))
+            {
+                return value;
+            }
+        }
+        else if (TickFrequency > 0)
+        {
+            previous = Minimum + (Math.Round((value - Minimum) / TickFrequency) * TickFrequency);
+            next = Math.Min(Maximum, previous + TickFrequency);
+        }
+
+        return LayoutTransformMath.GreaterThanOrClose(value, (previous + next) * Half) ? next : previous;
+    }
+
+    /// <summary>Moves the value one step in a direction, to the next tick when ticks are in use.</summary>
+    /// <param name="direction">The signed step.</param>
+    private void MoveToNextTick(double direction)
+    {
+        if (LayoutTransformMath.IsZero(direction))
         {
             return;
         }
 
-        distance = gap;
-        best = candidate;
-    }
-
-    /// <summary>Moves the value by an amount, snapping to ticks when enabled.</summary>
-    /// <param name="delta">The signed amount.</param>
-    /// <param name="snap">Whether snapping is allowed.</param>
-    private void MoveBy(double delta, bool snap = true)
-    {
-        var value = Value + delta;
-        if (snap && IsSnapToTickEnabled)
+        var value = Value;
+        var next = SnapToTick(Math.Max(Minimum, Math.Min(Maximum, value + direction)));
+        var greaterThan = direction > 0;
+        var atEnd = LayoutTransformMath.AreClose(value, greaterThan ? Maximum : Minimum);
+        if (LayoutTransformMath.AreClose(next, value) && !atEnd)
         {
-            value = SnapToTick(value);
+            next = FindNeighborTick(value, next, greaterThan);
         }
 
-        SetCurrentValue(ValueProperty, Math.Clamp(value, Minimum, Maximum));
+        if (LayoutTransformMath.AreClose(next, value))
+        {
+            return;
+        }
+
+        SetCurrentValue(ValueProperty, next);
     }
 
-    /// <summary>Finds the tick nearest to a value.</summary>
+    /// <summary>Finds the tick next to a value in a direction, when snapping did not move the value.</summary>
     /// <param name="value">The value.</param>
-    /// <returns>The nearest tick, or the value when no ticks exist.</returns>
-    private double SnapToTick(double value)
+    /// <param name="next">The value after snapping.</param>
+    /// <param name="greaterThan">Whether the search goes up.</param>
+    /// <returns>The tick, or <paramref name="next"/> when none is found.</returns>
+    private double FindNeighborTick(double value, double next, bool greaterThan)
     {
-        var best = value;
-        var distance = double.MaxValue;
-        var ticks = Ticks;
-        if (ticks is { Count: > 0 })
+        if (GetExplicitTicks() is { Count: > 0 } ticks)
         {
-            foreach (var tick in ticks)
-            {
-                Nearest(tick, value, ref best, ref distance);
-            }
-
-            return best;
+            return FindNeighborExplicitTick(ticks, value, next, greaterThan);
         }
 
-        var steps = Math.Round((value - Minimum) / TickFrequency);
-        return Math.Clamp(Minimum + (steps * TickFrequency), Minimum, Maximum);
+        if (TickFrequency <= 0)
+        {
+            return next;
+        }
+
+        var tickNumber = Math.Round((value - Minimum) / TickFrequency) + (greaterThan ? 1.0 : -1.0);
+        return Minimum + (tickNumber * TickFrequency);
     }
 }

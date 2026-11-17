@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Windows.Input;
-using RPF.Presentation;
 
 namespace System.Windows.Controls;
 
@@ -106,7 +105,7 @@ public sealed partial class PasswordBox : Control
         TextCursorQuery.Register(typeof(PasswordBox));
         IsSelectionActiveProperty = IsSelectionActivePropertyKey.DependencyProperty;
         InputMethod.IsInputMethodEnabledProperty.OverrideMetadata(typeof(PasswordBox), new(false));
-        DefaultControlStyle.Register(typeof(PasswordBox), Brushes.Black, Brushes.White);
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(PasswordBox), new FrameworkPropertyMetadata(typeof(PasswordBox)));
     }
 
     /// <summary>Gets or sets the password. Assignment bypasses MaxLength and resets selection to the end; null clears it.</summary>
@@ -218,43 +217,32 @@ public sealed partial class PasswordBox : Control
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.PasswordBoxAutomationPeer(this);
 
     /// <inheritdoc/>
-    protected override Size MeasureOverride(Size constraint) => new(
-        TextServices.MeasureFormatted(Mask(), FontSize, MaskTypeface()).Width + TextInset + TextInset + Padding.Left + Padding.Right,
-        LineHeight + TextInset + TextInset + Padding.Top + Padding.Bottom);
+    protected override Size MeasureOverride(Size constraint)
+    {
+        if (Template is not null)
+        {
+            _ = ApplyTemplate();
+        }
+
+        return _view is not null ? base.MeasureOverride(constraint) : new(
+            TextServices.MeasureFormatted(Mask(), FontSize, MaskTypeface()).Width + TextInset + TextInset + Padding.Left + Padding.Right,
+            LineHeight + TextInset + TextInset + Padding.Top + Padding.Bottom);
+    }
 
     /// <inheritdoc/>
     protected override void OnRender(DrawingContext drawingContext)
     {
         VerifyAccess();
-        drawingContext.DrawRectangle(Background ?? Brushes.White, new(Foreground, 1), new(0, 0, RenderSize.Width, RenderSize.Height));
-        var mask = Mask();
+        if (_view is not null)
+        {
+            return;
+        }
+
         var left = TextInset + Padding.Left;
         var top = TextInset + Padding.Top;
-        var width = Math.Max(0, RenderSize.Width - left - TextInset - Padding.Right);
-        var caretX = WidthOf(mask.AsSpan(0, _caret));
-        _horizontalOffset = Math.Clamp(_horizontalOffset, Math.Max(0, caretX - Math.Max(1, width) + 1), caretX);
-        drawingContext.PushClip(new Rect(left, top, width, Math.Max(0, RenderSize.Height - top - TextInset - Padding.Bottom)));
-        var selected = SelectionLength > 0 && (IsSelectionActive || IsInactiveSelectionHighlightEnabled);
-        if (selected)
-        {
-            var selectionX = WidthOf(mask.AsSpan(0, SelectionStart));
-            var selectionWidth = WidthOf(mask.AsSpan(SelectionStart, SelectionLength));
-            drawingContext.DrawRectangle(SelectionBackground(), null, new(left + selectionX - _horizontalOffset, top, selectionWidth, LineHeight));
-        }
-
-        drawingContext.DrawText(FormatMask(mask, Foreground), new(left - _horizontalOffset, top));
-        if (selected && SelectionTextBrush is { } selectionForeground)
-        {
-            var selectionX = WidthOf(mask.AsSpan(0, SelectionStart));
-            drawingContext.DrawText(FormatMask(mask.Substring(SelectionStart, SelectionLength), selectionForeground), new(left + selectionX - _horizontalOffset, top));
-        }
-
-        if (IsKeyboardFocused)
-        {
-            drawingContext.DrawRectangle(CaretBrush ?? Foreground, null, new(left + caretX - _horizontalOffset, top, 1, LineHeight));
-        }
-
-        drawingContext.Pop();
+        DrawMask(
+            drawingContext,
+            new(left, top, Math.Max(0, RenderSize.Width - left - TextInset - Padding.Right), Math.Max(0, RenderSize.Height - top - TextInset - Padding.Bottom)));
     }
 
     /// <inheritdoc/>
@@ -394,7 +382,7 @@ public sealed partial class PasswordBox : Control
     private int HitOffset(Point position)
     {
         var mask = Mask();
-        var x = position.X - TextInset - Padding.Left + _horizontalOffset;
+        var x = (_view is null ? position.X - TextInset - Padding.Left : TranslatePoint(position, _view).X) + _horizontalOffset;
         var previous = 0;
         while (previous < _password.Length)
         {
@@ -422,7 +410,7 @@ public sealed partial class PasswordBox : Control
             _anchor = position;
         }
 
-        InvalidateVisual();
+        InvalidateContent();
     }
 
     /// <summary>Removes a selection or adjacent complete text element.</summary>
@@ -521,6 +509,7 @@ public sealed partial class PasswordBox : Control
         }
 
         InvalidateMeasure();
+        InvalidateContent();
         OnPasswordChanged(new());
     }
 

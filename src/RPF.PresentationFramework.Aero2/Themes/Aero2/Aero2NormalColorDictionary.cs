@@ -54,6 +54,7 @@ internal static class Aero2NormalColorDictionary
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(SystemDropShadowChrome));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Canvas));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(TextBox));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.TickBar));
         SystemResources.RegisterThemeDictionary(AssemblyName, ResourceName, Create);
     }
 
@@ -69,6 +70,7 @@ internal static class Aero2NormalColorDictionary
         ContentStyles.AddTo(dictionary);
         ItemsStyles.AddTo(dictionary);
         ScrollBarStyles.AddTo(dictionary);
+        SliderStyles.AddTo(dictionary);
         ToolTipStyles.AddTo(dictionary);
         GroupBoxStyles.AddTo(dictionary);
         ExpanderStyles.AddTo(dictionary);
@@ -77,6 +79,9 @@ internal static class Aero2NormalColorDictionary
         ListBoxStyles.AddTo(dictionary);
         TreeViewStyles.AddTo(dictionary);
         ComboBoxStyles.AddTo(dictionary);
+        GridSplitterStyles.AddTo(dictionary);
+        ProgressBarStyles.AddTo(dictionary);
+        TextBoxStyles.AddTo(dictionary);
         return dictionary;
     }
 }

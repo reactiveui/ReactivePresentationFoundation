@@ -408,6 +408,19 @@ public class Storyboard : ParallelTimeline
         return DependencyProperty.FromName(dot < 0 ? name : name[(dot + 1)..], target.GetType());
     }
 
+    /// <summary>Finds the dependency property an animation targets and the object that owns it, which is the target itself unless the path reaches into an object the target holds.</summary>
+    /// <param name="timeline">The animation timeline.</param>
+    /// <param name="target">The target object.</param>
+    /// <param name="owner">The object that owns the animated property.</param>
+    /// <returns>The property, or null when none resolves.</returns>
+    private static DependencyProperty? ResolveAnimatedProperty(Timeline timeline, DependencyObject target, out DependencyObject owner)
+    {
+        owner = target;
+        return GetTargetProperty(timeline) is { } path && StoryboardPropertyPath.IsNested(path.Path)
+            ? StoryboardPropertyPath.Resolve(path, target, out owner)
+            : ResolveProperty(timeline, target);
+    }
+
     /// <summary>Applies one animation clock to its target when both resolve.</summary>
     /// <param name="target">The target object.</param>
     /// <param name="property">The animated property.</param>
@@ -422,6 +435,10 @@ public class Storyboard : ParallelTimeline
         else if (target is ContentElement content)
         {
             content.ApplyElementAnimationClock(property, clock, handoffBehavior);
+        }
+        else if (target is Animatable animatable)
+        {
+            animatable.ApplyAnimationClock(property, clock, handoffBehavior);
         }
     }
 
@@ -439,9 +456,9 @@ public class Storyboard : ParallelTimeline
         {
             if (clocks[index] is AnimationClock clock &&
                 ResolveTarget(timelines[index], containingObject, template) is { } target &&
-                ResolveProperty(timelines[index], target) is { } property)
+                ResolveAnimatedProperty(timelines[index], target, out var owner) is { } property)
             {
-                ApplyToTarget(target, property, clock, handoffBehavior);
+                ApplyToTarget(owner, property, clock, handoffBehavior);
             }
         }
 

@@ -47,14 +47,14 @@ public sealed class TextBoxTests
     /// <summary>Places a pointer just beyond a deterministic character or line boundary.</summary>
     private const double PointerBoundaryOffset = 1.1;
 
-    /// <summary>The default left content inset from the one-pixel border and three-pixel padding.</summary>
-    private const double DefaultContentLeft = 4;
+    /// <summary>The default left content inset: the one pixel border of the theme style.</summary>
+    private const double DefaultContentLeft = 1;
 
-    /// <summary>The default top content inset from the one-pixel border and three-pixel padding.</summary>
-    private const double DefaultContentTop = 4;
+    /// <summary>The default top content inset: the one pixel border of the theme style.</summary>
+    private const double DefaultContentTop = 1;
 
-    /// <summary>The default bottom content inset from the one-pixel border and three-pixel padding.</summary>
-    private const double DefaultContentBottom = 4;
+    /// <summary>The default bottom content inset: the one pixel border of the theme style.</summary>
+    private const double DefaultContentBottom = 1;
 
     /// <summary>The clip command precedes the selection opacity push and the selection rectangle.</summary>
     private const int OpacityAndSelectionOffset = 2;
@@ -68,8 +68,8 @@ public sealed class TextBoxTests
     /// <summary>The selection length used across the soft line boundary.</summary>
     private const int WrappedSelectionLength = 4;
 
-    /// <summary>The background and four border rectangle commands emitted before content.</summary>
-    private const int ChromeRectangleCount = 5;
+    /// <summary>The rectangle commands the text box draws before its content: none, as the template draws the background and the border.</summary>
+    private const int ChromeRectangleCount = 0;
 
     /// <summary>The expected number of wrapped selection rectangles.</summary>
     private const int WrappedSelectionRectangleCount = 2;
@@ -314,17 +314,8 @@ public sealed class TextBoxTests
         using var drawing = new DrawingRecorder();
         box.RenderDrawing(drawing);
 
-        var top = (RectangleDrawCommand)drawing.Commands[1];
-        var bottom = (RectangleDrawCommand)drawing.Commands[2];
-        var left = (RectangleDrawCommand)drawing.Commands[3];
-        var right = (RectangleDrawCommand)drawing.Commands[4];
-        var clip = (ClipDrawCommand)drawing.Commands[5];
-        var text = (TextDrawCommand)drawing.Commands[6];
-        await Assert.That(top.Brush).IsSameReferenceAs(brush);
-        await Assert.That(top.Rect).IsEqualTo(new(0, 0, RenderWidth, BorderTop));
-        await Assert.That(bottom.Rect).IsEqualTo(new(0, RenderHeight - BorderBottom, RenderWidth, BorderBottom));
-        await Assert.That(left.Rect).IsEqualTo(new(0, BorderTop, BorderLeft, RenderHeight - BorderTop - BorderBottom));
-        await Assert.That(right.Rect).IsEqualTo(new(RenderWidth - BorderRight, BorderTop, BorderRight, RenderHeight - BorderTop - BorderBottom));
+        var clip = (ClipDrawCommand)drawing.Commands[0];
+        var text = (TextDrawCommand)drawing.Commands[1];
         await Assert.That(clip.Rect).IsEqualTo(new(
             BorderLeft + PaddingLeft,
             BorderTop + PaddingTop,

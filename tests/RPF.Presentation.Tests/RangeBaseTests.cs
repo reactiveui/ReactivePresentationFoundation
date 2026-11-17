@@ -33,6 +33,9 @@ public sealed class RangeBaseTests
     /// <summary>A later value inside the range.</summary>
     private const double LaterValue = 2;
 
+    /// <summary>The small change a slider takes from RangeBase, which WPF does not override.</summary>
+    private const double RangeBaseSmallChange = 0.1;
+
     /// <summary>The expanded upper range boundary.</summary>
     private const double ExpandedMaximum = 25;
 
@@ -71,7 +74,7 @@ public sealed class RangeBaseTests
         await Assert.That(() => slider.SmallChange = -1).Throws<ArgumentException>();
         await Assert.That(slider.Value).IsEqualTo(InitialValue);
         await Assert.That(slider.Minimum).IsEqualTo(0);
-        await Assert.That(slider.SmallChange).IsEqualTo(1);
+        await Assert.That(slider.SmallChange).IsEqualTo(RangeBaseSmallChange);
     }
 
     /// <summary>Delivers exact typed event arguments for effective changes only.</summary>

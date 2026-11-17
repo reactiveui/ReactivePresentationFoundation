@@ -17,8 +17,8 @@ public sealed class TextBoxContentHostTests
     /// <summary>The thickness of the border of the template.</summary>
     private const double TemplateBorder = 2;
 
-    /// <summary>The thickness around the text of a text box that draws itself: one pixel of border and three of padding.</summary>
-    private const double SelfDrawnInset = 4;
+    /// <summary>The thickness around the text of a text box that draws itself: the one pixel border of the theme style.</summary>
+    private const double SelfDrawnInset = 1;
 
     /// <summary>The border of the template on both sides of the text.</summary>
     private const double ChromeSpan = TemplateBorder * 2;
@@ -175,7 +175,7 @@ public sealed class TextBoxContentHostTests
         var texts = CountCommands(drawing, out var rectangles);
         var width = box.DesiredSize.Width;
         await Assert.That(texts).IsEqualTo(1);
-        await Assert.That(rectangles > 0).IsTrue();
+        await Assert.That(rectangles).IsEqualTo(0);
         await Assert.That(width).IsEqualTo(("abc".Length * FontSize) + SelfDrawnSpan);
     }
 
@@ -194,7 +194,7 @@ public sealed class TextBoxContentHostTests
         var texts = CountCommands(drawing, out var rectangles);
         var width = box.DesiredSize.Width;
         await Assert.That(texts).IsEqualTo(1);
-        await Assert.That(rectangles > 0).IsTrue();
+        await Assert.That(rectangles).IsEqualTo(0);
         await Assert.That(width).IsEqualTo(("abc".Length * FontSize) + SelfDrawnSpan);
     }
 

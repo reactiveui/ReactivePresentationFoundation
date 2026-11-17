@@ -26,6 +26,9 @@ public sealed class TickBarTests
     /// <summary>The divisor that finds the midpoint of the rendering probe.</summary>
     private const double HalfDivisor = 2;
 
+    /// <summary>The fraction of the length of the end ticks that the other ticks have.</summary>
+    private const double SecondaryRatio = 0.75;
+
     /// <summary>The width of the rendering probe.</summary>
     private const double ProbeWidth = 100;
 
@@ -46,7 +49,7 @@ public sealed class TickBarTests
         await Assert.That(bar.Ticks is { Count: 0 }).IsTrue();
     }
 
-    /// <summary>Ticks are drawn at each frequency step across the range.</summary>
+    /// <summary>The ticks at the ends of the range and the tick of each frequency step between them are drawn as lines from the edge of the bar, the inner ones shorter.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task DrawsTicksAtEachFrequencyStep()
@@ -59,11 +62,18 @@ public sealed class TickBarTests
         bar.RenderDrawing(drawing);
 
         await Assert.That(drawing.Commands.Count).IsEqualTo(LastTickIndex + 1);
-        var first = (RectangleDrawCommand)drawing.Commands[0];
-        var middle = (RectangleDrawCommand)drawing.Commands[MiddleTickIndex];
-        var last = (RectangleDrawCommand)drawing.Commands[LastTickIndex];
-        await Assert.That(first.Rect.X).IsEqualTo(0);
-        await Assert.That(middle.Rect.X).IsEqualTo(ProbeWidth / HalfDivisor);
-        await Assert.That(last.Rect.X).IsEqualTo(ProbeWidth);
+        var first = Line(drawing.Commands[0]);
+        var second = Line(drawing.Commands[MiddleTickIndex]);
+        var middle = Line(drawing.Commands[LastTickIndex]);
+        await Assert.That(first.StartPoint).IsEqualTo(new(0, ProbeHeight));
+        await Assert.That(first.EndPoint).IsEqualTo(new(0, 0));
+        await Assert.That(second.StartPoint).IsEqualTo(new(ProbeWidth, ProbeHeight));
+        await Assert.That(middle.StartPoint).IsEqualTo(new(ProbeWidth / HalfDivisor, ProbeHeight));
+        await Assert.That(middle.EndPoint).IsEqualTo(new(ProbeWidth / HalfDivisor, ProbeHeight - (ProbeHeight * SecondaryRatio)));
     }
+
+    /// <summary>Gets the line a draw command draws.</summary>
+    /// <param name="command">The command.</param>
+    /// <returns>The line.</returns>
+    private static LineGeometry Line(DrawCommand command) => (LineGeometry)((GeometryDrawCommand)command).Geometry;
 }

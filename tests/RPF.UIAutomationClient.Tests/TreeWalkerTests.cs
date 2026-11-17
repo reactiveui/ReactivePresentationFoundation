@@ -60,7 +60,7 @@ public sealed class TreeWalkerTests
         await Assert.That(result).IsEqualTo("True|True|True|True|True");
     }
 
-    /// <summary>Verifies a walker with a custom condition skips elements that do not satisfy it and normalizes to ancestors.</summary>
+    /// <summary>Verifies a walker with a custom condition skips elements that do not satisfy it (the next button is a page button of the slider) and normalizes to ancestors.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
     public async Task WalksACustomView()
@@ -74,7 +74,7 @@ public sealed class TreeWalkerTests
             var box = UiaFind.ById(window, UiaFind.CheckBoxId);
             return UiaFind.Join(
                 walker.GetFirstChild(window) == button,
-                walker.GetNextSibling(button) is null,
+                Equals(walker.GetNextSibling(button)?.Current.ControlType, ControlType.Button),
                 walker.GetParent(button) is null,
                 walker.Normalize(button) == button,
                 walker.Normalize(box) is null,

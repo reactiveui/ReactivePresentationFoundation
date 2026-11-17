@@ -13,8 +13,8 @@ public sealed class ElementTests
     /// <summary>The number of items of the list box.</summary>
     private const int ListItems = 3;
 
-    /// <summary>The number of elements that are a button or a check box.</summary>
-    private const int ButtonsAndBoxes = 2;
+    /// <summary>The number of elements that are a button or a check box: the button, the check box and the two page buttons of the track of the slider.</summary>
+    private const int ButtonsAndBoxes = 4;
 
     /// <summary>A point that no window covers.</summary>
     private const double FarAway = -100;

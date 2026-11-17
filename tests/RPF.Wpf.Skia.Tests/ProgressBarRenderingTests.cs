@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows;
+
 namespace RPF.Wpf.Skia.Tests;
 
 /// <summary>Verifies retained range-control pixels at their effective values.</summary>
@@ -49,8 +51,7 @@ public sealed class ProgressBarRenderingTests
         const int EmptyPixel = 75;
         const int Center = 10;
         var progress = new System.Windows.Controls.ProgressBar { Value = Value, Foreground = System.Windows.Media.Brushes.Black, Background = System.Windows.Media.Brushes.White };
-        progress.Measure(new(Width, Height));
-        progress.Arrange(new(0, 0, Width, Height));
+        Layout(progress, Width, Height);
         using var bitmap = new SKBitmap(Width, Height);
         using var canvas = new SKCanvas(bitmap);
         new SkiaVisualRenderer().Render(progress, canvas);
@@ -73,7 +74,7 @@ public sealed class ProgressBarRenderingTests
         const int ThumbPixel = 50;
         const int ThumbRow = 3;
         var progress = new System.Windows.Controls.ProgressBar { Value = ProgressValue, Orientation = System.Windows.Controls.Orientation.Vertical };
-        progress.Arrange(new(0, 0, CrossExtent, Extent));
+        Layout(progress, CrossExtent, Extent);
         using var bitmap = new SKBitmap(Extent, Extent);
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.White);
@@ -83,13 +84,26 @@ public sealed class ProgressBarRenderingTests
         var top = bitmap.GetPixel(CrossCenter, CrossExtent);
         canvas.Clear(SKColors.White);
         var slider = new System.Windows.Controls.Slider { Value = SliderValue };
-        slider.Arrange(new(0, 0, Extent, CrossExtent));
+        Layout(slider, Extent, CrossExtent);
         renderer.Render(slider, canvas);
         var thumb = bitmap.GetPixel(ThumbPixel, ThumbRow);
         var outside = bitmap.GetPixel(CrossExtent, ThumbRow);
         await Assert.That(bottom).IsEqualTo(SKColor.Parse("#06B025"));
         await Assert.That(top).IsEqualTo(SKColor.Parse("#E6E6E6"));
-        await Assert.That(thumb).IsEqualTo(SKColor.Parse("#C0C0C0"));
+        await Assert.That(thumb).IsEqualTo(SKColor.Parse("#F0F0F0"));
         await Assert.That(outside).IsEqualTo(SKColors.White);
+    }
+
+    /// <summary>Puts a control in a panel, which gives it the style of the theme, and lays it out.</summary>
+    /// <param name="element">The control.</param>
+    /// <param name="width">The width.</param>
+    /// <param name="height">The height.</param>
+    private static void Layout(FrameworkElement element, double width, double height)
+    {
+        var host = new System.Windows.Controls.StackPanel();
+        _ = host.Children.Add(element);
+        element.Measure(new(width, height));
+        element.Arrange(new(0, 0, width, height));
+        element.UpdateLayout();
     }
 }

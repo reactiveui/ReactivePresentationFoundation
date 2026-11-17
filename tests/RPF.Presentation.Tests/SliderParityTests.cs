@@ -14,6 +14,9 @@ public sealed class SliderParityTests
     /// <summary>The snapped tick.</summary>
     private const double SnappedTick = 2;
 
+    /// <summary>The small change a slider takes from RangeBase, which WPF does not override.</summary>
+    private const double RangeBaseSmallChange = 0.1;
+
     /// <summary>The slider default maximum.</summary>
     private const double Maximum = 10;
 
@@ -32,6 +35,9 @@ public sealed class SliderParityTests
         await Assert.That(slider.TickFrequency).IsEqualTo(1.0);
         await Assert.That(slider.IsSnapToTickEnabled).IsFalse();
         await Assert.That(slider.Ticks.Count).IsEqualTo(0);
+        await Assert.That(slider.SmallChange).IsEqualTo(RangeBaseSmallChange);
+        await Assert.That(slider.LargeChange).IsEqualTo(1.0);
+        await Assert.That(slider.Maximum).IsEqualTo(Maximum);
     }
 
     /// <summary>Selection values are coerced into the range.</summary>
