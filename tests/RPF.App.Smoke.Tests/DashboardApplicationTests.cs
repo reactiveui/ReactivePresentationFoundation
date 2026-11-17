@@ -9,6 +9,9 @@ public sealed partial class DashboardApplicationTests
     /// <summary>Names the optional browser-enabled dashboard executable.</summary>
     private const string BrowserApplicationVariable = "RPF_BROWSER_DASHBOARD_APP";
 
+    /// <summary>Names the optional portable browser-enabled dashboard executable.</summary>
+    private const string PortableBrowserApplicationVariable = "RPF_PORTABLE_BROWSER_DASHBOARD_APP";
+
     /// <summary>Explains the prerequisite for browser smoke tests.</summary>
     private const string BrowserApplicationRequired = "Set RPF_BROWSER_DASHBOARD_APP to a dashboard with a working browser engine.";
 
@@ -243,6 +246,25 @@ public sealed partial class DashboardApplicationTests
         await RunDashboard("browser-laboratory", cancellationToken, application);
     }
 
+    /// <summary>Checks the requested live WebGL pages in the portable browser laboratory.</summary>
+    /// <param name="phase">The selected live website.</param>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    [Arguments("browser-live-water")]
+    [Arguments("browser-live-particles")]
+    public async Task PublishedDashboardExercisesLiveBrowserPage(string phase, CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(PortableBrowserApplicationVariable);
+        if (application is null)
+        {
+            Skip.Test("Set RPF_PORTABLE_BROWSER_DASHBOARD_APP to a portable dashboard with a working browser engine and network access.");
+            return;
+        }
+
+        await RunDashboard(phase, cancellationToken, application);
+    }
+
     /// <summary>Checks that browser tabs retain independent documents across selection changes.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -281,7 +303,7 @@ public sealed partial class DashboardApplicationTests
     [Test]
     public async Task PublishedDashboardExercisesBrowserPopups(CancellationToken cancellationToken)
     {
-        var application = Environment.GetEnvironmentVariable("RPF_PORTABLE_BROWSER_DASHBOARD_APP");
+        var application = Environment.GetEnvironmentVariable(PortableBrowserApplicationVariable);
         if (application is null)
         {
             Skip.Test("Set RPF_PORTABLE_BROWSER_DASHBOARD_APP to a portable dashboard with a working browser engine.");
@@ -297,7 +319,7 @@ public sealed partial class DashboardApplicationTests
     [Test]
     public async Task PublishedDashboardExercisesBrowserDialogs(CancellationToken cancellationToken)
     {
-        var application = Environment.GetEnvironmentVariable("RPF_PORTABLE_BROWSER_DASHBOARD_APP");
+        var application = Environment.GetEnvironmentVariable(PortableBrowserApplicationVariable);
         if (application is null)
         {
             Skip.Test("Set RPF_PORTABLE_BROWSER_DASHBOARD_APP to a portable dashboard with a working browser engine.");

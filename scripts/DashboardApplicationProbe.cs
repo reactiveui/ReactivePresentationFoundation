@@ -576,7 +576,7 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
+        if (phase is not ("catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
         var values = new List<string>();
         if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "virtualization") await VirtualizationApplicationProbe.RunAsync(window, values);
@@ -587,6 +587,7 @@ internal static class DashboardApplicationProbe
         else if (phase == "browser-laboratory") await RunBrowserLaboratoryAsync(window, values);
         else if (phase == "browser-tabs") await RunBrowserTabsAsync(window, values);
         else if (phase == "browser-history") await RunBrowserHistoryAsync(window, values);
+        else if (phase is "browser-live-water" or "browser-live-particles") await RunBrowserLiveAsync(window, values, phase);
 #if RPF_PORTABLE
         else if (phase == "browser-popups") await RunBrowserPopupsAsync(window, values);
         else if (phase == "browser-dialogs") await RunBrowserDialogsAsync(window, values);
@@ -1102,6 +1103,30 @@ internal static class DashboardApplicationProbe
         values.Add($"browser-tabs-detail=first:{first.Status.Text} second:{second.Status.Text}");
         browser.Close();
         values.Add($"browser-tabs-close={!window.LiveViews.Contains(browser)}");
+    }
+
+    private static async Task RunBrowserLiveAsync(MainWindow window, List<string> values, string phase)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Browser laboratory"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var browser = window.LiveViews.OfType<BrowserWindow>().Single();
+        var pane = browser.LeftPane;
+        await WaitForBrowserConditionAsync(() => pane.Status.Text.Contains("Loaded", StringComparison.Ordinal));
+        var water = phase == "browser-live-water";
+        ClickBrowserAction(pane, water ? "Water / waves" : "Singing particles");
+        var expected = water ? "https://thorium.rocks/media/webgl-water/" : "https://thorium.rocks/media/singing_particles/singing-particles.html";
+        await WaitForBrowserConditionAsync(() => pane.Browser.Source?.AbsoluteUri == expected && pane.Status.Text.Contains("Loaded", StringComparison.Ordinal));
+        var loaded = pane.Browser.Source?.AbsoluteUri == expected && pane.Status.Text.Contains("Loaded", StringComparison.Ordinal);
+        var script = water
+            ? "(function(){if(!document.querySelector('canvas')||!window.water||!window.renderer||!window.center||document.getElementById('loading').textContent.trim()!==''||typeof document.onkeydown!=='function')return 'not-ready';var p=paused,g=useSpherePhysics;document.onkeydown({which:32});document.onkeydown({which:71});var ok=paused!==p&&useSpherePhysics!==g;document.onkeydown({which:32});document.onkeydown({which:71});return ok&&paused===p&&useSpherePhysics===g?'ready':'input-failed';})()"
+            : "(function(){var c=document.getElementById('mainCanvas');return c&&c.width>0&&c.height>0&&c.getContext('webgl2')?'ready':'not-ready';})()";
+        var result = loaded ? Convert.ToString(pane.Browser.InvokeScript("eval", script), CultureInfo.InvariantCulture) : "not-loaded";
+        values.Add($"{phase}-open={ReferenceEquals(browser.Owner, window)}");
+        values.Add($"{phase}-contrast={HasReadableText(browser, "Independent views · local DOM counters · retained tabs · WebGL water and sound presets")}");
+        values.Add($"{phase}-scenario={loaded && result == "ready"}");
+        values.Add($"{phase}-detail=loaded:{loaded} result:{result}");
+        browser.Close();
+        values.Add($"{phase}-close={!window.LiveViews.Contains(browser)}");
     }
 
     private static async Task RunBrowserLaboratoryAsync(MainWindow window, List<string> values)

@@ -52,6 +52,8 @@ The **Browser laboratory** opens independent browser panes with a local HTML fix
 
 The browser's **Graphics / audio fixture** works without a network connection. Click or drag its WebGL canvas to change its color, and use **Start tone** and **Stop tone** to check playback. The audio status reports whether the context is running, suspended, unavailable, or failed; running does not verify that sound reached the speakers. The native WPF system browser can have different capabilities from Servo. Servo's `preserveDrawingBuffer` pixel retention is still under investigation and can cause the fixture's retained-pixel check to fail on Windows.
 
+The portable browser smoke tests also visit the Water / waves and Singing particles presets when `RPF_PORTABLE_BROWSER_DASHBOARD_APP` is set. They require network access and check that the live canvases initialize; the water check invokes the page's keyboard handlers for pause and gravity. Audio output and physical input require separate observation.
+
 The **Virtualization lab** compares a flat telemetry list, site-grouped work orders and an expandable sensor tree. Use the navigation buttons and site selector to jump between items, then watch the realized-container counts while scrolling or resizing.
 
 ## Run
