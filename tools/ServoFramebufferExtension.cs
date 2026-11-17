@@ -21,6 +21,18 @@ internal static class ServoFramebufferExtension
     /// <summary>The pinned script-side texture implementation.</summary>
     internal const string TextureSourcePath = "components/script/dom/webgl/webgltexture.rs";
 
+    /// <summary>The pinned Servo binding generator configuration.</summary>
+    internal const string BindingConfigSourcePath = "components/script_bindings/codegen/Bindings.conf";
+
+    /// <summary>The WebGL binding configuration insertion point.</summary>
+    internal const string BindingConfigAnchor = "'WebGLRenderingContext': {";
+
+    /// <summary>The pinned framebuffer DOM reflection import.</summary>
+    internal const string FramebufferReflectImportAnchor = "use script_bindings::reflector::reflect_dom_object;";
+
+    /// <summary>The pinned framebuffer DOM reflection call.</summary>
+    internal const string FramebufferReflectCallAnchor = "reflect_dom_object(\n            cx,\n            Box::new(WebGLFramebuffer::new_inherited(context, id)),";
+
     /// <summary>The pinned renderbuffer-only blit attachment format lookup.</summary>
     internal const string AttachmentFormatAnchor = "let color = match self.attachment(constants::COLOR_ATTACHMENT0) {\n" +
         "            Some(WebGLFramebufferAttachmentRoot::Renderbuffer(rb)) => Some(rb.internal_format()),\n            _ => None,\n        };\n" +
@@ -188,6 +200,110 @@ internal static class ServoFramebufferExtension
     /// <summary>The pinned image metadata accessor insertion point.</summary>
     internal const string TextureGetterAnchor = "pub(crate) fn data_type(&self) -> Option<TexDataType> {";
 
+    /// <summary>The pinned framebuffer layer attachment method signature.</summary>
+    internal const string LayerSignatureAnchor = "pub(crate) fn texture_layer(\n        &self,\n        attachment: u32,";
+
+    /// <summary>The pinned array texture layer limits.</summary>
+    internal const string LayerLimitsAnchor = """
+                        Some(constants::TEXTURE_2D) => (
+                            context.limits().max_tex_size.ilog2(),
+                            context.limits().max_array_texture_layers - 1,
+                        ),
+    """;
+
+    /// <summary>The pinned 3D texture layer limit.</summary>
+    internal const string LayerSizeLimitAnchor = "context.limits().max_3d_texture_size - 1,";
+
+    /// <summary>The pinned layer attachment mip-level bound.</summary>
+    internal const string LayerChecksAnchor = "if level < 0 || level as u32 >= max_level {";
+
+    /// <summary>The pinned layer attachment texture target validation.</summary>
+    internal const string LayerValidationAnchor = "let (max_level, max_layer) = match texture.target() {";
+
+    /// <summary>The pinned layer attachment command and return.</summary>
+    internal const string LayerCommandAnchor = """
+            context.send_command(WebGLCommand::FramebufferTextureLayer(
+                self.target.get().unwrap(),
+                attachment,
+                tex_id,
+                level,
+                layer,
+            ));
+            Ok(())
+    """;
+
+    /// <summary>The pinned WebGL 2 layer attachment call.</summary>
+    internal const string LayerCallAnchor = "fb.texture_layer(attachment, texture, level, layer)";
+
+    /// <summary>The pinned framebuffer texture invalidation method.</summary>
+    internal const string InvalidateTextureAnchor = """
+    pub(crate) fn invalidate_texture(&self, texture: &WebGLTexture) {
+            self.with_matching_textures_id(texture.id(), |_att, _name| {
+                self.update_status();
+            });
+        }
+    """;
+
+    /// <summary>The pinned texture arm in the attachment detach method.</summary>
+    internal const string DetachTextureAnchor = "WebGLFramebufferAttachment::Texture { texture, .. } => {\n                texture.detach_from_framebuffer()\n            },";
+
+    /// <summary>The pinned generated mipmap dimensions and level loop.</summary>
+    internal const string TextureMipmapDimensionsAnchor = """
+    let mut ref_height = base_image_info.height;
+
+            if ref_width == 0 || ref_height == 0 {
+                return Err(WebGLError::InvalidOperation);
+            }
+
+            for level in (first_level + 1)..last_level {
+                if ref_width == 1 && ref_height == 1 {
+                    break;
+                }
+
+                ref_width = cmp::max(1, ref_width / 2);
+                ref_height = cmp::max(1, ref_height / 2);
+
+                let image_info = ImageInfo {
+                    width: ref_width,
+                    height: ref_height,
+                    depth: 0,
+    """;
+
+    /// <summary>The pinned generated mipmap completion and size update.</summary>
+    internal const string TextureMipmapUpdateAnchor = "self.update_size();\n        Ok(())\n    }\n\n    fn is_cube_complete(&self) -> bool {";
+
+    /// <summary>The pinned mipmap power-of-two validation.</summary>
+    internal const string TextureMipmapPowerOfTwoAnchor = "if !base_image_info.is_power_of_two() {";
+
+    /// <summary>The pinned last generated mip level.</summary>
+    internal const string TextureMipmapLastLevelAnchor = "let last_level = self.base_mipmap_level + base_image_info.get_max_mimap_levels() - 1;";
+
+    /// <summary>The pinned texture DOM root imports.</summary>
+    internal const string TextureFramebufferImportAnchor = "use crate::dom::bindings::root::{DomRoot, MutNullableDom};";
+
+    /// <summary>The pinned texture framebuffer back-reference field.</summary>
+    internal const string TextureFramebufferFieldAnchor = "attached_framebuffer: MutNullableDom<WebGLFramebuffer>,";
+
+    /// <summary>The pinned texture framebuffer back-reference initialization.</summary>
+    internal const string TextureFramebufferInitAnchor = "attached_framebuffer: Default::default(),";
+
+    /// <summary>The pinned texture framebuffer status update block.</summary>
+    internal const string TextureFramebufferUpdatesAnchor = "if let Some(fb) = self.attached_framebuffer.get() {\n            fb.update_status();\n        }";
+
+    /// <summary>The pinned texture framebuffer back-reference methods.</summary>
+    internal const string TextureFramebufferMethodsAnchor = """
+    pub(crate) fn attach_to_framebuffer(&self, fb: &WebGLFramebuffer) {
+            self.attached_framebuffer.set(Some(fb));
+        }
+
+        pub(crate) fn detach_from_framebuffer(&self) {
+            self.attached_framebuffer.set(None);
+        }
+    """;
+
+    /// <summary>The pinned immutable storage mip depth progression.</summary>
+    internal const string TextureStorageDepthAnchor = "depth = cmp::max(1, depth / 2);";
+
     /// <summary>The pinned texture cube completeness check.</summary>
     internal const string TextureCubeCompletenessAnchor = "fn is_cube_complete(&self) -> bool {";
 
@@ -245,6 +361,17 @@ internal static class ServoFramebufferExtension
     internal static string Transform(string relativePath, string text)
     {
         var path = relativePath.Replace('\\', '/');
+        if (string.Equals(path, BindingConfigSourcePath, StringComparison.Ordinal))
+        {
+            return ReplaceOnce(text.Replace("\r\n", "\n", StringComparison.Ordinal), BindingConfigAnchor, """
+                'WebGLFramebuffer': {
+                    'weakReferenceable': True,
+                },
+
+                'WebGLRenderingContext': {
+                """);
+        }
+
         if (string.Equals(path, TextureSourcePath, StringComparison.Ordinal))
         {
             return TransformTextureMetadata(text);
@@ -323,6 +450,7 @@ internal static class ServoFramebufferExtension
     private static string TransformWebGl2(string text)
     {
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        text = ReplaceOnce(text, LayerCallAnchor, "fb.texture_layer(target, attachment, texture, level, layer)");
         text = ReplaceOnce(text, ReadPixelsAnchor, ReadPixelsAnchor.Replace("get_draw_framebuffer_slot", "get_read_framebuffer_slot", StringComparison.Ordinal));
         text = ReplaceOnce(text, DrawQueryAnchor, DrawQueryAnchor.Replace("get_read_framebuffer_slot", "get_draw_framebuffer_slot", StringComparison.Ordinal));
         text = ReplaceOnce(text, DefaultDrawQueryAnchor, DefaultDrawQueryAnchor.Replace("default_fb_readbuffer", "default_fb_drawbuffer", StringComparison.Ordinal));
@@ -432,7 +560,7 @@ internal static class ServoFramebufferExtension
     /// <returns>The modified source.</returns>
     private static string TransformAttachmentFormats(string text)
     {
-        text = TrackAttachedImages(text.Replace("\r\n", "\n", StringComparison.Ordinal));
+        text = TransformLayerAttachments(TrackAttachedImages(text.Replace("\r\n", "\n", StringComparison.Ordinal)));
         text = RestoreAttachedImages(text);
         text = ReplaceOnce(text, AttachmentStatusAnchor, $$"""
             // Texture redefinition only updates one framebuffer's cached status.
@@ -492,7 +620,9 @@ internal static class ServoFramebufferExtension
                             }
                             texture.image_info_for_target(&target, level as u32)
                         },
-                        Self::Layer(_) => texture.image_info_at_face(0, level as u32),
+                        Self::Layer(layer) => texture
+                            .image_info_at_face(0, level as u32)
+                            .filter(|info| (layer as u32) < info.depth()),
                     }
                 }
             }
@@ -513,6 +643,64 @@ internal static class ServoFramebufferExtension
         const string layerImage = $"{AttachmentAssignmentAnchor}\n                    image: TextureAttachmentImage::Layer(layer),";
         text = ReplaceOnce(text, targetAssignment, targetAssignment.Replace(AttachmentAssignmentAnchor, targetImage, StringComparison.Ordinal));
         return ReplaceOnce(text, layerAssignment, layerAssignment.Replace(AttachmentAssignmentAnchor, layerImage, StringComparison.Ordinal));
+    }
+
+    /// <summary>Validates and updates layered attachments on their selected framebuffer target.</summary>
+    /// <param name="text">The pinned framebuffer source.</param>
+    /// <returns>The modified source.</returns>
+    private static string TransformLayerAttachments(string text)
+    {
+        text = ReplaceOnce(text, FramebufferReflectImportAnchor, "use script_bindings::reflector::reflect_weak_referenceable_dom_object;");
+        var weakReflectCall = FramebufferReflectCallAnchor
+            .Replace("reflect_dom_object", "reflect_weak_referenceable_dom_object", StringComparison.Ordinal)
+            .Replace("Box::new", "std::rc::Rc::new", StringComparison.Ordinal);
+        text = ReplaceOnce(text, FramebufferReflectCallAnchor, weakReflectCall);
+        text = ReplaceOnce(text, LayerSignatureAnchor, LayerSignatureAnchor.Replace("        attachment:", "        target: u32,\n        attachment:", StringComparison.Ordinal));
+        text = ReplaceOnce(text, LayerLimitsAnchor, LayerLimitsAnchor
+            .Replace("TEXTURE_2D", "TEXTURE_2D_ARRAY", StringComparison.Ordinal)
+            .Replace("max_array_texture_layers - 1", "max_array_texture_layers", StringComparison.Ordinal));
+        text = ReplaceOnce(text, LayerSizeLimitAnchor, "context.limits().max_3d_texture_size,");
+        text = ReplaceOnce(text, LayerChecksAnchor, LayerChecksAnchor.Replace(">= max_level", "> max_level", StringComparison.Ordinal));
+        text = ReplaceOnce(text, LayerValidationAnchor, $$"""
+            self.validate_transparent()?;
+                            if texture.is_invalid() {
+                                return Err(WebGLError::InvalidOperation);
+                            }
+                            {{LayerValidationAnchor}}
+            """);
+        text = ReplaceOnce(text, LayerCommandAnchor, """
+            if texture.is_none() {
+                        self.detach_binding(binding, attachment)?;
+                    }
+                    context.send_command(WebGLCommand::FramebufferTextureLayer(
+                        target,
+                        attachment,
+                        tex_id,
+                        level,
+                        layer,
+                    ));
+                    self.update_status();
+                    self.is_initialized.set(false);
+                    Ok(())
+            """);
+        text = ReplaceOnce(text, DetachTextureAnchor, "WebGLFramebufferAttachment::Texture { .. } => (),");
+        return ReplaceOnce(text, InvalidateTextureAnchor, """
+            pub(crate) fn invalidate_texture(&self, texture: &WebGLTexture) {
+                    self.refresh_texture_attachment(texture);
+                }
+
+                pub(crate) fn refresh_texture_attachment(&self, texture: &WebGLTexture) -> bool {
+                    let mut attached = false;
+                    self.with_matching_textures_id(texture.id(), |_att, _name| {
+                        attached = true;
+                    });
+                    if attached {
+                        self.is_initialized.set(false);
+                        self.update_status();
+                    }
+                    attached
+                }
+            """);
     }
 
     /// <summary>Preserves the selected image when restoring or querying attachments.</summary>
@@ -572,6 +760,7 @@ internal static class ServoFramebufferExtension
     private static string TransformTextureMetadata(string text)
     {
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        text = TransformLayerMipmaps(TrackTextureFramebuffers(text));
         text = ReplaceOnce(text, TextureCubeCompletenessAnchor, $"pub(crate) {TextureCubeCompletenessAnchor}");
         text = ReplaceOnce(text, TextureInitAnchor, TextureInitAnchor.Replace(
             "            data_type,",
@@ -603,12 +792,97 @@ internal static class ServoFramebufferExtension
             fn set_image_infos_at_level(&self, level: u32, image_info: ImageInfo) {
             """);
         return ReplaceOnce(text, TextureGetterAnchor, """
-            pub(crate) fn requested_internal_format(&self) -> TexFormat {
-                self.requested_internal_format
-            }
+            pub(crate) fn depth(&self) -> u32 {
+                    self.depth
+                }
 
-            pub(crate) fn data_type(&self) -> Option<TexDataType> {
+                pub(crate) fn requested_internal_format(&self) -> TexFormat {
+                    self.requested_internal_format
+                }
+
+                pub(crate) fn data_type(&self) -> Option<TexDataType> {
             """);
+    }
+
+    /// <summary>Preserves texture depth and layer counts across generated and immutable mip levels.</summary>
+    /// <param name="text">The pinned texture source.</param>
+    /// <returns>The modified source.</returns>
+    private static string TransformLayerMipmaps(string text)
+    {
+        text = ReplaceOnce(text, TextureMipmapLastLevelAnchor, """
+            let mut last_level = self.base_mipmap_level + base_image_info.get_max_mimap_levels() - 1;
+                    if let Some(levels) = self.immutable_levels.get() {
+                        last_level = last_level.min(levels.saturating_sub(1));
+                    }
+            """);
+        text = ReplaceOnce(text, TextureMipmapPowerOfTwoAnchor, """
+            let is_layered = matches!(target, constants::TEXTURE_3D | constants::TEXTURE_2D_ARRAY);
+                    if is_layered && (base_image_info.width == 0 || base_image_info.height == 0 || base_image_info.depth == 0) {
+                        return Err(WebGLError::InvalidOperation);
+                    }
+                    if !is_layered && !base_image_info.is_power_of_two() {
+            """);
+        text = ReplaceOnce(text, TextureMipmapDimensionsAnchor, """
+            let mut ref_height = base_image_info.height;
+                    let mut ref_depth = base_image_info.depth;
+                    let target = self.target();
+                    let is_3d = target == Some(constants::TEXTURE_3D);
+                    let is_layered = is_3d || target == Some(constants::TEXTURE_2D_ARRAY);
+
+                    if ref_width == 0 || ref_height == 0 {
+                        return Err(WebGLError::InvalidOperation);
+                    }
+
+                    let end_level = last_level + u32::from(is_layered);
+                    for level in (first_level + 1)..end_level {
+                        if ref_width == 1 && ref_height == 1 && (!is_3d || ref_depth == 1) {
+                            break;
+                        }
+
+                        ref_width = cmp::max(1, ref_width / 2);
+                        ref_height = cmp::max(1, ref_height / 2);
+                        if is_3d {
+                            ref_depth = cmp::max(1, ref_depth / 2);
+                        }
+
+                        let image_info = ImageInfo {
+                            width: ref_width,
+                            height: ref_height,
+                            depth: ref_depth,
+            """);
+        text = ReplaceOnce(text, TextureMipmapUpdateAnchor, $"self.update_attached_framebuffers();\n        {TextureMipmapUpdateAnchor}");
+        return ReplaceOnce(text, TextureStorageDepthAnchor, """
+            if target == TexImageTarget::Texture3D {
+                            depth = cmp::max(1, depth / 2);
+                        }
+            """);
+    }
+
+    /// <summary>Updates every framebuffer that refers to an edited texture.</summary>
+    /// <param name="text">The pinned texture source.</param>
+    /// <returns>The modified source.</returns>
+    private static string TrackTextureFramebuffers(string text)
+    {
+        text = ReplaceOnce(text, TextureFramebufferImportAnchor, "use crate::dom::bindings::root::DomRoot;");
+        text = ReplaceOnce(text, TextureFramebufferFieldAnchor, "attached_framebuffers: DomRefCell<Vec<WeakRef<WebGLFramebuffer>>>,");
+        text = ReplaceOnce(text, TextureFramebufferInitAnchor, "attached_framebuffers: Default::default(),");
+        text = ReplaceOnce(text, TextureFramebufferMethodsAnchor, """
+            pub(crate) fn attach_to_framebuffer(&self, fb: &WebGLFramebuffer) {
+                    let mut framebuffers = self.attached_framebuffers.borrow_mut();
+                    framebuffers.retain(WeakRef::is_alive);
+                    let attached = WeakRef::new(fb);
+                    if !framebuffers.contains(&attached) {
+                        framebuffers.push(attached);
+                    }
+                }
+
+                fn update_attached_framebuffers(&self) {
+                    self.attached_framebuffers.borrow_mut().retain(|fb| {
+                        fb.root().is_some_and(|fb| !fb.is_deleted() && fb.refresh_texture_attachment(self))
+                    });
+                }
+            """);
+        return ReplaceExactly(text, TextureFramebufferUpdatesAnchor, "self.update_attached_framebuffers();", expectedCount: 2);
     }
 
     /// <summary>Tracks the WebGL 2 default read-buffer selection in the shared context.</summary>
@@ -631,10 +905,26 @@ internal static class ServoFramebufferExtension
     /// <param name="anchor">The required source fragment.</param>
     /// <param name="replacement">The replacement fragment.</param>
     /// <returns>The modified source.</returns>
-    private static string ReplaceOnce(string text, string anchor, string replacement)
+    private static string ReplaceOnce(string text, string anchor, string replacement) =>
+        ReplaceExactly(text, anchor, replacement, expectedCount: 1);
+
+    /// <summary>Replaces a pinned number of matching anchors.</summary>
+    /// <param name="text">The source content.</param>
+    /// <param name="anchor">The required source fragment.</param>
+    /// <param name="replacement">The replacement fragment.</param>
+    /// <param name="expectedCount">The number of occurrences expected in the pinned source.</param>
+    /// <returns>The modified source.</returns>
+    private static string ReplaceExactly(string text, string anchor, string replacement, int expectedCount)
     {
+        var count = 0;
         var index = text.IndexOf(anchor, StringComparison.Ordinal);
-        if (index < 0 || text.IndexOf(anchor, index + anchor.Length, StringComparison.Ordinal) >= 0)
+        while (index >= 0)
+        {
+            count++;
+            index = text.IndexOf(anchor, index + anchor.Length, StringComparison.Ordinal);
+        }
+
+        if (count != expectedCount)
         {
             throw new InvalidDataException($"Pinned Servo framebuffer source anchor is missing or duplicated: {anchor}");
         }
