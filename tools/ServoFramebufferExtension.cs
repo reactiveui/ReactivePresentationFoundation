@@ -51,6 +51,17 @@ internal static class ServoFramebufferExtension
     /// <summary>The pinned source format selection for framebuffer blits.</summary>
     internal const string BlitSourceAnchor = "let (src_color, src_depth, src_stencil) = match src_fb {";
 
+    /// <summary>The pinned blit rectangle overflow validation.</summary>
+    internal const string BlitOverflowAnchor = """
+        if src_width.is_none() ||
+                    dst_width.is_none() ||
+                    src_height.is_none() ||
+                    dst_height.is_none()
+                {
+                    return self.base.webgl_error(InvalidOperation);
+                }
+        """;
+
     /// <summary>The pinned read-framebuffer validation.</summary>
     internal const string ReadValidationAnchor = """
         pub(crate) fn validate_read_framebuffer(&self) -> WebGLResult<()> {
@@ -230,6 +241,7 @@ internal static class ServoFramebufferExtension
             self.base.set_default_read_buffer(src);
             """);
         text = ReplaceOnce(text, DefaultBlitCheckAnchor, string.Empty);
+        text = ReplaceOnce(text, BlitOverflowAnchor, BlitOverflowAnchor.Replace("InvalidOperation", "InvalidValue", StringComparison.Ordinal));
         text = ReplaceOnce(text, BlitSourceAnchor, """
             if src_fb.is_none() && attributes.antialias &&
                 (src_x0 != dst_x0 || src_y0 != dst_y0 || src_x1 != dst_x1 || src_y1 != dst_y1) {

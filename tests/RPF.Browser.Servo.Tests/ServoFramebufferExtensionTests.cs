@@ -73,7 +73,8 @@ public sealed class ServoFramebufferExtensionTests
     {
         const string fixture = $"{ServoFramebufferExtension.ReadPixelsAnchor}\n{ServoFramebufferExtension.DrawQueryAnchor}\n" +
             $"{ServoFramebufferExtension.DefaultDrawQueryAnchor}\n{ServoFramebufferExtension.ReadBufferUpdateAnchor}\n" +
-            $"{ServoFramebufferExtension.DefaultBlitCheckAnchor}\n{ServoFramebufferExtension.BlitSourceAnchor}\n{ServoFramebufferExtension.BlitDestinationAnchor}";
+            $"{ServoFramebufferExtension.DefaultBlitCheckAnchor}\n{ServoFramebufferExtension.BlitSourceAnchor}\n{ServoFramebufferExtension.BlitDestinationAnchor}\n" +
+            ServoFramebufferExtension.BlitOverflowAnchor;
         var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGl2SourcePath, fixture);
         await Assert.That(result).Contains("let fb_slot = self.base.get_read_framebuffer_slot()");
         await Assert.That(result).Contains("let buffer = match self.base.get_draw_framebuffer_slot().get()");
@@ -81,6 +82,7 @@ public sealed class ServoFramebufferExtensionTests
         await Assert.That(result).Contains("self.base.set_default_read_buffer(src)");
         await Assert.That(result).Contains("if dst_fb.is_none() && attributes.antialias");
         await Assert.That(result).Contains("if src_fb.is_none() && attributes.antialias");
+        await Assert.That(result).Contains(ServoFramebufferExtension.BlitOverflowAnchor.Replace("InvalidOperation", "InvalidValue", StringComparison.Ordinal));
         await Assert.That(static () => ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGl2SourcePath, string.Empty))
             .Throws<InvalidDataException>();
     }
