@@ -1152,12 +1152,37 @@ internal static class DashboardApplicationProbe
             "https://thorium.rocks/media/singing_particles/singing-particles.html",
             "https://thorium.rocks/media/lasr/lasr.html",
         });
+        left.LoadMediaFixture();
+        await WaitForBrowserConditionAsync(() => left.Status.Text.Contains("Loaded", StringComparison.Ordinal));
+        var graphicsState = Convert.ToString(left.Browser.InvokeScript("graphicsState"), CultureInfo.InvariantCulture);
+        var graphicsBlue = graphicsState == "ready" && Convert.ToBoolean(left.Browser.InvokeScript("graphicsBlue"), CultureInfo.InvariantCulture);
+        var mediaAddress = left.Address.Text == "about:blank";
+        var toneStart = Convert.ToString(left.Browser.InvokeScript("startTone"), CultureInfo.InvariantCulture);
+        if (toneStart == "starting")
+        {
+            await WaitForBrowserConditionAsync(() => Convert.ToString(left.Browser.InvokeScript("toneState"), CultureInfo.InvariantCulture) != "starting");
+        }
+
+        var toneState = Convert.ToString(left.Browser.InvokeScript("toneState"), CultureInfo.InvariantCulture);
+        var toneRepeat = Convert.ToString(left.Browser.InvokeScript("startTone"), CultureInfo.InvariantCulture);
+        var toneStopped = Convert.ToString(left.Browser.InvokeScript("stopTone"), CultureInfo.InvariantCulture) == "stopped";
+#if RPF_PORTABLE
+        var mediaFixture = graphicsState == "ready" && graphicsBlue && toneState == "running" && toneRepeat == "running";
+#else
+        var mediaFixture = (graphicsState == "unavailable" || (graphicsState == "ready" && graphicsBlue)) &&
+            ((toneState == "running" && toneRepeat == "running") || toneState == "unavailable");
+#endif
+        mediaFixture = mediaFixture && mediaAddress && toneStopped;
         values.Add($"browser-laboratory-open={ReferenceEquals(browser.Owner, window)}");
         values.Add($"browser-laboratory-contrast={HasReadableText(browser, "Independent views · local DOM counters · retained tabs · WebGL water and sound presets")}");
         values.Add($"browser-laboratory-scenario={leftIncremented && independent && repeat}");
         values.Add($"browser-laboratory-stream={stream}");
         values.Add($"browser-laboratory-preset-routes={presetRoutes}");
         values.Add($"browser-laboratory-preset-destinations={string.Join(",", destinations)}");
+        values.Add($"browser-laboratory-media-fixture={mediaFixture}");
+        values.Add($"browser-laboratory-media-detail=graphics:{graphicsState} blue:{graphicsBlue} address:{mediaAddress} " +
+            $"tone:{toneState} repeat:{toneRepeat} stopped:{toneStopped} pixel:{left.Browser.InvokeScript("graphicsDiagnostic")}");
+        if (graphicsState == "ready") values.Add($"browser-laboratory-media-immediate={left.Browser.InvokeScript("graphicsImmediate")}");
         values.Add($"browser-laboratory-detail=left:{left.Status.Text} right:{right.Status.Text}");
         browser.Close();
         values.Add($"browser-laboratory-close={!window.LiveViews.Contains(browser)}");

@@ -153,6 +153,7 @@ public sealed class BrowserPane
         </head><body><h2>Independent local document</h2><p id="event">Waiting for window load</p><p>DOM counter: <span id="counter">0</span></p><button onclick="incrementCounter()">Increment in page</button><button onclick="window.open('about:blank','_blank')">Open blank popup</button><a href="https://example.com" target="_blank">Open link popup</a><button onclick="window.close()">Close child view</button><p><input placeholder="Type here to test browser input"></p><p>Script dialogs: <button onclick="showSampleAlert()">Alert</button><button onclick="showSampleConfirm()">Confirm</button><button onclick="showSamplePrompt()">Prompt</button></p><p id="dialog-result">No dialog response yet</p><p>Use the C# counter button, then switch tabs and return. Each document keeps its own counter.</p></body></html>
         """;
     private static readonly string FixtureUri = new Uri("data:text/html;charset=utf-8;base64," + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(Fixture))).AbsoluteUri;
+    private static readonly string MediaFixtureUri = new Uri("data:text/html;charset=utf-8;base64," + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(BrowserMediaFixture.Html))).AbsoluteUri;
     private bool _started;
 
     /// <summary>Initializes the pane and its local document.</summary>
@@ -196,6 +197,7 @@ public sealed class BrowserPane
         actions.Children.Add(CreateButton("Reload", Browser.Refresh));
         actions.Children.Add(CreateButton("Local fixture", LoadLocalFixture));
         actions.Children.Add(CreateButton("Stream fixture", LoadStreamFixture));
+        actions.Children.Add(CreateButton("Graphics / audio fixture", LoadMediaFixture));
         actions.Children.Add(CreateButton("C# counter", IncrementCounter));
 #if RPF_PORTABLE
         actions.Children.Add(CreateButton("Popups → window", () => EnablePopups(false)));
@@ -237,7 +239,7 @@ public sealed class BrowserPane
         Browser.Navigated += (_, e) =>
         {
             var location = e.Uri is null ? "about:blank" : e.Uri.IsAbsoluteUri ? e.Uri.AbsoluteUri : e.Uri.OriginalString;
-            Address.Text = location == FixtureUri ? "about:blank" : location;
+            Address.Text = location == FixtureUri || location == MediaFixtureUri ? "about:blank" : location;
             Status.Text = title + " · Document committed " + FormatLocation(e.Uri);
         };
         Browser.LoadCompleted += (_, e) => Status.Text = title + " · Loaded " + FormatLocation(e.Uri);
@@ -318,6 +320,14 @@ public sealed class BrowserPane
         // WPF reads this stream asynchronously after navigating to about:blank.
         var stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(Fixture));
         Browser.NavigateToStream(stream);
+    }
+
+    /// <summary>Loads the self-contained graphics and sound demonstration.</summary>
+    public void LoadMediaFixture()
+    {
+        Address.Text = "about:blank";
+        Status.Text = "Loading graphics and sound fixture";
+        Browser.NavigateToString(BrowserMediaFixture.Html);
     }
 
     /// <summary>Increments this document's DOM counter through the WPF script API.</summary>
