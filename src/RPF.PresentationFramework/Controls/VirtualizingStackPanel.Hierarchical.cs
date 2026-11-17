@@ -231,6 +231,7 @@ public partial class VirtualizingStackPanel
         VerifyMode(GetVirtualizationMode(owner));
         var vertical = IsVertical;
         var virtualizing = GetIsVirtualizing(owner);
+        _childrenMayVirtualize = virtualizing;
         _viewportLength = parent.Length;
         _viewportShift = parent.Start;
         _hierarchicalCache = parent.Cache;

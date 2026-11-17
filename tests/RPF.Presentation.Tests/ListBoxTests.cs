@@ -455,16 +455,16 @@ public sealed class ListBoxTests
     {
         var root = new TextBlock { Text = "custom list template" };
         var list = CreateList();
+        var host = (UIElement)VisualTreeHelper.GetParent(ContainerAt(list, 0))!;
         list.Template = new() { Factory = _ => root };
         Layout(list);
-        var hostVisibility = ((UIElement)list.VisualChildren[0]).Visibility;
+        var hostVisibility = host.Visibility;
         var rootWidth = root.RenderSize.Width;
         list.Template = null;
         Layout(list);
         await Assert.That(hostVisibility).IsEqualTo(Visibility.Collapsed);
         await Assert.That(rootWidth).IsGreaterThan(0);
-        await Assert.That(((UIElement)list.VisualChildren[0]).Visibility).IsEqualTo(Visibility.Visible);
-        await Assert.That(list.VisualChildren.Count).IsEqualTo(1);
+        await Assert.That(list.VisualChildren.Count).IsEqualTo(0);
     }
 
     /// <summary>Creates a measured list with three distinguishable text items.</summary>
@@ -493,7 +493,7 @@ public sealed class ListBoxTests
     /// <param name="list">The list.</param>
     /// <param name="index">The item index.</param>
     /// <returns>The item container.</returns>
-    private static ListBoxItem ContainerAt(ListBox list, int index) => (ListBoxItem)list.VisualChildren[0].VisualChildren[index];
+    private static ListBoxItem ContainerAt(ListBox list, int index) => (ListBoxItem)list.ItemContainerGenerator.ContainerFromIndex(index)!;
 
     /// <summary>Delivers a physical key gesture.</summary>
     /// <param name="list">The list.</param>

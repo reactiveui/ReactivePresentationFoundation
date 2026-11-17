@@ -449,15 +449,47 @@ public partial class Control : FrameworkElement
     /// <param name="initializedNodes">The nodes assigned by this construction.</param>
     private void ReleaseUnattachedTemplateNodes(List<FrameworkElement> initializedNodes)
     {
+        var owned = new HashSet<FrameworkElement>(ReferenceEqualityComparer.Instance);
+        if (_templateRoot is { } root)
+        {
+            CollectCurrentTemplateElements(root, owned);
+        }
+
         foreach (var element in initializedNodes)
         {
-            if (!ReferenceEquals(element.RawTemplatedParent, this) || IsInCurrentTemplate(element))
+            if (!ReferenceEquals(element.RawTemplatedParent, this) || owned.Contains(element))
             {
                 continue;
             }
 
             element.RawTemplatedParent = null;
         }
+    }
+
+    /// <summary>Collects current template nodes, including declared content not yet in the visual tree.</summary>
+    /// <param name="element">The template element to inspect.</param>
+    /// <param name="owned">The set of current template nodes.</param>
+    private void CollectCurrentTemplateElements(FrameworkElement element, HashSet<FrameworkElement> owned)
+    {
+        if (!ReferenceEquals(element.RawTemplatedParent, this) || !owned.Add(element))
+        {
+            return;
+        }
+
+        foreach (var visual in element.VisualChildren)
+        {
+            if (visual is FrameworkElement child)
+            {
+                CollectCurrentTemplateElements(child, owned);
+            }
+        }
+
+        if (FindTemplateDeclaredContent(element) is not { } content)
+        {
+            return;
+        }
+
+        CollectCurrentTemplateElements(content, owned);
     }
 
     /// <summary>Commits attachment while preserving the first admission failure.</summary>
@@ -754,7 +786,10 @@ public partial class Control : FrameworkElement
     /// <returns>Whether ownership assignment remains current.</returns>
     private bool AssignTemplateContentOwner(FrameworkElement element, ulong version)
     {
-        if (FindTemplateDeclaredContent(element) is { RawTemplatedParent: null } content && !AssignOwner(content, version))
+        if (FindTemplateDeclaredContent(element) is { } content &&
+            (content.RawTemplatedParent is null || ReferenceEquals(content.RawTemplatedParent, this)) &&
+            (!ReferenceEquals(content.VisualParent, element) || IsSuppliedContent(element, content)) &&
+            !AssignOwner(content, version))
         {
             return false;
         }

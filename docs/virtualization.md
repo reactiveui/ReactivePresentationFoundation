@@ -3,6 +3,8 @@
 `VirtualizingStackPanel` realizes item containers on demand when it hosts the items of an `ItemsControl`: only the items in the
 viewport and its cache get a container, and the others are removed or recycled as the panel scrolls, as in WPF.
 
+The default `ListBox` template supplies a scroll viewer around its items presenter and forwards the list's attached scroll settings. A custom control template can replace this host.
+
 ## Design: how the on-demand path sits next to the container coordinator
 
 RPF realizes item containers through `ItemContainerCoordinator`, which keeps the realized entries (item, container, source index)
