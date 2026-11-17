@@ -67,6 +67,7 @@ internal sealed class ServoEngineExtension
             .. CreateModulePatches(root, source, ServoWaveShaperDspExtension.Modules),
             .. CreateAudioSourcePatches(source),
             CreateTextPatch(source, ServoFramebufferExtension.SourcePath, []),
+            CreateTextPatch(source, ServoFramebufferExtension.WebGl2SourcePath, []),
             new(
                 Path.Combine(directory, "rpf_engine_extension.rs"),
                 null,

@@ -7,6 +7,16 @@ namespace RPF.Browser.Servo.Engine.Tests;
 /// <summary>Checks default framebuffer routing across presentation.</summary>
 public sealed partial class ServoFramebufferStateEngineTests
 {
+    /// <summary>Checks independent read and draw routing and pixel validation after presentation.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WebGl2UsesIndependentReadAndDrawTargets()
+    {
+        var result = await ServoEngineThread.InvokeAsync(ReadIndependentRouting);
+        await Assert.That(result.Presented).IsTrue();
+        await Assert.That(result.State).IsEqualTo("true:true:true:true:0,255,0,255:0:1282");
+    }
+
     /// <summary>Checks that NONE routing remains effective when Servo replaces the default surface.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -70,6 +80,59 @@ public sealed partial class ServoFramebufferStateEngineTests
                 return read+':'+draw+':'+readError+':'+Array.from(p).join(',')+':'+gl.getError();})()
                 """;
             return (presented, session.EvaluateJavaScript(ReadRouting, ScriptTimeout).Text);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    /// <summary>Exercises distinct default and user framebuffer routing.</summary>
+    /// <returns>The presentation result and observed state.</returns>
+    internal static (bool Presented, string? State) ReadIndependentRouting()
+    {
+        var enginePath = Environment.GetEnvironmentVariable("RPF_SERVO_ENGINE_PATH");
+        if (string.IsNullOrWhiteSpace(enginePath) || !Path.IsPathFullyQualified(enginePath))
+        {
+            throw new InvalidOperationException("Set RPF_SERVO_ENGINE_PATH to the absolute real Servo engine library path.");
+        }
+
+        var path = Path.Combine(Path.GetTempPath(), $"rpf-webgl-independent-routing-{Guid.NewGuid():N}.html");
+        try
+        {
+            File.WriteAllText(path, "<!doctype html><canvas id='scene' width='64' height='64'></canvas>");
+            using var session = new ServoBrowserSession(enginePath, ViewportExtent, ViewportExtent);
+            var uri = new Uri(path);
+            session.Load(uri);
+            WaitForLoad(session, uri);
+            var sequence = session.LastFrame?.Sequence ?? 0;
+            const string Setup = """
+                (()=>{window.gl=document.getElementById('scene').getContext('webgl2',{antialias:false});
+                if(!gl)return 'no-context';gl.clearColor(1,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);return String(gl.getError());})()
+                """;
+            var initialized = session.EvaluateJavaScript(Setup, ScriptTimeout).Text;
+            if (initialized != "0")
+            {
+                return (false, initialized);
+            }
+
+            var presented = WaitForRedFrame(session, sequence);
+            const string Check = """
+                (()=>{gl.readBuffer(gl.BACK);gl.drawBuffers([gl.NONE]);let a=gl.getParameter(gl.DRAW_BUFFER0)===gl.NONE;
+                gl.readBuffer(gl.NONE);gl.drawBuffers([gl.BACK]);let b=gl.getParameter(gl.DRAW_BUFFER0)===gl.BACK;
+                let fb=gl.createFramebuffer(),tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+                gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+                gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+                gl.clearColor(0,1,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+                gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.drawBuffers([gl.NONE]);
+                let c=gl.getParameter(gl.DRAW_BUFFER0)===gl.NONE,p=new Uint8Array(4);
+                gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);let e=gl.getError();
+                gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);gl.readBuffer(gl.NONE);
+                gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,fb);let d=gl.getParameter(gl.DRAW_BUFFER0)===gl.COLOR_ATTACHMENT0;
+                gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));let f=gl.getError();
+                return [a,b,c,d,Array.from(p).join(','),e,f].join(':');})()
+                """;
+            return (presented, session.EvaluateJavaScript(Check, ScriptTimeout).Text);
         }
         finally
         {

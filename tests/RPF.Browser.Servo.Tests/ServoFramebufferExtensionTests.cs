@@ -14,6 +14,20 @@ public sealed class ServoFramebufferExtensionTests
         $"{ServoFramebufferExtension.EarlyReturnAnchor}\n{ServoFramebufferExtension.ReadAnchor}\n{ServoFramebufferExtension.DrawAnchor}\n" +
         $"{ServoFramebufferExtension.MissingChainAnchor}\n";
 
+    /// <summary>Checks that WebGL 2 uses the matching framebuffer target for each operation.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TransformUsesIndependentWebGl2Targets()
+    {
+        const string fixture = $"{ServoFramebufferExtension.ReadPixelsAnchor}\n{ServoFramebufferExtension.DrawQueryAnchor}\n{ServoFramebufferExtension.DefaultDrawQueryAnchor}";
+        var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGl2SourcePath, fixture);
+        await Assert.That(result).Contains("let fb_slot = self.base.get_read_framebuffer_slot()");
+        await Assert.That(result).Contains("let buffer = match self.base.get_draw_framebuffer_slot().get()");
+        await Assert.That(result).Contains("self.default_fb_drawbuffer.get()");
+        await Assert.That(static () => ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGl2SourcePath, string.Empty))
+            .Throws<InvalidDataException>();
+    }
+
     /// <summary>Checks that both independent targets are captured and restored.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

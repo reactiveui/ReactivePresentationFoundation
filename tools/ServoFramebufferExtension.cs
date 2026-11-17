@@ -9,6 +9,18 @@ internal static class ServoFramebufferExtension
     /// <summary>The pinned Servo WebGL thread implementation.</summary>
     internal const string SourcePath = "components/webgl/webgl_thread.rs";
 
+    /// <summary>The pinned WebGL 2 script implementation.</summary>
+    internal const string WebGl2SourcePath = "components/script/dom/webgl/webgl2renderingcontext.rs";
+
+    /// <summary>The pinned read-pixels validation target.</summary>
+    internal const string ReadPixelsAnchor = "let fb_slot = self.base.get_draw_framebuffer_slot();\n        let fb_readbuffer_valid";
+
+    /// <summary>The pinned draw-buffer query target.</summary>
+    internal const string DrawQueryAnchor = "constants::DRAW_BUFFER0..=constants::DRAW_BUFFER15 => {\n                let buffer = match self.base.get_read_framebuffer_slot().get() {";
+
+    /// <summary>The pinned default draw-buffer query value.</summary>
+    internal const string DefaultDrawQueryAnchor = "None if parameter == constants::DRAW_BUFFER0 => {\n                        self.default_fb_readbuffer.get()";
+
     /// <summary>The missing swap-chain branch in the pinned resize implementation.</summary>
     internal const string MissingChainAnchor = """
                 } else {
@@ -53,7 +65,16 @@ internal static class ServoFramebufferExtension
     /// <returns>The modified source, or unchanged unrelated content.</returns>
     internal static string Transform(string relativePath, string text)
     {
-        if (!string.Equals(relativePath.Replace('\\', '/'), SourcePath, StringComparison.Ordinal))
+        var path = relativePath.Replace('\\', '/');
+        if (string.Equals(path, WebGl2SourcePath, StringComparison.Ordinal))
+        {
+            text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+            text = ReplaceOnce(text, ReadPixelsAnchor, ReadPixelsAnchor.Replace("get_draw_framebuffer_slot", "get_read_framebuffer_slot", StringComparison.Ordinal));
+            text = ReplaceOnce(text, DrawQueryAnchor, DrawQueryAnchor.Replace("get_read_framebuffer_slot", "get_draw_framebuffer_slot", StringComparison.Ordinal));
+            return ReplaceOnce(text, DefaultDrawQueryAnchor, DefaultDrawQueryAnchor.Replace("default_fb_readbuffer", "default_fb_drawbuffer", StringComparison.Ordinal));
+        }
+
+        if (!string.Equals(path, SourcePath, StringComparison.Ordinal))
         {
             return text;
         }
