@@ -24,7 +24,17 @@ public sealed class ServoFramebufferExtensionTests
         $"{ServoFramebufferExtension.LayerSignatureAnchor}\n{ServoFramebufferExtension.LayerLimitsAnchor}\n" +
         $"{ServoFramebufferExtension.LayerValidationAnchor}\n{ServoFramebufferExtension.LayerSizeLimitAnchor}\n" +
         $"{ServoFramebufferExtension.LayerChecksAnchor}\n{ServoFramebufferExtension.LayerCommandAnchor}\n" +
-        $"{ServoFramebufferExtension.DetachTextureAnchor}\n{ServoFramebufferExtension.InvalidateTextureAnchor}\n" +
+        $"{ServoFramebufferExtension.DetachAttachmentAnchor}\n{ServoFramebufferExtension.InvalidateTextureAnchor}\n" +
+        $"{ServoFramebufferExtension.DetachSlotCallbackAnchor}\n{ServoFramebufferExtension.DetachObjectCallbackAnchor}\n" +
+        $"{ServoFramebufferExtension.DetachObjectCallbackAnchor}\n{ServoFramebufferExtension.InvalidateRenderbufferAnchor}\n" +
+        $"{ServoFramebufferExtension.Texture2DSignatureAnchor}\n{ServoFramebufferExtension.RenderbufferSignatureAnchor}\n" +
+        $"{ServoFramebufferExtension.OpaqueTexture2DCallAnchor}\n{ServoFramebufferExtension.OpaqueTexture2DBodyAnchor}\n" +
+        $"{ServoFramebufferExtension.Texture2DCommandAnchor}\n{ServoFramebufferExtension.RenderbufferCommandAnchor}\n" +
+        $"{ServoFramebufferExtension.RenderbufferRestoreAnchor}\n{ServoFramebufferExtension.DetachBindingSignatureAnchor}\n" +
+        $"{ServoFramebufferExtension.DetachBindingCallAnchor}\n{ServoFramebufferExtension.DetachBindingCallAnchor}\n" +
+        $"{ServoFramebufferExtension.ReattachSignatureAnchor}\n" +
+        $"if INTERESTING_ATTACHMENT_POINTS.contains(&attachment) {{\n            {ServoFramebufferExtension.ReattachCallAnchor}\n" +
+        $"{ServoFramebufferExtension.ReattachCallAnchor}\n{ServoFramebufferExtension.ReattachCallAnchor}\n" +
         $"{ServoFramebufferExtension.FramebufferReflectImportAnchor}\n{ServoFramebufferExtension.FramebufferReflectCallAnchor}";
 
     /// <summary>Checks target and mip-aware layer validation and detachment.</summary>
@@ -39,8 +49,44 @@ public sealed class ServoFramebufferExtensionTests
         await Assert.That(result).Contains("context.limits().max_3d_texture_size,");
         await Assert.That(result).Contains("if texture.is_invalid() {");
         await Assert.That(result).Contains(".filter(|info| (layer as u32) < info.depth())");
-        await Assert.That(result).Contains("self.detach_binding(binding, attachment)?;");
+        await Assert.That(result).Contains("self.detach_binding(target, binding, attachment)?;");
         await Assert.That(result).Contains("self.is_initialized.set(false);");
+    }
+
+    /// <summary>Checks attachment commands and restoration use the operation target.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TransformUsesExplicitAttachmentTargets()
+    {
+        var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.FramebufferSourcePath, AttachmentFixture);
+        await Assert.That(result).Contains("FramebufferTexture2D(\n                target,\n                attachment,");
+        await Assert.That(result).Contains("FramebufferRenderbuffer(\n                target,\n                attachment,");
+        await Assert.That(result).Contains("FramebufferRenderbuffer(\n                        target,\n                        attachment_point,");
+        await Assert.That(result).Contains("self.set_texture2d_attachment(target, attachment, textarget, texture, level)");
+        await Assert.That(result).Contains("self.set_texture2d_attachment(self.target.get().unwrap(), attachment, textarget, texture, level)");
+        await Assert.That(result).Contains("self.reattach_depth_stencil(target)?;");
+        await Assert.That(result).Contains("self.reattach_depth_stencil(constants::FRAMEBUFFER)?;");
+        await Assert.That(result).DoesNotContain(ServoFramebufferExtension.DetachBindingCallAnchor);
+    }
+
+    /// <summary>Checks renderbuffer storage updates live attachments after publishing the new size.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TransformRefreshesAllAttachedFramebuffersAfterRenderbufferStorage()
+    {
+        const string fixture = $"{ServoFramebufferExtension.FramebufferReflectImportAnchor}\n{ServoFramebufferExtension.TextureFramebufferImportAnchor}\n" +
+            $"{ServoFramebufferExtension.TextureFramebufferFieldAnchor}\n{ServoFramebufferExtension.TextureFramebufferInitAnchor}\n" +
+            $"{ServoFramebufferExtension.TextureFramebufferUpdatesAnchor}\n\n        {ServoFramebufferExtension.RenderbufferSizeUpdateAnchor}\n" +
+            ServoFramebufferExtension.RenderbufferFramebufferMethodsAnchor;
+        var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.RenderbufferSourcePath, fixture);
+        await Assert.That(result).Contains("attached_framebuffers: DomRefCell<Vec<WeakRef<WebGLFramebuffer>>>");
+        await Assert.That(result).Contains("self.size.set(Some((width, height)));\n        self.attached_framebuffers.borrow_mut().retain");
+        await Assert.That(result).Contains("!fb.is_deleted() && fb.refresh_renderbuffer_attachment(self)");
+        await Assert.That(result).DoesNotContain("detach_from_framebuffer");
+
+        var framebuffer = ServoFramebufferExtension.Transform(ServoFramebufferExtension.FramebufferSourcePath, AttachmentFixture);
+        await Assert.That(framebuffer).Contains("self.with_matching_renderbuffers_id(&rb.id(), |_att, _name|");
+        await Assert.That(framebuffer).DoesNotContain("att.detach()");
     }
 
     /// <summary>Checks that Servo generates weak references for framebuffers.</summary>
@@ -131,7 +177,9 @@ public sealed class ServoFramebufferExtensionTests
         const string fixture = $"{ServoFramebufferExtension.ReadBindingFieldAnchor}\n{ServoFramebufferExtension.ReadBindingInitAnchor}\n" +
             $"{ServoFramebufferExtension.ReadValidationAnchor}\n{ServoFramebufferExtension.ReadSizeAnchor}\n" +
             $"{ServoFramebufferExtension.CopyFormatAnchor}\n{ServoFramebufferExtension.ResizeDrawAnchor}\n" +
-            ServoFramebufferExtension.TextureMetadataAnchor;
+            $"{ServoFramebufferExtension.TextureMetadataAnchor}\n" +
+            $"{ServoFramebufferExtension.Texture2DCallAnchor}\n{ServoFramebufferExtension.RenderbufferCallAnchor}\n" +
+            $"{ServoFramebufferExtension.ContextRenderbufferInvalidationAnchor}\n";
         var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGlSourcePath, fixture);
         await Assert.That(result).Contains("self.webgl_version() == WebGLVersion::WebGL2");
         await Assert.That(result).Contains("WebGL2RenderingContextConstants::DRAW_FRAMEBUFFER");
@@ -143,6 +191,8 @@ public sealed class ServoFramebufferExtensionTests
         await Assert.That(result).Contains("self.default_read_buffer.get() == constants::NONE");
         await Assert.That(result).Contains("texture.set_requested_internal_format(target, level, internal_format)");
         await Assert.That(result).Contains("constants::FRAMEBUFFER");
+        await Assert.That(result).Contains("fb.texture2d(target, attachment, textarget, texture, level)");
+        await Assert.That(result).Contains("fb.renderbuffer(target, attachment, rb)");
         await Assert.That(static () => ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGlSourcePath, string.Empty))
             .Throws<InvalidDataException>();
     }
@@ -156,10 +206,13 @@ public sealed class ServoFramebufferExtensionTests
             $"{ServoFramebufferExtension.DefaultDrawQueryAnchor}\n{ServoFramebufferExtension.ReadBufferUpdateAnchor}\n" +
             $"{ServoFramebufferExtension.DefaultBlitCheckAnchor}\n{ServoFramebufferExtension.BlitSourceAnchor}\n{ServoFramebufferExtension.BlitDestinationAnchor}\n" +
             $"{ServoFramebufferExtension.BlitOverflowAnchor}\n{ServoFramebufferExtension.AttachmentQueryDepthStencilAnchor}\n" +
-            ServoFramebufferExtension.LayerCallAnchor;
+            $"{ServoFramebufferExtension.LayerCallAnchor}\n" +
+            $"{ServoFramebufferExtension.Texture2DCallAnchor}\n{ServoFramebufferExtension.RenderbufferCallAnchor}";
         var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGl2SourcePath, fixture);
         await Assert.That(result).Contains("let fb_slot = self.base.get_read_framebuffer_slot()");
         await Assert.That(result).Contains("fb.texture_layer(target, attachment, texture, level, layer)");
+        await Assert.That(result).Contains("fb.texture2d(target, attachment, textarget, texture, level)");
+        await Assert.That(result).Contains("fb.renderbuffer(target, attachment, rb)");
         await Assert.That(result).Contains("let buffer = match self.base.get_draw_framebuffer_slot().get()");
         await Assert.That(result).Contains("self.default_fb_drawbuffer.get()");
         await Assert.That(result).Contains("self.base.set_default_read_buffer(src)");

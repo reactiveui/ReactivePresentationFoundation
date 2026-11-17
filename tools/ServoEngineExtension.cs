@@ -71,6 +71,7 @@ internal sealed class ServoEngineExtension
             CreateTextPatch(source, ServoFramebufferExtension.WebGlSourcePath, []),
             CreateTextPatch(source, ServoFramebufferExtension.FramebufferSourcePath, []),
             CreateTextPatch(source, ServoFramebufferExtension.TextureSourcePath, []),
+            CreateTextPatch(source, ServoFramebufferExtension.RenderbufferSourcePath, []),
             new(
                 Path.Combine(directory, "rpf_engine_extension.rs"),
                 null,

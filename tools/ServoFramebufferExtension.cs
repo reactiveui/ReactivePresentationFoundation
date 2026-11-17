@@ -21,6 +21,9 @@ internal static class ServoFramebufferExtension
     /// <summary>The pinned script-side texture implementation.</summary>
     internal const string TextureSourcePath = "components/script/dom/webgl/webgltexture.rs";
 
+    /// <summary>The pinned script-side renderbuffer implementation.</summary>
+    internal const string RenderbufferSourcePath = "components/script/dom/webgl/webglrenderbuffer.rs";
+
     /// <summary>The pinned Servo binding generator configuration.</summary>
     internal const string BindingConfigSourcePath = "components/script_bindings/codegen/Bindings.conf";
 
@@ -235,6 +238,84 @@ internal static class ServoFramebufferExtension
     /// <summary>The pinned WebGL 2 layer attachment call.</summary>
     internal const string LayerCallAnchor = "fb.texture_layer(attachment, texture, level, layer)";
 
+    /// <summary>The shared WebGL texture attachment call.</summary>
+    internal const string Texture2DCallAnchor = "fb.texture2d(attachment, textarget, texture, level)";
+
+    /// <summary>The shared WebGL renderbuffer attachment call.</summary>
+    internal const string RenderbufferCallAnchor = "fb.renderbuffer(attachment, rb)";
+
+    /// <summary>The pinned framebuffer texture attachment signature.</summary>
+    internal const string Texture2DSignatureAnchor = "pub(crate) fn texture2d(\n        &self,\n        attachment: u32,";
+
+    /// <summary>The pinned framebuffer renderbuffer attachment signature.</summary>
+    internal const string RenderbufferSignatureAnchor = "pub(crate) fn renderbuffer(\n        &self,\n        attachment: u32,";
+
+    /// <summary>The pinned call from the validated texture attachment method.</summary>
+    internal const string OpaqueTexture2DCallAnchor = "self.texture2d_even_if_opaque(attachment, textarget, texture, level)";
+
+    /// <summary>The start of the pinned opaque texture attachment implementation.</summary>
+    internal const string OpaqueTexture2DBodyAnchor = """
+        pub(crate) fn texture2d_even_if_opaque(
+                &self,
+                attachment: u32,
+                textarget: u32,
+                texture: Option<&WebGLTexture>,
+                level: i32,
+            ) -> WebGLResult<()> {
+        """;
+
+    /// <summary>The pinned texture attachment command target.</summary>
+    internal const string Texture2DCommandAnchor = "WebGLCommand::FramebufferTexture2D(\n                self.target.get().unwrap(),\n                attachment,";
+
+    /// <summary>The pinned renderbuffer attachment command target.</summary>
+    internal const string RenderbufferCommandAnchor = "WebGLCommand::FramebufferRenderbuffer(\n                self.target.get().unwrap(),\n                attachment,";
+
+    /// <summary>The pinned renderbuffer restoration command target.</summary>
+    internal const string RenderbufferRestoreAnchor = "WebGLCommand::FramebufferRenderbuffer(\n                        self.target.get().unwrap(),\n                        attachment_point,";
+
+    /// <summary>The pinned attachment detach signature.</summary>
+    internal const string DetachBindingSignatureAnchor = "fn detach_binding(\n        &self,\n        binding:";
+
+    /// <summary>The pinned attachment detach call.</summary>
+    internal const string DetachBindingCallAnchor = "self.detach_binding(binding, attachment)?;";
+
+    /// <summary>The pinned WebGL 1 depth and stencil restoration signature.</summary>
+    internal const string ReattachSignatureAnchor = "fn reattach_depth_stencil(&self)";
+
+    /// <summary>The pinned depth and stencil restoration call.</summary>
+    internal const string ReattachCallAnchor = "self.reattach_depth_stencil()?;";
+
+    /// <summary>The pinned renderbuffer invalidation in the shared context.</summary>
+    internal const string ContextRenderbufferInvalidationAnchor = """
+        if let Some(fb) = self.bound_draw_framebuffer.get() {
+                    fb.invalidate_renderbuffer(&rb);
+                }
+        """;
+
+    /// <summary>The pinned framebuffer renderbuffer invalidation method.</summary>
+    internal const string InvalidateRenderbufferAnchor = """
+        pub(crate) fn invalidate_renderbuffer(&self, rb: &WebGLRenderbuffer) {
+                self.with_matching_renderbuffers_id(&rb.id(), |_att, _| {
+                    self.is_initialized.set(false);
+                    self.update_status();
+                });
+            }
+        """;
+
+    /// <summary>The pinned renderbuffer size update that follows successful storage.</summary>
+    internal const string RenderbufferSizeUpdateAnchor = "self.size.set(Some((width, height)));";
+
+    /// <summary>The pinned renderbuffer framebuffer back-reference methods.</summary>
+    internal const string RenderbufferFramebufferMethodsAnchor = """
+        pub(crate) fn attach_to_framebuffer(&self, fb: &WebGLFramebuffer) {
+                self.attached_framebuffer.set(Some(fb));
+            }
+
+            pub(crate) fn detach_from_framebuffer(&self) {
+                self.attached_framebuffer.set(None);
+            }
+        """;
+
     /// <summary>The pinned framebuffer texture invalidation method.</summary>
     internal const string InvalidateTextureAnchor = """
     pub(crate) fn invalidate_texture(&self, texture: &WebGLTexture) {
@@ -244,8 +325,31 @@ internal static class ServoFramebufferExtension
         }
     """;
 
-    /// <summary>The pinned texture arm in the attachment detach method.</summary>
-    internal const string DetachTextureAnchor = "WebGLFramebufferAttachment::Texture { texture, .. } => {\n                texture.detach_from_framebuffer()\n            },";
+    /// <summary>The pinned attachment callback for single framebuffer back-references.</summary>
+    internal const string DetachAttachmentAnchor = """
+            fn detach(&self) {
+                match self {
+                    WebGLFramebufferAttachment::Renderbuffer(rb) => rb.detach_from_framebuffer(),
+                    WebGLFramebufferAttachment::Texture { texture, .. } => {
+                        texture.detach_from_framebuffer()
+                    },
+                }
+            }
+        """;
+
+    /// <summary>The pinned detach callback invocation for a cleared attachment slot.</summary>
+    internal const string DetachSlotCallbackAnchor = """
+                    if let Some(att) = &*slot.borrow() {
+                        att.detach();
+                    }
+        """;
+
+    /// <summary>The pinned detach callback invocation during object deletion.</summary>
+    internal const string DetachObjectCallbackAnchor = """
+                    if let Some(att) = &*att.borrow() {
+                        att.detach();
+                    }
+        """;
 
     /// <summary>The pinned generated mipmap dimensions and level loop.</summary>
     internal const string TextureMipmapDimensionsAnchor = """
@@ -354,6 +458,18 @@ internal static class ServoFramebufferExtension
                 }
         """;
 
+    /// <summary>The pinned first attachment parameter.</summary>
+    private const string AttachmentParameter = "        attachment:";
+
+    /// <summary>The first attachment parameter after adding the operation target.</summary>
+    private const string TargetAndAttachmentParameters = $"        target: u32,\n{AttachmentParameter}";
+
+    /// <summary>The target recorded by the framebuffer object's last bind.</summary>
+    private const string SavedTarget = "self.target.get().unwrap()";
+
+    /// <summary>The target parameter used by native attachment commands.</summary>
+    private const string OperationTarget = "target";
+
     /// <summary>Applies guarded changes to Servo's shared resize and presentation rebinding helper.</summary>
     /// <param name="relativePath">The external source path.</param>
     /// <param name="text">The external source content.</param>
@@ -375,6 +491,11 @@ internal static class ServoFramebufferExtension
         if (string.Equals(path, TextureSourcePath, StringComparison.Ordinal))
         {
             return TransformTextureMetadata(text);
+        }
+
+        if (string.Equals(path, RenderbufferSourcePath, StringComparison.Ordinal))
+        {
+            return TrackRenderbufferFramebuffers(text);
         }
 
         if (string.Equals(path, FramebufferSourcePath, StringComparison.Ordinal))
@@ -450,6 +571,7 @@ internal static class ServoFramebufferExtension
     private static string TransformWebGl2(string text)
     {
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        text = ForwardAttachmentTargets(text);
         text = ReplaceOnce(text, LayerCallAnchor, "fb.texture_layer(target, attachment, texture, level, layer)");
         text = ReplaceOnce(text, ReadPixelsAnchor, ReadPixelsAnchor.Replace("get_draw_framebuffer_slot", "get_read_framebuffer_slot", StringComparison.Ordinal));
         text = ReplaceOnce(text, DrawQueryAnchor, DrawQueryAnchor.Replace("get_read_framebuffer_slot", "get_draw_framebuffer_slot", StringComparison.Ordinal));
@@ -486,7 +608,9 @@ internal static class ServoFramebufferExtension
     private static string TransformWebGl(string text)
     {
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        text = ForwardAttachmentTargets(text);
         text = AddReadBufferState(text);
+        text = ReplaceOnce(text, $"{ContextRenderbufferInvalidationAnchor}\n", string.Empty);
         text = PreserveTextureInternalFormat(text);
         text = ReplaceOnce(text, ReadValidationAnchor, """
             fn framebuffer_for_read(&self) -> Option<DomRoot<WebGLFramebuffer>> {
@@ -561,7 +685,24 @@ internal static class ServoFramebufferExtension
     private static string TransformAttachmentFormats(string text)
     {
         text = TransformLayerAttachments(TrackAttachedImages(text.Replace("\r\n", "\n", StringComparison.Ordinal)));
+        text = TransformAttachmentTargets(text);
         text = RestoreAttachedImages(text);
+        text = ReplaceOnce(text, $"{DetachAttachmentAnchor}\n", string.Empty);
+        text = ReplaceOnce(text, $"{DetachSlotCallbackAnchor}\n", string.Empty);
+        text = ReplaceExactly(text, $"{DetachObjectCallbackAnchor}\n", string.Empty, expectedCount: 2);
+        text = ReplaceOnce(text, InvalidateRenderbufferAnchor, """
+            pub(crate) fn refresh_renderbuffer_attachment(&self, rb: &WebGLRenderbuffer) -> bool {
+                    let mut attached = false;
+                    self.with_matching_renderbuffers_id(&rb.id(), |_att, _name| {
+                        attached = true;
+                    });
+                    if attached {
+                        self.is_initialized.set(false);
+                        self.update_status();
+                    }
+                    attached
+                }
+            """);
         text = ReplaceOnce(text, AttachmentStatusAnchor, $$"""
             // Texture redefinition only updates one framebuffer's cached status.
                     // Check cube attachments again here so shared cube maps stay current.
@@ -590,6 +731,51 @@ internal static class ServoFramebufferExtension
             let depth = attachment_format(constants::DEPTH_ATTACHMENT);
             let stencil = attachment_format(constants::STENCIL_ATTACHMENT);
             """);
+    }
+
+    /// <summary>Forwards the validated API target from each WebGL context.</summary>
+    /// <param name="text">The pinned context source.</param>
+    /// <returns>The modified source.</returns>
+    private static string ForwardAttachmentTargets(string text)
+    {
+        text = ReplaceOnce(text, Texture2DCallAnchor, "fb.texture2d(target, attachment, textarget, texture, level)");
+        return ReplaceOnce(text, RenderbufferCallAnchor, "fb.renderbuffer(target, attachment, rb)");
+    }
+
+    /// <summary>Uses the operation target for attachment commands and depth/stencil restoration.</summary>
+    /// <param name="text">The pinned framebuffer source with layered detachment applied.</param>
+    /// <returns>The modified source.</returns>
+    private static string TransformAttachmentTargets(string text)
+    {
+        text = ReplaceOnce(text, Texture2DSignatureAnchor, Texture2DSignatureAnchor.Replace(AttachmentParameter, TargetAndAttachmentParameters, StringComparison.Ordinal));
+        text = ReplaceOnce(text, RenderbufferSignatureAnchor, RenderbufferSignatureAnchor.Replace(AttachmentParameter, TargetAndAttachmentParameters, StringComparison.Ordinal));
+        text = ReplaceOnce(text, OpaqueTexture2DCallAnchor, "self.set_texture2d_attachment(target, attachment, textarget, texture, level)");
+        text = ReplaceOnce(text, OpaqueTexture2DBodyAnchor, $$"""
+            #[cfg(feature = "webxr")]
+                {{OpaqueTexture2DBodyAnchor}}
+                    self.set_texture2d_attachment(self.target.get().unwrap(), attachment, textarget, texture, level)
+                }
+
+                fn set_texture2d_attachment(
+                    &self,
+                    target: u32,
+                    attachment: u32,
+                    textarget: u32,
+                    texture: Option<&WebGLTexture>,
+                    level: i32,
+                ) -> WebGLResult<()> {
+            """);
+        text = ReplaceOnce(text, Texture2DCommandAnchor, Texture2DCommandAnchor.Replace(SavedTarget, OperationTarget, StringComparison.Ordinal));
+        text = ReplaceOnce(text, RenderbufferCommandAnchor, RenderbufferCommandAnchor.Replace(SavedTarget, OperationTarget, StringComparison.Ordinal));
+        text = ReplaceOnce(text, RenderbufferRestoreAnchor, RenderbufferRestoreAnchor.Replace(SavedTarget, OperationTarget, StringComparison.Ordinal));
+        text = ReplaceOnce(text, DetachBindingSignatureAnchor, DetachBindingSignatureAnchor.Replace("        binding:", "        target: u32,\n        binding:", StringComparison.Ordinal));
+        text = ReplaceExactly(text, DetachBindingCallAnchor, "self.detach_binding(target, binding, attachment)?;", expectedCount: 3);
+        text = ReplaceOnce(text, ReattachSignatureAnchor, "fn reattach_depth_stencil(&self, target: u32)");
+        text = ReplaceOnce(
+            text,
+            $"if INTERESTING_ATTACHMENT_POINTS.contains(&attachment) {{\n            {ReattachCallAnchor}",
+            "if INTERESTING_ATTACHMENT_POINTS.contains(&attachment) {\n            self.reattach_depth_stencil(target)?;");
+        return ReplaceExactly(text, ReattachCallAnchor, "self.reattach_depth_stencil(constants::FRAMEBUFFER)?;", expectedCount: 2);
     }
 
     /// <summary>Records and resolves the exact image used for a texture attachment.</summary>
@@ -655,7 +841,7 @@ internal static class ServoFramebufferExtension
             .Replace("reflect_dom_object", "reflect_weak_referenceable_dom_object", StringComparison.Ordinal)
             .Replace("Box::new", "std::rc::Rc::new", StringComparison.Ordinal);
         text = ReplaceOnce(text, FramebufferReflectCallAnchor, weakReflectCall);
-        text = ReplaceOnce(text, LayerSignatureAnchor, LayerSignatureAnchor.Replace("        attachment:", "        target: u32,\n        attachment:", StringComparison.Ordinal));
+        text = ReplaceOnce(text, LayerSignatureAnchor, LayerSignatureAnchor.Replace(AttachmentParameter, TargetAndAttachmentParameters, StringComparison.Ordinal));
         text = ReplaceOnce(text, LayerLimitsAnchor, LayerLimitsAnchor
             .Replace("TEXTURE_2D", "TEXTURE_2D_ARRAY", StringComparison.Ordinal)
             .Replace("max_array_texture_layers - 1", "max_array_texture_layers", StringComparison.Ordinal));
@@ -683,7 +869,6 @@ internal static class ServoFramebufferExtension
                     self.is_initialized.set(false);
                     Ok(())
             """);
-        text = ReplaceOnce(text, DetachTextureAnchor, "WebGLFramebufferAttachment::Texture { .. } => (),");
         return ReplaceOnce(text, InvalidateTextureAnchor, """
             pub(crate) fn invalidate_texture(&self, texture: &WebGLTexture) {
                     self.refresh_texture_attachment(texture);
@@ -712,7 +897,6 @@ internal static class ServoFramebufferExtension
         text = ReplaceOnce(text, AttachmentRestoreAnchor, """
             WebGLFramebufferAttachment::Texture { ref texture, level, image } => {
                                 texture.attach_to_framebuffer(self);
-                                let target = self.target.get().unwrap();
                                 let command = match image {
                                     TextureAttachmentImage::Target(textarget) => WebGLCommand::FramebufferTexture2D(
                                         target, attachment_point, textarget, Some(texture.id()), level,
@@ -883,6 +1067,37 @@ internal static class ServoFramebufferExtension
                 }
             """);
         return ReplaceExactly(text, TextureFramebufferUpdatesAnchor, "self.update_attached_framebuffers();", expectedCount: 2);
+    }
+
+    /// <summary>Refreshes all framebuffers after the renderbuffer's storage metadata changes.</summary>
+    /// <param name="text">The pinned renderbuffer source.</param>
+    /// <returns>The modified source.</returns>
+    private static string TrackRenderbufferFramebuffers(string text)
+    {
+        text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        text = ReplaceOnce(text, TextureFramebufferImportAnchor, """
+            use crate::dom::bindings::root::DomRoot;
+            """);
+        text = ReplaceOnce(text, FramebufferReflectImportAnchor, $"use script_bindings::cell::DomRefCell;\n{FramebufferReflectImportAnchor}");
+        text = ReplaceOnce(text, TextureFramebufferFieldAnchor, "attached_framebuffers: DomRefCell<Vec<WeakRef<WebGLFramebuffer>>>,");
+        text = ReplaceOnce(text, TextureFramebufferInitAnchor, "attached_framebuffers: Default::default(),");
+        text = ReplaceOnce(text, $"{TextureFramebufferUpdatesAnchor}\n\n        ", string.Empty);
+        text = ReplaceOnce(text, RenderbufferSizeUpdateAnchor, $$"""
+            {{RenderbufferSizeUpdateAnchor}}
+                    self.attached_framebuffers.borrow_mut().retain(|fb| {
+                        fb.root().is_some_and(|fb| !fb.is_deleted() && fb.refresh_renderbuffer_attachment(self))
+                    });
+            """);
+        return ReplaceOnce(text, RenderbufferFramebufferMethodsAnchor, """
+            pub(crate) fn attach_to_framebuffer(&self, fb: &WebGLFramebuffer) {
+                    let mut framebuffers = self.attached_framebuffers.borrow_mut();
+                    framebuffers.retain(WeakRef::is_alive);
+                    let attached = WeakRef::new(fb);
+                    if !framebuffers.contains(&attached) {
+                        framebuffers.push(attached);
+                    }
+                }
+            """);
     }
 
     /// <summary>Tracks the WebGL 2 default read-buffer selection in the shared context.</summary>
