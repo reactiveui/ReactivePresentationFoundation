@@ -85,24 +85,28 @@ public sealed class HeaderedControlsTests
         await Assert.That(selected.VisualParent).IsNull();
     }
 
-    /// <summary>Group boxes reserve border insets and place content below the header.</summary>
+    /// <summary>The theme template of a group box lays the header and content out in its grid, inside the 6 pixel margins.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task GroupBoxMeasuresAndArrangesHeaderAndContent()
     {
-        const double ExpectedWidth = 56;
-        const double ExpectedHeight = 58;
-        const double Inset = 8;
+        const double ExpectedWidth = 52;
+        const double ExpectedHeight = 57;
+        const double Margin = 6;
+        const double HeaderBorderWidth = HeaderWidth + 6;
+        const double HeaderBorderHeight = HeaderHeight + 1;
         var box = new GroupBox
         {
             Header = new Border { Width = HeaderWidth, Height = HeaderHeight },
             Content = new Border { Width = ContentWidth, Height = ContentHeight },
         };
-        box.Measure(new(Extent, Extent));
-        box.Arrange(new(0, 0, box.DesiredSize.Width, box.DesiredSize.Height));
+        Layout(box);
+        var grid = (Grid)box.VisualChildren[0];
+        var header = (Border)grid.Children[2];
+        var content = (ContentPresenter)grid.Children[3];
         await Assert.That(box.DesiredSize).IsEqualTo(new(ExpectedWidth, ExpectedHeight));
-        await Assert.That(box.VisualChildren[0].Bounds).IsEqualTo(new(Inset, 0, HeaderWidth, HeaderHeight));
-        await Assert.That(box.VisualChildren[1].Bounds).IsEqualTo(new(Inset, HeaderHeight, ContentWidth, ContentHeight));
+        await Assert.That(header.Bounds).IsEqualTo(new(Margin, 0, HeaderBorderWidth, HeaderBorderHeight));
+        await Assert.That(content.Bounds).IsEqualTo(new(Margin, HeaderBorderHeight, ContentWidth, ContentHeight));
     }
 
     /// <summary>Text formatting changes are reflected by the default header presentation.</summary>
@@ -132,17 +136,27 @@ public sealed class HeaderedControlsTests
 
     /// <summary>Expansion places content on the requested side and collapse removes its space.</summary>
     /// <param name="direction">The expansion direction.</param>
-    /// <param name="contentX">The expected content X coordinate.</param>
-    /// <param name="contentY">The expected content Y coordinate.</param>
+    /// <param name="contentX">The expected content X coordinate in the dock panel of the template.</param>
+    /// <param name="contentY">The expected content Y coordinate in the dock panel of the template.</param>
+    /// <param name="width">The expected width of the expanded expander.</param>
+    /// <param name="height">The expected height of the expanded expander.</param>
+    /// <param name="collapsedWidth">The expected width of the collapsed expander.</param>
+    /// <param name="collapsedHeight">The expected height of the collapsed expander.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments(ExpandDirection.Down, 0, HeaderHeight)]
-    [Arguments(ExpandDirection.Up, 0, 0)]
-    [Arguments(ExpandDirection.Left, 0, 0)]
-    [Arguments(ExpandDirection.Right, 44, 0)]
-    public async Task ExpansionDirectionChangesLayout(ExpandDirection direction, double contentX, double contentY)
+    [Arguments(ExpandDirection.Down, 0, 22, 51, 54, 51, 24)]
+    [Arguments(ExpandDirection.Up, 0, 0, 51, 54, 51, 24)]
+    [Arguments(ExpandDirection.Left, 0, 0, 68, 47, 28, 47)]
+    [Arguments(ExpandDirection.Right, 26, 0, 68, 47, 28, 47)]
+    public async Task ExpansionDirectionChangesLayout(
+        ExpandDirection direction,
+        double contentX,
+        double contentY,
+        double width,
+        double height,
+        double collapsedWidth,
+        double collapsedHeight)
     {
-        const double Indicator = 20;
         var expander = new Expander
         {
             Header = new Border { Width = HeaderWidth, Height = HeaderHeight },
@@ -150,18 +164,15 @@ public sealed class HeaderedControlsTests
             ExpandDirection = direction,
             IsExpanded = true,
         };
-        expander.Measure(new(Extent, Extent));
-        expander.Arrange(new(0, 0, expander.DesiredSize.Width, expander.DesiredSize.Height));
+        Layout(expander);
         var expandedSize = expander.DesiredSize;
-        var horizontal = direction is ExpandDirection.Left or ExpandDirection.Right;
-        var expected = horizontal ? new Size(HeaderWidth + Indicator + ContentWidth, ContentHeight) : new Size(HeaderWidth + Indicator, HeaderHeight + ContentHeight);
-        var contentBounds = expander.VisualChildren[1].Bounds;
+        var contentBounds = ((ContentPresenter)expander.Template!.FindName("ExpandSite", expander)!).Bounds;
         expander.IsExpanded = false;
-        expander.Measure(new(Extent, Extent));
-        await Assert.That(expandedSize).IsEqualTo(expected);
+        expander.UpdateLayout();
+        await Assert.That(expandedSize).IsEqualTo(new(width, height));
         await Assert.That(contentBounds.X).IsEqualTo(contentX);
         await Assert.That(contentBounds.Y).IsEqualTo(contentY);
-        await Assert.That(expander.DesiredSize).IsEqualTo(new(HeaderWidth + Indicator, HeaderHeight));
+        await Assert.That(expander.DesiredSize).IsEqualTo(new(collapsedWidth, collapsedHeight));
     }
 
     /// <summary>Collapsed presentation retains inherited bindings and the user's child visibility.</summary>
@@ -189,6 +200,7 @@ public sealed class HeaderedControlsTests
     {
         var child = new TextBox();
         var expander = new Expander { Content = child, IsExpanded = true };
+        Layout(expander);
         bool focused;
         bool retainedBeforePump;
         bool focusWhileCollapsed;
@@ -234,7 +246,7 @@ public sealed class HeaderedControlsTests
         await Assert.That(events[1]).IsSameReferenceAs(Expander.CollapsedEvent);
     }
 
-    /// <summary>Pointer and keyboard activation preserve the expanded-state binding.</summary>
+    /// <summary>Pointer activation of the header button of the template and a key that reaches only the expander preserve the expanded-state binding.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task HeaderActivationKeepsTwoWayExpansionBinding()
@@ -243,17 +255,19 @@ public sealed class HeaderedControlsTests
         var source = new Expander();
         var target = new Expander { Header = new Border { Width = HeaderWidth, Height = HeaderHeight } };
         _ = target.SetBinding(Expander.IsExpandedProperty, new Binding(nameof(Expander.IsExpanded)) { Source = source });
-        target.Measure(new(Extent, Extent));
-        target.Arrange(new(0, 0, Extent, Extent));
-        target.DispatchPointerPressed(new(HeaderPoint, HeaderPoint));
-        target.DispatchPointerReleased(new(HeaderPoint, HeaderPoint));
+        Layout(target);
+        var headerButton = (UIElement)target.Template!.FindName("HeaderSite", target)!;
+        headerButton.DispatchPointerPressed(new(HeaderPoint, HeaderPoint));
+        headerButton.DispatchPointerReleased(new(HeaderPoint, HeaderPoint));
         var sourceAfterClick = source.IsExpanded;
         target.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.Space) { RoutedEvent = UIElement.KeyDownEvent });
         var sourceAfterKey = source.IsExpanded;
         _ = System.Windows.Input.Keyboard.Focus(null);
         source.IsExpanded = true;
         await Assert.That(sourceAfterClick).IsTrue();
-        await Assert.That(sourceAfterKey).IsFalse();
+
+        // In WPF the toggle button of the header handles the keys, so a key that reaches only the unfocused expander changes nothing.
+        await Assert.That(sourceAfterKey).IsTrue();
         await Assert.That(target.IsExpanded).IsTrue();
     }
 
@@ -273,6 +287,17 @@ public sealed class HeaderedControlsTests
         await Assert.That(control.VisualChildren.Count).IsEqualTo(PresenterCount);
         await Assert.That(header.VisualParent).IsNotNull();
         await Assert.That(content.VisualParent).IsNotNull();
+    }
+
+    /// <summary>Puts a control in a panel, which gives it its theme template, and lays it out in the available extent.</summary>
+    /// <param name="control">The control.</param>
+    private static void Layout(Control control)
+    {
+        var host = new StackPanel();
+        _ = host.Children.Add(control);
+        _ = control.ApplyTemplate();
+        control.Measure(new(Extent, Extent));
+        control.Arrange(new(0, 0, control.DesiredSize.Width, control.DesiredSize.Height));
     }
 
     /// <summary>Selects a diagnostic header template.</summary>

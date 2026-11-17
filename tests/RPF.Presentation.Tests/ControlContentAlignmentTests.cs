@@ -21,6 +21,9 @@ public sealed class ControlContentAlignmentTests
     /// <summary>The inset of the content of a button: the border and the padding of the Aero2 theme style.</summary>
     private const double ThemeContentInset = 2;
 
+    /// <summary>The thickness of the two sides of the border of the Aero2 theme style of an expander.</summary>
+    private const double ExpanderBorders = 2;
+
     /// <summary>Control and UserControl use separate, nonlocal defaults.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -248,10 +251,12 @@ public sealed class ControlContentAlignmentTests
         var content = new NaturalContent();
         var expander = new Expander { Header = new NaturalContent(), Content = content, IsExpanded = true };
         Layout(expander);
-        await Assert.That(content.RenderSize.Width).IsEqualTo(Extent);
+        await Assert.That(content.RenderSize.Width).IsEqualTo(Extent - ExpanderBorders);
         expander.HorizontalContentAlignment = HorizontalAlignment.Right;
         Layout(expander);
-        await Assert.That(content.Bounds.X).IsEqualTo(EndOffset);
+
+        // The presenter of the content is right aligned in the dock panel of the template, inside the border.
+        await Assert.That(((UIElement)content.VisualParent!).Bounds.X).IsEqualTo(EndOffset - ExpanderBorders);
         await Assert.That(content.RenderSize.Width).IsEqualTo(ChildExtent);
     }
 

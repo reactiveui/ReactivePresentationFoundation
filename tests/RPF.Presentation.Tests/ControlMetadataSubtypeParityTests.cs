@@ -6,9 +6,6 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises control initialization with the inherited WPF metadata subtype contract enforced.</summary>
 public sealed class ControlMetadataSubtypeParityTests
 {
-    /// <summary>The existing portable tooltip inset.</summary>
-    private const double ToolTipPadding = 6;
-
     /// <summary>Every affected concrete control initializes and keeps the inherited focus callback.</summary>
     /// <param name="name">The concrete control to initialize.</param>
     /// <param name="focusable">The existing default focusability.</param>
@@ -82,19 +79,17 @@ public sealed class ControlMetadataSubtypeParityTests
         await Assert.That(() => metadata.CoerceValueCallback = null).Throws<InvalidOperationException>();
     }
 
-    /// <summary>The tooltip inset override retains the control's parent-measure invalidation option.</summary>
+    /// <summary>The tooltip overrides only the default background, as WPF does: the inset comes from its theme style, and the metadata keeps its framework options.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task ToolTipPaddingRetainsFrameworkOptions()
+    public async Task ToolTipBackgroundOverrideRetainsFrameworkOptions()
     {
         var toolTip = new ToolTip();
-        var metadata = Control.PaddingProperty.GetMetadata(toolTip);
-        var expected = new Thickness(ToolTipPadding);
+        var metadata = Control.BackgroundProperty.GetMetadata(toolTip);
         await Assert.That(metadata.GetType()).IsEqualTo(typeof(FrameworkPropertyMetadata));
-        await Assert.That(((FrameworkPropertyMetadata)metadata).AffectsParentMeasure).IsTrue();
-        await Assert.That(metadata.DefaultValue).IsEqualTo(expected);
-        await Assert.That(toolTip.Padding).IsEqualTo(expected);
-        await Assert.That(() => metadata.DefaultValue = default(Thickness)).Throws<InvalidOperationException>();
+        await Assert.That(metadata.DefaultValue).IsSameReferenceAs(SystemColors.InfoBrush);
+        await Assert.That(Control.PaddingProperty.GetMetadata(toolTip).DefaultValue).IsEqualTo(default(Thickness));
+        await Assert.That(() => metadata.DefaultValue = null).Throws<InvalidOperationException>();
     }
 
     /// <summary>Constructs real controls to exercise their entire initializer chain.</summary>

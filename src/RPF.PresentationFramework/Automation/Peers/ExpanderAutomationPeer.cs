@@ -35,55 +35,40 @@ public class ExpanderAutomationPeer : FrameworkElementAutomationPeer, IExpandCol
     /// <inheritdoc/>
     public override object? GetPattern(PatternInterface patternInterface) => patternInterface == PatternInterface.ExpandCollapse ? this : base.GetPattern(patternInterface);
 
+    /// <summary>Raises the property change of the expand and collapse state.</summary>
+    /// <param name="oldValue">Whether the expander was expanded.</param>
+    /// <param name="newValue">Whether the expander is expanded.</param>
+    internal void RaiseExpandCollapseAutomationEvent(bool oldValue, bool newValue) =>
+        RaisePropertyChangedEvent(
+            ExpandCollapsePatternIdentifiers.ExpandCollapseStateProperty,
+            oldValue ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed,
+            newValue ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed);
+
     /// <inheritdoc/>
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
 
     /// <inheritdoc/>
     protected override List<AutomationPeer> GetChildrenCore()
     {
-        var expander = (Expander)Owner;
-        if (expander.IsExpanded)
+        var children = base.GetChildrenCore();
+        var toggleButton = ((Expander)Owner).ExpanderToggleButton;
+        foreach (var child in children)
         {
-            return base.GetChildrenCore();
+            if (child is UIElementAutomationPeer peer && ReferenceEquals(peer.Owner, toggleButton))
+            {
+                peer.EventsSource = EventsSource ?? this;
+                break;
+            }
         }
 
-        // A collapsed expander hides its content, so only the header is exposed.
-        List<AutomationPeer>? children = null;
-        CollectHeaderChildren(expander, expander.ContentPresentation, ref children);
-        return children ?? [];
+        return children;
     }
 
     /// <inheritdoc/>
     protected override string GetClassNameCore() => nameof(Expander);
 
     /// <inheritdoc/>
-    protected override bool HasKeyboardFocusCore() => ((Expander)Owner).IsKeyboardFocusWithin;
-
-    /// <summary>Adds the peers below a visual, skipping the content presenter and looking through elements that have no peer of their own.</summary>
-    /// <param name="parent">The visual whose children are walked.</param>
-    /// <param name="content">The content presenter to skip.</param>
-    /// <param name="children">The list receiving peers, created when the first peer is found.</param>
-    private static void CollectHeaderChildren(Visual parent, Visual content, ref List<AutomationPeer>? children)
-    {
-        var visuals = parent.VisualChildren;
-        for (var index = 0; index < visuals.Count; index++)
-        {
-            var visual = visuals[index];
-            if (ReferenceEquals(visual, content))
-            {
-                continue;
-            }
-
-            if (visual is UIElement element && CreatePeerForElement(element) is { } peer)
-            {
-                (children ??= []).Add(peer);
-            }
-            else
-            {
-                CollectHeaderChildren(visual, content, ref children);
-            }
-        }
-    }
+    protected override bool HasKeyboardFocusCore() => ((Expander)Owner).IsExpanderToggleButtonFocused || base.HasKeyboardFocusCore();
 
     /// <summary>Throws when the expander is disabled.</summary>
     private void EnsureEnabled()

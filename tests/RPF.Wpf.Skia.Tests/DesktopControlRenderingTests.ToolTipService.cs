@@ -50,7 +50,7 @@ public sealed partial class DesktopControlRenderingTests
             await Assert.That(open).IsTrue();
             await Assert.That(tooltip.IsOpen).IsFalse();
             await Assert.That(presenter.VisualParent).IsNull();
-            await Assert.That(background).IsEqualTo(SKColor.Parse("#FFFFE0"));
+            await Assert.That(background).IsEqualTo(SKColor.Parse("#F1F2F7"));
             await Assert.That(glyphPixels).IsGreaterThan(MinimumGlyphPixels);
             await Assert.That(activation).IsFalse();
         }

@@ -44,6 +44,10 @@ internal static class Aero2NormalColorDictionary
         // The content and item families.
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(StackPanel));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ItemsPresenter));
+
+        // The expander and its header button.
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DockPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.ToggleButton));
         SystemResources.RegisterThemeDictionary(AssemblyName, ResourceName, Create);
     }
 
@@ -59,6 +63,11 @@ internal static class Aero2NormalColorDictionary
         ContentStyles.AddTo(dictionary);
         ItemsStyles.AddTo(dictionary);
         ScrollBarStyles.AddTo(dictionary);
+        ToolTipStyles.AddTo(dictionary);
+        GroupBoxStyles.AddTo(dictionary);
+        ExpanderStyles.AddTo(dictionary);
+        SeparatorStyles.AddTo(dictionary);
+        StatusBarStyles.AddTo(dictionary);
         return dictionary;
     }
 }

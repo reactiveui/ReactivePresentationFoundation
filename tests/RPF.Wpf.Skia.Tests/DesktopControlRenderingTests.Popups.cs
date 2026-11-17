@@ -40,7 +40,9 @@ public sealed partial class DesktopControlRenderingTests
             var ownsSurface = ReferenceEquals(surface.Owner, owner);
             var ownsPresenter = ReferenceEquals(presenter.VisualParent, surface);
             var ownsTip = ReferenceEquals(tip.VisualParent, presenter);
-            var ownsContent = ReferenceEquals(content.VisualParent, tip);
+
+            // The content sits in the content presenter inside the border of the theme template of the tool tip.
+            var ownsContent = ReferenceEquals(content.VisualParent?.VisualParent?.VisualParent, tip);
             var pixel = tooltip.GetPixel(CenterX, CenterY);
             var unchanged = CountDifferentPixels(before, after);
             owner.Close();

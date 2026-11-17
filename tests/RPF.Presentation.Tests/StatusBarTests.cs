@@ -20,6 +20,12 @@ public sealed class StatusBarTests
     /// <summary>The finite space offered during measurement.</summary>
     private const double AvailableSize = 200;
 
+    /// <summary>The padding the theme gives each side of a status bar item.</summary>
+    private const double ItemPadding = 3;
+
+    /// <summary>The padding of both sides of a status bar item.</summary>
+    private const double ItemPaddings = 6;
+
     /// <summary>Status bars are items controls.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -49,9 +55,14 @@ public sealed class StatusBarTests
         var bar = new StatusBar();
         _ = bar.Items.Add(CreateEntry());
         _ = bar.Items.Add(CreateEntry());
+        var host = new StackPanel();
+        _ = host.Children.Add(bar);
+        _ = bar.ApplyTemplate();
         bar.Measure(new(AvailableSize, AvailableSize));
-        await Assert.That(bar.DesiredSize.Width).IsEqualTo(EntryWidth * EntryCount);
-        await Assert.That(bar.DesiredSize.Height).IsEqualTo(EntryHeight);
+
+        // The theme template of an item pads its content on every side.
+        await Assert.That(bar.DesiredSize.Width).IsEqualTo((EntryWidth + ItemPaddings) * EntryCount);
+        await Assert.That(bar.DesiredSize.Height).IsEqualTo(EntryHeight + ItemPaddings);
     }
 
     /// <summary>Creates an entry with a fixed-size probe element.</summary>

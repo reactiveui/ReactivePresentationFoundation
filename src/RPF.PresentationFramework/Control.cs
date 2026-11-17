@@ -330,6 +330,28 @@ public partial class Control : FrameworkElement
     private static bool IsSuppliedContent(FrameworkElement element, FrameworkElement child) =>
         element is ContentPresenter { PresentsOwnerContent: true } presenter && presenter.RetainsContentVisual(child);
 
+    /// <summary>Detaches the owner content a retiring presenter presents, so that the next template can present the same element.</summary>
+    /// <param name="element">The retiring template element.</param>
+    /// <param name="failure">The first retirement failure.</param>
+    private static void ReleaseRetiringContent(
+        FrameworkElement element,
+        ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        if (element is not ContentPresenter { PresentsOwnerContent: true } presenter)
+        {
+            return;
+        }
+
+        try
+        {
+            presenter.ReleaseContentVisual();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
     /// <summary>Seals canonical template definitions when they become a control's effective template.</summary>
     /// <param name="owner">The control receiving the definition.</param>
     /// <param name="args">The effective template change.</param>
@@ -652,6 +674,7 @@ public partial class Control : FrameworkElement
             }
 
             ReleaseRetiringSpecializedChild(element, ref failure);
+            ReleaseRetiringContent(element, ref failure);
             element.RawTemplatedParent = null;
             try
             {

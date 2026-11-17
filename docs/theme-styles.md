@@ -76,6 +76,11 @@ dictionaries are built in C# instead of being loaded from BAML.
 | `ScrollBar` and its parts | lines 4639-4960: the scroll bar brushes, the transparent page button style, the line button style, the two thumb styles and the scroll bar style with its vertical template and the horizontal template of its orientation trigger | `typeof(ScrollBar)`, Ƈ-Ɩ (brushes), Ɨ, Ƙ, ƙ, ƚ |
 | `ScrollViewer` | lines 4961-4972: the style with the disabled trigger; the template is the default template of the control, as in WPF | `typeof(ScrollViewer)` |
 | `Thumb` | lines 5939-5975: the thumb style with its raised edge | `typeof(Thumb)` |
+| `ToolTip` | lines 5979-6012: the three tool tip brushes and the style with the status font of the system, a border and a content presenter with the padding as its margin | `typeof(ToolTip)` |
+| `GroupBox` | lines 2289-2381: the style and the template of a grid with a margin of 6 on each side, a background border, an outline border whose opacity mask (`BorderGapMaskConverter`, through a multi binding of the width of the header and the size of the border) leaves a gap for the header, the border of the header and the presenter of the content | `typeof(GroupBox)`, Ł (the converter) |
+| `Expander` | lines 1679-2184: the focus visual, the four styles of the toggle button of the header (circle, arrow and presenter; turned by a layout transform for `Up`, `Left` and `Right`) and the style with its dock panel and the triggers of `IsExpanded`, `ExpandDirection` and `IsEnabled` | `typeof(Expander)`, ĥ-İ (brushes), ı-ĵ (focus visual and header styles) |
+| `Separator` | lines 4975-4995: a border of one pixel height in the dark control color | `typeof(Separator)` |
+| `StatusBar`, `StatusBarItem` | lines 5377-5475: the status bar with its border around the items presenter, the style of its separators and the style of its items with the disabled trigger | `typeof(StatusBar)`, `StatusBar.SeparatorStyleKey`, `typeof(StatusBarItem)` |
 
 `Button`, `ToggleButton`, `RepeatButton`, `CheckBox`, `RadioButton`, `Label` and `UserControl` now override `DefaultStyleKey` with their own types, as in WPF. So do `ScrollBar`, `ScrollViewer`, `Thumb` and `GridSplitter`; `GridSplitter` has no Aero2 style yet and keeps its own drawing instead of
 taking the thumb style. The track of a scroll bar template is built as a `FrameworkElementFactory` of `Track` whose child factories are its
@@ -103,12 +108,15 @@ ported. See [scroll viewers and scroll bars](templated-scroll-viewer.md) for the
   `ContentPresenter` of its own theme template, as in WPF: the items presenter inside it then takes the items host of the templated items
   control.
 
+- When a template is replaced, the presenters of the retired template release the content of the templated control that they presented, so that the presenter of the new template can take the same element. Before this, a header button whose style changed with `ExpandDirection` failed with "A visual already has a parent".
+- `Expander` follows `Expander.cs` of WPF: `IsExpanded` and `ExpandDirection` bind two way by default, `IsExpanded` is journaled, the expander is no tab stop, `OnApplyTemplate` finds the toggle button `HeaderSite` (the header button, which now handles the pointer and the keys), and the automation peer raises the expand and collapse event and marks the events source of the header button. `GroupBox`, `ToolTip` (which now overrides only the default background with the info brush) and `Separator` lost their own drawing, measuring and arranging. `StatusBar` takes separators as their own containers, with the status bar separator style, and is no tab stop; `StatusBarItem` is no tab stop and is no longer given `Focusable` false, which WPF does not do.
+
 ## Deviations from WPF
 
 - A `ContentControl`, `HeaderedContentControl`, `ItemsControl`, `HeaderedItemsControl` or `GroupItem` whose `Template` is null (for example with
   `OverridesDefaultStyle` set, or a root element that was never initialized and so never looked up its theme style) still presents its
   content, header and items in RPF's own layout; WPF shows nothing then. RPF's `ContentPresenter` derives from `ContentControl` and uses this
-  presentation, and the controls whose theme styles are not ported yet (list, tab, tree, menu, tool tip, expander, group box and others)
+  presentation, and the controls whose theme styles are not ported yet (list, tab, tree, menu and others)
   rely on it.
 - If the theme assembly of the current theme registers no dictionary for PresentationFramework, `PresentationFramework.Aero2`'s
   `themes/aero2.normalcolor` is used instead of no theme style. This affects the classic theme used under high contrast, until the Classic
@@ -137,6 +145,6 @@ the popup and the window before `DefaultStyleKeyProperty` was assigned.
 
 ## Not ported yet
 
-The styles of `Window` and `Page` are not ported. `Page` does not use the template machinery of `Control`.
+The styles of `Window`, `ResizeGrip` and `Hyperlink` and `Page` are not ported. `ResizeGrip` needs `Window.IWindowServiceProperty` and the `SetResizeGripControl` link of `Window`, `Hyperlink` is a text element rather than a control and was not looked at in this batch, and `Window` needs the adorner decorator and the resize grip together. `Page` does not use the template machinery of `Control`.
 
 Verified on Linux. Not verified on Windows or macOS, not verified under a Native AOT publish, and not compared with WPF's pixels.

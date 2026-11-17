@@ -26,6 +26,7 @@ public class StatusBar : ItemsControl
     static StatusBar()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(StatusBar), new FrameworkPropertyMetadata(typeof(StatusBar)));
+        IsTabStopProperty.OverrideMetadata(typeof(StatusBar), new FrameworkPropertyMetadata(false));
 
         // As in WPF, the items of a status bar are docked, and the last one fills the room that is left.
         var template = new ItemsPanelTemplate { StandaloneFactory = static () => new DockPanel() };
@@ -57,22 +58,36 @@ public class StatusBar : ItemsControl
     /// <returns>A new status bar item container.</returns>
     protected override DependencyObject GetContainerForItemOverride() => new StatusBarItem();
 
-    /// <summary>Uses existing status bar items directly as their own containers.</summary>
+    /// <summary>Uses existing status bar items and separators directly as their own containers.</summary>
     /// <param name="item">The item being added.</param>
-    /// <returns>True when the item is a status bar item.</returns>
-    protected override bool IsItemItsOwnContainerOverride(object item) => item is StatusBarItem;
+    /// <returns>True when the item is a status bar item or a separator.</returns>
+    protected override bool IsItemItsOwnContainerOverride(object item) => item is StatusBarItem or Separator;
 
     /// <summary>Gets a value that indicates whether the container style should be applied to the container.</summary>
     /// <param name="container">The item container.</param>
     /// <param name="item">The item.</param>
     /// <returns>True when the container style should be applied.</returns>
-    protected override bool ShouldApplyItemContainerStyle(DependencyObject container, object item) => true;
+    protected override bool ShouldApplyItemContainerStyle(DependencyObject container, object item) => item is not Separator;
 
     /// <summary>Prepares an item container using the status bar presentation.</summary>
     /// <param name="element">The item container.</param>
     /// <param name="item">The item.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1181", Justification = "Retains the WPF StatusBar override surface.")]
-    protected override void PrepareContainerForItemOverride(DependencyObject element, object item) => base.PrepareContainerForItemOverride(element, item);
+    protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
+    {
+        base.PrepareContainerForItemOverride(element, item);
+        if (element is not Separator separator)
+        {
+            return;
+        }
+
+        // A separator takes the separator style of the status bar unless it has a style of its own.
+        if (DependencyPropertyHelper.GetValueSource(separator, StyleProperty).BaseValueSource <= BaseValueSource.ImplicitStyleReference)
+        {
+            separator.SetResourceReference(StyleProperty, SeparatorStyleKey);
+        }
+
+        separator.DefaultStyleKey = SeparatorStyleKey;
+    }
 
     /// <summary>Creates the automation peer for the status bar.</summary>
     /// <returns>The automation peer, or null when none is supplied.</returns>

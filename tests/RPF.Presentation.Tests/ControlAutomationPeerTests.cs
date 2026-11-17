@@ -84,15 +84,21 @@ public sealed class ControlAutomationPeerTests
         await Assert.That(peer.GetPattern(PatternInterface.ExpandCollapse)).IsSameReferenceAs(peer);
     }
 
-    /// <summary>A collapsed expander exposes its header and hides its content.</summary>
+    /// <summary>A collapsed expander exposes the toggle button of its header and, as WPF does, a peer of its content that is offscreen.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
-    public async Task ExpanderPeerHidesTheContentWhenCollapsed()
+    public async Task ExpanderPeerMarksTheContentOffscreenWhenCollapsed()
     {
-        var peer = new ExpanderAutomationPeer(new Expander { Header = new TextBlock(), Content = new Button() });
+        var expander = Aero2ButtonThemeTests.Host(new Expander { Header = new Border(), Content = new Button() });
+        var peer = new ExpanderAutomationPeer(expander);
+        var offscreen = false;
+        foreach (var child in peer.GetChildren())
+        {
+            offscreen |= child is ButtonAutomationPeer button && button.IsOffscreen();
+        }
 
-        await Assert.That(CountChildren<ButtonAutomationPeer>(peer)).IsEqualTo(0);
-        await Assert.That(CountChildren<TextBlockAutomationPeer>(peer)).IsEqualTo(1);
+        await Assert.That(offscreen).IsTrue();
+        await Assert.That(CountChildren<ToggleButtonAutomationPeer>(peer)).IsEqualTo(1);
     }
 
     /// <summary>An expanded expander exposes its content.</summary>
@@ -100,9 +106,11 @@ public sealed class ControlAutomationPeerTests
     [Test]
     public async Task ExpanderPeerExposesTheContentWhenExpanded()
     {
-        var peer = new ExpanderAutomationPeer(new Expander { Header = new TextBlock(), Content = new Button(), IsExpanded = true });
+        var expander = Aero2ButtonThemeTests.Host(new Expander { Header = new Border(), Content = new Button(), IsExpanded = true });
+        var peer = new ExpanderAutomationPeer(expander);
 
         await Assert.That(CountChildren<ButtonAutomationPeer>(peer)).IsEqualTo(1);
+        await Assert.That(CountChildren<ToggleButtonAutomationPeer>(peer)).IsEqualTo(1);
     }
 
     /// <summary>The grid splitter peer exposes itself for the transform pattern.</summary>

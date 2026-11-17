@@ -39,7 +39,11 @@ public sealed class HeaderedControlRenderingTests
         await Assert.That(expandedPixel).IsEqualTo(SKColors.Red);
         await Assert.That(expandedHit).IsSameReferenceAs(content);
         await Assert.That(bitmap.GetPixel(ContentX, ContentY)).IsEqualTo(SKColors.White);
-        await Assert.That(VisualHitTester.HitTest(expander, new(ContentX, ContentY))).IsSameReferenceAs(expander);
+
+        // The point is over the dock panel of the theme template, which is no longer over the content.
+        var collapsedHit = VisualHitTester.HitTest(expander, new(ContentX, ContentY));
+        await Assert.That(collapsedHit).IsNotNull();
+        await Assert.That(collapsedHit).IsNotSameReferenceAs(content);
         await Assert.That(content.Visibility).IsEqualTo(Visibility.Visible);
     }
 
@@ -51,12 +55,14 @@ public sealed class HeaderedControlRenderingTests
         const int HeaderExtent = 20;
         const int HeaderX = 15;
         const int HeaderY = 5;
-        const int BorderY = 98;
-        var box = new GroupBox
-        {
-            Header = new Border { Width = HeaderExtent, Height = HeaderExtent, Background = Brushes.Red },
-            Foreground = new SolidColorBrush(Color.FromRgb(0, 0, byte.MaxValue)),
-        };
+        const int BorderX = 1;
+        const int BorderY = 60;
+        var box = new GroupBox { Header = new Border { Width = HeaderExtent, Height = HeaderExtent, Background = Brushes.Red } };
+
+        // As in WPF, the control takes its theme template once it is in a tree.
+        var host = new StackPanel();
+        _ = host.Children.Add(box);
+        _ = box.ApplyTemplate();
         box.Measure(new(Extent, Extent));
         box.Arrange(new(0, 0, Extent, Extent));
         using var bitmap = new SKBitmap(Extent, Extent);
@@ -64,8 +70,11 @@ public sealed class HeaderedControlRenderingTests
         canvas.Clear(SKColors.White);
         new SkiaVisualRenderer().Render(box, canvas);
         await Assert.That(bitmap.GetPixel(HeaderX, HeaderY)).IsEqualTo(SKColors.Red);
-        await Assert.That(bitmap.GetPixel(0, BorderY).Blue).IsEqualTo(byte.MaxValue);
-        await Assert.That(bitmap.GetPixel(0, BorderY).Red).IsLessThan(byte.MaxValue);
+
+        // The one pixel border of the theme is blended with the white edges that surround it, so it is a light tint of the border color.
+        var border = bitmap.GetPixel(BorderX, BorderY);
+        await Assert.That(border.Red).IsLessThan(byte.MaxValue);
+        await Assert.That(border.Blue).IsGreaterThan(border.Red);
     }
 
     /// <summary>The radio indicator of the theme renders its selected mark in the glyph color of the theme, away from the corner.</summary>

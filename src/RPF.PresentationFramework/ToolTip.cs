@@ -48,25 +48,18 @@ public partial class ToolTip : ContentControl
         typeof(RoutedEventHandler),
         typeof(ToolTip));
 
-    /// <summary>The portable inset around explanatory content.</summary>
-    private const double DefaultPadding = 6;
-
-    /// <summary>Stores the portable outline around default explanatory content.</summary>
-    private static readonly Pen DefaultOutline = RPF.Presentation.FrozenPens.Create(Brushes.Gray, 1);
-
     /// <summary>Stores the composed transient presenter.</summary>
     private readonly Primitives.Popup _popup = new();
 
     /// <summary>Prevents mirrored state changes from restarting presentation.</summary>
     private bool _synchronizing;
 
-    /// <summary>Initializes portable explanatory content colors and nonfocusable behavior.</summary>
+    /// <summary>Initializes the default style key, the default background and nonfocusable behavior.</summary>
     static ToolTip()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(ToolTip), new FrameworkPropertyMetadata(typeof(ToolTip)));
         FocusableProperty.OverrideMetadata(typeof(ToolTip), new FrameworkPropertyMetadata(false));
-        PaddingProperty.OverrideMetadata(typeof(ToolTip), new FrameworkPropertyMetadata(new Thickness(DefaultPadding)));
-        DefaultControlStyle.Register(typeof(ToolTip), Brushes.Black, Brushes.LightYellow);
+        BackgroundProperty.OverrideMetadata(typeof(ToolTip), new FrameworkPropertyMetadata(SystemColors.InfoBrush));
     }
 
     /// <summary>Initializes a new instance of the <see cref="ToolTip"/> class.</summary>
@@ -122,19 +115,6 @@ public partial class ToolTip : ContentControl
     /// <summary>Creates the automation peer for this tool tip.</summary>
     /// <returns>The peer.</returns>
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ToolTipAutomationPeer(this);
-
-    /// <summary>Paints portable tooltip chrome behind default explanatory content.</summary>
-    /// <param name="drawingContext">The presentation drawing context.</param>
-    protected override void OnRender(DrawingContext drawingContext)
-    {
-        if (Template is not null)
-        {
-            base.OnRender(drawingContext);
-            return;
-        }
-
-        drawingContext.DrawRectangle(Background, DefaultOutline, new(0, 0, RenderSize.Width, RenderSize.Height));
-    }
 
     /// <summary>Synchronizes placement, context and lifetime with the transient presenter.</summary>
     /// <param name="e">The dependency property change.</param>

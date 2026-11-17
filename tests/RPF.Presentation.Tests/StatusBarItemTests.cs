@@ -8,14 +8,14 @@ namespace RPF.Presentation.Tests;
 /// <summary>Verifies status bar item defaults and content hosting.</summary>
 public sealed class StatusBarItemTests
 {
-    /// <summary>Status bar items are content controls that do not take keyboard focus by default.</summary>
+    /// <summary>Status bar items are content controls that are no tab stop, as in WPF.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task DefaultsAreContentControlAndNonFocusable()
+    public async Task DefaultsAreContentControlAndNoTabStop()
     {
         var item = new StatusBarItem();
         await Assert.That(item is ContentControl).IsTrue();
-        await Assert.That(item.Focusable).IsFalse();
+        await Assert.That(item.IsTabStop).IsFalse();
     }
 
     /// <summary>The item hosts the supplied content object without copying it.</summary>
