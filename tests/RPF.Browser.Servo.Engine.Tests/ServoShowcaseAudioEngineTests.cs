@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Globalization;
 using OperationsDashboard.App;
 
 namespace RPF.Browser.Servo.Engine.Tests;
@@ -21,6 +22,9 @@ public sealed class ServoShowcaseAudioEngineTests
 
     /// <summary>The local viewport height.</summary>
     private const int ViewportHeight = 240;
+
+    /// <summary>The maximum optional period for observing actual audio output.</summary>
+    private const int MaximumObservationSeconds = 20;
 
     /// <summary>The load deadline.</summary>
     private static readonly TimeSpan LoadTimeout = TimeSpan.FromSeconds(30);
@@ -45,6 +49,28 @@ public sealed class ServoShowcaseAudioEngineTests
         var result = await ServoEngineThread.InvokeAsync(static () => RunToneScenario(true));
         await Assert.That(result).IsEqualTo("running:stopped");
     }
+
+    /// <summary>Checks the optional audio observation duration.</summary>
+    /// <param name="value">The environment value.</param>
+    /// <param name="expected">The expected duration in seconds.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(null, 0)]
+    [Arguments("0", 0)]
+    [Arguments("2", 2)]
+    [Arguments("20", 20)]
+    public async Task ObservationDurationAcceptsBoundedSeconds(string? value, int expected) =>
+        await Assert.That(ParseObservationSeconds(value)).IsEqualTo(expected);
+
+    /// <summary>Rejects invalid observation durations.</summary>
+    /// <param name="value">The invalid environment value.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("-1")]
+    [Arguments("21")]
+    [Arguments("invalid")]
+    public async Task ObservationDurationRejectsInvalidValues(string value) =>
+        await Assert.That(() => ParseObservationSeconds(value)).Throws<ArgumentException>();
 
     /// <summary>Loads the actual showcase document and drives controlled audio context outcomes.</summary>
     /// <param name="realAudio">Whether to use the real audio backend.</param>
@@ -114,7 +140,37 @@ public sealed class ServoShowcaseAudioEngineTests
             state = session.EvaluateJavaScript("toneState()", ScriptTimeout).Text;
         }
 
+        var seconds = ParseObservationSeconds(Environment.GetEnvironmentVariable("RPF_SERVO_AUDIO_OBSERVE_SECONDS"));
+        if (state == "running" && seconds > 0)
+        {
+            var observationStart = Stopwatch.GetTimestamp();
+            while (Stopwatch.GetElapsedTime(observationStart) < TimeSpan.FromSeconds(seconds) && state == "running")
+            {
+                session.Pump();
+                Thread.Sleep(PumpIntervalMilliseconds);
+                state = session.EvaluateJavaScript("toneState()", ScriptTimeout).Text;
+            }
+        }
+
         var stopped = session.EvaluateJavaScript("stopTone()", ScriptTimeout).Text;
         return $"{state}:{stopped}";
+    }
+
+    /// <summary>Parses the bounded duration for external audio observation.</summary>
+    /// <param name="value">The optional duration.</param>
+    /// <returns>The duration in seconds.</returns>
+    private static int ParseObservationSeconds(string? value)
+    {
+        if (value is null)
+        {
+            return 0;
+        }
+
+        if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds) || seconds > MaximumObservationSeconds)
+        {
+            throw new ArgumentException($"Audio observation duration must be between 0 and {MaximumObservationSeconds} seconds.", nameof(value));
+        }
+
+        return seconds;
     }
 }
