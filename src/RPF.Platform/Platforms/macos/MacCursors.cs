@@ -22,10 +22,26 @@ internal static class MacCursors
             or CursorType.ScrollNW or CursorType.ScrollNE or CursorType.ScrollSW or CursorType.ScrollSE => NSCursor.CrosshairCursor,
         CursorType.Help => NSCursor.ContextualMenuCursor,
         CursorType.IBeam => NSCursor.IBeamCursor,
+        _ => MovementCursorOf(type),
+    };
+
+    /// <summary>Gets a movement cursor, directional scroll cursor, or the default arrow.</summary>
+    /// <param name="type">The cursor kind.</param>
+    /// <returns>The matching cursor, or the arrow for other kinds.</returns>
+    private static NSCursor MovementCursorOf(CursorType type) => type switch
+    {
         CursorType.SizeAll or CursorType.ScrollAll => NSCursor.OpenHandCursor,
         CursorType.SizeNS or CursorType.ScrollNS => NSCursor.ResizeUpDownCursor,
         CursorType.SizeWE or CursorType.ScrollWE => NSCursor.ResizeLeftRightCursor,
         CursorType.Hand => NSCursor.PointingHandCursor,
+        _ => DirectionalCursorOf(type),
+    };
+
+    /// <summary>Gets a directional scroll cursor, or the default arrow.</summary>
+    /// <param name="type">The cursor kind.</param>
+    /// <returns>The directional cursor, or the arrow for other kinds.</returns>
+    private static NSCursor DirectionalCursorOf(CursorType type) => type switch
+    {
         CursorType.ScrollN => NSCursor.ResizeUpCursor,
         CursorType.ScrollS => NSCursor.ResizeDownCursor,
         CursorType.ScrollW => NSCursor.ResizeLeftCursor,

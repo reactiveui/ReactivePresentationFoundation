@@ -18,7 +18,7 @@ internal sealed partial class MacWindow
     internal void SetChrome(NativeWindowChrome chrome)
     {
         var content = _window.ContentView!.Frame.Size;
-        var tool = (_window.StyleMask & NSWindowStyle.UtilityWindow) != 0;
+        var tool = _window is KeyablePanel;
         _window.StyleMask = StyleMaskOf(chrome, tool);
         _window.SetContentSize(content);
         ApplyChromeDetails(chrome);
@@ -32,12 +32,9 @@ internal sealed partial class MacWindow
     {
         var tool = chrome.Style == WindowStyle.ToolWindow;
         var mask = StyleMaskOf(chrome, tool);
-        if (tool)
-        {
-            return new KeyablePanel(frame, mask, NSBackingStore.Buffered, false);
-        }
-
-        return new KeyableWindow(frame, mask, NSBackingStore.Buffered, false);
+        return tool
+            ? new KeyablePanel(frame, mask, NSBackingStore.Buffered, false)
+            : new KeyableWindow(frame, mask, NSBackingStore.Buffered, false);
     }
 
     /// <summary>Maps a chrome to the style mask of a Cocoa window.</summary>
@@ -54,7 +51,7 @@ internal sealed partial class MacWindow
         var mask = NSWindowStyle.Titled | NSWindowStyle.Closable;
         if (tool)
         {
-            mask |= NSWindowStyle.UtilityWindow;
+            mask |= NSWindowStyle.Utility;
         }
 
         return chrome.ResizeMode switch
@@ -70,7 +67,7 @@ internal sealed partial class MacWindow
     private void ApplyChromeDetails(NativeWindowChrome chrome)
     {
         // Cocoa has no taskbar button for a window; the closest setting keeps the window out of the Window menu.
-        _window.ExcludedFromWindowsMenu = !chrome.ShowInTaskbar;
+        _window.SetExcludedFromWindowsMenu(!chrome.ShowInTaskbar);
         var zoom = _window.StandardWindowButton(NSWindowButton.ZoomButton);
         if (zoom is not null)
         {

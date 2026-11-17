@@ -53,7 +53,7 @@ internal sealed partial class MacNativeWindowBackend : IHiddenNativeWindowBacken
     public bool TryGetPointerWorkArea(ulong handle, out Rect workArea)
     {
         workArea = Rect.Empty;
-        return _windows.TryGetValue(handle, out var window) && window.TryGetPointerWorkArea(out workArea);
+        return _windows.ContainsKey(handle) && MacWindow.TryGetPointerWorkArea(out workArea);
     }
 
     /// <inheritdoc />

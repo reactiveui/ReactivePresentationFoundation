@@ -141,7 +141,7 @@ internal sealed partial class MacWindow : IDisposable
     {
         EnsureApplication();
         var requested = chrome ?? new(WindowStyle.SingleBorderWindow, ResizeMode.CanResize, true, false);
-        var window = CreateCocoaWindow(new CGRect(0, 0, width, height), requested);
+        var window = CreateCocoaWindow(new(0, 0, width, height), requested);
         window.Title = title;
         window.AcceptsMouseMovedEvents = true;
         window.ReleaseWhenClosed(false);
@@ -271,7 +271,8 @@ internal sealed partial class MacWindow : IDisposable
 
         Marshal.Copy(pixels, _pixels, 0, size);
         using var space = CGColorSpace.CreateDeviceRGB();
-        using CGBitmapContext context = new(_pixels, width, height, BitsPerComponent, width * BytesPerPixel, space, (_transparent ? CGBitmapFlags.PremultipliedFirst : CGBitmapFlags.NoneSkipFirst) | CGBitmapFlags.ByteOrder32Little);
+        var alpha = _transparent ? CGBitmapFlags.PremultipliedFirst : CGBitmapFlags.NoneSkipFirst;
+        using CGBitmapContext context = new(_pixels, width, height, BitsPerComponent, width * BytesPerPixel, space, alpha | CGBitmapFlags.ByteOrder32Little);
         using var image = context.ToImage();
         if (Math.Abs(_layerScale - Scale) > double.Epsilon)
         {

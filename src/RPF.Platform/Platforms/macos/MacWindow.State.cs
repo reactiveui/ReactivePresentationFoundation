@@ -44,10 +44,12 @@ internal sealed partial class MacWindow
             _window.Deminiaturize(null);
         }
 
-        if ((state == WindowState.Maximized) != _window.IsZoomed)
+        if ((state == WindowState.Maximized) == _window.IsZoomed)
         {
-            _window.Zoom(null);
+            return;
         }
+
+        _window.Zoom(null);
     }
 
     /// <summary>Starts a window drag that follows the pointer press in progress.</summary>

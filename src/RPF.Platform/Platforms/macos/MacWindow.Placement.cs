@@ -1,10 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Runtime.InteropServices;
 using AppKit;
 using CoreGraphics;
-using Foundation;
 
 namespace RPF.Platform.MacOS;
 
@@ -17,8 +15,74 @@ internal sealed partial class MacWindow
     /// <summary>The largest value of a colour component.</summary>
     private const int MaximumComponent = 255;
 
+    /// <summary>The byte offset of the green component in a pixel.</summary>
+    private const int GreenOffset = 1;
+
+    /// <summary>The byte offset of the red component in a pixel.</summary>
+    private const int RedOffset = 2;
+
+    /// <summary>The byte offset of the alpha component in a pixel.</summary>
+    private const int AlphaOffset = 3;
+
     /// <summary>The frame the window had when it was last seen neither zoomed nor miniaturized.</summary>
     private CGRect? _normalFrame;
+
+    /// <summary>Reads the work area of the screen that holds the mouse pointer.</summary>
+    /// <param name="workArea">Receives the work area in logical top-left screen coordinates.</param>
+    /// <returns>Whether a screen holds the pointer.</returns>
+    internal static bool TryGetPointerWorkArea(out Rect workArea)
+    {
+        workArea = Rect.Empty;
+        var mouse = NSEvent.CurrentMouseLocation;
+        foreach (var screen in NSScreen.Screens)
+        {
+            if (!screen.Frame.Contains(mouse))
+            {
+                continue;
+            }
+
+            var visible = screen.VisibleFrame;
+            workArea = new(visible.X, PrimaryScreenHeight() - (visible.Y + visible.Height), visible.Width, visible.Height);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Shows an image as the icon of the application, because Cocoa has no icon for a single window.</summary>
+    /// <param name="width">The width of the image in pixels.</param>
+    /// <param name="height">The height of the image in pixels.</param>
+    /// <param name="bgra">The pixels with straight alpha, or null to restore the icon of the bundle.</param>
+    /// <returns>Whether the icon was set.</returns>
+    internal static bool SetApplicationIcon(int width, int height, byte[]? bgra)
+    {
+        if (bgra is null)
+        {
+            NSApplication.SharedApplication.ApplicationIconImage = null!;
+            return true;
+        }
+
+        var pixels = new byte[bgra.Length];
+        for (var offset = 0; offset + IconBytesPerPixel <= bgra.Length; offset += IconBytesPerPixel)
+        {
+            var alpha = bgra[offset + AlphaOffset];
+            pixels[offset] = (byte)((bgra[offset] * alpha) / MaximumComponent);
+            pixels[offset + GreenOffset] = (byte)((bgra[offset + GreenOffset] * alpha) / MaximumComponent);
+            pixels[offset + RedOffset] = (byte)((bgra[offset + RedOffset] * alpha) / MaximumComponent);
+            pixels[offset + AlphaOffset] = alpha;
+        }
+
+        using var space = CGColorSpace.CreateDeviceRGB();
+        using CGBitmapContext context = new(pixels, width, height, BitsPerComponent, width * IconBytesPerPixel, space, CGBitmapFlags.PremultipliedFirst | CGBitmapFlags.ByteOrder32Little);
+        using var image = context.ToImage();
+        if (image is null)
+        {
+            return false;
+        }
+
+        NSApplication.SharedApplication.ApplicationIconImage = new(image, new CGSize(width, height));
+        return true;
+    }
 
     /// <summary>Reads the outer bounds the window has when it is neither zoomed nor miniaturized.</summary>
     /// <param name="bounds">Receives the bounds in logical top-left screen coordinates.</param>
@@ -44,33 +108,11 @@ internal sealed partial class MacWindow
         var origin = new CGPoint(left, PrimaryScreenHeight() - top - frame.Height);
         if (_window.IsZoomed || _window.IsMiniaturized)
         {
-            _normalFrame = new CGRect(origin, frame.Size);
+            _normalFrame = new(origin, frame.Size);
             return;
         }
 
         _window.SetFrameOrigin(origin);
-    }
-
-    /// <summary>Reads the work area of the screen that holds the mouse pointer.</summary>
-    /// <param name="workArea">Receives the work area in logical top-left screen coordinates.</param>
-    /// <returns>Whether a screen holds the pointer.</returns>
-    internal bool TryGetPointerWorkArea(out Rect workArea)
-    {
-        workArea = Rect.Empty;
-        var mouse = NSEvent.CurrentMouseLocation;
-        foreach (var screen in NSScreen.Screens)
-        {
-            if (!screen.Frame.Contains(mouse))
-            {
-                continue;
-            }
-
-            var visible = screen.VisibleFrame;
-            workArea = new(visible.X, PrimaryScreenHeight() - (visible.Y + visible.Height), visible.Width, visible.Height);
-            return true;
-        }
-
-        return false;
     }
 
     /// <summary>Sets the outer size of the window while its top left corner stays where it is.</summary>
@@ -102,36 +144,6 @@ internal sealed partial class MacWindow
         }
 
         _window.OrderFront(null);
-    }
-
-    /// <summary>Shows an image as the icon of the application, because Cocoa has no icon for a single window.</summary>
-    /// <param name="width">The width of the image in pixels.</param>
-    /// <param name="height">The height of the image in pixels.</param>
-    /// <param name="bgra">The pixels with straight alpha, or null to restore the icon of the bundle.</param>
-    /// <returns>Whether the icon was set.</returns>
-    internal static bool SetApplicationIcon(int width, int height, byte[]? bgra)
-    {
-        if (bgra is null)
-        {
-            NSApplication.SharedApplication.ApplicationIconImage = null!;
-            return true;
-        }
-
-        var pixels = new byte[bgra.Length];
-        for (var offset = 0; offset + IconBytesPerPixel <= bgra.Length; offset += IconBytesPerPixel)
-        {
-            var alpha = bgra[offset + 3];
-            pixels[offset] = (byte)((bgra[offset] * alpha) / MaximumComponent);
-            pixels[offset + 1] = (byte)((bgra[offset + 1] * alpha) / MaximumComponent);
-            pixels[offset + 2] = (byte)((bgra[offset + 2] * alpha) / MaximumComponent);
-            pixels[offset + 3] = alpha;
-        }
-
-        using var space = CGColorSpace.CreateDeviceRGB();
-        using CGBitmapContext context = new(pixels, width, height, BitsPerComponent, width * IconBytesPerPixel, space, CGBitmapFlags.PremultipliedFirst | CGBitmapFlags.ByteOrder32Little);
-        using var image = context.ToImage();
-        NSApplication.SharedApplication.ApplicationIconImage = new NSImage(image, new CGSize(width, height));
-        return true;
     }
 
     /// <summary>Chooses the frame to report: the current frame, or the last normal frame while zoomed or miniaturized.</summary>

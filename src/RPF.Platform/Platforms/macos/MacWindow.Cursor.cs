@@ -8,8 +8,8 @@ namespace RPF.Platform.MacOS;
 /// <summary>Shows the mouse cursor over the content of the window.</summary>
 internal sealed partial class MacWindow
 {
-    /// <summary>The cursor shown over the content, or null to hide the pointer.</summary>
-    private NSCursor? _cursor = NSCursor.ArrowCursor;
+    /// <summary>The predefined cursor shown over the content.</summary>
+    private CursorType _cursor = CursorType.Arrow;
 
     /// <summary>Whether the pointer is hidden by this window.</summary>
     private bool _pointerHidden;
@@ -18,14 +18,15 @@ internal sealed partial class MacWindow
     /// <param name="type">The predefined cursor kind.</param>
     internal void SetCursor(CursorType type)
     {
-        _cursor = MacCursors.CursorOf(type);
+        _cursor = type;
         ApplyCursor();
     }
 
     /// <summary>Shows the chosen cursor, which AppKit resets whenever the pointer moves over a view without cursor rectangles.</summary>
     private void ApplyCursor()
     {
-        if (_cursor is null)
+        var cursor = MacCursors.CursorOf(_cursor);
+        if (cursor is null)
         {
             if (!_pointerHidden)
             {
@@ -37,7 +38,7 @@ internal sealed partial class MacWindow
         }
 
         ReleasePointer();
-        _cursor.Set();
+        cursor.Set();
     }
 
     /// <summary>Shows the pointer again when this window hid it.</summary>
