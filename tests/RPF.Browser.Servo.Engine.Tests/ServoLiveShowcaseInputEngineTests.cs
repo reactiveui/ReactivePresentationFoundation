@@ -20,6 +20,15 @@ public sealed class ServoLiveShowcaseInputEngineTests
     /// <summary>The delay between engine pumps.</summary>
     private const int PumpIntervalMilliseconds = 10;
 
+    /// <summary>The starting coordinate for the camera drag.</summary>
+    private const int DragStart = 5;
+
+    /// <summary>The horizontal endpoint for the camera drag.</summary>
+    private const int DragEnd = 45;
+
+    /// <summary>Instructions for enabling network-dependent cases.</summary>
+    private const string LiveTestsMessage = "Set RPF_SERVO_LIVE_PAGE_TESTS=1 to test live pages with network access.";
+
     /// <summary>The deadline for a page or input transition.</summary>
     private static readonly TimeSpan TransitionTimeout = TimeSpan.FromSeconds(60);
 
@@ -33,7 +42,7 @@ public sealed class ServoLiveShowcaseInputEngineTests
     {
         if (!LiveTestsEnabled())
         {
-            Skip.Test("Set RPF_SERVO_LIVE_PAGE_TESTS=1 to test live pages with network access.");
+            Skip.Test(LiveTestsMessage);
             return;
         }
 
@@ -48,11 +57,26 @@ public sealed class ServoLiveShowcaseInputEngineTests
     {
         if (!LiveTestsEnabled())
         {
-            Skip.Test("Set RPF_SERVO_LIVE_PAGE_TESTS=1 to test live pages with network access.");
+            Skip.Test(LiveTestsMessage);
             return;
         }
 
         var result = await ServoEngineThread.InvokeAsync(ReadParticleInput);
+        await Assert.That(result).IsTrue();
+    }
+
+    /// <summary>A pointer drag outside the pool rotates Water's camera.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WaterPointerDragRotatesCamera()
+    {
+        if (!LiveTestsEnabled())
+        {
+            Skip.Test(LiveTestsMessage);
+            return;
+        }
+
+        var result = await ServoEngineThread.InvokeAsync(ReadWaterPointer);
         await Assert.That(result).IsTrue();
     }
 
@@ -81,6 +105,35 @@ public sealed class ServoLiveShowcaseInputEngineTests
         SendKey(session, false, "g", "KeyG");
         return Evaluate(session, initialPaused ? "paused===false" : "paused===true") &&
             Evaluate(session, initialGravity ? "useSpherePhysics===false" : "useSpherePhysics===true");
+    }
+
+    /// <summary>Drives a camera drag using native pointer transitions.</summary>
+    /// <returns>Whether the drag changed the camera angle.</returns>
+    private static bool ReadWaterPointer()
+    {
+        using var session = CreateSession("https://thorium.rocks/media/webgl-water/");
+        WaitFor(session, "typeof angleY==='number' && !!window.water && !!window.renderer && document.getElementById('loading').textContent.trim()===''", "Water initialization");
+        _ = session.EvaluateJavaScript(
+            "window.rpfInitialAngle=angleY;window.rpfEvents=[];['mousedown','mousemove','mouseup'].forEach(t=>" +
+            "document.addEventListener(t,e=>window.rpfEvents.push([e.type,e.clientX,e.clientY,e.target.tagName]),true))", ScriptTimeout);
+        session.SetFocused(true);
+        session.PointerMove(DragStart, DragStart);
+        session.PointerPress(DragStart, DragStart);
+        session.PointerMove(DragEnd, DragStart);
+        try
+        {
+            WaitFor(session, "angleY!==window.rpfInitialAngle", "Water camera drag");
+        }
+        catch (TimeoutException exception)
+        {
+            var diagnostics = session.EvaluateJavaScript(
+                "JSON.stringify({events:window.rpfEvents,target:document.elementFromPoint(5,5)?.outerHTML.slice(0,200)," +
+                "size:[gl.canvas.width,gl.canvas.height],angle:angleY})", ScriptTimeout).Text;
+            throw new InvalidOperationException($"Water pointer diagnostics: {diagnostics}", exception);
+        }
+
+        session.PointerRelease(DragEnd, DragStart);
+        return Evaluate(session, "angleY!==window.rpfInitialAngle");
     }
 
     /// <summary>Drives the particle camera keyboard controls on the engine thread.</summary>

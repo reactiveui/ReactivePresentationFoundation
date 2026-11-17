@@ -65,6 +65,9 @@ public sealed class ServoPointerModifierEngineTests
     /// <summary>The trusted wheel arrival condition.</summary>
     private const string WheelObservedCondition = "seen.some(e=>e.type=='wheel')";
 
+    /// <summary>The trusted pointer-release arrival condition.</summary>
+    private const string MouseUpObservedCondition = "seen.some(e=>e.type==='mouseup')";
+
     /// <summary>The DOM snapshot script function.</summary>
     private const string SnapshotFunction = "snapshot";
 
@@ -89,6 +92,38 @@ public sealed class ServoPointerModifierEngineTests
 
     /// <summary>The script completion deadline.</summary>
     private static readonly TimeSpan ScriptTimeout = TimeSpan.FromSeconds(5);
+
+    /// <summary>Legacy pointer moves cannot pass a queued button transition.</summary>
+    /// <returns>The ordered DOM event assertions.</returns>
+    [Test]
+    public async Task LegacyMovesDoNotCrossButtonTransitions()
+    {
+        var json = await ServoEngineThread.InvokeAsync(static () => Observe(static session =>
+        {
+            session.PointerMove(PointerCoordinate, PointerCoordinate);
+            session.PointerPress(PointerCoordinate, PointerCoordinate);
+            session.PointerMove(MovedPointerX, PointerCoordinate);
+            session.PointerRelease(MovedPointerX, PointerCoordinate);
+            WaitFor(session, MouseUpObservedCondition);
+        }));
+        await CheckEvents(json, [MouseMoveEvent, MouseDownEvent, MouseMoveEvent, MouseUpEvent], [0, 0, 0, 0]);
+    }
+
+    /// <summary>Legacy wheel events cannot merge across a queued button transition.</summary>
+    /// <returns>The ordered DOM event assertions.</returns>
+    [Test]
+    public async Task LegacyWheelsDoNotCrossButtonTransitions()
+    {
+        var json = await ServoEngineThread.InvokeAsync(static () => Observe(static session =>
+        {
+            session.Wheel(PointerCoordinate, PointerCoordinate, 0, FirstWheelDelta, ServoWheelDeltaMode.Line);
+            session.PointerPress(PointerCoordinate, PointerCoordinate);
+            session.Wheel(PointerCoordinate, PointerCoordinate, 0, SecondWheelDelta, ServoWheelDeltaMode.Line);
+            session.PointerRelease(PointerCoordinate, PointerCoordinate);
+            WaitFor(session, MouseUpObservedCondition);
+        }));
+        await CheckEvents(json, [WheelEvent, MouseDownEvent, WheelEvent, MouseUpEvent], [0, 0, 0, 0]);
+    }
 
     /// <summary>Each flag and explicit empty flags reach the DOM without keyboard input.</summary>
     /// <param name="mask">The captured flag mask.</param>
@@ -160,7 +195,7 @@ public sealed class ServoPointerModifierEngineTests
             session.PointerPress(PointerCoordinate, PointerCoordinate, 0, ServoKeyModifiers.Control);
             session.PointerMove(MovedPointerX, PointerCoordinate, ServoKeyModifiers.Alt);
             session.PointerRelease(MovedPointerX, PointerCoordinate, 0, ServoKeyModifiers.None);
-            WaitFor(session, "seen.some(e=>e.type==='mouseup')");
+            WaitFor(session, MouseUpObservedCondition);
         }));
         await CheckEvents(json, [MouseMoveEvent, MouseDownEvent, MouseMoveEvent, MouseUpEvent], [1, ControlMask, AltMask, 0]);
     }

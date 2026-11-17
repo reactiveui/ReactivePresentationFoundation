@@ -51,6 +51,14 @@ internal static class ServoPointerModifiersExtension
                             pending_input_events.push(event);
                             return;
                         }
+                        // Legacy packets can coalesce only across adjacent events of the same kind.
+                        // A later move must not replace a slot before a button or keyboard event.
+                        if !matches!(event.event.event, InputEvent::MouseMove(..)) {
+                            *self.mouse_move_event_index.borrow_mut() = None;
+                        }
+                        if !matches!(event.event.event, InputEvent::Wheel(..)) {
+                            *self.wheel_event_index.borrow_mut() = None;
+                        }
                 """)
             : text;
     }
