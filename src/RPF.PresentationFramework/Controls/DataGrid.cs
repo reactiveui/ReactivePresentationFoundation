@@ -47,6 +47,13 @@ public partial class DataGrid : MultiSelector
         NonFrozenColumnsViewportHorizontalOffsetProperty = NonFrozenColumnsViewportHorizontalOffsetPropertyKey.DependencyProperty;
         RowHeaderActualWidthProperty = RowHeaderActualWidthPropertyKey.DependencyProperty;
         RegisterCommands();
+
+        // As in WPF, the rows are hosted in a rows presenter that recycles them; EnableRowVirtualization switches virtualization.
+        var template = new ItemsPanelTemplate { StandaloneFactory = static () => new DataGridRowsPresenter() };
+        template.Seal();
+        ItemsPanelProperty.OverrideMetadata(typeof(DataGrid), new FrameworkPropertyMetadata(template));
+        VirtualizingPanel.IsVirtualizingProperty.OverrideMetadata(typeof(DataGrid), new FrameworkPropertyMetadata(true, null, CoerceIsVirtualizing));
+        VirtualizingPanel.VirtualizationModeProperty.OverrideMetadata(typeof(DataGrid), new FrameworkPropertyMetadata(VirtualizationMode.Recycling));
     }
 
     /// <summary>Initializes a new instance of the <see cref="DataGrid"/> class.</summary>

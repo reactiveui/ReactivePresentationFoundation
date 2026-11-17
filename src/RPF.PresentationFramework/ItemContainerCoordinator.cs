@@ -1136,7 +1136,7 @@ internal sealed partial class ItemContainerCoordinator
     private void ValidateContainer(UIElement container, bool retained)
     {
         container.VerifyAccess();
-        var ownsHostPosition = ReferenceEquals(container.VisualParent, _host) && (retained || !HasCommittedContainer(container));
+        var ownsHostPosition = (ReferenceEquals(container.VisualParent, _host) || IsGroupLeafHostPanel(container.VisualParent)) && (retained || !HasCommittedContainer(container));
         if (container.VisualParent is not null && !ownsHostPosition)
         {
             throw new InvalidOperationException("An item container already has a visual parent.");

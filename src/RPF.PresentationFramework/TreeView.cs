@@ -42,6 +42,10 @@ public partial class TreeView : ItemsControl
         BackgroundProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(Brushes.White));
         BorderBrushProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(DefaultBorderBrush));
         BorderThicknessProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(new Thickness(1)));
+
+        // As in WPF, a tree view does not virtualize unless asked to, and it scrolls in pixels because its rows nest.
+        VirtualizingPanel.IsVirtualizingProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(false));
+        VirtualizingPanel.ScrollUnitProperty.OverrideMetadata(typeof(TreeView), new FrameworkPropertyMetadata(ScrollUnit.Pixel));
     }
 
     /// <summary>Initializes a new instance of the <see cref="TreeView"/> class.</summary>
@@ -79,6 +83,7 @@ public partial class TreeView : ItemsControl
 
         container.ParentItemsControl = owner;
         container.DataItem = item;
+        TreeViewItem.IsVirtualizingPropagationHelper(owner, container);
         if (!ReferenceEquals(container, item))
         {
             container.Header = owner.DisplayMemberPath.Length == 0 ? item : Primitives.Selector.ReadMemberPath(item, owner.DisplayMemberPath);

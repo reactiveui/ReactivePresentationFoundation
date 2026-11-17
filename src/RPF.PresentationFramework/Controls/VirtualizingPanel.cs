@@ -243,12 +243,24 @@ public abstract class VirtualizingPanel : Panel
     /// <param name="args">The change description.</param>
     internal static void OnVirtualizationPropertyChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
-        if (target is not ItemsControl { ItemsHostPanel: { } host })
+        if (target is not ItemsControl { ItemsHostPanel: { } host } owner)
         {
             return;
         }
 
+        if (args.Property == IsVirtualizingProperty && owner is TreeView or TreeViewItem)
+        {
+            owner.OnIsVirtualizingChanged();
+            host = owner.ItemsHostPanel;
+        }
+
         host.InvalidateMeasure();
+        if (owner is not TreeView tree || !IsPropagatedProperty(args.Property))
+        {
+            return;
+        }
+
+        tree.PropagateVirtualization(host);
     }
 
     /// <summary>Brings the item at an index into view.</summary>
@@ -293,6 +305,12 @@ public abstract class VirtualizingPanel : Panel
     protected virtual void OnClearChildren()
     {
     }
+
+    /// <summary>Checks whether a property is one a tree view passes on to its item containers.</summary>
+    /// <param name="property">The property.</param>
+    /// <returns>Whether the property is propagated.</returns>
+    private static bool IsPropagatedProperty(DependencyProperty property) =>
+        property == IsVirtualizingProperty || property == IsVirtualizingWhenGroupingProperty || property == VirtualizationModeProperty || property == ScrollUnitProperty;
 
     /// <summary>Limits the grouping flag to elements that virtualize.</summary>
     /// <param name="target">The element being coerced.</param>

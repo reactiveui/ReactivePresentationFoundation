@@ -61,7 +61,7 @@ public partial class DataGrid
     public static readonly DependencyProperty EnableColumnVirtualizationProperty = Register(nameof(EnableColumnVirtualization), false);
 
     /// <summary>Identifies the <see cref="EnableRowVirtualization"/> property.</summary>
-    public static readonly DependencyProperty EnableRowVirtualizationProperty = Register(nameof(EnableRowVirtualization), true);
+    public static readonly DependencyProperty EnableRowVirtualizationProperty = Register(nameof(EnableRowVirtualization), true, OnEnableRowVirtualizationChanged);
 
     /// <summary>Identifies the <see cref="FrozenColumnCount"/> property.</summary>
     public static readonly DependencyProperty FrozenColumnCountProperty = Register(nameof(FrozenColumnCount), 0);
@@ -314,6 +314,24 @@ public partial class DataGrid
 
     /// <summary>Gets or sets the visibility of the vertical scroll bar.</summary>
     public ScrollBarVisibility VerticalScrollBarVisibility { get => (ScrollBarVisibility)GetValue(VerticalScrollBarVisibilityProperty)!; set => SetValue(VerticalScrollBarVisibilityProperty, value); }
+
+    /// <summary>Keeps <see cref="VirtualizingPanel.IsVirtualizingProperty"/> in sync with <see cref="EnableRowVirtualization"/>, as WPF does.</summary>
+    /// <param name="d">The grid.</param>
+    /// <param name="e">The change.</param>
+    private static void OnEnableRowVirtualizationChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        d.CoerceValue(VirtualizingPanel.IsVirtualizingProperty);
+        ((DataGrid)d).ItemsHostPanel.InvalidateMeasure();
+    }
+
+    /// <summary>Gives <see cref="VirtualizingPanel.IsVirtualizingProperty"/> the value of <see cref="EnableRowVirtualization"/> once that is set.</summary>
+    /// <param name="d">The grid.</param>
+    /// <param name="baseValue">The value of the virtualizing property.</param>
+    /// <returns>The effective value.</returns>
+    private static object CoerceIsVirtualizing(DependencyObject d, object baseValue) =>
+        DependencyPropertyHelper.GetValueSource(d, EnableRowVirtualizationProperty).BaseValueSource == BaseValueSource.Default
+            ? baseValue
+            : d.GetValue(EnableRowVirtualizationProperty)!;
 
     /// <summary>Registers a dependency property of the grid.</summary>
     /// <typeparam name="T">The property type.</typeparam>

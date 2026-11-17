@@ -30,6 +30,7 @@ public partial class ItemsControl
         HasItemsProperty = HasItemsPropertyKey.DependencyProperty;
         AlternationIndexProperty = AlternationIndexPropertyKey.DependencyProperty;
         IsGroupingProperty = IsGroupingPropertyKey.DependencyProperty;
+        VirtualizingPanel.ScrollUnitProperty.OverrideMetadata(typeof(ItemsControl), new FrameworkPropertyMetadata(OnScrollUnitChanged, CoerceScrollUnit));
     }
 
     /// <summary>Gets the group styles, indexed by nesting level and repeating the final style at deeper levels.</summary>
@@ -60,7 +61,11 @@ public partial class ItemsControl
     }
 
     /// <summary>Publishes the active view's grouping state before selection notifications.</summary>
-    private void UpdateGroupingState() => SetValue(IsGroupingPropertyKey, Items.CollectionView?.Groups is not null);
+    private void UpdateGroupingState()
+    {
+        SetValue(IsGroupingPropertyKey, Items.CollectionView?.Groups is not null);
+        OnGroupingStateChanged();
+    }
 
     /// <summary>Responds to changes in the owned group style collection.</summary>
     /// <param name="sender">The owned style collection.</param>

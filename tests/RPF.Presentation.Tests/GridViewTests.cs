@@ -79,6 +79,7 @@ public sealed class GridViewTests
         view.Columns.Add(new GridViewColumn { Header = "Name", DisplayMemberBinding = new Binding("Name") });
         var listView = new ListView { View = view };
         _ = listView.Items.Add("one");
+        ItemsLayout.Run(listView);
 
         var container = (ListViewItem)listView.ItemContainerGenerator.ContainerFromIndex(0)!;
 

@@ -14,11 +14,21 @@ public partial class TreeViewItem : IHierarchicalVirtualizationAndScrollInfo
     /// <summary>Stores the item sizes the items host reported for this level.</summary>
     private HierarchicalVirtualizationItemDesiredSizes _virtualizationItemDesiredSizes;
 
+    /// <summary>Stores whether the parent panel supplied constraints for this level.</summary>
+    private bool _hasVirtualizationConstraints;
+
+    /// <summary>Gets whether the parent panel supplied constraints for this level.</summary>
+    internal bool HasVirtualizationConstraints => _hasVirtualizationConstraints;
+
     /// <inheritdoc/>
     HierarchicalVirtualizationConstraints IHierarchicalVirtualizationAndScrollInfo.Constraints
     {
         get => _virtualizationConstraints;
-        set => _virtualizationConstraints = value;
+        set
+        {
+            _virtualizationConstraints = value;
+            _hasVirtualizationConstraints = true;
+        }
     }
 
     /// <inheritdoc/>

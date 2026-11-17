@@ -19,6 +19,7 @@ public sealed class ListViewTests
         await Assert.That(listView.SelectionMode).IsEqualTo(SelectionMode.Extended);
         await Assert.That(listView.View).IsNull();
         _ = listView.Items.Add("one");
+        ItemsLayout.Run(listView);
         await Assert.That(listView.ItemContainerGenerator.ContainerFromIndex(0)).IsTypeOf<ListViewItem>();
     }
 

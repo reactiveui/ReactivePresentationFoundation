@@ -19,8 +19,12 @@ internal sealed partial class ItemContainerCoordinator
     /// <summary>Gets a value indicating whether the host realizes the containers itself through the generator.</summary>
     internal bool GeneratesOnDemand =>
         _host is VirtualizingPanel { GeneratesContainersOnDemand: true } &&
-        _host.GeneratedItemsOwner is { IsGrouping: false } owner &&
-        ReferenceEquals(owner.Containers, this);
+        _host.GeneratedItemsOwner is { } owner &&
+        ReferenceEquals(owner.Containers, this) &&
+        (!owner.IsGrouping || (_host is VirtualizingStackPanel && VirtualizingPanel.GetIsVirtualizingWhenGrouping(owner)));
+
+    /// <summary>Gets the measured and estimated lengths of the containers of all the items, which the panels that realize them share.</summary>
+    internal ItemContainerLengths Lengths { get; } = new();
 
     /// <summary>Gets the number of items in the latest source snapshot.</summary>
     internal int SourceCount => _sourceItems.Length;
@@ -31,8 +35,21 @@ internal sealed partial class ItemContainerCoordinator
     /// <summary>Finds the coordinator that realizes containers on demand for a panel.</summary>
     /// <param name="panel">The items host.</param>
     /// <returns>The coordinator, or null when the panel's containers are realized eagerly or it hosts no items.</returns>
-    internal static ItemContainerCoordinator? OnDemandFor(Panel panel) =>
-        panel.GeneratedItemsOwner?.Containers is { GeneratesOnDemand: true } containers && ReferenceEquals(containers._host, panel) ? containers : null;
+    internal static ItemContainerCoordinator? OnDemandFor(Panel panel)
+    {
+        if (panel.GeneratedItemsOwner is not { Containers: { GeneratesOnDemand: true } containers } owner)
+        {
+            return null;
+        }
+
+        // While grouping, the panels of the groups that hold leaf items realize them; the panel of the groups itself lays out its children.
+        if (owner.IsGrouping)
+        {
+            return panel is VirtualizingStackPanel { IsGroupLeafHost: true } ? containers : null;
+        }
+
+        return ReferenceEquals(containers._host, panel) ? containers : null;
+    }
 
     /// <summary>Gets the item of the latest source snapshot at an index.</summary>
     /// <param name="index">The item index.</param>
@@ -173,8 +190,9 @@ internal sealed partial class ItemContainerCoordinator
         ReleaseRealized(0, _entries.Count, false);
     }
 
-    /// <summary>Takes the containers that wait in the recycling queue out of the host, keeping them for reuse.</summary>
-    internal void DisconnectRecycled()
+    /// <summary>Takes the containers that wait in the recycling queue out of a panel, keeping them for reuse.</summary>
+    /// <param name="panel">The panel that holds recycled containers.</param>
+    internal void DisconnectRecycled(Panel panel)
     {
         if (_recycled is null)
         {
@@ -183,9 +201,9 @@ internal sealed partial class ItemContainerCoordinator
 
         foreach (var container in _recycled)
         {
-            if (ReferenceEquals(container.VisualParent, _host))
+            if (ReferenceEquals(container.VisualParent, panel))
             {
-                _host.Children.RemoveInternal(container);
+                panel.Children.RemoveInternal(container);
             }
         }
     }
@@ -219,6 +237,12 @@ internal sealed partial class ItemContainerCoordinator
 
         failure?.Throw();
     }
+
+    /// <summary>Checks whether a visual is the panel of a group that realizes the containers of its leaf items for this coordinator.</summary>
+    /// <param name="visual">The visual.</param>
+    /// <returns>Whether the visual is such a panel.</returns>
+    private bool IsGroupLeafHostPanel(Visual? visual) =>
+        visual is VirtualizingStackPanel { IsGroupLeafHost: true } panel && ReferenceEquals(panel.GeneratedItemsOwner?.Containers, this);
 
     /// <summary>Checks whether every realized entry still matches its item in a snapshot.</summary>
     /// <param name="items">The snapshot.</param>

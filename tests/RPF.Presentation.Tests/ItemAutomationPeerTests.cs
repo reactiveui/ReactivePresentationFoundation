@@ -120,6 +120,7 @@ public sealed class ItemAutomationPeerTests
             _ = listBox.Items.Add(items[index]);
         }
 
+        ItemsLayout.Run(listBox);
         return listBox;
     }
 }

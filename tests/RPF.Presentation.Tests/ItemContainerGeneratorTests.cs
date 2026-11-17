@@ -108,6 +108,7 @@ public sealed class ItemContainerGeneratorTests
         object next = newOwn ? new ListBoxItem() : new object();
         _ = owner.Items.Add("prefix");
         _ = owner.Items.Add(old);
+        ItemsLayout.Run(owner);
         var generator = owner.ItemContainerGenerator;
         var before = generator.ContainerFromIndex(1);
         ItemsChangedEventArgs? replacement = null;

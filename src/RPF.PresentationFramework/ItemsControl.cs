@@ -154,6 +154,8 @@ public partial class ItemsControl : Control, Markup.IAddChild
     /// <param name="presenter">The active items presenter.</param>
     internal void TransferItemPresentation(ItemsPresenter presenter)
     {
+        // The presenter exposes the panel of ItemsPanel to its scroll owner, so the panel is chosen before it takes the host.
+        UpdateItemsHost();
         if (ReferenceEquals(ItemsHostPanel.VisualParent, presenter))
         {
             return;

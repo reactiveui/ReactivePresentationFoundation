@@ -55,11 +55,16 @@ public partial class ListBox : Primitives.Selector
     /// <summary>Stores item transition events deferred until all projections are committed.</summary>
     private List<(ListBoxItem Container, bool Selected)> _containerEvents = [];
 
-    /// <summary>Initializes the read-only selection collection property.</summary>
+    /// <summary>Initializes the read-only selection collection property and the default virtualizing items panel.</summary>
     static ListBox()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(ListBox), new FrameworkPropertyMetadata(typeof(ListBox)));
         SelectedItemsProperty = SelectedItemsPropertyKey.DependencyProperty;
+
+        // As in WPF, the items of a list box are hosted in a virtualizing stack panel.
+        var template = new ItemsPanelTemplate { StandaloneFactory = static () => new VirtualizingStackPanel() };
+        template.Seal();
+        ItemsPanelProperty.OverrideMetadata(typeof(ListBox), new FrameworkPropertyMetadata(template));
     }
 
     /// <summary>Initializes a new instance of the <see cref="ListBox"/> class.</summary>

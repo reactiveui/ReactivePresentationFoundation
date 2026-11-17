@@ -53,7 +53,7 @@ public partial class ItemsControl
         var template = HonorsItemsPanel ? ItemsPanel : null;
         if (ReferenceEquals(template, ItemsPanelProperty.DefaultMetadata.DefaultValue))
         {
-            template = null;
+            template = ThemeItemsPanel;
         }
 
         if (ReferenceEquals(template, _customItemsPanel))

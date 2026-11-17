@@ -36,6 +36,7 @@ public partial class TreeViewItem : HeaderedItemsControl
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(TreeViewItem), new FrameworkPropertyMetadata(typeof(TreeViewItem)));
         IsSelectionActiveProperty = IsSelectionActivePropertyKey.DependencyProperty;
+        VirtualizingPanel.IsVirtualizingProperty.OverrideMetadata(typeof(TreeViewItem), new FrameworkPropertyMetadata(false));
     }
 
     /// <summary>Initializes a new instance of the <see cref="TreeViewItem"/> class.</summary>

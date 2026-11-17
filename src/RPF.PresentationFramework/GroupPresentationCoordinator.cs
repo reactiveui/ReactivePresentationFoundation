@@ -22,6 +22,9 @@ internal sealed class GroupPresentationCoordinator
     /// <summary>Stores whether the visual host currently contains groups.</summary>
     private bool _grouped;
 
+    /// <summary>Stores whether the leaf containers are realized on demand by the panels of the groups.</summary>
+    private bool _onDemand;
+
     /// <summary>Initializes a new instance of the <see cref="GroupPresentationCoordinator"/> class.</summary>
     /// <param name="owner">The owning items control.</param>
     internal GroupPresentationCoordinator(ItemsControl owner) => _owner = owner;
@@ -67,6 +70,7 @@ internal sealed class GroupPresentationCoordinator
     /// <param name="revision">The owner's current presentation revision.</param>
     internal void Update(ItemContainerCoordinator containers, ulong revision)
     {
+        _onDemand = containers.GeneratesOnDemand;
         ClearSubscriptions();
         if (_owner.Items.CollectionView is INotifyPropertyChanged view)
         {
@@ -117,7 +121,12 @@ internal sealed class GroupPresentationCoordinator
     /// <param name="node">The staged group.</param>
     private static void CommitGroup(GroupNode node)
     {
-        node.Container.ItemsHost.Children.ClearInternal();
+        // The panel of a group of leaf items that virtualizes realizes and orders the containers of its items itself.
+        if (!node.Container.IsLeafHost)
+        {
+            node.Container.ItemsHost.Children.ClearInternal();
+        }
+
         foreach (var subgroup in node.Children)
         {
             CommitGroup(subgroup);
@@ -163,7 +172,9 @@ internal sealed class GroupPresentationCoordinator
         container.Visibility = style.HidesIfEmpty && group.ItemCount == 0 ? Visibility.Collapsed : Visibility.Visible;
         var children = new List<GroupNode>();
         var leaves = new List<UIElement>();
+        var firstLeaf = leafIndex;
         StageChildren(group, level, containers, ref leafIndex, next, children, leaves);
+        container.SetLeafRange(firstLeaf, leafIndex - firstLeaf, _onDemand && group.IsBottomLevel);
         return new(container, children, leaves);
     }
 
@@ -202,7 +213,7 @@ internal sealed class GroupPresentationCoordinator
             }
             else
             {
-                if (leafIndex < containers.Length && containers[leafIndex] is { } leaf)
+                if (!_onDemand && leafIndex < containers.Length && containers[leafIndex] is { } leaf)
                 {
                     leaves.Add(leaf);
                 }

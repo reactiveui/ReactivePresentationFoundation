@@ -109,7 +109,7 @@ public partial class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     protected override bool CanHierarchicallyScrollAndVirtualizeCore => true;
 
     /// <summary>Gets whether offsets along the stacking axis count pixels rather than items.</summary>
-    private bool IsPixelBased => GetScrollUnit(ItemsControl.GetItemsOwner(this) ?? (DependencyObject)this) == ScrollUnit.Pixel;
+    private bool IsPixelBased => IsGroupedVirtualizing || GetScrollUnit(ItemsControl.GetItemsOwner(this) ?? (DependencyObject)this) == ScrollUnit.Pixel;
 
     /// <summary>Gets whether children stack vertically.</summary>
     private bool IsVertical => Orientation == Orientation.Vertical;
@@ -204,9 +204,15 @@ public partial class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     /// <param name="index">The index of the item to reveal.</param>
     protected internal override void BringIndexIntoView(int index)
     {
-        if (ItemContainerCoordinator.OnDemandFor(this) is { } containers)
+        if (TryGetRange(out var containers))
         {
             BringIndexIntoViewOnDemand(containers, index);
+            return;
+        }
+
+        if (IsGroupedVirtualizing)
+        {
+            BringIndexIntoViewGrouped(index);
             return;
         }
 
@@ -230,7 +236,7 @@ public partial class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     protected override double GetItemOffsetCore(UIElement child)
     {
         ArgumentNullException.ThrowIfNull(child);
-        if (ItemContainerCoordinator.OnDemandFor(this) is { } containers)
+        if (TryGetRange(out var containers))
         {
             var itemIndex = containers.IndexFromContainer(child);
             ArgumentOutOfRangeException.ThrowIfNegative(itemIndex, nameof(child));
@@ -266,7 +272,7 @@ public partial class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     /// <returns>The size required by the children, bounded by the availableSize when the panel scrolls.</returns>
     protected override Size MeasureOverride(Size availableSize)
     {
-        if (ItemContainerCoordinator.OnDemandFor(this) is { } containers)
+        if (TryGetRange(out var containers))
         {
             return MeasureOnDemand(containers, availableSize);
         }
@@ -277,9 +283,16 @@ public partial class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
             double.PositiveInfinity,
             ScrollsAcross(vertical) ? double.PositiveInfinity : AcrossLength(availableSize, vertical),
             vertical);
-        for (var index = 0; index < children.Count; index++)
+        if (IsGroupedVirtualizing)
         {
-            children[index].Measure(childConstraint);
+            MeasureGroups(children, childConstraint, availableSize, vertical);
+        }
+        else
+        {
+            for (var index = 0; index < children.Count; index++)
+            {
+                children[index].Measure(childConstraint);
+            }
         }
 
         Refresh(availableSize, vertical);
@@ -292,7 +305,7 @@ public partial class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     /// <returns>The size used by the panel.</returns>
     protected override Size ArrangeOverride(Size finalSize)
     {
-        if (ItemContainerCoordinator.OnDemandFor(this) is { } containers)
+        if (TryGetRange(out var containers))
         {
             ArrangeOnDemand(containers, finalSize);
             return finalSize;

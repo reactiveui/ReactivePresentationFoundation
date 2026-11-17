@@ -76,7 +76,7 @@ internal sealed class ItemContainerLengths
     /// <param name="start">The first item index.</param>
     /// <param name="end">The index after the last item.</param>
     /// <returns>The distance from the start of the first item to the end of the last, negative when the range is reversed.</returns>
-    internal double Distance(ItemContainerCoordinator items, int start, int end)
+    internal double Distance(ItemContainerRange items, int start, int end)
     {
         var sign = end < start ? -1 : 1;
         var low = Math.Min(start, end);
@@ -100,7 +100,7 @@ internal sealed class ItemContainerLengths
     /// <param name="offset">The distance from the start of the stack.</param>
     /// <param name="start">The distance from the start of the stack to the start of the item found.</param>
     /// <returns>The index of the item, or the last item when the distance is beyond the stack.</returns>
-    internal int ItemAt(ItemContainerCoordinator items, double offset, out double start)
+    internal int ItemAt(ItemContainerRange items, double offset, out double start)
     {
         var count = items.SourceCount;
         start = 0;
@@ -135,7 +135,7 @@ internal sealed class ItemContainerLengths
     /// <param name="items">The item source.</param>
     /// <param name="available">The length.</param>
     /// <returns>The number of whole items that fit, at least one when there are items.</returns>
-    internal int TailCount(ItemContainerCoordinator items, double available)
+    internal int TailCount(ItemContainerRange items, double available)
     {
         var used = 0.0;
         var count = 0;

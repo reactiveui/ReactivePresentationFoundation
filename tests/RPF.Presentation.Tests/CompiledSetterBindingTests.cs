@@ -85,7 +85,7 @@ public sealed class CompiledSetterBindingTests
     {
         SelectableItem[] items = [new(), new(), new()];
         var list = new ListBox { ItemsSource = items, ItemContainerStyle = CreateStyle(CreateBinding(BindingMode.TwoWay)) };
-        _ = list.ItemContainerGenerator.ContainerFromIndex(0);
+        ItemsLayout.Run(list);
         list.SelectedIndex = 1;
         var first = (items[0].IsSelected, items[1].IsSelected, items[Last].IsSelected);
         list.SelectedIndex = Last;

@@ -100,7 +100,7 @@ public sealed class ItemsPresenterTests
 
         Layout(list);
         var presenter = (ItemsPresenter)VisualTreeHelper.GetChild(list, 0);
-        var host = (StackPanel)VisualTreeHelper.GetChild(presenter, 0);
+        var host = (Panel)VisualTreeHelper.GetChild(presenter, 0);
 
         await Assert.That(host.Visibility).IsEqualTo(Visibility.Visible);
         await Assert.That(host.Children.Count).IsEqualTo(ContainerCount);

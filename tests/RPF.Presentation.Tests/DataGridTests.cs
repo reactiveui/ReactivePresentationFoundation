@@ -51,6 +51,7 @@ public sealed class DataGridTests
         var grid = new DataGrid { AutoGenerateColumns = false };
         grid.Columns.Add(new DataGridTextColumn { Header = "Name", Binding = new Binding("Name") });
         grid.ItemsSource = new[] { new Person("Ada"), new Person("Bob") };
+        ItemsLayout.Run(grid);
 
         var row = grid.ItemContainerGenerator.ContainerFromIndex(0);
 
@@ -66,6 +67,7 @@ public sealed class DataGridTests
         var grid = new DataGrid { AutoGenerateColumns = false, SelectionMode = DataGridSelectionMode.Extended };
         var items = new[] { new Person("Ada"), new Person("Bob"), new Person("Cy") };
         grid.ItemsSource = items;
+        ItemsLayout.Run(grid);
 
         _ = grid.SelectedItems.Add(items[0]);
         _ = grid.SelectedItems.Add(items[2]);

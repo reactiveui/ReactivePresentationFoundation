@@ -127,7 +127,7 @@ public sealed class StyleSetterTwoWayBindingTests
             ItemsSource = items,
             ItemContainerStyle = CreateStyle(new(nameof(SelectableItem.IsSelected)) { Mode = BindingMode.TwoWay }),
         };
-        _ = list.ItemContainerGenerator.ContainerFromIndex(0);
+        ItemsLayout.Run(list);
         list.SelectedIndex = 1;
         var first = (items[0].IsSelected, items[1].IsSelected, items[Last].IsSelected);
         list.SelectedIndex = Last;

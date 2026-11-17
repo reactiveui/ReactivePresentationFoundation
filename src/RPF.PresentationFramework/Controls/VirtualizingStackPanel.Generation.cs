@@ -17,7 +17,7 @@ public partial class VirtualizingStackPanel
     private const int CleanupPageFactor = 2;
 
     /// <summary>The measured and estimated lengths of the containers.</summary>
-    private readonly ItemContainerLengths _lengths = new();
+    private ItemContainerLengths _lengths = new();
 
     /// <summary>The index of the first item in the viewport and its cache at the last measure.</summary>
     private int _firstInExtendedViewport;
@@ -43,6 +43,9 @@ public partial class VirtualizingStackPanel
     /// <summary>The container being brought into view, kept realized until the layout passes have settled.</summary>
     private UIElement? _bringIntoViewContainer;
 
+    /// <summary>Whether the hierarchical children of the panel may virtualize at the last measure.</summary>
+    private bool _childrenMayVirtualize;
+
     /// <summary>The virtualization mode of the first measure, which cannot change afterwards.</summary>
     private VirtualizationMode? _measuredMode;
 
@@ -53,8 +56,7 @@ public partial class VirtualizingStackPanel
     /// <returns>The range, or null when the panel does not realize containers itself or has no items.</returns>
     internal (int First, int Last)? VisibleItemRange()
     {
-        var containers = ItemContainerCoordinator.OnDemandFor(this);
-        if (containers is null || containers.SourceCount == 0 || double.IsInfinity(_viewportLength))
+        if (!TryGetRange(out var containers) || containers.SourceCount == 0 || double.IsInfinity(_viewportLength))
         {
             return null;
         }
@@ -108,7 +110,7 @@ public partial class VirtualizingStackPanel
     /// <param name="first">The first item index of the range to keep.</param>
     /// <param name="count">The number of items in the range to keep.</param>
     /// <returns>Whether the container is outside the range, not focused, not being brought into view, and the event was not canceled.</returns>
-    private bool CanCleanUp(ItemContainerCoordinator containers, int position, int first, int count)
+    private bool CanCleanUp(ItemContainerRange containers, int position, int first, int count)
     {
         var index = containers.RealizedIndexAt(position);
         var child = containers.RealizedContainerAt(position);
@@ -137,15 +139,24 @@ public partial class VirtualizingStackPanel
     /// <param name="containers">The coordinator.</param>
     /// <param name="availableSize">The space available to the panel.</param>
     /// <returns>The size the panel requires.</returns>
-    private Size MeasureOnDemand(ItemContainerCoordinator containers, Size availableSize)
+    private Size MeasureOnDemand(ItemContainerRange containers, Size availableSize)
     {
         var owner = GeneratedItemsOwner!;
+        _lengths = containers.Coordinator.Lengths;
+        var vertical = IsVertical;
+        if (TryGetParentViewport(vertical, out var parent) && HierarchicalParent is { } info)
+        {
+            return MeasureNested(containers, availableSize, parent, info);
+        }
+
         var previousOffset = _metrics.Offset;
         VerifyMode(GetVirtualizationMode(owner));
-        var vertical = IsVertical;
         var viewportLength = AlongLength(availableSize, vertical);
         _viewportLength = viewportLength;
         var virtualizing = GetIsVirtualizing(owner) && _metrics.ScrollOwner is not null && !double.IsInfinity(viewportLength);
+        _childrenMayVirtualize = virtualizing;
+        _viewportShift = 0;
+        _hierarchicalCache = ReadCachePixels(owner, viewportLength);
         _childConstraint = Compose(double.PositiveInfinity, ScrollsAcross(vertical) ? double.PositiveInfinity : AcrossLength(availableSize, vertical), vertical);
         HoldVisualChildrenLayout();
         try
@@ -180,7 +191,7 @@ public partial class VirtualizingStackPanel
     /// <summary>Arranges the realized containers relative to the first item in the viewport.</summary>
     /// <param name="containers">The coordinator.</param>
     /// <param name="finalSize">The space assigned to the panel.</param>
-    private void ArrangeOnDemand(ItemContainerCoordinator containers, Size finalSize)
+    private void ArrangeOnDemand(ItemContainerRange containers, Size finalSize)
     {
         var vertical = IsVertical;
         var acrossOffset = vertical ? _metrics.Offset.X : _metrics.Offset.Y;
@@ -214,7 +225,7 @@ public partial class VirtualizingStackPanel
     /// <param name="containers">The coordinator.</param>
     /// <param name="viewportLength">The length of the viewport along the stack.</param>
     /// <param name="vertical">Whether the stack is vertical.</param>
-    private void LocateViewport(ItemContainerCoordinator containers, double viewportLength, bool vertical)
+    private void LocateViewport(ItemContainerRange containers, double viewportLength, bool vertical)
     {
         var count = containers.SourceCount;
         var offset = double.IsInfinity(viewportLength) ? 0 : AlongOffset(vertical);
@@ -243,7 +254,7 @@ public partial class VirtualizingStackPanel
     /// <param name="containers">The coordinator.</param>
     /// <param name="owner">The items control.</param>
     /// <param name="viewportLength">The length of the viewport along the stack.</param>
-    private void RealizeExtendedViewport(ItemContainerCoordinator containers, ItemsControl owner, double viewportLength)
+    private void RealizeExtendedViewport(ItemContainerRange containers, ItemsControl owner, double viewportLength)
     {
         var cache = ReadCache(owner, viewportLength);
         if (GetVirtualizationMode(owner) == VirtualizationMode.Recycling)
@@ -263,7 +274,7 @@ public partial class VirtualizingStackPanel
     /// <param name="cache">The cache.</param>
     /// <param name="viewportLength">The length of the viewport along the stack.</param>
     /// <returns>The first item index and the index after the last.</returns>
-    private (int Start, int End) EstimateExtendedViewport(ItemContainerCoordinator containers, CacheExtent cache, double viewportLength)
+    private (int Start, int End) EstimateExtendedViewport(ItemContainerRange containers, CacheExtent cache, double viewportLength)
     {
         var count = containers.SourceCount;
         var end = _firstInViewport;
@@ -290,14 +301,14 @@ public partial class VirtualizingStackPanel
     /// <param name="cache">The cache.</param>
     /// <param name="viewportLength">The length of the viewport along the stack.</param>
     /// <returns>The index after the last realized item.</returns>
-    private int RealizeForward(ItemContainerCoordinator containers, CacheExtent cache, double viewportLength)
+    private int RealizeForward(ItemContainerRange containers, CacheExtent cache, double viewportLength)
     {
         var generator = ItemContainerGenerator;
         var count = containers.SourceCount;
         var index = _firstInViewport;
         var position = _firstInViewportStart;
         var afterItems = 0;
-        using (generator.StartAt(generator.GeneratorPositionFromIndex(index), GeneratorDirection.Forward, true))
+        using (generator.StartAt(generator.GeneratorPositionFromIndex(containers.GlobalIndex(index)), GeneratorDirection.Forward, true))
         {
             while (index < count && !IsAfterCacheEnd(cache, position, viewportLength, afterItems))
             {
@@ -314,7 +325,7 @@ public partial class VirtualizingStackPanel
     /// <param name="containers">The coordinator.</param>
     /// <param name="cache">The cache.</param>
     /// <returns>The index of the first realized item.</returns>
-    private int RealizeBackward(ItemContainerCoordinator containers, CacheExtent cache)
+    private int RealizeBackward(ItemContainerRange containers, CacheExtent cache)
     {
         var generator = ItemContainerGenerator;
         var index = _firstInViewport;
@@ -324,7 +335,7 @@ public partial class VirtualizingStackPanel
         }
 
         var before = 0.0;
-        using (generator.StartAt(generator.GeneratorPositionFromIndex(index - 1), GeneratorDirection.Backward, true))
+        using (generator.StartAt(generator.GeneratorPositionFromIndex(containers.GlobalIndex(index - 1)), GeneratorDirection.Backward, true))
         {
             while (index > 0 && (cache.InItems ? _firstInViewport - index < cache.Before : before < cache.Before))
             {
@@ -340,7 +351,7 @@ public partial class VirtualizingStackPanel
     /// <param name="containers">The coordinator.</param>
     /// <param name="start">The first item index.</param>
     /// <param name="end">The index after the last item.</param>
-    private void RealizeRange(ItemContainerCoordinator containers, int start, int end)
+    private void RealizeRange(ItemContainerRange containers, int start, int end)
     {
         if (start >= end)
         {
@@ -348,7 +359,7 @@ public partial class VirtualizingStackPanel
         }
 
         var generator = ItemContainerGenerator;
-        using (generator.StartAt(generator.GeneratorPositionFromIndex(start), GeneratorDirection.Forward, true))
+        using (generator.StartAt(generator.GeneratorPositionFromIndex(containers.GlobalIndex(start)), GeneratorDirection.Forward, true))
         {
             for (var index = start; index < end; index++)
             {
@@ -362,9 +373,9 @@ public partial class VirtualizingStackPanel
     /// <param name="generator">The generator, with an active pass at the item.</param>
     /// <param name="index">The item index the pass is at.</param>
     /// <returns>The length of the container along the stack.</returns>
-    private double RealizeNext(ItemContainerCoordinator containers, IItemContainerGenerator generator, int index)
+    private double RealizeNext(ItemContainerRange containers, IItemContainerGenerator generator, int index)
     {
-        var wasRealized = generator.GeneratorPositionFromIndex(index).Offset == 0;
+        var wasRealized = generator.GeneratorPositionFromIndex(containers.GlobalIndex(index)).Offset == 0;
         if (generator.GenerateNext(out _) is not UIElement child)
         {
             return 0;
@@ -372,6 +383,8 @@ public partial class VirtualizingStackPanel
 
         if (!ReferenceEquals(child.VisualParent, this))
         {
+            // A container recycled from another panel of the items control, such as the panel of another group, leaves that panel first.
+            (child.VisualParent as Panel)?.Children.RemoveInternal(child);
             InternalChildren.InsertInternal(Math.Min(containers.RealizedBefore(index), InternalChildren.Count), child);
         }
 
@@ -388,8 +401,13 @@ public partial class VirtualizingStackPanel
     /// <param name="child">The container.</param>
     /// <param name="index">The item index.</param>
     /// <returns>The length of the container along the stack.</returns>
-    private double MeasureContainer(ItemContainerCoordinator containers, UIElement child, int index)
+    private double MeasureContainer(ItemContainerRange containers, UIElement child, int index)
     {
+        if (child is IHierarchicalVirtualizationAndScrollInfo info)
+        {
+            SetChildConstraints(child, info, _viewportShift - PixelStartOf(containers, index), _viewportLength, _hierarchicalCache, _childrenMayVirtualize);
+        }
+
         child.Measure(_childConstraint);
         var length = AlongLength(child.DesiredSize, IsVertical);
         _lengths.Store(containers.SourceItemAt(index), length);
@@ -398,7 +416,7 @@ public partial class VirtualizingStackPanel
 
     /// <summary>Measures the realized containers outside the viewport and its cache, which keep their place in the stack.</summary>
     /// <param name="containers">The coordinator.</param>
-    private void MeasureRemainingChildren(ItemContainerCoordinator containers)
+    private void MeasureRemainingChildren(ItemContainerRange containers)
     {
         var end = _firstInExtendedViewport + _extendedViewportCount;
         for (var realized = 0; realized < containers.RealizedCount; realized++)
@@ -415,13 +433,13 @@ public partial class VirtualizingStackPanel
     /// <param name="containers">The coordinator.</param>
     /// <param name="owner">The items control.</param>
     /// <param name="virtualizing">Whether the panel virtualizes.</param>
-    private void FinishMeasure(ItemContainerCoordinator containers, ItemsControl owner, bool virtualizing)
+    private void FinishMeasure(ItemContainerRange containers, ItemsControl owner, bool virtualizing)
     {
         if (virtualizing)
         {
             if (GetVirtualizationMode(owner) == VirtualizationMode.Recycling)
             {
-                containers.DisconnectRecycled();
+                containers.Coordinator.DisconnectRecycled(this);
             }
             else
             {
@@ -437,7 +455,7 @@ public partial class VirtualizingStackPanel
             _acrossTotal = Math.Max(_acrossTotal, AcrossLength(children[index].DesiredSize, IsVertical));
         }
 
-        if (!IsPixelBased || containers.SourceCount == 0)
+        if (!IsPixelBased || containers.SourceCount == 0 || _metrics.ScrollOwner is null)
         {
             return;
         }
@@ -449,8 +467,13 @@ public partial class VirtualizingStackPanel
 
     /// <summary>Puts the children in the order of their items.</summary>
     /// <param name="containers">The coordinator.</param>
-    private void EnsureChildOrder(ItemContainerCoordinator containers)
+    private void EnsureChildOrder(ItemContainerRange containers)
     {
+        if (IsGroupLeafHost)
+        {
+            RemoveUnrealizedChildren(containers);
+        }
+
         var children = InternalChildren;
         for (var realized = 0; realized < containers.RealizedCount; realized++)
         {
@@ -475,7 +498,7 @@ public partial class VirtualizingStackPanel
     /// <param name="available">The space available to the panel.</param>
     /// <param name="vertical">Whether the stack is vertical.</param>
     /// <param name="previousOffset">The offset before the measure, which the anchoring may have moved.</param>
-    private void PublishOnDemandMetrics(ItemContainerCoordinator containers, Size available, bool vertical, Vector previousOffset)
+    private void PublishOnDemandMetrics(ItemContainerRange containers, Size available, bool vertical, Vector previousOffset)
     {
         var count = containers.SourceCount;
         _alongTotal = _lengths.Distance(containers, 0, count);
@@ -498,7 +521,7 @@ public partial class VirtualizingStackPanel
     /// <param name="containers">The coordinator.</param>
     /// <param name="available">The length of the viewport along the stack.</param>
     /// <returns>The number of whole items, at least one.</returns>
-    private int VisibleCount(ItemContainerCoordinator containers, double available)
+    private int VisibleCount(ItemContainerRange containers, double available)
     {
         var used = 0.0;
         var visible = 0;
@@ -521,7 +544,7 @@ public partial class VirtualizingStackPanel
     /// <param name="first">The first item index of the range to keep.</param>
     /// <param name="count">The number of items in the range to keep.</param>
     /// <param name="recycle">Whether the containers are recycled rather than removed.</param>
-    private void CleanupContainers(ItemContainerCoordinator containers, int first, int count, bool recycle)
+    private void CleanupContainers(ItemContainerRange containers, int first, int count, bool recycle)
     {
         var runStart = -1;
         var position = 0;
@@ -557,12 +580,12 @@ public partial class VirtualizingStackPanel
     /// <param name="start">The generator position of the first container.</param>
     /// <param name="count">The number of containers.</param>
     /// <param name="recycle">Whether the containers are recycled rather than removed.</param>
-    private void CleanupRange(ItemContainerCoordinator containers, int start, int count, bool recycle)
+    private void CleanupRange(ItemContainerRange containers, int start, int count, bool recycle)
     {
         var generator = ItemContainerGenerator;
         if (recycle)
         {
-            ((IRecyclingItemContainerGenerator)generator).Recycle(new(start, 0), count);
+            ((IRecyclingItemContainerGenerator)generator).Recycle(new(containers.FirstPosition + start, 0), count);
             return;
         }
 
@@ -575,7 +598,7 @@ public partial class VirtualizingStackPanel
             }
         }
 
-        generator.Remove(new(start, 0), count);
+        generator.Remove(new(containers.FirstPosition + start, 0), count);
     }
 
     /// <summary>Schedules the background clean-up of standard virtualization, as WPF does.</summary>
@@ -593,7 +616,7 @@ public partial class VirtualizingStackPanel
     private void OnCleanUp()
     {
         _cleanupOperation = null;
-        if (ItemContainerCoordinator.OnDemandFor(this) is not { } containers || GeneratedItemsOwner is not { } owner || !GetIsVirtualizing(owner))
+        if (!TryGetRange(out var containers) || GeneratedItemsOwner is not { } owner || !GetIsVirtualizing(owner))
         {
             return;
         }
@@ -610,13 +633,13 @@ public partial class VirtualizingStackPanel
     /// <summary>Realizes the container of an item and scrolls it into view.</summary>
     /// <param name="containers">The coordinator.</param>
     /// <param name="index">The item index.</param>
-    private void BringIndexIntoViewOnDemand(ItemContainerCoordinator containers, int index)
+    private void BringIndexIntoViewOnDemand(ItemContainerRange containers, int index)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, containers.SourceCount);
         var generator = ItemContainerGenerator;
         UIElement? child = null;
-        using (generator.StartAt(generator.GeneratorPositionFromIndex(index), GeneratorDirection.Forward, true))
+        using (generator.StartAt(generator.GeneratorPositionFromIndex(containers.GlobalIndex(index)), GeneratorDirection.Forward, true))
         {
             _ = RealizeNext(containers, generator, index);
             child = containers.ContainerFromIndex(index);
@@ -636,7 +659,7 @@ public partial class VirtualizingStackPanel
     /// <returns>The index, or -1 for a child that represents no item, and the start.</returns>
     private (int Index, double Start) LocateChild(UIElement child, bool vertical)
     {
-        if (ItemContainerCoordinator.OnDemandFor(this) is { } containers)
+        if (TryGetRange(out var containers))
         {
             var itemIndex = containers.IndexFromContainer(child);
             return (itemIndex, itemIndex < 0 ? 0 : PixelStartOf(containers, itemIndex));
@@ -652,7 +675,7 @@ public partial class VirtualizingStackPanel
     /// <param name="containers">The coordinator.</param>
     /// <param name="index">The item index.</param>
     /// <returns>The position along the stack.</returns>
-    private double PixelStartOf(ItemContainerCoordinator containers, int index) =>
+    private double PixelStartOf(ItemContainerRange containers, int index) =>
         _firstInViewportStart + _lengths.Distance(containers, Math.Min(_firstInViewport, containers.SourceCount), index);
 
     /// <summary>The cache before and after the viewport.</summary>

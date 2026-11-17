@@ -24,7 +24,8 @@ internal sealed class VirtualizationTestList : ListBox
     /// <param name="count">The number of items.</param>
     /// <param name="orientation">The orientation of the stack.</param>
     /// <param name="scroll">Whether the items are shown in a scroll viewer.</param>
-    internal VirtualizationTestList(int count, Orientation orientation = Orientation.Vertical, bool scroll = true)
+    /// <param name="defaultPanel">Whether the list keeps the items panel it has by default.</param>
+    internal VirtualizationTestList(int count, Orientation orientation = Orientation.Vertical, bool scroll = true, bool defaultPanel = false)
     {
         Orientation = orientation;
         for (var index = 0; index < count; index++)
@@ -32,10 +33,14 @@ internal sealed class VirtualizationTestList : ListBox
             Source.Add(index);
         }
 
-        var factory = new FrameworkElementFactory(typeof(VirtualizingStackPanel));
-        factory.SetValue(VirtualizingStackPanel.OrientationProperty, orientation);
-        FrameworkElementFactoryTypeRegistry.Register(typeof(VirtualizingStackPanel));
-        ItemsPanel = new(factory);
+        if (!defaultPanel)
+        {
+            var factory = new FrameworkElementFactory(typeof(VirtualizingStackPanel));
+            factory.SetValue(VirtualizingStackPanel.OrientationProperty, orientation);
+            FrameworkElementFactoryTypeRegistry.Register(typeof(VirtualizingStackPanel));
+            ItemsPanel = new(factory);
+        }
+
         ItemTemplate = new() { Factory = static _ => new Border() };
         if (scroll)
         {

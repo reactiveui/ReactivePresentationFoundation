@@ -13,7 +13,7 @@ public partial class GroupItem : ContentControl
     private readonly ContentPresenter _header = new();
 
     /// <summary>Stores the nested group and leaf containers.</summary>
-    private readonly StackPanel _items = new();
+    private readonly VirtualizingStackPanel _items = new();
 
     /// <summary>Stores the header template assigned by group preparation.</summary>
     private DataTemplate? _preparedHeaderTemplate;
@@ -37,7 +37,7 @@ public partial class GroupItem : ContentControl
     }
 
     /// <summary>Gets the generated group item host.</summary>
-    internal StackPanel ItemsHost => _items;
+    internal VirtualizingStackPanel ItemsHost => _items;
 
     /// <summary>Gets or sets the items control that owns the generated group.</summary>
     internal ItemsControl? Owner
@@ -52,6 +52,7 @@ public partial class GroupItem : ContentControl
 
             field = value;
             _items.RegisterGeneratedItemsHost(value);
+            _items.GroupOwner = this;
         }
     }
 

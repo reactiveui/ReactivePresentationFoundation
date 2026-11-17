@@ -168,6 +168,7 @@ public sealed class DataGridEditingTests
         var grid = new DataGrid();
         var item = new Row { Name = "Ada" };
         grid.ItemsSource = new[] { item };
+        ItemsLayout.Run(grid);
         grid.CurrentCell = new(item, grid.Columns[0]);
         var prepared = 0;
         grid.PreparingCellForEdit += (_, _) => prepared++;

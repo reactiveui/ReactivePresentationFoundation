@@ -129,7 +129,7 @@ public sealed class GroupedItemsPresentationTests
         var retainedGroup = Descendants<GroupItem>(list)[0];
         view.GroupDescriptions.Clear();
         Layout(list);
-        var host = (StackPanel)VisualTreeHelper.GetChild(list, 0);
+        var host = (Panel)VisualTreeHelper.GetChild(list, 0);
 
         await Assert.That(updatedText).IsEqualTo("updated");
         await Assert.That(retainedGroup).IsSameReferenceAs(group);

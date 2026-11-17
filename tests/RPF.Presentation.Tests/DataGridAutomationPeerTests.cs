@@ -23,6 +23,7 @@ public sealed class DataGridAutomationPeerTests
     public async Task VisualsCreateTheirPeers()
     {
         var grid = CreateGrid();
+        ItemsLayout.Run(grid);
         var row = (DataGridRow)grid.ItemContainerGenerator.ContainerFromIndex(0)!;
 
         await Assert.That(UIElementAutomationPeer.CreatePeerForElement(grid)).IsTypeOf<DataGridAutomationPeer>();

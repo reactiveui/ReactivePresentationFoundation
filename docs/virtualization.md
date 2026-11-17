@@ -61,6 +61,26 @@ orientations, for a flat (ungrouped) list:
 - Every item is realized when `VirtualizingPanel.IsVirtualizing` is false, or when the panel has no scroll owner (an items control
   that is not in a scroll viewer gets an unlimited length).
 
+## Default panels
+
+As in WPF, the default items panel and the virtualization properties depend on the control:
+
+- `ListBox` and `ListView` (which derives from it) host their items in a `VirtualizingStackPanel` (the `ItemsPanel` metadata of
+  `ListBox`). They virtualize as soon as their template shows the items presenter in a scroll viewer whose `CanContentScroll` is
+  true; without a scroll owner every item is realized.
+- `DataGrid` hosts its rows in a `DataGridRowsPresenter` in `Recycling` mode. `VirtualizingPanel.IsVirtualizing` follows
+  `EnableRowVirtualization` once that is set.
+- `TreeView` and `TreeViewItem` do not virtualize by default (`IsVirtualizing` is false, the `TreeView` scroll unit is pixels).
+  WPF puts a `VirtualizingStackPanel` into the items panel with a trigger of its theme style when `IsVirtualizing` is true; RPF
+  does this in `ItemsControl.ThemeItemsPanel` until the theme style exists. A tree view passes `IsVirtualizing`,
+  `IsVirtualizingWhenGrouping`, `VirtualizationMode` and `ScrollUnit` on to its items at every level.
+- `ComboBox` keeps the `StackPanel` of `ItemsControl`, as WPF does; set `ItemsPanel` to a `VirtualizingStackPanel` to virtualize
+  the drop-down.
+- While the items are grouped the default `ScrollUnit` is `Pixel` (as the WPF items control coerces it), unless it was set.
+
+A virtualizing items panel generates containers while it is measured. As in WPF, `ItemContainerGenerator.ContainerFromIndex`
+of a list that was not laid out yet returns null.
+
 ## Differences from WPF
 
 - The cache is realized in the same measure as the viewport. WPF realizes the viewport first and the cache in a second measure at
@@ -75,14 +95,21 @@ orientations, for a flat (ungrouped) list:
 - Only `VirtualizingStackPanel` (and derived panels) realize on demand. Another `VirtualizingPanel` subclass gets every container
   from the items control, as a non-virtualizing panel does, so that existing custom panels keep working. The ribbon menu panel
   (`RibbonMenuItemsPanel`) opts out the same way, because its star layout measures every item.
-- `ListBox` keeps a `StackPanel` as its default `ItemsPanel` until its default template shows the items in a scroll viewer; WPF
-  uses a `VirtualizingStackPanel`. Set `ItemsPanel` to a `VirtualizingStackPanel` to virtualize.
+
+## Grouping and hierarchy
+
+- A grouped items control virtualizes while `VirtualizingPanel.IsVirtualizingWhenGrouping` is true (WPF default is false, as in the
+  theme triggers that turn content scrolling off); with false every group and item is realized. The scroll unit is `Pixel` while grouped.
+- The panel of the items control realizes the group items it needs and measures each with `HierarchicalVirtualizationConstraints`
+  (the part of the viewport and the cache that fall on the group). `GroupItem` and `TreeViewItem` implement
+  `IHierarchicalVirtualizationAndScrollInfo`: they report `HeaderDesiredSizes` (taken from the `PART_Header` element of the group
+  template), `ItemDesiredSizes`, `ItemsHost`, `MustDisableVirtualization` and `InBackgroundLayout`. The nested
+  `VirtualizingStackPanel` of a group realizes only the leaf items (or subgroups) its part of the viewport reaches.
+- `TreeView` virtualizes when `VirtualizingPanel.IsVirtualizing` is true; its items virtualize recursively and expanding or collapsing
+  an item realizes or removes its children.
 
 ## Not implemented yet
 
-- Virtualization while grouping (`IsVirtualizingWhenGrouping`): a grouped items control realizes every group and item, as before.
-- `IHierarchicalVirtualizationAndScrollInfo` is stored on `GroupItem` and `TreeViewItem` but not used by the panel, so nested
-  panels (groups, `TreeView`) do not virtualize.
 - The `ComboBox` drop-down hosts its items in its own panel and does not virtualize.
 - Type-ahead: the RPF `ListBox` has no text search yet.
 
