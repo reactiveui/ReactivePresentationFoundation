@@ -9,6 +9,13 @@ internal static class ServoFramebufferExtension
     /// <summary>The pinned Servo WebGL thread implementation.</summary>
     internal const string SourcePath = "components/webgl/webgl_thread.rs";
 
+    /// <summary>The missing swap-chain branch in the pinned resize implementation.</summary>
+    internal const string MissingChainAnchor = """
+                } else {
+                    error!("Failed to find swap chain");
+                }
+        """;
+
     /// <summary>The pinned rebinding data declaration.</summary>
     internal const string FieldsAnchor = """
         struct FramebufferRebindingInfo {
@@ -52,6 +59,11 @@ internal static class ServoFramebufferExtension
         }
 
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        text = ReplaceOnce(text, MissingChainAnchor, """
+                    } else {
+                        return Err(format!("Failed to find swap chain for {:?}", context_id));
+                    }
+            """);
         text = ReplaceOnce(text, FieldsAnchor, """
             struct FramebufferRebindingInfo {
                 flags: FramebufferRebindingFlags,

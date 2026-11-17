@@ -11,7 +11,8 @@ public sealed class ServoFramebufferExtensionTests
 {
     /// <summary>A minimal source with each required pinned anchor.</summary>
     private const string Fixture = $"{ServoFramebufferExtension.FieldsAnchor}\n{ServoFramebufferExtension.ConstructorAnchor}\n" +
-        $"{ServoFramebufferExtension.EarlyReturnAnchor}\n{ServoFramebufferExtension.ReadAnchor}\n{ServoFramebufferExtension.DrawAnchor}\n";
+        $"{ServoFramebufferExtension.EarlyReturnAnchor}\n{ServoFramebufferExtension.ReadAnchor}\n{ServoFramebufferExtension.DrawAnchor}\n" +
+        $"{ServoFramebufferExtension.MissingChainAnchor}\n";
 
     /// <summary>Checks that both independent targets are captured and restored.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -27,6 +28,7 @@ public sealed class ServoFramebufferExtensionTests
         await Assert.That(result).Contains("draw_buffer: gl.get_parameter_i32(gl::DRAW_BUFFER0) as u32");
         await Assert.That(result).Contains("gl.read_buffer(self.read_buffer)");
         await Assert.That(result).Contains("gl.draw_buffers(&[self.draw_buffer])");
+        await Assert.That(result).Contains("return Err(format!(\"Failed to find swap chain for {:?}\", context_id))");
         await Assert.That(result).DoesNotContain(ServoFramebufferExtension.EarlyReturnAnchor);
     }
 
