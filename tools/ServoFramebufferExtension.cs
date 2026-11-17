@@ -1,0 +1,84 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace RPF.Tools;
+
+/// <summary>Preserves application framebuffer bindings across Servo surface changes.</summary>
+internal static class ServoFramebufferExtension
+{
+    /// <summary>The pinned Servo WebGL thread implementation.</summary>
+    internal const string SourcePath = "components/webgl/webgl_thread.rs";
+
+    /// <summary>The pinned rebinding data declaration.</summary>
+    internal const string FieldsAnchor = """
+        struct FramebufferRebindingInfo {
+            flags: FramebufferRebindingFlags,
+            viewport: [GLint; 4],
+        }
+        """;
+
+    /// <summary>The pinned constructor for saved rebinding state.</summary>
+    internal const string ConstructorAnchor = "FramebufferRebindingInfo { flags, viewport }";
+
+    /// <summary>The pinned early exit that skips restoring user framebuffers.</summary>
+    internal const string EarlyReturnAnchor = """
+                if self.flags.is_empty() {
+                    return;
+                }
+
+        """;
+
+    /// <summary>The pinned read target restoration.</summary>
+    internal const string ReadAnchor = """
+                    unsafe { gl.bind_framebuffer(gl::READ_FRAMEBUFFER, context_surface_framebuffer) };
+                }
+        """;
+
+    /// <summary>The pinned draw target restoration.</summary>
+    internal const string DrawAnchor = """
+                    unsafe { gl.bind_framebuffer(gl::DRAW_FRAMEBUFFER, context_surface_framebuffer) };
+                }
+        """;
+
+    /// <summary>Applies guarded changes to Servo's shared resize and presentation rebinding helper.</summary>
+    /// <param name="relativePath">The external source path.</param>
+    /// <param name="text">The external source content.</param>
+    /// <returns>The modified source, or unchanged unrelated content.</returns>
+    internal static string Transform(string relativePath, string text)
+    {
+        if (!string.Equals(relativePath.Replace('\\', '/'), SourcePath, StringComparison.Ordinal))
+        {
+            return text;
+        }
+
+        text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        text = ReplaceOnce(text, FieldsAnchor, """
+            struct FramebufferRebindingInfo {
+                flags: FramebufferRebindingFlags,
+                viewport: [GLint; 4],
+                read_framebuffer: Option<gl::NativeFramebuffer>,
+                draw_framebuffer: Option<gl::NativeFramebuffer>,
+            }
+            """);
+        text = ReplaceOnce(text, ConstructorAnchor, "FramebufferRebindingInfo { flags, viewport, read_framebuffer, draw_framebuffer }");
+        text = ReplaceOnce(text, EarlyReturnAnchor, string.Empty);
+        text = ReplaceOnce(text, ReadAnchor, $"{ReadAnchor} else {{\n            unsafe {{ gl.bind_framebuffer(gl::READ_FRAMEBUFFER, self.read_framebuffer) }};\n        }}");
+        return ReplaceOnce(text, DrawAnchor, $"{DrawAnchor} else {{\n            unsafe {{ gl.bind_framebuffer(gl::DRAW_FRAMEBUFFER, self.draw_framebuffer) }};\n        }}");
+    }
+
+    /// <summary>Replaces exactly one source anchor.</summary>
+    /// <param name="text">The source content.</param>
+    /// <param name="anchor">The required source fragment.</param>
+    /// <param name="replacement">The replacement fragment.</param>
+    /// <returns>The modified source.</returns>
+    private static string ReplaceOnce(string text, string anchor, string replacement)
+    {
+        var index = text.IndexOf(anchor, StringComparison.Ordinal);
+        if (index < 0 || text.IndexOf(anchor, index + anchor.Length, StringComparison.Ordinal) >= 0)
+        {
+            throw new InvalidDataException($"Pinned Servo framebuffer source anchor is missing or duplicated: {anchor}");
+        }
+
+        return text.Replace(anchor, replacement, StringComparison.Ordinal);
+    }
+}

@@ -66,6 +66,7 @@ internal sealed class ServoEngineExtension
             .. CreateModulePatches(root, source, ServoWaveShaperExtension.Modules),
             .. CreateModulePatches(root, source, ServoWaveShaperDspExtension.Modules),
             .. CreateAudioSourcePatches(source),
+            CreateTextPatch(source, ServoFramebufferExtension.SourcePath, []),
             new(
                 Path.Combine(directory, "rpf_engine_extension.rs"),
                 null,
@@ -453,6 +454,7 @@ internal sealed class ServoEngineExtension
         text = ServoDelayGraphExtension.Transform(relativePath, text);
         text = ServoWaveShaperExtension.Transform(relativePath, text);
         text = ServoWaveShaperDspExtension.Transform(relativePath, text);
+        text = ServoFramebufferExtension.Transform(relativePath, text);
         return new(path, original, System.Text.Encoding.UTF8.GetBytes(text));
     }
 

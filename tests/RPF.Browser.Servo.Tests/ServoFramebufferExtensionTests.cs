@@ -1,0 +1,40 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using RPF.Tools;
+
+namespace RPF.Browser.Servo.Tests;
+
+/// <summary>Checks the guarded Servo framebuffer binding integration.</summary>
+public sealed class ServoFramebufferExtensionTests
+{
+    /// <summary>A minimal source with each required pinned anchor.</summary>
+    private const string Fixture = $"{ServoFramebufferExtension.FieldsAnchor}\n{ServoFramebufferExtension.ConstructorAnchor}\n" +
+        $"{ServoFramebufferExtension.EarlyReturnAnchor}\n{ServoFramebufferExtension.ReadAnchor}\n{ServoFramebufferExtension.DrawAnchor}\n";
+
+    /// <summary>Checks that both independent targets are captured and restored.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TransformRestoresUserBindingsAfterDefaultRebinding()
+    {
+        var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.SourcePath, Fixture);
+        await Assert.That(result).Contains("read_framebuffer: Option<gl::NativeFramebuffer>");
+        await Assert.That(result).Contains("draw_framebuffer: Option<gl::NativeFramebuffer>");
+        await Assert.That(result).Contains("bind_framebuffer(gl::READ_FRAMEBUFFER, self.read_framebuffer)");
+        await Assert.That(result).Contains("bind_framebuffer(gl::DRAW_FRAMEBUFFER, self.draw_framebuffer)");
+        await Assert.That(result).DoesNotContain(ServoFramebufferExtension.EarlyReturnAnchor);
+    }
+
+    /// <summary>Checks that unexpected pinned source cannot be silently modified.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TransformRejectsMissingAndDuplicateAnchors()
+    {
+        await Assert.That(static () => ServoFramebufferExtension.Transform(ServoFramebufferExtension.SourcePath, string.Empty))
+            .Throws<InvalidDataException>();
+        await Assert.That(static () => ServoFramebufferExtension.Transform(ServoFramebufferExtension.SourcePath, Fixture + Fixture))
+            .Throws<InvalidDataException>();
+        await Assert.That(ServoFramebufferExtension.Transform("other.rs", Fixture)).IsEqualTo(Fixture);
+    }
+}

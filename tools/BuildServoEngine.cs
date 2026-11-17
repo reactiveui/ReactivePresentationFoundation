@@ -13,6 +13,7 @@
 #:include ServoDelayGraphExtension.cs
 #:include ServoWaveShaperExtension.cs
 #:include ServoWaveShaperDspExtension.cs
+#:include ServoFramebufferExtension.cs
 #:include ServoBuildInputs.cs
 
 using System.ComponentModel;
