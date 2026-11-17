@@ -18,6 +18,15 @@ internal static class ServoFramebufferExtension
     /// <summary>The pinned draw-framebuffer rebind following a canvas resize.</summary>
     internal const string ResizeDrawAnchor = "self.send_command(WebGLCommand::BindFramebuffer(constants::FRAMEBUFFER, id));";
 
+    /// <summary>The shared framebuffer binding field and initial state.</summary>
+    internal const string ReadBindingFieldAnchor = "bound_read_framebuffer: MutNullableDom<WebGLFramebuffer>,";
+
+    /// <summary>The pinned initial read binding.</summary>
+    internal const string ReadBindingInitAnchor = "bound_read_framebuffer: MutNullableDom::new(None),";
+
+    /// <summary>The pinned default WebGL 2 read-buffer update.</summary>
+    internal const string ReadBufferUpdateAnchor = "self.default_fb_readbuffer.set(src);";
+
     /// <summary>The pinned read-framebuffer validation.</summary>
     internal const string ReadValidationAnchor = """
         pub(crate) fn validate_read_framebuffer(&self) -> WebGLResult<()> {
@@ -156,7 +165,11 @@ internal static class ServoFramebufferExtension
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
         text = ReplaceOnce(text, ReadPixelsAnchor, ReadPixelsAnchor.Replace("get_draw_framebuffer_slot", "get_read_framebuffer_slot", StringComparison.Ordinal));
         text = ReplaceOnce(text, DrawQueryAnchor, DrawQueryAnchor.Replace("get_read_framebuffer_slot", "get_draw_framebuffer_slot", StringComparison.Ordinal));
-        return ReplaceOnce(text, DefaultDrawQueryAnchor, DefaultDrawQueryAnchor.Replace("default_fb_readbuffer", "default_fb_drawbuffer", StringComparison.Ordinal));
+        text = ReplaceOnce(text, DefaultDrawQueryAnchor, DefaultDrawQueryAnchor.Replace("default_fb_readbuffer", "default_fb_drawbuffer", StringComparison.Ordinal));
+        return ReplaceOnce(text, ReadBufferUpdateAnchor, """
+            self.default_fb_readbuffer.set(src);
+            self.base.set_default_read_buffer(src);
+            """);
     }
 
     /// <summary>Preserves the read target when WebGL 2 resizes its drawing buffer.</summary>
@@ -165,6 +178,7 @@ internal static class ServoFramebufferExtension
     private static string TransformWebGl(string text)
     {
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        text = AddReadBufferState(text);
         text = ReplaceOnce(text, ReadValidationAnchor, """
             fn framebuffer_for_read(&self) -> Option<DomRoot<WebGLFramebuffer>> {
                 if self.webgl_version() == WebGLVersion::WebGL2 {
@@ -174,17 +188,28 @@ internal static class ServoFramebufferExtension
                 }
             }
 
+            pub(crate) fn set_default_read_buffer(&self, buffer: u32) {
+                self.default_read_buffer.set(buffer);
+            }
+
             pub(crate) fn validate_read_framebuffer(&self) -> WebGLResult<()> {
                 match self.framebuffer_for_read() {
                     Some(framebuffer) => {
                         if matches!(framebuffer.check_status_for_rendering(), CompleteForRendering::Incomplete) {
                             return Err(InvalidFramebufferOperation);
                         }
-                        if !framebuffer.has_color_attachment() {
+                        let has_color = if self.webgl_version() == WebGLVersion::WebGL2 {
+                            framebuffer.attachment(framebuffer.read_buffer()).is_some()
+                        } else {
+                            framebuffer.has_color_attachment()
+                        };
+                        if !has_color {
                             return Err(InvalidOperation);
                         }
                         Ok(())
                     },
+                    None if self.webgl_version() == WebGLVersion::WebGL2 &&
+                        self.default_read_buffer.get() == constants::NONE => Err(InvalidOperation),
                     None => Ok(()),
                 }
             }
@@ -206,6 +231,21 @@ internal static class ServoFramebufferExtension
         };
         self.send_command(WebGLCommand::BindFramebuffer(target, id));
         """);
+    }
+
+    /// <summary>Tracks the WebGL 2 default read-buffer selection in the shared context.</summary>
+    /// <param name="text">The pinned script source.</param>
+    /// <returns>The modified source.</returns>
+    private static string AddReadBufferState(string text)
+    {
+        text = ReplaceOnce(text, ReadBindingFieldAnchor, """
+            bound_read_framebuffer: MutNullableDom<WebGLFramebuffer>,
+            default_read_buffer: Cell<u32>,
+            """);
+        return ReplaceOnce(text, ReadBindingInitAnchor, """
+            bound_read_framebuffer: MutNullableDom::new(None),
+            default_read_buffer: Cell::new(constants::BACK),
+            """);
     }
 
     /// <summary>Replaces exactly one source anchor.</summary>

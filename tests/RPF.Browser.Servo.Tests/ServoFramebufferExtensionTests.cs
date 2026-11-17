@@ -19,7 +19,8 @@ public sealed class ServoFramebufferExtensionTests
     [Test]
     public async Task TransformRebindsOnlyTheWebGl2DrawTargetOnResize()
     {
-        const string fixture = $"{ServoFramebufferExtension.ReadValidationAnchor}\n{ServoFramebufferExtension.ReadSizeAnchor}\n" +
+        const string fixture = $"{ServoFramebufferExtension.ReadBindingFieldAnchor}\n{ServoFramebufferExtension.ReadBindingInitAnchor}\n" +
+            $"{ServoFramebufferExtension.ReadValidationAnchor}\n{ServoFramebufferExtension.ReadSizeAnchor}\n" +
             $"{ServoFramebufferExtension.CopyFormatAnchor}\n{ServoFramebufferExtension.ResizeDrawAnchor}";
         var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGlSourcePath, fixture);
         await Assert.That(result).Contains("self.webgl_version() == WebGLVersion::WebGL2");
@@ -27,6 +28,7 @@ public sealed class ServoFramebufferExtensionTests
         await Assert.That(result).Contains("self.bound_read_framebuffer.get()");
         await Assert.That(result).Contains("match self.framebuffer_for_read()");
         await Assert.That(result).Contains("fb.read_buffer()");
+        await Assert.That(result).Contains("self.default_read_buffer.get() == constants::NONE");
         await Assert.That(result).Contains("constants::FRAMEBUFFER");
         await Assert.That(static () => ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGlSourcePath, string.Empty))
             .Throws<InvalidDataException>();
@@ -37,11 +39,13 @@ public sealed class ServoFramebufferExtensionTests
     [Test]
     public async Task TransformUsesIndependentWebGl2Targets()
     {
-        const string fixture = $"{ServoFramebufferExtension.ReadPixelsAnchor}\n{ServoFramebufferExtension.DrawQueryAnchor}\n{ServoFramebufferExtension.DefaultDrawQueryAnchor}";
+        const string fixture = $"{ServoFramebufferExtension.ReadPixelsAnchor}\n{ServoFramebufferExtension.DrawQueryAnchor}\n" +
+            $"{ServoFramebufferExtension.DefaultDrawQueryAnchor}\n{ServoFramebufferExtension.ReadBufferUpdateAnchor}";
         var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGl2SourcePath, fixture);
         await Assert.That(result).Contains("let fb_slot = self.base.get_read_framebuffer_slot()");
         await Assert.That(result).Contains("let buffer = match self.base.get_draw_framebuffer_slot().get()");
         await Assert.That(result).Contains("self.default_fb_drawbuffer.get()");
+        await Assert.That(result).Contains("self.base.set_default_read_buffer(src)");
         await Assert.That(static () => ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGl2SourcePath, string.Empty))
             .Throws<InvalidDataException>();
     }
