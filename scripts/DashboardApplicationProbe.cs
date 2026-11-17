@@ -898,6 +898,7 @@ internal static class DashboardApplicationProbe
         var overlapping = System.Windows.Controls.Grid.GetRow(left.Browser) == 0 && System.Windows.Controls.Grid.GetRowSpan(left.Browser) == 2;
         overlay.IsChecked = false;
         var restored = System.Windows.Controls.Grid.GetRow(left.Browser) == 1 && System.Windows.Controls.Grid.GetRowSpan(left.Browser) == 1 && System.Windows.Controls.Grid.GetRow(right.Browser) == 1;
+        await WaitForBrowserConditionAsync(() => left.Browser.ActualHeight >= 50 && toolbar.ActualHeight > 0 && actions.ExtentHeight > actions.ViewportHeight && actions.VerticalOffset > 0);
         var compact = left.Browser.ActualHeight >= 50 && toolbar.ActualHeight > 0 && actions.ExtentHeight > actions.ViewportHeight && actions.VerticalOffset > 0 && reserved && overlapping && restored;
         values.Add($"browser-dialogs-open={ReferenceEquals(browser.Owner, window)}");
         values.Add($"browser-dialogs-contrast={HasReadableText(browser, "Independent views · local DOM counters · retained tabs · WebGL water and sound presets")}");
