@@ -12,6 +12,12 @@ internal static class ServoFramebufferExtension
     /// <summary>The pinned WebGL 2 script implementation.</summary>
     internal const string WebGl2SourcePath = "components/script/dom/webgl/webgl2renderingcontext.rs";
 
+    /// <summary>The pinned shared WebGL script implementation.</summary>
+    internal const string WebGlSourcePath = "components/script/dom/webgl/webglrenderingcontext.rs";
+
+    /// <summary>The pinned draw-framebuffer rebind following a canvas resize.</summary>
+    internal const string ResizeDrawAnchor = "self.send_command(WebGLCommand::BindFramebuffer(constants::FRAMEBUFFER, id));";
+
     /// <summary>The pinned read-pixels validation target.</summary>
     internal const string ReadPixelsAnchor = "let fb_slot = self.base.get_draw_framebuffer_slot();\n        let fb_readbuffer_valid";
 
@@ -66,12 +72,14 @@ internal static class ServoFramebufferExtension
     internal static string Transform(string relativePath, string text)
     {
         var path = relativePath.Replace('\\', '/');
+        if (string.Equals(path, WebGlSourcePath, StringComparison.Ordinal))
+        {
+            return TransformWebGl(text);
+        }
+
         if (string.Equals(path, WebGl2SourcePath, StringComparison.Ordinal))
         {
-            text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
-            text = ReplaceOnce(text, ReadPixelsAnchor, ReadPixelsAnchor.Replace("get_draw_framebuffer_slot", "get_read_framebuffer_slot", StringComparison.Ordinal));
-            text = ReplaceOnce(text, DrawQueryAnchor, DrawQueryAnchor.Replace("get_read_framebuffer_slot", "get_draw_framebuffer_slot", StringComparison.Ordinal));
-            return ReplaceOnce(text, DefaultDrawQueryAnchor, DefaultDrawQueryAnchor.Replace("default_fb_readbuffer", "default_fb_drawbuffer", StringComparison.Ordinal));
+            return TransformWebGl2(text);
         }
 
         if (!string.Equals(path, SourcePath, StringComparison.Ordinal))
@@ -122,6 +130,29 @@ internal static class ServoFramebufferExtension
                 }
             """);
     }
+
+    /// <summary>Uses the appropriate read and draw targets for WebGL 2 queries and reads.</summary>
+    /// <param name="text">The pinned WebGL 2 source.</param>
+    /// <returns>The modified source.</returns>
+    private static string TransformWebGl2(string text)
+    {
+        text = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        text = ReplaceOnce(text, ReadPixelsAnchor, ReadPixelsAnchor.Replace("get_draw_framebuffer_slot", "get_read_framebuffer_slot", StringComparison.Ordinal));
+        text = ReplaceOnce(text, DrawQueryAnchor, DrawQueryAnchor.Replace("get_read_framebuffer_slot", "get_draw_framebuffer_slot", StringComparison.Ordinal));
+        return ReplaceOnce(text, DefaultDrawQueryAnchor, DefaultDrawQueryAnchor.Replace("default_fb_readbuffer", "default_fb_drawbuffer", StringComparison.Ordinal));
+    }
+
+    /// <summary>Preserves the read target when WebGL 2 resizes its drawing buffer.</summary>
+    /// <param name="text">The pinned script source.</param>
+    /// <returns>The modified script source.</returns>
+    private static string TransformWebGl(string text) => ReplaceOnce(text.Replace("\r\n", "\n", StringComparison.Ordinal), ResizeDrawAnchor, """
+        let target = if self.webgl_version() == WebGLVersion::WebGL2 {
+            WebGL2RenderingContextConstants::DRAW_FRAMEBUFFER
+        } else {
+            constants::FRAMEBUFFER
+        };
+        self.send_command(WebGLCommand::BindFramebuffer(target, id));
+        """);
 
     /// <summary>Replaces exactly one source anchor.</summary>
     /// <param name="text">The source content.</param>

@@ -14,6 +14,19 @@ public sealed class ServoFramebufferExtensionTests
         $"{ServoFramebufferExtension.EarlyReturnAnchor}\n{ServoFramebufferExtension.ReadAnchor}\n{ServoFramebufferExtension.DrawAnchor}\n" +
         $"{ServoFramebufferExtension.MissingChainAnchor}\n";
 
+    /// <summary>Checks that canvas resize does not overwrite a distinct WebGL 2 read target.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TransformRebindsOnlyTheWebGl2DrawTargetOnResize()
+    {
+        var result = ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGlSourcePath, ServoFramebufferExtension.ResizeDrawAnchor);
+        await Assert.That(result).Contains("self.webgl_version() == WebGLVersion::WebGL2");
+        await Assert.That(result).Contains("WebGL2RenderingContextConstants::DRAW_FRAMEBUFFER");
+        await Assert.That(result).Contains("constants::FRAMEBUFFER");
+        await Assert.That(static () => ServoFramebufferExtension.Transform(ServoFramebufferExtension.WebGlSourcePath, string.Empty))
+            .Throws<InvalidDataException>();
+    }
+
     /// <summary>Checks that WebGL 2 uses the matching framebuffer target for each operation.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

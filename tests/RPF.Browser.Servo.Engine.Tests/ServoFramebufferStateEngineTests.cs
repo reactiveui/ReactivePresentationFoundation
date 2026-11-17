@@ -91,6 +91,19 @@ public sealed partial class ServoFramebufferStateEngineTests
         await Assert.That(result.State).IsEqualTo("true:true:1280:0,255,0,255");
     }
 
+    /// <summary>Checks separately bound WebGL 2 read and draw framebuffers after resize.</summary>
+    /// <param name="preserve">Whether the drawing buffer is retained.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ResizePreservesDistinctReadAndDrawFramebuffers(bool preserve)
+    {
+        var result = await ServoEngineThread.InvokeAsync(() => ReadUserFramebufferAfterPresentation("webgl2", false, preserve, distinct: true, resize: true));
+        await Assert.That(result.Presented).IsTrue();
+        await Assert.That(result.State).IsEqualTo("true:true:true:1280:0,255,0,255:0,0,255,255");
+    }
+
     /// <summary>Draws a visible default buffer, then binds a separate framebuffer before presentation.</summary>
     /// <param name="contextType">The WebGL context type.</param>
     /// <param name="antialias">Whether antialiasing is requested.</param>

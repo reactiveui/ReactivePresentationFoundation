@@ -23,11 +23,29 @@ public sealed partial class ServoFramebufferStateEngineTests
         await Assert.That(result.State).IsEqualTo("true:true:0,0,255,255:0");
     }
 
+    /// <summary>Checks mixed read and draw bindings and pixel sources after resizing.</summary>
+    /// <param name="defaultRead">Whether the default framebuffer is the read target.</param>
+    /// <param name="preserve">Whether the drawing buffer is retained.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true, false)]
+    [Arguments(false, false)]
+    [Arguments(true, true)]
+    [Arguments(false, true)]
+    public async Task ResizePreservesMixedDefaultAndUserTargets(bool defaultRead, bool preserve)
+    {
+        var result = await ServoEngineThread.InvokeAsync(() => ReadMixedTargets(defaultRead, preserve, resize: true));
+        await Assert.That(result.Presented).IsTrue();
+        var initial = defaultRead ? "0,0,0,0" : "0,255,0,255";
+        await Assert.That(result.State).IsEqualTo($"true:true:{initial}:0,0,255,255:0");
+    }
+
     /// <summary>Draws to the surviving draw target after the canvas is presented.</summary>
     /// <param name="defaultRead">Whether the default framebuffer is the read target.</param>
     /// <param name="preserve">Whether the drawing buffer is retained.</param>
+    /// <param name="resize">Whether to resize the drawing buffer.</param>
     /// <returns>The presentation result and encoded framebuffer state.</returns>
-    private static (bool Presented, string? State) ReadMixedTargets(bool defaultRead, bool preserve)
+    private static (bool Presented, string? State) ReadMixedTargets(bool defaultRead, bool preserve, bool resize = false)
     {
         var enginePath = Environment.GetEnvironmentVariable("RPF_SERVO_ENGINE_PATH");
         if (string.IsNullOrWhiteSpace(enginePath) || !Path.IsPathFullyQualified(enginePath))
@@ -63,15 +81,17 @@ public sealed partial class ServoFramebufferStateEngineTests
                 return (false, initialized);
             }
 
-            var presented = WaitForRedFrame(session, sequence);
+            var presented = ObservePresentationOrResize(session, sequence, resize);
             var check = """
                 (()=>{let read=gl.getParameter(gl.READ_FRAMEBUFFER_BINDING)===(DEFAULT_READ?null:framebuffer);
                 let draw=gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING)===(DEFAULT_READ?framebuffer:null);
+                let initial=new Uint8Array(4);if(RESIZE)gl.readPixels(16,16,1,1,gl.RGBA,gl.UNSIGNED_BYTE,initial);
                 gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,1,1);gl.clear(gl.COLOR_BUFFER_BIT);
                 gl.bindFramebuffer(gl.READ_FRAMEBUFFER,DEFAULT_READ?framebuffer:null);
-                let p=new Uint8Array(4);gl.readPixels(32,32,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);
-                return read+':'+draw+':'+Array.from(p).join(',')+':'+gl.getError();})()
-                """.Replace("DEFAULT_READ", defaultRead ? JavaScriptTrue : JavaScriptFalse, StringComparison.Ordinal);
+                let p=new Uint8Array(4);gl.readPixels(16,16,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);
+                return read+':'+draw+':'+(RESIZE?Array.from(initial).join(',')+':':'')+Array.from(p).join(',')+':'+gl.getError();})()
+                """.Replace("DEFAULT_READ", defaultRead ? JavaScriptTrue : JavaScriptFalse, StringComparison.Ordinal)
+                    .Replace("RESIZE", resize ? JavaScriptTrue : JavaScriptFalse, StringComparison.Ordinal);
             return (presented, session.EvaluateJavaScript(check, ScriptTimeout).Text);
         }
         finally
