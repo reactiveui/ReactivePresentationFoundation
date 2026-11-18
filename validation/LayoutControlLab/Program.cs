@@ -256,6 +256,8 @@ internal static class Program
     /// <returns>The caller-owned raster.</returns>
     private static SKBitmap Paint(Control target)
     {
+        // Settle queued descendant invalidations before remeasuring the root with its existing constraint.
+        target.UpdateLayout();
         target.Measure(new(G.SlotWidth, G.SlotHeight));
         target.Arrange(new(G.SlotX, G.SlotY, G.SlotWidth, G.SlotHeight));
         var bitmap = new SKBitmap(G.SurfaceWidth, G.SurfaceHeight);
