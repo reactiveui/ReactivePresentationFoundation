@@ -37,8 +37,8 @@
     <Compile Include="../TriggerState/MainWindow.xaml.cs" Link="TriggerState/MainWindow.xaml.cs" />
     <Compile Include="../KeyboardFocus/*.cs" Link="KeyboardFocus/%(Filename)%(Extension)" />
     <Page Include="../KeyboardFocus/*.xaml" Link="KeyboardFocus/%(Filename)%(Extension)" />
-    <Compile Include="../../HeaderedTemplateVisualSample/*.cs" Exclude="../../HeaderedTemplateVisualSample/App.xaml.cs" Link="HeaderedTemplates/%(Filename)%(Extension)" />
-    <Page Include="../../HeaderedTemplateVisualSample/*.xaml" Exclude="../../HeaderedTemplateVisualSample/App.xaml;../../HeaderedTemplateVisualSample/MainWindow.xaml" Link="HeaderedTemplates/%(Filename)%(Extension)" />
+    <Compile Include="../HeaderedTemplates/*.cs" Link="HeaderedTemplates/%(Filename)%(Extension)" />
+    <Page Include="../HeaderedTemplates/*.xaml" Link="HeaderedTemplates/%(Filename)%(Extension)" />
     <Compile Include="../../CompiledBindingsSample/MainWindow.xaml.cs;../../CompiledBindingsSample/Workspace.cs" Link="CompiledBindings/%(Filename)%(Extension)" />
     <Page Include="../../CompiledBindingsSample/MainWindow.xaml" Link="CompiledBindings/MainWindow.xaml" Condition="'$(RPFBackend)' != 'WindowsWpf'" />
     <Page Remove="CompiledBindingsWindow.WindowsWpf.xaml" Condition="'$(RPFBackend)' != 'WindowsWpf'" />

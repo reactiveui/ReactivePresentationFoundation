@@ -1,7 +1,0 @@
-<Window x:Class="HeaderedTemplateVisualSample.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="clr-namespace:HeaderedTemplateVisualSample"
-        Title="DataTemplateSelector and reusable UserControl parity" Width="820" Height="900" Background="White">
-  <local:HeaderedView />
-</Window>
