@@ -57,6 +57,17 @@ internal static class Aero2NormalColorDictionary
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.TickBar));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.TabPanel));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(TextBlock));
+
+        // The list view.
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ListBoxChrome));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.ScrollBar));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ScrollContentPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(GridViewHeaderRowPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(GridViewRowPresenter));
+
+        // The tool bar.
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.ToolBarPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.ToolBarOverflowPanel));
         SystemResources.RegisterThemeDictionary(AssemblyName, ResourceName, Create);
     }
 
@@ -92,6 +103,8 @@ internal static class Aero2NormalColorDictionary
         MenuStyles.AddTo(dictionary);
         MenuItemStyles.AddTo(dictionary);
         HyperlinkStyles.AddTo(dictionary);
+        ToolBarStyles.AddTo(dictionary);
+        ListViewStyles.AddTo(dictionary);
         dictionary.EndInit();
         return dictionary;
     }

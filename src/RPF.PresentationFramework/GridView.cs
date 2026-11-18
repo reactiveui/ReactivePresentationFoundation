@@ -29,55 +29,52 @@ public class GridView : ViewBase, IAddChild
         nameof(ColumnHeaderContainerStyle),
         typeof(Style),
         typeof(GridView),
-        new(null, static (d, e) => ((GridView)d).Forward(GridViewHeaderRowPresenter.ColumnHeaderContainerStyleProperty, e.NewValue)));
+        new(null));
 
     /// <summary>Identifies the <see cref="ColumnHeaderTemplate"/> dependency property.</summary>
     public static readonly DependencyProperty ColumnHeaderTemplateProperty = DependencyProperty.Register(
         nameof(ColumnHeaderTemplate),
         typeof(DataTemplate),
         typeof(GridView),
-        new(null, static (d, e) => ((GridView)d).Forward(GridViewHeaderRowPresenter.ColumnHeaderTemplateProperty, e.NewValue)));
+        new(null));
 
     /// <summary>Identifies the <see cref="ColumnHeaderTemplateSelector"/> dependency property.</summary>
     public static readonly DependencyProperty ColumnHeaderTemplateSelectorProperty = DependencyProperty.Register(
         nameof(ColumnHeaderTemplateSelector),
         typeof(DataTemplateSelector),
         typeof(GridView),
-        new(null, static (d, e) => ((GridView)d).Forward(GridViewHeaderRowPresenter.ColumnHeaderTemplateSelectorProperty, e.NewValue)));
+        new(null));
 
     /// <summary>Identifies the <see cref="ColumnHeaderStringFormat"/> dependency property.</summary>
     public static readonly DependencyProperty ColumnHeaderStringFormatProperty = DependencyProperty.Register(
         nameof(ColumnHeaderStringFormat),
         typeof(string),
         typeof(GridView),
-        new(null, static (d, e) => ((GridView)d).Forward(GridViewHeaderRowPresenter.ColumnHeaderStringFormatProperty, e.NewValue)));
+        new(null));
 
     /// <summary>Identifies the <see cref="AllowsColumnReorder"/> dependency property.</summary>
     public static readonly DependencyProperty AllowsColumnReorderProperty = DependencyProperty.Register(
         nameof(AllowsColumnReorder),
         typeof(bool),
         typeof(GridView),
-        new(true, static (d, e) => ((GridView)d).Forward(GridViewHeaderRowPresenter.AllowsColumnReorderProperty, e.NewValue)));
+        new(true));
 
     /// <summary>Identifies the <see cref="ColumnHeaderContextMenu"/> dependency property.</summary>
     public static readonly DependencyProperty ColumnHeaderContextMenuProperty = DependencyProperty.Register(
         nameof(ColumnHeaderContextMenu),
         typeof(ContextMenu),
         typeof(GridView),
-        new(null, static (d, e) => ((GridView)d).Forward(GridViewHeaderRowPresenter.ColumnHeaderContextMenuProperty, e.NewValue)));
+        new(null));
 
     /// <summary>Identifies the <see cref="ColumnHeaderToolTip"/> dependency property.</summary>
     public static readonly DependencyProperty ColumnHeaderToolTipProperty = DependencyProperty.Register(
         nameof(ColumnHeaderToolTip),
         typeof(object),
         typeof(GridView),
-        new(null, static (d, e) => ((GridView)d).Forward(GridViewHeaderRowPresenter.ColumnHeaderToolTipProperty, e.NewValue)));
+        new(null));
 
     /// <summary>Stores the columns of the view.</summary>
     private GridViewColumnCollection? _columns;
-
-    /// <summary>Stores the template that creates the row presenter of an item.</summary>
-    private DataTemplate? _rowTemplate;
 
     /// <summary>Gets the key of the style of a <see cref="ListView"/> that uses a <see cref="GridView"/>.</summary>
     public static ResourceKey GridViewStyleKey { get; } = new GridViewResourceKey(nameof(GridViewStyleKey));
@@ -118,8 +115,8 @@ public class GridView : ViewBase, IAddChild
     /// <summary>Gets or sets the content of the tooltip of the column headers.</summary>
     public object? ColumnHeaderToolTip { get => GetValue(ColumnHeaderToolTipProperty); set => SetValue(ColumnHeaderToolTipProperty, value); }
 
-    /// <summary>Gets the presenter of the column headers, or null while no <see cref="ListView"/> shows it.</summary>
-    internal GridViewHeaderRowPresenter? HeaderRowPresenter { get; private set; }
+    /// <summary>Gets or sets the presenter of the column headers, which sets itself when the template of the list view shows it.</summary>
+    internal GridViewHeaderRowPresenter? HeaderRowPresenter { get; set; }
 
     /// <inheritdoc/>
     protected internal override object DefaultStyleKey => GridViewStyleKey;
@@ -163,50 +160,17 @@ public class GridView : ViewBase, IAddChild
     /// <inheritdoc/>
     void IAddChild.AddText(string text) => AddText(text);
 
-    /// <summary>Gets the presenter of the column headers and creates it on first use.</summary>
-    /// <returns>The header row presenter.</returns>
-    internal GridViewHeaderRowPresenter EnsureHeaderRowPresenter()
-    {
-        if (HeaderRowPresenter is { } existing)
-        {
-            return existing;
-        }
-
-        var presenter = new GridViewHeaderRowPresenter
-        {
-            Columns = Columns,
-            ColumnHeaderContainerStyle = ColumnHeaderContainerStyle,
-            ColumnHeaderTemplate = ColumnHeaderTemplate,
-            ColumnHeaderTemplateSelector = ColumnHeaderTemplateSelector,
-            ColumnHeaderStringFormat = ColumnHeaderStringFormat,
-            AllowsColumnReorder = AllowsColumnReorder,
-            ColumnHeaderContextMenu = ColumnHeaderContextMenu,
-            ColumnHeaderToolTip = ColumnHeaderToolTip,
-        };
-        HeaderRowPresenter = presenter;
-        return presenter;
-    }
-
-    /// <summary>Releases the presenter of the column headers.</summary>
-    internal void ReleaseHeaderRowPresenter() => HeaderRowPresenter = null;
-
     /// <inheritdoc/>
     protected internal override void PrepareItem(ListViewItem item)
     {
         base.PrepareItem(item);
         SetColumnCollection(item, Columns);
-        item.ContentTemplate = _rowTemplate ??= new() { Factory = CreateRow };
     }
 
     /// <inheritdoc/>
     protected internal override void ClearItem(ListViewItem item)
     {
         item.ClearValue(ColumnCollectionProperty);
-        if (ReferenceEquals(item.ContentTemplate, _rowTemplate))
-        {
-            item.ClearValue(ContentControl.ContentTemplateProperty);
-        }
-
         base.ClearItem(item);
     }
 
@@ -224,16 +188,6 @@ public class GridView : ViewBase, IAddChild
     /// <summary>Adds text to the view; only whitespace is accepted.</summary>
     /// <param name="text">The text to add.</param>
     protected virtual void AddText(string text) => AddChild(text);
-
-    /// <summary>Creates the row presenter of an item.</summary>
-    /// <param name="item">The data item.</param>
-    /// <returns>The row presenter.</returns>
-    private GridViewRowPresenter CreateRow(object item) => new() { Content = item, Columns = Columns };
-
-    /// <summary>Copies a changed value to the header row presenter.</summary>
-    /// <param name="property">The presenter property.</param>
-    /// <param name="value">The new value.</param>
-    private void Forward(DependencyProperty property, object? value) => HeaderRowPresenter?.SetValue(property, value);
 
     /// <summary>Identifies a style of a <see cref="GridView"/>.</summary>
     private sealed class GridViewResourceKey : ResourceKey

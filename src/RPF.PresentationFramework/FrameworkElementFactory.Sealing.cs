@@ -4,6 +4,8 @@
 #nullable disable
 using System.Globalization;
 using System.Threading;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Markup;
 
 namespace System.Windows;
@@ -41,6 +43,7 @@ public partial class FrameworkElementFactory
             ? GeneratedNamePrefix + Interlocked.Increment(ref _generatedNameId).ToString(CultureInfo.InvariantCulture)
             : string.Intern(_name);
 
+        AutoAliasRowPresenter();
         SealValues();
 
         _sealed = true;
@@ -53,7 +56,47 @@ public partial class FrameworkElementFactory
     /// <summary>Tells whether a factory of a type can have children: one that adds children, or a track, whose children are its parts.</summary>
     /// <param name="type">The type of the factory.</param>
     /// <returns>Whether the type can have children.</returns>
-    private static bool CanHaveChildren(Type type) => typeof(IAddChild).IsAssignableFrom(type) || typeof(Controls.Primitives.Track).IsAssignableFrom(type);
+    private static bool CanHaveChildren(Type type) => typeof(IAddChild).IsAssignableFrom(type) || typeof(Track).IsAssignableFrom(type);
+
+    /// <summary>Gives a row presenter the content and the column collection of the templated parent, as WPF does for a row presenter in a template, unless the template sets them.</summary>
+    private void AutoAliasRowPresenter()
+    {
+        if (!typeof(GridViewRowPresenter).IsAssignableFrom(_type))
+        {
+            return;
+        }
+
+        if (!IsValueDefined(GridViewRowPresenter.ContentProperty))
+        {
+            UpdatePropertyValue(GridViewRowPresenter.ContentProperty, new(new TemplateBindingExtension(ContentControl.ContentProperty), false));
+        }
+
+        if (IsValueDefined(GridViewRowPresenterBase.ColumnsProperty))
+        {
+            return;
+        }
+
+        UpdatePropertyValue(GridViewRowPresenterBase.ColumnsProperty, new(new TemplateBindingExtension(GridView.ColumnCollectionProperty), false));
+    }
+
+    /// <summary>Tells whether the factory has a value for a property.</summary>
+    /// <param name="property">The property.</param>
+    /// <returns>Whether a value was set.</returns>
+    private bool IsValueDefined(DependencyProperty property)
+    {
+        lock (_synchronized)
+        {
+            for (var index = 0; index < _values.Count; index++)
+            {
+                if (_values[index].Key == property)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Seals each live property occurrence and writes it back in canonical order.</summary>
     private void SealValues()

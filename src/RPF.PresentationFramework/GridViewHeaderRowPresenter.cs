@@ -115,9 +115,13 @@ public class GridViewHeaderRowPresenter : GridViewRowPresenterBase
             return;
         }
 
+        GridViewColumnHeader? previous = null;
         foreach (var column in columns)
         {
-            _ = InternalChildren.AddInternal(CreateHeader(column));
+            var header = CreateHeader(column);
+            header.PreviousVisualHeader = previous;
+            previous = header;
+            _ = InternalChildren.AddInternal(header);
         }
 
         _paddingHeader = new GridViewColumnHeader { IsInternalGenerated = true, IsHitTestVisible = false };
@@ -144,6 +148,7 @@ public class GridViewHeaderRowPresenter : GridViewRowPresenterBase
     /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
+        RegisterWithView();
         EnsureVisualTree();
         if (Columns is not { } columns)
         {
@@ -183,6 +188,23 @@ public class GridViewHeaderRowPresenter : GridViewRowPresenterBase
 
     /// <inheritdoc/>
     protected override AutomationPeer? OnCreateAutomationPeer() => new GridViewHeaderRowPresenterAutomationPeer(this);
+
+    /// <summary>Makes the grid view of the list view that shows the presenter in its template know the presenter.</summary>
+    private void RegisterWithView()
+    {
+        var owner = TemplatedParent;
+        while (owner is FrameworkElement { TemplatedParent: not null } element && owner is not ItemsControl)
+        {
+            owner = element.TemplatedParent;
+        }
+
+        if (owner is not ListView { View: GridView view })
+        {
+            return;
+        }
+
+        view.HeaderRowPresenter = this;
+    }
 
     /// <summary>Measures every header and grows auto-sized columns.</summary>
     /// <param name="columns">The columns.</param>

@@ -18,42 +18,11 @@ public class ListView : ListBox
         typeof(ListView),
         new(null, OnViewChanged));
 
-    /// <summary>Stores the header row presenter of a <see cref="GridView"/>, shown above the rows when no template is applied.</summary>
-    private GridViewHeaderRowPresenter? _header;
-
     /// <summary>Initializes static members of the <see cref="ListView"/> class.</summary>
     static ListView() => SelectionModeProperty.OverrideMetadata(typeof(ListView), new FrameworkPropertyMetadata(SelectionMode.Extended));
 
     /// <summary>Gets or sets the object that defines how the items are presented.</summary>
     public ViewBase? View { get => (ViewBase?)GetValue(ViewProperty); set => SetValue(ViewProperty, value); }
-
-    /// <inheritdoc/>
-    internal override Size MeasureControlContent(Size availableSize)
-    {
-        if (_header is null || Template is not null)
-        {
-            return base.MeasureControlContent(availableSize);
-        }
-
-        _header.Measure(availableSize);
-        var headerSize = _header.DesiredSize;
-        var items = MeasureItemPresentation(new(availableSize.Width, Math.Max(0, availableSize.Height - headerSize.Height)));
-        return new(Math.Max(headerSize.Width, items.Width), headerSize.Height + items.Height);
-    }
-
-    /// <inheritdoc/>
-    internal override Size ArrangeControlContent(Size finalSize)
-    {
-        if (_header is null || Template is not null)
-        {
-            return base.ArrangeControlContent(finalSize);
-        }
-
-        var headerHeight = Math.Min(finalSize.Height, _header.DesiredSize.Height);
-        _header.Arrange(new(0, 0, finalSize.Width, headerHeight));
-        ItemsHostPanel.Arrange(new(0, headerHeight, finalSize.Width, Math.Max(0, finalSize.Height - headerHeight)));
-        return finalSize;
-    }
 
     /// <inheritdoc/>
     protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
@@ -137,20 +106,6 @@ public class ListView : ListBox
                     oldView.ClearItem(container);
                 }
             }
-        }
-
-        if (_header is not null)
-        {
-            RemoveChildVisual(_header);
-            (oldView as GridView)?.ReleaseHeaderRowPresenter();
-            _header = null;
-            InvalidateMeasure();
-        }
-
-        if (newView is GridView gridView)
-        {
-            _header = gridView.EnsureHeaderRowPresenter();
-            AddChildVisual(_header);
         }
 
         if (newView is null)

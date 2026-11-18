@@ -67,6 +67,11 @@ public abstract partial class Panel
         InvalidateMeasureForLayoutChange();
     }
 
+    /// <summary>Called by the container coordinator before it changes the generated children, so that a panel that moves generated children elsewhere can take them back.</summary>
+    internal virtual void OnGeneratedItemsChanging()
+    {
+    }
+
     /// <summary>Registers the actual composed generator owner without inferring arbitrary visual ancestry.</summary>
     /// <param name="owner">The owning control, or null when the generator retires.</param>
     internal void RegisterGeneratedItemsHost(ItemsControl? owner)

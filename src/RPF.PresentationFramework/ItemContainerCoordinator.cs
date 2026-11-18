@@ -69,6 +69,7 @@ internal sealed partial class ItemContainerCoordinator
             return;
         }
 
+        _host.OnGeneratedItemsChanging();
         if (GeneratesOnDemand)
         {
             UpdateOnDemand(items, refresh);
@@ -94,6 +95,7 @@ internal sealed partial class ItemContainerCoordinator
         ItemContainerGenerator? generator = null,
         Action<int?>? publishRemoval = null)
     {
+        _host.OnGeneratedItemsChanging();
         int? replacementPosition = null;
         var removalPosition = GetRealizedRemovalPosition(change, publishRemoval);
         List<(int Position, Entry Entry)>? replacements = null;

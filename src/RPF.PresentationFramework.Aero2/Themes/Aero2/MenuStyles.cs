@@ -170,6 +170,16 @@ internal static class MenuStyles
     internal static Binding CreateElementBinding(string elementName, DependencyProperty property) =>
         new() { ElementName = elementName, Path = new(property) };
 
+    /// <summary>Adds the setters of the font of the menus of the system.</summary>
+    /// <param name="style">The style.</param>
+    internal static void AddFontSetters(Style style)
+    {
+        style.Setters.Add(new Setter(Control.FontFamilyProperty, new DynamicResourceExtension(SystemFonts.MenuFontFamilyKey)));
+        style.Setters.Add(new Setter(Control.FontSizeProperty, new DynamicResourceExtension(SystemFonts.MenuFontSizeKey)));
+        style.Setters.Add(new Setter(Control.FontStyleProperty, new DynamicResourceExtension(SystemFonts.MenuFontStyleKey)));
+        style.Setters.Add(new Setter(Control.FontWeightProperty, new DynamicResourceExtension(SystemFonts.MenuFontWeightKey)));
+    }
+
     /// <summary>Creates the style of a menu: the text of the system menu font, and a border around the items.</summary>
     /// <param name="dictionary">The theme dictionary, which holds the brushes.</param>
     /// <returns>The style.</returns>
@@ -191,16 +201,6 @@ internal static class MenuStyles
         border.AppendChild(items);
         style.Setters.Add(new Setter(Control.TemplateProperty, new ControlTemplate(typeof(Menu)) { VisualTree = border }));
         return style;
-    }
-
-    /// <summary>Adds the setters of the font of the menus of the system.</summary>
-    /// <param name="style">The style.</param>
-    private static void AddFontSetters(Style style)
-    {
-        style.Setters.Add(new Setter(Control.FontFamilyProperty, new DynamicResourceExtension(SystemFonts.MenuFontFamilyKey)));
-        style.Setters.Add(new Setter(Control.FontSizeProperty, new DynamicResourceExtension(SystemFonts.MenuFontSizeKey)));
-        style.Setters.Add(new Setter(Control.FontStyleProperty, new DynamicResourceExtension(SystemFonts.MenuFontStyleKey)));
-        style.Setters.Add(new Setter(Control.FontWeightProperty, new DynamicResourceExtension(SystemFonts.MenuFontWeightKey)));
     }
 
     /// <summary>Creates the style of a context menu.</summary>

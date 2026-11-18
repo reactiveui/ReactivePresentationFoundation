@@ -77,6 +77,19 @@ internal static class ThemeParts
     internal static void TemplateBind(FrameworkElementFactory part, DependencyProperty property, DependencyProperty source) =>
         part.SetValue(property, new TemplateBindingExtension(source));
 
+    /// <summary>Creates a binding to a property of the templated parent, as {Binding Path, RelativeSource={RelativeSource TemplatedParent}} does.</summary>
+    /// <param name="property">The property of the templated parent.</param>
+    /// <param name="mode">The mode of the binding.</param>
+    /// <returns>The binding.</returns>
+    internal static Binding CreateTemplatedParentBinding(DependencyProperty property, BindingMode mode = BindingMode.Default) =>
+        new() { RelativeSource = RelativeSource.TemplatedParent, Path = new(property), Mode = mode };
+
+    /// <summary>Creates a binding to a property of the element a trigger is evaluated for, as {Binding Path, RelativeSource={RelativeSource Self}} does.</summary>
+    /// <param name="property">The property.</param>
+    /// <returns>The binding.</returns>
+    internal static Binding CreateSelfBinding(DependencyProperty property) =>
+        new() { RelativeSource = new(RelativeSourceMode.Self), Path = new(property) };
+
     /// <summary>Creates a property trigger with its setters.</summary>
     /// <param name="property">The property.</param>
     /// <param name="value">The value that activates the trigger.</param>

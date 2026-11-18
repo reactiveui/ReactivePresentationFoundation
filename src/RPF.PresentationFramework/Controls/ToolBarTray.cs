@@ -4,6 +4,7 @@
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 
@@ -25,17 +26,27 @@ public class ToolBarTray : FrameworkElement, IAddChild
         nameof(IsLocked),
         typeof(bool),
         typeof(ToolBarTray),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure));
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the Orientation dependency property, which the tray passes to its tool bars.</summary>
     public static readonly DependencyProperty OrientationProperty = DependencyProperty.Register(
         nameof(Orientation),
         typeof(Orientation),
         typeof(ToolBarTray),
-        new FrameworkPropertyMetadata(Orientation.Horizontal, FrameworkPropertyMetadataOptions.AffectsMeasure));
+        new FrameworkPropertyMetadata(Orientation.Horizontal, FrameworkPropertyMetadataOptions.AffectsMeasure, OnOrientationChanged));
+
+    /// <summary>The thickness of each band of the last measure, in the order of the bands.</summary>
+    private readonly List<double> _bandThicknesses = [];
 
     /// <summary>The tool bars of the tray, which are its visual and logical children, created on first use.</summary>
     private ToolBarCollection? _toolBars;
+
+    /// <summary>Initializes static members of the <see cref="ToolBarTray"/> class.</summary>
+    static ToolBarTray()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(ToolBarTray), new FrameworkPropertyMetadata(typeof(ToolBarTray)));
+        KeyboardNavigation.ControlTabNavigationProperty.OverrideMetadata(typeof(ToolBarTray), new FrameworkPropertyMetadata(KeyboardNavigationMode.Cycle));
+    }
 
     /// <summary>Gets or sets the brush that paints the background of the tray.</summary>
     public Brush? Background
@@ -108,7 +119,9 @@ public class ToolBarTray : FrameworkElement, IAddChild
     /// <param name="toolBar">The tool bar.</param>
     internal void OnToolBarAdded(ToolBar toolBar)
     {
+        AddLogicalChild(toolBar);
         AddVisualChild(toolBar);
+        toolBar.UpdateOrientation();
         InvalidateMeasure();
     }
 
@@ -117,57 +130,42 @@ public class ToolBarTray : FrameworkElement, IAddChild
     internal void OnToolBarRemoved(ToolBar toolBar)
     {
         RemoveVisualChild(toolBar);
+        RemoveLogicalChild(toolBar);
+        toolBar.UpdateOrientation();
         InvalidateMeasure();
     }
 
-    /// <summary>Measures the tool bars band by band and returns the size of the bands.</summary>
-    /// <param name="constraint">The available size.</param>
+    /// <summary>Measures the tool bars band by band, giving each tool bar the length that is left after the shortest lengths of the others.</summary>
+    /// <param name="availableSize">The available size.</param>
     /// <returns>The desired size of the tray.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF FrameworkElement override parameter name.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF FrameworkElement override parameter name.")]
-    protected override Size MeasureOverride(Size constraint)
+    protected override Size MeasureOverride(Size availableSize)
     {
         var horizontal = Orientation == Orientation.Horizontal;
-        var widestBand = 0D;
-        var stackedBands = 0D;
+        var desiredSize = default(Size);
+        _bandThicknesses.Clear();
         foreach (var band in GetBands())
         {
-            var bandLength = 0D;
-            var bandThickness = 0D;
-            foreach (var toolBar in band)
-            {
-                toolBar.SetToolBarOrientation(Orientation);
-                toolBar.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
-                var size = toolBar.DesiredSize;
-                bandLength += horizontal ? size.Width : size.Height;
-                bandThickness = Math.Max(bandThickness, horizontal ? size.Height : size.Width);
-            }
-
-            widestBand = Math.Max(widestBand, bandLength);
-            stackedBands += bandThickness;
+            var (bandLength, bandThickness) = MeasureBand(band, horizontal, horizontal ? availableSize.Width : availableSize.Height);
+            _bandThicknesses.Add(bandThickness);
+            desiredSize = horizontal
+                ? new(Math.Max(desiredSize.Width, bandLength), desiredSize.Height + bandThickness)
+                : new(desiredSize.Width + bandThickness, Math.Max(desiredSize.Height, bandLength));
         }
 
-        return horizontal ? new(widestBand, stackedBands) : new(stackedBands, widestBand);
+        return desiredSize;
     }
 
     /// <summary>Arranges each band of tool bars, stacking the bands across the tray.</summary>
-    /// <param name="arrangeSize">The allocated size.</param>
+    /// <param name="finalSize">The allocated size.</param>
     /// <returns>The size that was arranged.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF FrameworkElement override parameter name.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF FrameworkElement override parameter name.")]
-    protected override Size ArrangeOverride(Size arrangeSize)
+    protected override Size ArrangeOverride(Size finalSize)
     {
         var horizontal = Orientation == Orientation.Horizontal;
         var offset = 0D;
+        var bandIndex = 0;
         foreach (var band in GetBands())
         {
-            var bandThickness = 0D;
-            foreach (var toolBar in band)
-            {
-                var size = toolBar.DesiredSize;
-                bandThickness = Math.Max(bandThickness, horizontal ? size.Height : size.Width);
-            }
-
+            var bandThickness = bandIndex < _bandThicknesses.Count ? _bandThicknesses[bandIndex] : 0D;
             var position = 0D;
             foreach (var toolBar in band)
             {
@@ -180,9 +178,10 @@ public class ToolBarTray : FrameworkElement, IAddChild
             }
 
             offset += bandThickness;
+            bandIndex++;
         }
 
-        return arrangeSize;
+        return finalSize;
     }
 
     /// <summary>Gets a visual child of the tray, which is a tool bar.</summary>
@@ -204,6 +203,52 @@ public class ToolBarTray : FrameworkElement, IAddChild
         }
 
         drawingContext.DrawRectangle(brush, null, new(RenderSize));
+    }
+
+    /// <summary>Measures the tool bars of a band, each with the length that is left after the shortest lengths of the tool bars that follow it.</summary>
+    /// <param name="band">The tool bars of the band.</param>
+    /// <param name="horizontal">Whether the tray lays its bands out horizontally.</param>
+    /// <param name="availableLength">The length that is available along the band.</param>
+    /// <returns>The length and the thickness of the band.</returns>
+    private static (double Length, double Thickness) MeasureBand(List<ToolBar> band, bool horizontal, double availableLength)
+    {
+        // The length that is left is the available length less the shortest lengths of the tool bars of the band.
+        var remainingLength = availableLength;
+        foreach (var toolBar in band)
+        {
+            remainingLength -= toolBar.MinLength;
+            if (remainingLength < 0)
+            {
+                remainingLength = 0;
+                break;
+            }
+        }
+
+        var thickness = 0D;
+        var length = 0D;
+        foreach (var toolBar in band)
+        {
+            remainingLength += toolBar.MinLength;
+            toolBar.Measure(horizontal ? new(remainingLength, double.PositiveInfinity) : new(double.PositiveInfinity, remainingLength));
+            var size = toolBar.DesiredSize;
+            var toolBarLength = horizontal ? size.Width : size.Height;
+            thickness = Math.Max(thickness, horizontal ? size.Height : size.Width);
+            length += toolBarLength;
+            remainingLength = Math.Max(0, remainingLength - toolBarLength);
+        }
+
+        return (length, thickness);
+    }
+
+    /// <summary>Gives the tool bars the orientation of the tray again when it changes.</summary>
+    /// <param name="d">The tray.</param>
+    /// <param name="e">The change.</param>
+    private static void OnOrientationChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        foreach (var toolBar in ((ToolBarTray)d).Bars)
+        {
+            toolBar.UpdateOrientation();
+        }
     }
 
     /// <summary>Groups the tool bars into bands ordered by band and then by position within the band.</summary>

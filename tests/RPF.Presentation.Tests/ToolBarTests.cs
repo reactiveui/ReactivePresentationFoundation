@@ -29,7 +29,7 @@ public sealed class ToolBarTests
         await Assert.That(toolBar.Orientation).IsEqualTo(Orientation.Horizontal);
     }
 
-    /// <summary>The band and overflow-open properties can be changed by the caller.</summary>
+    /// <summary>The band properties can be changed by the caller, and the overflow stays closed until the tool bar is loaded.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
     public async Task BandAndOverflowOpenCanBeSet()
@@ -38,7 +38,7 @@ public sealed class ToolBarTests
 
         await Assert.That(toolBar.Band).IsEqualTo(AssignedBand);
         await Assert.That(toolBar.BandIndex).IsEqualTo(AssignedBandIndex);
-        await Assert.That(toolBar.IsOverflowOpen).IsTrue();
+        await Assert.That(toolBar.IsOverflowOpen).IsFalse();
     }
 
     /// <summary>The orientation and overflow state are read-only to clients.</summary>

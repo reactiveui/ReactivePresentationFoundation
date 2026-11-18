@@ -30,7 +30,7 @@ public sealed class ToolBarTrayTests
     /// <summary>The length of two tool bars stacked, one above the other.</summary>
     private const double CombinedHeight = FirstHeight + SecondHeight;
 
-    /// <summary>A new tray is horizontal, unlocked, unpainted and holds no tool bars.</summary>
+    /// <summary>A new tray is horizontal, unlocked, takes the background of the theme and holds no tool bars.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
     public async Task NewTrayHasDefaults()
@@ -39,7 +39,7 @@ public sealed class ToolBarTrayTests
 
         await Assert.That(tray.Orientation).IsEqualTo(Orientation.Horizontal);
         await Assert.That(tray.IsLocked).IsFalse();
-        await Assert.That(tray.Background).IsNull();
+        await Assert.That(Aero2ButtonThemeTests.ColorOf(tray.Background)).IsEqualTo("#FFEEF5FD");
         await Assert.That(tray.ToolBars.Count).IsEqualTo(0);
     }
 
