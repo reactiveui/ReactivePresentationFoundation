@@ -9,6 +9,12 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <summary>Stores compiled dictionary factories.</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Func<ResourceDictionary>> Sources = new(StringComparer.Ordinal);
 
+    /// <summary>The handlers of <see cref="Changed"/>, one or more for each resource reference and element.</summary>
+    private static readonly StaticEventHandlerList ChangedHandlers = new();
+
+    /// <summary>The handlers of <see cref="Invalidating"/>, one for each resource reference.</summary>
+    private static readonly StaticEventHandlerList InvalidatingHandlers = new();
+
     /// <summary>Tracks source factory recursion on the current thread.</summary>
     [ThreadStatic]
     private static HashSet<string>? _loadingSources;
@@ -35,10 +41,18 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     public ResourceDictionary() => _mergedDictionaries = new(_gate);
 
     /// <summary>Notifies resource consumers of mutations.</summary>
-    internal static event EventHandler? Changed;
+    internal static event EventHandler? Changed
+    {
+        add => ChangedHandlers.Add(value);
+        remove => ChangedHandlers.Remove(value);
+    }
 
     /// <summary>Marks affected expression caches before consumers begin synchronous refresh.</summary>
-    internal static event EventHandler? Invalidating;
+    internal static event EventHandler? Invalidating
+    {
+        add => InvalidatingHandlers.Add(value);
+        remove => InvalidatingHandlers.Remove(value);
+    }
 
     /// <summary>Gets merged dictionaries, with the last dictionary taking precedence.</summary>
     public Collection<ResourceDictionary> MergedDictionaries
@@ -370,7 +384,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <param name="key">The edited key, or null for a whole scope change.</param>
     /// <param name="mergedChange">The affected merged dictionaries, when applicable.</param>
     internal static void InvalidateMutation(ResourceDictionary? dictionary, object? key = null, NotifyCollectionChangedEventArgs? mergedChange = null) =>
-        Invalidating?.Invoke(dictionary, new ResourceMutationEventArgs(key, mergedChange));
+        InvalidatingHandlers.Raise(dictionary, new ResourceMutationEventArgs(key, mergedChange));
 
     /// <summary>Publishes an accepted mutation after its public collection callbacks reach the established global-notification point.</summary>
     /// <param name="publish">Whether the accepted mutation permits immediate publication.</param>
@@ -384,7 +398,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
             return;
         }
 
-        Changed?.Invoke(dictionary, new ResourceMutationEventArgs(key, mergedChange));
+        ChangedHandlers.Raise(dictionary, new ResourceMutationEventArgs(key, mergedChange));
     }
 
     /// <summary>Marks a style mutation for resolution before the next read or layout pass.</summary>

@@ -17,6 +17,9 @@ internal static class SystemColorPalette
     /// <summary>Fallback values for desktops without a native implementation.</summary>
     private static readonly Dictionary<string, Color> Defaults = CreateDefaults();
 
+    /// <summary>The handlers of <see cref="Changed"/>, one for each resource reference.</summary>
+    private static readonly StaticEventHandlerList ChangedHandlers = new();
+
     /// <summary>The host override, or null for the native Windows/default source.</summary>
     private static ISystemColorSource? _source;
 
@@ -24,7 +27,11 @@ internal static class SystemColorPalette
     private static Dictionary<string, SolidColorBrush> _brushes = Capture();
 
     /// <summary>Raised after publishing a changed snapshot.</summary>
-    internal static event EventHandler? Changed;
+    internal static event EventHandler? Changed
+    {
+        add => ChangedHandlers.Add(value);
+        remove => ChangedHandlers.Remove(value);
+    }
 
     /// <summary>Gets or sets the source, capturing it synchronously on the installing thread.</summary>
     internal static ISystemColorSource? Source
@@ -74,7 +81,7 @@ internal static class SystemColorPalette
     }
 
     /// <summary>Notifies resource targets of a contrast change without querying an apartment-bound desktop source.</summary>
-    internal static void NotifyHighContrastChanged() => Changed?.Invoke(null, EventArgs.Empty);
+    internal static void NotifyHighContrastChanged() => ChangedHandlers.Raise(null, EventArgs.Empty);
 
     /// <summary>Captures the desktop on the calling thread and publishes only actual color changes.</summary>
     internal static void Refresh()
@@ -101,7 +108,7 @@ internal static class SystemColorPalette
         }
 
         ResourceDictionary.AdvanceVersion();
-        Changed?.Invoke(null, EventArgs.Empty);
+        ChangedHandlers.Raise(null, EventArgs.Empty);
     }
 
     /// <summary>Builds the deterministic fallback palette.</summary>
