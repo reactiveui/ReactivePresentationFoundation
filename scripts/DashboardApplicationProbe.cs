@@ -603,9 +603,10 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
+        if (phase is not ("reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
         var values = new List<string>();
-        if (phase == "migration-resources") RunMigrationResources(window, values);
+        if (phase == "reactive-frame") RunReactiveFrame(window, values);
+        else if (phase == "migration-resources") RunMigrationResources(window, values);
         else if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "virtualization") await VirtualizationApplicationProbe.RunAsync(window, values);
         else if (phase == "initialization-lifecycle") await RunInitializationLifecycleAsync(window, values);
@@ -1916,6 +1917,45 @@ internal static class DashboardApplicationProbe
         values.Add($"compiled-bindings-detail=typed:{typed} initial:{initial} xml:{xmlInitial}/{xmlChanged} null-source:{nullSourceInitial}/{nullSourceAfterReplacement} explicit:{explicitPending}/{explicitCommitted} delay:{delayPending}/{delayCommitted} deferred:{waited}/{committed} immediate:{updated} address:{replacedAddress} root:{replacedRoot}");
         bindingWindow.Close();
         values.Add($"compiled-bindings-close={!window.LiveViews.Contains(bindingWindow)}");
+    }
+
+    private static void RunReactiveFrame(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Reactive frame"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var view = window.LiveViews.OfType<ReactiveFrameWindow>().Single();
+        values.Add($"reactive-frame-open={ReferenceEquals(view.Owner, window)}");
+        values.Add($"reactive-frame-contrast={HasReadableText(view, "Reactive property and PNG frame")}");
+        using var before = SkiaSharp.SKBitmap.Decode(view.Frame);
+        var initial = view.CurrentWidth == 220 && before.GetPixel(230, 50) == new SkiaSharp.SKColor(75, 180, 210);
+        var change = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Change frame width"));
+        change.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, change));
+        using var after = SkiaSharp.SKBitmap.Decode(view.Frame);
+        var changed = view.CurrentWidth == 120 && after.GetPixel(230, 50) == new SkiaSharp.SKColor(24, 28, 36) &&
+            view.Preview.Source is System.Windows.Media.Imaging.BitmapSource { PixelWidth: 480, PixelHeight: 240 };
+        var path = Path.Combine(Path.GetTempPath(), $"rpf-frame-{Guid.NewGuid():N}.png");
+        try
+        {
+            view.OutputPath.Text = path;
+            var save = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Save PNG"));
+            save.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, save));
+            var saved = File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(view.Frame);
+            view.OutputPath.Text = Path.Combine(Path.GetTempPath(), $"rpf-missing-{Guid.NewGuid():N}", "frame.png");
+            save.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, save));
+            var error = view.StatusText.StartsWith("Could not save PNG:", StringComparison.Ordinal);
+            change.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, change));
+            using var restoredFrame = SkiaSharp.SKBitmap.Decode(view.Frame);
+            var restored = view.CurrentWidth == 220 && restoredFrame.GetPixel(230, 50) == new SkiaSharp.SKColor(75, 180, 210);
+            values.Add($"reactive-frame-scenario={initial && changed && saved && error && restored}");
+            values.Add($"reactive-frame-detail=initial:{initial} changed:{changed} saved:{saved} error:{error} restored:{restored}");
+        }
+        finally
+        {
+            File.Delete(path);
+            view.Close();
+        }
+
+        values.Add($"reactive-frame-close={!window.LiveViews.Contains(view)}");
     }
 
     private static void RunMigrationResources(MainWindow window, List<string> values)

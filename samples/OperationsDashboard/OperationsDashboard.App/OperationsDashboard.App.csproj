@@ -12,6 +12,8 @@
     <OutputType>WinExe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="RPF.Core" />
+    <PackageReference Include="RPF.Rendering.Skia" />
     <ProjectReference Include="../OperationsDashboard.Controls/OperationsDashboard.Controls.csproj" />
     <ProjectReference Include="../OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
     <ProjectReference Include="../../CompatibilityControls/CompatibilityControls.csproj" />

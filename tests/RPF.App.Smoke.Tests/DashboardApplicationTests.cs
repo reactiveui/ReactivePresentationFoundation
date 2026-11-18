@@ -88,6 +88,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesSdkSwitch(CancellationToken cancellationToken) =>
         RunDashboard("sdk-switch", cancellationToken);
 
+    /// <summary>Checks reactive frame rendering and PNG saving.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesReactiveFrame(CancellationToken cancellationToken) =>
+        RunDashboard("reactive-frame", cancellationToken);
+
     /// <summary>Checks merged migration resources and the bound click counter.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

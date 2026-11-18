@@ -6,6 +6,8 @@ The main dashboard scrolls in both directions when its content exceeds the avail
 
 The **SDK switch** workspace demonstrates a templated button whose click updates a bound property through `INotifyPropertyChanged`. The dashboard smoke test invokes the routed click and checks the updated label and window lifecycle.
 
+The **Reactive frame** workspace changes a validated reactive property, renders the resulting rectangles to a PNG, previews the frame and saves it to a chosen path. Its smoke test checks the changed pixels and saved bytes.
+
 The **Migration resources** workspace combines a bound click counter with a merged dictionary containing brushes, an implicit text style and keyed styles. Its dictionary is scoped to the workspace so its implicit style does not affect other dashboard windows.
 
 The **Reusable control compatibility** workspace hosts a separately compiled control library. It exercises public dependency properties, isolated namescopes and resources, two-way editing, bubbling routed events and live reparenting; its status reports the combined result after each action.
