@@ -176,6 +176,21 @@ public sealed class ThicknessConverterParityTests
         await Assert.That(exception!.Message).IsEqualTo("'1,2,3' value is not valid. It must contain one, two, or four delimited Lengths.");
     }
 
+    /// <summary>As in WPF, white space separates the lengths as well as commas do, alone or mixed with commas.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WhiteSpaceSeparatesLengths()
+    {
+        var converter = new ThicknessConverter();
+        var spaced = (Thickness)converter.ConvertFrom(null, CultureInfo.InvariantCulture, "1 2 3 4")!;
+        var mixed = (Thickness)converter.ConvertFrom(null, CultureInfo.InvariantCulture, " 1, 2  3 ,4 ")!;
+        var pair = (Thickness)converter.ConvertFrom(null, CultureInfo.InvariantCulture, "1 2")!;
+
+        await Assert.That(spaced).IsEqualTo(new(1, Two, Three, Four));
+        await Assert.That(mixed).IsEqualTo(new(1, Two, Three, Four));
+        await Assert.That(pair).IsEqualTo(new(1, Two, 1, Two));
+    }
+
     /// <summary>Observes the provider passed to <see cref="IConvertible.ToDouble"/>.</summary>
     private sealed class CultureProbe : IConvertible
     {

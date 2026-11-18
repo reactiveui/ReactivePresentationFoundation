@@ -19,6 +19,30 @@ public partial class DocumentViewer
         175.0, 150.0, 125.0, 100.0, 75.0, 66.0, 50.0, 33.0, 25.0, 10.0, 5.0,
     ];
 
+    /// <summary>Takes the offsets that the scroll viewer moved the pages to.</summary>
+    /// <param name="offset">The offsets of the pages.</param>
+    internal void OnGridScrolled(Vector offset)
+    {
+        SetCurrentValue(HorizontalOffsetProperty, offset.X);
+        SetCurrentValue(VerticalOffsetProperty, offset.Y);
+    }
+
+    /// <summary>Takes the extent and viewport that the page grid measured and arranged, and the offsets it clamped to them.</summary>
+    /// <param name="extent">The size of the pages with their spacing.</param>
+    /// <param name="viewport">The size of the visible region.</param>
+    /// <param name="offset">The clamped offsets.</param>
+    internal void OnGridMetricsChanged(Size extent, Size viewport, Vector offset)
+    {
+        SetValue(ExtentWidthKey, extent.Width);
+        SetValue(ExtentHeightKey, extent.Height);
+        SetValue(ViewportWidthKey, viewport.Width);
+        SetValue(ViewportHeightKey, viewport.Height);
+        CoerceValue(HorizontalOffsetProperty);
+        CoerceValue(VerticalOffsetProperty);
+        OnGridScrolled(offset);
+        UpdateCanMove();
+    }
+
     /// <summary>Handles the FitToWidth command.</summary>
     protected virtual void OnFitToWidthCommand() => FitAcross(1, true);
 
@@ -278,6 +302,33 @@ public partial class DocumentViewer
         return action is not null;
     }
 
+    /// <summary>Lays the pages out again after a change of the zoom, the spacing or the number of pages across.</summary>
+    private void InvalidatePageLayout()
+    {
+        InvalidateMeasure();
+        Grid.InvalidateMeasure();
+    }
+
+    /// <summary>Gives the page grid the new setting of the page borders.</summary>
+    private void OnShowPageBordersChanged() => Grid.ShowPageBorders = ShowPageBorders;
+
+    /// <summary>
+    /// Puts the page grid into the scroll viewer of the template, as WPF's <c>FindContentHost</c> does with its document grid: the grid is the content and
+    /// the scrolling component. A template without a scroll viewer named PART_ContentHost cannot show pages.
+    /// </summary>
+    /// <exception cref="NotSupportedException">The template has no scroll viewer named PART_ContentHost.</exception>
+    private void FindContentHost()
+    {
+        if (Template?.FindName(ContentHostName, this) is not ScrollViewer contentHost)
+        {
+            throw new NotSupportedException("The style of a DocumentViewer must include a ScrollViewer named PART_ContentHost.");
+        }
+
+        contentHost.Focusable = false;
+        contentHost.Content = Grid;
+        contentHost.ScrollInfo = Grid;
+    }
+
     /// <summary>Applies the zoom to a set of page views.</summary>
     /// <param name="views">The page views.</param>
     private void ApplyZoom(ReadOnlyCollection<DocumentPageView> views)
@@ -296,15 +347,15 @@ public partial class DocumentViewer
         SetValue(CanIncreaseZoomKey, zoom < MaximumZoom);
         SetValue(CanDecreaseZoomKey, zoom > MinimumZoom);
         ApplyZoom(PageViews);
-        InvalidateMeasure();
+        InvalidatePageLayout();
         CommandManager.InvalidateRequerySuggested();
     }
 
     /// <summary>Handles an offset change.</summary>
     private void OnOffsetChanged()
     {
+        Grid.SetOffsets(HorizontalOffset, VerticalOffset);
         UpdateCanMove();
-        InvalidateArrange();
     }
 
     /// <summary>Clamps an offset to the scrollable range.</summary>
@@ -331,71 +382,6 @@ public partial class DocumentViewer
         SetValue(CanMoveDownKey, VerticalOffset < ExtentHeight - ViewportHeight);
         SetValue(CanMoveLeftKey, HorizontalOffset > 0);
         SetValue(CanMoveRightKey, HorizontalOffset < ExtentWidth - ViewportWidth);
-    }
-
-    /// <summary>Computes the size of all laid out pages including spacing.</summary>
-    /// <param name="views">The page views.</param>
-    /// <returns>The extent.</returns>
-    private Size ComputeExtent(ReadOnlyCollection<DocumentPageView> views)
-    {
-        if (views.Count == 0)
-        {
-            return default;
-        }
-
-        var across = Math.Min(MaxPagesAcross, views.Count);
-        var rows = (views.Count + across - 1) / across;
-        var width = 0.0;
-        var height = 0.0;
-        for (var i = 0; i < views.Count; i++)
-        {
-            width = Math.Max(width, views[i].DesiredSize.Width);
-            height = Math.Max(height, views[i].DesiredSize.Height);
-        }
-
-        return new((across * width) + ((across + 1) * HorizontalPageSpacing), (rows * height) + ((rows + 1) * VerticalPageSpacing));
-    }
-
-    /// <summary>Publishes the extent and viewport and re-clamps the offsets.</summary>
-    /// <param name="views">The page views.</param>
-    /// <param name="viewport">The visible size.</param>
-    private void UpdateScrollInfo(ReadOnlyCollection<DocumentPageView> views, Size viewport)
-    {
-        var extent = ComputeExtent(views);
-        SetValue(ExtentWidthKey, extent.Width);
-        SetValue(ExtentHeightKey, extent.Height);
-        SetValue(ViewportWidthKey, viewport.Width);
-        SetValue(ViewportHeightKey, viewport.Height);
-        CoerceValue(HorizontalOffsetProperty);
-        CoerceValue(VerticalOffsetProperty);
-        UpdateCanMove();
-    }
-
-    /// <summary>Arranges the page views in a grid, shifted by the offsets.</summary>
-    /// <param name="views">The page views.</param>
-    private void ArrangePages(ReadOnlyCollection<DocumentPageView> views)
-    {
-        if (views.Count == 0)
-        {
-            return;
-        }
-
-        var across = Math.Min(MaxPagesAcross, views.Count);
-        var cellWidth = 0.0;
-        var cellHeight = 0.0;
-        for (var i = 0; i < views.Count; i++)
-        {
-            cellWidth = Math.Max(cellWidth, views[i].DesiredSize.Width);
-            cellHeight = Math.Max(cellHeight, views[i].DesiredSize.Height);
-        }
-
-        for (var i = 0; i < views.Count; i++)
-        {
-            var row = Math.DivRem(i, across, out var column);
-            var x = HorizontalPageSpacing + (column * (cellWidth + HorizontalPageSpacing)) - HorizontalOffset;
-            var y = VerticalPageSpacing + (row * (cellHeight + VerticalPageSpacing)) - VerticalOffset;
-            views[i].Arrange(new(x, y, views[i].DesiredSize.Width, views[i].DesiredSize.Height));
-        }
     }
 
     /// <summary>Zooms so that a number of pages fill the viewport in one direction.</summary>

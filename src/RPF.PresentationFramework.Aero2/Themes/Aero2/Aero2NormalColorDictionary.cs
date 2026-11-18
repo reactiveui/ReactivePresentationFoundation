@@ -91,6 +91,14 @@ internal static class Aero2NormalColorDictionary
         // The window and the pages.
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(AdornerDecorator));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ResizeGrip));
+
+        // The document viewer and the frame.
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(FrameworkElement));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DocumentViewer));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(FlowDocumentReader));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Menu));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Viewbox));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(MenuItem));
         SystemResources.RegisterThemeDictionary(AssemblyName, ResourceName, Create);
     }
 
@@ -133,6 +141,11 @@ internal static class Aero2NormalColorDictionary
         DataGridStyles.AddTo(dictionary);
         TextElementStyles.AddTo(dictionary);
         WindowStyles.AddTo(dictionary);
+        DocumentViewerStyles.AddTo(dictionary);
+        NavigationStyles.AddTo(dictionary);
+        FrameStyles.AddTo(dictionary);
+        NavigationWindowStyles.AddTo(dictionary);
+        NavigationChromeStyles.AddTo(dictionary);
         dictionary.EndInit();
         return dictionary;
     }

@@ -66,6 +66,9 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
     /// <summary>Stores the displayed document.</summary>
     private IDocumentPaginatorSource? _document;
 
+    /// <summary>Stores whether the default view is a visual child, which it is only while the viewer has no template.</summary>
+    private bool _defaultViewAttached;
+
     /// <summary>Initializes static members of the <see cref="DocumentViewerBase"/> class.</summary>
     static DocumentViewerBase()
     {
@@ -87,9 +90,6 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
             typeof(DocumentViewerBase),
             new(NavigationCommands.GoToPage, static (s, e) => ExecuteGoToPage((DocumentViewerBase)s, e.Parameter), static (_, e) => e.CanExecute = true));
     }
-
-    /// <summary>Initializes a new instance of the <see cref="DocumentViewerBase"/> class.</summary>
-    protected DocumentViewerBase() => AddChildVisual(_defaultView);
 
     /// <summary>Occurs when the page view collection changes.</summary>
     public event EventHandler? PageViewsChanged;
@@ -215,9 +215,11 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
     {
         if (Template is not null)
         {
+            AttachDefaultView(false);
             return base.MeasureControlContent(availableSize);
         }
 
+        AttachDefaultView(true);
         _defaultView.Measure(availableSize);
         return _defaultView.DesiredSize;
     }
@@ -432,6 +434,25 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
                 FindPageViews(child, views);
             }
         }
+    }
+
+    /// <summary>Makes the default view a visual child while the viewer has no template, and removes it again once a template shows the pages.</summary>
+    /// <param name="attach">Whether the default view shows.</param>
+    private void AttachDefaultView(bool attach)
+    {
+        if (attach == _defaultViewAttached)
+        {
+            return;
+        }
+
+        _defaultViewAttached = attach;
+        if (attach)
+        {
+            AddChildVisual(_defaultView);
+            return;
+        }
+
+        RemoveChildVisual(_defaultView);
     }
 
     /// <summary>Replaces the document.</summary>

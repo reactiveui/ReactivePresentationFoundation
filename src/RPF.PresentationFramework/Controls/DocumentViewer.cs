@@ -6,12 +6,13 @@ using System.Collections.ObjectModel;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using MS.Internal.Documents;
 
 namespace System.Windows.Controls;
 
 /// <summary>Displays paginated documents with zoom, scrolling and page navigation.</summary>
 /// <remarks>
-/// Without a template the viewer shows its page view directly, scaled by <see cref="Zoom"/> and scrolled by the offsets.
+/// The style of the theme gives the viewer a scroll viewer named PART_ContentHost, which shows a grid of the pages scaled by <see cref="Zoom"/> and scrolled by the offsets.
 /// Thumbnail layout, the find toolbar and printing are not available on this platform.
 /// </remarks>
 public partial class DocumentViewer : DocumentViewerBase
@@ -45,7 +46,7 @@ public partial class DocumentViewer : DocumentViewerBase
         nameof(MaxPagesAcross),
         typeof(int),
         typeof(DocumentViewer),
-        new FrameworkPropertyMetadata(1, static (d, _) => ((DocumentViewer)d).InvalidateMeasure()),
+        new FrameworkPropertyMetadata(1, static (d, _) => ((DocumentViewer)d).InvalidatePageLayout()),
         static v => v is int count && count > 0 && count <= MaximumPagesAcross);
 
     /// <summary>Identifies the <see cref="HorizontalPageSpacing"/> property.</summary>
@@ -53,7 +54,7 @@ public partial class DocumentViewer : DocumentViewerBase
         nameof(HorizontalPageSpacing),
         typeof(double),
         typeof(DocumentViewer),
-        new FrameworkPropertyMetadata(DefaultSpacing, static (d, _) => ((DocumentViewer)d).InvalidateMeasure()),
+        new FrameworkPropertyMetadata(DefaultSpacing, static (d, _) => ((DocumentViewer)d).InvalidatePageLayout()),
         IsNonNegative);
 
     /// <summary>Identifies the <see cref="VerticalPageSpacing"/> property.</summary>
@@ -61,7 +62,7 @@ public partial class DocumentViewer : DocumentViewerBase
         nameof(VerticalPageSpacing),
         typeof(double),
         typeof(DocumentViewer),
-        new FrameworkPropertyMetadata(DefaultSpacing, static (d, _) => ((DocumentViewer)d).InvalidateMeasure()),
+        new FrameworkPropertyMetadata(DefaultSpacing, static (d, _) => ((DocumentViewer)d).InvalidatePageLayout()),
         IsNonNegative);
 
     /// <summary>Identifies the <see cref="ShowPageBorders"/> property.</summary>
@@ -69,7 +70,7 @@ public partial class DocumentViewer : DocumentViewerBase
         nameof(ShowPageBorders),
         typeof(bool),
         typeof(DocumentViewer),
-        new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(true, static (d, _) => ((DocumentViewer)d).OnShowPageBordersChanged()));
 
     /// <summary>Identifies the <see cref="ExtentWidth"/> property.</summary>
     public static readonly DependencyProperty ExtentWidthProperty;
@@ -100,6 +101,9 @@ public partial class DocumentViewer : DocumentViewerBase
 
     /// <summary>Identifies the <see cref="CanDecreaseZoom"/> property.</summary>
     public static readonly DependencyProperty CanDecreaseZoomProperty;
+
+    /// <summary>Stores the name of the scroll viewer of the template that shows the pages.</summary>
+    private const string ContentHostName = "PART_ContentHost";
 
     /// <summary>Stores the smallest permitted zoom percentage.</summary>
     private const double MinimumZoom = 5.0;
@@ -152,6 +156,12 @@ public partial class DocumentViewer : DocumentViewerBase
     /// <summary>Stores the key of <see cref="CanDecreaseZoom"/>.</summary>
     private static readonly DependencyPropertyKey CanDecreaseZoomKey;
 
+    /// <summary>Stores the content of the scroll viewer of the template: the pages.</summary>
+    private DocumentGrid? _grid;
+
+    /// <summary>Stores the page view collection that was last given to the base class.</summary>
+    private ReadOnlyCollection<DocumentPageView>? _publishedViews;
+
     /// <summary>Initializes static members of the <see cref="DocumentViewer"/> class.</summary>
     static DocumentViewer()
     {
@@ -175,11 +185,9 @@ public partial class DocumentViewer : DocumentViewerBase
         CanIncreaseZoomProperty = CanIncreaseZoomKey.DependencyProperty;
         CanDecreaseZoomKey = RegisterKey(nameof(CanDecreaseZoom), typeof(bool), true);
         CanDecreaseZoomProperty = CanDecreaseZoomKey.DependencyProperty;
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(DocumentViewer), new FrameworkPropertyMetadata(typeof(DocumentViewer)));
         RegisterCommands();
     }
-
-    /// <summary>Initializes a new instance of the <see cref="DocumentViewer"/> class.</summary>
-    public DocumentViewer() => ClipToBounds = true;
 
     /// <summary>Gets the command that fits the page height to the viewport.</summary>
     public static RoutedUICommand FitToHeightCommand { get; } = new("Fit To Height", nameof(FitToHeight), typeof(DocumentViewer));
@@ -244,6 +252,9 @@ public partial class DocumentViewer : DocumentViewerBase
     /// <summary>Gets a value indicating whether the zoom can decrease.</summary>
     public bool CanDecreaseZoom => (bool)GetValue(CanDecreaseZoomProperty)!;
 
+    /// <summary>Gets the content of the scroll viewer of the template, which holds the pages.</summary>
+    private DocumentGrid Grid => _grid ??= new(this);
+
     /// <summary>Scrolls up by one line.</summary>
     public void MoveUp() => OnMoveUpCommand();
 
@@ -297,42 +308,8 @@ public partial class DocumentViewer : DocumentViewerBase
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
+        FindContentHost();
         InvalidateMeasure();
-    }
-
-    /// <inheritdoc/>
-    internal override Size MeasureControlContent(Size availableSize)
-    {
-        if (Template is not null)
-        {
-            return base.MeasureControlContent(availableSize);
-        }
-
-        var views = PageViews;
-        var infinite = new Size(double.PositiveInfinity, double.PositiveInfinity);
-        for (var i = 0; i < views.Count; i++)
-        {
-            views[i].Measure(infinite);
-        }
-
-        var extent = ComputeExtent(views);
-        return new(
-            double.IsInfinity(availableSize.Width) ? extent.Width : Math.Min(extent.Width, availableSize.Width),
-            double.IsInfinity(availableSize.Height) ? extent.Height : Math.Min(extent.Height, availableSize.Height));
-    }
-
-    /// <inheritdoc/>
-    internal override Size ArrangeControlContent(Size finalSize)
-    {
-        if (Template is not null)
-        {
-            return base.ArrangeControlContent(finalSize);
-        }
-
-        var views = PageViews;
-        UpdateScrollInfo(views, finalSize);
-        ArrangePages(views);
-        return finalSize;
     }
 
     /// <inheritdoc/>
@@ -341,7 +318,9 @@ public partial class DocumentViewer : DocumentViewerBase
     /// <inheritdoc/>
     protected override ReadOnlyCollection<DocumentPageView> GetPageViewsCollection(out bool changed)
     {
-        var views = base.GetPageViewsCollection(out changed);
+        var views = Grid.PageViews;
+        changed = !ReferenceEquals(_publishedViews, views);
+        _publishedViews = views;
         ApplyZoom(views);
         return views;
     }

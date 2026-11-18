@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Navigation;
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Tests that resource lookup ends with the system parameters and the system fonts, as in WPF: a key resolves to the value of its property.</summary>
@@ -81,14 +83,14 @@ public sealed class SystemParameterResourceLookupTests
         await Assert.That(resolved).IsEqualTo(keys);
     }
 
-    /// <summary>Verifies the keys of styles a theme supplies stand for no value of the system: without a theme they resolve to nothing.</summary>
+    /// <summary>Verifies the keys of styles a theme supplies stand for no value of the system: they resolve to the navigation window styles of the Aero2 theme.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task StyleKeysAreLeftToTheTheme()
     {
         var element = new Border();
 
-        await Assert.That(element.TryFindResource(SystemParameters.NavigationChromeStyleKey)).IsNull();
-        await Assert.That(element.TryFindResource(SystemParameters.NavigationChromeDownLevelStyleKey)).IsNull();
+        await Assert.That(((Style)element.TryFindResource(SystemParameters.NavigationChromeStyleKey)!).TargetType).IsEqualTo(typeof(NavigationWindow));
+        await Assert.That(((Style)element.TryFindResource(SystemParameters.NavigationChromeDownLevelStyleKey)!).TargetType).IsEqualTo(typeof(NavigationWindow));
     }
 }

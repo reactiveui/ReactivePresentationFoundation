@@ -328,6 +328,31 @@ public partial class Control : FrameworkElement
     };
 
     /// <summary>
+    /// Finds the elements a part of a template holds outside its own visual children and was given by the template itself: the items that the
+    /// template added to an items control (not those of its items source), or the single element of <see cref="FindTemplateDeclaredContent"/>.
+    /// </summary>
+    /// <param name="element">A part of the template.</param>
+    /// <returns>The elements the part holds; empty when there are none.</returns>
+    private static List<FrameworkElement> FindTemplateDeclaredElements(FrameworkElement element)
+    {
+        if (element is not ItemsControl { HasItems: true, ItemsSource: null } items)
+        {
+            return FindTemplateDeclaredContent(element) is { } content ? [content] : [];
+        }
+
+        var declared = new List<FrameworkElement>(items.Items.Count);
+        foreach (var item in items.Items)
+        {
+            if (item is FrameworkElement child)
+            {
+                declared.Add(child);
+            }
+        }
+
+        return declared;
+    }
+
+    /// <summary>
     /// Reads the element a part of a template holds in a property, when the value is local or comes from the template, and is no expression.
     /// </summary>
     /// <param name="element">A part of the template.</param>
@@ -525,12 +550,10 @@ public partial class Control : FrameworkElement
             }
         }
 
-        if (FindTemplateDeclaredContent(element) is not { } content)
+        foreach (var content in FindTemplateDeclaredElements(element))
         {
-            return;
+            CollectCurrentTemplateElements(content, owned);
         }
-
-        CollectCurrentTemplateElements(content, owned);
     }
 
     /// <summary>Commits attachment while preserving the first admission failure.</summary>
@@ -744,12 +767,15 @@ public partial class Control : FrameworkElement
             }
         }
 
-        if (FindTemplateDeclaredContent(element) is not { } content || owned.Contains(content))
+        foreach (var content in FindTemplateDeclaredElements(element))
         {
-            return;
-        }
+            if (owned.Contains(content))
+            {
+                continue;
+            }
 
-        CollectOwnedTemplateElements(content, owned);
+            CollectOwnedTemplateElements(content, owned);
+        }
     }
 
     /// <summary>Preserves any element that a genuine retirement callback reused in the current template.</summary>
@@ -828,12 +854,14 @@ public partial class Control : FrameworkElement
     /// <returns>Whether ownership assignment remains current.</returns>
     private bool AssignTemplateContentOwner(FrameworkElement element, ulong version)
     {
-        if (FindTemplateDeclaredContent(element) is { } content &&
-            (content.RawTemplatedParent is null || ReferenceEquals(content.RawTemplatedParent, this)) &&
-            (!ReferenceEquals(content.VisualParent, element) || IsSuppliedContent(element, content)) &&
-            !AssignOwner(content, version))
+        foreach (var content in FindTemplateDeclaredElements(element))
         {
-            return false;
+            if ((content.RawTemplatedParent is null || ReferenceEquals(content.RawTemplatedParent, this)) &&
+                (!ReferenceEquals(content.VisualParent, element) || IsSuppliedContent(element, content)) &&
+                !AssignOwner(content, version))
+            {
+                return false;
+            }
         }
 
         return version == _templateChangeVersion;

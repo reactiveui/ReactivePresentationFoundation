@@ -58,7 +58,7 @@ internal sealed class JournalProperties
         Register(owner, NavigationCommands.BrowseForward, static (s, _) => Host(s).Service.GoForward(), static (s, e) => e.CanExecute = Host(s) is { OwnsJournal: true, Service.CanGoForward: true });
         Register(owner, NavigationCommands.Refresh, static (s, _) => Host(s).Service.Refresh(), static (s, e) => e.CanExecute = Host(s).Service.Content is not null);
         Register(owner, NavigationCommands.BrowseStop, static (s, _) => Host(s).Service.StopLoading(), static (_, e) => e.CanExecute = true);
-        Register(owner, NavigationCommands.NavigateJournal, static (s, e) => NavigateJournal(Host(s), e.Parameter), static (_, e) => e.CanExecute = e.Parameter is JournalEntry);
+        Register(owner, NavigationCommands.NavigateJournal, static (s, e) => NavigateJournal(Host(s), e.Parameter), static (_, e) => e.CanExecute = true);
     }
 
     /// <summary>Publishes the journal state to the navigator's dependency properties.</summary>
@@ -88,10 +88,16 @@ internal sealed class JournalProperties
 
     /// <summary>Navigates to a journal entry in either direction.</summary>
     /// <param name="host">The navigator.</param>
-    /// <param name="parameter">The journal entry.</param>
+    /// <param name="parameter">The element of the entry, as the menu item of the navigation bar sends it with the entry as its data context, or the entry itself.</param>
     private static void NavigateJournal(INavigatorHost host, object? parameter)
     {
-        if (parameter is not JournalEntry entry || host.Service.Journal is not { } journal)
+        var entry = parameter as JournalEntry ?? (parameter as FrameworkElement)?.DataContext as JournalEntry;
+        if (entry is null || host.Service.Journal is not { } journal)
+        {
+            return;
+        }
+
+        if (!journal.Back.Contains(entry) && !journal.Forward.Contains(entry))
         {
             return;
         }

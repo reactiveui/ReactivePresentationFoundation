@@ -219,7 +219,7 @@ the popup and the window before `DefaultStyleKeyProperty` was assigned.
 
 ## Not ported yet
 
-The styles of `RichTextBox`, `DocumentViewer`, `Frame` and `NavigationWindow` are not ported, see the deviations and the section on windows below.
+The style of `RichTextBox` is not ported, see the deviations. `DocumentViewer`, `Frame` and `NavigationWindow` are ported: see the last section.
 
 Verified on Linux. Not verified on Windows or macOS, not verified under a Native AOT publish, and not compared with WPF's pixels.
 
@@ -281,5 +281,30 @@ Deviations: `Bold`, `Italic` and `Underline` still also set their value in their
 after the element is initialized). The `Hyperlink` style is still not taken by hyperlinks (they have no style triggers, and RPF's portable values stay).
 `Block.Margin` has no layout effect in RPF yet, so the automatic margin of `Paragraph` is a value only. `Window` is not hosted in a template of its own when the
 window has no native host and is not initialized (the first measure of a parentless root does not take the theme template); showing it initializes it.
+
+Verified on Linux. Not verified on Windows or macOS, not verified under a Native AOT publish, and not compared with WPF's pixels.
+
+## Document viewer, frame and navigation window
+
+`Aero2.NormalColor.xaml` lines 799-900 (`DocumentViewer` and the component resource key `DocumentGridPageContainerWithBorder`), 4258-4410 and 7121-7200
+(`NavigationWindow`, the plain and the down level chrome keyed by `SystemParameters.NavigationChromeStyleKey` and `NavigationChromeDownLevelStyleKey`, with the
+styles of the green buttons and drop downs at 6414-7120) and 7906-8100 (`Frame`) are ported in `DocumentViewerStyles.cs`, `NavigationStyles.cs`,
+`FrameStyles.cs`, `NavigationWindowStyles.cs` and `NavigationChromeStyles.cs`.
+
+- **Document viewer.** `DocumentViewer` has its own `DefaultStyleKey`. The template has the tool bar, a scroll viewer named `PART_ContentHost` and the find
+  tool bar host `PART_FindToolBarHost`. As `DocumentViewer.FindContentHost` does, the viewer puts a reduced port of WPF's `DocumentGrid`
+  (`Documents/DocumentGrid.cs`, one page, no text editor, no thumbnails, no page cache) into the scroll viewer as its content and its scroll info; the grid
+  lays the pages out with the spacing, the zoom and the number of pages across of the viewer, and the offsets, extent and viewport go both ways between the
+  grid, the scroll viewer and the viewer. A template with no scroll viewer of that name throws, as in WPF. The page borders of `ShowPageBorders` come from the
+  bordered style of the page container. `DocumentViewerBase` shows its default page view only while it has no template. `OnRender`, the code template and
+  `DefaultControlStyle` of the viewer are gone.
+- **Frame and navigation window.** Both have their `DefaultStyleKey`, use `PART_FrameCP` and `PART_NavWinCP`, and take their bar from the template: the menu
+  with the drop down of the journal, the flare and the back and forward buttons (`NavigationCommands.BrowseBack`, `BrowseForward`, `NavigateJournal`). The
+  bar of a frame shows for `NavigationUIVisibility.Visible`, or `Automatic` while the frame owns its journal; the bar of a window follows `ShowsNavigationUI`.
+  `NavigateJournal` takes the journal entry from the data context of the element that runs it (the item of the menu), as the menu items of the theme send it.
+  The two chrome styles of the window use the legacy buttons, which list the stacks once (the binding is one time, as in the sources).
+
+Not ported: the text editor, thumbnails and find tool bar of the document viewer (the tool bar host exists, `DocumentViewer` still has no find). The styles of
+the chrome are in the dictionary but nothing selects them yet, as in WPF a window takes them only through the system parameter of the platform.
 
 Verified on Linux. Not verified on Windows or macOS, not verified under a Native AOT publish, and not compared with WPF's pixels.

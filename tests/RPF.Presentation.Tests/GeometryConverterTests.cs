@@ -71,7 +71,7 @@ public sealed class GeometryConverterTests
         await Assert.That((Thickness)converter.ConvertFromInvariantString("0.5in,36pt")!).IsEqualTo(new(HalfInch));
     }
 
-    /// <summary>Corner radius strings support uniform values and four independent values.</summary>
+    /// <summary>Corner radius strings support uniform values and four independent values, separated by commas, white space or both as in WPF.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task CornerRadiusParsesUniformAndFourComponents()
@@ -80,6 +80,7 @@ public sealed class GeometryConverterTests
         await Assert.That(converter.CanConvertFrom(typeDescriptorContext: null, sourceType: typeof(string))).IsTrue();
         await Assert.That((CornerRadius)converter.ConvertFromInvariantString("5")!).IsEqualTo(new(Uniform));
         await Assert.That((CornerRadius)converter.ConvertFromInvariantString(FourComponents)!).IsEqualTo(new(First, Second, Third, Fourth));
+        await Assert.That((CornerRadius)converter.ConvertFromInvariantString(" 1 2, 3  4 ")!).IsEqualTo(new(First, Second, Third, Fourth));
     }
 
     /// <summary>String attributes find the real canonical classes and produce usable values.</summary>
@@ -128,6 +129,8 @@ public sealed class GeometryConverterTests
     [Arguments("")]
     [Arguments("1,2,3")]
     [Arguments("1,2,3,4,5")]
+    [Arguments("1,,2")]
+    [Arguments("1 ,")]
     [Arguments("1,")]
     public async Task ThicknessRejectsMalformedForms(string text) =>
         await Assert.That(() => new ThicknessConverter().ConvertFromInvariantString(text)).ThrowsException();
