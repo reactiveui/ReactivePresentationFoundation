@@ -10,7 +10,9 @@ The later content-owner binding fix on 2026-11-18 made `dashboard` pass under th
 
 The subsequent first-frame snapping fix on 2026-11-18 made `sample`, `dashboard` and `namescopes` pass under the same Fedora/Weston setup. Consecutive initial name-scope captures were identical, swapping the source changed 711 pixels, and restoring it reproduced the baseline exactly. Four focused first-frame/cache tests and nine existing guideline/cache tests passed. This is software-rendering evidence, not a comparison with Windows WPF; the native shutdown-event observation above remains unresolved.
 
-The current Linux bootstrap requires a Wayland compositor, including for the software capture modes. In a headless environment, wrap each probe command below with `dotnet run tools/RunUnderWeston.cs --`; use fresh output directories and the matching native library paths. Native mode currently fails as described above.
+The native observer was corrected on 2026-11-18 after checking the [WPF 11 dispatcher source](https://github.com/dotnet/wpf/blob/v11.0.0/src/Microsoft.DotNet.Wpf/src/WindowsBase/System/Windows/Threading/Dispatcher.cs), which raises `ShutdownFinished` before setting `HasShutdownFinished`. A Fedora 45 headless Weston run passed: the flag was false in the event, a bounded separate observer saw it become true afterward, and the visible loaded window closed and unloaded on its owner thread. Three existing dispatcher shutdown tests also passed. This establishes the observed RPF lifecycle and WPF source ordering, not execution of native WPF or visual parity.
+
+The current Linux bootstrap requires a Wayland compositor, including for the software capture modes. In a headless environment, wrap each probe command below with `dotnet run tools/RunUnderWeston.cs --`; use fresh output directories and the matching native library paths.
 
 The wrappers compile the same application C#/App/Page and dashboard control sources with the actual repository SDK. Portable is the explicit default before SDK props; `RPFBackend=WindowsWpf` preserves genuine Microsoft WPF compilation. Build the repository compiler first, then the consumers:
 
@@ -21,10 +23,10 @@ dotnet build validation/DecoratorContent/DashboardSdk/DecoratorDashboard.SourceS
 dotnet build validation/DecoratorContent/Probe/DecoratorContent.Probe.csproj -c Release -p:RPFBackend=Portable -p:CopyLocalRuntimeTargetAssets=false
 ```
 
-Use the .NET SDK selected by the repository and restore its targeting packs. Native rendering needs matching SkiaSharp/HarfBuzzSharp Linux libraries. Native-window mode additionally needs the current first-party native libraries and a working desktop `DISPLAY`. For external Linux assets, set `SKIA_NATIVE_DIR` and `HARFBUZZ_NATIVE_DIR` to the appropriate restored package `runtimes/linux-x64/native` directories:
+Use the .NET SDK selected by the repository and restore its targeting packs. Linux rendering needs matching SkiaSharp/HarfBuzzSharp libraries and a Wayland compositor. Set `SKIA_NATIVE_DIR` and `HARFBUZZ_NATIVE_DIR` to the appropriate restored package `runtimes/linux-x64/native` directories:
 
 ```sh
-export LD_LIBRARY_PATH="$PWD/artifacts/native/linux-x64:$SKIA_NATIVE_DIR:$HARFBUZZ_NATIVE_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="$SKIA_NATIVE_DIR:$HARFBUZZ_NATIVE_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 dotnet validation/DecoratorContent/Probe/bin/Release/net10.0/DecoratorContent.Probe.dll sample "$PWD/artifacts/decorator-sample-run"
 dotnet validation/DecoratorContent/Probe/bin/Release/net10.0/DecoratorContent.Probe.dll dashboard "$PWD/artifacts/decorator-dashboard-run"
 ```
@@ -52,7 +54,7 @@ dotnet build validation/DecoratorContent/SourceSdk/DecoratorContent.SourceSdk.cs
 dotnet validation/DecoratorContent/Probe/bin/Release/net10.0/DecoratorContent.Probe.dll native "$PWD/artifacts/decorator-native-run" "$PWD/validation/DecoratorContent/SourceSdk/bin/native/Release/net10.0/DecoratorContent.SourceSdk.dll"
 ```
 
-This variant automatically uses separate `obj/native` and `bin/native` paths. It retains the shared App/Page and generated SDK entry point, adding only validation observer sources. Its BCL-only initializer rejects the default load context before entering typed UI code. The actual application context installs an owner dispatcher timer, captures one visible loaded Rust-hosted window, requests Close and Shutdown, then checks unloaded/closed state in the real ShutdownFinished callback. Receipts include actual actor paths/hashes/context identities and owner/tick/close/final thread IDs. The readiness deadline is 14 seconds; the owning process supervisor enforces 15 seconds plus a bounded one-second kill/reaping wait. It retains raw stdout/stderr, writes `native.png`, `native.json` and `native-supervisor.json`, and fails on timeout or failed observations.
+This variant automatically uses separate `obj/native` and `bin/native` paths. It retains the shared App/Page and generated SDK entry point, adding only validation observer sources. Its BCL-only initializer rejects the default load context before entering typed UI code. The actual application context installs an owner dispatcher timer, renders the visual tree of a visible loaded platform-hosted window to a software image, requests Close and Shutdown, then checks unloaded/closed state in the real `ShutdownFinished` callback. The image is not a compositor screenshot. A foreground observer waits at most five seconds for the finished flag after the callback returns. Receipts include actual actor paths/hashes/context identities and owner/tick/close/final thread IDs. The readiness deadline is 14 seconds; the owning process supervisor enforces 15 seconds plus a bounded one-second kill/reaping wait. It retains raw stdout/stderr, writes `native.png`, `native.json`, `native-completion.json` and `native-supervisor.json`, and fails on timeout or failed observations.
 
 For genuine Microsoft WPF compilation, isolate outputs from Portable builds:
 

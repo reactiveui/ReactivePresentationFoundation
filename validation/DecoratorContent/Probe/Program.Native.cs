@@ -94,7 +94,14 @@ internal static partial class Program
         Require(
             !value.GetProperty("visibleAfterClose").GetBoolean() && !value.GetProperty("loadedAfterClose").GetBoolean() && value.GetProperty("shutdownStarted").GetBoolean(),
             "The actual native window or dispatcher did not retire.");
-        Require(value.GetProperty("shutdownFinished").GetBoolean() && value.GetProperty("finishedThread").GetInt32() == owner, "The actual owner dispatcher did not finish shutdown.");
+        Require(
+            !value.GetProperty("shutdownFinished").GetBoolean() && value.GetProperty("finishedThread").GetInt32() == owner,
+            "The owner did not report the expected state during ShutdownFinished.");
+        using var completion = File.OpenRead(Path.Combine(directory, "native-completion.json"));
+        using var final = JsonDocument.Parse(completion);
+        Require(
+            final.RootElement.GetProperty("observed").GetBoolean() && final.RootElement.GetProperty("shutdownFinished").GetBoolean(),
+            "The owner dispatcher did not finish after its event returned.");
     }
 
     /// <summary>Attempts a fresh actual status receipt even after a wait, child or cleanup failure.</summary>
