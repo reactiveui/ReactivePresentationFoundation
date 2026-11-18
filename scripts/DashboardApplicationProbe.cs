@@ -1352,7 +1352,8 @@ internal static class DashboardApplicationProbe
         var boundsX = Descendants(view).OfType<System.Windows.Controls.TextBox>().Single(text => text.Text == "0.5");
         var testBounds = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Test bounds"));
         var boundsOutput = Descendants(view).OfType<System.Windows.Controls.TextBlock>().Single(text => text.Text.StartsWith("Point inside unit cube:"));
-        var inside = boundsOutput.Text.Contains("Point inside unit cube: True") && boundsOutput.Text.Contains("Empty bounds contain empty bounds: False");
+        var inside = boundsOutput.Text.Contains("Point inside unit cube: True") && boundsOutput.Text.Contains("Empty bounds contain empty bounds: False") &&
+            boundsOutput.Text.Contains("Unbounded X contains positive infinity: True");
         boundsX.Text = "2";
         testBounds.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, testBounds));
         var outside = boundsOutput.Text.Contains("Point inside unit cube: False");

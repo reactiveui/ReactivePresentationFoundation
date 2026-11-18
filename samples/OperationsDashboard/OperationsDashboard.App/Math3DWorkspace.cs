@@ -57,6 +57,11 @@ internal static class Math3DWorkspace
     /// <returns>The result reported by the runtime.</returns>
     internal static bool EmptyContainsEmpty() => Rect3D.Empty.Contains(Rect3D.Empty);
 
+    /// <summary>Checks the positive-infinity edge of unbounded X extent.</summary>
+    /// <returns>Whether the infinite edge belongs to the bounds.</returns>
+    internal static bool UnboundedContainsInfinity() =>
+        new Rect3D(0, 0, 0, double.PositiveInfinity, 1, 1).Contains(new Point3D(double.PositiveInfinity, Half, Half));
+
     /// <summary>Calculates centered transforms, array transforms, interpolation and a projective inverse.</summary>
     /// <param name="angle">The rotation angle in degrees.</param>
     /// <returns>The actual calculated values.</returns>

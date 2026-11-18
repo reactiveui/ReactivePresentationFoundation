@@ -284,7 +284,10 @@ public struct Rect3D : IFormattable
     /// <param name="y">The y value.</param>
     /// <param name="z">The z value.</param>
     /// <returns>The operation result.</returns>
-    public readonly bool Contains(double x, double y, double z) => !IsEmpty && x >= X && x - SizeX <= X && y >= Y && y - SizeY <= Y && z >= Z && z - SizeZ <= Z;
+    public readonly bool Contains(double x, double y, double z) => !IsEmpty
+        && x >= X && x <= X + SizeX
+        && y >= Y && y <= Y + SizeY
+        && z >= Z && z <= Z + SizeZ;
 
     /// <summary>Tests inclusive membership in these bounds.</summary>
     /// <param name="point">The point value.</param>

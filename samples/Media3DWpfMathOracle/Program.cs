@@ -36,6 +36,8 @@ var samples = new
     InfiniteHasInverse = Capture(() => infinite.HasInverse),
     InfiniteInverse = Capture(() => { infinite.Invert(); return infinite.ToString(CultureInfo.InvariantCulture); }),
     EmptyContainsEmpty = Rect3D.Empty.Contains(Rect3D.Empty),
+    UnboundedContainsInfinity = new Rect3D(0, 0, 0, double.PositiveInfinity, 1, 1).Contains(double.PositiveInfinity, 0, 0),
+    LargeFiniteBoundsExcludeOne = new Rect3D(-double.MaxValue, 0, 0, double.MaxValue, 1, 1).Contains(1, 0, 0),
     FiniteContainsEmpty = new Rect3D(0, 0, 0, 1, 1, 1).Contains(Rect3D.Empty),
     EmptySizeMutation = Capture(() => { var size = Size3D.Empty; size.X = 0; return size.ToString(CultureInfo.InvariantCulture); }),
     EmptyRectMutation = Capture(() => { var rect = Rect3D.Empty; rect.Size = new Size3D(1, 2, 3); return rect.ToString(CultureInfo.InvariantCulture); }),

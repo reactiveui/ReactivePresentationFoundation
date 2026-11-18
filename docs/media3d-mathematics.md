@@ -74,6 +74,13 @@ string french = point.ToString(System.Globalization.CultureInfo.GetCultureInfo("
 
 ## Verification and compatibility limits
 
+Point containment in `Rect3D` compares each coordinate to the computed upper
+edge, matching the [published WPF 10 implementation](https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media3D/Rect3D.cs).
+On 18 November 2026, two focused RPF tests passed on Fedora 45 for infinite edges,
+NaN and a large finite rounding case. The showcase's infinite-edge example passed
+its Weston smoke test. The expanded WPF oracle cross-built, but these cases have
+not been executed on Windows WPF or RPF.
+
 The strict Release build passed with zero warnings and errors. The full
 Presentation suite passed **755 of 755 tests for each of net8.0, net9.0,
 net10.0 and net11.0 on Linux**, including the eleven mathematical scenarios.

@@ -743,6 +743,8 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 Missing types: 21. Missing members (including on missing types): 90.
 
+`Rect3D.Contains` now compares points with each computed upper edge, as in the published WPF 10 source. Fedora 45 tests cover infinite edges and finite rounding; the Windows WPF oracle has not yet run for these cases. This behavior fix does not complete the Media3D inventory.
+
 ### System.IO.Packaging
 
 ### System.Windows
