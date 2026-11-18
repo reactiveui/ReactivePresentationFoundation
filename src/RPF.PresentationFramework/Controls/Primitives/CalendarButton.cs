@@ -19,18 +19,19 @@ public sealed class CalendarButton : Button
         nameof(HasSelectedDays),
         typeof(bool),
         typeof(CalendarButton),
-        new FrameworkPropertyMetadata(false));
+        new FrameworkPropertyMetadata(false, Control.OnVisualStatePropertyChanged));
 
     /// <summary>Authorizes the calendar to set whether the range is outside the displayed range.</summary>
     private static readonly DependencyPropertyKey IsInactivePropertyKey = DependencyProperty.RegisterReadOnly(
         nameof(IsInactive),
         typeof(bool),
         typeof(CalendarButton),
-        new FrameworkPropertyMetadata(false));
+        new FrameworkPropertyMetadata(false, Control.OnVisualStatePropertyChanged));
 
     /// <summary>Initializes the public state properties from their keys.</summary>
     static CalendarButton()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(CalendarButton), new FrameworkPropertyMetadata(typeof(CalendarButton)));
         HasSelectedDaysProperty = HasSelectedDaysPropertyKey.DependencyProperty;
         IsInactiveProperty = IsInactivePropertyKey.DependencyProperty;
     }
@@ -40,6 +41,43 @@ public sealed class CalendarButton : Button
 
     /// <summary>Gets whether the range the button moves to is outside the displayed range.</summary>
     public bool IsInactive => (bool)GetValue(IsInactiveProperty)!;
+
+    /// <summary>Gets or sets the calendar that shows the button.</summary>
+    internal Calendar? Owner { get; set; }
+
+    /// <summary>Moves the button to the visual states of its properties, as <c>CalendarButton.ChangeVisualState</c> of WPF does.</summary>
+    /// <param name="useTransitions">Whether the state change should use transitions.</param>
+    internal override void ChangeVisualState(bool useTransitions)
+    {
+        if (HasSelectedDays)
+        {
+            VisualStates.GoToState(this, useTransitions, VisualStates.StateSelected, VisualStates.StateUnselected);
+        }
+        else
+        {
+            _ = VisualStateManager.GoToState(this, VisualStates.StateUnselected, useTransitions);
+        }
+
+        if (IsInactive)
+        {
+            _ = VisualStateManager.GoToState(this, VisualStates.StateInactive, useTransitions);
+        }
+        else
+        {
+            VisualStates.GoToState(this, useTransitions, VisualStates.StateActive, VisualStates.StateInactive);
+        }
+
+        if (IsKeyboardFocused)
+        {
+            VisualStates.GoToState(this, useTransitions, VisualStates.StateCalendarButtonFocused, VisualStates.StateCalendarButtonUnfocused);
+        }
+        else
+        {
+            _ = VisualStateManager.GoToState(this, VisualStates.StateCalendarButtonUnfocused, useTransitions);
+        }
+
+        base.ChangeVisualState(useTransitions);
+    }
 
     /// <summary>Sets the state of the button as the calendar reports it.</summary>
     /// <param name="hasSelectedDays">Whether the range has selected days.</param>

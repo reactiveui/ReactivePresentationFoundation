@@ -83,6 +83,12 @@ public sealed class DatePickerDefaultPresentationTests
     private const double OffscreenPosition = -32000;
 #endif
 
+    /// <summary>The border thickness of the theme style of the picker.</summary>
+    private static readonly Thickness ThemeBorderThickness = new(1);
+
+    /// <summary>The padding of the theme style of the picker.</summary>
+    private static readonly Thickness ThemePaddingThickness = new(ThemePadding);
+
 #if !NATIVE_WPF
     /// <summary>The text service restored after the portable layout observations.</summary>
     private ITextMeasurer? _previousMeasurer;
@@ -100,7 +106,7 @@ public sealed class DatePickerDefaultPresentationTests
     public void RestoreTextMeasurer() => TextServices.Measurer = _previousMeasurer;
 #endif
 
-    /// <summary>Detached measurement retains untouched theme values and does not construct default parts.</summary>
+    /// <summary>A detached picker has the values of its theme style but no template, and measuring it does not construct the parts.</summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task DetachedPickerDefersThemeChromeAndParts()
@@ -114,7 +120,7 @@ public sealed class DatePickerDefaultPresentationTests
             var after = (picker.Template is null, picker.BorderThickness, picker.Padding, picker.SelectedDateFormat, picker.IsTodayHighlighted);
             return (Initial: initial, Applied: applied, After: after, picker.IsInitialized);
         });
-        await Assert.That(result.Initial).IsEqualTo((true, default(Thickness), default(Thickness), DatePickerFormat.Long, false));
+        await Assert.That(result.Initial).IsEqualTo((true, ThemeBorderThickness, ThemePaddingThickness, DatePickerFormat.Short, true));
         await Assert.That(result.After).IsEqualTo(result.Initial);
         await Assert.That(result.Applied).IsFalse();
         await Assert.That(result.IsInitialized).IsFalse();

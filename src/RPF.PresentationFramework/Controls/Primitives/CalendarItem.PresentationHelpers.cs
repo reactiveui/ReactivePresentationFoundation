@@ -4,7 +4,7 @@
 
 namespace System.Windows.Controls.Primitives;
 
-/// <summary>Provides bounded calendar arithmetic and the portable day appearance.</summary>
+/// <summary>Provides bounded calendar arithmetic for the month, year and decade presentations.</summary>
 public sealed partial class CalendarItem
 {
     /// <summary>Updates one month or year tile.</summary>
@@ -14,6 +14,7 @@ public sealed partial class CalendarItem
     /// <param name="index">The tile's position in the grid.</param>
     private static void UpdatePeriod(CalendarButton button, Calendar owner, int year, int index)
     {
+        button.Owner = owner;
         button.Style = owner.CalendarButtonStyle;
         if (year is < 1 or > MaximumYear)
         {
@@ -69,38 +70,6 @@ public sealed partial class CalendarItem
         }
 
         owner.SelectedDates.Add(value);
-    }
-
-    /// <summary>Supplies the canonical grid dimensions when the template omits definitions.</summary>
-    /// <param name="grid">The named grid.</param>
-    /// <param name="rows">The required rows.</param>
-    /// <param name="columns">The required columns.</param>
-    private static void EnsureGrid(Grid grid, int rows, int columns)
-    {
-        while (grid.RowDefinitions.Count < rows)
-        {
-            grid.RowDefinitions.Add(new());
-        }
-
-        while (grid.ColumnDefinitions.Count < columns)
-        {
-            grid.ColumnDefinitions.Add(new());
-        }
-    }
-
-    /// <summary>Applies the optional today outline while application styles retain their own border choices.</summary>
-    /// <param name="button">The day to update.</param>
-    /// <param name="highlightToday">Whether the current day receives an outline.</param>
-    private static void UpdateDayAppearance(CalendarDayButton button, bool highlightToday)
-    {
-        if (button.Style is not null)
-        {
-            return;
-        }
-
-        var outlineToday = button.IsToday && highlightToday && !button.IsBlackedOut;
-        button.SetStyleValue(BorderBrushProperty, outlineToday ? Brushes.Gray : Brushes.Transparent, BaseValueSourceInternal.ThemeStyle);
-        button.SetStyleValue(BorderThicknessProperty, new Thickness(outlineToday ? 1 : 0), BaseValueSourceInternal.ThemeStyle);
     }
 
     /// <summary>Determines whether an adjacent page intersects the visible range.</summary>

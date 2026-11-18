@@ -1,11 +1,13 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/Primitives/DatePickerTextBox.cs.
 using System.Windows.Data;
 
 namespace System.Windows.Controls.Primitives;
 
-/// <summary>Edits the date text shown by a date picker.</summary>
+/// <summary>Edits the date text shown by a date picker, and shows a watermark while it is empty.</summary>
+[TemplatePart(Name = ElementContentName, Type = typeof(ContentControl))]
 public sealed class DatePickerTextBox : TextBox
 {
     /// <summary>Identifies the internal watermark content without adding public API.</summary>
@@ -13,95 +15,100 @@ public sealed class DatePickerTextBox : TextBox
         nameof(Watermark),
         typeof(object),
         typeof(DatePickerTextBox),
-        new("<Enter text here>", OnWatermarkChanged));
+        new(null, OnWatermarkChanged));
 
-    /// <summary>The portable default definition used only when no application template takes precedence.</summary>
-    private static readonly ControlTemplate DefaultTemplate;
+    /// <summary>The name of the part that shows the watermark.</summary>
+    private const string ElementContentName = "PART_Watermark";
 
     /// <summary>The watermark part supplied by the current template.</summary>
     private ContentControl? _watermark;
 
-    /// <summary>Registers the editor's deferred watermark presentation.</summary>
+    /// <summary>Initializes static members of the <see cref="DatePickerTextBox"/> class: the type is the default style key, as in WPF.</summary>
     static DatePickerTextBox()
     {
-        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ContentControl));
-        DefaultTemplate = CreateDefaultTemplate();
-        DefaultControlStyle.Register(typeof(DatePickerTextBox), Brushes.Black, Brushes.White, template: DefaultTemplate);
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(DatePickerTextBox), new FrameworkPropertyMetadata(typeof(DatePickerTextBox)));
+        TextProperty.OverrideMetadata(typeof(DatePickerTextBox), new FrameworkPropertyMetadata(OnVisualStatePropertyChanged));
     }
 
     /// <summary>Initializes a new instance of the <see cref="DatePickerTextBox"/> class.</summary>
-    public DatePickerTextBox() => TextChanged += OnEditorTextChanged;
+    public DatePickerTextBox()
+    {
+        SetCurrentValue(WatermarkProperty, "<Enter text here>");
+        Loaded += OnLoaded;
+        IsEnabledChanged += OnDatePickerTextBoxIsEnabledChanged;
+    }
 
     /// <summary>Gets or sets the internal placeholder content.</summary>
-    internal object? Watermark { get => GetValue(WatermarkProperty); set => SetCurrentValue(WatermarkProperty, value); }
+    internal object? Watermark { get => GetValue(WatermarkProperty); set => SetValue(WatermarkProperty, value); }
 
-    /// <summary>Connects the canonical watermark part while retaining the normal text editor.</summary>
+    /// <summary>Connects the watermark part of the template to the watermark.</summary>
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
-        _watermark = GetTemplateChild("PART_Watermark") as ContentControl;
-        if (_watermark is not null)
+        _watermark = GetTemplateChild(ElementContentName) as ContentControl;
+
+        // The watermark is no public property, because its implementation may change when a watermark text box is added; the binding is made in code.
+        _ = _watermark?.SetBinding(ContentControl.ContentProperty, new Binding(nameof(Watermark)) { Source = this });
+        RestrictWatermark();
+    }
+
+    /// <summary>Moves the text box to the watermarked or the unwatermarked state, as <c>DatePickerTextBox.ChangeVisualState</c> of WPF does.</summary>
+    /// <param name="useTransitions">Whether the state change should use transitions.</param>
+    internal override void ChangeVisualState(bool useTransitions)
+    {
+        base.ChangeVisualState(useTransitions);
+        if (Watermark is not null && string.IsNullOrEmpty(Text))
         {
-            _ = BindingOperations.SetBinding(_watermark, ContentControl.ContentProperty, new Binding { Source = this, Path = new(WatermarkProperty) });
+            VisualStates.GoToState(this, useTransitions, VisualStates.StateWatermarked, VisualStates.StateUnwatermarked);
+        }
+        else
+        {
+            _ = VisualStateManager.GoToState(this, VisualStates.StateUnwatermarked, useTransitions);
+        }
+    }
+
+    /// <summary>Selects the text when the box gets the focus.</summary>
+    /// <param name="e">The routed event data.</param>
+    protected override void OnGotFocus(RoutedEventArgs e)
+    {
+        base.OnGotFocus(e);
+        if (!IsEnabled || string.IsNullOrEmpty(Text))
+        {
+            return;
         }
 
-        UpdateDefaultWatermarkVisibility();
+        Select(0, Text.Length);
     }
 
-    /// <summary>Measures editor content together with its template, retaining watermark width while text is present.</summary>
-    /// <param name="constraint">The available editor size.</param>
-    /// <returns>The combined editor and template content size.</returns>
-    protected override Size MeasureOverride(Size constraint)
-    {
-        var text = base.MeasureOverride(constraint);
-        var horizontal = Padding.Left + Padding.Right + BorderThickness.Left + BorderThickness.Right;
-        var vertical = Padding.Top + Padding.Bottom + BorderThickness.Top + BorderThickness.Bottom;
-        var content = MeasureControlContent(new(Math.Max(0, constraint.Width - horizontal), Math.Max(0, constraint.Height - vertical)));
-        return new(Math.Max(text.Width, content.Width + horizontal), Math.Max(text.Height, content.Height + vertical));
-    }
-
-    /// <summary>Handles focus by using the text box focus behaviour.</summary>
-    /// <param name="e">The routed event data.</param>
-    [SuppressMessage("Style", "SST1181", Justification = "Retains the pinned WPF DatePickerTextBox protected override.")]
-    protected override void OnGotFocus(RoutedEventArgs e) => base.OnGotFocus(e);
-
-    /// <summary>Creates a noninteractive placeholder above the ordinary editor's drawing.</summary>
-    /// <returns>The shared deferred template definition.</returns>
-    private static ControlTemplate CreateDefaultTemplate()
-    {
-        var watermark = new FrameworkElementFactory(typeof(ContentControl), "PART_Watermark");
-        watermark.SetValue(IsHitTestVisibleProperty, false);
-        watermark.SetValue(FocusableProperty, false);
-        watermark.SetValue(IsTabStopProperty, false);
-        watermark.SetValue(ForegroundProperty, Brushes.Gray);
-        watermark.SetValue(HorizontalContentAlignmentProperty, HorizontalAlignment.Left);
-        watermark.SetValue(VerticalContentAlignmentProperty, VerticalAlignment.Center);
-        return new(typeof(DatePickerTextBox)) { VisualTree = watermark };
-    }
-
-    /// <summary>Updates layout when placeholder content changes.</summary>
+    /// <summary>Updates the visual state and keeps a watermark control out of the focus and the hit testing.</summary>
     /// <param name="owner">The date editor.</param>
     /// <param name="e">The watermark change.</param>
     private static void OnWatermarkChanged(DependencyObject owner, DependencyPropertyChangedEventArgs e)
     {
         var editor = (DatePickerTextBox)owner;
-        editor.InvalidateMeasure();
-        editor.UpdateDefaultWatermarkVisibility();
+        editor.RestrictWatermark();
+        editor.UpdateVisualState();
     }
 
-    /// <summary>Updates the portable default state without overriding application template state definitions.</summary>
+    /// <summary>Applies the template again once the box is loaded, so that the watermark part exists.</summary>
     /// <param name="sender">The date editor.</param>
-    /// <param name="e">The text edit.</param>
-    private void OnEditorTextChanged(object sender, TextChangedEventArgs e) => UpdateDefaultWatermarkVisibility();
+    /// <param name="e">The load event.</param>
+    private void OnLoaded(object sender, RoutedEventArgs e) => _ = ApplyTemplate();
 
-    /// <summary>Hides the default watermark without collapsing its minimum content width.</summary>
-    private void UpdateDefaultWatermarkVisibility()
+    /// <summary>Makes the box read only while it is disabled, as WPF does.</summary>
+    /// <param name="sender">The date editor.</param>
+    /// <param name="e">The change of <see cref="UIElement.IsEnabled"/>.</param>
+    private void OnDatePickerTextBoxIsEnabledChanged(object sender, DependencyPropertyChangedEventArgs e) => SetCurrentValue(IsReadOnlyProperty, !(bool)e.NewValue!);
+
+    /// <summary>Keeps a watermark that is a control out of the tab order and out of the hit testing.</summary>
+    private void RestrictWatermark()
     {
-        if (_watermark is null || !ReferenceEquals(Template, DefaultTemplate))
+        if (_watermark is null || Watermark is not Control watermark)
         {
             return;
         }
 
-        _watermark.Opacity = Watermark is not null && Text.Length == 0 ? 1 : 0;
+        watermark.IsTabStop = false;
+        watermark.IsHitTestVisible = false;
     }
 }

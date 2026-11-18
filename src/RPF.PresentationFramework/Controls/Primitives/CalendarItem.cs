@@ -36,6 +36,14 @@ public sealed partial class CalendarItem : Control
         UpdatePresentation();
     }
 
+    /// <summary>Moves the item to the disabled or the normal state, as <c>CalendarItem.ChangeVisualState</c> of WPF does.</summary>
+    /// <param name="useTransitions">Whether the state change should use transitions.</param>
+    internal override void ChangeVisualState(bool useTransitions)
+    {
+        _ = VisualStateManager.GoToState(this, IsEnabled ? VisualStates.StateNormal : VisualStates.StateDisabled, useTransitions);
+        base.ChangeVisualState(useTransitions);
+    }
+
     /// <inheritdoc/>
     protected override void OnMouseUp(MouseButtonEventArgs e)
     {

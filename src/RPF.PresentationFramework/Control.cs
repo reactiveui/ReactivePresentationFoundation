@@ -137,6 +137,11 @@ public partial class Control : FrameworkElement
     /// <summary>Gets the template root.</summary>
     protected FrameworkElement? TemplateRoot => _templateRoot;
 
+    /// <summary>Moves a control to its current visual state after a property that the state depends on changed; the callback of such a property.</summary>
+    /// <param name="d">The element whose property changed, which may be no control because of inherited properties.</param>
+    /// <param name="e">The property change.</param>
+    internal static void OnVisualStatePropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => (d as Control)?.UpdateVisualState();
+
     /// <summary>Performs the apply template operation.</summary>
     /// <returns>The operation result.</returns>
     internal override bool ApplyTemplateCore()
@@ -211,15 +216,29 @@ public partial class Control : FrameworkElement
     /// <inheritdoc/>
     internal override void RefreshTemplateTriggerResources() => _templateTriggers?.RefreshForResources();
 
-    /// <summary>Moves the current template to the state represented by validation and keyboard focus.</summary>
+    /// <summary>Moves the control to its current visual state, with transitions.</summary>
+    internal void UpdateVisualState() => UpdateVisualState(true);
+
+    /// <summary>Moves the control to its current visual state unless visual state changes are suspended, as <c>Control.UpdateVisualState</c> of WPF does.</summary>
     /// <param name="useTransitions">Whether the state change should use transitions.</param>
-    internal void UpdateValidationVisualState(bool useTransitions)
+    internal void UpdateVisualState(bool useTransitions)
     {
         if (_visualStateChangeSuspended)
         {
             return;
         }
 
+        ChangeVisualState(useTransitions);
+    }
+
+    /// <summary>Moves the control to the visual states its properties represent. Derived controls add their own groups and call the base method last.</summary>
+    /// <param name="useTransitions">Whether the state change should use transitions.</param>
+    internal virtual void ChangeVisualState(bool useTransitions) => ChangeValidationVisualState(useTransitions);
+
+    /// <summary>Moves the control to the visual state that its validation result and keyboard focus represent.</summary>
+    /// <param name="useTransitions">Whether the state change should use transitions.</param>
+    internal void ChangeValidationVisualState(bool useTransitions)
+    {
         var stateRoot = VisualChildren.Count > 0 && VisualChildren[0] is FrameworkElement root ? root : this;
         if (stateRoot.GetValue(VisualStateManager.VisualStateGroupsProperty) is null &&
             VisualStateManager.GetCustomVisualStateManager(this) is null)
@@ -255,7 +274,7 @@ public partial class Control : FrameworkElement
 
         if (e.Property == IsKeyboardFocusedProperty)
         {
-            UpdateValidationVisualState(true);
+            UpdateVisualState(true);
         }
 
         if (e.Property == PaddingProperty)
@@ -440,7 +459,7 @@ public partial class Control : FrameworkElement
             return false;
         }
 
-        UpdateValidationVisualState(false);
+        UpdateVisualState(false);
         return IsCurrentTemplateRoot(root, version);
     }
 

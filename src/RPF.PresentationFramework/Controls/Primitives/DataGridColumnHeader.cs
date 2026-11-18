@@ -4,12 +4,11 @@
 
 using System.ComponentModel;
 using System.Windows.Media;
-using RPF.Presentation;
 
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Represents the header of one <see cref="DataGridColumn"/>.</summary>
-/// <remarks>RPF has no XAML default theme, so the header draws its own background and separator in code. Header drag-reordering and resizing are not available.</remarks>
+/// <remarks>The header takes its look from the theme template. The grippers of the template resize the columns; reordering a column by dragging its header is not available.</remarks>
 public class DataGridColumnHeader : ButtonBase
 {
     /// <summary>Identifies the <see cref="CanUserSort"/> property.</summary>
@@ -48,11 +47,17 @@ public class DataGridColumnHeader : ButtonBase
     private static readonly DependencyPropertyKey SortDirectionPropertyKey =
         DependencyProperty.RegisterReadOnly(nameof(SortDirection), typeof(ListSortDirection?), typeof(DataGridColumnHeader), new FrameworkPropertyMetadata(null));
 
-    /// <summary>Stores the header background.</summary>
-    private static readonly Brush HeaderBackground = FrozenBrushes.Create(Color.FromRgb(240, 240, 240));
+    /// <summary>Stores the gripper at the left edge of the template.</summary>
+    private Thumb? _leftGripper;
 
-    /// <summary>Stores the separator color.</summary>
-    private static readonly Brush DefaultSeparator = FrozenBrushes.Create(Color.FromRgb(204, 204, 204));
+    /// <summary>Stores the gripper at the right edge of the template.</summary>
+    private Thumb? _rightGripper;
+
+    /// <summary>Stores the column that a drag of a gripper resizes.</summary>
+    private DataGridColumn? _resizedColumn;
+
+    /// <summary>Stores the width that the resized column had when the drag started.</summary>
+    private DataGridLength _originalWidth;
 
     /// <summary>Initializes static members of the <see cref="DataGridColumnHeader"/> class.</summary>
     static DataGridColumnHeader()
@@ -91,6 +96,19 @@ public class DataGridColumnHeader : ButtonBase
     /// <summary>Gets the sort direction of the column.</summary>
     public ListSortDirection? SortDirection => (ListSortDirection?)GetValue(SortDirectionProperty);
 
+    /// <summary>Finds the grippers of the template and lets them resize the columns.</summary>
+    public override void OnApplyTemplate()
+    {
+        UnhookGripper(_leftGripper);
+        UnhookGripper(_rightGripper);
+        base.OnApplyTemplate();
+        _leftGripper = GetTemplateChild("PART_LeftHeaderGripper") as Thumb;
+        _rightGripper = GetTemplateChild("PART_RightHeaderGripper") as Thumb;
+        HookGripper(_leftGripper);
+        HookGripper(_rightGripper);
+        UpdateGripperVisibility();
+    }
+
     /// <summary>Binds the header to a column.</summary>
     /// <param name="column">The column to represent.</param>
     internal void PrepareHeader(DataGridColumn column)
@@ -109,6 +127,12 @@ public class DataGridColumnHeader : ButtonBase
         SetValue(DisplayIndexPropertyKey, column.DisplayIndex);
         SetValue(IsFrozenPropertyKey, column.IsFrozen);
         SetValue(SortDirectionPropertyKey, column.SortDirection);
+        if (column.Owner is { } owner && !double.IsNaN(owner.ColumnHeaderHeight))
+        {
+            Height = owner.ColumnHeaderHeight;
+        }
+
+        UpdateGripperVisibility();
         InvalidateMeasure();
     }
 
@@ -153,19 +177,92 @@ public class DataGridColumnHeader : ButtonBase
         Column?.Owner?.ColumnHeaderClicked(Column);
     }
 
-    /// <inheritdoc/>
-    protected override void OnRender(DrawingContext drawingContext)
+    /// <summary>Connects a gripper to the resizing.</summary>
+    /// <param name="gripper">The gripper, or null.</param>
+    private void HookGripper(Thumb? gripper)
     {
-        if (Template is null)
+        gripper?.DragStarted += OnGripperDragStarted;
+        gripper?.DragDelta += OnGripperDragDelta;
+        gripper?.DragCompleted += OnGripperDragCompleted;
+    }
+
+    /// <summary>Disconnects a gripper from the resizing.</summary>
+    /// <param name="gripper">The gripper, or null.</param>
+    private void UnhookGripper(Thumb? gripper)
+    {
+        gripper?.DragStarted -= OnGripperDragStarted;
+        gripper?.DragDelta -= OnGripperDragDelta;
+        gripper?.DragCompleted -= OnGripperDragCompleted;
+    }
+
+    /// <summary>Gets the column that a gripper resizes: the column of the header for the right gripper, and the column before it for the left one.</summary>
+    /// <param name="gripper">The gripper.</param>
+    /// <returns>The column, or null when no column can be resized.</returns>
+    private DataGridColumn? GetColumnToResize(object? gripper)
+    {
+        var column = Column;
+        if (column?.Owner is not { CanUserResizeColumns: true } owner)
         {
-            var bounds = new Rect(0, 0, RenderSize.Width, RenderSize.Height);
-            drawingContext.DrawRectangle(Background ?? HeaderBackground, null, bounds);
-            if (SeparatorVisibility == Visibility.Visible)
+            return null;
+        }
+
+        if (!ReferenceEquals(gripper, _leftGripper))
+        {
+            return column.CanUserResize ? column : null;
+        }
+
+        var visible = owner.VisibleColumns;
+        for (var index = visible.Count - 1; index > 0; index--)
+        {
+            if (ReferenceEquals(visible[index], column))
             {
-                drawingContext.DrawRectangle(SeparatorBrush ?? DefaultSeparator, null, new(Math.Max(0, bounds.Width - 1), 0, 1, bounds.Height));
+                return visible[index - 1].CanUserResize ? visible[index - 1] : null;
             }
         }
 
-        base.OnRender(drawingContext);
+        return null;
+    }
+
+    /// <summary>Shows the grippers that can resize a column and hides the others.</summary>
+    private void UpdateGripperVisibility()
+    {
+        _leftGripper?.Visibility = GetColumnToResize(_leftGripper) is null ? Visibility.Collapsed : Visibility.Visible;
+        _rightGripper?.Visibility = GetColumnToResize(_rightGripper) is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>Remembers the column that a drag of a gripper resizes, and its width, so that a canceled drag can restore it.</summary>
+    /// <param name="sender">The gripper.</param>
+    /// <param name="e">The start of the drag.</param>
+    private void OnGripperDragStarted(object sender, DragStartedEventArgs e)
+    {
+        _resizedColumn = GetColumnToResize(sender);
+        _originalWidth = _resizedColumn?.Width ?? default;
+    }
+
+    /// <summary>Restores the width of the resized column when the drag was canceled.</summary>
+    /// <param name="sender">The gripper.</param>
+    /// <param name="e">The end of the drag.</param>
+    private void OnGripperDragCompleted(object sender, DragCompletedEventArgs e)
+    {
+        if (e.Canceled && _resizedColumn is { } column)
+        {
+            column.Width = _originalWidth;
+        }
+
+        _resizedColumn = null;
+    }
+
+    /// <summary>Resizes the column of a gripper by the distance it was dragged, within the limits of the column.</summary>
+    /// <param name="sender">The gripper.</param>
+    /// <param name="e">The drag.</param>
+    private void OnGripperDragDelta(object sender, DragDeltaEventArgs e)
+    {
+        if (GetColumnToResize(sender) is not { } column)
+        {
+            return;
+        }
+
+        var change = FlowDirection == FlowDirection.RightToLeft ? -e.HorizontalChange : e.HorizontalChange;
+        column.Width = new(Math.Clamp(column.ActualWidth + change, column.MinWidth, column.MaxWidth));
     }
 }

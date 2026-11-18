@@ -11,13 +11,23 @@ namespace System.Windows.Controls.Primitives;
 public class DataGridCellsPresenter : ItemsControl
 {
     /// <summary>Initializes static members of the <see cref="DataGridCellsPresenter"/> class: the type is the default style key, as in WPF.</summary>
-    static DataGridCellsPresenter() => DefaultStyleKeyProperty.OverrideMetadata(typeof(DataGridCellsPresenter), new FrameworkPropertyMetadata(typeof(DataGridCellsPresenter)));
-
-    /// <summary>Initializes a new instance of the <see cref="DataGridCellsPresenter"/> class.</summary>
-    public DataGridCellsPresenter() => ItemPresentation.Orientation = Orientation.Horizontal;
+    static DataGridCellsPresenter()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(DataGridCellsPresenter), new FrameworkPropertyMetadata(typeof(DataGridCellsPresenter)));
+        ItemsPanelProperty.OverrideMetadata(typeof(DataGridCellsPresenter), new FrameworkPropertyMetadata(CreatePanelTemplate()));
+    }
 
     /// <summary>Gets the data item of the row that contains the cells.</summary>
     public object? Item { get; protected set; }
+
+    /// <summary>Creates the template of the panel of the cells, which lays them out by the widths of their columns.</summary>
+    /// <returns>The sealed template.</returns>
+    internal static ItemsPanelTemplate CreatePanelTemplate()
+    {
+        var template = new ItemsPanelTemplate { StandaloneFactory = static () => new DataGridCellsPanel() };
+        template.Seal();
+        return template;
+    }
 
     /// <summary>Sets the row item and notifies derived classes.</summary>
     /// <param name="item">The new item.</param>

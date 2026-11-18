@@ -26,14 +26,20 @@ public partial class DataGrid : MultiSelector
     /// <summary>Stores the columns.</summary>
     private readonly DataGridColumnCollection _columns;
 
-    /// <summary>Stores the presenter of the column headers.</summary>
-    private readonly DataGridColumnHeadersPresenter _headers = new();
-
     /// <summary>Stores the visible columns in display order.</summary>
     private readonly List<DataGridColumn> _visibleColumns = [];
 
+    /// <summary>Stores the presenter of the column headers, which a part of the template of the grid is, once it has applied its template.</summary>
+    private DataGridColumnHeadersPresenter? _headers;
+
     /// <summary>Stores whether row selection flags are being synchronized from the selection.</summary>
     private bool _syncingRows;
+
+    /// <summary>Stores the width that the star columns were last given a share of.</summary>
+    private double _starWidth;
+
+    /// <summary>Stores whether the star columns are being given their shares.</summary>
+    private bool _allocatingStars;
 
     /// <summary>Stores the index of the row that starts a range selection.</summary>
     private int _anchorIndex = -1;
@@ -61,7 +67,6 @@ public partial class DataGrid : MultiSelector
     public DataGrid()
     {
         _columns = new(this);
-        AddChildVisual(_headers);
     }
 
     /// <summary>Gets the columns of the grid.</summary>
@@ -70,14 +75,28 @@ public partial class DataGrid : MultiSelector
     /// <summary>Gets the visible columns in display order.</summary>
     internal IReadOnlyList<DataGridColumn> VisibleColumns => _visibleColumns;
 
-    /// <summary>Gets the presenter of the column headers.</summary>
-    internal DataGridColumnHeadersPresenter ColumnHeadersPresenter => _headers;
+    /// <summary>Gets the presenter of the column headers, which is null until the template of the grid has made one.</summary>
+    internal DataGridColumnHeadersPresenter? ColumnHeadersPresenter => _headers;
 
     /// <summary>Gets a value indicating whether rows show a header.</summary>
     internal bool RowHeaderVisible => (HeadersVisibility & DataGridHeadersVisibility.Row) != 0;
 
     /// <summary>Gets a value indicating whether rows paint their own selection background.</summary>
     internal bool PaintsRowSelection => SelectionUnit == DataGridSelectionUnit.FullRow;
+
+    /// <summary>Makes the presenter that the template of the grid made the presenter of the column headers, and gives it the visible columns.</summary>
+    /// <param name="presenter">The presenter.</param>
+    internal void AttachColumnHeadersPresenter(DataGridColumnHeadersPresenter presenter)
+    {
+        if (_headers is not null)
+        {
+            _headers.SizeChanged -= OnHeadersPresenterSizeChanged;
+        }
+
+        _headers = presenter;
+        presenter.SizeChanged += OnHeadersPresenterSizeChanged;
+        presenter.SetColumns(_visibleColumns);
+    }
 
     /// <summary>Gets the realized row of an item.</summary>
     /// <param name="item">The data item.</param>
@@ -102,7 +121,8 @@ public partial class DataGrid : MultiSelector
             }
         }
 
-        _headers.SetColumns(_visibleColumns);
+        ShareStarWidth();
+        _headers?.SetColumns(_visibleColumns);
         RefreshSelectedCells();
         var args = e ?? new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset);
         for (var i = 0; i < Items.Count; i++)
@@ -116,18 +136,19 @@ public partial class DataGrid : MultiSelector
     /// <summary>Refreshes the column headers after a visual property of a column changed.</summary>
     internal void RefreshVisuals()
     {
-        _headers.RefreshHeaders();
+        _headers?.RefreshHeaders();
         InvalidateMeasure();
     }
 
     /// <summary>Recomputes the layout after a column changed its width.</summary>
     internal void InvalidateColumnWidths()
     {
-        _headers.InvalidateMeasure();
+        ShareStarWidth();
+        _headers?.InvalidateMeasure();
         InvalidateMeasure();
         for (var i = 0; i < Items.Count; i++)
         {
-            RowAt(i)?.CellsPresenter.InvalidateMeasure();
+            RowAt(i)?.CellsPresenter?.InvalidateMeasure();
         }
     }
 
@@ -136,7 +157,7 @@ public partial class DataGrid : MultiSelector
     /// <param name="propertyName">The name of the changed property.</param>
     internal void NotifyColumnPropertyChanged(DataGridColumn column, string propertyName)
     {
-        _headers.RefreshHeaders();
+        _headers?.RefreshHeaders();
         for (var i = 0; i < Items.Count; i++)
         {
             if (RowAt(i)?.TryGetCell(column)?.Content is FrameworkElement element)
@@ -208,41 +229,14 @@ public partial class DataGrid : MultiSelector
         }
     }
 
-    /// <inheritdoc/>
+    /// <summary>Shares the width that remains after the row headers between the star columns, and measures the template.</summary>
+    /// <param name="availableSize">The available size.</param>
+    /// <returns>The desired size.</returns>
     internal override Size MeasureControlContent(Size availableSize)
     {
-        if (Template is not null)
-        {
-            return base.MeasureControlContent(availableSize);
-        }
-
         var corner = UpdateRowHeaderWidth();
-        AllocateStarColumns(availableSize.Width - corner);
-        var headerSize = default(Size);
-        if ((HeadersVisibility & DataGridHeadersVisibility.Column) != 0)
-        {
-            _headers.Measure(new(Math.Max(0, availableSize.Width - corner), ColumnHeaderHeight));
-            headerSize = _headers.DesiredSize;
-        }
-
-        var rows = MeasureItemPresentation(new(availableSize.Width, Math.Max(0, availableSize.Height - headerSize.Height)));
-        return new(Math.Max(corner + headerSize.Width, rows.Width), headerSize.Height + rows.Height);
-    }
-
-    /// <inheritdoc/>
-    internal override Size ArrangeControlContent(Size finalSize)
-    {
-        if (Template is not null)
-        {
-            return base.ArrangeControlContent(finalSize);
-        }
-
-        var corner = RowHeaderActualWidth;
-        var showColumnHeaders = (HeadersVisibility & DataGridHeadersVisibility.Column) != 0;
-        var headerHeight = showColumnHeaders ? Math.Min(finalSize.Height, _headers.DesiredSize.Height) : 0;
-        _headers.Arrange(showColumnHeaders ? new Rect(corner, 0, Math.Max(0, finalSize.Width - corner), headerHeight) : default);
-        ItemsHostPanel.Arrange(new(0, headerHeight, finalSize.Width, Math.Max(0, finalSize.Height - headerHeight)));
-        return finalSize;
+        AllocateStarColumns(availableSize.Width - corner - BorderThickness.Left - BorderThickness.Right - Padding.Left - Padding.Right);
+        return base.MeasureControlContent(availableSize);
     }
 
     /// <inheritdoc/>
@@ -301,7 +295,11 @@ public partial class DataGrid : MultiSelector
     /// <summary>Called when the control template changes.</summary>
     /// <param name="oldTemplate">The previous template.</param>
     /// <param name="newTemplate">The new template.</param>
-    protected override void OnTemplateChanged(ControlTemplate? oldTemplate, ControlTemplate? newTemplate) => InvalidateMeasure();
+    protected override void OnTemplateChanged(ControlTemplate? oldTemplate, ControlTemplate? newTemplate)
+    {
+        _headers = null;
+        InvalidateMeasure();
+    }
 
     /// <summary>Applies the grid-level row settings to a row.</summary>
     /// <param name="row">The row.</param>
@@ -309,7 +307,16 @@ public partial class DataGrid : MultiSelector
     {
         var index = row.GetIndex();
         var alternate = index >= 0 && (index & 1) == 1 && AlternatingRowBackground is not null;
-        row.Background = alternate ? AlternatingRowBackground : RowBackground;
+        var background = alternate ? AlternatingRowBackground : RowBackground;
+        if (background is null)
+        {
+            row.ClearValue(Control.BackgroundProperty);
+        }
+        else
+        {
+            row.Background = background;
+        }
+
         row.Style = RowStyle ?? RowStyleSelector?.SelectStyle(row.Item, row);
         row.MinHeight = MinRowHeight;
         row.Height = RowHeight;
@@ -345,18 +352,56 @@ public partial class DataGrid : MultiSelector
         }
 
         RowHeaderActualWidth = width;
+        CellsPanelHorizontalOffset = width;
         return width;
+    }
+
+    /// <summary>Shares the width of the column headers, which is the width of the viewport of the rows without their row headers, between the star columns.</summary>
+    /// <param name="sender">The presenter of the column headers.</param>
+    /// <param name="e">The size change.</param>
+    private void OnHeadersPresenterSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        AllocateStarColumns(e.NewSize.Width);
+        InvalidateColumnWidths();
     }
 
     /// <summary>Shares the width that remains after the fixed columns between the star columns.</summary>
     /// <param name="width">The width available to the columns.</param>
     private void AllocateStarColumns(double width)
     {
-        if (double.IsInfinity(width))
+        if (double.IsInfinity(width) || Math.Abs(width - _starWidth) <= double.Epsilon)
         {
             return;
         }
 
+        _starWidth = width;
+        ShareStarWidth();
+    }
+
+    /// <summary>Gives each star column its share of the width that the fixed columns leave, unless they are being given it already.</summary>
+    private void ShareStarWidth()
+    {
+        var width = _starWidth;
+        if (_allocatingStars || width <= 0)
+        {
+            return;
+        }
+
+        _allocatingStars = true;
+        try
+        {
+            ShareStarColumns(width);
+        }
+        finally
+        {
+            _allocatingStars = false;
+        }
+    }
+
+    /// <summary>Gives each star column its share of the width that the fixed columns leave.</summary>
+    /// <param name="width">The width available to the columns.</param>
+    private void ShareStarColumns(double width)
+    {
         var used = 0.0;
         var stars = 0.0;
         foreach (var column in _visibleColumns)

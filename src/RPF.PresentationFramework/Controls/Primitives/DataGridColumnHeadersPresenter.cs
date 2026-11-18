@@ -8,10 +8,25 @@ namespace System.Windows.Controls.Primitives;
 public class DataGridColumnHeadersPresenter : ItemsControl
 {
     /// <summary>Initializes static members of the <see cref="DataGridColumnHeadersPresenter"/> class: the type is the default style key, as in WPF.</summary>
-    static DataGridColumnHeadersPresenter() => DefaultStyleKeyProperty.OverrideMetadata(typeof(DataGridColumnHeadersPresenter), new FrameworkPropertyMetadata(typeof(DataGridColumnHeadersPresenter)));
+    static DataGridColumnHeadersPresenter()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(DataGridColumnHeadersPresenter), new FrameworkPropertyMetadata(typeof(DataGridColumnHeadersPresenter)));
+        ItemsPanelProperty.OverrideMetadata(typeof(DataGridColumnHeadersPresenter), new FrameworkPropertyMetadata(DataGridCellsPresenter.CreatePanelTemplate()));
+    }
 
-    /// <summary>Initializes a new instance of the <see cref="DataGridColumnHeadersPresenter"/> class.</summary>
-    public DataGridColumnHeadersPresenter() => ItemPresentation.Orientation = Orientation.Horizontal;
+    /// <summary>Makes this presenter the presenter of the column headers of its data grid, once its template is applied, as WPF does.</summary>
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        for (DependencyObject? parent = VisualTreeHelper.GetParent(this); parent is not null; parent = VisualTreeHelper.GetParent(parent))
+        {
+            if (parent is DataGrid grid)
+            {
+                grid.AttachColumnHeadersPresenter(this);
+                return;
+            }
+        }
+    }
 
     /// <summary>Replaces the displayed columns.</summary>
     /// <param name="columns">The visible columns in display order.</param>
@@ -39,7 +54,7 @@ public class DataGridColumnHeadersPresenter : ItemsControl
     }
 
     /// <inheritdoc/>
-    protected override bool IsItemItsOwnContainerOverride(object item) => item is DataGridRow;
+    protected override bool IsItemItsOwnContainerOverride(object item) => item is DataGridColumnHeader;
 
     /// <inheritdoc/>
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.DataGridColumnHeadersPresenterAutomationPeer(this);

@@ -37,23 +37,11 @@ public sealed partial class CalendarItem
     /// <summary>The number of year-view columns.</summary>
     private const int YearColumns = 4;
 
-    /// <summary>The default item inset.</summary>
-    private const int BodyPadding = 4;
+    /// <summary>The text that accessibility clients read for the previous button when its template gives it no content.</summary>
+    private const string PreviousButtonName = "Previous button";
 
-    /// <summary>The weekday title inset.</summary>
-    private const int TitleMargin = 2;
-
-    /// <summary>The minimum day and navigation cell width.</summary>
-    private const double DayMinWidth = 22;
-
-    /// <summary>The minimum day cell height.</summary>
-    private const double DayMinHeight = 16;
-
-    /// <summary>The minimum period cell width.</summary>
-    private const double PeriodMinWidth = 40;
-
-    /// <summary>The minimum period cell height.</summary>
-    private const double PeriodMinHeight = 42;
+    /// <summary>The text that accessibility clients read for the next button when its template gives it no content.</summary>
+    private const string NextButtonName = "Next button";
 
     /// <summary>The named month grid in the current template.</summary>
     private Grid? _monthView;
@@ -70,14 +58,20 @@ public sealed partial class CalendarItem
     /// <summary>The named next-page button in the current template.</summary>
     private Button? _nextButton;
 
+    /// <summary>The data template of the titles of the days of the week, which the template of the item holds in its resources.</summary>
+    private DataTemplate? _dayTitleTemplate;
+
     /// <summary>The day that begins an extended selection.</summary>
     private DateOnly? _selectionAnchor;
 
-    /// <summary>Registers a deferred template for the item and its inherited button defaults.</summary>
+    /// <summary>Initializes static members of the <see cref="CalendarItem"/> class: the type is the default style key, as in WPF.</summary>
     static CalendarItem()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(CalendarItem), new FrameworkPropertyMetadata(typeof(CalendarItem)));
         FocusableProperty.OverrideMetadata(typeof(CalendarItem), new FrameworkPropertyMetadata(false));
-        DefaultControlStyle.Register(typeof(CalendarItem), Brushes.Black, template: CreateDefaultTemplate());
+        KeyboardNavigation.TabNavigationProperty.OverrideMetadata(typeof(CalendarItem), new FrameworkPropertyMetadata(KeyboardNavigationMode.Once));
+        KeyboardNavigation.DirectionalNavigationProperty.OverrideMetadata(typeof(CalendarItem), new FrameworkPropertyMetadata(KeyboardNavigationMode.Contained));
+        IsEnabledProperty.OverrideMetadata(typeof(CalendarItem), new UIPropertyMetadata(OnVisualStatePropertyChanged));
     }
 
     /// <summary>Updates named parts after the owner's date or selection changes.</summary>
@@ -93,7 +87,6 @@ public sealed partial class CalendarItem
         UpdateNavigation(date, owner);
         if (_monthView is not null)
         {
-            _monthView.Visibility = owner.DisplayMode == CalendarMode.Month ? Visibility.Visible : Visibility.Collapsed;
             UpdateMonth(date, owner);
         }
 
@@ -102,50 +95,10 @@ public sealed partial class CalendarItem
             return;
         }
 
-        _yearView.Visibility = owner.DisplayMode == CalendarMode.Month ? Visibility.Collapsed : Visibility.Visible;
         UpdateYear(date, owner);
     }
 
-    /// <summary>Builds the named parts shared by the portable calendar presentations.</summary>
-    /// <returns>The immutable item template definition.</returns>
-    private static ControlTemplate CreateDefaultTemplate()
-    {
-        var border = new FrameworkElementFactory(typeof(Border), "PART_Root");
-        border.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(BackgroundProperty));
-        border.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(BorderBrushProperty));
-        border.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(BorderThicknessProperty));
-        border.SetValue(Border.PaddingProperty, new Thickness(BodyPadding));
-        var body = new FrameworkElementFactory(typeof(StackPanel));
-        border.AppendChild(body);
-        var header = new FrameworkElementFactory(typeof(DockPanel));
-        var previous = CreateNavigationButton("PART_PreviousButton", "‹");
-        previous.SetValue(DockPanel.DockProperty, Dock.Left);
-        var next = CreateNavigationButton("PART_NextButton", "›");
-        next.SetValue(DockPanel.DockProperty, Dock.Right);
-        header.AppendChild(previous);
-        header.AppendChild(next);
-        header.AppendChild(CreateNavigationButton("PART_HeaderButton", string.Empty));
-        body.AppendChild(header);
-        body.AppendChild(new(typeof(Grid), "PART_MonthView"));
-        body.AppendChild(new(typeof(Grid), "PART_YearView"));
-        return new(typeof(CalendarItem)) { VisualTree = border };
-    }
-
-    /// <summary>Constructs a compact accessible text button in the template definition.</summary>
-    /// <param name="name">The canonical template part name.</param>
-    /// <param name="content">The displayed label.</param>
-    /// <returns>The button definition.</returns>
-    private static FrameworkElementFactory CreateNavigationButton(string name, string content)
-    {
-        var button = new FrameworkElementFactory(typeof(Button), name);
-        button.SetValue(ContentControl.ContentProperty, content);
-        button.SetValue(MinHeightProperty, DayMinWidth);
-        button.SetValue(MinWidthProperty, DayMinWidth);
-        button.SetValue(MarginProperty, new Thickness(1));
-        return button;
-    }
-
-    /// <summary>Hooks a new set of application-supplied or default template parts.</summary>
+    /// <summary>Finds the parts of the template and hooks their events, as <c>CalendarItem.OnApplyTemplate</c> of WPF does.</summary>
     private void AttachPresentation()
     {
         _monthView = GetTemplateChild("PART_MonthView") as Grid;
@@ -153,6 +106,9 @@ public sealed partial class CalendarItem
         _headerButton = GetTemplateChild("PART_HeaderButton") as Button;
         _previousButton = GetTemplateChild("PART_PreviousButton") as Button;
         _nextButton = GetTemplateChild("PART_NextButton") as Button;
+
+        // Unlike Silverlight, WPF does not find the elements in the resources of a template with GetTemplateChild.
+        _dayTitleTemplate = Template is { } template && template.Resources.Contains(DayTitleTemplateResourceKey) ? template.Resources[DayTitleTemplateResourceKey] as DataTemplate : null;
         if (_headerButton is not null)
         {
             _headerButton.Click += OnHeaderClick;
@@ -160,11 +116,14 @@ public sealed partial class CalendarItem
 
         if (_previousButton is not null)
         {
+            // The text is no part of the look of the template, which has no content for it; accessibility clients read it.
+            _previousButton.Content ??= PreviousButtonName;
             _previousButton.Click += OnPreviousClick;
         }
 
         if (_nextButton is not null)
         {
+            _nextButton.Content ??= NextButtonName;
             _nextButton.Click += OnNextClick;
         }
 
@@ -197,7 +156,6 @@ public sealed partial class CalendarItem
                 if (child is CalendarDayButton button)
                 {
                     button.Click -= OnDayClick;
-                    button.Initialized -= OnDayInitialized;
                     button.RemoveHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnDayPreviewMouseLeftButtonDown));
                     button.RemoveHandler(MouseLeftButtonUpEvent, new MouseButtonEventHandler(OnDayMouseLeftButtonUp));
                     button.RemoveHandler(PreviewKeyDownEvent, new KeyEventHandler(OnCellPreviewKeyDown));
@@ -220,7 +178,7 @@ public sealed partial class CalendarItem
         }
     }
 
-    /// <summary>Allocates seven weekday titles followed by forty-two stable day buttons.</summary>
+    /// <summary>Adds the seven titles of the days of the week, which the day title template presents, and forty-two day buttons to the month view.</summary>
     private void PopulateMonth()
     {
         if (_monthView is null)
@@ -229,21 +187,20 @@ public sealed partial class CalendarItem
         }
 
         _monthView.Children.Clear();
-        EnsureGrid(_monthView, DaysPerWeek, DaysPerWeek);
         for (var column = 0; column < DaysPerWeek; column++)
         {
-            var title = new TextBlock { HorizontalAlignment = HorizontalAlignment.Center, Margin = new(TitleMargin) };
+            var title = _dayTitleTemplate?.LoadContent() as FrameworkElement ?? new ContentControl();
+            Grid.SetRow(title, 0);
             Grid.SetColumn(title, column);
             _ = _monthView.Children.Add(title);
         }
 
         for (var index = 0; index < DayCount; index++)
         {
-            var button = new CalendarDayButton { MinWidth = DayMinWidth, MinHeight = DayMinHeight, Margin = new(1) };
+            var button = new CalendarDayButton { Owner = Owner };
             Grid.SetColumn(button, index % DaysPerWeek);
             Grid.SetRow(button, (index / DaysPerWeek) + 1);
             button.Click += OnDayClick;
-            button.Initialized += OnDayInitialized;
             button.AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnDayPreviewMouseLeftButtonDown), true);
             button.AddHandler(MouseLeftButtonUpEvent, new MouseButtonEventHandler(OnDayMouseLeftButtonUp), true);
             button.AddHandler(PreviewKeyDownEvent, new KeyEventHandler(OnCellPreviewKeyDown), true);
@@ -251,7 +208,7 @@ public sealed partial class CalendarItem
         }
     }
 
-    /// <summary>Allocates twelve stable month or year buttons.</summary>
+    /// <summary>Adds twelve month or year buttons to the year view.</summary>
     private void PopulateYear()
     {
         if (_yearView is null)
@@ -260,10 +217,9 @@ public sealed partial class CalendarItem
         }
 
         _yearView.Children.Clear();
-        EnsureGrid(_yearView, YearRows, YearColumns);
         for (var index = 0; index < MonthsPerYear; index++)
         {
-            var button = new CalendarButton { MinWidth = PeriodMinWidth, MinHeight = PeriodMinHeight, Margin = new(1) };
+            var button = new CalendarButton { Owner = Owner };
             Grid.SetColumn(button, index % YearColumns);
             Grid.SetRow(button, index / YearColumns);
             button.Click += OnPeriodClick;
@@ -285,9 +241,9 @@ public sealed partial class CalendarItem
         var format = CalendarDateCulture.GetDateFormat(owner);
         for (var column = 0; column < DaysPerWeek; column++)
         {
-            if (_monthView.Children[column] is TextBlock title)
+            if (_monthView.Children[column] is FrameworkElement title)
             {
-                title.Text = format.ShortestDayNames[((int)owner.FirstDayOfWeek + column) % DaysPerWeek];
+                title.DataContext = format.ShortestDayNames[((int)owner.FirstDayOfWeek + column) % DaysPerWeek];
             }
         }
 
@@ -298,6 +254,7 @@ public sealed partial class CalendarItem
         {
             var button = (CalendarDayButton)_monthView.Children[index + DaysPerWeek];
             var dayNumber = first.DayNumber - preceding + index;
+            button.Owner = owner;
             button.Style = owner.CalendarDayButtonStyle;
             if (dayNumber < DateOnly.MinValue.DayNumber || dayNumber > DateOnly.MaxValue.DayNumber)
             {
@@ -321,7 +278,7 @@ public sealed partial class CalendarItem
             button.Visibility = inRange ? Visibility.Visible : Visibility.Hidden;
             button.IsEnabled = inRange;
             button.SetDayState(blackedOut, false, inactive, selected, today);
-            UpdateDayAppearance(button, owner.IsTodayHighlighted);
+            button.NotifyNeedsVisualStateUpdate();
         }
     }
 
@@ -440,19 +397,6 @@ public sealed partial class CalendarItem
         }
 
         owner.SetCurrentValue(Calendar.DisplayDateProperty, value);
-    }
-
-    /// <summary>Restores date-state theme values after each generated button initializes its inherited button theme.</summary>
-    /// <param name="sender">The initialized day.</param>
-    /// <param name="e">The initialization event.</param>
-    private void OnDayInitialized(object? sender, EventArgs e)
-    {
-        if (sender is not CalendarDayButton button || Owner is not { } owner)
-        {
-            return;
-        }
-
-        UpdateDayAppearance(button, owner.IsTodayHighlighted);
     }
 
     /// <summary>Selects on pointer press before the release notification can close a hosting date picker.</summary>

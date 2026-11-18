@@ -78,7 +78,8 @@ public sealed class DataGridAutomationPeer : ItemsControlAutomationPeer, ISelect
     {
         var grid = OwningDataGrid;
         if ((grid.HeadersVisibility & DataGridHeadersVisibility.Column) == 0
-            || UIElementAutomationPeer.CreatePeerForElement(grid.ColumnHeadersPresenter) is not DataGridColumnHeadersPresenterAutomationPeer presenter)
+            || grid.ColumnHeadersPresenter is not { } headersPresenter
+            || UIElementAutomationPeer.CreatePeerForElement(headersPresenter) is not DataGridColumnHeadersPresenterAutomationPeer presenter)
         {
             return [];
         }
@@ -126,8 +127,8 @@ public sealed class DataGridAutomationPeer : ItemsControlAutomationPeer, ISelect
         var children = base.GetChildrenCore();
         var grid = OwningDataGrid;
         if ((grid.HeadersVisibility & DataGridHeadersVisibility.Column) != 0
-            && grid.ColumnHeadersPresenter.IsVisible
-            && CreatePeerForElement(grid.ColumnHeadersPresenter) is { } presenter)
+            && grid.ColumnHeadersPresenter is { IsVisible: true } headers
+            && CreatePeerForElement(headers) is { } presenter)
         {
             children.Insert(0, presenter);
         }

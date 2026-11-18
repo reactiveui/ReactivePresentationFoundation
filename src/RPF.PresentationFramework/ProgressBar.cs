@@ -112,6 +112,14 @@ public class ProgressBar : RangeBase
         UpdateVisualState(false);
     }
 
+    /// <summary>Moves the bar to the visual state of its mode: indeterminate only while it is visible.</summary>
+    /// <param name="useTransitions">Whether a transition between the states plays.</param>
+    internal override void ChangeVisualState(bool useTransitions)
+    {
+        _ = VisualStateManager.GoToState(this, !IsIndeterminate || !IsVisible ? StateDeterminate : StateIndeterminate, useTransitions);
+        base.ChangeVisualState(useTransitions);
+    }
+
     /// <summary>Creates the automation peer for this progress bar.</summary>
     /// <returns>The peer.</returns>
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ProgressBarAutomationPeer(this);
@@ -252,14 +260,6 @@ public class ProgressBar : RangeBase
         _ = animation.KeyFrames.Add(new LinearThicknessKeyFrame(new(startPosition, 0, 0, 0), TimeSpan.Zero));
         _ = animation.KeyFrames.Add(new LinearThicknessKeyFrame(new(endPosition, 0, 0, 0), translateTime));
         _glow.BeginAnimation(MarginProperty, animation);
-    }
-
-    /// <summary>Moves the bar to the visual state of its mode: indeterminate only while it is visible.</summary>
-    /// <param name="useTransitions">Whether a transition between the states plays.</param>
-    private void UpdateVisualState(bool useTransitions)
-    {
-        _ = VisualStateManager.GoToState(this, !IsIndeterminate || !IsVisible ? StateDeterminate : StateIndeterminate, useTransitions);
-        UpdateValidationVisualState(useTransitions);
     }
 
     /// <summary>Starts or stops the glow and the indeterminate state when the bar is shown or hidden.</summary>

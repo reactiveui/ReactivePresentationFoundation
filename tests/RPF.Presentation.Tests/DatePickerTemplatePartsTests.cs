@@ -253,14 +253,14 @@ public sealed class DatePickerTemplatePartsTests
         picker.SelectedDateChanged += (_, _) => changes++;
         calendar.SelectedDate = selected;
         await Assert.That(picker.SelectedDate).IsEqualTo(selected);
-        await Assert.That(picker.Text).IsEqualTo(selected.ToString("D", CultureInfo.CurrentCulture));
+        await Assert.That(picker.Text).IsEqualTo(selected.ToString("d", CultureInfo.CurrentCulture));
         await Assert.That(changes).IsEqualTo(1);
         picker.SelectedDate = selected.AddDays(1);
         await Assert.That(calendar.SelectedDate).IsEqualTo(selected.AddDays(1));
         await Assert.That(changes).IsEqualTo(ReplacedSelectionNotifications);
         calendar.SelectedDate = null;
         await Assert.That(picker.SelectedDate).IsNull();
-        await Assert.That(picker.Text).IsEqualTo(selected.AddDays(1).ToString("D", CultureInfo.CurrentCulture));
+        await Assert.That(picker.Text).IsEqualTo(selected.AddDays(1).ToString("d", CultureInfo.CurrentCulture));
         await Assert.That(changes).IsEqualTo(ClearedSelectionNotifications);
     }
 
@@ -359,7 +359,7 @@ public sealed class DatePickerTemplatePartsTests
         calendar.SelectedDate = null;
         await Assert.That(changes).IsEquivalentTo([">14:14/14", "14>15:15/15", "14>15:15/15", "15>:/"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
         await Assert.That(correctSources).IsTrue();
-        await Assert.That(picker.Text).IsEqualTo(textBox ? string.Empty : replacement.ToString("D", CultureInfo.CurrentCulture));
+        await Assert.That(picker.Text).IsEqualTo(textBox ? string.Empty : replacement.ToString("d", CultureInfo.CurrentCulture));
     }
 
     /// <summary>Checks initial picker-originated selection preserves native coercion notifications.</summary>

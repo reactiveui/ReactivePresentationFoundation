@@ -123,9 +123,16 @@ public sealed class DataGridAutomationPeerTests
         await Assert.That(() => transform.Move(0, 0)).Throws<InvalidOperationException>();
     }
 
-    /// <summary>Creates a grid with two columns and two rows.</summary>
+    /// <summary>Creates a grid with two columns and two rows, in a panel, so that it takes its theme template and its parts exist.</summary>
     /// <returns>The grid.</returns>
-    private static DataGrid CreateGrid() => new() { ItemsSource = new[] { new Person { Name = "Ada" }, new Person { Name = "Bob" } } };
+    private static DataGrid CreateGrid()
+    {
+        var grid = new DataGrid { ItemsSource = new[] { new Person { Name = "Ada" }, new Person { Name = "Bob" } } };
+        var host = new StackPanel();
+        _ = host.Children.Add(grid);
+        ItemsLayout.Run(host);
+        return grid;
+    }
 
     /// <summary>Stores a row of the grid.</summary>
     private sealed class Person

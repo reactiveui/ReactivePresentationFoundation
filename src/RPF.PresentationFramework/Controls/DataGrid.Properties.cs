@@ -28,10 +28,10 @@ public partial class DataGrid
     public static readonly DependencyProperty CanUserReorderColumnsProperty = Register(nameof(CanUserReorderColumns), true);
 
     /// <summary>Identifies the <see cref="CanUserResizeColumns"/> property.</summary>
-    public static readonly DependencyProperty CanUserResizeColumnsProperty = Register(nameof(CanUserResizeColumns), true);
+    public static readonly DependencyProperty CanUserResizeColumnsProperty = Register(nameof(CanUserResizeColumns), true, OnHeadersChanged);
 
     /// <summary>Identifies the <see cref="CanUserResizeRows"/> property.</summary>
-    public static readonly DependencyProperty CanUserResizeRowsProperty = Register(nameof(CanUserResizeRows), true);
+    public static readonly DependencyProperty CanUserResizeRowsProperty = Register(nameof(CanUserResizeRows), true, OnRowsChanged);
 
     /// <summary>Identifies the <see cref="CanUserSortColumns"/> property.</summary>
     public static readonly DependencyProperty CanUserSortColumnsProperty = Register(nameof(CanUserSortColumns), true);
@@ -73,10 +73,11 @@ public partial class DataGrid
     public static readonly DependencyProperty HeadersVisibilityProperty = Register(nameof(HeadersVisibility), DataGridHeadersVisibility.All, OnHeadersVisibilityChanged);
 
     /// <summary>Identifies the <see cref="HorizontalGridLinesBrush"/> property.</summary>
-    public static readonly DependencyProperty HorizontalGridLinesBrushProperty = Register<Brush?>(nameof(HorizontalGridLinesBrush), null, OnRowsChanged);
+    public static readonly DependencyProperty HorizontalGridLinesBrushProperty = Register<Brush?>(nameof(HorizontalGridLinesBrush), Brushes.Black, OnRowsChanged);
 
     /// <summary>Identifies the <see cref="HorizontalScrollBarVisibility"/> property.</summary>
-    public static readonly DependencyProperty HorizontalScrollBarVisibilityProperty = Register(nameof(HorizontalScrollBarVisibility), ScrollBarVisibility.Auto);
+    public static readonly DependencyProperty HorizontalScrollBarVisibilityProperty =
+        ScrollViewer.HorizontalScrollBarVisibilityProperty.AddOwner(typeof(DataGrid), new FrameworkPropertyMetadata(ScrollBarVisibility.Auto));
 
     /// <summary>Identifies the <see cref="IsReadOnly"/> property.</summary>
     public static readonly DependencyProperty IsReadOnlyProperty = Register(nameof(IsReadOnly), false, OnRowsChanged);
@@ -133,10 +134,11 @@ public partial class DataGrid
     public static readonly DependencyProperty SelectionUnitProperty = Register(nameof(SelectionUnit), DataGridSelectionUnit.FullRow, OnSelectionUnitChanged);
 
     /// <summary>Identifies the <see cref="VerticalGridLinesBrush"/> property.</summary>
-    public static readonly DependencyProperty VerticalGridLinesBrushProperty = Register<Brush?>(nameof(VerticalGridLinesBrush), null, OnRowsChanged);
+    public static readonly DependencyProperty VerticalGridLinesBrushProperty = Register<Brush?>(nameof(VerticalGridLinesBrush), Brushes.Black, OnRowsChanged);
 
     /// <summary>Identifies the <see cref="VerticalScrollBarVisibility"/> property.</summary>
-    public static readonly DependencyProperty VerticalScrollBarVisibilityProperty = Register(nameof(VerticalScrollBarVisibility), ScrollBarVisibility.Auto);
+    public static readonly DependencyProperty VerticalScrollBarVisibilityProperty =
+        ScrollViewer.VerticalScrollBarVisibilityProperty.AddOwner(typeof(DataGrid), new FrameworkPropertyMetadata(ScrollBarVisibility.Auto));
 
     /// <summary>Identifies the <see cref="CellsPanelHorizontalOffset"/> property.</summary>
     public static readonly DependencyProperty CellsPanelHorizontalOffsetProperty;

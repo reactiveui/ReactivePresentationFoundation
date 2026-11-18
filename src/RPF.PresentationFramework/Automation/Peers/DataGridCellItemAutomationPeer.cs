@@ -173,8 +173,8 @@ public sealed class DataGridCellItemAutomationPeer : AutomationPeer, ITableItemP
     /// <inheritdoc/>
     IRawElementProviderSimple[] ITableItemProvider.GetColumnHeaderItems()
     {
-        var presenter = OwningDataGrid is { } grid && (grid.HeadersVisibility & DataGridHeadersVisibility.Column) != 0
-            ? UIElementAutomationPeer.CreatePeerForElement(grid.ColumnHeadersPresenter) as DataGridColumnHeadersPresenterAutomationPeer
+        var presenter = OwningDataGrid is { ColumnHeadersPresenter: { } headers } grid && (grid.HeadersVisibility & DataGridHeadersVisibility.Column) != 0
+            ? UIElementAutomationPeer.CreatePeerForElement(headers) as DataGridColumnHeadersPresenterAutomationPeer
             : null;
         return presenter?.FindOrCreateItemAutomationPeer(_column) is { } header ? [ProviderFromPeer(header)!] : [];
     }

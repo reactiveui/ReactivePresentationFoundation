@@ -97,6 +97,15 @@ public abstract partial class ButtonBase : ContentControl
         OnClick();
     }
 
+    /// <summary>Moves the button to the common state and the focus state that its properties represent, as <c>ButtonBase.ChangeVisualState</c> of WPF does.</summary>
+    /// <param name="useTransitions">Whether the state change should use transitions.</param>
+    internal override void ChangeVisualState(bool useTransitions)
+    {
+        _ = VisualStateManager.GoToState(this, GetCommonState(), useTransitions);
+        _ = VisualStateManager.GoToState(this, IsKeyboardFocused ? VisualStates.StateFocused : VisualStates.StateUnfocused, useTransitions);
+        base.ChangeVisualState(useTransitions);
+    }
+
     /// <summary>Raises the bubbling click event.</summary>
     protected virtual void OnClick()
     {
@@ -264,6 +273,7 @@ public abstract partial class ButtonBase : ContentControl
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        UpdateVisualStateOnChange(e.Property);
         if (e.Property == IsPressedProperty)
         {
             OnIsPressedChanged(e);
@@ -375,4 +385,33 @@ public abstract partial class ButtonBase : ContentControl
     /// <param name="sender">The unloaded element.</param>
     /// <param name="args">The lifetime event.</param>
     private void OnUnloaded(object? sender, RoutedEventArgs args) => CancelActivation();
+
+    /// <summary>Gets the name of the common state that the properties of the button represent.</summary>
+    /// <returns>The name of the state.</returns>
+    private string GetCommonState()
+    {
+        if (!IsEnabled)
+        {
+            return VisualStates.StateDisabled;
+        }
+
+        if (IsPressed)
+        {
+            return VisualStates.StatePressed;
+        }
+
+        return IsMouseOver ? VisualStates.StateMouseOver : VisualStates.StateNormal;
+    }
+
+    /// <summary>Moves the button to its visual state when a property that the state depends on changed.</summary>
+    /// <param name="property">The property that changed.</param>
+    private void UpdateVisualStateOnChange(DependencyProperty property)
+    {
+        if (property != IsPressedProperty && property != IsEnabledProperty && property != IsMouseOverProperty)
+        {
+            return;
+        }
+
+        UpdateVisualState();
+    }
 }

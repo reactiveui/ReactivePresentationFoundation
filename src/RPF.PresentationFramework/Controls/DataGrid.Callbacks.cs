@@ -19,7 +19,8 @@ public partial class DataGrid
             {
                 grid.ApplyRowSettings(row);
                 row.RefreshDetails();
-                row.CellsPresenter.SetColumns(grid._visibleColumns);
+                row.CellsPresenter?.SetColumns(grid._visibleColumns);
+                row.InvalidateCells();
             }
         }
 

@@ -104,6 +104,8 @@ public partial class DatePicker
         _dropDownButton = GetTemplateChild("PART_Button") as Button;
         if (_dropDownButton is not null)
         {
+            // The text is no part of the look of the template, which has no content for the button; accessibility clients read it.
+            _dropDownButton.Content ??= "Show Calendar";
             _dropDownButton.Click += OnDropDownButtonClick;
         }
 

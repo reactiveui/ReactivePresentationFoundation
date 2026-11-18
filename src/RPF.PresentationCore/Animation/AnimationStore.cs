@@ -57,7 +57,7 @@ internal sealed class AnimationStore(DependencyObject owner)
         var token = Owner.BeginAnimationPublication(dp);
         try
         {
-            if (animation.TargetPropertyType != dp.PropertyType)
+            if (!AcceptsTargetType(dp, animation.TargetPropertyType))
             {
                 throw new ArgumentException("The animation's value type does not match the property.", nameof(animation));
             }
@@ -223,6 +223,12 @@ internal sealed class AnimationStore(DependencyObject owner)
 
         return false;
     }
+
+    /// <summary>Tells whether a property takes the values of an animation, as WPF does: the value type is assignable, or the animation animates objects.</summary>
+    /// <param name="property">The animated property.</param>
+    /// <param name="targetType">The value type of the animation.</param>
+    /// <returns>Whether the animation fits the property.</returns>
+    private static bool AcceptsTargetType(DependencyProperty property, Type targetType) => property.PropertyType.IsAssignableFrom(targetType) || targetType == typeof(object);
 
     /// <summary>Removes every callback associated with a property animation chain.</summary>
     /// <param name="property">The animated dependency property.</param>
@@ -419,7 +425,8 @@ internal sealed class AnimationStore(DependencyObject owner)
         }
 
         clock.VerifyAccess();
-        if (ReferenceEquals(clock.Dispatcher, Owner.Dispatcher) && clock.Timeline.TargetPropertyType == property.PropertyType)
+        var targetType = clock.Timeline.TargetPropertyType;
+        if (ReferenceEquals(clock.Dispatcher, Owner.Dispatcher) && AcceptsTargetType(property, targetType))
         {
             return;
         }

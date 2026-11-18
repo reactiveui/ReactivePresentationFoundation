@@ -23,6 +23,15 @@ namespace RPF.Presentation.Tests;
 #endif
 public sealed class CalendarPresentationTests
 {
+    /// <summary>The name of the group of the blackout states of a day.</summary>
+    private const string BlackoutGroup = "BlackoutDayStates";
+
+    /// <summary>The name of the state of a day that is not blacked out.</summary>
+    private const string NormalDayState = "NormalDay";
+
+    /// <summary>The name of the state of a day that is blacked out.</summary>
+    private const string BlackoutDayState = "BlackoutDay";
+
     /// <summary>The canonical header name.</summary>
     private const string HeaderPart = "PART_HeaderButton";
 
@@ -258,7 +267,7 @@ public sealed class CalendarPresentationTests
     }
 
 #if !NATIVE_WPF
-    /// <summary>The first portable layout already distinguishes selected, ordinary and blacked-out dates.</summary>
+    /// <summary>The first layout already distinguishes selected, ordinary and blacked-out dates through the visual states of the day template.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task FirstPresentationUsesDayStatesWithoutLocalBrushValues()
@@ -271,18 +280,16 @@ public sealed class CalendarPresentationTests
         calendar.BlackoutDates.Add(new(new(2026, 11, 18, 0, 0, 0, DateTimeKind.Unspecified)));
         var item = Prepare(calendar);
         var selected = Day(item, new(2026, 11, 17, 0, 0, 0, DateTimeKind.Unspecified));
-        var selectedFace = (Border)selected.Template!.FindName("DayFace", selected)!;
-        await Assert.That(selectedFace.Background).IsSameReferenceAs(Brushes.LightBlue);
+        await Assert.That(StateOf(selected, "SelectionStates")).IsEqualTo("Selected");
         await Assert.That(selected.ReadLocalValue(Control.BackgroundProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);
         var ordinary = Day(item, new(2026, 11, 19, 0, 0, 0, DateTimeKind.Unspecified));
-        await Assert.That(((Border)ordinary.Template!.FindName("DayFace", ordinary)!).Background).IsSameReferenceAs(Brushes.White);
+        await Assert.That(StateOf(ordinary, "SelectionStates")).IsEqualTo("Unselected");
+        await Assert.That(StateOf(ordinary, BlackoutGroup)).IsEqualTo(NormalDayState);
         var unavailable = Day(item, new(2026, 11, 18, 0, 0, 0, DateTimeKind.Unspecified));
-        await Assert.That(GetBlackoutMark(unavailable).Visibility).IsEqualTo(Visibility.Visible);
-        var unavailableContent = (ContentPresenter)unavailable.Template!.FindName("DayContent", unavailable)!;
-        await Assert.That(unavailableContent.GetValue(Control.ForegroundProperty)).IsSameReferenceAs(Brushes.Gray);
+        await Assert.That(StateOf(unavailable, BlackoutGroup)).IsEqualTo(BlackoutDayState);
     }
 
-    /// <summary>Blackout visuals follow range edits in both directions and disappear when the collection is cleared.</summary>
+    /// <summary>The blackout state of a day follows range edits in both directions and returns to normal when the collection is cleared.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task BlackoutMarkerVisibilityTracksRangeEditsAndClearing()
@@ -292,23 +299,19 @@ public sealed class CalendarPresentationTests
         var first = Day(item, new(2026, 11, 18, 0, 0, 0, DateTimeKind.Unspecified));
         var second = Day(item, new(2026, 11, 19, 0, 0, 0, DateTimeKind.Unspecified));
         calendar.Arrange(new(0, 0, LayoutSize, LayoutSize));
-        await Assert.That(GetBlackoutMark(first).Visibility).IsEqualTo(Visibility.Collapsed);
-        await Assert.That(GetBlackoutMark(second).Visibility).IsEqualTo(Visibility.Collapsed);
-        await Assert.That(HasBlackoutDrawing(first)).IsFalse();
+        await Assert.That(StateOf(first, BlackoutGroup)).IsEqualTo(NormalDayState);
+        await Assert.That(StateOf(second, BlackoutGroup)).IsEqualTo(NormalDayState);
         var range = new CalendarDateRange(new(2026, 11, 18, 0, 0, 0, DateTimeKind.Unspecified));
         calendar.BlackoutDates.Add(range);
         calendar.Measure(new(LayoutSize, LayoutSize));
         calendar.Arrange(new(0, 0, LayoutSize, LayoutSize));
-        await Assert.That(GetBlackoutMark(first).Visibility).IsEqualTo(Visibility.Visible);
-        await Assert.That(HasBlackoutDrawing(first)).IsTrue();
+        await Assert.That(StateOf(first, BlackoutGroup)).IsEqualTo(BlackoutDayState);
         range.End = new(2026, 11, 19, 0, 0, 0, DateTimeKind.Unspecified);
-        await Assert.That(GetBlackoutMark(second).Visibility).IsEqualTo(Visibility.Visible);
+        await Assert.That(StateOf(second, BlackoutGroup)).IsEqualTo(BlackoutDayState);
         range.Start = new(2026, 11, 19, 0, 0, 0, DateTimeKind.Unspecified);
-        await Assert.That(GetBlackoutMark(first).Visibility).IsEqualTo(Visibility.Collapsed);
-        await Assert.That(HasBlackoutDrawing(first)).IsFalse();
+        await Assert.That(StateOf(first, BlackoutGroup)).IsEqualTo(NormalDayState);
         calendar.BlackoutDates.Clear();
-        await Assert.That(GetBlackoutMark(second).Visibility).IsEqualTo(Visibility.Collapsed);
-        await Assert.That(HasBlackoutDrawing(second)).IsFalse();
+        await Assert.That(StateOf(second, BlackoutGroup)).IsEqualTo(NormalDayState);
     }
 #endif
 
@@ -435,27 +438,21 @@ public sealed class CalendarPresentationTests
     }
 
 #if !NATIVE_WPF
-    /// <summary>Gets the actual portable cross visual without depending on its shape implementation.</summary>
+    /// <summary>Gets the name of the current state that a day has in a state group of its template.</summary>
     /// <param name="day">The generated day.</param>
-    /// <returns>The cross overlay.</returns>
-    private static FrameworkElement GetBlackoutMark(CalendarDayButton day) => (FrameworkElement)day.Template!.FindName("BlackoutMark", day)!;
-
-    /// <summary>Checks the same stroked geometry commands consumed by the portable renderer.</summary>
-    /// <param name="day">The generated day.</param>
-    /// <returns>Whether its blackout overlay emits a visible stroked geometry.</returns>
-    private static bool HasBlackoutDrawing(CalendarDayButton day)
+    /// <param name="group">The name of the group.</param>
+    /// <returns>The name of the state, or null when the group has none yet.</returns>
+    private static string? StateOf(CalendarDayButton day, string group)
     {
-        using var drawing = new DrawingRecorder();
-        GetBlackoutMark(day).RenderDrawing(drawing);
-        foreach (var command in drawing.Commands)
+        foreach (var candidate in VisualStateManager.GetVisualStateGroups((FrameworkElement)VisualTreeHelper.GetChild(day, 0)))
         {
-            if (command is GeometryDrawCommand { Pen: not null })
+            if (candidate is VisualStateGroup { } found && found.Name == group)
             {
-                return true;
+                return found.CurrentState?.Name;
             }
         }
 
-        return false;
+        return null;
     }
 #endif
 

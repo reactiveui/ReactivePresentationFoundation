@@ -437,6 +437,15 @@ public partial class TextBoxBase
     /// <summary>Reacts to a change of the scroll offsets.</summary>
     internal virtual void OnScrollOffsetsChanged() => InvalidateVisual();
 
+    /// <summary>Moves the text box to the common state that its properties represent, with a read only state instead of the pressed state of a button, and to its focus state.</summary>
+    /// <param name="useTransitions">Whether the state change should use transitions.</param>
+    internal override void ChangeVisualState(bool useTransitions)
+    {
+        _ = VisualStateManager.GoToState(this, GetCommonState(), useTransitions);
+        _ = VisualStateManager.GoToState(this, IsKeyboardFocused ? VisualStates.StateFocused : VisualStates.StateUnfocused, useTransitions);
+        base.ChangeVisualState(useTransitions);
+    }
+
     /// <summary>Scrolls to offsets limited to the scrollable range.</summary>
     /// <param name="horizontal">The requested horizontal offset.</param>
     /// <param name="vertical">The requested vertical offset.</param>
@@ -464,6 +473,19 @@ public partial class TextBoxBase
         OnScrollOffsetsChanged();
     }
 
+    /// <summary>Moves the text box to its visual state when a property that the state depends on changed.</summary>
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property != IsEnabledProperty && e.Property != IsMouseOverProperty && e.Property != IsReadOnlyProperty)
+        {
+            return;
+        }
+
+        UpdateVisualState();
+    }
+
     /// <summary>Tracks that the selection became active.</summary>
     /// <param name="e">The focus change.</param>
     protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
@@ -478,6 +500,23 @@ public partial class TextBoxBase
     {
         base.OnLostKeyboardFocus(e);
         SetValue(IsSelectionActivePropertyKey, false);
+    }
+
+    /// <summary>Gets the name of the common state that the properties of the text box represent.</summary>
+    /// <returns>The name of the state.</returns>
+    private string GetCommonState()
+    {
+        if (!IsEnabled)
+        {
+            return VisualStates.StateDisabled;
+        }
+
+        if (IsReadOnly)
+        {
+            return VisualStates.StateReadOnly;
+        }
+
+        return IsMouseOver ? VisualStates.StateMouseOver : VisualStates.StateNormal;
     }
 
     /// <summary>Ends a change block when disposed.</summary>

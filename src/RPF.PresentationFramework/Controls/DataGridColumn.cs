@@ -61,7 +61,7 @@ public abstract class DataGridColumn : DependencyObject
         DependencyProperty.Register(nameof(Visibility), typeof(Visibility), typeof(DataGridColumn), new(Visibility.Visible, OnColumnLayoutChanged));
 
     /// <summary>Identifies the <see cref="CanUserSort"/> dependency property.</summary>
-    public static readonly DependencyProperty CanUserSortProperty = DependencyProperty.Register(nameof(CanUserSort), typeof(bool), typeof(DataGridColumn), new(true));
+    public static readonly DependencyProperty CanUserSortProperty = DependencyProperty.Register(nameof(CanUserSort), typeof(bool), typeof(DataGridColumn), new(true, OnVisualPropertyChanged));
 
     /// <summary>Identifies the <see cref="SortMemberPath"/> dependency property.</summary>
     public static readonly DependencyProperty SortMemberPathProperty = DependencyProperty.Register(nameof(SortMemberPath), typeof(string), typeof(DataGridColumn), new(string.Empty));
@@ -74,10 +74,10 @@ public abstract class DataGridColumn : DependencyObject
     public static readonly DependencyProperty IsFrozenProperty = DependencyProperty.Register(nameof(IsFrozen), typeof(bool), typeof(DataGridColumn), new(false));
 
     /// <summary>Identifies the <see cref="CanUserReorder"/> dependency property.</summary>
-    public static readonly DependencyProperty CanUserReorderProperty = DependencyProperty.Register(nameof(CanUserReorder), typeof(bool), typeof(DataGridColumn), new(true));
+    public static readonly DependencyProperty CanUserReorderProperty = DependencyProperty.Register(nameof(CanUserReorder), typeof(bool), typeof(DataGridColumn), new(true, OnVisualPropertyChanged));
 
     /// <summary>Identifies the <see cref="CanUserResize"/> dependency property.</summary>
-    public static readonly DependencyProperty CanUserResizeProperty = DependencyProperty.Register(nameof(CanUserResize), typeof(bool), typeof(DataGridColumn), new(true));
+    public static readonly DependencyProperty CanUserResizeProperty = DependencyProperty.Register(nameof(CanUserResize), typeof(bool), typeof(DataGridColumn), new(true, OnVisualPropertyChanged));
 
     /// <summary>Identifies the <see cref="DisplayIndex"/> dependency property.</summary>
     public static readonly DependencyProperty DisplayIndexProperty =

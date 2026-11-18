@@ -223,3 +223,28 @@ the popup and the window before `DefaultStyleKeyProperty` was assigned.
 The styles of `Window`, `ResizeGrip` and `Page` are not ported. The style of `RichTextBox` is not ported either, see the deviations. `ResizeGrip` needs `Window.IWindowServiceProperty` and the `SetResizeGripControl` link of `Window`, and `Window` needs the adorner decorator and the resize grip together. `Page` does not use the template machinery of `Control`.
 
 Verified on Linux. Not verified on Windows or macOS, not verified under a Native AOT publish, and not compared with WPF's pixels.
+
+## Calendar, date picker and data grid
+
+`Aero2.NormalColor.xaml` lines 26-555 and 1368-1663 (calendar family, date picker) and 913-1366 (data grid) are ported in
+`CalendarStyles.cs`, `DatePickerStyles.cs` and `DataGridStyles.cs`. The state groups and storyboards of the templates are built per template instance
+(`ThemeStates`). `Control` has `UpdateVisualState`/`ChangeVisualState` as in WPF; `ButtonBase`, `TextBoxBase`, `CalendarItem`, `CalendarDayButton`,
+`CalendarButton`, `DatePicker`, `DatePickerTextBox` and `ProgressBar` override it.
+
+- `Calendar`, `CalendarItem`, `CalendarDayButton`, `CalendarButton`, `DatePicker` and `DatePickerTextBox` set their `DefaultStyleKey`, draw nothing and
+  have no code template. `CalendarItem` finds `PART_Root` children, buttons, views and the `DayTitleTemplateResourceKey` data template as in WPF.
+- `DataGrid`, `DataGridRow`, `DataGridCell`, `DataGridColumnHeader`, `DataGridRowHeader`, the two presenters and the details presenter use their templates.
+  The cell draws the grid lines of the grid itself. The column header grippers resize columns (the left one the column before, a canceled drag restores
+  the width), the row header grippers resize rows. The row finds its cells presenter, row header and details presenter in its template.
+  `HorizontalGridLinesBrush`/`VerticalGridLinesBrush` default to black, `Horizontal/VerticalScrollBarVisibility` are owners of the `ScrollViewer` properties.
+- Object animations (`ObjectAnimationUsingKeyFrames`) are accepted for any property type, as in WPF (`AnimationStore`).
+
+Deviations and gaps: `VisualTransition.GeneratedDuration` is stored but RPF generates no transition (state storyboards have duration 0). The color
+animations with key frames of the date picker button are plain `ColorAnimation`s with the same end values. The accessibility switch conditions of the cell and
+text box styles are left out (switch off by default). The spacer column of the horizontal scroll bar of the data grid is a bordered spacer in a dock panel,
+because a column definition takes no binding to an ancestor. Not ported: column reordering by dragging (floating header and drop separator styles exist but
+no drag uses them), the `DataGridCellsPanel`/`DataGridRowsPresenter` internals of WPF (virtualized cells, frozen column offsets from scrolling, `DataGridColumnHeadersPresenter`
+filler sizing), row details frozen scrolling, and the validation error template path of the row header (present in the template, not exercised against a real
+validation error). DatePicker `TabNavigation`/`IsTabStop` metadata of WPF is not applied.
+
+Verified on Linux. Not verified on Windows or macOS, and not compared with WPF's pixels.

@@ -323,7 +323,7 @@ public static class Validation
             return;
         }
 
-        control.UpdateValidationVisualState(true);
+        control.UpdateVisualState(true);
     }
 
     /// <summary>Checks for feedback handled by visual states.</summary>

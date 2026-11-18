@@ -4,6 +4,7 @@
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.Aero2/Themes/Aero2.NormalColor.xaml.
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Shapes;
 using Microsoft.Windows.Themes;
 using ShapePath = System.Windows.Shapes.Path;
@@ -37,9 +38,9 @@ internal static class Aero2NormalColorDictionary
 
         // The scrolling family: scroll bars, their parts and the thumb.
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(RowDefinition));
-        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.RepeatButton));
-        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.Track));
-        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.Thumb));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(RepeatButton));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Track));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Thumb));
 
         // The content and item families.
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(StackPanel));
@@ -47,27 +48,44 @@ internal static class Aero2NormalColorDictionary
 
         // The expander and its header button.
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DockPanel));
-        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.ToggleButton));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ToggleButton));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ScrollViewer));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(VirtualizingStackPanel));
-        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.Popup));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Popup));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(SystemDropShadowChrome));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Canvas));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(TextBox));
-        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.TickBar));
-        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.TabPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(TickBar));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(TabPanel));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(TextBlock));
 
         // The list view.
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ListBoxChrome));
-        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.ScrollBar));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ScrollBar));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ScrollContentPresenter));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(GridViewHeaderRowPresenter));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(GridViewRowPresenter));
 
         // The tool bar.
-        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.ToolBarPanel));
-        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.ToolBarOverflowPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ToolBarPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ToolBarOverflowPanel));
+
+        // The calendar and the date picker.
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Button));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ContentControl));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(CalendarItem));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DatePickerTextBox));
+
+        // The data grid.
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(SelectiveScrollingGrid));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DataGridColumnHeadersPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DataGridColumnHeader));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DataGridCellsPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DataGridDetailsPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DataGridRowHeader));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DataGridHeaderBorder));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Polygon));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Control));
         SystemResources.RegisterThemeDictionary(AssemblyName, ResourceName, Create);
     }
 
@@ -105,6 +123,9 @@ internal static class Aero2NormalColorDictionary
         HyperlinkStyles.AddTo(dictionary);
         ToolBarStyles.AddTo(dictionary);
         ListViewStyles.AddTo(dictionary);
+        CalendarStyles.AddTo(dictionary);
+        DatePickerStyles.AddTo(dictionary);
+        DataGridStyles.AddTo(dictionary);
         dictionary.EndInit();
         return dictionary;
     }

@@ -32,7 +32,7 @@ public class DataGridCellsPanel : VirtualizingPanel
         double height = 0;
         foreach (UIElement child in InternalChildren)
         {
-            var column = (child as DataGridCell)?.Column;
+            var column = GetColumn(child);
             MeasureCell(child, column, availableSize.Height);
             width += GetWidth(child, column);
             height = Math.Max(height, child.DesiredSize.Height);
@@ -50,7 +50,7 @@ public class DataGridCellsPanel : VirtualizingPanel
         double nonFrozenStart = -(grid?.NonFrozenColumnsViewportHorizontalOffset ?? 0);
         foreach (UIElement child in InternalChildren)
         {
-            var column = (child as DataGridCell)?.Column;
+            var column = GetColumn(child);
             var width = GetWidth(child, column);
             var isFrozen = column?.DisplayIndex < frozen;
             child.Arrange(new(isFrozen ? frozenStart : nonFrozenStart, 0, width, finalSize.Height));
@@ -78,6 +78,16 @@ public class DataGridCellsPanel : VirtualizingPanel
         base.OnClearChildren();
         InvalidateMeasure();
     }
+
+    /// <summary>Gets the column of a cell or of a column header.</summary>
+    /// <param name="child">The child of the panel.</param>
+    /// <returns>The column, or null.</returns>
+    private static DataGridColumn? GetColumn(UIElement child) => child switch
+    {
+        DataGridCell cell => cell.Column,
+        DataGridColumnHeader header => header.Column,
+        _ => null,
+    };
 
     /// <summary>Measures a cell at the width of its column, or unbounded for an automatically sized column.</summary>
     /// <param name="child">The cell.</param>

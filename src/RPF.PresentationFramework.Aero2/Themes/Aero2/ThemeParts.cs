@@ -55,6 +55,29 @@ internal static class ThemeParts
         return brush;
     }
 
+    /// <summary>Creates a frozen linear gradient brush from the notation of its start and end points and of its stops.</summary>
+    /// <param name="start">The start point, such as 0.5,0.</param>
+    /// <param name="end">The end point, such as 0.5,1.</param>
+    /// <param name="stops">The stops as pairs of a color and an offset, separated by semicolons: #FFE4EAF0 0; #FFECF0F4 0.16.</param>
+    /// <param name="freeze">Whether to freeze the brush, which a storyboard cannot animate.</param>
+    /// <returns>The brush.</returns>
+    internal static LinearGradientBrush CreateStopsGradient(string start, string end, string stops, bool freeze = true)
+    {
+        var brush = new LinearGradientBrush { StartPoint = Point.Parse(start), EndPoint = Point.Parse(end) };
+        foreach (var stop in stops.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = stop.Split(' ');
+            brush.GradientStops.Add(new((Color)ColorConverter.ConvertFromString(parts[0])!, parts.Length > 1 ? double.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture) : 0));
+        }
+
+        if (freeze)
+        {
+            brush.Freeze();
+        }
+
+        return brush;
+    }
+
     /// <summary>Converts a thickness from its XAML notation.</summary>
     /// <param name="thickness">The thickness, such as 4,-1,0,0.</param>
     /// <returns>The thickness.</returns>

@@ -2,9 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Windows.Media;
-using RPF.Presentation;
-
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Represents the header of a <see cref="DataGridRow"/>.</summary>
@@ -25,11 +22,11 @@ public class DataGridRowHeader : ButtonBase
     private static readonly DependencyPropertyKey IsRowSelectedPropertyKey =
         DependencyProperty.RegisterReadOnly(nameof(IsRowSelected), typeof(bool), typeof(DataGridRowHeader), new FrameworkPropertyMetadata(false));
 
-    /// <summary>Stores the header background.</summary>
-    private static readonly Brush HeaderBackground = FrozenBrushes.Create(Color.FromRgb(240, 240, 240));
+    /// <summary>Stores the gripper at the top edge of the template.</summary>
+    private Thumb? _topGripper;
 
-    /// <summary>Stores the separator color.</summary>
-    private static readonly Brush DefaultSeparator = FrozenBrushes.Create(Color.FromRgb(204, 204, 204));
+    /// <summary>Stores the gripper at the bottom edge of the template.</summary>
+    private Thumb? _bottomGripper;
 
     /// <summary>Initializes static members of the <see cref="DataGridRowHeader"/> class.</summary>
     static DataGridRowHeader()
@@ -47,16 +44,45 @@ public class DataGridRowHeader : ButtonBase
     /// <summary>Gets or sets the visibility of the separator.</summary>
     public Visibility SeparatorVisibility { get => (Visibility)GetValue(SeparatorVisibilityProperty)!; set => SetValue(SeparatorVisibilityProperty, value); }
 
+    /// <summary>Finds the grippers of the template and lets them resize the rows.</summary>
+    public override void OnApplyTemplate()
+    {
+        UnhookGripper(_topGripper);
+        UnhookGripper(_bottomGripper);
+        base.OnApplyTemplate();
+        _topGripper = GetTemplateChild("PART_TopHeaderGripper") as Thumb;
+        _bottomGripper = GetTemplateChild("PART_BottomHeaderGripper") as Thumb;
+        HookGripper(_topGripper);
+        HookGripper(_bottomGripper);
+        UpdateGripperVisibility();
+    }
+
     /// <summary>Updates the selected state shown by the header.</summary>
     /// <param name="selected">Whether the row is selected.</param>
     internal void SetRowSelected(bool selected)
     {
         SetValue(IsRowSelectedPropertyKey, selected);
-        InvalidateVisual();
+    }
+
+    /// <summary>Shows the grippers that can resize a row and hides the others.</summary>
+    internal void UpdateGripperVisibility()
+    {
+        _topGripper?.Visibility = GetRowToResize(_topGripper) is null ? Visibility.Collapsed : Visibility.Visible;
+        _bottomGripper?.Visibility = GetRowToResize(_bottomGripper) is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <inheritdoc/>
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.DataGridRowHeaderAutomationPeer(this);
+
+    /// <summary>Measures the header at the width of the row headers of the data grid.</summary>
+    /// <param name="constraint">The available size.</param>
+    /// <returns>The size of the header.</returns>
+    protected override Size MeasureOverride(Size constraint)
+    {
+        var desired = base.MeasureOverride(constraint);
+        var width = DataGridRow.GetRowContainingElement(this)?.Owner?.RowHeaderActualWidth ?? 0;
+        return new(Math.Max(desired.Width, width), desired.Height);
+    }
 
     /// <inheritdoc/>
     protected override void OnClick()
@@ -65,18 +91,49 @@ public class DataGridRowHeader : ButtonBase
         DataGridRow.GetRowContainingElement(this)?.SelectFromHeader();
     }
 
-    /// <inheritdoc/>
-    protected override void OnRender(DrawingContext drawingContext)
+    /// <summary>Connects a gripper to the resizing.</summary>
+    /// <param name="gripper">The gripper, or null.</param>
+    private void HookGripper(Thumb? gripper)
     {
-        if (Template is null)
+        gripper?.DragDelta += OnGripperDragDelta;
+    }
+
+    /// <summary>Disconnects a gripper from the resizing.</summary>
+    /// <param name="gripper">The gripper, or null.</param>
+    private void UnhookGripper(Thumb? gripper)
+    {
+        gripper?.DragDelta -= OnGripperDragDelta;
+    }
+
+    /// <summary>Gets the row that a gripper resizes: the row of the header for the bottom gripper, and the row before it for the top one.</summary>
+    /// <param name="gripper">The gripper.</param>
+    /// <returns>The row, or null when no row can be resized.</returns>
+    private DataGridRow? GetRowToResize(object? gripper)
+    {
+        if (DataGridRow.GetRowContainingElement(this) is not { Owner: { CanUserResizeRows: true } owner } row)
         {
-            drawingContext.DrawRectangle(Background ?? HeaderBackground, null, new(0, 0, RenderSize.Width, RenderSize.Height));
-            if (SeparatorVisibility == Visibility.Visible)
-            {
-                drawingContext.DrawRectangle(SeparatorBrush ?? DefaultSeparator, null, new(0, Math.Max(0, RenderSize.Height - 1), RenderSize.Width, 1));
-            }
+            return null;
         }
 
-        base.OnRender(drawingContext);
+        if (!ReferenceEquals(gripper, _topGripper))
+        {
+            return row;
+        }
+
+        var index = row.GetIndex();
+        return index > 0 ? owner.RowAt(index - 1) : null;
+    }
+
+    /// <summary>Resizes the row of a gripper by the distance it was dragged, within the minimum height of the rows.</summary>
+    /// <param name="sender">The gripper.</param>
+    /// <param name="e">The drag.</param>
+    private void OnGripperDragDelta(object sender, DragDeltaEventArgs e)
+    {
+        if (GetRowToResize(sender) is not { } row)
+        {
+            return;
+        }
+
+        row.Height = Math.Max(row.MinHeight, row.ActualHeight + e.VerticalChange);
     }
 }
