@@ -26,8 +26,8 @@
     <Compile Include="../../RuntimeXamlSample/MainWindow.xaml.cs;../../RuntimeXamlSample/RuntimeXamlAdapter.cs" Link="RuntimeXamlLab/%(Filename)%(Extension)" />
     <Compile Include="../../CollectionViewWorkspaceSample/*.cs" Exclude="../../CollectionViewWorkspaceSample/App.xaml.cs" Link="CollectionViews/%(Filename)%(Extension)" />
     <Page Include="../../CollectionViewWorkspaceSample/*.xaml" Exclude="../../CollectionViewWorkspaceSample/App.xaml;../../CollectionViewWorkspaceSample/MainWindow.xaml" Link="CollectionViews/%(Filename)%(Extension)" />
-    <Compile Include="../../BindingValidationParitySample/*.cs" Exclude="../../BindingValidationParitySample/App.xaml.cs" Link="BindingValidation/%(Filename)%(Extension)" />
-    <Page Include="../../BindingValidationParitySample/*.xaml" Exclude="../../BindingValidationParitySample/App.xaml;../../BindingValidationParitySample/MainWindow.xaml" Link="BindingValidation/%(Filename)%(Extension)" />
+    <Compile Include="../BindingValidation/*.cs" Link="BindingValidation/%(Filename)%(Extension)" />
+    <Page Include="../BindingValidation/*.xaml" Link="BindingValidation/%(Filename)%(Extension)" />
     <Compile Include="../MultiBinding/*.cs" Link="MultiBinding/%(Filename)%(Extension)" />
     <Page Include="../MultiBinding/*.xaml" Link="MultiBinding/%(Filename)%(Extension)" />
     <Compile Include="../RoutedCommand/*.cs" Link="RoutedCommand/%(Filename)%(Extension)" />

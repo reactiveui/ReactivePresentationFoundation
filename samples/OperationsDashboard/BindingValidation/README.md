@@ -1,6 +1,6 @@
-# Binding validation parity sample
+# Binding validation workspace
 
-This project is one shared WPF source tree that runs as Microsoft WPF on Windows, Portable RPF on Windows, and pure Portable RPF on Linux through X11 or native Wayland.
+This dashboard workspace uses shared WPF source for Microsoft WPF on Windows and Portable RPF on Windows and Linux. The current Linux window host uses Wayland.
 
 It adapts the official Microsoft WPF `BindValidation` and `BusinessLayerValidation` patterns into a composed, deterministic scenario. The sample exercises:
 
