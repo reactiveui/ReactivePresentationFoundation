@@ -1355,7 +1355,8 @@ internal static class DashboardApplicationProbe
         var inside = boundsOutput.Text.Contains("Point inside unit cube: True") && boundsOutput.Text.Contains("Empty bounds contain empty bounds: False") &&
             boundsOutput.Text.Contains("Unbounded X contains positive infinity: True") &&
             boundsOutput.Text.Contains("Union of two width-1 bounds at X=1e16 has width: 0") &&
-            boundsOutput.Text.Contains("Empty bounds united with an infinite X point have NaN width: True");
+            boundsOutput.Text.Contains("Empty bounds united with an infinite X point have NaN width: True") &&
+            boundsOutput.Text.Contains("Touching bounds retain a negative-zero intersection width: True");
         boundsX.Text = "2";
         testBounds.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, testBounds));
         var outside = boundsOutput.Text.Contains("Point inside unit cube: False");

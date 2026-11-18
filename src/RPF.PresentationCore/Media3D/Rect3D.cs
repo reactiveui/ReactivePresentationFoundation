@@ -349,7 +349,7 @@ public struct Rect3D : IFormattable
         var ey = Math.Min(Y + SizeY, rect.Y + rect.SizeY);
         var ez = Math.Min(Z + SizeZ, rect.Z + rect.SizeZ);
 
-        this = new(x, y, z, Math.Max(0, ex - x), Math.Max(0, ey - y), Math.Max(0, ez - z));
+        this = new(x, y, z, ex - x, ey - y, ez - z);
     }
 
     /// <summary>Performs the IntersectsWith operation.</summary>

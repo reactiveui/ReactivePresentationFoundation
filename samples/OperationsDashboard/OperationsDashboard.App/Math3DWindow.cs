@@ -74,7 +74,8 @@ internal sealed class Math3DWindow : Window
             $"Empty bounds contain empty bounds: {Math3DWorkspace.EmptyContainsEmpty()}\n" +
             $"Unbounded X contains positive infinity: {Math3DWorkspace.UnboundedContainsInfinity()}\n" +
             $"Union of two width-1 bounds at X=1e16 has width: {Math3DWorkspace.LargeCoordinateUnionWidth()}\n" +
-            $"Empty bounds united with an infinite X point have NaN width: {Math3DWorkspace.InfinitePointUnionHasNaNWidth()}";
+            $"Empty bounds united with an infinite X point have NaN width: {Math3DWorkspace.InfinitePointUnionHasNaNWidth()}\n" +
+            $"Touching bounds retain a negative-zero intersection width: {Math3DWorkspace.IntersectionHasNegativeZeroWidth()}";
     }
 
     /// <summary>Converts point input and shows the resulting French formatting or an input error.</summary>

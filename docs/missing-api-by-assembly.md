@@ -749,6 +749,8 @@ Missing types: 21. Missing members (including on missing types): 90.
 
 For a point operand, `Rect3D.Union` constructs bounds from two identical endpoints, preserving NaN extents for infinite coordinates as in the published WPF source. Three union tests and the showcase smoke test pass on Fedora 45; the WPF oracle cross-builds but has not run on Windows for this case.
 
+`Rect3D.Intersect` retains the sign of a zero extent from the endpoint subtraction, as in the published WPF source. Two focused tests and the showcase smoke test pass on Fedora 45; the WPF oracle cross-builds but Windows runtime comparison remains pending.
+
 ### System.IO.Packaging
 
 ### System.Windows

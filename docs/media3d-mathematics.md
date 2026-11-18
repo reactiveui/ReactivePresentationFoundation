@@ -92,6 +92,11 @@ infinite point coordinate, subtracting the endpoints yields a NaN extent. Three
 union tests and the showcase smoke test passed on Fedora 45 on 18 November 2026;
 the WPF oracle cross-built but has not run on Windows for this case.
 
+`Rect3D.Intersect` preserves negative-zero extents produced by endpoint
+subtraction, following the same published WPF source. Two focused intersection
+tests and the showcase smoke test passed on Fedora 45 on 18 November 2026. The
+WPF oracle cross-built; Windows runtime comparison remains pending.
+
 The strict Release build passed with zero warnings and errors. The full
 Presentation suite passed **755 of 755 tests for each of net8.0, net9.0,
 net10.0 and net11.0 on Linux**, including the eleven mathematical scenarios.

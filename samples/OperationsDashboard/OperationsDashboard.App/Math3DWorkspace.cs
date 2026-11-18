@@ -83,6 +83,17 @@ internal static class Math3DWorkspace
         return double.IsNaN(bounds.SizeX);
     }
 
+    /// <summary>Intersects touching zero-width bounds whose endpoints differ only in zero's sign.</summary>
+    /// <returns>Whether the intersection retains a negative-zero X extent.</returns>
+    internal static bool IntersectionHasNegativeZeroWidth()
+    {
+        var negativeZero = BitConverter.Int64BitsToDouble(long.MinValue);
+        var first = new Rect3D(0, 0, 0, negativeZero, 1, 1);
+        var second = new Rect3D(negativeZero, 0, 0, negativeZero, 1, 1);
+        first.Intersect(second);
+        return first.SizeX == 0 && double.IsNegative(first.SizeX);
+    }
+
     /// <summary>Calculates centered transforms, array transforms, interpolation and a projective inverse.</summary>
     /// <param name="angle">The rotation angle in degrees.</param>
     /// <returns>The actual calculated values.</returns>

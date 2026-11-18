@@ -23,6 +23,7 @@ var tiny = Matrix3D.Identity;
 tiny.Scale(new Vector3D(1e-200, 2e-200, 4e-200));
 var infinite = Matrix3D.Identity;
 infinite.M11 = double.PositiveInfinity;
+var negativeZero = BitConverter.Int64BitsToDouble(long.MinValue);
 var converter = TypeDescriptor.GetConverter(typeof(Point3D));
 var samples = new
 {
@@ -40,6 +41,7 @@ var samples = new
     LargeFiniteBoundsExcludeOne = new Rect3D(-double.MaxValue, 0, 0, double.MaxValue, 1, 1).Contains(1, 0, 0),
     RoundedUnionWidth = Rect3D.Union(new Rect3D(1e16, 0, 0, 1, 1, 1), new Rect3D(1e16, 0, 0, 1, 1, 1)).SizeX,
     InfinitePointUnionHasNaNWidth = double.IsNaN(Rect3D.Union(Rect3D.Empty, new Point3D(double.PositiveInfinity, 0, 0)).SizeX),
+    IntersectionHasNegativeZeroWidth = double.IsNegative(Rect3D.Intersect(new Rect3D(0, 0, 0, negativeZero, 1, 1), new Rect3D(negativeZero, 0, 0, negativeZero, 1, 1)).SizeX),
     FiniteContainsEmpty = new Rect3D(0, 0, 0, 1, 1, 1).Contains(Rect3D.Empty),
     EmptySizeMutation = Capture(() => { var size = Size3D.Empty; size.X = 0; return size.ToString(CultureInfo.InvariantCulture); }),
     EmptyRectMutation = Capture(() => { var rect = Rect3D.Empty; rect.Size = new Size3D(1, 2, 3); return rect.ToString(CultureInfo.InvariantCulture); }),
