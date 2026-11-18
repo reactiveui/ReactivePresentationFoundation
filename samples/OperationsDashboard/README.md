@@ -6,6 +6,8 @@ The main dashboard scrolls in both directions when its content exceeds the avail
 
 The **SDK switch** workspace demonstrates a templated button whose click updates a bound property through `INotifyPropertyChanged`. The dashboard smoke test invokes the routed click and checks the updated label and window lifecycle.
 
+The **Reusable control compatibility** workspace hosts a separately compiled control library. It exercises public dependency properties, isolated namescopes and resources, two-way editing, bubbling routed events and live reparenting; its status reports the combined result after each action.
+
 The smoke suite also closes the three owned live views and immediately resizes the main window. This checks that a delayed KWin activation configure cannot restore the old size over the application's request.
 
 The **Routed commands** workspace exercises command routing, can-execute checks, preview handlers and isolation across two composed controls. Its full scenario reports the results in the window. The dashboard smoke tests open the workspace, run the scenario, check its text contrast and verify that closing it removes the owned window.

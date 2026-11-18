@@ -127,6 +127,15 @@ internal static class DashboardApplicationProbe
         try
         {
             if (await RunExtendedPhaseAsync(window, path)) return;
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "reusable-control-compatibility")
+            {
+                var compatibilityValues = new List<string>();
+                await RunReusableControlCompatibilityAsync(window, compatibilityValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, compatibilityValues);
+                return;
+            }
+
             if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "advanced-controls")
             {
                 var advancedValues = new List<string>();
@@ -1912,6 +1921,62 @@ internal static class DashboardApplicationProbe
         values.Add($"sdk-switch-scenario={label.Text == "Clicks: 1" && view.ClickText == "Clicks: 1" && button.Template is not null}");
         view.Close();
         values.Add($"sdk-switch-close={!window.LiveViews.Contains(view)}");
+    }
+
+    private static async Task RunReusableControlCompatibilityAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Reusable control compatibility"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var view = window.LiveViews.OfType<CompatibilityApp.MainWindow>().Single();
+        values.Add($"reusable-control-compatibility-open={ReferenceEquals(view.Owner, window)}");
+        values.Add($"reusable-control-compatibility-contrast={HasReadableText(view, "Reusable UserControl compatibility")}");
+        var status = (System.Windows.Controls.TextBlock)view.FindName("ParityStatus");
+        var results = new List<bool>();
+
+        async Task CheckStatusAsync(string operation)
+        {
+            var deadline = System.Diagnostics.Stopwatch.StartNew();
+            while (!status.Text.StartsWith(operation + ":", StringComparison.Ordinal) && deadline.Elapsed < TimeSpan.FromSeconds(20))
+            {
+                await Task.Delay(50);
+            }
+
+            results.Add(status.Text.StartsWith(operation + ": PASS", StringComparison.Ordinal));
+        }
+
+        await CheckStatusAsync("Initial composition");
+        foreach (var (caption, operation) in new[]
+        {
+            ("Update public properties", "Public property update"),
+            ("Edit through inner TextBox", "Two-way inner edit"),
+            ("Raise routed action", "Bubbling routed action"),
+            ("Reparent action control", "Live reparent"),
+        })
+        {
+            var button = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(item => Equals(item.Content, caption));
+            button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+            await CheckStatusAsync(operation);
+        }
+
+        values.Add($"reusable-control-compatibility-scenario={results.Count == 5 && results.All(static result => result)}");
+        values.Add($"reusable-control-compatibility-detail={string.Join(",", results)}; {status.Text}");
+        var card = (CompatibilityControls.CompatibilityCard)view.FindName("Card");
+        var cardStatus = (System.Windows.Controls.TextBlock)card.FindName("Status");
+        var action = (System.Windows.Controls.Button)card.FindName("Action");
+        var choice = (System.Windows.Controls.CheckBox)card.FindName("Choice");
+        var rows = (System.Windows.Controls.ItemsControl)card.FindName("RowsView");
+        var initialText = cardStatus.Text;
+        var initialBrush = cardStatus.Foreground;
+        action.ApplyTemplate();
+        action.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, action));
+        choice.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, choice));
+        card.Resources["DynamicBrush"] = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Red);
+        var cardPass = initialText == "Changes: 0" && cardStatus.Text == "Changes: 1" && card.ChoiceClicks == 1 && rows.Items.Count == 2 &&
+            action.Template is not null && card.FindResource("AccentBrush") is System.Windows.Media.SolidColorBrush &&
+            !ReferenceEquals(initialBrush, cardStatus.Foreground);
+        values.Add($"reusable-control-compatibility-card={cardPass}");
+        view.Close();
+        values.Add($"reusable-control-compatibility-close={!window.LiveViews.Contains(view)}");
     }
 
     private static async Task RunAdvancedControlsAsync(MainWindow window, List<string> values)

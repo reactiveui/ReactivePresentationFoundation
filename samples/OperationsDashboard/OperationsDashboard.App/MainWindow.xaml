@@ -34,6 +34,7 @@
           <Button Content="Template selectors" Style="{StaticResource Action}" Click="OpenTemplateSelectors" Margin="0,0,8,0" />
           <Button Content="Advanced controls" Style="{StaticResource Action}" Click="OpenAdvancedControls" Margin="0,0,8,0" />
           <Button Content="SDK switch" Style="{StaticResource Action}" Click="OpenSdkSwitch" Margin="0,0,8,0" />
+          <Button Content="Reusable control compatibility" Style="{StaticResource Action}" Click="OpenReusableControlCompatibility" Margin="0,0,8,0" />
           <Button Content="Layout lab" Style="{StaticResource Action}" Click="OpenLayoutLab" Margin="0,0,8,0" />
           <Button Content="Virtualization lab" Style="{StaticResource Action}" Click="OpenVirtualizationLab" Margin="0,0,8,0" />
           <Button Content="Browser laboratory" Style="{StaticResource Action}" Click="OpenBrowser" Margin="0,0,8,0" />

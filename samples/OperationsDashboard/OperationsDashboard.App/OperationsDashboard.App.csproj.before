@@ -14,6 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="../OperationsDashboard.Controls/OperationsDashboard.Controls.csproj" />
     <ProjectReference Include="../OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
+    <ProjectReference Include="../../CompatibilityControls/CompatibilityControls.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../LayoutControlLab/LayoutProbeControl.cs;../../LayoutControlLab/LayoutSceneGeometry.cs;../../LayoutControlLab/IContentLayoutProbe.cs;../../LayoutControlLab/ContentLayoutProbe.cs;../../LayoutControlLab/UserLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
@@ -30,6 +31,8 @@
     <Page Include="../Initialization/CompiledView.xaml" Link="Initialization/CompiledView.xaml" />
     <Compile Include="../SdkSwitch/*.cs" Link="SdkSwitch/%(Filename)%(Extension)" />
     <Page Include="../SdkSwitch/*.xaml" Link="SdkSwitch/%(Filename)%(Extension)" />
+    <Compile Include="../Compatibility/*.cs" Link="Compatibility/%(Filename)%(Extension)" />
+    <Page Include="../Compatibility/*.xaml" Link="Compatibility/%(Filename)%(Extension)" />
     <Compile Include="../CollectionViews/*.cs" Link="CollectionViews/%(Filename)%(Extension)" />
     <Page Include="../CollectionViews/*.xaml" Link="CollectionViews/%(Filename)%(Extension)" />
     <Compile Include="../BindingValidation/*.cs" Link="BindingValidation/%(Filename)%(Extension)" />

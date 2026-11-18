@@ -88,6 +88,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesSdkSwitch(CancellationToken cancellationToken) =>
         RunDashboard("sdk-switch", cancellationToken);
 
+    /// <summary>Checks the separately compiled reusable-control compatibility workspace.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesReusableControlCompatibility(CancellationToken cancellationToken) =>
+        RunDashboard("reusable-control-compatibility", cancellationToken);
+
     /// <summary>Checks the relative-source binding workspace and its owned-window lifecycle.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -598,6 +605,7 @@ public sealed partial class DashboardApplicationTests
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop", "sizing"],
             "relative-bindings" => [.. standard, "limitation"],
+            "reusable-control-compatibility" => [.. standard, "card"],
             "asset-hierarchy" => [.. standard, "summary"],
             "interaction-background" => [.. standard, "stop"],
             "viewport-picking" => [standard[0], "layout", "projection", "resize", "empty", standard[3], "closed-rejected"],

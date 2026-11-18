@@ -530,6 +530,12 @@ namespace RPF.Tools
             CopyDashboardLinkedSources(
                 "DesktopControlLab",
                 ["MainWindow.*", "InteractionWindow.xaml*", "MediaViewportLabWindow*.cs"]);
+            CopyDashboardLinkedSources("CompatibilityControls", ["*.cs", "*.xaml"]);
+            var compatibilityOutput = Full("artifacts/native-baselines/CompatibilityControls");
+            File.Copy(Full("samples/CompatibilityControls/CompatibilityControls.csproj.before"), Path.Combine(compatibilityOutput, "CompatibilityControls.csproj"));
+            File.Copy(Full(SampleBuildProperties), Path.Combine(compatibilityOutput, BuildProperties));
+            _ = Directory.CreateDirectory(Path.Combine(compatibilityOutput, "Themes"));
+            File.Copy(Full("samples/CompatibilityControls/Themes/Colors.xaml"), Path.Combine(compatibilityOutput, "Themes", "Colors.xaml"));
             CopyDashboardLinkedSources(
                 "LayoutControlLab",
                 [
