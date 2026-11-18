@@ -72,7 +72,7 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
             "OperationsDashboard/OperationsDashboard.App/MainWindow.xaml" to "Window",
             "OperationsDashboard/OperationsDashboard.Controls/SensorTile.xaml" to "UserControl",
             "OperationsDashboard/OperationsDashboard.Controls/FleetList.xaml" to "UserControl",
-            "WpfSdkSwitch/MainWindow.xaml" to "Window",
+            "OperationsDashboard/SdkSwitch/SdkSwitchWindow.xaml" to "Window",
         )
         for ((relative, rootType) in views) {
             val (_, editor) = open(relative)

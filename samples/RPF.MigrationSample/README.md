@@ -21,7 +21,7 @@ The intent is that this XAML and C# run unchanged on native Microsoft WPF and on
 
 `tests/RPF.Sdk.Tests/SampleMigrationTests.cs` (`BackendSelectableSamplesChangeOnlyProjectSdk`) checks this pairing for every `*.csproj.before` under `samples/`.
 
-`samples/WpfSdkSwitch` already holds the same csproj migration: its `WpfSdkSwitch.csproj` has the same content as this sample's csproj apart from a trailing blank line, and it is listed in `samples/RPF.Samples.slnx`. This sample repeats that change on a project with a resource dictionary. It is not yet in `samples/RPF.Samples.slnx` or `tools/Build.cs`.
+The SDK-switch validation fixture also records the SDK-only migration and uses the shared dashboard view. This sample repeats that change on a project with a resource dictionary. It is not yet in `samples/RPF.Samples.slnx` or `tools/Build.cs`.
 
 ## RPF properties
 

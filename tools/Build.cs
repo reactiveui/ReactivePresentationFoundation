@@ -59,7 +59,7 @@ namespace RPF.Tools
         private const string CompatibilityApp = "RPF_COMPATIBILITY_APP";
 
         /// <summary>The SDK-switch sample project.</summary>
-        private const string WpfSdkSwitchProject = "samples/WpfSdkSwitch/WpfSdkSwitch.csproj";
+        private const string WpfSdkSwitchProject = "validation/WpfSdkSwitch/WpfSdkSwitch.csproj";
 
         /// <summary>The portable SDK backend argument.</summary>
         private const string PortableBackend = "-p:RPFBackend=Portable";
@@ -468,6 +468,7 @@ namespace RPF.Tools
             }
 
             await ConfigureSampleSdkVersions(Full("samples"), version, CancellationToken.None);
+            await ConfigureSampleSdkVersions(Full("validation/WpfSdkSwitch"), version, CancellationToken.None);
 
             await Log($"Samples resolve RPF.Sdk and first-party packages at {version}.");
         }

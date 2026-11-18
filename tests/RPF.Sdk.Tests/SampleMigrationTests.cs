@@ -41,17 +41,43 @@ public sealed class SampleMigrationTests
     [Test]
     public async Task BackendSelectableSamplesChangeOnlyProjectSdk()
     {
-        var samples = Path.Combine(FindRoot(), "samples");
         var mismatches = new List<string>();
-        foreach (var baselinePath in Directory.EnumerateFiles(samples, "*.csproj.before", SearchOption.AllDirectories))
+        foreach (var directory in new[] { "samples", Path.Combine("validation", "WpfSdkSwitch") })
         {
-            if (GetMigrationMismatch(baselinePath) is { } mismatch)
+            foreach (var baselinePath in Directory.EnumerateFiles(Path.Combine(FindRoot(), directory), "*.csproj.before", SearchOption.AllDirectories))
             {
-                mismatches.Add(mismatch);
+                if (GetMigrationMismatch(baselinePath) is { } mismatch)
+                {
+                    mismatches.Add(mismatch);
+                }
             }
         }
 
         await Assert.That(mismatches).IsEmpty();
+    }
+
+    /// <summary>Checks packed SDK versions are accepted while other project changes remain visible.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task VersionedSdkStillRequiresAnSdkOnlyChange()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"rpf-sdk-switch-{Guid.NewGuid():N}");
+        _ = Directory.CreateDirectory(directory);
+        try
+        {
+            var project = Path.Combine(directory, "Fixture.csproj");
+            var baseline = $"{project}.before";
+            await File.WriteAllTextAsync(baseline, "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>");
+            await File.WriteAllTextAsync(project, "<Project Sdk=\"RPF.Sdk/0.1.0\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>");
+            await Assert.That(GetMigrationMismatch(baseline)).IsNull();
+
+            await File.WriteAllTextAsync(project, "<Project Sdk=\"RPF.Sdk/0.1.0\"><PropertyGroup><UseWPF>false</UseWPF></PropertyGroup></Project>");
+            await Assert.That(GetMigrationMismatch(baseline)).IsNotNull();
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     /// <summary>Returns a description when a sample project contains changes beyond SDK selection.</summary>
@@ -73,11 +99,23 @@ public sealed class SampleMigrationTests
             return $"Invalid Microsoft SDK baseline: {Path.GetRelativePath(FindRoot(), baselinePath)}";
         }
 
-        root.SetAttributeValue("Sdk", "RPF.Sdk");
+        var sdk = project.Root?.Attribute("Sdk")?.Value;
+        if (!IsRpfSdk(sdk))
+        {
+            return $"Invalid RPF SDK declaration: {Path.GetRelativePath(FindRoot(), projectPath)}";
+        }
+
+        root.SetAttributeValue("Sdk", sdk);
         return XNode.DeepEquals(baseline, project)
             ? null
             : $"Project changes exceed SDK selection: {Path.GetRelativePath(FindRoot(), projectPath)}";
     }
+
+    /// <summary>Accepts the unversioned SDK or a version resolved by the packaging step.</summary>
+    /// <param name="sdk">The SDK declaration.</param>
+    /// <returns>Whether the declaration names the RPF SDK.</returns>
+    private static bool IsRpfSdk(string? sdk) =>
+        sdk == "RPF.Sdk" || (sdk?.StartsWith("RPF.Sdk/", StringComparison.Ordinal) == true && sdk.Length > "RPF.Sdk/".Length);
 
     /// <summary>Finds the repository root containing the RPF solution.</summary>
     /// <returns>The repository root path.</returns>

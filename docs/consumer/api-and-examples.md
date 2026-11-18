@@ -12,14 +12,14 @@ RPF exposes WPF-shaped APIs in familiar `System.Windows` namespaces, alongside R
 
 ## A window with a binding
 
-The complete [WpfSdkSwitch sample](../../samples/WpfSdkSwitch) contains `App.xaml`, its project and a window. Its window binds a `TextBlock` to `ClickText` and handles a button click:
+The showcase's **SDK switch** workspace binds a `TextBlock` to `ClickText` and handles a button click. The [SDK-switch validation fixture](../../validation/WpfSdkSwitch) builds the same window with either backend:
 
 ```xml
 <TextBlock Text="{Binding ClickText}" />
 <Button Content="Click me" Click="OnClick" />
 ```
 
-The window sets `DataContext = this` after `InitializeComponent()`, and its click handler raises `INotifyPropertyChanged.PropertyChanged` for `ClickText`. See [MainWindow.xaml](../../samples/WpfSdkSwitch/MainWindow.xaml) and [code-behind](../../samples/WpfSdkSwitch/MainWindow.xaml.cs) for the complete runnable implementation. Use the [getting started guide](getting-started.md) to prepare the package feed first.
+The window sets `DataContext = this` after `InitializeComponent()`, and its click handler raises `INotifyPropertyChanged.PropertyChanged` for `ClickText`. See [the window](../../samples/OperationsDashboard/SdkSwitch/SdkSwitchWindow.xaml) and [code-behind](../../samples/OperationsDashboard/SdkSwitch/SdkSwitchWindow.xaml.cs). Use the [getting started guide](getting-started.md) to prepare the package feed first.
 
 ## Find the right API
 
@@ -37,4 +37,4 @@ For member-level contracts, explore the [documentation index](../README.md), sou
 
 ## Run the same source on each OS
 
-After preparing the sample feed, run on Windows with `dotnet run --project samples/WpfSdkSwitch -c Release` for native WPF, or append `-p:RPFBackend=Portable` for RPF. On Linux, run the same portable command in a working Wayland session. On macOS, the sample Windows TFM normalizes to plain .NET and does not select the Cocoa backend. A macOS-targeted framework, workload and matching package assets are needed; that route remains unverified by the retained Windows/Linux receipts. See [platform requirements](platforms-and-targeting.md) and [troubleshooting](troubleshooting.md).
+After preparing the sample feed, run on Windows with `dotnet run --project samples/OperationsDashboard/OperationsDashboard.App -c Release -f net10.0-windows -p:RPFBackend=WindowsWpf` for native WPF. For RPF, use `-f net10.0 -p:RPFBackend=Portable` on Windows or in a Linux Wayland session. The macOS backend remains unverified for this workspace. See [platform requirements](platforms-and-targeting.md) and [troubleshooting](troubleshooting.md).

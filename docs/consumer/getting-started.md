@@ -16,7 +16,7 @@ From this repository, build a local package set:
 
 ```text
 dotnet run tools/Build.cs -- pack
-dotnet run --project samples/WpfSdkSwitch -c Release
+dotnet run --project samples/OperationsDashboard/OperationsDashboard.App -c Release -f net10.0 -p:RPFBackend=Portable
 ```
 
 First-party packages contain managed implementations; they require no first-party Rust adapter build or six-RID native payload collection. The separately licensed Servo engine and its dependencies remain external deployment inputs. Packing writes packages to `artifacts/packages`, sets the actual SDK package version in the sample project declarations, and generates the sample package-version props. [samples/NuGet.Config](../../samples/NuGet.Config) resolves that feed and nuget.org using an isolated verification cache.
@@ -91,7 +91,7 @@ With SDK resolution configured, replace `Microsoft.NET.Sdk` with `RPF.Sdk`. Pres
 </Project>
 ```
 
-[WpfSdkSwitch](../../samples/WpfSdkSwitch) includes a `.csproj.before` file recording this SDK-only change. Windows uses the original WPF implementation; the portable compiler generates `InitializeComponent`, named fields, resource factories and application startup from supported source XAML.
+[WpfSdkSwitch](../../validation/WpfSdkSwitch) includes a `.csproj.before` file recording this SDK-only change. Windows uses the original WPF implementation; the portable compiler generates `InitializeComponent`, named fields, resource factories and application startup from supported source XAML.
 
 For a reusable library, change its SDK too, retain `UseWPF=true`, and use `OutputType=Library` or omit `OutputType`. [CompatibilityControls](../../samples/CompatibilityControls) demonstrates a separately compiled UserControl and theme dictionary referenced by [CompatibilityApp](../../samples/CompatibilityApp). The SDK adds the portable presentation and reactive packages to libraries; applications additionally receive rendering, window hosting and binary compatibility packages. A control library does not need its own native window assets.
 

@@ -1,5 +1,4 @@
 <Solution>
-  <Project Path="WpfSdkSwitch/WpfSdkSwitch.csproj" />
   <Project Path="CompatibilityControls/CompatibilityControls.csproj" />
   <Project Path="CompatibilityApp/CompatibilityApp.csproj" />
   <Project Path="OperationsDashboard/OperationsDashboard.App/OperationsDashboard.App.csproj" />
