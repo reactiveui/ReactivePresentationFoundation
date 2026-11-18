@@ -21,6 +21,7 @@
     <Compile Include="../../LayoutControlLab/ItemsLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
     <Compile Include="../../LayoutControlLab/HeaderedLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
     <Compile Include="../../LayoutControlLab/HeaderedContentLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../LayoutControlLab/TemplateProbeControl.cs" Link="LayoutControlLab/TemplateProbeControl.cs" Condition="'$(RPFBackend)' != 'WindowsWpf'" />
     <Compile Include="../../DesktopControlLab/MainWindow*.cs;../../DesktopControlLab/InteractionWindow.xaml.cs" Link="InteractionLab/%(Filename)%(Extension)" />
     <Compile Include="../../DesktopControlLab/MediaViewportLabWindow*.cs" Link="MediaViewportLab/%(Filename)%(Extension)" />
     <Page Include="../../DesktopControlLab/InteractionWindow.xaml" Link="InteractionLab/InteractionWindow.xaml" />

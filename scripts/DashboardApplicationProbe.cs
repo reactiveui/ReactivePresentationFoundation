@@ -1433,8 +1433,17 @@ internal static class DashboardApplicationProbe
         }
 
         var returned = ReferenceEquals(first, Descendants(lab).OfType<RPF.Samples.LayoutControlLab.IContentLayoutProbe>().Single());
+#if RPF_PORTABLE
+        var template = Descendants(lab).OfType<RPF.Samples.LayoutControlLab.TemplateProbeControl>().Single();
+        var templateValid = template.FactoryCalls == 1 && template.ApplicationCalls == 1 && template.MeasureCalls > 0 && template.ArrangeCalls > 0 &&
+            template.Child.RenderSize == new System.Windows.Size(20, 10);
+        values.Add($"layout-controls-template-detail=factory:{template.FactoryCalls} applied:{template.ApplicationCalls} measure:{template.MeasureCalls} arrange:{template.ArrangeCalls} child:{template.Child.RenderSize}");
+#else
+        var templateValid = Descendants(lab).OfType<System.Windows.Controls.TextBlock>().Any(item => item.Text == "RPF template factory is a portable extension.");
+#endif
         values.Add($"layout-controls-open={ReferenceEquals(lab.Owner, window)}");
         values.Add($"layout-controls-contrast={HasReadableText(lab, "The red control returns its own size from the canonical WPF overrides.")}");
+        values.Add($"layout-controls-template={templateValid}");
         values.Add($"layout-controls-scenario={initial && expanded && restored && seen.Count == 10 && callbacks && returned}");
         values.Add($"layout-controls-detail=initial:{initial} expanded:{expanded} restored:{restored} modes:{seen.Count} callbacks:{callbacks} returned:{returned}");
         lab.Close();

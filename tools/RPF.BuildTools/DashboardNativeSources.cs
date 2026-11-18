@@ -27,7 +27,7 @@ public static class DashboardNativeSources
         string[] layoutSources =
         [
             "LayoutProbeControl.cs", "LayoutSceneGeometry.cs", "IContentLayoutProbe.cs", "ContentLayoutProbe.cs",
-            "UserLayoutProbe.cs", "ItemsLayoutProbe.cs", "HeaderedLayoutProbe.cs", "HeaderedContentLayoutProbe.cs",
+            "UserLayoutProbe.cs", "ItemsLayoutProbe.cs", "HeaderedLayoutProbe.cs", "HeaderedContentLayoutProbe.cs", "TemplateProbeControl.cs",
         ];
         CopyFiles(repositoryRoot, baselineRoot, "LayoutControlLab", layoutSources);
 

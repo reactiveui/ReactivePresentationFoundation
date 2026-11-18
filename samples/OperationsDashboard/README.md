@@ -40,7 +40,7 @@ The **Template selectors** workspace exercises reusable views across a headered 
 
 The **Keyboard navigation** workspace brings the focus lab into the dashboard. Its full scenario exercises focus lifecycle, tab order, focus scopes, container navigation and directional movement. The automated dashboard check invokes the scenario through a routed button event; physical keyboard input is a separate interactive check.
 
-The **Layout lab** demonstrates control measurement and arrangement alongside ten content, item and header layout modes. The application smoke test toggles the control size, cycles all modes and checks their layout callbacks and return to the first scene.
+The **Layout lab** demonstrates control measurement and arrangement alongside ten content, item and header layout modes. On the portable backend it also shows an RPF template-factory extension forwarding layout to a blue child; the native WPF view labels that extension as portable-only. The application smoke test toggles the control size, cycles all modes and checks their layout callbacks and return to the first scene.
 
 The **Relative bindings** workspace demonstrates `Self`, `FindAncestor`, and `PreviousData`. Moving the intermediate border retains the original ancestor source. The dashboard smoke test compares the native WPF and portable behavior through row moves, insertion, replacement, removal and reset, including retained container and template identities. It invokes the window's routed actions programmatically rather than testing physical input.
 

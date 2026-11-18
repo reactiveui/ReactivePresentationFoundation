@@ -615,6 +615,7 @@ public sealed partial class DashboardApplicationTests
             "reusable-control-compatibility" => [.. standard, "card"],
             "asset-hierarchy" => [.. standard, "summary"],
             "interaction-background" => [.. standard, "stop"],
+            "layout-controls" => [.. standard, "template"],
             "viewport-picking" => [standard[0], "layout", "projection", "resize", "empty", standard[3], "closed-rejected"],
             "dashboard-scroll" or "dashboard-close-resize" => ["resized", "viewport", "horizontal", "vertical", "reachable"],
             _ => standard,

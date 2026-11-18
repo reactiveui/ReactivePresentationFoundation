@@ -13,7 +13,7 @@ public sealed class LayoutControlsWindow : Window
     private const int WindowHeight = 300;
 
     /// <summary>The expanded height accommodating the inherited content-control scene.</summary>
-    private const int ContentWindowHeight = 560;
+    private const int ContentWindowHeight = 680;
 
     /// <summary>The stage height.</summary>
     private const int StageHeight = 120;
@@ -56,6 +56,14 @@ public sealed class LayoutControlsWindow : Window
     /// <summary>The displayed real inherited callback and geometry observations.</summary>
     private readonly TextBlock _contentStatus = new();
 
+#if RPF_PORTABLE
+    /// <summary>The portable template factory and its live layout observations.</summary>
+    private readonly TemplateProbeControl _templateProbe = new();
+
+    /// <summary>The displayed template callback counts.</summary>
+    private readonly TextBlock _templateStatus = new();
+#endif
+
     /// <summary>The current scene within the finite content-control set.</summary>
     private int _contentIndex;
 
@@ -87,6 +95,13 @@ public sealed class LayoutControlsWindow : Window
         _contentStage.Child = _contentScenes[_contentIndex].Element;
         panel.Children.Add(_contentStage);
         panel.Children.Add(_contentStatus);
+#if RPF_PORTABLE
+        panel.Children.Add(new TextBlock { Text = "RPF template factory: blue content forwards through Control layout." });
+        panel.Children.Add(new Border { Width = WindowHeight, Height = 50, Background = Brushes.White, Child = _templateProbe, HorizontalAlignment = HorizontalAlignment.Left });
+        panel.Children.Add(_templateStatus);
+#else
+        panel.Children.Add(new TextBlock { Text = "RPF template factory is a portable extension." });
+#endif
         Content = panel;
         Loaded += SceneLoaded;
     }
@@ -134,5 +149,9 @@ public sealed class LayoutControlsWindow : Window
             $"desired {contentDesired.Width}×{contentDesired.Height}; rendered {contentRendered.Width}×{contentRendered.Height}");
         _contentStatus.Text = string.Create(CultureInfo.InvariantCulture,
             $"{current.Element.GetType().Name}, base={current.ForwardToBase}; {geometry}; M {current.MeasureCalls}; A {current.ArrangeCalls}");
+#if RPF_PORTABLE
+        _templateProbe.UpdateLayout();
+        _templateStatus.Text = $"Factory {_templateProbe.FactoryCalls}; applied {_templateProbe.ApplicationCalls}; M {_templateProbe.MeasureCalls}; A {_templateProbe.ArrangeCalls}";
+#endif
     }
 }
