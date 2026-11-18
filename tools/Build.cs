@@ -529,45 +529,12 @@ namespace RPF.Tools
         /// <summary>Preserves the dashboard's linked sample sources in the native source closure.</summary>
         private void CopyDashboardLinkedSources()
         {
-            CopyDashboardLinkedSources(
-                "DesktopControlLab",
-                ["MainWindow.*", "InteractionWindow.xaml*", "MediaViewportLabWindow*.cs"]);
-            CopyDashboardLinkedSources("CompatibilityControls", ["*.cs", "*.xaml"]);
-            var compatibilityOutput = Full("artifacts/native-baselines/CompatibilityControls");
-            File.Copy(Full("samples/CompatibilityControls/CompatibilityControls.csproj.before"), Path.Combine(compatibilityOutput, "CompatibilityControls.csproj"));
-            File.Copy(Full(SampleBuildProperties), Path.Combine(compatibilityOutput, BuildProperties));
-            _ = Directory.CreateDirectory(Path.Combine(compatibilityOutput, "Themes"));
-            File.Copy(Full("samples/CompatibilityControls/Themes/Colors.xaml"), Path.Combine(compatibilityOutput, "Themes", "Colors.xaml"));
-            CopyDashboardLinkedSources(
-                "LayoutControlLab",
-                [
-                    "LayoutProbeControl.cs",
-                    "LayoutSceneGeometry.cs",
-                    "IContentLayoutProbe.cs",
-                    "ContentLayoutProbe.cs",
-                    "UserLayoutProbe.cs",
-                    "ItemsLayoutProbe.cs",
-                    "HeaderedLayoutProbe.cs",
-                    "HeaderedContentLayoutProbe.cs",
-                ]);
-        }
-
-        /// <summary>Copies one linked sample source set into the independent dashboard baseline.</summary>
-        /// <param name="sampleName">The linked sample directory name.</param>
-        /// <param name="patterns">The top-level file patterns to copy.</param>
-        private void CopyDashboardLinkedSources(string sampleName, IEnumerable<string> patterns)
-        {
-            var source = Full($"samples/{sampleName}");
-            var output = Full($"artifacts/native-baselines/{sampleName}");
-            ResetPublishedOutput(output);
-            _ = Directory.CreateDirectory(output);
-            foreach (var pattern in patterns)
+            foreach (var name in new[] { "DesktopControlLab", "RuntimeXamlSample", "ProgressFeedbackCard", "CompatibilityControls", "LayoutControlLab" })
             {
-                foreach (var file in Directory.EnumerateFiles(source, pattern, SearchOption.TopDirectoryOnly))
-                {
-                    File.Copy(file, Path.Combine(output, Path.GetFileName(file)));
-                }
+                ResetPublishedOutput(Full($"artifacts/native-baselines/{name}"));
             }
+
+            DashboardNativeSources.Copy(_root, Full("artifacts/native-baselines"));
         }
 
         /// <summary>Builds a probed sample and runs its smoke tests with coverage.</summary>

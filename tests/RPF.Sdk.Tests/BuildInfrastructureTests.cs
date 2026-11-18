@@ -6,6 +6,46 @@ namespace RPF.Sdk.Tests;
 /// <summary>Checks repository-wide build infrastructure contracts.</summary>
 public sealed class BuildInfrastructureTests
 {
+    /// <summary>Checks that every external dashboard source is copied into the native WPF baseline.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task NativeDashboardBaselineIncludesLinkedSources()
+    {
+        var root = FindRoot();
+        var destination = Path.Combine(Path.GetTempPath(), $"rpf-dashboard-baseline-{Guid.NewGuid():N}");
+        try
+        {
+            RPF.BuildTools.DashboardNativeSources.Copy(root, destination);
+            var samples = Path.Combine(root, "samples");
+            var projectDirectory = Path.Combine(samples, "OperationsDashboard", "OperationsDashboard.App");
+            var document = XDocument.Load(Path.Combine(projectDirectory, "OperationsDashboard.App.csproj.before"));
+            foreach (var include in ExternalIncludes(document))
+            {
+                var source = Path.GetFullPath(Path.Combine(projectDirectory, include));
+                var directory = Path.GetDirectoryName(source) ?? throw new InvalidDataException("Linked source has no directory.");
+                var files = Directory.GetFiles(directory, Path.GetFileName(source));
+                await Assert.That(files).IsNotEmpty();
+                foreach (var file in files)
+                {
+                    var copy = Path.Combine(destination, Path.GetRelativePath(samples, file));
+                    await Assert.That(File.Exists(copy)).IsTrue().Because($"Missing native baseline source: {file}");
+                    await Assert.That(await File.ReadAllTextAsync(copy)).IsEqualTo(await File.ReadAllTextAsync(file));
+                }
+            }
+
+            var nativeProject = Path.Combine(destination, "CompatibilityControls", "CompatibilityControls.csproj");
+            await Assert.That(XDocument.Load(nativeProject).Root?.Attribute("Sdk")?.Value).IsEqualTo("Microsoft.NET.Sdk");
+            await Assert.That(File.Exists(Path.Combine(destination, "CompatibilityControls", "Themes", "Colors.xaml"))).IsTrue();
+        }
+        finally
+        {
+            if (Directory.Exists(destination))
+            {
+                Directory.Delete(destination, recursive: true);
+            }
+        }
+    }
+
     /// <summary>Ensures generated source output remains valid when the SDK supplies an absolute intermediate path.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -53,6 +93,28 @@ public sealed class BuildInfrastructureTests
         await Assert.That(generator).Contains("Replace(TemplatePathToken, templateSourcePath, StringComparison.Ordinal)");
         await Assert.That(template).Contains("#line 53 \"{{RPF_TEMPLATE_PATH}}\"");
         await Assert.That(template).DoesNotContain("../../../../../schema/browser-core-api.cs.template");
+    }
+
+    /// <summary>Finds linked compile and XAML inputs outside the dashboard tree.</summary>
+    /// <param name="document">The native WPF project.</param>
+    /// <returns>The external source patterns.</returns>
+    private static IEnumerable<string> ExternalIncludes(XDocument document)
+    {
+        foreach (var element in document.Descendants())
+        {
+            if (element.Name.LocalName is not ("Compile" or "Page"))
+            {
+                continue;
+            }
+
+            foreach (var include in (element.Attribute("Include")?.Value ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (include.StartsWith("../../", StringComparison.Ordinal))
+                {
+                    yield return include;
+                }
+            }
+        }
     }
 
     /// <summary>Finds the generated event API build target.</summary>
