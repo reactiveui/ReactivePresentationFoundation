@@ -95,6 +95,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesReactiveFrame(CancellationToken cancellationToken) =>
         RunDashboard("reactive-frame", cancellationToken);
 
+    /// <summary>Checks date, custom and contextual value serialization round trips.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesValueSerialization(CancellationToken cancellationToken) =>
+        RunDashboard("value-serialization", cancellationToken);
+
     /// <summary>Checks merged migration resources and the bound click counter.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

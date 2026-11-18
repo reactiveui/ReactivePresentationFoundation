@@ -35,6 +35,7 @@
           <Button Content="Advanced controls" Style="{StaticResource Action}" Click="OpenAdvancedControls" Margin="0,0,8,0" />
           <Button Content="SDK switch" Style="{StaticResource Action}" Click="OpenSdkSwitch" Margin="0,0,8,0" />
           <Button Content="Reactive frame" Style="{StaticResource Action}" Click="OpenReactiveFrame" Margin="0,0,8,0" />
+          <Button Content="Value serialization" Style="{StaticResource Action}" Click="OpenValueSerialization" Margin="0,0,8,0" />
           <Button Content="Migration resources" Style="{StaticResource Action}" Click="OpenMigrationResources" Margin="0,0,8,0" />
           <Button Content="Reusable control compatibility" Style="{StaticResource Action}" Click="OpenReusableControlCompatibility" Margin="0,0,8,0" />
           <Button Content="Layout lab" Style="{StaticResource Action}" Click="OpenLayoutLab" Margin="0,0,8,0" />

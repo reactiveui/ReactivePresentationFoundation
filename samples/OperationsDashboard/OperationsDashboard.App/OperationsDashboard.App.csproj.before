@@ -39,6 +39,7 @@
     <Compile Include="../Migration/*.cs" Link="Migration/%(Filename)%(Extension)" />
     <Page Include="../Migration/*.xaml" Link="Migration/%(Filename)%(Extension)" />
     <Page Include="../Migration/Themes/*.xaml" Link="Migration/Themes/%(Filename)%(Extension)" />
+    <Compile Include="../ValueSerialization/*.cs" Link="ValueSerialization/%(Filename)%(Extension)" />
     <Compile Include="../CollectionViews/*.cs" Link="CollectionViews/%(Filename)%(Extension)" />
     <Page Include="../CollectionViews/*.xaml" Link="CollectionViews/%(Filename)%(Extension)" />
     <Compile Include="../BindingValidation/*.cs" Link="BindingValidation/%(Filename)%(Extension)" />

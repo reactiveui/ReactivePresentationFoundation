@@ -603,9 +603,10 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
+        if (phase is not ("value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
         var values = new List<string>();
-        if (phase == "reactive-frame") RunReactiveFrame(window, values);
+        if (phase == "value-serialization") RunValueSerialization(window, values);
+        else if (phase == "reactive-frame") RunReactiveFrame(window, values);
         else if (phase == "migration-resources") RunMigrationResources(window, values);
         else if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "virtualization") await VirtualizationApplicationProbe.RunAsync(window, values);
@@ -1917,6 +1918,25 @@ internal static class DashboardApplicationProbe
         values.Add($"compiled-bindings-detail=typed:{typed} initial:{initial} xml:{xmlInitial}/{xmlChanged} null-source:{nullSourceInitial}/{nullSourceAfterReplacement} explicit:{explicitPending}/{explicitCommitted} delay:{delayPending}/{delayCommitted} deferred:{waited}/{committed} immediate:{updated} address:{replacedAddress} root:{replacedRoot}");
         bindingWindow.Close();
         values.Add($"compiled-bindings-close={!window.LiveViews.Contains(bindingWindow)}");
+    }
+
+    private static void RunValueSerialization(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Value serialization"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var view = window.LiveViews.OfType<ValueSerializationWindow>().Single();
+        values.Add($"value-serialization-open={ReferenceEquals(view.Owner, window)}");
+        values.Add($"value-serialization-contrast={HasReadableText(view, "Value serialization")}");
+        var run = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run serialization"));
+        run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
+        var lines = view.ResultText.Split('\n');
+        var passed = lines.Length == 4 && lines[0].StartsWith("Date direct:", StringComparison.Ordinal) && lines[0].EndsWith(" · True", StringComparison.Ordinal) &&
+            lines[1].StartsWith("Date discovered:", StringComparison.Ordinal) && lines[1].EndsWith(" · True", StringComparison.Ordinal) &&
+            lines[2] == "Distance: 12.5 · True" && lines[3] == "Reference: ref:7 · True";
+        values.Add($"value-serialization-scenario={passed}");
+        values.Add($"value-serialization-detail={view.ResultText.Replace('\n', '|')}");
+        view.Close();
+        values.Add($"value-serialization-close={!window.LiveViews.Contains(view)}");
     }
 
     private static void RunReactiveFrame(MainWindow window, List<string> values)
