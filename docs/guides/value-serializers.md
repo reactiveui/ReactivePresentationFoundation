@@ -7,8 +7,8 @@ Use a serializer when a CLR value needs stable serialization text. `[ValueSerial
 Run the C# examples from the repository root:
 
 ```sh
-dotnet run --project samples/ValueSerializer.Direct
-dotnet run --project samples/ValueSerializer.Context
+dotnet run --project validation/ValueSerializerExamples/Direct
+dotnet run --project validation/ValueSerializerExamples/Context
 ```
 
 The first example roundtrips a distance using invariant text. The second supplies application-owned services and a serializer through a real property/type context. Both example sources also compile against the genuine WPF reference API.

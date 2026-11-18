@@ -5,7 +5,7 @@
 Run the real C# example:
 
 ```sh
-dotnet run --project samples/DateTimeSerialization
+dotnet run --project validation/ValueSerializerExamples/DateTime
 ```
 
 It exercises direct construction and factory discovery, checks all 100-ns ticks and DateTime.Kind, and prints `2026-10-16T12:34:56.1234567Z` twice. DateTime.Equals alone does not verify Kind.

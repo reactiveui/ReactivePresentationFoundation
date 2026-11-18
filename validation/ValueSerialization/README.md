@@ -2,7 +2,7 @@
 
 `Shared` is the unchanged revision006 C# fixture frozen before implementation. `Genuine` compiles it against the Microsoft WPF reference API. `SourceSdk` compiles the same physical files with the actual RPF SDK. These are executable CLR-value/context contracts; they do not stand in for a XAML reader, writer, schema engine, or native Windows run.
 
-The direct examples are [`samples/ValueSerializer.Direct`](../../samples/ValueSerializer.Direct) and [`samples/ValueSerializer.Context`](../../samples/ValueSerializer.Context). Run each with `dotnet run --project <directory>`.
+The direct examples are [`validation/ValueSerializerExamples/Direct`](../../validation/ValueSerializerExamples/Direct) and [`validation/ValueSerializerExamples/Context`](../../validation/ValueSerializerExamples/Context). Run each with `dotnet run --project <directory>`.
 
 The genuine fixture needs the public Windows desktop targeting pack. The other standalone validation projects target .NET 10. `Plugin` and `Measure` accept `WpfReferenceDirectory` pointing to that targeting pack's reference directory. The SDK fixture accepts `RpfRuntimeDirectory` containing the six actual managed RPF family assemblies and `RPFCompilerPath` pointing to the real RPF XAML compiler. No Microsoft WPF implementation assembly is executed.
 
