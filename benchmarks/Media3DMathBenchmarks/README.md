@@ -1,6 +1,6 @@
 # Retained Media3D mathematics workloads
 
-This independent console sample measures public managed math operations. It owns
+This independent console benchmark measures public managed math operations. It owns
 32 retained transform/quaternion inputs, 64 source positions and a reusable
 64-position scratch array. It has no UI loop, native resources or background work.
 Strict Release compilation passed with zero warnings and errors, and the numerical
@@ -12,7 +12,7 @@ actual batch sizes, warmup durations, source and module hashes, CPU quota and sc
 Run from the repository:
 
 ```sh
-dotnet run --project samples/Media3DMathBenchmarks/Media3DMathBenchmarks.csproj -c Release
+dotnet run --project benchmarks/Media3DMathBenchmarks/Media3DMathBenchmarks.csproj -c Release
 ```
 
 Each of five workloads first warms for at least 200 milliseconds and eight
@@ -93,4 +93,4 @@ check passed.
 
 Only current-thread managed allocation inside each operation interval is counted.
 Native allocations, other threads, UI dispatch, rendering and codec work are outside
-this mathematics sample. Windows/macOS and WPF reference measurements remain pending.
+this mathematics benchmark. Windows/macOS and WPF reference measurements remain pending.
