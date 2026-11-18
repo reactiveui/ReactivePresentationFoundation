@@ -206,6 +206,17 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    /// <summary>Opens the advanced reusable-control workspace.</summary>
+    /// <param name="sender">The launcher button.</param>
+    /// <param name="e">The click event.</param>
+    private void OpenAdvancedControls(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new AdvancedUserControlLab.MainWindow { Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     /// <summary>Opens the routed-command compatibility laboratory.</summary>
     /// <param name="sender">The launcher button.</param>
     /// <param name="e">The click event.</param>

@@ -67,6 +67,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesTemplateSelectors(CancellationToken cancellationToken) =>
         RunDashboard("template-selectors", cancellationToken);
 
+    /// <summary>Checks reusable controls, dependency properties and editable bindings.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesAdvancedControls(CancellationToken cancellationToken) =>
+        RunDashboard("advanced-controls", cancellationToken);
+
     /// <summary>Checks compiled bindings and their native WPF equivalents.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -546,7 +553,27 @@ public sealed partial class DashboardApplicationTests
             }
 
             await VerifyViewportScenario(phase, contents, diagnostics);
+            await VerifyAdvancedControls(phase, contents, diagnostics);
         }
+    }
+
+    /// <summary>Checks the advanced-control receipt for its focused phase.</summary>
+    /// <param name="phase">The selected phase.</param>
+    /// <param name="contents">The application receipt.</param>
+    /// <param name="diagnostics">The application process output.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    private static async Task VerifyAdvancedControls(string phase, string contents, string diagnostics)
+    {
+        if (phase != "advanced-controls")
+        {
+            return;
+        }
+
+        await Assert.That(contents).Contains("RPF_ADVANCED_USER_CONTROL_RECEIPT PASS").Because(diagnostics);
+        await Assert.That(contents).Contains("multibinding=True").Because(diagnostics);
+        await Assert.That(contents).Contains("one-way-to-source=True").Because(diagnostics);
+        await Assert.That(contents).Contains("scope-lifecycle=True").Because(diagnostics);
+        await Assert.That(contents).Contains("events=True").Because(diagnostics);
     }
 
     /// <summary>Gets the receipt checks required by a focused probe.</summary>

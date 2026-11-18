@@ -1,6 +1,6 @@
-# Advanced UserControl parity lab
+# Advanced UserControl workspace
 
-This sample uses the same C# and XAML with genuine WPF and Reactive Presentation Foundation. The project SDK and validation wrapper are the only platform switch.
+This dashboard workspace uses the same C# and XAML with genuine WPF and Reactive Presentation Foundation. The project SDK and validation wrapper are the only platform switch.
 
 The first feature wave composes two independent reusable `UserControl` instances and verifies:
 
@@ -12,12 +12,12 @@ The first feature wave composes two independent reusable `UserControl` instances
 - local resources shadowed from the host scope;
 - paired tunnelling and bubbling routed events, including handled-event observation;
 - live reparenting and independent control state;
-- deterministic receipts suitable for Windows WPF, Windows RPF, Linux X11, and Linux Wayland comparison.
+- deterministic receipts suitable for Windows WPF, Windows RPF, and Linux Wayland comparison.
 
 The design follows the reusable-control, custom-routed-event, data-binding, resource, and template patterns in the [Microsoft WPF samples](https://github.com/microsoft/WPF-Samples). It intentionally uses only framework APIs.
 
-Run a bounded scenario with:
+Open **Advanced controls** in the dashboard to run the interactive scenario. For a bounded run of the source validation harness, use:
 
 ```text
-AdvancedUserControlLab.exe --full --receipt=<path> --exit-after-receipt
+dotnet validation/AdvancedUserControlLab/SourceSdk/bin/Release/net10.0/AdvancedUserControlLab.SourceSdk.dll --full --receipt=<path> --exit-after-receipt
 ```

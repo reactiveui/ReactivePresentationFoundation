@@ -6,6 +6,12 @@
         Width="980"
         Height="760"
         Background="#EDF2F7">
+  <Window.Resources>
+    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#1A202C" /></Style>
+    <Style TargetType="Button">
+      <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" Foreground="#1A202C" /></DataTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel x:Name="WorkspaceRoot"
                 local:AdvancedCard.ScopeLabel="main-scope"

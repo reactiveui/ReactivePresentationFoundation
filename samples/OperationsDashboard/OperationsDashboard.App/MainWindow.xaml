@@ -32,6 +32,7 @@
           <Button Content="Trigger states" Style="{StaticResource Action}" Click="OpenTriggerStates" Margin="0,0,8,0" />
           <Button Content="Selector composition" Style="{StaticResource Action}" Click="OpenSelectorComposition" Margin="0,0,8,0" />
           <Button Content="Template selectors" Style="{StaticResource Action}" Click="OpenTemplateSelectors" Margin="0,0,8,0" />
+          <Button Content="Advanced controls" Style="{StaticResource Action}" Click="OpenAdvancedControls" Margin="0,0,8,0" />
           <Button Content="Layout lab" Style="{StaticResource Action}" Click="OpenLayoutLab" Margin="0,0,8,0" />
           <Button Content="Virtualization lab" Style="{StaticResource Action}" Click="OpenVirtualizationLab" Margin="0,0,8,0" />
           <Button Content="Browser laboratory" Style="{StaticResource Action}" Click="OpenBrowser" Margin="0,0,8,0" />

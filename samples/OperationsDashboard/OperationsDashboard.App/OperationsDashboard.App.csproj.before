@@ -28,6 +28,8 @@
     <Page Include="../CollectionViews/*.xaml" Link="CollectionViews/%(Filename)%(Extension)" />
     <Compile Include="../BindingValidation/*.cs" Link="BindingValidation/%(Filename)%(Extension)" />
     <Page Include="../BindingValidation/*.xaml" Link="BindingValidation/%(Filename)%(Extension)" />
+    <Compile Include="../AdvancedControls/*.cs" Link="AdvancedControls/%(Filename)%(Extension)" />
+    <Page Include="../AdvancedControls/*.xaml" Link="AdvancedControls/%(Filename)%(Extension)" />
     <Compile Include="../MultiBinding/*.cs" Link="MultiBinding/%(Filename)%(Extension)" />
     <Page Include="../MultiBinding/*.xaml" Link="MultiBinding/%(Filename)%(Extension)" />
     <Compile Include="../RoutedCommand/*.cs" Link="RoutedCommand/%(Filename)%(Extension)" />

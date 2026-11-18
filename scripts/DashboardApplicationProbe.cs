@@ -127,6 +127,15 @@ internal static class DashboardApplicationProbe
         try
         {
             if (await RunExtendedPhaseAsync(window, path)) return;
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "advanced-controls")
+            {
+                var advancedValues = new List<string>();
+                await RunAdvancedControlsAsync(window, advancedValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, advancedValues);
+                return;
+            }
+
             if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "binding-validation")
             {
                 var validationValues = new List<string>();
@@ -1879,6 +1888,28 @@ internal static class DashboardApplicationProbe
         values.Add($"compiled-bindings-detail=typed:{typed} initial:{initial} xml:{xmlInitial}/{xmlChanged} null-source:{nullSourceInitial}/{nullSourceAfterReplacement} explicit:{explicitPending}/{explicitCommitted} delay:{delayPending}/{delayCommitted} deferred:{waited}/{committed} immediate:{updated} address:{replacedAddress} root:{replacedRoot}");
         bindingWindow.Close();
         values.Add($"compiled-bindings-close={!window.LiveViews.Contains(bindingWindow)}");
+    }
+
+    private static async Task RunAdvancedControlsAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Advanced controls"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var advancedWindow = window.LiveViews.OfType<AdvancedUserControlLab.MainWindow>().Single();
+        values.Add($"advanced-controls-open={ReferenceEquals(advancedWindow.Owner, window)}");
+        values.Add($"advanced-controls-contrast={HasReadableText(advancedWindow, "Run full parity scenario")}");
+        var run = Descendants(advancedWindow).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run full parity scenario"));
+        run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
+        var status = (System.Windows.Controls.TextBlock)advancedWindow.FindName("FullScenarioStatus");
+        var deadline = System.Diagnostics.Stopwatch.StartNew();
+        while (!status.Text.StartsWith("RPF_ADVANCED_USER_CONTROL_RECEIPT", StringComparison.Ordinal) && deadline.Elapsed < TimeSpan.FromSeconds(20))
+        {
+            await Task.Delay(50);
+        }
+
+        values.Add($"advanced-controls-scenario={status.Text.StartsWith("RPF_ADVANCED_USER_CONTROL_RECEIPT PASS", StringComparison.Ordinal)}");
+        values.Add($"advanced-controls-receipt={status.Text}");
+        advancedWindow.Close();
+        values.Add($"advanced-controls-close={!window.LiveViews.Contains(advancedWindow)}");
     }
 
     private static void RunTemplateSelectors(MainWindow window, List<string> values)
