@@ -6,7 +6,7 @@ This bounded .NET 10 C# sample uses the existing PlatformWpfBootstrap factory an
 
 The sample records immutable state/counter snapshots and actual callback observations before Close or fallback application cleanup. Callback records include the visual parent and owner thread, and Unloaded callbacks record both branch and descendant state. Expected values are independent of the implementation: each branch starts loaded; both removals retain the original exception and committed latest ownership; detach emits one branch/descendant unload after pumping; reentry emits no transient unload/load during cancellation and one unload at its final detach. Readable retained rows display actual versus expected counts. A behavior mismatch still produces native rows and report.json, with status `differs` and exit code 1; matching observations use status `passed` and exit code 0. Infrastructure failures do not produce a success report.
 
-Build against an explicitly selected runtime source checkout. The [initialization sample](../FrameworkInitializationVisualSample/README.md) documents native SDK/library prerequisites and the native resolver. Example after native assets are available:
+Build against an explicitly selected runtime source checkout. The [initialization sample](../../validation/FrameworkInitializationVisualSample/README.md) documents native SDK/library prerequisites and the native resolver. Example after native assets are available:
 
 ```sh
 dotnet restore /absolute/path/to/FrameworkParentChangeVisualSample.csproj -p:RpfSourceRoot=/absolute/path/to/isolated-runtime-source

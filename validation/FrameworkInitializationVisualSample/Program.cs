@@ -168,6 +168,7 @@ internal static class Program
         var metadata = typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().ToDictionary(static item => item.Key, static item => item.Value);
         var runtimeRoot = metadata["RpfSourceRoot"] ?? throw new InvalidOperationException("The build omitted its runtime source root.");
         var sampleRoot = metadata["SampleSourceRoot"] ?? throw new InvalidOperationException("The build omitted its sample source root.");
+        var viewRoot = metadata["SampleViewRoot"] ?? throw new InvalidOperationException("The build omitted its shared view source root.");
         var result = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var relative in new[]
         {
@@ -184,6 +185,11 @@ internal static class Program
         }
 
         foreach (var path in Directory.EnumerateFiles(sampleRoot).Order(StringComparer.Ordinal))
+        {
+            result.Add(path, HashFile(path));
+        }
+
+        foreach (var path in Directory.EnumerateFiles(viewRoot).Order(StringComparer.Ordinal))
         {
             result.Add(path, HashFile(path));
         }
