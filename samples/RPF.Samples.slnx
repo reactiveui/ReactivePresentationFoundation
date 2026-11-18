@@ -11,5 +11,4 @@
   <Project Path="OperationsDashboard/OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
   <Project Path="RoutedCommandParitySample/RoutedCommandParitySample.csproj" />
   <Project Path="SelectorCompositionSample/SelectorCompositionSample.csproj" />
-  <Project Path="TriggerStateParitySample/TriggerStateParitySample.csproj" />
 </Solution>

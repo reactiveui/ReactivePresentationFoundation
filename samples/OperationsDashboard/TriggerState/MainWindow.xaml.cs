@@ -14,6 +14,9 @@ namespace TriggerStateParitySample;
 /// <summary>Exercises advanced style, data, and template trigger behavior.</summary>
 public partial class MainWindow : Window
 {
+    /// <summary>The resource key for the disabled template surface.</summary>
+    private const string DisabledActionBrushKey = "DisabledActionBrush";
+
     /// <summary>The opacity applied to the disabled named template surface.</summary>
     private const double DisabledSurfaceOpacity = 0.35D;
 
@@ -185,7 +188,7 @@ public partial class MainWindow : Window
     /// <summary>Installs a distinct brush instance while preserving the resource key.</summary>
     private void ReplaceTemplateResource()
     {
-        Resources["DisabledActionBrush"] = new SolidColorBrush(Color.FromRgb(0x6B, 0x46, 0xC1));
+        Resources[DisabledActionBrushKey] = new SolidColorBrush(Color.FromRgb(0x6B, 0x46, 0xC1));
         _templateResourceReplaced = true;
     }
 
@@ -259,7 +262,7 @@ public partial class MainWindow : Window
         TelemetryCard.ClearValue(Border.BackgroundProperty);
         TemplateAction.IsEnabled = true;
         _expectedTemplateEnabled = true;
-        Resources["DisabledActionBrush"] = new SolidColorBrush(Color.FromRgb(0x4A, 0x55, 0x68));
+        Resources[DisabledActionBrushKey] = new SolidColorBrush(Color.FromRgb(0x4A, 0x55, 0x68));
         _templateResourceReplaced = false;
         _templateResourceTransitions = "not-run";
         _stage = ScenarioStage.Baseline;
@@ -392,10 +395,15 @@ public partial class MainWindow : Window
     {
         var disabled = !_expectedTemplateEnabled;
         var expectedOpacity = disabled ? DisabledSurfaceOpacity : 1D;
-        var expectedBackground = disabled ? (_templateResourceReplaced ? "#FF6B46C1" : "#FF4A5568") : "#FF2B6CB0";
+        var expectedBackground = disabled ? "#FF4A5568" : "#FF2B6CB0";
+        if (disabled && _templateResourceReplaced)
+        {
+            expectedBackground = "#FF6B46C1";
+        }
+
         return TemplateAction.IsEnabled == _expectedTemplateEnabled && surface is not null &&
             Math.Abs(surface.Opacity - expectedOpacity) < OpacityTolerance && templateBackground == expectedBackground &&
-            (!disabled || ReferenceEquals(surface.Background, Resources["DisabledActionBrush"]));
+            (!disabled || ReferenceEquals(surface.Background, Resources[DisabledActionBrushKey]));
     }
 
     /// <summary>Gets the expected effective card background for the current stage.</summary>

@@ -1,12 +1,14 @@
 # Source validation wrapper
 
-This wrapper compiles the sample's shared WPF source directly against the current RPF projects. It is used when the repository contains fixes newer than the latest packaged SDK.
+This wrapper compiles the dashboard's trigger-state workspace directly against the current RPF projects or native WPF. It is used when the repository contains fixes newer than the latest packaged SDK.
+
+On 18 November 2026, the relocated workspace built against the current RPF sources on Fedora 45 and cross-built against WPF, both with zero warnings and errors. The portable dashboard probe passed on headless Weston 15 with a synthetic seat: ownership, contrast, repeated full scenarios, template resource transitions and closure all passed. The package feed used freshly rebuilt .NET 10 presentation packages on source base `35416dad` alongside unchanged packages from the earlier full feed. Windows runtime, physical input and a visual comparison with WPF remain unverified for this relocation.
 
 ## Windows
 
 ```powershell
 dotnet build validation/TriggerStateParitySample/SourceSdk/TriggerStateParitySample.SourceSdk.csproj -c Release -p:RPFBackend=Portable -p:RuntimeIdentifier=win-x64 -p:RunAnalyzers=true
-dotnet build samples/TriggerStateParitySample/TriggerStateParitySample.csproj -c Release -p:RPFBackend=WindowsWpf -p:RunAnalyzers=true
+dotnet build validation/TriggerStateParitySample/SourceSdk/TriggerStateParitySample.SourceSdk.csproj -c Release -p:RPFBackend=WindowsWpf -p:RunAnalyzers=true
 ```
 
 ## WSL2 Linux
@@ -34,4 +36,4 @@ props_path="$repo_root/validation/TriggerStateParitySample/Wsl.Isolated.props"
   -p:DirectoryBuildPropsPath="$props_path"
 ```
 
-Run X11 with `DISPLAY=:0` and `WAYLAND_DISPLAY` unset. Run native Wayland with `WAYLAND_DISPLAY=wayland-0` and `DISPLAY` unset. Set `RPF_TRIGGER_PARITY_SCENARIO=full` to leave the final verified state visible.
+The current Linux window host uses Wayland. Set `RPF_TRIGGER_PARITY_SCENARIO=full` to leave the final verified state visible.

@@ -34,7 +34,7 @@
     <Page Include="../../RoutedCommandParitySample/*.xaml" Exclude="../../RoutedCommandParitySample/App.xaml;../../RoutedCommandParitySample/MainWindow.xaml" Link="RoutedCommand/%(Filename)%(Extension)" />
     <Compile Include="../../SelectorCompositionSample/*.cs" Exclude="../../SelectorCompositionSample/App.xaml.cs" Link="SelectorComposition/%(Filename)%(Extension)" />
     <Page Include="../../SelectorCompositionSample/*.xaml" Exclude="../../SelectorCompositionSample/App.xaml;../../SelectorCompositionSample/MainWindow.xaml" Link="SelectorComposition/%(Filename)%(Extension)" />
-    <Compile Include="../../TriggerStateParitySample/MainWindow.xaml.cs" Link="TriggerState/MainWindow.xaml.cs" />
+    <Compile Include="../TriggerState/MainWindow.xaml.cs" Link="TriggerState/MainWindow.xaml.cs" />
     <Compile Include="../KeyboardFocus/*.cs" Link="KeyboardFocus/%(Filename)%(Extension)" />
     <Page Include="../KeyboardFocus/*.xaml" Link="KeyboardFocus/%(Filename)%(Extension)" />
     <Compile Include="../../HeaderedTemplateVisualSample/*.cs" Exclude="../../HeaderedTemplateVisualSample/App.xaml.cs" Link="HeaderedTemplates/%(Filename)%(Extension)" />
