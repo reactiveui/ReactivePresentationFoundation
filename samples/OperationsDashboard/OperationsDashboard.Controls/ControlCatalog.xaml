@@ -102,6 +102,15 @@
     </wc:Control>
     <TextBlock Text="Mixed text and visual content" Margin="0,12,0,4"/>
     <local:OrderedPanel x:Name="CatalogOrderedPanel">Start<TextBlock Text="Center" Foreground="White"/>End</local:OrderedPanel>
+    <TextBlock Text="Custom decorator content" Margin="0,12,0,4"/>
+    <local:CatalogCard x:Name="CatalogImplicitCard" Margin="0,0,0,6">
+     <Border x:Name="CatalogImplicitCardFrame" Padding="8" Background="#243352"><TextBlock Text="Implicit inherited child" Foreground="White"/></Border>
+    </local:CatalogCard>
+    <local:CatalogCard x:Name="CatalogExplicitCard">
+     <local:CatalogCard.Child>
+      <Border x:Name="CatalogExplicitCardFrame" Padding="8" Background="#243352"><TextBlock Text="Explicit inherited child" Foreground="White"/></Border>
+     </local:CatalogCard.Child>
+    </local:CatalogCard>
    </StackPanel>
   </Border>
  </Grid>

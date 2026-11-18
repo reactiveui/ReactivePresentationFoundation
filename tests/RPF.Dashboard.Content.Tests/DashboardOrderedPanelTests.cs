@@ -33,4 +33,28 @@ public sealed class DashboardOrderedPanelTests
         var orderPreserved = panel?.VerifyOrder() == true;
         await Assert.That(orderPreserved).IsTrue();
     }
+
+    /// <summary>Implicit and explicit markup attach both logical and visual decorator children.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CatalogMarkupCreatesCustomDecoratorChildren()
+    {
+        var catalog = new ControlCatalog();
+        var implicitCard = catalog.FindName("CatalogImplicitCard") as CatalogCard;
+        var explicitCard = catalog.FindName("CatalogExplicitCard") as CatalogCard;
+        var implicitFrame = catalog.FindName("CatalogImplicitCardFrame") as Border;
+        var explicitFrame = catalog.FindName("CatalogExplicitCardFrame") as Border;
+        var implicitAttached = IsAttached(implicitCard, implicitFrame);
+        var explicitAttached = IsAttached(explicitCard, explicitFrame);
+        await Assert.That(implicitAttached).IsTrue();
+        await Assert.That(explicitAttached).IsTrue();
+    }
+
+    /// <summary>Checks both parent relationships and the inherited child property.</summary>
+    /// <param name="card">The custom decorator.</param>
+    /// <param name="frame">The expected child.</param>
+    /// <returns>Whether the expected child is attached to the decorator.</returns>
+    private static bool IsAttached(CatalogCard? card, Border? frame) =>
+        card is not null && frame is not null && ReferenceEquals(card.Child, frame) &&
+        ReferenceEquals(frame.Parent, card) && ReferenceEquals(System.Windows.Media.VisualTreeHelper.GetParent(frame), card);
 }
