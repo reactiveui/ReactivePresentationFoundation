@@ -1319,7 +1319,9 @@ internal static class DashboardApplicationProbe
         var templates = !ReferenceEquals(view.FirstTemplate, view.SecondTemplate) && view.FirstTemplate.IsInitialized && view.SecondTemplate.IsInitialized;
         values.Add($"initialization-lifecycle-open={ReferenceEquals(view.Owner, window)}");
         values.Add($"initialization-lifecycle-contrast={HasReadableText(view, "Initialization lifecycle", "A C# content tree")}");
-        values.Add($"initialization-lifecycle-scenario={normal && compiled && templates && view.CallbacksSawInitialized && view.Compiled.ObservedInitialized && view.LoadedSawInitialized}");
+        var applicationCurrent = view.ApplicationCurrentStable && view.ApplicationCurrentOwnsMainWindow && view.ApplicationCurrentSharesDispatcher;
+        values.Add($"initialization-lifecycle-scenario={normal && compiled && templates && view.CallbacksSawInitialized && view.Compiled.ObservedInitialized && view.LoadedSawInitialized && applicationCurrent}");
+        values.Add($"initialization-application-current={applicationCurrent}");
         values.Add($"initialization-lifecycle-detail=normal:{string.Join(",", view.NormalOrder)} compiled:{string.Join(",", view.Compiled.InitializationOrder)} templates:{templates} callbacks:{view.CallbacksSawInitialized}/{view.Compiled.ObservedInitialized} loaded:{view.LoadedSawInitialized}");
         view.Close();
         var timer = System.Diagnostics.Stopwatch.StartNew();

@@ -8,6 +8,7 @@ internal sealed class InitializationWindow : Window
     private readonly List<string> _normalOrder = [];
     private readonly TextBlock _normalTranscript = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _compiledTranscript = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _applicationTranscript = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
     private readonly TextBlock _summary = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
     private bool _coherent = true;
 
@@ -16,7 +17,7 @@ internal sealed class InitializationWindow : Window
     {
         Title = "Initialization lifecycle";
         Width = 760;
-        Height = 450;
+        Height = 500;
         Background = Brushes.White;
         Foreground = Brushes.Black;
         var panel = new StackPanel { Margin = new Thickness(20) };
@@ -41,6 +42,7 @@ internal sealed class InitializationWindow : Window
         panel.Children.Add(FirstTemplate);
         panel.Children.Add(SecondTemplate);
         panel.Children.Add(_compiledTranscript);
+        panel.Children.Add(_applicationTranscript);
         panel.Children.Add(_summary);
         Content = panel;
         Compiled.Unloaded += (_, _) => CompiledUnloaded = true;
@@ -48,6 +50,11 @@ internal sealed class InitializationWindow : Window
         Loaded += (_, _) =>
         {
             LoadedSawInitialized = IsInitialized && panel.IsInitialized && border.IsInitialized && content.IsInitialized && leaf.IsInitialized;
+            var application = Application.Current;
+            ApplicationCurrentStable = application is not null && ReferenceEquals(application, Application.Current);
+            ApplicationCurrentOwnsMainWindow = application is not null && ReferenceEquals(application.MainWindow, Owner);
+            ApplicationCurrentSharesDispatcher = application is not null && ReferenceEquals(application.Dispatcher, Dispatcher);
+            _applicationTranscript.Text = $"Application.Current: available and stable: {ApplicationCurrentStable}; owner is main window: {ApplicationCurrentOwnsMainWindow}; shared dispatcher: {ApplicationCurrentSharesDispatcher}";
             _compiledTranscript.Text = "Compiled Initialized: " + string.Join(" > ", Compiled.InitializationOrder);
             var wpfOrder = _normalOrder.SequenceEqual(["content", "leaf", "border", "panel", "window"]) &&
                 Compiled.InitializationOrder.SequenceEqual(["CompiledLeaf", "CompiledPanel", "compiled root", "TemplateLeaf", "TemplateLeaf"]);
@@ -58,6 +65,9 @@ internal sealed class InitializationWindow : Window
     internal IReadOnlyList<string> NormalOrder => _normalOrder;
     internal bool CallbacksSawInitialized => _coherent;
     internal bool LoadedSawInitialized { get; private set; }
+    internal bool ApplicationCurrentStable { get; private set; }
+    internal bool ApplicationCurrentOwnsMainWindow { get; private set; }
+    internal bool ApplicationCurrentSharesDispatcher { get; private set; }
     internal bool CompiledUnloaded { get; private set; }
     internal int ClosedCallbacks { get; private set; }
     internal FrameworkInitializationVisualSample.CompiledView Compiled { get; }
