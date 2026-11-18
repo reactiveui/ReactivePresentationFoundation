@@ -7,6 +7,9 @@ namespace RPF.Platform.Tests;
 [NotInParallel]
 public sealed class TabControlInputTests
 {
+    /// <summary>The name of the template part that presents the selected content.</summary>
+    private const string SelectedContentHost = "PART_SelectedContentHost";
+
     /// <summary>Routes a pointer through nonfocusable header content to its interactive tab container.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -29,7 +32,7 @@ public sealed class TabControlInputTests
         root.Measure(new(WindowWidth, WindowHeight));
         root.Arrange(new(0, 0, WindowWidth, WindowHeight));
         var input = new WindowInputDispatcher(root);
-        var point = new Point(HeaderWidth + PointerInset, PointerInset);
+        var point = ((UIElement)second.Header).TranslatePoint(new(PointerInset, PointerInset), root);
         input.PointerPressed(point);
         input.PointerReleased(point);
         var focused = second.IsKeyboardFocused;
@@ -40,6 +43,6 @@ public sealed class TabControlInputTests
         await Assert.That(second.IsSelected).IsTrue();
         await Assert.That(focused).IsTrue();
         await Assert.That(firstContent.VisualParent).IsNull();
-        await Assert.That(secondContent.VisualParent).IsSameReferenceAs(tabs.VisualChildren[1]);
+        await Assert.That(secondContent.VisualParent).IsSameReferenceAs(tabs.Template!.FindName(SelectedContentHost, tabs));
     }
 }

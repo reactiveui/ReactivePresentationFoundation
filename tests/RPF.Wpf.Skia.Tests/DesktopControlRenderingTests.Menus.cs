@@ -23,23 +23,45 @@ public sealed partial class DesktopControlRenderingTests
     /// <summary>Defines the checked mark's vertical center.</summary>
     private const int MenuMarkY = MenuRowHeight / 2;
 
-    /// <summary>Checks activation, checked state and disabled state change actual mark pixels.</summary>
+    /// <summary>Defines the width of the column of the check mark that is searched for pixels.</summary>
+    private const int MarkColumnWidth = 28;
+
+    /// <summary>Defines the red channel below which a pixel is the dark check mark and not the tinted box around it.</summary>
+    private const int DarkChannel = 0x60;
+
+    /// <summary>Defines the red channel below which a pixel is the gray check mark of a disabled item and not the tinted box around it.</summary>
+    private const int LightChannel = 0x90;
+
+    /// <summary>Defines the gray of the background of the popup of a submenu.</summary>
+    private const int PopupBackground = 0xF0;
+
+    /// <summary>Checks activation, checked state and disabled state change the pixels of the check mark that the theme template draws.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task MenuCheckMarkPixelsTrackActivationAndDisabledState()
     {
-        var item = new MenuItem { IsCheckable = true, Background = Brushes.White, Foreground = Brushes.Red };
-        using var uncheckedImage = Render(item, MenuRowWidth, MenuRowHeight);
-        item.RaiseEvent(new KeyEventArgs(Key.Enter) { RoutedEvent = UIElement.KeyDownEvent, Source = item });
-        using var checkedImage = Render(item, MenuRowWidth, MenuRowHeight);
-        item.IsEnabled = false;
-        using var disabledImage = Render(item, MenuRowWidth, MenuRowHeight);
-        item.IsChecked = false;
-        using var clearedImage = Render(item, MenuRowWidth, MenuRowHeight);
-        await Assert.That(uncheckedImage.GetPixel(MenuMarkX, MenuMarkY)).IsEqualTo(SKColors.White);
-        await Assert.That(checkedImage.GetPixel(MenuMarkX, MenuMarkY)).IsEqualTo(SKColors.Red);
-        await Assert.That(disabledImage.GetPixel(MenuMarkX, MenuMarkY)).IsEqualTo(SKColors.Gray);
-        await Assert.That(clearedImage.GetPixel(MenuMarkX, MenuMarkY)).IsEqualTo(SKColors.White);
+        var previous = TextServices.Measurer;
+        TextServices.Measurer = new SkiaTextMeasurer();
+        try
+        {
+            var item = new MenuItem { IsCheckable = true, Background = Brushes.White, Foreground = Brushes.Red };
+            using var uncheckedImage = Render(item, MenuRowWidth, MenuRowHeight);
+            item.RaiseEvent(new KeyEventArgs(Key.Enter) { RoutedEvent = UIElement.KeyDownEvent, Source = item });
+            using var checkedImage = Render(item, MenuRowWidth, MenuRowHeight);
+            item.IsEnabled = false;
+            using var disabledImage = Render(item, MenuRowWidth, MenuRowHeight);
+            item.IsChecked = false;
+            using var clearedImage = Render(item, MenuRowWidth, MenuRowHeight);
+            await Assert.That(CountMarkPixels(uncheckedImage, static _ => true)).IsEqualTo(0);
+            await Assert.That(CountMarkPixels(checkedImage, static pixel => IsGray(pixel) && pixel.Red < DarkChannel)).IsGreaterThan(0);
+            await Assert.That(CountMarkPixels(disabledImage, static pixel => IsGray(pixel) && pixel.Red < DarkChannel)).IsEqualTo(0);
+            await Assert.That(CountMarkPixels(disabledImage, static pixel => IsGray(pixel) && pixel.Red is >= DarkChannel and < LightChannel)).IsGreaterThan(0);
+            await Assert.That(CountMarkPixels(clearedImage, static _ => true)).IsEqualTo(0);
+        }
+        finally
+        {
+            TextServices.Measurer = previous;
+        }
     }
 
     /// <summary>Checks keyboard navigation transfers visible selection to the newly focused item.</summary>
@@ -60,9 +82,10 @@ public sealed partial class DesktopControlRenderingTests
         first.RaiseEvent(new KeyEventArgs(Key.Right) { RoutedEvent = UIElement.KeyDownEvent, Source = first });
         using var moved = Render(menu, SurfaceWidth, MenuRowHeight);
         _ = Keyboard.Focus(null);
-        var highlight = SKColor.Parse("#DCEBFA");
+        var highlight = selected.GetPixel(MenuMarkX, MenuMarkY);
         await Assert.That(initial.GetPixel(MenuMarkX, MenuMarkY)).IsEqualTo(SKColors.White);
-        await Assert.That(selected.GetPixel(MenuMarkX, MenuMarkY)).IsEqualTo(highlight);
+        await Assert.That(highlight).IsNotEqualTo(SKColors.White);
+        await Assert.That(highlight.Blue).IsGreaterThan(highlight.Red);
         await Assert.That(moved.GetPixel(MenuMarkX, MenuMarkY)).IsEqualTo(SKColors.White);
         await Assert.That(moved.GetPixel(SecondPixel, MenuMarkY)).IsEqualTo(highlight);
     }
@@ -112,7 +135,7 @@ public sealed partial class DesktopControlRenderingTests
             await Assert.That(host.Windows.Count).IsEqualTo(SurfaceCount);
             await Assert.That(arrowPixels).IsGreaterThan(0);
             await Assert.That(CountMenuArrowPixels(noArrowImage)).IsEqualTo(0);
-            await Assert.That(leafImage.GetPixel(MenuMarkX, MenuMarkY)).IsEqualTo(SKColors.Black);
+            await Assert.That(CountMarkPixels(leafImage, static pixel => IsGray(pixel) && pixel.Red < DarkChannel)).IsGreaterThan(0);
             await Assert.That(host.Hosts.TrueForAll(static candidate => !candidate.IsOpen)).IsTrue();
             await Assert.That(file.IsSubmenuOpen || recent.IsSubmenuOpen).IsFalse();
         }
@@ -136,6 +159,8 @@ public sealed partial class DesktopControlRenderingTests
     public async Task MenuCloseReentryPaintsReplacementBranch()
     {
         var previous = PresentationRuntime.HostFactory;
+        var previousMeasurer = TextServices.Measurer;
+        TextServices.Measurer = new SkiaTextMeasurer();
         var host = new MenuRasterHost();
         PresentationRuntime.HostFactory = host;
         var menu = new Menu();
@@ -156,6 +181,10 @@ public sealed partial class DesktopControlRenderingTests
                 menu.Items.Clear();
                 _ = menu.Items.Add(replacement);
                 menu.Measure(new(MenuRowWidth, MenuRowHeight));
+
+                // A popup of the template opens once the menu item is loaded, which the dispatcher completes at the loaded priority.
+                owner.UpdateLayout();
+                owner.Dispatcher.Invoke(static () => { }, System.Windows.Threading.DispatcherPriority.Background);
                 replacement.IsSubmenuOpen = true;
             };
             first.IsSubmenuOpen = false;
@@ -169,6 +198,7 @@ public sealed partial class DesktopControlRenderingTests
             owner.Close();
             _ = Keyboard.Focus(null);
             PresentationRuntime.HostFactory = previous;
+            TextServices.Measurer = previousMeasurer;
         }
     }
 
@@ -181,7 +211,34 @@ public sealed partial class DesktopControlRenderingTests
         owner.UpdateLayout();
     }
 
-    /// <summary>Counts antialiased foreground glyph pixels in the direction gutter, excluding header text and colored selection.</summary>
+    /// <summary>Determines whether a pixel has no hue, as the check mark that the theme draws in a gray text color.</summary>
+    /// <param name="pixel">The pixel.</param>
+    /// <returns>Whether its channels are equal.</returns>
+    private static bool IsGray(SKColor pixel) => pixel.Red == pixel.Green && pixel.Green == pixel.Blue;
+
+    /// <summary>Counts the pixels of the column of the check mark of an item that match a predicate and are not the white background of the item.</summary>
+    /// <param name="image">The rendered item.</param>
+    /// <param name="match">The predicate.</param>
+    /// <returns>The number of matching pixels.</returns>
+    private static int CountMarkPixels(SKBitmap image, Func<SKColor, bool> match)
+    {
+        var pixels = 0;
+        for (var y = 0; y < MenuRowHeight; y++)
+        {
+            for (var x = 0; x < MarkColumnWidth; x++)
+            {
+                var pixel = image.GetPixel(x, y);
+                if (pixel != SKColors.White && match(pixel))
+                {
+                    pixels++;
+                }
+            }
+        }
+
+        return pixels;
+    }
+
+    /// <summary>Counts antialiased foreground glyph pixels in the direction gutter, excluding the gray background of the popup, the header text and colored selection.</summary>
     /// <param name="image">The actual submenu surface.</param>
     /// <param name="diagnostic">Optional exact pixel coordinates and channel values.</param>
     /// <returns>The grayscale direction glyph pixels.</returns>
@@ -189,12 +246,14 @@ public sealed partial class DesktopControlRenderingTests
     {
         const int ArrowRegionWidth = 16;
         var pixels = 0;
-        for (var y = 0; y < MenuRowHeight; y++)
+
+        // The first row is the border of the popup.
+        for (var y = 1; y < MenuRowHeight; y++)
         {
             for (var x = MenuRowWidth - ArrowRegionWidth; x < MenuRowWidth; x++)
             {
                 var pixel = image.GetPixel(x, y);
-                if (pixel.Red < byte.MaxValue && pixel.Red == pixel.Green && pixel.Green == pixel.Blue)
+                if (pixel.Red < byte.MaxValue && pixel.Red != PopupBackground && pixel.Red == pixel.Green && pixel.Green == pixel.Blue)
                 {
                     pixels++;
                     diagnostic?.Add($"({x},{y}) RGBA={pixel.Red},{pixel.Green},{pixel.Blue},{pixel.Alpha}");

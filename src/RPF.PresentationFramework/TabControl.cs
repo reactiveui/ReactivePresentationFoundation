@@ -7,6 +7,7 @@ using System.Runtime.ExceptionServices;
 namespace System.Windows.Controls;
 
 /// <summary>Displays selectable tab headers and the selected tab's content.</summary>
+[TemplatePart(Name = "PART_SelectedContentHost", Type = typeof(ContentPresenter))]
 public class TabControl : Primitives.Selector
 {
     /// <summary>Identifies whether previously selected content remains attached.</summary>
@@ -41,6 +42,9 @@ public class TabControl : Primitives.Selector
     /// <summary>Identifies the format of the selected tab's content.</summary>
     public static readonly DependencyProperty SelectedContentStringFormatProperty;
 
+    /// <summary>The name of the presenter of the template that shows the content of the selected tab.</summary>
+    private const string SelectedContentHostTemplateName = "PART_SelectedContentHost";
+
     /// <summary>Authorizes computed selected-content changes.</summary>
     private static readonly DependencyPropertyKey SelectedContentPropertyKey = DependencyProperty.RegisterReadOnly(
         nameof(SelectedContent),
@@ -69,18 +73,13 @@ public class TabControl : Primitives.Selector
         typeof(TabControl),
         null);
 
-    /// <summary>Stores the realized tab headers.</summary>
-    private readonly StackPanel _headers = new() { Orientation = Orientation.Horizontal };
-
-    /// <summary>Stores the single selected-content visual host.</summary>
-    private readonly ContentPresenter _content = new();
-
     /// <summary>Stores optional occurrence-specific content presentation.</summary>
     private readonly RetainedTabPresentation _retained = new();
 
     /// <summary>Maps generated and explicit containers to their represented items.</summary>
     private readonly Dictionary<TabItem, object?> _tabs = [with(comparer: ReferenceEqualityComparer.Instance)];
 
+    /// <summary>Stores whether collection changes require container realization.</summary>
     /// <summary>Stores container lifecycle state.</summary>
     private ItemContainerCoordinator? _containers;
 
@@ -106,6 +105,8 @@ public class TabControl : Primitives.Selector
     static TabControl()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(TabControl), new FrameworkPropertyMetadata(typeof(TabControl)));
+        IsTabStopProperty.OverrideMetadata(typeof(TabControl), new FrameworkPropertyMetadata(false));
+        KeyboardNavigation.DirectionalNavigationProperty.OverrideMetadata(typeof(TabControl), new FrameworkPropertyMetadata(KeyboardNavigationMode.Contained));
         SelectedContentProperty = SelectedContentPropertyKey.DependencyProperty;
         SelectedContentTemplateProperty = SelectedContentTemplatePropertyKey.DependencyProperty;
         SelectedContentTemplateSelectorProperty = SelectedContentTemplateSelectorPropertyKey.DependencyProperty;
@@ -115,10 +116,8 @@ public class TabControl : Primitives.Selector
     /// <summary>Initializes a new instance of the <see cref="TabControl"/> class.</summary>
     public TabControl()
     {
-        // ItemsControl's default vertical host is replaced by a strip and a separate content host.
+        // The items are hosted in the panel of the template that is designated as the host, as in WPF, so the default host is not shown.
         RemoveChildVisual(VisualChildren[0]);
-        AddChildVisual(_headers);
-        AddChildVisual(_content);
     }
 
     /// <summary>Gets or sets the default template used for selected content.</summary>
@@ -166,13 +165,26 @@ public class TabControl : Primitives.Selector
     /// <inheritdoc/>
     internal override bool PresentsContainersItself => true;
 
-    /// <summary>Gets the host that presents the selected tab's content.</summary>
-    internal ContentPresenter SelectedContentPresenter => _content;
+    /// <summary>Gets the host of the retained presentations of the tab contents, which the selected content presenter shows while <see cref="RetainsContent"/> is set.</summary>
+    internal Grid RetainedContentHost => _retained.Host;
+
+    /// <summary>Gets the presenter of the template that presents the content of the selected tab, or null while the template has none.</summary>
+    internal ContentPresenter? SelectedContentPresenter => GetTemplateChild(SelectedContentHostTemplateName) as ContentPresenter;
+
+    /// <summary>Publishes the content of the selected tab, as <c>OnApplyTemplate</c> of WPF does.</summary>
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        RefreshSelectedContent();
+    }
 
     /// <inheritdoc/>
     internal override void RefreshItemContainersForGenerator()
     {
         VerifyAccess();
+
+        // The tabs are generated into the panel of the template, which exists once the template is applied.
+        _ = ApplyTemplate();
         RealizeTabs();
         ExistingItemContainerGenerator?.MarkGenerated();
     }
@@ -180,29 +192,46 @@ public class TabControl : Primitives.Selector
     /// <inheritdoc/>
     internal override int RelativeSourceIndexFromContainer(UIElement container) => _containers?.IndexFromContainer(container) ?? -1;
 
-    /// <inheritdoc/>
-    internal override bool IsRelativeSourceHost(DependencyObject host) => ReferenceEquals(host, _headers);
+    /// <summary>Marks the tabs for generation into the new host when the host of the items changes.</summary>
+    /// <param name="previous">The host that was replaced.</param>
+    /// <param name="current">The host that took its place.</param>
+    internal override void OnItemsHostReplaced(Panel previous, Panel current)
+    {
+        base.OnItemsHostReplaced(previous, current);
+        if (_containers is { } containers)
+        {
+            containers.RemoveMissing([]);
+            containers.Update([], false);
+            _containers = null;
+        }
 
-    /// <summary>Refreshes computed selected-content properties and their default visual.</summary>
+        _itemsDirty = true;
+        _presentationDirty = true;
+    }
+
+    /// <summary>Refreshes the computed selected-content properties, and the retained presentation of the content when it is kept.</summary>
     internal void RefreshSelectedContent()
     {
         var selected = FindSelectedTab();
         PublishSelectedContent(selected);
-        if (Template is not null)
-        {
-            _retained.Clear();
-            _content.Content = null;
-            return;
-        }
-
-        if (RetainsContent)
+        if (RetainsContent && SelectedContentPresenter is not null)
         {
             _retained.Refresh(this, SnapshotTabs(), selected);
         }
         else
         {
-            PresentSelectedContent(selected);
+            _retained.Clear();
         }
+
+        // As in WPF, the presenter of the template takes the content alignments of the selected tab. The content itself reaches the presenter
+        // through the properties that are published above.
+        if (SelectedContentPresenter is not { } presenter || selected is null)
+        {
+            return;
+        }
+
+        presenter.HorizontalAlignment = selected.HorizontalContentAlignment;
+        presenter.VerticalAlignment = selected.VerticalContentAlignment;
     }
 
     /// <summary>Commits a container's requested selection using current-value semantics.</summary>
@@ -306,39 +335,24 @@ public class TabControl : Primitives.Selector
         base.OnSelectionChanged(e);
     }
 
-    /// <summary>Measures the header strip and only the selected tab's content.</summary>
+    /// <summary>Applies the template, generates the tabs into its items host and measures it.</summary>
     /// <param name="constraint">The available size.</param>
-    /// <returns>The required size.</returns>
+    /// <returns>The size of the template.</returns>
     protected override Size MeasureOverride(Size constraint)
     {
+        _ = ApplyTemplate();
         RealizeTabs();
-        if (Template is not null)
-        {
-            _ = ApplyTemplate();
-            TemplateRoot?.Measure(constraint);
-            return TemplateRoot?.DesiredSize ?? default;
-        }
-
-        RefreshSelectedContent();
-        return MeasureDefaultContent(constraint);
+        var root = TemplateRoot;
+        root?.Measure(constraint);
+        return root?.DesiredSize ?? default;
     }
 
-    /// <summary>Places the header strip along the requested edge.</summary>
+    /// <summary>Arranges the template.</summary>
     /// <param name="arrangeBounds">The assigned size.</param>
     /// <returns>The size the element was given.</returns>
     protected override Size ArrangeOverride(Size arrangeBounds)
     {
-        if (Template is not null)
-        {
-            TemplateRoot?.Arrange(new(0, 0, arrangeBounds.Width, arrangeBounds.Height));
-            return arrangeBounds;
-        }
-
-        var vertical = TabStripPlacement is Dock.Left or Dock.Right;
-        var width = vertical ? Math.Min(arrangeBounds.Width, _headers.DesiredSize.Width) : arrangeBounds.Width;
-        var height = vertical ? arrangeBounds.Height : Math.Min(arrangeBounds.Height, _headers.DesiredSize.Height);
-        ArrangeDefaultContent(arrangeBounds, width, height, vertical);
-
+        TemplateRoot?.Arrange(new(0, 0, arrangeBounds.Width, arrangeBounds.Height));
         return arrangeBounds;
     }
 
@@ -388,8 +402,7 @@ public class TabControl : Primitives.Selector
     /// <returns>Whether presentation needs refreshing.</returns>
     private static bool AffectsContentPresentation(DependencyProperty property) =>
         property == ContentTemplateProperty || property == ContentTemplateSelectorProperty ||
-        property == ContentStringFormatProperty || property == ForegroundProperty ||
-        property == FontSizeProperty || property == PaddingProperty;
+        property == ContentStringFormatProperty || property == RetainsContentProperty;
 
     /// <summary>Maps a selected index across a removed source range.</summary>
     /// <param name="index">The selected index before removal.</param>
@@ -501,25 +514,6 @@ public class TabControl : Primitives.Selector
         change.OldStartingIndex >= 0 && change.OldItems is { Count: > 0 } &&
         change.NewStartingIndex == change.OldStartingIndex;
 
-    /// <summary>Measures the default header strip and active content host.</summary>
-    /// <param name="availableSize">The available size.</param>
-    /// <returns>The combined desired size.</returns>
-    private Size MeasureDefaultContent(Size availableSize)
-    {
-        var vertical = TabStripPlacement is Dock.Left or Dock.Right;
-        _headers.Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal;
-        _headers.Measure(availableSize);
-        var strip = _headers.DesiredSize;
-        var contentHost = RetainsContent ? (UIElement)_retained.Host : _content;
-        contentHost.Measure(new(
-            Math.Max(0, availableSize.Width - (vertical ? strip.Width : 0)),
-            Math.Max(0, availableSize.Height - (vertical ? 0 : strip.Height))));
-        var content = contentHost.DesiredSize;
-        return vertical
-            ? new(strip.Width + content.Width, Math.Max(strip.Height, content.Height))
-            : new(Math.Max(strip.Width, content.Width), strip.Height + content.Height);
-    }
-
     /// <summary>Tracks selection-property changes before inherited callbacks run.</summary>
     /// <param name="property">The changed property.</param>
     private void UpdateSelectionRevision(DependencyProperty property)
@@ -553,67 +547,24 @@ public class TabControl : Primitives.Selector
         var content = selected is not null ? selected.Content : SelectedItem;
         SetValue(SelectedContentPropertyKey, content);
         PublishSelectedTemplates(selected);
-        SetValue(SelectedContentStringFormatPropertyKey, selected?.ContentStringFormat ?? ContentStringFormat);
     }
 
     /// <summary>Publishes a selected tab's template pair, falling back to the owner pair.</summary>
     /// <param name="selected">The selected container.</param>
     private void PublishSelectedTemplates(TabItem? selected)
     {
-        var ownsTemplate = selected?.ContentTemplate is not null || selected?.ContentTemplateSelector is not null;
-        var template = ownsTemplate ? selected?.ContentTemplate : ContentTemplate;
-        var selector = ownsTemplate ? selected?.ContentTemplateSelector : ContentTemplateSelector;
-        SetValue(SelectedContentTemplatePropertyKey, template);
-        SetValue(SelectedContentTemplateSelectorPropertyKey, selector);
-    }
+        // As in WPF, a tab that has its own template, selector or format supplies all three; otherwise the tab control does.
+        if (selected is { } tab && (tab.ContentTemplate is not null || tab.ContentTemplateSelector is not null || tab.ContentStringFormat is not null))
+        {
+            SetValue(SelectedContentTemplatePropertyKey, tab.ContentTemplate);
+            SetValue(SelectedContentTemplateSelectorPropertyKey, tab.ContentTemplateSelector);
+            SetValue(SelectedContentStringFormatPropertyKey, tab.ContentStringFormat);
+            return;
+        }
 
-    /// <summary>Updates the single visual presenter using selected content and context.</summary>
-    /// <param name="selected">The selected tab.</param>
-    private void PresentSelectedContent(TabItem? selected)
-    {
-        var content = SelectedContent;
-        var container = (DependencyObject?)selected ?? this;
-        var resolvedTemplate = SelectedContentTemplate ?? SelectedContentTemplateSelector?.SelectTemplate(content, container);
-        var context = SelectedIndex >= 0 ? content : DataContext;
-        _content.DataContext = selected is not null ? selected.DataContext : context;
-        _content.ContentTemplate = resolvedTemplate;
-        _content.Content = FormatSelectedContent(content, resolvedTemplate);
-        _content.FontSize = selected?.FontSize ?? FontSize;
-        _content.Foreground = selected?.Foreground ?? Foreground;
-        _content.Padding = Padding;
-    }
-
-    /// <summary>Applies a textual composite format when no visual template is selected.</summary>
-    /// <param name="content">The unformatted content.</param>
-    /// <param name="template">The resolved presentation template.</param>
-    /// <returns>The data passed to the presenter.</returns>
-    private object? FormatSelectedContent(object? content, DataTemplate? template)
-    {
-        return template is not null || content is UIElement || content is null || SelectedContentStringFormat is null
-            ? content
-            : string.Format(Globalization.CultureInfo.CurrentCulture, SelectedContentStringFormat, content);
-    }
-
-    /// <summary>Arranges complementary strip and content rectangles.</summary>
-    /// <param name="finalSize">The assigned size.</param>
-    /// <param name="width">The strip width.</param>
-    /// <param name="height">The strip height.</param>
-    /// <param name="vertical">Whether the strip occupies a vertical edge.</param>
-    private void ArrangeDefaultContent(Size finalSize, double width, double height, bool vertical)
-    {
-        var contentWidth = Math.Max(0, finalSize.Width - (vertical ? width : 0));
-        var contentHeight = Math.Max(0, finalSize.Height - (vertical ? 0 : height));
-        _headers.Arrange(new(
-            TabStripPlacement == Dock.Right ? contentWidth : 0,
-            TabStripPlacement == Dock.Bottom ? contentHeight : 0,
-            width,
-            height));
-        var contentHost = RetainsContent ? (UIElement)_retained.Host : _content;
-        contentHost.Arrange(new(
-            TabStripPlacement == Dock.Left ? width : 0,
-            TabStripPlacement == Dock.Top ? height : 0,
-            contentWidth,
-            contentHeight));
+        SetValue(SelectedContentTemplatePropertyKey, ContentTemplate);
+        SetValue(SelectedContentTemplateSelectorPropertyKey, ContentTemplateSelector);
+        SetValue(SelectedContentStringFormatPropertyKey, ContentStringFormat);
     }
 
     /// <summary>Updates presentation inputs without entering a selection transaction.</summary>
@@ -632,31 +583,10 @@ public class TabControl : Primitives.Selector
                 tab.UpdatePlacement();
             }
         }
-        else if (property == TemplateProperty || property == RetainsContentProperty)
-        {
-            UpdateDefaultVisuals();
-        }
         else if (AffectsContentPresentation(property))
         {
             RefreshSelectedContent();
         }
-    }
-
-    /// <summary>Switches between default visual hosts and an explicit control template.</summary>
-    private void UpdateDefaultVisuals()
-    {
-        _content.Content = null;
-        _retained.Clear();
-        RemoveChildVisual(_headers);
-        RemoveChildVisual(_content);
-        RemoveChildVisual(_retained.Host);
-        if (Template is null)
-        {
-            AddChildVisual(_headers);
-            AddChildVisual(RetainsContent ? (UIElement)_retained.Host : _content);
-        }
-
-        RefreshSelectedContent();
     }
 
     /// <summary>Resolves a supported navigation key to an index search.</summary>
@@ -965,7 +895,7 @@ public class TabControl : Primitives.Selector
             throw new InvalidOperationException("A TabItem already belongs to another TabControl.");
         }
 
-        if (tab.VisualParent is not null && !ReferenceEquals(tab.VisualParent, _headers))
+        if (tab.VisualParent is not null && !ReferenceEquals(tab.VisualParent, ItemsHostPanel))
         {
             throw new InvalidOperationException("A TabItem already has a visual parent.");
         }
@@ -1105,7 +1035,7 @@ public class TabControl : Primitives.Selector
     /// <summary>Connects actual header generation only after construction has completed.</summary>
     /// <returns>The retained header coordinator.</returns>
     private ItemContainerCoordinator GetContainers() => _containers ??=
-        new(this, _headers, GetContainerForItemOverride, IsItemItsOwnContainerOverride, PrepareContainerForItemOverride, ClearContainerForItemOverride);
+        new(this, ItemsHostPanel, GetContainerForItemOverride, IsItemItsOwnContainerOverride, PrepareContainerForItemOverride, ClearContainerForItemOverride);
 
     /// <summary>Copies source items before invoking overridable lifecycle callbacks.</summary>
     /// <returns>The source snapshot.</returns>

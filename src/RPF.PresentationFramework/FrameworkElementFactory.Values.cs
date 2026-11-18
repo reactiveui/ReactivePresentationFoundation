@@ -13,11 +13,20 @@ namespace System.Windows;
 /// <summary>Applies actual property expressions and routed handlers to fresh instances.</summary>
 public partial class FrameworkElementFactory
 {
+    /// <summary>Determines whether an instance is part of the tree of a control template: an element that has the templated control, or a content element such as a grid definition.</summary>
+    /// <param name="instance">The new target.</param>
+    /// <param name="parent">The receiving parent, or null for the root.</param>
+    /// <returns>Whether the instance belongs to the tree of a control template.</returns>
+    private static bool IsTemplatePart(DependencyObject instance, DependencyObject parent) =>
+        instance is FrameworkElement { RawTemplatedParent: not null } ||
+        (instance is FrameworkContentElement && parent is FrameworkElement { RawTemplatedParent: not null });
+
     /// <summary>Produces a markup value or a per-instance copy of an unfrozen freezable.</summary>
     /// <param name="instance">The new target.</param>
+    /// <param name="parent">The receiving parent, or null for the root.</param>
     /// <param name="property">The assigned dependency property.</param>
     /// <param name="value">The retained definition value.</param>
-    private static void ApplyOrdinaryValue(DependencyObject instance, DependencyProperty property, object value)
+    private static void ApplyOrdinaryValue(DependencyObject instance, DependencyObject parent, DependencyProperty property, object value)
     {
         var literal = value is not (MarkupExtension or Expression);
         if (value is MarkupExtension extension)
@@ -30,7 +39,7 @@ public partial class FrameworkElementFactory
         }
 
         // As in WPF a literal value of a template part has the precedence of the template, so that the triggers of the template replace it.
-        if ((literal || property == FrameworkElement.DataContextProperty) && instance is FrameworkElement { RawTemplatedParent: not null })
+        if ((literal || property == FrameworkElement.DataContextProperty) && IsTemplatePart(instance, parent))
         {
             instance.SetTemplateValue(property, value);
         }
@@ -65,14 +74,15 @@ public partial class FrameworkElementFactory
 
     /// <summary>Creates independently owned local expressions for each retained property assignment.</summary>
     /// <param name="instance">The new target.</param>
-    private void ApplyValues(DependencyObject instance)
+    /// <param name="parent">The receiving parent, or null for the root.</param>
+    private void ApplyValues(DependencyObject instance, DependencyObject parent)
     {
         foreach (var pair in _values)
         {
             var value = pair.Value;
             if (value.IsResource)
             {
-                ApplyOrdinaryValue(instance, pair.Key, new ResourceReferenceExpression(value.Value));
+                ApplyOrdinaryValue(instance, parent, pair.Key, new ResourceReferenceExpression(value.Value));
             }
             else if (value.Value is BindingBase binding)
             {
@@ -87,7 +97,7 @@ public partial class FrameworkElementFactory
             }
             else
             {
-                ApplyOrdinaryValue(instance, pair.Key, value.Value);
+                ApplyOrdinaryValue(instance, parent, pair.Key, value.Value);
             }
         }
     }

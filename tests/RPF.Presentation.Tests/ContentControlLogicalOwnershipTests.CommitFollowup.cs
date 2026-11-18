@@ -133,6 +133,7 @@ public sealed partial class ContentControlLogicalOwnershipTests
         var published = ReferenceEquals(tabs.SelectedContent, next);
         var logical = previous.Parent is null && next.Parent is null;
         tabs.Measure(Available);
+        tabs.UpdateLayout();
         var materialized = ReferenceEquals(factory.Value, next);
         await Assert.That(actual).IsSameReferenceAs(first);
         await Assert.That(published && logical && materialized).IsTrue();
@@ -163,6 +164,7 @@ public sealed partial class ContentControlLogicalOwnershipTests
         tab.Content = obsolete;
         var published = ReferenceEquals(tab.Content, winner) && ReferenceEquals(tabs.SelectedContent, winner);
         var logical = previous.Parent is null && ReferenceEquals(obsolete.Parent, tab) && ReferenceEquals(winner.Parent, tab);
+        tabs.UpdateLayout();
         var winnerRefreshes = selector.WinnerCalls;
         await Assert.That(published && logical && reentered.Value == 1).IsTrue();
         await Assert.That(winnerRefreshes).IsEqualTo(1);

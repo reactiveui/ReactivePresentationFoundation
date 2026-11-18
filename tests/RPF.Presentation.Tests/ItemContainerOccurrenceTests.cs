@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.Specialized;
+using System.Windows.Controls.Primitives;
 
 namespace RPF.Presentation.Tests;
 
@@ -921,6 +922,12 @@ public sealed class ItemContainerOccurrenceTests
     /// <param name="control">The control to lay out.</param>
     private static void Layout(FrameworkElement control)
     {
+        // A tab control takes its theme template, which holds its tab strip, only once it has a parent.
+        if (control is TabControl && control.VisualParent is null)
+        {
+            _ = new StackPanel().Children.Add(control);
+        }
+
         control.Measure(new(Extent, Extent));
         control.Arrange(new(0, 0, Extent, Extent));
         control.UpdateLayout();
@@ -932,11 +939,18 @@ public sealed class ItemContainerOccurrenceTests
     /// <returns>The generated container.</returns>
     private static ContentControl ContainerAt(FrameworkElement control, int index) => (ContentControl)HostOf(control).VisualChildren[index];
 
-    /// <summary>Gets the panel that hosts the containers: inside the items presenter of a theme template, or the first visual child without one.</summary>
+    /// <summary>Gets the panel that hosts the containers: the tab panel of a tab control, inside the items presenter of another theme template, or the first visual child.</summary>
     /// <param name="control">The items control.</param>
     /// <returns>The panel.</returns>
-    private static Visual HostOf(FrameworkElement control) =>
-        ThemeTemplateTree.FindDescendant<ItemsPresenter>(control) is { } presenter ? presenter.VisualChildren[0] : control.VisualChildren[0];
+    private static Visual HostOf(FrameworkElement control)
+    {
+        if (ThemeTemplateTree.FindDescendant<TabPanel>(control) is { } strip)
+        {
+            return strip;
+        }
+
+        return ThemeTemplateTree.FindDescendant<ItemsPresenter>(control) is { } presenter ? presenter.VisualChildren[0] : control.VisualChildren[0];
+    }
 
     /// <summary>Provides stable text dimensions for generated list and tab content.</summary>
     private sealed class TestTextMeasurer : ITextMeasurer

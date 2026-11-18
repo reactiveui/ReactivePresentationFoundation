@@ -11,7 +11,9 @@ public partial class TabItem : HeaderedContentControl
     /// <summary>Identifies whether this tab is selected.</summary>
     public static readonly DependencyProperty IsSelectedProperty = Primitives.Selector.IsSelectedProperty.AddOwner(
         typeof(TabItem),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+        new FrameworkPropertyMetadata(
+            false,
+            FrameworkPropertyMetadataOptions.BindsTwoWayByDefault | FrameworkPropertyMetadataOptions.AffectsParentMeasure | FrameworkPropertyMetadataOptions.Journal));
 
     /// <summary>Identifies the placement inherited from the owning tab control.</summary>
     public static readonly DependencyProperty TabStripPlacementProperty;
@@ -39,6 +41,9 @@ public partial class TabItem : HeaderedContentControl
     static TabItem()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(TabItem), new FrameworkPropertyMetadata(typeof(TabItem)));
+        KeyboardNavigation.DirectionalNavigationProperty.OverrideMetadata(typeof(TabItem), new FrameworkPropertyMetadata(KeyboardNavigationMode.Contained));
+        KeyboardNavigation.TabNavigationProperty.OverrideMetadata(typeof(TabItem), new FrameworkPropertyMetadata(KeyboardNavigationMode.Local));
+        Automation.AutomationProperties.IsOffscreenBehaviorProperty.OverrideMetadata(typeof(TabItem), new FrameworkPropertyMetadata(Automation.IsOffscreenBehavior.FromClip));
         TabStripPlacementProperty = TabStripPlacementPropertyKey.DependencyProperty;
         EventManager.RegisterClassHandler(typeof(TabItem), AccessKeyManager.AccessKeyPressedEvent, new AccessKeyPressedEventHandler(OnAccessKeyPressed));
     }
@@ -157,62 +162,6 @@ public partial class TabItem : HeaderedContentControl
     /// <param name="oldContentTemplateSelector">The previous selector.</param>
     /// <param name="newContentTemplateSelector">The new selector.</param>
     protected override void OnContentTemplateSelectorChanged(DataTemplateSelector? oldContentTemplateSelector, DataTemplateSelector? newContentTemplateSelector) => Owner?.RefreshSelectedContent();
-
-    /// <summary>Measures only the header in the default presentation.</summary>
-    /// <param name="constraint">The available size.</param>
-    /// <returns>The header's desired size.</returns>
-    protected override Size MeasureOverride(Size constraint)
-    {
-        if (Template is not null)
-        {
-            return base.MeasureOverride(constraint);
-        }
-
-        RefreshPresentation();
-        HeaderPresentation.Measure(new(
-            Math.Max(0, constraint.Width - Padding.Left - Padding.Right),
-            Math.Max(0, constraint.Height - Padding.Top - Padding.Bottom)));
-        return new(
-            HeaderPresentation.DesiredSize.Width + Padding.Left + Padding.Right,
-            HeaderPresentation.DesiredSize.Height + Padding.Top + Padding.Bottom);
-    }
-
-    /// <summary>Arranges only the header in the default presentation.</summary>
-    /// <param name="arrangeBounds">The assigned size.</param>
-    /// <returns>The size the element was given.</returns>
-    protected override Size ArrangeOverride(Size arrangeBounds)
-    {
-        if (Template is not null)
-        {
-            return base.ArrangeOverride(arrangeBounds);
-        }
-
-        HeaderPresentation.Arrange(new(
-            Padding.Left,
-            Padding.Top,
-            Math.Max(0, arrangeBounds.Width - Padding.Left - Padding.Right),
-            Math.Max(0, arrangeBounds.Height - Padding.Top - Padding.Bottom)));
-
-        return arrangeBounds;
-    }
-
-    /// <summary>Draws the selected tab's default underline.</summary>
-    /// <param name="drawingContext">The retained drawing context.</param>
-    protected override void OnRender(DrawingContext drawingContext)
-    {
-        base.OnRender(drawingContext);
-        if (!IsSelected || Template is not null)
-        {
-            return;
-        }
-
-        const double IndicatorThickness = 2;
-        drawingContext.DrawRectangle(Foreground, null, new(
-            0,
-            Math.Max(0, RenderSize.Height - IndicatorThickness),
-            RenderSize.Width,
-            Math.Min(IndicatorThickness, RenderSize.Height)));
-    }
 
     /// <summary>Synchronizes selection and selected-content properties with the owner.</summary>
     /// <param name="e">The property change.</param>

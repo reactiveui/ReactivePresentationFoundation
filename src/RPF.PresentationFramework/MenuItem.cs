@@ -5,7 +5,6 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.ExceptionServices;
 using System.Windows.Input;
-using RPF.Presentation;
 
 namespace System.Windows.Controls;
 
@@ -78,39 +77,12 @@ public partial class MenuItem : HeaderedItemsControl
     /// <summary>Identifies whether this item is selected by menu interaction.</summary>
     public static readonly DependencyProperty IsHighlightedProperty;
 
-    /// <summary>Centers the default adornment in its available extent.</summary>
-    private const double CenterDivisor = 2;
-
-    /// <summary>Defines the default submenu gutter in logical units.</summary>
-    private const double SubmenuGutter = 32;
-
-    /// <summary>Defines the default header inset in logical units.</summary>
-    private const double HeaderInset = 20;
-
-    /// <summary>Defines the default arrow gutter in logical units.</summary>
-    private const double ArrowGutter = 12;
-
-    /// <summary>Defines the default minimum header height in logical units.</summary>
-    private const double MinimumHeaderHeight = 22;
-
-    /// <summary>Defines the default mark inset in logical units.</summary>
-    private const double MarkInset = 6;
-
-    /// <summary>Defines the default mark half size in logical units.</summary>
-    private const double MarkHalfSize = 3;
-
-    /// <summary>Defines the default arrow inset in logical units.</summary>
-    private const double ArrowInset = 8;
-
     /// <summary>Authorizes interaction state updates.</summary>
     private static readonly DependencyPropertyKey IsHighlightedPropertyKey = DependencyProperty.RegisterReadOnly(
         nameof(IsHighlighted),
         typeof(bool),
         typeof(MenuItem),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
-
-    /// <summary>Draws portable menu selection without retaining application resources.</summary>
-    private static readonly Brush SelectionBrush = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#DCEBFA"));
+        new FrameworkPropertyMetadata(false));
 
     /// <summary>Stores the independent child surface.</summary>
     private readonly Primitives.Popup _submenu;
@@ -235,75 +207,41 @@ public partial class MenuItem : HeaderedItemsControl
     protected override bool IsItemItsOwnContainerOverride(object item) => item is MenuItem or Separator;
 
     /// <inheritdoc/>
-    protected override void PrepareContainerForItemOverride(DependencyObject element, object item) => _navigation.Prepare(element, item);
+    protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
+    {
+        _navigation.Prepare(element, item);
+        if (element is not Separator separator)
+        {
+            return;
+        }
+
+        // A separator takes the separator style of the menu unless it has a style of its own, as in WPF.
+        if (DependencyPropertyHelper.GetValueSource(separator, StyleProperty).BaseValueSource <= BaseValueSource.ImplicitStyleReference)
+        {
+            separator.SetResourceReference(StyleProperty, SeparatorStyleKey);
+        }
+
+        separator.DefaultStyleKey = SeparatorStyleKey;
+    }
 
     /// <inheritdoc/>
     protected override void ClearContainerForItemOverride(DependencyObject element, object item) => _navigation.Clear(element, item);
 
-    /// <summary>Measures the header while retaining generated child containers outside owner layout.</summary>
+    /// <summary>Measures the template while retaining generated child containers outside owner layout.</summary>
     /// <param name="constraint">The available space.</param>
-    /// <returns>The header size.</returns>
+    /// <returns>The size of the template.</returns>
     protected override Size MeasureOverride(Size constraint)
     {
         RefreshItemContainers();
         _ = MeasureControlContent(constraint);
-        if (Template is not null)
-        {
-            return TemplateRoot?.DesiredSize ?? default;
-        }
-
-        var gutter = ParentMenu?.Owner is Menu ? 0 : SubmenuGutter;
-        return new(
-            HeaderPresentation.DesiredSize.Width + Padding.Left + Padding.Right + gutter,
-            Math.Max(MinimumHeaderHeight, HeaderPresentation.DesiredSize.Height + Padding.Top + Padding.Bottom));
+        return TemplateRoot?.DesiredSize ?? default;
     }
 
     /// <inheritdoc/>
     protected override Size ArrangeOverride(Size arrangeBounds)
     {
-        if (Template is not null)
-        {
-            TemplateRoot?.Arrange(new(0, 0, arrangeBounds.Width, arrangeBounds.Height));
-            return arrangeBounds;
-        }
-
-        var inset = (ParentMenu?.Owner is Menu ? 0 : HeaderInset) + Padding.Left;
-        var trailing = (ParentMenu?.Owner is Menu ? 0 : ArrowGutter) + Padding.Right;
-        HeaderPresentation.Arrange(new(
-            inset,
-            Padding.Top,
-            Math.Max(0, arrangeBounds.Width - inset - trailing),
-            Math.Max(0, arrangeBounds.Height - Padding.Top - Padding.Bottom)));
-
+        TemplateRoot?.Arrange(new(0, 0, arrangeBounds.Width, arrangeBounds.Height));
         return arrangeBounds;
-    }
-
-    /// <summary>Draws the default selection, checked mark and submenu direction.</summary>
-    /// <param name="drawingContext">The drawing collector.</param>
-    protected override void OnRender(DrawingContext drawingContext)
-    {
-        base.OnRender(drawingContext);
-        if (Template is not null)
-        {
-            return;
-        }
-
-        var bounds = new Rect(0, 0, RenderSize.Width, RenderSize.Height);
-        drawingContext.DrawRectangle(IsHighlighted ? SelectionBrush : Background, null, bounds);
-        var brush = IsEnabled ? Foreground ?? Brushes.Black : Brushes.Gray;
-        var mid = RenderSize.Height / CenterDivisor;
-        if (IsChecked)
-        {
-            drawingContext.DrawRectangle(brush, null, new(MarkInset, Math.Max(0, mid - MarkHalfSize), MarkInset, MarkInset));
-        }
-
-        if (Items.IsEmpty || ParentMenu?.Owner is Menu)
-        {
-            return;
-        }
-
-        var x = Math.Max(0, RenderSize.Width - ArrowInset);
-        drawingContext.DrawText("›", brush, FontSize, new(x, Math.Max(0, (RenderSize.Height - FontSize) / CenterDivisor)));
     }
 
     /// <summary>Raises the checked-state event.</summary>

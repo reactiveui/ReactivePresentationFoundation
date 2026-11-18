@@ -57,9 +57,9 @@ public class TabItemAutomationPeer : SelectorItemAutomationPeer, ISelectionItemP
     {
         // The selected tab's content lives under the tab control's content host rather than under the tab item.
         var children = base.GetChildrenCore();
-        if (GetWrapper() is TabItem { IsSelected: true } && ItemsControlAutomationPeer.Owner is TabControl tabControl)
+        if (GetWrapper() is TabItem { IsSelected: true } && ItemsControlAutomationPeer.Owner is TabControl { SelectedContentPresenter: { } presenter })
         {
-            children.AddRange(new FrameworkElementAutomationPeer(tabControl.SelectedContentPresenter).GetChildren());
+            children.AddRange(new FrameworkElementAutomationPeer(presenter).GetChildren());
         }
 
         return children;

@@ -88,6 +88,9 @@ dictionaries are built in C# instead of being loaded from BAML.
 | `ProgressBar` | lines 4424-4521: the three brushes and the style with the template of a grid (the border, `PART_Track`, the clipped `PART_Indicator` grid with the indicator and the animated `Animation` rectangle) and the visual states `Determinate` and `Indeterminate` that animate the scale and the origin of that rectangle | `typeof(ProgressBar)`, ŷ-Ź (brushes) |
 | `Slider`, `TickBar` | lines 4995-5375: the brushes, the six thumb templates, the horizontal and the vertical template (tick bars, the track background with `PART_SelectionRange`, `PART_Track` with its page buttons and thumb) and the style that switches them by orientation | `typeof(Slider)`, ƛ-ƭ (brushes and templates) |
 | `TextBoxBase`, `TextBox`, `PasswordBox` | lines 5766-5900: the three border brushes, the style of `TextBoxBase` (a border around the scroll viewer `PART_ContentHost`, the triggers of the disabled, mouse over and keyboard focus states, and the trigger of the inactive selection), the empty style of `TextBox` based on it and the style of `PasswordBox` | `typeof(TextBoxBase)`, `typeof(TextBox)`, `typeof(PasswordBox)`, ƶ-Ƹ (brushes) |
+| `TabControl`, `TabItem` | lines 5476-5780: the eight tab brushes (U+01AE to U+01B5), the style of the tab control with its template (a grid with the `TabPanel` `HeaderPanel`, which is the items host, the border `ContentPanel` and the presenter `PART_SelectedContentHost` of the content source `SelectedContent`; the triggers of `TabStripPlacement` that move the strip by the grid rows and columns and the sizes of the named definitions, and the trigger of the disabled state) and the style of the tab item (two borders, the header presenter, and sixteen multi data triggers for the mouse over, disabled, unselected and selected states of each strip placement) | `typeof(TabControl)`, `typeof(TabItem)` |
+| `Menu`, `ContextMenu`, `MenuItem` | lines 585-640, 3193-3265 and 3337-3875: the thirteen menu brushes (U+015B to U+0167), the arrow and check geometries (U+016A, U+016B), the style of the menu (a border around the items presenter), the style and template of the context menu (a drop shadow, a border, a scroll viewer with the opaque rectangle, the strip of the icons and the items), the template `SubmenuContent`, the separator style of menu items, the four templates of the roles of a menu item (`TopLevelItemTemplateKey`, `TopLevelHeaderTemplateKey`, `SubmenuItemTemplateKey` and `SubmenuHeaderTemplateKey`, with the popup `PART_Popup`, its scroll viewer with the scroll buttons and the items presenter) and the style of the menu item, whose triggers of `Role` select the template and the padding | `typeof(Menu)`, `typeof(ContextMenu)`, `typeof(MenuItem)`, `MenuItem.SeparatorStyleKey`, the four template keys and the `SubmenuContent` key |
+| `Hyperlink` | lines 2418-2445: the hot track foreground, the underline, the red link under the mouse (while high contrast is off), the gray disabled link and the hand cursor while enabled | `typeof(Hyperlink)` |
 
 `Button`, `ToggleButton`, `RepeatButton`, `CheckBox`, `RadioButton`, `Label` and `UserControl` now override `DefaultStyleKey` with their own types, as in WPF. So do `ScrollBar`, `ScrollViewer`, `Thumb` and `GridSplitter`; `GridSplitter` has the style of its own, a border; it no longer takes the thumb style. The track of a scroll bar template is built as a `FrameworkElementFactory` of `Track` whose child factories are its
 parts: the first repeat button is the decrease button, the second the increase button and a thumb is the thumb. This stands in for the
@@ -138,12 +141,31 @@ ported. See [scroll viewers and scroll bars](templated-scroll-viewer.md) for the
 - A storyboard can target a property of an object that its target holds, as in `(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)`: the property path is walked through the values and the items of collections (`StoryboardPropertyPath`). A template whose parts animate a transform cannot share a frozen one, so its factory gets a new transform for each instance from a markup extension; the same holds for the visual state groups of a template.
 - `Slider` follows `Slider.cs` of WPF: `OnApplyTemplate` finds `PART_Track` and `PART_SelectionRange`, the thumb drag events of the template move the value (`OnThumbDragStarted`, `OnThumbDragDelta` and `OnThumbDragCompleted`, with the automatic tool tip), `IsMoveToPointEnabled` moves to the clicked point of the track in `OnPreviewMouseLeftButtonDown`, the page buttons of the track run `IncreaseLarge` and `DecreaseLarge`, all moves go to the next tick (`MoveToNextTick`, `SnapToTick`), and the selection range element is positioned from the selection and the track. The keys of the slider run the same commands. `TickBar` is the port of `TickBar.cs`: it draws the end ticks, the ticks between them and the selection marks along its placement, with snapping guidelines, and takes the values of its slider (including the room of the thumb as its reserved space) when it enters the template.
 - `PasswordBox` and `TextBox` use the border and the scroll viewer `PART_ContentHost` of their theme template and host their text in it. A text box or password box without a template that has a content host keeps drawing its text itself, without border and background.
+- An `ItemsControl` takes a panel of its template that has `Panel.IsItemsHost` as the host of its containers, as WPF does, instead of the panel of
+  `ItemsPanel`. `TabControl` hosts its tabs in the `TabPanel` of its template this way. A tab control still keeps its own container coordinator, which
+  tracks the occurrences of repeated items. Its selected content is shown by the presenter `PART_SelectedContentHost` of the content source
+  `SelectedContent`, which takes `SelectedContent`, `SelectedContentTemplate`, `SelectedContentTemplateSelector` and `SelectedContentStringFormat`
+  (and the presenters of a menu item take `Icon` through the content source `Icon`). A selector of templates therefore receives that presenter as its
+  container, as in WPF. `RetainsContent`, which WPF does not have, shows the grid of the retained contents in that presenter.
+- `TabPanel` is the port of `TabPanel.cs`: the headers of a strip at the top or the bottom flow into rows that are justified by the search for the most
+  even distribution (`TabHeaderDistribution`), the row of the selected tab is next to the content, a collapsed header is skipped, and a strip on the left
+  or the right is one column. `TabControl` and `TabItem` take `IsTabStop`, directional and tab navigation and the offscreen behavior from WPF, and the tab
+  item has the border flags of `IsSelected`. `SelectedContentTemplate`, the selector and the format come from the selected tab when it has a template, a
+  selector or a format, as in `UpdateSelectedContent`. The content alignments of the selected tab go to the presenter.
+- A setter or a trigger of a template can name a content element of the template, such as a row or a column definition of a grid, as its target. The
+  template trigger evaluator applies the value in the template layers of the content element, and a literal that a factory gives a definition has the
+  precedence of the template, so that such a trigger replaces it. The tab control moves its strip by the sizes of its named definitions this way.
+- A theme style whose setter or trigger takes the template from a resource (the menu item style, whose triggers of `Role` set the template through a
+  dynamic resource of a component key) now activates the template at the theme initialization boundary, as one that has the template itself.
+- `MenuItem` has no portable drawing of its own any more: its measure, arrange and render without a template are gone, and `ContextMenu` has no
+  registered style. A separator of a submenu takes `MenuItem.SeparatorStyleKey` as in `PrepareContainerForItemOverride` of WPF.
+
 ## Deviations from WPF
 
 - A `ContentControl`, `HeaderedContentControl`, `ItemsControl`, `HeaderedItemsControl` or `GroupItem` whose `Template` is null (for example with
   `OverridesDefaultStyle` set, or a root element that was never initialized and so never looked up its theme style) still presents its
   content, header and items in RPF's own layout; WPF shows nothing then. RPF's `ContentPresenter` derives from `ContentControl` and uses this
-  presentation, and the controls whose theme styles are not ported yet (tab, menu and others)
+  presentation, and the controls whose theme styles are not ported yet
   rely on it.
 - If the theme assembly of the current theme registers no dictionary for PresentationFramework, `PresentationFramework.Aero2`'s
   `themes/aero2.normalcolor` is used instead of no theme style. This affects the classic theme used under high contrast, until the Classic
@@ -164,6 +186,15 @@ ported. See [scroll viewers and scroll bars](templated-scroll-viewer.md) for the
 - A `TickBar` takes the values of its slider when it becomes a part of the template and again when the slider has found its track, where WPF does it in `OnPreApplyTemplate`, which RPF has no equivalent of.
 - The automatic tool tip of a slider is not repositioned after each step of a drag: RPF's tool tip does not expose its popup.
 - `RichTextBox` has no theme style. It paints its border, background, text and scroll bars itself in one coordinate space, and a template with a border over it would cover the text. WPF's style of it, based on the style of `TextBoxBase`, adds a minimum width of 10 and a style of `FlowDocument`; it can be added once the control hosts its drawing in a view inside `PART_ContentHost`, as `TextBox` and `PasswordBox` do. The `Hyperlink` style in the resources of the `RichTextBox` style is left out together with it.
+- The popup `PART_Popup` of the templates of the menu item has no binding of `IsOpen` to `IsSubmenuOpen`, and the combo box has none either: the menu item opens
+  and closes the popup itself, and reports a close by the user back. The popups take their animation from `MenuPopupAnimationKey`
+  as the sources do. The second trigger of the red hyperlink of the sources, which needs the accessibility switch of .NET Framework 4.7,
+  is left out as that switch is off by default and does not exist here. The template keys of the roles are dynamic resources, as in the sources.
+- The style of `Hyperlink` is in the dictionary, and `FindResource(typeof(Hyperlink))` finds it, but a hyperlink does not take it by itself: a
+  `FrameworkContentElement` finds no theme style by its `DefaultStyleKey` and has no style triggers. A hyperlink keeps the values of the portable default
+  that it has (the same hot track and gray colors, an underline) and shows no red link and no hand cursor. Applying the style as its `Style` gives it the
+  foreground and the underline. The style of the hyperlink inside a `RichTextBox`, which needs the style of the rich text box, is not ported.
+- A parentless root element does not take its theme template when it is measured (the tab control, for example): put it in a panel or a window first.
 
 ## Default style keys of the content and item controls
 
@@ -184,6 +215,6 @@ the popup and the window before `DefaultStyleKeyProperty` was assigned.
 
 ## Not ported yet
 
-The styles of `Window`, `ResizeGrip` and `Hyperlink` and `Page` are not ported. The style of `RichTextBox` is not ported either, see the deviations. `ResizeGrip` needs `Window.IWindowServiceProperty` and the `SetResizeGripControl` link of `Window`, `Hyperlink` is a text element rather than a control and was not looked at in this batch, and `Window` needs the adorner decorator and the resize grip together. `Page` does not use the template machinery of `Control`.
+The styles of `Window`, `ResizeGrip` and `Page` are not ported. The style of `RichTextBox` is not ported either, see the deviations. `ResizeGrip` needs `Window.IWindowServiceProperty` and the `SetResizeGripControl` link of `Window`, and `Window` needs the adorner decorator and the resize grip together. `Page` does not use the template machinery of `Control`.
 
 Verified on Linux. Not verified on Windows or macOS, not verified under a Native AOT publish, and not compared with WPF's pixels.

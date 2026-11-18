@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+using System.Windows.Controls.Primitives;
 using System.Windows.Markup;
 
 namespace RPF.Presentation.Tests;
@@ -420,8 +421,9 @@ public sealed class RelativeSourceTests
         try
         {
             TextServices.Measurer = new RelativeTextMeasurer();
+            _ = new StackPanel().Children.Add(owner);
             owner.Measure(new(LayoutExtent, LayoutExtent));
-            var tab = (TabItem)owner.VisualChildren[0].VisualChildren[1];
+            var tab = (TabItem)ThemeTemplateTree.FindDescendant<TabPanel>(owner)!.VisualChildren[1];
             _ = tab.SetBinding(PreviousProperty, new Binding { RelativeSource = RelativeSource.PreviousData });
             initial = tab.GetValue(PreviousProperty);
             source.Move(1, 0);

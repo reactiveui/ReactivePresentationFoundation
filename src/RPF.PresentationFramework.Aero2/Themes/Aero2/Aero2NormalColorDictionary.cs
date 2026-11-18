@@ -55,6 +55,8 @@ internal static class Aero2NormalColorDictionary
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Canvas));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(TextBox));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.TickBar));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(System.Windows.Controls.Primitives.TabPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(TextBlock));
         SystemResources.RegisterThemeDictionary(AssemblyName, ResourceName, Create);
     }
 
@@ -86,6 +88,10 @@ internal static class Aero2NormalColorDictionary
         GridSplitterStyles.AddTo(dictionary);
         ProgressBarStyles.AddTo(dictionary);
         TextBoxStyles.AddTo(dictionary);
+        TabStyles.AddTo(dictionary);
+        MenuStyles.AddTo(dictionary);
+        MenuItemStyles.AddTo(dictionary);
+        HyperlinkStyles.AddTo(dictionary);
         dictionary.EndInit();
         return dictionary;
     }

@@ -230,6 +230,12 @@ public partial class ItemsControl : Control, Markup.IAddChild
     /// <inheritdoc/>
     internal override bool PrepareSpecializedTemplateChild(FrameworkElement element)
     {
+        if (element is Panel { IsItemsHost: true } hostPanel && ReferenceEquals(GetItemsOwner(hostPanel), this))
+        {
+            SetTemplateItemsHost(hostPanel);
+            return true;
+        }
+
         if (element is not ItemsPresenter presenter)
         {
             return false;
@@ -240,8 +246,16 @@ public partial class ItemsControl : Control, Markup.IAddChild
     }
 
     /// <inheritdoc/>
-    internal override void ReleaseSpecializedTemplateChild(FrameworkElement element) =>
+    internal override void ReleaseSpecializedTemplateChild(FrameworkElement element)
+    {
+        if (element is Panel && ReferenceEquals(element, _templateItemsHost))
+        {
+            SetTemplateItemsHost(null);
+            return;
+        }
+
         (element as ItemsPresenter)?.ClearTemplateOwner(this);
+    }
 
     /// <summary>Applies the native presence-key write after a direct item operation completes.</summary>
     /// <param name="hasItems">Whether insertion sets presence or removal clears its local value.</param>

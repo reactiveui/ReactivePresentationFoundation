@@ -94,17 +94,15 @@ internal sealed class RetainedTabPresentation
     }
 
     /// <summary>Updates a retained presenter without changing its content tree.</summary>
-    /// <param name="owner">The tab control.</param>
     /// <param name="tab">The content container.</param>
     /// <param name="entry">The retained presentation.</param>
     /// <param name="active">Whether the occurrence is selected.</param>
     /// <returns>Whether the newly hidden presenter contains focus.</returns>
-    private static bool UpdatePresenter(TabControl owner, TabItem tab, Entry entry, bool active)
+    private static bool UpdatePresenter(TabItem tab, Entry entry, bool active)
     {
         var host = entry.Presenter;
         host.Foreground = tab.Foreground;
         host.FontSize = tab.FontSize;
-        host.Padding = owner.Padding;
         var restoreFocus = !active && ContainsFocus(host);
         host.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
         return restoreFocus;
@@ -142,7 +140,7 @@ internal sealed class RetainedTabPresentation
             return restoreFocus;
         }
 
-        restoreFocus |= UpdatePresenter(owner, tab, entry, active);
+        restoreFocus |= UpdatePresenter(tab, entry, active);
         return restoreFocus;
     }
 

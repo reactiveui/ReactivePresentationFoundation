@@ -12,17 +12,11 @@ public sealed class MenuInputTests
     /// <summary>The arranged root extent.</summary>
     private const double Extent = 100;
 
-    /// <summary>The hit coordinate beyond the default check gutter.</summary>
-    private const double HeaderHitX = 25;
-
-    /// <summary>The hit coordinate inside the header height.</summary>
-    private const double HeaderHitY = 5;
+    /// <summary>The offset of the hit point inside the header visual, past the icon gutter of the theme template.</summary>
+    private const double HeaderInset = 2;
 
     /// <summary>The native Enter key code.</summary>
     private const uint EnterCode = 3;
-
-    /// <summary>The hit-test point inside the menu header.</summary>
-    private static readonly Point Inside = new(HeaderHitX, HeaderHitY);
 
     /// <summary>Stores the previous global text measurement provider.</summary>
     private ITextMeasurer? _previousMeasurer;
@@ -47,12 +41,13 @@ public sealed class MenuInputTests
         var header = new Border { Width = Extent, Height = Extent, Focusable = true };
         var item = new MenuItem { Header = header, IsCheckable = true };
         var (root, input) = CreateInput(item);
-        var actualHeaderHit = ReferenceEquals(VisualHitTester.HitTest(root, Inside), header);
+        var inside = header.TranslatePoint(new(HeaderInset, HeaderInset), root);
+        var actualHeaderHit = ReferenceEquals(VisualHitTester.HitTest(root, inside), header);
         var clicks = 0;
         root.AddHandler(MenuItem.ClickEvent, new((_, _) => clicks++));
-        input.PointerPressed(Inside);
+        input.PointerPressed(inside);
         var focused = ReferenceEquals(Keyboard.FocusedElement, item);
-        input.PointerReleased(Inside);
+        input.PointerReleased(inside);
         var checkedState = item.IsChecked;
         input.Deactivate();
         await Assert.That(actualHeaderHit).IsTrue();

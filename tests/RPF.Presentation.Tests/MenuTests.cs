@@ -53,6 +53,12 @@ public sealed class MenuTests
     /// <summary>The total horizontal padding shared by both test items.</summary>
     private const double TotalHorizontalPadding = 20;
 
+    /// <summary>The horizontal padding that the theme gives an item of the menu bar, which authored padding replaces.</summary>
+    private const double ThemeRootPadding = 12;
+
+    /// <summary>The number of columns of a submenu item that take its padding as their margin: the header and the text of the gesture.</summary>
+    private const int PaddedColumns = 2;
+
     /// <summary>The maximum synchronous callback settling count.</summary>
     private const int SettlingPassCount = 2;
 
@@ -161,7 +167,7 @@ public sealed class MenuTests
         _ = menu.Items.Add("Help");
         menu.Measure(new(SurfaceWidth, SurfaceWidth));
         var size = header.DesiredSize.Height;
-        var host = (WrapPanel)menu.VisualChildren[0];
+        var host = ThemeTemplateTree.FindDescendant<WrapPanel>(menu)!;
         var generated = host.Children[1] as MenuItem;
         menu.Items.RemoveAt(1);
         await Assert.That(size < TallLeafHeight).IsTrue();
@@ -193,9 +199,9 @@ public sealed class MenuTests
 
         await Assert.That(plainRoot.DesiredSize.Width > 0).IsTrue();
         await Assert.That(plainLeaf.DesiredSize.Width > 0).IsTrue();
-        await Assert.That(paddedRoot.DesiredSize.Width - plainRoot.DesiredSize.Width).IsEqualTo(TotalHorizontalPadding);
+        await Assert.That(paddedRoot.DesiredSize.Width - plainRoot.DesiredSize.Width).IsEqualTo(TotalHorizontalPadding - ThemeRootPadding);
         await Assert.That(paddedRoot.DesiredSize.Height > plainRoot.DesiredSize.Height).IsTrue();
-        await Assert.That(paddedLeaf.DesiredSize.Width - plainLeaf.DesiredSize.Width).IsEqualTo(TotalHorizontalPadding);
+        await Assert.That(paddedLeaf.DesiredSize.Width - plainLeaf.DesiredSize.Width).IsEqualTo(TotalHorizontalPadding * PaddedColumns);
         await Assert.That(paddedLeaf.DesiredSize.Height > plainLeaf.DesiredSize.Height).IsTrue();
     }
 
@@ -699,7 +705,7 @@ public sealed class MenuTests
             }
 
             menu.Measure(new(SurfaceWidth, SurfaceWidth));
-            var host = (WrapPanel)menu.VisualChildren[0];
+            var host = ThemeTemplateTree.FindDescendant<WrapPanel>(menu)!;
             var retained = menu.Items.Count == 1 && host.Children.Count == 1 && ReferenceEquals(host.Children[0], replacement);
             var attached = ReferenceEquals(replacement.VisualParent, host);
             var preserved = ReferenceEquals(observed, failAfterReentry ? failure : null);
@@ -709,7 +715,7 @@ public sealed class MenuTests
             var nextOwner = new Menu();
             _ = nextOwner.Items.Add(replacement);
             nextOwner.Measure(new(SurfaceWidth, SurfaceWidth));
-            var transferred = ReferenceEquals(replacement.VisualParent, nextOwner.VisualChildren[0]);
+            var transferred = ReferenceEquals(replacement.VisualParent, ThemeTemplateTree.FindDescendant<WrapPanel>(nextOwner));
             owner.Close();
             return (retained, attached, closed, preserved, transferred);
         });
@@ -839,7 +845,7 @@ public sealed class MenuTests
             }
 
             menu.Measure(new(SurfaceWidth, SurfaceWidth));
-            var host = (WrapPanel)menu.VisualChildren[0];
+            var host = ThemeTemplateTree.FindDescendant<WrapPanel>(menu)!;
             var retired = menu.Items.IsEmpty && host.Children.Count == 0 && owner.OwnedWindows.Count == 0;
             owner.Close();
             return (retired, succeeded: observed is null);

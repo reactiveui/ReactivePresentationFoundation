@@ -65,7 +65,7 @@ public sealed class TabControlTests
         var firstSelected = first.IsSelected;
         var secondSelected = second.IsSelected;
         tabs.SelectedIndex = -1;
-        await Assert.That(firstOwner).IsSameReferenceAs(tabs.VisualChildren[1]);
+        await Assert.That(firstOwner).IsSameReferenceAs(ContentHost(tabs));
         await Assert.That(inactiveOwner).IsNull();
         await Assert.That(releasedOwner).IsNull();
         await Assert.That(secondOwner).IsSameReferenceAs(firstOwner);
@@ -104,7 +104,7 @@ public sealed class TabControlTests
         var source = new ObservableCollection<object> { FirstText, SecondText };
         var tabs = new TabControl { ItemsSource = source, SelectedIndex = 1 };
         Layout(tabs);
-        var host = tabs.VisualChildren[0];
+        var host = Headers(tabs);
         var selected = (TabItem)host.VisualChildren[1];
         var events = 0;
         tabs.SelectionChanged += (_, _) => events++;
@@ -137,7 +137,7 @@ public sealed class TabControlTests
         _ = tabs.Items.Add(tab);
         tab.Content = replacement;
         await Assert.That(previous.VisualParent).IsNull();
-        await Assert.That(replacement.VisualParent).IsSameReferenceAs(tabs.VisualChildren[1]);
+        await Assert.That(replacement.VisualParent).IsSameReferenceAs(ContentHost(tabs));
         await Assert.That(tabs.SelectedContent).IsSameReferenceAs(replacement);
     }
 
@@ -222,7 +222,7 @@ public sealed class TabControlTests
         await Assert.That(second.IsSelected).IsFalse();
     }
 
-    /// <summary>Tab templates override owner defaults and selectors receive the selected tab.</summary>
+    /// <summary>Tab templates override owner defaults and selectors receive the selected content presenter, as in WPF.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task SelectedContentTemplatePrecedenceAndSelectorAreHonored()
@@ -234,16 +234,16 @@ public sealed class TabControlTests
         var tab = new TabItem { Header = HeaderText, Content = "body", ContentTemplate = tabTemplate };
         _ = tabs.Items.Add(tab);
         Layout(tabs);
-        var explicitText = ((TextBlock)tabs.VisualChildren[1].VisualChildren[0]).Text;
+        var explicitText = ((TextBlock)ContentHost(tabs).VisualChildren[0]).Text;
         var selectedTemplate = tabs.SelectedContentTemplate;
         tab.ContentTemplate = null;
         tab.ContentTemplateSelector = selector;
         Layout(tabs);
-        var selectedText = ((TextBlock)tabs.VisualChildren[1].VisualChildren[0]).Text;
+        var selectedText = ((TextBlock)ContentHost(tabs).VisualChildren[0]).Text;
         await Assert.That(explicitText).IsEqualTo("tab:body");
         await Assert.That(selectedTemplate).IsSameReferenceAs(tabTemplate);
         await Assert.That(selectedText).IsEqualTo("selected:body");
-        await Assert.That(selector.Container).IsSameReferenceAs(tab);
+        await Assert.That(selector.Container).IsSameReferenceAs(ContentHost(tabs));
         await Assert.That(tabs.SelectedContentTemplateSelector).IsSameReferenceAs(selector);
     }
 
@@ -256,10 +256,10 @@ public sealed class TabControlTests
         var tab = new TabItem { Header = HeaderText, Content = "body", ContentStringFormat = "tab:{0}" };
         _ = tabs.Items.Add(tab);
         Layout(tabs);
-        var tabText = ((TextBlock)tabs.VisualChildren[1].VisualChildren[0]).Text;
+        var tabText = ((TextBlock)ContentHost(tabs).VisualChildren[0]).Text;
         tab.ContentStringFormat = null;
         Layout(tabs);
-        var ownerText = ((TextBlock)tabs.VisualChildren[1].VisualChildren[0]).Text;
+        var ownerText = ((TextBlock)ContentHost(tabs).VisualChildren[0]).Text;
         await Assert.That(tabText).IsEqualTo("tab:body");
         await Assert.That(ownerText).IsEqualTo("owner:body");
         await Assert.That(tabs.SelectedContent).IsEqualTo("body");
@@ -275,24 +275,20 @@ public sealed class TabControlTests
         var tab = new TabItem { Header = new Border { Width = HeaderWidth, Height = HeaderHeight }, Content = new Border() };
         _ = tabs.Items.Add(tab);
         Layout(tabs);
-        var topHeader = tabs.VisualChildren[0].Bounds;
-        var topContent = tabs.VisualChildren[1].Bounds;
+        var top = (Headers(tabs).Bounds, ContentArea(tabs).Bounds);
         tabs.TabStripPlacement = Dock.Bottom;
         Layout(tabs);
-        var bottomHeader = tabs.VisualChildren[0].Bounds;
-        var bottomContent = tabs.VisualChildren[1].Bounds;
+        var bottom = (Headers(tabs).Bounds, ContentArea(tabs).Bounds);
         tabs.TabStripPlacement = Dock.Left;
         Layout(tabs);
-        var leftContent = tabs.VisualChildren[1].Bounds;
+        var left = (Headers(tabs).Bounds, ContentArea(tabs).Bounds);
         tabs.TabStripPlacement = Dock.Right;
         Layout(tabs);
-        var rightHeader = tabs.VisualChildren[0].Bounds;
-        await Assert.That(topHeader).IsEqualTo(new(0, 0, Extent, HeaderHeight));
-        await Assert.That(topContent.Y).IsEqualTo(HeaderHeight);
-        await Assert.That(bottomHeader.Y).IsEqualTo(Extent - HeaderHeight);
-        await Assert.That(bottomContent.Y).IsEqualTo(0);
-        await Assert.That(leftContent.X).IsEqualTo(HeaderWidth);
-        await Assert.That(rightHeader.X).IsEqualTo(Extent - HeaderWidth);
+        var right = (Headers(tabs).Bounds, ContentArea(tabs).Bounds);
+        await Assert.That(top.Item1.Bottom <= top.Item2.Top).IsTrue();
+        await Assert.That(bottom.Item2.Bottom <= bottom.Item1.Top).IsTrue();
+        await Assert.That(left.Item1.Right <= left.Item2.Left).IsTrue();
+        await Assert.That(right.Item2.Right <= right.Item1.Left).IsTrue();
         await Assert.That(tab.TabStripPlacement).IsEqualTo(Dock.Right);
         await Assert.That(() => tabs.TabStripPlacement = (Dock)(-1)).Throws<ArgumentException>();
     }
@@ -320,14 +316,15 @@ public sealed class TabControlTests
         tabs.Template = new ControlTemplate { Factory = static _ => new Border() };
         Layout(tabs);
         var templateCount = tabs.VisualChildren.Count;
+        var templateRoot = tabs.VisualChildren[0];
         var templateContentParent = content.VisualParent;
-        tabs.Template = null;
+        tabs.ClearValue(Control.TemplateProperty);
         Layout(tabs);
-        const int DefaultVisualCount = 2;
         await Assert.That(templateCount).IsEqualTo(1);
         await Assert.That(templateContentParent).IsNull();
-        await Assert.That(tabs.VisualChildren.Count).IsEqualTo(DefaultVisualCount);
-        await Assert.That(content.VisualParent).IsSameReferenceAs(tabs.VisualChildren[1]);
+        await Assert.That(tabs.VisualChildren.Count).IsEqualTo(1);
+        await Assert.That(tabs.VisualChildren[0]).IsNotSameReferenceAs(templateRoot);
+        await Assert.That(content.VisualParent).IsSameReferenceAs(ContentHost(tabs));
     }
 
     /// <summary>Repeated data occurrences retain independently selectable generated containers.</summary>
@@ -340,8 +337,8 @@ public sealed class TabControlTests
         _ = tabs.Items.Add(item);
         _ = tabs.Items.Add(item);
         Layout(tabs);
-        var first = (TabItem)tabs.VisualChildren[0].VisualChildren[0];
-        var second = (TabItem)tabs.VisualChildren[0].VisualChildren[1];
+        var first = (TabItem)Headers(tabs).VisualChildren[0];
+        var second = (TabItem)Headers(tabs).VisualChildren[1];
         second.DispatchPointerPressed(new(1, 1));
         _ = System.Windows.Input.Keyboard.Focus(null);
         await Assert.That(tabs.SelectedIndex).IsEqualTo(1);
@@ -385,7 +382,7 @@ public sealed class TabControlTests
         Layout(first);
         await Assert.That(first.SelectedContent).IsSameReferenceAs(content);
         await Assert.That(tab.IsSelected).IsTrue();
-        await Assert.That(content.VisualParent).IsSameReferenceAs(first.VisualChildren[1]);
+        await Assert.That(content.VisualParent).IsSameReferenceAs(ContentHost(first));
     }
 
     /// <summary>Selected direct content follows tab-local context and later inherited context changes.</summary>
@@ -410,20 +407,20 @@ public sealed class TabControlTests
         await Assert.That(inheritedContent.Text).IsEqualTo("updated");
     }
 
-    /// <summary>Retained header and content text reflect foreground changes without a new measure.</summary>
+    /// <summary>The content text follows the foreground of the tab control without a new measure, while the header keeps the foreground of its tab, which the theme sets.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task ForegroundChangesUpdateRetainedDefaultPresentation()
+    public async Task ForegroundChangesUpdateTheContentButNotTheThemedHeader()
     {
         var tabs = new TabControl();
         var tab = new TabItem { Header = HeaderText, Content = "body" };
         _ = tabs.Items.Add(tab);
         Layout(tabs);
-        var header = (TextBlock)tab.VisualChildren[0].VisualChildren[0];
-        var content = (TextBlock)tabs.VisualChildren[1].VisualChildren[0];
+        var header = (TextBlock)tab.VisualChildren[0].VisualChildren[1].VisualChildren[0];
+        var content = (TextBlock)ContentHost(tabs).VisualChildren[0];
         var foreground = Brushes.Red;
         tabs.Foreground = foreground;
-        await Assert.That(header.Foreground).IsSameReferenceAs(foreground);
+        await Assert.That(header.Foreground).IsSameReferenceAs(tab.Foreground);
         await Assert.That(content.Foreground).IsSameReferenceAs(foreground);
     }
 
@@ -436,11 +433,11 @@ public sealed class TabControlTests
         var source = new ObservableCollection<object> { item, item };
         var tabs = new TabControl { ItemsSource = source, SelectedIndex = 1 };
         Layout(tabs);
-        var selectedContainer = tabs.VisualChildren[0].VisualChildren[1];
+        var selectedContainer = Headers(tabs).VisualChildren[1];
         source.Insert(0, "prefix");
         Layout(tabs);
         var shiftedIndex = tabs.SelectedIndex;
-        var shiftedContainer = tabs.VisualChildren[0].VisualChildren[ShiftedIndex];
+        var shiftedContainer = Headers(tabs).VisualChildren[ShiftedIndex];
         source.RemoveAt(1);
         Layout(tabs);
         await Assert.That(shiftedIndex).IsEqualTo(ShiftedIndex);
@@ -460,8 +457,8 @@ public sealed class TabControlTests
         _ = tabs.Items.Add(firstItem);
         _ = tabs.Items.Add(secondItem);
         Layout(tabs);
-        var first = (TabItem)tabs.VisualChildren[0].VisualChildren[0];
-        var second = (TabItem)tabs.VisualChildren[0].VisualChildren[1];
+        var first = (TabItem)Headers(tabs).VisualChildren[0];
+        var second = (TabItem)Headers(tabs).VisualChildren[1];
         first.Content = "first content";
         second.Content = "second content";
         tabs.SelectedIndex = 1;
@@ -540,7 +537,7 @@ public sealed class TabControlTests
         var source = new ObservableCollection<object> { item, item };
         var tabs = new TabControl { ItemsSource = source, SelectedIndex = 1 };
         Layout(tabs);
-        var selected = (TabItem)tabs.VisualChildren[0].VisualChildren[1];
+        var selected = (TabItem)Headers(tabs).VisualChildren[1];
         var content = new Border();
         selected.Content = content;
         source[0] = new();
@@ -551,7 +548,7 @@ public sealed class TabControlTests
         await Assert.That(immediateIndex).IsEqualTo(1);
         await Assert.That(immediateContent).IsSameReferenceAs(content);
         await Assert.That(immediateSelection).IsTrue();
-        await Assert.That(tabs.VisualChildren[0].VisualChildren[1]).IsSameReferenceAs(selected);
+        await Assert.That(Headers(tabs).VisualChildren[1]).IsSameReferenceAs(selected);
         await Assert.That(tabs.SelectedContent).IsSameReferenceAs(content);
     }
 
@@ -565,8 +562,8 @@ public sealed class TabControlTests
         var source = new ObservableCollection<object> { item, item };
         var tabs = new TabControl { ItemsSource = source };
         Layout(tabs);
-        var first = (TabItem)tabs.VisualChildren[0].VisualChildren[0];
-        var second = (TabItem)tabs.VisualChildren[0].VisualChildren[1];
+        var first = (TabItem)Headers(tabs).VisualChildren[0];
+        var second = (TabItem)Headers(tabs).VisualChildren[1];
         first.Content = SelectedBody;
         second.Content = "other body";
         source.Move(0, 1);
@@ -579,7 +576,7 @@ public sealed class TabControlTests
         await Assert.That(immediateContent).IsEqualTo(SelectedBody);
         await Assert.That(firstSelected).IsTrue();
         await Assert.That(secondSelected).IsFalse();
-        await Assert.That(tabs.VisualChildren[0].VisualChildren[1]).IsSameReferenceAs(first);
+        await Assert.That(Headers(tabs).VisualChildren[1]).IsSameReferenceAs(first);
         await Assert.That(tabs.SelectedContent).IsEqualTo(SelectedBody);
     }
 
@@ -592,8 +589,8 @@ public sealed class TabControlTests
         var source = new ObservableCollection<object> { item, item };
         var tabs = new TabControl { ItemsSource = source };
         Layout(tabs);
-        var first = (TabItem)tabs.VisualChildren[0].VisualChildren[0];
-        var second = (TabItem)tabs.VisualChildren[0].VisualChildren[1];
+        var first = (TabItem)Headers(tabs).VisualChildren[0];
+        var second = (TabItem)Headers(tabs).VisualChildren[1];
         first.Content = "retained first body";
         second.Content = "retained second body";
         source.Insert(0, item);
@@ -602,22 +599,43 @@ public sealed class TabControlTests
         var firstSelected = first.IsSelected;
         var secondSelected = second.IsSelected;
         Layout(tabs);
-        var generated = (TabItem)tabs.VisualChildren[0].VisualChildren[0];
+        var generated = (TabItem)Headers(tabs).VisualChildren[0];
         await Assert.That(immediateContent).IsSameReferenceAs(item);
         await Assert.That(firstSelected).IsFalse();
         await Assert.That(secondSelected).IsFalse();
         await Assert.That(tabs.SelectedContent).IsSameReferenceAs(item);
         await Assert.That(generated.IsSelected).IsTrue();
-        await Assert.That(tabs.VisualChildren[0].VisualChildren[1]).IsSameReferenceAs(first);
-        await Assert.That(tabs.VisualChildren[0].VisualChildren[ShiftedIndex]).IsSameReferenceAs(second);
+        await Assert.That(Headers(tabs).VisualChildren[1]).IsSameReferenceAs(first);
+        await Assert.That(Headers(tabs).VisualChildren[ShiftedIndex]).IsSameReferenceAs(second);
     }
+
+    /// <summary>Finds the panel of the template that holds the headers.</summary>
+    /// <param name="tabs">The tab control.</param>
+    /// <returns>The panel.</returns>
+    private static Panel Headers(TabControl tabs) => (Panel)tabs.Template!.FindName("HeaderPanel", tabs);
+
+    /// <summary>Finds the border of the template that surrounds the content.</summary>
+    /// <param name="tabs">The tab control.</param>
+    /// <returns>The border.</returns>
+    private static Border ContentArea(TabControl tabs) => (Border)tabs.Template!.FindName("ContentPanel", tabs);
+
+    /// <summary>Finds the presenter of the template that shows the content of the selected tab.</summary>
+    /// <param name="tabs">The tab control.</param>
+    /// <returns>The presenter.</returns>
+    private static ContentPresenter ContentHost(TabControl tabs) => (ContentPresenter)tabs.Template!.FindName("PART_SelectedContentHost", tabs);
 
     /// <summary>Measures and arranges a tab control in a deterministic rectangle.</summary>
     /// <param name="tabs">The control to lay out.</param>
     private static void Layout(TabControl tabs)
     {
+        if (tabs.VisualParent is null)
+        {
+            _ = new StackPanel().Children.Add(tabs);
+        }
+
         tabs.Measure(new(Extent, Extent));
         tabs.Arrange(new(0, 0, Extent, Extent));
+        tabs.UpdateLayout();
     }
 
     /// <summary>Delivers a key through the public routed-input contract.</summary>

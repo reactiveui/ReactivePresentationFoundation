@@ -42,6 +42,19 @@ internal static class ThemeParts
         return brush;
     }
 
+    /// <summary>Creates a frozen vertical gradient brush from the color at the top to the color at the bottom.</summary>
+    /// <param name="start">The color at the top.</param>
+    /// <param name="end">The color at the bottom.</param>
+    /// <returns>The brush.</returns>
+    internal static LinearGradientBrush CreateGradient(string start, string end)
+    {
+        var brush = new LinearGradientBrush { StartPoint = new(0, 0), EndPoint = new(0, 1) };
+        brush.GradientStops.Add(new((Color)ColorConverter.ConvertFromString(start)!, 0));
+        brush.GradientStops.Add(new((Color)ColorConverter.ConvertFromString(end)!, 1));
+        brush.Freeze();
+        return brush;
+    }
+
     /// <summary>Converts a thickness from its XAML notation.</summary>
     /// <param name="thickness">The thickness, such as 4,-1,0,0.</param>
     /// <returns>The thickness.</returns>

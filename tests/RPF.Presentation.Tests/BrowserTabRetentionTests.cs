@@ -77,17 +77,17 @@ public sealed class BrowserTabRetentionTests
         var tabs = CreateTabs(new(), new());
         tabs.ContentTemplate = template;
         Layout(tabs);
-        var first = tabs.VisualChildren[1].VisualChildren[0].VisualChildren[0];
+        var first = RetainedHost(tabs).VisualChildren[0].VisualChildren[0];
         tabs.SelectedIndex = 1;
         Layout(tabs);
         tabs.SelectedIndex = 0;
         Layout(tabs);
         await Assert.That(creations).IsEqualTo(VisitedOccurrenceCount);
-        await Assert.That(tabs.VisualChildren[1].VisualChildren[0].VisualChildren[0]).IsSameReferenceAs(first);
+        await Assert.That(RetainedHost(tabs).VisualChildren[0].VisualChildren[0]).IsSameReferenceAs(first);
         tabs.ContentTemplate = new() { Factory = static value => new Border() };
         Layout(tabs);
         await Assert.That(first.VisualParent).IsNull();
-        await Assert.That(tabs.VisualChildren[1].VisualChildren.Count).IsEqualTo(1);
+        await Assert.That(RetainedHost(tabs).VisualChildren.Count).IsEqualTo(1);
     }
 
     /// <summary>Retained bindings track tab context while the tab is inactive.</summary>
@@ -139,10 +139,10 @@ public sealed class BrowserTabRetentionTests
         var source = new ObservableCollection<object> { item, item };
         var tabs = new TabControl { RetainsContent = true, ItemsSource = source, ContentTemplate = new() { Factory = static value => new Border() } };
         Layout(tabs);
-        var firstPresenter = tabs.VisualChildren[1].VisualChildren[0];
+        var firstPresenter = RetainedHost(tabs).VisualChildren[0];
         tabs.SelectedIndex = 1;
         Layout(tabs);
-        var secondPresenter = tabs.VisualChildren[1].VisualChildren[1];
+        var secondPresenter = RetainedHost(tabs).VisualChildren[1];
         source.Move(1, 0);
         Layout(tabs);
         await Assert.That(tabs.SelectedIndex).IsEqualTo(0);
@@ -150,7 +150,7 @@ public sealed class BrowserTabRetentionTests
         await Assert.That(((UIElement)firstPresenter).Visibility).IsEqualTo(Visibility.Collapsed);
         source.RemoveAt(1);
         await Assert.That(firstPresenter.VisualParent).IsNull();
-        await Assert.That(secondPresenter.VisualParent).IsSameReferenceAs(tabs.VisualChildren[1]);
+        await Assert.That(secondPresenter.VisualParent).IsSameReferenceAs(RetainedHost(tabs));
     }
 
     /// <summary>Hiding retained content clears its focus and continues navigation on the selected header.</summary>
@@ -202,7 +202,7 @@ public sealed class BrowserTabRetentionTests
         tabs.RetainsContent = false;
         await Assert.That(content.VisualParent).IsNull();
         tabs.SelectedIndex = 0;
-        await Assert.That(content.VisualParent).IsSameReferenceAs(tabs.VisualChildren[1]);
+        await Assert.That(content.VisualParent).IsSameReferenceAs(ContentHost(tabs));
         tabs.SelectedIndex = 1;
         await Assert.That(content.VisualParent).IsNull();
     }
@@ -236,7 +236,7 @@ public sealed class BrowserTabRetentionTests
         tabs.ContentTemplate = new() { Factory = static value => new TextBlock { Text = "owner" } };
         ((TabItem)tabs.Items[0]!).ContentTemplateSelector = selector;
         Layout(tabs);
-        var first = tabs.VisualChildren[1].VisualChildren[0].VisualChildren[0];
+        var first = RetainedHost(tabs).VisualChildren[0].VisualChildren[0];
         var count = selector.Selections;
         tabs.SelectedIndex = 1;
         Layout(tabs);
@@ -246,7 +246,7 @@ public sealed class BrowserTabRetentionTests
         await Assert.That(tabs.SelectedContentTemplate).IsNull();
         await Assert.That(tabs.SelectedContentTemplateSelector).IsSameReferenceAs(selector);
         await Assert.That(selector.Selections).IsEqualTo(count);
-        await Assert.That(tabs.VisualChildren[1].VisualChildren[0].VisualChildren[0]).IsSameReferenceAs(first);
+        await Assert.That(RetainedHost(tabs).VisualChildren[0].VisualChildren[0]).IsSameReferenceAs(first);
     }
 
     /// <summary>An explicit control template releases default retained content ownership.</summary>
@@ -277,12 +277,28 @@ public sealed class BrowserTabRetentionTests
         return tabs;
     }
 
+    /// <summary>Finds the grid that holds the retained presentations, which the selected content presenter of the template shows.</summary>
+    /// <param name="tabs">The tab control.</param>
+    /// <returns>The grid.</returns>
+    private static Visual RetainedHost(TabControl tabs) => ContentHost(tabs).VisualChildren[0];
+
+    /// <summary>Finds the presenter of the template that shows the content of the selected tab.</summary>
+    /// <param name="tabs">The tab control.</param>
+    /// <returns>The presenter.</returns>
+    private static ContentPresenter ContentHost(TabControl tabs) => (ContentPresenter)tabs.Template!.FindName("PART_SelectedContentHost", tabs);
+
     /// <summary>Measures and arranges the default tab layout.</summary>
     /// <param name="tabs">The tab control.</param>
     private static void Layout(TabControl tabs)
     {
+        if (tabs.VisualParent is null)
+        {
+            _ = new StackPanel().Children.Add(tabs);
+        }
+
         tabs.Measure(new(TabExtent, TabExtent));
         tabs.Arrange(new(0, 0, TabExtent, TabExtent));
+        tabs.UpdateLayout();
     }
 
     /// <summary>Returns a fresh template on each selection to detect unnecessary resolution.</summary>

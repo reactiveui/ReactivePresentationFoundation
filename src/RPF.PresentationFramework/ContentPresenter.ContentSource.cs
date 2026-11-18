@@ -13,6 +13,12 @@ public partial class ContentPresenter
     /// <summary>The content source that names the header properties of a headered control.</summary>
     private const string ContentSourceHeader = "Header";
 
+    /// <summary>The content source that names the icon of a menu item.</summary>
+    private const string ContentSourceIcon = "Icon";
+
+    /// <summary>The content source that names the selected content of a tab control.</summary>
+    private const string ContentSourceSelectedContent = "SelectedContent";
+
     /// <summary>
     /// Reads the content, template, template selector and string format that the templated control has for a content source. WPF binds the
     /// four properties of a presenter to the properties of the control that have the source as their prefix when it loads a template; a
@@ -27,6 +33,10 @@ public partial class ContentPresenter
             new(headered.Header, headered.HeaderTemplate, headered.HeaderTemplateSelector, headered.HeaderStringFormat),
         HeaderedItemsControl headeredItems when source == ContentSourceHeader =>
             new(headeredItems.Header, headeredItems.HeaderTemplate, headeredItems.HeaderTemplateSelector, headeredItems.HeaderStringFormat),
+        MenuItem menuItem when source == ContentSourceIcon => new(menuItem.Icon, null, null, null),
+        TabControl tabs when source == ContentSourceSelectedContent => tabs.RetainsContent
+            ? new(tabs.RetainedContentHost, null, null, null)
+            : new(tabs.SelectedContent, tabs.SelectedContentTemplate, tabs.SelectedContentTemplateSelector, tabs.SelectedContentStringFormat),
         ContentControl contentControl when string.IsNullOrEmpty(source) || source == ContentSourceContent =>
             new(contentControl.Content, contentControl.ContentTemplate, contentControl.ContentTemplateSelector, contentControl.ContentStringFormat),
         _ => null,

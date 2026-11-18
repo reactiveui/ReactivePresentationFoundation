@@ -199,6 +199,7 @@ public sealed class DataTemplateSelectorTests
 
         var tabs = new TabControl { ItemTemplateSelector = selector };
         _ = tabs.Items.Add(new QueueItem("tab", false));
+        _ = new StackPanel().Children.Add(tabs);
         Layout(tabs);
 
         await Assert.That(presenter.ContentTemplateSelector).IsSameReferenceAs(selector);

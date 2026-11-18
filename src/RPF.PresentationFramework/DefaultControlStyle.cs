@@ -316,11 +316,18 @@ internal static class DefaultControlStyle
         var hasTemplate = false;
         foreach (var setter in setters)
         {
-            if (setter is Setter { Value: ControlTemplate template } templateSetter && ReferenceEquals(templateSetter.Property, Control.TemplateProperty))
+            if (setter is not Setter templateSetter || !ReferenceEquals(templateSetter.Property, Control.TemplateProperty))
+            {
+                continue;
+            }
+
+            // A template that the setter takes from a resource, as the menu item style does by its role, is a template just as well.
+            if (templateSetter.Value is ControlTemplate template)
             {
                 template.Seal();
-                hasTemplate = true;
             }
+
+            hasTemplate |= templateSetter.Value is ControlTemplate or DynamicResourceExtension;
         }
 
         return hasTemplate;

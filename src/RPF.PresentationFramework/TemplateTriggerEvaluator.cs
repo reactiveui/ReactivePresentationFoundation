@@ -19,10 +19,10 @@ internal sealed class TemplateTriggerEvaluator
     private readonly StyleTriggerEvaluator _conditions;
 
     /// <summary>Stores the currently applied property identities.</summary>
-    private readonly HashSet<(FrameworkElement Element, DependencyProperty Property)> _applied = [];
+    private readonly HashSet<(DependencyObject Element, DependencyProperty Property)> _applied = [];
 
     /// <summary>Stores values collected in one refresh.</summary>
-    private readonly Dictionary<(FrameworkElement Element, DependencyProperty Property), object?> _values = [];
+    private readonly Dictionary<(DependencyObject Element, DependencyProperty Property), object?> _values = [];
 
     /// <summary>Prevents nested template trigger application.</summary>
     private bool _refreshing;
@@ -120,6 +120,17 @@ internal sealed class TemplateTriggerEvaluator
     /// <param name="e">The change of the property.</param>
     internal void WriteBack(FrameworkElement element, DependencyPropertyChangedEventArgs e) => _writeBack?.Changed(element, e);
 
+    /// <summary>Finds a resource from the place of an element of the template in the tree.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="key">The key of the resource.</param>
+    /// <returns>The resource, or null.</returns>
+    private static object? FindResource(DependencyObject element, object key) => element switch
+    {
+        FrameworkElement visual => visual.TryFindResource(key),
+        FrameworkContentElement content => content.TryFindResource(key),
+        _ => null,
+    };
+
     /// <summary>Updates template setters when any condition changes.</summary>
     private void Refresh()
     {
@@ -190,7 +201,7 @@ internal sealed class TemplateTriggerEvaluator
         foreach (var value in _values)
         {
             _ = _applied.Add(value.Key);
-            value.Key.Element.ApplyOwnedTemplateTriggerValue(value.Key.Property, value.Value, this, !ReferenceEquals(value.Key.Element, _control));
+            ApplyValue(value.Key.Element, value.Key.Property, value.Value);
             if (!EnsureCurrent())
             {
                 return;
@@ -239,21 +250,38 @@ internal sealed class TemplateTriggerEvaluator
         }
 
         var value = setter.Value;
-        var element = setter.TargetName is null
+        var target = setter.TargetName is null
             ? _control
-            : _findName(setter.TargetName) as FrameworkElement ?? throw new InvalidOperationException($"Template target '{setter.TargetName}' was not found.");
+            : _findName(setter.TargetName) as DependencyObject ?? throw new InvalidOperationException($"Template target '{setter.TargetName}' was not found.");
         var property = setter.Property ?? throw new InvalidOperationException("A template setter requires a dependency property.");
-        if (value is DynamicResourceExtension reference)
+        value = ResolveResource(value, target, property);
+        if (target is not FrameworkElement element)
         {
-            // The target finds the resource from its own place in the tree, as it does for a setter of a style.
-            _usesResources = true;
-            var resource = reference.ResourceKey is { } key ? element.TryFindResource(key) : null;
-            value = resource is not null && property.IsValidValue(resource) ? resource : property.GetMetadata(element).DefaultValue;
+            // Only the visuals of a template have the observation of bindings; a definition of a grid and the like takes plain values.
+            _values[(target, property)] = value is Data.BindingBase ? throw new InvalidOperationException($"A setter of '{setter.TargetName}' cannot have a binding as its value.") : value;
+            return;
         }
 
         value = value is Data.BindingBase binding ? ReadSetterBinding(element, property, binding) : Untracked(element, property, value);
 
         _values[(element, property)] = value;
+    }
+
+    /// <summary>Replaces a reference to a resource by the resource that the target finds from its own place in the tree, as it does for a setter of a style.</summary>
+    /// <param name="value">The value of the setter.</param>
+    /// <param name="target">The element the setter targets.</param>
+    /// <param name="property">The property the setter sets.</param>
+    /// <returns>The value, or the resource, or the default value of the property when the resource is none the property accepts.</returns>
+    private object? ResolveResource(object? value, DependencyObject target, DependencyProperty property)
+    {
+        if (value is not DynamicResourceExtension reference)
+        {
+            return value;
+        }
+
+        _usesResources = true;
+        var resource = reference.ResourceKey is { } key ? FindResource(target, key) : null;
+        return resource is not null && property.IsValidValue(resource) ? resource : property.GetMetadata(target).DefaultValue;
     }
 
     /// <summary>Reads the value a binding of an active setter has for the element it targets, and follows the property when the binding writes back.</summary>
@@ -347,8 +375,33 @@ internal sealed class TemplateTriggerEvaluator
     /// <summary>Removes the appropriate template precedence layer.</summary>
     /// <param name="element">The target element.</param>
     /// <param name="property">The target property.</param>
-    private void RemoveValue(FrameworkElement element, DependencyProperty property) =>
-        element.RemoveOwnedTemplateTriggerValue(property, this, !ReferenceEquals(element, _control));
+    private void RemoveValue(DependencyObject element, DependencyProperty property)
+    {
+        var fromParent = !ReferenceEquals(element, _control);
+        if (element is FrameworkElement visual)
+        {
+            visual.RemoveOwnedTemplateTriggerValue(property, this, fromParent);
+            return;
+        }
+
+        (element as FrameworkContentElement)?.RemoveOwnedTemplateTriggerValue(property, this, fromParent);
+    }
+
+    /// <summary>Applies a template setter value to the element it targets, in the template precedence layer of the element.</summary>
+    /// <param name="element">The target, which is the control, an element of the template or a content element such as a grid definition.</param>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The value.</param>
+    private void ApplyValue(DependencyObject element, DependencyProperty property, object? value)
+    {
+        var fromParent = !ReferenceEquals(element, _control);
+        if (element is FrameworkElement visual)
+        {
+            visual.ApplyOwnedTemplateTriggerValue(property, value, this, fromParent);
+            return;
+        }
+
+        (element as FrameworkContentElement)?.ApplyOwnedTemplateTriggerValue(property, value, this, fromParent);
+    }
 
     /// <summary>Completes every release while preserving the first setup or callback failure.</summary>
     /// <param name="failure">The original or first cleanup failure.</param>
@@ -360,7 +413,7 @@ internal sealed class TemplateTriggerEvaluator
         }
 
         _detached = true;
-        var applied = new (FrameworkElement Element, DependencyProperty Property)[_applied.Count];
+        var applied = new (DependencyObject Element, DependencyProperty Property)[_applied.Count];
         _applied.CopyTo(applied);
         _applied.Clear();
         _values.Clear();

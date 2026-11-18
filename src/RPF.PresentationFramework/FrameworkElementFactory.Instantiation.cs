@@ -138,7 +138,7 @@ public partial class FrameworkElementFactory
         }
 
         ApplyName(instance, scope);
-        ApplyValues(instance);
+        ApplyValues(instance, parent);
         ApplyHandlers(instance);
         PopulateChildren(instance, scope, initialize);
         initialization?.EndInit();
