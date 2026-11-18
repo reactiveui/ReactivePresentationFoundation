@@ -1,6 +1,6 @@
-# Routed Command Parity Sample
+# Routed command workspace
 
-This sample is one shared WPF source tree that runs as Microsoft WPF on Windows or as Portable RPF on Windows and Linux. It is based on the routed-command patterns in Microsoft's WPF command samples, then extends them into several composed `UserControl` instances so routing and state isolation are visible.
+This dashboard workspace uses one shared WPF source tree for Microsoft WPF on Windows and Portable RPF on Windows and Linux. It is based on the routed-command patterns in Microsoft's WPF command samples, then extends them into several composed `UserControl` instances so routing and state isolation are visible.
 
 It exercises:
 
@@ -12,7 +12,7 @@ It exercises:
 - physical Ctrl+S and Ctrl+P translation from the focused nested editor;
 - two independent reusable workspaces with deterministic receipts.
 
-Run with `--full` (or set `RPF_ROUTED_COMMAND_SCENARIO=full`) to publish the deterministic receipt in the window. Set `RPF_ROUTED_COMMAND_RECEIPT_PATH` or pass `--receipt=/path/to/result.txt` when an automated host needs the same `RPF_ROUTED_COMMAND_RECEIPT` as a text artifact. The matching validation project builds this exact source for Windows WPF, Windows Portable RPF, Linux X11/XWayland, and native Wayland.
+Run the dashboard scenario, or run the validation harness with `--full` (or set `RPF_ROUTED_COMMAND_SCENARIO=full`), to publish the deterministic receipt in the window. Set `RPF_ROUTED_COMMAND_RECEIPT_PATH` or pass `--receipt=/path/to/result.txt` when an automated host needs the same `RPF_ROUTED_COMMAND_RECEIPT` as a text artifact. The matching validation project builds the dashboard workspace for WPF and RPF.
 
 ## Intentional Windows-only boundaries
 
