@@ -25,7 +25,7 @@ Dashboard mode uses the real `DashboardViewModel(8,3)`. Before Measure it requir
 
 The dashboard content check also verifies the catalog's mixed text and visual panel retains all three entries and their displayed order. The focused `RPF.Dashboard.Content.Tests` TUnit project checks both append routes and the compiled dashboard markup against the current source SDK.
 
-On 2026-11-18 the dashboard wrapper built against Portable RPF and Microsoft WPF .NET 10 references on Fedora 45, and three focused TUnit cases passed there. The cases include both implicit and explicit custom decorator markup and verify the child's logical and visual parent. This did not execute WPF on Windows or compare rendered output.
+On 2026-11-18 the dashboard wrapper built against Portable RPF and Microsoft WPF .NET 10 references on Fedora 45, and four focused TUnit cases passed there. The cases cover implicit and explicit custom decorator markup and the child's logical and visual parent, plus implicit visual, explicit visual and text user-control content, its logical ownership, context, resources and content-change hook. This did not execute WPF on Windows or compare rendered output.
 
 The custom view has a real ContentPresenter template, leaving its logical Content without a visual parent during the before-Measure name checks. An earlier visible Decorator text binds through `ElementName` to the later named text inside that Content; the source retains its direct inherited-model binding. The probe verifies root/descendant registration identities and original aliases after temporary `Name` changes, then records `namesBefore=true`. Both bound texts must follow the actual model edit.
 

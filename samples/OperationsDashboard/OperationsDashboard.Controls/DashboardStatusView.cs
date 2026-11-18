@@ -13,6 +13,8 @@ public sealed class DashboardStatusView : System.Windows.Controls.UserControl
 
     public int ContextCoercions { get; private set; }
 
+    public int ContentChanges { get; private set; }
+
     public object? LastCoercedContext { get; private set; }
 
     public bool HasOnlyLogicalContent()
@@ -37,6 +39,12 @@ public sealed class DashboardStatusView : System.Windows.Controls.UserControl
     public bool VerifyInheritedContextMetadata(object? expectedContext) =>
         DataContextProperty.GetMetadata(typeof(DashboardStatusView)) is System.Windows.FrameworkPropertyMetadata { Inherits: true } &&
         ReferenceEquals(DataContext, expectedContext) && ContextCoercions > 0 && ReferenceEquals(LastCoercedContext, expectedContext);
+
+    protected override void OnContentChanged(object? oldContent, object? newContent)
+    {
+        base.OnContentChanged(oldContent, newContent);
+        ContentChanges++;
+    }
 
     private static object? CoerceContext(System.Windows.DependencyObject target, object? baseValue)
     {

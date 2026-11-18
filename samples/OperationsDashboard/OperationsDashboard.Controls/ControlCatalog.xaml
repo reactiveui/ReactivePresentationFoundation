@@ -111,6 +111,16 @@
       <Border x:Name="CatalogExplicitCardFrame" Padding="8" Background="#243352"><TextBlock Text="Explicit inherited child" Foreground="White"/></Border>
      </local:CatalogCard.Child>
     </local:CatalogCard>
+    <TextBlock Text="Custom user-control content" Margin="0,12,0,4"/>
+    <local:DashboardStatusView x:Name="CatalogImplicitContent" Margin="0,0,0,6">
+     <Border x:Name="CatalogImplicitContentFrame" Padding="8" Background="#243352" BorderBrush="{DynamicResource StatusAccent}" BorderThickness="1"><TextBlock Text="Implicit visual content" Foreground="White"/></Border>
+    </local:DashboardStatusView>
+    <local:DashboardStatusView x:Name="CatalogExplicitContent" Margin="0,0,0,6">
+     <local:DashboardStatusView.Content>
+      <Border x:Name="CatalogExplicitContentFrame" Padding="8" Background="#243352" BorderBrush="{DynamicResource StatusAccent}" BorderThickness="1"><TextBlock Text="Explicit visual content" Foreground="White"/></Border>
+     </local:DashboardStatusView.Content>
+    </local:DashboardStatusView>
+    <local:DashboardStatusView x:Name="CatalogTextContent" Foreground="White">Ready for the next shift</local:DashboardStatusView>
    </StackPanel>
   </Border>
  </Grid>

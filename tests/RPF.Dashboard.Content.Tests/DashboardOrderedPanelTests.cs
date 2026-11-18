@@ -50,6 +50,37 @@ public sealed class DashboardOrderedPanelTests
         await Assert.That(explicitAttached).IsTrue();
     }
 
+    /// <summary>Custom controls retain visual and text content through the inherited markup contract.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CatalogMarkupCreatesCustomUserControlContent()
+    {
+        var context = new object();
+        var catalog = new ControlCatalog { DataContext = context };
+        var implicitView = catalog.FindName("CatalogImplicitContent") as DashboardStatusView;
+        var explicitView = catalog.FindName("CatalogExplicitContent") as DashboardStatusView;
+        var textView = catalog.FindName("CatalogTextContent") as DashboardStatusView;
+        var implicitFrame = catalog.FindName("CatalogImplicitContentFrame") as Border;
+        var explicitFrame = catalog.FindName("CatalogExplicitContentFrame") as Border;
+        var implicitPrepared = IsContentPrepared(implicitView, implicitFrame, context);
+        var explicitPrepared = IsContentPrepared(explicitView, explicitFrame, context);
+        var textPrepared = textView is { Content: string text, ContentChanges: > 0 } &&
+            text.Trim() == "Ready for the next shift" && textView.HasOnlyLogicalContent() && ReferenceEquals(textView.DataContext, context);
+        await Assert.That(implicitPrepared).IsTrue();
+        await Assert.That(explicitPrepared).IsTrue();
+        await Assert.That(textPrepared).IsTrue();
+    }
+
+    /// <summary>Checks inherited context, resource lookup and the logical content relationship.</summary>
+    /// <param name="view">The custom user control.</param>
+    /// <param name="frame">The expected visual content.</param>
+    /// <param name="context">The inherited data context.</param>
+    /// <returns>Whether the content has the expected state.</returns>
+    private static bool IsContentPrepared(DashboardStatusView? view, Border? frame, object context) =>
+        view is { ContentChanges: > 0 } && frame is not null && ReferenceEquals(view.Content, frame) &&
+        ReferenceEquals(frame.Parent, view) && view.HasOnlyLogicalContent() && ReferenceEquals(frame.DataContext, context) &&
+        ReferenceEquals(frame.TryFindResource(DashboardStatusView.AccentResourceKey), view.Resources[DashboardStatusView.AccentResourceKey]);
+
     /// <summary>Checks both parent relationships and the inherited child property.</summary>
     /// <param name="card">The custom decorator.</param>
     /// <param name="frame">The expected child.</param>
