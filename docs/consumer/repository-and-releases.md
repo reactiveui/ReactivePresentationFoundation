@@ -38,7 +38,7 @@ The repository uses TUnit with Microsoft.Testing.Platform. GitHub Actions is con
 | [Dashboard task board](../../samples/OperationsDashboard/README.md) | Nested observable collections, converters, reusable views, merged themes and application-driven filtering |
 | [OperationsDashboard](../../samples/OperationsDashboard) | Separate reactive data service and custom control library; four synchronized live windows plus a control catalog; .NET 10 and 11 |
 | [DecoratorContent](../../samples/DecoratorContent) | Shared WPF/RPF custom decorators, UserControl content, virtual child properties and ordered object/text content |
-| [ReactiveFrame](../../samples/ReactiveFrame) | Reactive property storage and headless PNG rendering |
+| [Reactive frame workspace](../../samples/OperationsDashboard/README.md) / [headless fixture](../../validation/ReactiveFrame) | Reactive property storage and PNG rendering |
 
 The current [element inventory](../wpf-control-compatibility.json) records 185 public `FrameworkElement`-derived entries: 75 partial, 110 missing and none complete. Most entries compare names; the scoped media, Viewport3D and [HeaderedItemsControl](../validation/headered-items-and-templates/declaration-report.json) audits add declared signatures, ancestry and interfaces while leaving behavior unverified. The [control ledger](../control-compatibility.md) records scoped evidence and limits. Browser work is excluded from desktop priorities and has its own [verification track](../browser-compatibility.md); mobile follows Windows, Linux and macOS.
 

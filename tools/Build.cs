@@ -472,6 +472,7 @@ namespace RPF.Tools
             await ConfigureSampleSdkVersions(Full("validation/CompatibilityApp"), version, CancellationToken.None);
             await ConfigureSampleSdkVersions(Full("validation/RPF.MigrationSample"), version, CancellationToken.None);
             await ConfigureSampleSdkVersions(Full("validation/DesktopControlLab"), version, CancellationToken.None);
+            await ConfigureSampleSdkVersions(Full("validation/ReactiveFrame"), version, CancellationToken.None);
 
             await Log($"Samples resolve RPF.Sdk and first-party packages at {version}.");
         }
@@ -498,7 +499,7 @@ namespace RPF.Tools
         /// <summary>Builds the original Microsoft SDK projects against the same application sources.</summary>
         /// <returns>A task representing native baseline verification.</returns>
         private Task BuildNativeApplicationBaselines() =>
-            Run(DotNet, [BuildCommand, CopyDashboardBaseline(), "-c", ReleaseConfiguration, WindowsBackend, DisableBuildServers]);
+            Run(DotNet, [BuildCommand, CopyDashboardBaseline(), "-c", ReleaseConfiguration, WindowsBackend, "--configfile", Full("samples/NuGet.Config"), DisableBuildServers]);
 
         /// <summary>Copies the dashboard source closure into a pure Microsoft SDK baseline.</summary>
         /// <returns>The independent dashboard project path.</returns>
@@ -780,7 +781,7 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task VerifySamples()
         {
-            await Run(DotNet, ["run", ProjectOption, "samples/ReactiveFrame", "-c", ReleaseConfiguration, DisableBuildServers, "--", Full("artifacts/reactive-frame.png")]);
+            await Run(DotNet, ["run", ProjectOption, "validation/ReactiveFrame", "-c", ReleaseConfiguration, DisableBuildServers, "--", Full("artifacts/reactive-frame.png")]);
             await Run(DotNet, [BuildCommand, WpfSdkSwitchProject, "-c", ReleaseConfiguration, DisableBuildServers]);
             await VerifyBinaryContracts();
             await VerifyGuideLibrary();
