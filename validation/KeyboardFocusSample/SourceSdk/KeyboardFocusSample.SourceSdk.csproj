@@ -19,25 +19,27 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../../samples/KeyboardFocusSample/*.cs" Link="%(Filename)%(Extension)" />
-    <ApplicationDefinition Include="../../../samples/KeyboardFocusSample/App.xaml" Link="App.xaml" />
-    <Page Include="../../../samples/KeyboardFocusSample/ContainerNavigationView.xaml" Link="ContainerNavigationView.xaml" />
-    <Page Include="../../../samples/KeyboardFocusSample/DirectionalNavigationView.xaml" Link="DirectionalNavigationView.xaml" />
-    <Page Include="../../../samples/KeyboardFocusSample/FocusScopeNavigationView.xaml" Link="FocusScopeNavigationView.xaml" />
-    <Page Include="../../../samples/KeyboardFocusSample/KeyboardNavigationWindow.xaml" Link="KeyboardNavigationWindow.xaml" />
-    <Page Include="../../../samples/KeyboardFocusSample/TabOrderNavigationView.xaml" Link="TabOrderNavigationView.xaml" />
+    <Compile Include="App.xaml.cs" />
+    <Compile Include="../../../samples/OperationsDashboard/KeyboardFocus/*.cs" Link="%(Filename)%(Extension)" />
+    <ApplicationDefinition Include="App.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/KeyboardFocus/ContainerNavigationView.xaml" Link="ContainerNavigationView.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/KeyboardFocus/DirectionalNavigationView.xaml" Link="DirectionalNavigationView.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/KeyboardFocus/FocusScopeNavigationView.xaml" Link="FocusScopeNavigationView.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/KeyboardFocus/KeyboardNavigationWindow.xaml" Link="KeyboardNavigationWindow.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/KeyboardFocus/TabOrderNavigationView.xaml" Link="TabOrderNavigationView.xaml" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFBackend)' == 'Portable'">
     <ProjectReference Include="../../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <ProjectReference Include="../../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
     <ProjectReference Include="../../../src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj" />
     <ProjectReference Include="../../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
-    <ProjectReference Include="../../../src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <ProjectReference Include="../../../src/RPF.Platform/RPF.Platform.csproj" />
+    <ProjectReference Include="../../../src/RPF.Platform.Linux/RPF.Platform.Linux.csproj" />
     <ProjectReference Include="../../../src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj" />
     <ProjectReference Include="../../../src/RPF.Baml/RPF.Baml.csproj" />
   </ItemGroup>
   <Import Project="../../../src/RPF.Sdk/Sdk/Sdk.targets" />
   <ItemGroup>
-    <PackageReference Remove="RPF.PresentationFramework;RPF.Reactive;RPF.System.Xaml;RPF.WindowsBase.Facade;RPF.Wpf.Skia;RPF.Platform.Rust;RPF.Wpf.Compatibility;RPF.Baml" />
+    <PackageReference Remove="RPF.PresentationFramework;RPF.Reactive;RPF.System.Xaml;RPF.WindowsBase.Facade;RPF.Wpf.Skia;RPF.Platform;RPF.Platform.Linux;RPF.Wpf.Compatibility;RPF.Baml" />
   </ItemGroup>
 </Project>

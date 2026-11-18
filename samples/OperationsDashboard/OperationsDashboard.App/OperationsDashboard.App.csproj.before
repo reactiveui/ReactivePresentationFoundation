@@ -35,8 +35,8 @@
     <Compile Include="../../SelectorCompositionSample/*.cs" Exclude="../../SelectorCompositionSample/App.xaml.cs" Link="SelectorComposition/%(Filename)%(Extension)" />
     <Page Include="../../SelectorCompositionSample/*.xaml" Exclude="../../SelectorCompositionSample/App.xaml;../../SelectorCompositionSample/MainWindow.xaml" Link="SelectorComposition/%(Filename)%(Extension)" />
     <Compile Include="../../TriggerStateParitySample/MainWindow.xaml.cs" Link="TriggerState/MainWindow.xaml.cs" />
-    <Compile Include="../../KeyboardFocusSample/*.cs" Exclude="../../KeyboardFocusSample/App.xaml.cs" Link="KeyboardFocus/%(Filename)%(Extension)" />
-    <Page Include="../../KeyboardFocusSample/*.xaml" Exclude="../../KeyboardFocusSample/App.xaml" Link="KeyboardFocus/%(Filename)%(Extension)" />
+    <Compile Include="../KeyboardFocus/*.cs" Link="KeyboardFocus/%(Filename)%(Extension)" />
+    <Page Include="../KeyboardFocus/*.xaml" Link="KeyboardFocus/%(Filename)%(Extension)" />
     <Compile Include="../../HeaderedTemplateVisualSample/*.cs" Exclude="../../HeaderedTemplateVisualSample/App.xaml.cs" Link="HeaderedTemplates/%(Filename)%(Extension)" />
     <Page Include="../../HeaderedTemplateVisualSample/*.xaml" Exclude="../../HeaderedTemplateVisualSample/App.xaml;../../HeaderedTemplateVisualSample/MainWindow.xaml" Link="HeaderedTemplates/%(Filename)%(Extension)" />
     <Compile Include="../../CompiledBindingsSample/MainWindow.xaml.cs;../../CompiledBindingsSample/Workspace.cs" Link="CompiledBindings/%(Filename)%(Extension)" />
