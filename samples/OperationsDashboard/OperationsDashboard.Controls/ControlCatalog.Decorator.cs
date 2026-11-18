@@ -12,6 +12,7 @@ public sealed partial class ControlCatalog
             ReferenceEquals(frame.Parent, owner) && ReferenceEquals(text.Parent, frame) &&
             ReferenceEquals(System.Windows.Media.VisualTreeHelper.GetParent(frame), owner) &&
             ReferenceEquals(System.Windows.Media.VisualTreeHelper.GetParent(text), frame) &&
-            ReferenceEquals(text.DataContext, DataContext);
+            ReferenceEquals(text.DataContext, DataContext) &&
+            FindName("CatalogOrderedPanel") is OrderedPanel ordered && ordered.VerifyOrder();
     }
 }

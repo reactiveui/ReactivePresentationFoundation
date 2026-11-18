@@ -100,6 +100,8 @@
     <wc:Control x:Name="CatalogControl" Height="28" Margin="0,8,0,0">
      <wc:Control.Template><ControlTemplate><TextBlock Text="{Binding SelectedStatus}"/></ControlTemplate></wc:Control.Template>
     </wc:Control>
+    <TextBlock Text="Mixed text and visual content" Margin="0,12,0,4"/>
+    <local:OrderedPanel x:Name="CatalogOrderedPanel">Start<TextBlock Text="Center" Foreground="White"/>End</local:OrderedPanel>
    </StackPanel>
   </Border>
  </Grid>

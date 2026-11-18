@@ -1,5 +1,7 @@
 # Desktop content sample validation
 
+The probe instructions below are historical: on the current tree the probe references the removed `RPF.Platform.Rust` project and its sample wrapper cannot restore the old platform packages. The dashboard wrapper can still be built separately; the old raster and native probe results do not verify later dashboard changes.
+
 The wrappers compile the same application C#/App/Page and dashboard control sources with the actual repository SDK. Portable is the explicit default before SDK props; `RPFBackend=WindowsWpf` preserves genuine Microsoft WPF compilation. Build the repository compiler first, then the consumers:
 
 ```sh
@@ -20,6 +22,10 @@ dotnet validation/DecoratorContent/Probe/bin/Release/net10.0/DecoratorContent.Pr
 Each run needs fresh output filenames. Sample mode checks both canonical Child routes, Decorator logical/visual parent identity and mixed content order. It also checks a custom UserControl's inherited implicit visual/text content and explicit `CustomView.Content`, real logical Parent and logical-child enumeration, actual visual ancestry and positive arranged bounds. A fourth view uses a XAML ControlTemplate/ContentPresenter. Its ordinary `OnContentChanged` override calls base; the window records successful logical ownership, context, resource lookup and actual `FindName` lookup before requesting Measure. Root and descendant registration aliases must retain their original object identities after temporary `Name` changes, restored in `finally`. Sample mode requires the stored observations and writes `ContentPreparedBeforeMeasure` and `NamesPreparedBeforeMeasure` in `sample.json`, alongside the actual `sample.png` capture.
 
 Dashboard mode uses the real `DashboardViewModel(8,3)`. Before Measure it requires the custom view's Content logical Parent and enumeration, inherited nonnull model, initial bound text and owner resource/brush identity. It then checks the displayed text inside both the Decorator and custom UserControl, edits OperatorName, and verifies one owner-thread notification plus nonzero focused pixel differences in both frames. It writes `dashboard.png`, `dashboard-frame-before.png`/`dashboard-frame-after.png`, `dashboard-usercontrol-before.png`/`dashboard-usercontrol-after.png` and `dashboard.json`. Layout uses ordinary Measure/Arrange without manual invalidation.
+
+The dashboard content check also verifies the catalog's mixed text and visual panel retains all three entries and their displayed order. The focused `RPF.Dashboard.Content.Tests` TUnit project checks both append routes and the compiled dashboard markup against the current source SDK.
+
+On 2026-11-18 the dashboard wrapper built against Portable RPF and Microsoft WPF .NET 10 references on Fedora 45, and both focused TUnit cases passed there. This did not execute WPF on Windows or compare rendered output.
 
 The custom view has a real ContentPresenter template, leaving its logical Content without a visual parent during the before-Measure name checks. An earlier visible Decorator text binds through `ElementName` to the later named text inside that Content; the source retains its direct inherited-model binding. The probe verifies root/descendant registration identities and original aliases after temporary `Name` changes, then records `namesBefore=true`. Both bound texts must follow the actual model edit.
 
