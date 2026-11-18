@@ -111,6 +111,15 @@ public partial class FrameworkElement
             _ => Media.Visual.GetParentContext(owner),
         };
 
+    /// <summary>
+    /// Checks whether a style that an expression supplies can be cached. A resolved resource reference, as a
+    /// <c>DynamicResource</c> style in a theme template, changes only through a new resolution, which the selection cache detects
+    /// by its revision; other expressions can change at any time.
+    /// </summary>
+    /// <param name="expression">The local expression of the style, if any.</param>
+    /// <returns>Whether a lookup through the style may be cached.</returns>
+    internal static bool IsCacheableStyleExpression(Expression? expression) => expression is null or ResourceReferenceExpression { SettledRevision: not null };
+
     /// <summary>Finds a resource past the element tree: in the resources of the application, when those count, and last among the values of the system.</summary>
     /// <param name="resourceKey">The resource key.</param>
     /// <param name="includeApplication">Whether the resources of the application are searched.</param>
@@ -189,7 +198,7 @@ public partial class FrameworkElement
         canCache = true;
         if (HasLocalValue(StyleProperty))
         {
-            canCache = GetLocalExpression(StyleProperty) is null;
+            canCache = IsCacheableStyleExpression(GetLocalExpression(StyleProperty));
             return ReadExplicitResourceStyle();
         }
 
@@ -233,11 +242,15 @@ public partial class FrameworkElement
     /// <summary>Validates implicit selections without resolving ancestor styles recursively.</summary>
     internal sealed class ResourceStyleSelectionCache
     {
+        /// <summary>Marks a scope whose style comes from an expression that can change without a new resolution.</summary>
+        private const ulong UncacheableStyleExpression = ulong.MaxValue;
+
         /// <summary>The dictionary generation at capture time.</summary>
         private readonly long _resourceVersion = ResourceDictionary.GetVersion();
 
         /// <summary>Weak scopes avoid retaining detached owners through a resource miss.</summary>
-        private readonly List<(WeakReference<DependencyObject> Owner, ulong Version, WeakReference<object>? LocalStyle, WeakReference<FrameworkTemplate>? Template)> _scopes = [];
+        private readonly List<(WeakReference<DependencyObject> Owner, ulong Version, WeakReference<object>? LocalStyle, WeakReference<FrameworkTemplate>? Template, ulong StyleExpression)> _scopes =
+            [];
 
         /// <summary>The behavior governing fallback after the last captured scope.</summary>
         private readonly InheritanceBehavior _boundary;
@@ -251,7 +264,7 @@ public partial class FrameworkElement
             {
                 var local = current.ReadLocalStorageValue(StyleProperty);
                 var template = GetResourceLookupTemplate(owner, current, StyleProperty);
-                _scopes.Add((new(current), GetParentVersion(current), local is null ? null : new(local), template is null ? null : new(template)));
+                _scopes.Add((new(current), GetParentVersion(current), local is null ? null : new(local), template is null ? null : new(template), ReadStyleExpressionRevision(current)));
             }
 
             _boundary = boundary;
@@ -283,6 +296,27 @@ public partial class FrameworkElement
 
             return true;
         }
+
+        /// <summary>
+        /// Reads which resolution supplies the style of a scope: 0 without an expression, the revision of a resolved resource reference,
+        /// or <see cref="UncacheableStyleExpression"/>.
+        /// </summary>
+        /// <param name="owner">The resource scope.</param>
+        /// <returns>The revision.</returns>
+        private static ulong ReadStyleExpressionRevision(DependencyObject owner) => owner.GetLocalExpression(StyleProperty) switch
+        {
+            null => 0,
+            ResourceReferenceExpression { SettledRevision: { } revision } => revision,
+            _ => UncacheableStyleExpression,
+        };
+
+        /// <summary>Checks that the expression that supplies the style of a scope, if any, still supplies the captured resolution.</summary>
+        /// <param name="recorded">The captured revision.</param>
+        /// <param name="owner">The resource scope.</param>
+        /// <param name="allowExpressions">Whether reusable expression caching is unnecessary.</param>
+        /// <returns>Whether the style expression is unchanged.</returns>
+        private static bool IsStyleExpressionCurrent(ulong recorded, DependencyObject owner, bool allowExpressions) =>
+            allowExpressions || (recorded != UncacheableStyleExpression && recorded == ReadStyleExpressionRevision(owner));
 
         /// <summary>Reads existing framework ownership revisions without allocating parent state.</summary>
         /// <param name="owner">The captured framework owner.</param>
@@ -322,7 +356,7 @@ public partial class FrameworkElement
         private bool IsScopeCurrent(int index, bool allowExpressions)
         {
             var entry = _scopes[index];
-            if (!entry.Owner.TryGetTarget(out var owner) || entry.Version != GetParentVersion(owner) || (!allowExpressions && owner.GetLocalExpression(StyleProperty) is not null))
+            if (!entry.Owner.TryGetTarget(out var owner) || entry.Version != GetParentVersion(owner) || !IsStyleExpressionCurrent(entry.StyleExpression, owner, allowExpressions))
             {
                 return false;
             }

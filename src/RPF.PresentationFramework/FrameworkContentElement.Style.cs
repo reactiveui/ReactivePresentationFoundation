@@ -188,7 +188,7 @@ public partial class FrameworkContentElement
         canCache = true;
         if (HasLocalValue(StyleProperty) || _selectingContentStyle)
         {
-            canCache = !_selectingContentStyle && GetLocalExpression(StyleProperty) is null;
+            canCache = !_selectingContentStyle && FrameworkElement.IsCacheableStyleExpression(GetLocalExpression(StyleProperty));
             return ReadExplicitContentStyle();
         }
 

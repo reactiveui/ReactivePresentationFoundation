@@ -35,6 +35,9 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
     /// <summary>Whether the last resource permitted caching.</summary>
     private bool _canCache;
 
+    /// <summary>The number of resolutions that published a value, so caches can tell a reused resolution from a newer one.</summary>
+    private ulong _revision;
+
     /// <summary>Counts all active resolutions so effective reads cannot recursively start another resolution.</summary>
     private int _refreshDepth;
 
@@ -52,6 +55,9 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
 
     /// <summary>Gets whether an owner read must observe a pending resource invalidation.</summary>
     internal bool IsResourceInvalid => _resourceInvalid;
+
+    /// <summary>Gets the revision of the published resource while it is resolved and cacheable, or null while it may still change.</summary>
+    internal ulong? SettledRevision => _resourceInvalid || !_canCache || _refreshDepth != 0 ? null : _revision;
 
     /// <inheritdoc/>
     internal override bool UsesRawLocalStorage => true;
@@ -188,6 +194,7 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
             }
 
             var request = BeginValueRequest(capture.EffectiveRevision);
+            _revision++;
             _scopes = scopes;
             _resourceInvalid = false;
             _canCache = false;
