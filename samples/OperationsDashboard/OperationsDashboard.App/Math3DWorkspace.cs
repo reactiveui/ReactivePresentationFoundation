@@ -74,6 +74,15 @@ internal static class Math3DWorkspace
         return bounds.SizeX;
     }
 
+    /// <summary>Unites empty bounds with a point at positive infinity.</summary>
+    /// <returns>Whether the resulting X extent is NaN.</returns>
+    internal static bool InfinitePointUnionHasNaNWidth()
+    {
+        var bounds = Rect3D.Empty;
+        bounds.Union(new Point3D(double.PositiveInfinity, 0, 0));
+        return double.IsNaN(bounds.SizeX);
+    }
+
     /// <summary>Calculates centered transforms, array transforms, interpolation and a projective inverse.</summary>
     /// <param name="angle">The rotation angle in degrees.</param>
     /// <returns>The actual calculated values.</returns>

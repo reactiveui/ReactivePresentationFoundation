@@ -423,7 +423,19 @@ public struct Rect3D : IFormattable
 
     /// <summary>Computes the union of three-dimensional bounds.</summary>
     /// <param name="point">The point value.</param>
-    public void Union(Point3D point) => Union(new Rect3D(point, default));
+    public void Union(Point3D point) => Union(BoundsFromPoints(point, point));
+
+    /// <summary>Creates bounds using the rounded endpoints of two points.</summary>
+    /// <param name="first">The first point.</param>
+    /// <param name="second">The second point.</param>
+    /// <returns>The enclosing bounds.</returns>
+    private static Rect3D BoundsFromPoints(Point3D first, Point3D second)
+    {
+        var x = Math.Min(first.X, second.X);
+        var y = Math.Min(first.Y, second.Y);
+        var z = Math.Min(first.Z, second.Z);
+        return new(x, y, z, Math.Max(first.X, second.X) - x, Math.Max(first.Y, second.Y) - y, Math.Max(first.Z, second.Z) - z);
+    }
 
     /// <summary>Rejects component mutation on an empty value.</summary>
     private readonly void CheckMutable()

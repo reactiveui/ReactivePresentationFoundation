@@ -126,5 +126,6 @@ public sealed class Math3DWorkspaceTests
         await Assert.That(Math3DWorkspace.EmptyContainsEmpty()).IsFalse();
         await Assert.That(Math3DWorkspace.UnboundedContainsInfinity()).IsTrue();
         await Assert.That(Math3DWorkspace.LargeCoordinateUnionWidth()).IsEqualTo(0);
+        await Assert.That(Math3DWorkspace.InfinitePointUnionHasNaNWidth()).IsTrue();
     }
 }

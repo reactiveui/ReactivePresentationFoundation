@@ -38,4 +38,22 @@ public sealed class Rect3DUnionPrecisionTests
         await Assert.That(bounds.SizeY).IsEqualTo(farEdge + 1);
         await Assert.That(bounds.SizeZ).IsEqualTo(farEdge + 1);
     }
+
+    /// <summary>Infinite point coordinates produce NaN extents when treated as two identical endpoints.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InfinitePointProducesNaNOnItsAxis()
+    {
+        const double infinity = double.PositiveInfinity;
+        var x = Rect3D.Union(Rect3D.Empty, new Point3D(infinity, 0, 0));
+        var y = Rect3D.Union(Rect3D.Empty, new Point3D(0, -infinity, 0));
+        var z = Rect3D.Union(Rect3D.Empty, new Point3D(0, 0, infinity));
+        await Assert.That(double.IsNaN(x.SizeX)).IsTrue();
+        await Assert.That(x.SizeY).IsEqualTo(0);
+        await Assert.That(double.IsNaN(y.SizeY)).IsTrue();
+        await Assert.That(double.IsNaN(z.SizeZ)).IsTrue();
+        var finite = new Rect3D(0, 0, 0, 1, 1, 1);
+        finite.Union(new Point3D(infinity, 0, 0));
+        await Assert.That(double.IsNaN(finite.SizeX)).IsTrue();
+    }
 }
