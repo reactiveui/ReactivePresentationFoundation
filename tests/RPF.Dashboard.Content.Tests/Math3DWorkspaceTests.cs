@@ -23,6 +23,9 @@ public sealed class Math3DWorkspaceTests
     /// <summary>The second expected coordinate.</summary>
     private const double Three = 3;
 
+    /// <summary>The homogeneous vertical coordinate.</summary>
+    private const double Four = 4;
+
     /// <summary>The third expected coordinate.</summary>
     private const double Five = 5;
 
@@ -31,6 +34,15 @@ public sealed class Math3DWorkspaceTests
 
     /// <summary>The fifth expected coordinate.</summary>
     private const double Seven = 7;
+
+    /// <summary>The homogeneous depth in the perspective fixture.</summary>
+    private const double Eight = 8;
+
+    /// <summary>The first perspective-divided coordinate.</summary>
+    private const double Quarter = 0.25;
+
+    /// <summary>The second perspective-divided coordinate.</summary>
+    private const double Half = 0.5;
 
     /// <summary>The sixth expected coordinate.</summary>
     private const double Twelve = 12;
@@ -75,5 +87,20 @@ public sealed class Math3DWorkspaceTests
         first.Batch[0] = default;
         await Assert.That(ReferenceEquals(first.Batch, second.Batch)).IsFalse();
         await Assert.That(second.Batch[0].X).IsEqualTo(Two);
+    }
+
+    /// <summary>Three-dimensional projection divides by W while the four-dimensional result retains it.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PerspectiveProjectionRetainsHomogeneousCoordinate()
+    {
+        var result = Math3DWorkspace.Calculate(0);
+        await Assert.That(result.PerspectivePoint.X).IsEqualTo(Quarter);
+        await Assert.That(result.PerspectivePoint.Y).IsEqualTo(Half);
+        await Assert.That(result.PerspectivePoint.Z).IsEqualTo(1);
+        await Assert.That(result.HomogeneousPoint.X).IsEqualTo(Two);
+        await Assert.That(result.HomogeneousPoint.Y).IsEqualTo(Four);
+        await Assert.That(result.HomogeneousPoint.Z).IsEqualTo(Eight);
+        await Assert.That(result.HomogeneousPoint.W).IsEqualTo(Eight);
     }
 }

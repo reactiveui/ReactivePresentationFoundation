@@ -52,7 +52,9 @@ internal sealed class Math3DWindow : Window
             LastResult = result;
             _output.Text = $"Center: {result.Center}\nTransformed point: {result.Point}\nTransformed vector: {result.Vector}\n" +
                 $"Transformed array: {result.Batch[0]} / {result.Batch[1]}\nHalfway rotation: {result.Halfway}\n" +
-                $"Projective point: {result.Projected}\nInverse available: {result.HasInverse}\nInverse round trip: {result.Restored}";
+                $"Projective point: {result.Projected}\nInverse available: {result.HasInverse}\nInverse round trip: {result.Restored}\n\n" +
+                $"Perspective projection of (2, 4, 8):\nPoint3D (divided by W): {result.PerspectivePoint}\n" +
+                $"Point4D (before division): {result.HomogeneousPoint}";
         }
         catch (Exception error)
         {

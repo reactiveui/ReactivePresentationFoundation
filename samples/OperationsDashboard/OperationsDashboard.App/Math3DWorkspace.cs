@@ -26,6 +26,9 @@ internal static class Math3DWorkspace
     /// <summary>The sixth fixture coefficient.</summary>
     private const double Seven = 7;
 
+    /// <summary>The depth of the perspective projection fixture.</summary>
+    private const double Eight = 8;
+
     /// <summary>The interpolation midpoint.</summary>
     private const double Half = 0.5;
 
@@ -50,6 +53,11 @@ internal static class Math3DWorkspace
         var hasInverse = projective.HasInverse;
         projective.Invert();
         var restored = projective.Transform(projected);
-        return new(center, point, vector, batch, halfway, projected, restored, hasInverse);
+        var perspective = Matrix3D.Identity;
+        perspective.M34 = 1;
+        perspective.M44 = 0;
+        var perspectivePoint = perspective.Transform(new Point3D(Two, Four, Eight));
+        var homogeneousPoint = perspective.Transform(new Point4D(Two, Four, Eight, 1));
+        return new(center, point, vector, batch, halfway, projected, restored, hasInverse, perspectivePoint, homogeneousPoint);
     }
 }

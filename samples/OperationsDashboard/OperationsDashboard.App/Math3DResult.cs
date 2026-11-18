@@ -14,4 +14,16 @@ namespace OperationsDashboard.App;
 /// <param name="Projected">The projective homogeneous point.</param>
 /// <param name="Restored">The point after applying the inverse.</param>
 /// <param name="HasInverse">Whether the projective matrix reports an inverse.</param>
-internal sealed record Math3DResult(Point3D Center, Point3D Point, Vector3D Vector, Point3D[] Batch, Quaternion Halfway, Point4D Projected, Point4D Restored, bool HasInverse);
+/// <param name="PerspectivePoint">The perspective-divided three-dimensional point.</param>
+/// <param name="HomogeneousPoint">The corresponding four-dimensional point before division.</param>
+internal sealed record Math3DResult(
+    Point3D Center,
+    Point3D Point,
+    Vector3D Vector,
+    Point3D[] Batch,
+    Quaternion Halfway,
+    Point4D Projected,
+    Point4D Restored,
+    bool HasInverse,
+    Point3D PerspectivePoint,
+    Point4D HomogeneousPoint);

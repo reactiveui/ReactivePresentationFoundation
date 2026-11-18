@@ -1335,7 +1335,9 @@ internal static class DashboardApplicationProbe
         var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "3D mathematics"));
         launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
         var view = window.LiveViews.OfType<Math3DWindow>().Single();
-        var initial = view.LastResult is { HasInverse: true } result && Math.Abs(result.Point.Y - 5) < 1e-6 && Math.Abs(result.Halfway.Angle - 45) < 1e-6;
+        var initial = view.LastResult is { HasInverse: true } result && Math.Abs(result.Point.Y - 5) < 1e-6 && Math.Abs(result.Halfway.Angle - 45) < 1e-6 &&
+            Math.Abs(result.PerspectivePoint.X - 0.25) < 1e-6 && result.HomogeneousPoint.W == 8 &&
+            Descendants(view).OfType<System.Windows.Controls.TextBlock>().Any(text => text.Text.Contains("Point3D (divided by W)") && text.Text.Contains("Point4D (before division)"));
         var angle = Descendants(view).OfType<System.Windows.Controls.TextBox>().Single();
         var calculate = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Calculate"));
         angle.Text = "0";
