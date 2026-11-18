@@ -78,7 +78,7 @@ public static partial class ToolTipService
             }
         }
 
-        return inside ? visual : null;
+        return inside && visual is not UIElement { HitsOwnBounds: false } ? visual : null;
     }
 
     /// <summary>Checks whether a local clip excludes the pointer.</summary>

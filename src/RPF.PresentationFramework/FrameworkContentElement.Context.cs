@@ -281,6 +281,20 @@ public partial class FrameworkContentElement
         }
 
         PublishContentInheritedChange(e);
+        RefreshThemeStyleAfterKeyChange(e);
+    }
+
+    /// <summary>Lets an initialized element find its theme style again after the default style key or the override of the default style changed, which the theme style is a factor of in WPF.</summary>
+    /// <param name="e">The committed property change.</param>
+    private void RefreshThemeStyleAfterKeyChange(DependencyPropertyChangedEventArgs e)
+    {
+        if (!e.IsValueChange || !_initialization.IsInitialized || (!ReferenceEquals(e.Property, OverridesDefaultStyleProperty) && !ReferenceEquals(e.Property, DefaultStyleKeyProperty)))
+        {
+            return;
+        }
+
+        _contentThemeApplied = false;
+        RefreshContentStyle();
     }
 
     /// <summary>Propagates an inherited content value change.</summary>

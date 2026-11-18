@@ -10,6 +10,9 @@ public partial class Paragraph : Block
     /// <summary>Stores the lazily initialized inline children.</summary>
     private InlineCollection? _inlines;
 
+    /// <summary>Initializes static members of the <see cref="Paragraph"/> class: its default style key.</summary>
+    static Paragraph() => DefaultStyleKeyProperty.OverrideMetadata(typeof(Paragraph), new FrameworkPropertyMetadata(typeof(Paragraph)));
+
     /// <summary>Initializes a new instance of the <see cref = "Paragraph"/> class.</summary>
     public Paragraph()
     {

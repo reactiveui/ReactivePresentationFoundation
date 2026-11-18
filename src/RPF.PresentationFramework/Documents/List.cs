@@ -40,6 +40,9 @@ public class List : Block
     /// <summary>Stores the list items owned by this list.</summary>
     private ListItemCollection _listItems;
 
+    /// <summary>Initializes static members of the <see cref="List"/> class: its default style key.</summary>
+    static List() => DefaultStyleKeyProperty.OverrideMetadata(typeof(List), new FrameworkPropertyMetadata(typeof(List)));
+
     /// <summary>Initializes a new instance of the <see cref="List"/> class.</summary>
     public List()
     {

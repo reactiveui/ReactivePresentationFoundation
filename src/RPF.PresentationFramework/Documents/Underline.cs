@@ -6,6 +6,9 @@ namespace System.Windows.Documents;
 /// <summary>Groups underlined inline content.</summary>
 public class Underline : Span
 {
+    /// <summary>Initializes static members of the <see cref="Underline"/> class: its default style key.</summary>
+    static Underline() => DefaultStyleKeyProperty.OverrideMetadata(typeof(Underline), new FrameworkPropertyMetadata(typeof(Underline)));
+
     /// <summary>Initializes a new instance of the <see cref = "Underline"/> class.</summary>
     public Underline() => TextDecorations = System.Windows.TextDecorations.Underline;
 

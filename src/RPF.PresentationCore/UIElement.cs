@@ -281,6 +281,9 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
     /// <summary>Gets whether this element is connected directly to a presentation source.</summary>
     internal virtual bool IsPresentationRoot => false;
 
+    /// <summary>Gets whether a point inside the bounds of this element, which no child takes, hits the element itself; a layer that only holds other elements does not.</summary>
+    internal virtual bool HitsOwnBounds => true;
+
     /// <summary>Gets whether this element is effectively considered to have keyboard focus.</summary>
     protected internal virtual bool HasEffectiveKeyboardFocus => IsKeyboardFocused;
 

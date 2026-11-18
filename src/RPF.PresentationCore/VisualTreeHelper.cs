@@ -1027,6 +1027,7 @@ public static class VisualTreeHelper
         return visual switch
         {
             Viewport3DVisual viewport => HitTestViewport(viewport, point, filter, callback),
+            UIElement { HitsOwnBounds: false } => true,
             UIElement => !new Rect(0, 0, visual.Bounds.Width, visual.Bounds.Height).Contains(point) || callback(new PointHitTestResult(visual, point)) != HitTestResultBehavior.Stop,
             _ => visual.HitTestContent(new PointHitTestParameters(point)) is not { } hit || callback(hit) != HitTestResultBehavior.Stop,
         };

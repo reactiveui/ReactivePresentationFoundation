@@ -5,6 +5,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Shapes;
 using Microsoft.Windows.Themes;
 using ShapePath = System.Windows.Shapes.Path;
@@ -86,6 +87,10 @@ internal static class Aero2NormalColorDictionary
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DataGridHeaderBorder));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Polygon));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Control));
+
+        // The window and the pages.
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(AdornerDecorator));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ResizeGrip));
         SystemResources.RegisterThemeDictionary(AssemblyName, ResourceName, Create);
     }
 
@@ -126,6 +131,8 @@ internal static class Aero2NormalColorDictionary
         CalendarStyles.AddTo(dictionary);
         DatePickerStyles.AddTo(dictionary);
         DataGridStyles.AddTo(dictionary);
+        TextElementStyles.AddTo(dictionary);
+        WindowStyles.AddTo(dictionary);
         dictionary.EndInit();
         return dictionary;
     }

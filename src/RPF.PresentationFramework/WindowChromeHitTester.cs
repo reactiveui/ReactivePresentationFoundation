@@ -22,14 +22,14 @@ public static class WindowChromeHitTester
     /// <param name="window">The window.</param>
     /// <param name="position">The point in the coordinates of the window.</param>
     /// <param name="direction">Receives the direction of the resize when the point belongs to a resize border.</param>
-    /// <returns>The region. A window without a <see cref="WindowChrome"/> has only a client region.</returns>
+    /// <returns>The region. A window without a <see cref="WindowChrome"/> has a client region, and the resize border of its resize grip.</returns>
     public static WindowChromeRegion HitTest(Window window, Point position, out ResizeGripDirection direction)
     {
         ArgumentNullException.ThrowIfNull(window);
         direction = ResizeGripDirection.None;
         if (WindowChrome.GetWindowChrome(window) is not { } chrome)
         {
-            return WindowChromeRegion.Client;
+            return HitTestResizeGrip(window, position, out direction);
         }
 
         // An element that asks to be client area wins over everything, even over the caption, as in WPF.
@@ -49,6 +49,23 @@ public static class WindowChromeHitTester
         }
 
         return HitTestFrame(chrome, new(default, window.RenderSize), position, out direction);
+    }
+
+    /// <summary>Finds whether a point of a window without chrome is on the resize grip of its template, which resizes it from the bottom corner.</summary>
+    /// <param name="window">The window.</param>
+    /// <param name="position">The point in the coordinates of the window.</param>
+    /// <param name="direction">Receives the corner when the point is on the grip.</param>
+    /// <returns>The resize border region when the point is on the grip, otherwise the client region.</returns>
+    private static WindowChromeRegion HitTestResizeGrip(Window window, Point position, out ResizeGripDirection direction)
+    {
+        direction = ResizeGripDirection.None;
+        if (!window.IsOnResizeGrip(position))
+        {
+            return WindowChromeRegion.Client;
+        }
+
+        direction = window.FlowDirection == FlowDirection.RightToLeft ? ResizeGripDirection.BottomLeft : ResizeGripDirection.BottomRight;
+        return WindowChromeRegion.ResizeBorder;
     }
 
     /// <summary>Mirrors a resize direction for a window whose content flows from right to left.</summary>

@@ -96,6 +96,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _selection.Changed += HandleSelectionChanged;
         _document.DocumentInteractionEnabled = false;
         _document.SetFormattingOwnerWithoutNotification(this);
+        TakeNoThemeStyle(_document);
         var attachedDocument = _document;
         AddLogicalChildIfCurrent(attachedDocument, () => _documentAttachmentVersion == 0 && ReferenceEquals(_document, attachedDocument));
     }
@@ -454,6 +455,13 @@ public partial class RichTextBox : Primitives.TextBoxBase
         ReplaceSelection(insertion);
         e.Handled = true;
     }
+
+    /// <summary>
+    /// Takes the theme style from the document of the editor. WPF gets this from the nested FlowDocument style in the theme style of the RichTextBox,
+    /// which RPF cannot give yet because the editor draws itself instead of hosting its text in a template.
+    /// </summary>
+    /// <param name="document">The document of the editor.</param>
+    private static void TakeNoThemeStyle(Documents.FlowDocument document) => document.OverridesDefaultStyle = true;
 
     /// <summary>Handles a control-modified editing command.</summary>
     /// <param name="key">The command key.</param>
@@ -939,6 +947,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _documentChangedHandler = (sender, _) => DocumentChanged(sender, attachmentVersion);
         document.Changed += _documentChangedHandler;
         selection.Changed += HandleSelectionChanged;
+        TakeNoThemeStyle(document);
         PublishDocumentAttachment(document, attachmentVersion);
     }
 

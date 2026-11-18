@@ -41,6 +41,9 @@ public class AdornerLayer : FrameworkElement
     {
     }
 
+    /// <inheritdoc/>
+    internal override bool HitsOwnBounds => false;
+
     /// <summary>Gets the logical children, which are the adorners in visual order.</summary>
     protected internal override IEnumerator LogicalChildren => ((IEnumerable)_adorners).GetEnumerator();
 

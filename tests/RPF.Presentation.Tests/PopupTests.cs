@@ -246,7 +246,7 @@ public sealed class PopupTests
 
             var retained = ReferenceEquals(popup.Child, child) && ReferenceEquals(FindVisualWindow(child), owner.OwnedWindows[0])
                 && ReferenceEquals(child.Parent, popup);
-            var targetRetained = ReferenceEquals(target.VisualParent, owner);
+            var targetRetained = ReferenceEquals(FindVisualWindow(target), owner);
             var open = popup.IsOpen;
             owner.Close();
             return (failed, retained, targetRetained, open);

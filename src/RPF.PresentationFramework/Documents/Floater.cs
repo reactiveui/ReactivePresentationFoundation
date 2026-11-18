@@ -24,6 +24,9 @@ public class Floater : AnchoredBlock
         typeof(Floater),
         new(double.NaN));
 
+    /// <summary>Initializes static members of the <see cref="Floater"/> class: its default style key.</summary>
+    static Floater() => DefaultStyleKeyProperty.OverrideMetadata(typeof(Floater), new FrameworkPropertyMetadata(typeof(Floater)));
+
     /// <summary>Initializes a new instance of the <see cref="Floater"/> class with no block.</summary>
     public Floater()
         : base(null, null)

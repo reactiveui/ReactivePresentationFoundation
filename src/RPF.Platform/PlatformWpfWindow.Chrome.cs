@@ -21,12 +21,12 @@ public sealed partial class PlatformWpfWindow : IWindowChromeHost
         _presentationInvalidation.Invalidate();
     }
 
-    /// <summary>Starts a move or a resize of the native window when the pointer press is on the caption or a resize border of the window chrome.</summary>
+    /// <summary>Starts a move or a resize of the native window when the pointer press is on the caption, a resize border or the resize grip of the window.</summary>
     /// <param name="position">The logical client point of the press.</param>
     /// <returns>Whether the operating system took over the gesture, so that the press must not reach the content.</returns>
     private bool TryStartChromeGesture(Point position)
     {
-        if (System.Windows.Shell.WindowChrome.GetWindowChrome(_window) is null || _window.WindowState != WindowState.Normal)
+        if (_window.WindowState != WindowState.Normal)
         {
             return false;
         }

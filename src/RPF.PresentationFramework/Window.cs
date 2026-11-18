@@ -86,6 +86,7 @@ public partial class Window : ContentControl
     /// <summary>Initializes a new instance of the <see cref="Window"/> class.</summary>
     public Window()
     {
+        SetValue(IWindowServiceProperty, (IWindowService)this);
         Width = DefaultClientWidth;
         Height = DefaultClientHeight;
         Invalidated += HandleInvalidated;
@@ -303,11 +304,6 @@ public partial class Window : ContentControl
 
         RequestNativeDimension(e);
     }
-
-    /// <summary>Draws the window background behind its content.</summary>
-    /// <param name="drawingContext">The drawing context.</param>
-    protected override void OnRender(DrawingContext drawingContext) =>
-        drawingContext.DrawRectangle(Background, null, new(0, 0, RenderSize.Width, RenderSize.Height));
 
     /// <summary>Reads a managed owner's current borrowed native handle.</summary>
     /// <param name="owner">The managed owner, if any.</param>

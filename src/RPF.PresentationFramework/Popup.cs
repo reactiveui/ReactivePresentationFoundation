@@ -292,10 +292,12 @@ public partial class Popup : FrameworkElement
         ValidateChild(Child);
         var owner = GetOwner();
         var geometry = (RPF.Presentation.IPopupWindowHost)owner.NativeHost!;
-        var window = new Window { Topmost = true };
+
+        // As in WPF, the root of a popup is no window: it takes no theme style of a window (no background and no border).
+        var window = new Window { Topmost = true, OverridesDefaultStyle = true };
         _window = window;
 
-        // As in WPF, the root of a popup is no window: directional navigation ends at its edge instead of cycling.
+        // Directional navigation ends at the edge of the popup instead of cycling.
         Input.KeyboardNavigation.SetDirectionalNavigation(window, Input.KeyboardNavigationMode.Continue);
 
         // As in WPF, the root of the tree a popup shows has the popup as its logical parent, so an element inside can find its popup.

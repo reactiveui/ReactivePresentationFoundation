@@ -39,6 +39,9 @@ public partial class FlowDocument : TextElement
     /// <summary>Stores the editor supplying inherited formatting.</summary>
     private DependencyObject? _formattingOwner;
 
+    /// <summary>Initializes static members of the <see cref="FlowDocument"/> class: its default style key.</summary>
+    static FlowDocument() => DefaultStyleKeyProperty.OverrideMetadata(typeof(FlowDocument), new FrameworkPropertyMetadata(typeof(FlowDocument)));
+
     /// <summary>Initializes a new instance of the <see cref = "FlowDocument"/> class.</summary>
     public FlowDocument()
     {
@@ -145,6 +148,8 @@ public partial class FlowDocument : TextElement
     /// <returns>The operation result.</returns>
     internal static Inline CloneInline(Inline inline, string? text = null, bool effectiveFormatting = true, Func<InlineUIContainer, InlineUIContainer>? cloneEmbedded = null)
     {
+        // The effective formatting that is copied includes the values of the theme styles, which elements take when they are initialized.
+        inline.CompleteInitialization();
         Inline clone = inline switch
         {
             Run run => new Run(text ?? run.PhysicalText),
@@ -160,6 +165,7 @@ public partial class FlowDocument : TextElement
             Span => new Span(),
             _ => throw new NotSupportedException("The inline type is not supported."),
         };
+        clone.CompleteInitialization();
         if (effectiveFormatting)
         {
             inline.CopyFormattingTo(clone);

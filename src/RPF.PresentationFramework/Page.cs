@@ -15,7 +15,7 @@ public class Page : FrameworkElement, Markup.IAddChild
     /// <summary>Identifies the <see cref="Background"/> dependency property.</summary>
     public static readonly DependencyProperty BackgroundProperty = Panel.BackgroundProperty.AddOwner(
         typeof(Page),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnBackgroundChanged));
 
     /// <summary>Identifies the <see cref="Content"/> dependency property.</summary>
     public static readonly DependencyProperty ContentProperty = ContentControl.ContentProperty.AddOwner(
@@ -46,11 +46,14 @@ public class Page : FrameworkElement, Markup.IAddChild
         typeof(Page),
         new FrameworkPropertyMetadata(string.Empty));
 
-    /// <summary>Hosts the content as the page's only visual and logical child.</summary>
-    private readonly Decorator _presenter = new();
+    /// <summary>Hosts the content as the page's only visual and logical child; it applies the template of the page.</summary>
+    private readonly PageTemplateHost _presenter = new();
 
     /// <summary>Stores window settings requested before the page is hosted.</summary>
     private readonly PageWindowSettings _window = new();
+
+    /// <summary>Initializes static members of the <see cref="Page"/> class: its default style key.</summary>
+    static Page() => DefaultStyleKeyProperty.OverrideMetadata(typeof(Page), new FrameworkPropertyMetadata(typeof(Page)));
 
     /// <summary>Initializes a new instance of the <see cref="Page"/> class.</summary>
     public Page()
@@ -283,18 +286,6 @@ public class Page : FrameworkElement, Markup.IAddChild
         index == 0 ? _presenter : throw new ArgumentOutOfRangeException(nameof(index));
 #nullable restore annotations
 
-    /// <inheritdoc/>
-    protected override void OnRender(DrawingContext drawingContext)
-    {
-        base.OnRender(drawingContext);
-        if (Background is not { } background)
-        {
-            return;
-        }
-
-        drawingContext.DrawRectangle(background, null, new(default, RenderSize));
-    }
-
     /// <summary>Called when <see cref="Template"/> changes.</summary>
     /// <param name="oldTemplate">The previous template.</param>
     /// <param name="newTemplate">The new template.</param>
@@ -332,18 +323,22 @@ public class Page : FrameworkElement, Markup.IAddChild
     /// <param name="d">The page.</param>
     /// <param name="e">The change.</param>
     private static void OnContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-        ((Page)d)._presenter.Child = e.NewValue switch
-        {
-            null => null,
-            UIElement element => element,
-            var value => new ContentPresenter { Content = value },
-        };
+        ((Page)d)._presenter.Content = e.NewValue;
 
     /// <summary>Raises the template changed callback.</summary>
     /// <param name="d">The page.</param>
     /// <param name="e">The change.</param>
-    private static void OnTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-        ((Page)d).OnTemplateChanged((ControlTemplate?)e.OldValue, (ControlTemplate?)e.NewValue);
+    private static void OnTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var page = (Page)d;
+        page._presenter.ApplyPageTemplate(e.NewValue as ControlTemplate);
+        page.OnTemplateChanged((ControlTemplate?)e.OldValue, (ControlTemplate?)e.NewValue);
+    }
+
+    /// <summary>Gives the host of the template the background, which the template binds.</summary>
+    /// <param name="d">The page.</param>
+    /// <param name="e">The change.</param>
+    private static void OnBackgroundChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((Page)d)._presenter.SetValue(BackgroundProperty, e.NewValue);
 
     /// <summary>Pushes window settings requested by the page to the window that hosts it.</summary>
     private void ApplyWindowSettings()

@@ -228,11 +228,11 @@ public sealed class ContentAndItemsTests
         var view = new UserControl { Content = leaf, OverridesDefaultStyle = true };
         var window = new Window { Content = view };
         window.Resources.Add(SecondText, SecondText);
-        await Assert.That(view.VisualParent).IsSameReferenceAs(window);
+        await Assert.That(view.Parent).IsSameReferenceAs(window);
         await Assert.That(leaf.VisualParent).IsSameReferenceAs(view);
         await Assert.That(leaf.FindResource(SecondText)).IsEqualTo(SecondText);
         window.Content = null;
-        await Assert.That(view.VisualParent).IsNull();
+        await Assert.That(view.Parent).IsNull();
     }
 
     /// <summary>Verifies state-specific events and subscription removal.</summary>

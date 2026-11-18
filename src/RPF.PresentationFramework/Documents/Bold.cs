@@ -6,6 +6,9 @@ namespace System.Windows.Documents;
 /// <summary>Groups bold inline content.</summary>
 public class Bold : Span
 {
+    /// <summary>Initializes static members of the <see cref="Bold"/> class: its default style key.</summary>
+    static Bold() => DefaultStyleKeyProperty.OverrideMetadata(typeof(Bold), new FrameworkPropertyMetadata(typeof(Bold)));
+
     /// <summary>Initializes a new instance of the <see cref = "Bold"/> class.</summary>
     public Bold() => FontWeight = FontWeights.Bold;
 

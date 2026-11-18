@@ -39,7 +39,8 @@ public static class VisualHitTester
             }
         }
 
-        return outsideBounds ? null : root;
+        // The layer that holds the adorners of a window covers its content but is no hit target itself.
+        return outsideBounds || root is System.Windows.Documents.AdornerLayer ? null : root;
     }
 
     /// <summary>Converts a parent-space pointer through a visual's affine placement.</summary>

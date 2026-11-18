@@ -419,6 +419,9 @@ internal static class RichXamlCodec
             nameof(InlineUIContainer) => ReadImage(node, imageReader),
             _ => throw new NotSupportedException($"XAML inline '{node.Name.LocalName}' is not supported."),
         };
+
+        // As the XAML parser of WPF does, the codec initializes the element, which takes its theme style, before it reads the values the markup sets.
+        inline.CompleteInitialization();
         ReadFormatting(node, inline);
         if (inline is Span span)
         {

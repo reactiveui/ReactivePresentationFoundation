@@ -6,6 +6,9 @@ namespace System.Windows.Documents;
 /// <summary>Groups italic inline content.</summary>
 public class Italic : Span
 {
+    /// <summary>Initializes static members of the <see cref="Italic"/> class: its default style key.</summary>
+    static Italic() => DefaultStyleKeyProperty.OverrideMetadata(typeof(Italic), new FrameworkPropertyMetadata(typeof(Italic)));
+
     /// <summary>Initializes a new instance of the <see cref = "Italic"/> class.</summary>
     public Italic() => FontStyle = FontStyles.Italic;
 

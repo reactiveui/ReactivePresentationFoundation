@@ -26,6 +26,15 @@ public partial class FrameworkContentElement
     /// <summary>Protects pending local assignments from internal implicit style publications.</summary>
     private bool _admittingContentStyle;
 
+    /// <summary>The properties of the current setter layer that come from the theme style of the element rather than from a style of the application.</summary>
+    private HashSet<DependencyProperty>? _contentThemeProperties;
+
+    /// <summary>The properties that hold a value of the theme style at present.</summary>
+    private HashSet<DependencyProperty>? _themeValueProperties;
+
+    /// <summary>Whether the setter layer that was applied last included the theme style, which an element takes once it is initialized.</summary>
+    private bool _contentThemeApplied;
+
     /// <summary>Prevents setter publications from recursively starting another refresh.</summary>
     private bool _refreshingContentStyle;
 
@@ -59,6 +68,9 @@ public partial class FrameworkContentElement
             _admittingContentStyle = false;
         }
     }
+
+    /// <summary>Gets a value indicating whether the element sets or clears a value of its theme style, which no change of its content reports.</summary>
+    internal bool IsApplyingThemeStyle { get; private set; }
 
     /// <summary>Gets a value indicating whether a binding of a setter of the style of this element looks for its source in the tree.</summary>
     internal bool HasTreeStyleBindings => _contentStyleBindings is { Count: > 0 } followed && StyleBindingProxy.UsesTreeSource(followed.Keys);
@@ -264,7 +276,7 @@ public partial class FrameworkContentElement
             }
 
             var published = _publishedContentStyle;
-            if (_hasAppliedContentStyle && ReferenceEquals(_appliedContentStyle, published))
+            if (_hasAppliedContentStyle && ReferenceEquals(_appliedContentStyle, published) && _contentThemeApplied == _initialization.IsInitialized)
             {
                 return;
             }
@@ -290,7 +302,7 @@ public partial class FrameworkContentElement
     /// <returns>Whether the existing style can be used without another scope capture.</returns>
     private bool HasCurrentAppliedImplicitContentStyle()
     {
-        if (_contentStyleSelection is not { } selection || !IsReusableContentStyleSelection(selection))
+        if (_contentStyleSelection is not { } selection || _contentThemeApplied != _initialization.IsInitialized || !IsReusableContentStyleSelection(selection))
         {
             return false;
         }
@@ -353,9 +365,23 @@ public partial class FrameworkContentElement
     private Dictionary<DependencyProperty, object?> CollectContentStyleValues(object? selected)
     {
         var values = new Dictionary<DependencyProperty, object?>();
+        var own = new Dictionary<DependencyProperty, object?>();
         if (selected is Style style)
         {
-            style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], values);
+            style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], own);
+        }
+
+        _contentThemeProperties = null;
+        var overrides = ReadLocalValue(OverridesDefaultStyleProperty) is true || (own.TryGetValue(OverridesDefaultStyleProperty, out var flag) && flag is true);
+        if (_initialization.IsInitialized && !overrides && Controls.DefaultControlStyle.CollectContentValues(this, [with(comparer: ReferenceEqualityComparer.Instance)], values))
+        {
+            _contentThemeProperties = [.. values.Keys];
+        }
+
+        foreach (var item in own)
+        {
+            values[item.Key] = item.Value;
+            _ = _contentThemeProperties?.Remove(item.Key);
         }
 
         ResolveContentStyleBindings(values);

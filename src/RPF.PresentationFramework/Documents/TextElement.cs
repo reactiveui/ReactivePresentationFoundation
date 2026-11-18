@@ -681,7 +681,7 @@ public abstract partial class TextElement : FrameworkContentElement
     {
         base.OnPropertyChanged(e);
         ValidateEqualLocalFormattingChange(e);
-        if (!e.IsValueChange || _propertyChangeDepth == _derivedPropertyChangeDepth)
+        if (!e.IsValueChange || IsApplyingThemeStyle || ReferenceEquals(e.Property, OverridesDefaultStyleProperty) || _propertyChangeDepth == _derivedPropertyChangeDepth)
         {
             return;
         }

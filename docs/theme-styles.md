@@ -96,8 +96,7 @@ dictionaries are built in C# instead of being loaded from BAML.
 
 `Button`, `ToggleButton`, `RepeatButton`, `CheckBox`, `RadioButton`, `Label` and `UserControl` now override `DefaultStyleKey` with their own types, as in WPF. So do `ScrollBar`, `ScrollViewer`, `Thumb` and `GridSplitter`; `GridSplitter` has the style of its own, a border; it no longer takes the thumb style. The track of a scroll bar template is built as a `FrameworkElementFactory` of `Track` whose child factories are its
 parts: the first repeat button is the decrease button, the second the increase button and a thumb is the thumb. This stands in for the
-property elements `Track.DecreaseRepeatButton`, `Track.IncreaseRepeatButton` and `Track.Thumb` of the XAML. The `ResizeGrip` style is not
-ported. See [scroll viewers and scroll bars](templated-scroll-viewer.md) for the control code.
+property elements `Track.DecreaseRepeatButton`, `Track.IncreaseRepeatButton` and `Track.Thumb` of the XAML. See [scroll viewers and scroll bars](templated-scroll-viewer.md) for the control code.
 
 ## Framework fixes this needed
 
@@ -190,7 +189,7 @@ ported. See [scroll viewers and scroll bars](templated-scroll-viewer.md) for the
 - The row and the column of the track of a slider template have no binding of their minimum size to the minimum size of the slider: a definition is no visual, and RPF does not evaluate the template bindings of a `FrameworkContentElement` in a template. The track takes the minimum size instead, which has the same effect on its row or column.
 - A `TickBar` takes the values of its slider when it becomes a part of the template and again when the slider has found its track, where WPF does it in `OnPreApplyTemplate`, which RPF has no equivalent of.
 - The automatic tool tip of a slider is not repositioned after each step of a drag: RPF's tool tip does not expose its popup.
-- `RichTextBox` has no theme style. It paints its border, background, text and scroll bars itself in one coordinate space, and a template with a border over it would cover the text. WPF's style of it, based on the style of `TextBoxBase`, adds a minimum width of 10 and a style of `FlowDocument`; it can be added once the control hosts its drawing in a view inside `PART_ContentHost`, as `TextBox` and `PasswordBox` do. The `Hyperlink` style in the resources of the `RichTextBox` style is left out together with it.
+- `RichTextBox` has no theme style. It paints its border, background, text and scroll bars itself in one coordinate space, and a template with a border over it would cover the text. WPF's style of it, based on the style of `TextBoxBase`, adds a minimum width of 10 and a style of `FlowDocument`; it can be added once the control hosts its drawing in a view inside `PART_ContentHost`, as `TextBox` and `PasswordBox` do. The `Hyperlink` style in the resources of the `RichTextBox` style is left out together with it. Until then the editor sets `OverridesDefaultStyle` on its document, which is what the nested `FlowDocument` style of WPF does, so that the document takes none of the values of the theme style of `FlowDocument`.
 - The popup `PART_Popup` of the templates of the menu item has no binding of `IsOpen` to `IsSubmenuOpen`, and the combo box has none either: the menu item opens
   and closes the popup itself, and reports a close by the user back. The popups take their animation from `MenuPopupAnimationKey`
   as the sources do. The second trigger of the red hyperlink of the sources, which needs the accessibility switch of .NET Framework 4.7,
@@ -220,7 +219,7 @@ the popup and the window before `DefaultStyleKeyProperty` was assigned.
 
 ## Not ported yet
 
-The styles of `Window`, `ResizeGrip` and `Page` are not ported. The style of `RichTextBox` is not ported either, see the deviations. `ResizeGrip` needs `Window.IWindowServiceProperty` and the `SetResizeGripControl` link of `Window`, and `Window` needs the adorner decorator and the resize grip together. `Page` does not use the template machinery of `Control`.
+The styles of `RichTextBox`, `DocumentViewer`, `Frame` and `NavigationWindow` are not ported, see the deviations and the section on windows below.
 
 Verified on Linux. Not verified on Windows or macOS, not verified under a Native AOT publish, and not compared with WPF's pixels.
 
@@ -248,3 +247,39 @@ filler sizing), row details frozen scrolling, and the validation error template 
 validation error). DatePicker `TabNavigation`/`IsTabStop` metadata of WPF is not applied.
 
 Verified on Linux. Not verified on Windows or macOS, and not compared with WPF's pixels.
+
+## Window, resize grip, page, flow documents and text elements
+
+`Aero2.NormalColor.xaml` lines 687-760 (the flow document and its text elements), 4410-4421 (`Page`), 4598-4637 (`ResizeGrip`) and 6348-6394 (`Window`) are
+ported in `TextElementStyles.cs` and `WindowStyles.cs`.
+
+- **Window.** The style gives the system colors and a template of a border around an `AdornerDecorator` that holds the content presenter. While `ResizeMode`
+  is `CanResizeWithGrip` a trigger sets the template U+01E0, which adds the `ResizeGrip` named `WindowResizeGrip` (collapsed, no tab stop, in the bottom right
+  corner) and shows it while `WindowState` is `Normal`. `Window` draws nothing itself any more. `Window.IWindowServiceProperty` (an inheritable internal property
+  that holds the window, as in WPF) gives every `ResizeGrip` its window: the grip calls `SetResizeGripControl` and `ClearResizeGripControl`, as in
+  `ResizeGrip.cs`. Where WPF answers `WM_NCHITTEST` for the grip (`HandleWmNcHitTestMsg`), `WindowChromeHitTester` finds a point on the grip of a window without
+  a `WindowChrome` as a resize from the bottom right (bottom left for `RightToLeft`), and the platform window starts that resize on a press. A window with a
+  `WindowChrome` resizes through the chrome, as before. Verified with the hit tester only: no native resize was started on a real display.
+- **Adorner layer.** Because every window now holds an `AdornerDecorator`, the adorner layer, which covers the content, would take every pointer hit.
+  `UIElement.HitsOwnBounds` (internal) is false for `AdornerLayer`, and `VisualTreeHelper`, `VisualHitTester` (Skia) and the tool tip hit test skip a layer that
+  no adorner is hit in.
+- **Page.** `Page` has the default style key of `Page`. RPF applies control templates in `Control` only, and `ControlTemplate` accepts `Control` target types
+  only, so the page keeps a `PageTemplateHost` (a content control) as its only visual child: the page gives it the template, the content and the background,
+  and the template of the theme (a border that takes `Page.Background` around a presenter of `Page.Content`) is untyped. A user template of a page cannot be
+  built with `ControlTemplate(typeof(Page))` in RPF, as before.
+- **Flow document and text elements.** A `FrameworkContentElement` now takes its theme style when it is initialized (`OnInitialized`), as in WPF: the values
+  of the style for its `DefaultStyleKey` are applied below the values of the styles of the tree, unless `OverridesDefaultStyle` is true, and a change of that
+  property or of the key finds the style again. The values are in the theme layer (`DependencyPropertyHelper.GetValueSource` reports `DefaultStyle`) and are
+  no change of the content of a text element (they raise no `Changed` event). `FlowDocument`, `Bold`, `Italic`, `Underline`, `Paragraph`, `List` and `Floater`
+  have their `DefaultStyleKey`. The styles are: `FlowDocument` justified, Georgia, 16; `Bold` bold; `Italic` italic; `Underline` underlined; `Paragraph` and
+  `List` with automatic margins (and padding for `List`); `Floater` aligned right. Elements that are initialized by their children (`AddLogicalChild`,
+  `TextElementCollection`), by the codecs or by `EndInit` have them. `FlowDocument.CloneInline` and the XAML codec initialize elements before they copy or
+  read formatting. The `DataTemplate`s of `FlowDocument`, `FixedDocument` and `FixedDocumentSequence` (lines 760-775) are not ported yet, see below.
+- The document of a `RichTextBox` takes no theme style: see the deviations.
+
+Deviations: `Bold`, `Italic` and `Underline` still also set their value in their constructors, as before, so that a detached element reads it (WPF reads it only
+after the element is initialized). The `Hyperlink` style is still not taken by hyperlinks (they have no style triggers, and RPF's portable values stay).
+`Block.Margin` has no layout effect in RPF yet, so the automatic margin of `Paragraph` is a value only. `Window` is not hosted in a template of its own when the
+window has no native host and is not initialized (the first measure of a parentless root does not take the theme template); showing it initializes it.
+
+Verified on Linux. Not verified on Windows or macOS, not verified under a Native AOT publish, and not compared with WPF's pixels.

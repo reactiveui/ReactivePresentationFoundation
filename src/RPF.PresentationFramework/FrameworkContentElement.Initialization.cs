@@ -76,6 +76,9 @@ public partial class FrameworkContentElement : ISupportInitialize, IFrameworkInp
         }
 
         _initialization.IsInitialized = true;
+
+        // As in WPF, an element takes its theme style when it is initialized.
+        RefreshContentStyle();
         OnInitialized(EventArgs.Empty);
     }
 

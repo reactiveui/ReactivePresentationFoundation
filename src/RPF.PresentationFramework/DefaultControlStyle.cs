@@ -83,6 +83,22 @@ internal static class DefaultControlStyle
         _ = values.Remove(Control.TemplateProperty);
     }
 
+    /// <summary>Collects the values of the theme style of a content element, which it takes when it is initialized.</summary>
+    /// <param name="element">The content element.</param>
+    /// <param name="visited">The reusable cycle validation path.</param>
+    /// <param name="values">The effective setter values.</param>
+    /// <returns>Whether the theme style has any value.</returns>
+    internal static bool CollectContentValues(FrameworkContentElement element, HashSet<Style> visited, Dictionary<DependencyProperty, object?> values)
+    {
+        if (Find(element) is not { } style)
+        {
+            return false;
+        }
+
+        style.Definition.CollectValues(element.GetType(), visited, values);
+        return values.Count > 0;
+    }
+
     /// <summary>Reports whether the theme style of an element needs a template activation boundary.</summary>
     /// <param name="element">The styled element.</param>
     /// <returns>Whether its theme style contains a deferred template.</returns>
@@ -187,6 +203,12 @@ internal static class DefaultControlStyle
         key = null;
         if (element is not FrameworkElement framework)
         {
+            if (element is FrameworkContentElement content)
+            {
+                key = content.DefaultStyleKey;
+                return !content.OverridesDefaultStyle;
+            }
+
             return true;
         }
 

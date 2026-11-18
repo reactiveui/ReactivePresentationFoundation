@@ -263,7 +263,9 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
             if (!values.ContainsKey(property))
             {
                 _ = styledProperties.Remove(property);
+                IsApplyingThemeStyle = _themeValueProperties?.Remove(property) == true;
                 ClearStyleValue(property);
+                IsApplyingThemeStyle = false;
                 if (!isCurrent())
                 {
                     return false;
@@ -275,14 +277,40 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
         {
             // Keep partial application tracked if a callback changes selection or throws.
             _ = styledProperties.Add(pair.Key);
-            SetStyleValue(pair.Key, pair.Value);
+            ApplyContentStyleValue(pair.Key, pair.Value);
+
             if (!isCurrent())
             {
                 return false;
             }
         }
 
+        _contentThemeApplied = _initialization.IsInitialized;
         return true;
+    }
+
+    /// <summary>Sets one value of the style layer; a value of the theme style is marked, so that the element does not report it as a change of its content.</summary>
+    /// <param name="property">The property.</param>
+    /// <param name="value">The value.</param>
+    private void ApplyContentStyleValue(DependencyProperty property, object? value)
+    {
+        if (_contentThemeProperties?.Contains(property) != true)
+        {
+            _ = _themeValueProperties?.Remove(property);
+            SetStyleValue(property, value);
+            return;
+        }
+
+        _ = (_themeValueProperties ??= []).Add(property);
+        IsApplyingThemeStyle = true;
+        try
+        {
+            SetStyleValue(property, value, BaseValueSourceInternal.ThemeStyle);
+        }
+        finally
+        {
+            IsApplyingThemeStyle = false;
+        }
     }
 
     /// <summary>Reuses one lazy reference for existing style tracking and inherited request revisions.</summary>
