@@ -118,7 +118,7 @@ The dashboard smoke probe opens the workspace, invokes the scenario, checks its 
 
 ## MultiBinding
 
-**MultiBinding** opens two independent name workspaces with converter-backed and formatted bindings, named elements, item templates, fallback values and expression refresh, clear and reapply operations. **Run full MultiBinding scenario** checks both workspaces and their isolation and displays the detailed receipt. The dashboard smoke test runs the scenario in a separately bounded application process and verifies ownership and closure. See the [source sample](../MultiBindingParitySample/README.md) for its supported binding behavior and remaining limitations.
+**MultiBinding** opens two independent name workspaces with converter-backed and formatted bindings, named elements, item templates, fallback values and expression refresh, clear and reapply operations. **Run full MultiBinding scenario** checks both workspaces and their isolation and displays the detailed receipt. The dashboard smoke test runs the scenario in a separately bounded application process and verifies ownership and closure. See the [workspace guide](MultiBinding/README.md) for its supported binding behavior and remaining limitations.
 
 The collection, validation and MultiBinding workspaces provide dark text for their light surfaces, including button and item templates. Dashboard controls supply their own light foregrounds instead of imposing a light TextBlock style application-wide; this also keeps generated `DisplayMemberPath` items readable. The smoke probe checks representative rendered labels, collection items and button captions on each backend, as well as a light heading on the dark dashboard.
 

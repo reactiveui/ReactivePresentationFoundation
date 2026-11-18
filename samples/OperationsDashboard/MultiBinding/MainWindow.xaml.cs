@@ -21,6 +21,40 @@ public partial class MainWindow : Window
         Loaded += OnLoaded;
     }
 
+    /// <summary>Runs both workspaces and writes the visible, console and optional file receipt.</summary>
+    /// <returns>The asynchronous operation.</returns>
+    internal async Task RunFullScenarioAsync()
+    {
+        if (_running)
+        {
+            return;
+        }
+
+        _running = true;
+        string receipt;
+        try
+        {
+            var secondaryBefore = SecondaryWorkspace.Model.Snapshot;
+            var primary = await PrimaryWorkspace.RunScenarioAsync("primary");
+            var secondaryUnchanged = SecondaryWorkspace.Model.Snapshot == secondaryBefore;
+            var primaryBefore = PrimaryWorkspace.Model.Snapshot;
+            var secondary = await SecondaryWorkspace.RunScenarioAsync("secondary");
+            var isolated = AreWorkspacesIndependent(secondaryUnchanged, primaryBefore);
+            receipt = $"RPF_MULTI_BINDING_RECEIPT {(primary && secondary && isolated ? "PASS" : "FAIL")} | {PrimaryWorkspace.LastReceipt} | {SecondaryWorkspace.LastReceipt} | isolated={isolated}";
+        }
+        catch (Exception exception)
+        {
+            receipt = $"RPF_MULTI_BINDING_RECEIPT FAIL | {exception.GetType().Name}: {exception.Message}";
+        }
+        finally
+        {
+            _running = false;
+        }
+
+        FullScenarioStatus.Text = receipt;
+        await WriteReceiptAsync(receipt);
+    }
+
     /// <summary>Resolves the optional receipt output path.</summary>
     /// <returns>The requested file path, or null.</returns>
     private static string? GetReceiptPath()
@@ -85,40 +119,6 @@ public partial class MainWindow : Window
     /// <param name="sender">The button.</param>
     /// <param name="args">The routed event.</param>
     private async void OnRunFullScenario(object sender, RoutedEventArgs args) => await RunFullScenarioAsync();
-
-    /// <summary>Runs both workspaces and writes the visible, console and optional file receipt.</summary>
-    /// <returns>The asynchronous operation.</returns>
-    internal async Task RunFullScenarioAsync()
-    {
-        if (_running)
-        {
-            return;
-        }
-
-        _running = true;
-        string receipt;
-        try
-        {
-            var secondaryBefore = SecondaryWorkspace.Model.Snapshot;
-            var primary = await PrimaryWorkspace.RunScenarioAsync("primary");
-            var secondaryUnchanged = SecondaryWorkspace.Model.Snapshot == secondaryBefore;
-            var primaryBefore = PrimaryWorkspace.Model.Snapshot;
-            var secondary = await SecondaryWorkspace.RunScenarioAsync("secondary");
-            var isolated = AreWorkspacesIndependent(secondaryUnchanged, primaryBefore);
-            receipt = $"RPF_MULTI_BINDING_RECEIPT {(primary && secondary && isolated ? "PASS" : "FAIL")} | {PrimaryWorkspace.LastReceipt} | {SecondaryWorkspace.LastReceipt} | isolated={isolated}";
-        }
-        catch (Exception exception)
-        {
-            receipt = $"RPF_MULTI_BINDING_RECEIPT FAIL | {exception.GetType().Name}: {exception.Message}";
-        }
-        finally
-        {
-            _running = false;
-        }
-
-        FullScenarioStatus.Text = receipt;
-        await WriteReceiptAsync(receipt);
-    }
 
     /// <summary>Checks source and expression ownership after both scenarios have completed.</summary>
     /// <param name="secondaryUnchanged">Whether the second model survived the first scenario.</param>
