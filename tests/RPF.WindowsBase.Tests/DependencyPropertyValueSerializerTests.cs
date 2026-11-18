@@ -41,7 +41,11 @@ public sealed class DependencyPropertyValueSerializerTests
         var serializer = ValueSerializer.GetSerializerFor(typeof(DependencyProperty));
         var context = new ValueSerializerFoundationTests.CallbackContext { Selected = new TypeNameSerializer() };
 
-        await Assert.That(serializer!.ConvertFromString(QualifiedName, context)).IsSameReferenceAs(ProbeProperty);
+        // Read the field first: the static initializer that registers the property runs on first access, and the name lookup must not be that access.
+        var expected = ProbeProperty;
+        var converted = serializer!.ConvertFromString(QualifiedName, context);
+
+        await Assert.That(converted).IsSameReferenceAs(expected);
     }
 
     /// <summary>Verifies a context without a type serializer cannot convert.</summary>
