@@ -5,7 +5,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using OperationsDashboard.Controls;
-using RPF.Platform.Rust;
 
 namespace RPF.Validation.DecoratorContent;
 
@@ -48,7 +47,7 @@ internal static partial class Program
         var beforePath = Path.Combine(directory, "namescope-lab-before.png");
         var afterPath = Path.Combine(directory, "namescope-lab-after.png");
         var restoredPath = Path.Combine(directory, "namescope-lab-restored.png");
-        _ = RasterCapture.Capture(panel, beforePath);
+        var initialDifferences = CaptureInitial(panel, directory, beforePath);
         Require(first.SwapNameScopeSource(), "Swapping the actual registered source failed.");
         Layout(first, CatalogWidth, CatalogHeight);
         var afterText = consumer.Text;
@@ -67,7 +66,7 @@ internal static partial class Program
         Require(restoredText == beforeText && first.VerifyNameScopeLab(), "The original consumer was not restored.");
         _ = RasterCapture.Capture(panel, restoredPath);
         var restoredDifferences = RasterCapture.Compare(beforePath, restoredPath);
-        Require(restoredDifferences == 0, "Restoring the registration did not restore the original actual pixels.");
+        Require(initialDifferences == 0 && restoredDifferences == 0, $"Initial={initialDifferences}, restored={restoredDifferences} differing pixels.");
         var completion = VerifyNameScopeFinalState(first, second, panel, visualParent, logicalParent);
         WriteReceipt(Path.Combine(directory, "namescopes.json"), new
         {
@@ -85,6 +84,19 @@ internal static partial class Program
             wrongThreadFailure = completion.WrongThreadFailure,
         });
         return 0;
+    }
+
+    /// <summary>Compares repeated initial captures for stable pixels.</summary>
+    /// <param name="panel">The arranged panel.</param>
+    /// <param name="directory">The fresh output directory.</param>
+    /// <param name="beforePath">The baseline capture path.</param>
+    /// <returns>The number of differing pixels.</returns>
+    private static int CaptureInitial(UIElement panel, string directory, string beforePath)
+    {
+        var initialPath = Path.Combine(directory, "namescope-lab-initial.png");
+        _ = RasterCapture.Capture(panel, initialPath);
+        _ = RasterCapture.Capture(panel, beforePath);
+        return RasterCapture.Compare(initialPath, beforePath);
     }
 
     /// <summary>Checks prelayout scope isolation on two actual independent catalogs.</summary>

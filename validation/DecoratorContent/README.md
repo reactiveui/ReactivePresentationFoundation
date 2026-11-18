@@ -1,8 +1,12 @@
 # Desktop content sample validation
 
-The raster and native probe instructions below are historical: the probe still references the removed `RPF.Platform.Rust` project. The fixture and dashboard wrappers can be built separately; the old raster and native probe results do not verify later dashboard changes.
+The probe uses the current managed platform host. The older results below are historical and do not verify later changes.
 
 After the fixture moved into validation, its source wrapper built on Fedora 45 with Portable RPF and Microsoft WPF .NET 10 references on 2026-11-18. This verifies compilation and restore, not execution or visual parity.
+
+On 2026-11-18 a fresh Fedora 45 .NET 10 probe build succeeded. Under headless Weston with the matching Skia and HarfBuzz libraries, `sample` showed the actual fixture window, settled layout, verified its content and produced a 720×720 software capture; replacing its theme accent changed 1,436 pixels and left the independent dictionary unchanged. `dashboard` failed its existing pre-layout forward `ElementName` check: the source text was populated but the target was empty. `namescopes` failed a new stability check because two consecutive initial captures differed by 2,574 pixels; after using the second capture as baseline, swapping and restoring the registration restored its text and pixels exactly. The native observer saw a visible loaded window, captured it, and observed close and unload on the owner thread, but failed its existing requirement that `HasShutdownFinished` be true inside the `ShutdownFinished` callback. The current dispatcher sets that property after invoking the event; native WPF behavior for these observations has not been checked. These are bounded observations, not visual parity results.
+
+The current Linux bootstrap requires a Wayland compositor, including for the software capture modes. In a headless environment, wrap each probe command below with `dotnet run tools/RunUnderWeston.cs --`; use fresh output directories and the matching native library paths. Native mode and the dashboard/name-scope checks currently fail as described above.
 
 The wrappers compile the same application C#/App/Page and dashboard control sources with the actual repository SDK. Portable is the explicit default before SDK props; `RPFBackend=WindowsWpf` preserves genuine Microsoft WPF compilation. Build the repository compiler first, then the consumers:
 

@@ -6,7 +6,6 @@ using System.Windows;
 using System.Windows.Controls;
 using OperationsDashboard.App;
 using OperationsDashboard.Controls;
-using RPF.Platform.Rust;
 
 namespace RPF.Validation.DecoratorContent;
 
@@ -32,28 +31,36 @@ internal static partial class Program
     {
         RPF.Platform.Linux.LinuxWpfBootstrap.Initialize();
         var window = new global::DecoratorContent.MainWindow();
-        Layout(window, window.Width, window.Height);
-        Require(window.VerifyContent(), "Generated sample ownership or mixed-text order failed.");
-        Require(
-            window.FindName("ImplicitFrame") is UIElement first && Positive(first) && window.FindName("ExplicitFrame") is UIElement second && Positive(second),
-            "The actual single-child frames have empty arranged bounds.");
-        var themeFrame = window.FindName("ImplicitFrame") as Border ?? throw new InvalidOperationException("Missing sample theme frame.");
-        var themeObservation = ObserveThemeUpdate(themeFrame, window.Theme, window.Theme.SetAccent, () => window.Theme.ValueRequests, directory, "sample");
-        var image = RasterCapture.Capture(window, Path.Combine(directory, "sample.png"));
-        WriteReceipt(
-            Path.Combine(directory, "sample.json"),
-            new
-            {
-                image,
-                ownerThread = Environment.CurrentManagedThreadId,
-                contentVerified = true,
-                window.ContentPreparedBeforeMeasure,
-                window.NamesPreparedBeforeMeasure,
-                window.ThemePreparedBeforeMeasure,
-                themeObservation,
-                themeUpdates = window.Theme.AccentUpdates,
-            });
-        return 0;
+        try
+        {
+            window.Show();
+            Layout(window, window.Width, window.Height);
+            Require(window.VerifyContent(), "Generated sample ownership or mixed-text order failed.");
+            Require(
+                window.FindName("ImplicitFrame") is UIElement first && Positive(first) && window.FindName("ExplicitFrame") is UIElement second && Positive(second),
+                "The actual single-child frames have empty arranged bounds.");
+            var themeFrame = window.FindName("ImplicitFrame") as Border ?? throw new InvalidOperationException("Missing sample theme frame.");
+            var themeObservation = ObserveThemeUpdate(themeFrame, window.Theme, window.Theme.SetAccent, () => window.Theme.ValueRequests, directory, "sample");
+            var image = RasterCapture.Capture(window, Path.Combine(directory, "sample.png"));
+            WriteReceipt(
+                Path.Combine(directory, "sample.json"),
+                new
+                {
+                    image,
+                    ownerThread = Environment.CurrentManagedThreadId,
+                    contentVerified = true,
+                    window.ContentPreparedBeforeMeasure,
+                    window.NamesPreparedBeforeMeasure,
+                    window.ThemePreparedBeforeMeasure,
+                    themeObservation,
+                    themeUpdates = window.Theme.AccentUpdates,
+                });
+            return 0;
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     /// <summary>Observes actual model inheritance, notification, owner thread and focused pixel change.</summary>
@@ -67,7 +74,7 @@ internal static partial class Program
         Require(catalog.VerifyThemeResources(), "The actual classed dictionary resources failed before measure.");
         VerifyDashboardBeforeMeasure(catalog, model);
         var namesBefore = catalog.VerifyGeneratedNamesBeforeMeasure();
-        Require(namesBefore, "Generated page names or forward ElementName binding failed before measure.");
+        Require(namesBefore, DescribeNames(catalog));
         var metadataBefore = DescribeDashboardMetadata(catalog, model);
         Layout(catalog, CatalogWidth, CatalogHeight);
         var text = catalog.FindName("CatalogDecoratorContext") as TextBlock ?? throw new InvalidOperationException("Missing bound text.");
@@ -146,6 +153,19 @@ internal static partial class Program
         return (notifications, notificationThread);
     }
 
+    /// <summary>Describes the current name and binding observations for a failed pre-layout check.</summary>
+    /// <param name="catalog">The generated catalog.</param>
+    /// <returns>Details for diagnosing a failed check.</returns>
+    private static string DescribeNames(ControlCatalog catalog)
+    {
+        var frame = catalog.FindName("CatalogUserControlFrame") as Border;
+        var source = catalog.FindName("CatalogUserControlContext") as TextBlock;
+        var target = catalog.FindName("CatalogDecoratorContext") as TextBlock;
+        var visual = frame is null ? null : System.Windows.Media.VisualTreeHelper.GetParent(frame);
+        return $"Generated names or forward binding failed: root={ReferenceEquals(catalog.FindName("CatalogRoot"), catalog)}, " +
+            $"frame={frame is not null}, visual={visual?.GetType().Name ?? "null"}, source={source?.Text}, target={target?.Text}.";
+    }
+
     /// <summary>Checks actual finite positive arranged dimensions.</summary>
     /// <param name="element">The actual descendant.</param>
     /// <returns>Whether its actual rendered dimensions are usable.</returns>
@@ -160,6 +180,7 @@ internal static partial class Program
     {
         element.Measure(new(width, height));
         element.Arrange(new(0, 0, width, height));
-        Require(element.IsMeasureValid && element.IsArrangeValid, "Real layout did not complete.");
+        element.UpdateLayout();
+        Require(element.IsMeasureValid && element.IsArrangeValid, $"Real layout did not complete: measure={element.IsMeasureValid}, arrange={element.IsArrangeValid}, size={element.RenderSize}.");
     }
 }

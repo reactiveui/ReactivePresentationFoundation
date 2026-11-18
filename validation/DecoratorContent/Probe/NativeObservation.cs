@@ -8,7 +8,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Threading;
-using RPF.Platform.Rust;
+using RPF.Platform;
 using RPF.Wpf.Skia;
 
 namespace RPF.Validation.DecoratorContent;
@@ -150,9 +150,9 @@ internal static class NativeObservation
             throw new InvalidOperationException("The actual visible startup window is not the generated sample.");
         }
 
-        if (window.NativeHost is not RustWpfWindow host)
+        if (window.NativeHost is not PlatformWpfWindow host)
         {
-            throw new InvalidOperationException("The real window does not own a Rust native host.");
+            throw new InvalidOperationException("The real window does not own a platform native host.");
         }
 
         Check(((global::DecoratorContent.MainWindow)window).VerifyContent(), "The actual native scene failed content verification.");
@@ -254,7 +254,11 @@ internal static class NativeObservation
     /// <returns>The actual observer and application actor observations.</returns>
     private static object[] DescribeActors()
     {
-        Type[] types = [typeof(NativeCapture), typeof(global::DecoratorContent.MainWindow), typeof(Application), typeof(Window), typeof(Dispatcher), typeof(RustWpfWindow), typeof(SkiaVisualRenderer)];
+        Type[] types =
+        [
+            typeof(NativeCapture), typeof(global::DecoratorContent.MainWindow), typeof(Application), typeof(Window),
+            typeof(Dispatcher), typeof(PlatformWpfWindow), typeof(SkiaVisualRenderer),
+        ];
         var context = AssemblyLoadContext.GetLoadContext(typeof(NativeCapture).Assembly);
         var result = new object[types.Length];
         for (var index = 0; index < types.Length; index++)
