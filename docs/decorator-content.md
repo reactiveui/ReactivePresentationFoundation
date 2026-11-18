@@ -25,7 +25,7 @@ The public child declaration supports ordinary WPF overrides in projects that en
 </local:SingleCard>
 ```
 
-See the [shared example](../samples/DecoratorContent) for implicit content, explicit child properties and a custom `IAddChild` implementation. Its code and XAML are shared with the Microsoft WPF build.
+See the [shared example](../validation/DecoratorContent/Fixture) for implicit content, explicit child properties and a custom `IAddChild` implementation. Its code and XAML are shared with the Microsoft WPF build.
 
 ## Ownership and threading
 

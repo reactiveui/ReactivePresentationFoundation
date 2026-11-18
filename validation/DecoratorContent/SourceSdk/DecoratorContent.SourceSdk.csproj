@@ -20,9 +20,9 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../../samples/DecoratorContent/*.cs" Link="%(Filename)%(Extension)" />
-    <ApplicationDefinition Include="../../../samples/DecoratorContent/App.xaml" Link="App.xaml" />
-    <Page Include="../../../samples/DecoratorContent/MainWindow.xaml" Link="MainWindow.xaml" />
+    <Compile Include="../Fixture/*.cs" Link="%(Filename)%(Extension)" />
+    <ApplicationDefinition Include="../Fixture/App.xaml" Link="App.xaml" />
+    <Page Include="../Fixture/MainWindow.xaml" Link="MainWindow.xaml" />
     <Compile Include="../../../samples/OperationsDashboard/OperationsDashboard.Controls/ShiftThemeDictionary.xaml.cs" Link="ShiftThemeDictionary.xaml.cs" />
     <Page Include="../../../samples/OperationsDashboard/OperationsDashboard.Controls/ShiftThemeDictionary.xaml" Link="ShiftThemeDictionary.xaml" />
   </ItemGroup>
@@ -31,7 +31,8 @@
     <ProjectReference Include="../../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
     <ProjectReference Include="../../../src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj" />
     <ProjectReference Include="../../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
-    <ProjectReference Include="../../../src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <ProjectReference Include="../../../src/RPF.Platform/RPF.Platform.csproj" />
+    <ProjectReference Include="../../../src/RPF.Platform.Linux/RPF.Platform.Linux.csproj" />
     <ProjectReference Include="../../../src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj" />
     <ProjectReference Include="../../../src/RPF.Baml/RPF.Baml.csproj" />
     <Compile Include="../Probe/NativeCapture.cs" Link="Validation/NativeCapture.cs" Condition="'$(RPFDecoratorNativeProbe)' == 'true'" />
@@ -40,6 +41,6 @@
   </ItemGroup>
   <Import Project="../../../src/RPF.Sdk/Sdk/Sdk.targets" />
   <ItemGroup>
-    <PackageReference Remove="RPF.PresentationFramework;RPF.Reactive;RPF.System.Xaml;RPF.WindowsBase.Facade;RPF.Wpf.Skia;RPF.Platform.Rust;RPF.Wpf.Compatibility;RPF.Baml" />
+    <PackageReference Remove="RPF.PresentationFramework;RPF.Reactive;RPF.System.Xaml;RPF.WindowsBase.Facade;RPF.Wpf.Skia;RPF.Platform;RPF.Platform.Linux;RPF.Wpf.Compatibility;RPF.Baml" />
   </ItemGroup>
 </Project>

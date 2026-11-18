@@ -1,6 +1,8 @@
 # Desktop content sample validation
 
-The probe instructions below are historical: on the current tree the probe references the removed `RPF.Platform.Rust` project and its sample wrapper cannot restore the old platform packages. The dashboard wrapper can still be built separately; the old raster and native probe results do not verify later dashboard changes.
+The raster and native probe instructions below are historical: the probe still references the removed `RPF.Platform.Rust` project. The fixture and dashboard wrappers can be built separately; the old raster and native probe results do not verify later dashboard changes.
+
+After the fixture moved into validation, its source wrapper built on Fedora 45 with Portable RPF and Microsoft WPF .NET 10 references on 2026-11-18. This verifies compilation and restore, not execution or visual parity.
 
 The wrappers compile the same application C#/App/Page and dashboard control sources with the actual repository SDK. Portable is the explicit default before SDK props; `RPFBackend=WindowsWpf` preserves genuine Microsoft WPF compilation. Build the repository compiler first, then the consumers:
 
