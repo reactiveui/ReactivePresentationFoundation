@@ -45,8 +45,8 @@
     <Page Include="../KeyboardFocus/*.xaml" Link="KeyboardFocus/%(Filename)%(Extension)" />
     <Compile Include="../HeaderedTemplates/*.cs" Link="HeaderedTemplates/%(Filename)%(Extension)" />
     <Page Include="../HeaderedTemplates/*.xaml" Link="HeaderedTemplates/%(Filename)%(Extension)" />
-    <Compile Include="../../CompiledBindingsSample/MainWindow.xaml.cs;../../CompiledBindingsSample/Workspace.cs" Link="CompiledBindings/%(Filename)%(Extension)" />
-    <Page Include="../../CompiledBindingsSample/MainWindow.xaml" Link="CompiledBindings/MainWindow.xaml" Condition="'$(RPFBackend)' != 'WindowsWpf'" />
+    <Compile Include="../CompiledBindings/MainWindow.xaml.cs;../CompiledBindings/Workspace.cs" Link="CompiledBindings/%(Filename)%(Extension)" />
+    <Page Include="../CompiledBindings/MainWindow.xaml" Link="CompiledBindings/MainWindow.xaml" Condition="'$(RPFBackend)' != 'WindowsWpf'" />
     <Page Remove="CompiledBindingsWindow.WindowsWpf.xaml" Condition="'$(RPFBackend)' != 'WindowsWpf'" />
   </ItemGroup>
   <ItemGroup>

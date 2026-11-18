@@ -76,7 +76,7 @@ The generated getters, setters and notification routes use typed C# delegates. T
 
 This does not establish Native AOT support for every WPF-compatible application or the entire presentation stack. Existing runtime-XAML and backend restrictions still apply. Keep ordinary WPF bindings when their dynamic behavior is required; SDK-only migration does not require replacing them with this extension.
 
-See [the sample](../samples/CompiledBindingsSample/README.md) for editable and read-only paths, source replacement, templates and update triggers. Validation evidence is recorded with the tested implementation commits.
+See [the sample](../samples/OperationsDashboard/CompiledBindings/README.md) for editable and read-only paths, source replacement, templates and update triggers. Validation evidence is recorded with the tested implementation commits.
 
 ## Foundation validation on 23 October 2026
 
