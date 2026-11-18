@@ -1,6 +1,8 @@
 # Selector Composition Validation
 
-The validation project links the exact XAML and C# in [SelectorCompositionSample](../../samples/SelectorCompositionSample/README.md). Build and run one route at a time. A successful deterministic run writes `RPF_SELECTOR_RECEIPT PASS`, all per-operation checks as `True`, and `isolated=True`. Retain each text receipt and a screenshot; builds alone are not runtime parity evidence.
+The validation project links the dashboard's [selector-composition workspace](../../samples/OperationsDashboard/SelectorComposition/README.md). Build and run one route at a time. A successful deterministic run writes `RPF_SELECTOR_RECEIPT PASS`, all per-operation checks as `True`, and `isolated=True`. Retain each text receipt and a screenshot; builds alone are not runtime parity evidence.
+
+On 18 November 2026, the relocated source harness built on Fedora 45 against RPF and cross-built against WPF with zero warnings and errors. On source base `0d0ce3df`, both the source harness and portable dashboard probe produced passing receipts under headless Weston 15 with a synthetic seat; the dashboard probe also passed ownership, contrast and closure checks. The source harness was terminated after writing its receipt. The dashboard used an isolated .NET 10 feed with current presentation assemblies and unchanged packages from the earlier full feed. Windows runtime, physical input and visual comparison remain unverified for the relocation.
 
 ## Windows WPF
 
@@ -27,16 +29,12 @@ dotnet build validation/SelectorCompositionSample/SourceSdk/SelectorCompositionS
   -c Release -m:1 -p:RPFBackend=Portable -p:RuntimeIdentifier=linux-x64 \
   -p:CustomBeforeDirectoryBuildProps=/mnt/d/Projects/Github/chrispulman/ReactivePresentationFoundation/validation/SelectorCompositionSample/Wsl.Isolated.props
 
-env -u WAYLAND_DISPLAY DISPLAY=:0 \
-  dotnet /tmp/rpf-selector-composition/bin/SelectorCompositionSample.SourceSdk/Release/net10.0/linux-x64/SelectorCompositionSample.SourceSdk.dll \
-  --full --receipt=/tmp/selector-linux-x11.txt
-
 env -u DISPLAY WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir \
   dotnet /tmp/rpf-selector-composition/bin/SelectorCompositionSample.SourceSdk/Release/net10.0/linux-x64/SelectorCompositionSample.SourceSdk.dll \
   --full --receipt=/tmp/selector-linux-wayland.txt
 ```
 
-Confirm the actual effective target/output path from build output when SDK target selection changes.
+The current Linux window host uses Wayland. Weston nested on Xvfb can test the Wayland client through an X11-hosted compositor, but is not a direct RPF X11 backend. Confirm the actual effective target/output path from build output when SDK target selection changes.
 
 When the WSL distro intentionally has no .NET SDK/runtime, cross-publish the same project from Windows and execute the Linux apphost directly:
 
@@ -48,10 +46,6 @@ dotnet publish validation/SelectorCompositionSample/SourceSdk/SelectorCompositio
 ```
 
 ```bash
-env -u WAYLAND_DISPLAY DISPLAY=:0 \
-  /mnt/d/Projects/Github/chrispulman/ReactivePresentationFoundation/artifacts/selector-composition-linux/SelectorCompositionSample.SourceSdk \
-  --full --receipt=/tmp/selector-linux-x11.txt
-
 env -u DISPLAY WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir \
   /mnt/d/Projects/Github/chrispulman/ReactivePresentationFoundation/artifacts/selector-composition-linux/SelectorCompositionSample.SourceSdk \
   --full --receipt=/tmp/selector-linux-wayland.txt

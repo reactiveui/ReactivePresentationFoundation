@@ -32,8 +32,8 @@
     <Page Include="../MultiBinding/*.xaml" Link="MultiBinding/%(Filename)%(Extension)" />
     <Compile Include="../../RoutedCommandParitySample/*.cs" Exclude="../../RoutedCommandParitySample/App.xaml.cs" Link="RoutedCommand/%(Filename)%(Extension)" />
     <Page Include="../../RoutedCommandParitySample/*.xaml" Exclude="../../RoutedCommandParitySample/App.xaml;../../RoutedCommandParitySample/MainWindow.xaml" Link="RoutedCommand/%(Filename)%(Extension)" />
-    <Compile Include="../../SelectorCompositionSample/*.cs" Exclude="../../SelectorCompositionSample/App.xaml.cs" Link="SelectorComposition/%(Filename)%(Extension)" />
-    <Page Include="../../SelectorCompositionSample/*.xaml" Exclude="../../SelectorCompositionSample/App.xaml;../../SelectorCompositionSample/MainWindow.xaml" Link="SelectorComposition/%(Filename)%(Extension)" />
+    <Compile Include="../SelectorComposition/*.cs" Link="SelectorComposition/%(Filename)%(Extension)" />
+    <Page Include="../SelectorComposition/*.xaml" Link="SelectorComposition/%(Filename)%(Extension)" />
     <Compile Include="../TriggerState/MainWindow.xaml.cs" Link="TriggerState/MainWindow.xaml.cs" />
     <Compile Include="../KeyboardFocus/*.cs" Link="KeyboardFocus/%(Filename)%(Extension)" />
     <Page Include="../KeyboardFocus/*.xaml" Link="KeyboardFocus/%(Filename)%(Extension)" />

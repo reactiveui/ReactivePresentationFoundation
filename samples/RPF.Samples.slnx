@@ -8,5 +8,4 @@
   <Project Path="OperationsDashboard/OperationsDashboard.Controls/OperationsDashboard.Controls.csproj" />
   <Project Path="OperationsDashboard/OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
   <Project Path="RoutedCommandParitySample/RoutedCommandParitySample.csproj" />
-  <Project Path="SelectorCompositionSample/SelectorCompositionSample.csproj" />
 </Solution>
