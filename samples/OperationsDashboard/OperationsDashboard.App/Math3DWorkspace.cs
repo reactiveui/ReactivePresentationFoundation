@@ -44,6 +44,19 @@ internal static class Math3DWorkspace
     /// <returns>The formatted point.</returns>
     internal static string FormatPointFrench(Point3D point) => point.ToString(CultureInfo.GetCultureInfo("fr-FR"));
 
+    /// <summary>Checks a point against the unit cube's inclusive bounds.</summary>
+    /// <param name="x">The point's horizontal coordinate.</param>
+    /// <returns>Whether the point is inside or on the cube.</returns>
+    internal static bool BoundsContain(double x) => new Rect3D(0, 0, 0, 1, 1, 1).Contains(new Point3D(x, Half, Half));
+
+    /// <summary>Checks whether a finite unit cube contains empty bounds.</summary>
+    /// <returns>The result reported by the runtime.</returns>
+    internal static bool BoundsContainEmpty() => new Rect3D(0, 0, 0, 1, 1, 1).Contains(Rect3D.Empty);
+
+    /// <summary>Checks whether empty bounds contain empty bounds.</summary>
+    /// <returns>The result reported by the runtime.</returns>
+    internal static bool EmptyContainsEmpty() => Rect3D.Empty.Contains(Rect3D.Empty);
+
     /// <summary>Calculates centered transforms, array transforms, interpolation and a projective inverse.</summary>
     /// <param name="angle">The rotation angle in degrees.</param>
     /// <returns>The actual calculated values.</returns>

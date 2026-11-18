@@ -61,8 +61,9 @@ native resource handles.
 
 `Parse` accepts invariant numeric text separated by commas or whitespace.
 `ToString(provider)` uses the selected culture, with semicolons separating
-components in decimal-comma cultures. The supplied converters respect their
-explicit culture for numeric input and output. `Identity` and `Empty` are
+components in decimal-comma cultures. The `Point3DConverter` parses invariant
+input even when a different culture is supplied; its string output uses the
+supplied culture. `Identity` and `Empty` are
 reserved representations for the relevant types.
 
 ```csharp

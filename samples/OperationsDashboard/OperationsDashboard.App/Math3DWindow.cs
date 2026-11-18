@@ -12,6 +12,8 @@ internal sealed class Math3DWindow : Window
     private readonly TextBlock _output = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0) };
     private readonly TextBox _pointText = new() { Text = "1.5,2.5,3.5", Width = 180, Margin = new Thickness(0, 0, 8, 0) };
     private readonly TextBlock _pointOutput = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
+    private readonly TextBox _boundsX = new() { Text = "0.5", Width = 120, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly TextBlock _boundsOutput = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
 
     /// <summary>Creates the interactive 3D mathematics workspace.</summary>
     internal Math3DWindow()
@@ -40,13 +42,37 @@ internal sealed class Math3DWindow : Window
         pointControls.Children.Add(convert);
         panel.Children.Add(pointControls);
         panel.Children.Add(_pointOutput);
+        panel.Children.Add(new TextBlock { Text = "3D bounds", FontSize = 20, Margin = new Thickness(0, 20, 0, 8) });
+        panel.Children.Add(new TextBlock { Text = "Test X in the unit cube; Y and Z are 0.5.", TextWrapping = TextWrapping.Wrap });
+        var boundsControls = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+        boundsControls.Children.Add(_boundsX);
+        var testBounds = new Button { Content = "Test bounds", Padding = new Thickness(12, 4, 12, 4) };
+        testBounds.Click += (_, _) => TestBounds();
+        boundsControls.Children.Add(testBounds);
+        panel.Children.Add(boundsControls);
+        panel.Children.Add(_boundsOutput);
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = panel };
         Recalculate();
         ConvertPoint();
+        TestBounds();
     }
 
     /// <summary>Gets the last successful calculation.</summary>
     internal Math3DResult? LastResult { get; private set; }
+
+    /// <summary>Shows point containment and the results for empty bounds.</summary>
+    private void TestBounds()
+    {
+        if (!double.TryParse(_boundsX.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var x) || !double.IsFinite(x))
+        {
+            _boundsOutput.Text = "Enter a finite X coordinate using a decimal point.";
+            return;
+        }
+
+        _boundsOutput.Text = $"Point inside unit cube: {Math3DWorkspace.BoundsContain(x)}\n" +
+            $"Unit cube contains empty bounds: {Math3DWorkspace.BoundsContainEmpty()}\n" +
+            $"Empty bounds contain empty bounds: {Math3DWorkspace.EmptyContainsEmpty()}";
+    }
 
     /// <summary>Converts point input and shows the resulting French formatting or an input error.</summary>
     private void ConvertPoint()

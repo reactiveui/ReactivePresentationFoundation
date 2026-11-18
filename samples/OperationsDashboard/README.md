@@ -62,9 +62,9 @@ The **Progress feedback** workspace compares an indeterminate track with a fixed
 
 The **Initialization lifecycle** workspace records real `Initialized` callbacks for a C# content tree and a compiled XAML view. It creates two template instances, reports whether callbacks and `Loaded` observed initialized elements, and compares the observed order with this scenario's native WPF order. It also reads `Application.Current` after loading and reports its identity, main-window ownership and dispatcher relationship.
 
-The **3D mathematics** workspace calculates centered point and vector transforms, a point-array transform, quaternion interpolation, and a projective matrix inverse and round trip for an entered rotation angle. A perspective example compares the divided `Point3D` result with the `Point4D` homogeneous coordinates. A point converter accepts invariant input and displays French formatting. It uses managed mathematics without a native 3D renderer.
+The **3D mathematics** workspace calculates centered point and vector transforms, a point-array transform, quaternion interpolation, and a projective matrix inverse and round trip for an entered rotation angle. A perspective example compares the divided `Point3D` result with the `Point4D` homogeneous coordinates. A point converter accepts invariant input and displays French formatting; a bounds example tests a point and empty bounds against a unit cube. It uses managed mathematics without a native 3D renderer.
 
-On 2026-11-18 its four focused tests and interactive TUnit smoke test, including the perspective and point-conversion examples, passed on Fedora 45 under headless Weston. The showcase cross-built against WPF .NET 10 references; Windows runtime and visual comparison remain unverified.
+On 2026-11-18 its five focused tests and interactive TUnit smoke test, including the perspective, point-conversion and bounds examples, passed on Fedora 45 under headless Weston. The showcase cross-built against WPF .NET 10 references; Windows runtime, empty-bounds parity and visual comparison remain unverified.
 
 On 2026-11-18 the application-current observation passed the initialization TUnit smoke test on Fedora 45 under headless Weston. The shared showcase also cross-built against WPF .NET 10 references; Windows runtime and visual comparison remain unverified.
 

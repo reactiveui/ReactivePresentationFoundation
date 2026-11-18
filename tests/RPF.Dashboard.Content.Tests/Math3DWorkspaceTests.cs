@@ -113,4 +113,16 @@ public sealed class Math3DWorkspaceTests
         await Assert.That(Math3DWorkspace.FormatPointFrench(point)).IsEqualTo("1,5;2,5;3,5");
         await Assert.That(static () => Math3DWorkspace.ParsePoint("1,5;2,5;3,5")).Throws<FormatException>();
     }
+
+    /// <summary>Unit cube boundaries are inclusive and empty bounds contain no bounds.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task BoundsIncludeTheirBoundaryAndExcludeEmpty()
+    {
+        await Assert.That(Math3DWorkspace.BoundsContain(0)).IsTrue();
+        await Assert.That(Math3DWorkspace.BoundsContain(1)).IsTrue();
+        await Assert.That(Math3DWorkspace.BoundsContain(Two)).IsFalse();
+        await Assert.That(Math3DWorkspace.BoundsContainEmpty()).IsFalse();
+        await Assert.That(Math3DWorkspace.EmptyContainsEmpty()).IsFalse();
+    }
 }
