@@ -113,6 +113,19 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    /// <summary>Opens the parent-change and deferred lifecycle observation.</summary>
+    /// <param name="sender">The launcher button.</param>
+    /// <param name="e">The click event.</param>
+    private void OpenParentChangeLifecycle(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var scene = new FrameworkParentChangeVisualSample.SampleScene();
+        var window = scene.Window;
+        window.Owner = this;
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     private void OpenCatalog(object sender, System.Windows.RoutedEventArgs e)
     {
         var window = new ControlCatalogWindow { DataContext = ViewModel, Owner = this };

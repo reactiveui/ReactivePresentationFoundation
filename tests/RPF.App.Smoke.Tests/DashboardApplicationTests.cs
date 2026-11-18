@@ -256,6 +256,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesInitializationLifecycle(CancellationToken cancellationToken) =>
         RunDashboard("initialization-lifecycle", cancellationToken);
 
+    /// <summary>Checks parent-change failures and deferred loaded/unloaded observations.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesParentChangeLifecycle(CancellationToken cancellationToken) =>
+        RunDashboard("parent-change-lifecycle", cancellationToken);
+
     /// <summary>Checks browser address validation and independent panes.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -626,6 +633,7 @@ public sealed partial class DashboardApplicationTests
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop", "sizing"],
             "relative-bindings" => [.. standard, "limitation"],
+            "parent-change-lifecycle" => [.. standard, "cancel"],
             "reusable-control-compatibility" => [.. standard, "card"],
             "asset-hierarchy" => [.. standard, "summary"],
             "interaction-background" => [.. standard, "stop"],

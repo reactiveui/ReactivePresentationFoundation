@@ -603,9 +603,10 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
+        if (phase is not ("parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
         var values = new List<string>();
-        if (phase == "value-serialization") RunValueSerialization(window, values);
+        if (phase == "parent-change-lifecycle") await RunParentChangeLifecycleAsync(window, values);
+        else if (phase == "value-serialization") RunValueSerialization(window, values);
         else if (phase == "reactive-frame") RunReactiveFrame(window, values);
         else if (phase == "migration-resources") RunMigrationResources(window, values);
         else if (phase == "catalog-policy") RunCatalogPolicy(window, values);
@@ -1918,6 +1919,40 @@ internal static class DashboardApplicationProbe
         values.Add($"compiled-bindings-detail=typed:{typed} initial:{initial} xml:{xmlInitial}/{xmlChanged} null-source:{nullSourceInitial}/{nullSourceAfterReplacement} explicit:{explicitPending}/{explicitCommitted} delay:{delayPending}/{delayCommitted} deferred:{waited}/{committed} immediate:{updated} address:{replacedAddress} root:{replacedRoot}");
         bindingWindow.Close();
         values.Add($"compiled-bindings-close={!window.LiveViews.Contains(bindingWindow)}");
+    }
+
+    private static async Task RunParentChangeLifecycleAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Parent-change lifecycle"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var view = window.LiveViews.Single(item => item.Tag is FrameworkParentChangeVisualSample.SampleScene);
+        var scene = (FrameworkParentChangeVisualSample.SampleScene)view.Tag;
+        values.Add($"parent-change-lifecycle-open={ReferenceEquals(view.Owner, window)}");
+        values.Add($"parent-change-lifecycle-contrast={HasReadableText(view, "Parent-change lifecycle observation")}");
+        var run = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run parent-change observation"));
+        run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
+        var deadline = System.Diagnostics.Stopwatch.StartNew();
+        while (!scene.Completed && deadline.Elapsed < TimeSpan.FromSeconds(10)) await Task.Delay(50);
+        var results = scene.Results;
+        var observed = results is { Length: 2 } && results.All(static item => item.Events.Count > 0);
+#if RPF_PORTABLE
+        observed &= results is not null && results.All(static item => item.Passed &&
+            item.Events.Any(static entry => entry.Event == "branch.DataContextChanged") &&
+            item.Events.Any(static entry => entry.Event == "branch.Unloaded") && item.Events.Any(static entry => entry.Event == "leaf.Unloaded"));
+#endif
+        values.Add($"parent-change-lifecycle-scenario={observed}");
+        values.Add($"parent-change-lifecycle-detail={string.Join(";", results?.Select(item => $"{item.Name}:{item.Passed},before:{item.BeforePump.Unloads},after:{item.AfterPump.Unloads},final:{item.Final.Unloads}/{item.Final.LeafUnloads}") ?? [])}");
+        view.Close();
+        values.Add($"parent-change-lifecycle-close={!window.LiveViews.Contains(view)}");
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var cancelledView = window.LiveViews.Single(item => item.Tag is FrameworkParentChangeVisualSample.SampleScene);
+        var cancelledScene = (FrameworkParentChangeVisualSample.SampleScene)cancelledView.Tag;
+        var cancelRun = Descendants(cancelledView).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run parent-change observation"));
+        cancelRun.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, cancelRun));
+        cancelledView.Close();
+        deadline.Restart();
+        while (!cancelledScene.Completed && deadline.Elapsed < TimeSpan.FromSeconds(5)) await Task.Delay(50);
+        values.Add($"parent-change-lifecycle-cancel={cancelledScene.Completed && !window.LiveViews.Contains(cancelledView)}");
     }
 
     private static void RunValueSerialization(MainWindow window, List<string> values)
