@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Compile with RPFAdvancedProbeSource to capture the same application with either SDK.
 using System.Globalization;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;

@@ -47,6 +47,7 @@ public sealed class SampleMigrationTests
         {
             "samples", Path.Combine(ValidationDirectory, "WpfSdkSwitch"),
             Path.Combine(ValidationDirectory, "CompatibilityApp"), Path.Combine(ValidationDirectory, "RPF.MigrationSample"),
+            Path.Combine(ValidationDirectory, "DesktopControlLab"),
         })
         {
             foreach (var baselinePath in Directory.EnumerateFiles(Path.Combine(FindRoot(), directory), "*.csproj.before", SearchOption.AllDirectories))

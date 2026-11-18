@@ -471,6 +471,7 @@ namespace RPF.Tools
             await ConfigureSampleSdkVersions(Full("validation/WpfSdkSwitch"), version, CancellationToken.None);
             await ConfigureSampleSdkVersions(Full("validation/CompatibilityApp"), version, CancellationToken.None);
             await ConfigureSampleSdkVersions(Full("validation/RPF.MigrationSample"), version, CancellationToken.None);
+            await ConfigureSampleSdkVersions(Full("validation/DesktopControlLab"), version, CancellationToken.None);
 
             await Log($"Samples resolve RPF.Sdk and first-party packages at {version}.");
         }

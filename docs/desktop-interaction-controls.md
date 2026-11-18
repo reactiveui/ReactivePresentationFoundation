@@ -128,10 +128,10 @@ The earlier full macOS cross-check was blocked without an Apple SDK; the later R
 
 ## Run the shared desktop lab
 
-[DesktopControlLab](../samples/DesktopControlLab) uses one set of XAML and C# sources for both backends. Its `.csproj.before` differs from the application project only in the SDK name. The [Operations dashboard](../samples/OperationsDashboard/README.md) links those same `MainWindow*.cs` and `MainWindow.xaml` sources and opens the scene from its **Interaction lab** button. The lab belongs to the dashboard window and stops its runs when closed. Configure SDK resolution and the package feed as described in the repository [setup guide](../README.md), then run from the repository root:
+[DesktopControlLab](../samples/DesktopControlLab) uses one set of XAML and C# sources for both backends. Its [validation fixture](../validation/DesktopControlLab) retains a `.csproj.before` that differs only in SDK selection. The [Operations dashboard](../samples/OperationsDashboard/README.md) links those sources and opens the scene from its **Interaction lab** button. The lab belongs to the dashboard window and stops its runs when closed. Configure SDK resolution and the package feed as described in the repository [setup guide](../README.md), then run the validation fixture from the repository root:
 
 ```sh
-dotnet run --project samples/DesktopControlLab/DesktopControlLab.csproj -c Release -p:RPFBackend=Portable
+dotnet run --project validation/DesktopControlLab/DesktopControlLab.csproj -c Release -p:RPFBackend=Portable
 ```
 
 On Windows, select `-p:RPFBackend=WindowsWpf` to run the Microsoft WPF backend. Use a Linux X11 or Wayland display for portable execution. The retained programmatic capture commands below were recorded on X11; the native Wayland, Win32 and Cocoa paths have the validation limits listed above.
@@ -145,7 +145,7 @@ The injected [capture runner](../scripts/DesktopControlLabProbe.cs) writes basel
 ```sh
 mkdir -p artifacts
 RPF_SMOKE_REPORT="$PWD/artifacts/desktop-lab-report.txt" \
-  dotnet run --project samples/DesktopControlLab/DesktopControlLab.csproj -c Release \
+  dotnet run --project validation/DesktopControlLab/DesktopControlLab.csproj -c Release \
   -p:RPFBackend=Portable -p:RPFAdvancedProbeSource="$PWD/scripts/DesktopControlLabProbe.cs"
 ```
 
