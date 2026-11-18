@@ -24,6 +24,12 @@
     <Compile Include="../../DesktopControlLab/MediaViewportLabWindow*.cs" Link="MediaViewportLab/%(Filename)%(Extension)" />
     <Page Include="../../DesktopControlLab/InteractionWindow.xaml" Link="InteractionLab/InteractionWindow.xaml" />
     <Compile Include="../../RuntimeXamlSample/MainWindow.xaml.cs;../../RuntimeXamlSample/RuntimeXamlAdapter.cs" Link="RuntimeXamlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../ProgressFeedbackCard/ProgressFeedbackView.xaml.cs" Link="ProgressFeedback/ProgressFeedbackView.xaml.cs" />
+    <Page Include="../../ProgressFeedbackCard/ProgressFeedbackView.xaml" Link="ProgressFeedback/ProgressFeedbackView.xaml" />
+    <Compile Include="../Initialization/CompiledView.xaml.cs" Link="Initialization/CompiledView.xaml.cs" />
+    <Page Include="../Initialization/CompiledView.xaml" Link="Initialization/CompiledView.xaml" />
+    <Compile Include="../SdkSwitch/*.cs" Link="SdkSwitch/%(Filename)%(Extension)" />
+    <Page Include="../SdkSwitch/*.xaml" Link="SdkSwitch/%(Filename)%(Extension)" />
     <Compile Include="../CollectionViews/*.cs" Link="CollectionViews/%(Filename)%(Extension)" />
     <Page Include="../CollectionViews/*.xaml" Link="CollectionViews/%(Filename)%(Extension)" />
     <Compile Include="../BindingValidation/*.cs" Link="BindingValidation/%(Filename)%(Extension)" />
@@ -64,6 +70,7 @@
   <ItemGroup>
     <Compile Include="$(RPFApplicationProbeSource)" Condition="'$(RPFApplicationProbeSource)' != ''" />
     <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/DashboardProbeReadiness.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
+    <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/VirtualizationApplicationProbe.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
     <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/DashboardRichTextProbe.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
     <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/AdvancedApplicationProbe.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
   </ItemGroup>

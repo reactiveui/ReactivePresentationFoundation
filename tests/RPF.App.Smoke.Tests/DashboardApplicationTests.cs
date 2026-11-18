@@ -81,6 +81,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesCompiledBindings(CancellationToken cancellationToken) =>
         RunDashboard("compiled-bindings", cancellationToken);
 
+    /// <summary>Checks the SDK-switch binding and templated button interaction.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesSdkSwitch(CancellationToken cancellationToken) =>
+        RunDashboard("sdk-switch", cancellationToken);
+
     /// <summary>Checks the relative-source binding workspace and its owned-window lifecycle.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

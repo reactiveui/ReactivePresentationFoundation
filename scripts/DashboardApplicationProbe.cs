@@ -190,6 +190,15 @@ internal static class DashboardApplicationProbe
                 return;
             }
 
+            if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "sdk-switch")
+            {
+                var switchValues = new List<string>();
+                RunSdkSwitch(window, switchValues);
+                window.Close();
+                System.IO.File.WriteAllLines(path, switchValues);
+                return;
+            }
+
             if (Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE") == "compiled-bindings")
             {
                 var compiledValues = new List<string>();
@@ -1888,6 +1897,21 @@ internal static class DashboardApplicationProbe
         values.Add($"compiled-bindings-detail=typed:{typed} initial:{initial} xml:{xmlInitial}/{xmlChanged} null-source:{nullSourceInitial}/{nullSourceAfterReplacement} explicit:{explicitPending}/{explicitCommitted} delay:{delayPending}/{delayCommitted} deferred:{waited}/{committed} immediate:{updated} address:{replacedAddress} root:{replacedRoot}");
         bindingWindow.Close();
         values.Add($"compiled-bindings-close={!window.LiveViews.Contains(bindingWindow)}");
+    }
+
+    private static void RunSdkSwitch(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "SDK switch"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var view = window.LiveViews.OfType<WpfSdkSwitch.MainWindow>().Single();
+        values.Add($"sdk-switch-open={ReferenceEquals(view.Owner, window)}");
+        values.Add($"sdk-switch-contrast={HasReadableText(view, "Clicks: 0")}");
+        var label = Descendants(view).OfType<System.Windows.Controls.TextBlock>().Single(text => text.Text == "Clicks: 0");
+        var button = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(item => Equals(item.Content, "Click me"));
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        values.Add($"sdk-switch-scenario={label.Text == "Clicks: 1" && view.ClickText == "Clicks: 1" && button.Template is not null}");
+        view.Close();
+        values.Add($"sdk-switch-close={!window.LiveViews.Contains(view)}");
     }
 
     private static async Task RunAdvancedControlsAsync(MainWindow window, List<string> values)
