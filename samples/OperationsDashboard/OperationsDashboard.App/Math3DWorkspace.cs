@@ -1,0 +1,55 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Media.Media3D;
+
+namespace OperationsDashboard.App;
+
+/// <summary>Evaluates the retained 3D mathematics examples without requiring a native 3D engine.</summary>
+internal static class Math3DWorkspace
+{
+    /// <summary>The first fixture coefficient.</summary>
+    private const double Two = 2;
+
+    /// <summary>The second fixture coefficient.</summary>
+    private const double Three = 3;
+
+    /// <summary>The third fixture coefficient.</summary>
+    private const double Four = 4;
+
+    /// <summary>The fourth fixture coefficient.</summary>
+    private const double Five = 5;
+
+    /// <summary>The fifth fixture coefficient.</summary>
+    private const double Six = 6;
+
+    /// <summary>The sixth fixture coefficient.</summary>
+    private const double Seven = 7;
+
+    /// <summary>The interpolation midpoint.</summary>
+    private const double Half = 0.5;
+
+    /// <summary>Calculates centered transforms, array transforms, interpolation and a projective inverse.</summary>
+    /// <param name="angle">The rotation angle in degrees.</param>
+    /// <returns>The actual calculated values.</returns>
+    internal static Math3DResult Calculate(double angle)
+    {
+        var center = new Point3D(Two, Three, Four);
+        var centered = Matrix3D.Identity;
+        centered.ScaleAt(new(Two, Three, Four), center);
+        centered.RotateAt(new(new Vector3D(0, 0, 1), angle), center);
+        var point = centered.Transform(new Point3D(Three, Three, Four));
+        var vector = centered.Transform(new Vector3D(1, 0, 0));
+        var batch = new[] { new Point3D(1, Two, Three), new Point3D(-1, -Two, -Three) };
+        var scale = Matrix3D.Identity;
+        scale.Scale(new(Two, Three, Four));
+        scale.Transform(batch);
+        var halfway = Quaternion.Slerp(Quaternion.Identity, new(new Vector3D(0, 0, 1), angle), Half);
+        var projective = new Matrix3D(Two, 1, 0, 0, 0, Three, 0, 0, 0, 0, Four, 1, Five, Six, Seven, Two);
+        var projected = projective.Transform(new Point4D(1, Two, Three, 1));
+        var hasInverse = projective.HasInverse;
+        projective.Invert();
+        var restored = projective.Transform(projected);
+        return new(center, point, vector, batch, halfway, projected, restored, hasInverse);
+    }
+}

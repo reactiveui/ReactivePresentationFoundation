@@ -603,7 +603,7 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
+        if (phase is not ("math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
         var values = new List<string>();
         if (phase == "parent-change-lifecycle") await RunParentChangeLifecycleAsync(window, values);
         else if (phase == "value-serialization") RunValueSerialization(window, values);
@@ -612,6 +612,7 @@ internal static class DashboardApplicationProbe
         else if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "virtualization") await VirtualizationApplicationProbe.RunAsync(window, values);
         else if (phase == "initialization-lifecycle") await RunInitializationLifecycleAsync(window, values);
+        else if (phase == "math-3d") RunMath3D(window, values);
         else if (phase == "runtime-xaml") RunRuntimeXaml(window, values);
         else if (phase == "progress-feedback") RunProgressFeedback(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
@@ -1327,6 +1328,27 @@ internal static class DashboardApplicationProbe
         var timer = System.Diagnostics.Stopwatch.StartNew();
         while (!view.CompiledUnloaded && timer.Elapsed < TimeSpan.FromSeconds(3)) await Task.Delay(20);
         values.Add($"initialization-lifecycle-close={!window.LiveViews.Contains(view) && view.ClosedCallbacks == 1 && view.CompiledUnloaded}");
+    }
+
+    private static void RunMath3D(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "3D mathematics"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var view = window.LiveViews.OfType<Math3DWindow>().Single();
+        var initial = view.LastResult is { HasInverse: true } result && Math.Abs(result.Point.Y - 5) < 1e-6 && Math.Abs(result.Halfway.Angle - 45) < 1e-6;
+        var angle = Descendants(view).OfType<System.Windows.Controls.TextBox>().Single();
+        var calculate = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Calculate"));
+        angle.Text = "0";
+        calculate.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, calculate));
+        var updated = view.LastResult is { } zero && Math.Abs(zero.Halfway.Angle) < 1e-6;
+        angle.Text = "not a number";
+        calculate.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, calculate));
+        var rejected = view.LastResult is null;
+        values.Add($"math-3d-open={ReferenceEquals(view.Owner, window)}");
+        values.Add($"math-3d-contrast={HasReadableText(view, "3D mathematics")}");
+        values.Add($"math-3d-scenario={initial && updated && rejected}");
+        view.Close();
+        values.Add($"math-3d-close={!window.LiveViews.Contains(view)}");
     }
 
     private static void RunRuntimeXaml(MainWindow window, List<string> values)
