@@ -10,13 +10,20 @@ internal sealed partial class BindingValueObserver
     private List<FrameworkElement>? _nameScopes;
 
     /// <summary>
-    /// Finds the visual that holds the names a name lookup continues with: the visual parent, except that the child of a popup continues at the
-    /// popup, its logical parent, which holds the names of its tree whether the popup is open or not, as in WPF.
+    /// Finds the visual that holds the names a name lookup continues with. Popup children continue at the popup; a content root continues
+    /// at its logical owner when it is unmaterialized or hosted by that owner's template.
     /// </summary>
     /// <param name="visual">The visual the lookup has reached.</param>
     /// <returns>The next visual, or null at the top.</returns>
-    private static Visual? NextNameScopeVisual(Visual visual) =>
-        visual is FrameworkElement { Parent: Controls.Primitives.Popup popup } ? popup : visual.VisualParent;
+    private static Visual? NextNameScopeVisual(Visual visual) => visual switch
+    {
+        FrameworkElement { Parent: Controls.Primitives.Popup popup } => popup,
+        FrameworkElement { Parent: ContentControl owner, VisualParent: FrameworkElement presenter } element
+            when ReferenceEquals(owner.Content, element) && ReferenceEquals(presenter.RawTemplatedParent, owner) => owner,
+        { VisualParent: { } parent } => parent,
+        FrameworkElement { Parent: ContentControl owner } element when ReferenceEquals(owner.Content, element) => owner,
+        _ => null,
+    };
 
     /// <summary>Resolves the selected binding source.</summary>
     /// <returns>The source object, or null while a named source is unavailable.</returns>
