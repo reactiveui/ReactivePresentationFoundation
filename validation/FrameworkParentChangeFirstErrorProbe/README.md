@@ -4,6 +4,8 @@ This fresh-process validation fixture runs one genuine Window and owner-dispatch
 
 The historical receipt records successful Linux .NET 8–11 executions. A fresh Fedora 45 .NET 10 execution on 2026-11-18 failed three requirements: the detached subtree had already unloaded during shutdown, the unload exception preempted the context exception, and the host was not yet closed during the unload callbacks. The current collection removes the visual child before its logical parent, so an unload is already queued when the context callback runs. This result does not establish WPF behavior; the fixture's ordering assumptions need comparison on Windows before changing the contract. This scenario is separate from the Presentation suite.
 
+The separate [WPF observation program](../FrameworkParentChangeWpfOracle/README.md) is prepared for that comparison on an interactive Windows desktop; it has not yet been run there.
+
 From the repository root, run the default .NET 10 probe against the chosen source checkout:
 
 ```sh
