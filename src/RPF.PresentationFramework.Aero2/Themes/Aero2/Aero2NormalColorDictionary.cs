@@ -58,11 +58,15 @@ internal static class Aero2NormalColorDictionary
         SystemResources.RegisterThemeDictionary(AssemblyName, ResourceName, Create);
     }
 
-    /// <summary>Builds the dictionary from the styles of the control families ported so far.</summary>
+    /// <summary>
+    /// Builds the dictionary from the styles of the control families ported so far. As when BAML loads a theme dictionary, the entries are
+    /// added in one initialization phase, so resource consumers are notified once rather than once per entry.
+    /// </summary>
     /// <returns>The dictionary.</returns>
     internal static ResourceDictionary Create()
     {
         var dictionary = new ResourceDictionary();
+        dictionary.BeginInit();
         FocusVisualStyles.AddTo(dictionary);
         ButtonStyles.AddTo(dictionary);
         CheckBoxStyles.AddTo(dictionary);
@@ -82,6 +86,7 @@ internal static class Aero2NormalColorDictionary
         GridSplitterStyles.AddTo(dictionary);
         ProgressBarStyles.AddTo(dictionary);
         TextBoxStyles.AddTo(dictionary);
+        dictionary.EndInit();
         return dictionary;
     }
 }
