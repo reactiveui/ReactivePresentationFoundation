@@ -1,6 +1,8 @@
 # Collection View Workspace Validation
 
-The SourceSdk project links the exact sample XAML and C# so Windows WPF and every Portable RPF route execute unchanged application sources. Build and run one route at a time.
+The SourceSdk project links the dashboard's collection-view XAML and C# so Windows WPF and Portable RPF routes execute the same workspace sources. Build and run one route at a time.
+
+On 18 November 2026, the relocated source harness built on Fedora 45 against RPF and cross-built against WPF with zero warnings and errors. On source base `209d0c12`, the source harness and portable dashboard probe produced full passing receipts under headless Weston 15 with a synthetic seat; the dashboard probe also passed ownership, contrast and closure checks. The focused portable currency tests passed two of two. The dashboard used an isolated .NET 10 feed with current presentation assemblies and unchanged packages from the earlier full feed. Windows runtime, physical input and visual comparison remain unverified for the relocation.
 
 All routes use `--full --receipt=<path> --exit-after-receipt`. Acceptance requires the receipt to begin `RPF_COLLECTION_VIEW_RECEIPT PASS`, contain `isolated=True`, `bound-isolated=True`, both `primary-bound[True]` and `secondary-bound[True]`, `grouping[True]`, `editable[True]`, `xml-provider[True]`, and `composite[True]`. The XML provider segment checks initial rows, insertion, removal and stable result identity. The composite segment checks flattened order, insertion, source replacement and detached-source isolation. Each bound-source workspace must report `bound-source`, `bound-view`, `direct-source-binding`, `initial-detail`, `initial-currency`, `currency-next`, `source-replacement`, `view-reattachment`, and `detached-isolation` as `True`. The editable segment must report `capabilities`, `placeholder-begin`, `pending-visible`, `refresh-blocked`, `commit-filter`, `add-supplied`, `commit-sort`, `cancel-new`, `cancel-edit`, `commit-edit`, `view-remove`, and `placeholder-end` as `True`. Expected final snapshots are:
 
@@ -36,18 +38,10 @@ dotnet publish validation/CollectionViewWorkspaceSample/SourceSdk/CollectionView
   -o artifacts/collection-view-linux
 ```
 
-## WSL2 X11/XWayland
-
-```bash
-env -u WAYLAND_DISPLAY DISPLAY=:0 RPF_BACKEND=x11 \
-  ./artifacts/collection-view-linux/CollectionViewWorkspaceSample.SourceSdk \
-  --full --receipt=/tmp/collection-view-linux-x11.txt --exit-after-receipt
-```
-
 ## WSL2 native Wayland
 
 ```bash
-env -u DISPLAY WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/$(id -u) RPF_BACKEND=wayland \
+env -u DISPLAY WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir \
   ./artifacts/collection-view-linux/CollectionViewWorkspaceSample.SourceSdk \
   --full --receipt=/tmp/collection-view-linux-wayland.txt --exit-after-receipt
 ```
@@ -59,13 +53,13 @@ Retain each receipt and screenshot. Physical pointer and keyboard selection shou
 Copy the published `artifacts/collection-view-linux` directory to a Linux desktop session, then run from that directory using the compositor's actual `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR`:
 
 ```bash
-env -u DISPLAY RPF_BACKEND=wayland ./CollectionViewWorkspaceSample.SourceSdk \
+env -u DISPLAY ./CollectionViewWorkspaceSample.SourceSdk \
   --full --receipt="$PWD/collection-view-native-wayland.txt" --exit-after-receipt
 ```
 
 Do not substitute WSLg runtime paths on a native Linux desktop. To build inside Linux instead, use `Wsl.Isolated.props` as `CustomBeforeDirectoryBuildProps` so object files and generator outputs are isolated from Windows builds.
 
-This optional external native-Linux route was not available for the 2026-10-19 run. Both recorded Linux routes used WSL2/WSLg: one forced the X11/XWayland backend and one forced native Wayland. The same self-contained `linux-x64` publish served both routes.
+This optional external native-Linux route was not available for the 2026-10-19 run. Both historical Linux routes used WSL2/WSLg. The current Linux window host uses Wayland; Weston nested on Xvfb tests a Wayland client through an X11-hosted compositor, not a direct RPF X11 backend.
 
 ## Scope and remaining gaps
 

@@ -7,7 +7,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../../samples/CollectionViewWorkspaceSample/CurrencyNavigationScenario.cs" Link="CurrencyNavigationScenario.cs" />
+    <Compile Include="../../../samples/OperationsDashboard/CollectionViews/CurrencyNavigationScenario.cs" Link="CurrencyNavigationScenario.cs" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
   </ItemGroup>

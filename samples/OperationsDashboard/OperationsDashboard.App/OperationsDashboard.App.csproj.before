@@ -24,8 +24,8 @@
     <Compile Include="../../DesktopControlLab/MediaViewportLabWindow*.cs" Link="MediaViewportLab/%(Filename)%(Extension)" />
     <Page Include="../../DesktopControlLab/InteractionWindow.xaml" Link="InteractionLab/InteractionWindow.xaml" />
     <Compile Include="../../RuntimeXamlSample/MainWindow.xaml.cs;../../RuntimeXamlSample/RuntimeXamlAdapter.cs" Link="RuntimeXamlLab/%(Filename)%(Extension)" />
-    <Compile Include="../../CollectionViewWorkspaceSample/*.cs" Exclude="../../CollectionViewWorkspaceSample/App.xaml.cs" Link="CollectionViews/%(Filename)%(Extension)" />
-    <Page Include="../../CollectionViewWorkspaceSample/*.xaml" Exclude="../../CollectionViewWorkspaceSample/App.xaml;../../CollectionViewWorkspaceSample/MainWindow.xaml" Link="CollectionViews/%(Filename)%(Extension)" />
+    <Compile Include="../CollectionViews/*.cs" Link="CollectionViews/%(Filename)%(Extension)" />
+    <Page Include="../CollectionViews/*.xaml" Link="CollectionViews/%(Filename)%(Extension)" />
     <Compile Include="../BindingValidation/*.cs" Link="BindingValidation/%(Filename)%(Extension)" />
     <Page Include="../BindingValidation/*.xaml" Link="BindingValidation/%(Filename)%(Extension)" />
     <Compile Include="../MultiBinding/*.cs" Link="MultiBinding/%(Filename)%(Extension)" />

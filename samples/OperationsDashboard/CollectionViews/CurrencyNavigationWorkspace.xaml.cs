@@ -36,7 +36,9 @@ public partial class CurrencyNavigationWorkspace : UserControl
     }
 
     /// <summary>Refreshes visible currency diagnostics.</summary>
-    private void UpdateState() => CurrencyState.Text = $"Current={_scenario.View.CurrentItem ?? "<none>"}; Position={_scenario.View.CurrentPosition}; BeforeFirst={_scenario.View.IsCurrentBeforeFirst}; AfterLast={_scenario.View.IsCurrentAfterLast}";
+    private void UpdateState() => CurrencyState.Text =
+        $"Current={_scenario.View.CurrentItem ?? "<none>"}; Position={_scenario.View.CurrentPosition}; " +
+        $"BeforeFirst={_scenario.View.IsCurrentBeforeFirst}; AfterLast={_scenario.View.IsCurrentAfterLast}";
 
     /// <summary>Handles the workspace navigation action.</summary>
     /// <param name="sender">The action button.</param>

@@ -19,21 +19,22 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../../samples/CollectionViewWorkspaceSample/*.cs" Link="%(Filename)%(Extension)" />
-    <ApplicationDefinition Include="../../../samples/CollectionViewWorkspaceSample/App.xaml" Link="App.xaml" />
-    <Page Include="../../../samples/CollectionViewWorkspaceSample/BoundSourceWorkspace.xaml" Link="BoundSourceWorkspace.xaml" />
-    <Page Include="../../../samples/CollectionViewWorkspaceSample/CollectionListView.xaml" Link="CollectionListView.xaml" />
-    <Page Include="../../../samples/CollectionViewWorkspaceSample/CurrentItemView.xaml" Link="CurrentItemView.xaml" />
-    <Page Include="../../../samples/CollectionViewWorkspaceSample/CollectionWorkspace.xaml" Link="CollectionWorkspace.xaml" />
-    <Page Include="../../../samples/CollectionViewWorkspaceSample/GroupedCollectionView.xaml" Link="GroupedCollectionView.xaml" />
-    <Page Include="../../../samples/CollectionViewWorkspaceSample/NestedGroupingView.xaml" Link="NestedGroupingView.xaml" />
-    <Page Include="../../../samples/CollectionViewWorkspaceSample/MembershipGroupingView.xaml" Link="MembershipGroupingView.xaml" />
-    <Page Include="../../../samples/CollectionViewWorkspaceSample/GroupingWorkspace.xaml" Link="GroupingWorkspace.xaml" />
-    <Page Include="../../../samples/CollectionViewWorkspaceSample/EditableCollectionWorkspace.xaml" Link="EditableCollectionWorkspace.xaml" />
-    <Page Include="../../../samples/CollectionViewWorkspaceSample/XmlProviderWorkspace.xaml" Link="XmlProviderWorkspace.xaml" />
-    <Page Include="../../../samples/CollectionViewWorkspaceSample/CompositeCollectionWorkspace.xaml" Link="CompositeCollectionWorkspace.xaml" />
-    <Page Include="../../../samples/CollectionViewWorkspaceSample/CurrencyNavigationWorkspace.xaml" Link="CurrencyNavigationWorkspace.xaml" />
-    <Page Include="../../../samples/CollectionViewWorkspaceSample/MainWindow.xaml" Link="MainWindow.xaml" />
+    <Compile Include="App.xaml.cs" />
+    <Compile Include="../../../samples/OperationsDashboard/CollectionViews/*.cs" Link="%(Filename)%(Extension)" />
+    <ApplicationDefinition Include="App.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/CollectionViews/BoundSourceWorkspace.xaml" Link="BoundSourceWorkspace.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/CollectionViews/CollectionListView.xaml" Link="CollectionListView.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/CollectionViews/CurrentItemView.xaml" Link="CurrentItemView.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/CollectionViews/CollectionWorkspace.xaml" Link="CollectionWorkspace.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/CollectionViews/GroupedCollectionView.xaml" Link="GroupedCollectionView.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/CollectionViews/NestedGroupingView.xaml" Link="NestedGroupingView.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/CollectionViews/MembershipGroupingView.xaml" Link="MembershipGroupingView.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/CollectionViews/GroupingWorkspace.xaml" Link="GroupingWorkspace.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/CollectionViews/EditableCollectionWorkspace.xaml" Link="EditableCollectionWorkspace.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/CollectionViews/XmlProviderWorkspace.xaml" Link="XmlProviderWorkspace.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/CollectionViews/CompositeCollectionWorkspace.xaml" Link="CompositeCollectionWorkspace.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/CollectionViews/CurrencyNavigationWorkspace.xaml" Link="CurrencyNavigationWorkspace.xaml" />
+    <Page Include="../../../samples/OperationsDashboard/OperationsDashboard.App/CollectionViewWindow.xaml" Link="MainWindow.xaml" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFBackend)' == 'Portable'">
     <ProjectReference Include="../../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />

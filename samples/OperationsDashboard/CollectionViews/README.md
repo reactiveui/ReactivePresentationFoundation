@@ -1,6 +1,6 @@
-# Collection View Workspace Sample
+# Collection view workspace
 
-This shared-source sample exercises the first concrete portable WPF collection-view slice on Windows WPF, Windows RPF, WSL2 X11/XWayland, and WSL2 native Wayland.
+This dashboard workspace exercises a portable WPF collection-view slice with shared source for Windows WPF and RPF. The current Linux window host uses Wayland.
 
 Two reusable `CollectionWorkspace` instances each compose a `CollectionListView` and `CurrentItemView`. Within a workspace, a `ListBox`, `ComboBox`, and detail panel share one explicit `CollectionViewSource` view while a second list shows the raw source's stable default view. The scenario covers filtering, multiple ordered sort descriptions, currency navigation, nested detail bindings, selector synchronization, deferred refresh, live add/move/replace/remove notifications, explicit refresh after item edits, default-view identity, explicit-view independence, binding retention, and instance isolation.
 
@@ -16,8 +16,8 @@ Run with `--full --receipt=<path>` to write a deterministic `RPF_COLLECTION_VIEW
 
 `CompositeCollectionWorkspace` combines fixed header and footer items with a `CollectionContainer`. The full scenario checks flattened order, insertion, source replacement, and isolation from the detached source.
 
-`CurrencyNavigationWorkspace` exercises cancelable `CurrentChanging`, movement before and after the view, an empty filtered view, and restoration. The full receipt includes the result, and the showcase smoke test invokes its navigation and rejection actions. The [focused comparison](../../validation/CollectionViewWorkspaceSample/CurrencyTests/README.md) runs the shared scenario against WPF and portable RPF.
+`CurrencyNavigationWorkspace` exercises cancelable `CurrentChanging`, movement before and after the view, an empty filtered view, and restoration. The full receipt includes the result, and the showcase smoke test invokes its navigation and rejection actions. The [focused comparison](../../../validation/CollectionViewWorkspaceSample/CurrencyTests/README.md) runs the shared scenario against WPF and portable RPF.
 
-Run the four recorded [validation routes](../../validation/CollectionViewWorkspaceSample/README.md) and retain their receipts. Pass `--exit-after-receipt` for bounded unattended validation. The grouping acceptance snapshots are `owners=Engineering[Design,Implement]|Quality[Review]`, `nested=Engineering[2[Design],3[Implement]]|Quality[2[Review]]`, and `memberships=Planning[Design]|Shared[Design,Implement]|Delivery[Implement,Review]`. The [editable collection evidence](../../docs/validation/editable-collection-view-2026-10-19/README.md) records byte-identical PASS receipts on Windows WPF, Windows Portable RPF, WSL2 X11/XWayland, and WSL2 native Wayland.
+Follow the [validation guide](../../../validation/CollectionViewWorkspaceSample/README.md) and retain receipts. Pass `--exit-after-receipt` for bounded unattended validation. The grouping acceptance snapshots are `owners=Engineering[Design,Implement]|Quality[Review]`, `nested=Engineering[2[Design],3[Implement]]|Quality[2[Review]]`, and `memberships=Planning[Design]|Shared[Design,Implement]|Delivery[Implement,Review]`. The [editable collection evidence](../../../docs/validation/editable-collection-view-2026-10-19/README.md) records historical byte-identical PASS receipts on Windows WPF, Windows Portable RPF, WSL2 X11/XWayland, and WSL2 native Wayland.
 
 `ItemsPanelTemplate`/`GroupStyle.Panel`, `GroupStyle.AlternationCount`, grouped ComboBox popup presentation, and live shaping remain portable compatibility work. The ComboBox in this sample checks shared selection and currency, not grouped popup rendering. These gaps are not Windows-only features. Windows UI Automation providers, HWND hosting, and shell/COM integration remain genuine Windows-only integration boundaries.
