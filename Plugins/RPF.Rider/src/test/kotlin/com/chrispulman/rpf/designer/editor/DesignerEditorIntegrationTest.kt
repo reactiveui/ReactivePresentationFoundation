@@ -67,7 +67,7 @@ class DesignerEditorIntegrationTest : BasePlatformTestCase() {
             "OperationsDashboard/OperationsDashboard.App/TaskBoard/MainWindow.xaml" to "Window",
             "OperationsDashboard/OperationsDashboard.App/TaskBoard/TaskCard.xaml" to "UserControl",
             "OperationsDashboard/OperationsDashboard.App/ControlGallery/MainWindow.xaml" to "Window",
-            "CompatibilityApp/MainWindow.xaml" to "Window",
+            "OperationsDashboard/Compatibility/CompatibilityWindow.xaml" to "Window",
             "CompatibilityControls/CompatibilityCard.xaml" to "UserControl",
             "OperationsDashboard/OperationsDashboard.App/MainWindow.xaml" to "Window",
             "OperationsDashboard/OperationsDashboard.Controls/SensorTile.xaml" to "UserControl",

@@ -84,7 +84,7 @@ Replace those example IDs with actual compatible packages. The SDK adds the sele
 The default portable application graph includes presentation, Skia rendering and the Rust window host. The separate Rust geometry library is opt-in through `<RPFIncludeNativeGeometry>true</RPFIncludeNativeGeometry>` or an explicit `RPF.Native` reference. Portable Release publishing omits native PDB symbols; retain them for native debugging with `<RPFIncludeNativeDebugSymbols>true</RPFIncludeNativeDebugSymbols>`. Managed application symbols remain available. Publish for one runtime identifier to avoid distributing every native architecture:
 
 ```text
-dotnet publish samples/CompatibilityApp -c Release -r linux-x64 --self-contained false
+dotnet publish validation/CompatibilityApp -c Release -r linux-x64 --self-contained false
 ```
 
 Use `win-x64`, `win-arm64`, `linux-arm64`, `osx-x64` or `osx-arm64` for other targets. Windows publishes retain Microsoft WPF by default; add `-p:RPFBackend=Portable` to exercise RPF on Windows. Framework-dependent publishing requires a suitable .NET runtime on the target machine; self-contained publishing adds that runtime to the distribution.

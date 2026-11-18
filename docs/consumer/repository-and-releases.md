@@ -33,7 +33,7 @@ The repository uses TUnit with Microsoft.Testing.Platform. GitHub Actions is con
 | Sample | Purpose |
 | --- | --- |
 | [WpfSdkSwitch](../../validation/WpfSdkSwitch) | Small SDK-only migration with App.xaml, binding, routed click and a button template |
-| [CompatibilityApp](../../samples/CompatibilityApp) / [CompatibilityControls](../../samples/CompatibilityControls) | Reusable UserControl library, dictionary resources and compatibility integration |
+| [CompatibilityApp](../../validation/CompatibilityApp) / [CompatibilityControls](../../samples/CompatibilityControls) | Reusable UserControl library, dictionary resources and compatibility integration |
 | [Dashboard binding and style gallery](../../samples/OperationsDashboard/README.md) | Implemented controls, two-way editing, focus/styles, named template triggers and item updates |
 | [Dashboard task board](../../samples/OperationsDashboard/README.md) | Nested observable collections, converters, reusable views, merged themes and application-driven filtering |
 | [OperationsDashboard](../../samples/OperationsDashboard) | Separate reactive data service and custom control library; four synchronized live windows plus a control catalog; .NET 10 and 11 |

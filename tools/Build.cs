@@ -469,6 +469,7 @@ namespace RPF.Tools
 
             await ConfigureSampleSdkVersions(Full("samples"), version, CancellationToken.None);
             await ConfigureSampleSdkVersions(Full("validation/WpfSdkSwitch"), version, CancellationToken.None);
+            await ConfigureSampleSdkVersions(Full("validation/CompatibilityApp"), version, CancellationToken.None);
 
             await Log($"Samples resolve RPF.Sdk and first-party packages at {version}.");
         }
@@ -595,13 +596,13 @@ namespace RPF.Tools
             }
 
             await Run(DotNet, build);
-            await ValidateSdkOnlySwitch("samples/CompatibilityApp/CompatibilityApp.csproj");
+            await ValidateSdkOnlySwitch("validation/CompatibilityApp/CompatibilityApp.csproj");
             await ValidateSdkOnlySwitch("samples/CompatibilityControls/CompatibilityControls.csproj");
             var compatibilityOutput = Full(native ? "artifacts/compatibility-windows/Release" : "artifacts/compatibility-app/Release");
             ResetPublishedOutput(compatibilityOutput);
             var compatibilityBuild = new List<string>
             {
-                PublishCommand, "samples/CompatibilityApp/CompatibilityApp.csproj", "-c", ReleaseConfiguration,
+                PublishCommand, "validation/CompatibilityApp/CompatibilityApp.csproj", "-c", ReleaseConfiguration,
                 "-r", HostRid(), SelfContainedOption, FrameworkDependent, "-o", compatibilityOutput,
                 $"-p:RPFCompatibilityProbeSource={Full("scripts/CompatibilitySmokeProbe.cs")}",
                 DisableBuildServers

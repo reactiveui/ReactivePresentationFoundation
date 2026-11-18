@@ -42,7 +42,7 @@ public sealed class SampleMigrationTests
     public async Task BackendSelectableSamplesChangeOnlyProjectSdk()
     {
         var mismatches = new List<string>();
-        foreach (var directory in new[] { "samples", Path.Combine("validation", "WpfSdkSwitch") })
+        foreach (var directory in new[] { "samples", Path.Combine("validation", "WpfSdkSwitch"), Path.Combine("validation", "CompatibilityApp") })
         {
             foreach (var baselinePath in Directory.EnumerateFiles(Path.Combine(FindRoot(), directory), "*.csproj.before", SearchOption.AllDirectories))
             {
