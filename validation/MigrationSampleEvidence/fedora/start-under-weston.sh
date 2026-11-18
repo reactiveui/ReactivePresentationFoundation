@@ -1,7 +1,7 @@
 #!/bin/bash
 # Starts a nested Weston compositor inside WSLg and the built RPF migration sample on it.
 # Usage: start-under-weston.sh <repo-dir> <evidence-dir>
-# The sample must already be built: dotnet build samples/RPF.MigrationSample -c Release
+# The sample must already be built: dotnet build validation/RPF.MigrationSample -c Release
 # The Weston socket lives in an ext4 runtime directory because Unix sockets do not work on /mnt/c.
 REPO="$1"
 OUT="$2"
@@ -21,7 +21,7 @@ for i in $(seq 1 60); do [ -S "$RT/rpf-w9-nested" ] && break; sleep 0.5; done
 echo "WESTON_SOCKET=$( [ -S "$RT/rpf-w9-nested" ] && echo yes || echo no ) WESTON_PID=$WPID" >> "$OUT/session.log"
 # The sample runs as a native Wayland client of the nested compositor. DISPLAY is removed.
 env -u DISPLAY XDG_RUNTIME_DIR="$RT" WAYLAND_DISPLAY=rpf-w9-nested \
-  setsid dotnet "$REPO/samples/RPF.MigrationSample/bin/Release/net10.0/RPF.MigrationSample.dll" \
+  setsid dotnet "$REPO/validation/RPF.MigrationSample/bin/Release/net10.0/RPF.MigrationSample.dll" \
   > "$OUT/sample.stdout.log" 2> "$OUT/sample.stderr.log" < /dev/null &
 SPID=$!
 echo "SAMPLE_PID=$SPID" >> "$OUT/session.log"

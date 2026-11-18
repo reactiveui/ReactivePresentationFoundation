@@ -470,6 +470,7 @@ namespace RPF.Tools
             await ConfigureSampleSdkVersions(Full("samples"), version, CancellationToken.None);
             await ConfigureSampleSdkVersions(Full("validation/WpfSdkSwitch"), version, CancellationToken.None);
             await ConfigureSampleSdkVersions(Full("validation/CompatibilityApp"), version, CancellationToken.None);
+            await ConfigureSampleSdkVersions(Full("validation/RPF.MigrationSample"), version, CancellationToken.None);
 
             await Log($"Samples resolve RPF.Sdk and first-party packages at {version}.");
         }
@@ -674,7 +675,29 @@ namespace RPF.Tools
             return new(StringComparer.Ordinal)
             {
                 ["RPF_DASHBOARD_APP"] = await PublishDashboard(native),
+                ["RPF_MIGRATION_FIXTURE_APP"] = await PublishMigrationFixture(native),
             };
+        }
+
+        /// <summary>Publishes the migration wrapper with its application-resource probe.</summary>
+        /// <param name="native">Whether to use Microsoft WPF.</param>
+        /// <returns>The published fixture assembly.</returns>
+        private async Task<string> PublishMigrationFixture(bool native)
+        {
+            const string Project = "validation/RPF.MigrationSample/RPF.MigrationSample.csproj";
+            await ValidateSdkOnlySwitch(Project);
+            var output = Full($"artifacts/migration-{(native ? "windows" : "portable")}/Release");
+            ResetPublishedOutput(output);
+            var arguments = new List<string>
+            {
+                PublishCommand, Project, "-c", ReleaseConfiguration, "-r", HostRid(), SelfContainedOption, FrameworkDependent, "-o", output,
+                $"-p:RPFMigrationProbeSource={Full("scripts/MigrationFixtureProbe.cs")}",
+                native ? WindowsBackend : PortableBackend,
+                DisableBuildServers
+            };
+            AddVerificationFramework(arguments, native);
+            await Run(DotNet, arguments);
+            return Path.Combine(output, "RPF.MigrationSample.dll");
         }
 
         /// <summary>Publishes the multiwindow dashboard with an independent startup probe.</summary>
