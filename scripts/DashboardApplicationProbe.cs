@@ -1338,7 +1338,17 @@ internal static class DashboardApplicationProbe
         var initial = view.LastResult is { HasInverse: true } result && Math.Abs(result.Point.Y - 5) < 1e-6 && Math.Abs(result.Halfway.Angle - 45) < 1e-6 &&
             Math.Abs(result.PerspectivePoint.X - 0.25) < 1e-6 && result.HomogeneousPoint.W == 8 &&
             Descendants(view).OfType<System.Windows.Controls.TextBlock>().Any(text => text.Text.Contains("Point3D (divided by W)") && text.Text.Contains("Point4D (before division)"));
-        var angle = Descendants(view).OfType<System.Windows.Controls.TextBox>().Single();
+        var angle = Descendants(view).OfType<System.Windows.Controls.TextBox>().Single(text => text.Text == "90");
+        var pointText = Descendants(view).OfType<System.Windows.Controls.TextBox>().Single(text => text.Text == "1.5,2.5,3.5");
+        var convert = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Convert point"));
+        var pointOutput = Descendants(view).OfType<System.Windows.Controls.TextBlock>().Single(text => text.Text.StartsWith("French formatted point:"));
+        var converted = pointOutput.Text == "French formatted point: 1,5;2,5;3,5";
+        pointText.Text = "1,5;2,5;3,5";
+        convert.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, convert));
+        var pointRejected = pointOutput.Text.StartsWith("Invalid point.");
+        pointText.Text = "1.5,2.5,3.5";
+        convert.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, convert));
+        var pointRecovered = pointOutput.Text == "French formatted point: 1,5;2,5;3,5";
         var calculate = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Calculate"));
         angle.Text = "0";
         calculate.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, calculate));
@@ -1348,7 +1358,7 @@ internal static class DashboardApplicationProbe
         var rejected = view.LastResult is null;
         values.Add($"math-3d-open={ReferenceEquals(view.Owner, window)}");
         values.Add($"math-3d-contrast={HasReadableText(view, "3D mathematics")}");
-        values.Add($"math-3d-scenario={initial && updated && rejected}");
+        values.Add($"math-3d-scenario={initial && updated && rejected && converted && pointRejected && pointRecovered}");
         view.Close();
         values.Add($"math-3d-close={!window.LiveViews.Contains(view)}");
     }

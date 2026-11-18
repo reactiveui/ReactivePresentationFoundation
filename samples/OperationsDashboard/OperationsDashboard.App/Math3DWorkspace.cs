@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
 using System.Windows.Media.Media3D;
 
 namespace OperationsDashboard.App;
@@ -31,6 +32,17 @@ internal static class Math3DWorkspace
 
     /// <summary>The interpolation midpoint.</summary>
     private const double Half = 0.5;
+
+    /// <summary>Parses invariant point text using the 3D type converter with a French culture.</summary>
+    /// <param name="text">The point text to convert.</param>
+    /// <returns>The converted point.</returns>
+    internal static Point3D ParsePoint(string text) =>
+        (Point3D)new Point3DConverter().ConvertFrom(null, CultureInfo.GetCultureInfo("fr-FR"), text)!;
+
+    /// <summary>Formats a point using French decimal and list separators.</summary>
+    /// <param name="point">The point to format.</param>
+    /// <returns>The formatted point.</returns>
+    internal static string FormatPointFrench(Point3D point) => point.ToString(CultureInfo.GetCultureInfo("fr-FR"));
 
     /// <summary>Calculates centered transforms, array transforms, interpolation and a projective inverse.</summary>
     /// <param name="angle">The rotation angle in degrees.</param>

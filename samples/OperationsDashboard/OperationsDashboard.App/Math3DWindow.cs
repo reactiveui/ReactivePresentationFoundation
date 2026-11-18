@@ -10,6 +10,8 @@ internal sealed class Math3DWindow : Window
 {
     private readonly TextBox _angle = new() { Text = "90", Width = 120, Margin = new Thickness(0, 0, 8, 0) };
     private readonly TextBlock _output = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0) };
+    private readonly TextBox _pointText = new() { Text = "1.5,2.5,3.5", Width = 180, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly TextBlock _pointOutput = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
 
     /// <summary>Creates the interactive 3D mathematics workspace.</summary>
     internal Math3DWindow()
@@ -29,12 +31,36 @@ internal sealed class Math3DWindow : Window
         controls.Children.Add(calculate);
         panel.Children.Add(controls);
         panel.Children.Add(_output);
+        panel.Children.Add(new TextBlock { Text = "Point3D text conversion", FontSize = 20, Margin = new Thickness(0, 20, 0, 8) });
+        panel.Children.Add(new TextBlock { Text = "Enter invariant coordinates, for example 1.5,2.5,3.5. Output is formatted in French.", TextWrapping = TextWrapping.Wrap });
+        var pointControls = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+        pointControls.Children.Add(_pointText);
+        var convert = new Button { Content = "Convert point", Padding = new Thickness(12, 4, 12, 4) };
+        convert.Click += (_, _) => ConvertPoint();
+        pointControls.Children.Add(convert);
+        panel.Children.Add(pointControls);
+        panel.Children.Add(_pointOutput);
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = panel };
         Recalculate();
+        ConvertPoint();
     }
 
     /// <summary>Gets the last successful calculation.</summary>
     internal Math3DResult? LastResult { get; private set; }
+
+    /// <summary>Converts point input and shows the resulting French formatting or an input error.</summary>
+    private void ConvertPoint()
+    {
+        try
+        {
+            var point = Math3DWorkspace.ParsePoint(_pointText.Text);
+            _pointOutput.Text = $"French formatted point: {Math3DWorkspace.FormatPointFrench(point)}";
+        }
+        catch (FormatException)
+        {
+            _pointOutput.Text = "Invalid point. Use invariant decimal points and comma-separated coordinates.";
+        }
+    }
 
     /// <summary>Reads the input and displays actual calculation results.</summary>
     private void Recalculate()

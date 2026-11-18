@@ -103,4 +103,14 @@ public sealed class Math3DWorkspaceTests
         await Assert.That(result.HomogeneousPoint.Z).IsEqualTo(Eight);
         await Assert.That(result.HomogeneousPoint.W).IsEqualTo(Eight);
     }
+
+    /// <summary>The converter reads invariant text and the point formats with French separators.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PointConversionUsesInvariantInputAndFrenchOutput()
+    {
+        var point = Math3DWorkspace.ParsePoint("1.5,2.5,3.5");
+        await Assert.That(Math3DWorkspace.FormatPointFrench(point)).IsEqualTo("1,5;2,5;3,5");
+        await Assert.That(static () => Math3DWorkspace.ParsePoint("1,5;2,5;3,5")).Throws<FormatException>();
+    }
 }
