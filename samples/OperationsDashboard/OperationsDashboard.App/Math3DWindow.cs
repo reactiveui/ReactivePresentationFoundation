@@ -72,7 +72,8 @@ internal sealed class Math3DWindow : Window
         _boundsOutput.Text = $"Point inside unit cube: {Math3DWorkspace.BoundsContain(x)}\n" +
             $"Unit cube contains empty bounds: {Math3DWorkspace.BoundsContainEmpty()}\n" +
             $"Empty bounds contain empty bounds: {Math3DWorkspace.EmptyContainsEmpty()}\n" +
-            $"Unbounded X contains positive infinity: {Math3DWorkspace.UnboundedContainsInfinity()}";
+            $"Unbounded X contains positive infinity: {Math3DWorkspace.UnboundedContainsInfinity()}\n" +
+            $"Union of two width-1 bounds at X=1e16 has width: {Math3DWorkspace.LargeCoordinateUnionWidth()}";
     }
 
     /// <summary>Converts point input and shows the resulting French formatting or an input error.</summary>

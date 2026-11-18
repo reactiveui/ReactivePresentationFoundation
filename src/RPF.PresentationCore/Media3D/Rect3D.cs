@@ -416,9 +416,9 @@ public struct Rect3D : IFormattable
         x,
         y,
         z,
-        Math.Max(Math.Max(SizeX, rect.SizeX), ex - x),
-        Math.Max(Math.Max(SizeY, rect.SizeY), ey - y),
-        Math.Max(Math.Max(SizeZ, rect.SizeZ), ez - z));
+        ex - x,
+        ey - y,
+        ez - z);
     }
 
     /// <summary>Computes the union of three-dimensional bounds.</summary>

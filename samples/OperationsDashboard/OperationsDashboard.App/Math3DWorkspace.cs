@@ -33,6 +33,9 @@ internal static class Math3DWorkspace
     /// <summary>The interpolation midpoint.</summary>
     private const double Half = 0.5;
 
+    /// <summary>A coordinate where adding one rounds back to the same double.</summary>
+    private const double LargeCoordinate = 1e16;
+
     /// <summary>Parses invariant point text using the 3D type converter with a French culture.</summary>
     /// <param name="text">The point text to convert.</param>
     /// <returns>The converted point.</returns>
@@ -61,6 +64,15 @@ internal static class Math3DWorkspace
     /// <returns>Whether the infinite edge belongs to the bounds.</returns>
     internal static bool UnboundedContainsInfinity() =>
         new Rect3D(0, 0, 0, double.PositiveInfinity, 1, 1).Contains(new Point3D(double.PositiveInfinity, Half, Half));
+
+    /// <summary>Shows the extent computed when small bounds are united at a large coordinate.</summary>
+    /// <returns>The resulting X extent.</returns>
+    internal static double LargeCoordinateUnionWidth()
+    {
+        var bounds = new Rect3D(LargeCoordinate, 0, 0, 1, 1, 1);
+        bounds.Union(bounds);
+        return bounds.SizeX;
+    }
 
     /// <summary>Calculates centered transforms, array transforms, interpolation and a projective inverse.</summary>
     /// <param name="angle">The rotation angle in degrees.</param>

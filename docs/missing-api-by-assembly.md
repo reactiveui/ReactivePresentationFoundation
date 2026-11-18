@@ -745,6 +745,8 @@ Missing types: 21. Missing members (including on missing types): 90.
 
 `Rect3D.Contains` now compares points with each computed upper edge, as in the published WPF 10 source. Fedora 45 tests cover infinite edges and finite rounding; the Windows WPF oracle has not yet run for these cases. This behavior fix does not complete the Media3D inventory.
 
+`Rect3D.Union` likewise uses the difference between rounded endpoints as in that WPF source, including when a small extent at a large coordinate rounds to zero. Two focused tests and the showcase smoke test pass on Fedora 45; Windows runtime comparison remains pending.
+
 ### System.IO.Packaging
 
 ### System.Windows

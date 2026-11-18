@@ -81,6 +81,12 @@ NaN and a large finite rounding case. The showcase's infinite-edge example passe
 its Weston smoke test. The expanded WPF oracle cross-built, but these cases have
 not been executed on Windows WPF or RPF.
 
+`Rect3D.Union` also calculates its extents from the rounded endpoints, as the
+same WPF source does. A width of one at `1e16`, for example, can round to zero
+when unioned with identical bounds. Two focused union tests and the showcase
+smoke test passed on Fedora 45 on 18 November 2026. The expanded WPF oracle
+cross-built, but the union case has not been run on Windows.
+
 The strict Release build passed with zero warnings and errors. The full
 Presentation suite passed **755 of 755 tests for each of net8.0, net9.0,
 net10.0 and net11.0 on Linux**, including the eleven mathematical scenarios.
