@@ -80,6 +80,17 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    /// <summary>Opens the migrated binding and merged-resource workspace.</summary>
+    /// <param name="sender">The launcher button.</param>
+    /// <param name="e">The click event.</param>
+    private void OpenMigrationResources(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new RPF.MigrationSample.MainWindow { Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     private void OpenCatalog(object sender, System.Windows.RoutedEventArgs e)
     {
         var window = new ControlCatalogWindow { DataContext = ViewModel, Owner = this };

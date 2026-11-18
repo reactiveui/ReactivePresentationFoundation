@@ -88,6 +88,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesSdkSwitch(CancellationToken cancellationToken) =>
         RunDashboard("sdk-switch", cancellationToken);
 
+    /// <summary>Checks merged migration resources and the bound click counter.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesMigrationResources(CancellationToken cancellationToken) =>
+        RunDashboard("migration-resources", cancellationToken);
+
     /// <summary>Checks the separately compiled reusable-control compatibility workspace.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

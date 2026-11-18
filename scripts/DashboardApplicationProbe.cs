@@ -603,9 +603,10 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
+        if (phase is not ("migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
         var values = new List<string>();
-        if (phase == "catalog-policy") RunCatalogPolicy(window, values);
+        if (phase == "migration-resources") RunMigrationResources(window, values);
+        else if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "virtualization") await VirtualizationApplicationProbe.RunAsync(window, values);
         else if (phase == "initialization-lifecycle") await RunInitializationLifecycleAsync(window, values);
         else if (phase == "runtime-xaml") RunRuntimeXaml(window, values);
@@ -1906,6 +1907,38 @@ internal static class DashboardApplicationProbe
         values.Add($"compiled-bindings-detail=typed:{typed} initial:{initial} xml:{xmlInitial}/{xmlChanged} null-source:{nullSourceInitial}/{nullSourceAfterReplacement} explicit:{explicitPending}/{explicitCommitted} delay:{delayPending}/{delayCommitted} deferred:{waited}/{committed} immediate:{updated} address:{replacedAddress} root:{replacedRoot}");
         bindingWindow.Close();
         values.Add($"compiled-bindings-close={!window.LiveViews.Contains(bindingWindow)}");
+    }
+
+    private static void RunMigrationResources(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Migration resources"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var view = window.LiveViews.OfType<RPF.MigrationSample.MainWindow>().Single();
+        values.Add($"migration-resources-open={ReferenceEquals(view.Owner, window)}");
+        var headline = Descendants(view).OfType<System.Windows.Controls.TextBlock>().Single(item => item.Text == "Migrated by changing the project SDK");
+        var surface = (System.Windows.Controls.Border)view.Content;
+        static double Luminance(System.Windows.Media.Color color)
+        {
+            static double Channel(byte value)
+            {
+                var channel = value / 255.0;
+                return channel <= 0.04045 ? channel / 12.92 : Math.Pow((channel + 0.055) / 1.055, 2.4);
+            }
+
+            return (0.2126 * Channel(color.R)) + (0.7152 * Channel(color.G)) + (0.0722 * Channel(color.B));
+        }
+
+        var contrast = headline.Foreground is System.Windows.Media.SolidColorBrush ink && surface.Background is System.Windows.Media.SolidColorBrush background &&
+            (Luminance(ink.Color) + 0.05) / (Luminance(background.Color) + 0.05) >= 4.5;
+        values.Add($"migration-resources-contrast={contrast}");
+        var text = Descendants(view).OfType<System.Windows.Controls.TextBlock>().Single(item => item.Text == "Presses: 0");
+        var button = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(item => Equals(item.Content, "Press me"));
+        var resources = view.Resources.MergedDictionaries.Count == 1 && text.FontSize == 18 && button.Style is not null &&
+            view.FindResource("SurfaceBrush") is System.Windows.Media.SolidColorBrush && view.FindResource("Headline") is System.Windows.Style;
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        values.Add($"migration-resources-scenario={resources && text.Text == "Presses: 1" && view.PressSummary == "Presses: 1"}");
+        view.Close();
+        values.Add($"migration-resources-close={!window.LiveViews.Contains(view)}");
     }
 
     private static void RunSdkSwitch(MainWindow window, List<string> values)
