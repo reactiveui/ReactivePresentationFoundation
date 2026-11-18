@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using System.Windows.Media.Effects;
+using RPF.Presentation;
 
 namespace RPF.Wpf.Skia;
 
@@ -90,23 +91,55 @@ public sealed partial class SkiaVisualRenderer
         }
     }
 
+    /// <summary>Records a snapped element before reading guidelines that its first drawing may publish.</summary>
+    /// <param name="visual">The owner-thread visual.</param>
+    /// <returns>The prepared drawing, or null when preparation is unnecessary.</returns>
+    private DrawingRecorder? PrepareSnappingDrawing(Visual visual)
+    {
+        if (visual is not UIElement { SnapsToDevicePixels: true } ||
+            (VisualTreeHelper.GetXSnappingGuidelines(visual) is { Count: > 0 } && VisualTreeHelper.GetYSnappingGuidelines(visual) is { Count: > 0 }))
+        {
+            return null;
+        }
+
+        if (VisualTreeHelper.GetCacheMode(visual) is BitmapCache cache && CacheEntries.TryGetValue(visual, out var entry) &&
+            entry.GetValid(_rootScale.X * cache.RenderAtScale, _rootScale.Y * cache.RenderAtScale, out _) is not null)
+        {
+            return null;
+        }
+
+        var drawing = new DrawingRecorder();
+        try
+        {
+            visual.RenderDrawing(drawing);
+            drawing.Close();
+            return drawing;
+        }
+        catch
+        {
+            drawing.Dispose();
+            throw;
+        }
+    }
+
     /// <summary>Renders a visual's body once per guideline cell.</summary>
     /// <param name="visual">The visual.</param>
     /// <param name="canvas">The canvas with offset and transform applied.</param>
     private void RenderGuidedVisual(Visual visual, SKCanvas canvas)
     {
+        using var prepared = PrepareSnappingDrawing(visual);
         var xs = VisualTreeHelper.GetXSnappingGuidelines(visual);
         var ys = VisualTreeHelper.GetYSnappingGuidelines(visual);
         if (xs is not { Count: > 0 } && ys is not { Count: > 0 })
         {
-            RenderVisualBody(visual, canvas);
+            RenderVisualBody(visual, canvas, prepared?.Commands);
             return;
         }
 
         var plan = SkiaGuidelinePlan.Create(canvas.TotalMatrix, SkiaGuidelinePlan.Read(xs, false), SkiaGuidelinePlan.Read(ys, false));
         if (plan is null)
         {
-            RenderVisualBody(visual, canvas);
+            RenderVisualBody(visual, canvas, prepared?.Commands);
             return;
         }
 
@@ -116,7 +149,7 @@ public sealed partial class SkiaVisualRenderer
             try
             {
                 plan.Enter(canvas, cell);
-                RenderVisualBody(visual, canvas);
+                RenderVisualBody(visual, canvas, prepared?.Commands);
             }
             finally
             {
@@ -163,33 +196,35 @@ public sealed partial class SkiaVisualRenderer
     /// <summary>Renders the content layer, from the bitmap cache when the visual has one.</summary>
     /// <param name="visual">The visual.</param>
     /// <param name="canvas">The target canvas.</param>
-    private void RenderVisualLayer(Visual visual, SKCanvas canvas)
+    /// <param name="prepared">The already recorded drawing, when present.</param>
+    private void RenderVisualLayer(Visual visual, SKCanvas canvas, IReadOnlyList<DrawCommand>? prepared)
     {
-        if (VisualTreeHelper.GetCacheMode(visual) is BitmapCache cache && TryRenderCached(visual, canvas, cache))
+        if (VisualTreeHelper.GetCacheMode(visual) is BitmapCache cache && TryRenderCached(visual, canvas, cache, prepared))
         {
             return;
         }
 
-        RenderEffectedContent(visual, canvas);
+        RenderEffectedContent(visual, canvas, prepared);
     }
 
     /// <summary>Renders the content and applies the visual's effect to the whole subtree.</summary>
     /// <param name="visual">The visual.</param>
     /// <param name="canvas">The target canvas.</param>
-    private void RenderEffectedContent(Visual visual, SKCanvas canvas)
+    /// <param name="prepared">The already recorded drawing, when present.</param>
+    private void RenderEffectedContent(Visual visual, SKCanvas canvas, IReadOnlyList<DrawCommand>? prepared = null)
     {
         var effect = VisualTreeHelper.GetEffect(visual);
         var paint = effect is null ? null : SkiaEffectPaints.GetLayerPaint(effect, canvas.TotalMatrix);
         if (paint is null)
         {
-            RenderVisualContent(visual, canvas);
+            RenderVisualContent(visual, canvas, prepared);
             return;
         }
 
         var saved = canvas.SaveLayer(paint);
         try
         {
-            RenderVisualContent(visual, canvas);
+            RenderVisualContent(visual, canvas, prepared);
         }
         finally
         {
@@ -201,8 +236,9 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="visual">The visual.</param>
     /// <param name="canvas">The target canvas.</param>
     /// <param name="cache">The cache description.</param>
+    /// <param name="prepared">The already recorded drawing, when present.</param>
     /// <returns>Whether the cache path handled the visual.</returns>
-    private bool TryRenderCached(Visual visual, SKCanvas canvas, BitmapCache cache)
+    private bool TryRenderCached(Visual visual, SKCanvas canvas, BitmapCache cache, IReadOnlyList<DrawCommand>? prepared)
     {
         var scaleX = _rootScale.X * cache.RenderAtScale;
         var scaleY = _rootScale.Y * cache.RenderAtScale;
@@ -224,7 +260,7 @@ public sealed partial class SkiaVisualRenderer
             return false;
         }
 
-        image = RenderCacheImage(visual, entry, grid, cache);
+        image = RenderCacheImage(visual, entry, grid, cache, prepared);
         DrawCacheImage(canvas, image, grid, cache);
         return true;
     }
@@ -234,8 +270,9 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="entry">The cache entry.</param>
     /// <param name="grid">The pixel grid.</param>
     /// <param name="cache">The cache description.</param>
+    /// <param name="prepared">The already recorded drawing, when present.</param>
     /// <returns>The image, owned by the entry.</returns>
-    private SKImage RenderCacheImage(Visual visual, SkiaBitmapCacheEntry entry, in SkiaBitmapCacheEntry.Grid grid, BitmapCache cache)
+    private SKImage RenderCacheImage(Visual visual, SkiaBitmapCacheEntry entry, in SkiaBitmapCacheEntry.Grid grid, BitmapCache cache, IReadOnlyList<DrawCommand>? prepared)
     {
         entry.BeginRender();
         var liveBefore = _liveContent;
@@ -252,7 +289,7 @@ public sealed partial class SkiaVisualRenderer
             target.Clear(SKColors.Transparent);
             target.Translate(-grid.Left, -grid.Top);
             target.Scale((float)grid.ScaleX, (float)grid.ScaleY);
-            RenderEffectedContent(visual, target);
+            RenderEffectedContent(visual, target, prepared);
             var image = surface.Snapshot();
             entry.Store(image, grid, _liveContent == liveBefore);
             return image;

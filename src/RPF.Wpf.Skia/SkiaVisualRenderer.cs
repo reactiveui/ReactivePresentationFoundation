@@ -623,7 +623,8 @@ public sealed partial class SkiaVisualRenderer
     /// <summary>Draws a visual's clip, layers and content after its offset, transform and guidelines are applied.</summary>
     /// <param name="visual">The source visual.</param>
     /// <param name="canvas">The target canvas.</param>
-    private void RenderVisualBody(Visual visual, SKCanvas canvas)
+    /// <param name="prepared">The already recorded drawing, when present.</param>
+    private void RenderVisualBody(Visual visual, SKCanvas canvas, IReadOnlyList<DrawCommand>? prepared)
     {
         var savedState = canvas.Save();
         try
@@ -641,7 +642,7 @@ public sealed partial class SkiaVisualRenderer
                 _ = canvas.SaveLayer(opacity);
             }
 
-            RenderVisualLayer(visual, canvas);
+            RenderVisualLayer(visual, canvas, prepared);
             if (mask is not null)
             {
                 var bounds = mask is SolidColorBrush ? default : DrawingCommandBounds.MeasureOpacityMask(visual);
@@ -657,16 +658,32 @@ public sealed partial class SkiaVisualRenderer
     /// <summary>Plays root content and ordinary descendants after root state has been established.</summary>
     /// <param name="visual">The source visual.</param>
     /// <param name="canvas">The target canvas.</param>
-    private void RenderVisualContent(Visual visual, SKCanvas canvas)
+    /// <param name="prepared">The already recorded drawing, when present.</param>
+    private void RenderVisualContent(Visual visual, SKCanvas canvas, IReadOnlyList<DrawCommand>? prepared = null)
     {
+        if (prepared is not null)
+        {
+            RenderRecordedContent(visual, canvas, prepared);
+            return;
+        }
+
         using var drawing = new DrawingRecorder();
         visual.RenderDrawing(drawing);
         drawing.Close();
-        RenderCommands(canvas, drawing.Commands, 0, drawing.Commands.Count);
+        RenderRecordedContent(visual, canvas, drawing.Commands);
+    }
+
+    /// <summary>Replays a visual's recorded content and draws any remaining children.</summary>
+    /// <param name="visual">The source visual.</param>
+    /// <param name="canvas">The target canvas.</param>
+    /// <param name="commands">The recorded drawing commands.</param>
+    private void RenderRecordedContent(Visual visual, SKCanvas canvas, IReadOnlyList<DrawCommand> commands)
+    {
+        RenderCommands(canvas, commands, 0, commands.Count);
 
         foreach (var child in visual.DrawingChildren)
         {
-            if (!IsEmbeddedVisual(drawing.Commands, child))
+            if (!IsEmbeddedVisual(commands, child))
             {
                 RenderVisual(child, canvas);
             }
