@@ -14,15 +14,21 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The first shortcut name in the native fixture.</summary>
     private const string FirstPlaceName = "first";
 
+    /// <summary>The temporary XDG configuration directory variable.</summary>
+    private const string ConfigHomeVariable = "XDG_CONFIG_HOME";
+
     /// <summary>Checks background custom-place preparation and native shortcut installation.</summary>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyFocusedCustomPlaces()
     {
         var root = Directory.CreateTempSubdirectory("rpf-custom-places-");
         var previousDirectory = Environment.CurrentDirectory;
+        var previousConfig = Environment.GetEnvironmentVariable(ConfigHomeVariable);
         try
         {
             Environment.CurrentDirectory = root.FullName;
+            var knownFolder = Directory.CreateDirectory(Path.Combine(root.FullName, "known-folder")).FullName;
+            Environment.SetEnvironmentVariable(ConfigHomeVariable, knownFolder);
             var physical = Directory.CreateDirectory(Path.Combine(root.FullName, "physical")).FullName;
             var deep = Directory.CreateDirectory(Path.Combine(physical, "deep")).FullName;
             var first = Directory.CreateDirectory(Path.Combine(physical, FirstPlaceName)).FullName;
@@ -57,12 +63,51 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(cancelled.WorkerFinishedAfterRelease).IsTrue();
             await Assert.That(cancelled.Places).IsEmpty();
             await VerifyFileDialogPlaceTraversal(root.FullName, firstInput, first);
+            await VerifyKnownFolderPlace(root.FullName, second, knownFolder);
         }
         finally
         {
+            Environment.SetEnvironmentVariable(ConfigHomeVariable, previousConfig);
             Environment.CurrentDirectory = previousDirectory;
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Checks a real known-folder descriptor reaches GTK alongside a literal place.</summary>
+    /// <param name="root">The initial folder.</param>
+    /// <param name="literal">An existing literal shortcut.</param>
+    /// <param name="knownFolder">The temporary application-data folder.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyKnownFolderPlace(string root, string literal, string knownFolder)
+    {
+        await Assert.That(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify)).IsEqualTo(knownFolder);
+        var dialog = new OpenFolderDialog { InitialDirectory = root, AddToRecent = false };
+        dialog.CustomPlaces.Add(new(literal));
+        dialog.CustomPlaces.Add(FileDialogCustomPlaces.RoamingApplicationData);
+        string[] observed = [];
+        var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        {
+            var entry = FindFolderNameEntry(window);
+            if (message || tick < SelectionTick || CurrentFolder(window) != root || entry == 0 || NativeMethods.CustomPlaceSensitive(entry) == 0)
+            {
+                return;
+            }
+
+            List<string> paths = [];
+            foreach (var path in ReadShortcutFolders(window))
+            {
+                if (path == literal || path == knownFolder)
+                {
+                    paths.Add(path);
+                }
+            }
+
+            observed = [.. paths];
+            NativeMethods.Respond(window, Cancel);
+        });
+
+        await Assert.That(result).IsFalse();
+        await Assert.That(observed).IsEquivalentTo([literal, knownFolder], TUnit.Assertions.Enums.CollectionOrdering.Matching);
     }
 
     /// <summary>Holds custom-place resolution while the dispatcher continues.</summary>
