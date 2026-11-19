@@ -10,6 +10,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Provider;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 
@@ -92,6 +93,12 @@ var samples = new
     ControlTypeEnglishViews = Capture(() => DescribeControlTypes("en-US", true)),
     AutomationIdentifierComparison = Capture(() => { var identifier = ControlType.Button; object other = new(); return identifier.CompareTo(other) == unchecked(identifier.GetHashCode() - other.GetHashCode()); }),
     AutomationIdentifierNullComparison = Capture(() => ControlType.Button.CompareTo(null!)),
+    AutomationProviderZeroHandle = Capture(() => AutomationInteropProvider.HostProviderFromHandle(IntPtr.Zero)),
+    AutomationProviderInvalidNotification = Capture(() =>
+    {
+        AutomationInteropProvider.RaiseAutomationEvent(AutomationElementIdentifiers.NotificationEvent, new DiagnosticProvider(), new AutomationEventArgs(AutomationElementIdentifiers.NotificationEvent));
+        return "accepted";
+    }),
     CornerRadiusNumericConversion = Capture(() => new CornerRadiusConverter().ConvertFrom(null, CultureInfo.InvariantCulture, 2)?.ToString()),
     CornerRadiusDescriptor = Capture(() => ((InstanceDescriptor)new CornerRadiusConverter().ConvertTo(null, CultureInfo.InvariantCulture, new CornerRadius(1, 2, 3, 4), typeof(InstanceDescriptor))!).Invoke()?.ToString()),
     RectInflateNaNIsEmpty = Capture(() => Rect.Inflate(new Rect(0, 0, 1, 1), double.NaN, 0).IsEmpty),
@@ -114,3 +121,11 @@ var samples = new
     NonUnitRotate = Capture(() => { var matrix = Matrix3D.Identity; matrix.Rotate(new Quaternion(0, 0, 2, 2)); return matrix.Transform(new Point3D(1, 0, 0)).ToString(CultureInfo.InvariantCulture); }),
 };
 Console.WriteLine(JsonSerializer.Serialize(samples, new JsonSerializerOptions { WriteIndented = true }));
+
+sealed class DiagnosticProvider : IRawElementProviderSimple
+{
+    public ProviderOptions ProviderOptions => ProviderOptions.ServerSideProvider;
+    public IRawElementProviderSimple HostRawElementProvider => null!;
+    public object GetPatternProvider(int patternId) => null!;
+    public object GetPropertyValue(int propertyId) => null!;
+}

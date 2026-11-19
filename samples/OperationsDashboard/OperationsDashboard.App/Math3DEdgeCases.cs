@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.ComponentModel.Design.Serialization;
 using System.Globalization;
 using System.Windows.Automation;
+using System.Windows.Automation.Provider;
 using System.Windows.Media.Media3D;
 
 namespace OperationsDashboard.App;
@@ -75,6 +76,12 @@ internal static class Math3DEdgeCases
             Capture("ControlTypeEnglishViews", () => DescribeControlTypes("en-US", true)),
             Capture("AutomationIdentifierComparison", () => { var identifier = ControlType.Button; object other = new(); return identifier.CompareTo(other) == unchecked(identifier.GetHashCode() - other.GetHashCode()); }),
             Capture("AutomationIdentifierNullComparison", () => ControlType.Button.CompareTo(null!)),
+            Capture("AutomationProviderZeroHandle", () => AutomationInteropProvider.HostProviderFromHandle(IntPtr.Zero)),
+            Capture("AutomationProviderInvalidNotification", () =>
+            {
+                AutomationInteropProvider.RaiseAutomationEvent(AutomationElementIdentifiers.NotificationEvent, new DiagnosticProvider(), new AutomationEventArgs(AutomationElementIdentifiers.NotificationEvent));
+                return "accepted";
+            }),
             Capture("CornerRadiusNumericConversion", () => new CornerRadiusConverter().ConvertFrom(null, CultureInfo.InvariantCulture, 2)),
             Capture("CornerRadiusDescriptor", () => ((InstanceDescriptor)new CornerRadiusConverter().ConvertTo(null, CultureInfo.InvariantCulture, new CornerRadius(1, 2, 3, 4), typeof(InstanceDescriptor))!).Invoke()),
             Capture("RectInflateNaNIsEmpty", () => Rect.Inflate(new Rect(0, 0, 1, 1), double.NaN, 0).IsEmpty),
@@ -111,6 +118,22 @@ internal static class Math3DEdgeCases
         {
             return $"{name}: {error.GetType().FullName}";
         }
+    }
+
+    /// <summary>Provides a non-native target for argument-validation observations.</summary>
+    private sealed class DiagnosticProvider : IRawElementProviderSimple
+    {
+        /// <inheritdoc/>
+        public ProviderOptions ProviderOptions => ProviderOptions.ServerSideProvider;
+
+        /// <inheritdoc/>
+        public IRawElementProviderSimple HostRawElementProvider => null!;
+
+        /// <inheritdoc/>
+        public object GetPatternProvider(int patternId) => null!;
+
+        /// <inheritdoc/>
+        public object GetPropertyValue(int propertyId) => null!;
     }
 
     /// <summary>Reads control-type resource descriptions in a selected UI culture.</summary>

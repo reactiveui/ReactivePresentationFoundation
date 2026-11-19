@@ -37,7 +37,7 @@ public sealed class ProviderFragmentTests
     /// <returns>The asynchronous test result.</returns>
     [Test]
     public async Task RefusesAZeroHandle() =>
-        await Assert.That(static () => AutomationInteropProvider.HostProviderFromHandle(IntPtr.Zero)).Throws<ArgumentNullException>();
+        await Assert.That(static () => AutomationInteropProvider.HostProviderFromHandle(IntPtr.Zero)).Throws<ArgumentException>();
 
     /// <summary>Verifies navigation reaches the children and returns to the parent.</summary>
     /// <returns>The asynchronous test result.</returns>

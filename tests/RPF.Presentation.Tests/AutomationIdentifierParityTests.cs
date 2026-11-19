@@ -199,8 +199,51 @@ public class AutomationIdentifierParityTests
         var structure = new StructureChangedEventArgs(StructureChangeType.ChildAdded, [RuntimeIdComponent]);
 
         await Assert.That(AutomationInteropProvider.ClientsAreListening).IsFalse();
-        await Assert.That(static () => AutomationInteropProvider.HostProviderFromHandle(IntPtr.Zero)).Throws<ArgumentNullException>();
+        await Assert.That(static () => AutomationInteropProvider.HostProviderFromHandle(IntPtr.Zero)).Throws<ArgumentException>();
         await Assert.That(() => AutomationInteropProvider.RaiseStructureChangedEvent(null!, structure)).Throws<ArgumentNullException>();
         await Assert.That(() => AutomationInteropProvider.RaiseAutomationEvent(null!, null!, structure)).Throws<ArgumentNullException>();
+    }
+
+    /// <summary>WPF checks the event data's identifier and rejects mismatched specialized payloads.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task InteropProviderRejectsMismatchedSpecializedEventData()
+    {
+        var provider = new DiagnosticProvider();
+        AutomationEvent[] specialized =
+        [
+            AutomationElementIdentifiers.AsyncContentLoadedEvent,
+            AutomationElementIdentifiers.NotificationEvent,
+            AutomationElementIdentifiers.ActiveTextPositionChangedEvent,
+            WindowPatternIdentifiers.WindowClosedEvent,
+        ];
+        foreach (var eventId in specialized)
+        {
+            var args = new AutomationEventArgs(eventId);
+            var error = await Assert.That(() => AutomationInteropProvider.RaiseAutomationEvent(AutomationElementIdentifiers.AutomationFocusChangedEvent, provider, args))
+                .Throws<ArgumentException>();
+            await Assert.That(error!.ParamName).IsNull();
+            await Assert.That(error.Message).IsEqualTo("The argument 'e' was of an invalid type or had an invalid value.");
+        }
+
+        var handleError = await Assert.That(static () => AutomationInteropProvider.ReturnRawElementProvider(IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, null!)).Throws<ArgumentException>();
+        await Assert.That(handleError!.ParamName).IsNull();
+        await Assert.That(handleError.Message).IsEqualTo("hwnd must not be IntPtr.Zero (0) or null.");
+    }
+
+    /// <summary>A provider used for argument validation before any platform call.</summary>
+    private sealed class DiagnosticProvider : IRawElementProviderSimple
+    {
+        /// <inheritdoc/>
+        public ProviderOptions ProviderOptions => ProviderOptions.ServerSideProvider;
+
+        /// <inheritdoc/>
+        public IRawElementProviderSimple HostRawElementProvider => null!;
+
+        /// <inheritdoc/>
+        public object GetPatternProvider(int patternId) => null!;
+
+        /// <inheritdoc/>
+        public object GetPropertyValue(int propertyId) => GetPatternProvider(propertyId);
     }
 }

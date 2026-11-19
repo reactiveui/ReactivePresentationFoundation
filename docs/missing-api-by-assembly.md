@@ -902,7 +902,7 @@ Identifier numeric values and programmatic names follow the UI Automation identi
 
 Missing types: 1. Missing members (including on missing types): 0.
 
-- `System.Windows.Automation.Provider.AutomationInteropProvider` (class) - 0 members (partial: constants, argument validation and event forwarding to an internal platform sink are available. No platform accessibility bridge installs a sink yet, so `ClientsAreListening` is always false, events are dropped, `HostProviderFromHandle` returns null and `ReturnRawElementProvider` returns zero)
+- `System.Windows.Automation.Provider.AutomationInteropProvider` (class) - 0 members (partial: constants, argument validation, an in-process root registry and event forwarding to an internal client sink are available. As in [WPF source](https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/UIAutomation/UIAutomationProvider/System/Windows/Automation/Provider/AutomationInteropProvider.cs), zero handles raise `ArgumentException`, and four specialized event identifiers reject mismatched event-data types. The 24 presentation automation tests, six client fragment tests and 65-row showcase smoke passed on Fedora 45; the Windows showcase and oracle cross-built. Native platform accessibility clients, general-event dispatch including structure event handling, localized error messages, Windows runtime and visual comparison remain incomplete or unverified; `ReturnRawElementProvider` still returns zero.)
 
 ## UIAutomationClient.dll
 

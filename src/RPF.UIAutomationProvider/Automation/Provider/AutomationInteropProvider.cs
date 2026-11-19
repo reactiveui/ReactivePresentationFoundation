@@ -32,7 +32,7 @@ public static class AutomationInteropProvider
     /// <returns>The host provider, or <see langword="null"/> when no window of this process has the handle.</returns>
     public static IRawElementProviderSimple HostProviderFromHandle(IntPtr hwnd)
     {
-        return hwnd == IntPtr.Zero ? throw new ArgumentNullException(nameof(hwnd), "Hwnd cannot be IntPtr.Zero or null.") : AutomationRootRegistry.FromHandle(hwnd);
+        return hwnd == IntPtr.Zero ? throw new ArgumentException("hwnd must not be IntPtr.Zero (0) or null.") : AutomationRootRegistry.FromHandle(hwnd);
     }
 
     /// <summary>Answers a native request for a window's provider. Returns zero when the platform has no native request to answer.</summary>
@@ -46,7 +46,7 @@ public static class AutomationInteropProvider
     {
         if (hwnd == IntPtr.Zero)
         {
-            throw new ArgumentNullException(nameof(hwnd), "Hwnd cannot be IntPtr.Zero or null.");
+            throw new ArgumentException("hwnd must not be IntPtr.Zero (0) or null.");
         }
 
         ArgumentNullException.ThrowIfNull(el);
@@ -62,6 +62,7 @@ public static class AutomationInteropProvider
         ArgumentNullException.ThrowIfNull(eventId);
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(e);
+        ValidateEventData(e);
         if (AutomationElementIdentifiers.StructureChangedEvent.Equals(e.EventId))
         {
             throw new ArgumentException("Use the method specific to structure changed events.", nameof(e));
@@ -93,4 +94,20 @@ public static class AutomationInteropProvider
     /// <summary>Installs or removes the platform bridge that receives provider notifications.</summary>
     /// <param name="sink">The bridge, or <see langword="null"/> to remove it.</param>
     internal static void SetSink(IAutomationInteropSink sink) => Volatile.Write(ref _sink, sink);
+
+    /// <summary>Checks WPF's specialized event identifiers against their corresponding payload types.</summary>
+    /// <param name="e">The event data to validate.</param>
+    private static void ValidateEventData(AutomationEventArgs e)
+    {
+        var invalid = (ReferenceEquals(e.EventId, AutomationElementIdentifiers.AsyncContentLoadedEvent) && e is not AsyncContentLoadedEventArgs)
+            || (ReferenceEquals(e.EventId, AutomationElementIdentifiers.NotificationEvent) && e is not NotificationEventArgs)
+            || (ReferenceEquals(e.EventId, AutomationElementIdentifiers.ActiveTextPositionChangedEvent) && e is not ActiveTextPositionChangedEventArgs)
+            || (ReferenceEquals(e.EventId, WindowPatternIdentifiers.WindowClosedEvent) && e is not WindowClosedEventArgs);
+        if (!invalid)
+        {
+            return;
+        }
+
+        throw new ArgumentException("The argument 'e' was of an invalid type or had an invalid value.");
+    }
 }
