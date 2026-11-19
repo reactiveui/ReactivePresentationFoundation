@@ -46,6 +46,7 @@
           <Button Content="Inspection gallery" Style="{StaticResource Action}" Click="OpenInspectionGallery" Margin="0,0,8,0" />
           <Button Content="Maintenance planner" Style="{StaticResource Action}" Click="OpenMaintenancePlanner" Margin="0,0,8,0" />
           <Button Content="Folder chooser" Style="{StaticResource Action}" Click="OpenFolderChooser" Margin="0,0,8,0" />
+          <Button Content="File chooser" Style="{StaticResource Action}" Click="OpenFileChooser" Margin="0,0,8,0" />
           <Button Content="Linux D-Bus" Style="{StaticResource Action}" Click="OpenDbus" />
           <Button Content="Accessibility bridge" Style="{StaticResource Action}" Click="OpenAccessibility" Margin="8,0,0,0" />
           <Button Content="Content alignment" Style="{StaticResource Action}" Click="OpenContentAlignment" Margin="8,0,0,0" />

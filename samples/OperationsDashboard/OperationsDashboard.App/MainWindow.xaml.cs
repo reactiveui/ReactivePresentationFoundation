@@ -58,6 +58,14 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    private void OpenFileChooser(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new FileDialogWindow { Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     /// <summary>Opens the SDK-switch binding and button-template workspace.</summary>
     /// <param name="sender">The launcher button.</param>
     /// <param name="e">The click event.</param>

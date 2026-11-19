@@ -1,0 +1,237 @@
+// Test-only showcase probe. The application creates the native dialogs.
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
+
+namespace OperationsDashboard.App;
+
+internal static partial class FileDialogApplicationProbe
+{
+    private static DispatcherTimer? _startup;
+    private static DispatcherTimer? _cancel;
+    private static int _ticks;
+    private static string _title = string.Empty;
+    private static int _nativeSeen;
+    private static string? _acceptPath;
+    private static bool _save;
+    private static bool _selectionSet;
+    private static bool _veto;
+    private static bool _vetoSubmitted;
+
+    [ModuleInitializer]
+    internal static void Initialize()
+    {
+        if (Environment.GetEnvironmentVariable("RPF_FILE_LAB_REPORT") is null) return;
+        _startup = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        _startup.Tick += Start;
+        _startup.Start();
+    }
+
+    private static void Start(object? sender, EventArgs e)
+    {
+        if (++_ticks > 200) throw new TimeoutException("Showcase did not become ready.");
+        if (Application.Current?.MainWindow is not MainWindow main || !main.IsLoaded) return;
+        _startup!.Stop();
+        try
+        {
+            var launcher = Descendants(main).OfType<ButtonBase>().Single(button => Equals(button.Content, "File chooser"));
+            launcher.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, launcher));
+            var lab = main.LiveViews.OfType<FileDialogWindow>().Single();
+            var controls = Descendants(lab).ToArray();
+            var selected = new Microsoft.Win32.OpenFileDialog { FileName = Path.Combine("parent", "example.txt") };
+            lab.DisplayResult(true, selected);
+            if (!controls.OfType<TextBlock>().Any(text => text.Text.Contains($"Safe names:{Environment.NewLine}example.txt", StringComparison.Ordinal)))
+                throw new InvalidOperationException("The accepted safe name was not displayed.");
+            lab.DisplayResult(false, selected);
+            var fields = controls.OfType<TextBox>().ToArray();
+            var open = controls.OfType<ButtonBase>().Single(button => Equals(button.Content, "Open file dialog"));
+            var save = controls.OfType<ButtonBase>().Single(button => Equals(button.Content, "Save file dialog"));
+            fields[2].Text = "invalid filter";
+            open.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, open));
+            if (!controls.OfType<TextBlock>().Any(text => text.Text == "Enter a valid filter with description and pattern pairs."))
+                throw new InvalidOperationException("The invalid filter was not reported.");
+            fields[2].Text = "Text files (*.txt)|*.txt|All files (*.*)|*.*";
+            _cancel = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+            _cancel.Tick += Cancel;
+            foreach (var (button, title) in new[] { (open, "Open a file"), (save, "Save a file") })
+            {
+                _title = title;
+                _ticks = 0;
+                _cancel.Start();
+                button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button));
+                _cancel.Stop();
+                if (!controls.OfType<TextBlock>().Any(text => text.Text == "Selection cancelled."))
+                    throw new InvalidOperationException($"{title} did not report cancellation.");
+            }
+            var root = Environment.GetEnvironmentVariable("RPF_FILE_LAB_ROOT")!;
+            fields[0].Text = root;
+            foreach (var (button, title, name, saving) in new[] { (open, "Open a file", "source.txt", false), (save, "Save a file", "output", true) })
+            {
+                fields[1].Text = name;
+                _title = title;
+                _acceptPath = Path.Combine(root, name);
+                _save = saving;
+                _selectionSet = false;
+                _ticks = 0;
+                _cancel.Start();
+                button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button));
+                _cancel.Stop();
+                var expected = Path.Combine(root, saving ? "output.txt" : name);
+                if (!controls.OfType<TextBlock>().Any(text => text.Text.Contains($"Selected files:{Environment.NewLine}{expected}", StringComparison.Ordinal) &&
+                    text.Text.Contains($"Safe names:{Environment.NewLine}{Path.GetFileName(expected)}", StringComparison.Ordinal)))
+                    throw new InvalidOperationException($"{title} did not display the accepted file and safe name.");
+            }
+            controls.OfType<CheckBox>().Single(box => Equals(box.Content, "Reject selection in FileOk")).IsChecked = true;
+            fields[1].Text = "source.txt";
+            _title = "Open a file";
+            _acceptPath = Path.Combine(root, "source.txt");
+            _save = false;
+            _veto = true;
+            _selectionSet = false;
+            _ticks = 0;
+            _cancel.Start();
+            open.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, open));
+            _cancel.Stop();
+            if (!controls.OfType<TextBlock>().Any(text => text.Text == "Selection cancelled.") ||
+                !controls.OfType<TextBlock>().Any(text => text.Text == "FileOk attempts: 1"))
+                throw new InvalidOperationException("The vetoed selection was not followed by cancellation.");
+            Write($"invalid-filter=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}");
+        }
+        catch (Exception error)
+        {
+            Write(error.ToString());
+        }
+        finally
+        {
+            Application.Current.Shutdown();
+        }
+    }
+
+    private static void Cancel(object? sender, EventArgs e)
+    {
+        if (++_ticks > 200) throw new TimeoutException("GTK file chooser did not appear.");
+        var windows = NativeMethods.GtkWindows();
+        try
+        {
+            for (var node = windows; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var window = Marshal.ReadIntPtr(node);
+                if (NativeMethods.Visible(window) == 0 || Marshal.PtrToStringUTF8(NativeMethods.Title(window)) != _title) continue;
+                if (_acceptPath is not null)
+                {
+                    var chooser = FindChooser(window);
+                    if (chooser == 0 || _ticks < 10) continue;
+                    if (_vetoSubmitted)
+                    {
+                        if (!(Application.Current.MainWindow is MainWindow main && main.LiveViews.OfType<FileDialogWindow>()
+                            .SelectMany(Descendants).OfType<TextBlock>().Any(text => text.Text == "FileOk attempts: 1"))) continue;
+                        _cancel!.Stop();
+                        NativeMethods.Respond(window, -6);
+                        return;
+                    }
+
+                    if (!_selectionSet)
+                    {
+                        if (_save) NativeMethods.CurrentName(chooser, Path.GetFileName(_acceptPath));
+                        else if (NativeMethods.SelectFilename(chooser, _acceptPath) == 0) continue;
+                        _selectionSet = true;
+                        continue;
+                    }
+
+                    var filename = NativeMethods.Filename(chooser);
+                    try { if (Marshal.PtrToStringUTF8(filename) != _acceptPath) continue; }
+                    finally { NativeMethods.Free(filename); }
+                    _nativeSeen++;
+                    if (_veto) _vetoSubmitted = true;
+                    else _cancel!.Stop();
+                    NativeMethods.Respond(window, -3);
+                    return;
+                }
+                _nativeSeen++;
+                _cancel!.Stop();
+                NativeMethods.Respond(window, -6);
+                return;
+            }
+        }
+        finally { NativeMethods.FreeList(windows); }
+    }
+
+    private static nint FindChooser(nint widget)
+    {
+        if (NativeMethods.IsInstance(widget, NativeMethods.ChooserType()) != 0) return widget;
+        if (NativeMethods.IsInstance(widget, NativeMethods.ContainerType()) == 0) return 0;
+        var children = NativeMethods.Children(widget);
+        try
+        {
+            for (var node = children; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var found = FindChooser(Marshal.ReadIntPtr(node));
+                if (found != 0) return found;
+            }
+            return 0;
+        }
+        finally { NativeMethods.FreeList(children); }
+    }
+
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject item)
+    {
+        yield return item;
+        IEnumerable<DependencyObject> children = item switch
+        {
+            Panel panel => panel.Children.Cast<DependencyObject>(),
+            Decorator { Child: { } child } => [child],
+            ContentControl { Content: DependencyObject child } => [child],
+            _ => [],
+        };
+        foreach (var child in children)
+        foreach (var descendant in Descendants(child)) yield return descendant;
+    }
+
+    private static void Write(string text) => File.WriteAllText(Environment.GetEnvironmentVariable("RPF_FILE_LAB_REPORT")!, text);
+
+    private static partial class NativeMethods
+    {
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_window_list_toplevels")]
+        internal static partial nint GtkWindows();
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_get_visible")]
+        internal static partial int Visible(nint widget);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_window_get_title")]
+        internal static partial nint Title(nint window);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_dialog_response")]
+        internal static partial void Respond(nint dialog, int response);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_widget_get_type")]
+        internal static partial nuint ChooserType();
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_container_get_type")]
+        internal static partial nuint ContainerType();
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgobject-2.0.so.0", EntryPoint = "g_type_check_instance_is_a")]
+        internal static partial int IsInstance(nint instance, nuint type);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_container_get_children")]
+        internal static partial nint Children(nint container);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_select_filename", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial int SelectFilename(nint chooser, string path);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_set_current_name", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial void CurrentName(nint chooser, string name);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_get_filename")]
+        internal static partial nint Filename(nint chooser);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_free")]
+        internal static partial void Free(nint pointer);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_list_free")]
+        internal static partial void FreeList(nint list);
+    }
+}
