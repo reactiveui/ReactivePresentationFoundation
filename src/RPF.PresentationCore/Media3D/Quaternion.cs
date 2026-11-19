@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Portions adapted from dotnet/wpf v10.0.0, copyright (c) .NET Foundation and Contributors.
+// The .NET Foundation licenses those portions under the MIT license.
 
 namespace System.Windows.Media.Media3D;
 
@@ -56,20 +58,18 @@ public struct Quaternion : IFormattable
     /// <param name="angleInDegrees">The angleInDegrees value.</param>
     public Quaternion(Vector3D axisOfRotation, double angleInDegrees)
     {
-        if (axisOfRotation.X == 0 && axisOfRotation.Y == 0 && axisOfRotation.Z == 0)
+        var angleInRadians = (angleInDegrees % Media3DNumbers.DegreesPerTurn) * (Math.PI / Media3DNumbers.DegreesPerHalfTurn);
+        var length = axisOfRotation.Length;
+        if (length == 0)
         {
             throw new InvalidOperationException("A rotation axis cannot be zero.");
         }
 
-        axisOfRotation.Normalize();
-
-        var halfAngle = (angleInDegrees % Media3DNumbers.DegreesPerTurn) * (Math.PI / Media3DNumbers.DegreesPerTurn);
-
-        var sine = Math.Sin(halfAngle);
-
-        _x = axisOfRotation.X * sine;
-        _y = axisOfRotation.Y * sine;
-        _z = axisOfRotation.Z * sine;
+        var halfAngle = angleInRadians / Media3DNumbers.DoubleAngleFactor;
+        var vector = (axisOfRotation / length) * Math.Sin(halfAngle);
+        _x = vector.X;
+        _y = vector.Y;
+        _z = vector.Z;
         _w = Math.Cos(halfAngle);
         _explicit = true;
     }

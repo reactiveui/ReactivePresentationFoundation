@@ -56,6 +56,8 @@ var samples = new
     SlerpAntipodal = Q(Quaternion.Slerp(new Quaternion(0, 0, 0, 1), new Quaternion(0, 0, 0, -1), 0.5, false)),
     ZeroQuaternionNormalize = Capture(() => { var q = new Quaternion(0, 0, 0, 0); q.Normalize(); return Q(q); }),
     ZeroAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(), 45))),
+    TinyAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(1e-200, 0, 0), 45))),
+    HugeAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(3e300, 4e300, 0), 90))),
     NegativeIdentityAngle = new Quaternion(0, 0, 0, -1).Angle,
     ZeroQuaternionAngle = new Quaternion(0, 0, 0, 0).Angle,
     NonUnitRotate = Capture(() => { var matrix = Matrix3D.Identity; matrix.Rotate(new Quaternion(0, 0, 2, 2)); return matrix.Transform(new Point3D(1, 0, 0)).ToString(CultureInfo.InvariantCulture); }),
