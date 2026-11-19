@@ -68,6 +68,44 @@ public sealed class FileDialogTests
         await Assert.That(indexError is InvalidOperationException && indexError.Message == indexMessage).IsTrue();
     }
 
+    /// <summary>Save confirmations use the WPF resource text with the selected path.</summary>
+    /// <param name="culture">The requested user-interface culture.</param>
+    /// <param name="createTemplate">The expected creation message template.</param>
+    /// <param name="overwriteTemplate">The expected overwrite message template.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("en-US", "'{0}' does not exist.\nDo you want to create it?", "'{0}' already exists.\nDo you want to replace it?")]
+    [Arguments("fr-FR", "'{0}' n'existe pas.\nVoulez-vous le créer ?", "'{0}' existe déjà.\nVoulez-vous le remplacer ?")]
+    public async Task SaveConfirmationsUseWpfResources(string culture, string createTemplate, string overwriteTemplate)
+    {
+        var directory = Directory.CreateTempSubdirectory("rpf-save-prompt-");
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            var missing = Path.Combine(directory.FullName, "new % {0}.txt");
+            var existing = Path.Combine(directory.FullName, "existing % {0}.txt");
+            await File.WriteAllTextAsync(existing, "unchanged");
+            var save = new SaveFileDialog { CreatePrompt = true, OverwritePrompt = true, CreateTestFile = false };
+            var prompts = new List<string>();
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            var createAccepted = Accept(save, [missing], answer: false, onConfirm: prompts.Add);
+            var overwriteAccepted = Accept(save, [existing], answer: false, onConfirm: prompts.Add);
+            CultureInfo.CurrentUICulture = previous;
+            await Assert.That(createAccepted).IsFalse();
+            await Assert.That(overwriteAccepted).IsFalse();
+            await Assert.That(prompts.Count).IsEqualTo(SecondFilter);
+            await Assert.That(prompts[0]).IsEqualTo(string.Format(CultureInfo.InvariantCulture, createTemplate, missing));
+            await Assert.That(prompts[1]).IsEqualTo(string.Format(CultureInfo.InvariantCulture, overwriteTemplate, existing));
+            await Assert.That(File.Exists(missing)).IsFalse();
+            await Assert.That(await File.ReadAllTextAsync(existing)).IsEqualTo("unchanged");
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+            directory.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Defaults, reset behavior and retained read-only/create-prompt quirks match WPF.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -437,14 +475,21 @@ public sealed class FileDialogTests
     /// <param name="names">The tentative selection.</param>
     /// <param name="filter">The selected filter.</param>
     /// <param name="answer">The simulated confirmation result.</param>
+    /// <param name="onConfirm">An optional observer for confirmation text.</param>
     /// <returns>Whether the selection was accepted.</returns>
-    private static bool Accept(FileDialog dialog, string[] names, int filter = 1, bool answer = true)
+    private static bool Accept(FileDialog dialog, string[] names, int filter = 1, bool answer = true, Action<string>? onConfirm = null)
     {
         try
         {
+            bool Confirm(string message)
+            {
+                onConfirm?.Invoke(message);
+                return answer;
+            }
+
             return (bool)typeof(FileDialog).GetMethod("TryAccept", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(
                 dialog,
-                [names, filter, (Func<string, bool>)(_ => answer), (Action<string>)(static _ => { })])!;
+                [names, filter, (Func<string, bool>)Confirm, (Action<string>)(static _ => { })])!;
         }
         catch (TargetInvocationException exception)
         {

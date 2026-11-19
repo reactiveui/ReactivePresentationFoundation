@@ -10,4 +10,9 @@
   <data name="FileNameMustNotBeNull" xml:space="preserve"><value>Cannot access file because file name is null or empty.</value></data>
   <data name="FileDialogInvalidFilter" xml:space="preserve"><value>Provided filter string is not valid. Filter string should contain a description of the filter, followed by a vertical bar and the filter pattern. Must also separate multiple filter description and pattern pairs by a vertical bar. Must separate multiple extensions in a filter pattern with a semicolon. Example: \"Image files (*.bmp, *.jpg)|*.bmp;*.jpg|All files (*.*)|*.*\"</value></data>
   <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>Filter index is not valid.</value></data>
+  <!-- Save prompts from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogCreatePrompt" xml:space="preserve"><value>'{0}' does not exist.
+Do you want to create it?</value></data>
+  <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>'{0}' already exists.
+Do you want to replace it?</value></data>
 </root>

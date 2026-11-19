@@ -10,4 +10,9 @@
   <data name="FileNameMustNotBeNull" xml:space="preserve"><value>ファイル名が NULL または空のため、ファイルにアクセスできません。</value></data>
   <data name="FileDialogInvalidFilter" xml:space="preserve"><value>指定されたフィルター文字列は無効です。フィルター文字列には、フィルターの説明と、その後に縦線およびフィルター パターンが含まれている必要があります。また、複数のフィルターの説明とパターンのペアの間は、縦線で区切る必要があります。フィルター パターンの複数の拡張子は、セミコロンで区切る必要があります。例: \"イメージ ファイル (*.bmp, *.jpg)|*.bmp;*.jpg|すべてのファイル (*.*)|*.*\"</value></data>
   <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>フィルター インデックスが無効です。</value></data>
+  <!-- Save prompts from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogCreatePrompt" xml:space="preserve"><value>'{0}' は存在しません。
+作成しますか?</value></data>
+  <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>'{0}' は既に存在します。
+置き換えますか?</value></data>
 </root>

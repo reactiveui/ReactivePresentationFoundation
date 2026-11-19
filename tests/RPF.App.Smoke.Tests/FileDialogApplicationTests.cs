@@ -31,13 +31,15 @@ public sealed class FileDialogApplicationTests
             var contents = await RunApplicationAsync(application, directory.FullName, cancellationToken);
             await Assert.That(contents).Contains("options=True");
             await Assert.That(contents).Contains("invalid-filter=True");
-            await Assert.That(contents).Contains("native-dialogs=5");
+            await Assert.That(contents).Contains("native-dialogs=7");
+            await Assert.That(contents).Contains("prompts=2");
             await Assert.That(contents).Contains("cancelled=True");
             await Assert.That(contents).Contains("accepted=True");
             await Assert.That(contents).Contains("veto=True");
             await Assert.That(contents).Contains("streams=True");
             await Assert.That(await File.ReadAllTextAsync(Path.Combine(directory.FullName, "output.txt"), cancellationToken)).IsEqualTo("replacement");
             await Assert.That(await File.ReadAllTextAsync(Path.Combine(directory.FullName, "source.txt"), cancellationToken)).IsEqualTo("fixture");
+            await Assert.That(File.Exists(Path.Combine(directory.FullName, "new-prompt.txt"))).IsFalse();
         }
         finally
         {

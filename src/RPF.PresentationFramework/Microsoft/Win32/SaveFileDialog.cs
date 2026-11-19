@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
 using System.IO;
 
 namespace Microsoft.Win32;
@@ -44,12 +45,12 @@ public sealed class SaveFileDialog : FileDialog
     internal override bool ValidateSelectedPath(string name, Func<string, bool> confirm, Action<string> message)
     {
         var exists = File.Exists(name);
-        if (CreatePrompt && !exists && !confirm($"Create this file?\n{name}"))
+        if (CreatePrompt && !exists && !confirm(string.Format(CultureInfo.CurrentCulture, CommonDialogResources.GetString("FileDialogCreatePrompt"), name)))
         {
             return false;
         }
 
-        if (OverwritePrompt && exists && !confirm($"Replace this file?\n{name}"))
+        if (OverwritePrompt && exists && !confirm(string.Format(CultureInfo.CurrentCulture, CommonDialogResources.GetString("FileDialogOverwritePrompt"), name)))
         {
             return false;
         }

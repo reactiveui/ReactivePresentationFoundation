@@ -10,4 +10,9 @@
   <data name="FileNameMustNotBeNull" xml:space="preserve"><value>Impossibile accedere al file perché il nome di file è null o vuoto.</value></data>
   <data name="FileDialogInvalidFilter" xml:space="preserve"><value>La stringa di filtro specificata non è valida. La stringa di filtro deve contenere una descrizione del filtro, seguita da una barra verticale e dal criterio di filtro. È inoltre necessario usare una barra verticale per separare più coppie di descrizioni e criteri di filtro. Esempio: \"File immagine (*.bmp, *.jpg)|*.bmp;*.jpg|Tutti i file (*.*)|*.*\"</value></data>
   <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>Indice di filtro non valido.</value></data>
+  <!-- Save prompts from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogCreatePrompt" xml:space="preserve"><value>'{0}' non esiste.
+Crearlo?</value></data>
+  <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>'{0}' già esistente.
+Sostituirlo?</value></data>
 </root>

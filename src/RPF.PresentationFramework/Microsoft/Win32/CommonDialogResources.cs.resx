@@ -10,4 +10,9 @@
   <data name="FileNameMustNotBeNull" xml:space="preserve"><value>Soubor nelze nalézt, protože zadaný název souboru je nulový nebo prázdný.</value></data>
   <data name="FileDialogInvalidFilter" xml:space="preserve"><value>Řetězec filtru není platný. Řetězec filtru by měl obsahovat popis filtru následovaný svislou čárou a vzorkem filtru. Musí také od sebe oddělovat popisy různých filtrů a dvojic vzorků svislou čárou. Dále musí oddělovat různé přípony vzorce filtru středníkem. Příklad: Soubory obrázků (*.bmp, *.jpg)|*.bmp;*.jpg|Všechny soubory(*.*)|*.*</value></data>
   <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>Index filtru je neplatný.</value></data>
+  <!-- Save prompts from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogCreatePrompt" xml:space="preserve"><value>Prvek {0} neexistuje.
+Chcete ho vytvořit?</value></data>
+  <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>Prvek {0} již existuje.
+Chcete ho nahradit?</value></data>
 </root>

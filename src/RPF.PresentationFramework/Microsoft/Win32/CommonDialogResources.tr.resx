@@ -10,4 +10,9 @@
   <data name="FileNameMustNotBeNull" xml:space="preserve"><value>Dosya adı null veya boş olduğu için dosyaya erişilemiyor.</value></data>
   <data name="FileDialogInvalidFilter" xml:space="preserve"><value>Sağlanan filtre dizesi geçerli değil. Filtre dizesi bir filtre açıklaması, ardından bir dikey çubuk ve filtre deseni içermelidir. Birden fazla filtre açıklaması ve desen çiftleri de bir dikey çubukla ayrılmalıdır. Filtre deseninde birden fazla uzantı noktalı virgülle ayrılmalıdır. Örnek: \"Görüntü dosyaları (*.bmp, *.jpg)|*.bmp;*.jpg|Tüm dosyalar (*.*)|*.*\"</value></data>
   <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>Filtre dizini geçerli değil.</value></data>
+  <!-- Save prompts from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogCreatePrompt" xml:space="preserve"><value>'{0}' yok.
+Oluşturmak ister misiniz?</value></data>
+  <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>'{0}' zaten var.
+Değiştirmek istiyor musunuz?</value></data>
 </root>

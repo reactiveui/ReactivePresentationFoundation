@@ -10,4 +10,9 @@
   <data name="FileNameMustNotBeNull" xml:space="preserve"><value>Невозможно получить доступ к файлу, так как имя файла не определено или является пустым.</value></data>
   <data name="FileDialogInvalidFilter" xml:space="preserve"><value>Предоставлена недопустимая строка фильтра. Строка фильтра должна содержать описание фильтра, за которым следует вертикальная черта и шаблон фильтра. Вертикальная черта должна также отделять разные пары описания и шаблона фильтра. Разные расширения в шаблоне фильтра должны разделяться точкой с запятой. Пример: \"Файлы рисунков (*.bmp, *.jpg)|*.bmp;*.jpg|Все файлы (*.*)|*.*\"</value></data>
   <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>Недопустимый индекс фильтра.</value></data>
+  <!-- Save prompts from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogCreatePrompt" xml:space="preserve"><value>"{0}" не существует.
+Создать его?</value></data>
+  <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>"{0}" уже существует.
+Заменить его?</value></data>
 </root>

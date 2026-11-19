@@ -69,4 +69,34 @@ public sealed class LocalizedResourceTests
         await Assert.That(actualIndex).IsEqualTo(indexMessage);
         await Assert.That(actualFilter.StartsWith(filterPrefix, StringComparison.Ordinal)).IsTrue();
     }
+
+    /// <summary>Save prompts preserve WPF's translated text and path placeholder.</summary>
+    /// <param name="culture">The requested user-interface culture.</param>
+    /// <param name="createTemplate">The creation confirmation template.</param>
+    /// <param name="overwriteTemplate">The overwrite confirmation template.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments("en-US", "'{0}' does not exist.\nDo you want to create it?", "'{0}' already exists.\nDo you want to replace it?")]
+    [Arguments("fr-FR", "'{0}' n'existe pas.\nVoulez-vous le créer ?", "'{0}' existe déjà.\nVoulez-vous le remplacer ?")]
+    [Arguments("fr-CA", "'{0}' n'existe pas.\nVoulez-vous le créer ?", "'{0}' existe déjà.\nVoulez-vous le remplacer ?")]
+    [Arguments("ja-JP", "'{0}' は存在しません。\n作成しますか?", "'{0}' は既に存在します。\n置き換えますか?")]
+    public async Task SavePromptsUseUiCulture(string culture, string createTemplate, string overwriteTemplate)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        string create;
+        string overwrite;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            create = CommonDialogResources.GetString("FileDialogCreatePrompt");
+            overwrite = CommonDialogResources.GetString("FileDialogOverwritePrompt");
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+
+        await Assert.That(create).IsEqualTo(createTemplate);
+        await Assert.That(overwrite).IsEqualTo(overwriteTemplate);
+    }
 }

@@ -9,6 +9,8 @@ Native AOT localized lookup has not been tested on Windows or macOS.
 
 The fixture also checks the file-dialog invalid-filter, invalid-filter-index and empty-file-name resources in English, French, French-Canadian fallback and Japanese. All eight total resource cases passed in a strict Fedora 45 Linux x64 Native AOT publish on 2026-11-19. The corresponding neutral strings and 13 translations were compared against the WPF 10.0.13 and 11.0.0 source resources; this fixture does not exercise the full dialog implementation or Windows runtime.
 
+Creation and overwrite prompt resources from WPF 11.0.0 are also checked in the same four cultures. All 12 resource cases passed as an unprivileged user in a strict Fedora 45 Linux x64 Native AOT publish. This verifies resource lookup and fallback, not the full dialog or native Windows execution.
+
 For example, on Linux x64:
 
 ```sh

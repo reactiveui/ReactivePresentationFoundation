@@ -21,6 +21,10 @@ internal static partial class FileDialogApplicationProbe
     private static bool _selectionSet;
     private static bool _veto;
     private static bool _vetoSubmitted;
+    private static string? _expectedPrompt;
+    private static bool _promptSubmitted;
+    private static bool _promptAcknowledged;
+    private static int _promptsSeen;
 
     [ModuleInitializer]
     internal static void Initialize()
@@ -128,6 +132,31 @@ internal static partial class FileDialogApplicationProbe
                     }
                 }
             }
+            foreach (var creating in new[] { true, false })
+            {
+                boxes["Confirm creation"].IsChecked = creating;
+                boxes["Confirm overwrite"].IsChecked = !creating;
+                var name = creating ? "new-prompt.txt" : "output.txt";
+                fields[1].Text = name;
+                _title = "Save a file";
+                _acceptPath = Path.Combine(root, name);
+                var french = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
+                _expectedPrompt = creating
+                    ? french ? $"'{_acceptPath}' n'existe pas.\nVoulez-vous le créer ?" : $"'{_acceptPath}' does not exist.\nDo you want to create it?"
+                    : french ? $"'{_acceptPath}' existe déjà.\nVoulez-vous le remplacer ?" : $"'{_acceptPath}' already exists.\nDo you want to replace it?";
+                _promptSubmitted = false;
+                _promptAcknowledged = false;
+                _selectionSet = false;
+                _save = true;
+                _ticks = 0;
+                _cancel.Start();
+                save.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, save));
+                _cancel.Stop();
+                if (!_promptAcknowledged || !controls.OfType<TextBlock>().Any(text => text.Text == "Selection cancelled."))
+                    throw new InvalidOperationException("The save confirmation was not rejected and cancelled.");
+            }
+            _expectedPrompt = null;
+            boxes["Confirm creation"].IsChecked = false;
             controls.OfType<CheckBox>().Single(box => Equals(box.Content, "Reject selection in FileOk")).IsChecked = true;
             fields[1].Text = "source.txt";
             _title = "Open a file";
@@ -142,7 +171,7 @@ internal static partial class FileDialogApplicationProbe
             if (!controls.OfType<TextBlock>().Any(text => text.Text == "Selection cancelled.") ||
                 !controls.OfType<TextBlock>().Any(text => text.Text == "FileOk attempts: 1") || readFirst.IsEnabled || readAll.IsEnabled)
                 throw new InvalidOperationException("The vetoed selection was not followed by cancellation.");
-            Write($"options=True{Environment.NewLine}invalid-filter=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}streams=True{Environment.NewLine}");
+            Write($"options=True{Environment.NewLine}invalid-filter=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}prompts={_promptsSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}streams=True{Environment.NewLine}");
         }
         catch (Exception error)
         {
@@ -163,11 +192,27 @@ internal static partial class FileDialogApplicationProbe
             for (var node = windows; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
             {
                 var window = Marshal.ReadIntPtr(node);
+                if (_expectedPrompt is not null && NativeMethods.Visible(window) != 0 && NativeMethods.IsInstance(window, NativeMethods.MessageType()) != 0)
+                {
+                    if (_promptAcknowledged) continue;
+                    if (!ContainsLabel(window, _expectedPrompt)) throw new InvalidOperationException("The save confirmation text did not match WPF.");
+                    _promptAcknowledged = true;
+                    _promptsSeen++;
+                    NativeMethods.Respond(window, -9);
+                    return;
+                }
                 if (NativeMethods.Visible(window) == 0 || Marshal.PtrToStringUTF8(NativeMethods.Title(window)) != _title) continue;
                 if (_acceptPath is not null)
                 {
                     var chooser = FindChooser(window);
                     if (chooser == 0 || _ticks < 10) continue;
+                    if (_expectedPrompt is not null && _promptSubmitted)
+                    {
+                        if (!_promptAcknowledged) continue;
+                        _cancel!.Stop();
+                        NativeMethods.Respond(window, -6);
+                        return;
+                    }
                     if (_vetoSubmitted)
                     {
                         if (!(Application.Current.MainWindow is MainWindow main && main.LiveViews.OfType<FileDialogWindow>()
@@ -189,7 +234,8 @@ internal static partial class FileDialogApplicationProbe
                     try { if (Marshal.PtrToStringUTF8(filename) != _acceptPath) continue; }
                     finally { NativeMethods.Free(filename); }
                     _nativeSeen++;
-                    if (_veto) _vetoSubmitted = true;
+                    if (_expectedPrompt is not null) _promptSubmitted = true;
+                    else if (_veto) _vetoSubmitted = true;
                     else _cancel!.Stop();
                     NativeMethods.Respond(window, -3);
                     return;
@@ -201,6 +247,20 @@ internal static partial class FileDialogApplicationProbe
             }
         }
         finally { NativeMethods.FreeList(windows); }
+    }
+
+    private static bool ContainsLabel(nint widget, string expected)
+    {
+        if (NativeMethods.IsInstance(widget, NativeMethods.LabelType()) != 0 && Marshal.PtrToStringUTF8(NativeMethods.LabelText(widget)) == expected) return true;
+        if (NativeMethods.IsInstance(widget, NativeMethods.ContainerType()) == 0) return false;
+        var children = NativeMethods.Children(widget);
+        try
+        {
+            for (var node = children; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+                if (ContainsLabel(Marshal.ReadIntPtr(node), expected)) return true;
+            return false;
+        }
+        finally { NativeMethods.FreeList(children); }
     }
 
     private static nint FindChooser(nint widget)
@@ -256,6 +316,15 @@ internal static partial class FileDialogApplicationProbe
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_container_get_type")]
         internal static partial nuint ContainerType();
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_message_dialog_get_type")]
+        internal static partial nuint MessageType();
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_label_get_type")]
+        internal static partial nuint LabelType();
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_label_get_text")]
+        internal static partial nint LabelText(nint label);
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgobject-2.0.so.0", EntryPoint = "g_type_check_instance_is_a")]
         internal static partial int IsInstance(nint instance, nuint type);
