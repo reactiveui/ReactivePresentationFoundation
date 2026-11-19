@@ -207,11 +207,19 @@ public struct Quaternion : IFormattable
     /// <param name="a">The a value.</param>
     /// <param name="b">The b value.</param>
     /// <returns>The operation result.</returns>
-    public static Quaternion Multiply(Quaternion a, Quaternion b) => new(
-    ((a.W * b.X) + (a.X * b.W) + (a.Y * b.Z)) - (a.Z * b.Y),
-    ((a.W * b.Y) - (a.X * b.Z)) + (a.Y * b.W) + (a.Z * b.X),
-    (((a.W * b.Z) + (a.X * b.Y)) - (a.Y * b.X)) + (a.Z * b.W),
-    (a.W * b.W) - (a.X * b.X) - (a.Y * b.Y) - (a.Z * b.Z));
+    public static Quaternion Multiply(Quaternion a, Quaternion b)
+    {
+        if (!a._explicit || !b._explicit)
+        {
+            return !a._explicit ? b : a;
+        }
+
+        return new(
+            ((a.W * b.X) + (a.X * b.W) + (a.Y * b.Z)) - (a.Z * b.Y),
+            ((a.W * b.Y) + (a.Y * b.W) + (a.Z * b.X)) - (a.X * b.Z),
+            ((a.W * b.Z) + (a.Z * b.W) + (a.X * b.Y)) - (a.Y * b.X),
+            (a.W * b.W) - (a.X * b.X) - (a.Y * b.Y) - (a.Z * b.Z));
+    }
 
     /// <summary>Parses an invariant numeric representation.</summary>
     /// <param name="source">The source value.</param>

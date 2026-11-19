@@ -56,6 +56,7 @@ internal static class Math3DEdgeCases
             Capture("HugeQuaternionNormalize", () => { var q = new Quaternion(3e300, 4e300, 0, 0); q.Normalize(); return QuaternionText(q); }),
             Capture("TinyQuaternionInverse", () => { var q = new Quaternion(1e-200, 0, 0, 0); q.Invert(); return QuaternionText(q); }),
             Capture("HugeQuaternionInverse", () => { var q = new Quaternion(3e300, 4e300, 0, 0); q.Invert(); return QuaternionText(q); }),
+            Capture("IdentityQuaternionMultiplyInfinity", () => QuaternionText(Quaternion.Identity * new Quaternion(double.PositiveInfinity, 0, 0, 1))),
             Capture("ZeroAxisQuaternion", () => QuaternionText(new Quaternion(new Vector3D(), 45))),
             Capture("TinyAxisQuaternion", () => QuaternionText(new Quaternion(new Vector3D(1e-200, 0, 0), 45))),
             Capture("HugeAxisQuaternion", () => QuaternionText(new Quaternion(new Vector3D(3e300, 4e300, 0), 90))),

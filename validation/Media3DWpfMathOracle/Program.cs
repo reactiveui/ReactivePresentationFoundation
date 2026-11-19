@@ -59,6 +59,7 @@ var samples = new
     HugeQuaternionNormalize = Capture(() => { var q = new Quaternion(3e300, 4e300, 0, 0); q.Normalize(); return Q(q); }),
     TinyQuaternionInverse = Capture(() => { var q = new Quaternion(1e-200, 0, 0, 0); q.Invert(); return Q(q); }),
     HugeQuaternionInverse = Capture(() => { var q = new Quaternion(3e300, 4e300, 0, 0); q.Invert(); return Q(q); }),
+    IdentityQuaternionMultiplyInfinity = Capture(() => Q(Quaternion.Identity * new Quaternion(double.PositiveInfinity, 0, 0, 1))),
     ZeroAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(), 45))),
     TinyAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(1e-200, 0, 0), 45))),
     HugeAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(3e300, 4e300, 0), 90))),
