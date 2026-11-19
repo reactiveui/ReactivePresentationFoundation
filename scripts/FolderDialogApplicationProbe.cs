@@ -159,6 +159,7 @@ internal static partial class FolderDialogApplicationProbe
             var result = Descendants(lab).OfType<TextBlock>().Select(t => t.Text)
                 .SingleOrDefault(t => t == "Selection cancelled." || t.StartsWith("Selected folders:", StringComparison.Ordinal));
             var displayedNames = controls.OfType<TextBlock>().Select(t => t.Text).SingleOrDefault(t => t.StartsWith("First folder:", StringComparison.Ordinal));
+            var attempts = controls.OfType<TextBlock>().Select(t => t.Text).Single(t => t.StartsWith("FolderOk attempts:", StringComparison.Ordinal));
             var nativeNames = false;
             if (result is not null && result.StartsWith("Selected folders:", StringComparison.Ordinal))
             {
@@ -166,7 +167,7 @@ internal static partial class FolderDialogApplicationProbe
                 var expected = paths.Length == 0 ? string.Empty : $"First folder: {paths[0]}{Environment.NewLine}First safe name: {Path.GetFileName(paths[0])}{Environment.NewLine}Safe names:{Environment.NewLine}{string.Join(Environment.NewLine, paths.Select(Path.GetFileName))}";
                 nativeNames = displayedNames == expected;
             }
-            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}result={result}{Environment.NewLine}");
+            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
         }
         catch (Exception error)
         {

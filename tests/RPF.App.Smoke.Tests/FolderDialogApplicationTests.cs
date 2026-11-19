@@ -53,6 +53,7 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(contents).Contains("safe-names=True");
         await Assert.That(contents).Contains("reset=True");
         await Assert.That(contents).Contains("native-cancel=True");
+        await Assert.That(contents).Contains("FolderOk attempts: 0");
         await Assert.That(!OperatingSystem.IsLinux() || contents.Contains("gtk-native-seen=True", StringComparison.Ordinal)).IsTrue();
     }
 
@@ -90,6 +91,7 @@ public sealed class FolderDialogApplicationTests
             await Assert.That(contents).Contains("denied-alert=True");
             await Assert.That(contents).Contains("native-cancel=True");
             await Assert.That(contents).Contains("gtk-native-seen=True");
+            await Assert.That(contents).Contains("FolderOk attempts: 0");
         }
         finally
         {
@@ -120,6 +122,7 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(contents).Contains(LauncherWitness);
         await Assert.That(contents).Contains(AcceptedWitness);
         await Assert.That(contents).Contains("native-safe-names=True");
+        await Assert.That(contents).Contains("FolderOk attempts: 1");
         var marker = $"{ResultMarker}{Environment.NewLine}";
         await Assert.That(contents).Contains(marker);
         var selected = contents[(contents.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]

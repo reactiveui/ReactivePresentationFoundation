@@ -35,7 +35,7 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 13. Missing members (including on missing types): 116.
 
-The showcase folder lab now has an end-to-end unreadable-directory smoke test. On Fedora 45 under headless Wayland, an unprivileged run attempts to select a mode-000 directory, observes the GTK validation alert and cancels the chooser. The test uses synthetic GTK responses; it does not verify physical input or Windows runtime behavior.
+The showcase folder lab displays the number of `FolderOk` attempts per chooser session, including vetoed attempts. Its end-to-end unreadable-directory smoke test on Fedora 45 under headless Wayland attempts to select a mode-000 directory as an unprivileged user, observes the GTK validation alert, cancels the chooser and checks that the event count is zero. An accepted multiple-selection smoke test checks for one event. These tests use synthetic GTK responses; they do not verify physical input or Windows runtime behavior.
 
 GTK and Cocoa's shared readability check now observes cancellation after the existence lookup and after the directory open, skipping the open if cancellation is observed between calls and discarding success if it is observed afterward. Fifty-nine focused source-linked tests pass as an unprivileged user on Fedora 45 in both managed and Native AOT builds; the native GTK permission cases pass on X11 and Wayland. Cancellation racing the check can still start an open, an already-blocked filesystem call cannot be interrupted, and native AppKit and Windows runtime behavior remain unverified.
 

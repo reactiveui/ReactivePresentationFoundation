@@ -23,6 +23,7 @@ public sealed class FolderDialogWindow : Window
     private readonly CheckBox _reject = new() { Content = "Reject selection in FolderOk" };
     private readonly TextBlock _result = new() { Text = "No folder selected.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private readonly TextBlock _names = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
+    private readonly TextBlock _attempts = new() { Text = "FolderOk attempts: 0", Foreground = Brushes.Black };
 
     /// <summary>Initializes the folder chooser laboratory.</summary>
     public FolderDialogWindow()
@@ -63,6 +64,7 @@ public sealed class FolderDialogWindow : Window
         panel.Children.Add(actions);
         panel.Children.Add(_result);
         panel.Children.Add(_names);
+        panel.Children.Add(_attempts);
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
 
@@ -114,6 +116,9 @@ public sealed class FolderDialogWindow : Window
     {
         if (CreateDialog() is { } dialog)
         {
+            var attempts = 0;
+            _attempts.Text = "FolderOk attempts: 0";
+            dialog.FolderOk += (_, _) => _attempts.Text = $"FolderOk attempts: {++attempts}";
             DisplayResult(dialog.ShowDialog(this), dialog);
         }
     }
@@ -152,6 +157,7 @@ public sealed class FolderDialogWindow : Window
         _validate.IsChecked = dialog.ValidateNames;
         _result.Text = "Dialog options reset. Tag and the FolderOk rejection setting are retained.";
         _names.Text = string.Empty;
+        _attempts.Text = "FolderOk attempts: 0";
     }
 
     private OpenFolderDialog? CreateDialog(bool allowInvalidValues = false)
