@@ -10,6 +10,7 @@ namespace System.Windows.Media.Media3D;
 /// <param name="x">The X coordinate.</param>
 /// <param name="y">The Y coordinate.</param>
 /// <param name="z">The Z coordinate.</param>
+[Serializable]
 [System.Windows.Markup.ValueSerializer(typeof(Converters.Vector3DValueSerializer))]
 [System.ComponentModel.TypeConverter(typeof(Vector3DConverter))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(

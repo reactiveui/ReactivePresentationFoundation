@@ -66,7 +66,7 @@ The **3D mathematics** workspace calculates centered point and vector transforms
 
 The workspace's **Run 3D edge cases** report evaluates the same public API cases as the Windows math oracle, showing each result or exception independently. It includes default values, nonfinite and tiny matrices, empty bounds, culture-specific conversion, quaternion interpolation and degenerate inputs. The report is an observation of the selected backend, not a claim that all its results match WPF.
 
-On 2026-11-19 the Fedora 45 Weston smoke test checked all 46 report rows, representative values, repeatability and restoration of the caller's culture. The WPF reference cross-build passed; Windows execution and visual comparison remain unverified.
+On 2026-11-19 the Fedora 45 Weston smoke test checked all 47 report rows, representative values, repeatability and restoration of the caller's culture. The WPF reference cross-build passed; Windows execution and visual comparison remain unverified.
 
 The **Linux D-Bus** workspace opens a session, system or explicitly addressed bus on request and displays its ID, the connection's unique name, daemon ownership and the current names. Each query has a ten-second cancellation budget and disposes its connection. The portable build uses the optional Linux D-Bus transport; the Windows WPF build reports that the workspace requires the Linux portable build.
 

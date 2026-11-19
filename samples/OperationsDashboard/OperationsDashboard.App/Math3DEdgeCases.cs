@@ -61,6 +61,7 @@ internal static class Math3DEdgeCases
             Capture("ConjugatedIdentityMultiplyInfinity", () => { var q = Quaternion.Identity; q.Conjugate(); return QuaternionText(q * new Quaternion(double.PositiveInfinity, 0, 0, 1)); }),
             Capture("QuaternionNormalizedInsideTolerance", () => new Quaternion(0, 0, 0, 1.0000000000000009).IsNormalized),
             Capture("QuaternionNormalizedAtTolerance", () => new Quaternion(0, 0, 0, 1.0000000000000011).IsNormalized),
+            Capture("Math3DTypesSerializable", () => new[] { typeof(Point3D), typeof(Vector3D), typeof(Point4D), typeof(Size3D), typeof(Rect3D), typeof(Quaternion), typeof(Matrix3D) }.All(type => Attribute.IsDefined(type, typeof(SerializableAttribute)))),
             Capture("ZeroAxisQuaternion", () => QuaternionText(new Quaternion(new Vector3D(), 45))),
             Capture("TinyAxisQuaternion", () => QuaternionText(new Quaternion(new Vector3D(1e-200, 0, 0), 45))),
             Capture("HugeAxisQuaternion", () => QuaternionText(new Quaternion(new Vector3D(3e300, 4e300, 0), 90))),

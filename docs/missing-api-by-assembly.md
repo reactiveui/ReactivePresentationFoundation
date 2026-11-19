@@ -773,6 +773,8 @@ Quaternion addition, subtraction and conjugation preserve WPF's distinguished id
 
 `Quaternion.IsNormalized` excludes the exact tolerance boundary, following the published WPF `DoubleUtil.IsOne` implementation. One focused test, twelve existing 3D math tests, five showcase math tests and the Weston smoke test passed on Fedora 45. The WPF showcase and oracle cross-built; Windows runtime and visual comparison remain pending.
 
+The seven 3D math value types now carry WPF's serializable metadata. Seven focused cases, twelve existing 3D math tests, five showcase math tests and the Weston smoke test passed on Fedora 45. The WPF showcase and oracle cross-built; Windows runtime, visual comparison and serialized-format compatibility remain unverified.
+
 ### System.IO.Packaging
 
 ### System.Windows

@@ -7,6 +7,7 @@
 namespace System.Windows.Media.Media3D;
 
 /// <summary>Represents quaternion components and axis-angle rotations in degrees.</summary>
+[Serializable]
 [System.Windows.Markup.ValueSerializer(typeof(Converters.QuaternionValueSerializer))]
 [System.ComponentModel.TypeConverter(typeof(QuaternionConverter))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(

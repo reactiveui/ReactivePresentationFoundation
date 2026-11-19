@@ -64,6 +64,7 @@ var samples = new
     ConjugatedIdentityMultiplyInfinity = Capture(() => { var q = Quaternion.Identity; q.Conjugate(); return Q(q * new Quaternion(double.PositiveInfinity, 0, 0, 1)); }),
     QuaternionNormalizedInsideTolerance = Capture(() => new Quaternion(0, 0, 0, 1.0000000000000009).IsNormalized),
     QuaternionNormalizedAtTolerance = Capture(() => new Quaternion(0, 0, 0, 1.0000000000000011).IsNormalized),
+    Math3DTypesSerializable = Capture(() => new[] { typeof(Point3D), typeof(Vector3D), typeof(Point4D), typeof(Size3D), typeof(Rect3D), typeof(Quaternion), typeof(Matrix3D) }.All(type => Attribute.IsDefined(type, typeof(SerializableAttribute)))),
     ZeroAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(), 45))),
     TinyAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(1e-200, 0, 0), 45))),
     HugeAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(3e300, 4e300, 0), 90))),
