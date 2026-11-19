@@ -2546,6 +2546,11 @@ internal static class DashboardApplicationProbe
         var suppressedKey = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.F10) { RoutedEvent = System.Windows.UIElement.KeyDownEvent };
         workspace.RaiseEvent(suppressedKey);
         values.Add($"routed-commands-suppressed-key={suppressedBindings.Length == 2 && ReferenceEquals(suppressedBindings[0].Command, RoutedCommandParitySample.WorkspaceCommands.Save) && ReferenceEquals(suppressedBindings[1].Command, System.Windows.Input.ApplicationCommands.NotACommand) && !suppressedKey.Handled}");
+        var firstF11 = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.F11) { RoutedEvent = System.Windows.UIElement.KeyDownEvent };
+        var secondF11 = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.F11) { RoutedEvent = System.Windows.UIElement.KeyDownEvent };
+        workspace.RaiseEvent(firstF11);
+        workspace.RaiseEvent(secondF11);
+        values.Add($"routed-commands-cleared-during-match={!firstF11.Handled && secondF11.Handled}");
         values.Add($"routed-commands-receipt={status.Text}");
         commandWindow.Close();
         values.Add($"routed-commands-close={!window.LiveViews.Contains(commandWindow)}");

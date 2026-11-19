@@ -315,6 +315,54 @@ public class CommandConverterTests
         }
     }
 
+    [Test]
+    public async Task ClearingCommandDuringMatchSkipsRemainingLocalBindings()
+    {
+        int earlierCalls = 0;
+        int fallbackCalls = 0;
+        bool handled = false;
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var target = new StackPanel();
+                using var source = new HwndSource(new HwndSourceParameters("RPF gesture oracle") { Width = 1, Height = 1 });
+                source.RootVisual = target;
+                var earlier = new RoutedCommand();
+                var fallback = new RoutedCommand("Fallback", typeof(CommandConverterTests), new InputGestureCollection { new KeyGesture(Key.F9) });
+                var gesture = new ClearingGesture();
+                var clearing = new InputBinding(earlier, gesture);
+                gesture.Binding = clearing;
+                target.InputBindings.Add(new KeyBinding(earlier, Key.F9, ModifierKeys.None));
+                target.InputBindings.Add(clearing);
+                target.CommandBindings.Add(new CommandBinding(earlier, (_, _) => earlierCalls++));
+                target.CommandBindings.Add(new CommandBinding(fallback, (_, _) => fallbackCalls++));
+                var key = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.F9) { RoutedEvent = Keyboard.KeyDownEvent };
+                typeof(CommandManager).GetMethod("TranslateInput", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [target, key]);
+                handled = key.Handled;
+            }
+            catch (Exception ex) { error = ex; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        await Assert.That(error).IsNull();
+        await Assert.That(earlierCalls).IsEqualTo(0);
+        await Assert.That(fallbackCalls).IsEqualTo(1);
+        await Assert.That(handled).IsTrue();
+    }
+
+    private sealed class ClearingGesture : InputGesture
+    {
+        public InputBinding Binding { get; set; } = null!;
+        public override bool Matches(object targetElement, InputEventArgs inputEventArgs)
+        {
+            Binding.Command = null!;
+            return true;
+        }
+    }
+
     private sealed class TestContext(object? instance = null, IXamlTypeResolver? resolver = null) : ITypeDescriptorContext
     {
         public IContainer? Container => null;

@@ -777,6 +777,8 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 Missing types: 21. Missing members (including on missing types): 90.
 
+If a matching input gesture clears its binding's command, routing now stops searching that binding group and proceeds to the next WPF command source, following the published `InputBindingCollection.FindMatch` and `CommandManager.TranslateInput` implementations. Twenty-seven routed-command tests and the showcase's F11 scenario passed on Fedora 45; the regression fails against the preceding package. The Windows WPF fixture and showcase cross-build but have not run on Windows. Other reentrant collection mutations, physical input and visual comparison remain unverified.
+
 Input translation now treats `ApplicationCommands.NotACommand` as the sentinel in the published WPF `CommandManager` source: it suppresses a matching local shortcut without querying the command or handling the key, so an ancestor can still handle it. The 26 routed-command tests and the showcase's headless routed-command scenario pass on Fedora 45. The Windows WPF oracle and showcase cross-build, but Windows execution and physical keyboard input remain unverified.
 
 `Rect3D.Contains` now compares points with each computed upper edge, as in the published WPF 10 source. Fedora 45 tests cover infinite edges and finite rounding; the Windows WPF oracle has not yet run for these cases. This behavior fix does not complete the Media3D inventory.

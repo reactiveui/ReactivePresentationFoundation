@@ -237,15 +237,31 @@ public sealed class CommandManager
     /// <returns>Whether a binding matched.</returns>
     private static bool TryInputBindings(object sender, IInputElement target, KeyEventArgs input)
     {
-        foreach (var binding in CaptureInputBindings(sender))
+        var groups = CaptureInputBindings(sender);
+        for (var groupIndex = 0; groupIndex < groups.Count; groupIndex++)
         {
-            if (binding.Command is null || binding.Gesture?.Matches(sender, input) != true || binding.Command is not { } command)
+            foreach (var binding in groups[groupIndex])
             {
-                continue;
-            }
+                if (binding.Command is null || binding.Gesture?.Matches(sender, input) != true)
+                {
+                    continue;
+                }
 
-            ExecuteInputBinding(command, binding.CommandParameter, binding.CommandTarget ?? target, input);
-            return true;
+                if (binding.Command is { } command)
+                {
+                    ExecuteInputBinding(command, binding.CommandParameter, binding.CommandTarget ?? target, input);
+                    return true;
+                }
+
+                // A matching gesture can clear its command. WPF stops this group,
+                // then searches class input bindings only after a local match.
+                if (groupIndex > 0)
+                {
+                    return false;
+                }
+
+                break;
+            }
         }
 
         return false;
@@ -312,8 +328,8 @@ public sealed class CommandManager
 
     /// <summary>Captures instance and class input bindings in derived-first order.</summary>
     /// <param name="sender">The route element.</param>
-    /// <returns>The stable binding snapshot.</returns>
-    private static List<InputBinding> CaptureInputBindings(object sender)
+    /// <returns>The stable binding groups, in search order.</returns>
+    private static List<List<InputBinding>> CaptureInputBindings(object sender)
     {
         var instanceBindings = sender switch
         {
@@ -321,15 +337,14 @@ public sealed class CommandManager
             UIElement3D visual3D => visual3D.CaptureInputBindings(),
             _ => ((ContentElement)sender).CaptureInputBindings(),
         };
-        var result = new List<InputBinding>(instanceBindings.Length);
-        AddInputBindingsInMatchOrder(result, instanceBindings);
+        var result = new List<List<InputBinding>> { InMatchOrder(instanceBindings) };
         lock (ClassBindingLock)
         {
             for (var type = sender.GetType(); type is not null; type = type.BaseType)
             {
                 if (ClassInputBindings.TryGetValue(type, out var registered))
                 {
-                    AddInputBindingsInMatchOrder(result, registered);
+                    result.Add(InMatchOrder(registered));
                 }
             }
         }
@@ -338,14 +353,17 @@ public sealed class CommandManager
     }
 
     /// <summary>Adds a registration group in WPF's last-declared-first gesture match order.</summary>
-    /// <param name="destination">The ordered capture.</param>
     /// <param name="bindings">One instance or class registration group.</param>
-    private static void AddInputBindingsInMatchOrder(List<InputBinding> destination, IReadOnlyList<InputBinding> bindings)
+    /// <returns>The bindings in match order.</returns>
+    private static List<InputBinding> InMatchOrder(IReadOnlyList<InputBinding> bindings)
     {
+        var destination = new List<InputBinding>(bindings.Count);
         for (var index = bindings.Count - 1; index >= 0; index--)
         {
             destination.Add(bindings[index]);
         }
+
+        return destination;
     }
 
     /// <summary>Captures instance and class command bindings in derived-first order.</summary>

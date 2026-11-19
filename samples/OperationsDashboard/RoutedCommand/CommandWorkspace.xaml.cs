@@ -36,10 +36,34 @@ public partial class CommandWorkspace : System.Windows.Controls.UserControl
         InitializeComponent();
         Toolbar.SetTarget(Editor);
         Editor.StateChanged += OnEditorStateChanged;
+        var gesture = new ClearOnF11Gesture();
+        var temporary = new InputBinding(WorkspaceCommands.Save, gesture);
+        gesture.Binding = temporary;
+        InputBindings.Add(new KeyBinding(WorkspaceCommands.Save, Key.F11, ModifierKeys.None));
+        InputBindings.Add(temporary);
     }
 
     /// <summary>Gets the most recent deterministic scenario receipt.</summary>
     public string LastReceipt { get; private set; } = "Not run";
+
+    /// <summary>Clears its shortcut during the first F11 match.</summary>
+    private sealed class ClearOnF11Gesture : InputGesture
+    {
+        /// <summary>Gets or sets the temporary binding.</summary>
+        public InputBinding Binding { get; set; } = null!;
+
+        /// <inheritdoc/>
+        public override bool Matches(object targetElement, InputEventArgs inputEventArgs)
+        {
+            if (inputEventArgs is not KeyEventArgs { Key: Key.F11 })
+            {
+                return false;
+            }
+
+            Binding.Command = null!;
+            return true;
+        }
+    }
 
     /// <summary>Configures this independently routed workspace.</summary>
     /// <param name="name">The visible workspace name.</param>

@@ -576,6 +576,33 @@ public sealed class RoutedCommandTests
         await Assert.That(key.Handled).IsTrue();
     }
 
+    /// <summary>A gesture that clears its command stops its own group before command gestures are searched.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ClearingCommandDuringMatchSkipsRemainingLocalBindings()
+    {
+        var target = new UIElement();
+        var earlier = new RoutedCommand();
+        var fallback = new RoutedCommand("Fallback", typeof(RoutedCommandTests), new InputGestureCollection { new KeyGesture(Key.F9) });
+        var earlierCalls = 0;
+        var fallbackCalls = 0;
+        var gesture = new ClearingGesture();
+        var clearing = new InputBinding(earlier, gesture);
+        gesture.Binding = clearing;
+        _ = target.InputBindings.Add(new KeyBinding(earlier, Key.F9, ModifierKeys.None));
+        _ = target.InputBindings.Add(clearing);
+        _ = target.CommandBindings.Add(new(earlier, (_, _) => earlierCalls++));
+        _ = target.CommandBindings.Add(new(fallback, (_, _) => fallbackCalls++));
+        var key = new KeyEventArgs(Key.F9) { RoutedEvent = UIElement.KeyDownEvent };
+
+        target.RaiseEvent(key);
+
+        await Assert.That(earlierCalls).IsEqualTo(0);
+        await Assert.That(fallbackCalls).IsEqualTo(1);
+        await Assert.That(clearing.Command).IsNull();
+        await Assert.That(key.Handled).IsTrue();
+    }
+
     /// <summary>Class-level input registrations become immutable just as they do in WPF.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -622,6 +649,20 @@ public sealed class RoutedCommandTests
         {
             Calls++;
             return false;
+        }
+    }
+
+    /// <summary>Clears its binding while reporting a match.</summary>
+    private sealed class ClearingGesture : InputGesture
+    {
+        /// <summary>Gets or sets the binding to clear.</summary>
+        public InputBinding Binding { get; set; } = null!;
+
+        /// <inheritdoc/>
+        public override bool Matches(object targetElement, InputEventArgs inputEventArgs)
+        {
+            Binding.Command = null!;
+            return true;
         }
     }
 }
