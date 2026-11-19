@@ -33,6 +33,18 @@ public sealed class FolderDialogDemoTests
         await Assert.That(FolderDialogDemo.Describe(false, dialog)).IsEqualTo("Selection cancelled.");
     }
 
+    /// <summary>A nonempty whitespace path remains a custom place rather than being discarded.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PreservesWhitespaceCustomPlace()
+    {
+        var options = new FolderDialogOptions(string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, " ", null, false, true, true, false, true, false);
+        var dialog = FolderDialogDemo.Create(options);
+
+        await Assert.That(dialog.CustomPlaces.Count).IsEqualTo(1);
+        await Assert.That(dialog.CustomPlaces[0].Path).IsEqualTo(" ");
+    }
+
     /// <summary>The opt-in veto rejects a tentative choice and preserves the prior name.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

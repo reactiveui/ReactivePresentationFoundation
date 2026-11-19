@@ -27,7 +27,7 @@ internal static class FolderDialogDemo
             ShowHiddenItems = options.ShowHiddenItems,
             ValidateNames = options.ValidateNames,
         };
-        if (!string.IsNullOrWhiteSpace(options.CustomPlace))
+        if (!string.IsNullOrEmpty(options.CustomPlace))
         {
             dialog.CustomPlaces.Add(new(options.CustomPlace));
         }
