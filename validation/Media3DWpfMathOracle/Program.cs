@@ -55,6 +55,8 @@ var samples = new
     SlerpNonUnit = Q(Quaternion.Slerp(new Quaternion(0, 0, 0, 2), new Quaternion(0, 0, 4, 0), 0.5)),
     SlerpAntipodal = Q(Quaternion.Slerp(new Quaternion(0, 0, 0, 1), new Quaternion(0, 0, 0, -1), 0.5, false)),
     ZeroQuaternionNormalize = Capture(() => { var q = new Quaternion(0, 0, 0, 0); q.Normalize(); return Q(q); }),
+    TinyQuaternionNormalize = Capture(() => { var q = new Quaternion(1e-200, 0, 0, 0); q.Normalize(); return Q(q); }),
+    HugeQuaternionNormalize = Capture(() => { var q = new Quaternion(3e300, 4e300, 0, 0); q.Normalize(); return Q(q); }),
     ZeroAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(), 45))),
     TinyAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(1e-200, 0, 0), 45))),
     HugeAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(3e300, 4e300, 0), 90))),

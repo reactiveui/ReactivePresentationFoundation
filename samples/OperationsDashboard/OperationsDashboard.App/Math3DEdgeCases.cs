@@ -52,6 +52,8 @@ internal static class Math3DEdgeCases
             Capture("SlerpNonUnit", () => QuaternionText(Quaternion.Slerp(new Quaternion(0, 0, 0, 2), new Quaternion(0, 0, 4, 0), 0.5))),
             Capture("SlerpAntipodal", () => QuaternionText(Quaternion.Slerp(new Quaternion(0, 0, 0, 1), new Quaternion(0, 0, 0, -1), 0.5, false))),
             Capture("ZeroQuaternionNormalize", () => { var q = new Quaternion(0, 0, 0, 0); q.Normalize(); return QuaternionText(q); }),
+            Capture("TinyQuaternionNormalize", () => { var q = new Quaternion(1e-200, 0, 0, 0); q.Normalize(); return QuaternionText(q); }),
+            Capture("HugeQuaternionNormalize", () => { var q = new Quaternion(3e300, 4e300, 0, 0); q.Normalize(); return QuaternionText(q); }),
             Capture("ZeroAxisQuaternion", () => QuaternionText(new Quaternion(new Vector3D(), 45))),
             Capture("TinyAxisQuaternion", () => QuaternionText(new Quaternion(new Vector3D(1e-200, 0, 0), 45))),
             Capture("HugeAxisQuaternion", () => QuaternionText(new Quaternion(new Vector3D(3e300, 4e300, 0), 90))),

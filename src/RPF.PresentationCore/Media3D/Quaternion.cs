@@ -372,19 +372,30 @@ public struct Quaternion : IFormattable
         this = new(-x / norm / scale, -y / norm / scale, -z / norm / scale, w / norm / scale);
     }
 
-    /// <summary>Normalizes this value using scaled finite arithmetic.</summary>
+    /// <summary>Normalizes this value, scaling first only if the squared magnitude overflows.</summary>
     public void Normalize()
     {
-        var scale = Math.Max(Math.Abs(W), Math.Max(Math.Abs(X), Math.Max(Math.Abs(Y), Math.Abs(Z))));
+        if (!_explicit)
+        {
+            return;
+        }
 
-        var x = X / scale;
-        var y = Y / scale;
-        var z = Z / scale;
-        var w = W / scale;
+        var squared = (_x * _x) + (_y * _y) + (_z * _z) + (_w * _w);
+        if (squared > double.MaxValue)
+        {
+            var scale = 1 / Math.Max(Math.Abs(_x), Math.Max(Math.Abs(_y), Math.Max(Math.Abs(_z), Math.Abs(_w))));
+            _x *= scale;
+            _y *= scale;
+            _z *= scale;
+            _w *= scale;
+            squared = (_x * _x) + (_y * _y) + (_z * _z) + (_w * _w);
+        }
 
-        var length = Math.Sqrt((x * x) + (y * y) + (z * z) + (w * w));
-
-        this = new(x / length, y / length, z / length, w / length);
+        var inverse = 1 / Math.Sqrt(squared);
+        _x *= inverse;
+        _y *= inverse;
+        _z *= inverse;
+        _w *= inverse;
     }
 
     /// <summary>Formats this value using the specified numeric culture.</summary>

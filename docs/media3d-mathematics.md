@@ -125,6 +125,13 @@ twelve existing 3D math tests, five showcase math tests and the Weston smoke
 test passed on Fedora 45. The WPF showcase and oracle cross-built; Windows
 runtime comparison remains pending.
 
+`Quaternion.Normalize` uses the ordinary squared magnitude first and scales
+only after overflow, as in the same WPF source. A tiny nonzero magnitude can
+therefore underflow and produce infinities and NaNs. Two focused tests, twelve
+existing 3D math tests, five showcase math tests and the Weston smoke test passed
+on Fedora 45 on 19 November 2026. The WPF showcase and oracle cross-built;
+Windows runtime comparison remains pending.
+
 The strict Release build passed with zero warnings and errors. The full
 Presentation suite passed **755 of 755 tests for each of net8.0, net9.0,
 net10.0 and net11.0 on Linux**, including the eleven mathematical scenarios.
