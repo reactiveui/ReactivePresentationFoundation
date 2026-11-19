@@ -43,6 +43,15 @@ internal static partial class FolderDialogApplicationProbe
             launcher.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, launcher));
             var lab = main.LiveViews.OfType<FolderDialogWindow>().Single();
             var controls = Descendants(lab).ToArray();
+            var selectedPath = Path.Combine("parent", "child");
+            var selectedDialog = new Microsoft.Win32.OpenFolderDialog { FolderName = selectedPath };
+            lab.DisplayResult(true, selectedDialog);
+            var namesText = $"First folder: {selectedPath}{Environment.NewLine}First safe name: child{Environment.NewLine}Safe names:{Environment.NewLine}child";
+            if (!controls.OfType<TextBlock>().Any(t => t.Text == namesText))
+                throw new InvalidOperationException("Accepted safe names were not displayed.");
+            lab.DisplayResult(false, selectedDialog);
+            if (controls.OfType<TextBlock>().Any(t => t.Text == namesText))
+                throw new InvalidOperationException("Cancellation retained the previous safe names.");
             var choose = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Choose folder"));
             var reset = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Reset dialog options"));
             var recent = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Add to recent"));
@@ -80,7 +89,7 @@ internal static partial class FolderDialogApplicationProbe
             }
             var apartment = OperatingSystem.IsWindows() ? Thread.CurrentThread.GetApartmentState().ToString() : "not-windows";
             var handle = new System.Windows.Interop.WindowInteropHelper(lab).Handle;
-            var diagnostics = $"launcher=True{Environment.NewLine}reset=True{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
+            var diagnostics = $"launcher=True{Environment.NewLine}safe-names=True{Environment.NewLine}reset=True{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
             Write(diagnostics);
             if (OperatingSystem.IsLinux() && multiRoot is null)
             {

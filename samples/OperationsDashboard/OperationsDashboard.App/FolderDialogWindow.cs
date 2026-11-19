@@ -19,6 +19,7 @@ public sealed class FolderDialogWindow : Window
     private readonly CheckBox _validate = new() { Content = "Validate names", IsChecked = true };
     private readonly CheckBox _reject = new() { Content = "Reject selection in FolderOk" };
     private readonly TextBlock _result = new() { Text = "No folder selected.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
+    private readonly TextBlock _names = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
 
     /// <summary>Initializes the folder chooser laboratory.</summary>
     public FolderDialogWindow()
@@ -54,6 +55,7 @@ public sealed class FolderDialogWindow : Window
         actions.Children.Add(reset);
         panel.Children.Add(actions);
         panel.Children.Add(_result);
+        panel.Children.Add(_names);
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
 
@@ -67,8 +69,17 @@ public sealed class FolderDialogWindow : Window
     {
         if (CreateDialog() is { } dialog)
         {
-            _result.Text = FolderDialogDemo.Describe(dialog.ShowDialog(this), dialog);
+            DisplayResult(dialog.ShowDialog(this), dialog);
         }
+    }
+
+    /// <summary>Updates the selected paths and safe names after a chooser result.</summary>
+    /// <param name="result">The dialog result.</param>
+    /// <param name="dialog">The dialog containing the selected folders.</param>
+    internal void DisplayResult(bool? result, OpenFolderDialog dialog)
+    {
+        _result.Text = FolderDialogDemo.Describe(result, dialog);
+        _names.Text = FolderDialogDemo.DescribeNames(result, dialog);
     }
 
     private void ResetOptions(object sender, RoutedEventArgs e)
@@ -92,6 +103,7 @@ public sealed class FolderDialogWindow : Window
         _hidden.IsChecked = dialog.ShowHiddenItems;
         _validate.IsChecked = dialog.ValidateNames;
         _result.Text = "Dialog options reset. The FolderOk selection is retained.";
+        _names.Text = string.Empty;
     }
 
     private OpenFolderDialog? CreateDialog(bool allowInvalidClient = false)
@@ -106,6 +118,7 @@ public sealed class FolderDialogWindow : Window
             else if (!allowInvalidClient)
             {
                 _result.Text = "Enter a valid client GUID or leave it empty.";
+                _names.Text = string.Empty;
                 return null;
             }
         }

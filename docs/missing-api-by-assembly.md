@@ -37,6 +37,8 @@ Missing types: 13. Missing members (including on missing types): 116.
 
 The showcase folder lab now exercises `OpenFolderDialog.Reset`, displaying restored options while retaining its `FolderOk` veto choice. A Fedora 45 Weston smoke test checks invalid client GUID handling and reset values, then opens and cancels a native GTK chooser; the Windows WPF showcase cross-builds, but Windows execution and visual comparison for this change remain pending. This does not complete the dialog inventory entry.
 
+The folder lab also displays the first path and safe names after acceptance. Its Fedora 45 Weston smoke test checks display and cancellation for a supplied single-folder result, then cancels a native GTK chooser. Native accepted multi-selection, Windows execution and visual comparison of this display remain unverified.
+
 The managed folder-dialog fixture now also checks all reset options and null text and custom-place assignments. All thirteen shared cases pass against a fresh RPF source build on Fedora 45, and the expanded WPF fixture cross-builds; the two new cases have not yet run on Windows. See [the managed contract fixture](../validation/OpenFolderManagedContract/README.md).
 
 Navigation journaling saves the state of `IProvideCustomContentState` content (or the one set in `Navigating`) in the journal entry and replays it after `Navigated` when the entry is navigated to; the state type is not checked for serializability and the state stays in the entry after the replay.
