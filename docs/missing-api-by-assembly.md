@@ -35,7 +35,7 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 13. Missing members (including on missing types): 116.
 
-The showcase folder lab now exercises `OpenFolderDialog.Reset`, displaying restored options while retaining its `FolderOk` veto choice. A Fedora 45 Weston smoke test checks the reset values and then opens and cancels a native GTK chooser; the Windows WPF showcase cross-builds, but Windows execution and visual comparison for this change remain pending. This does not complete the dialog inventory entry.
+The showcase folder lab now exercises `OpenFolderDialog.Reset`, displaying restored options while retaining its `FolderOk` veto choice. A Fedora 45 Weston smoke test checks invalid client GUID handling and reset values, then opens and cancels a native GTK chooser; the Windows WPF showcase cross-builds, but Windows execution and visual comparison for this change remain pending. This does not complete the dialog inventory entry.
 
 Navigation journaling saves the state of `IProvideCustomContentState` content (or the one set in `Navigating`) in the journal entry and replays it after `Navigated` when the entry is navigated to; the state type is not checked for serializability and the state stays in the entry after the replay.
 

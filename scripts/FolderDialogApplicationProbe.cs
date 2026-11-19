@@ -53,6 +53,10 @@ internal static partial class FolderDialogApplicationProbe
             var validate = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Validate names"));
             var fields = controls.OfType<TextBox>().ToArray();
             foreach (var field in fields.Take(6)) field.Text = "changed";
+            fields[6].Text = "invalid GUID";
+            choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
+            if (!controls.OfType<TextBlock>().Any(t => t.Text == "Enter a valid client GUID or leave it empty."))
+                throw new InvalidOperationException("Invalid client GUID did not prevent opening the chooser.");
             recent.IsChecked = false;
             multiple.IsChecked = true;
             links.IsChecked = false;

@@ -73,7 +73,7 @@ public sealed class FolderDialogWindow : Window
 
     private void ResetOptions(object sender, RoutedEventArgs e)
     {
-        if (CreateDialog() is not { } dialog)
+        if (CreateDialog(allowInvalidClient: true) is not { } dialog)
         {
             return;
         }
@@ -94,18 +94,20 @@ public sealed class FolderDialogWindow : Window
         _result.Text = "Dialog options reset. The FolderOk selection is retained.";
     }
 
-    private OpenFolderDialog? CreateDialog()
+    private OpenFolderDialog? CreateDialog(bool allowInvalidClient = false)
     {
         Guid? client = null;
         if (!string.IsNullOrWhiteSpace(_client.Text))
         {
-            if (!Guid.TryParse(_client.Text, out var parsed))
+            if (Guid.TryParse(_client.Text, out var parsed))
+            {
+                client = parsed;
+            }
+            else if (!allowInvalidClient)
             {
                 _result.Text = "Enter a valid client GUID or leave it empty.";
                 return null;
             }
-
-            client = parsed;
         }
 
         var options = new FolderDialogOptions(_title.Text, _initial.Text, _fallback.Text, _root.Text, _name.Text, _place.Text,
