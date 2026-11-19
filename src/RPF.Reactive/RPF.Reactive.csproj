@@ -7,6 +7,9 @@
     <Description>Portable and native WPF observable property and dispatcher adapters.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="RPF.Reactive.Ribbon" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="ReactiveUI.Primitives" />
     <Using Include="System.Windows" />
     <Using Include="System.Windows.Threading" />

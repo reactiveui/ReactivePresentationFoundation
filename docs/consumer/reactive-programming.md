@@ -78,6 +78,7 @@ IObservable<EventArgs> idle = ComponentDispatcher.ObserveThreadIdle();      // s
 - Members of generic types, such as `PageFunction<T>.Return`, are generic extension members.
 - Each subscription adds one handler, and disposing it removes the handler. Disposal from another thread stops delivery at once and removes the handler on the thread that owns the source.
 - Obsolete WPF members give obsolete observables. A member is skipped when the type already has a member of the same name, such as `ButtonBase.ObserveClick()`.
+- The ribbon (`System.Windows.Controls.Ribbon`) has its observables in the companion package `RPF.Reactive.Ribbon`, such as `ribbon.ObserveShowQuickAccessToolBarOnTop()`, so that applications without a ribbon do not take a dependency on it. A project can choose the observed assemblies with the MSBuild property `RPFObservedAssemblies` (made visible with `<CompilerVisibleProperty Include="RPFObservedAssemblies" />`).
 
 Events that an observable cannot represent have none: `ComponentDispatcher.ThreadFilterMessage` and `ThreadPreprocessMessage` pass `ref` arguments that the handler must set synchronously, and the handler of `HwndHost.MessageHook` returns a value. RPF-only types in `RPF.*` namespaces are not covered. The test `GeneratedObservableCoverageTests` fails if any other public property or event lacks an observable.
 

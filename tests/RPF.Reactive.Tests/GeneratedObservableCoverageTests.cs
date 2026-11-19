@@ -5,7 +5,7 @@ using System.Reflection;
 
 namespace RPF.Reactive.Tests;
 
-/// <summary>Checks that every public dependency property and event of the WPF assemblies has a generated observable.</summary>
+/// <summary>Checks that every public dependency property and event of the WPF assemblies, the ribbon included, has a generated observable.</summary>
 public sealed class GeneratedObservableCoverageTests
 {
     /// <summary>The prefix of every observable member.</summary>
@@ -84,7 +84,7 @@ public sealed class GeneratedObservableCoverageTests
     /// <returns>The types.</returns>
     private static IEnumerable<Type> WpfTypes()
     {
-        foreach (var assembly in (Assembly[])[typeof(DependencyObject).Assembly, typeof(UIElement).Assembly, typeof(FrameworkElement).Assembly])
+        foreach (var assembly in (Assembly[])[typeof(DependencyObject).Assembly, typeof(UIElement).Assembly, typeof(FrameworkElement).Assembly, typeof(System.Windows.Controls.Ribbon.Ribbon).Assembly])
         {
             foreach (var type in assembly.GetExportedTypes())
             {
@@ -102,20 +102,23 @@ public sealed class GeneratedObservableCoverageTests
     private static Dictionary<string, HashSet<string>> ObservableMethods()
     {
         Dictionary<string, HashSet<string>> methods = [];
-        foreach (var type in typeof(DependencyObjectExtensions).Assembly.GetExportedTypes())
+        foreach (var assembly in (Assembly[])[typeof(DependencyObjectExtensions).Assembly, typeof(System.Windows.Controls.Ribbon.RibbonObservables).Assembly])
         {
-            if (!type.Name.EndsWith(ClassSuffix, StringComparison.Ordinal))
+            foreach (var type in assembly.GetExportedTypes())
             {
-                continue;
-            }
+                if (!type.Name.EndsWith(ClassSuffix, StringComparison.Ordinal))
+                {
+                    continue;
+                }
 
-            HashSet<string> names = [];
-            foreach (var method in type.GetMethods(PublicStatic))
-            {
-                _ = names.Add(method.Name);
-            }
+                HashSet<string> names = [];
+                foreach (var method in type.GetMethods(PublicStatic))
+                {
+                    _ = names.Add(method.Name);
+                }
 
-            methods[type.FullName!] = names;
+                methods[type.FullName!] = names;
+            }
         }
 
         return methods;

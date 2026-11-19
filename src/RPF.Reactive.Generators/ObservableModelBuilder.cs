@@ -37,15 +37,13 @@ internal static class ObservableModelBuilder
     /// <summary>The number of parameters of an attached event's add and remove methods.</summary>
     private const int AttachedEventParameterCount = 2;
 
-    /// <summary>The assemblies whose public API is observed.</summary>
-    private static readonly string[] ObservedAssemblies = ["WindowsBase", "PresentationCore", "PresentationFramework"];
-
     /// <summary>Builds the generated files for a compilation.</summary>
-    /// <param name="compilation">The compilation.</param>
+    /// <param name="input">The compilation and the names of the assemblies whose public API is observed.</param>
     /// <param name="cancellation">Cancels the work.</param>
     /// <returns>The generated files.</returns>
-    internal static GeneratedSources Build(Compilation compilation, CancellationToken cancellation)
+    internal static GeneratedSources Build((Compilation Compilation, ImmutableArray<string> Assemblies) input, CancellationToken cancellation)
     {
+        var compilation = input.Compilation;
         var dependencyObject = compilation.GetTypeByMetadataName("System.Windows.DependencyObject");
         var dependencyProperty = compilation.GetTypeByMetadataName("System.Windows.DependencyProperty");
         if (dependencyObject is null || dependencyProperty is null)
@@ -57,7 +55,7 @@ internal static class ObservableModelBuilder
         var owners = new SortedDictionary<string, List<OwnerModel>>(StringComparer.Ordinal);
         foreach (var assembly in compilation.SourceModule.ReferencedAssemblySymbols)
         {
-            if (Array.IndexOf(ObservedAssemblies, assembly.Name) < 0)
+            if (!input.Assemblies.Contains(assembly.Name))
             {
                 continue;
             }

@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Controls.Primitives;
+using System.Windows.Controls.Ribbon;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Navigation;
@@ -154,6 +155,22 @@ public sealed class GeneratedObservableTests
         });
 
         await Assert.That(results).IsEquivalentTo([Result], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+    }
+
+    /// <summary>The ribbon assembly has typed observables of its own properties.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task RibbonPropertyIsObservable()
+    {
+        List<bool> states = [];
+        await OnUiThread(() =>
+        {
+            var ribbon = new Ribbon();
+            using var subscription = ribbon.ObserveShowQuickAccessToolBarOnTop().Subscribe(states.Add);
+            ribbon.ShowQuickAccessToolBarOnTop = false;
+        });
+
+        await Assert.That(states).IsEquivalentTo([true, false], TUnit.Assertions.Enums.CollectionOrdering.Matching);
     }
 
     /// <summary>Runs an action on a new thread, which owns the elements it creates.</summary>

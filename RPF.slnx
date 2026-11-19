@@ -54,6 +54,7 @@
     <Project Path="src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj" />
     <Project Path="src/RPF.Reactive/RPF.Reactive.csproj" />
     <Project Path="src/RPF.Reactive.Generators/RPF.Reactive.Generators.csproj" />
+    <Project Path="src/RPF.Reactive.Ribbon/RPF.Reactive.Ribbon.csproj" />
     <Project Path="src/RPF.Rendering.Skia/RPF.Rendering.Skia.csproj" />
     <Project Path="src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" />
   </Folder>

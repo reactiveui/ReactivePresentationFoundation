@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.Reactive/RPF.Reactive.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Ribbon/RPF.Reactive.Ribbon.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="TUnit.Core" />
