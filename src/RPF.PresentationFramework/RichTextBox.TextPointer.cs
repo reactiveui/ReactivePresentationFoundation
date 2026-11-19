@@ -42,7 +42,7 @@ public partial class RichTextBox
         var glyph = FindPointerGlyph(layout, offset, direction);
         if (glyph is null)
         {
-            return new(layout.End.X + ContentInset - _horizontalOffset, layout.End.Y + ContentInset - _verticalOffset, 0, layout.EndHeight);
+            return FromTextSpace(new(layout.End.X - _horizontalOffset, layout.End.Y - _verticalOffset, 0, layout.EndHeight));
         }
 
         var trailing = direction == Documents.LogicalDirection.Backward;
@@ -56,7 +56,7 @@ public partial class RichTextBox
         }
 
         var x = glyph.X + (trailing != glyph.IsRightToLeft && glyph.Text.Length > 0 ? glyph.Width : 0);
-        return new(x + ContentInset - _horizontalOffset, glyph.Y + ContentInset - _verticalOffset, 0, glyph.Height);
+        return FromTextSpace(new(x - _horizontalOffset, glyph.Y - _verticalOffset, 0, glyph.Height));
     }
 
     /// <summary>Moves between visual line starts using the retained shaped geometry.</summary>

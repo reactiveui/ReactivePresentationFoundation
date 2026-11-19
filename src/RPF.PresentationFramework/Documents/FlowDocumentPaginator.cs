@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Windows.Data;
+
 namespace System.Windows.Documents;
 
 /// <summary>Splits a flow document into pages by laying it out in a measuring host and cutting it at line boundaries.</summary>
@@ -18,6 +20,12 @@ internal sealed class FlowDocumentPaginator : DynamicDocumentPaginator
 
     /// <summary>The inset the hosting editor leaves on both sides of its text.</summary>
     private const double TotalInset = HostInset * 2;
+
+    /// <summary>The name of the template part that hosts the document.</summary>
+    private const string ContentHostName = "PART_ContentHost";
+
+    /// <summary>The template of the editor that shows a page: its background around the inset document, without a border or scroll bars.</summary>
+    private static readonly ControlTemplate HostTemplate = CreateHostTemplate();
 
     /// <summary>Stores the document that is paginated.</summary>
     private readonly FlowDocument _document;
@@ -140,9 +148,31 @@ internal sealed class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <returns>The editor.</returns>
     internal static RichTextBox CreateHost(FlowDocument document)
     {
-        var host = new RichTextBox { IsReadOnly = true, IsDocumentEnabled = true, IsChromeVisible = false, Background = document.Background };
+        var host = new RichTextBox { IsReadOnly = true, IsDocumentEnabled = true, Template = HostTemplate, Background = document.Background };
         host.Document = document;
         return host;
+    }
+
+    /// <summary>Creates the template of an editor that shows a page.</summary>
+    /// <returns>The sealed template.</returns>
+    private static ControlTemplate CreateHostTemplate()
+    {
+        var template = new ControlTemplate(typeof(RichTextBox)) { Factory = CreateHostTree };
+        template.Seal();
+        return template;
+    }
+
+    /// <summary>Creates the tree of the template of an editor that shows a page: one border with the background and the inset that hosts the document.</summary>
+    /// <param name="owner">The editor.</param>
+    /// <returns>The root of the tree.</returns>
+    private static Border CreateHostTree(Control owner)
+    {
+        var root = new Border { Name = ContentHostName, Padding = new(HostInset) };
+        _ = root.SetTemplateBinding(Border.BackgroundProperty, new Binding { Source = owner, Path = new(Control.BackgroundProperty), Mode = BindingMode.OneWay });
+        var names = new NameScope();
+        NameScope.SetNameScope(root, names);
+        names.RegisterName(ContentHostName, root);
+        return root;
     }
 
     /// <summary>Resolves the padding of the page, treating automatic sides as zero.</summary>

@@ -192,7 +192,15 @@ public sealed class TextEffectAcceptedResourceTests
             result.ReadVisual(target);
 #else
             using var drawing = new DrawingRecorder();
-            target.RenderDrawing(drawing);
+            if (target is RichTextBox editor)
+            {
+                RichTextBoxTestViews.RenderDocument(editor, drawing);
+            }
+            else
+            {
+                target.RenderDrawing(drawing);
+            }
+
             foreach (var command in drawing.Commands)
             {
                 if (command is FormattedTextDrawCommand text)

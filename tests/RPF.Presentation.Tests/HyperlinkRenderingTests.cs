@@ -100,7 +100,7 @@ public sealed class HyperlinkRenderingTests
     {
         editor.UpdateLayout();
         var drawing = new DrawingRecorder();
-        editor.RenderDrawing(drawing);
+        RichTextBoxTestViews.RenderDocument(editor, drawing);
         return drawing;
     }
 

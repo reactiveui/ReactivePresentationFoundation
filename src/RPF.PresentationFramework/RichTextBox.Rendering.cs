@@ -8,12 +8,6 @@ namespace System.Windows.Controls;
 /// <summary>Lays out and renders editable flow content.</summary>
 public partial class RichTextBox
 {
-    /// <summary>Defines the text inset.</summary>
-    private const double ContentInset = 4;
-
-    /// <summary>Defines the combined horizontal or vertical insets.</summary>
-    private const double ContentInsets = ContentInset + ContentInset;
-
     /// <summary>Defines the default line height ratio.</summary>
     private const double RichLineHeightRatio = 1.4;
 
@@ -22,9 +16,6 @@ public partial class RichTextBox
 
     /// <summary>Stores the selection brush.</summary>
     private static readonly Brush RichSelectionBrush = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#6E4682E6"));
-
-    /// <summary>Stores the border brush.</summary>
-    private static readonly Brush RichBorderBrush = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#808080"));
 
     /// <summary>Stores the hosted inline visuals.</summary>
     private readonly List<UIElement> _inlineChildren = [];
@@ -44,9 +35,6 @@ public partial class RichTextBox
     /// <summary>Gets the vertical scrolling offset.</summary>
     internal override double VerticalOffsetCore => _verticalOffset;
 
-    /// <summary>Gets or sets a value indicating whether the border and default background are drawn; hosting document viewers turn them off.</summary>
-    internal bool IsChromeVisible { get; set; } = true;
-
     /// <summary>Gets the bounds of a shaped cluster or insertion position.</summary>
     /// <param name = "offset">The UTF-16 offset.</param>
     /// <returns>The control-relative bounds.</returns>
@@ -54,16 +42,7 @@ public partial class RichTextBox
     {
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, Document.PlainText.Length);
-        var layout = ResolveScrollLayout(new(Bounds.Width, Bounds.Height));
-        foreach (var glyph in layout.Glyphs)
-        {
-            if (offset < glyph.Start + glyph.Length)
-            {
-                return GlyphRect(glyph);
-            }
-        }
-
-        return new(layout.End.X + ContentInset - _horizontalOffset, layout.End.Y + ContentInset - _verticalOffset, 1, layout.EndHeight);
+        return FromTextSpace(GetTextSpaceCharacterRect(offset));
     }
 
     /// <summary>Finds a document position from a control-relative point.</summary>
@@ -72,8 +51,8 @@ public partial class RichTextBox
     /// <returns>The position, or null outside content when snapping is disabled.</returns>
     public Documents.TextPointer? GetPositionFromPoint(Point point, bool snapToText)
     {
-        _ = ResolveScrollLayout(new(Bounds.Width, Bounds.Height));
-        var outside = !ContainsScrollPoint(_richViewport, point);
+        _ = ResolveScrollLayout(LayoutSize);
+        var outside = !ContainsScrollPoint(_richViewport, ToTextSpace(point));
         return !snapToText && outside ? null : Documents.TextPointer.FromTextOffset(Document, HitTestOffset(point)).GetInsertionPosition(Documents.LogicalDirection.Forward);
     }
 
@@ -81,6 +60,23 @@ public partial class RichTextBox
     /// <param name = "point">The point.</param>
     /// <returns>The UTF-16 insertion offset.</returns>
     public int HitTestPosition(Point point) => HitTestOffset(point);
+
+    /// <summary>Gets the bounds of a shaped cluster or insertion position in the coordinates the document is laid out in.</summary>
+    /// <param name="offset">The UTF-16 offset.</param>
+    /// <returns>The bounds relative to the area the document is laid out in.</returns>
+    internal Rect GetTextSpaceCharacterRect(int offset)
+    {
+        var layout = ResolveScrollLayout(LayoutSize);
+        foreach (var glyph in layout.Glyphs)
+        {
+            if (offset < glyph.Start + glyph.Length)
+            {
+                return GlyphRect(glyph);
+            }
+        }
+
+        return new(layout.End.X - _horizontalOffset, layout.End.Y - _verticalOffset, 1, layout.EndHeight);
+    }
 
     /// <summary>Scrolls the document to a horizontal offset.</summary>
     /// <param name = "offset">The nonnegative finite offset.</param>
@@ -92,9 +88,9 @@ public partial class RichTextBox
             throw new ArgumentOutOfRangeException(nameof(offset));
         }
 
-        var layout = ResolveScrollLayout(new(Bounds.Width, Bounds.Height));
+        var layout = ResolveScrollLayout(LayoutSize);
         _horizontalOffset = HorizontalScrollBarVisibility == ScrollBarVisibility.Disabled ? 0 : Math.Min(offset, MaximumHorizontalOffset(layout));
-        InvalidateArrange();
+        InvalidateOffsets();
     }
 
     /// <summary>Scrolls the document to a vertical offset.</summary>
@@ -107,24 +103,24 @@ public partial class RichTextBox
             throw new ArgumentOutOfRangeException(nameof(offset));
         }
 
-        var layout = ResolveScrollLayout(new(Bounds.Width, Bounds.Height));
+        var layout = ResolveScrollLayout(LayoutSize);
         _verticalOffset = VerticalScrollBarVisibility == ScrollBarVisibility.Disabled ? 0 : Math.Min(offset, MaximumVerticalOffset(layout));
-        InvalidateArrange();
+        InvalidateOffsets();
     }
 
     /// <summary>Scrolls to expose the active insertion endpoint.</summary>
     internal void EnsureCaretVisible()
     {
-        if (Bounds.Height <= ContentInsets || TextServices.Measurer is null)
+        if (LayoutSize.Height <= 0 || TextServices.Measurer is null)
         {
             return;
         }
 
-        var rectangle = GetCharacterRect(CaretOffset);
+        var rectangle = GetTextSpaceCharacterRect(CaretOffset);
         var target = _verticalOffset;
-        if (rectangle.Y < ContentInset)
+        if (rectangle.Y < 0)
         {
-            target += rectangle.Y - ContentInset;
+            target += rectangle.Y;
         }
         else if (rectangle.Y + rectangle.Height > _richViewport.Bottom)
         {
@@ -133,9 +129,9 @@ public partial class RichTextBox
 
         ScrollToVerticalOffset(Math.Max(0, target));
         var horizontalTarget = _horizontalOffset;
-        if (rectangle.X < ContentInset)
+        if (rectangle.X < 0)
         {
-            horizontalTarget += rectangle.X - ContentInset;
+            horizontalTarget += rectangle.X;
         }
         else if (rectangle.X > _richViewport.Right - 1)
         {
@@ -150,95 +146,11 @@ public partial class RichTextBox
     /// <returns>The UTF-16 insertion offset.</returns>
     internal int HitTestOffset(Point point)
     {
-        var layout = ResolveScrollLayout(new(Bounds.Width, Bounds.Height));
-        var x = point.X - ContentInset + _horizontalOffset;
-        var y = point.Y - ContentInset + _verticalOffset;
+        point = ToTextSpace(point);
+        var layout = ResolveScrollLayout(LayoutSize);
+        var x = point.X + _horizontalOffset;
+        var y = point.Y + _verticalOffset;
         return y >= layout.End.Y + layout.EndHeight ? Text.Length : FindClosestOffset(layout.Glyphs, x, y);
-    }
-
-    /// <inheritdoc/>
-    /// <param name = "arrangeBounds">The arrangeBounds value.</param>
-    /// <returns>The size the element was given.</returns>
-    protected override Size ArrangeOverride(Size arrangeBounds)
-    {
-        var layout = ResolveScrollLayout(arrangeBounds);
-        ClampVerticalOffset(layout);
-        foreach (var glyph in layout.Glyphs)
-        {
-            if (glyph.Element is Documents.InlineUIContainer { Child: { } child })
-            {
-                child.Arrange(GlyphRect(glyph));
-            }
-        }
-
-        return arrangeBounds;
-    }
-
-    /// <inheritdoc/>
-    /// <param name = "constraint">The constraint value.</param>
-    protected override Size MeasureOverride(Size constraint)
-    {
-        InvalidateRichLayout();
-        SynchronizeInlineChildren();
-        var layout = ResolveScrollLayout(constraint, false, out var vertical, out var horizontal);
-        return new(
-            Math.Min(constraint.Width, layout.Width + ContentInsets + (vertical ? ScrollGutter : 0)),
-            Math.Min(constraint.Height, layout.End.Y + layout.EndHeight + ContentInsets + (horizontal ? ScrollGutter : 0)));
-    }
-
-    /// <inheritdoc/>
-    /// <param name = "drawingContext">The drawingContext value.</param>
-    protected override void OnRender(DrawingContext drawingContext)
-    {
-        ArgumentNullException.ThrowIfNull(drawingContext);
-        var invocation = ++_richRenderInvocation;
-        DrawRichBackground(drawingContext);
-        if (invocation != _richRenderInvocation)
-        {
-            return;
-        }
-
-        var layout = ResolveScrollLayout(new(Bounds.Width, Bounds.Height));
-        ClampVerticalOffset(layout);
-        var layoutInvocation = _richLayoutInvocation;
-        var viewport = _richViewport;
-        var horizontalOffset = BitConverter.DoubleToInt64Bits(_horizontalOffset);
-        var verticalOffset = BitConverter.DoubleToInt64Bits(_verticalOffset);
-        bool IsCurrent() => invocation == _richRenderInvocation && layoutInvocation == _richLayoutInvocation && viewport == _richViewport
-            && horizontalOffset == BitConverter.DoubleToInt64Bits(_horizontalOffset) && verticalOffset == BitConverter.DoubleToInt64Bits(_verticalOffset)
-            && IsRichSourceCurrent(layout.Document, layout.Generation, layout.Measurer);
-        var pushes = 0;
-        try
-        {
-            TextEffectRenderSupport.PushResource(drawingContext, null, new RectangleGeometry(_richViewport), ref pushes);
-            if (!IsCurrent())
-            {
-                return;
-            }
-
-            if (!DrawGlyphBackgrounds(drawingContext, layout.Glyphs, IsCurrent) || !DrawTextChunks(drawingContext, layout.Chunks, IsCurrent)
-                || !DrawEmbeddedVisuals(drawingContext, layout.Glyphs, IsCurrent))
-            {
-                return;
-            }
-
-            DrawCaret(drawingContext, layout);
-            DrawDropCaret(drawingContext);
-        }
-        finally
-        {
-            for (var index = 0; index < pushes; index++)
-            {
-                drawingContext.Pop();
-            }
-        }
-
-        if (!IsCurrent())
-        {
-            return;
-        }
-
-        DrawScrollBars(drawingContext, layout);
     }
 
     /// <summary>Draws decorations belonging to a text cluster.</summary>
@@ -377,20 +289,6 @@ public partial class RichTextBox
         _horizontalOffset = HorizontalScrollBarVisibility == ScrollBarVisibility.Disabled ? 0 : Math.Clamp(_horizontalOffset, 0, MaximumHorizontalOffset(layout));
     }
 
-    /// <summary>Draws the border and background, or only the background of a chrome-less host.</summary>
-    /// <param name = "drawingContext">The drawing context.</param>
-    private void DrawRichBackground(DrawingContext drawingContext)
-    {
-        var chrome = IsChromeVisible;
-        var fill = chrome ? Background ?? Brushes.White : Background;
-        if (fill is null)
-        {
-            return;
-        }
-
-        drawingContext.DrawRectangle(fill, chrome ? new(RichBorderBrush, 1) : null, new(0, 0, Bounds.Width, Bounds.Height));
-    }
-
     /// <summary>Draws the active insertion caret.</summary>
     /// <param name = "drawingContext">The drawing context.</param>
     /// <param name = "layout">The shaped document layout.</param>
@@ -401,7 +299,7 @@ public partial class RichTextBox
             return;
         }
 
-        var rectangle = GetCharacterRect(CaretOffset);
+        var rectangle = GetTextSpaceCharacterRect(CaretOffset);
         foreach (var glyph in layout.Glyphs)
         {
             if (CaretOffset >= glyph.Start && CaretOffset < glyph.Start + glyph.Length && glyph.IsRightToLeft)
@@ -411,7 +309,7 @@ public partial class RichTextBox
             }
         }
 
-        var x = Math.Clamp(rectangle.X, ContentInset, Math.Max(ContentInset, _richViewport.Right - 1));
+        var x = Math.Clamp(rectangle.X, 0, Math.Max(0, _richViewport.Right - 1));
         drawingContext.DrawRectangle(Foreground, null, new(x, rectangle.Y, 1, rectangle.Height));
     }
 
@@ -509,7 +407,7 @@ public partial class RichTextBox
 
             if (chunk.Effects.Length == 0)
             {
-                drawingContext.DrawText(formatted, new(chunk.X + ContentInset - _horizontalOffset, chunk.Y + ContentInset - _verticalOffset));
+                drawingContext.DrawText(formatted, new(chunk.X - _horizontalOffset, chunk.Y - _verticalOffset));
                 if (!isCurrent())
                 {
                     return false;
@@ -521,7 +419,7 @@ public partial class RichTextBox
             var pushes = 0;
             try
             {
-                var lineOrigin = new TranslateTransform(chunk.LineOriginX + ContentInset - _horizontalOffset, chunk.Y + ContentInset - _verticalOffset);
+                var lineOrigin = new TranslateTransform(chunk.LineOriginX - _horizontalOffset, chunk.Y - _verticalOffset);
                 TextEffectRenderSupport.PushResource(drawingContext, lineOrigin, null, ref pushes);
                 if (!isCurrent() || !TextEffectRenderSupport.DrawText(drawingContext, formatted, chunk.Effects, new(chunk.X - chunk.LineOriginX, 0), isCurrent))
                 {
@@ -543,7 +441,7 @@ public partial class RichTextBox
     /// <summary>Converts a shaped cluster into control-relative bounds.</summary>
     /// <param name = "glyph">The shaped cluster.</param>
     /// <returns>The control-relative bounds.</returns>
-    private Rect GlyphRect(RichGlyph glyph) => new(glyph.X + ContentInset - _horizontalOffset, glyph.Y + ContentInset - _verticalOffset, glyph.Width, glyph.Height);
+    private Rect GlyphRect(RichGlyph glyph) => new(glyph.X - _horizontalOffset, glyph.Y - _verticalOffset, glyph.Width, glyph.Height);
 
     /// <summary>Checks whether a cluster intersects the selection.</summary>
     /// <param name = "glyph">The shaped cluster.</param>
@@ -574,7 +472,7 @@ public partial class RichTextBox
             current.Add(child);
             if (!_inlineChildren.Contains(child))
             {
-                AttachVisual(child);
+                AttachInlineVisual(child);
                 _inlineChildren.Add(child);
             }
         }
@@ -583,7 +481,7 @@ public partial class RichTextBox
         {
             if (!current.Contains(_inlineChildren[index]))
             {
-                DetachVisual(_inlineChildren[index]);
+                DetachInlineVisual(_inlineChildren[index]);
                 _inlineChildren.RemoveAt(index);
             }
         }

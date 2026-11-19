@@ -1,10 +1,12 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 
 namespace RPF.Presentation.Tests;
 
-/// <summary>Verifies document scroll gutter rendering and pointer interaction.</summary>
+/// <summary>Verifies that the scroll viewer of the template of a rich text box shows the scroll bars and scrolls the document.</summary>
 [NotInParallel]
 public sealed class RichTextBoxScrollBarTests
 {
@@ -13,12 +15,6 @@ public sealed class RichTextBoxScrollBarTests
 
     /// <summary>The editor height.</summary>
     private const double EditorHeight = 60;
-
-    /// <summary>The content inset.</summary>
-    private const double ContentInset = 4;
-
-    /// <summary>The midpoint fraction used for pointer coordinates.</summary>
-    private const double Midpoint = 0.5;
 
     /// <summary>The width of an overflowing embedded visual.</summary>
     private const double WideChildWidth = 240;
@@ -35,17 +31,17 @@ public sealed class RichTextBoxScrollBarTests
     /// <summary>The expanded editor height.</summary>
     private const double ExpandedHeight = 300;
 
-    /// <summary>The width that overflows after reserving the vertical gutter.</summary>
+    /// <summary>The width that overflows only after the vertical scroll bar took its room.</summary>
     private const double CrossAxisChildWidth = 90;
 
-    /// <summary>The viewport width after reserving its gutter.</summary>
-    private const double CrossAxisViewportWidth = 80;
+    /// <summary>The number that splits a width in half.</summary>
+    private const double Halves = 2;
 
-    /// <summary>The viewport height after reserving its gutter.</summary>
-    private const double CrossAxisViewportHeight = 40;
+    /// <summary>The text of a document that does not overflow.</summary>
+    private const string ShortText = "short";
 
-    /// <summary>The track and thumb drawn for each scrollbar.</summary>
-    private const int ChromePartCount = 2;
+    /// <summary>The name of the vertical scroll bar of the scroll viewer.</summary>
+    private const string VerticalBarName = "PART_VerticalScrollBar";
 
     /// <summary>The document used for vertical overflow.</summary>
     private const string OverflowText = "one\r\ntwo\r\nthree\r\nfour\r\nfive\r\nsix\r\nseven\r\neight";
@@ -65,49 +61,50 @@ public sealed class RichTextBoxScrollBarTests
     [After(Test)]
     public void AfterTest() => TextServices.Measurer = _previousMeasurer;
 
-    /// <summary>Automatic vertical gutters appear only when the document overflows.</summary>
+    /// <summary>The automatic vertical scroll bar appears only when the document overflows.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task AutoVisibilityReservesGutterOnlyForOverflow()
+    public async Task AutoVisibilityShowsTheScrollBarOnlyForOverflow()
     {
-        var shortEditor = Create("short", ScrollBarVisibility.Auto, ScrollBarVisibility.Hidden);
+        var shortEditor = Create(ShortText, ScrollBarVisibility.Auto, ScrollBarVisibility.Hidden);
         var longEditor = Create(OverflowText, ScrollBarVisibility.Auto, ScrollBarVisibility.Hidden);
-        using var shortDrawing = Draw(shortEditor);
-        using var longDrawing = Draw(longEditor);
-        var shortClip = TextClip(shortDrawing);
-        var longClip = TextClip(longDrawing);
-        await Assert.That(shortClip.Width).IsEqualTo(EditorWidth - (ContentInset + ContentInset));
-        await Assert.That(longClip.Width).IsLessThan(shortClip.Width);
-        await Assert.That(VerticalGutterRectangles(longDrawing, longClip).Count).IsGreaterThan(1);
+        var shortHost = Host(shortEditor);
+        var longHost = Host(longEditor);
+        await Assert.That(shortHost.ComputedVerticalScrollBarVisibility).IsEqualTo(Visibility.Collapsed);
+        await Assert.That(longHost.ComputedVerticalScrollBarVisibility).IsEqualTo(Visibility.Visible);
+        await Assert.That(longHost.ViewportWidth).IsLessThan(shortHost.ViewportWidth);
+        await Assert.That(longHost.ExtentHeight).IsGreaterThan(longHost.ViewportHeight);
     }
 
-    /// <summary>Visible gutters reserve both axes even for a short document.</summary>
+    /// <summary>Visible scroll bars show on both axes even for a short document.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task VisibleVisibilityReservesBothGuttersWithoutOverflow()
+    public async Task VisibleVisibilityShowsBothBarsWithoutOverflow()
     {
-        var editor = Create("short", ScrollBarVisibility.Visible, ScrollBarVisibility.Visible);
-        using var drawing = Draw(editor);
-        var clip = TextClip(drawing);
-        await Assert.That(clip.Width).IsLessThan(EditorWidth - (ContentInset + ContentInset));
-        await Assert.That(clip.Height).IsLessThan(EditorHeight - (ContentInset + ContentInset));
-        await Assert.That(VerticalGutterRectangles(drawing, clip).Count).IsGreaterThan(1);
+        var editor = Create(ShortText, ScrollBarVisibility.Visible, ScrollBarVisibility.Visible);
+        var host = Host(editor);
+        var hidden = Host(Create(ShortText, ScrollBarVisibility.Hidden, ScrollBarVisibility.Hidden));
+        await Assert.That(host.ComputedVerticalScrollBarVisibility).IsEqualTo(Visibility.Visible);
+        await Assert.That(host.ComputedHorizontalScrollBarVisibility).IsEqualTo(Visibility.Visible);
+        await Assert.That(host.ViewportWidth).IsLessThan(hidden.ViewportWidth);
+        await Assert.That(host.ViewportHeight).IsLessThan(hidden.ViewportHeight);
     }
 
-    /// <summary>Hidden and disabled axes leave the full text viewport available.</summary>
+    /// <summary>Hidden and disabled axes show no scroll bar and leave the full viewport to the document.</summary>
     /// <param name="visibility">The scrollbar visibility.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(ScrollBarVisibility.Hidden)]
     [Arguments(ScrollBarVisibility.Disabled)]
-    public async Task NonVisibleAxesDoNotReserveGutters(ScrollBarVisibility visibility)
+    public async Task NonVisibleAxesShowNoScrollBars(ScrollBarVisibility visibility)
     {
         var editor = Create(OverflowText, visibility, visibility);
-        using var drawing = Draw(editor);
-        var clip = TextClip(drawing);
-        await Assert.That(clip.Width).IsEqualTo(EditorWidth - (ContentInset + ContentInset));
-        await Assert.That(clip.Height).IsEqualTo(EditorHeight - (ContentInset + ContentInset));
-        await Assert.That(VerticalGutterRectangles(drawing, clip).Count).IsEqualTo(0);
+        var host = Host(editor);
+        var origin = RichTextBoxTestViews.Origin(editor);
+        await Assert.That(host.ComputedVerticalScrollBarVisibility).IsEqualTo(Visibility.Collapsed);
+        await Assert.That(host.ComputedHorizontalScrollBarVisibility).IsEqualTo(Visibility.Collapsed);
+        await Assert.That(host.ViewportWidth).IsEqualTo(EditorWidth - origin.X - origin.X);
+        await Assert.That(host.ViewportHeight).IsEqualTo(EditorHeight - origin.Y - origin.Y);
         editor.ScrollToVerticalOffset(double.MaxValue);
         if (visibility == ScrollBarVisibility.Disabled)
         {
@@ -119,130 +116,80 @@ public sealed class RichTextBoxScrollBarTests
         }
     }
 
-    /// <summary>Scrollbar gutters cannot resolve an unsnapped document insertion position.</summary>
+    /// <summary>The scroll bars are not part of the document, so they have no document position.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task GutterHitTestingDoesNotReturnDocumentPosition()
+    public async Task ScrollBarsHaveNoDocumentPosition()
     {
         var editor = Create(OverflowText, ScrollBarVisibility.Visible, ScrollBarVisibility.Visible);
-        using var drawing = Draw(editor);
-        var clip = TextClip(drawing);
-        var verticalPoint = new Point((clip.Right + EditorWidth) * Midpoint, clip.Y + 1);
-        var horizontalPoint = new Point(clip.X + 1, (clip.Bottom + EditorHeight) * Midpoint);
-        await Assert.That(editor.GetPositionFromPoint(verticalPoint, false)).IsNull();
-        await Assert.That(editor.GetPositionFromPoint(horizontalPoint, false)).IsNull();
-        await Assert.That(editor.GetPositionFromPoint(new(clip.X + 1, clip.Y + 1), false)).IsNotNull();
+        var view = RichTextBoxTestViews.View(editor);
+        var bar = (UIElement)Host(editor).Template!.FindName(VerticalBarName, Host(editor))!;
+        var onBar = bar.TranslatePoint(new(bar.RenderSize.Width / Halves, 1), editor);
+        var onText = view.TranslatePoint(new(1, 1), editor);
+        await Assert.That(editor.GetPositionFromPoint(onBar, false)).IsNull();
+        await Assert.That(editor.GetPositionFromPoint(onText, false)).IsNotNull();
     }
 
-    /// <summary>Track paging changes scroll position while preserving the document selection.</summary>
+    /// <summary>Paging the scroll viewer changes the scroll position while preserving the document selection.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task VerticalTrackPagingPreservesSelection()
+    public async Task VerticalPagingPreservesSelection()
     {
         var editor = Create(OverflowText, ScrollBarVisibility.Visible, ScrollBarVisibility.Hidden);
         editor.SelectAll();
         var selected = editor.Selection.Text;
         var caret = editor.CaretPosition;
         editor.ScrollToVerticalOffset(0);
-        using var drawing = Draw(editor);
-        var clip = TextClip(drawing);
-        var rectangles = VerticalGutterRectangles(drawing, clip);
-        await Assert.That(rectangles.Count).IsGreaterThan(1);
-        var track = rectangles.MaxBy(static rectangle => rectangle.Height);
-        var point = new Point(track.X + (track.Width * Midpoint), track.Bottom - 1);
-        editor.DispatchPointerPressed(point);
-        editor.DispatchPointerReleased(point);
+        var host = Host(editor);
+        host.PageDown();
+        editor.UpdateLayout();
+        var paged = editor.VerticalOffset;
+        host.PageUp();
+        editor.UpdateLayout();
+        await Assert.That(paged).IsEqualTo(host.ViewportHeight);
+        await Assert.That(editor.VerticalOffset).IsEqualTo(0);
+        await Assert.That(editor.Selection.Text).IsEqualTo(selected);
+        await Assert.That(editor.CaretPosition.CompareTo(caret)).IsEqualTo(0);
+    }
+
+    /// <summary>Pressing the track of the vertical scroll bar pages the document without changing the selection.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PressingTheTrackPagesTheDocument()
+    {
+        var editor = Create(OverflowText, ScrollBarVisibility.Visible, ScrollBarVisibility.Hidden);
+        editor.SelectAll();
+        var selected = editor.Selection.Text;
+        var host = Host(editor);
+        var bar = (ScrollBar)host.Template!.FindName(VerticalBarName, host)!;
+        bar.Track!.IncreaseRepeatButton!.DispatchPointerPressed(new(1, 1));
+        bar.Track.IncreaseRepeatButton.DispatchPointerReleased(new(1, 1));
+        editor.UpdateLayout();
         await Assert.That(editor.VerticalOffset).IsGreaterThan(0);
+        await Assert.That(host.VerticalOffset).IsEqualTo(editor.VerticalOffset);
         await Assert.That(editor.Selection.Text).IsEqualTo(selected);
-        await Assert.That(editor.CaretPosition.CompareTo(caret)).IsEqualTo(0);
     }
 
-    /// <summary>Dragging a thumb beyond its track clamps scrolling and preserves selection.</summary>
+    /// <summary>Scrolling beyond the document clamps the offset, and paging along the other axis works the same way.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task VerticalThumbDraggingClampsAndPreservesSelection()
-    {
-        var editor = Create(OverflowText, ScrollBarVisibility.Visible, ScrollBarVisibility.Hidden);
-        editor.SelectAll();
-        var selected = editor.Selection.Text;
-        var caret = editor.CaretPosition;
-        editor.ScrollToVerticalOffset(double.MaxValue);
-        var maximum = editor.VerticalOffset;
-        editor.ScrollToVerticalOffset(0);
-        using var drawing = Draw(editor);
-        var rectangles = VerticalGutterRectangles(drawing, TextClip(drawing));
-        await Assert.That(rectangles.Count).IsGreaterThan(1);
-        var thumb = rectangles.MinBy(static rectangle => rectangle.Height);
-        var start = new Point(thumb.X + (thumb.Width * Midpoint), thumb.Y + (thumb.Height * Midpoint));
-        var end = new Point(start.X, EditorHeight + EditorHeight);
-        editor.DispatchPointerPressed(start);
-        editor.DispatchPointerMoved(end);
-        editor.DispatchPointerReleased(end);
-        await Assert.That(maximum).IsGreaterThan(0);
-        await Assert.That(editor.VerticalOffset).IsEqualTo(maximum);
-        await Assert.That(editor.Selection.Text).IsEqualTo(selected);
-        await Assert.That(editor.CaretPosition.CompareTo(caret)).IsEqualTo(0);
-        editor.DispatchPointerMoved(start);
-        await Assert.That(editor.VerticalOffset).IsEqualTo(maximum);
-    }
-
-    /// <summary>Horizontal track clicks page in both directions without changing selection.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task HorizontalTrackPagingPreservesSelection()
+    public async Task ScrollingClampsAtBothEnds()
     {
         var editor = CreateInline(new(WideChildWidth, ShortChildHeight), ScrollBarVisibility.Hidden, ScrollBarVisibility.Visible);
         editor.SelectAll();
         var selected = editor.Selection.Text;
-        var caret = editor.CaretPosition;
-        editor.ScrollToHorizontalOffset(0);
-        using var drawing = Draw(editor);
-        var clip = TextClip(drawing);
-        var rectangles = HorizontalGutterRectangles(drawing, clip);
-        await Assert.That(rectangles.Count).IsEqualTo(ChromePartCount);
-        var track = rectangles.MaxBy(static rectangle => rectangle.Width);
-        var right = new Point(track.Right - 1, track.Y + (track.Height * Midpoint));
-        editor.DispatchPointerPressed(right);
-        editor.DispatchPointerReleased(right);
-        await Assert.That(editor.HorizontalOffset).IsEqualTo(clip.Width);
-        var left = new Point(track.X + 1, right.Y);
-        editor.DispatchPointerPressed(left);
-        editor.DispatchPointerReleased(left);
-        await Assert.That(editor.HorizontalOffset).IsEqualTo(0);
-        await Assert.That(editor.Selection.Text).IsEqualTo(selected);
-        await Assert.That(editor.CaretPosition.CompareTo(caret)).IsEqualTo(0);
-    }
-
-    /// <summary>Horizontal thumb drags clamp at both ends and stop after pointer release.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task HorizontalThumbDraggingClampsBothEndsAndPreservesSelection()
-    {
-        var editor = CreateInline(new(WideChildWidth, ShortChildHeight), ScrollBarVisibility.Hidden, ScrollBarVisibility.Visible);
-        editor.SelectAll();
-        var selected = editor.Selection.Text;
-        var caret = editor.CaretPosition;
+        var host = Host(editor);
         editor.ScrollToHorizontalOffset(double.MaxValue);
         var maximum = editor.HorizontalOffset;
-        editor.ScrollToHorizontalOffset(0);
-        using var drawing = Draw(editor);
-        var rectangles = HorizontalGutterRectangles(drawing, TextClip(drawing));
-        await Assert.That(rectangles.Count).IsEqualTo(ChromePartCount);
-        var thumb = rectangles.MinBy(static rectangle => rectangle.Width);
-        var start = new Point(thumb.X + (thumb.Width * Midpoint), thumb.Y + (thumb.Height * Midpoint));
-        var right = new Point(EditorWidth + EditorWidth, start.Y);
-        var left = new Point(-EditorWidth, start.Y);
-        editor.DispatchPointerPressed(start);
-        editor.DispatchPointerMoved(right);
-        await Assert.That(maximum).IsGreaterThan(0);
-        await Assert.That(editor.HorizontalOffset).IsEqualTo(maximum);
-        editor.DispatchPointerMoved(left);
-        await Assert.That(editor.HorizontalOffset).IsEqualTo(0);
-        editor.DispatchPointerReleased(left);
-        editor.DispatchPointerMoved(right);
+        host.PageLeft();
+        editor.UpdateLayout();
+        var back = editor.HorizontalOffset;
+        host.ScrollToHorizontalOffset(-WideChildWidth);
+        editor.UpdateLayout();
+        await Assert.That(maximum).IsEqualTo(editor.ExtentWidth - editor.ViewportWidth);
+        await Assert.That(back).IsEqualTo(maximum - host.ViewportWidth);
         await Assert.That(editor.HorizontalOffset).IsEqualTo(0);
         await Assert.That(editor.Selection.Text).IsEqualTo(selected);
-        await Assert.That(editor.CaretPosition.CompareTo(caret)).IsEqualTo(0);
     }
 
     /// <summary>Document shrink, viewport growth, and disabling axes remove obsolete offsets.</summary>
@@ -262,7 +209,7 @@ public sealed class RichTextBoxScrollBarTests
         var size = new Size(EditorWidth, EditorHeight);
         if (change == "document")
         {
-            editor.Document = new(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("a")));
+            editor.Document = new(new Paragraph(new Run("a")));
         }
         else if (change == "resize")
         {
@@ -276,67 +223,48 @@ public sealed class RichTextBoxScrollBarTests
 
         editor.Measure(size);
         editor.Arrange(new(0, 0, size.Width, size.Height));
-        using var drawing = Draw(editor);
+        editor.UpdateLayout();
         await Assert.That(editor.HorizontalOffset).IsEqualTo(0);
         await Assert.That(editor.VerticalOffset).IsEqualTo(0);
     }
 
-    /// <summary>A disabled editor ignores track presses and thumb drags.</summary>
-    /// <param name="vertical">Whether to exercise the vertical gutter.</param>
+    /// <summary>The scroll bars of a disabled editor are disabled.</summary>
+    /// <param name="vertical">Whether to look at the vertical scroll bar.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task DisabledEditorIgnoresScrollChrome(bool vertical)
+    public async Task DisabledEditorDisablesTheScrollBars(bool vertical)
     {
         var editor = CreateInline(new(WideChildWidth, TallChildHeight), ScrollBarVisibility.Visible, ScrollBarVisibility.Visible);
-        editor.SelectAll();
-        var selected = editor.Selection.Text;
-        var caret = editor.CaretPosition;
-        editor.ScrollToHorizontalOffset(0);
-        editor.ScrollToVerticalOffset(0);
+        var host = Host(editor);
+        var bar = (UIElement)host.Template!.FindName(vertical ? VerticalBarName : "PART_HorizontalScrollBar", host)!;
+        var enabled = bar.IsEnabled;
         editor.IsEnabled = false;
-        using var drawing = Draw(editor);
-        var clip = TextClip(drawing);
-        var rectangles = vertical ? VerticalGutterRectangles(drawing, clip) : HorizontalGutterRectangles(drawing, clip);
-        await Assert.That(rectangles.Count).IsEqualTo(ChromePartCount);
-        var thumb = vertical ? rectangles.MinBy(static rectangle => rectangle.Height) : rectangles.MinBy(static rectangle => rectangle.Width);
-        var track = vertical ? rectangles.MaxBy(static rectangle => rectangle.Height) : rectangles.MaxBy(static rectangle => rectangle.Width);
-        var end = vertical ? new Point(track.X + (track.Width * Midpoint), track.Bottom - 1) : new Point(track.Right - 1, track.Y + (track.Height * Midpoint));
-        editor.DispatchPointerPressed(end);
-        editor.DispatchPointerReleased(end);
-        var start = new Point(thumb.X + (thumb.Width * Midpoint), thumb.Y + (thumb.Height * Midpoint));
-        editor.DispatchPointerPressed(start);
-        editor.DispatchPointerMoved(end);
-        editor.DispatchPointerReleased(end);
-        await Assert.That(editor.HorizontalOffset).IsEqualTo(0);
-        await Assert.That(editor.VerticalOffset).IsEqualTo(0);
-        await Assert.That(editor.Selection.Text).IsEqualTo(selected);
-        await Assert.That(editor.CaretPosition.CompareTo(caret)).IsEqualTo(0);
+        await Assert.That(enabled).IsTrue();
+        await Assert.That(bar.IsEnabled).IsFalse();
     }
 
-    /// <summary>Vertical overflow creates horizontal overflow after reserving its gutter.</summary>
+    /// <summary>Vertical overflow creates horizontal overflow after the vertical scroll bar took its room.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task AutoVisibilityResolvesCrossAxisOverflowWithoutRemeasuringStableLayout()
+    public async Task AutoVisibilityResolvesCrossAxisOverflow()
     {
-        var measurer = new ScrollTextMeasurer();
-        TextServices.Measurer = measurer;
         var editor = CreateInline(new(CrossAxisChildWidth, EditorHeight), ScrollBarVisibility.Auto, ScrollBarVisibility.Auto);
-        ((System.Windows.Documents.Paragraph)editor.Document.Blocks[0]).Inlines.Add(new System.Windows.Documents.Run("a"));
-        using var first = Draw(editor);
-        var clip = TextClip(first);
-        await Assert.That(clip.Width).IsEqualTo(CrossAxisViewportWidth);
-        await Assert.That(clip.Height).IsEqualTo(CrossAxisViewportHeight);
-        await Assert.That(VerticalGutterRectangles(first, clip).Count).IsEqualTo(ChromePartCount);
-        await Assert.That(HorizontalGutterRectangles(first, clip).Count).IsEqualTo(ChromePartCount);
-        var calls = measurer.Calls;
-        await Assert.That(calls).IsGreaterThan(0);
-        using var second = Draw(editor);
-        _ = editor.GetCharacterRect(0);
-        _ = editor.GetPositionFromPoint(new(ContentInset + 1, ContentInset + 1), true);
-        await Assert.That(TextClip(second)).IsEqualTo(clip);
-        await Assert.That(measurer.Calls).IsEqualTo(calls);
+        ((Paragraph)editor.Document.Blocks.FirstBlock).Inlines.Add(new Run("a"));
+        editor.UpdateLayout();
+        var host = Host(editor);
+        await Assert.That(host.ComputedVerticalScrollBarVisibility).IsEqualTo(Visibility.Visible);
+        await Assert.That(host.ComputedHorizontalScrollBarVisibility).IsEqualTo(Visibility.Visible);
+    }
+
+    /// <summary>Gets the scroll viewer that hosts the document.</summary>
+    /// <param name="editor">The editor.</param>
+    /// <returns>The scroll viewer.</returns>
+    private static ScrollViewer Host(RichTextBox editor)
+    {
+        editor.UpdateLayout();
+        return (ScrollViewer)editor.Template!.FindName(RichTextBoxTestViews.ContentHostName, editor)!;
     }
 
     /// <summary>Creates an editor containing an inline visual with fixed desired dimensions.</summary>
@@ -344,113 +272,36 @@ public sealed class RichTextBoxScrollBarTests
     /// <param name="vertical">The vertical visibility.</param>
     /// <param name="horizontal">The horizontal visibility.</param>
     /// <returns>The arranged editor.</returns>
-    private static RichTextBox CreateInline(Size size, ScrollBarVisibility vertical, ScrollBarVisibility horizontal)
-    {
-        var editor = new RichTextBox(new(new System.Windows.Documents.Paragraph(new System.Windows.Documents.InlineUIContainer(new FixedSizeChild(size)))))
-        {
-            VerticalScrollBarVisibility = vertical,
-            HorizontalScrollBarVisibility = horizontal,
-        };
-        editor.Measure(new(EditorWidth, EditorHeight));
-        editor.Arrange(new(0, 0, EditorWidth, EditorHeight));
-        return editor;
-    }
+    private static RichTextBox CreateInline(Size size, ScrollBarVisibility vertical, ScrollBarVisibility horizontal) =>
+        Arrange(new(new FlowDocument(new Paragraph(new InlineUIContainer(new FixedSizeChild(size))))), vertical, horizontal);
 
     /// <summary>Creates an arranged editor with explicit axis visibility.</summary>
     /// <param name="text">The document text.</param>
     /// <param name="vertical">The vertical visibility.</param>
     /// <param name="horizontal">The horizontal visibility.</param>
     /// <returns>The arranged editor.</returns>
-    private static RichTextBox Create(string text, ScrollBarVisibility vertical, ScrollBarVisibility horizontal)
+    private static RichTextBox Create(string text, ScrollBarVisibility vertical, ScrollBarVisibility horizontal) =>
+        Arrange(new(new FlowDocument(new Paragraph(new Run(text)))), vertical, horizontal);
+
+    /// <summary>Sets the axis visibility of an editor and lays it out.</summary>
+    /// <param name="editor">The editor.</param>
+    /// <param name="vertical">The vertical visibility.</param>
+    /// <param name="horizontal">The horizontal visibility.</param>
+    /// <returns>The arranged editor.</returns>
+    private static RichTextBox Arrange(RichTextBox editor, ScrollBarVisibility vertical, ScrollBarVisibility horizontal)
     {
-        var editor = new RichTextBox(new(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run(text))))
-        {
-            VerticalScrollBarVisibility = vertical,
-            HorizontalScrollBarVisibility = horizontal,
-        };
+        editor.VerticalScrollBarVisibility = vertical;
+        editor.HorizontalScrollBarVisibility = horizontal;
         editor.Measure(new(EditorWidth, EditorHeight));
         editor.Arrange(new(0, 0, EditorWidth, EditorHeight));
         return editor;
     }
 
-    /// <summary>Records the editor drawing commands.</summary>
-    /// <param name="editor">The editor.</param>
-    /// <returns>The recorded drawing context.</returns>
-    private static DrawingRecorder Draw(RichTextBox editor)
-    {
-        var drawing = new DrawingRecorder();
-        editor.RenderDrawing(drawing);
-        return drawing;
-    }
-
-    /// <summary>Finds the inset text clip.</summary>
-    /// <param name="drawing">The recorded commands.</param>
-    /// <returns>The text viewport rectangle.</returns>
-    private static Rect TextClip(DrawingRecorder drawing)
-    {
-        foreach (var command in drawing.Commands)
-        {
-            if (command is ClipDrawCommand clip
-                && BitConverter.DoubleToInt64Bits(clip.Rect.X) == BitConverter.DoubleToInt64Bits(ContentInset)
-                && BitConverter.DoubleToInt64Bits(clip.Rect.Y) == BitConverter.DoubleToInt64Bits(ContentInset))
-            {
-                return clip.Rect;
-            }
-        }
-
-        throw new InvalidOperationException("The editor did not draw its text viewport clip.");
-    }
-
-    /// <summary>Finds the track and thumb rectangles beside the text clip.</summary>
-    /// <param name="drawing">The recorded commands.</param>
-    /// <param name="clip">The text clip.</param>
-    /// <returns>The vertical gutter rectangles.</returns>
-    private static List<Rect> VerticalGutterRectangles(DrawingRecorder drawing, Rect clip)
-    {
-        List<Rect> rectangles = [];
-        foreach (var command in drawing.Commands)
-        {
-            if (command is RectangleDrawCommand { Rect: var rectangle }
-                && rectangle.X >= clip.Right && rectangle.Width > 0 && rectangle.Height > 0 && rectangle.Bottom <= EditorHeight)
-            {
-                rectangles.Add(rectangle);
-            }
-        }
-
-        return rectangles;
-    }
-
-    /// <summary>Finds the horizontal track and thumb below the text clip.</summary>
-    /// <param name="drawing">The recorded commands.</param>
-    /// <param name="clip">The text clip.</param>
-    /// <returns>The horizontal gutter rectangles.</returns>
-    private static List<Rect> HorizontalGutterRectangles(DrawingRecorder drawing, Rect clip)
-    {
-        List<Rect> rectangles = [];
-        foreach (var command in drawing.Commands)
-        {
-            if (command is RectangleDrawCommand { Rect: var rectangle }
-                && rectangle.Y >= clip.Bottom && rectangle.Width > 0 && rectangle.Height > 0 && rectangle.Right <= clip.Right)
-            {
-                rectangles.Add(rectangle);
-            }
-        }
-
-        return rectangles;
-    }
-
     /// <summary>Measures each character independently of installed fonts.</summary>
     private sealed class ScrollTextMeasurer : ITextMeasurer
     {
-        /// <summary>Gets the number of measured fragments.</summary>
-        internal int Calls { get; private set; }
-
         /// <inheritdoc/>
-        public Size Measure(string text, double fontSize)
-        {
-            Calls++;
-            return new(text.Length * fontSize, fontSize);
-        }
+        public Size Measure(string text, double fontSize) => new(text.Length * fontSize, fontSize);
     }
 
     /// <summary>Provides fixed embedded visual dimensions independently of available width.</summary>

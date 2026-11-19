@@ -68,7 +68,7 @@ public sealed class RichTextBoxTextEffectNewlineTests
         await Assert.That(editor.HitTestPosition(new(following.X + 1, following.Y + 1))).IsEqualTo(FollowingTextOffset);
         await Assert.That(editor.Document.ContentStart.GetOffsetToPosition(run.ContentStart)).IsEqualTo(ContentStart);
         using var drawing = new DrawingRecorder();
-        editor.RenderDrawing(drawing);
+        RichTextBoxTestViews.RenderDocument(editor, drawing);
         List<FormattedTextDrawCommand> glyphs = [];
         var drawnText = new System.Text.StringBuilder();
         foreach (var command in drawing.Commands)

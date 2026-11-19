@@ -47,19 +47,10 @@ public partial class RichTextBox
     protected override void OnPointerMoved(Point position)
     {
         base.OnPointerMoved(position);
-        if (_scrollPointerPressed)
-        {
-            if (IsEnabled)
-            {
-                MoveScrollThumb(position);
-            }
-
-            return;
-        }
-
         if (_pressedInlineChild is { } child)
         {
-            child.DispatchPointerMoved(new(position.X - child.Bounds.X, position.Y - child.Bounds.Y));
+            var local = ToTextSpace(position);
+            child.DispatchPointerMoved(new(local.X - child.Bounds.X, local.Y - child.Bounds.Y));
         }
         else if (_dragPending)
         {
@@ -77,7 +68,7 @@ public partial class RichTextBox
     protected override void OnPointerPressed(Point position)
     {
         base.OnPointerPressed(position);
-        if (!IsEnabled || TryPressScrollBar(position))
+        if (!IsEnabled)
         {
             return;
         }
@@ -109,17 +100,10 @@ public partial class RichTextBox
     protected override void OnPointerReleased(Point position)
     {
         base.OnPointerReleased(position);
-        if (_scrollPointerPressed)
-        {
-            _scrollPointerPressed = false;
-            _verticalThumbDrag = false;
-            _horizontalThumbDrag = false;
-            return;
-        }
-
         if (_pressedInlineChild is { } child)
         {
-            child.DispatchPointerReleased(new(position.X - child.Bounds.X, position.Y - child.Bounds.Y));
+            var local = ToTextSpace(position);
+            child.DispatchPointerReleased(new(local.X - child.Bounds.X, local.Y - child.Bounds.Y));
             _pressedInlineChild = null;
         }
         else if (_pressedHyperlink is { } hyperlink)
@@ -176,8 +160,9 @@ public partial class RichTextBox
     /// <returns>The hit cluster.</returns>
     private RichGlyph? FindInteractiveGlyph(Point position)
     {
-        var layout = ResolveScrollLayout(new(Bounds.Width, Bounds.Height));
-        if (!ContainsScrollPoint(_richViewport, position))
+        var layout = ResolveScrollLayout(LayoutSize);
+        var local = ToTextSpace(position);
+        if (!ContainsScrollPoint(_richViewport, local))
         {
             return null;
         }
@@ -185,7 +170,7 @@ public partial class RichTextBox
         foreach (var glyph in layout.Glyphs)
         {
             var rectangle = GlyphRect(glyph);
-            if (position.X >= rectangle.X && position.X < rectangle.X + rectangle.Width && position.Y >= rectangle.Y && position.Y < rectangle.Y + rectangle.Height)
+            if (local.X >= rectangle.X && local.X < rectangle.X + rectangle.Width && local.Y >= rectangle.Y && local.Y < rectangle.Y + rectangle.Height)
             {
                 return glyph;
             }
@@ -207,7 +192,8 @@ public partial class RichTextBox
         }
 
         var rectangle = GlyphRect(glyph);
-        child.DispatchPointerPressed(new(position.X - rectangle.X, position.Y - rectangle.Y));
+        var local = ToTextSpace(position);
+        child.DispatchPointerPressed(new(local.X - rectangle.X, local.Y - rectangle.Y));
         return true;
     }
 }

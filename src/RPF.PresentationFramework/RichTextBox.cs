@@ -56,7 +56,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     static RichTextBox()
     {
         AcceptsReturnProperty.OverrideMetadata(typeof(RichTextBox), new FrameworkPropertyMetadata(true));
-        DefaultControlStyle.Register(typeof(RichTextBox), Brushes.Black, Brushes.White);
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(RichTextBox), new FrameworkPropertyMetadata(typeof(RichTextBox)));
     }
 
     /// <summary>Initializes a new instance of the <see cref="RichTextBox"/> class.</summary>
@@ -96,7 +96,6 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _selection.Changed += HandleSelectionChanged;
         _document.DocumentInteractionEnabled = false;
         _document.SetFormattingOwnerWithoutNotification(this);
-        TakeNoThemeStyle(_document);
         var attachedDocument = _document;
         AddLogicalChildIfCurrent(attachedDocument, () => _documentAttachmentVersion == 0 && ReferenceEquals(_document, attachedDocument));
     }
@@ -229,7 +228,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
             _movingSelection = false;
         }
 
-        InvalidateVisual();
+        InvalidateContent();
     }
 
     /// <summary>Appends unformatted text at the end of the document.</summary>
@@ -314,7 +313,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _anchor = Boundary(Math.Min(start, Text.Length), false);
         _caret = length == 0 ? _anchor : Boundary((int)Math.Min((long)start + length, Text.Length), true);
         UpdateSelection();
-        InvalidateVisual();
+        InvalidateContent();
     }
 
     /// <summary>Moves the active endpoint and optionally extends selection.</summary>
@@ -335,7 +334,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         }
 
         UpdateSelection();
-        InvalidateVisual();
+        InvalidateContent();
     }
 
     /// <inheritdoc/>
@@ -346,11 +345,12 @@ public partial class RichTextBox : Primitives.TextBoxBase
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        NotifyContentView(e.Property);
         if (_document is not null && ReferenceEquals(e.Property, IsDocumentEnabledProperty))
         {
             _document.DocumentInteractionEnabled = IsDocumentEnabled;
             InvalidateRichLayout();
-            InvalidateVisual();
+            InvalidateContent();
         }
 
         if (_document is null || !Documents.TextElement.IsFormattingProperty(e.Property))
@@ -358,8 +358,8 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return;
         }
 
-        InvalidateMeasure();
-        InvalidateVisual();
+        InvalidateContentMeasure();
+        InvalidateContent();
     }
 
     /// <inheritdoc/>
@@ -455,13 +455,6 @@ public partial class RichTextBox : Primitives.TextBoxBase
         ReplaceSelection(insertion);
         e.Handled = true;
     }
-
-    /// <summary>
-    /// Takes the theme style from the document of the editor. WPF gets this from the nested FlowDocument style in the theme style of the RichTextBox,
-    /// which RPF cannot give yet because the editor draws itself instead of hosting its text in a template.
-    /// </summary>
-    /// <param name="document">The document of the editor.</param>
-    private static void TakeNoThemeStyle(Documents.FlowDocument document) => document.OverridesDefaultStyle = true;
 
     /// <summary>Handles a control-modified editing command.</summary>
     /// <param name="key">The command key.</param>
@@ -794,7 +787,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
             OnSelectionChanged(new());
         }
 
-        InvalidateVisual();
+        InvalidateContent();
     }
 
     /// <summary>Records document mutations and publishes the change event.</summary>
@@ -947,7 +940,6 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _documentChangedHandler = (sender, _) => DocumentChanged(sender, attachmentVersion);
         document.Changed += _documentChangedHandler;
         selection.Changed += HandleSelectionChanged;
-        TakeNoThemeStyle(document);
         PublishDocumentAttachment(document, attachmentVersion);
     }
 
@@ -1037,8 +1029,8 @@ public partial class RichTextBox : Primitives.TextBoxBase
     private void PublishChange(UndoAction undoAction = UndoAction.None)
     {
         InvalidateRichLayout();
-        InvalidateMeasure();
-        InvalidateVisual();
+        InvalidateContentMeasure();
+        InvalidateContent();
         OnTextChanged(new(TextChangedEvent, undoAction));
     }
 

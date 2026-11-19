@@ -134,6 +134,7 @@ internal static class Aero2NormalColorDictionary
         MenuStyles.AddTo(dictionary);
         MenuItemStyles.AddTo(dictionary);
         HyperlinkStyles.AddTo(dictionary);
+        RichTextBoxStyles.AddTo(dictionary);
         ToolBarStyles.AddTo(dictionary);
         ListViewStyles.AddTo(dictionary);
         CalendarStyles.AddTo(dictionary);

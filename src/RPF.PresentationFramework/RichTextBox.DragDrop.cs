@@ -253,7 +253,7 @@ public partial class RichTextBox
         }
 
         _dropCaret = offset;
-        InvalidateVisual();
+        InvalidateContent();
     }
 
     /// <summary>Inserts the dropped content, moving it out of the rich text box it came from when the effect is move.</summary>
@@ -347,7 +347,7 @@ public partial class RichTextBox
         }
 
         _dropCaret = NoDropCaret;
-        InvalidateVisual();
+        InvalidateContent();
     }
 
     /// <summary>Draws the drop caret.</summary>
@@ -359,8 +359,8 @@ public partial class RichTextBox
             return;
         }
 
-        var rectangle = GetCharacterRect(Math.Min(_dropCaret, Text.Length));
-        var x = Math.Clamp(rectangle.X, ContentInset, Math.Max(ContentInset, _richViewport.Right - 1));
+        var rectangle = GetTextSpaceCharacterRect(Math.Min(_dropCaret, Text.Length));
+        var x = Math.Clamp(rectangle.X, 0, Math.Max(0, _richViewport.Right - 1));
         drawingContext.PushOpacity(DropCaretOpacity);
         drawingContext.DrawRectangle(Foreground, null, new(x, rectangle.Y, DropCaretWidth, rectangle.Height));
         drawingContext.Pop();

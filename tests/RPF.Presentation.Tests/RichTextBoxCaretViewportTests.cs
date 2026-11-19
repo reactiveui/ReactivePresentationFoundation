@@ -141,7 +141,7 @@ public sealed class RichTextBoxCaretViewportTests
     private static Rect TextViewport(RichTextBox editor)
     {
         using var drawing = new DrawingRecorder();
-        editor.RenderDrawing(drawing);
+        RichTextBoxTestViews.RenderDocument(editor, drawing);
         foreach (var command in drawing.Commands)
         {
             if (command is ClipDrawCommand clip)

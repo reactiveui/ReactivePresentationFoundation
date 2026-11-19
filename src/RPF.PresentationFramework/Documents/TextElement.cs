@@ -681,7 +681,7 @@ public abstract partial class TextElement : FrameworkContentElement
     {
         base.OnPropertyChanged(e);
         ValidateEqualLocalFormattingChange(e);
-        if (!e.IsValueChange || IsApplyingThemeStyle || ReferenceEquals(e.Property, OverridesDefaultStyleProperty) || _propertyChangeDepth == _derivedPropertyChangeDepth)
+        if (!e.IsValueChange || IsApplyingThemeStyle || IsStyleSelectionProperty(e.Property) || _propertyChangeDepth == _derivedPropertyChangeDepth)
         {
             return;
         }
@@ -694,6 +694,11 @@ public abstract partial class TextElement : FrameworkContentElement
 
         NotifyChanged(ReferenceEquals(e.Property, Run.TextProperty));
     }
+
+    /// <summary>Checks whether a property only selects the style of the element, which does not edit its content.</summary>
+    /// <param name="property">The changed property.</param>
+    /// <returns>Whether the property is the style or the property that stops the theme style.</returns>
+    private static bool IsStyleSelectionProperty(DependencyProperty property) => ReferenceEquals(property, OverridesDefaultStyleProperty) || ReferenceEquals(property, StyleProperty);
 
     /// <summary>Checks whether formatting metadata requires text-container bookkeeping.</summary>
     /// <param name="metadata">The effective formatting metadata.</param>

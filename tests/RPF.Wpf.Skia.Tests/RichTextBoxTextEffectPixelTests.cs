@@ -19,7 +19,7 @@ public sealed class RichTextBoxTextEffectPixelTests
     private const double FontSize = 30;
 
     /// <summary>The document viewport inset.</summary>
-    private const double Inset = 4;
+    private const double Inset = 1;
 
     /// <summary>The automatic document line-height multiplier.</summary>
     private const double LineHeightRatio = 1.4;
@@ -302,7 +302,7 @@ public sealed class RichTextBoxTextEffectPixelTests
         DrawingVisual visual = new();
         using (var drawing = visual.RenderOpen())
         {
-            var borderBrush = new SolidColorBrush(Color.Parse("#808080"));
+            var borderBrush = new SolidColorBrush(Color.Parse("#ABADB3"));
             drawing.DrawRectangle(Brushes.White, new(borderBrush, 1), new(0, 0, Width, Height));
             drawing.PushClip(new RectangleGeometry(new(Inset, Inset, Width - Inset - Inset, Height - Inset - Inset)));
             record(drawing);

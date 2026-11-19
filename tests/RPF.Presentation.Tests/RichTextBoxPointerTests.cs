@@ -123,11 +123,11 @@ public sealed class RichTextBoxPointerTests
         editor.ScrollToVerticalOffset(double.MaxValue);
         var repeated = editor.VerticalOffset;
         editor.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
-        editor.Arrange(new(0, 0, EditorWidth, EditorHeight));
+        editor.UpdateLayout();
         var disabled = editor.VerticalOffset;
         editor.VerticalScrollBarVisibility = ScrollBarVisibility.Hidden;
         editor.Document = new(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("short")));
-        editor.Arrange(new(0, 0, EditorWidth, EditorHeight));
+        editor.UpdateLayout();
         await Assert.That(maximum).IsGreaterThan(0);
         await Assert.That(repeated).IsEqualTo(maximum);
         await Assert.That(disabled).IsEqualTo(0);

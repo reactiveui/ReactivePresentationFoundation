@@ -225,7 +225,18 @@ public sealed class RichTextBoxDocumentOwnershipParityTests
         var document = new FlowDocument(new Paragraph(new Run("old")));
         var replacement = new FlowDocument();
         RichTextBox? editor = null;
-        document.Changed += (_, _) => editor!.Document = replacement;
+        var replaced = false;
+        document.Changed += (_, _) =>
+        {
+            // Detaching the document ends the style of the editor that overrides its default style, which changes the document again.
+            if (replaced)
+            {
+                return;
+            }
+
+            replaced = true;
+            editor!.Document = replacement;
+        };
         editor = new(document);
         var changes = 0;
         editor.TextChanged += (_, _) => changes++;
@@ -244,8 +255,16 @@ public sealed class RichTextBoxDocumentOwnershipParityTests
         var document = new FlowDocument(new Paragraph(new Run("original")));
         var intermediate = new FlowDocument();
         RichTextBox? editor = null;
+        var replaced = false;
         document.Changed += (_, _) =>
         {
+            // Detaching and attaching the document changes its style from the editor, which changes the document again.
+            if (replaced)
+            {
+                return;
+            }
+
+            replaced = true;
             editor!.Document = intermediate;
             editor.Document = document;
         };

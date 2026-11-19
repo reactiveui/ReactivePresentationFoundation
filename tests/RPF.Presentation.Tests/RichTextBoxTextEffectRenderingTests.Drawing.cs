@@ -34,7 +34,7 @@ public sealed partial class RichTextBoxTextEffectRenderingTests
         var effectIndex = FindScaleTransformIndex(commands);
         await Assert.That(effectIndex).IsGreaterThan(0);
         await Assert.That(commands[effectIndex - 1]).IsTypeOf<TransformDrawCommand>();
-        await Assert.That(((TransformDrawCommand)commands[effectIndex - 1]).Transform!.Value).IsEqualTo(new TranslateTransform(Inset, Inset).Value);
+        await Assert.That(((TransformDrawCommand)commands[effectIndex - 1]).Transform!.Value).IsEqualTo(new TranslateTransform(0, 0).Value);
         await Assert.That(commands[effectIndex + 1]).IsTypeOf<ClipDrawCommand>();
         await Assert.That(((ClipDrawCommand)commands[effectIndex + 1]).CurrentRect).IsEqualTo(effect.Clip!.Bounds);
         await Assert.That(glyphs[1].Origin).IsEqualTo(new(FontSize, 0));
@@ -388,13 +388,18 @@ public sealed partial class RichTextBoxTextEffectRenderingTests
         return depth;
     }
 
-    /// <summary>Exposes the production callback without retained replay.</summary>
+    /// <summary>Exposes the production callback of the view without retained replay.</summary>
     /// <param name="document">The edited document.</param>
     private sealed class EffectRenderProbe(FlowDocument document) : RichTextBox(document)
     {
-        /// <summary>Draws directly through the production override.</summary>
+        /// <summary>Draws the view directly through the production method; the method is internal, so it is bound as an open delegate.</summary>
+        private static readonly Action<RichTextBox, DrawingContext> ViewRenderer = (Action<RichTextBox, DrawingContext>)Delegate.CreateDelegate(
+            typeof(Action<RichTextBox, DrawingContext>),
+            typeof(RichTextBox).GetMethod("DrawView", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!);
+
+        /// <summary>Draws directly through the production method.</summary>
         /// <param name="drawing">The observing context.</param>
-        internal void DrawDirect(DrawingContext drawing) => OnRender(drawing);
+        internal void DrawDirect(DrawingContext drawing) => ViewRenderer(this, drawing);
     }
 
     /// <summary>Observes the selected effect resource or its following glyph publication.</summary>

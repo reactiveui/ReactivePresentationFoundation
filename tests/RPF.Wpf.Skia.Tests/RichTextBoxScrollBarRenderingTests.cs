@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace RPF.Wpf.Skia.Tests;
 
-/// <summary>Verifies RichTextBox scroll chrome and its document clip in raster output.</summary>
+/// <summary>Verifies the scroll bar of the template of a RichTextBox and its document clip in raster output.</summary>
 [NotInParallel]
 public sealed class RichTextBoxScrollBarRenderingTests
 {
@@ -12,9 +12,6 @@ public sealed class RichTextBoxScrollBarRenderingTests
 
     /// <summary>The raster control height.</summary>
     private const int ControlHeight = 60;
-
-    /// <summary>The scroll gutter width.</summary>
-    private const int ScrollGutter = 12;
 
     /// <summary>The narrow embedded visual width.</summary>
     private const int NarrowChildWidth = 8;
@@ -28,20 +25,20 @@ public sealed class RichTextBoxScrollBarRenderingTests
     /// <summary>The inset for sampling inside a surface.</summary>
     private const int SampleInset = 6;
 
-    /// <summary>The vertical thumb sample coordinate.</summary>
-    private const int ThumbSampleY = 8;
+    /// <summary>The distance from the end of the track of the sample inside the track.</summary>
+    private const int TrackSampleInset = 3;
+
+    /// <summary>The number that splits a length in half.</summary>
+    private const double Halves = 2;
 
     /// <summary>The interior content sample coordinate.</summary>
     private const int ContentSample = 10;
 
-    /// <summary>The sample within the vertical scrollbar gutter.</summary>
-    private const int GutterSampleX = ControlWidth - (ScrollGutter / 2);
+    /// <summary>The expected scrollbar track pixel, which is the background of the scroll bar of the Aero2 theme.</summary>
+    private static readonly SKColor TrackColor = new(0xF0, 0xF0, 0xF0);
 
-    /// <summary>The expected scrollbar track pixel.</summary>
-    private static readonly SKColor TrackColor = new(0xE5, 0xE5, 0xE5);
-
-    /// <summary>The expected scrollbar thumb pixel.</summary>
-    private static readonly SKColor ThumbColor = new(0x88, 0x88, 0x88);
+    /// <summary>The expected scrollbar thumb pixel, which is the thumb of the Aero2 theme.</summary>
+    private static readonly SKColor ThumbColor = new(0xCD, 0xCD, 0xCD);
 
     /// <summary>Shows a track and draggable thumb when overflowing content requests a visible bar.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -54,8 +51,11 @@ public sealed class RichTextBoxScrollBarRenderingTests
             TextServices.Measurer = new GeometryTextMeasurer();
             var editor = CreateEditor(new Controls.Border { Width = NarrowChildWidth, Height = ChildHeight, Background = Brushes.Red }, Controls.ScrollBarVisibility.Visible);
             using var bitmap = Render(editor);
-            var trackPixel = bitmap.GetPixel(GutterSampleX, ControlHeight - SampleInset);
-            var thumbPixel = bitmap.GetPixel(GutterSampleX, ThumbSampleY);
+            var thumb = Bar(editor).Track!.Thumb!;
+            var thumbCenter = thumb.TranslatePoint(new(thumb.RenderSize.Width / Halves, thumb.RenderSize.Height / Halves), editor);
+            var trackEnd = TrackEnd(editor);
+            var trackPixel = bitmap.GetPixel((int)trackEnd.X, (int)trackEnd.Y);
+            var thumbPixel = bitmap.GetPixel((int)thumbCenter.X, (int)thumbCenter.Y);
 
             await Assert.That(trackPixel).IsEqualTo(TrackColor);
             await Assert.That(thumbPixel).IsEqualTo(ThumbColor);
@@ -78,7 +78,8 @@ public sealed class RichTextBoxScrollBarRenderingTests
             var editor = CreateEditor(new Controls.Border { Width = WideChildWidth, Height = ChildHeight, Background = Brushes.Red }, Controls.ScrollBarVisibility.Visible);
             using var bitmap = Render(editor);
             var contentPixel = bitmap.GetPixel(ContentSample, ContentSample);
-            var gutterPixel = bitmap.GetPixel(ControlWidth - SampleInset, ControlHeight - SampleInset);
+            var trackEnd = TrackEnd(editor);
+            var gutterPixel = bitmap.GetPixel((int)trackEnd.X, (int)trackEnd.Y);
 
             await Assert.That(contentPixel).IsEqualTo(SKColors.Red);
             await Assert.That(gutterPixel).IsEqualTo(TrackColor);
@@ -110,6 +111,24 @@ public sealed class RichTextBoxScrollBarRenderingTests
         }
     }
 
+    /// <summary>Gets the vertical scroll bar of the template of the scroll viewer that hosts the document.</summary>
+    /// <param name="editor">The arranged editor.</param>
+    /// <returns>The scroll bar.</returns>
+    private static Controls.Primitives.ScrollBar Bar(Controls.RichTextBox editor)
+    {
+        var host = (Controls.ScrollViewer)editor.Template!.FindName("PART_ContentHost", editor)!;
+        return (Controls.Primitives.ScrollBar)host.Template!.FindName("PART_VerticalScrollBar", host)!;
+    }
+
+    /// <summary>Gets a point inside the track of the vertical scroll bar near its end, in the coordinates of the editor.</summary>
+    /// <param name="editor">The arranged editor.</param>
+    /// <returns>The point.</returns>
+    private static Point TrackEnd(Controls.RichTextBox editor)
+    {
+        var track = Bar(editor).Track!;
+        return track.TranslatePoint(new(track.RenderSize.Width / Halves, track.RenderSize.Height - TrackSampleInset), editor);
+    }
+
     /// <summary>Creates an overflowing document with one embedded visual.</summary>
     /// <param name="child">The embedded visual.</param>
     /// <param name="visibility">The vertical scrollbar policy.</param>
@@ -124,6 +143,7 @@ public sealed class RichTextBoxScrollBarRenderingTests
         };
         editor.Measure(new(ControlWidth, ControlHeight));
         editor.Arrange(new(0, 0, ControlWidth, ControlHeight));
+        editor.UpdateLayout();
         return editor;
     }
 

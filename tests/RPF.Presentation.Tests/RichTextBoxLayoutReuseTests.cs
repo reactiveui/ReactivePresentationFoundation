@@ -58,7 +58,7 @@ public sealed class RichTextBoxLayoutReuseTests
         editor.ScrollToVerticalOffset(0);
         Layout(editor);
         using var drawing = new DrawingRecorder();
-        editor.RenderDrawing(drawing);
+        RichTextBoxTestViews.RenderDocument(editor, drawing);
         await Assert.That(repeated).IsEqualTo(rectangle);
         await Assert.That(offset).IsEqualTo(0);
         await Assert.That(position?.CompareTo(editor.Document.ContentStart.GetInsertionPosition(System.Windows.Documents.LogicalDirection.Forward))).IsEqualTo(0);

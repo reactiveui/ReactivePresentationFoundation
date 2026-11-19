@@ -20,7 +20,7 @@ public sealed class RichTextBoxRenderingTests
         const int FontSize = 24;
         const int Width = 200;
         const int Height = 100;
-        const int Inset = 4;
+        const int Inset = 1;
         const double Tolerance = 0.001;
         var previous = TextServices.Measurer;
         try
@@ -70,7 +70,7 @@ public sealed class RichTextBoxRenderingTests
     public async Task JustifiedWordsAndInlineVisualsUseDocumentGeometry()
     {
         const int FontSize = 24;
-        const int Inset = 4;
+        const int Inset = 1;
         const int ChildWidth = 18;
         const int ChildHeight = 14;
         const int CanvasHeight = 110;
@@ -99,9 +99,9 @@ public sealed class RichTextBoxRenderingTests
             var wrapped = editor.GetCharacterRect("a b ".Length);
             await Assert.That(wrapped.Y).IsGreaterThan(lastOnLine.Y);
             await Assert.That(Math.Abs(lastOnLine.X + lastOnLine.Width - lineWidth - Inset)).IsLessThan(Tolerance);
-            await Assert.That(child.VisualParent).IsEqualTo(editor);
+            await Assert.That(editor.IsAncestorOf(child)).IsTrue();
             var embedded = editor.GetCharacterRect("a b c".Length);
-            await Assert.That(child.Bounds.X).IsEqualTo(embedded.X);
+            await Assert.That(child.Bounds.X + Inset).IsEqualTo(embedded.X);
             using var bitmap = new SKBitmap((int)Math.Ceiling(width), CanvasHeight);
             using var canvas = new SKCanvas(bitmap);
             canvas.Clear(SKColors.Transparent);
@@ -175,7 +175,7 @@ public sealed class RichTextBoxRenderingTests
         const int Width = 110;
         const int Height = 110;
         const int FontSize = 20;
-        const int Inset = 4;
+        const int Inset = 1;
         var previous = TextServices.Measurer;
         try
         {

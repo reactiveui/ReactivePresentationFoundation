@@ -15,8 +15,8 @@ public sealed partial class RichTextBoxTextEffectRenderingTests
     /// <summary>The arranged editor extent.</summary>
     private const double Extent = 120;
 
-    /// <summary>The editor's document viewport inset.</summary>
-    private const double Inset = 4;
+    /// <summary>The editor document inset, which is the border of the template.</summary>
+    private const double Inset = RichTextBoxTestViews.TemplateBorder;
 
     /// <summary>The first text position after the paragraph and run opening symbols.</summary>
     private const int FirstTextStart = 2;
@@ -223,7 +223,7 @@ public sealed partial class RichTextBoxTextEffectRenderingTests
     private static IReadOnlyList<DrawCommand> Draw(RichTextBox editor)
     {
         using var drawing = new DrawingRecorder();
-        editor.RenderDrawing(drawing);
+        RichTextBoxTestViews.RenderDocument(editor, drawing);
         return [.. drawing.Commands];
     }
 

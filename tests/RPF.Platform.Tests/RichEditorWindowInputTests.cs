@@ -55,7 +55,10 @@ public sealed class RichEditorWindowInputTests
             window.Arrange(new(0, 0, WindowWidth, WindowHeight));
             window.UpdateLayout();
             var position = new Point(editor.Bounds.X + (editor.ActualWidth * Midpoint), editor.Bounds.Y + (editor.ActualHeight * Midpoint));
-            await Assert.That(RPF.Wpf.Skia.VisualHitTester.HitTest(window, position)).IsSameReferenceAs(editor);
+
+            // The view that shows the document inside the template of the editor is what the point hits.
+            var hit = RPF.Wpf.Skia.VisualHitTester.HitTest(window, position);
+            await Assert.That(hit is Visual visual && editor.IsAncestorOf(visual)).IsTrue();
             new WindowInputDispatcher(window).DispatchWheel(new NativeWheelEvent
             {
                 Version = 1,
