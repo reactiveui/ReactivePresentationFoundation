@@ -1,6 +1,6 @@
 # Linux accessibility (AT-SPI2)
 
-RPF exposes the full automation tree of a running application to screen readers on Linux. It works on X11 and Wayland, because AT-SPI2 runs over D-Bus and does not depend on the display server.
+RPF provides an optional AT-SPI2 bridge for the supported automation peer tree of a running Linux application. AT-SPI2 uses D-Bus independently of the display server. A private-bus client has exercised the bridge under headless Weston; real desktop screen-reader behavior and complete accessibility coverage remain unverified.
 
 ## Projects
 
@@ -30,6 +30,8 @@ using var bridge = await AtSpiBridge.StartAsync(Application.Current, new AtSpiBr
 ```
 
 `StartAsync` returns `null` when the accessibility bus is not available. `AtSpiBridge.IsAssistiveTechnologyEnabledAsync` reports whether a screen reader has asked for accessibility.
+
+The Operations Dashboard showcase includes an **Accessibility bridge** workspace. It starts and stops the bridge on request, accepts an optional private bus address, and releases the bridge when the workspace closes. On Fedora 45, the 59-test AT-SPI suite passed under headless Weston, including separate-client checks of the showcase's exposed application name and windows, start/stop/restart, and cancellation while registry attachment was pending. These tests used a private daemon and stand-in registry, not a desktop screen reader.
 ## How it works
 
 - The UI thread reads each peer and writes the result into a struct-array `NodeStore` under a lock. The D-Bus thread only reads that store, so a screen reader request never touches the UI thread.
@@ -86,7 +88,7 @@ dotnet run -c Release -f net10.0 -- --filter "*Lookup*" --job short --inProcess
 | Reuse one `DispatcherOperation` | Not possible with the public `Dispatcher` API. |
 | Cache each node's absolute origin | Not done. It saves a short walk up the parent chain per node and adds a field that has to stay in step with every move. |
 | Read peers from the D-Bus thread | Not done. Peers belong to the UI thread; the D-Bus thread reads the mirror instead. |
-| Windows UI Automation and macOS NSAccessibility backends | Not implemented. They need native interop, which needs approval before it is added. `RPF.Accessibility` is the neutral core those backends would use. |
+| Windows UI Automation and macOS NSAccessibility backends | Not implemented. `RPF.Accessibility` is the neutral core those backends would use. |
 
 ## Wayland coordinates
 

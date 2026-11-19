@@ -66,7 +66,7 @@ Local logs are under `artifacts/`: `desktop-full-verify.log`, `desktop-presentat
 - Windows GNU cross-target Rust checking and strict Clippy passed. Supported MSVC native builds, native message ordering and Windows desktop interaction still require Windows validation.
 - Both Apple architectures received Rust type/lint checks using an isolated dependency copy that bypassed foreign Objective-C compilation. These checks do not establish Apple SDK compilation, Objective-C ABI/linking or macOS execution. An earlier full cross-check was blocked by the unavailable macOS SDK.
 - Linux hosting uses the real Rust/X11 path under Xvfb. Wayland transient surfaces remain unsupported. Desktop window-manager variations, physical keyboard/mouse delivery and theme parity remain pending.
-- [Linux D-Bus transport](linux-dbus.md) is implemented and tested against private daemons. AT-SPI2 accessibility registration, the exported accessibility tree and complete WPF automation peers/providers remain unimplemented; desktop screen-reader validation is also pending. D-Bus transport support does not establish accessibility support.
+- [Linux D-Bus transport](linux-dbus.md) and the optional [AT-SPI2 bridge](linux-atspi.md) have private-daemon tests, including registration and a separate client reading the showcase tree. Complete WPF automation peers/providers and desktop screen-reader validation remain pending.
 - Earlier Microsoft WPF dashboard/probe compilation on Linux remains compile-only evidence; it provides no Windows execution or pixel-oracle result.
 - CI attempts that fail before test or application steps begin provide no runtime evidence. Current results are local checks; unavailable hosted execution is not counted as a passing platform gate.
 

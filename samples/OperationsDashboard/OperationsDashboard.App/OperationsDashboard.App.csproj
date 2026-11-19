@@ -8,7 +8,9 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <LangVersion>14.0</LangVersion>
     <RPFEnableLinuxDbus Condition="'$(RPFBackend)' != 'WindowsWpf'">true</RPFEnableLinuxDbus>
+    <RPFEnableLinuxAtSpi Condition="'$(RPFBackend)' != 'WindowsWpf'">true</RPFEnableLinuxAtSpi>
     <DefineConstants Condition="'$(RPFBackend)' != 'WindowsWpf'">$(DefineConstants);RPF_DASHBOARD_DBUS</DefineConstants>
+    <DefineConstants Condition="'$(RPFBackend)' != 'WindowsWpf'">$(DefineConstants);RPF_DASHBOARD_ATSPI</DefineConstants>
   </PropertyGroup>
   <PropertyGroup>
     <OutputType>WinExe</OutputType>

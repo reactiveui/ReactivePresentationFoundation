@@ -70,6 +70,8 @@ On 2026-11-19 the Fedora 45 Weston smoke test checked all 66 report rows, repres
 
 The **Linux D-Bus** workspace opens a session, system or explicitly addressed bus on request and displays its ID, the connection's unique name, daemon ownership and the current names. Each query has a ten-second cancellation budget and disposes its connection. The portable build uses the optional Linux D-Bus transport; the Windows WPF build reports that the workspace requires the Linux portable build.
 
+The **Accessibility bridge** workspace starts or stops the Linux AT-SPI bridge for the running showcase. The bus address can be left empty for the desktop service or supplied for a private bus. Closing the workspace cancels a pending start and releases a running bridge. Fedora 45 tests used an isolated daemon and stand-in registry to read the showcase's application name and window tree from another client, check button states and restart, and close while attachment was pending. The full AT-SPI suite passed 59 tests without skips under headless Weston. The .NET 10 and 11 Windows WPF showcase builds passed; Windows runtime, desktop screen-reader and visual comparison remain unverified.
+
 The **Content alignment** workspace hosts the shared alignment view. Its button changes the alignment properties on both controls. The explicit template binds its presenter to those properties; the plain control's position depends on its theme template. In Aero2 the plain presenter does not bind those alignment properties.
 
 The **Style setter card** workspace hosts the shared style and trigger view. Its button sets and clears a local height to show the trigger changing the card's width and restoring the style value.
