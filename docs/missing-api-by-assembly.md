@@ -35,7 +35,7 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 13. Missing members (including on missing types): 116.
 
-The folder chooser showcase preserves nonempty whitespace-only custom-place paths rather than discarding them. Three folder-demo tests and the Fedora 45 headless GTK cancellation smoke test pass, including configuration of such a path. The Windows WPF showcase cross-builds; native display of a whitespace-named place and Windows execution remain unverified.
+The folder chooser showcase preserves nonempty whitespace-only custom-place paths rather than discarding them. Three folder-demo tests and the Fedora 45 headless GTK cancellation smoke test pass, including configuration of such a path. On both headless Wayland and X11, GTK's native shortcut list contains a real directory named with one space after resolving the relative custom place; the test does not check its visual label. The Windows WPF showcase cross-builds, but Windows execution remains unverified.
 
 The folder chooser showcase now displays the `CommonDialog.Tag` value retained by `OpenFolderDialog.Reset` and distinguishes that retained application data and veto setting from the cleared folder name. Its Fedora 45 headless GTK cancellation and programmatic multi-selection smoke tests pass, including the reset checks; the Windows WPF showcase cross-builds but has not been run for this change. This does not complete the folder-dialog inventory entry.
 

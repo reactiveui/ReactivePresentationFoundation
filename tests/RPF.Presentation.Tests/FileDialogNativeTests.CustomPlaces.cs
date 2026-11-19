@@ -19,8 +19,10 @@ public sealed partial class FileDialogNativeTests
     private static async Task VerifyFocusedCustomPlaces()
     {
         var root = Directory.CreateTempSubdirectory("rpf-custom-places-");
+        var previousDirectory = Environment.CurrentDirectory;
         try
         {
+            Environment.CurrentDirectory = root.FullName;
             var physical = Directory.CreateDirectory(Path.Combine(root.FullName, "physical")).FullName;
             var deep = Directory.CreateDirectory(Path.Combine(physical, "deep")).FullName;
             var first = Directory.CreateDirectory(Path.Combine(physical, FirstPlaceName)).FullName;
@@ -28,6 +30,7 @@ public sealed partial class FileDialogNativeTests
             _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, "alias"), deep);
             var firstInput = Path.Combine(root.FullName, "alias", "..", FirstPlaceName);
             var second = Directory.CreateDirectory(Path.Combine(root.FullName, "second")).FullName;
+            var whitespace = Directory.CreateDirectory(Path.Combine(root.FullName, " ")).FullName;
             var shown = ExerciseCustomPlaces(root.FullName, firstInput, second, cancelWhileBlocked: false);
             var cancelled = ExerciseCustomPlaces(root.FullName, firstInput, second, cancelWhileBlocked: true);
             await Assert.That(shown.Accepted).IsFalse();
@@ -39,7 +42,7 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(shown.AcceptDisabledWhileBlocked).IsTrue();
             await Assert.That(shown.CancelEnabledWhileBlocked).IsTrue();
             await Assert.That(shown.WorkerFinishedAfterRelease).IsTrue();
-            await Assert.That(shown.Places).IsEquivalentTo([first, second], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+            await Assert.That(shown.Places).IsEquivalentTo([first, second, whitespace], TUnit.Assertions.Enums.CollectionOrdering.Matching);
             await Assert.That(cancelled.Accepted).IsFalse();
             await Assert.That(cancelled.Ticks >= BlockedResponsiveTicks).IsTrue();
             await Assert.That(cancelled.WorkerThread).IsTrue();
@@ -57,6 +60,7 @@ public sealed partial class FileDialogNativeTests
         }
         finally
         {
+            Environment.CurrentDirectory = previousDirectory;
             root.Delete(recursive: true);
         }
     }
@@ -81,6 +85,7 @@ public sealed partial class FileDialogNativeTests
         model.CustomPlaces.Add(new(first));
         model.CustomPlaces.Add(new(Path.Combine(root, "missing")));
         model.CustomPlaces.Add(new(second));
+        model.CustomPlaces.Add(new(" "));
         Func<Guid, string?, string?> resolver = gate.Resolve;
         using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null, null, null, resolver, null], null)!;
         var state = new CustomPlaceObservation(root, gate, cancelWhileBlocked);
