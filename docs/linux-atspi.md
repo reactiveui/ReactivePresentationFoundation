@@ -23,6 +23,8 @@ Most applications should let the watcher decide. It costs one session bus connec
 await using var watcher = await AtSpiBridgeWatcher.WatchAsync(Application.Current, new AtSpiBridgeOptions(), cancellationToken);
 ```
 
+While accessibility is enabled, a missing bus address or a transient D-Bus, socket, I/O or timeout failure during bridge startup causes a retry after one second. The watcher checks the current setting again before each attempt, so switching accessibility off prevents another start. A lost session-bus connection is not re-established automatically. Unexpected failures remain observable when the watcher is disposed, and disposal releases its session and bridge even if the loop faulted.
+
 To serve the application unconditionally, start the bridge directly:
 
 ```csharp
@@ -31,7 +33,7 @@ using var bridge = await AtSpiBridge.StartAsync(Application.Current, new AtSpiBr
 
 `StartAsync` returns `null` when the accessibility bus is not available. `AtSpiBridge.IsAssistiveTechnologyEnabledAsync` reports whether a screen reader has asked for accessibility.
 
-The Operations Dashboard showcase includes an **Accessibility bridge** workspace. It starts and stops the bridge on request, accepts an optional private bus address, and releases the bridge when the workspace closes. On Fedora 45, the 59-test AT-SPI suite passed under headless Weston, including separate-client checks of the showcase's exposed application name and windows, start/stop/restart, and cancellation while registry attachment was pending. These tests used a private daemon and stand-in registry, not a desktop screen reader.
+The Operations Dashboard showcase includes an **Accessibility bridge** workspace. It can start the bridge directly or watch desktop accessibility settings, accepts an optional private bus address, and releases its bridge or watcher when the workspace closes. On Fedora 45, the 64-test AT-SPI suite passed under headless Weston, including separate-client checks of the showcase tree, automatic on/off behavior, retry and cleanup after failures, start/stop/restart, and cancellation while registry attachment was pending. These tests used a private daemon and stand-in registry and status service, not a desktop screen reader.
 ## How it works
 
 - The UI thread reads each peer and writes the result into a struct-array `NodeStore` under a lock. The D-Bus thread only reads that store, so a screen reader request never touches the UI thread.

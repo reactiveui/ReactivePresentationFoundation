@@ -603,7 +603,7 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("style-setter-card" or "content-alignment" or "linux-dbus" or "accessibility" or "accessibility-cancel" or "math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
+        if (phase is not ("style-setter-card" or "content-alignment" or "linux-dbus" or "accessibility" or "accessibility-cancel" or "accessibility-watch" or "math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
         var values = new List<string>();
         if (phase == "parent-change-lifecycle") await RunParentChangeLifecycleAsync(window, values);
         else if (phase == "value-serialization") RunValueSerialization(window, values);
@@ -616,6 +616,7 @@ internal static class DashboardApplicationProbe
         else if (phase == "linux-dbus") await RunLinuxDbusAsync(window, values);
         else if (phase == "accessibility") await RunAccessibilityAsync(window, values);
         else if (phase == "accessibility-cancel") await RunAccessibilityCancelAsync(window, values);
+        else if (phase == "accessibility-watch") await RunAccessibilityWatchAsync(window, values);
         else if (phase == "content-alignment") await RunContentAlignmentAsync(window, values);
         else if (phase == "style-setter-card") await RunStyleSetterCardAsync(window, values);
         else if (phase == "runtime-xaml") RunRuntimeXaml(window, values);
@@ -772,6 +773,55 @@ internal static class DashboardApplicationProbe
         var wait = System.Diagnostics.Stopwatch.StartNew();
         while (view.IsStarting && wait.Elapsed < TimeSpan.FromSeconds(15)) await Task.Delay(25);
         values.Add($"accessibility-cancel-scenario={starting && released && !view.IsStarting && !view.IsServing && !window.LiveViews.Contains(view)}");
+    }
+
+    private static async Task RunAccessibilityWatchAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Accessibility bridge"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var view = window.LiveViews.OfType<AccessibilityWindow>().Single();
+        view.Address = Environment.GetEnvironmentVariable("RPF_ATSPI_TEST_ADDRESS") ?? string.Empty;
+        var watch = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Watch accessibility settings"));
+        var manual = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Start bridge"));
+        var stop = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Stop bridge"));
+        watch.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, watch));
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        while (view.IsStarting && timer.Elapsed < TimeSpan.FromSeconds(15)) await Task.Delay(25);
+        var watching = view.IsWatching && !view.IsServing && !watch.IsEnabled && !manual.IsEnabled && stop.IsEnabled;
+        var ready = Environment.GetEnvironmentVariable("RPF_ATSPI_TEST_READY");
+        var release = Environment.GetEnvironmentVariable("RPF_ATSPI_TEST_RELEASE");
+        var released = false;
+        var observedServing = false;
+        if (watching && !string.IsNullOrEmpty(ready) && !string.IsNullOrEmpty(release))
+        {
+            System.IO.File.WriteAllText(ready, "ready");
+            timer.Restart();
+            while (!System.IO.File.Exists(release) && timer.Elapsed < TimeSpan.FromSeconds(20))
+            {
+                if (!observedServing && view.IsServing && view.Status == "Watching accessibility settings: bridge running.")
+                {
+                    System.IO.File.WriteAllText($"{ready}.serving", "ready");
+                    observedServing = true;
+                }
+                await Task.Delay(25);
+            }
+            released = System.IO.File.Exists(release);
+        }
+
+        timer.Restart();
+        while ((view.IsServing || view.Status != "Watching accessibility settings: waiting for assistive technology.") && timer.Elapsed < TimeSpan.FromSeconds(4)) await Task.Delay(25);
+        var idle = view.IsWatching && !view.IsServing && view.Status == "Watching accessibility settings: waiting for assistive technology.";
+        stop.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, stop));
+        timer.Restart();
+        while (view.IsStarting && timer.Elapsed < TimeSpan.FromSeconds(15)) await Task.Delay(25);
+        var stopped = !view.IsWatching && !view.IsServing && watch.IsEnabled && !stop.IsEnabled && view.Status == "Accessibility bridge stopped.";
+        watch.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, watch));
+        timer.Restart();
+        while (view.IsStarting && timer.Elapsed < TimeSpan.FromSeconds(15)) await Task.Delay(25);
+        var restarted = view.IsWatching;
+        view.Close();
+        await view.Shutdown;
+        values.Add($"accessibility-watch-scenario={watching && observedServing && released && idle && stopped && restarted && !view.IsWatching && !window.LiveViews.Contains(view)}");
     }
 
     private static async Task RunLinuxDbusAsync(MainWindow window, List<string> values)

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Net.Sockets;
 using System.Threading.Channels;
 using System.Windows;
 using Tmds.DBus.Protocol;
@@ -14,6 +15,9 @@ namespace RPF.Linux.AtSpi;
 /// </summary>
 public sealed class AtSpiBridgeWatcher : IAsyncDisposable
 {
+    /// <summary>Bounds retry traffic while the accessibility service is unavailable.</summary>
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1);
+
     /// <summary>Carries "check the switch again" requests from the signal callback to the loop that acts on them.</summary>
     private readonly Channel<bool> _checks = Channel.CreateBounded<bool>(new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true });
 
@@ -124,10 +128,12 @@ public sealed class AtSpiBridgeWatcher : IAsyncDisposable
         {
             // The loop was cancelled on purpose to stop it.
         }
-
-        Interlocked.Exchange(ref _bridge, null)?.Dispose();
-        _session.Dispose();
-        _lifetime.Dispose();
+        finally
+        {
+            Interlocked.Exchange(ref _bridge, null)?.Dispose();
+            _session.Dispose();
+            _lifetime.Dispose();
+        }
     }
 
     /// <summary>Starts or stops the bridge each time the switch may have changed.</summary>
@@ -138,14 +144,28 @@ public sealed class AtSpiBridgeWatcher : IAsyncDisposable
         await foreach (var unused in _checks.Reader.ReadAllAsync(token).ConfigureAwait(false))
         {
             _ = unused;
-            await ApplySwitchAsync(token).ConfigureAwait(false);
+            var retry = false;
+            try
+            {
+                retry = await ApplySwitchAsync(token).ConfigureAwait(false);
+            }
+            catch (Exception error) when (error is DBusErrorReplyException or DBusConnectionException or IOException or SocketException or TimeoutException)
+            {
+                retry = true;
+            }
+
+            if (retry)
+            {
+                await Task.Delay(RetryDelay, token).ConfigureAwait(false);
+                _ = _checks.Writer.TryWrite(true);
+            }
         }
     }
 
     /// <summary>Reads the switch and brings the bridge in line with it.</summary>
     /// <param name="cancellationToken">Cancels the read and any start.</param>
-    /// <returns>A task that finishes when the bridge matches the switch.</returns>
-    private async Task ApplySwitchAsync(CancellationToken cancellationToken)
+    /// <returns>Whether an enabled bridge needs another startup attempt.</returns>
+    private async Task<bool> ApplySwitchAsync(CancellationToken cancellationToken)
     {
         var enabled = await AtSpiSessionBus.IsEnabledAsync(_session, cancellationToken).ConfigureAwait(false);
         if (enabled && Volatile.Read(ref _bridge) is null)
@@ -156,6 +176,8 @@ public sealed class AtSpiBridgeWatcher : IAsyncDisposable
         {
             Interlocked.Exchange(ref _bridge, null)?.Dispose();
         }
+
+        return enabled && Volatile.Read(ref _bridge) is null;
     }
 
     /// <summary>Turns a signal into a check request, once the watcher exists to receive it.</summary>
