@@ -69,9 +69,6 @@ public partial class FrameworkContentElement
         }
     }
 
-    /// <summary>Gets a value indicating whether the element sets or clears a value of its theme style, which no change of its content reports.</summary>
-    internal bool IsApplyingThemeStyle { get; private set; }
-
     /// <summary>Gets a value indicating whether a binding of a setter of the style of this element looks for its source in the tree.</summary>
     internal bool HasTreeStyleBindings => _contentStyleBindings is { Count: > 0 } followed && StyleBindingProxy.UsesTreeSource(followed.Keys);
 
@@ -133,6 +130,8 @@ public partial class FrameworkContentElement
         {
             _refreshingContentStyle = false;
         }
+
+        SettleContentTriggers();
     }
 
     /// <inheritdoc/>
@@ -276,7 +275,7 @@ public partial class FrameworkContentElement
             }
 
             var published = _publishedContentStyle;
-            if (_hasAppliedContentStyle && ReferenceEquals(_appliedContentStyle, published) && _contentThemeApplied == _initialization.IsInitialized)
+            if (IsContentStyleApplied(published))
             {
                 return;
             }
@@ -297,6 +296,13 @@ public partial class FrameworkContentElement
             return;
         }
     }
+
+    /// <summary>Tells whether the setters of a style and of the theme style are the ones the element holds.</summary>
+    /// <param name="published">The published style.</param>
+    /// <returns>Whether nothing has to be applied again.</returns>
+    private bool IsContentStyleApplied(Style? published) =>
+        _hasAppliedContentStyle && ReferenceEquals(_appliedContentStyle, published) && _contentThemeApplied == _initialization.IsInitialized &&
+        ReferenceEquals(_appliedThemeStyle, FindCurrentThemeStyle());
 
     /// <summary>Reuses a cacheable implicit selection only while its published setter layer remains current.</summary>
     /// <returns>Whether the existing style can be used without another scope capture.</returns>
@@ -373,9 +379,22 @@ public partial class FrameworkContentElement
 
         _contentThemeProperties = null;
         var overrides = ReadLocalValue(OverridesDefaultStyleProperty) is true || (own.TryGetValue(OverridesDefaultStyleProperty, out var flag) && flag is true);
-        if (_initialization.IsInitialized && !overrides && Controls.DefaultControlStyle.CollectContentValues(this, [with(comparer: ReferenceEqualityComparer.Instance)], values))
+        _themeStyleOverridden = overrides;
+        _collectedThemeStyle = null;
+        if (_initialization.IsInitialized && !overrides)
         {
-            _contentThemeProperties = [.. values.Keys];
+            _collectedThemeStyle = Controls.DefaultControlStyle.FindThemeStyle(this);
+            _ = Controls.DefaultControlStyle.CollectContentValues(this, [with(comparer: ReferenceEqualityComparer.Instance)], values);
+            ObserveContentThemeTriggers(Controls.DefaultControlStyle.FindTriggeredStyle(this));
+            _contentThemeTriggers?.CollectValues(values);
+            if (values.Count > 0)
+            {
+                _contentThemeProperties = [.. values.Keys];
+            }
+        }
+        else
+        {
+            ObserveContentThemeTriggers(null);
         }
 
         foreach (var item in own)
@@ -384,6 +403,7 @@ public partial class FrameworkContentElement
             _ = _contentThemeProperties?.Remove(item.Key);
         }
 
+        CollectContentTriggerValues(selected as Style);
         ResolveContentStyleBindings(values);
         return values;
     }
@@ -396,8 +416,18 @@ public partial class FrameworkContentElement
     private void ResolveContentStyleBindings(Dictionary<DependencyProperty, object?> values)
     {
         _contentWriteBack?.Clear();
-        List<(DependencyProperty Property, object? Value)>? resolved = null;
         HashSet<Data.BindingBase>? active = null;
+        ResolveContentStyleBindings(values, ref active);
+        ResolveContentStyleBindings(_contentTriggerValues, ref active);
+        RetireContentStyleBindings(active);
+    }
+
+    /// <summary>Replaces the bindings and the resource references in one layer of values.</summary>
+    /// <param name="values">The values of the layer.</param>
+    /// <param name="active">The bindings in use, which is created when the first one is found.</param>
+    private void ResolveContentStyleBindings(Dictionary<DependencyProperty, object?> values, ref HashSet<Data.BindingBase>? active)
+    {
+        List<(DependencyProperty Property, object? Value)>? resolved = null;
         foreach (var item in values)
         {
             if (item.Value is Data.BindingBase binding)
@@ -415,8 +445,6 @@ public partial class FrameworkContentElement
         {
             values[property] = value;
         }
-
-        RetireContentStyleBindings(active);
     }
 
     /// <summary>Collects and applies the values of the current style again, after a binding of one of its setters changed.</summary>
@@ -438,6 +466,8 @@ public partial class FrameworkContentElement
         {
             _refreshingContentStyle = false;
         }
+
+        SettleContentTriggers();
     }
 
     /// <summary>Finds the resource a setter refers to from the place of this element in the tree.</summary>

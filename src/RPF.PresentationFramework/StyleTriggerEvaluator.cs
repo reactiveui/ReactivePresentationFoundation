@@ -13,7 +13,7 @@ internal sealed class StyleTriggerEvaluator
     private const string MissingEventMessage = "An EventTrigger requires a routed event.";
 
     /// <summary>Describes an event trigger whose source is not an element that can receive routed events.</summary>
-    private const string EventSourceMessage = "An EventTrigger source must be a UIElement.";
+    private const string EventSourceMessage = "An EventTrigger source must be a UIElement or a ContentElement.";
 
     /// <summary>Describes a missing condition property.</summary>
     private const string MissingConditionPropertyMessage = "A property condition requires a dependency property.";
@@ -22,10 +22,10 @@ internal sealed class StyleTriggerEvaluator
     private const string MissingConditionBindingMessage = "A data condition requires a binding.";
 
     /// <summary>Stores the target element.</summary>
-    private readonly FrameworkElement _element;
+    private readonly DependencyObject _element;
 
     /// <summary>Stores the element the bindings of the data conditions are evaluated for.</summary>
-    private readonly FrameworkElement _bindingElement;
+    private readonly FrameworkElement? _bindingElement;
 
     /// <summary>Stores the current owner's refresh callback.</summary>
     private readonly Action _changed;
@@ -51,6 +51,9 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Stores binding condition observations.</summary>
     private readonly Dictionary<Data.BindingBase, ConditionBindingObserver> _bindings = [with(comparer: ReferenceEqualityComparer.Instance)];
 
+    /// <summary>Stores the evaluations of the condition bindings of a content element, which a proxy element evaluates.</summary>
+    private readonly Dictionary<Data.BindingBase, StyleBindingProxy> _contentBindings = [with(comparer: ReferenceEqualityComparer.Instance)];
+
     /// <summary>Caches the last observed type and converted literal separately for each data condition.</summary>
     private readonly Dictionary<object, BindingValueCache> _bindingValues = [with(comparer: ReferenceEqualityComparer.Instance)];
 
@@ -64,14 +67,14 @@ internal sealed class StyleTriggerEvaluator
     private bool _detached;
 
     /// <summary>Initializes a new instance of the <see cref="StyleTriggerEvaluator"/> class.</summary>
-    /// <param name="element">The styled element.</param>
+    /// <param name="element">The styled element or content element.</param>
     /// <param name="style">The selected style.</param>
     /// <param name="changed">The refresh callback.</param>
     /// <param name="resolveSource">The optional template source name resolver.</param>
     /// <param name="template">The template the triggers belong to, or null for the triggers of a style.</param>
     /// <param name="bindingElement">The element the bindings of the data conditions are evaluated for, or null for the styled element.</param>
     internal StyleTriggerEvaluator(
-        FrameworkElement element,
+        DependencyObject element,
         Style style,
         Action changed,
         Func<string, DependencyObject>? resolveSource = null,
@@ -79,7 +82,7 @@ internal sealed class StyleTriggerEvaluator
         FrameworkElement? bindingElement = null)
     {
         _element = element;
-        _bindingElement = bindingElement ?? element;
+        _bindingElement = bindingElement ?? element as FrameworkElement;
         _changed = changed;
         _resolveSource = resolveSource;
         _template = template;
@@ -261,15 +264,28 @@ internal sealed class StyleTriggerEvaluator
     private void ObserveEvent(EventTrigger trigger)
     {
         var routedEvent = trigger.RoutedEvent ?? throw new InvalidOperationException(MissingEventMessage);
-        if (ResolveConditionSource(trigger, trigger.SourceName) is not UIElement source)
-        {
-            throw new InvalidOperationException(EventSourceMessage);
-        }
-
         var relay = new EventRelay(trigger, _element);
-        Action<RoutedEventArgs> observer = relay.Invoke;
-        source.AddRouteObserver(routedEvent, observer);
-        _subscriptions.Add(new RouteSubscription(source, routedEvent, observer));
+        switch (ResolveConditionSource(trigger, trigger.SourceName))
+        {
+            case UIElement source:
+            {
+                Action<RoutedEventArgs> observer = relay.Invoke;
+                source.AddRouteObserver(routedEvent, observer);
+                _subscriptions.Add(new RouteSubscription(source, routedEvent, observer));
+                break;
+            }
+
+            case ContentElement content:
+            {
+                var handler = new RoutedEventHandler(relay.Handle);
+                content.AddHandler(routedEvent, handler);
+                _subscriptions.Add(new ContentRouteSubscription(content, routedEvent, handler));
+                break;
+            }
+
+            default:
+                throw new InvalidOperationException(EventSourceMessage);
+        }
     }
 
     /// <summary>Releases every partially installed observation, retaining the original failure.</summary>
@@ -282,7 +298,7 @@ internal sealed class StyleTriggerEvaluator
         }
 
         _detached = true;
-        var subscriptions = new IDisposable[_subscriptions.Count + _bindings.Count];
+        var subscriptions = new IDisposable[_subscriptions.Count + _bindings.Count + _contentBindings.Count];
         _subscriptions.CopyTo(subscriptions);
         var index = _subscriptions.Count;
         foreach (var binding in _bindings.Values)
@@ -291,8 +307,15 @@ internal sealed class StyleTriggerEvaluator
             index++;
         }
 
+        foreach (var proxy in _contentBindings.Values)
+        {
+            subscriptions[index] = proxy;
+            index++;
+        }
+
         _subscriptions.Clear();
         _bindings.Clear();
+        _contentBindings.Clear();
         foreach (var subscription in subscriptions)
         {
             try
@@ -339,6 +362,20 @@ internal sealed class StyleTriggerEvaluator
         }
     }
 
+    /// <summary>Creates the evaluation of a condition binding of a content element, once for each distinct binding.</summary>
+    /// <param name="content">The content element.</param>
+    /// <param name="binding">The condition binding.</param>
+    /// <param name="changed">The refresh callback.</param>
+    private void AddContentBinding(FrameworkContentElement content, Data.BindingBase binding, Action changed)
+    {
+        if (_contentBindings.ContainsKey(binding))
+        {
+            return;
+        }
+
+        _contentBindings[binding] = StyleBindingProxy.Create(content, binding, changed, observed: true);
+    }
+
     /// <summary>Creates one observation for each distinct binding.</summary>
     /// <param name="binding">The condition binding.</param>
     /// <param name="changed">The refresh callback.</param>
@@ -349,13 +386,19 @@ internal sealed class StyleTriggerEvaluator
             throw new InvalidOperationException(MissingConditionBindingMessage);
         }
 
+        if (_element is FrameworkContentElement content)
+        {
+            AddContentBinding(content, binding, changed);
+            return;
+        }
+
         ref var observation = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_bindings, binding, out var exists);
         if (exists)
         {
             return;
         }
 
-        var retained = new ConditionBindingObserver(_bindingElement, ResolveTemplateElementName(binding), changed);
+        var retained = new ConditionBindingObserver(_bindingElement!, ResolveTemplateElementName(binding), changed);
         observation = retained;
         retained.Initialize();
     }
@@ -473,7 +516,8 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Reads the current value from the owned single or aggregate observation.</summary>
     /// <param name="binding">The observed binding.</param>
     /// <returns>The converted condition value.</returns>
-    private object? ReadBindingValue(Data.BindingBase binding) => _bindings[binding].ReadValue();
+    private object? ReadBindingValue(Data.BindingBase binding) =>
+        _contentBindings.TryGetValue(binding, out var proxy) ? proxy.Value : _bindings[binding].ReadValue();
 
     /// <summary>Observes the conditions for one supported trigger shape.</summary>
     /// <param name="trigger">The trigger definition.</param>
@@ -519,8 +563,19 @@ internal sealed class StyleTriggerEvaluator
     {
         var source = _sources[trigger];
         var property = trigger.Property ?? throw new InvalidOperationException(MissingTriggerPropertyMessage);
-        return ReferenceEquals(source, _element) ? _element.ReadEffectiveValue(property) : source.GetValue(property);
+        return ReadValue(source, property);
     }
+
+    /// <summary>Reads the effective value of a property of a source without entering the style selection of the element.</summary>
+    /// <param name="source">The source.</param>
+    /// <param name="property">The property.</param>
+    /// <returns>The effective value.</returns>
+    private object? ReadValue(DependencyObject source, DependencyProperty property) => source switch
+    {
+        FrameworkElement element when ReferenceEquals(element, _element) => element.ReadEffectiveValue(property),
+        FrameworkContentElement content when ReferenceEquals(content, _element) => content.ReadEffectiveValue(property),
+        _ => source.GetValue(property),
+    };
 
     /// <summary>Resolves a named source once for the lifetime of its condition observation.</summary>
     /// <param name="trigger">The property trigger.</param>
@@ -534,7 +589,7 @@ internal sealed class StyleTriggerEvaluator
     {
         var source = _sources[condition];
         var property = condition.Property ?? throw new InvalidOperationException(MissingConditionPropertyMessage);
-        return ReferenceEquals(source, _element) ? _element.ReadEffectiveValue(property) : source.GetValue(property);
+        return ReadValue(source, property);
     }
 
     /// <summary>Resolves a condition source once and preserves its actual dependency object identity.</summary>
@@ -557,12 +612,17 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Runs the actions of one event trigger against the element that owns it.</summary>
     /// <param name="trigger">The event trigger.</param>
     /// <param name="owner">The element that owns the trigger.</param>
-    private sealed class EventRelay(EventTrigger trigger, FrameworkElement owner)
+    private sealed class EventRelay(EventTrigger trigger, DependencyObject owner)
     {
         /// <summary>Runs the actions for one occurrence of the routed event.</summary>
         /// <param name="e">The routed event data, which the actions do not use.</param>
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1461", Justification = "Route observers receive the routed event data, but trigger actions run from the trigger alone.")]
         public void Invoke(RoutedEventArgs e) => trigger.InvokeActions(owner);
+
+        /// <summary>Runs the actions for one occurrence of the routed event of a content element.</summary>
+        /// <param name="sender">The content element that raised the event.</param>
+        /// <param name="e">The routed event data, which the actions do not use.</param>
+        public void Handle(object sender, RoutedEventArgs e) => trigger.InvokeActions(owner);
     }
 
     /// <summary>Removes one event observer when the style is detached.</summary>
@@ -573,6 +633,16 @@ internal sealed class StyleTriggerEvaluator
     {
         /// <summary>Removes the observer.</summary>
         public void Dispose() => source.RemoveRouteObserver(routedEvent, observer);
+    }
+
+    /// <summary>Removes one event handler from a content element when the style is detached.</summary>
+    /// <param name="source">The content element that the handler is registered on.</param>
+    /// <param name="routedEvent">The observed routed event.</param>
+    /// <param name="handler">The registered handler.</param>
+    private sealed class ContentRouteSubscription(ContentElement source, RoutedEvent routedEvent, RoutedEventHandler handler) : IDisposable
+    {
+        /// <summary>Removes the handler.</summary>
+        public void Dispose() => source.RemoveHandler(routedEvent, handler);
     }
 
     /// <summary>Requests reevaluation through the reactive property stream.</summary>

@@ -8,4 +8,7 @@ public sealed class ResumeStoryboard : ControllableStoryboardAction
 {
     /// <inheritdoc/>
     internal override void Apply(Storyboard storyboard, FrameworkElement frameworkElement) => storyboard.Resume(frameworkElement);
+
+    /// <inheritdoc/>
+    internal override void ApplyToContent(Storyboard storyboard, FrameworkContentElement contentElement) => storyboard.Resume(contentElement);
 }

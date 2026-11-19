@@ -63,11 +63,18 @@ public class EventTrigger : TriggerBase, IAddChild
 
     /// <summary>Runs every action in order against the element that owns the trigger.</summary>
     /// <param name="owner">The element that owns the trigger.</param>
-    internal void InvokeActions(FrameworkElement owner)
+    internal void InvokeActions(DependencyObject owner)
     {
         for (var index = 0; index < _actions.Count; index++)
         {
-            _actions[index].Invoke(owner);
+            if (owner is FrameworkContentElement content)
+            {
+                _actions[index].InvokeForContent(content);
+            }
+            else if (owner is FrameworkElement element)
+            {
+                _actions[index].Invoke(element);
+            }
         }
     }
 

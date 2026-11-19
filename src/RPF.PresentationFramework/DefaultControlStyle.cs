@@ -125,6 +125,17 @@ internal static class DefaultControlStyle
     internal static Style? FindTriggeredStyle(FrameworkElement element) =>
         Find(element) is { } style && HasTriggers(style.Definition) ? style.Definition : null;
 
+    /// <summary>Finds the theme style of a content element when it has triggers.</summary>
+    /// <param name="element">The content element.</param>
+    /// <returns>The theme style; null when there is none, or it has no triggers.</returns>
+    internal static Style? FindTriggeredStyle(FrameworkContentElement element) =>
+        Find(element) is { } style && HasTriggers(style.Definition) ? style.Definition : null;
+
+    /// <summary>Finds the theme style of a content element.</summary>
+    /// <param name="element">The content element.</param>
+    /// <returns>The theme style, or null when there is none or the element overrides the default style.</returns>
+    internal static Style? FindThemeStyle(FrameworkContentElement element) => Find(element)?.Definition;
+
     /// <summary>Gets the entry of a style found in a theme dictionary, sealing it with its templates the first time.</summary>
     /// <param name="style">The style.</param>
     /// <returns>The entry.</returns>

@@ -22,14 +22,8 @@ public partial class Hyperlink : Span
     /// <summary>Identifies the navigation target name.</summary>
     public static readonly DependencyProperty TargetNameProperty = DependencyProperty.Register(nameof(TargetName), typeof(string), typeof(Hyperlink), new FrameworkPropertyMetadata(string.Empty));
 
-    /// <summary>The enabled default theme foreground.</summary>
-    private static readonly SolidColorBrush DefaultForeground = RPF.Presentation.FrozenBrushes.Create(Color.FromRgb(0, 102, 204));
-
-    /// <summary>The disabled default theme foreground.</summary>
-    private static readonly SolidColorBrush DisabledForeground = RPF.Presentation.FrozenBrushes.Create(Color.FromRgb(109, 109, 109));
-
-    /// <summary>The default theme underline.</summary>
-    private static readonly TextDecorationCollection DefaultDecorations = System.Windows.TextDecorations.Underline;
+    /// <summary>Initializes static members of the <see cref="Hyperlink"/> class.</summary>
+    static Hyperlink() => DefaultStyleKeyProperty.OverrideMetadata(typeof(Hyperlink), new FrameworkPropertyMetadata(typeof(Hyperlink)));
 
     /// <summary>Initializes a new instance of the <see cref = "Hyperlink"/> class.</summary>
     public Hyperlink()
@@ -97,29 +91,5 @@ public partial class Hyperlink : Span
 
         CopyInstanceHandlersTo(RequestNavigateEvent, target);
         CopyInstanceHandlersTo(ClickEvent, target);
-    }
-
-    /// <inheritdoc/>
-    protected override void RefreshOwnPresentation() => CoerceValue(ForegroundProperty);
-
-    /// <inheritdoc/>
-    /// <param name="dependencyProperty">The property identity.</param>
-    /// <param name="value">The default theme setter value.</param>
-    /// <returns>Whether the hyperlink theme supplies this property.</returns>
-    protected override bool TryGetDefaultStyleValue(DependencyProperty dependencyProperty, out object? value)
-    {
-        if (ReferenceEquals(dependencyProperty, ForegroundProperty))
-        {
-            value = RootDocument?.DocumentInteractionEnabled is false ? DisabledForeground : DefaultForeground;
-            return true;
-        }
-
-        if (ReferenceEquals(dependencyProperty, TextDecorationsProperty))
-        {
-            value = DefaultDecorations;
-            return true;
-        }
-
-        return base.TryGetDefaultStyleValue(dependencyProperty, out value);
     }
 }

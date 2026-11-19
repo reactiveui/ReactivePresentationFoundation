@@ -190,15 +190,12 @@ property elements `Track.DecreaseRepeatButton`, `Track.IncreaseRepeatButton` and
 - The row and the column of the track of a slider template have no binding of their minimum size to the minimum size of the slider: a definition is no visual, and RPF does not evaluate the template bindings of a `FrameworkContentElement` in a template. The track takes the minimum size instead, which has the same effect on its row or column.
 - A `TickBar` takes the values of its slider when it becomes a part of the template and again when the slider has found its track, where WPF does it in `OnPreApplyTemplate`, which RPF has no equivalent of.
 - The automatic tool tip of a slider is not repositioned after each step of a drag: RPF's tool tip does not expose its popup.
-- `RichTextBox` has the style of WPF with the style of its document, but not the `Hyperlink` style in its resources (a blue link under the mouse and a gray disabled link). The document of an editor records every value that a style gives its elements as an edit, which fills the undo history and raises `TextChanged` when the style is applied, and RPF has no separate notification for a change that only repaints. The theme style of `Hyperlink` and the portable colors of a hyperlink in a disabled document still apply, so a hyperlink under the mouse is not blue in a rich text box. The editor shows its document in a view inside `PART_ContentHost` (see `textbox-content-host.md`); a template without that part shows no document, as in WPF, and the rich text box no longer draws a border, a background or scroll bars itself. The documents that the paginator shows and the viewer of flow documents use the theme template, or a template of their own (a border with the page inset around the part) that the paginator gives its host.
+- `RichTextBox` has the style of WPF with the style of its document and the `Hyperlink` style in its resources (a blue link under the mouse and a gray disabled link). A value that a style, the theme style or a trigger gives a text element is no edit of the document: it lays the editor out and paints it again, but adds no undo unit and raises no `TextChanged` (`FlowDocument` has an internal `PresentationChanged` notification for it). A change of `IsEnabled` or of a read-only state such as `IsMouseOver` is no edit either. As in WPF a `FlowDocument` is disabled while its rich text box does not enable its document (`IsDocumentEnabled`), so the hyperlinks of a default rich text box are gray. The editor shows its document in a view inside `PART_ContentHost` (see `textbox-content-host.md`); a template without that part shows no document, as in WPF, and the rich text box no longer draws a border, a background or scroll bars itself. The documents that the paginator shows and the viewer of flow documents use the theme template, or a template of their own (a border with the page inset around the part) that the paginator gives its host.
 - The popup `PART_Popup` of the templates of the menu item has no binding of `IsOpen` to `IsSubmenuOpen`, and the combo box has none either: the menu item opens
   and closes the popup itself, and reports a close by the user back. The popups take their animation from `MenuPopupAnimationKey`
   as the sources do. The second trigger of the red hyperlink of the sources, which needs the accessibility switch of .NET Framework 4.7,
   is left out as that switch is off by default and does not exist here. The template keys of the roles are dynamic resources, as in the sources.
-- The style of `Hyperlink` is in the dictionary, and `FindResource(typeof(Hyperlink))` finds it, but a hyperlink does not take it by itself: a
-  `FrameworkContentElement` finds no theme style by its `DefaultStyleKey` and has no style triggers. A hyperlink keeps the values of the portable default
-  that it has (the same hot track and gray colors, an underline) and shows no red link and no hand cursor. Applying the style as its `Style` gives it the
-  foreground and the underline. The style of the hyperlink inside a `RichTextBox` is not ported either, see the deviations of the rich text box.
+- A hyperlink takes the style of `Hyperlink` by its default style key and follows its triggers: the red link under the mouse, the gray disabled link and the hand cursor. The input system of RPF does not yet report which text element is under the pointer (`ContentElement.IsMouseOver` is only set by code), so a real pointer does not make a link red or blue yet, and the hand cursor is not shown over a link.
 - A parentless root element does not take its theme template when it is measured (the tab control, for example): put it in a panel or a window first.
 
 ## Default style keys of the content and item controls
@@ -220,7 +217,7 @@ the popup and the window before `DefaultStyleKeyProperty` was assigned.
 
 ## Not ported yet
 
-The `Hyperlink` style in the resources of the `RichTextBox` style is not ported, see the deviations. `DocumentViewer`, `Frame` and `NavigationWindow` are ported: see the last section.
+`DocumentViewer`, `Frame` and `NavigationWindow` are ported: see the last section.
 
 Verified on Linux. Not verified on Windows or macOS, not verified under a Native AOT publish, and not compared with WPF's pixels.
 
@@ -277,9 +274,11 @@ ported in `TextElementStyles.cs` and `WindowStyles.cs`.
   `TextElementCollection`), by the codecs or by `EndInit` have them. `FlowDocument.CloneInline` and the XAML codec initialize elements before they copy or
   read formatting. The `DataTemplate`s of `FlowDocument`, `FixedDocument` and `FixedDocumentSequence` (lines 760-775) are not ported yet, see below.
 - The document of a `RichTextBox` takes no theme style: see the deviations.
+- **Triggers of a content element.** The `Trigger`, `MultiTrigger`, `DataTrigger`, `MultiDataTrigger` and `EventTrigger` of a `Style` apply to a `FrameworkContentElement` (a content element has no template). The triggers of the theme style go into the theme layer, above the setters of the theme style and below everything an application style sets; the triggers of an application style are in the style trigger layer. The conditions of a data trigger are evaluated for the content element (a binding relative to itself, to the data context or to an element by name finds it through the logical tree). `BeginStoryboard` and the actions that control a storyboard run for a content element. A theme change makes an initialized content element find its theme style (and its triggers) again the next time it is read, or when the element that hosts it refreshes its resources.
+- The values a style, the theme style or a trigger gives a text element are no edits of the document (see the rich text box): they repaint and lay the document out again, and a local value stays an edit.
 
 Deviations: `Bold`, `Italic` and `Underline` still also set their value in their constructors, as before, so that a detached element reads it (WPF reads it only
-after the element is initialized). The `Hyperlink` style is still not taken by hyperlinks (they have no style triggers, and RPF's portable values stay).
+after the element is initialized). The `Hyperlink` style is taken by hyperlinks, with its triggers (see `FrameworkContentElement` triggers below).
 `Block.Margin` has no layout effect in RPF yet, so the automatic margin of `Paragraph` is a value only. `Window` is not hosted in a template of its own when the
 window has no native host and is not initialized (the first measure of a parentless root does not take the theme template); showing it initializes it.
 

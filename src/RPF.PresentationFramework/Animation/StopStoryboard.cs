@@ -8,4 +8,7 @@ public sealed class StopStoryboard : ControllableStoryboardAction
 {
     /// <inheritdoc/>
     internal override void Apply(Storyboard storyboard, FrameworkElement frameworkElement) => storyboard.Stop(frameworkElement);
+
+    /// <inheritdoc/>
+    internal override void ApplyToContent(Storyboard storyboard, FrameworkContentElement contentElement) => storyboard.Stop(contentElement);
 }

@@ -51,6 +51,7 @@ internal sealed class FlowDocumentPaginator : DynamicDocumentPaginator
     {
         _document = document;
         _document.Changed += OnDocumentChanged;
+        _document.PresentationChanged += OnDocumentChanged;
     }
 
     /// <inheritdoc/>

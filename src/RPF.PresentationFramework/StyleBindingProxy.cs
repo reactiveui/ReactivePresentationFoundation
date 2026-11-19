@@ -21,11 +21,21 @@ internal sealed class StyleBindingProxy : FrameworkElement, IDisposable
         typeof(StyleBindingProxy),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnValueChanged, null, false, UpdateSourceTrigger.PropertyChanged));
 
+    /// <summary>Identifies the property a binding of a condition of a trigger gives its value, which is read and never written.</summary>
+    internal static readonly DependencyProperty ObservedValueProperty = DependencyProperty.Register(
+        "ObservedValue",
+        typeof(object),
+        typeof(StyleBindingProxy),
+        new FrameworkPropertyMetadata(null, OnValueChanged));
+
     /// <summary>The content elements that have a binding which looks for its source in the tree, weakly.</summary>
     private static readonly List<WeakReference<FrameworkContentElement>> TreeOwners = [];
 
     /// <summary>The binding of the setter.</summary>
     private readonly BindingBase _binding;
+
+    /// <summary>The property the binding gives its value.</summary>
+    private readonly DependencyProperty _target;
 
     /// <summary>The errors that have been added to the content element.</summary>
     private readonly List<ValidationError> _mirrored = [];
@@ -39,17 +49,19 @@ internal sealed class StyleBindingProxy : FrameworkElement, IDisposable
     /// <summary>Initializes a new instance of the <see cref="StyleBindingProxy"/> class.</summary>
     /// <param name="owner">The content element the binding is evaluated for.</param>
     /// <param name="binding">The binding of the setter.</param>
-    private StyleBindingProxy(FrameworkContentElement owner, BindingBase binding)
+    /// <param name="observed">Whether the binding is the condition of a trigger, which is read and never written.</param>
+    private StyleBindingProxy(FrameworkContentElement owner, BindingBase binding, bool observed)
     {
         Owner = owner;
         _binding = binding;
+        _target = observed ? ObservedValueProperty : ValueProperty;
     }
 
     /// <summary>Gets the content element the binding is evaluated for.</summary>
     internal FrameworkContentElement Owner { get; }
 
     /// <summary>Gets the value the binding has for the content element.</summary>
-    internal object? Value => GetValue(ValueProperty);
+    internal object? Value => GetValue(_target);
 
     /// <summary>Gets a value indicating whether the binding asks for the validation error event to be raised.</summary>
     private bool NotifiesValidationErrors => _binding is Binding { NotifyOnValidationError: true } or MultiBinding { NotifyOnValidationError: true };
@@ -59,7 +71,7 @@ internal sealed class StyleBindingProxy : FrameworkElement, IDisposable
     {
         _changed = null;
         Owner.DataContextChanged -= OnOwnerDataContextChanged;
-        BindingOperations.ClearBinding(this, ValueProperty);
+        BindingOperations.ClearBinding(this, _target);
         MirrorErrors();
         DetachErrors();
     }
@@ -68,13 +80,14 @@ internal sealed class StyleBindingProxy : FrameworkElement, IDisposable
     /// <param name="owner">The content element the binding is evaluated for.</param>
     /// <param name="binding">The binding of the setter.</param>
     /// <param name="changed">Tells the content element that the value changed.</param>
+    /// <param name="observed">Whether the binding is the condition of a trigger, which is read and never written.</param>
     /// <returns>The proxy, with the first value of the binding.</returns>
-    internal static StyleBindingProxy Create(FrameworkContentElement owner, BindingBase binding, Action changed)
+    internal static StyleBindingProxy Create(FrameworkContentElement owner, BindingBase binding, Action changed, bool observed = false)
     {
-        var proxy = new StyleBindingProxy(owner, binding) { DataContext = owner.DataContext };
+        var proxy = new StyleBindingProxy(owner, binding, observed) { DataContext = owner.DataContext };
         owner.DataContextChanged += proxy.OnOwnerDataContextChanged;
         RegisterTreeOwner(owner, binding);
-        _ = proxy.SetBinding(ValueProperty, binding);
+        _ = proxy.SetBinding(proxy._target, binding);
 
         // The first transfer is read by the content element that is creating the proxy.
         proxy._changed = changed;
@@ -145,7 +158,7 @@ internal sealed class StyleBindingProxy : FrameworkElement, IDisposable
     /// <returns>Whether the binding can write its source.</returns>
     internal bool TryGetWriteTransfer(out BindingMode mode, out UpdateSourceTrigger trigger)
     {
-        return BindingOperations.GetBindingExpressionBase(this, ValueProperty) is PriorityBindingExpression priority
+        return BindingOperations.GetBindingExpressionBase(this, _target) is PriorityBindingExpression priority
             ? priority.TryGetWriteTransfer(out mode, out trigger)
             : _binding.TryGetSetterTransfer(out mode, out trigger);
     }
@@ -154,7 +167,7 @@ internal sealed class StyleBindingProxy : FrameworkElement, IDisposable
     /// <param name="value">The value of the content element.</param>
     internal void Write(object? value)
     {
-        SetValue(ValueProperty, value);
+        SetValue(_target, value);
 
         // A content element does not keep the focus, so a source that waits for the focus to be lost is written as the value is given.
         if (!_binding.TryGetSetterTransfer(out _, out var trigger) || trigger != UpdateSourceTrigger.LostFocus)
@@ -162,14 +175,14 @@ internal sealed class StyleBindingProxy : FrameworkElement, IDisposable
             return;
         }
 
-        BindingOperations.GetBindingExpressionBase(this, ValueProperty)?.UpdateSource();
+        BindingOperations.GetBindingExpressionBase(this, _target)?.UpdateSource();
     }
 
     /// <summary>Finds the source of the binding again, after the content element moved in the tree.</summary>
     internal void ResolveAgain()
     {
-        BindingOperations.ClearBinding(this, ValueProperty);
-        _ = SetBinding(ValueProperty, _binding);
+        BindingOperations.ClearBinding(this, _target);
+        _ = SetBinding(_target, _binding);
     }
 
     /// <inheritdoc/>
