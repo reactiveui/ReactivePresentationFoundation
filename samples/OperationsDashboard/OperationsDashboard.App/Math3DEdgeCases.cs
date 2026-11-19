@@ -1,0 +1,94 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+using System.Globalization;
+using System.Windows.Media.Media3D;
+
+namespace OperationsDashboard.App;
+
+/// <summary>Evaluates the public 3D math edge cases shown by the showcase.</summary>
+internal static class Math3DEdgeCases
+{
+    /// <summary>Runs each case independently and returns its value or exception.</summary>
+    /// <returns>The ordered report lines.</returns>
+    internal static string[] Run()
+    {
+        var projection = Matrix3D.Identity;
+        projection.M34 = 1;
+        projection.M44 = 0;
+        var tiny = Matrix3D.Identity;
+        tiny.Scale(new Vector3D(1e-200, 2e-200, 4e-200));
+        var infinite = Matrix3D.Identity;
+        infinite.M11 = double.PositiveInfinity;
+        var negativeZero = BitConverter.Int64BitsToDouble(long.MinValue);
+        return
+        [
+            Capture("DefaultMatrix", () => default(Matrix3D)),
+            Capture("DefaultQuaternion", () => QuaternionText(default)),
+            Capture("DefaultQuaternionAxis", () => default(Quaternion).Axis),
+            Capture("ProjectPoint3D", () => projection.Transform(new Point3D(2, 4, 8))),
+            Capture("ProjectPoint4D", () => projection.Transform(new Point4D(2, 4, 8, 1))),
+            Capture("TinyHasInverse", () => tiny.HasInverse),
+            Capture("TinyInverse", () => { tiny.Invert(); return tiny; }),
+            Capture("InfiniteHasInverse", () => infinite.HasInverse),
+            Capture("InfiniteInverse", () => { infinite.Invert(); return infinite; }),
+            Capture("EmptyContainsEmpty", () => Rect3D.Empty.Contains(Rect3D.Empty)),
+            Capture("UnboundedContainsInfinity", () => new Rect3D(0, 0, 0, double.PositiveInfinity, 1, 1).Contains(double.PositiveInfinity, 0, 0)),
+            Capture("LargeFiniteBoundsExcludeOne", () => new Rect3D(-double.MaxValue, 0, 0, double.MaxValue, 1, 1).Contains(1, 0, 0)),
+            Capture("RoundedUnionWidth", () => Rect3D.Union(new Rect3D(1e16, 0, 0, 1, 1, 1), new Rect3D(1e16, 0, 0, 1, 1, 1)).SizeX),
+            Capture("InfinitePointUnionHasNaNWidth", () => double.IsNaN(Rect3D.Union(Rect3D.Empty, new Point3D(double.PositiveInfinity, 0, 0)).SizeX)),
+            Capture("SubnormalVectorDivisionOverflows", () => double.IsPositiveInfinity((new Vector3D(1e-320, 0, 0) / 1e-320).X)),
+            Capture("NearParallelVectorAngle", () => Vector3D.AngleBetween(new Vector3D(1, 1, 0), new Vector3D(1, 1 + 4.440892098500626e-16, 0))),
+            Capture("IntersectionHasNegativeZeroWidth", () => double.IsNegative(Rect3D.Intersect(new Rect3D(0, 0, 0, negativeZero, 1, 1), new Rect3D(negativeZero, 0, 0, negativeZero, 1, 1)).SizeX)),
+            Capture("FiniteContainsEmpty", () => new Rect3D(0, 0, 0, 1, 1, 1).Contains(Rect3D.Empty)),
+            Capture("EmptySizeMutation", () => { var size = Size3D.Empty; size.X = 0; return size; }),
+            Capture("EmptyRectMutation", () => { var rect = Rect3D.Empty; rect.Size = new Size3D(1, 2, 3); return rect; }),
+            Capture("NegativeVectorToSize", () => (Size3D)new Vector3D(-1, -2, -3)),
+            Capture("FrenchConverter", () => TypeDescriptor.GetConverter(typeof(Point3D)).ConvertFrom(null, CultureInfo.GetCultureInfo("fr-FR"), "1,5;2,5;3,5")),
+            Capture("FrenchConverterInvariantInput", () => TypeDescriptor.GetConverter(typeof(Point3D)).ConvertFrom(null, CultureInfo.GetCultureInfo("fr-FR"), "1.5,2.5,3.5")),
+            Capture("InvariantParseUnderFrenchCulture", ParseUnderFrenchCulture),
+            Capture("IdentityNumericFormatting", () => QuaternionText(Quaternion.Identity)),
+            Capture("SlerpNonUnit", () => QuaternionText(Quaternion.Slerp(new Quaternion(0, 0, 0, 2), new Quaternion(0, 0, 4, 0), 0.5))),
+            Capture("SlerpAntipodal", () => QuaternionText(Quaternion.Slerp(new Quaternion(0, 0, 0, 1), new Quaternion(0, 0, 0, -1), 0.5, false))),
+            Capture("ZeroQuaternionNormalize", () => { var q = new Quaternion(0, 0, 0, 0); q.Normalize(); return QuaternionText(q); }),
+            Capture("ZeroAxisQuaternion", () => QuaternionText(new Quaternion(new Vector3D(), 45))),
+            Capture("NegativeIdentityAngle", () => new Quaternion(0, 0, 0, -1).Angle),
+            Capture("ZeroQuaternionAngle", () => new Quaternion(0, 0, 0, 0).Angle),
+            Capture("NonUnitRotate", () => { var matrix = Matrix3D.Identity; matrix.Rotate(new Quaternion(0, 0, 2, 2)); return matrix.Transform(new Point3D(1, 0, 0)); }),
+        ];
+    }
+
+    /// <summary>Runs one observation, formatting values invariantly and preserving the exception type.</summary>
+    private static string Capture(string name, Func<object?> operation)
+    {
+        try
+        {
+            var result = operation();
+            var value = result is IFormattable formatted ? formatted.ToString(null, CultureInfo.InvariantCulture) : result?.ToString();
+            return $"{name}: {value ?? "null"}";
+        }
+        catch (Exception error)
+        {
+            return $"{name}: {error.GetType().FullName}";
+        }
+    }
+
+    /// <summary>Formats a quaternion with round-trip numeric formatting.</summary>
+    private static string QuaternionText(Quaternion value) => ((IFormattable)value).ToString("R", CultureInfo.InvariantCulture);
+
+    /// <summary>Parses invariant text under a French culture and restores the caller's culture.</summary>
+    private static object ParseUnderFrenchCulture()
+    {
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
+            return Point3D.Parse("1.5,2.5,3.5");
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
+}

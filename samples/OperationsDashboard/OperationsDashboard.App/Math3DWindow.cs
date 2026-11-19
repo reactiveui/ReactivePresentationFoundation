@@ -14,6 +14,7 @@ internal sealed class Math3DWindow : Window
     private readonly TextBlock _pointOutput = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
     private readonly TextBox _boundsX = new() { Text = "0.5", Width = 120, Margin = new Thickness(0, 0, 8, 0) };
     private readonly TextBlock _boundsOutput = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
+    private readonly TextBlock _edgeOutput = new() { Text = "Run the edge cases to inspect the results.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
 
     /// <summary>Creates the interactive 3D mathematics workspace.</summary>
     internal Math3DWindow()
@@ -51,6 +52,12 @@ internal sealed class Math3DWindow : Window
         boundsControls.Children.Add(testBounds);
         panel.Children.Add(boundsControls);
         panel.Children.Add(_boundsOutput);
+        panel.Children.Add(new TextBlock { Text = "3D math edge cases", FontSize = 20, Margin = new Thickness(0, 20, 0, 8) });
+        panel.Children.Add(new TextBlock { Text = "Inspect actual values and exception types for nonfinite, empty, conversion and quaternion cases.", TextWrapping = TextWrapping.Wrap });
+        var edgeCases = new Button { Content = "Run 3D edge cases", HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(0, 8, 0, 0) };
+        edgeCases.Click += (_, _) => _edgeOutput.Text = string.Join("\n", Math3DEdgeCases.Run());
+        panel.Children.Add(edgeCases);
+        panel.Children.Add(_edgeOutput);
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = panel };
         Recalculate();
         ConvertPoint();

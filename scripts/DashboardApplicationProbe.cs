@@ -1397,6 +1397,19 @@ internal static class DashboardApplicationProbe
         boundsX.Text = "invalid";
         testBounds.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, testBounds));
         var boundsRejected = boundsOutput.Text.StartsWith("Enter a finite X coordinate");
+        var edgeButton = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Run 3D edge cases"));
+        var edgeOutput = Descendants(view).OfType<System.Windows.Controls.TextBlock>().Single(text => text.Text.StartsWith("Run the edge cases"));
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        edgeButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, edgeButton));
+        string[] cases = ["DefaultMatrix", "DefaultQuaternion", "DefaultQuaternionAxis", "ProjectPoint3D", "ProjectPoint4D", "TinyHasInverse", "TinyInverse", "InfiniteHasInverse", "InfiniteInverse", "EmptyContainsEmpty", "UnboundedContainsInfinity", "LargeFiniteBoundsExcludeOne", "RoundedUnionWidth", "InfinitePointUnionHasNaNWidth", "SubnormalVectorDivisionOverflows", "NearParallelVectorAngle", "IntersectionHasNegativeZeroWidth", "FiniteContainsEmpty", "EmptySizeMutation", "EmptyRectMutation", "NegativeVectorToSize", "FrenchConverter", "FrenchConverterInvariantInput", "InvariantParseUnderFrenchCulture", "IdentityNumericFormatting", "SlerpNonUnit", "SlerpAntipodal", "ZeroQuaternionNormalize", "ZeroAxisQuaternion", "NegativeIdentityAngle", "ZeroQuaternionAngle", "NonUnitRotate"];
+        var rows = edgeOutput.Text.Split('\n');
+        var edgeResults = rows.Length == cases.Length && cases.All(name => rows.Count(row => row.StartsWith(name + ":", StringComparison.Ordinal)) == 1) &&
+            rows.Contains("UnboundedContainsInfinity: True") && rows.Contains("InfinitePointUnionHasNaNWidth: True") &&
+            rows.Contains("SubnormalVectorDivisionOverflows: True") && rows.Contains("IntersectionHasNegativeZeroWidth: True") &&
+            rows.Contains("EmptySizeMutation: System.InvalidOperationException") && ReferenceEquals(culture, System.Globalization.CultureInfo.CurrentCulture);
+        var firstReport = edgeOutput.Text;
+        edgeButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, edgeButton));
+        edgeResults &= edgeOutput.Text == firstReport;
         var calculate = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Calculate"));
         angle.Text = "0";
         calculate.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, calculate));
@@ -1406,7 +1419,7 @@ internal static class DashboardApplicationProbe
         var rejected = view.LastResult is null;
         values.Add($"math-3d-open={ReferenceEquals(view.Owner, window)}");
         values.Add($"math-3d-contrast={HasReadableText(view, "3D mathematics")}");
-        values.Add($"math-3d-scenario={initial && updated && rejected && converted && pointRejected && pointRecovered && inside && outside && boundsRejected}");
+        values.Add($"math-3d-scenario={initial && updated && rejected && converted && pointRejected && pointRecovered && inside && outside && boundsRejected && edgeResults}");
         view.Close();
         values.Add($"math-3d-close={!window.LiveViews.Contains(view)}");
     }
