@@ -35,6 +35,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 13. Missing members (including on missing types): 116.
 
+On 19 November 2026, the `net10.0` Presentation suite built from source at `5e0e9e76` and ran as an unprivileged user on Fedora 45 under headless Weston: 16,860 passed, none failed and 72 were skipped. The skips include Windows-only cases and Linux tests requiring separate opt-in or isolation. An initial root run failed the read-only file probe because root bypasses its permissions; the unprivileged run used readable generated fixtures and a private temporary directory. This run does not establish Windows runtime coverage, physical-input behavior, visual parity or complete WPF parity.
+
 The showcase folder lab now exercises `OpenFolderDialog.Reset`, displaying restored options while retaining its `FolderOk` veto choice. A Fedora 45 Weston smoke test checks invalid client GUID handling and reset values, then opens and cancels a native GTK chooser; the Windows WPF showcase cross-builds, but Windows execution and visual comparison for this change remain pending. This does not complete the dialog inventory entry.
 
 The folder lab also displays the first path and safe names after acceptance. Fedora 45 Weston smoke tests check a supplied single-folder result, native GTK cancellation, and accepted two-folder paths and safe names after programmatic GTK selection. Physical input, Windows execution and visual comparison of this display remain unverified.
