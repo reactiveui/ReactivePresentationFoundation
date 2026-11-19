@@ -91,10 +91,11 @@ internal static partial class FolderDialogApplicationProbe
             var handle = new System.Windows.Interop.WindowInteropHelper(lab).Handle;
             var diagnostics = $"launcher=True{Environment.NewLine}safe-names=True{Environment.NewLine}reset=True{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
             Write(diagnostics);
-            if (OperatingSystem.IsLinux() && multiRoot is null)
+            var autoMulti = multiRoot is not null && Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_AUTO_MULTI") == "1";
+            if (OperatingSystem.IsLinux() && (multiRoot is null || autoMulti))
             {
                 _cancel = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
-                _cancel.Tick += CancelGtk;
+                _cancel.Tick += autoMulti ? AcceptGtkMultiple : CancelGtk;
                 _cancel.Start();
             }
 
@@ -102,7 +103,15 @@ internal static partial class FolderDialogApplicationProbe
             _cancel?.Stop();
             var result = Descendants(lab).OfType<TextBlock>().Select(t => t.Text)
                 .SingleOrDefault(t => t == "Selection cancelled." || t.StartsWith("Selected folders:", StringComparison.Ordinal));
-            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}result={result}{Environment.NewLine}");
+            var displayedNames = controls.OfType<TextBlock>().Select(t => t.Text).SingleOrDefault(t => t.StartsWith("First folder:", StringComparison.Ordinal));
+            var nativeNames = false;
+            if (result is not null && result.StartsWith("Selected folders:", StringComparison.Ordinal))
+            {
+                var paths = result.Split(Environment.NewLine).Skip(1).ToArray();
+                var expected = paths.Length == 0 ? string.Empty : $"First folder: {paths[0]}{Environment.NewLine}First safe name: {Path.GetFileName(paths[0])}{Environment.NewLine}Safe names:{Environment.NewLine}{string.Join(Environment.NewLine, paths.Select(Path.GetFileName))}";
+                nativeNames = displayedNames == expected;
+            }
+            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}result={result}{Environment.NewLine}");
         }
         catch (Exception error)
         {
@@ -136,6 +145,68 @@ internal static partial class FolderDialogApplicationProbe
         finally { NativeMethods.FreeList(windows); }
     }
 
+    private static void AcceptGtkMultiple(object? sender, EventArgs e)
+    {
+        if (++_ticks > 200) throw new TimeoutException("GTK multi-selection did not become ready.");
+        var windows = NativeMethods.GtkWindows();
+        try
+        {
+            for (var node = windows; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var window = Marshal.ReadIntPtr(node);
+                if (NativeMethods.GtkVisible(window) == 0 || Marshal.PtrToStringUTF8(NativeMethods.GtkTitle(window)) != "Choose a folder") continue;
+                var chooser = FindChooser(window);
+                if (chooser == 0) continue;
+                var current = NativeMethods.CurrentFolder(chooser);
+                try
+                {
+                    if (Marshal.PtrToStringUTF8(current) != Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT")) continue;
+                }
+                finally { NativeMethods.Free(current); }
+
+                NativeMethods.SelectAll(chooser);
+                var selected = NativeMethods.SelectedFiles(chooser);
+                try
+                {
+                    var paths = new List<string>();
+                    for (var item = selected; item != 0; item = Marshal.ReadIntPtr(item, IntPtr.Size))
+                    {
+                        var path = Marshal.ReadIntPtr(item);
+                        try { paths.Add(Marshal.PtrToStringUTF8(path)!); }
+                        finally { NativeMethods.Free(path); }
+                    }
+
+                    var root = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT")!;
+                    if (paths.Count != 2 || !paths.Contains(Path.Combine(root, "First")) || !paths.Contains(Path.Combine(root, "Second"))) continue;
+                }
+                finally { NativeMethods.FreeSList(selected); }
+
+                _gtkNativeSeen = true;
+                _cancel!.Stop();
+                NativeMethods.GtkRespond(window, 1);
+                return;
+            }
+        }
+        finally { NativeMethods.FreeList(windows); }
+    }
+
+    private static nint FindChooser(nint widget)
+    {
+        if (NativeMethods.IsInstance(widget, NativeMethods.ChooserType()) != 0) return widget;
+        if (NativeMethods.IsInstance(widget, NativeMethods.ContainerType()) == 0) return 0;
+        var children = NativeMethods.Children(widget);
+        try
+        {
+            for (var node = children; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var found = FindChooser(Marshal.ReadIntPtr(node));
+                if (found != 0) return found;
+            }
+            return 0;
+        }
+        finally { NativeMethods.FreeList(children); }
+    }
+
     private static IEnumerable<DependencyObject> Descendants(DependencyObject item)
     {
         yield return item;
@@ -154,6 +225,33 @@ internal static partial class FolderDialogApplicationProbe
 
     private static partial class NativeMethods
     {
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_widget_get_type")]
+        internal static partial nuint ChooserType();
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_container_get_type")]
+        internal static partial nuint ContainerType();
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgobject-2.0.so.0", EntryPoint = "g_type_check_instance_is_a")]
+        internal static partial int IsInstance(nint instance, nuint type);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_container_get_children")]
+        internal static partial nint Children(nint container);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_get_current_folder")]
+        internal static partial nint CurrentFolder(nint chooser);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_select_all")]
+        internal static partial void SelectAll(nint chooser);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_get_filenames")]
+        internal static partial nint SelectedFiles(nint chooser);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_slist_free")]
+        internal static partial void FreeSList(nint list);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_free")]
+        internal static partial void Free(nint memory);
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_window_list_toplevels")]
         internal static partial nint GtkWindows();

@@ -74,6 +74,7 @@ public sealed class FolderDialogApplicationTests
         var contents = await RunFolderLabAsync(application, root, cancellationToken);
         await Assert.That(contents).Contains(LauncherWitness);
         await Assert.That(contents).Contains(AcceptedWitness);
+        await Assert.That(contents).Contains("native-safe-names=True");
         var marker = $"{ResultMarker}{Environment.NewLine}";
         await Assert.That(contents).Contains(marker);
         var selected = contents[(contents.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]
