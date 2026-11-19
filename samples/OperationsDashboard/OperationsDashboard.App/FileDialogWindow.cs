@@ -11,8 +11,14 @@ public sealed class FileDialogWindow : Window
     private readonly TextBox _extension = new() { Text = "txt" };
     private readonly CheckBox _multiple = new() { Content = "Allow multiple files" };
     private readonly CheckBox _existing = new() { Content = "Require existing file" };
+    private readonly CheckBox _existingPath = new() { Content = "Require existing directory", IsChecked = true };
     private readonly CheckBox _append = new() { Content = "Add extension", IsChecked = true };
     private readonly CheckBox _overwrite = new() { Content = "Confirm overwrite", IsChecked = true };
+    private readonly CheckBox _create = new() { Content = "Confirm creation" };
+    private readonly CheckBox _recent = new() { Content = "Add to recent", IsChecked = true };
+    private readonly CheckBox _links = new() { Content = "Follow links", IsChecked = true };
+    private readonly CheckBox _hidden = new() { Content = "Show hidden items" };
+    private readonly CheckBox _preview = new() { Content = "Force preview pane" };
     private readonly CheckBox _reject = new() { Content = "Reject selection in FileOk" };
     private readonly TextBlock _result = new() { Text = "No file selected.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private readonly TextBlock _attempts = new() { Text = "FileOk attempts: 0", Foreground = Brushes.Black };
@@ -31,7 +37,7 @@ public sealed class FileDialogWindow : Window
         AddField(panel, "Filter (description|pattern)", _filter);
         AddField(panel, "Default extension", _extension);
         var options = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
-        foreach (var option in new[] { _multiple, _existing, _append, _overwrite, _reject })
+        foreach (var option in new[] { _multiple, _existing, _existingPath, _append, _overwrite, _create, _recent, _links, _hidden, _preview, _reject })
         {
             option.Foreground = Brushes.Black;
             option.Margin = new Thickness(0, 0, 12, 6);
@@ -61,17 +67,10 @@ public sealed class FileDialogWindow : Window
 
     private void Choose(bool save)
     {
-        FileDialog dialog = save
-            ? new SaveFileDialog { Title = "Save a file", OverwritePrompt = _overwrite.IsChecked == true }
-            : new OpenFileDialog { Title = "Open a file", Multiselect = _multiple.IsChecked == true };
+        FileDialog dialog;
         try
         {
-            dialog.InitialDirectory = _initial.Text;
-            dialog.FileName = _name.Text;
-            dialog.Filter = _filter.Text;
-            dialog.DefaultExt = _extension.Text;
-            dialog.AddExtension = _append.IsChecked == true;
-            dialog.CheckFileExists = _existing.IsChecked == true;
+            dialog = CreateDialog(save);
         }
         catch (ArgumentException)
         {
@@ -92,6 +91,27 @@ public sealed class FileDialogWindow : Window
         };
 
         DisplayResult(dialog.ShowDialog(this), dialog);
+    }
+
+    /// <summary>Creates an open or save dialog from the current laboratory settings.</summary>
+    /// <param name="save">Whether to create a save dialog.</param>
+    /// <returns>The configured dialog.</returns>
+    internal FileDialog CreateDialog(bool save)
+    {
+        FileDialog dialog = save
+            ? new SaveFileDialog { Title = "Save a file", OverwritePrompt = _overwrite.IsChecked == true, CreatePrompt = _create.IsChecked == true }
+            : new OpenFileDialog { Title = "Open a file", Multiselect = _multiple.IsChecked == true, ForcePreviewPane = _preview.IsChecked == true };
+        dialog.InitialDirectory = _initial.Text;
+        dialog.FileName = _name.Text;
+        dialog.Filter = _filter.Text;
+        dialog.DefaultExt = _extension.Text;
+        dialog.AddExtension = _append.IsChecked == true;
+        dialog.CheckFileExists = _existing.IsChecked == true;
+        dialog.CheckPathExists = _existingPath.IsChecked == true;
+        dialog.AddToRecent = _recent.IsChecked == true;
+        dialog.DereferenceLinks = _links.IsChecked == true;
+        dialog.ShowHiddenItems = _hidden.IsChecked == true;
+        return dialog;
     }
 
     /// <summary>Displays selected paths, safe names and the selected filter.</summary>

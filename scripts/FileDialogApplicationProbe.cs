@@ -49,6 +49,17 @@ internal static partial class FileDialogApplicationProbe
             var fields = controls.OfType<TextBox>().ToArray();
             var open = controls.OfType<ButtonBase>().Single(button => Equals(button.Content, "Open file dialog"));
             var save = controls.OfType<ButtonBase>().Single(button => Equals(button.Content, "Save file dialog"));
+            var boxes = controls.OfType<CheckBox>().ToDictionary(box => (string)box.Content);
+            foreach (var label in new[] { "Allow multiple files", "Require existing file", "Confirm creation", "Show hidden items", "Force preview pane" }) boxes[label].IsChecked = true;
+            foreach (var label in new[] { "Require existing directory", "Add extension", "Confirm overwrite", "Add to recent", "Follow links" }) boxes[label].IsChecked = false;
+            var configuredOpen = (Microsoft.Win32.OpenFileDialog)lab.CreateDialog(false);
+            var configuredSave = (Microsoft.Win32.SaveFileDialog)lab.CreateDialog(true);
+            if (!configuredOpen.Multiselect || !configuredOpen.ForcePreviewPane || !configuredOpen.CheckFileExists || configuredOpen.CheckPathExists ||
+                configuredOpen.AddExtension || configuredOpen.AddToRecent || configuredOpen.DereferenceLinks || !configuredOpen.ShowHiddenItems ||
+                !configuredSave.CreatePrompt || configuredSave.OverwritePrompt || configuredSave.AddToRecent || !configuredSave.ShowHiddenItems)
+                throw new InvalidOperationException("The file dialog options were not applied.");
+            foreach (var label in new[] { "Allow multiple files", "Require existing file", "Confirm creation", "Show hidden items", "Force preview pane" }) boxes[label].IsChecked = false;
+            foreach (var label in new[] { "Require existing directory", "Add extension", "Confirm overwrite", "Add to recent", "Follow links" }) boxes[label].IsChecked = true;
             fields[2].Text = "invalid filter";
             open.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, open));
             if (!controls.OfType<TextBlock>().Any(text => text.Text == "Enter a valid filter with description and pattern pairs."))
@@ -98,7 +109,7 @@ internal static partial class FileDialogApplicationProbe
             if (!controls.OfType<TextBlock>().Any(text => text.Text == "Selection cancelled.") ||
                 !controls.OfType<TextBlock>().Any(text => text.Text == "FileOk attempts: 1"))
                 throw new InvalidOperationException("The vetoed selection was not followed by cancellation.");
-            Write($"invalid-filter=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}");
+            Write($"options=True{Environment.NewLine}invalid-filter=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}");
         }
         catch (Exception error)
         {

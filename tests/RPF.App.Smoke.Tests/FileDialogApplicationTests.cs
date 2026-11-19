@@ -29,6 +29,7 @@ public sealed class FileDialogApplicationTests
         {
             await File.WriteAllTextAsync(Path.Combine(directory.FullName, "source.txt"), "fixture", cancellationToken);
             var contents = await RunApplicationAsync(application, directory.FullName, cancellationToken);
+            await Assert.That(contents).Contains("options=True");
             await Assert.That(contents).Contains("invalid-filter=True");
             await Assert.That(contents).Contains("native-dialogs=5");
             await Assert.That(contents).Contains("cancelled=True");
