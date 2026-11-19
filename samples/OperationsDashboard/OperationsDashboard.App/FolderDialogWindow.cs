@@ -1,3 +1,5 @@
+using Microsoft.Win32;
+
 namespace OperationsDashboard.App;
 
 /// <summary>Lets an operator exercise common folder chooser options.</summary>
@@ -43,9 +45,14 @@ public sealed class FolderDialogWindow : Window
         }
 
         panel.Children.Add(options);
+        var actions = new WrapPanel();
         var choose = new Button { Content = "Choose folder", Padding = new Thickness(8), HorizontalAlignment = HorizontalAlignment.Left };
         choose.Click += Choose;
-        panel.Children.Add(choose);
+        actions.Children.Add(choose);
+        var reset = new Button { Content = "Reset dialog options", Padding = new Thickness(8), Margin = new Thickness(8, 0, 0, 0) };
+        reset.Click += ResetOptions;
+        actions.Children.Add(reset);
+        panel.Children.Add(actions);
         panel.Children.Add(_result);
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
@@ -58,13 +65,44 @@ public sealed class FolderDialogWindow : Window
 
     private void Choose(object sender, RoutedEventArgs e)
     {
+        if (CreateDialog() is { } dialog)
+        {
+            _result.Text = FolderDialogDemo.Describe(dialog.ShowDialog(this), dialog);
+        }
+    }
+
+    private void ResetOptions(object sender, RoutedEventArgs e)
+    {
+        if (CreateDialog() is not { } dialog)
+        {
+            return;
+        }
+
+        dialog.Reset();
+        _title.Text = dialog.Title;
+        _initial.Text = dialog.InitialDirectory;
+        _fallback.Text = dialog.DefaultDirectory;
+        _root.Text = dialog.RootDirectory;
+        _name.Text = dialog.FolderName;
+        _place.Text = string.Empty;
+        _client.Text = dialog.ClientGuid?.ToString() ?? string.Empty;
+        _multiple.IsChecked = dialog.Multiselect;
+        _recent.IsChecked = dialog.AddToRecent;
+        _links.IsChecked = dialog.DereferenceLinks;
+        _hidden.IsChecked = dialog.ShowHiddenItems;
+        _validate.IsChecked = dialog.ValidateNames;
+        _result.Text = "Dialog options reset. The FolderOk selection is retained.";
+    }
+
+    private OpenFolderDialog? CreateDialog()
+    {
         Guid? client = null;
         if (!string.IsNullOrWhiteSpace(_client.Text))
         {
             if (!Guid.TryParse(_client.Text, out var parsed))
             {
                 _result.Text = "Enter a valid client GUID or leave it empty.";
-                return;
+                return null;
             }
 
             client = parsed;
@@ -73,7 +111,6 @@ public sealed class FolderDialogWindow : Window
         var options = new FolderDialogOptions(_title.Text, _initial.Text, _fallback.Text, _root.Text, _name.Text, _place.Text,
             client, _multiple.IsChecked == true, _recent.IsChecked == true, _links.IsChecked == true,
             _hidden.IsChecked == true, _validate.IsChecked == true, _reject.IsChecked == true);
-        var dialog = FolderDialogDemo.Create(options);
-        _result.Text = FolderDialogDemo.Describe(dialog.ShowDialog(this), dialog);
+        return FolderDialogDemo.Create(options);
     }
 }

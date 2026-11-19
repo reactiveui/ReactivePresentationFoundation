@@ -47,6 +47,7 @@ public sealed class FolderDialogApplicationTests
 
         var contents = await RunFolderLabAsync(application, null, cancellationToken);
         await Assert.That(contents).Contains(LauncherWitness);
+        await Assert.That(contents).Contains("reset=True");
         await Assert.That(contents).Contains("native-cancel=True");
         await Assert.That(!OperatingSystem.IsLinux() || contents.Contains("gtk-native-seen=True", StringComparison.Ordinal)).IsTrue();
     }

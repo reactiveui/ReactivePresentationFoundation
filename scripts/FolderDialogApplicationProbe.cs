@@ -44,7 +44,29 @@ internal static partial class FolderDialogApplicationProbe
             var lab = main.LiveViews.OfType<FolderDialogWindow>().Single();
             var controls = Descendants(lab).ToArray();
             var choose = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Choose folder"));
+            var reset = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Reset dialog options"));
             var recent = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Add to recent"));
+            var reject = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Reject selection in FolderOk"));
+            var multiple = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Allow multiple folders"));
+            var links = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Follow links"));
+            var hidden = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Show hidden items"));
+            var validate = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Validate names"));
+            var fields = controls.OfType<TextBox>().ToArray();
+            foreach (var field in fields.Take(6)) field.Text = "changed";
+            recent.IsChecked = false;
+            multiple.IsChecked = true;
+            links.IsChecked = false;
+            hidden.IsChecked = true;
+            validate.IsChecked = false;
+            reject.IsChecked = true;
+            reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reset));
+            var resetPassed = fields.All(field => field.Text == string.Empty) && recent.IsChecked == true &&
+                multiple.IsChecked == false && links.IsChecked == true && hidden.IsChecked == false &&
+                validate.IsChecked == true && reject.IsChecked == true &&
+                controls.OfType<TextBlock>().Any(t => t.Text == "Dialog options reset. The FolderOk selection is retained.");
+            if (!resetPassed) throw new InvalidOperationException("Folder dialog reset did not restore the expected values.");
+            fields[0].Text = "Choose a folder";
+            reject.IsChecked = false;
             recent.IsChecked = false;
             var multiRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT");
             if (multiRoot is not null)
@@ -54,7 +76,7 @@ internal static partial class FolderDialogApplicationProbe
             }
             var apartment = OperatingSystem.IsWindows() ? Thread.CurrentThread.GetApartmentState().ToString() : "not-windows";
             var handle = new System.Windows.Interop.WindowInteropHelper(lab).Handle;
-            var diagnostics = $"launcher=True{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
+            var diagnostics = $"launcher=True{Environment.NewLine}reset=True{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
             Write(diagnostics);
             if (OperatingSystem.IsLinux() && multiRoot is null)
             {
