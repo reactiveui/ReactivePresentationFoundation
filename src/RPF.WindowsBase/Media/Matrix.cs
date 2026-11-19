@@ -13,6 +13,7 @@ namespace System.Windows.Media;
 #nullable disable annotations
 
 /// <summary>Represents an affine transformation of two-dimensional points and vectors.</summary>
+[Serializable]
 [TypeConverter(typeof(MatrixConverter))]
 [ValueSerializer(typeof(Converters.MatrixValueSerializer))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1066", Justification = "The canonical WPF Matrix implements IFormattable only.")]

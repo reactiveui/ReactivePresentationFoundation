@@ -8,6 +8,7 @@ namespace System.Windows;
 #nullable disable annotations
 
 /// <summary>Represents a mutable two-dimensional displacement.</summary>
+[Serializable]
 [TypeConverter(typeof(VectorConverter))]
 [System.Windows.Markup.ValueSerializer(typeof(System.Windows.Converters.VectorValueSerializer))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1066", Justification = "WPF Vector implements IFormattable only.")]

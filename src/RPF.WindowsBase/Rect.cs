@@ -8,6 +8,7 @@ namespace System.Windows;
 #nullable disable annotations
 
 /// <summary>Represents mutable, inclusive, axis-aligned bounds or empty bounds.</summary>
+[Serializable]
 [System.ComponentModel.TypeConverter(typeof(RectConverter))]
 [System.Windows.Markup.ValueSerializer(typeof(Converters.RectValueSerializer))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1066", Justification = "Matches the WPF IFormattable contract without adding interfaces.")]

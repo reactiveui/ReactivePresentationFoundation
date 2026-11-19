@@ -8,6 +8,7 @@ namespace System.Windows;
 
 #nullable disable annotations
 /// <summary>Represents mutable, nonnegative width and height dimensions or an empty sentinel.</summary>
+[Serializable]
 [TypeConverter(typeof(SizeConverter))]
 [System.Windows.Markup.ValueSerializer(typeof(System.Windows.Converters.SizeValueSerializer))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1066", Justification = "WPF Size implements IFormattable only.")]

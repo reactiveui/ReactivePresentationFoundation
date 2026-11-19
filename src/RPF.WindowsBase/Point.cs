@@ -11,6 +11,7 @@ namespace System.Windows;
 /// <summary>Represents mutable coordinates in two-dimensional space.</summary>
 /// <param name="x">The horizontal coordinate.</param>
 /// <param name="y">The vertical coordinate.</param>
+[Serializable]
 [TypeConverter(typeof(PointConverter))]
 [System.Windows.Markup.ValueSerializer(typeof(System.Windows.Converters.PointValueSerializer))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1066", Justification = "WPF Point implements IFormattable only.")]

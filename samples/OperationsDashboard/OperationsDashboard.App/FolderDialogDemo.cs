@@ -53,6 +53,11 @@ internal static class FolderDialogDemo
     /// <param name="dialog">The dialog containing the selected folders.</param>
     /// <returns>The accepted selection details, or an empty string after cancellation.</returns>
     internal static string DescribeNames(bool? result, OpenFolderDialog dialog) => result == true
-        ? $"First folder: {dialog.FolderName}{Environment.NewLine}First safe name: {dialog.SafeFolderName}{Environment.NewLine}Safe names:{Environment.NewLine}{string.Join(Environment.NewLine, dialog.SafeFolderNames)}"
+        ? string.Join(
+            Environment.NewLine,
+            $"First folder: {dialog.FolderName}",
+            $"First safe name: {dialog.SafeFolderName}",
+            "Safe names:",
+            string.Join(Environment.NewLine, dialog.SafeFolderNames))
         : string.Empty;
 }
