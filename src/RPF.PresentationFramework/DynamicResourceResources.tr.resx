@@ -8,4 +8,8 @@
   <data name="MarkupExtensionResourceKey" xml:space="preserve"><value>ProvideValue çağırılmadan önce kaynak işaretleme uzantısında ResourceKey özelliği ayarlanmış olmalıdır.</value></data>
   <data name="MarkupExtensionDynamicOrBindingOnClrProp" xml:space="preserve"><value>'{0}', '{2}' türündeki '{1}' özelliğinde ayarlanamaz. '{0}' yalnızca bir DependencyObject'in DependencyProperty’si üzerinde ayarlanabilir.</value></data>
   <data name="MarkupExtensionDynamicOrBindingInCollection" xml:space="preserve"><value>'{0}' bir '{1}' koleksiyonu içinde kullanılamaz. '\{0}' yalnızca bir DependencyObject'in DependencyProperty’si üzerinde ayarlanabilir.</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceImage" xml:space="preserve"><value>ProfileImage işaretlemesi için kaynak görüntü belirtilmedi.</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceProfile" xml:space="preserve"><value>ProfileImage işaretlemesi için kaynak profil belirtilmedi.</value></data>
+  <data name="ColorConvertedBitmapExtensionSyntax" xml:space="preserve"><value>ProfileImage işaretlemesi doğru değil.</value></data>
+  <data name="MarkupExtensionNoContext" xml:space="preserve"><value>'{0}' işaretleme uzantısı, ProvideValue için IServiceProvider içinde '{1}' uygulanmasını gerektirir.</value></data>
 </root>

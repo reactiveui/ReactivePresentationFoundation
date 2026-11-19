@@ -53,7 +53,7 @@ public class ColorConvertedBitmapExtension : MarkupExtension
             }
             else
             {
-                throw new InvalidOperationException("The syntax for the ProfileImage markup is not correct.");
+                throw new InvalidOperationException(DynamicResourceResources.GetString("ColorConvertedBitmapExtensionSyntax"));
             }
         }
     }
@@ -65,17 +65,17 @@ public class ColorConvertedBitmapExtension : MarkupExtension
     {
         if (_image is null)
         {
-            throw new InvalidOperationException("The source image for the ProfileImage markup is not specified.");
+            throw new InvalidOperationException(DynamicResourceResources.GetString("ColorConvertedBitmapExtensionNoSourceImage"));
         }
 
         if (_sourceProfile is null)
         {
-            throw new InvalidOperationException("The source profile for the ProfileImage markup is not specified.");
+            throw new InvalidOperationException(DynamicResourceResources.GetString("ColorConvertedBitmapExtensionNoSourceProfile"));
         }
 
         if (serviceProvider.GetService(typeof(IUriContext)) is not IUriContext context)
         {
-            throw new InvalidOperationException($"Markup extension '{GetType().Name}' requires 'IUriContext' be implemented in the IServiceProvider for ProvideValue.");
+            throw new InvalidOperationException(DynamicResourceResources.Format("MarkupExtensionNoContext", GetType().Name, nameof(IUriContext)));
         }
 
         Uri baseUri = context.BaseUri;

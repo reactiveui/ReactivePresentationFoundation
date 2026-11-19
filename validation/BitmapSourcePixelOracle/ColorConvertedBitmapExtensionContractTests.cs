@@ -94,6 +94,53 @@ public sealed class ColorConvertedBitmapExtensionContractTests
         }
     }
 
+    /// <summary>Markup diagnostics use the active WPF user-interface resource culture.</summary>
+    /// <param name="culture">The requested user-interface culture.</param>
+    /// <param name="missingImage">The expected missing-image diagnostic.</param>
+    /// <param name="missingProfile">The expected missing-profile diagnostic.</param>
+    /// <param name="syntax">The expected invalid-syntax diagnostic.</param>
+    /// <param name="missingContext">The expected missing-service diagnostic for a derived extension.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(
+        "fr-CA",
+        "L'image source du balisage ProfileImage n'est pas spécifiée.",
+        "Le profil source du balisage ProfileImage n'est pas spécifié.",
+        "La syntaxe du balisage ProfileImage n'est pas correcte.",
+        "L'extension de balisage 'DerivedColorExtension' nécessite l'implémentation de 'IUriContext' dans le IServiceProvider de ProvideValue.")]
+    [Arguments(
+        "cs-CZ",
+        "Zdrojové zobrazení pro označení ProfileImage není specifikováno.",
+        "Zdrojový profil pro označení ProfileImage není specifikován.",
+        "Syntax označení ProfileImage není správná.",
+        "Rozšíření značek DerivedColorExtension vyžaduje, aby se v rozhraní IServiceProvider pro metodu ProvideValue implementovalo IUriContext.")]
+    [Arguments(
+        "sv-SE",
+        "The source image for the ProfileImage markup is not specified.",
+        "The source profile for the ProfileImage markup is not specified.",
+        "The syntax for the ProfileImage markup is not correct.",
+        "Markup extension 'DerivedColorExtension' requires 'IUriContext' be implemented in the IServiceProvider for ProvideValue.")]
+    public async Task LocalizedDiagnosticsFollowCulture(string culture, string missingImage, string missingProfile, string syntax, string missingContext)
+    {
+        var original = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(culture);
+            var imageError = await Assert.That(static () => new ColorConvertedBitmapExtension().ProvideValue(null!)).Throws<InvalidOperationException>();
+            await Assert.That(imageError!.Message).IsEqualTo(missingImage);
+            var profileError = await Assert.That(static () => new ColorConvertedBitmapExtension("a").ProvideValue(null!)).Throws<InvalidOperationException>();
+            await Assert.That(profileError!.Message).IsEqualTo(missingProfile);
+            var syntaxError = await Assert.That(static () => new ColorConvertedBitmapExtension("a b c d")).Throws<InvalidOperationException>();
+            await Assert.That(syntaxError!.Message).IsEqualTo(syntax);
+            var contextError = await Assert.That(static () => new DerivedColorExtension().ProvideValue(new UriServices(null, false))).Throws<InvalidOperationException>();
+            await Assert.That(contextError!.Message).IsEqualTo(missingContext);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = original;
+        }
+    }
+
     /// <summary>Resolves relative image and profile URIs and returns Bgra32 pixels.</summary>
     /// <param name="explicitDestination">Whether to supply the destination profile.</param>
     /// <param name="absolute">Whether to supply absolute file URIs.</param>

@@ -6,7 +6,7 @@ using System.Resources;
 
 namespace System.Windows;
 
-/// <summary>Supplies the localized dynamic resource extension diagnostics.</summary>
+/// <summary>Supplies localized markup extension diagnostics.</summary>
 internal static class DynamicResourceResources
 {
     /// <summary>The resource manager for the retained official diagnostic templates.</summary>

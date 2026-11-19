@@ -8,4 +8,8 @@
   <data name="MarkupExtensionResourceKey" xml:space="preserve"><value>Přípona označení zdroje musí mít nastavenu vlastnost ResourceKey před vyvoláním funkce ProvideValue.</value></data>
   <data name="MarkupExtensionDynamicOrBindingOnClrProp" xml:space="preserve"><value>Prvek {0} nelze nastavit ve vlastnosti {1} typu {2}. Prvek {0} lze nastavit pouze ve vlastnosti DependencyProperty objektu DependencyObject.</value></data>
   <data name="MarkupExtensionDynamicOrBindingInCollection" xml:space="preserve"><value>Prvek {0} nelze používat v kolekci {1}. Prvek {0} lze nastavit pouze ve vlastnosti DependencyProperty objektu DependencyObject.</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceImage" xml:space="preserve"><value>Zdrojové zobrazení pro označení ProfileImage není specifikováno.</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceProfile" xml:space="preserve"><value>Zdrojový profil pro označení ProfileImage není specifikován.</value></data>
+  <data name="ColorConvertedBitmapExtensionSyntax" xml:space="preserve"><value>Syntax označení ProfileImage není správná.</value></data>
+  <data name="MarkupExtensionNoContext" xml:space="preserve"><value>Rozšíření značek {0} vyžaduje, aby se v rozhraní IServiceProvider pro metodu ProvideValue implementovalo {1}.</value></data>
 </root>
