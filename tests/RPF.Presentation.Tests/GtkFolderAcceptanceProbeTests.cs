@@ -244,6 +244,60 @@ public sealed class GtkFolderAcceptanceProbeTests
         }
     }
 
+    /// <summary>Cancellation prevents a later directory open or discards an open that already started.</summary>
+    /// <param name="blockOpen">Whether to cancel while opening instead of during the existence check.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CancellationIsObservedBetweenDirectoryChecks(bool blockOpen)
+    {
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var cancelled = 0;
+        var opens = 0;
+        bool Exists(string path)
+        {
+            _ = path;
+            if (blockOpen)
+            {
+                return true;
+            }
+
+            started.Set();
+            _ = release.Wait(Timeout);
+            return true;
+        }
+
+        bool Open(string path)
+        {
+            _ = path;
+            _ = Interlocked.Increment(ref opens);
+            if (!blockOpen)
+            {
+                return true;
+            }
+
+            started.Set();
+            _ = release.Wait(Timeout);
+            return true;
+        }
+
+        var operation = Task.Run(() => UnixFileSystemPath.CanOpenDirectory(FirstPath, () => Volatile.Read(ref cancelled) != 0, Exists, Open));
+        try
+        {
+            await Assert.That(started.Wait(Timeout)).IsTrue();
+            Volatile.Write(ref cancelled, 1);
+            release.Set();
+            await Assert.That(await operation).IsFalse();
+            await Assert.That(Volatile.Read(ref opens)).IsEqualTo(blockOpen ? 1 : 0);
+        }
+        finally
+        {
+            release.Set();
+        }
+    }
+
     /// <summary>A link that disappears after validation rejects the whole selection.</summary>
     /// <param name="error">The native missing-path or non-directory error.</param>
     /// <returns>The assertion task.</returns>

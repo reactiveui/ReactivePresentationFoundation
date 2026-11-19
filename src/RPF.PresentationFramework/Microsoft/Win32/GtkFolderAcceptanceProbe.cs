@@ -97,26 +97,10 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
         }
     }
 
-    /// <summary>Checks that an existing folder can be opened for reading.</summary>
+    /// <summary>Checks a folder's readability while observing abandonment.</summary>
     /// <param name="path">The selected directory.</param>
     /// <returns>Whether the directory can be opened.</returns>
-    private static bool CanOpenDirectory(string path)
-    {
-        if (!Directory.Exists(path))
-        {
-            return false;
-        }
-
-        try
-        {
-            using var entries = Directory.EnumerateFileSystemEntries(path).GetEnumerator();
-            return true;
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            return false;
-        }
-    }
+    private bool CanOpenDirectory(string path) => UnixFileSystemPath.CanOpenDirectory(path, IsClosed);
 
     /// <summary>Checks whether the owning dialog has abandoned this operation.</summary>
     /// <returns>Whether work must stop.</returns>

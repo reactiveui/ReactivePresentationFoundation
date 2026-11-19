@@ -161,7 +161,7 @@ internal sealed class FolderDialogAcceptanceProbe : IDisposable
     {
         foreach (var name in names)
         {
-            if (IsClosed() || !FolderDialogSelection.CanOpenDirectory(name))
+            if (!UnixFileSystemPath.CanOpenDirectory(name, IsClosed))
             {
                 return false;
             }
