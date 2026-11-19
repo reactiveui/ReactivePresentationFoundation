@@ -2551,6 +2551,11 @@ internal static class DashboardApplicationProbe
         workspace.RaiseEvent(firstF11);
         workspace.RaiseEvent(secondF11);
         values.Add($"routed-commands-cleared-during-match={!firstF11.Handled && secondF11.Handled}");
+        var editor = (RoutedCommandParitySample.EditorPane)workspace.FindName("Editor");
+        editor.Edit("live shortcut");
+        var f12 = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.F12) { RoutedEvent = System.Windows.UIElement.KeyDownEvent };
+        workspace.RaiseEvent(f12);
+        values.Add($"routed-commands-live-binding={f12.Handled && editor.Text == "LIVE SHORTCUT"}");
         values.Add($"routed-commands-receipt={status.Text}");
         commandWindow.Close();
         values.Add($"routed-commands-close={!window.LiveViews.Contains(commandWindow)}");

@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 
 namespace System.Windows.Input;
 
@@ -183,9 +184,24 @@ public sealed class InputBindingCollection : IList
         ((ICollection)_items).CopyTo(array, index);
     }
 
-    /// <summary>Captures registrations before callbacks can edit the collection.</summary>
-    /// <returns>The binding snapshot.</returns>
-    internal InputBinding[] Snapshot() => _items?.ToArray() ?? [];
+    /// <summary>Searches current registrations in last-declared-first order.</summary>
+    /// <param name="target">The current route element.</param>
+    /// <param name="input">The input event.</param>
+    /// <returns>The first matching binding, if any.</returns>
+    [SuppressMessage("Style", "RCS1146", Justification = "WPF reads the virtual Gesture property twice, which can be observable.")]
+    internal InputBinding? FindMatch(object target, InputEventArgs input)
+    {
+        for (var index = Count - 1; index >= 0; index--)
+        {
+            var binding = this[index];
+            if (binding.Command is not null && binding.Gesture is not null && binding.Gesture.Matches(target, input))
+            {
+                return binding;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Rejects values that are not input bindings.</summary>
     /// <param name="value">The candidate binding.</param>

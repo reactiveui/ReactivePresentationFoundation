@@ -51,7 +51,7 @@ public partial class UIElement
     /// <returns>The binding snapshot.</returns>
     internal Input.CommandBinding[] CaptureCommandBindings() => _commandBindings?.Snapshot() ?? [];
 
-    /// <summary>Captures registered input bindings without creating an empty collection.</summary>
-    /// <returns>The binding snapshot.</returns>
-    internal Input.InputBinding[] CaptureInputBindings() => _inputBindings?.Snapshot() ?? [];
+    /// <summary>Gets existing input bindings without creating a collection.</summary>
+    /// <returns>The existing collection, if any.</returns>
+    internal Input.InputBindingCollection? GetInputBindingsInternal() => _inputBindings;
 }

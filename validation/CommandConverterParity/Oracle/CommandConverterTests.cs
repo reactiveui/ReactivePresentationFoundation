@@ -353,6 +353,50 @@ public class CommandConverterTests
         await Assert.That(handled).IsTrue();
     }
 
+    [Test]
+    public async Task GestureMatchObservesReplacedInputBinding()
+    {
+        int earlierCalls = 0;
+        int replacementCalls = 0;
+        bool handled = false;
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var target = new StackPanel();
+                using var source = new HwndSource(new HwndSourceParameters("RPF live binding oracle") { Width = 1, Height = 1 });
+                source.RootVisual = target;
+                var earlier = new RoutedCommand();
+                var replacement = new RoutedCommand();
+                target.InputBindings.Add(new KeyBinding(earlier, Key.F9, ModifierKeys.None));
+                target.InputBindings.Add(new InputBinding(earlier, new ReplacingGesture(target.InputBindings, new KeyBinding(replacement, Key.F9, ModifierKeys.None))));
+                target.CommandBindings.Add(new CommandBinding(earlier, (_, _) => earlierCalls++));
+                target.CommandBindings.Add(new CommandBinding(replacement, (_, _) => replacementCalls++));
+                var key = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.F9) { RoutedEvent = Keyboard.KeyDownEvent };
+                typeof(CommandManager).GetMethod("TranslateInput", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [target, key]);
+                handled = key.Handled;
+            }
+            catch (Exception ex) { error = ex; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        await Assert.That(error).IsNull();
+        await Assert.That(earlierCalls).IsEqualTo(0);
+        await Assert.That(replacementCalls).IsEqualTo(1);
+        await Assert.That(handled).IsTrue();
+    }
+
+    private sealed class ReplacingGesture(InputBindingCollection bindings, InputBinding replacement) : InputGesture
+    {
+        public override bool Matches(object targetElement, InputEventArgs inputEventArgs)
+        {
+            bindings[0] = replacement;
+            return false;
+        }
+    }
+
     private sealed class ClearingGesture : InputGesture
     {
         public InputBinding Binding { get; set; } = null!;

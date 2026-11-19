@@ -603,6 +603,30 @@ public sealed class RoutedCommandTests
         await Assert.That(key.Handled).IsTrue();
     }
 
+    /// <summary>A gesture can replace a later-to-be-examined entry during matching.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GestureMatchObservesReplacedInputBinding()
+    {
+        var target = new UIElement();
+        var earlier = new RoutedCommand();
+        var replacement = new RoutedCommand();
+        var earlierCalls = 0;
+        var replacementCalls = 0;
+        var gesture = new ReplacingGesture(target.InputBindings, new KeyBinding(replacement, Key.F9, ModifierKeys.None));
+        _ = target.InputBindings.Add(new KeyBinding(earlier, Key.F9, ModifierKeys.None));
+        _ = target.InputBindings.Add(new(earlier, gesture));
+        _ = target.CommandBindings.Add(new(earlier, (_, _) => earlierCalls++));
+        _ = target.CommandBindings.Add(new(replacement, (_, _) => replacementCalls++));
+        var key = new KeyEventArgs(Key.F9) { RoutedEvent = UIElement.KeyDownEvent };
+
+        target.RaiseEvent(key);
+
+        await Assert.That(earlierCalls).IsEqualTo(0);
+        await Assert.That(replacementCalls).IsEqualTo(1);
+        await Assert.That(key.Handled).IsTrue();
+    }
+
     /// <summary>Class-level input registrations become immutable just as they do in WPF.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -663,6 +687,19 @@ public sealed class RoutedCommandTests
         {
             Binding.Command = null!;
             return true;
+        }
+    }
+
+    /// <summary>Replaces an earlier binding during matching without matching itself.</summary>
+    /// <param name="bindings">The live binding collection.</param>
+    /// <param name="replacement">The replacement binding.</param>
+    private sealed class ReplacingGesture(InputBindingCollection bindings, InputBinding replacement) : InputGesture
+    {
+        /// <inheritdoc/>
+        public override bool Matches(object targetElement, InputEventArgs inputEventArgs)
+        {
+            bindings[0] = replacement;
+            return false;
         }
     }
 }

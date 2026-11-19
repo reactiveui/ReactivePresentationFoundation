@@ -41,6 +41,9 @@ public partial class CommandWorkspace : System.Windows.Controls.UserControl
         gesture.Binding = temporary;
         InputBindings.Add(new KeyBinding(WorkspaceCommands.Save, Key.F11, ModifierKeys.None));
         InputBindings.Add(temporary);
+        var replacementIndex = InputBindings.Count;
+        InputBindings.Add(new KeyBinding(WorkspaceCommands.Save, Key.F12, ModifierKeys.None));
+        InputBindings.Add(new InputBinding(WorkspaceCommands.Save, new ReplaceOnF12Gesture(InputBindings, replacementIndex)));
     }
 
     /// <summary>Gets the most recent deterministic scenario receipt.</summary>
@@ -62,6 +65,23 @@ public partial class CommandWorkspace : System.Windows.Controls.UserControl
 
             Binding.Command = null!;
             return true;
+        }
+    }
+
+    /// <summary>Replaces an earlier shortcut while F12 is being matched.</summary>
+    /// <param name="bindings">The live input bindings.</param>
+    /// <param name="index">The earlier shortcut index.</param>
+    private sealed class ReplaceOnF12Gesture(InputBindingCollection bindings, int index) : InputGesture
+    {
+        /// <inheritdoc/>
+        public override bool Matches(object targetElement, InputEventArgs inputEventArgs)
+        {
+            if (inputEventArgs is KeyEventArgs { Key: Key.F12 })
+            {
+                bindings[index] = new KeyBinding(WorkspaceCommands.Promote, Key.F12, ModifierKeys.None);
+            }
+
+            return false;
         }
     }
 

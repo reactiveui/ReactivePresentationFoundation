@@ -401,9 +401,9 @@ public abstract partial class UIElement3D : Visual3D, IInputElement
     /// <returns>The binding snapshot.</returns>
     internal CommandBinding[] CaptureCommandBindings() => _commandBindings?.Snapshot() ?? [];
 
-    /// <summary>Captures the registered input bindings.</summary>
-    /// <returns>The binding snapshot.</returns>
-    internal InputBinding[] CaptureInputBindings() => _inputBindings?.Snapshot() ?? [];
+    /// <summary>Gets existing input bindings without creating a collection.</summary>
+    /// <returns>The existing collection, if any.</returns>
+    internal InputBindingCollection? GetInputBindingsInternal() => _inputBindings;
 
     /// <summary>Captures the instance and class registrations for dispatch.</summary>
     /// <param name="routedEvent">The routed event.</param>
