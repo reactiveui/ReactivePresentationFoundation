@@ -35,7 +35,7 @@ internal static class SceneTree
     internal static DependencyObject? Parent(DependencyObject node) => node switch
     {
         Visual3D visual => visual.Parent3D,
-        Visual visual => visual.VisualParent,
+        Visual visual => visual.ParentVisual,
         _ => null,
     };
 

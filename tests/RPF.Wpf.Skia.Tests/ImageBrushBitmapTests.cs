@@ -64,7 +64,7 @@ public sealed class ImageBrushBitmapTests
     [Test]
     public async Task AbsoluteViewboxUsesBitmapDpi()
     {
-        System.Windows.Media.Imaging.BitmapSource source = new(EncodeSource(), SourceWidth, SourceHeight, SourceDpi, SourceDpi);
+        System.Windows.Media.Imaging.BitmapSource source = RPF.Presentation.BitmapSourceHost.CreateEncoded(EncodeSource(), SourceWidth, SourceHeight, SourceDpi, SourceDpi);
         ImageBrush brush = new(source)
         {
             ViewboxUnits = BrushMappingMode.Absolute,
@@ -84,7 +84,7 @@ public sealed class ImageBrushBitmapTests
     public async Task NullSourceAndEmptyViewboxRenderTransparent()
     {
         using var missing = Render(new());
-        System.Windows.Media.Imaging.BitmapSource source = new(EncodeSource(), SourceWidth, SourceHeight);
+        System.Windows.Media.Imaging.BitmapSource source = RPF.Presentation.BitmapSourceHost.CreateEncoded(EncodeSource(), SourceWidth, SourceHeight);
         using var empty = Render(new(source) { Viewbox = Rect.Empty });
 
         await Assert.That(missing.GetPixel(CenterSample, CenterSample).Alpha).IsEqualTo((byte)0);

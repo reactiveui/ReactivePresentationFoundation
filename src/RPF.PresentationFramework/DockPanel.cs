@@ -178,7 +178,7 @@ public class DockPanel : Panel
     /// <param name="args">The property change.</param>
     private static void OnDockChanged(DependencyObject element, DependencyPropertyChangedEventArgs args)
     {
-        if (element is not UIElement { VisualParent: DockPanel parent })
+        if (element is not UIElement { ParentVisual: DockPanel parent })
         {
             return;
         }

@@ -527,7 +527,7 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     /// <param name="e">The change data.</param>
     private static void OnPositioningChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        if (d is not UIElement { VisualParent: InkCanvasInnerCanvas parent })
+        if (d is not UIElement { ParentVisual: InkCanvasInnerCanvas parent })
         {
             return;
         }

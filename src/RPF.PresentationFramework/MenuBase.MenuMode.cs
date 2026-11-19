@@ -102,7 +102,7 @@ public abstract partial class MenuBase
     /// <returns>Whether the element belongs to this menu.</returns>
     internal bool IsFocusWithinMenu(IInputElement? element)
     {
-        for (var current = element as DependencyObject; current is not null; current = (current as Visual)?.VisualParent ?? LogicalTreeHelper.GetParent(current))
+        for (var current = element as DependencyObject; current is not null; current = (current as Visual)?.ParentVisual ?? LogicalTreeHelper.GetParent(current))
         {
             if (ReferenceEquals(current, this) || IsMenuItemOfThisMenu(current) || IsPopupSurface(current))
             {

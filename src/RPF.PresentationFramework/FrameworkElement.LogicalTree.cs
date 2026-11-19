@@ -731,7 +731,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
             while (ancestor is not null && !ReferenceEquals(ancestor, _root))
             {
                 var logical = ComposedStatics.GetLogicalParent(ancestor);
-                if (ancestor is FrameworkElement element && element.VisualParent is { } visual)
+                if (ancestor is FrameworkElement element && element.ParentVisual is { } visual)
                 {
                     if (logical is not null && !ReferenceEquals(visual, logical))
                     {
@@ -758,7 +758,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
                 return;
             }
 
-            if (node is not FrameworkElement element || element.VisualParent is not { } visual ||
+            if (node is not FrameworkElement element || element.ParentVisual is not { } visual ||
                 element.Parent is not { } logical || ReferenceEquals(visual, logical))
             {
                 return;

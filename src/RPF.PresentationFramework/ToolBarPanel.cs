@@ -169,7 +169,7 @@ public class ToolBarPanel : StackPanel
     /// <param name="panelDesiredSize">The desired size of the main bar.</param>
     private void MeasureChild(UIElement child, OverflowMode overflowMode, ref MeasurePass pass, ref Size panelDesiredSize)
     {
-        var visualParent = child.VisualParent;
+        var visualParent = child.ParentVisual;
         if (overflowMode != OverflowMode.Always && !pass.SendToOverflow)
         {
             PlaceInMainBar(child, overflowMode == OverflowMode.AsNeeded, visualParent, ref pass, ref panelDesiredSize);

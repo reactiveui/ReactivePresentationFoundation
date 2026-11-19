@@ -32,7 +32,7 @@ internal readonly struct VisualParentChange : IEquatable<VisualParentChange>
     }
 
     /// <summary>Gets whether the exact committed physical transition still owns the child.</summary>
-    internal bool IsCurrent => _child.ParentChangeVersion == _version && ReferenceEquals(_child.VisualParent, _parent);
+    internal bool IsCurrent => _child.ParentChangeVersion == _version && ReferenceEquals(_child.ParentVisual, _parent);
 
     /// <summary>Compares the same owner, child, parent and revision without invoking visual equality overrides.</summary>
     /// <param name="left">The first captured transition.</param>

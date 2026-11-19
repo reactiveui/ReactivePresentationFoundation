@@ -160,7 +160,7 @@ public partial class VirtualizingStackPanel
     private void InvalidateMeasureOnItemsHost(IHierarchicalVirtualizationAndScrollInfo info, UIElement child)
     {
         child.InvalidateMeasure();
-        for (UIElement? element = info.ItemsHost; element is not null && !ReferenceEquals(element, this) && !ReferenceEquals(element, child); element = element.VisualParent as UIElement)
+        for (UIElement? element = info.ItemsHost; element is not null && !ReferenceEquals(element, this) && !ReferenceEquals(element, child); element = element.ParentVisual as UIElement)
         {
             element.InvalidateMeasure();
         }

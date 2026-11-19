@@ -378,7 +378,7 @@ public static class VisualTreeHelper
             return;
         }
 
-        for (Visual? ancestor = visual; ancestor is not null; ancestor = ancestor.VisualParent)
+        for (Visual? ancestor = visual; ancestor is not null; ancestor = ancestor.ParentVisual)
         {
             if (ReferenceEquals(ancestor, root))
             {
@@ -448,7 +448,7 @@ public static class VisualTreeHelper
             return false;
         }
 
-        for (var parent = visual.VisualParent; parent is not null && !ReferenceEquals(parent, root); parent = parent.VisualParent)
+        for (var parent = visual.ParentVisual; parent is not null && !ReferenceEquals(parent, root); parent = parent.ParentVisual)
         {
             if (parent.PrecomputedDrawingSubtreeHasContent is null)
             {

@@ -155,8 +155,8 @@ public partial class FrameworkElement
     private void RefreshLoadedState()
     {
         var previous = _lifecycleParent;
-        _lifecycleParent = VisualParent;
-        if (VisualParent is null || !IsConnectedToPresentation())
+        _lifecycleParent = ParentVisual;
+        if (ParentVisual is null || !IsConnectedToPresentation())
         {
             if (_pendingLoad is not null)
             {
@@ -172,7 +172,7 @@ public partial class FrameworkElement
         }
         else
         {
-            if (_pendingUnload is not null && ReferenceEquals(_unloadParent, VisualParent))
+            if (_pendingUnload is not null && ReferenceEquals(_unloadParent, ParentVisual))
             {
                 _ = _pendingUnload.Abort();
                 ReleasePendingUnloadOwnership();
@@ -195,7 +195,7 @@ public partial class FrameworkElement
     /// <returns>The connected presentation root, or null outside a presentation.</returns>
     private FrameworkElement? FindPresentationRoot()
     {
-        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.VisualParent)
+        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.ParentVisual)
         {
             if (ancestor is FrameworkElement { _presentationConnected: true } root)
             {

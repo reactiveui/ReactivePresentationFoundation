@@ -144,7 +144,7 @@ internal sealed class TemplatedAdorner : Adorner
     private Matrix GetReferenceTransform()
     {
         var matrix = Matrix.Identity;
-        for (Visual? current = ReferenceElement; !ReferenceEquals(current, this); current = current.VisualParent)
+        for (Visual? current = ReferenceElement; !ReferenceEquals(current, this); current = current.ParentVisual)
         {
             if (current is null)
             {

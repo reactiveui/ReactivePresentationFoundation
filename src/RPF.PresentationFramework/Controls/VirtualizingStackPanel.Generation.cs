@@ -381,10 +381,10 @@ public partial class VirtualizingStackPanel
             return 0;
         }
 
-        if (!ReferenceEquals(child.VisualParent, this))
+        if (!ReferenceEquals(child.ParentVisual, this))
         {
             // A container recycled from another panel of the items control, such as the panel of another group, leaves that panel first.
-            (child.VisualParent as Panel)?.Children.RemoveInternal(child);
+            (child.ParentVisual as Panel)?.Children.RemoveInternal(child);
             InternalChildren.InsertInternal(Math.Min(containers.RealizedBefore(index), InternalChildren.Count), child);
         }
 
@@ -592,7 +592,7 @@ public partial class VirtualizingStackPanel
         for (var offset = 0; offset < count; offset++)
         {
             var child = containers.RealizedContainerAt(start + offset);
-            if (ReferenceEquals(child.VisualParent, this))
+            if (ReferenceEquals(child.ParentVisual, this))
             {
                 InternalChildren.RemoveInternal(child);
             }

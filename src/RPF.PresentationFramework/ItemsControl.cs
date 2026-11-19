@@ -156,13 +156,13 @@ public partial class ItemsControl : Control, Markup.IAddChild
     {
         // The presenter exposes the panel of ItemsPanel to its scroll owner, so the panel is chosen before it takes the host.
         UpdateItemsHost();
-        if (ReferenceEquals(ItemsHostPanel.VisualParent, presenter))
+        if (ReferenceEquals(ItemsHostPanel.ParentVisual, presenter))
         {
             return;
         }
 
         OnItemPresentationTransferring();
-        var parent = ItemsHostPanel.VisualParent;
+        var parent = ItemsHostPanel.ParentVisual;
         if (ReferenceEquals(parent, this))
         {
             RemoveChildVisual(ItemsHostPanel);
@@ -181,7 +181,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
     internal void ReleaseItemPresentation(ItemsPresenter presenter)
     {
         ExceptionDispatchInfo? failure = null;
-        if (ReferenceEquals(ItemsHostPanel.VisualParent, presenter))
+        if (ReferenceEquals(ItemsHostPanel.ParentVisual, presenter))
         {
             try
             {
@@ -523,7 +523,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
     /// <summary>Restores the generated host only when no explicit template owns presentation.</summary>
     private void RestoreDefaultItemPresentation()
     {
-        if (Template is not null || ItemsHostPanel.VisualParent is not null)
+        if (Template is not null || ItemsHostPanel.ParentVisual is not null)
         {
             return;
         }
@@ -605,7 +605,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
         VerifyAccess();
         _itemPresentationRevision++;
         _itemsDirty = true;
-        if (ItemsHostPanel.VisualParent is ItemsPresenter presenter)
+        if (ItemsHostPanel.ParentVisual is ItemsPresenter presenter)
         {
             presenter.InvalidateMeasureForLayoutChange();
         }

@@ -149,7 +149,7 @@ public partial class ScrollViewer
     private static Visual? GetVisualRoot(DependencyObject? element)
     {
         var visual = element as Visual;
-        while (visual?.VisualParent is { } parent)
+        while (visual?.ParentVisual is { } parent)
         {
             visual = parent;
         }

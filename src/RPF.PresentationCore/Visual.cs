@@ -34,11 +34,11 @@ public abstract partial class Visual : DependencyObject
     /// <summary>Gets children in back-to-front drawing order.</summary>
     public virtual IReadOnlyList<Visual> DrawingChildren => _children;
 
-    /// <summary>Gets the visual parent.</summary>
-    public Visual? VisualParent { get; private set; }
-
     /// <summary>Gets the bounds.</summary>
     public Rect Bounds { get; protected set; }
+
+    /// <summary>Gets the physical visual parent for framework code that must read it outside derived instances.</summary>
+    internal Visual? ParentVisual { get; private set; }
 
     /// <summary>Gets or sets whether actual visual detachment suspended layout for this subtree.</summary>
     internal bool IsLayoutSuspended { get; set; }
@@ -131,6 +131,9 @@ public abstract partial class Visual : DependencyObject
             InvalidateVisualBoundsResource();
         }
     }
+
+    /// <summary>Gets the parent of this visual in the visual tree.</summary>
+    protected DependencyObject? VisualParent => ParentVisual;
 
     /// <summary>Gets or sets whether layout callbacks are still computing this visual's arrangement bounds.</summary>
     private protected bool IsResolvingLayoutBounds { get; set; }
@@ -227,12 +230,12 @@ public abstract partial class Visual : DependencyObject
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _children.Count);
         child.VerifyAccess();
-        if (child.VisualParent is not null)
+        if (child.ParentVisual is not null)
         {
             throw new InvalidOperationException("A visual already has a parent.");
         }
 
-        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.VisualParent)
+        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.ParentVisual)
         {
             if (ReferenceEquals(ancestor, child))
             {
@@ -242,7 +245,7 @@ public abstract partial class Visual : DependencyObject
 
         ValidateContextAttachment(child);
         _children.Insert(index, child);
-        child.VisualParent = this;
+        child.ParentVisual = this;
         child.IsEmptyPrecomputeDirty = true;
         child.IsPointPrecomputeDirty = true;
         InvalidateEmptyPrecompute();
@@ -261,7 +264,7 @@ public abstract partial class Visual : DependencyObject
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _children.Count);
         child.VerifyAccess();
         var previousIndex = IndexOfChildIdentity(child);
-        if (!ReferenceEquals(child.VisualParent, this) || previousIndex < 0)
+        if (!ReferenceEquals(child.ParentVisual, this) || previousIndex < 0)
         {
             throw new InvalidOperationException("The visual is not a child of this parent.");
         }
@@ -289,7 +292,7 @@ public abstract partial class Visual : DependencyObject
         }
 
         _children.RemoveAt(index);
-        child.VisualParent = null;
+        child.ParentVisual = null;
         InvalidateEmptyPrecompute();
         child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
         NotifyChildChange(child, null, child._parentChangeVersion);
@@ -298,10 +301,10 @@ public abstract partial class Visual : DependencyObject
     /// <summary>Invalidates layout after children are attached or detached.</summary>
     protected virtual void OnVisualChildrenChanged()
     {
-        if (VisualParent is not null)
+        if (ParentVisual is not null)
         {
             Invalidated?.Invoke(this, EventArgs.Empty);
-            VisualParent.OnVisualChildrenChanged();
+            ParentVisual.OnVisualChildrenChanged();
         }
         else
         {
@@ -401,6 +404,6 @@ public abstract partial class Visual : DependencyObject
     private void NotifyVisualInvalidated()
     {
         Invalidated?.Invoke(this, EventArgs.Empty);
-        VisualParent?.NotifyVisualInvalidated();
+        ParentVisual?.NotifyVisualInvalidated();
     }
 }

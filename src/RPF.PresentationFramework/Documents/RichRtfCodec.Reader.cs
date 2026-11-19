@@ -514,7 +514,7 @@ internal static partial class RichRtfCodec
             var width = ReadBigEndianWord(bytes, position + JpegWidthOffset);
             if (!(width <= 0 || height <= 0 || width > MaximumImageDimension || height > MaximumImageDimension || (long)width * height > MaximumImagePixels))
             {
-                return new(bytes, width, height);
+                return RPF.Presentation.BitmapSourceHost.CreateEncoded(bytes, width, height);
             }
 
             throw new FormatException("The JPEG dimensions exceed the limit.");

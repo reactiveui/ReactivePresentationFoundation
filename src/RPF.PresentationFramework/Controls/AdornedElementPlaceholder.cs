@@ -52,7 +52,7 @@ public class AdornedElementPlaceholder : FrameworkElement, IAddChild
     {
         get
         {
-            if (field is null && TemplatedParent is FrameworkElement owner && owner.VisualParent is TemplatedAdorner adorner)
+            if (field is null && TemplatedParent is FrameworkElement owner && owner.ParentVisual is TemplatedAdorner adorner)
             {
                 field = adorner;
                 adorner.ReferenceElement ??= this;

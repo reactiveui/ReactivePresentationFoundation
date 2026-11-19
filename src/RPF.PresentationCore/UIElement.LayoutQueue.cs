@@ -127,7 +127,7 @@ public partial class UIElement
     /// <returns>The nearest visual ancestor that participates in layout.</returns>
     private UIElement? GetLayoutParent()
     {
-        for (var visual = VisualParent; visual is not null; visual = visual.VisualParent)
+        for (var visual = ParentVisual; visual is not null; visual = visual.ParentVisual)
         {
             if (visual is UIElement parent)
             {
@@ -520,7 +520,7 @@ public partial class UIElement
         private static int GetDepth(UIElement element)
         {
             var depth = 0;
-            for (var parent = element.VisualParent; parent is not null; parent = parent.VisualParent)
+            for (var parent = element.ParentVisual; parent is not null; parent = parent.ParentVisual)
             {
                 depth++;
                 if (parent.IsLayoutIslandRoot)

@@ -250,7 +250,7 @@ public sealed class AccessKeyManager
         }
 
         var root = visual;
-        while (root.VisualParent is { } parent)
+        while (root.ParentVisual is { } parent)
         {
             root = parent;
         }
@@ -269,7 +269,7 @@ public sealed class AccessKeyManager
         }
 
         UIElement? containing = null;
-        for (Visual? current = visual; current is not null; current = current.VisualParent)
+        for (Visual? current = visual; current is not null; current = current.ParentVisual)
         {
             if (current is UIElement uiElement)
             {

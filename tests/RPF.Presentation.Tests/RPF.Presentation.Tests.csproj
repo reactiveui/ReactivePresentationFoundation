@@ -76,4 +76,8 @@
   <ItemGroup>
     <Using Include="System.Windows.Media.Media3D" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/VisualParentTestExtensions.cs" Link="VisualParentTestExtensions.cs" />
+    <Using Include="RPF.Tests.Common" />
+  </ItemGroup>
 </Project>

@@ -38,7 +38,7 @@ internal sealed class DragDropTarget
         var hit = VisualTreeHelper.HitTest(root, point)?.VisualHit;
         while (hit is not null and not UIElement)
         {
-            hit = hit is Visual visual ? visual.VisualParent : null;
+            hit = hit is Visual visual ? visual.ParentVisual : null;
         }
 
         if (hit is not UIElement { AllowDrop: true } element)

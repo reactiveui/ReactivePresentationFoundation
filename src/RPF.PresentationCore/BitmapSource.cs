@@ -4,7 +4,7 @@
 namespace System.Windows.Media.Imaging;
 
 /// <summary>Stores an immutable bitmap snapshot.</summary>
-public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPixels
+public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPixels
 {
     /// <summary>The device independent resolution.</summary>
     private const double DefaultDpi = 96;
@@ -45,7 +45,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     /// <param name="pixelHeight">Pixel height.</param>
     /// <param name="dpiX">Horizontal resolution; zero represents an unspecified or zero density.</param>
     /// <param name="dpiY">Vertical resolution; zero represents an unspecified or zero density.</param>
-    public BitmapSource(ReadOnlySpan<byte> encodedBytes, int pixelWidth, int pixelHeight, double dpiX, double dpiY)
+    protected BitmapSource(ReadOnlySpan<byte> encodedBytes, int pixelWidth, int pixelHeight, double dpiX, double dpiY)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pixelWidth);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pixelHeight);
@@ -74,7 +74,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     /// <param name="encodedBytes">Encoded image data.</param>
     /// <param name="pixelWidth">Pixel width.</param>
     /// <param name="pixelHeight">Pixel height.</param>
-    public BitmapSource(ReadOnlySpan<byte> encodedBytes, int pixelWidth, int pixelHeight)
+    protected BitmapSource(ReadOnlySpan<byte> encodedBytes, int pixelWidth, int pixelHeight)
         : this(encodedBytes, pixelWidth, pixelHeight, DefaultDpi, DefaultDpi)
     {
     }
@@ -196,7 +196,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     {
         const int BytesPerPixel = 4;
         ArgumentNullException.ThrowIfNull(pixels);
-        var result = new BitmapSource(ReadOnlySpan<byte>.Empty, width, height, dpiX, dpiY);
+        var result = new SnapshotBitmapSource(ReadOnlySpan<byte>.Empty, width, height, dpiX, dpiY);
         if (pixels.Length != checked(width * height * BytesPerPixel))
         {
             throw new ArgumentException("The buffer must contain exactly four bytes per pixel.", nameof(pixels));
@@ -279,7 +279,7 @@ public partial class BitmapSource : ImageSource, RPF.Presentation.IBgraBitmapPix
     }
 
     /// <inheritdoc/>
-    protected override Freezable CreateInstanceCore() => new BitmapSource();
+    protected abstract override Freezable CreateInstanceCore();
 
     /// <inheritdoc/>
     protected override void CloneCore(Freezable sourceFreezable)

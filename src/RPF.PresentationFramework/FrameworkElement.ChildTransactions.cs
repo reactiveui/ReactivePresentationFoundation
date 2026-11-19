@@ -207,7 +207,7 @@ public partial class FrameworkElement
     private void PublishJointVisualParentChange()
     {
         var version = ParentChangeVersion;
-        var parent = VisualParent;
+        var parent = ParentVisual;
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
@@ -218,7 +218,7 @@ public partial class FrameworkElement
             failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
 
-        if (ParentChangeVersion == version && ReferenceEquals(VisualParent, parent))
+        if (ParentChangeVersion == version && ReferenceEquals(ParentVisual, parent))
         {
             try
             {

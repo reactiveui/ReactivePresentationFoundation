@@ -109,7 +109,7 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <param name="root">The generated root.</param>
     /// <returns>Whether the root is the retained content visual.</returns>
     internal bool RetainsContentVisual(FrameworkElement root) =>
-        ReferenceEquals(_contentVisual, root) && ReferenceEquals(root.VisualParent, this);
+        ReferenceEquals(_contentVisual, root) && ReferenceEquals(root.ParentVisual, this);
 
     /// <summary>Detaches the content visual, as a presenter of a retired template does so that the next template can present the same element.</summary>
     internal void ReleaseContentVisual() => RemoveContentVisual();
@@ -533,7 +533,7 @@ public partial class ContentControl : Control, Markup.IAddChild
             return;
         }
 
-        if (visual.VisualParent is not null)
+        if (visual.ParentVisual is not null)
         {
             return;
         }
@@ -551,7 +551,7 @@ public partial class ContentControl : Control, Markup.IAddChild
         var notification = CommitChildAttachment(visual, VisualChildren.Count);
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         CaptureInitializationFailure(notification, ref failure);
-        if (ReferenceEquals(_contentVisual, visual) && ReferenceEquals(visual.VisualParent, this))
+        if (ReferenceEquals(_contentVisual, visual) && ReferenceEquals(visual.ParentVisual, this))
         {
             InitializeSubtreePreservingFailure(visual, ref failure);
         }
@@ -660,7 +660,7 @@ public partial class ContentControl : Control, Markup.IAddChild
             return;
         }
 
-        var alreadyAttached = ReferenceEquals(_contentVisual, visual) && ReferenceEquals(visual?.VisualParent, this);
+        var alreadyAttached = ReferenceEquals(_contentVisual, visual) && ReferenceEquals(visual?.ParentVisual, this);
         if (visual is not null && !alreadyAttached)
         {
             ValidateChildAttachment(visual);
@@ -978,7 +978,7 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <returns>Whether the node belongs to the currently retained data template tree.</returns>
     private bool IsRetainedContentTemplateNode(FrameworkElement element)
     {
-        for (Visual? current = element; current is not null; current = current.VisualParent)
+        for (Visual? current = element; current is not null; current = current.ParentVisual)
         {
             if (ReferenceEquals(current, _contentVisual))
             {
@@ -1064,7 +1064,7 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <param name="parentVersion">Its original physical parent revision.</param>
     private void RemoveRetiredContentVisual(UIElement visual, ulong parentVersion)
     {
-        if (ReferenceEquals(_contentVisual, visual) || !ReferenceEquals(visual.VisualParent, this) || visual.ParentChangeVersion != parentVersion)
+        if (ReferenceEquals(_contentVisual, visual) || !ReferenceEquals(visual.ParentVisual, this) || visual.ParentChangeVersion != parentVersion)
         {
             return;
         }

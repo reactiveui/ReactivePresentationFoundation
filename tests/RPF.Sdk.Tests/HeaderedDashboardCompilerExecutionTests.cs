@@ -66,11 +66,11 @@ public sealed class HeaderedDashboardCompilerExecutionTests
             var explicitRoot = new global::System.Windows.Controls.Border { Width = 400, Height = 40 };
             view.Queue.Template = new global::System.Windows.Controls.ControlTemplate { Factory = _ => explicitRoot };
             if (!((global::System.Windows.FrameworkElement)view.Queue).ApplyTemplate() || view.Queue.VisualChildren.Count != 1) return false;
-            if (!ReferenceEquals(view.Queue.VisualChildren[0], explicitRoot) || itemHost.VisualParent is not null) return false;
+            if (!ReferenceEquals(view.Queue.VisualChildren[0], explicitRoot) || global::System.Windows.Media.VisualTreeHelper.GetParent(itemHost) is not null) return false;
             view.Queue.Template = null;
             view.Measure(new global::System.Windows.Size(500, 500));
             if (!ReferenceEquals(view.Queue.VisualChildren[0], itemHost) || !ReferenceEquals(itemHost.VisualChildren[0], retainedSecond)) return false;
-            if (explicitRoot.VisualParent is not null || explicitRoot.TemplatedParent is not null) return false;
+            if (global::System.Windows.Media.VisualTreeHelper.GetParent(explicitRoot) is not null || explicitRoot.TemplatedParent is not null) return false;
             view.Queue.Header = null;
             if (view.Queue.HasHeader || view.HeaderState.IsEnabled) return false;
             view.Queue.Header = third;

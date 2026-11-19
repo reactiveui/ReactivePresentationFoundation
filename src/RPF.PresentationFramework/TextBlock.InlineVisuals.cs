@@ -29,7 +29,7 @@ public partial class TextBlock
         }
 
         var island = container.ExistingVisualIsland;
-        return island is not null && ReferenceEquals(island.VisualParent, this) ? island : null;
+        return island is not null && ReferenceEquals(island.ParentVisual, this) ? island : null;
     }
 
     /// <summary>Reconciles the actual visual tree against a fresh snapshot of the current inline graph.</summary>
@@ -132,7 +132,7 @@ public partial class TextBlock
                 continue;
             }
 
-            if (island.VisualParent is TextBlock previous && !ReferenceEquals(previous, this))
+            if (island.ParentVisual is TextBlock previous && !ReferenceEquals(previous, this))
             {
                 previous.ReleaseInlineVisualIsland(island, ref failure);
             }
@@ -146,7 +146,7 @@ public partial class TextBlock
     /// <param name="failure">The first callback failure.</param>
     private void AttachUnparentedInlineVisualIsland(UIElementIsland island, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
-        if (!IsCurrentInlineIsland(island) || island.VisualParent is not null)
+        if (!IsCurrentInlineIsland(island) || island.ParentVisual is not null)
         {
             return;
         }
@@ -227,7 +227,7 @@ public partial class TextBlock
     /// <param name="failure">The first callback failure.</param>
     private void ReleaseInlineVisualIsland(UIElementIsland island, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
-        if (!ReferenceEquals(island.VisualParent, this))
+        if (!ReferenceEquals(island.ParentVisual, this))
         {
             return;
         }

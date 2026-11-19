@@ -114,7 +114,7 @@ internal readonly record struct RoutedEventRouteEntry
     /// <param name="element">The current route target.</param>
     /// <returns>The next route target, or null.</returns>
     private static DependencyObject? GetVisualOrLogicalParent(UIElement element) =>
-        element.VisualParent is { } parent ? parent as UIElement : element.GetUIParentCore();
+        element.ParentVisual is { } parent ? parent as UIElement : element.GetUIParentCore();
 
     /// <summary>Checks whether an event follows logical-first focus ancestry.</summary>
     /// <param name="routedEvent">The event to classify.</param>

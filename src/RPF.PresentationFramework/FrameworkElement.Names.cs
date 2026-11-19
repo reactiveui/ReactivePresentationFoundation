@@ -185,7 +185,7 @@ public partial class FrameworkElement
     /// <summary>Notifies lookup observers in the affected ancestor scopes.</summary>
     private void NotifyNamesChanged()
     {
-        for (Visual? visual = this; visual is not null; visual = visual.VisualParent)
+        for (Visual? visual = this; visual is not null; visual = visual.ParentVisual)
         {
             if (visual is FrameworkElement element)
             {

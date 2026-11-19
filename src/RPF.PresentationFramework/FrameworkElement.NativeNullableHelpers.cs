@@ -121,7 +121,7 @@ public partial class FrameworkElement
                 return;
             }
 
-            route.Add((element, element.VisualParent, element.ParentChangeVersion));
+            route.Add((element, element.ParentVisual, element.ParentChangeVersion));
         }
 
         /// <summary>Attempts an independent snapshot node without allocating an Action for error capture.</summary>

@@ -94,7 +94,7 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         foreach (var entry in route)
         {
-            if (entry.Element.ParentChangeVersion == entry.Version && ReferenceEquals(entry.Element.VisualParent, entry.Parent))
+            if (entry.Element.ParentChangeVersion == entry.Version && ReferenceEquals(entry.Element.ParentVisual, entry.Parent))
             {
                 ComposedStatics.CompleteInitializationPreservingFailure(entry.Element, ref failure);
             }

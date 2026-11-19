@@ -40,7 +40,7 @@ public partial class Control
     /// <returns>Whether this request still owns the attached root.</returns>
     private bool AdmitTemplateRoot(FrameworkElement root, ulong version)
     {
-        if (IsCurrentTemplateRoot(root, version) && ReferenceEquals(root.VisualParent, this))
+        if (IsCurrentTemplateRoot(root, version) && ReferenceEquals(root.ParentVisual, this))
         {
             return true;
         }

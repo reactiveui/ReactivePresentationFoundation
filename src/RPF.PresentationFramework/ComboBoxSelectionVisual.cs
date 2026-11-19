@@ -16,7 +16,7 @@ internal sealed class ComboBoxSelectionVisual(UIElement source) : FrameworkEleme
     protected override void OnVisualParentChanged()
     {
         source.Invalidated -= HandleSourceInvalidated;
-        if (VisualParent is not null)
+        if (ParentVisual is not null)
         {
             source.Invalidated += HandleSourceInvalidated;
         }

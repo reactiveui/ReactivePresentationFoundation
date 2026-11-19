@@ -22,7 +22,7 @@ public partial class Visual
             return false;
         }
 
-        current = !frame.Claimed && _parentChangeVersion == frame.Version && ReferenceEquals(VisualParent, frame.Parent);
+        current = !frame.Claimed && _parentChangeVersion == frame.Version && ReferenceEquals(ParentVisual, frame.Parent);
         frame.Claimed = true;
         return true;
     }

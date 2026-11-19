@@ -59,7 +59,7 @@ internal static class RichImageCodec
             throw new FormatException("The embedded image dimensions exceed the limit.");
         }
 
-        return new(bytes, width, height);
+        return RPF.Presentation.BitmapSourceHost.CreateEncoded(bytes, width, height);
     }
 
     /// <summary>Returns validated PNG bytes from a bitmap snapshot.</summary>

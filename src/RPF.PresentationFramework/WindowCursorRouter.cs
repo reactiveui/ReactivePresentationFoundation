@@ -23,7 +23,7 @@ public static class WindowCursorRouter
         IInputElement? target = Mouse.Captured;
         if (target is null)
         {
-            for (var visual = hit; visual is not null && target is null; visual = visual.VisualParent)
+            for (var visual = hit; visual is not null && target is null; visual = visual.ParentVisual)
             {
                 target = visual as UIElement;
             }

@@ -80,7 +80,7 @@ public sealed class TextBlockDocumentSnapshotTests
     [Test]
     public async Task PackagedFragmentCreatesIndependentInlineImageOwnership()
     {
-        var bitmap = new System.Windows.Media.Imaging.BitmapSource(Convert.FromBase64String(PngFixture), 1, 1);
+        var bitmap = RPF.Presentation.BitmapSourceHost.CreateEncoded(Convert.FromBase64String(PngFixture), 1, 1);
         var image = new Image { Source = bitmap, Width = ChildWidth };
         var container = new InlineUIContainer(image);
         var source = new FlowDocument(new Paragraph(container));
@@ -107,7 +107,7 @@ public sealed class TextBlockDocumentSnapshotTests
     [Test]
     public async Task DeletedImageUndoPreservesIndependentBitmapData()
     {
-        var bitmap = new System.Windows.Media.Imaging.BitmapSource(Convert.FromBase64String(PngFixture), 1, 1);
+        var bitmap = RPF.Presentation.BitmapSourceHost.CreateEncoded(Convert.FromBase64String(PngFixture), 1, 1);
         var image = new Image { Source = bitmap, Width = ChildWidth, Stretch = Stretch.None };
         var originalInline = new InlineUIContainer(image);
         var editor = new RichTextBox(new FlowDocument(new Paragraph(originalInline)));

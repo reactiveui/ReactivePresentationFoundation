@@ -85,5 +85,8 @@ public sealed class BitmapDownloadNotificationTests
     {
         /// <inheritdoc/>
         public override bool IsDownloading => true;
+
+        /// <inheritdoc/>
+        protected override Freezable CreateInstanceCore() => new DownloadingBitmap();
     }
 }

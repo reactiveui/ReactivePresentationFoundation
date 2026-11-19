@@ -281,7 +281,7 @@ public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IImageContai
 
         using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException(PixelDecodeError);
         var (dpiX, dpiY) = BitmapResolutionReader.Read(encodedBytes, codec.EncodedFormat);
-        var resultBitmap = new BitmapSource(encodedBytes, bitmap.Width, bitmap.Height, dpiX, dpiY);
+        var resultBitmap = RPF.Presentation.BitmapSourceHost.CreateEncoded(encodedBytes, bitmap.Width, bitmap.Height, dpiX, dpiY);
         if (GrayKeyPng.TryGetKey(encodedBytes, out int depth, out int key))
         {
             byte[] pixels = DecodeBgra32(encodedBytes, out _, out _);

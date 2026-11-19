@@ -329,7 +329,7 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
     /// <returns>The target or its containing button.</returns>
     private static UIElement InteractionOwner(UIElement target)
     {
-        for (var ancestor = target.VisualParent; ancestor is not null; ancestor = ancestor.VisualParent)
+        for (var ancestor = VisualTreeHelper.GetParent(target) as Visual; ancestor is not null; ancestor = VisualTreeHelper.GetParent(ancestor) as Visual)
         {
             if (ancestor is MenuItem menuItem)
             {
@@ -342,7 +342,7 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
             return target;
         }
 
-        for (var ancestor = target.VisualParent; ancestor is not null; ancestor = ancestor.VisualParent)
+        for (var ancestor = VisualTreeHelper.GetParent(target) as Visual; ancestor is not null; ancestor = VisualTreeHelper.GetParent(ancestor) as Visual)
         {
             if (ancestor is ButtonBase button)
             {
@@ -375,7 +375,7 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
     /// <returns>Whether the full ancestor chain allows interaction.</returns>
     private static bool IsEnabled(Visual target)
     {
-        for (Visual? current = target; current is not null; current = current.VisualParent)
+        for (Visual? current = target; current is not null; current = VisualTreeHelper.GetParent(current) as Visual)
         {
             if (current is UIElement { IsEnabled: false } or UIElement { Visibility: not Visibility.Visible })
             {
@@ -392,7 +392,7 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
     /// <returns>The target-relative point.</returns>
     private static Point LocalPosition(UIElement target, Point position)
     {
-        for (Visual? current = target; current?.VisualParent is not null; current = current.VisualParent)
+        for (Visual? current = target; current is not null && VisualTreeHelper.GetParent(current) is not null; current = VisualTreeHelper.GetParent(current) as Visual)
         {
             position = new(position.X - current.Bounds.X, position.Y - current.Bounds.Y);
         }
@@ -596,7 +596,7 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
     /// <returns>Whether the element belongs to this visual root.</returns>
     private bool BelongsToRoot(IInputElement target)
     {
-        for (var current = InputTargetTraversal.GetContainingVisual(target); current is not null; current = current.VisualParent)
+        for (var current = InputTargetTraversal.GetContainingVisual(target); current is not null; current = VisualTreeHelper.GetParent(current) as Visual)
         {
             if (ReferenceEquals(current, root))
             {
@@ -613,7 +613,7 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
     private UIElement? FindPointerTarget(Point position)
     {
         var hit = VisualHitTester.HitTest(root, position);
-        for (var current = hit; current is not null; current = current.VisualParent)
+        for (var current = hit; current is not null; current = VisualTreeHelper.GetParent(current) as Visual)
         {
             if (current is RichTextBox richEditor)
             {
@@ -621,7 +621,7 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
             }
         }
 
-        for (var current = hit; current is not null; current = current.VisualParent)
+        for (var current = hit; current is not null; current = VisualTreeHelper.GetParent(current) as Visual)
         {
             if (current is UIElement target && (target.Focusable || target is ButtonBase or System.Windows.Controls.Primitives.Thumb) && IsEnabled(target))
             {
@@ -643,7 +643,7 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
             return null;
         }
 
-        for (var current = visual; current is not null; current = current.VisualParent)
+        for (var current = visual; current is not null; current = VisualTreeHelper.GetParent(current) as Visual)
         {
             if (ReferenceEquals(current, root))
             {

@@ -54,7 +54,7 @@ public sealed class ImageDrawingResourceTests
     public async Task BitmapSnapshotCopiesDataAndResolution()
     {
         byte[] bytes = "abc"u8.ToArray();
-        BitmapSource source = new(bytes, PixelWidth, 1, DoubleDpi, DoubleDpi);
+        BitmapSource source = RPF.Presentation.BitmapSourceHost.CreateEncoded(bytes, PixelWidth, 1, DoubleDpi, DoubleDpi);
         var clone = source.Clone();
         Array.Clear(bytes);
         var copy = clone.GetEncodedBytes();

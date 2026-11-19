@@ -457,7 +457,7 @@ public abstract partial class UIElement3D : Visual3D, IInputElement
         DependencyObject? parent = Parent3D;
         while (parent is not null and not UIElement3D and not UIElement)
         {
-            parent = parent is Visual3D visual3D ? visual3D.Parent3D : (parent as Visual)?.VisualParent;
+            parent = parent is Visual3D visual3D ? visual3D.Parent3D : (parent as Visual)?.ParentVisual;
         }
 
         return parent;

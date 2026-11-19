@@ -1045,9 +1045,6 @@ Every public type of this assembly is implemented and tested in `tests/RPF.Theme
 
 These types exist in RPF but differ from the WPF 11.0.0 reference declaration. Each remains until the declaration matches and tests pass.
 
-- PresentationCore: `System.Windows.DataObject` - interface: `System.Runtime.InteropServices.ComTypes.IDataObject`
-- PresentationCore: `System.Windows.Media.Imaging.BitmapSource` - kind: `expected abstract class, found class`
-- PresentationCore: `System.Windows.Media.Visual` - member: `P System.Windows.DependencyObject VisualParent[] get ~protected`
 - PresentationFramework: `System.Windows.Automation.Peers.ItemsControlAutomationPeer` - kind: `expected abstract class, found class`
 - PresentationFramework: `System.Windows.Automation.Peers.ItemsControlAutomationPeer` - modifier: `C .ctor(System.Windows.Controls.ItemsControl) ~protected`
 - PresentationFramework: `System.Windows.Automation.Peers.ItemsControlAutomationPeer` - modifier: `M System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(System.Object) ~protected abstract`

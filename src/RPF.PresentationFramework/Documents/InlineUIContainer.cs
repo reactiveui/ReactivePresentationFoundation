@@ -223,7 +223,7 @@ public partial class InlineUIContainer : Inline
             throw new InvalidOperationException("The embedded element already has an inline owner.");
         }
 
-        if (value.VisualParent is not null)
+        if (value.ParentVisual is not null)
         {
             throw new InvalidOperationException("The embedded element already has a visual parent.");
         }

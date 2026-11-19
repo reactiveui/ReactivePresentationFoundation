@@ -173,7 +173,7 @@ public partial class TextBox
     private void InvalidateContentMeasure()
     {
         _view.InvalidateMeasure();
-        for (var visual = _view.VisualParent; visual is not null && !ReferenceEquals(visual, this); visual = visual.VisualParent)
+        for (var visual = _view.ParentVisual; visual is not null && !ReferenceEquals(visual, this); visual = visual.ParentVisual)
         {
             if (visual is UIElement element)
             {

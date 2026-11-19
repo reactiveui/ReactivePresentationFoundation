@@ -147,7 +147,7 @@ internal sealed class ComboBoxDropDown(ComboBox owner)
         _panel = panel;
         _popup = part;
         _presenter = presenter;
-        if (ReferenceEquals(_closedHost.VisualParent, presenter))
+        if (ReferenceEquals(_closedHost.ParentVisual, presenter))
         {
             presenter.DetachItemHost(_closedHost);
         }
@@ -225,12 +225,12 @@ internal sealed class ComboBoxDropDown(ComboBox owner)
         _presenter = null;
         _closedHost = null;
         _owner.ItemsHostOverride = null;
-        if (panel is not null && ReferenceEquals(panel.VisualParent, presenter))
+        if (panel is not null && ReferenceEquals(panel.ParentVisual, presenter))
         {
             presenter.DetachItemHost(panel);
         }
 
-        if (closed is null || closed.VisualParent is not null)
+        if (closed is null || closed.ParentVisual is not null)
         {
             return;
         }

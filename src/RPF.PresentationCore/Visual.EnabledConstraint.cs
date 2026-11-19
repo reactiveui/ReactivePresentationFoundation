@@ -11,9 +11,9 @@ public partial class Visual
     internal Func<bool> CaptureEnabledVisualOwnership()
     {
         List<(Visual Child, Visual? Parent, ulong Version)> edges = [];
-        for (Visual? child = this; child is not null; child = child.VisualParent)
+        for (Visual? child = this; child is not null; child = child.ParentVisual)
         {
-            edges.Add((child, child.VisualParent, child._parentChangeVersion));
+            edges.Add((child, child.ParentVisual, child._parentChangeVersion));
         }
 
         return () => AreEnabledEdgesCurrent(edges);
@@ -69,7 +69,7 @@ public partial class Visual
     {
         foreach (var edge in edges)
         {
-            if (edge.Child._parentChangeVersion != edge.Version || !ReferenceEquals(edge.Child.VisualParent, edge.Parent) ||
+            if (edge.Child._parentChangeVersion != edge.Version || !ReferenceEquals(edge.Child.ParentVisual, edge.Parent) ||
                 (edge.Parent is { } parent && parent.IndexOfChildIdentity(edge.Child) < 0))
             {
                 return false;
@@ -86,7 +86,7 @@ public partial class Visual
     /// <returns>Whether every captured edge remains current after the application callback.</returns>
     private static bool TryReadEnabledParentGate(Visual node, UIElement? candidate, out bool required)
     {
-        var parent = node.VisualParent;
+        var parent = node.ParentVisual;
         var version = node._parentChangeVersion;
         candidate ??= node as UIElement;
         if (parent is null)
@@ -98,7 +98,7 @@ public partial class Visual
             return false;
         }
 
-        return node._parentChangeVersion == version && ReferenceEquals(node.VisualParent, parent) &&
+        return node._parentChangeVersion == version && ReferenceEquals(node.ParentVisual, parent) &&
             (parent is null || parent.IndexOfChildIdentity(node) >= 0);
     }
 
@@ -108,13 +108,13 @@ public partial class Visual
     /// <param name="version">The committed parent revision.</param>
     private void RefreshEnabledVisualParent(Visual? parent, Visual oldParent, ulong version)
     {
-        if (_parentChangeVersion != version || !ReferenceEquals(VisualParent, parent))
+        if (_parentChangeVersion != version || !ReferenceEquals(ParentVisual, parent))
         {
             return;
         }
 
         if (!TryReadEnabledParentGate(parent ?? oldParent, null, out var required) || !required ||
-            _parentChangeVersion != version || !ReferenceEquals(VisualParent, parent))
+            _parentChangeVersion != version || !ReferenceEquals(ParentVisual, parent))
         {
             return;
         }
@@ -128,7 +128,7 @@ public partial class Visual
     private void RefreshDisabledEnabledVisualParent(Visual? parent, ulong version)
     {
         var ownership = CaptureEnabledVisualOwnership();
-        bool Current() => _parentChangeVersion == version && ReferenceEquals(VisualParent, parent) && ownership();
+        bool Current() => _parentChangeVersion == version && ReferenceEquals(ParentVisual, parent) && ownership();
         if (!Current())
         {
             return;

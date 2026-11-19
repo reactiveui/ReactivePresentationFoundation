@@ -56,7 +56,7 @@ public class AdornerLayer : FrameworkElement
     public static AdornerLayer GetAdornerLayer(Visual visual)
     {
         ArgumentNullException.ThrowIfNull(visual);
-        for (Visual current = visual; current is not null; current = current.VisualParent)
+        for (Visual current = visual; current is not null; current = current.ParentVisual)
         {
             if (current is AdornerDecorator decorator)
             {
@@ -333,7 +333,7 @@ public class AdornerLayer : FrameworkElement
             _observedParent.Invalidated -= _visualCallback;
         }
 
-        _observedParent = _adorners.Count == 0 ? null : VisualParent;
+        _observedParent = _adorners.Count == 0 ? null : ParentVisual;
         if (_observedParent is null)
         {
             return;
@@ -346,7 +346,7 @@ public class AdornerLayer : FrameworkElement
     /// <param name="removeOrphans">Whether layout completion permits removing detached adorners.</param>
     private void RefreshTransforms(bool removeOrphans)
     {
-        if (_refreshingTransforms || VisualParent is null)
+        if (_refreshingTransforms || ParentVisual is null)
         {
             return;
         }
@@ -418,9 +418,9 @@ public class AdornerLayer : FrameworkElement
     /// <returns>Whether the element is a descendant of the layer's visual parent.</returns>
     private bool IsAdornedDescendant(Adorner adorner)
     {
-        for (var visual = adorner.AdornedElement.VisualParent; visual is not null; visual = visual.VisualParent)
+        for (var visual = adorner.AdornedElement.ParentVisual; visual is not null; visual = visual.ParentVisual)
         {
-            if (ReferenceEquals(visual, VisualParent))
+            if (ReferenceEquals(visual, ParentVisual))
             {
                 return true;
             }

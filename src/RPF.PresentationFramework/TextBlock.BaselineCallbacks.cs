@@ -35,7 +35,7 @@ public partial class TextBlock
     private static void OnBaselineOffsetChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args)
     {
         var container = (owner as FrameworkElement)?.Parent as InlineUIContainer;
-        container ??= (owner as Visual)?.VisualParent is UIElementIsland island ? island.Owner : null;
+        container ??= (owner as Visual)?.ParentVisual is UIElementIsland island ? island.Owner : null;
         if (container is null || !ReferenceEquals(container.Child, owner))
         {
             return;

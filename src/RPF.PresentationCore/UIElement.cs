@@ -854,7 +854,7 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
     protected override void OnVisualParentChanged()
     {
         base.OnVisualParentChanged();
-        if (VisualParent is not null)
+        if (ParentVisual is not null)
         {
             Runtime.ExceptionServices.ExceptionDispatchInfo? attachmentFailure = null;
             try

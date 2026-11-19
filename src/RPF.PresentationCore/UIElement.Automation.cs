@@ -50,7 +50,7 @@ public partial class UIElement
 
         // An element without a peer is invisible to clients, so what changed shows up as a change of the nearest ancestor that has one.
         var effective = invalidation == AutomationPeerInvalidation.Data ? AutomationPeerInvalidation.Children : invalidation;
-        for (var visual = VisualParent; visual is not null; visual = visual.VisualParent)
+        for (var visual = ParentVisual; visual is not null; visual = visual.ParentVisual)
         {
             if (visual is UIElement { _automationPeer: { } ancestorPeer })
             {

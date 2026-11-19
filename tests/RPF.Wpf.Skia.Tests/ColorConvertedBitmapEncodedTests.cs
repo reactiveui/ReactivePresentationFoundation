@@ -170,7 +170,7 @@ public sealed class ColorConvertedBitmapEncodedTests
         }
 
         ImageServices.Decoder = new SkiaImageDecoder();
-        var encoded = new BitmapSource(header, 1, 1);
+        var encoded = RPF.Presentation.BitmapSourceHost.CreateEncoded(header, 1, 1);
         var srgb = new ColorContext(new Uri(Path.Combine(AppContext.BaseDirectory, SrgbProfile)));
         await Assert.That(() => new ColorConvertedBitmap(encoded, srgb, srgb, PixelFormats.Bgra32)).ThrowsExactly<NotSupportedException>();
     }
@@ -181,7 +181,7 @@ public sealed class ColorConvertedBitmapEncodedTests
     public async Task RecognizedRgbHeaderWithIncompletePngIsRejectedByDecoder()
     {
         ImageServices.Decoder = new SkiaImageDecoder();
-        var encoded = new BitmapSource(Convert.FromHexString(IncompleteRgbPng), 1, 1);
+        var encoded = RPF.Presentation.BitmapSourceHost.CreateEncoded(Convert.FromHexString(IncompleteRgbPng), 1, 1);
         var srgb = new ColorContext(new Uri(Path.Combine(AppContext.BaseDirectory, SrgbProfile)));
         await Assert.That(() => new ColorConvertedBitmap(encoded, srgb, srgb, PixelFormats.Bgra32)).ThrowsExactly<FormatException>();
     }

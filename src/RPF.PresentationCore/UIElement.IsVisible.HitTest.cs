@@ -40,7 +40,7 @@ public partial class UIElement
     /// <returns>Whether the containing UI element constrains hit-test visibility.</returns>
     internal static bool IsHitTestVisibleParentConstrained(Visual parent)
     {
-        for (Visual? current = parent; current is not null; current = current.VisualParent)
+        for (Visual? current = parent; current is not null; current = current.ParentVisual)
         {
             if (current is UIElement element)
             {
@@ -70,7 +70,7 @@ public partial class UIElement
     protected internal override void OnVisualParentChanged(DependencyObject oldParent)
 #nullable restore annotations
     {
-        var parent = VisualParent ?? oldParent as Visual;
+        var parent = ParentVisual ?? oldParent as Visual;
         if (parent is not null && IsHitTestVisibleParentConstrained(parent))
         {
             CoerceValue(IsHitTestVisibleProperty);
@@ -85,7 +85,7 @@ public partial class UIElement
     /// <returns>The effective value.</returns>
     private static object CoerceIsHitTestVisible(DependencyObject owner, object value)
     {
-        var parent = ((UIElement)owner).VisualParent;
+        var parent = ((UIElement)owner).ParentVisual;
         return (bool)value && parent is not null && IsHitTestVisibleParentConstrained(parent) ? false : value;
     }
 

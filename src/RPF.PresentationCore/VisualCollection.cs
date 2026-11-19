@@ -389,7 +389,7 @@ public sealed partial class VisualCollection : ICollection
     /// <param name="child">The proposed unparented child.</param>
     private void PrepareVisual(Visual child)
     {
-        if (child.VisualParent is not null)
+        if (child.ParentVisual is not null)
         {
             throw new ArgumentException("The visual already has a parent.");
         }

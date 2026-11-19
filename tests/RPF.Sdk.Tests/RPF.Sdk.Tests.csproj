@@ -16,5 +16,9 @@
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/VisualParentTestExtensions.cs" Link="VisualParentTestExtensions.cs" />
+    <Using Include="RPF.Tests.Common" />
+  </ItemGroup>
 </Project>
 

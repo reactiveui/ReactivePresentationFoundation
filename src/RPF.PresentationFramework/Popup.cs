@@ -20,7 +20,7 @@ public partial class Popup : FrameworkElement
             false,
             FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
             null,
-            static (owner, value) => value is true && owner is Popup { IsLoaded: false, VisualParent: not null } ? false : value));
+            static (owner, value) => value is true && owner is Popup { IsLoaded: false, ParentVisual: not null } ? false : value));
 
     /// <summary>Identifies whether outside interaction leaves the surface open.</summary>
     public static readonly DependencyProperty StaysOpenProperty = DependencyProperty.Register(nameof(StaysOpen), typeof(bool), typeof(Popup), new(true));
@@ -212,7 +212,7 @@ public partial class Popup : FrameworkElement
     /// <returns>The containing window, if present.</returns>
     private static Window? FindWindow(IInputElement? element)
     {
-        for (var current = Input.Keyboard.GetContainingVisual(element); current is not null; current = current.VisualParent)
+        for (var current = Input.Keyboard.GetContainingVisual(element); current is not null; current = current.ParentVisual)
         {
             if (current is Window window)
             {
@@ -232,7 +232,7 @@ public partial class Popup : FrameworkElement
     {
         var x = origin.X + rectangle.X;
         var y = origin.Y + rectangle.Y;
-        for (Visual? current = target; current is not null && current is not Window; current = current.VisualParent)
+        for (Visual? current = target; current is not null && current is not Window; current = current.ParentVisual)
         {
             x += current.Bounds.X;
             y += current.Bounds.Y;
@@ -348,12 +348,12 @@ public partial class Popup : FrameworkElement
     {
         child?.VerifyAccess();
         ValidateLogicalChild(child);
-        if (child?.VisualParent is not null && !ReferenceEquals(child.VisualParent, _popupRoot))
+        if (child?.ParentVisual is not null && !ReferenceEquals(child.ParentVisual, _popupRoot))
         {
             throw new InvalidOperationException("A popup child must not belong to another visual tree.");
         }
 
-        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.VisualParent)
+        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.ParentVisual)
         {
             if (ReferenceEquals(ancestor, child))
             {

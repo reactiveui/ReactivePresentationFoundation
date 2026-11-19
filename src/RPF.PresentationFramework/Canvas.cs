@@ -181,7 +181,7 @@ public class Canvas : Panel, RPF.Presentation.IVisualLayoutClipProvider
     /// <param name="args">The property change details.</param>
     private static void OffsetChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
-        if (target is not UIElement { VisualParent: Canvas canvas })
+        if (target is not UIElement { ParentVisual: Canvas canvas })
         {
             return;
         }

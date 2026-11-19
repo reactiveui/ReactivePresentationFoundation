@@ -104,7 +104,7 @@ public abstract partial class Selector
         }
 
         Visual root = element;
-        while (root.VisualParent is { } parent)
+        while (root.ParentVisual is { } parent)
         {
             root = parent;
         }

@@ -299,7 +299,7 @@ public class DataTemplate : FrameworkTemplate
             return;
         }
 
-        if (element.VisualParent is null && GetContentTemplate(element) is null)
+        if (element.ParentVisual is null && GetContentTemplate(element) is null)
         {
             return;
         }

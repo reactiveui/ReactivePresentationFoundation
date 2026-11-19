@@ -762,7 +762,7 @@ public partial class FrameworkElement : UIElement
     protected override void OnVisualParentChanged()
     {
         VerifyAccess();
-        if (VisualParent is not null)
+        if (ParentVisual is not null)
         {
             ClearVisualInheritanceContext();
         }
@@ -848,7 +848,7 @@ public partial class FrameworkElement : UIElement
     {
         if (metadata?.AffectsParentMeasure == true)
         {
-            (VisualParent as UIElement)?.InvalidateMeasure();
+            (ParentVisual as UIElement)?.InvalidateMeasure();
         }
 
         if (metadata?.AffectsParentArrange != true)
@@ -856,7 +856,7 @@ public partial class FrameworkElement : UIElement
             return;
         }
 
-        (VisualParent as UIElement)?.InvalidateArrange();
+        (ParentVisual as UIElement)?.InvalidateArrange();
     }
 
     /// <summary>Resolves an ancestor property through panels while preserving value precedence.</summary>

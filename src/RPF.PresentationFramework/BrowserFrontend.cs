@@ -160,7 +160,7 @@ internal sealed partial class BrowserFrontend : IDisposable
     /// <summary>Captures an actual attached window without clearing detached ownership.</summary>
     internal void CaptureOwnerWindow()
     {
-        for (Visual? visual = _owner; visual is not null; visual = visual.VisualParent)
+        for (Visual? visual = _owner; visual is not null; visual = visual.ParentVisual)
         {
             if (visual is Window window)
             {

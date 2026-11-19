@@ -240,7 +240,7 @@ public sealed class BmpNativePixelsContractTests
         BinaryPrimitives.WriteInt32LittleEndian(compressed.AsSpan(CompressionField), 1);
         foreach (var variant in (byte[][])[original[..^1], invalidOffset, unsupportedHeader, compressed])
         {
-            var bitmap = new BitmapSource(variant, Width, Height, Dpi, Dpi);
+            var bitmap = RPF.Presentation.BitmapSourceHost.CreateEncoded(variant, Width, Height, Dpi, Dpi);
             await Assert.That(((RPF.Presentation.IBgraBitmapPixels)bitmap).HasBgra32Pixels).IsFalse();
             await Assert.That(bitmap.GetEncodedBytes().SequenceEqual(variant)).IsTrue();
         }

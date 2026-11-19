@@ -635,7 +635,7 @@ public partial class ComboBox : Primitives.Selector
     /// <param name="visual">The selected visual.</param>
     private void ValidateSelectionVisual(UIElement visual)
     {
-        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.VisualParent)
+        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.ParentVisual)
         {
             if (ReferenceEquals(ancestor, visual))
             {

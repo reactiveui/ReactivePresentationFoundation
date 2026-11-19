@@ -26,7 +26,7 @@ internal sealed partial class BindingValueObserver
     /// <returns>The current relative-source parent.</returns>
     private static DependencyObject? RelativeParent(DependencyObject element) => element switch
     {
-        Visual { VisualParent: { } visualParent } => visualParent,
+        Visual { ParentVisual: { } visualParent } => visualParent,
         FrameworkElement framework => framework.Parent,
         _ => null,
     };
@@ -66,7 +66,7 @@ internal sealed partial class BindingValueObserver
     private static FrameworkElement? FindForwardingDataScope(FrameworkElement child) => child switch
     {
         ContentPresenter { TemplatedParent: ContentControl or HeaderedItemsControl } presenter => (FrameworkElement)presenter.TemplatedParent!,
-        { VisualParent: ContentControl owner } when DataTemplate.GetContentTemplate(child) is { Factory: not null, HasCompiledFactory: false } => owner,
+        { ParentVisual: ContentControl owner } when DataTemplate.GetContentTemplate(child) is { Factory: not null, HasCompiledFactory: false } => owner,
         _ => RelativeParent(child) as Controls.Primitives.GridViewRowPresenterBase,
     };
 
@@ -91,7 +91,7 @@ internal sealed partial class BindingValueObserver
     private static bool TryFindPreviousSibling(FrameworkElement scope, out FrameworkElement? sibling)
     {
         sibling = null;
-        var host = scope.VisualParent;
+        var host = scope.ParentVisual;
         if (host is null || ItemsControl.GetItemsOwner(host) is not { } owner)
         {
             return true;
@@ -248,7 +248,7 @@ internal sealed partial class BindingValueObserver
         var item = scope.ReadLocalValue(ItemContainerGenerator.ItemForItemContainerProperty);
         if (!ReferenceEquals(item, DependencyProperty.UnsetValue) && !ReferenceEquals(item, scope))
         {
-            return scope.VisualParent is not null;
+            return scope.ParentVisual is not null;
         }
 
         if (_relativeContext!.CanAttachPreviousData)
