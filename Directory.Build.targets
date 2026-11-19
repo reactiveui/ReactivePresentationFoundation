@@ -1,10 +1,10 @@
 <Project>
-  <ItemGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.Aot.Generators' and '$(RPFEnableRuntimeRegistrationGenerator)' != 'false'">
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.Aot.Generators' and '$(IsRoslynComponent)' != 'true' and '$(RPFEnableRuntimeRegistrationGenerator)' != 'false'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)src/RPF.Aot.Generators/RPF.Aot.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
   </ItemGroup>
   <!-- A package consumer already receives the same generator from WindowsBase. -->
   <Target Name="RPFSelectRuntimeRegistrationGenerator" BeforeTargets="AssignProjectConfiguration" DependsOnTargets="ResolveLockFileAnalyzers"
-          Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.Aot.Generators' and '$(RPFEnableRuntimeRegistrationGenerator)' != 'false'">
+          Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.Aot.Generators' and '$(IsRoslynComponent)' != 'true' and '$(RPFEnableRuntimeRegistrationGenerator)' != 'false'">
     <ItemGroup>
       <_RPFPackagedRegistrationAnalyzer Include="@(ResolvedAnalyzers)" Condition="'%(ResolvedAnalyzers.NuGetPackageId)' == 'RPF.WindowsBase.Canonical' and '%(ResolvedAnalyzers.Filename)' == 'RPF.Aot.Generators' and '%(ResolvedAnalyzers.Extension)' == '.dll'" />
       <ProjectReference Remove="$(MSBuildThisFileDirectory)src/RPF.Aot.Generators/RPF.Aot.Generators.csproj" Condition="'@(_RPFPackagedRegistrationAnalyzer)' != ''" />
@@ -33,7 +33,7 @@
     <_RPFProjectRuntimeIdentityTaskOutput Condition="'$(UseArtifactsOutput)' == 'true'">$(_RPFProjectRuntimeIdentityTaskArtifactsRoot)/$(ArtifactsBinOutputName)/SystemWindowsExtensionsOwner/$(Configuration.ToLowerInvariant())/</_RPFProjectRuntimeIdentityTaskOutput>
     <_RPFProjectRuntimeIdentityTaskAssembly>$(_RPFProjectRuntimeIdentityTaskOutput)RPF.System.Xaml.Build.dll</_RPFProjectRuntimeIdentityTaskAssembly>
   </PropertyGroup>
-  <ItemGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.System.Xaml' and '$(MSBuildProjectName)' != 'RPF.Aot.Generators'">
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.System.Xaml' and '$(MSBuildProjectName)' != 'RPF.Aot.Generators' and '$(IsRoslynComponent)' != 'true'">
     <ProjectReference Update="$(_RPFProjectRuntimeIdentityTaskProject)" BuildReference="false" Condition="Exists('$(_RPFProjectRuntimeIdentityTaskAssembly)')" />
     <ProjectReference Include="$(_RPFProjectRuntimeIdentityTaskProject)" Exclude="@(ProjectReference)" ReferenceOutputAssembly="false" PrivateAssets="all" BuildReference="false" />
   </ItemGroup>

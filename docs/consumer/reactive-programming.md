@@ -52,6 +52,35 @@ Here `editor` is a TextBox created on the UI thread. Native WPF observation uses
 
 The sequencer returns ReactiveUI.Primitives `ISequencer` for immediate or deadline-based `IWorkItem` scheduling, dispatcher priority and cancellation-aware work. Deadlines use a monotonic timestamp rather than wall-clock delay arithmetic. Schedule UI updates through the owning dispatcher instead of accessing controls from worker threads. See [dispatcher adapters](../../src/RPF.Reactive/DispatcherExtensions.cs) and [native sequencer](../../src/RPF.Reactive/NativeDispatcherSequencer.cs). Optional [portable dispatcher lifetime scopes](../dispatcher-lifetime.md) keep synchronous callbacks alive by rejecting shutdown until their owner-thread scope is released.
 
+### Typed observables for every property and event
+
+`RPF.Reactive` generates a typed `IObservable<T>` for every public dependency property and event of the WPF assemblies (WindowsBase, PresentationCore and PresentationFramework), on both the portable and the native WPF backend. A Roslyn source generator writes them at build time as C# 14 extension members built on ReactiveUI.Primitives, with no reflection, so they are safe for trimming and Native AOT. They are additive RPF API: WPF has no equivalent.
+
+The members sit in the namespace of the type they observe, so the usual `using System.Windows.Controls;` brings them in:
+
+```csharp
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+
+IObservable<double> opacity = border.ObserveOpacity();            // dependency property: current value, then each change
+IObservable<int> row = Grid.ObserveRow(button);                    // attached property, through its owner
+IObservable<RoutedEventArgs> checks = toggle.ObserveChecked();     // routed event with a CLR accessor
+IObservable<DependencyPropertyChangedEventArgs> contexts = element.ObserveDataContextChanged();
+IObservable<MouseButtonEventArgs> presses = Mouse.ObserveMouseDown(element); // attached event, through its owner
+IObservable<EventArgs> idle = ComponentDispatcher.ObserveThreadIdle();      // static event
+```
+
+- A dependency property `X` gives `ObserveX()`, typed as the property. It emits the current effective value, then each change, like `ObserveValue`.
+- An attached property gives a static `Owner.ObserveX(element)`, typed by the property's `GetX` method.
+- An event `E` gives `ObserveE()`, typed as the handler's argument. A handler without parameters gives `RxVoid`. When a property observable already has the plain name, the event observable is `ObserveEEvent()`.
+- An attached event with `AddEHandler` and `RemoveEHandler` gives a static `Owner.ObserveE(element)`. A static event gives a static `Owner.ObserveE()`.
+- Members of generic types, such as `PageFunction<T>.Return`, are generic extension members.
+- Each subscription adds one handler, and disposing it removes the handler. Disposal from another thread stops delivery at once and removes the handler on the thread that owns the source.
+- Obsolete WPF members give obsolete observables. A member is skipped when the type already has a member of the same name, such as `ButtonBase.ObserveClick()`.
+
+Events that an observable cannot represent have none: `ComponentDispatcher.ThreadFilterMessage` and `ThreadPreprocessMessage` pass `ref` arguments that the handler must set synchronously, and the handler of `HwndHost.MessageHook` returns a value. RPF-only types in `RPF.*` namespaces are not covered. The test `GeneratedObservableCoverageTests` fails if any other public property or event lacks an observable.
+
 ### Dispatcher callback failures
 
 Portable `BeginInvoke`, timer, sequencer and synchronization-context `Post` failures now reach dispatcher exception events on the owner thread. `InvokeAsync` keeps callback failures on its public operation task. A filter's `RequestCatch = false` cannot be reversed by later subscribers; handled failures permit queued work to continue. Strict Release builds and all 84 WindowsBase scenarios pass per runtime on Linux across .NET 8–11. See [dispatcher callback failures](../dispatcher-exceptions.md) for handling examples, timer behavior and the missing synchronous Invoke/Windows validation boundaries.
