@@ -9,6 +9,7 @@ using System.ComponentModel.Design.Serialization;
 using System.Globalization;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 
@@ -73,6 +74,8 @@ var samples = new
     ThicknessInvariantText = Capture(() => new Thickness(double.NaN, 1.5, 2, 3).ToString()),
     ThicknessFrenchAutoRoundTrip = Capture(() => new ThicknessConverter().ConvertTo(null, CultureInfo.GetCultureInfo("fr-FR"), new ThicknessConverter().ConvertFrom(null, CultureInfo.GetCultureInfo("fr-FR"), "auto;1,5;2;3"), typeof(string))),
     ThicknessHashUsesSides = Capture(() => new Thickness(1, 2, 3, 4).GetHashCode() == HashCode.Combine(1D, 2D, 3D, 4D)),
+    ScrollBarRequiredPatternSets = Capture(() => ControlType.ScrollBar.GetRequiredPatternSets().Length),
+    ControlTypePropertyArraysAreDistinct = Capture(() => !ReferenceEquals(ControlType.ScrollBar.GetRequiredProperties(), ControlType.ScrollBar.GetRequiredProperties())),
     CornerRadiusNumericConversion = Capture(() => new CornerRadiusConverter().ConvertFrom(null, CultureInfo.InvariantCulture, 2)?.ToString()),
     CornerRadiusDescriptor = Capture(() => ((InstanceDescriptor)new CornerRadiusConverter().ConvertTo(null, CultureInfo.InvariantCulture, new CornerRadius(1, 2, 3, 4), typeof(InstanceDescriptor))!).Invoke()?.ToString()),
     RectInflateNaNIsEmpty = Capture(() => Rect.Inflate(new Rect(0, 0, 1, 1), double.NaN, 0).IsEmpty),

@@ -894,7 +894,7 @@ Missing types: 1. Missing members (including on missing types): 0.
 
 Identifier numeric values and programmatic names follow the UI Automation identifier tables and WPF's `Class.Field` naming. They were written without access to a Windows host; compare them with WPF on Windows before removing the entry below.
 
-- `System.Windows.Automation.ControlType` (class) - 0 members (partial: the thirty-nine control types, lookup, localized English descriptions and required and never-supported pattern sets are available. The pattern sets are unverified against WPF, `GetRequiredProperties` returns an empty array for every type, and descriptions are not localized)
+- `System.Windows.Automation.ControlType` (class) - 0 members (partial: the thirty-nine control types, lookup, localized English descriptions and required and never-supported pattern sets are available. Published [WPF 10 source](https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/UIAutomation/UIAutomationTypes/System/Windows/Automation/ControlType.cs) specifies empty required-property lists for the built-in types and no required pattern for `ScrollBar`; RPF now returns an independent property array on each call and matches that scroll-bar pattern list. Seven identifier tests and the 59-row showcase smoke test passed on Fedora 45, and the Windows showcase and oracle cross-built. Other pattern sets and Windows runtime behavior remain unverified, and descriptions are not localized)
 
 ## UIAutomationProvider.dll
 

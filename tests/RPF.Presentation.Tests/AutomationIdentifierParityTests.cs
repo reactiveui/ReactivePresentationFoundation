@@ -79,6 +79,19 @@ public class AutomationIdentifierParityTests
         await Assert.That(ControlType.Button.CompareTo(ControlType.Calendar)).IsLessThan(0);
     }
 
+    /// <summary>WPF exposes no required scroll-bar patterns and returns independent property arrays.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ScrollBarPatternSetsAndRequiredPropertyCopiesMatchWpf()
+    {
+        await Assert.That(ControlType.ScrollBar.GetRequiredPatternSets().Length).IsEqualTo(0);
+        var first = ControlType.ScrollBar.GetRequiredProperties();
+        var second = ControlType.ScrollBar.GetRequiredProperties();
+        await Assert.That(first.Length).IsEqualTo(0);
+        await Assert.That(second.Length).IsEqualTo(0);
+        await Assert.That(first).IsNotSameReferenceAs(second);
+    }
+
     /// <summary>Verifies event data carries its values and the event it reports.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

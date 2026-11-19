@@ -65,7 +65,7 @@ public class ControlType : AutomationIdentifier
     public static readonly ControlType RadioButton = Create(50_013, "ControlType.RadioButton", "radio button");
 
     /// <summary>Identifies the scroll bar control type.</summary>
-    public static readonly ControlType ScrollBar = Create(50_014, "ControlType.ScrollBar", "scroll bar", requiredPatternSets: [[ValuePatternIdentifiers.Pattern]]);
+    public static readonly ControlType ScrollBar = Create(50_014, "ControlType.ScrollBar", "scroll bar");
 
     /// <summary>Identifies the slider control type.</summary>
     public static readonly ControlType Slider = Create(
@@ -219,7 +219,7 @@ public class ControlType : AutomationIdentifier
 
     /// <summary>Gets the properties a control of this type must support.</summary>
     /// <returns>A copy of the properties.</returns>
-    public AutomationProperty[] GetRequiredProperties() => [];
+    public AutomationProperty[] GetRequiredProperties() => (AutomationProperty[])Array.Empty<AutomationProperty>().Clone();
 
     /// <summary>Creates and registers a control type.</summary>
     /// <param name="id">The numeric identifier.</param>
