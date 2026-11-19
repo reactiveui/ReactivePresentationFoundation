@@ -12,6 +12,8 @@
     <KeyBinding Command="{x:Static local:WorkspaceCommands.Promote}" Key="P" Modifiers="Control" CommandParameter="gesture-promote" />
     <KeyBinding Command="" Key="F9" />
     <KeyBinding Key="F8" />
+    <KeyBinding Command="local:WorkspaceCommands.Save" Key="F10" />
+    <KeyBinding Command="ApplicationCommands.NotACommand" Key="F10" />
   </UserControl.InputBindings>
   <Border Background="#FFFFFF" BorderBrush="#A0AEC0" BorderThickness="1" Padding="12" Margin="0,0,0,12">
     <StackPanel>

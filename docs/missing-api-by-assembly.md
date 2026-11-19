@@ -777,6 +777,8 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 Missing types: 21. Missing members (including on missing types): 90.
 
+Input translation now treats `ApplicationCommands.NotACommand` as the sentinel in the published WPF `CommandManager` source: it suppresses a matching local shortcut without querying the command or handling the key, so an ancestor can still handle it. The 26 routed-command tests and the showcase's headless routed-command scenario pass on Fedora 45. The Windows WPF oracle and showcase cross-build, but Windows execution and physical keyboard input remain unverified.
+
 `Rect3D.Contains` now compares points with each computed upper edge, as in the published WPF 10 source. Fedora 45 tests cover infinite edges and finite rounding; the Windows WPF oracle has not yet run for these cases. This behavior fix does not complete the Media3D inventory.
 
 `Rect3D.Union` likewise uses the difference between rounded endpoints as in that WPF source, including when a small extent at a large coordinate rounds to zero. Two focused tests and the showcase smoke test pass on Fedora 45; Windows runtime comparison remains pending.

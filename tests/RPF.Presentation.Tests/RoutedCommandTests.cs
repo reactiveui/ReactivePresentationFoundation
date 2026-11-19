@@ -397,6 +397,49 @@ public sealed class RoutedCommandTests
         await Assert.That(calls).IsEqualTo(1);
     }
 
+    /// <summary>NotACommand suppresses a local shortcut without handling the input or querying the sentinel.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NotACommandSuppressesLocalShortcutAndAllowsAncestor()
+    {
+        var target = new TextBox();
+        var parent = new StackPanel();
+        _ = parent.Children.Add(target);
+        var local = new RoutedCommand("Local", typeof(RoutedCommandTests));
+        var ancestor = new RoutedCommand("Ancestor", typeof(RoutedCommandTests));
+        var localCalls = 0;
+        var ancestorCalls = 0;
+        var sentinelQueries = 0;
+        _ = target.InputBindings.Add(new KeyBinding(local, Key.F10, ModifierKeys.None));
+        _ = target.InputBindings.Add(new KeyBinding(ApplicationCommands.NotACommand, Key.F10, ModifierKeys.None));
+        _ = target.CommandBindings.Add(new(local, (_, _) => localCalls++));
+        _ = target.CommandBindings.Add(new(ApplicationCommands.NotACommand, static (_, _) => { }, (_, args) =>
+        {
+            sentinelQueries++;
+            args.CanExecute = true;
+        }));
+        _ = parent.InputBindings.Add(new KeyBinding(ancestor, Key.F10, ModifierKeys.None));
+        _ = parent.CommandBindings.Add(new(ancestor, (_, _) => ancestorCalls++));
+        var key = new KeyEventArgs(Key.F10) { RoutedEvent = UIElement.KeyDownEvent };
+        target.RaiseEvent(key);
+        await Assert.That(localCalls).IsEqualTo(0);
+        await Assert.That(sentinelQueries).IsEqualTo(0);
+        await Assert.That(ancestorCalls).IsEqualTo(1);
+        await Assert.That(key.Handled).IsTrue();
+    }
+
+    /// <summary>An isolated NotACommand binding leaves its matching key unhandled.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NotACommandLeavesKeyUnhandled()
+    {
+        var target = new UIElement();
+        _ = target.InputBindings.Add(new KeyBinding(ApplicationCommands.NotACommand, Key.F10, ModifierKeys.None));
+        var key = new KeyEventArgs(Key.F10) { RoutedEvent = UIElement.KeyDownEvent };
+        target.RaiseEvent(key);
+        await Assert.That(key.Handled).IsFalse();
+    }
+
     /// <summary>The most recently declared instance shortcut wins when gestures are duplicated.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

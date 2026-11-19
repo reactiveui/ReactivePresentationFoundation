@@ -2542,6 +2542,10 @@ internal static class DashboardApplicationProbe
         var emptyKey = workspace.InputBindings.OfType<System.Windows.Input.KeyBinding>().Single(binding => binding.Key == System.Windows.Input.Key.F9);
         var omittedKey = workspace.InputBindings.OfType<System.Windows.Input.KeyBinding>().Single(binding => binding.Key == System.Windows.Input.Key.F8);
         values.Add($"routed-commands-unassigned-key={emptyKey.Command is null && omittedKey.Command is null && emptyKey.Gesture is System.Windows.Input.KeyGesture && omittedKey.Gesture is System.Windows.Input.KeyGesture}");
+        var suppressedBindings = workspace.InputBindings.OfType<System.Windows.Input.KeyBinding>().Where(binding => binding.Key == System.Windows.Input.Key.F10).ToArray();
+        var suppressedKey = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.F10) { RoutedEvent = System.Windows.UIElement.KeyDownEvent };
+        workspace.RaiseEvent(suppressedKey);
+        values.Add($"routed-commands-suppressed-key={suppressedBindings.Length == 2 && ReferenceEquals(suppressedBindings[0].Command, RoutedCommandParitySample.WorkspaceCommands.Save) && ReferenceEquals(suppressedBindings[1].Command, System.Windows.Input.ApplicationCommands.NotACommand) && !suppressedKey.Handled}");
         values.Add($"routed-commands-receipt={status.Text}");
         commandWindow.Close();
         values.Add($"routed-commands-close={!window.LiveViews.Contains(commandWindow)}");

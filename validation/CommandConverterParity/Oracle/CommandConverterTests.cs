@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Markup;
 
 public class CommandConverterTests
@@ -146,6 +147,56 @@ public class CommandConverterTests
         await Assert.That(unmodified.Modifiers).IsEqualTo(ModifierKeys.None);
         await Assert.That(modifiersOnly!.Key).IsEqualTo(Key.None);
         await Assert.That(modifiersOnly.Modifiers).IsEqualTo(ModifierKeys.Control);
+    }
+
+    [Test]
+    public async Task NotACommandSuppressesLocalShortcutButAllowsAncestor()
+    {
+        int localCalls = 0;
+        int ancestorCalls = 0;
+        int sentinelQueries = 0;
+        bool localHandled = true;
+        bool finalHandled = false;
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var parent = new StackPanel();
+                var target = new TextBox();
+                parent.Children.Add(target);
+                using var source = new HwndSource(new HwndSourceParameters("RPF command oracle") { Width = 1, Height = 1 });
+                source.RootVisual = parent;
+                var local = new RoutedCommand("Local", typeof(CommandConverterTests));
+                var ancestor = new RoutedCommand("Ancestor", typeof(CommandConverterTests));
+                target.InputBindings.Add(new KeyBinding(local, Key.F10, ModifierKeys.None));
+                target.InputBindings.Add(new KeyBinding(ApplicationCommands.NotACommand, Key.F10, ModifierKeys.None));
+                target.CommandBindings.Add(new CommandBinding(local, (_, _) => localCalls++));
+                target.CommandBindings.Add(new CommandBinding(ApplicationCommands.NotACommand, (_, _) => { }, (_, args) => { sentinelQueries++; args.CanExecute = true; }));
+                parent.InputBindings.Add(new KeyBinding(ancestor, Key.F10, ModifierKeys.None));
+                parent.CommandBindings.Add(new CommandBinding(ancestor, (_, _) => ancestorCalls++));
+                var key = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.F10) { RoutedEvent = Keyboard.KeyDownEvent };
+                var translate = typeof(CommandManager).GetMethod("TranslateInput", BindingFlags.NonPublic | BindingFlags.Static)!;
+                translate.Invoke(null, [target, key]);
+                localHandled = key.Handled;
+                if (!key.Handled)
+                {
+                    translate.Invoke(null, [parent, key]);
+                }
+
+                finalHandled = key.Handled;
+            }
+            catch (Exception ex) { error = ex; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        await Assert.That(error).IsNull();
+        await Assert.That(localCalls).IsEqualTo(0);
+        await Assert.That(sentinelQueries).IsEqualTo(0);
+        await Assert.That(localHandled).IsFalse();
+        await Assert.That(ancestorCalls).IsEqualTo(1);
+        await Assert.That(finalHandled).IsTrue();
     }
 
     [Test]

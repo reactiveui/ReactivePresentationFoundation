@@ -285,6 +285,11 @@ public sealed class CommandManager
     /// <param name="input">The input event to mark.</param>
     private static void ExecuteInputBinding(ICommand command, object? parameter, IInputElement target, KeyEventArgs input)
     {
+        if (ReferenceEquals(command, ApplicationCommands.NotACommand))
+        {
+            return;
+        }
+
         var continueRouting = false;
         var canExecute = command is RoutedCommand routed
             ? routed.CanExecute(parameter, target, out continueRouting)
