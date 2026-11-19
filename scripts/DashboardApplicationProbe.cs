@@ -603,7 +603,7 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("linux-dbus" or "math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
+        if (phase is not ("content-alignment" or "linux-dbus" or "math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
         var values = new List<string>();
         if (phase == "parent-change-lifecycle") await RunParentChangeLifecycleAsync(window, values);
         else if (phase == "value-serialization") RunValueSerialization(window, values);
@@ -614,6 +614,7 @@ internal static class DashboardApplicationProbe
         else if (phase == "initialization-lifecycle") await RunInitializationLifecycleAsync(window, values);
         else if (phase == "math-3d") RunMath3D(window, values);
         else if (phase == "linux-dbus") await RunLinuxDbusAsync(window, values);
+        else if (phase == "content-alignment") await RunContentAlignmentAsync(window, values);
         else if (phase == "runtime-xaml") RunRuntimeXaml(window, values);
         else if (phase == "progress-feedback") RunProgressFeedback(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
@@ -636,6 +637,44 @@ internal static class DashboardApplicationProbe
         window.Close();
         System.IO.File.WriteAllLines(path, values);
         return true;
+    }
+
+    private static async Task RunContentAlignmentAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Content alignment"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var view = window.LiveViews.OfType<ContentAlignmentWindow>().Single();
+        var card = Descendants(view).OfType<ContentAlignmentCard.AlignmentView>().Single();
+        var defaultHost = (System.Windows.Controls.ContentControl)card.FindName("DefaultHost");
+        var templateHost = (System.Windows.Controls.ContentControl)card.FindName("TemplateHost");
+        var defaultChild = (System.Windows.FrameworkElement)defaultHost.Content;
+        var templateChild = (System.Windows.FrameworkElement)templateHost.Content;
+        var move = Descendants(card).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Move content to the other corner"));
+        await Task.Delay(100);
+        view.UpdateLayout();
+        bool At(System.Windows.FrameworkElement child, System.Windows.FrameworkElement host, double x, double y)
+        {
+            var position = child.TranslatePoint(new System.Windows.Point(), host);
+            values.Add($"content-alignment-position={position.X},{position.Y} expected={x},{y}");
+            return Math.Abs(position.X - x) < 0.01 && Math.Abs(position.Y - y) < 0.01;
+        }
+
+        var initial = At(defaultChild, defaultHost, 84, 28) & At(templateChild, templateHost, 160, 48);
+        move.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, move));
+        await Task.Delay(100);
+        view.UpdateLayout();
+        var trailing = (At(defaultChild, defaultHost, 84, 28) & At(templateChild, templateHost, 160, 48)) &&
+            defaultHost.HorizontalContentAlignment == System.Windows.HorizontalAlignment.Right && defaultHost.VerticalContentAlignment == System.Windows.VerticalAlignment.Bottom;
+        move.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, move));
+        await Task.Delay(100);
+        view.UpdateLayout();
+        var leading = (At(defaultChild, defaultHost, 84, 28) & At(templateChild, templateHost, 8, 8)) &&
+            defaultHost.HorizontalContentAlignment == System.Windows.HorizontalAlignment.Left && defaultHost.VerticalContentAlignment == System.Windows.VerticalAlignment.Top;
+        values.Add($"content-alignment-open={ReferenceEquals(view.Owner, window)}");
+        values.Add($"content-alignment-contrast={HasReadableText(view, "Content alignment")}");
+        values.Add($"content-alignment-scenario={initial && trailing && leading}");
+        view.Close();
+        values.Add($"content-alignment-close={!window.LiveViews.Contains(view)}");
     }
 
     private static async Task RunLinuxDbusAsync(MainWindow window, List<string> values)

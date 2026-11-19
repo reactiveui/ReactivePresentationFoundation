@@ -70,6 +70,10 @@ On 2026-11-19 the Fedora 45 Weston smoke test checked all 32 report rows, repres
 
 The **Linux D-Bus** workspace opens a session, system or explicitly addressed bus on request and displays its ID, the connection's unique name, daemon ownership and the current names. Each query has a ten-second cancellation budget and disposes its connection. The portable build uses the optional Linux D-Bus transport; the Windows WPF build reports that the workspace requires the Linux portable build.
 
+The **Content alignment** workspace hosts the shared alignment view. Its button changes the alignment properties on both controls. The explicit template binds its presenter to those properties; the plain control's position depends on its theme template. In Aero2 the plain presenter does not bind those alignment properties.
+
+On 2026-11-19 the Fedora 45 Weston smoke test checked both content positions and alignment-property changes across two button activations. The showcase cross-built against WPF references; Windows runtime and visual comparison remain unverified.
+
 On 2026-11-19 the D-Bus smoke test passed on Fedora 45 under headless Weston using a private daemon for all three connection modes, including a system-bus address override and invalid-address recovery. The Windows WPF reference build passed; Windows execution and visual comparison remain unverified.
 
 The vector example also reports the effect of dividing by a subnormal value and the angle between nearly parallel vectors. On 2026-11-19 the showcase math and Weston smoke tests passed on Fedora 45 and the WPF reference build succeeded; Windows runtime and visual comparison remain unverified.

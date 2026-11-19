@@ -47,6 +47,7 @@
           <Button Content="Maintenance planner" Style="{StaticResource Action}" Click="OpenMaintenancePlanner" Margin="0,0,8,0" />
           <Button Content="Folder chooser" Style="{StaticResource Action}" Click="OpenFolderChooser" Margin="0,0,8,0" />
           <Button Content="Linux D-Bus" Style="{StaticResource Action}" Click="OpenDbus" />
+          <Button Content="Content alignment" Style="{StaticResource Action}" Click="OpenContentAlignment" Margin="8,0,0,0" />
         </WrapPanel>
         <c:StreamStatus x:Name="LiveStreamStatus" Margin="0,12,0,12" />
         <StackPanel Orientation="Horizontal">

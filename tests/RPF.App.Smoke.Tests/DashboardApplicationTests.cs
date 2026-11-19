@@ -263,6 +263,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesMath3D(CancellationToken cancellationToken) =>
         RunDashboard("math-3d", cancellationToken);
 
+    /// <summary>Checks content alignment and live template bindings in the showcase.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesContentAlignment(CancellationToken cancellationToken) =>
+        RunDashboard("content-alignment", cancellationToken);
+
     /// <summary>Checks session, system and explicit D-Bus queries against a private daemon.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

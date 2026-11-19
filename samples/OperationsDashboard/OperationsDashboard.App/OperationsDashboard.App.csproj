@@ -32,6 +32,8 @@
     <Compile Include="../../RuntimeXamlSample/MainWindow.xaml.cs;../../RuntimeXamlSample/RuntimeXamlAdapter.cs" Link="RuntimeXamlLab/%(Filename)%(Extension)" />
     <Compile Include="../../ProgressFeedbackCard/ProgressFeedbackView.xaml.cs" Link="ProgressFeedback/ProgressFeedbackView.xaml.cs" />
     <Page Include="../../ProgressFeedbackCard/ProgressFeedbackView.xaml" Link="ProgressFeedback/ProgressFeedbackView.xaml" />
+    <Compile Include="../../ContentAlignmentCard/AlignmentView.xaml.cs" Link="ContentAlignment/AlignmentView.xaml.cs" />
+    <Page Include="../../ContentAlignmentCard/AlignmentView.xaml" Link="ContentAlignment/AlignmentView.xaml" />
     <Compile Include="../Initialization/CompiledView.xaml.cs" Link="Initialization/CompiledView.xaml.cs" />
     <Page Include="../Initialization/CompiledView.xaml" Link="Initialization/CompiledView.xaml" />
     <Compile Include="../SdkSwitch/*.cs" Link="SdkSwitch/%(Filename)%(Extension)" />
