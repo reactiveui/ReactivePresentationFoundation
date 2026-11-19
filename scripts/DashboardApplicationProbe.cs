@@ -2528,6 +2528,14 @@ internal static class DashboardApplicationProbe
         run.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, run));
         var status = (System.Windows.Controls.TextBlock)commandWindow.FindName("FullScenarioStatus");
         values.Add($"routed-commands-scenario={status.Text == "Full routed-command scenario: PASS | primary=True | secondary=True | isolated=True"}");
+        var slider = (System.Windows.Controls.Slider)commandWindow.FindName("CommandSlider");
+        var increase = (System.Windows.Controls.Button)commandWindow.FindName("IncreaseSliderButton");
+        var initialSlider = slider.Value;
+        if (increase.Command is System.Windows.Input.RoutedCommand sliderCommand)
+        {
+            sliderCommand.Execute(null, slider);
+        }
+        values.Add($"routed-commands-slider={ReferenceEquals(increase.Command, System.Windows.Controls.Slider.IncreaseLarge) && ReferenceEquals(increase.CommandTarget, slider) && slider.Value > initialSlider}");
         values.Add($"routed-commands-receipt={status.Text}");
         commandWindow.Close();
         values.Add($"routed-commands-close={!window.LiveViews.Contains(commandWindow)}");

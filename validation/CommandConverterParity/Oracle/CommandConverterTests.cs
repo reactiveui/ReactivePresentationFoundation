@@ -2,6 +2,8 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Markup;
@@ -77,6 +79,26 @@ public class CommandConverterTests
         await Assert.That(_converter.ConvertFrom(context, null, "CustomCommands.Field")).IsSameReferenceAs(CustomCommands.Field);
         await Assert.That(() => _converter.ConvertFrom(context, null, "CustomCommands.Missing")).Throws<NotSupportedException>();
         await Assert.That(() => _converter.ConvertFrom(context, null, "CustomCommands. Property")).Throws<NotSupportedException>();
+    }
+
+    [Test]
+    public async Task BuiltInControlCommandsUsePublicMemberNames()
+    {
+        var context = new TestContext(resolver: new Resolver());
+        await Assert.That(_converter.ConvertFrom(context, null, "Slider.IncreaseLarge")).IsSameReferenceAs(Slider.IncreaseLarge);
+        await Assert.That(_converter.ConvertFrom(context, null, "Slider.MinimizeValue")).IsSameReferenceAs(Slider.MinimizeValue);
+        await Assert.That(_converter.ConvertFrom(context, null, "ScrollBar.PageDownCommand")).IsSameReferenceAs(ScrollBar.PageDownCommand);
+        await Assert.That(_converter.ConvertFrom(context, null, "ScrollBar.ScrollHereCommand")).IsSameReferenceAs(ScrollBar.ScrollHereCommand);
+        await Assert.That(() => _converter.ConvertFrom(context, null, "Slider.PageDownCommand")).Throws<NotSupportedException>();
+        foreach (var field in typeof(ScrollBar).GetFields(BindingFlags.Public | BindingFlags.Static).Where(field => field.FieldType == typeof(RoutedCommand)))
+        {
+            await Assert.That(_converter.ConvertFrom(context, null, $"ScrollBar.{field.Name}")).IsSameReferenceAs(field.GetValue(null));
+        }
+
+        foreach (var property in typeof(Slider).GetProperties(BindingFlags.Public | BindingFlags.Static).Where(property => property.PropertyType == typeof(RoutedCommand)))
+        {
+            await Assert.That(_converter.ConvertFrom(context, null, $"Slider.{property.Name}")).IsSameReferenceAs(property.GetValue(null));
+        }
     }
 
     [Test]
@@ -211,6 +233,8 @@ public class CommandConverterTests
         {
             "ApplicationCommands" => typeof(ApplicationCommands),
             "EditingCommands" => typeof(EditingCommands),
+            "Slider" => typeof(Slider),
+            "ScrollBar" => typeof(ScrollBar),
             "CustomCommands" => typeof(CustomCommands),
             _ => throw new InvalidOperationException(qualifiedTypeName),
         };

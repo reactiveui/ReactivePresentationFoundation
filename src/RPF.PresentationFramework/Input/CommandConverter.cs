@@ -48,7 +48,7 @@ public sealed partial class CommandConverter : TypeConverter
             text = text[(separator + 1)..];
         }
 
-        var command = GetKnownCommand(text, owner) ?? GetCustomCommand(owner, text);
+        var command = GetKnownCommand(text, owner) ?? GetControlCommand(owner, text) ?? GetCustomCommand(owner, text);
         if (command is not null)
         {
             return command;

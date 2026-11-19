@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using System.Xaml;
 using WpfXamlReader = System.Windows.Markup.XamlReader;
@@ -47,13 +48,39 @@ public sealed class CommandConverterXamlTests
     [Arguments("Copy")]
     [Arguments("ApplicationCommands.Copy")]
     [Arguments("EditingCommands.ApplyFontSize")]
+    [Arguments("Slider.IncreaseLarge")]
+    [Arguments("ScrollBar.PageDownCommand")]
     public async Task KeyBindingCommandUsesCommandConverter(string name)
     {
         var binding = (KeyBinding)WpfXamlReader.Parse($"<KeyBinding xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Command='{name}'/>");
-        var expected = name == "EditingCommands.ApplyFontSize"
-            ? new CommandConverter().ConvertFrom("ApplyFontSize")
-            : ApplicationCommands.Copy;
+        var expected = name switch
+        {
+            "EditingCommands.ApplyFontSize" => new CommandConverter().ConvertFrom("ApplyFontSize"),
+            "Slider.IncreaseLarge" => System.Windows.Controls.Slider.IncreaseLarge,
+            "ScrollBar.PageDownCommand" => System.Windows.Controls.Primitives.ScrollBar.PageDownCommand,
+            _ => ApplicationCommands.Copy,
+        };
         await Assert.That(binding.Command).IsSameReferenceAs(expected);
+    }
+
+    /// <summary>A built-in control command also resolves from XAML with reflection fallback disabled.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [NotInParallel]
+    public async Task KeyBindingControlCommandUsesRegisteredOnlyPath()
+    {
+        const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var configured) ? configured : RuntimeFeature.IsDynamicCodeSupported;
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            var binding = (KeyBinding)WpfXamlReader.Parse("<KeyBinding xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Command='Slider.IncreaseLarge'/>");
+            await Assert.That(binding.Command).IsSameReferenceAs(System.Windows.Controls.Slider.IncreaseLarge);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
     }
 
     /// <summary>Exposes a dependency property with a custom command converter.</summary>
