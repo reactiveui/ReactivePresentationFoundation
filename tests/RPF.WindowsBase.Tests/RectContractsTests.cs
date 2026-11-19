@@ -40,6 +40,9 @@ public sealed class RectContractsTests
     /// <summary>A distinguishable geometry fixture component.</summary>
     private const double NegativeTwo = -2;
 
+    /// <summary>The amount that reduces a unit dimension to zero when applied twice.</summary>
+    private const double NegativeHalf = -0.5;
+
     /// <summary>A distinguishable geometry fixture component.</summary>
     private const double NegativeThree = -3;
 
@@ -147,8 +150,24 @@ public sealed class RectContractsTests
         await Assert.That(Rect.Empty.GetHashCode()).IsEqualTo(0);
         var dimensions = new Rect(0, 0, double.NaN, 1);
         dimensions.Inflate(1, 1);
-        await Assert.That(dimensions.IsEmpty).IsFalse();
-        await Assert.That(double.IsNaN(dimensions.Width)).IsTrue();
+        await Assert.That(dimensions.IsEmpty).IsTrue();
+    }
+
+    /// <summary>Inflation produces empty bounds when either resulting dimension is NaN.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InflationWithNaNDimensionsProducesEmpty()
+    {
+        var source = new Rect(0, 0, 1, 1);
+        await Assert.That(Rect.Inflate(source, double.NaN, 0).IsEmpty).IsTrue();
+        await Assert.That(Rect.Inflate(source, 0, double.NaN).IsEmpty).IsTrue();
+        var infinite = new Rect(0, 0, double.PositiveInfinity, 1);
+        infinite.Inflate(double.NegativeInfinity, 0);
+        await Assert.That(infinite.IsEmpty).IsTrue();
+        var point = Rect.Inflate(source, NegativeHalf, NegativeHalf);
+        await Assert.That(point.IsEmpty).IsFalse();
+        await Assert.That(point.Width).IsEqualTo(0);
+        await Assert.That(point.Height).IsEqualTo(0);
     }
 
     /// <summary>Invariant parsing and culture-aware formatting round-trip ordinary bounds.</summary>

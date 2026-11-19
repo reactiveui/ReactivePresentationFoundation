@@ -403,7 +403,7 @@ public struct Rect : IFormattable
         _width += width;
         _height += height;
         _height += height;
-        if ((_width >= 0 || double.IsNaN(_width)) && (_height >= 0 || double.IsNaN(_height)))
+        if (_width >= 0 && _height >= 0)
         {
             return;
         }

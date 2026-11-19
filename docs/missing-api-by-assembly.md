@@ -854,6 +854,8 @@ Missing types: 2. Missing members (including on missing types): 0.
 
 `Point`, `Vector`, `Size`, `Rect` and `Matrix` now carry WPF's serializable metadata. Five focused cases, five showcase math tests and the Weston showcase smoke test passed on Fedora 45. The WPF showcase and oracle cross-built; Windows runtime, visual comparison and serialized-format compatibility remain unverified.
 
+`Rect.Inflate` now returns `Rect.Empty` when either resulting dimension is NaN, following the [published WPF implementation](https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/WindowsBase/System/Windows/Rect.cs). Eleven rectangle contract tests, five showcase math tests and the Weston showcase smoke test passed on Fedora 45. The WPF showcase and oracle cross-built; Windows runtime and visual comparison remain pending.
+
 Generic weak-event registration preserves public event metadata for name-based lookup under trimming. A focused Native AOT fixture covers direct and inherited event subscription and removal on Windows and Fedora with the existing 10.0.13 runtime ownership input; broader event delegate, WPF 11 and full WindowsBase AOT behavior remain unverified.
 
 ### System.IO.Packaging
