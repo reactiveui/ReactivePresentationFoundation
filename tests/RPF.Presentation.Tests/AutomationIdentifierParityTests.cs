@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
 using System.Windows.Automation;
 using System.Windows.Automation.Provider;
 
@@ -90,6 +91,45 @@ public class AutomationIdentifierParityTests
         await Assert.That(first.Length).IsEqualTo(0);
         await Assert.That(second.Length).IsEqualTo(0);
         await Assert.That(first).IsNotSameReferenceAs(second);
+    }
+
+    /// <summary>WPF control-type resource descriptions follow the current UI culture.</summary>
+    /// <param name="cultureName">The WPF resource culture.</param>
+    /// <param name="expected">The localized button description.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("cs", "tlačítko")]
+    [Arguments("de", "Schaltfläche")]
+    [Arguments("es", "botón")]
+    [Arguments("fr", "bouton")]
+    [Arguments("fr-CA", "bouton")]
+    [Arguments("fi-FI", "button")]
+    [Arguments("it", "pulsante")]
+    [Arguments("ja", "ボタン")]
+    [Arguments("ko", "단추를 선택합니다")]
+    [Arguments("pl", "przycisk")]
+    [Arguments("pt-BR", "botão")]
+    [Arguments("ru", "кнопка")]
+    [Arguments("tr", "düğme")]
+    [Arguments("zh-Hans", "按钮")]
+    [Arguments("zh-Hant", "按鈕")]
+    public async Task ControlTypeDescriptionsFollowUiCulture(string cultureName, string expected)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName);
+            await Assert.That(ControlType.Button.LocalizedControlType).IsEqualTo(expected);
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+            await Assert.That(ControlType.Button.LocalizedControlType).IsEqualTo("button");
+            await Assert.That(ControlType.List.LocalizedControlType).IsEqualTo("list view");
+            await Assert.That(ControlType.Tree.LocalizedControlType).IsEqualTo("tree view");
+            await Assert.That(ControlType.TreeItem.LocalizedControlType).IsEqualTo("tree view item");
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
     }
 
     /// <summary>Verifies event data carries its values and the event it reports.</summary>

@@ -71,6 +71,8 @@ internal static class Math3DEdgeCases
             Capture("ThicknessHashUsesSides", () => new Thickness(1, 2, 3, 4).GetHashCode() == HashCode.Combine(1D, 2D, 3D, 4D)),
             Capture("ScrollBarRequiredPatternSets", () => ControlType.ScrollBar.GetRequiredPatternSets().Length),
             Capture("ControlTypePropertyArraysAreDistinct", () => !ReferenceEquals(ControlType.ScrollBar.GetRequiredProperties(), ControlType.ScrollBar.GetRequiredProperties())),
+            Capture("ControlTypeFrenchButton", () => DescribeControlTypes("fr-FR", false)),
+            Capture("ControlTypeEnglishViews", () => DescribeControlTypes("en-US", true)),
             Capture("CornerRadiusNumericConversion", () => new CornerRadiusConverter().ConvertFrom(null, CultureInfo.InvariantCulture, 2)),
             Capture("CornerRadiusDescriptor", () => ((InstanceDescriptor)new CornerRadiusConverter().ConvertTo(null, CultureInfo.InvariantCulture, new CornerRadius(1, 2, 3, 4), typeof(InstanceDescriptor))!).Invoke()),
             Capture("RectInflateNaNIsEmpty", () => Rect.Inflate(new Rect(0, 0, 1, 1), double.NaN, 0).IsEmpty),
@@ -106,6 +108,23 @@ internal static class Math3DEdgeCases
         catch (Exception error)
         {
             return $"{name}: {error.GetType().FullName}";
+        }
+    }
+
+    /// <summary>Reads control-type resource descriptions in a selected UI culture.</summary>
+    private static string DescribeControlTypes(string cultureName, bool views)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName);
+            return views
+                ? $"{ControlType.List.LocalizedControlType}|{ControlType.Tree.LocalizedControlType}|{ControlType.TreeItem.LocalizedControlType}"
+                : ControlType.Button.LocalizedControlType;
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
         }
     }
 

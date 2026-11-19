@@ -20,3 +20,7 @@ are physically defined in UIAutomationTypes despite their Provider namespace.
 The package contains 25 enumerations and these two abstract interface contracts.
 It supplies no default interface bodies, provider implementation, native COM
 activation, event delivery, accessibility tree, or operating-system integration.
+
+ControlTypeStrings resource files adapt the neutral and translated control-type
+strings from dotnet/wpf v10.0.0, UIAutomation/UIAutomationTypes/Resources/xlf.
+The .NET Foundation licenses those translations under the MIT license.

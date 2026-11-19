@@ -20,6 +20,18 @@ static object Capture(Func<object?> operation)
 }
 
 static string Q(Quaternion value) => ((IFormattable)value).ToString("R", CultureInfo.InvariantCulture);
+static string DescribeControlTypes(string cultureName, bool views)
+{
+    var previous = CultureInfo.CurrentUICulture;
+    try
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName);
+        return views
+            ? $"{ControlType.List.LocalizedControlType}|{ControlType.Tree.LocalizedControlType}|{ControlType.TreeItem.LocalizedControlType}"
+            : ControlType.Button.LocalizedControlType;
+    }
+    finally { CultureInfo.CurrentUICulture = previous; }
+}
 var projection = Matrix3D.Identity;
 projection.M34 = 1;
 projection.M44 = 0;
@@ -76,6 +88,8 @@ var samples = new
     ThicknessHashUsesSides = Capture(() => new Thickness(1, 2, 3, 4).GetHashCode() == HashCode.Combine(1D, 2D, 3D, 4D)),
     ScrollBarRequiredPatternSets = Capture(() => ControlType.ScrollBar.GetRequiredPatternSets().Length),
     ControlTypePropertyArraysAreDistinct = Capture(() => !ReferenceEquals(ControlType.ScrollBar.GetRequiredProperties(), ControlType.ScrollBar.GetRequiredProperties())),
+    ControlTypeFrenchButton = Capture(() => DescribeControlTypes("fr-FR", false)),
+    ControlTypeEnglishViews = Capture(() => DescribeControlTypes("en-US", true)),
     CornerRadiusNumericConversion = Capture(() => new CornerRadiusConverter().ConvertFrom(null, CultureInfo.InvariantCulture, 2)?.ToString()),
     CornerRadiusDescriptor = Capture(() => ((InstanceDescriptor)new CornerRadiusConverter().ConvertTo(null, CultureInfo.InvariantCulture, new CornerRadius(1, 2, 3, 4), typeof(InstanceDescriptor))!).Invoke()?.ToString()),
     RectInflateNaNIsEmpty = Capture(() => Rect.Inflate(new Rect(0, 0, 1, 1), double.NaN, 0).IsEmpty),

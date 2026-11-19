@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Control-type strings derived from dotnet/wpf, licensed to the .NET Foundation under the MIT license. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="LocalizedControlTypeButton" xml:space="preserve"><value>bouton</value></data>
+  <data name="LocalizedControlTypeCalendar" xml:space="preserve"><value>calendrier</value></data>
+  <data name="LocalizedControlTypeCheckBox" xml:space="preserve"><value>case à cocher</value></data>
+  <data name="LocalizedControlTypeComboBox" xml:space="preserve"><value>zone de liste déroulante</value></data>
+  <data name="LocalizedControlTypeCustom" xml:space="preserve"><value>personnalisé</value></data>
+  <data name="LocalizedControlTypeDataGrid" xml:space="preserve"><value>grille de données</value></data>
+  <data name="LocalizedControlTypeDataItem" xml:space="preserve"><value>élément de données</value></data>
+  <data name="LocalizedControlTypeDocument" xml:space="preserve"><value>document</value></data>
+  <data name="LocalizedControlTypeEdit" xml:space="preserve"><value>modifier</value></data>
+  <data name="LocalizedControlTypeGroup" xml:space="preserve"><value>groupe</value></data>
+  <data name="LocalizedControlTypeHeader" xml:space="preserve"><value>en-tête</value></data>
+  <data name="LocalizedControlTypeHeaderItem" xml:space="preserve"><value>élément d'en-tête</value></data>
+  <data name="LocalizedControlTypeHyperlink" xml:space="preserve"><value>lien hypertexte</value></data>
+  <data name="LocalizedControlTypeImage" xml:space="preserve"><value>image</value></data>
+  <data name="LocalizedControlTypeListItem" xml:space="preserve"><value>élément de liste</value></data>
+  <data name="LocalizedControlTypeListView" xml:space="preserve"><value>affichage de liste</value></data>
+  <data name="LocalizedControlTypeMenu" xml:space="preserve"><value>menu</value></data>
+  <data name="LocalizedControlTypeMenuBar" xml:space="preserve"><value>barre de menus</value></data>
+  <data name="LocalizedControlTypeMenuItem" xml:space="preserve"><value>élément de menu</value></data>
+  <data name="LocalizedControlTypePane" xml:space="preserve"><value>volet</value></data>
+  <data name="LocalizedControlTypeProgressBar" xml:space="preserve"><value>barre de progression</value></data>
+  <data name="LocalizedControlTypeRadioButton" xml:space="preserve"><value>case d'option</value></data>
+  <data name="LocalizedControlTypeScrollBar" xml:space="preserve"><value>barre de défilement</value></data>
+  <data name="LocalizedControlTypeSeparator" xml:space="preserve"><value>séparateur</value></data>
+  <data name="LocalizedControlTypeSlider" xml:space="preserve"><value>curseur</value></data>
+  <data name="LocalizedControlTypeSpinner" xml:space="preserve"><value>compteur</value></data>
+  <data name="LocalizedControlTypeSplitButton" xml:space="preserve"><value>bouton partagé</value></data>
+  <data name="LocalizedControlTypeStatusBar" xml:space="preserve"><value>barre d'état</value></data>
+  <data name="LocalizedControlTypeTab" xml:space="preserve"><value>onglet</value></data>
+  <data name="LocalizedControlTypeTabItem" xml:space="preserve"><value>élément d'onglet</value></data>
+  <data name="LocalizedControlTypeTable" xml:space="preserve"><value>table</value></data>
+  <data name="LocalizedControlTypeText" xml:space="preserve"><value>texte</value></data>
+  <data name="LocalizedControlTypeThumb" xml:space="preserve"><value>curseur de défilement</value></data>
+  <data name="LocalizedControlTypeTitleBar" xml:space="preserve"><value>barre de titre</value></data>
+  <data name="LocalizedControlTypeToolBar" xml:space="preserve"><value>barre d'outils</value></data>
+  <data name="LocalizedControlTypeToolTip" xml:space="preserve"><value>astuce</value></data>
+  <data name="LocalizedControlTypeTreeView" xml:space="preserve"><value>arborescence</value></data>
+  <data name="LocalizedControlTypeTreeViewItem" xml:space="preserve"><value>élément d'arborescence</value></data>
+  <data name="LocalizedControlTypeWindow" xml:space="preserve"><value>fenêtre</value></data>
+</root>

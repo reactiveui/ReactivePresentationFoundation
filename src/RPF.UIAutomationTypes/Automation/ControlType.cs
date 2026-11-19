@@ -1,6 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
+using System.Resources;
+
 namespace System.Windows.Automation;
 
 /// <summary>Identifies the control type of an automation element.</summary>
@@ -168,6 +171,15 @@ public class ControlType : AutomationIdentifier
     /// <summary>Identifies the separator control type.</summary>
     public static readonly ControlType Separator = Create(50_038, "ControlType.Separator", "separator");
 
+    /// <summary>Loads the WPF control-type descriptions for the current UI culture.</summary>
+    private static readonly ResourceManager Descriptions = new("RPF.UIAutomationTypes.Automation.ControlTypeStrings", typeof(ControlType).Assembly);
+
+    /// <summary>Stores the resource key for the control type.</summary>
+    private readonly string _descriptionKey;
+
+    /// <summary>Stores the fallback description for the control type.</summary>
+    private readonly string _fallbackDescription;
+
     /// <summary>Stores the sets of patterns of which a control of this type supports at least one set.</summary>
     private readonly AutomationPattern[][] _requiredPatternSets;
 
@@ -183,13 +195,20 @@ public class ControlType : AutomationIdentifier
     internal ControlType(int id, string programmaticName, string localizedControlType, AutomationPattern[][] requiredPatternSets, AutomationPattern[] neverSupportedPatterns)
         : base(id, programmaticName)
     {
-        LocalizedControlType = localizedControlType;
+        _fallbackDescription = localizedControlType;
+        _descriptionKey = programmaticName switch
+        {
+            "ControlType.List" => "LocalizedControlTypeListView",
+            "ControlType.Tree" => "LocalizedControlTypeTreeView",
+            "ControlType.TreeItem" => "LocalizedControlTypeTreeViewItem",
+            _ => $"LocalizedControlType{programmaticName["ControlType.".Length..]}",
+        };
         _requiredPatternSets = requiredPatternSets;
         _neverSupportedPatterns = neverSupportedPatterns;
     }
 
     /// <summary>Gets the description of the control type.</summary>
-    public string LocalizedControlType { get; }
+    public string LocalizedControlType => Descriptions.GetString(_descriptionKey, CultureInfo.CurrentUICulture) ?? _fallbackDescription;
 
     /// <summary>Finds a registered control type by its numeric identifier.</summary>
     /// <param name="id">The numeric identifier.</param>

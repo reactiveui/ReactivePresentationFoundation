@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Control-type strings derived from dotnet/wpf, licensed to the .NET Foundation under the MIT license. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="LocalizedControlTypeButton" xml:space="preserve"><value>кнопка</value></data>
+  <data name="LocalizedControlTypeCalendar" xml:space="preserve"><value>календарь</value></data>
+  <data name="LocalizedControlTypeCheckBox" xml:space="preserve"><value>флажок</value></data>
+  <data name="LocalizedControlTypeComboBox" xml:space="preserve"><value>поле со списком</value></data>
+  <data name="LocalizedControlTypeCustom" xml:space="preserve"><value>настраиваемый</value></data>
+  <data name="LocalizedControlTypeDataGrid" xml:space="preserve"><value>сетка данных</value></data>
+  <data name="LocalizedControlTypeDataItem" xml:space="preserve"><value>элемент данных</value></data>
+  <data name="LocalizedControlTypeDocument" xml:space="preserve"><value>документ</value></data>
+  <data name="LocalizedControlTypeEdit" xml:space="preserve"><value>изменить</value></data>
+  <data name="LocalizedControlTypeGroup" xml:space="preserve"><value>группа</value></data>
+  <data name="LocalizedControlTypeHeader" xml:space="preserve"><value>заголовок</value></data>
+  <data name="LocalizedControlTypeHeaderItem" xml:space="preserve"><value>элемент заголовка</value></data>
+  <data name="LocalizedControlTypeHyperlink" xml:space="preserve"><value>гиперссылка</value></data>
+  <data name="LocalizedControlTypeImage" xml:space="preserve"><value>изображение</value></data>
+  <data name="LocalizedControlTypeListItem" xml:space="preserve"><value>элемент списка</value></data>
+  <data name="LocalizedControlTypeListView" xml:space="preserve"><value>список</value></data>
+  <data name="LocalizedControlTypeMenu" xml:space="preserve"><value>меню</value></data>
+  <data name="LocalizedControlTypeMenuBar" xml:space="preserve"><value>строка меню</value></data>
+  <data name="LocalizedControlTypeMenuItem" xml:space="preserve"><value>элемент меню</value></data>
+  <data name="LocalizedControlTypePane" xml:space="preserve"><value>область</value></data>
+  <data name="LocalizedControlTypeProgressBar" xml:space="preserve"><value>индикатор выполнения</value></data>
+  <data name="LocalizedControlTypeRadioButton" xml:space="preserve"><value>переключатель</value></data>
+  <data name="LocalizedControlTypeScrollBar" xml:space="preserve"><value>полоса прокрутки</value></data>
+  <data name="LocalizedControlTypeSeparator" xml:space="preserve"><value>Разделитель</value></data>
+  <data name="LocalizedControlTypeSlider" xml:space="preserve"><value>ползунок</value></data>
+  <data name="LocalizedControlTypeSpinner" xml:space="preserve"><value>вертушка</value></data>
+  <data name="LocalizedControlTypeSplitButton" xml:space="preserve"><value>кнопка разделения</value></data>
+  <data name="LocalizedControlTypeStatusBar" xml:space="preserve"><value>строка состояния</value></data>
+  <data name="LocalizedControlTypeTab" xml:space="preserve"><value>вкладка</value></data>
+  <data name="LocalizedControlTypeTabItem" xml:space="preserve"><value>элемент вкладки</value></data>
+  <data name="LocalizedControlTypeTable" xml:space="preserve"><value>таблица</value></data>
+  <data name="LocalizedControlTypeText" xml:space="preserve"><value>текст</value></data>
+  <data name="LocalizedControlTypeThumb" xml:space="preserve"><value>бегунок</value></data>
+  <data name="LocalizedControlTypeTitleBar" xml:space="preserve"><value>название</value></data>
+  <data name="LocalizedControlTypeToolBar" xml:space="preserve"><value>панель инструментов</value></data>
+  <data name="LocalizedControlTypeToolTip" xml:space="preserve"><value>подсказка</value></data>
+  <data name="LocalizedControlTypeTreeView" xml:space="preserve"><value>в виде дерева</value></data>
+  <data name="LocalizedControlTypeTreeViewItem" xml:space="preserve"><value>элемент дерева</value></data>
+  <data name="LocalizedControlTypeWindow" xml:space="preserve"><value>окно</value></data>
+</root>
