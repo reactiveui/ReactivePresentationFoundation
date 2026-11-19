@@ -49,6 +49,10 @@ internal static partial class FileDialogApplicationProbe
             var fields = controls.OfType<TextBox>().ToArray();
             var open = controls.OfType<ButtonBase>().Single(button => Equals(button.Content, "Open file dialog"));
             var save = controls.OfType<ButtonBase>().Single(button => Equals(button.Content, "Save file dialog"));
+            var readFirst = controls.OfType<ButtonBase>().Single(button => Equals(button.Content, "Read first file"));
+            var readAll = controls.OfType<ButtonBase>().Single(button => Equals(button.Content, "Read all files"));
+            var write = controls.OfType<ButtonBase>().Single(button => Equals(button.Content, "Write selected file (replaces contents)"));
+            if (readFirst.IsEnabled || readAll.IsEnabled || write.IsEnabled) throw new InvalidOperationException("File actions were enabled before selection.");
             var boxes = controls.OfType<CheckBox>().ToDictionary(box => (string)box.Content);
             foreach (var label in new[] { "Allow multiple files", "Require existing file", "Confirm creation", "Show hidden items", "Force preview pane" }) boxes[label].IsChecked = true;
             foreach (var label in new[] { "Require existing directory", "Add extension", "Confirm overwrite", "Add to recent", "Follow links" }) boxes[label].IsChecked = false;
@@ -94,6 +98,28 @@ internal static partial class FileDialogApplicationProbe
                 if (!controls.OfType<TextBlock>().Any(text => text.Text.Contains($"Selected files:{Environment.NewLine}{expected}", StringComparison.Ordinal) &&
                     text.Text.Contains($"Safe names:{Environment.NewLine}{Path.GetFileName(expected)}", StringComparison.Ordinal)))
                     throw new InvalidOperationException($"{title} did not display the accepted file and safe name.");
+                if (saving)
+                {
+                    if (File.Exists(expected)) throw new InvalidOperationException("Selecting the save path created the file.");
+                    fields[4].Text = "written fixture";
+                    if (!write.IsEnabled) throw new InvalidOperationException("The selected save action was not enabled.");
+                    write.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, write));
+                    if (File.ReadAllText(expected) != "written fixture") throw new InvalidOperationException("The selected save file was not written.");
+                    fields[4].Text = "replacement";
+                    write.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, write));
+                    if (File.ReadAllText(expected) != "replacement") throw new InvalidOperationException("The selected save file was not replaced.");
+                }
+                else
+                {
+                    foreach (var label in new[] { "Read first file", "Read all files" })
+                    {
+                        var read = controls.OfType<ButtonBase>().Single(button => Equals(button.Content, label));
+                        if (!read.IsEnabled) throw new InvalidOperationException($"{label} was not enabled after selection.");
+                        read.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, read));
+                        if (!controls.OfType<TextBlock>().Any(text => text.Text == $"File text:{Environment.NewLine}source.txt:{Environment.NewLine}fixture"))
+                            throw new InvalidOperationException($"{label} did not display the selected file.");
+                    }
+                }
             }
             controls.OfType<CheckBox>().Single(box => Equals(box.Content, "Reject selection in FileOk")).IsChecked = true;
             fields[1].Text = "source.txt";
@@ -107,9 +133,9 @@ internal static partial class FileDialogApplicationProbe
             open.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, open));
             _cancel.Stop();
             if (!controls.OfType<TextBlock>().Any(text => text.Text == "Selection cancelled.") ||
-                !controls.OfType<TextBlock>().Any(text => text.Text == "FileOk attempts: 1"))
+                !controls.OfType<TextBlock>().Any(text => text.Text == "FileOk attempts: 1") || readFirst.IsEnabled || readAll.IsEnabled)
                 throw new InvalidOperationException("The vetoed selection was not followed by cancellation.");
-            Write($"options=True{Environment.NewLine}invalid-filter=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}");
+            Write($"options=True{Environment.NewLine}invalid-filter=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}streams=True{Environment.NewLine}");
         }
         catch (Exception error)
         {

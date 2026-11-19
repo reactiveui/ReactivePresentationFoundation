@@ -35,7 +35,9 @@ public sealed class FileDialogApplicationTests
             await Assert.That(contents).Contains("cancelled=True");
             await Assert.That(contents).Contains("accepted=True");
             await Assert.That(contents).Contains("veto=True");
-            await Assert.That(File.Exists(Path.Combine(directory.FullName, "output.txt"))).IsFalse();
+            await Assert.That(contents).Contains("streams=True");
+            await Assert.That(await File.ReadAllTextAsync(Path.Combine(directory.FullName, "output.txt"), cancellationToken)).IsEqualTo("replacement");
+            await Assert.That(await File.ReadAllTextAsync(Path.Combine(directory.FullName, "source.txt"), cancellationToken)).IsEqualTo("fixture");
         }
         finally
         {

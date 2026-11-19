@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using System.IO;
 
 namespace OperationsDashboard.App;
 
@@ -9,6 +10,7 @@ public sealed class FileDialogWindow : Window
     private readonly TextBox _name = new();
     private readonly TextBox _filter = new() { Text = "Text files (*.txt)|*.txt|All files (*.*)|*.*" };
     private readonly TextBox _extension = new() { Text = "txt" };
+    private readonly TextBox _contents = new() { Text = "Nexus Operations sample file." };
     private readonly CheckBox _multiple = new() { Content = "Allow multiple files" };
     private readonly CheckBox _existing = new() { Content = "Require existing file" };
     private readonly CheckBox _existingPath = new() { Content = "Require existing directory", IsChecked = true };
@@ -22,6 +24,11 @@ public sealed class FileDialogWindow : Window
     private readonly CheckBox _reject = new() { Content = "Reject selection in FileOk" };
     private readonly TextBlock _result = new() { Text = "No file selected.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private readonly TextBlock _attempts = new() { Text = "FileOk attempts: 0", Foreground = Brushes.Black };
+    private readonly Button _readFirst = new() { Content = "Read first file", Padding = new Thickness(8), IsEnabled = false };
+    private readonly Button _readAll = new() { Content = "Read all files", Padding = new Thickness(8), Margin = new Thickness(8, 0, 0, 0), IsEnabled = false };
+    private readonly Button _write = new() { Content = "Write selected file (replaces contents)", Padding = new Thickness(8), Margin = new Thickness(8, 0, 0, 0), IsEnabled = false };
+    private OpenFileDialog? _lastOpen;
+    private SaveFileDialog? _lastSave;
 
     /// <summary>Initializes the file chooser laboratory.</summary>
     public FileDialogWindow()
@@ -36,6 +43,7 @@ public sealed class FileDialogWindow : Window
         AddField(panel, "Initial file name", _name);
         AddField(panel, "Filter (description|pattern)", _filter);
         AddField(panel, "Default extension", _extension);
+        AddField(panel, "Text to write", _contents);
         var options = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
         foreach (var option in new[] { _multiple, _existing, _existingPath, _append, _overwrite, _create, _recent, _links, _hidden, _preview, _reject })
         {
@@ -53,7 +61,15 @@ public sealed class FileDialogWindow : Window
         save.Click += (_, _) => Choose(save: true);
         actions.Children.Add(save);
         panel.Children.Add(actions);
-        panel.Children.Add(new TextBlock { Text = "The dialogs select paths; this lab does not read or write the selected files.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
+        var fileActions = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
+        _readFirst.Click += (_, _) => ReadFiles(all: false);
+        _readAll.Click += (_, _) => ReadFiles(all: true);
+        _write.Click += (_, _) => WriteFile();
+        fileActions.Children.Add(_readFirst);
+        fileActions.Children.Add(_readAll);
+        fileActions.Children.Add(_write);
+        panel.Children.Add(fileActions);
+        panel.Children.Add(new TextBlock { Text = "Selecting a path does not read or write it. Reading displays up to 256 characters per file; writing replaces the selected file's contents.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
         panel.Children.Add(_result);
         panel.Children.Add(_attempts);
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
@@ -78,6 +94,18 @@ public sealed class FileDialogWindow : Window
             return;
         }
 
+        if (save)
+        {
+            _lastSave = null;
+            _write.IsEnabled = false;
+        }
+        else
+        {
+            _lastOpen = null;
+            _readFirst.IsEnabled = false;
+            _readAll.IsEnabled = false;
+        }
+
         var reject = _reject.IsChecked == true;
         var attempts = 0;
         _attempts.Text = "FileOk attempts: 0";
@@ -90,7 +118,20 @@ public sealed class FileDialogWindow : Window
             }
         };
 
-        DisplayResult(dialog.ShowDialog(this), dialog);
+        var result = dialog.ShowDialog(this);
+        if (result == true && dialog is OpenFileDialog open)
+        {
+            _lastOpen = open;
+            _readFirst.IsEnabled = true;
+            _readAll.IsEnabled = true;
+        }
+        else if (result == true && dialog is SaveFileDialog saveDialog)
+        {
+            _lastSave = saveDialog;
+            _write.IsEnabled = true;
+        }
+
+        DisplayResult(result, dialog);
     }
 
     /// <summary>Creates an open or save dialog from the current laboratory settings.</summary>
@@ -122,5 +163,52 @@ public sealed class FileDialogWindow : Window
         _result.Text = result == true
             ? $"Selected files:{Environment.NewLine}{string.Join(Environment.NewLine, dialog.FileNames)}{Environment.NewLine}Safe names:{Environment.NewLine}{string.Join(Environment.NewLine, dialog.SafeFileNames)}{Environment.NewLine}Filter index: {dialog.FilterIndex}"
             : "Selection cancelled.";
+    }
+
+    private void ReadFiles(bool all)
+    {
+        if (_lastOpen is null) return;
+        try
+        {
+            var streams = all ? _lastOpen.OpenFiles() : [_lastOpen.OpenFile()];
+            try
+            {
+                var previews = new List<string>();
+                var names = _lastOpen.SafeFileNames;
+                for (var index = 0; index < streams.Length; index++)
+                {
+                    using var reader = new StreamReader(streams[index]);
+                    var buffer = new char[256];
+                    var count = reader.ReadBlock(buffer, 0, buffer.Length);
+                    previews.Add($"{names[index]}:{Environment.NewLine}{new string(buffer, 0, count)}");
+                }
+
+                _result.Text = $"File text:{Environment.NewLine}{string.Join(Environment.NewLine, previews)}";
+            }
+            finally
+            {
+                foreach (var stream in streams) stream.Dispose();
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            _result.Text = $"Could not read the selected file: {error.Message}";
+        }
+    }
+
+    private void WriteFile()
+    {
+        if (_lastSave is null) return;
+        try
+        {
+            using var stream = _lastSave.OpenFile();
+            using var writer = new StreamWriter(stream);
+            writer.Write(_contents.Text);
+            _result.Text = $"Wrote file: {_lastSave.FileName}";
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            _result.Text = $"Could not write the selected file: {error.Message}";
+        }
     }
 }
