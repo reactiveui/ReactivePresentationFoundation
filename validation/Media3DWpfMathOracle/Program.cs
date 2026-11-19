@@ -62,6 +62,8 @@ var samples = new
     IdentityQuaternionMultiplyInfinity = Capture(() => Q(Quaternion.Identity * new Quaternion(double.PositiveInfinity, 0, 0, 1))),
     IdentityQuaternionAdditionKeepsNegativeZero = Capture(() => double.IsNegative((Quaternion.Identity + new Quaternion(-0D, 0, 0, 1)).X)),
     ConjugatedIdentityMultiplyInfinity = Capture(() => { var q = Quaternion.Identity; q.Conjugate(); return Q(q * new Quaternion(double.PositiveInfinity, 0, 0, 1)); }),
+    QuaternionNormalizedInsideTolerance = Capture(() => new Quaternion(0, 0, 0, 1.0000000000000009).IsNormalized),
+    QuaternionNormalizedAtTolerance = Capture(() => new Quaternion(0, 0, 0, 1.0000000000000011).IsNormalized),
     ZeroAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(), 45))),
     TinyAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(1e-200, 0, 0), 45))),
     HugeAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(3e300, 4e300, 0), 90))),

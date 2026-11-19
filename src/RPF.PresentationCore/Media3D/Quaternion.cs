@@ -127,7 +127,7 @@ public struct Quaternion : IFormattable
     public readonly bool IsIdentity => Media3DNumbers.Exact(X, 0) && Media3DNumbers.Exact(Y, 0) && Media3DNumbers.Exact(Z, 0) && Media3DNumbers.Exact(W, 1);
 
     /// <summary>Gets the IsNormalized component or mathematical property.</summary>
-    public readonly bool IsNormalized => Math.Abs(((X * X) + (Y * Y) + (Z * Z) + (W * W)) - 1) <= NormalizationTolerance;
+    public readonly bool IsNormalized => Math.Abs(((X * X) + (Y * Y) + (Z * Z) + (W * W)) - 1) < NormalizationTolerance;
 
     /// <summary>Gets or sets the W component or mathematical property.</summary>
     public double W
