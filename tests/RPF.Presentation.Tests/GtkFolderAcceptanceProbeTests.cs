@@ -189,11 +189,19 @@ public sealed class GtkFolderAcceptanceProbeTests
 
     /// <summary>An existing folder that cannot be opened is not an acceptable selection.</summary>
     /// <param name="dereference">Whether link resolution is enabled.</param>
+    /// <param name="symbolicLink">Whether the inaccessible directory is selected through a link.</param>
+    /// <param name="multiple">Whether an accessible folder precedes the inaccessible one.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task UnreadableDirectoryIsRejected(bool dereference)
+    [Arguments(false, false, false)]
+    [Arguments(false, false, true)]
+    [Arguments(false, true, false)]
+    [Arguments(false, true, true)]
+    [Arguments(true, false, false)]
+    [Arguments(true, false, true)]
+    [Arguments(true, true, false)]
+    [Arguments(true, true, true)]
+    public async Task UnreadableDirectoryIsRejected(bool dereference, bool symbolicLink, bool multiple)
     {
         if (!OperatingSystem.IsLinux())
         {
@@ -203,8 +211,16 @@ public sealed class GtkFolderAcceptanceProbeTests
 
         var root = Directory.CreateTempSubdirectory("rpf-folder-unreadable-");
         var folder = Directory.CreateDirectory(Path.Combine(root.FullName, "locked"));
+        var readable = Directory.CreateDirectory(Path.Combine(root.FullName, "readable"));
+        var selected = folder.FullName;
         try
         {
+            if (symbolicLink)
+            {
+                selected = Path.Combine(root.FullName, "link");
+                _ = Directory.CreateSymbolicLink(selected, folder.FullName);
+            }
+
             File.SetUnixFileMode(folder.FullName, UnixFileMode.None);
             try
             {
@@ -218,7 +234,7 @@ public sealed class GtkFolderAcceptanceProbeTests
             }
 
             await Assert.That(Directory.Exists(folder.FullName)).IsTrue();
-            using var probe = new GtkFolderAcceptanceProbe([folder.FullName], dereference);
+            using var probe = new GtkFolderAcceptanceProbe(multiple ? [readable.FullName, selected] : [selected], dereference);
             await Assert.That(await TakeAsync(probe)).IsEmpty();
         }
         finally

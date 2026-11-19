@@ -137,6 +137,8 @@ public sealed partial class FileDialogNativeTests
         var child = Directory.CreateDirectory(Path.Combine(root, "inaccessible"));
         try
         {
+            var link = Path.Combine(root, "inaccessible-link");
+            _ = Directory.CreateSymbolicLink(link, child.FullName);
             File.SetUnixFileMode(child.FullName, UnixFileMode.None);
             try
             {
@@ -151,11 +153,17 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(() => Directory.GetFileSystemEntries(child.FullName)).Throws<UnauthorizedAccessException>();
             foreach (var validate in new[] { false, true })
             {
-                var result = ExerciseMissingFolderName(child.FullName, root, validate);
-                await Assert.That(result.Result).IsFalse();
-                await Assert.That(result.MessageShown).IsTrue();
-                await Assert.That(result.Name).IsEqualTo(child.FullName);
-                await Assert.That(result.EventCount).IsEqualTo(0);
+                foreach (var dereference in new[] { false, true })
+                {
+                    foreach (var path in new[] { child.FullName, link })
+                    {
+                        var result = ExerciseMissingFolderName(path, root, validate, dereference);
+                        await Assert.That(result.Result).IsFalse();
+                        await Assert.That(result.MessageShown).IsTrue();
+                        await Assert.That(result.Name).IsEqualTo(path);
+                        await Assert.That(result.EventCount).IsEqualTo(0);
+                    }
+                }
             }
         }
         finally
@@ -624,10 +632,15 @@ public sealed partial class FileDialogNativeTests
     /// <param name="path">The nonexistent initial name.</param>
     /// <param name="initialDirectory">The displayed directory.</param>
     /// <param name="validate">The ValidateNames option.</param>
+    /// <param name="dereference">The DereferenceLinks option.</param>
     /// <returns>The observed error and dialog state.</returns>
-    private static (bool? Result, bool MessageShown, string Name, string Path, int EventCount) ExerciseMissingFolderName(string path, string initialDirectory, bool validate = true)
+    private static (bool? Result, bool MessageShown, string Name, string Path, int EventCount) ExerciseMissingFolderName(
+        string path,
+        string initialDirectory,
+        bool validate = true,
+        bool dereference = true)
     {
-        var dialog = new OpenFolderDialog { InitialDirectory = initialDirectory, FolderName = path, AddToRecent = false, ValidateNames = validate };
+        var dialog = new OpenFolderDialog { InitialDirectory = initialDirectory, FolderName = path, AddToRecent = false, ValidateNames = validate, DereferenceLinks = dereference };
         var eventCount = 0;
         dialog.FolderOk += (_, _) => eventCount++;
         var attempted = false;
