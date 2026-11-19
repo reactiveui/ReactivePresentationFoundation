@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.IO;
+
 namespace Microsoft.Win32;
 
 /// <summary>Maps known-folder shortcut descriptors through the platform's configured special folders.</summary>
@@ -11,6 +13,7 @@ internal static class GtkKnownFolders
     {
         [FileDialogCustomPlaces.RoamingApplicationData.KnownFolder] = Environment.SpecialFolder.ApplicationData,
         [FileDialogCustomPlaces.LocalApplicationData.KnownFolder] = Environment.SpecialFolder.LocalApplicationData,
+        [FileDialogCustomPlaces.Contacts.KnownFolder] = Environment.SpecialFolder.UserProfile,
         [FileDialogCustomPlaces.Cookies.KnownFolder] = Environment.SpecialFolder.Cookies,
         [FileDialogCustomPlaces.Favorites.KnownFolder] = Environment.SpecialFolder.Favorites,
         [FileDialogCustomPlaces.Programs.KnownFolder] = Environment.SpecialFolder.Programs,
@@ -36,7 +39,31 @@ internal static class GtkKnownFolders
     /// <param name="knownFolder">The captured known-folder identifier.</param>
     /// <param name="path">The captured literal path.</param>
     /// <returns>The configured path or the captured literal path.</returns>
-    internal static string? Resolve(Guid knownFolder, string? path) => Folders.TryGetValue(knownFolder, out var folder)
-        ? Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify)
-        : path;
+    internal static string? Resolve(Guid knownFolder, string? path) => ResolveCore(knownFolder, path, GetFolder);
+
+    /// <summary>Resolves known folders using a supplied platform-directory lookup.</summary>
+    /// <param name="knownFolder">The captured known-folder identifier.</param>
+    /// <param name="path">The captured literal path.</param>
+    /// <param name="getFolder">The platform special-folder lookup.</param>
+    /// <returns>The configured path or the captured literal path.</returns>
+    internal static string? ResolveCore(Guid knownFolder, string? path, Func<Environment.SpecialFolder, string> getFolder)
+    {
+        if (!Folders.TryGetValue(knownFolder, out var folder))
+        {
+            return path;
+        }
+
+        var result = getFolder(folder);
+        if (knownFolder != FileDialogCustomPlaces.Contacts.KnownFolder)
+        {
+            return result;
+        }
+
+        return Path.IsPathFullyQualified(result) ? Path.Combine(result, "Contacts") : string.Empty;
+    }
+
+    /// <summary>Gets a configured special folder without creating it.</summary>
+    /// <param name="folder">The special folder.</param>
+    /// <returns>The configured path, if available.</returns>
+    private static string GetFolder(Environment.SpecialFolder folder) => Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
 }

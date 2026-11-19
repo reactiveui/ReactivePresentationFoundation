@@ -15,6 +15,7 @@ internal static class FolderDialogPlaces
     {
         [FileDialogCustomPlaces.RoamingApplicationData.KnownFolder] = Environment.SpecialFolder.ApplicationData,
         [FileDialogCustomPlaces.LocalApplicationData.KnownFolder] = Environment.SpecialFolder.LocalApplicationData,
+        [FileDialogCustomPlaces.Contacts.KnownFolder] = Environment.SpecialFolder.UserProfile,
         [FileDialogCustomPlaces.Cookies.KnownFolder] = Environment.SpecialFolder.Cookies,
         [FileDialogCustomPlaces.Favorites.KnownFolder] = Environment.SpecialFolder.Favorites,
         [FileDialogCustomPlaces.Programs.KnownFolder] = Environment.SpecialFolder.Programs,
@@ -47,7 +48,7 @@ internal static class FolderDialogPlaces
     {
         place.Error?.Throw();
         var path = KnownFolders.TryGetValue(place.KnownFolder, out var folder)
-            ? Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify)
+            ? GetKnownFolderPath(place.KnownFolder, folder, GetKnownFolder)
             : place.Path;
         return ResolvePath(path, currentDirectory, currentDirectoryError);
     }
@@ -66,7 +67,7 @@ internal static class FolderDialogPlaces
         foreach (var place in places)
         {
             var path = KnownFolders.TryGetValue(place.KnownFolder, out var folder)
-                ? Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify)
+                ? GetKnownFolderPath(place.KnownFolder, folder, GetKnownFolder)
                 : place.Path;
             var resolved = ResolvePath(path, null, null);
             if (resolved is not null)
@@ -101,7 +102,7 @@ internal static class FolderDialogPlaces
 
         place.Error?.Throw();
         var path = KnownFolders.TryGetValue(place.KnownFolder, out var folder)
-            ? (getKnownFolder ?? GetKnownFolder)(folder)
+            ? GetKnownFolderPath(place.KnownFolder, folder, getKnownFolder ?? GetKnownFolder)
             : place.Path;
         return isCancelled() ? null : (resolvePath ?? ResolvePathCancellable)(path, currentDirectory, currentDirectoryError, isCancelled);
     }
@@ -129,6 +130,22 @@ internal static class FolderDialogPlaces
     /// <returns>The selected path, or null for the title or an invalid index.</returns>
     internal static string? Select(string[] paths, nint menuIndex) =>
         menuIndex > 0 && menuIndex <= paths.Length ? paths[(int)(menuIndex - 1)] : null;
+
+    /// <summary>Maps Contacts to the conventional profile subdirectory on Unix.</summary>
+    /// <param name="knownFolder">The requested known-folder identifier.</param>
+    /// <param name="folder">The corresponding managed special folder.</param>
+    /// <param name="getKnownFolder">The platform special-folder lookup.</param>
+    /// <returns>The configured or conventional path.</returns>
+    private static string GetKnownFolderPath(Guid knownFolder, Environment.SpecialFolder folder, Func<Environment.SpecialFolder, string> getKnownFolder)
+    {
+        var result = getKnownFolder(folder);
+        if (knownFolder != FileDialogCustomPlaces.Contacts.KnownFolder)
+        {
+            return result;
+        }
+
+        return Path.IsPathFullyQualified(result) ? Path.Combine(result, "Contacts") : string.Empty;
+    }
 
     /// <summary>Resolves a custom place without redirecting Unix parent traversal across links.</summary>
     /// <param name="path">The supplied path.</param>

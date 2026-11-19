@@ -18,6 +18,7 @@ internal static partial class FolderDialogApplicationProbe
     private static bool _deniedSubmitted;
     private static bool _deniedAlert;
     private static bool _vetoSubmitted;
+    private static bool _contactsSeen;
 
     [ModuleInitializer]
     internal static void Initialize()
@@ -130,7 +131,7 @@ internal static partial class FolderDialogApplicationProbe
                 controls.OfType<TextBlock>().Any(t => t.Text == "Dialog options reset. Tag and the FolderOk rejection setting are retained.");
             if (!resetPassed) throw new InvalidOperationException("Folder dialog reset did not restore the expected values.");
             fields[0].Text = "Choose a folder";
-            presets.SelectedIndex = 1;
+            presets.SelectedIndex = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_CONTACTS") is null ? 1 : 7;
             reject.IsChecked = false;
             rejectFirst.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
             recent.IsChecked = false;
@@ -171,7 +172,7 @@ internal static partial class FolderDialogApplicationProbe
                 var expected = paths.Length == 0 ? string.Empty : $"First folder: {paths[0]}{Environment.NewLine}First safe name: {Path.GetFileName(paths[0])}{Environment.NewLine}Safe names:{Environment.NewLine}{string.Join(Environment.NewLine, paths.Select(Path.GetFileName))}";
                 nativeNames = displayedNames == expected;
             }
-            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
+            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
         }
         catch (Exception error)
         {
@@ -196,6 +197,13 @@ internal static partial class FolderDialogApplicationProbe
                     string.Equals(Marshal.PtrToStringUTF8(NativeMethods.GtkTitle(window)), "Choose a folder", StringComparison.Ordinal))
                 {
                     _gtkNativeSeen = true;
+                    var expected = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_CONTACTS");
+                    if (expected is not null)
+                    {
+                        var chooser = FindChooser(window);
+                        if (chooser == 0 || !HasShortcut(chooser, expected)) continue;
+                        _contactsSeen = true;
+                    }
                     _cancel!.Stop();
                     NativeMethods.GtkRespond(window, -6);
                     return;
@@ -203,6 +211,23 @@ internal static partial class FolderDialogApplicationProbe
             }
         }
         finally { NativeMethods.FreeList(windows); }
+    }
+
+    private static bool HasShortcut(nint chooser, string expected)
+    {
+        var folders = NativeMethods.ShortcutFolders(chooser);
+        var found = false;
+        try
+        {
+            for (var node = folders; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var path = Marshal.ReadIntPtr(node);
+                try { found |= Marshal.PtrToStringUTF8(path) == expected; }
+                finally { NativeMethods.Free(path); }
+            }
+        }
+        finally { NativeMethods.FreeSList(folders); }
+        return found;
     }
 
     private static void RejectGtkUnreadable(object? sender, EventArgs e)
@@ -361,6 +386,9 @@ internal static partial class FolderDialogApplicationProbe
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_get_filenames")]
         internal static partial nint SelectedFiles(nint chooser);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_list_shortcut_folders")]
+        internal static partial nint ShortcutFolders(nint chooser);
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_slist_free")]
         internal static partial void FreeSList(nint list);

@@ -84,6 +84,8 @@ The shared directory-hint resolver also checks cancellation after its existence 
 
 Cocoa currently does not use `OpenFolderDialog.AddToRecent` to control the system recent-items list. AppKit's [`noteNewRecentDocumentURL`](https://developer.apple.com/documentation/appkit/nsdocumentcontroller/notenewrecentdocumenturl(_:)) instead updates an application's Open Recent menu, whose commands require an application open-file handler; it is not an established replacement for WPF's system recent-item behavior. Apple's [shared recent-document list API](https://developer.apple.com/documentation/coreservices/1444471-lssharedfilelistinsertitemurl) is deprecated. A native macOS investigation must establish a supported mechanism, folder handling, and any automatic panel side effects before this option can be considered complete.
 
+For the Contacts known-folder shortcut, GTK and Cocoa use an existing `Contacts` directory under the user's profile as a Unix convention; they omit it when the profile or directory is unavailable or the profile is relative, and do not create it. This is not a platform-defined Unix known folder and does not resolve redirected Windows Contacts locations. Fedora 45 managed tests cover both backends' preparation, and a headless Wayland showcase test observes the shortcut in the real GTK chooser. Native AppKit execution remains unverified.
+
 GTK prepares its process launch identity in the background. After acceptance it pumps the modal dispatcher for up to
 250 ms while that work completes, then registers recent folders on the GTK thread before the dialog returns. Nested
 acceptances are settled in order, including when registration reenters during a capacity flush. The pending queue is

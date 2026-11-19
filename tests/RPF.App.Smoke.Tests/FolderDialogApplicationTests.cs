@@ -17,6 +17,9 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The probe's accepted-result witness.</summary>
     private const string AcceptedWitness = "native-cancel=False";
 
+    /// <summary>The probe's cancellation witness.</summary>
+    private const string CancelledWitness = "native-cancel=True";
+
     /// <summary>The probe's selected-folder result marker.</summary>
     private const string ResultMarker = "result=Selected folders:";
 
@@ -52,7 +55,7 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(contents).Contains(LauncherWitness);
         await Assert.That(contents).Contains("safe-names=True");
         await Assert.That(contents).Contains("reset=True");
-        await Assert.That(contents).Contains("native-cancel=True");
+        await Assert.That(contents).Contains(CancelledWitness);
         await Assert.That(contents).Contains("FolderOk attempts: 0");
         await Assert.That(!OperatingSystem.IsLinux() || contents.Contains("gtk-native-seen=True", StringComparison.Ordinal)).IsTrue();
     }
@@ -89,7 +92,7 @@ public sealed class FolderDialogApplicationTests
             var contents = await RunFolderLabAsync(application, null, cancellationToken, root.FullName);
             await Assert.That(contents).Contains(LauncherWitness);
             await Assert.That(contents).Contains("denied-alert=True");
-            await Assert.That(contents).Contains("native-cancel=True");
+            await Assert.That(contents).Contains(CancelledWitness);
             await Assert.That(contents).Contains("gtk-native-seen=True");
             await Assert.That(contents).Contains("FolderOk attempts: 0");
         }
@@ -97,6 +100,34 @@ public sealed class FolderDialogApplicationTests
         {
             File.SetUnixFileMode(folder.FullName, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
             root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>The Contacts preset installs the profile Contacts directory in the GTK chooser.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task FolderLabShowsContactsShortcut(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(ApplicationVariable);
+        if (!OperatingSystem.IsLinux() || application is null)
+        {
+            Skip.Test("Run the instrumented folder lab on Linux.");
+            return;
+        }
+
+        var profile = Directory.CreateTempSubdirectory("rpf-folder-lab-profile-");
+        try
+        {
+            _ = Directory.CreateDirectory(Path.Combine(profile.FullName, "Contacts"));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, profileRoot: profile.FullName);
+            await Assert.That(contents).Contains(LauncherWitness);
+            await Assert.That(contents).Contains("contacts-shortcut=True");
+            await Assert.That(contents).Contains(CancelledWitness);
+        }
+        finally
+        {
+            profile.Delete(recursive: true);
         }
     }
 
@@ -213,8 +244,15 @@ public sealed class FolderDialogApplicationTests
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <param name="deniedRoot">The optional inaccessible-folder fixture root.</param>
     /// <param name="vetoOnce">Whether the lab vetoes the first selection.</param>
+    /// <param name="profileRoot">An optional private profile with a Contacts directory.</param>
     /// <returns>The probe's report.</returns>
-    private static async Task<string> RunFolderLabAsync(string application, string? multiRoot, CancellationToken cancellationToken, string? deniedRoot = null, bool vetoOnce = false)
+    private static async Task<string> RunFolderLabAsync(
+        string application,
+        string? multiRoot,
+        CancellationToken cancellationToken,
+        string? deniedRoot = null,
+        bool vetoOnce = false,
+        string? profileRoot = null)
     {
         const int TimeoutSeconds = 90;
         var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT") ?? Path.GetTempPath();
@@ -226,14 +264,7 @@ public sealed class FolderDialogApplicationTests
         };
         process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_FOLDER_LAB_REPORT"] = report;
-        if (vetoOnce)
-        {
-            process.StartInfo.Environment["RPF_FOLDER_LAB_VETO_ONCE"] = "1";
-        }
-        else
-        {
-            _ = process.StartInfo.Environment.Remove("RPF_FOLDER_LAB_VETO_ONCE");
-        }
+        ConfigureProbeEnvironment(process.StartInfo, profileRoot, vetoOnce);
 
         if (deniedRoot is null)
         {
@@ -275,5 +306,31 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         return await File.ReadAllTextAsync(report, cancellationToken);
+    }
+
+    /// <summary>Configures the optional profile and one-time veto scenarios.</summary>
+    /// <param name="startInfo">The application process configuration.</param>
+    /// <param name="profileRoot">The private profile, if requested.</param>
+    /// <param name="vetoOnce">Whether the first attempt is vetoed.</param>
+    private static void ConfigureProbeEnvironment(ProcessStartInfo startInfo, string? profileRoot, bool vetoOnce)
+    {
+        if (profileRoot is null)
+        {
+            _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_CONTACTS");
+        }
+        else
+        {
+            startInfo.Environment["HOME"] = profileRoot;
+            startInfo.Environment["RPF_FOLDER_LAB_EXPECT_CONTACTS"] = Path.Combine(profileRoot, "Contacts");
+        }
+
+        if (vetoOnce)
+        {
+            startInfo.Environment["RPF_FOLDER_LAB_VETO_ONCE"] = "1";
+        }
+        else
+        {
+            _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_VETO_ONCE");
+        }
     }
 }
