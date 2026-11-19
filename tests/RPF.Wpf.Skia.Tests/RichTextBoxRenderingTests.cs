@@ -199,7 +199,8 @@ public sealed class RichTextBoxRenderingTests
             await Assert.That(editor.HitTestPosition(new(first.X, first.Y))).IsEqualTo(0);
             await Assert.That(editor.HitTestPosition(new(Width - Inset, first.Y))).IsLessThan(run.Text.Length);
             using var drawing = new DrawingRecorder();
-            editor.RenderDrawing(drawing);
+            var host = (Controls.ScrollViewer)editor.Template!.FindName("PART_ContentHost", editor)!;
+            ((UIElement)host.Content).RenderDrawing(drawing);
             var commands = new List<FormattedTextDrawCommand>();
             foreach (var command in drawing.Commands)
             {
@@ -228,7 +229,7 @@ public sealed class RichTextBoxRenderingTests
         }
     }
 
-    /// <summary>Verifies scrolling shifts retained character geometry and invalidates arrangement within an overflowing viewport.</summary>
+    /// <summary>Verifies scrolling shifts retained character geometry and invalidates the document view's arrangement.</summary>
     /// <param name="editor">The formatted editor under test.</param>
     /// <param name="offset">The character whose geometry must move.</param>
     /// <param name="viewport">The viewport derived from the installed font's actual line height.</param>
@@ -241,10 +242,12 @@ public sealed class RichTextBoxRenderingTests
         var character = editor.GetCharacterRect(offset);
         var minimumScrollableHeight = character.Bottom - (viewport.Height - inset);
         await Assert.That(minimumScrollableHeight).IsGreaterThanOrEqualTo(scrollOffset);
-        await Assert.That(editor.IsArrangeValid).IsTrue();
+        var host = (Controls.ScrollViewer)editor.Template!.FindName("PART_ContentHost", editor)!;
+        var view = (UIElement)host.Content;
+        await Assert.That(view.IsArrangeValid).IsTrue();
         editor.ScrollToVerticalOffset(scrollOffset);
         await Assert.That(editor.VerticalOffset).IsEqualTo(scrollOffset);
-        await Assert.That(editor.IsArrangeValid).IsFalse();
+        await Assert.That(view.IsArrangeValid).IsFalse();
         await Assert.That(editor.GetCharacterRect(offset).Y).IsEqualTo(character.Y - scrollOffset);
         await Assert.That(editor.GetPositionFromPoint(new(0, 0), false)).IsNull();
     }

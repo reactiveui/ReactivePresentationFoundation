@@ -74,7 +74,7 @@ public sealed class SkiaTextDirectionTests
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(FeatureFamily, "0", "zero")]
-    [Arguments(FeatureFamily, "a", "smcp")]
+    [Arguments("Source Serif 4", "a", "smcp")]
     [Arguments(FeatureFamily, "1/2", "frac")]
     [Arguments(FeatureFamily, "2", "sups")]
     [Arguments(FeatureFamily, "2", "subs")]
