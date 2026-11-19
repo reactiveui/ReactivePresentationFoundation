@@ -5,6 +5,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -108,6 +109,9 @@ public partial class FlowDocumentPageViewer : DocumentViewerBase
     /// <summary>Initializes static members of the <see cref="FlowDocumentPageViewer"/> class.</summary>
     static FlowDocumentPageViewer()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(
+            typeof(FlowDocumentPageViewer),
+            new FrameworkPropertyMetadata(new ComponentResourceKey(typeof(PresentationUIStyleResources), "PUIFlowDocumentPageViewer")));
         CanIncreaseZoomPropertyKey = DependencyProperty.RegisterReadOnly(nameof(CanIncreaseZoom), typeof(bool), typeof(FlowDocumentPageViewer), new FrameworkPropertyMetadata(true));
         CanIncreaseZoomProperty = CanIncreaseZoomPropertyKey.DependencyProperty;
         CanDecreaseZoomPropertyKey = DependencyProperty.RegisterReadOnly(nameof(CanDecreaseZoom), typeof(bool), typeof(FlowDocumentPageViewer), new FrameworkPropertyMetadata(true));

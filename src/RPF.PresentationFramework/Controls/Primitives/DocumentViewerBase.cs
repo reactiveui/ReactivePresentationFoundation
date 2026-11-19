@@ -63,6 +63,9 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
     /// <summary>Stores the page views.</summary>
     private ReadOnlyCollection<DocumentPageView> _pageViews = new([]);
 
+    /// <summary>Stores whether the page views are being updated, which ends a request for them that the update itself makes.</summary>
+    private bool _updatingPageViews;
+
     /// <summary>Stores the displayed document.</summary>
     private IDocumentPaginatorSource? _document;
 
@@ -114,7 +117,7 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
     {
         get
         {
-            if (_pageViews.Count == 0)
+            if (_pageViews.Count == 0 && !_updatingPageViews)
             {
                 UpdatePageViews();
             }
@@ -482,6 +485,25 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
 
     /// <summary>Rebuilds the page views from <see cref="GetPageViewsCollection"/>.</summary>
     private void UpdatePageViews()
+    {
+        if (_updatingPageViews)
+        {
+            return;
+        }
+
+        _updatingPageViews = true;
+        try
+        {
+            UpdatePageViewsCore();
+        }
+        finally
+        {
+            _updatingPageViews = false;
+        }
+    }
+
+    /// <summary>Collects the page views and gives them the paginator of the document.</summary>
+    private void UpdatePageViewsCore()
     {
         var views = GetPageViewsCollection(out var changed);
         if (!changed)

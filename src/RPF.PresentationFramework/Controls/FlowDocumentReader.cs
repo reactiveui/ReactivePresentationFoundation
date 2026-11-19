@@ -137,6 +137,9 @@ public partial class FlowDocumentReader : Control
     /// <summary>Identifies the <see cref="CanDecreaseZoom"/> property.</summary>
     public static readonly DependencyProperty CanDecreaseZoomProperty;
 
+    /// <summary>The name of the template part that holds the visible viewer.</summary>
+    private const string ContentHostName = "PART_ContentHost";
+
     /// <summary>Stores the default zoom percentage.</summary>
     private const double DefaultZoom = 100.0;
 
@@ -151,6 +154,12 @@ public partial class FlowDocumentReader : Control
 
     /// <summary>Stores the default selection opacity.</summary>
     private const double DefaultSelectionOpacity = 0.4;
+
+    /// <summary>The key of the style of the page viewer that shows one page.</summary>
+    private static readonly ComponentResourceKey PageViewStyleKey = new(typeof(PresentationUIStyleResources), "PUIPageViewStyleKey");
+
+    /// <summary>The key of the style of the page viewer that shows two pages.</summary>
+    private static readonly ComponentResourceKey TwoPageViewStyleKey = new(typeof(PresentationUIStyleResources), "PUITwoPageViewStyleKey");
 
     /// <summary>Identifies the read-only <see cref="PageNumber"/> property.</summary>
     private static readonly DependencyPropertyKey PageNumberPropertyKey;
@@ -179,9 +188,18 @@ public partial class FlowDocumentReader : Control
     /// <summary>Stores the visible composed viewer.</summary>
     private FrameworkElement? _active;
 
+    /// <summary>Stores the template part that holds the visible viewer.</summary>
+    private Decorator? _contentHost;
+
+    /// <summary>Stores whether the visible viewer is a visual child of the reader, which it is while no template shows it.</summary>
+    private bool _activeIsVisualChild;
+
     /// <summary>Initializes static members of the <see cref="FlowDocumentReader"/> class.</summary>
     static FlowDocumentReader()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(
+            typeof(FlowDocumentReader),
+            new FrameworkPropertyMetadata(new ComponentResourceKey(typeof(PresentationUIStyleResources), "PUIFlowDocumentReader")));
         PageNumberPropertyKey = RegisterKey(nameof(PageNumber), typeof(int), 0);
         PageNumberProperty = PageNumberPropertyKey.DependencyProperty;
         PageCountPropertyKey = RegisterKey(nameof(PageCount), typeof(int), 0);
@@ -323,6 +341,15 @@ public partial class FlowDocumentReader : Control
 
     /// <summary>Cancels printing; printing is not available on this platform.</summary>
     public void CancelPrint() => OnCancelPrintCommand();
+
+    /// <inheritdoc/>
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        DetachActive();
+        _contentHost = GetTemplateChild(ContentHostName) as Decorator;
+        AttachActive();
+    }
 
     /// <inheritdoc/>
     internal override Size MeasureControlContent(Size availableSize)
@@ -524,26 +551,26 @@ public partial class FlowDocumentReader : Control
     /// <summary>Registers the class command bindings.</summary>
     private static void RegisterCommands()
     {
-        Bind(NavigationCommands.NextPage, static (v, _) => v.PageViewer.NextPage(), static v => v.CanGoToNextPage);
-        Bind(NavigationCommands.PreviousPage, static (v, _) => v.PageViewer.PreviousPage(), static v => v.CanGoToPreviousPage);
-        Bind(NavigationCommands.FirstPage, static (v, _) => v.PageViewer.FirstPage(), static v => v.CanGoToPreviousPage);
-        Bind(NavigationCommands.LastPage, static (v, _) => v.PageViewer.LastPage(), static v => v.CanGoToNextPage);
-        Bind(NavigationCommands.IncreaseZoom, static (v, _) => v.OnIncreaseZoomCommand(), static v => v.CanIncreaseZoom);
-        Bind(NavigationCommands.DecreaseZoom, static (v, _) => v.OnDecreaseZoomCommand(), static v => v.CanDecreaseZoom);
-        Bind(ApplicationCommands.Find, static (v, _) => v.OnFindCommand(), static v => v.IsFindEnabled && false);
-        Bind(ApplicationCommands.Print, static (v, _) => v.OnPrintCommand(), static v => v.IsPrintEnabled && false);
-        Bind(ApplicationCommands.CancelPrint, static (v, _) => v.OnCancelPrintCommand(), static v => v.IsPrintEnabled && false);
-        Bind(SwitchViewingModeCommand, static (v, p) => v.ExecuteSwitch(p), static _ => true);
+        Bind(NavigationCommands.NextPage, static (v, _) => v.PageViewer.NextPage(), static (v, _) => v.CanGoToNextPage);
+        Bind(NavigationCommands.PreviousPage, static (v, _) => v.PageViewer.PreviousPage(), static (v, _) => v.CanGoToPreviousPage);
+        Bind(NavigationCommands.FirstPage, static (v, _) => v.PageViewer.FirstPage(), static (v, _) => v.CanGoToPreviousPage);
+        Bind(NavigationCommands.LastPage, static (v, _) => v.PageViewer.LastPage(), static (v, _) => v.CanGoToNextPage);
+        Bind(NavigationCommands.IncreaseZoom, static (v, _) => v.OnIncreaseZoomCommand(), static (v, _) => v.CanIncreaseZoom);
+        Bind(NavigationCommands.DecreaseZoom, static (v, _) => v.OnDecreaseZoomCommand(), static (v, _) => v.CanDecreaseZoom);
+        Bind(ApplicationCommands.Find, static (v, _) => v.OnFindCommand(), static (v, _) => v.IsFindEnabled && false);
+        Bind(ApplicationCommands.Print, static (v, _) => v.OnPrintCommand(), static (v, _) => v.IsPrintEnabled && false);
+        Bind(ApplicationCommands.CancelPrint, static (v, _) => v.OnCancelPrintCommand(), static (v, _) => v.IsPrintEnabled && false);
+        Bind(SwitchViewingModeCommand, static (v, p) => v.ExecuteSwitch(p), static (v, p) => v.CanExecuteSwitch(p));
     }
 
     /// <summary>Registers one class command binding.</summary>
     /// <param name="command">The command.</param>
     /// <param name="execute">The action.</param>
     /// <param name="canExecute">The enabled test.</param>
-    private static void Bind(RoutedCommand command, Action<FlowDocumentReader, object?> execute, Func<FlowDocumentReader, bool> canExecute) =>
+    private static void Bind(RoutedCommand command, Action<FlowDocumentReader, object?> execute, Func<FlowDocumentReader, object?, bool> canExecute) =>
         CommandManager.RegisterClassCommandBinding(
             typeof(FlowDocumentReader),
-            new(command, (s, e) => execute((FlowDocumentReader)s, e.Parameter), (s, e) => e.CanExecute = canExecute((FlowDocumentReader)s)));
+            new(command, (s, e) => execute((FlowDocumentReader)s, e.Parameter), (s, e) => e.CanExecute = canExecute((FlowDocumentReader)s, e.Parameter)));
 
     /// <summary>Handles a document change.</summary>
     /// <param name="d">The reader.</param>
@@ -582,6 +609,28 @@ public partial class FlowDocumentReader : Control
         return IsModeEnabled(reader, mode) ? mode : reader.ViewingMode;
     }
 
+    /// <summary>Converts a command parameter to a viewing mode.</summary>
+    /// <param name="parameter">A viewing mode or its name.</param>
+    /// <param name="mode">The viewing mode.</param>
+    /// <returns>Whether the parameter names a viewing mode.</returns>
+    private static bool TryConvertMode(object? parameter, out FlowDocumentReaderViewingMode mode)
+    {
+        mode = default;
+        if (parameter is FlowDocumentReaderViewingMode value && IsViewingMode(value))
+        {
+            mode = value;
+            return true;
+        }
+
+        if (parameter is not string name || !Enum.TryParse<FlowDocumentReaderViewingMode>(name, true, out var parsed) || !IsViewingMode(parsed))
+        {
+            return false;
+        }
+
+        mode = parsed;
+        return true;
+    }
+
     /// <summary>Clamps the zoom to the permitted range.</summary>
     /// <param name="zoom">The requested zoom.</param>
     /// <returns>The permitted zoom.</returns>
@@ -599,12 +648,41 @@ public partial class FlowDocumentReader : Control
     /// <param name="parameter">The command parameter.</param>
     private void ExecuteSwitch(object? parameter)
     {
-        if (parameter is not FlowDocumentReaderViewingMode mode)
+        if (TryConvertMode(parameter, out var mode))
+        {
+            OnSwitchViewingModeCommand(mode);
+            return;
+        }
+
+        if (parameter is not null || FindNextEnabledMode() is not { } next)
         {
             return;
         }
 
-        OnSwitchViewingModeCommand(mode);
+        OnSwitchViewingModeCommand(next);
+    }
+
+    /// <summary>Gets whether the SwitchViewingMode command can run: its mode is enabled, or it has no parameter and switches to the next enabled mode.</summary>
+    /// <param name="parameter">The command parameter, a viewing mode or its name.</param>
+    /// <returns>True when the command can run.</returns>
+    private bool CanExecuteSwitch(object? parameter) =>
+        TryConvertMode(parameter, out var mode) ? IsModeEnabled(this, mode) : parameter is null;
+
+    /// <summary>Finds the next enabled viewing mode after the current one.</summary>
+    /// <returns>The mode, or null when no other mode is enabled.</returns>
+    private FlowDocumentReaderViewingMode? FindNextEnabledMode()
+    {
+        const int modeTotal = 3;
+        for (var step = 1; step < modeTotal; step++)
+        {
+            var candidate = (FlowDocumentReaderViewingMode)(((int)ViewingMode + step) % modeTotal);
+            if (IsModeEnabled(this, candidate))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Publishes the page state.</summary>
@@ -642,6 +720,7 @@ public partial class FlowDocumentReader : Control
     private void UpdateActiveViewer()
     {
         FrameworkElement target = ViewingMode == FlowDocumentReaderViewingMode.Scroll ? ScrollViewer : PageViewer;
+        PageViewer.SetResourceReference(StyleProperty, ViewingMode == FlowDocumentReaderViewingMode.TwoPage ? TwoPageViewStyleKey : PageViewStyleKey);
         if (ReferenceEquals(_active, target))
         {
             return;
@@ -649,16 +728,57 @@ public partial class FlowDocumentReader : Control
 
         ScrollViewer.Document = null;
         PageViewer.Document = null;
-        if (_active is not null)
-        {
-            RemoveChildVisual(_active);
-        }
-
+        DetachActive();
         _active = target;
-        AddChildVisual(target);
+        AttachActive();
         SyncZoom();
         AttachDocument();
         InvalidateMeasure();
+    }
+
+    /// <summary>Puts the visible viewer into the content host of the template, or makes it a visual child while no template shows it.</summary>
+    private void AttachActive()
+    {
+        if (_active is null)
+        {
+            return;
+        }
+
+        if (_contentHost is not null)
+        {
+            _contentHost.Child = _active;
+            return;
+        }
+
+        if (Template is not null)
+        {
+            return;
+        }
+
+        AddChildVisual(_active);
+        _activeIsVisualChild = true;
+    }
+
+    /// <summary>Takes the visible viewer out of the content host or the visual children.</summary>
+    private void DetachActive()
+    {
+        if (_active is null)
+        {
+            return;
+        }
+
+        if (_contentHost is not null && ReferenceEquals(_contentHost.Child, _active))
+        {
+            _contentHost.Child = null;
+        }
+
+        if (!_activeIsVisualChild)
+        {
+            return;
+        }
+
+        RemoveChildVisual(_active);
+        _activeIsVisualChild = false;
     }
 
     /// <summary>Pushes the zoom state to the composed viewers.</summary>

@@ -68,6 +68,9 @@ public abstract partial class Panel : FrameworkElement, Markup.IAddChild
         }
     }
 
+    /// <summary>Gets whether the panel hits its own bounds: as in WPF, a panel takes a point that no child takes only where it draws its background.</summary>
+    internal override bool HitsOwnBounds => Background is not null;
+
 #nullable disable annotations
 
     /// <summary>Gets the cached collection supplied by the panel's collection factory.</summary>

@@ -308,3 +308,33 @@ Not ported: the text editor, thumbnails and find tool bar of the document viewer
 the chrome are in the dictionary but nothing selects them yet, as in WPF a window takes them only through the system parameter of the platform.
 
 Verified on Linux. Not verified on Windows or macOS, not verified under a Native AOT publish, and not compared with WPF's pixels.
+
+## Flow document viewers (PresentationUI)
+
+`FlowDocumentPageViewer` and `FlowDocumentReader` override `DefaultStyleKey` with `new ComponentResourceKey(typeof(PresentationUIStyleResources), "PUIFlowDocumentPageViewer")`
+and `"PUIFlowDocumentReader"`, as WPF's `SinglePageViewer.cs` and `FlowDocumentReader.cs` do. Their styles are in the generic dictionary of the PresentationUI assembly
+(`PresentationUI/Themes/Generic.xaml`, lines 8000 to the end), ported in `Controls/PresentationUIResources*.cs` of PresentationFramework.
+
+- **Lookup.** WPF marks PresentationUI with `ThemeInfo(None, SourceAssembly)`. In RPF PresentationUI holds only the empty `PresentationUIStyleResources`
+  class and references nothing but WindowsBase, so PresentationFramework (which references PresentationUI, the opposite of WPF's direction) builds the
+  dictionary and registers it in `SystemResources` under the assembly name `PresentationUI` (`SystemResources.PresentationUI.cs`). `ResourceDictionaries`
+  gives that assembly the locations `(None, SourceAssembly)`. A `ComponentResourceKey` whose `TypeInTargetAssembly` is `PresentationUIStyleResources` then
+  resolves through the ordinary generic dictionary lookup, with the per-key cache. The dictionary is built in C# when it is first used (no runtime XAML
+  parsing), sealed and frozen like the Aero2 dictionaries.
+- **Page viewer.** `PUIFlowDocumentPageViewer`: the template with `PART_FindToolBarHost`, the page number text, the previous and next page buttons
+  (`NavigationCommands.PreviousPage`, `NextPage`), the zoom out and zoom in buttons and the zoom slider (`IncreaseZoom`, `DecreaseZoom`, `Zoom`), the
+  find button (`ApplicationCommands.Find`), and the context menu `PUIFlowViewers_ContextMenu` (Copy, Select All; created again for each lookup, as
+  `x:Shared="False"` does). The brushes, geometries and the button, toggle, radio, repeat button and slider styles it uses are ported with it.
+- **Reader.** `PUIFlowDocumentReader` has `PART_ContentHost` (a `Border` that holds the viewer of the current mode), `PART_FindToolBarHost`, the page,
+  two page and scroll mode radio buttons (`SwitchViewingMode` with the mode as parameter), the find button and the page navigation panel, which collapses
+  in scroll mode. The reader puts the viewer of its mode into `PART_ContentHost` when the template is applied and when the mode changes; the page viewer
+  takes `PUIPageViewStyleKey` or `PUITwoPageViewStyleKey`, whose templates show one or two `DocumentPageView`s. Without a template (or with one that has no
+  `PART_ContentHost`) the reader still shows the viewer as its visual child, as before. `SwitchViewingMode` with no parameter goes to the next enabled mode.
+- **Page views.** `DocumentViewerBase.PageViews` no longer asks for itself while the page views are being built (a viewer whose template has a
+  `DocumentPageView` asked for the collection during the update).
+
+Not ported: `PUIFlowDocumentScrollViewer` and `PUIScrollViewStyleKey` (the scroll viewer of the reader is still a `FlowDocumentScrollViewer` with its own
+chrome), the find tool bar content (the host and `PUIFlowViewers_FindToolBar` exist, find is disabled as before), the sticky note styles of PresentationUI,
+and the sizing of the toolbars to the pixel.
+
+Verified on Linux. Not verified on Windows or macOS, not verified under a Native AOT publish, and not compared with WPF's pixels.

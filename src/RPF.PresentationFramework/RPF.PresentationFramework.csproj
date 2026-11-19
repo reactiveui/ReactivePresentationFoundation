@@ -9,6 +9,7 @@
   <ItemGroup>
     <PackageReference Include="AngleSharp" />
     <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <ProjectReference Include="../RPF.PresentationUI/RPF.PresentationUI.csproj" />
     <!-- These are the first-stage printing assemblies. The complete ones are built by RPF.ReachFramework.Full and RPF.System.Printing.Full. -->
     <ProjectReference Include="../RPF.ReachFramework/RPF.ReachFramework.csproj" />
     <ProjectReference Include="../RPF.System.Printing/RPF.System.Printing.csproj" />

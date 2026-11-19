@@ -168,6 +168,35 @@ public sealed class ContentPointerInputTests
         await Assert.That(link.Foreground).IsSameReferenceAs(normal);
     }
 
+    /// <summary>A press on the link of a read-only rich text box goes to the link through the routed events: it starts no selection, and the release over the link requests navigation.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PressOnTheLinkOfARichTextBoxClicksItWithoutSelecting()
+    {
+        var link = new Hyperlink(new Run("link")) { NavigateUri = new(LinkAddress) };
+        var paragraph = new Paragraph();
+        paragraph.Inlines.Add(new Run("ab"));
+        paragraph.Inlines.Add(link);
+        var box = new RichTextBox(new FlowDocument(paragraph)) { IsDocumentEnabled = true, IsReadOnly = true, Width = Extent, Height = BoxHeight };
+        _ = Aero2ButtonThemeTests.Host(box);
+        box.UpdateLayout();
+        Uri? requested = null;
+        box.AddHandler(Hyperlink.RequestNavigateEvent, (System.Windows.Navigation.RequestNavigateEventHandler)((_, e) =>
+        {
+            requested = e.Uri;
+            e.Handled = true;
+        }));
+        var rectangle = box.GetCharacterRect("ab".Length);
+        var over = new Point(rectangle.X + 1, rectangle.Y + 1);
+        box.DispatchPointerMoved(over);
+        box.DispatchPointerPressed(over);
+        await Assert.That(box.Selection.IsEmpty).IsTrue();
+        box.DispatchPointerMoved(new(rectangle.X + Em + Em, rectangle.Y + 1));
+        box.DispatchPointerReleased(over);
+        await Assert.That(box.Selection.IsEmpty).IsTrue();
+        await Assert.That(requested).IsEqualTo(new(LinkAddress));
+    }
+
     /// <summary>Removing the content under the pointer raises leave on it and ends its mouse over state.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -428,7 +457,9 @@ public sealed class ContentPointerInputTests
         var block = new TextBlock { FontSize = Em, Width = Extent };
         block.Inlines.Add(plain);
         block.Inlines.Add(link);
-        var panel = new StackPanel();
+
+        // A panel takes the pointer only where it draws a background, as in WPF.
+        var panel = new StackPanel { Background = Brushes.Transparent };
         _ = panel.Children.Add(block);
         panel.Measure(new(Extent, Extent));
         panel.Arrange(new(0, 0, Extent, Extent));

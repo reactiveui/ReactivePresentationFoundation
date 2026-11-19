@@ -52,6 +52,15 @@ internal static partial class SystemResources
         {
             _assembly = assembly;
             _assemblyName = assembly.GetName().Name ?? string.Empty;
+            if (ReferenceEquals(assembly, typeof(Documents.PresentationUIStyleResources).Assembly))
+            {
+                // WPF marks PresentationUI with ThemeInfo(None, SourceAssembly); the assembly cannot name the attribute, which PresentationFramework owns.
+                _themedLocation = ResourceDictionaryLocation.None;
+                _genericLocation = ResourceDictionaryLocation.SourceAssembly;
+                _locationsLoaded = true;
+                return;
+            }
+
             if (!ReferenceEquals(assembly, typeof(SystemResources).Assembly))
             {
                 return;

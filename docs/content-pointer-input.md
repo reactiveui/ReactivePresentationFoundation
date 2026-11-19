@@ -33,16 +33,15 @@ the visual elements above the host.
 - **Paged documents.** The pages of `FlowDocumentPageViewer` and `FlowDocumentReader` (page and two page mode) are rich text boxes, so the pointer
   reaches their text elements as in the scroll viewer. A route skips a visual that is no element (the container of a page), as WPF does, so
   clicks and requests for navigation reach the viewer. A viewer with no template gives its default page view the paginator before measuring it.
+- **Fixed pages.** The pages of a `DocumentViewer` that shows a `FixedDocument` are reached: a `Hyperlink` in a `TextBlock` on a `FixedPage` hovers, clicks (`RequestNavigate`) and shows the hand cursor, and a `Path` or `Glyphs` with `FixedPage.NavigateUri` navigates on click. The miss was the shadow `DockPanel` of the viewer template, which lies over the scroll viewer: RPF let every element without children under the point take it, while in WPF a panel takes a point only where it draws its background (`Panel.HitsOwnBounds` is now `Background is not null`). The route of a press or release now names the deepest enabled element under the pointer (or the element below the viewer that holds the mouse), as WPF's mouse device does, so the handlers of the pseudo hyperlinks (`Path`, `Glyphs`, `Canvas`, `FixedPage`) run on the element and bubble to the viewer. A test that relied on an empty panel taking the pointer (`RemovingTheHostLeavesTheContentAndTheHost`) now gives its panel a transparent background.
+- **Rich text box.** The press and release of a link of a rich text box go through the routed events only; a press that a `Hyperlink` holds (it has captured the mouse) starts no selection. The older click path of a rich text box without a view is gone, as WPF shows no document without `PART_ContentHost`.
 - **Capture within.** `IsMouseCaptureWithin` is published on the content parents, the host and the visual ancestors of an element that holds the mouse.
 - **Layout.** After a layout pass that ran work, the mouse device hit tests the last pointer position once (queued at input priority, one for many
   passes, only while the pointer is over an element of a window), so content that moves or appears under a still pointer takes the mouse over state.
 
 ## What does not work
 
-- A page of a `DocumentViewer` that shows a `FixedDocument` is not reached yet: a `Hyperlink` in a `TextBlock` on a `FixedPage`, and a `Path` or `Glyphs` with
-  `FixedPage.NavigateUri`, are not found by the pointer (the hit test of the viewer ends at the root of the viewer template; not investigated further).
 - `RichTextBoxView.HostedElements` is empty, and `GetRectangles` returns one rectangle for each line of the element from the cluster layout.
-- A `RichTextBox` that has no template (so no view) keeps its older click path for hyperlinks, which does not route events to the link.
 - `IsStylusCaptureWithin` is not published for content elements; the stylus path has no capture code to share.
 
 Verified on Linux. Not verified on Windows or macOS.

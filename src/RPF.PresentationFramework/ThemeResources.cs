@@ -28,6 +28,11 @@ internal static class ThemeResources
     /// <returns>Whether the key names a theme resource.</returns>
     internal static bool TryFind(object resourceKey, [NotNullWhen(true)] out object? resource)
     {
+        if (resourceKey is ComponentResourceKey && Controls.PresentationUIResources.TryCreateNonShared(resourceKey, out resource))
+        {
+            return true;
+        }
+
         if (resourceKey is not ComponentResourceKey || !Factories.TryGetValue(resourceKey, out var factory))
         {
             // The theme dictionary of the current theme and the generic dictionaries come after the resources built here.

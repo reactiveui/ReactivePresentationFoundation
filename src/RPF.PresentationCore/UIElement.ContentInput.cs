@@ -9,8 +9,8 @@ public partial class UIElement
     /// <summary>Finds who receives the events of a pointer at a position, and what the pointer is directly over.</summary>
     /// <param name="position">The pointer position, relative to this element.</param>
     /// <returns>
-    /// The route of the pointer: the content element under the pointer, or the content element that captured the mouse, when there is one,
-    /// and this element otherwise.
+    /// The route of the pointer, as WPF's mouse device finds it: the element or content element that captured the mouse, or else the deepest
+    /// enabled element or content element under the pointer when it is inside this element, and this element otherwise.
     /// </returns>
     internal PointerRoute ResolvePointerRoute(Point position)
     {
@@ -20,9 +20,18 @@ public partial class UIElement
             return RouteToCapturedContent(capturedContent, position);
         }
 
-        return captured is null && InputHitTest(position) is ContentElement content
-            ? RouteToContent(content, content, position)
-            : new(this, this, this, position);
+        if (captured is UIElement capturedElement && !ReferenceEquals(capturedElement, this) && IsAncestorOf(capturedElement))
+        {
+            return RouteToCapturedElement(capturedElement, position);
+        }
+
+        if (captured is not null || (VisualChildren.Count == 0 && this is not IContentHost))
+        {
+            return new(this, this, this, position);
+        }
+
+        var hit = InputHitTest(position);
+        return hit is ContentElement content ? RouteToContent(content, content, position) : RouteToElement(hit, position);
     }
 
     /// <summary>Finds the element a wheel turn is for: the content element under the pointer when it is inside this element, and this element otherwise.</summary>
@@ -78,6 +87,33 @@ public partial class UIElement
     {
         var over = InputHitTest(position) is ContentElement hit && Input.MouseGeometry.IsWithin(hit, captured) ? hit : null;
         return RouteToContent(captured, over, position);
+    }
+
+    /// <summary>Makes a route for the deepest enabled element at or above a hit element that is inside this element.</summary>
+    /// <param name="hit">The element the input hit test found, or null.</param>
+    /// <param name="position">The pointer position, relative to this element.</param>
+    /// <returns>The route; it names this element when no element below it is enabled and under the pointer.</returns>
+    private PointerRoute RouteToElement(IInputElement? hit, Point position)
+    {
+        for (var current = hit as DependencyObject; current is not null && !ReferenceEquals(current, this); current = Media.VisualTreeHelper.GetParent(current))
+        {
+            if (current is UIElement { IsEnabled: true } element)
+            {
+                return new(element, element, element, TranslatePoint(position, element));
+            }
+        }
+
+        return new(this, this, this, position);
+    }
+
+    /// <summary>Makes the route of a pointer while an element below this one holds the mouse: the events go to it, and the pointer is over it only while it is inside it.</summary>
+    /// <param name="captured">The element that captured the mouse.</param>
+    /// <param name="position">The pointer position, relative to this element.</param>
+    /// <returns>The route.</returns>
+    private PointerRoute RouteToCapturedElement(UIElement captured, Point position)
+    {
+        var over = InputHitTest(position) is DependencyObject hit && captured.IsAncestorOf(hit) ? captured : null;
+        return new(captured, over, captured, TranslatePoint(position, captured));
     }
 
     /// <summary>Names the element that receives pointer events, the element the pointer is over, and the position of the pointer.</summary>

@@ -9,9 +9,6 @@ public partial class RichTextBox
     /// <summary>Tracks an active selection drag.</summary>
     private bool _selectingWithPointer;
 
-    /// <summary>Stores the pressed hyperlink until release.</summary>
-    private Documents.Hyperlink? _pressedHyperlink;
-
     /// <summary>Stores an embedded visual receiving pointer capture.</summary>
     private UIElement? _pressedInlineChild;
 
@@ -79,8 +76,8 @@ public partial class RichTextBox
             return;
         }
 
-        _pressedHyperlink = IsDocumentEnabled && (IsReadOnly || (Input.Keyboard.Modifiers & Input.ModifierKeys.Control) != 0) ? FindHyperlink(glyph?.Element) : null;
-        if (_pressedHyperlink is not null)
+        // A press that the routed events gave to a hyperlink, which holds the mouse until its release, starts no selection.
+        if (Input.Mouse.Captured is Documents.Hyperlink)
         {
             return;
         }
@@ -106,10 +103,6 @@ public partial class RichTextBox
             child.DispatchPointerReleased(new(local.X - child.Bounds.X, local.Y - child.Bounds.Y));
             _pressedInlineChild = null;
         }
-        else if (_pressedHyperlink is { } hyperlink)
-        {
-            ReleaseHyperlink(hyperlink, position);
-        }
         else if (_dragPending)
         {
             EndPendingDrag(position);
@@ -123,38 +116,6 @@ public partial class RichTextBox
                 EnsureCaretVisible();
             }
         }
-    }
-
-    /// <summary>Finds a hyperlink enclosing nested inline content.</summary>
-    /// <param name = "element">The hit document element.</param>
-    /// <returns>The enclosing hyperlink.</returns>
-    private static Documents.Hyperlink? FindHyperlink(Documents.TextElement? element)
-    {
-        for (var current = element; current is not null; current = current.Parent as Documents.TextElement)
-        {
-            if (current is Documents.Hyperlink hyperlink)
-            {
-                return hyperlink;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>Clicks a pressed hyperlink when the pointer is released over it.</summary>
-    /// <param name="hyperlink">The pressed hyperlink.</param>
-    /// <param name="position">The control-relative position.</param>
-    private void ReleaseHyperlink(Documents.Hyperlink hyperlink, Point position)
-    {
-        _pressedHyperlink = null;
-
-        // With a view the press and release are routed to the hyperlink itself, as the pointer hit tests into the document.
-        if (_view is not null || !IsEnabled || !IsDocumentEnabled || !ReferenceEquals(hyperlink, FindHyperlink(FindInteractiveGlyph(position)?.Element)))
-        {
-            return;
-        }
-
-        hyperlink.DoClick();
     }
 
     /// <summary>Finds a document cluster directly under the pointer.</summary>
