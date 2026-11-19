@@ -115,6 +115,50 @@ public sealed class GtkFolderRootProbeTests
         await Assert.That(checks).IsEqualTo(existenceCheck);
     }
 
+    /// <summary>A hint lookup completed after cancellation does not return a late result.</summary>
+    /// <param name="found">The result returned by the blocked filesystem lookup.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CancelledHintDiscardsLateExistenceResult(bool found)
+    {
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var cancelled = 0;
+        bool Exists(string? path)
+        {
+            _ = path;
+            started.Set();
+            _ = release.Wait(Timeout);
+            return found;
+        }
+
+        var operation = Task.Run(() =>
+        {
+            try
+            {
+                _ = UnixFileSystemPath.ResolveDirectoryHintCore(Path.GetTempPath(), () => Volatile.Read(ref cancelled) != 0, Exists);
+                return false;
+            }
+            catch (OperationCanceledException)
+            {
+                return true;
+            }
+        });
+        try
+        {
+            await Assert.That(started.Wait(Timeout)).IsTrue();
+            Volatile.Write(ref cancelled, 1);
+            release.Set();
+            await Assert.That(await operation).IsTrue();
+        }
+        finally
+        {
+            release.Set();
+        }
+    }
+
     /// <summary>Root existence is checked after filesystem-aware normalization.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
