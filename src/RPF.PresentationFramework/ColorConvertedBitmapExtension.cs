@@ -84,13 +84,8 @@ public class ColorConvertedBitmapExtension : MarkupExtension
         Uri destinationUri = _destinationProfile is null ? null : new(baseUri, _destinationProfile);
         var sourceContext = new ColorContext(sourceUri);
         var destinationContext = destinationUri is null ? new ColorContext(PixelFormats.Default) : new ColorContext(destinationUri);
-        var image = new BitmapImage();
-        image.BeginInit();
-        image.UriSource = imageUri;
-        image.CreateOptions = BitmapCreateOptions.IgnoreColorProfile | BitmapCreateOptions.IgnoreImageCache;
-        image.CacheOption = BitmapCacheOption.None;
-        image.EndInit();
-        var bitmap = new FormatConvertedBitmap(image, PixelFormats.Bgra32, null, 0);
+        var decoder = BitmapDecoder.Create(imageUri, BitmapCreateOptions.IgnoreColorProfile | BitmapCreateOptions.IgnoreImageCache, BitmapCacheOption.None);
+        var bitmap = new FormatConvertedBitmap(decoder.Frames[0], PixelFormats.Bgra32, null, 0);
         try
         {
             return new ColorConvertedBitmap(bitmap, sourceContext, destinationContext, PixelFormats.Bgra32);

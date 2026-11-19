@@ -125,6 +125,11 @@ public sealed class ColorConvertedBitmapExtensionContractTests
             }
 
             await Assert.That(bitmap.Source is FormatConvertedBitmap).IsTrue();
+            var formatConverted = (FormatConvertedBitmap)bitmap.Source;
+            await Assert.That(formatConverted.Source is BitmapFrame).IsTrue();
+            var sourceFrame = (BitmapFrame)formatConverted.Source;
+            await Assert.That(sourceFrame.Decoder).IsNotNull();
+            await Assert.That(ReferenceEquals(sourceFrame.Decoder!.Frames[0], sourceFrame)).IsTrue();
             if (explicitDestination && !absolute)
             {
                 await CheckXaml(service.BaseUri);
@@ -421,6 +426,7 @@ public sealed class ColorConvertedBitmapExtensionContractTests
             object result = extension.ProvideValue(service);
             await Assert.That(result is FormatConvertedBitmap).IsTrue();
             var bitmap = (FormatConvertedBitmap)result;
+            await Assert.That(bitmap.Source is BitmapFrame).IsTrue();
             byte[] actual = new byte[Stride];
             bitmap.CopyPixels(actual, Stride, 0);
             byte[] expected = [0, 0, 255, 255, 0, 0, 255, 255];

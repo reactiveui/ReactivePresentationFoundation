@@ -1955,6 +1955,11 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-scenario={converted && restoredColor && cropMatches}");
         values.Add($"inspection-gallery-crop={cropMatches}");
         values.Add($"inspection-gallery-sizing={await ExerciseGallerySizingAsync(gallery, image, crop)}");
+        var profile = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile example");
+        profile.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, profile));
+        var profileSource = image.Source as System.Windows.Media.Imaging.ColorConvertedBitmap;
+        var profileFormat = profileSource?.Source as System.Windows.Media.Imaging.FormatConvertedBitmap;
+        values.Add($"inspection-gallery-profile={profileFormat?.Source is System.Windows.Media.Imaging.BitmapFrame && profileSource?.PixelWidth == 320}");
         values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor} crop:{cropMatches}");
         gallery.Close();
         values.Add($"inspection-gallery-close={!window.LiveViews.Contains(gallery)}");

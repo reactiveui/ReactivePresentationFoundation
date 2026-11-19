@@ -1,4 +1,5 @@
 using System.Windows.Media.Imaging;
+using System.Windows.Markup;
 using OperationsDashboard.DataService;
 
 namespace OperationsDashboard.App;
@@ -31,6 +32,7 @@ public sealed class InspectionGalleryWindow : Window
         var actions = new WrapPanel();
         AddAction(actions, "Previous image", (_, _) => Move(-1));
         AddAction(actions, "Next image", (_, _) => Move(1));
+        AddAction(actions, "Color profile example", (_, _) => ShowProfileExample());
         AddAction(actions, "Fit frame", (_, _) => SetStretch(Stretch.Uniform));
         AddAction(actions, "Fill frame", (_, _) => SetStretch(Stretch.UniformToFill));
         AddAction(actions, "Actual pixels", (_, _) => SetStretch(Stretch.None));
@@ -90,6 +92,25 @@ public sealed class InspectionGalleryWindow : Window
         _frameSizing = stretch != Stretch.None;
         _zoom = 1;
         RefreshSize();
+    }
+
+    private void ShowProfileExample()
+    {
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        var directory = Path.Combine(AppContext.BaseDirectory, "Assets");
+        var baseUri = new Uri(directory + Path.DirectorySeparatorChar);
+        var extension = new ColorConvertedBitmapExtension("profile-gradient.bmp sRGB-v2-nano.icc AdobeCompat-v2.icc");
+        _image.Source = (BitmapSource)extension.ProvideValue(new ImageUriServices(baseUri));
+        _description.Text = "Color profile example · sRGB to Adobe-compatible RGB";
+        RefreshSize();
+    }
+
+    private sealed class ImageUriServices(Uri baseUri) : IServiceProvider, IUriContext
+    {
+        public Uri BaseUri { get; set; } = baseUri;
+
+        public object? GetService(Type serviceType) => serviceType == typeof(IUriContext) ? this : null;
     }
 
     private void RefreshSize()
