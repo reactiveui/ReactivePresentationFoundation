@@ -9,20 +9,23 @@ namespace RPF.Presentation.Tests;
 /// <summary>Verifies the dashboard folder chooser's shared dialog configuration.</summary>
 public sealed class FolderDialogDemoTests
 {
+    /// <summary>The literal shortcut used by configuration checks.</summary>
+    private const string Place = "place";
+
     /// <summary>The laboratory applies all options and displays accepted selections.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task CreatesConfiguredDialogAndReportsSelection()
     {
         var client = Guid.NewGuid();
-        var options = new FolderDialogOptions("Choose", "initial", "default", "root", "name", "place", client, true, false, false, true, false, false);
+        var options = new FolderDialogOptions("Choose", "initial", "default", "root", "name", Place, client, true, false, false, true, false, false);
         var dialog = FolderDialogDemo.Create(options);
         await Assert.That(dialog.Title).IsEqualTo("Choose");
         await Assert.That(dialog.InitialDirectory).IsEqualTo("initial");
         await Assert.That(dialog.DefaultDirectory).IsEqualTo("default");
         await Assert.That(dialog.RootDirectory).IsEqualTo("root");
         await Assert.That(dialog.FolderName).IsEqualTo("name");
-        await Assert.That(dialog.CustomPlaces[0].Path).IsEqualTo("place");
+        await Assert.That(dialog.CustomPlaces[0].Path).IsEqualTo(Place);
         await Assert.That(dialog.ClientGuid).IsEqualTo(client);
         await Assert.That(dialog.Multiselect).IsTrue();
         await Assert.That(dialog.AddToRecent).IsFalse();
@@ -43,6 +46,21 @@ public sealed class FolderDialogDemoTests
 
         await Assert.That(dialog.CustomPlaces.Count).IsEqualTo(1);
         await Assert.That(dialog.CustomPlaces[0].Path).IsEqualTo(" ");
+    }
+
+    /// <summary>A known-folder identifier can be added alongside a literal custom path.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AddsKnownFolderAlongsideCustomPath()
+    {
+        const int expectedPlaceCount = 2;
+        var identifier = Guid.NewGuid();
+        var options = new FolderDialogOptions(string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, Place, null, false, true, true, false, true, false, identifier);
+        var dialog = FolderDialogDemo.Create(options);
+
+        await Assert.That(dialog.CustomPlaces.Count).IsEqualTo(expectedPlaceCount);
+        await Assert.That(dialog.CustomPlaces[0].Path).IsEqualTo(Place);
+        await Assert.That(dialog.CustomPlaces[1].KnownFolder).IsEqualTo(identifier);
     }
 
     /// <summary>The opt-in veto rejects a tentative choice and preserves the prior name.</summary>

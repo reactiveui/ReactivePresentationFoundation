@@ -13,6 +13,7 @@ public sealed class FolderDialogWindow : Window
     private readonly TextBox _place = new();
     private readonly TextBox _client = new();
     private readonly TextBox _tag = new();
+    private readonly TextBox _knownFolder = new();
     private readonly CheckBox _multiple = new() { Content = "Allow multiple folders" };
     private readonly CheckBox _recent = new() { Content = "Add to recent", IsChecked = true };
     private readonly CheckBox _links = new() { Content = "Follow links", IsChecked = true };
@@ -39,6 +40,7 @@ public sealed class FolderDialogWindow : Window
         AddField(panel, "Custom place", _place);
         AddField(panel, "Client GUID (optional)", _client);
         AddField(panel, "Tag (retained on reset)", _tag);
+        AddField(panel, "Known-folder GUID (optional)", _knownFolder);
         var options = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
         foreach (var option in new[] { _multiple, _recent, _links, _hidden, _validate, _reject })
         {
@@ -86,7 +88,7 @@ public sealed class FolderDialogWindow : Window
 
     private void ResetOptions(object sender, RoutedEventArgs e)
     {
-        if (CreateDialog(allowInvalidClient: true) is not { } dialog)
+        if (CreateDialog(allowInvalidValues: true) is not { } dialog)
         {
             return;
         }
@@ -100,6 +102,7 @@ public sealed class FolderDialogWindow : Window
         _place.Text = string.Empty;
         _client.Text = dialog.ClientGuid?.ToString() ?? string.Empty;
         _tag.Text = dialog.Tag as string ?? string.Empty;
+        _knownFolder.Text = string.Empty;
         _multiple.IsChecked = dialog.Multiselect;
         _recent.IsChecked = dialog.AddToRecent;
         _links.IsChecked = dialog.DereferenceLinks;
@@ -109,7 +112,7 @@ public sealed class FolderDialogWindow : Window
         _names.Text = string.Empty;
     }
 
-    private OpenFolderDialog? CreateDialog(bool allowInvalidClient = false)
+    private OpenFolderDialog? CreateDialog(bool allowInvalidValues = false)
     {
         Guid? client = null;
         if (!string.IsNullOrWhiteSpace(_client.Text))
@@ -118,7 +121,7 @@ public sealed class FolderDialogWindow : Window
             {
                 client = parsed;
             }
-            else if (!allowInvalidClient)
+            else if (!allowInvalidValues)
             {
                 _result.Text = "Enter a valid client GUID or leave it empty.";
                 _names.Text = string.Empty;
@@ -126,9 +129,24 @@ public sealed class FolderDialogWindow : Window
             }
         }
 
+        Guid? knownFolder = null;
+        if (!string.IsNullOrWhiteSpace(_knownFolder.Text))
+        {
+            if (Guid.TryParse(_knownFolder.Text, out var parsed))
+            {
+                knownFolder = parsed;
+            }
+            else if (!allowInvalidValues)
+            {
+                _result.Text = "Enter a valid known-folder GUID or leave it empty.";
+                _names.Text = string.Empty;
+                return null;
+            }
+        }
+
         var options = new FolderDialogOptions(_title.Text, _initial.Text, _fallback.Text, _root.Text, _name.Text, _place.Text,
             client, _multiple.IsChecked == true, _recent.IsChecked == true, _links.IsChecked == true,
-            _hidden.IsChecked == true, _validate.IsChecked == true, _reject.IsChecked == true);
+            _hidden.IsChecked == true, _validate.IsChecked == true, _reject.IsChecked == true, knownFolder);
         var dialog = FolderDialogDemo.Create(options);
         dialog.Tag = _tag.Text;
         return dialog;

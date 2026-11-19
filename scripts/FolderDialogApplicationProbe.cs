@@ -47,6 +47,10 @@ internal static partial class FolderDialogApplicationProbe
             var whitespaceDialog = FolderDialogDemo.Create(whitespaceOptions);
             if (whitespaceDialog.CustomPlaces.Count != 1 || whitespaceDialog.CustomPlaces[0].Path != " ")
                 throw new InvalidOperationException("The whitespace custom-place path was discarded.");
+            var knownFolder = Guid.Parse("B4BFCC3A-DB2C-424C-B029-7FE99A87C641");
+            var knownDialog = FolderDialogDemo.Create(whitespaceOptions with { KnownFolder = knownFolder });
+            if (knownDialog.CustomPlaces.Count != 2 || knownDialog.CustomPlaces[1].KnownFolder != knownFolder)
+                throw new InvalidOperationException("The known-folder shortcut was not configured.");
             var selectedPath = Path.Combine("parent", "child");
             var selectedDialog = new Microsoft.Win32.OpenFolderDialog { FolderName = selectedPath };
             lab.DisplayResult(true, selectedDialog);
@@ -71,6 +75,12 @@ internal static partial class FolderDialogApplicationProbe
             choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
             if (!controls.OfType<TextBlock>().Any(t => t.Text == "Enter a valid client GUID or leave it empty."))
                 throw new InvalidOperationException("Invalid client GUID did not prevent opening the chooser.");
+            fields[6].Text = string.Empty;
+            fields[8].Text = "invalid GUID";
+            choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
+            if (!controls.OfType<TextBlock>().Any(t => t.Text == "Enter a valid known-folder GUID or leave it empty."))
+                throw new InvalidOperationException("Invalid known-folder GUID did not prevent opening the chooser.");
+            fields[6].Text = "invalid GUID";
             recent.IsChecked = false;
             multiple.IsChecked = true;
             links.IsChecked = false;
@@ -78,12 +88,13 @@ internal static partial class FolderDialogApplicationProbe
             validate.IsChecked = false;
             reject.IsChecked = true;
             reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reset));
-            var resetPassed = fields.Take(7).All(field => field.Text == string.Empty) && fields[7].Text == "operator context" && recent.IsChecked == true &&
+            var resetPassed = fields.Take(7).All(field => field.Text == string.Empty) && fields[7].Text == "operator context" && fields[8].Text == string.Empty && recent.IsChecked == true &&
                 multiple.IsChecked == false && links.IsChecked == true && hidden.IsChecked == false &&
                 validate.IsChecked == true && reject.IsChecked == true &&
                 controls.OfType<TextBlock>().Any(t => t.Text == "Dialog options reset. Tag and the FolderOk rejection setting are retained.");
             if (!resetPassed) throw new InvalidOperationException("Folder dialog reset did not restore the expected values.");
             fields[0].Text = "Choose a folder";
+            fields[8].Text = knownFolder.ToString();
             reject.IsChecked = false;
             recent.IsChecked = false;
             var multiRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT");

@@ -17,6 +17,7 @@ namespace OperationsDashboard.App;
 /// <param name="ShowHiddenItems">Whether hidden items are shown.</param>
 /// <param name="ValidateNames">Whether names are validated.</param>
 /// <param name="RejectSelection">Whether to veto a selection.</param>
+/// <param name="KnownFolder">An optional known-folder shortcut identifier.</param>
 internal sealed record FolderDialogOptions(
     string Title,
     string InitialDirectory,
@@ -30,4 +31,5 @@ internal sealed record FolderDialogOptions(
     bool DereferenceLinks,
     bool ShowHiddenItems,
     bool ValidateNames,
-    bool RejectSelection);
+    bool RejectSelection,
+    Guid? KnownFolder = null);

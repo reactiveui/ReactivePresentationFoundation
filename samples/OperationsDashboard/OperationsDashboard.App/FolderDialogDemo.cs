@@ -32,6 +32,11 @@ internal static class FolderDialogDemo
             dialog.CustomPlaces.Add(new(options.CustomPlace));
         }
 
+        if (options.KnownFolder is { } knownFolder)
+        {
+            dialog.CustomPlaces.Add(new(knownFolder));
+        }
+
         if (options.RejectSelection)
         {
             dialog.FolderOk += static (_, e) => e.Cancel = true;
