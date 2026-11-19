@@ -603,7 +603,7 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("content-alignment" or "linux-dbus" or "math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
+        if (phase is not ("style-setter-card" or "content-alignment" or "linux-dbus" or "math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
         var values = new List<string>();
         if (phase == "parent-change-lifecycle") await RunParentChangeLifecycleAsync(window, values);
         else if (phase == "value-serialization") RunValueSerialization(window, values);
@@ -615,6 +615,7 @@ internal static class DashboardApplicationProbe
         else if (phase == "math-3d") RunMath3D(window, values);
         else if (phase == "linux-dbus") await RunLinuxDbusAsync(window, values);
         else if (phase == "content-alignment") await RunContentAlignmentAsync(window, values);
+        else if (phase == "style-setter-card") await RunStyleSetterCardAsync(window, values);
         else if (phase == "runtime-xaml") RunRuntimeXaml(window, values);
         else if (phase == "progress-feedback") RunProgressFeedback(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
@@ -637,6 +638,31 @@ internal static class DashboardApplicationProbe
         window.Close();
         System.IO.File.WriteAllLines(path, values);
         return true;
+    }
+
+    private static async Task RunStyleSetterCardAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Style setter card"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var view = window.LiveViews.OfType<StyleSetterWindow>().Single();
+        var card = Descendants(view).OfType<StyleSetterCard.StyleSetterView>().Single();
+        var toggle = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Toggle trigger"));
+        await Task.Delay(100);
+        view.UpdateLayout();
+        var initial = card.Width == 42 && card.Height == 12 && card.ActualWidth == 42;
+        toggle.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, toggle));
+        await Task.Delay(100);
+        view.UpdateLayout();
+        var active = card.Width == 84 && card.Height == 24 && card.ActualWidth == 84;
+        toggle.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, toggle));
+        await Task.Delay(100);
+        view.UpdateLayout();
+        var restored = card.Width == 42 && card.Height == 12 && card.ActualWidth == 42;
+        values.Add($"style-setter-card-open={ReferenceEquals(view.Owner, window)}");
+        values.Add($"style-setter-card-contrast={HasReadableText(view, "Style setter card")}");
+        values.Add($"style-setter-card-scenario={initial && active && restored}");
+        view.Close();
+        values.Add($"style-setter-card-close={!window.LiveViews.Contains(view)}");
     }
 
     private static async Task RunContentAlignmentAsync(MainWindow window, List<string> values)

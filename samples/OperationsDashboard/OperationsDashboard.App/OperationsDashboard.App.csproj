@@ -34,6 +34,8 @@
     <Page Include="../../ProgressFeedbackCard/ProgressFeedbackView.xaml" Link="ProgressFeedback/ProgressFeedbackView.xaml" />
     <Compile Include="../../ContentAlignmentCard/AlignmentView.xaml.cs" Link="ContentAlignment/AlignmentView.xaml.cs" />
     <Page Include="../../ContentAlignmentCard/AlignmentView.xaml" Link="ContentAlignment/AlignmentView.xaml" />
+    <Compile Include="../../StyleSetterCard/StyleSetterView.xaml.cs" Link="StyleSetter/StyleSetterView.xaml.cs" />
+    <Page Include="../../StyleSetterCard/StyleSetterView.xaml" Link="StyleSetter/StyleSetterView.xaml" />
     <Compile Include="../Initialization/CompiledView.xaml.cs" Link="Initialization/CompiledView.xaml.cs" />
     <Page Include="../Initialization/CompiledView.xaml" Link="Initialization/CompiledView.xaml" />
     <Compile Include="../SdkSwitch/*.cs" Link="SdkSwitch/%(Filename)%(Extension)" />

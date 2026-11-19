@@ -270,6 +270,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesContentAlignment(CancellationToken cancellationToken) =>
         RunDashboard("content-alignment", cancellationToken);
 
+    /// <summary>Checks the shared style setter and trigger transitions.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesStyleSetterCard(CancellationToken cancellationToken) =>
+        RunDashboard("style-setter-card", cancellationToken);
+
     /// <summary>Checks session, system and explicit D-Bus queries against a private daemon.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

@@ -72,6 +72,10 @@ The **Linux D-Bus** workspace opens a session, system or explicitly addressed bu
 
 The **Content alignment** workspace hosts the shared alignment view. Its button changes the alignment properties on both controls. The explicit template binds its presenter to those properties; the plain control's position depends on its theme template. In Aero2 the plain presenter does not bind those alignment properties.
 
+The **Style setter card** workspace hosts the shared style and trigger view. Its button sets and clears a local height to show the trigger changing the card's width and restoring the style value.
+
+On 2026-11-19 the Fedora 45 Weston smoke test checked the effective values and arranged width before, during and after the trigger. The showcase cross-built against WPF references; Windows runtime and visual comparison remain unverified.
+
 On 2026-11-19 the Fedora 45 Weston smoke test checked both content positions and alignment-property changes across two button activations. The showcase cross-built against WPF references; Windows runtime and visual comparison remain unverified.
 
 On 2026-11-19 the D-Bus smoke test passed on Fedora 45 under headless Weston using a private daemon for all three connection modes, including a system-bus address override and invalid-address recovery. The Windows WPF reference build passed; Windows execution and visual comparison remain unverified.
