@@ -195,7 +195,7 @@ property elements `Track.DecreaseRepeatButton`, `Track.IncreaseRepeatButton` and
   and closes the popup itself, and reports a close by the user back. The popups take their animation from `MenuPopupAnimationKey`
   as the sources do. The second trigger of the red hyperlink of the sources, which needs the accessibility switch of .NET Framework 4.7,
   is left out as that switch is off by default and does not exist here. The template keys of the roles are dynamic resources, as in the sources.
-- A hyperlink takes the style of `Hyperlink` by its default style key and follows its triggers: the red link under the mouse, the gray disabled link and the hand cursor. The input system of RPF does not yet report which text element is under the pointer (`ContentElement.IsMouseOver` is only set by code), so a real pointer does not make a link red or blue yet, and the hand cursor is not shown over a link.
+- A hyperlink takes the style of `Hyperlink` by its default style key and follows its triggers: the red link under the mouse, the gray disabled link and the hand cursor. The input system reports the text element under the pointer (see `content-pointer-input.md`), so a real pointer over a link in a `TextBlock` makes it red and shows the hand cursor, and a link in a `RichTextBox` turns blue.
 - A parentless root element does not take its theme template when it is measured (the tab control, for example): put it in a panel or a window first.
 
 ## Default style keys of the content and item controls

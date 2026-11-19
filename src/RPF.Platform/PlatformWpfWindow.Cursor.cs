@@ -33,7 +33,7 @@ public sealed partial class PlatformWpfWindow : ICursorWindowHost
             return;
         }
 
-        _ = WindowCursorRouter.UpdateCursor(_window, RPF.Wpf.Skia.VisualHitTester.HitTest(_window, position));
+        _ = WindowCursorRouter.UpdateCursor(_window, RPF.Wpf.Skia.VisualHitTester.HitTest(_window, position), position);
     }
 
     /// <summary>Sends a cursor to the native window when it differs from the one shown.</summary>

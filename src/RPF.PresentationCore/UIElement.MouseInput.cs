@@ -201,6 +201,20 @@ public partial class UIElement
         remove => RemoveHandler(Input.Mouse.QueryCursorEvent, value);
     }
 
+    /// <summary>Raises the mouse move events for a pointer motion, on the element the route names.</summary>
+    /// <param name="route">The route of the pointer.</param>
+    internal static void RaiseMouseMove(in PointerRoute route)
+    {
+        var mouse = Input.Mouse.PrimaryDevice;
+        mouse.RecordPointer(route.Target, route.Over, route.Host, route.HostPosition);
+        var timestamp = Environment.TickCount;
+        var preview = new MouseEventArgs(mouse, timestamp) { RoutedEvent = Input.Mouse.PreviewMouseMoveEvent };
+        route.Target.RaiseEvent(preview);
+        var bubble = new MouseEventArgs(mouse, timestamp) { RoutedEvent = Input.Mouse.MouseMoveEvent, Handled = preview.Handled };
+        route.Target.RaiseEvent(bubble);
+        _ = mouse.QueryCursorOver(route.Target);
+    }
+
     /// <summary>Raises the button press or release events for a pointer transition on this element.</summary>
     /// <param name="button">The button that changed.</param>
     /// <param name="position">The element-local pointer position.</param>
@@ -208,23 +222,24 @@ public partial class UIElement
     internal void RaiseButtonTransition(MouseButton button, Point position, bool pressed)
     {
         var mouse = Input.Mouse.PrimaryDevice;
-        mouse.RecordPointer(this, position);
+        var route = ResolvePointerRoute(position);
+        mouse.RecordPointer(route.Target, route.Over, route.Host, route.HostPosition);
         mouse.SetButtonState(button, pressed ? MouseButtonState.Pressed : MouseButtonState.Released);
         var timestamp = Environment.TickCount;
         var clickCount = Input.MouseClickTracker.Register(button, position, timestamp, pressed);
         var preview = CreateButtonArgs(mouse, timestamp, button, pressed ? Input.Mouse.PreviewMouseDownEvent : Input.Mouse.PreviewMouseUpEvent, false, clickCount);
-        StageInput(preview);
+        StageInput(preview, route.Target);
         var handled = preview.Handled;
         var previewButton = PreviewButtonEvent(button, pressed);
         if (previewButton is not null)
         {
             var previewButtonArgs = CreateButtonArgs(mouse, timestamp, button, previewButton, handled, clickCount);
-            StageInput(previewButtonArgs);
+            StageInput(previewButtonArgs, route.Target);
             handled = previewButtonArgs.Handled;
         }
 
         var bubble = CreateButtonArgs(mouse, timestamp, button, pressed ? Input.Mouse.MouseDownEvent : Input.Mouse.MouseUpEvent, handled, clickCount);
-        StageInput(bubble);
+        StageInput(bubble, route.Target);
         handled = bubble.Handled;
         var bubbleButton = BubbleButtonEvent(button, pressed);
         if (bubbleButton is null)
@@ -232,22 +247,12 @@ public partial class UIElement
             return;
         }
 
-        StageInput(CreateButtonArgs(mouse, timestamp, button, bubbleButton, handled, clickCount));
+        StageInput(CreateButtonArgs(mouse, timestamp, button, bubbleButton, handled, clickCount), route.Target);
     }
 
     /// <summary>Raises the mouse move events for a pointer motion over this element.</summary>
     /// <param name="position">The element-local pointer position.</param>
-    internal void RaiseMouseMove(Point position)
-    {
-        var mouse = Input.Mouse.PrimaryDevice;
-        mouse.RecordPointer(this, position);
-        var timestamp = Environment.TickCount;
-        var preview = new MouseEventArgs(mouse, timestamp) { RoutedEvent = Input.Mouse.PreviewMouseMoveEvent };
-        RaiseEvent(preview);
-        var bubble = new MouseEventArgs(mouse, timestamp) { RoutedEvent = Input.Mouse.MouseMoveEvent, Handled = preview.Handled };
-        RaiseEvent(bubble);
-        _ = mouse.QueryCursorOver(this);
-    }
+    internal void RaiseMouseMove(Point position) => RaiseMouseMove(new PointerRoute(this, this, this, position));
 
     /// <summary>Handles a mouse button press over this element, before the bubbling route.</summary>
     /// <param name="e">The mouse button event.</param>
@@ -382,6 +387,15 @@ public partial class UIElement
         return args;
     }
 
+    /// <summary>Stages mouse input from a source element through the input manager, so that the monitors of the input pipeline see it before and after it is routed.</summary>
+    /// <param name="e">The input.</param>
+    /// <param name="source">The element the input comes from.</param>
+    private static void StageInput(InputEventArgs e, IInputElement source)
+    {
+        e.Source = source;
+        _ = InputManager.Current.ProcessInput(e);
+    }
+
     /// <summary>Gets the tunneling event for a button, or null when the button has no button-specific event.</summary>
     /// <param name="button">The button.</param>
     /// <param name="pressed">Whether the button is now down.</param>
@@ -503,17 +517,6 @@ public partial class UIElement
         {
             OnMouseRightButtonUp(e);
         }
-    }
-
-    /// <summary>
-    /// Stages input for this element through the input manager of this thread, as WPF does, so the monitors of the input pipeline see it
-    /// before and after it is routed.
-    /// </summary>
-    /// <param name="e">The input.</param>
-    private void StageInput(InputEventArgs e)
-    {
-        e.Source = this;
-        _ = InputManager.Current.ProcessInput(e);
     }
 
     /// <summary>Invokes the pointer movement, hover and capture hook matching the routed-event identity.</summary>

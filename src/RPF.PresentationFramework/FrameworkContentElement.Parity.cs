@@ -18,10 +18,14 @@ public partial class FrameworkContentElement
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the cursor shown when the mouse is over this element.</summary>
-    public static readonly DependencyProperty CursorProperty = FrameworkElement.CursorProperty.AddOwner(typeof(FrameworkContentElement));
+    public static readonly DependencyProperty CursorProperty = FrameworkElement.CursorProperty.AddOwner(
+        typeof(FrameworkContentElement),
+        new FrameworkPropertyMetadata(null, 0, CursorQuery.OnChanged));
 
     /// <summary>Identifies the property that forces the cursor on child elements.</summary>
-    public static readonly DependencyProperty ForceCursorProperty = FrameworkElement.ForceCursorProperty.AddOwner(typeof(FrameworkContentElement));
+    public static readonly DependencyProperty ForceCursorProperty = FrameworkElement.ForceCursorProperty.AddOwner(
+        typeof(FrameworkContentElement),
+        new FrameworkPropertyMetadata(false, 0, CursorQuery.OnChanged));
 
     /// <summary>Identifies the property that suppresses theme style selection.</summary>
     public static readonly DependencyProperty OverridesDefaultStyleProperty = FrameworkElement.OverridesDefaultStyleProperty.AddOwner(typeof(FrameworkContentElement));

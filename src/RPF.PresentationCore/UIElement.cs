@@ -698,9 +698,10 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         Input.Keyboard.UpdateModifiers(modifiers);
         var args = new Input.MouseWheelEventArgs(delta) { RoutedEvent = PreviewMouseWheelEvent };
         args.SetNativePosition(position, horizontal);
-        StageInput(args);
+        var source = ResolveWheelSource(position);
+        StageInput(args, source);
         args.RoutedEvent = MouseWheelEvent;
-        StageInput(args);
+        StageInput(args, source);
     }
 
     /// <summary>Performs the raise event operation.</summary>
@@ -854,6 +855,7 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
     protected override void OnVisualParentChanged()
     {
         base.OnVisualParentChanged();
+        NotifyContentHoverOfTreeChange();
         if (ParentVisual is not null)
         {
             Runtime.ExceptionServices.ExceptionDispatchInfo? attachmentFailure = null;

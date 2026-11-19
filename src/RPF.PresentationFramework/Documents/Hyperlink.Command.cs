@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Windows.Automation.Peers;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
 
@@ -69,6 +70,9 @@ public partial class Hyperlink : ICommandSource, IUriContext
     /// <inheritdoc/>
     protected override bool IsEnabledCore => base.IsEnabledCore && _canExecute;
 
+    /// <summary>Gets whether this hyperlink is in a rich text box that can be edited, where a click needs the Control key.</summary>
+    private bool IsEditable => RootDocument?.FormattingOwner is RichTextBox { IsReadOnly: false };
+
     /// <inheritdoc/>
     Uri IUriContext.BaseUri { get => BaseUri; set => BaseUri = value; }
 
@@ -106,7 +110,7 @@ public partial class Hyperlink : ICommandSource, IUriContext
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseLeftButtonDown(e);
-        if (!IsEnabled)
+        if (!IsEnabled || (IsEditable && (Keyboard.Modifiers & ModifierKeys.Control) == 0))
         {
             return;
         }

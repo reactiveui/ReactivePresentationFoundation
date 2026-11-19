@@ -206,6 +206,7 @@ public partial class TextBlock
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         InvokeInlineNotification(() => SynchronizeInlineVisuals(), ref failure);
         InvokeInlineNotification(InvalidateMeasure, ref failure);
+        InvokeInlineNotification(static () => Input.Mouse.PrimaryDevice.ContentTreeChanged(), ref failure);
         InvokeInlineNotification(InvalidateVisual, ref failure);
         InvokeInlineNotification(() => RequestInlineTextProjection(textChanged), ref failure);
         if (textChanged && AccessTextOwner is { } accessText)

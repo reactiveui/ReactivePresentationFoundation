@@ -147,7 +147,9 @@ public partial class RichTextBox
     private void ReleaseHyperlink(Documents.Hyperlink hyperlink, Point position)
     {
         _pressedHyperlink = null;
-        if (!IsEnabled || !IsDocumentEnabled || !ReferenceEquals(hyperlink, FindHyperlink(FindInteractiveGlyph(position)?.Element)))
+
+        // With a view the press and release are routed to the hyperlink itself, as the pointer hit tests into the document.
+        if (_view is not null || !IsEnabled || !IsDocumentEnabled || !ReferenceEquals(hyperlink, FindHyperlink(FindInteractiveGlyph(position)?.Element)))
         {
             return;
         }
@@ -158,10 +160,14 @@ public partial class RichTextBox
     /// <summary>Finds a document cluster directly under the pointer.</summary>
     /// <param name = "position">The control-relative position.</param>
     /// <returns>The hit cluster.</returns>
-    private RichGlyph? FindInteractiveGlyph(Point position)
+    private RichGlyph? FindInteractiveGlyph(Point position) => FindGlyphInView(ToTextSpace(position));
+
+    /// <summary>Finds a document cluster directly under a point of the view.</summary>
+    /// <param name="local">The position relative to the area the document is laid out in.</param>
+    /// <returns>The hit cluster.</returns>
+    private RichGlyph? FindGlyphInView(Point local)
     {
         var layout = ResolveScrollLayout(LayoutSize);
-        var local = ToTextSpace(position);
         if (!ContainsScrollPoint(_richViewport, local))
         {
             return null;

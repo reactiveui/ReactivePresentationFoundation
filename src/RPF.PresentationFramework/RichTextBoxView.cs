@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections.ObjectModel;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 
@@ -10,7 +11,7 @@ namespace System.Windows.Controls;
 /// Shows the document, the selection and the caret of a templated <see cref="RichTextBox"/> inside the content host of its template.
 /// The view scrolls its own content for the scroll viewer of the host, and it holds the embedded visuals of the document.
 /// </summary>
-internal sealed class RichTextBoxView : FrameworkElement, IScrollInfo
+internal sealed class RichTextBoxView : FrameworkElement, IScrollInfo, IContentHost
 {
     /// <summary>The number of lines a wheel detent scrolls.</summary>
     private const double WheelLines = 3;
@@ -30,6 +31,9 @@ internal sealed class RichTextBoxView : FrameworkElement, IScrollInfo
     /// <summary>Initializes a new instance of the <see cref="RichTextBoxView"/> class.</summary>
     /// <param name="owner">The rich text box the view shows the document of.</param>
     internal RichTextBoxView(RichTextBox owner) => _owner = owner;
+
+    /// <inheritdoc/>
+    IEnumerator<IInputElement> IContentHost.HostedElements => ((IEnumerable<IInputElement>)[]).GetEnumerator();
 
     /// <inheritdoc/>
     public bool CanHorizontallyScroll { get; set; }
@@ -136,6 +140,15 @@ internal sealed class RichTextBoxView : FrameworkElement, IScrollInfo
         _viewport = viewport;
         _scrollOwner?.InvalidateScrollInfo();
     }
+
+    /// <inheritdoc/>
+    IInputElement IContentHost.InputHitTest(Point point) => _owner.HitTestContent(point)!;
+
+    /// <inheritdoc/>
+    ReadOnlyCollection<Rect> IContentHost.GetRectangles(ContentElement child) => _owner.GetContentRectangles(child ?? throw new ArgumentNullException(nameof(child)));
+
+    /// <inheritdoc/>
+    void IContentHost.OnChildDesiredSizeChanged(UIElement child) => InvalidateMeasure();
 
     /// <summary>Tells the scroll viewer and the layout that an offset changed.</summary>
     internal void OffsetsChanged()

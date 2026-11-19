@@ -170,36 +170,15 @@ public partial class UIElement
 #nullable restore annotations
     {
         VerifyAccess();
-        IInputElement? first = null;
+        var hit = HitTestInput(point, out var staleContentHost);
+        if (!staleContentHost)
+        {
+            return hit!;
+        }
 
-        // As WPF's input hit test filter does, skip an element that is not hit-test visible, with its children. The geometric
-        // VisualTreeHelper.HitTest still finds such elements.
-        VisualTreeHelper.HitTest(
-            this,
-            static node => node is UIElement { IsHitTestVisible: false } ? HitTestFilterBehavior.ContinueSkipSelfAndChildren : HitTestFilterBehavior.Continue,
-            result =>
-            {
-                for (var visual = result.VisualHit; visual is not null; visual = VisualTreeHelper.GetParent(visual))
-                {
-                    if (visual is not IInputElement input)
-                    {
-                        continue;
-                    }
-
-                    first ??= input;
-                    if (input.IsEnabled)
-                    {
-                        first = input;
-                        return HitTestResultBehavior.Stop;
-                    }
-
-                    break;
-                }
-
-                return HitTestResultBehavior.Continue;
-            },
-            new PointHitTestParameters(point));
-        return first!;
+        // As WPF does, where layout runs before input, a text host answers from current layout.
+        UpdateLayout();
+        return HitTestInput(point, out _)!;
     }
 
     /// <summary>Translates a point in this element's coordinates to another element's coordinates.</summary>
@@ -293,5 +272,63 @@ public partial class UIElement
         }
 
         return [.. commands];
+    }
+
+    /// <summary>Asks a content host for the content element at a point of this element.</summary>
+    /// <param name="host">The content host the point is over.</param>
+    /// <param name="visual">The visual of the host.</param>
+    /// <param name="point">The point in this element's coordinate space.</param>
+    /// <returns>The content or embedded element the host reports, or null when the host reports none.</returns>
+    private IInputElement? HitContent(IContentHost host, DependencyObject visual, Point point) =>
+        host.InputHitTest(visual is UIElement element && !ReferenceEquals(element, this) ? TranslatePoint(point, element) : point);
+
+    /// <summary>Finds the element at a point that can receive input.</summary>
+    /// <param name="point">The point in this element's coordinate space.</param>
+    /// <param name="staleContentHost">Whether a content host under the point has no current layout, so that it could not tell its content.</param>
+    /// <returns>The enabled element at the point, otherwise the topmost input element, or null.</returns>
+    private IInputElement? HitTestInput(Point point, out bool staleContentHost)
+    {
+        IInputElement? first = null;
+        var stale = false;
+
+        // As WPF's input hit test filter does, skip an element that is not hit-test visible, with its children. The geometric
+        // VisualTreeHelper.HitTest still finds such elements.
+        VisualTreeHelper.HitTest(
+            this,
+            static node => node is UIElement { IsHitTestVisible: false } ? HitTestFilterBehavior.ContinueSkipSelfAndChildren : HitTestFilterBehavior.Continue,
+            result =>
+            {
+                for (var visual = result.VisualHit; visual is not null; visual = VisualTreeHelper.GetParent(visual))
+                {
+                    if (visual is not IInputElement input)
+                    {
+                        continue;
+                    }
+
+                    if (visual is IContentHost host && input.IsEnabled)
+                    {
+                        stale |= visual is UIElement { IsMeasureValid: false } or UIElement { IsArrangeValid: false };
+                        if (HitContent(host, visual, point) is { } content)
+                        {
+                            first = content;
+                            return HitTestResultBehavior.Stop;
+                        }
+                    }
+
+                    first ??= input;
+                    if (input.IsEnabled)
+                    {
+                        first = input;
+                        return HitTestResultBehavior.Stop;
+                    }
+
+                    break;
+                }
+
+                return HitTestResultBehavior.Continue;
+            },
+            new PointHitTestParameters(point));
+        staleContentHost = stale;
+        return first;
     }
 }

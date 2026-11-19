@@ -10,6 +10,9 @@ namespace System.Windows.Input;
 /// <summary>Converts pointer positions between element-local and window coordinates.</summary>
 internal static class MouseGeometry
 {
+    /// <summary>The most content elements that are followed up from a content element, which stops a cycle.</summary>
+    private const int MaxContentDepth = 4096;
+
     /// <summary>Lists an element and its visual ancestors, deepest first.</summary>
     /// <param name="element">The element to start from, or null.</param>
     /// <returns>The chain of elements.</returns>
@@ -25,6 +28,86 @@ internal static class MouseGeometry
         }
 
         return chain;
+    }
+
+    /// <summary>
+    /// Lists the elements the pointer is over when it is over an element: a content element and the content parents above it, then the
+    /// visual elements above the first visual element, deepest first.
+    /// </summary>
+    /// <param name="element">The element under the pointer, or null.</param>
+    /// <returns>The chain of elements, empty when there is no element.</returns>
+    internal static List<DependencyObject> HoverChain(IInputElement element)
+    {
+        var chain = new List<DependencyObject>();
+        var current = element as DependencyObject;
+        while (current is ContentElement content && !chain.Contains(content))
+        {
+            chain.Add(content);
+            current = content.InputParent;
+        }
+
+        if (current is not UIElement visual)
+        {
+            return chain;
+        }
+
+        for (Visual ancestor = visual; ancestor is not null; ancestor = ancestor.ParentVisual)
+        {
+            if (ancestor is UIElement item)
+            {
+                chain.Add(item);
+            }
+        }
+
+        return chain;
+    }
+
+    /// <summary>Finds the visual element a content element belongs to, which is the first visual element above it on the route of input events.</summary>
+    /// <param name="content">The content element.</param>
+    /// <returns>The host, or null when the content is not in a visual tree.</returns>
+    internal static UIElement ContentHost(ContentElement content)
+    {
+        var current = content.InputParent;
+        for (var depth = 0; current is ContentElement parent && depth < MaxContentDepth; depth++)
+        {
+            current = parent.InputParent;
+        }
+
+        return current as UIElement;
+    }
+
+    /// <summary>Finds the top of the visual tree an element belongs to.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The visual that has no parent.</returns>
+    internal static Visual TopVisual(Visual element)
+    {
+        var current = element;
+        while (current.ParentVisual is { } parent)
+        {
+            current = parent;
+        }
+
+        return current;
+    }
+
+    /// <summary>Checks whether a content element is a content element, or inside a content element, that is given.</summary>
+    /// <param name="content">The content element.</param>
+    /// <param name="ancestor">The element that may contain it.</param>
+    /// <returns>Whether the content is the ancestor or inside it.</returns>
+    internal static bool IsWithin(ContentElement content, ContentElement ancestor)
+    {
+        var current = content;
+        for (var depth = 0; current is not null && depth < MaxContentDepth; depth++)
+        {
+            if (ReferenceEquals(current, ancestor))
+            {
+                return true;
+            }
+
+            current = current.InputParent as ContentElement;
+        }
+
+        return false;
     }
 
     /// <summary>

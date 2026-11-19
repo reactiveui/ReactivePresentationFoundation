@@ -30,4 +30,7 @@ public partial class ContentElement : DependencyObject, IInputElement, IAnimatab
             Input.Keyboard.ReevaluateFocus();
         }
     }
+
+    /// <summary>Gets the element above this one on the route of input events: the content parent, otherwise the parent the framework reports.</summary>
+    internal DependencyObject? InputParent => ContentOperations.GetParent(this) ?? GetRoutedEventParent();
 }

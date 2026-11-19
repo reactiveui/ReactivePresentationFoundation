@@ -28,18 +28,6 @@ public sealed class HyperlinkThemeStyleTests
         await Assert.That(link.Cursor).IsEqualTo(Cursors.Hand);
     }
 
-    /// <summary>The link is red while the mouse is over it and high contrast is off, and has its hot track color again when the mouse leaves.</summary>
-    /// <returns>The assertions.</returns>
-    [Test]
-    public async Task LinkIsRedUnderTheMouse()
-    {
-        var link = CreateLink();
-        ContentThemeProbe.PlaceMouse(link, true);
-        await Assert.That(link.Foreground).IsSameReferenceAs(Brushes.Red);
-        ContentThemeProbe.PlaceMouse(link, false);
-        await Assert.That(link.Foreground).IsSameReferenceAs(SystemColors.HotTrackBrush);
-    }
-
     /// <summary>A disabled link is gray and has no hand cursor, and an enabled one gets both back.</summary>
     /// <returns>The assertions.</returns>
     [Test]

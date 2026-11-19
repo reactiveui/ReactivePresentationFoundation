@@ -4,6 +4,7 @@
 
 using System.Windows.Controls;
 using System.Windows.Threading;
+using RPF.Presentation;
 
 namespace RPF.Platform;
 
@@ -554,6 +555,11 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
         _hoverTarget = target;
         var epoch = _pointerEpoch;
         previous?.DispatchPointerExited(LocalPosition(previous, position));
+        if (target is null)
+        {
+            WindowPointerRouter.PointerLeft(root);
+        }
+
         if (epoch != _pointerEpoch || !ReferenceEquals(target, _hoverTarget) || target is null || !CanReceivePointer(target))
         {
             return;
@@ -567,7 +573,13 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
     /// <returns>The enabled element, if the pointer is over one.</returns>
     private UIElement? FindWheelTarget(Point position)
     {
-        for (var current = root.InputHitTest(position) as DependencyObject; current is not null; current = VisualTreeHelper.GetParent(current))
+        var hit = root.InputHitTest(position) as DependencyObject;
+        while (hit is ContentElement content)
+        {
+            hit = LogicalTreeHelper.GetParent(content);
+        }
+
+        for (var current = hit; current is not null; current = VisualTreeHelper.GetParent(current))
         {
             if (current is UIElement element)
             {
@@ -626,6 +638,28 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
             if (current is UIElement target && (target.Focusable || target is ButtonBase or System.Windows.Controls.Primitives.Thumb) && IsEnabled(target))
             {
                 return InteractionOwner(target);
+            }
+        }
+
+        return FindContentHost(hit, position);
+    }
+
+    /// <summary>Finds the text host under the pointer when it shows content that the pointer is over, such as a link in text with no interactive element around it.</summary>
+    /// <param name="hit">The deepest visual under the pointer, or null.</param>
+    /// <param name="position">The root-local point.</param>
+    /// <returns>The enabled text host, or null when the pointer is not over content.</returns>
+    private UIElement? FindContentHost(Visual? hit, Point position)
+    {
+        if (root.InputHitTest(position) is not ContentElement)
+        {
+            return null;
+        }
+
+        for (var current = hit; current is not null; current = VisualTreeHelper.GetParent(current) as Visual)
+        {
+            if (current is UIElement and IContentHost host)
+            {
+                return IsEnabled((Visual)host) ? (UIElement)host : null;
             }
         }
 

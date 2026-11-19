@@ -1,13 +1,15 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Media;
+
 namespace System.Windows.Input;
 
 #nullable disable annotations
 
 /// <summary>Describes a mouse device, its buttons, its capture and the element under the pointer.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1496", Justification = "WPF exposes an abstract mouse device base whose implementation is supplied by the framework.")]
-public abstract class MouseDevice : InputDevice
+public abstract partial class MouseDevice : InputDevice
 {
     /// <summary>The number of mouse buttons the device reports.</summary>
     private const int ButtonCount = 5;
@@ -29,6 +31,15 @@ public abstract class MouseDevice : InputDevice
 
     /// <summary>Stores the cursor that overrides the cursors of elements.</summary>
     private Cursor _overrideCursor;
+
+    /// <summary>Stores the top of the visual tree the pointer was last over, which a tree change is checked against.</summary>
+    private Visual _hoverRoot;
+
+    /// <summary>Stores the pointer position in the coordinates of the top of the visual tree.</summary>
+    private Point _rootPosition;
+
+    /// <summary>Stores the elements the pointer is over, deepest first, as they were when the pointer entered the deepest one.</summary>
+    private List<DependencyObject> _hoverChain = [];
 
     /// <summary>Initializes a new instance of the <see cref="MouseDevice"/> class.</summary>
     internal MouseDevice()
@@ -110,6 +121,7 @@ public abstract class MouseDevice : InputDevice
         ApplyCaptureState(previous, _captured);
         RaiseCaptureEvent(previous, Mouse.LostMouseCaptureEvent);
         RaiseCaptureEvent(_captured, Mouse.GotMouseCaptureEvent);
+        SynchronizeOver();
         return true;
     }
 
@@ -134,11 +146,8 @@ public abstract class MouseDevice : InputDevice
         return source?.SetCursor(cursor) == true;
     }
 
-    /// <summary>Synchronizes the device state with the platform.</summary>
-    public void Synchronize()
-    {
-        // Button and position state is updated as pointer input arrives, so there is nothing further to read.
-    }
+    /// <summary>Asks the elements under the pointer again, so that content elements that changed or lost the capture take their mouse over state.</summary>
+    public void Synchronize() => SynchronizeOver();
 
     /// <summary>Asks the element under the pointer for its cursor and shows it.</summary>
     public void UpdateCursor() => _ = UpdateCursorPrivate();
@@ -189,20 +198,29 @@ public abstract class MouseDevice : InputDevice
     /// <summary>Records the element that received the pointer and its element-local position.</summary>
     /// <param name="source">The element that received the pointer.</param>
     /// <param name="localPosition">The element-local position.</param>
-    internal void RecordPointer(UIElement source, Point localPosition)
+    internal void RecordPointer(UIElement source, Point localPosition) => RecordPointer(source, source, source, localPosition);
+
+    /// <summary>Records the element that receives the pointer events, the element the pointer is over and the position of the pointer.</summary>
+    /// <param name="target">The element that receives the events, which is the element under the pointer unless the mouse is captured.</param>
+    /// <param name="over">The element the pointer is directly over, or null when it is over none.</param>
+    /// <param name="host">The visual element the position is local to.</param>
+    /// <param name="hostPosition">The position of the pointer in the coordinates of the host.</param>
+    internal void RecordPointer(IInputElement target, IInputElement over, UIElement host, Point hostPosition)
     {
-        var previous = _directlyOver as UIElement;
-        LastSource = source;
-        LastLocalPosition = localPosition;
-        _directlyOver = source;
+        var previous = _directlyOver;
+        LastSource = host;
+        LastLocalPosition = hostPosition;
+        _directlyOver = over;
         _cursorTarget = null;
-        _target = source;
-        if (ReferenceEquals(previous, source))
+        _target = target;
+        _hoverRoot = MouseGeometry.TopVisual(host);
+        _rootPosition = MouseGeometry.ToRoot(host, hostPosition);
+        if (ReferenceEquals(previous, over))
         {
             return;
         }
 
-        RaiseHoverChange(previous, source);
+        RaiseHoverChange(previous, over);
     }
 
     /// <summary>Sets the state of a mouse button.</summary>
@@ -290,39 +308,20 @@ public abstract class MouseDevice : InputDevice
         ? (int)mouseButton
         : throw new ArgumentOutOfRangeException(nameof(mouseButton));
 
-    /// <summary>Raises mouse leave on the elements the pointer left and mouse enter on the elements it entered.</summary>
-    /// <param name="previous">The element previously under the pointer, or null.</param>
-    /// <param name="current">The element now under the pointer.</param>
-    private void RaiseHoverChange(UIElement previous, UIElement current)
-    {
-        previous?.SetMouseDirectlyOver(false);
-        current.SetMouseDirectlyOver(true);
-        var previousChain = MouseGeometry.VisualChain(previous);
-        var currentChain = MouseGeometry.VisualChain(current);
-        for (var index = 0; index < previousChain.Count; index++)
-        {
-            if (!currentChain.Contains(previousChain[index]))
-            {
-                previousChain[index].SetMouseOver(false);
-                RaiseHoverEvent(previousChain[index], Mouse.MouseLeaveEvent);
-            }
-        }
-
-        for (var index = currentChain.Count - 1; index >= 0; index--)
-        {
-            if (!previousChain.Contains(currentChain[index]))
-            {
-                currentChain[index].SetMouseOver(true);
-                RaiseHoverEvent(currentChain[index], Mouse.MouseEnterEvent);
-            }
-        }
-    }
-
     /// <summary>Raises a direct hover event on one element.</summary>
     /// <param name="element">The element entered or left.</param>
     /// <param name="routedEvent">The hover event.</param>
-    private void RaiseHoverEvent(UIElement element, RoutedEvent routedEvent) =>
-        element.RaiseEvent(new MouseEventArgs(this, Environment.TickCount) { RoutedEvent = routedEvent });
+    private void RaiseHoverEvent(DependencyObject element, RoutedEvent routedEvent)
+    {
+        var args = new MouseEventArgs(this, Environment.TickCount) { RoutedEvent = routedEvent };
+        if (element is UIElement visual)
+        {
+            visual.RaiseEvent(args);
+            return;
+        }
+
+        (element as ContentElement)?.RaiseEvent(args);
+    }
 
     /// <summary>Raises a capture change on an element that can receive routed events.</summary>
     /// <param name="element">The element whose capture changed, or null.</param>
