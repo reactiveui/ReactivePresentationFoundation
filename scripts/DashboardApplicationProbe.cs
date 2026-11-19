@@ -2537,6 +2537,10 @@ internal static class DashboardApplicationProbe
         }
         values.Add($"routed-commands-slider={ReferenceEquals(increase.Command, System.Windows.Controls.Slider.IncreaseLarge) && ReferenceEquals(increase.CommandTarget, slider) && slider.Value > initialSlider}");
         var workspace = (RoutedCommandParitySample.CommandWorkspace)commandWindow.FindName("PrimaryWorkspace");
+        var f7 = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.F7) { RoutedEvent = System.Windows.UIElement.KeyDownEvent };
+        workspace.RaiseEvent(f7);
+        var workspaceStatus = (System.Windows.Controls.TextBlock)workspace.FindName("WorkspaceStatus");
+        values.Add($"routed-commands-carried-context={f7.Handled && workspaceStatus.Text == "F7 parameter=shortcut-context target=EditorPane"}");
         var saveKey = workspace.InputBindings.OfType<System.Windows.Input.KeyBinding>().Single(binding => binding.Key == System.Windows.Input.Key.S);
         values.Add($"routed-commands-literal-key={ReferenceEquals(saveKey.Command, RoutedCommandParitySample.WorkspaceCommands.Save) && saveKey.Modifiers == System.Windows.Input.ModifierKeys.Control}");
         var emptyKey = workspace.InputBindings.OfType<System.Windows.Input.KeyBinding>().Single(binding => binding.Key == System.Windows.Input.Key.F9);

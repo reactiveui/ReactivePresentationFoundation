@@ -23,6 +23,9 @@ public sealed class RoutedCommandTests
     /// <summary>The repeated last command name used by duplicate gesture checks.</summary>
     private const string LastCommandName = "Last";
 
+    /// <summary>The command name used by fallback gesture checks.</summary>
+    private const string FallbackCommandName = "Fallback";
+
     /// <summary>The expected first callback label for duplicate gesture checks.</summary>
     private const string FirstCall = "first";
 
@@ -383,7 +386,7 @@ public sealed class RoutedCommandTests
         var parent = new StackPanel();
         _ = parent.Children.Add(target);
         var denied = new RoutedCommand("Denied", typeof(RoutedCommandTests));
-        var fallback = new RoutedCommand("Fallback", typeof(RoutedCommandTests));
+        var fallback = new RoutedCommand(FallbackCommandName, typeof(RoutedCommandTests));
         var calls = 0;
         _ = target.InputBindings.Add(new KeyBinding(denied, Key.K, ModifierKeys.Control));
         _ = target.CommandBindings.Add(new(denied, static (_, _) => { }, static (_, e) => e.ContinueRouting = true));
@@ -583,7 +586,7 @@ public sealed class RoutedCommandTests
     {
         var target = new UIElement();
         var earlier = new RoutedCommand();
-        var fallback = new RoutedCommand("Fallback", typeof(RoutedCommandTests), new InputGestureCollection { new KeyGesture(Key.F9) });
+        var fallback = new RoutedCommand(FallbackCommandName, typeof(RoutedCommandTests), new InputGestureCollection { new KeyGesture(Key.F9) });
         var earlierCalls = 0;
         var fallbackCalls = 0;
         var gesture = new ClearingGesture();
@@ -600,6 +603,35 @@ public sealed class RoutedCommandTests
         await Assert.That(earlierCalls).IsEqualTo(0);
         await Assert.That(fallbackCalls).IsEqualTo(1);
         await Assert.That(clearing.Command).IsNull();
+        await Assert.That(key.Handled).IsTrue();
+    }
+
+    /// <summary>The command gesture retains the target and parameter of a matching binding that clears its command.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ClearedBindingCarriesTargetAndParameterToCommandGesture()
+    {
+        var routeTarget = new UIElement();
+        var commandTarget = new UIElement();
+        var fallback = new RoutedCommand(FallbackCommandName, typeof(RoutedCommandTests), new InputGestureCollection { new KeyGesture(Key.F9) });
+        var gesture = new ClearingGesture();
+        var clearing = new InputBinding(new RoutedCommand(), gesture) { CommandTarget = commandTarget, CommandParameter = Payload };
+        gesture.Binding = clearing;
+        _ = routeTarget.InputBindings.Add(clearing);
+        _ = routeTarget.CommandBindings.Add(new(fallback, static (_, _) => { }));
+        object? observedParameter = null;
+        object? observedSource = null;
+        _ = commandTarget.CommandBindings.Add(new(fallback, (_, args) =>
+        {
+            observedParameter = args.Parameter;
+            observedSource = args.OriginalSource;
+        }));
+        var key = new KeyEventArgs(Key.F9) { RoutedEvent = UIElement.KeyDownEvent };
+
+        routeTarget.RaiseEvent(key);
+
+        await Assert.That(observedParameter).IsEqualTo(Payload);
+        await Assert.That(observedSource).IsSameReferenceAs(commandTarget);
         await Assert.That(key.Handled).IsTrue();
     }
 

@@ -223,20 +223,22 @@ public sealed class CommandManager
             return;
         }
 
-        if (TryInputBindings(sender, routeTarget, e))
+        if (TryInputBindings(sender, routeTarget, e, out var commandTarget, out var parameter))
         {
             return;
         }
 
-        _ = TryCommandGestures(sender, routeTarget, e);
+        _ = TryCommandGestures(sender, commandTarget ?? routeTarget, parameter, e);
     }
 
     /// <summary>Attempts translation through explicit input bindings.</summary>
     /// <param name="sender">The current route target.</param>
     /// <param name="target">The original command target.</param>
     /// <param name="input">The physical key.</param>
+    /// <param name="commandTarget">The target from the last matching input binding.</param>
+    /// <param name="parameter">The parameter from the last matching input binding.</param>
     /// <returns>Whether a binding matched.</returns>
-    private static bool TryInputBindings(object sender, IInputElement target, KeyEventArgs input)
+    private static bool TryInputBindings(object sender, IInputElement target, KeyEventArgs input, out IInputElement? commandTarget, out object? parameter)
     {
         var local = sender switch
         {
@@ -246,22 +248,16 @@ public sealed class CommandManager
         };
         var binding = local?.FindMatch(sender, input);
         var command = binding?.Command;
+        commandTarget = binding?.CommandTarget;
+        parameter = binding?.CommandParameter;
         if (command is null)
         {
-            lock (ClassBindingLock)
+            binding = FindClassInputBinding(sender, input);
+            if (binding is not null)
             {
-                for (var type = sender.GetType(); type is not null; type = type.BaseType)
-                {
-                    if (ClassInputBindings.TryGetValue(type, out var registered))
-                    {
-                        binding = FindClassInputBinding(registered, sender, input);
-                        if (binding is not null)
-                        {
-                            command = binding.Command;
-                            break;
-                        }
-                    }
-                }
+                command = binding.Command;
+                commandTarget = binding.CommandTarget;
+                parameter = binding.CommandParameter;
             }
         }
 
@@ -270,16 +266,17 @@ public sealed class CommandManager
             return false;
         }
 
-        ExecuteInputBinding(command, binding!.CommandParameter, binding.CommandTarget ?? target, input);
+        ExecuteInputBinding(command, parameter, commandTarget ?? target, input);
         return true;
     }
 
     /// <summary>Attempts translation through gestures owned by routed commands.</summary>
     /// <param name="sender">The current route target.</param>
     /// <param name="target">The original command target.</param>
+    /// <param name="parameter">The parameter from the matching input binding, if any.</param>
     /// <param name="input">The physical key.</param>
     /// <returns>Whether a gesture matched.</returns>
-    private static bool TryCommandGestures(object sender, IInputElement target, KeyEventArgs input)
+    private static bool TryCommandGestures(object sender, IInputElement target, object? parameter, KeyEventArgs input)
     {
         foreach (var binding in CaptureCommandBindings(sender))
         {
@@ -292,7 +289,7 @@ public sealed class CommandManager
             {
                 if (gesture.Matches(sender, input))
                 {
-                    ExecuteInputBinding(command, null, target, input);
+                    ExecuteInputBinding(command, parameter, target, input);
                     return true;
                 }
             }
@@ -334,6 +331,30 @@ public sealed class CommandManager
     }
 
     /// <summary>Searches a live class registration group in last-declared-first order.</summary>
+    /// <param name="sender">The route element.</param>
+    /// <param name="input">The input event.</param>
+    /// <returns>The first matching binding, if any.</returns>
+    private static InputBinding? FindClassInputBinding(object sender, KeyEventArgs input)
+    {
+        lock (ClassBindingLock)
+        {
+            for (var type = sender.GetType(); type is not null; type = type.BaseType)
+            {
+                if (ClassInputBindings.TryGetValue(type, out var registered))
+                {
+                    var binding = FindClassInputBinding(registered, sender, input);
+                    if (binding is not null)
+                    {
+                        return binding;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Searches one live class registration group in last-declared-first order.</summary>
     /// <param name="bindings">The class registration group.</param>
     /// <param name="sender">The route element.</param>
     /// <param name="input">The input event.</param>

@@ -36,7 +36,7 @@ public partial class CommandWorkspace : System.Windows.Controls.UserControl
         InitializeComponent();
         Toolbar.SetTarget(Editor);
         Editor.StateChanged += OnEditorStateChanged;
-        var gesture = new ClearOnF11Gesture();
+        var gesture = new ClearOnKeyGesture(Key.F11);
         var temporary = new InputBinding(WorkspaceCommands.Save, gesture);
         gesture.Binding = temporary;
         InputBindings.Add(new KeyBinding(WorkspaceCommands.Save, Key.F11, ModifierKeys.None));
@@ -44,13 +44,19 @@ public partial class CommandWorkspace : System.Windows.Controls.UserControl
         var replacementIndex = InputBindings.Count;
         InputBindings.Add(new KeyBinding(WorkspaceCommands.Save, Key.F12, ModifierKeys.None));
         InputBindings.Add(new InputBinding(WorkspaceCommands.Save, new ReplaceOnF12Gesture(InputBindings, replacementIndex)));
+        var contextGesture = new ClearOnKeyGesture(Key.F7);
+        var contextBinding = new InputBinding(WorkspaceCommands.Save, contextGesture) { CommandTarget = Editor, CommandParameter = "shortcut-context" };
+        contextGesture.Binding = contextBinding;
+        InputBindings.Add(contextBinding);
+        CommandBindings.Add(new CommandBinding(WorkspaceCommands.Context, OnContext));
     }
 
     /// <summary>Gets the most recent deterministic scenario receipt.</summary>
     public string LastReceipt { get; private set; } = "Not run";
 
-    /// <summary>Clears its shortcut during the first F11 match.</summary>
-    private sealed class ClearOnF11Gesture : InputGesture
+    /// <summary>Clears its shortcut during a matching key event.</summary>
+    /// <param name="key">The key that clears the shortcut.</param>
+    private sealed class ClearOnKeyGesture(Key key) : InputGesture
     {
         /// <summary>Gets or sets the temporary binding.</summary>
         public InputBinding Binding { get; set; } = null!;
@@ -58,7 +64,7 @@ public partial class CommandWorkspace : System.Windows.Controls.UserControl
         /// <inheritdoc/>
         public override bool Matches(object targetElement, InputEventArgs inputEventArgs)
         {
-            if (inputEventArgs is not KeyEventArgs { Key: Key.F11 })
+            if (inputEventArgs is not KeyEventArgs keyEvent || keyEvent.Key != key)
             {
                 return false;
             }
@@ -67,6 +73,12 @@ public partial class CommandWorkspace : System.Windows.Controls.UserControl
             return true;
         }
     }
+
+    /// <summary>Displays the retained shortcut parameter and command target.</summary>
+    /// <param name="sender">The workspace receiving the command.</param>
+    /// <param name="args">The command execution.</param>
+    private void OnContext(object sender, ExecutedRoutedEventArgs args) =>
+        WorkspaceStatus.Text = $"F7 parameter={args.Parameter} target={args.OriginalSource?.GetType().Name}";
 
     /// <summary>Replaces an earlier shortcut while F12 is being matched.</summary>
     /// <param name="bindings">The live input bindings.</param>

@@ -25,4 +25,7 @@ public static class WorkspaceCommands
 
     /// <summary>Gets the command that clears text through the editor's nearest command binding.</summary>
     public static RoutedUICommand Clear { get; } = new("Clear editor", nameof(Clear), typeof(WorkspaceCommands));
+
+    /// <summary>Gets the fallback command used to demonstrate a retained shortcut context.</summary>
+    public static RoutedCommand Context { get; } = new(nameof(Context), typeof(WorkspaceCommands), new InputGestureCollection { new KeyGesture(Key.F7) });
 }

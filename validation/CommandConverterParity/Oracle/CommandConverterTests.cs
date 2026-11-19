@@ -388,6 +388,47 @@ public class CommandConverterTests
         await Assert.That(handled).IsTrue();
     }
 
+    [Test]
+    public async Task ClearedBindingCarriesTargetAndParameterToCommandGesture()
+    {
+        object? observedParameter = null;
+        object? observedSource = null;
+        bool handled = false;
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var routeTarget = new StackPanel();
+                var commandTarget = new Button();
+                routeTarget.Children.Add(commandTarget);
+                using var source = new HwndSource(new HwndSourceParameters("RPF command context oracle") { Width = 1, Height = 1 });
+                source.RootVisual = routeTarget;
+                var fallback = new RoutedCommand("Fallback", typeof(CommandConverterTests), new InputGestureCollection { new KeyGesture(Key.F9) });
+                var gesture = new ClearingGesture();
+                var clearing = new InputBinding(new RoutedCommand(), gesture) { CommandTarget = commandTarget, CommandParameter = "payload" };
+                gesture.Binding = clearing;
+                routeTarget.InputBindings.Add(clearing);
+                routeTarget.CommandBindings.Add(new CommandBinding(fallback, (_, _) => { }));
+                commandTarget.CommandBindings.Add(new CommandBinding(fallback, (_, args) =>
+                {
+                    observedParameter = args.Parameter;
+                    observedSource = args.OriginalSource;
+                }));
+                var key = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.F9) { RoutedEvent = Keyboard.KeyDownEvent };
+                typeof(CommandManager).GetMethod("TranslateInput", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [routeTarget, key]);
+                handled = key.Handled && ReferenceEquals(observedSource, commandTarget);
+            }
+            catch (Exception ex) { error = ex; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        await Assert.That(error).IsNull();
+        await Assert.That(observedParameter).IsEqualTo("payload");
+        await Assert.That(handled).IsTrue();
+    }
+
     private sealed class ReplacingGesture(InputBindingCollection bindings, InputBinding replacement) : InputGesture
     {
         public override bool Matches(object targetElement, InputEventArgs inputEventArgs)

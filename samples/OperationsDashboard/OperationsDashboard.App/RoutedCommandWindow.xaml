@@ -22,7 +22,7 @@
       </WrapPanel>
       <TextBlock x:Name="FullScenarioStatus" Text="Full scenario not run." Margin="0,0,0,12" TextWrapping="Wrap" Foreground="#1A365D" />
       <TextBlock x:Name="PhysicalKeyStatus" Text="Physical key not observed yet." Margin="0,0,0,12" Foreground="#4A5568" />
-      <TextBlock Text="F8 and F9 are unassigned; F10 suppresses save. F11 clears a temporary shortcut on its first press. F12 replaces its save shortcut with Promote while matching." Margin="0,0,0,12" Foreground="#4A5568" TextWrapping="Wrap" />
+      <TextBlock Text="F7 shows a cleared shortcut's target and parameter. F8 and F9 are unassigned; F10 suppresses save. F11 clears a temporary shortcut. F12 replaces its save shortcut with Promote while matching." Margin="0,0,0,12" Foreground="#4A5568" TextWrapping="Wrap" />
       <TextBlock Text="Built-in slider command" FontSize="18" Foreground="#1A365D" />
       <WrapPanel Margin="0,4,0,12">
         <Slider x:Name="CommandSlider" Minimum="0" Maximum="100" Value="20" LargeChange="10" Width="220" VerticalAlignment="Center" />
