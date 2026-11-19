@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Windows.Automation;
 using System.Windows.Automation.Provider;
 
@@ -77,7 +78,23 @@ public class AutomationIdentifierParityTests
         await Assert.That(ControlType.Document.GetNeverSupportedPatterns()[0]).IsSameReferenceAs(ValuePatternIdentifiers.Pattern);
         await Assert.That(ControlType.Button.GetRequiredProperties().Length).IsEqualTo(0);
         await Assert.That(typeof(IComparable).IsAssignableFrom(typeof(ControlType))).IsTrue();
-        await Assert.That(ControlType.Button.CompareTo(ControlType.Calendar)).IsLessThan(0);
+        await Assert.That(ControlType.Button.CompareTo(ControlType.Calendar)).IsEqualTo(unchecked(ControlType.Button.GetHashCode() - ControlType.Calendar.GetHashCode()));
+    }
+
+    /// <summary>WPF identifiers compare by identity hashes and reject a null comparison target.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task IdentifiersUseIdentityAndWpfComparison()
+    {
+        var identifier = ControlType.Button;
+        object other = new();
+        await Assert.That(identifier.Equals(identifier)).IsTrue();
+        await Assert.That(identifier.Equals(other)).IsFalse();
+        await Assert.That(identifier.GetHashCode()).IsEqualTo(RuntimeHelpers.GetHashCode(identifier));
+        await Assert.That(identifier.CompareTo(identifier)).IsEqualTo(0);
+        await Assert.That(identifier.CompareTo(other)).IsEqualTo(unchecked(identifier.GetHashCode() - other.GetHashCode()));
+        var exception = await Assert.That(() => identifier.CompareTo(null)).Throws<ArgumentNullException>();
+        await Assert.That(exception!.ParamName).IsEqualTo("obj");
     }
 
     /// <summary>WPF exposes no required scroll-bar patterns and returns independent property arrays.</summary>

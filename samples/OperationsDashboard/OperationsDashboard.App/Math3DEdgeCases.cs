@@ -73,6 +73,8 @@ internal static class Math3DEdgeCases
             Capture("ControlTypePropertyArraysAreDistinct", () => !ReferenceEquals(ControlType.ScrollBar.GetRequiredProperties(), ControlType.ScrollBar.GetRequiredProperties())),
             Capture("ControlTypeFrenchButton", () => DescribeControlTypes("fr-FR", false)),
             Capture("ControlTypeEnglishViews", () => DescribeControlTypes("en-US", true)),
+            Capture("AutomationIdentifierComparison", () => { var identifier = ControlType.Button; object other = new(); return identifier.CompareTo(other) == unchecked(identifier.GetHashCode() - other.GetHashCode()); }),
+            Capture("AutomationIdentifierNullComparison", () => ControlType.Button.CompareTo(null!)),
             Capture("CornerRadiusNumericConversion", () => new CornerRadiusConverter().ConvertFrom(null, CultureInfo.InvariantCulture, 2)),
             Capture("CornerRadiusDescriptor", () => ((InstanceDescriptor)new CornerRadiusConverter().ConvertTo(null, CultureInfo.InvariantCulture, new CornerRadius(1, 2, 3, 4), typeof(InstanceDescriptor))!).Invoke()),
             Capture("RectInflateNaNIsEmpty", () => Rect.Inflate(new Rect(0, 0, 1, 1), double.NaN, 0).IsEmpty),

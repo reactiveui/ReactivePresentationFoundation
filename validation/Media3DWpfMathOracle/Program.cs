@@ -90,6 +90,8 @@ var samples = new
     ControlTypePropertyArraysAreDistinct = Capture(() => !ReferenceEquals(ControlType.ScrollBar.GetRequiredProperties(), ControlType.ScrollBar.GetRequiredProperties())),
     ControlTypeFrenchButton = Capture(() => DescribeControlTypes("fr-FR", false)),
     ControlTypeEnglishViews = Capture(() => DescribeControlTypes("en-US", true)),
+    AutomationIdentifierComparison = Capture(() => { var identifier = ControlType.Button; object other = new(); return identifier.CompareTo(other) == unchecked(identifier.GetHashCode() - other.GetHashCode()); }),
+    AutomationIdentifierNullComparison = Capture(() => ControlType.Button.CompareTo(null!)),
     CornerRadiusNumericConversion = Capture(() => new CornerRadiusConverter().ConvertFrom(null, CultureInfo.InvariantCulture, 2)?.ToString()),
     CornerRadiusDescriptor = Capture(() => ((InstanceDescriptor)new CornerRadiusConverter().ConvertTo(null, CultureInfo.InvariantCulture, new CornerRadius(1, 2, 3, 4), typeof(InstanceDescriptor))!).Invoke()?.ToString()),
     RectInflateNaNIsEmpty = Capture(() => Rect.Inflate(new Rect(0, 0, 1, 1), double.NaN, 0).IsEmpty),
