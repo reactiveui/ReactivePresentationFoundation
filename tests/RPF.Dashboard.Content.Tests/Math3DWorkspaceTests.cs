@@ -102,6 +102,7 @@ public sealed class Math3DWorkspaceTests
         await Assert.That(result.HomogeneousPoint.Y).IsEqualTo(Four);
         await Assert.That(result.HomogeneousPoint.Z).IsEqualTo(Eight);
         await Assert.That(result.HomogeneousPoint.W).IsEqualTo(Eight);
+        await Assert.That(Math3DWorkspace.SubnormalVectorDivisionOverflows()).IsTrue();
     }
 
     /// <summary>The converter reads invariant text and the point formats with French separators.</summary>

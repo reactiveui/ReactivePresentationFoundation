@@ -751,6 +751,8 @@ For a point operand, `Rect3D.Union` constructs bounds from two identical endpoin
 
 `Rect3D.Intersect` retains the sign of a zero extent from the endpoint subtraction, as in the published WPF source. Two focused tests and the showcase smoke test pass on Fedora 45; the WPF oracle cross-builds but Windows runtime comparison remains pending.
 
+`Vector3D` division and the final normalization step multiply by the reciprocal, as in the published WPF 10 source. Two targeted tests, twelve existing 3D math tests, and the showcase smoke test pass on Fedora 45. The WPF showcase and oracle cross-build; Windows runtime comparison remains pending.
+
 ### System.IO.Packaging
 
 ### System.Windows

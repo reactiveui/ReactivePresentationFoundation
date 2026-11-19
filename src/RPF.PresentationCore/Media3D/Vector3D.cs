@@ -78,7 +78,7 @@ public struct Vector3D(double x, double y, double z) : IFormattable
     /// <param name="value">The input value.</param>
     /// <param name="scalar">The scalar value.</param>
     /// <returns>The operation result.</returns>
-    public static Vector3D Divide(Vector3D value, double scalar) => new(value.X / scalar, value.Y / scalar, value.Z / scalar);
+    public static Vector3D Divide(Vector3D value, double scalar) => value * (1.0 / scalar);
 
     /// <summary>Performs the DotProduct operation.</summary>
     /// <param name="a">The a value.</param>
@@ -251,9 +251,7 @@ public struct Vector3D(double x, double y, double z) : IFormattable
 
         var length = Math.Sqrt(LengthSquared);
 
-        X /= length;
-        Y /= length;
-        Z /= length;
+        this /= length;
     }
 
     /// <summary>Formats this value using the specified numeric culture.</summary>

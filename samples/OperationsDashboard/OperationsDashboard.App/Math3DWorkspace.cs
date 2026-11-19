@@ -36,6 +36,9 @@ internal static class Math3DWorkspace
     /// <summary>A coordinate where adding one rounds back to the same double.</summary>
     private const double LargeCoordinate = 1e16;
 
+    /// <summary>A subnormal divisor whose reciprocal overflows.</summary>
+    private const double SubnormalDivisor = 1e-320;
+
     /// <summary>Parses invariant point text using the 3D type converter with a French culture.</summary>
     /// <param name="text">The point text to convert.</param>
     /// <returns>The converted point.</returns>
@@ -93,6 +96,11 @@ internal static class Math3DWorkspace
         first.Intersect(second);
         return first.SizeX == 0 && double.IsNegative(first.SizeX);
     }
+
+    /// <summary>Divides a vector by a subnormal value whose reciprocal overflows.</summary>
+    /// <returns>Whether the resulting X component is positive infinity.</returns>
+    internal static bool SubnormalVectorDivisionOverflows() =>
+        double.IsPositiveInfinity((new Vector3D(SubnormalDivisor, 0, 0) / SubnormalDivisor).X);
 
     /// <summary>Calculates centered transforms, array transforms, interpolation and a projective inverse.</summary>
     /// <param name="angle">The rotation angle in degrees.</param>
