@@ -63,7 +63,7 @@ public class ThicknessConverter : TypeConverter
 
         if (destinationType == typeof(string))
         {
-            return GeometryConverterText.Format(thickness.Left, thickness.Top, thickness.Right, thickness.Bottom, cultureInfo ?? CultureInfo.CurrentCulture);
+            return Format(thickness, cultureInfo ?? CultureInfo.CurrentCulture);
         }
 
         if (destinationType == typeof(InstanceDescriptor))
@@ -74,4 +74,25 @@ public class ThicknessConverter : TypeConverter
 
         throw new ArgumentException($"Cannot convert type '{typeof(Thickness)}' to '{destinationType.FullName}'.");
     }
+
+    /// <summary>Formats each WPF length, including the Auto representation of NaN.</summary>
+    /// <param name="thickness">The four lengths to format.</param>
+    /// <param name="culture">The numeric culture.</param>
+    /// <returns>The delimited length text.</returns>
+    internal static string Format(Thickness thickness, CultureInfo culture)
+    {
+        var separator = GeometryConverterText.GetSeparator(culture);
+        return string.Join(
+            separator,
+            FormatLength(thickness.Left, culture),
+            FormatLength(thickness.Top, culture),
+            FormatLength(thickness.Right, culture),
+            FormatLength(thickness.Bottom, culture));
+    }
+
+    /// <summary>Formats an individual length as WPF does.</summary>
+    /// <param name="value">The length to format.</param>
+    /// <param name="culture">The numeric culture.</param>
+    /// <returns>Auto for NaN, otherwise the numeric value.</returns>
+    private static string FormatLength(double value, CultureInfo culture) => double.IsNaN(value) ? "Auto" : value.ToString(culture);
 }

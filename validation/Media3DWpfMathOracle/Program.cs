@@ -69,6 +69,8 @@ var samples = new
     Math3DTypesSerializable = Capture(() => new[] { typeof(Point3D), typeof(Vector3D), typeof(Point4D), typeof(Size3D), typeof(Rect3D), typeof(Quaternion), typeof(Matrix3D) }.All(type => Attribute.IsDefined(type, typeof(SerializableAttribute)))),
     Geometry2DTypesSerializable = Capture(() => new[] { typeof(Point), typeof(Vector), typeof(Size), typeof(Rect), typeof(Matrix) }.All(type => Attribute.IsDefined(type, typeof(SerializableAttribute)))),
     ThicknessLocalizationUnreadable = Capture(() => Attribute.GetCustomAttribute(typeof(Thickness), typeof(LocalizabilityAttribute)) is LocalizabilityAttribute { Category: LocalizationCategory.None, Readability: Readability.Unreadable }),
+    ThicknessInvariantText = Capture(() => new Thickness(double.NaN, 1.5, 2, 3).ToString()),
+    ThicknessFrenchAutoRoundTrip = Capture(() => new ThicknessConverter().ConvertTo(null, CultureInfo.GetCultureInfo("fr-FR"), new ThicknessConverter().ConvertFrom(null, CultureInfo.GetCultureInfo("fr-FR"), "auto;1,5;2;3"), typeof(string))),
     RectInflateNaNIsEmpty = Capture(() => Rect.Inflate(new Rect(0, 0, 1, 1), double.NaN, 0).IsEmpty),
     RectTransformRetainsGeneralMatrixPath = Capture(() =>
     {

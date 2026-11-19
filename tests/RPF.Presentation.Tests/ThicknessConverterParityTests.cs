@@ -166,6 +166,42 @@ public sealed class ThicknessConverterParityTests
             .IsEqualTo((string)converter.ConvertTo(null, CultureInfo.CurrentCulture, value, typeof(string))!);
     }
 
+    /// <summary>Thickness.ToString uses invariant WPF length text regardless of the current culture.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ThicknessToStringIsInvariantAndUsesAutoForNaN()
+    {
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
+            await Assert.That(new Thickness(double.NaN, FractionalEdge, Two, Three).ToString()).IsEqualTo("Auto,1.5,2,3");
+            await Assert.That(new Thickness(Four).ToString()).IsEqualTo("4,4,4,4");
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
+
+    /// <summary>The converter reads Auto and formats it with the supplied culture's separators.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AutoLengthsRoundTripWithCulture()
+    {
+        var converter = new ThicknessConverter();
+        var culture = CultureInfo.GetCultureInfo("fr-FR");
+        var value = (Thickness)converter.ConvertFrom(null, culture, "auto;1,5;2;3")!;
+        await Assert.That(double.IsNaN(value.Left)).IsTrue();
+        await Assert.That(value.Top).IsEqualTo(FractionalEdge);
+        await Assert.That(value.Right).IsEqualTo((double)Two);
+        await Assert.That(value.Bottom).IsEqualTo((double)Three);
+        await Assert.That((string)converter.ConvertTo(null, culture, value, typeof(string))!).IsEqualTo("Auto;1,5;2;3");
+        await Assert.That(value.ToString()).IsEqualTo("Auto,1.5,2,3");
+        var uniform = (Thickness)converter.ConvertFrom(null, CultureInfo.InvariantCulture, "AUTO")!;
+        await Assert.That(double.IsNaN(uniform.Left) && double.IsNaN(uniform.Top) && double.IsNaN(uniform.Right) && double.IsNaN(uniform.Bottom)).IsTrue();
+    }
+
     /// <summary>A three-component string reports WPF's exact thickness diagnostic.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

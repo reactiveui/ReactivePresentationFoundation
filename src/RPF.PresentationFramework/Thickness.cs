@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 
 namespace System.Windows;
 
@@ -74,7 +75,7 @@ public struct Thickness : IEquatable<Thickness>
 
     /// <inheritdoc/>
     [SuppressMessage("Performance", "SST1460", Justification = "Pinned WPF 10.0.13 ToString metadata has no IsReadOnly method attribute.")]
-    public override string ToString() => $"Thickness {{ Left = {Left}, Top = {Top}, Right = {Right}, Bottom = {Bottom} }}";
+    public override string ToString() => ThicknessConverter.Format(this, CultureInfo.InvariantCulture);
 
     /// <summary>Retains the existing RPF component equality and hashing during the mutable API change.</summary>
     /// <param name="Left">The left value.</param>

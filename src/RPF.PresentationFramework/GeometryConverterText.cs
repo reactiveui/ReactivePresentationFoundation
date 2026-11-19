@@ -73,6 +73,11 @@ internal static class GeometryConverterText
         return string.Create(culture, $"{first:R}{separator}{second:R}{separator}{third:R}{separator}{fourth:R}");
     }
 
+    /// <summary>Uses the existing RPF numeric-text separator policy.</summary>
+    /// <param name="culture">The numeric culture.</param>
+    /// <returns>A list separator distinct from a leading comma decimal separator.</returns>
+    internal static char GetSeparator(CultureInfo culture) => culture.NumberFormat.NumberDecimalSeparator.StartsWith(',') ? ';' : ',';
+
     /// <summary>Finds where the first component ends.</summary>
     /// <param name="text">Text that starts with a component.</param>
     /// <param name="separator">The list separator.</param>
@@ -106,17 +111,17 @@ internal static class GeometryConverterText
         return text.IsEmpty ? throw new FormatException("Trailing geometry separator.") : text;
     }
 
-    /// <summary>Uses the existing RPF numeric-text separator policy.</summary>
-    /// <param name="culture">The numeric culture.</param>
-    /// <returns>A list separator distinct from a leading comma decimal separator.</returns>
-    private static char GetSeparator(CultureInfo culture) => culture.NumberFormat.NumberDecimalSeparator.StartsWith(',') ? ';' : ',';
-
     /// <summary>Reads a number with an optional documented length suffix.</summary>
     /// <param name="token">The complete component.</param>
     /// <param name="culture">The numeric culture.</param>
     /// <returns>The length in device-independent pixels.</returns>
     private static double ParseLength(ReadOnlySpan<char> token, CultureInfo culture)
     {
+        if (token.Equals("Auto", StringComparison.OrdinalIgnoreCase))
+        {
+            return double.NaN;
+        }
+
         var factor = 1D;
         if (token.EndsWith("px", StringComparison.OrdinalIgnoreCase))
         {
