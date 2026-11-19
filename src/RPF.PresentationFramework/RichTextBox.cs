@@ -96,6 +96,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _selection.Changed += HandleSelectionChanged;
         _document.DocumentInteractionEnabled = false;
         _document.SetFormattingOwnerWithoutNotification(this);
+        _document.RefreshInteractionEnabled();
         var attachedDocument = _document;
         AddLogicalChildIfCurrent(attachedDocument, () => _documentAttachmentVersion == 0 && ReferenceEquals(_document, attachedDocument));
     }
@@ -296,6 +297,14 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <returns>Whether an edit was restored.</returns>
     internal override bool RedoCore() => RestoreHistory(_redo, _undo);
 
+    /// <summary>Lays the content out and paints it again after a change of how the document looks that is no edit of it.</summary>
+    internal void InvalidatePresentation()
+    {
+        InvalidateRichLayout();
+        InvalidateContentMeasure();
+        InvalidateContent();
+    }
+
     /// <summary>Selects a range without splitting a text element.</summary>
     /// <param name="start">The first offset.</param>
     /// <param name="length">The UTF-16 length.</param>
@@ -349,6 +358,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         if (_document is not null && ReferenceEquals(e.Property, IsDocumentEnabledProperty))
         {
             _document.DocumentInteractionEnabled = IsDocumentEnabled;
+            _document.RefreshInteractionEnabled();
             InvalidateRichLayout();
             InvalidateContent();
         }
@@ -940,7 +950,15 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _documentChangedHandler = (sender, _) => DocumentChanged(sender, attachmentVersion);
         document.Changed += _documentChangedHandler;
         selection.Changed += HandleSelectionChanged;
-        PublishDocumentAttachment(document, attachmentVersion);
+        try
+        {
+            PublishDocumentAttachment(document, attachmentVersion);
+        }
+        finally
+        {
+            detached.RefreshInteractionEnabled();
+            document.RefreshInteractionEnabled();
+        }
     }
 
     /// <summary>Detaches logical ancestry before changing the editor's visible document.</summary>

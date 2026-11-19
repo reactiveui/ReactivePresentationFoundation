@@ -55,6 +55,9 @@ public partial class FlowDocument : TextElement
     /// <summary>Occurs after document content or formatting changes.</summary>
     public event EventHandler? Changed;
 
+    /// <summary>Occurs after a value of a style, of the theme style or of a trigger changed how the document looks, which is no edit of its content.</summary>
+    internal event EventHandler? PresentationChanged;
+
     /// <summary>Gets or sets effects applied to the text.</summary>
 #nullable disable annotations
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2305", Justification = "WPF requires a replaceable TextEffects collection.")]
@@ -114,6 +117,9 @@ public partial class FlowDocument : TextElement
 
     /// <summary>Gets or sets the selected length of a clipboard fragment.</summary>
     internal int? FragmentLength { get; set; }
+
+    /// <summary>Gets a value indicating whether the document is enabled: as in WPF, the content of an editor is disabled while the editor does not enable its document.</summary>
+    protected override bool IsEnabledCore => base.IsEnabledCore && DocumentInteractionEnabled is not false;
 
     /// <summary>Finds the formatting source at an insertion position.</summary>
     /// <param name = "segments">The document segments.</param>
@@ -213,6 +219,17 @@ public partial class FlowDocument : TextElement
     /// <returns>The explicit logical parent, or the editor hosting an otherwise unparented document.</returns>
     internal override DependencyObject? GetRoutedEventParent() =>
         Parent is not null ? base.GetRoutedEventParent() : FormattingOwner as RichTextBox;
+
+    /// <summary>Evaluates the enabled state of the document again, after the editor that holds it changed whether it enables the document.</summary>
+    internal void RefreshInteractionEnabled() => CoerceValue(IsEnabledProperty);
+
+    /// <summary>Publishes a change of how the document looks that is no edit: the pages and the editor are laid out and painted again, with no undo unit and no text change.</summary>
+    internal void PublishPresentationChange()
+    {
+        InvalidateSnapshot();
+        PresentationChanged?.Invoke(this, EventArgs.Empty);
+        (Parent as RichTextBox ?? FormattingOwner as RichTextBox)?.InvalidatePresentation();
+    }
 
     /// <summary>Provides NotifyDocumentChanged.</summary>
     internal void NotifyDocumentChanged()

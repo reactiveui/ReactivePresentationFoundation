@@ -22,6 +22,23 @@ public abstract class ControllableStoryboardAction : TriggerAction
     /// <param name="frameworkElement">The element the storyboard was begun for.</param>
     internal abstract void Apply(Storyboard storyboard, FrameworkElement frameworkElement);
 
+    /// <summary>Applies this action to the storyboard that the named begin action started on a content element.</summary>
+    /// <param name="storyboard">The storyboard.</param>
+    /// <param name="contentElement">The content element the storyboard was begun for.</param>
+    internal abstract void ApplyToContent(Storyboard storyboard, FrameworkContentElement contentElement);
+
+    /// <summary>Finds the storyboard that a begin action started on a content element and applies this action to it.</summary>
+    /// <param name="contentElement">The content element whose trigger fired.</param>
+    internal override void InvokeForContent(FrameworkContentElement contentElement)
+    {
+        if (BeginStoryboardName is not { Length: > 0 } name || BeginStoryboard.FindStoryboard(contentElement, name) is not { } storyboard)
+        {
+            return;
+        }
+
+        ApplyToContent(storyboard, contentElement);
+    }
+
     /// <summary>Finds the named storyboard and applies this action to it.</summary>
     /// <param name="frameworkElement">The element whose trigger fired.</param>
     internal override void Invoke(FrameworkElement frameworkElement)

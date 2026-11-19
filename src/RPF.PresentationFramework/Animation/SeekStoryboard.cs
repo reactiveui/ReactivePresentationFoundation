@@ -21,4 +21,7 @@ public sealed class SeekStoryboard : ControllableStoryboardAction
 
     /// <inheritdoc/>
     internal override void Apply(Storyboard storyboard, FrameworkElement frameworkElement) => storyboard.Seek(frameworkElement, Offset, Origin);
+
+    /// <inheritdoc/>
+    internal override void ApplyToContent(Storyboard storyboard, FrameworkContentElement contentElement) => storyboard.Seek(contentElement, Offset, Origin);
 }

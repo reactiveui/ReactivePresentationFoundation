@@ -16,7 +16,7 @@ public sealed class BeginStoryboard : TriggerAction
     public static readonly DependencyProperty StoryboardProperty = DependencyProperty.Register(nameof(Storyboard), typeof(Storyboard), typeof(BeginStoryboard));
 
     /// <summary>Stores the storyboards begun by named actions, keyed by element and then by name.</summary>
-    private static readonly ConditionalWeakTable<FrameworkElement, Dictionary<string, Storyboard>> NamedStoryboards = new();
+    private static readonly ConditionalWeakTable<DependencyObject, Dictionary<string, Storyboard>> NamedStoryboards = new();
 
     /// <summary>The storyboard of a sealed action, kept outside the property store so that every thread can begin it.</summary>
     private Storyboard? _sealedStoryboard;
@@ -41,7 +41,7 @@ public sealed class BeginStoryboard : TriggerAction
     /// <param name="element">The element the storyboard was begun for.</param>
     /// <param name="name">The name of the begin action.</param>
     /// <returns>The storyboard, or null when none was begun under the name.</returns>
-    internal static Storyboard? FindStoryboard(FrameworkElement element, string name) =>
+    internal static Storyboard? FindStoryboard(DependencyObject element, string name) =>
         NamedStoryboards.TryGetValue(element, out var names) && names.TryGetValue(name, out var storyboard) ? storyboard : null;
 
     /// <summary>Begins the storyboard for an element and records it under the action's name.</summary>
@@ -55,6 +55,19 @@ public sealed class BeginStoryboard : TriggerAction
 
         storyboard.Begin(frameworkElement, HandoffBehavior, true);
         RegisterName(frameworkElement, storyboard);
+    }
+
+    /// <summary>Begins the storyboard for a content element and records it under the action's name.</summary>
+    /// <param name="contentElement">The content element whose trigger fired.</param>
+    internal override void InvokeForContent(FrameworkContentElement contentElement)
+    {
+        if ((_sealedStoryboard ?? Storyboard) is not { } storyboard)
+        {
+            return;
+        }
+
+        storyboard.Begin(contentElement, HandoffBehavior, true);
+        RegisterName(contentElement, storyboard);
     }
 
     /// <summary>Begins the storyboard for an element, finding the targets it names among the parts of a template.</summary>
@@ -93,7 +106,7 @@ public sealed class BeginStoryboard : TriggerAction
     /// <summary>Records a storyboard under the action's name for an element.</summary>
     /// <param name="frameworkElement">The element the storyboard was begun for.</param>
     /// <param name="storyboard">The storyboard.</param>
-    private void RegisterName(FrameworkElement frameworkElement, Storyboard storyboard)
+    private void RegisterName(DependencyObject frameworkElement, Storyboard storyboard)
     {
         if (Name is not { Length: > 0 } name)
         {

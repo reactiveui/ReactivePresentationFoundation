@@ -14,4 +14,7 @@ public sealed class SetStoryboardSpeedRatio : ControllableStoryboardAction
 
     /// <inheritdoc/>
     internal override void Apply(Storyboard storyboard, FrameworkElement frameworkElement) => storyboard.SetSpeedRatio(frameworkElement, SpeedRatio);
+
+    /// <inheritdoc/>
+    internal override void ApplyToContent(Storyboard storyboard, FrameworkContentElement contentElement) => storyboard.SetSpeedRatio(contentElement, SpeedRatio);
 }

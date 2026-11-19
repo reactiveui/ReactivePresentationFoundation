@@ -8,4 +8,7 @@ public sealed class SkipStoryboardToFill : ControllableStoryboardAction
 {
     /// <inheritdoc/>
     internal override void Apply(Storyboard storyboard, FrameworkElement frameworkElement) => storyboard.SkipToFill(frameworkElement);
+
+    /// <inheritdoc/>
+    internal override void ApplyToContent(Storyboard storyboard, FrameworkContentElement contentElement) => storyboard.SkipToFill(contentElement);
 }

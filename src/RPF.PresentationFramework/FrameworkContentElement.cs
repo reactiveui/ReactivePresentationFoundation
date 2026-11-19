@@ -263,9 +263,18 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
             if (!values.ContainsKey(property))
             {
                 _ = styledProperties.Remove(property);
-                IsApplyingThemeStyle = _themeValueProperties?.Remove(property) == true;
-                ClearStyleValue(property);
-                IsApplyingThemeStyle = false;
+                _ = _themeValueProperties?.Remove(property);
+                var clearing = IsApplyingStyleValue;
+                IsApplyingStyleValue = true;
+                try
+                {
+                    ClearStyleValue(property);
+                }
+                finally
+                {
+                    IsApplyingStyleValue = clearing;
+                }
+
                 if (!isCurrent())
                 {
                     return false;
@@ -285,31 +294,38 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
             }
         }
 
+        if (!ApplyContentTriggerValues(isCurrent))
+        {
+            return false;
+        }
+
+        _appliedThemeStyle = _collectedThemeStyle;
         _contentThemeApplied = _initialization.IsInitialized;
         return true;
     }
 
-    /// <summary>Sets one value of the style layer; a value of the theme style is marked, so that the element does not report it as a change of its content.</summary>
+    /// <summary>Sets one value of the style layer; no value of a style or of the theme style is a change of the content of the element, so the element does not report it as one.</summary>
     /// <param name="property">The property.</param>
     /// <param name="value">The value.</param>
     private void ApplyContentStyleValue(DependencyProperty property, object? value)
     {
-        if (_contentThemeProperties?.Contains(property) != true)
-        {
-            _ = _themeValueProperties?.Remove(property);
-            SetStyleValue(property, value);
-            return;
-        }
-
-        _ = (_themeValueProperties ??= []).Add(property);
-        IsApplyingThemeStyle = true;
+        var applying = IsApplyingStyleValue;
+        IsApplyingStyleValue = true;
         try
         {
+            if (_contentThemeProperties?.Contains(property) != true)
+            {
+                _ = _themeValueProperties?.Remove(property);
+                SetStyleValue(property, value);
+                return;
+            }
+
+            _ = (_themeValueProperties ??= []).Add(property);
             SetStyleValue(property, value, BaseValueSourceInternal.ThemeStyle);
         }
         finally
         {
-            IsApplyingThemeStyle = false;
+            IsApplyingStyleValue = applying;
         }
     }
 

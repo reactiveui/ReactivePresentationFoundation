@@ -53,9 +53,9 @@ public abstract class TriggerBase : DependencyObject, IStyleSealable
 
     /// <summary>Runs the actions for the trigger becoming active or inactive.</summary>
     /// <param name="active">Whether the trigger became active.</param>
-    /// <param name="element">The element the trigger applies to.</param>
+    /// <param name="element">The element or content element the trigger applies to.</param>
     /// <param name="template">The template the trigger belongs to, or null for a trigger of a style.</param>
-    internal void InvokeActions(bool active, FrameworkElement element, FrameworkTemplate? template)
+    internal void InvokeActions(bool active, DependencyObject element, FrameworkTemplate? template)
     {
         if ((active ? _enterActions : _exitActions) is not { Count: > 0 } actions)
         {
@@ -64,7 +64,14 @@ public abstract class TriggerBase : DependencyObject, IStyleSealable
 
         for (var index = 0; index < actions.Count; index++)
         {
-            actions[index].InvokeForTemplate(element, template);
+            if (element is FrameworkElement framework)
+            {
+                actions[index].InvokeForTemplate(framework, template);
+            }
+            else if (element is FrameworkContentElement content)
+            {
+                actions[index].InvokeForContent(content);
+            }
         }
     }
 

@@ -193,11 +193,18 @@ public sealed partial class TextBlockHyperlinkInsertionTests
         await Assert.That(targets[0]).IsEqualTo(TargetName);
     }
 
-    /// <summary>Checks hyperlink class formatting without introducing local values.</summary>
-    /// <param name="link">The initialized hyperlink.</param>
+    /// <summary>Checks hyperlink class formatting without introducing local values; a hyperlink takes its theme style once it is initialized.</summary>
+    /// <param name="link">The detached hyperlink.</param>
     /// <returns>The assertions.</returns>
     private static async Task CheckClassDefaults(Hyperlink link)
     {
+        if (!link.IsInitialized)
+        {
+            await Assert.That(link.HasLocalValue(TextElement.ForegroundProperty)).IsFalse();
+            await Assert.That(link.HasLocalValue(Inline.TextDecorationsProperty)).IsFalse();
+            return;
+        }
+
         await Assert.That(((SolidColorBrush)link.Foreground!).Color).IsEqualTo(LinkColor);
         await Assert.That(link.TextDecorations).IsNotNull();
         await Assert.That(link.TextDecorations!.Count).IsEqualTo(1);

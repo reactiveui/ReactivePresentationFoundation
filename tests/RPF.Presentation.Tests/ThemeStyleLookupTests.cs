@@ -203,6 +203,23 @@ public sealed class ThemeStyleLookupTests
         await Assert.That(restored).IsEqualTo(ThemedTag);
     }
 
+    /// <summary>Runs an observation on a fresh owner thread after the dictionaries of this assembly are registered.</summary>
+    /// <typeparam name="T">The observation.</typeparam>
+    /// <param name="action">The scenario.</param>
+    /// <returns>The captured result.</returns>
+    internal static T ObserveWithThemes<T>(Func<T> action) => Observe(action);
+
+    /// <summary>Selects a theme for other test classes, as a change of the system theme does.</summary>
+    /// <param name="name">The theme name, or null for the system theme.</param>
+    /// <param name="color">The color scheme, or null for the system color scheme.</param>
+    internal static void SelectTheme(string? name, string? color) => SetTheme(name, color);
+
+    /// <summary>Reports where the value of a property comes from, for other test classes.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="property">The property.</param>
+    /// <returns>The base value source.</returns>
+    internal static BaseValueSource SourceOf(DependencyObject element, DependencyProperty property) => Source(element, property);
+
     /// <summary>Registers the theme dictionaries of this assembly, as the module initializer of a theme assembly does.</summary>
     /// <returns>True.</returns>
     private static bool Register()
@@ -225,7 +242,10 @@ public sealed class ThemeStyleLookupTests
         var style = new Style(typeof(ThemedProbe), baseStyle);
         style.Setters.Add(new Setter(FrameworkElement.TagProperty, tag));
         style.Setters.Add(new Setter(Control.BackgroundProperty, ThemedBackground));
-        return new() { ["BaseStyle"] = baseStyle, [typeof(ThemedProbe)] = style };
+        var content = new Style(typeof(ContentThemeProbe));
+        content.Setters.Add(new Setter(FrameworkContentElement.TagProperty, tag));
+        content.Triggers.Add(new Trigger { Property = ContentElement.IsMouseOverProperty, Value = true, Setters = { new Setter(FrameworkContentElement.TagProperty, ContentThemeProbe.HotTag) } });
+        return new() { ["BaseStyle"] = baseStyle, [typeof(ThemedProbe)] = style, [typeof(ContentThemeProbe)] = content };
     }
 
     /// <summary>Creates the generic dictionary, with a style for the generic probe and a brush under a component resource key.</summary>

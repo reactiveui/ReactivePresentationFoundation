@@ -443,7 +443,11 @@ public abstract partial class TextElement : FrameworkContentElement
     internal override void RefreshContentContextChildren(DependencyProperty property) => RefreshChildren(property);
 
     /// <inheritdoc/>
-    internal override void RefreshContentResources() => RefreshDocumentPresentation();
+    internal override void RefreshContentResources()
+    {
+        RefreshContentStyle();
+        RefreshDocumentPresentation();
+    }
 
     /// <summary>Publishes a content edit to the actual document or text block owner.</summary>
     /// <param name="textChanged">Whether the plain text projection changed.</param>
@@ -458,6 +462,19 @@ public abstract partial class TextElement : FrameworkContentElement
             FindExistingDetachedTextContainer()?.Invalidate();
             NotifyTextBlockChanged(this, textChanged);
         }
+    }
+
+    /// <summary>Publishes a change of how the content looks that a style, the theme style or a trigger made, which is no edit of the document.</summary>
+    internal void NotifyPresentationChanged()
+    {
+        if (RootDocument is { } document)
+        {
+            document.PublishPresentationChange();
+            return;
+        }
+
+        FindExistingDetachedTextContainer()?.Invalidate();
+        NotifyTextBlockChanged(this, false);
     }
 
     /// <summary>Provides CopyFormattingTo.</summary>
@@ -681,8 +698,14 @@ public abstract partial class TextElement : FrameworkContentElement
     {
         base.OnPropertyChanged(e);
         ValidateEqualLocalFormattingChange(e);
-        if (!e.IsValueChange || IsApplyingThemeStyle || IsStyleSelectionProperty(e.Property) || _propertyChangeDepth == _derivedPropertyChangeDepth)
+        if (!e.IsValueChange || IsStyleSelectionProperty(e.Property) || _propertyChangeDepth == _derivedPropertyChangeDepth)
         {
+            return;
+        }
+
+        if (IsApplyingStyleValue || IsInputStateProperty(e.Property))
+        {
+            NotifyPresentationChanged();
             return;
         }
 
@@ -694,6 +717,11 @@ public abstract partial class TextElement : FrameworkContentElement
 
         NotifyChanged(ReferenceEquals(e.Property, Run.TextProperty));
     }
+
+    /// <summary>Checks whether a property holds the input or enabled state of the element, which is no content of the document.</summary>
+    /// <param name="property">The changed property.</param>
+    /// <returns>Whether a change of it only changes how the element looks.</returns>
+    private static bool IsInputStateProperty(DependencyProperty property) => property.ReadOnly || ReferenceEquals(property, IsEnabledProperty);
 
     /// <summary>Checks whether a property only selects the style of the element, which does not edit its content.</summary>
     /// <param name="property">The changed property.</param>

@@ -8,4 +8,7 @@ public sealed class PauseStoryboard : ControllableStoryboardAction
 {
     /// <inheritdoc/>
     internal override void Apply(Storyboard storyboard, FrameworkElement frameworkElement) => storyboard.Pause(frameworkElement);
+
+    /// <inheritdoc/>
+    internal override void ApplyToContent(Storyboard storyboard, FrameworkContentElement contentElement) => storyboard.Pause(contentElement);
 }

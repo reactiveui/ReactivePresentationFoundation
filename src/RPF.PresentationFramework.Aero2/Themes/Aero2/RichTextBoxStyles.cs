@@ -6,14 +6,14 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
+using System.Windows.Media;
 
 namespace Microsoft.Windows.Themes;
 
 /// <summary>
 /// The style of the Aero2 theme dictionary for <see cref="RichTextBox"/>: the style of the text box base with a minimum width, and the
-/// resource for its document, which keeps the theme style of the flow document away. The style of the hyperlinks of the document that the
-/// sources add (a blue link under the mouse, a gray disabled link) is left out: the document records the values that a style gives its
-/// elements as edits.
+/// resources for its document, which keep the theme style of the flow document away, and for the hyperlinks of the document: the style of
+/// the hyperlink with a blue link under the mouse and a gray disabled link.
 /// </summary>
 internal static class RichTextBoxStyles
 {
@@ -26,8 +26,24 @@ internal static class RichTextBoxStyles
     {
         var style = new Style(typeof(RichTextBox), (Style)dictionary[typeof(TextBoxBase)]);
         style.Resources.Add(typeof(FlowDocument), CreateDocumentStyle());
+        style.Resources.Add(typeof(Hyperlink), CreateHyperlinkStyle((Style)dictionary[typeof(Hyperlink)]));
         style.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, MinimumWidth));
         dictionary.Add(typeof(RichTextBox), style);
+    }
+
+    /// <summary>Creates the style of the hyperlinks of the document, which turns the link blue under the mouse and gray while it is disabled.</summary>
+    /// <param name="basedOn">The style of the hyperlink of the theme dictionary.</param>
+    /// <returns>The style.</returns>
+    private static Style CreateHyperlinkStyle(Style basedOn)
+    {
+        var style = new Style(typeof(Hyperlink), basedOn);
+        style.Triggers.Add(ThemeParts.CreateTrigger(ContentElement.IsMouseOverProperty, true, new Setter(TextElement.ForegroundProperty, Brushes.Blue)));
+        style.Triggers.Add(ThemeParts.CreateTrigger(
+            ContentElement.IsEnabledProperty,
+            false,
+            new Setter(TextElement.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey))));
+        style.Seal();
+        return style;
     }
 
     /// <summary>Creates the style of the flow document that a rich text box edits, which takes no theme style of its own.</summary>

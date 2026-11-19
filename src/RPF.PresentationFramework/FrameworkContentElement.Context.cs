@@ -233,6 +233,11 @@ public partial class FrameworkContentElement
         return _logicalParentVersion;
     }
 
+    /// <summary>Reads the effective value of a property without selecting the style of the element, which the conditions of its triggers read while it is selected.</summary>
+    /// <param name="property">The property.</param>
+    /// <returns>The effective value.</returns>
+    internal object? ReadEffectiveValue(DependencyProperty property) => base.GetValueCore(property);
+
     /// <inheritdoc/>
     /// <param name="dp">The property identity.</param>
     /// <returns>The effective value on the current ownership route.</returns>

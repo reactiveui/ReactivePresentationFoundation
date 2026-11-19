@@ -183,12 +183,13 @@ public sealed class AcceptedValueSourceTests
         await Assert.That(child.DataContext).IsSameReferenceAs(parent.DataContext);
     }
 
-    /// <summary>Real hyperlink theme defaults retain theme provenance independently of raw style slots.</summary>
+    /// <summary>The values a hyperlink takes from its theme style retain theme provenance independently of raw style slots.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task HyperlinkVirtualThemeCertifiesThemeSource()
+    public async Task HyperlinkThemeStyleCertifiesThemeSource()
     {
         var link = new Hyperlink();
+        _ = new Paragraph(link);
         link.CoerceValue(TextElement.ForegroundProperty);
         var accepted = link.TryReadAcceptedValueSource(TextElement.ForegroundProperty, out var source, out var flags);
 

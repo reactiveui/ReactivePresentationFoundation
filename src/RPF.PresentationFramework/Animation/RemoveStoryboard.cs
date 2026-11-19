@@ -8,4 +8,7 @@ public sealed class RemoveStoryboard : ControllableStoryboardAction
 {
     /// <inheritdoc/>
     internal override void Apply(Storyboard storyboard, FrameworkElement frameworkElement) => storyboard.Remove(frameworkElement);
+
+    /// <inheritdoc/>
+    internal override void ApplyToContent(Storyboard storyboard, FrameworkContentElement contentElement) => storyboard.Remove(contentElement);
 }

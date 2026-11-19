@@ -236,6 +236,10 @@ public partial class ContentElement
     /// <param name="value">Whether the pointer is directly over this content.</param>
     internal void SetMouseDirectlyOver(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsMouseDirectlyOverPropertyKey, _ => value);
 
+    /// <summary>Publishes the mouse-over state of this content.</summary>
+    /// <param name="value">Whether the pointer is over this content or content inside it.</param>
+    internal void SetMouseOver(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsMouseOverPropertyKey, _ => value);
+
     /// <summary>Publishes the mouse capture state of this content.</summary>
     /// <param name="value">Whether this content has captured the mouse.</param>
     internal void SetMouseCaptured(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsMouseCapturedPropertyKey, _ => value);
