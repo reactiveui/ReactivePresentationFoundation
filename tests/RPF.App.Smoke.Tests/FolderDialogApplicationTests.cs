@@ -32,6 +32,9 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The optional directory for the cleared final-row scenario.</summary>
     private const string ClearedRootVariable = "RPF_FOLDER_LAB_CLEARED_ROOT";
 
+    /// <summary>The optional root for the unreadable-folder scenario.</summary>
+    private const string DeniedRootVariable = "RPF_FOLDER_LAB_DENIED_ROOT";
+
     /// <summary>Opens the lab and checks the result after cancelling its native chooser.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -51,6 +54,48 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(contents).Contains("reset=True");
         await Assert.That(contents).Contains("native-cancel=True");
         await Assert.That(!OperatingSystem.IsLinux() || contents.Contains("gtk-native-seen=True", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>The folder lab reports cancellation after GTK rejects an unreadable folder.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task FolderLabRejectsUnreadableFolder(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(ApplicationVariable);
+        if (!OperatingSystem.IsLinux() || application is null)
+        {
+            Skip.Test("Run the instrumented folder lab on Linux as an unprivileged user.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-folder-lab-denied-");
+        var folder = Directory.CreateDirectory(Path.Combine(root.FullName, "unreadable"));
+        try
+        {
+            File.SetUnixFileMode(folder.FullName, UnixFileMode.None);
+            try
+            {
+                using var entries = Directory.EnumerateFileSystemEntries(folder.FullName).GetEnumerator();
+                Skip.Test("The current user can bypass directory permissions.");
+                return;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Confirm that this process is subject to directory permissions.
+            }
+
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, root.FullName);
+            await Assert.That(contents).Contains(LauncherWitness);
+            await Assert.That(contents).Contains("denied-alert=True");
+            await Assert.That(contents).Contains("native-cancel=True");
+            await Assert.That(contents).Contains("gtk-native-seen=True");
+        }
+        finally
+        {
+            File.SetUnixFileMode(folder.FullName, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            root.Delete(recursive: true);
+        }
     }
 
     /// <summary>Verifies both folders selected in the native chooser reach the laboratory.</summary>
@@ -137,8 +182,9 @@ public sealed class FolderDialogApplicationTests
     /// <param name="application">The dashboard application path.</param>
     /// <param name="multiRoot">The optional multiple-selection directory.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <param name="deniedRoot">The optional inaccessible-folder fixture root.</param>
     /// <returns>The probe's report.</returns>
-    private static async Task<string> RunFolderLabAsync(string application, string? multiRoot, CancellationToken cancellationToken)
+    private static async Task<string> RunFolderLabAsync(string application, string? multiRoot, CancellationToken cancellationToken, string? deniedRoot = null)
     {
         const int TimeoutSeconds = 90;
         var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT") ?? Path.GetTempPath();
@@ -150,6 +196,15 @@ public sealed class FolderDialogApplicationTests
         };
         process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_FOLDER_LAB_REPORT"] = report;
+        if (deniedRoot is null)
+        {
+            _ = process.StartInfo.Environment.Remove(DeniedRootVariable);
+        }
+        else
+        {
+            process.StartInfo.Environment[DeniedRootVariable] = deniedRoot;
+        }
+
         if (multiRoot is not null)
         {
             process.StartInfo.Environment[MultiRootVariable] = multiRoot;

@@ -15,6 +15,8 @@ internal static partial class FolderDialogApplicationProbe
     private static int _startupTicks;
     private static int _ticks;
     private static bool _gtkNativeSeen;
+    private static bool _deniedSubmitted;
+    private static bool _deniedAlert;
 
     [ModuleInitializer]
     internal static void Initialize()
@@ -129,10 +131,16 @@ internal static partial class FolderDialogApplicationProbe
             reject.IsChecked = false;
             recent.IsChecked = false;
             var multiRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT");
+            var deniedRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_DENIED_ROOT");
             if (multiRoot is not null)
             {
                 controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Allow multiple folders")).IsChecked = true;
                 controls.OfType<TextBox>().ElementAt(1).Text = multiRoot;
+            }
+            if (deniedRoot is not null)
+            {
+                fields[1].Text = deniedRoot;
+                fields[4].Text = Path.Combine(deniedRoot, "unreadable");
             }
             var apartment = OperatingSystem.IsWindows() ? Thread.CurrentThread.GetApartmentState().ToString() : "not-windows";
             var handle = new System.Windows.Interop.WindowInteropHelper(lab).Handle;
@@ -142,7 +150,7 @@ internal static partial class FolderDialogApplicationProbe
             if (OperatingSystem.IsLinux() && (multiRoot is null || autoMulti))
             {
                 _cancel = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
-                _cancel.Tick += autoMulti ? AcceptGtkMultiple : CancelGtk;
+                _cancel.Tick += deniedRoot is not null ? RejectGtkUnreadable : autoMulti ? AcceptGtkMultiple : CancelGtk;
                 _cancel.Start();
             }
 
@@ -158,7 +166,7 @@ internal static partial class FolderDialogApplicationProbe
                 var expected = paths.Length == 0 ? string.Empty : $"First folder: {paths[0]}{Environment.NewLine}First safe name: {Path.GetFileName(paths[0])}{Environment.NewLine}Safe names:{Environment.NewLine}{string.Join(Environment.NewLine, paths.Select(Path.GetFileName))}";
                 nativeNames = displayedNames == expected;
             }
-            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}result={result}{Environment.NewLine}");
+            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}result={result}{Environment.NewLine}");
         }
         catch (Exception error)
         {
@@ -187,6 +195,49 @@ internal static partial class FolderDialogApplicationProbe
                     NativeMethods.GtkRespond(window, -6);
                     return;
                 }
+            }
+        }
+        finally { NativeMethods.FreeList(windows); }
+    }
+
+    private static void RejectGtkUnreadable(object? sender, EventArgs e)
+    {
+        if (++_ticks > 200) throw new TimeoutException("GTK unreadable-folder check did not complete.");
+        var windows = NativeMethods.GtkWindows();
+        try
+        {
+            for (var node = windows; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var window = Marshal.ReadIntPtr(node);
+                if (NativeMethods.GtkVisible(window) == 0) continue;
+                if (NativeMethods.IsInstance(window, NativeMethods.MessageType()) != 0)
+                {
+                    _deniedAlert = true;
+                    NativeMethods.GtkRespond(window, -5);
+                    return;
+                }
+
+                if (Marshal.PtrToStringUTF8(NativeMethods.GtkTitle(window)) != "Choose a folder") continue;
+                _gtkNativeSeen = true;
+                if (_deniedAlert)
+                {
+                    _cancel!.Stop();
+                    NativeMethods.GtkRespond(window, -6);
+                    return;
+                }
+
+                if (_deniedSubmitted || _ticks < 10) continue;
+                var chooser = FindChooser(window);
+                if (chooser == 0) continue;
+                var current = NativeMethods.CurrentFolder(chooser);
+                try
+                {
+                    if (Marshal.PtrToStringUTF8(current) != Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_DENIED_ROOT")) continue;
+                }
+                finally { NativeMethods.Free(current); }
+                _deniedSubmitted = true;
+                NativeMethods.GtkRespond(window, 1);
+                return;
             }
         }
         finally { NativeMethods.FreeList(windows); }
@@ -278,6 +329,9 @@ internal static partial class FolderDialogApplicationProbe
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_container_get_type")]
         internal static partial nuint ContainerType();
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_message_dialog_get_type")]
+        internal static partial nuint MessageType();
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgobject-2.0.so.0", EntryPoint = "g_type_check_instance_is_a")]
         internal static partial int IsInstance(nint instance, nuint type);
