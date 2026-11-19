@@ -78,6 +78,7 @@
     <Compile Include="../../src/RPF.Platform/FolderDialogAcceptanceSnapshot.cs" Link="Production/FolderDialogAcceptanceSnapshot.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogAcceptanceProbe.cs" Link="Production/FolderDialogAcceptanceProbe.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogAcceptanceProbeTests.cs" Link="FolderDialogAcceptanceProbeTests.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogAcceptanceRaceTests.cs" Link="FolderDialogAcceptanceRaceTests.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPlaces.cs" Link="Production/FolderDialogPlaces.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPlaceSnapshot.cs" Link="Production/FolderDialogPlaceSnapshot.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPreflightSnapshot.cs" Link="Production/FolderDialogPreflightSnapshot.cs" />

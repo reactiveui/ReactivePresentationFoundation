@@ -211,7 +211,7 @@ internal sealed class FolderDialogNameState
             var path = ResolveEntryPath(currentFolder, isCancelled);
 
             ThrowIfCancelled(isCancelled);
-            if (!Directory.Exists(path))
+            if (!FolderDialogSelection.CanOpenDirectory(path))
             {
                 return false;
             }
@@ -315,7 +315,7 @@ internal sealed class FolderDialogNameState
             ThrowIfCancelled(isCancelled);
             var path = UnixFileSystemPath.ResolveEntryCancellable(entry, currentFolder, isCancelled);
             ThrowIfCancelled(isCancelled);
-            if (!Directory.Exists(path))
+            if (!FolderDialogSelection.CanOpenDirectory(path))
             {
                 names = [];
                 return false;
@@ -474,7 +474,7 @@ internal sealed class FolderDialogNameState
         {
             ThrowIfCancelled(isCancelled);
             UnixFileSystemPath.Validate(name);
-            if (!Directory.Exists(name))
+            if (!FolderDialogSelection.CanOpenDirectory(name))
             {
                 names = [];
                 return false;

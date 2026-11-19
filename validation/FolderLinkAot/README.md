@@ -1,5 +1,7 @@
 # Folder-link Native AOT validation
 
+The linked Cocoa selection checks reject unreadable typed or native selections, including symbolic links and multi-selection, and reject a target that becomes unreadable during link resolution. Five permission cases, 13 acceptance-race cases and 12 acceptance-probe cases passed as an unprivileged user in a strict Fedora 45 Native AOT publish. This verifies the source-linked managed logic on Linux, not native AppKit execution or full folder-dialog AOT support.
+
 The linked separator tests cover equivalent folder notifications, child and multiselection recognition, name formatting,
 filesystem roots and Unix symbolic-link selection with repeated trailing separators. They do not exercise native AppKit.
 

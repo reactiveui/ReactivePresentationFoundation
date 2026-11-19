@@ -43,6 +43,8 @@ internal static partial class FolderDialogApplicationProbe
             launcher.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, launcher));
             var lab = main.LiveViews.OfType<FolderDialogWindow>().Single();
             var controls = Descendants(lab).ToArray();
+            if (!controls.OfType<TextBlock>().Any(t => t.Text == "On Linux and macOS, folders that cannot be opened are rejected before FolderOk."))
+                throw new InvalidOperationException("The folder access guidance was not displayed.");
             var whitespaceOptions = new FolderDialogOptions(string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, " ", null, false, true, true, false, true, false);
             var whitespaceDialog = FolderDialogDemo.Create(whitespaceOptions);
             if (whitespaceDialog.CustomPlaces.Count != 1 || whitespaceDialog.CustomPlaces[0].Path != " ")

@@ -8,10 +8,16 @@ namespace RPF.Platform.Tests;
 /// <summary>Characterizes folder acceptance when Unix directory access is denied.</summary>
 public sealed class FolderDialogPermissionObservationTests
 {
-    /// <summary>Existence alone can accept a directory that cannot be enumerated.</summary>
+    /// <summary>Typed and native selections reject unreadable directories and links to them.</summary>
+    /// <param name="symbolicLink">Whether the selected path is a symbolic link.</param>
+    /// <param name="multiple">Whether an accessible folder precedes the inaccessible one.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ExistingInaccessibleDirectoryIsCurrentlyAccepted()
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task ExistingInaccessibleDirectoryIsRejected(bool symbolicLink, bool multiple)
     {
         if (OperatingSystem.IsWindows())
         {
@@ -21,8 +27,16 @@ public sealed class FolderDialogPermissionObservationTests
 
         var root = Directory.CreateTempSubdirectory("rpf-folder-permission-");
         var child = Directory.CreateDirectory(Path.Combine(root.FullName, "denied"));
+        var readable = Directory.CreateDirectory(Path.Combine(root.FullName, "readable"));
         try
         {
+            var selected = child.FullName;
+            if (symbolicLink)
+            {
+                selected = Path.Combine(root.FullName, "link");
+                _ = Directory.CreateSymbolicLink(selected, child.FullName);
+            }
+
             File.SetUnixFileMode(child.FullName, UnixFileMode.None);
             try
             {
@@ -37,16 +51,80 @@ public sealed class FolderDialogPermissionObservationTests
 
             await Assert.That(Directory.Exists(child.FullName)).IsTrue();
             await Assert.That(() => Directory.GetFileSystemEntries(child.FullName)).Throws<UnauthorizedAccessException>();
-            var state = new FolderDialogNameState(string.Empty, root.FullName);
-            state.EntryChanged(child.Name);
-            await Assert.That(state.TryResolve(root.FullName, [], out var names)).IsTrue();
-            await Assert.That(names.Length).IsEqualTo(1);
-            await Assert.That(names[0]).IsEqualTo(child.FullName);
+            var state = new FolderDialogNameState(string.Empty, root.FullName, multiselect: multiple);
+            var selectedName = Path.GetFileName(selected);
+            state.EntryChanged(multiple ? $"\"{readable.Name}\" \"{selectedName}\"" : selectedName);
+            await Assert.That(state.TryResolve(root.FullName, [], out var names)).IsFalse();
+            await Assert.That(names).IsEmpty();
+
+            var selection = multiple ? new[] { readable.FullName, selected } : [selected];
+            state.SelectionChanged(root.FullName, selection);
+            await Assert.That(state.TryResolve(root.FullName, selection, out names)).IsFalse();
+            await Assert.That(names).IsEmpty();
         }
         finally
         {
             File.SetUnixFileMode(child.FullName, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>A target that becomes unreadable during link resolution invalidates the selection.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TargetBecomingUnreadableDuringResolutionIsRejected()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Requires Unix directory permissions.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-folder-permission-race-");
+        var child = Directory.CreateDirectory(Path.Combine(root.FullName, "denied"));
+        const UnixFileMode permissions = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
+        const int completionTimeoutSeconds = 10;
+        try
+        {
+            File.SetUnixFileMode(child.FullName, UnixFileMode.None);
+            try
+            {
+                using var entries = Directory.EnumerateFileSystemEntries(child.FullName).GetEnumerator();
+                Skip.Test("The current user can enumerate a mode-000 directory.");
+                return;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Confirm that this process is subject to the directory permissions.
+            }
+
+            File.SetUnixFileMode(child.FullName, permissions);
+            using var probe = new FolderDialogAcceptanceProbe(
+                _ => (true, [child.FullName]),
+                true,
+                (_, _, _) => DenyPermissions(child.FullName));
+            var valid = true;
+            string[] names = [];
+            await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out valid, out names), TimeSpan.FromSeconds(completionTimeoutSeconds))).IsTrue();
+            await Assert.That(valid).IsFalse();
+            await Assert.That(names).IsEmpty();
+        }
+        finally
+        {
+            File.SetUnixFileMode(child.FullName, permissions);
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Revokes Unix permissions during a worker callback.</summary>
+    /// <param name="path">The directory to change.</param>
+    private static void DenyPermissions(string path)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        File.SetUnixFileMode(path, UnixFileMode.None);
     }
 }
