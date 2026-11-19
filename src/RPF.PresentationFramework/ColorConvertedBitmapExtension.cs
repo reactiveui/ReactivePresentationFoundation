@@ -75,7 +75,7 @@ public class ColorConvertedBitmapExtension : MarkupExtension
 
         if (serviceProvider.GetService(typeof(IUriContext)) is not IUriContext context)
         {
-            throw new InvalidOperationException("The markup extension requires an IUriContext service.");
+            throw new InvalidOperationException($"Markup extension '{GetType().Name}' requires 'IUriContext' be implemented in the IServiceProvider for ProvideValue.");
         }
 
         Uri baseUri = context.BaseUri;

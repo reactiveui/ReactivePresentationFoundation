@@ -73,6 +73,27 @@ public sealed class ColorConvertedBitmapExtensionContractTests
         await Assert.That(() => valid.ProvideValue(new UriServices(new Uri("relative", UriKind.Relative), true))).Throws<ArgumentOutOfRangeException>();
     }
 
+    /// <summary>A missing URI service reports the runtime extension type as in WPF.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MissingContextNamesRuntimeExtension()
+    {
+        var original = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+            var service = new UriServices(null, false);
+            var standard = await Assert.That(() => new ColorConvertedBitmapExtension("a b").ProvideValue(service)).Throws<InvalidOperationException>();
+            await Assert.That(standard!.Message).IsEqualTo("Markup extension 'ColorConvertedBitmapExtension' requires 'IUriContext' be implemented in the IServiceProvider for ProvideValue.");
+            var derived = await Assert.That(() => new DerivedColorExtension().ProvideValue(service)).Throws<InvalidOperationException>();
+            await Assert.That(derived!.Message).IsEqualTo("Markup extension 'DerivedColorExtension' requires 'IUriContext' be implemented in the IServiceProvider for ProvideValue.");
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = original;
+        }
+    }
+
     /// <summary>Resolves relative image and profile URIs and returns Bgra32 pixels.</summary>
     /// <param name="explicitDestination">Whether to supply the destination profile.</param>
     /// <param name="absolute">Whether to supply absolute file URIs.</param>
@@ -545,6 +566,9 @@ public sealed class ColorConvertedBitmapExtensionContractTests
         File.Delete(destinationPath);
         Directory.Delete(directory);
     }
+
+    /// <summary>Provides a distinct runtime extension name for diagnostic checks.</summary>
+    private sealed class DerivedColorExtension() : ColorConvertedBitmapExtension("a b");
 
     /// <summary>Supplies the requested markup URI service.</summary>
     /// <param name="baseUri">The base URI.</param>
