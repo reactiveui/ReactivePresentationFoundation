@@ -761,6 +761,8 @@ The `Quaternion` axis-angle constructor now uses the ordinary axis length and re
 
 `Quaternion.Normalize` uses WPF's ordinary-first squared magnitude and overflow fallback, including tiny-value underflow. Two targeted tests, twelve existing 3D math tests, five showcase math tests and the Weston smoke test pass on Fedora 45. The WPF showcase and oracle cross-build; Windows runtime comparison remains pending.
 
+`Quaternion.Invert` conjugates and divides by the ordinary squared magnitude, matching the published WPF source's underflow and overflow behavior. Two targeted tests, twelve existing 3D math tests, five showcase math tests and the Weston smoke test pass on Fedora 45. The WPF showcase and oracle cross-build; Windows runtime and visual comparison remain pending.
+
 ### System.IO.Packaging
 
 ### System.Windows

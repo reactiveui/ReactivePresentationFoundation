@@ -360,16 +360,19 @@ public struct Quaternion : IFormattable
     /// <summary>Replaces this value with its inverse.</summary>
     public void Invert()
     {
-        var scale = Math.Max(Math.Abs(W), Math.Max(Math.Abs(X), Math.Max(Math.Abs(Y), Math.Abs(Z))));
+        if (!_explicit)
+        {
+            return;
+        }
 
-        var x = X / scale;
-        var y = Y / scale;
-        var z = Z / scale;
-        var w = W / scale;
-
-        var norm = (x * x) + (y * y) + (z * z) + (w * w);
-
-        this = new(-x / norm / scale, -y / norm / scale, -z / norm / scale, w / norm / scale);
+        _x = -_x;
+        _y = -_y;
+        _z = -_z;
+        var squared = (_x * _x) + (_y * _y) + (_z * _z) + (_w * _w);
+        _x /= squared;
+        _y /= squared;
+        _z /= squared;
+        _w /= squared;
     }
 
     /// <summary>Normalizes this value, scaling first only if the squared magnitude overflows.</summary>
