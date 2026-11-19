@@ -83,17 +83,6 @@ public sealed class FileDialogWindow : Window
 
     private void Choose(bool save)
     {
-        FileDialog dialog;
-        try
-        {
-            dialog = CreateDialog(save);
-        }
-        catch (ArgumentException error)
-        {
-            _result.Text = error.Message;
-            return;
-        }
-
         if (save)
         {
             _lastSave = null;
@@ -104,6 +93,17 @@ public sealed class FileDialogWindow : Window
             _lastOpen = null;
             _readFirst.IsEnabled = false;
             _readAll.IsEnabled = false;
+        }
+
+        FileDialog dialog;
+        try
+        {
+            dialog = CreateDialog(save);
+        }
+        catch (ArgumentException error)
+        {
+            _result.Text = error.Message;
+            return;
         }
 
         var reject = _reject.IsChecked == true;

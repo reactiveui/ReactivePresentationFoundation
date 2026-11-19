@@ -35,6 +35,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 13. Missing members (including on missing types): 116.
 
+The showcase file lab clears the corresponding previous read or write selection before validating a new chooser configuration. This prevents an invalid filter from leaving a stale write target enabled while preserving an unrelated open selection. English and French Fedora 45 Wayland smoke tests cover both invalid open and invalid save attempts; the Windows WPF showcase cross-builds, while Windows execution and visual comparison remain unverified.
+
 When `CheckFileExists` rejects a missing file with a valid parent, RPF now uses WPF 11.0.0's localized file-not-found message. Fourteen Fedora 45 managed file-dialog cases and 16 focused Native AOT resource cases pass. English and French Wayland showcase tests remove a selected file after the GTK accept response, inspect and dismiss the warning, and verify that `FileOk` does not fire. GTK's earlier validation and other path errors can still differ; physical input and Windows runtime behavior remain unverified.
 
 Save creation and overwrite confirmations now use WPF 11.0.0's localized message resources and include the selected path. Twelve Fedora 45 managed file-dialog cases and 12 focused Native AOT resource cases pass; English and French showcase smokes inspect both real GTK prompts, reject them and cancel. The resource fixture also covers French-Canadian fallback and Japanese. GTK button captions, full visual parity, physical input and Windows runtime behavior remain unverified.

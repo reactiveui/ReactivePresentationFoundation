@@ -134,6 +134,14 @@ internal static partial class FileDialogApplicationProbe
                     }
                 }
             }
+            fields[2].Text = "invalid filter";
+            save.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, save));
+            if (write.IsEnabled || !readFirst.IsEnabled || !readAll.IsEnabled)
+                throw new InvalidOperationException("An invalid save configuration retained the old write target or cleared the open selection.");
+            open.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, open));
+            if (readFirst.IsEnabled || readAll.IsEnabled)
+                throw new InvalidOperationException("An invalid open configuration retained the old read selection.");
+            fields[2].Text = "Text files (*.txt)|*.txt|All files (*.*)|*.*";
             foreach (var creating in new[] { true, false })
             {
                 boxes["Confirm creation"].IsChecked = creating;
@@ -194,7 +202,7 @@ internal static partial class FileDialogApplicationProbe
             if (!controls.OfType<TextBlock>().Any(text => text.Text == "Selection cancelled.") ||
                 !controls.OfType<TextBlock>().Any(text => text.Text == "FileOk attempts: 1") || readFirst.IsEnabled || readAll.IsEnabled)
                 throw new InvalidOperationException("The vetoed selection was not followed by cancellation.");
-            Write($"options=True{Environment.NewLine}invalid-filter=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}prompts={_promptsSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}streams=True{Environment.NewLine}");
+            Write($"options=True{Environment.NewLine}invalid-filter=True{Environment.NewLine}invalid-clears-selection=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}prompts={_promptsSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}streams=True{Environment.NewLine}");
         }
         catch (Exception error)
         {
