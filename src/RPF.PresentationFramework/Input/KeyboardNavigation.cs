@@ -278,7 +278,7 @@ public sealed class KeyboardNavigation
     /// <returns>The matching ancestor, or null.</returns>
     private static Visual? FindAncestorWithMode(Visual? start, DependencyProperty property, KeyboardNavigationMode mode)
     {
-        for (var current = start; current is not null; current = current.VisualParent)
+        for (var current = start; current is not null; current = current.ParentVisual)
         {
             if (GetMode(current, property) == mode)
             {
@@ -339,7 +339,7 @@ public sealed class KeyboardNavigation
     /// <returns>Whether the candidate is a descendant.</returns>
     private static bool IsDescendantOf(Visual visual, Visual ancestor)
     {
-        for (var current = visual.VisualParent; current is not null; current = current.VisualParent)
+        for (var current = visual.ParentVisual; current is not null; current = current.ParentVisual)
         {
             if (ReferenceEquals(current, ancestor))
             {
@@ -651,7 +651,7 @@ public sealed class KeyboardNavigation
     /// <param name="property">The active navigation-mode property.</param>
     private static void RememberOnceAncestors(IInputElement? current, DependencyProperty property)
     {
-        for (var visual = Keyboard.GetContainingVisual(current); visual is not null; visual = visual.VisualParent)
+        for (var visual = Keyboard.GetContainingVisual(current); visual is not null; visual = visual.ParentVisual)
         {
             if (GetMode(visual, property) != KeyboardNavigationMode.Once || current is null)
             {
@@ -697,7 +697,7 @@ public sealed class KeyboardNavigation
     /// <returns>Whether an ancestor of the visual forbids directional navigation.</returns>
     private static bool IsInsideContainerWithoutDirectionalNavigation(Visual start)
     {
-        for (var current = start.VisualParent; current is not null; current = current.VisualParent)
+        for (var current = start.ParentVisual; current is not null; current = current.ParentVisual)
         {
             if (GetMode(current, DirectionalNavigationProperty) == KeyboardNavigationMode.None)
             {
@@ -714,7 +714,7 @@ public sealed class KeyboardNavigation
     /// <returns>The restricting container, or null.</returns>
     private static Visual? FindRestrictingAncestor(Visual start, DependencyProperty property)
     {
-        for (var current = start; current is not null; current = current.VisualParent)
+        for (var current = start; current is not null; current = current.ParentVisual)
         {
             if (GetMode(current, property) is KeyboardNavigationMode.Cycle or KeyboardNavigationMode.Contained)
             {
@@ -730,7 +730,7 @@ public sealed class KeyboardNavigation
     /// <returns>The root visual.</returns>
     private static Visual Root(Visual visual)
     {
-        while (visual.VisualParent is { } parent)
+        while (visual.ParentVisual is { } parent)
         {
             visual = parent;
         }
@@ -777,7 +777,7 @@ public sealed class KeyboardNavigation
     private static bool IsWithin(IInputElement target, Visual? focused)
     {
         var targetVisual = Keyboard.GetContainingVisual(target);
-        for (var current = focused; current is not null; current = current.VisualParent)
+        for (var current = focused; current is not null; current = current.ParentVisual)
         {
             if (ReferenceEquals(current, targetVisual))
             {
@@ -795,7 +795,7 @@ public sealed class KeyboardNavigation
     {
         var x = element.Bounds.X;
         var y = element.Bounds.Y;
-        for (var parent = element.VisualParent; parent is not null; parent = parent.VisualParent)
+        for (var parent = element.ParentVisual; parent is not null; parent = parent.ParentVisual)
         {
             x += parent.Bounds.X;
             y += parent.Bounds.Y;

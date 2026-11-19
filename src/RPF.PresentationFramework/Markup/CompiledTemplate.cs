@@ -47,7 +47,7 @@ public static class CompiledTemplate
         {
             return factory(owner, node =>
             {
-                if (!constructing || node is Visual { VisualParent: not null } ||
+                if (!constructing || node is Visual { ParentVisual: not null } ||
                     node is FrameworkElement { RawTemplatedParent: not null } or FrameworkElement { Parent: not null })
                 {
                     return;

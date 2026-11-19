@@ -86,7 +86,7 @@ public partial class UIElement
     /// <param name="settleInMeasure">Whether the invalidation is a property change.</param>
     private void PreserveActiveAncestorLayout(bool settleInMeasure)
     {
-        for (var visual = VisualParent; visual is not null; visual = visual.VisualParent)
+        for (var visual = ParentVisual; visual is not null; visual = visual.ParentVisual)
         {
             if (visual is not UIElement element)
             {
@@ -182,5 +182,5 @@ public partial class UIElement
     /// <param name="version">The arrangement generation captured before callbacks.</param>
     /// <returns>Whether the completed arrangement remains valid.</returns>
     private bool IsArrangePassCurrent(int version) => version == _arrangeVersion &&
-        ((VisualParent is null && !_retainedMeasureInvalidation) || IsMeasureValid);
+        ((ParentVisual is null && !_retainedMeasureInvalidation) || IsMeasureValid);
 }

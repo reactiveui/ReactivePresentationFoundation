@@ -18,9 +18,9 @@ internal sealed partial class BindingValueObserver
     private static Visual? NextNameScopeVisual(Visual visual) => visual switch
     {
         FrameworkElement { Parent: Controls.Primitives.Popup popup } => popup,
-        FrameworkElement { Parent: ContentControl owner, VisualParent: FrameworkElement presenter } element
+        FrameworkElement { Parent: ContentControl owner, ParentVisual: FrameworkElement presenter } element
             when ReferenceEquals(owner.Content, element) && ReferenceEquals(presenter.RawTemplatedParent, owner) => owner,
-        { VisualParent: { } parent } => parent,
+        { ParentVisual: { } parent } => parent,
         FrameworkElement { Parent: ContentControl owner } element when ReferenceEquals(owner.Content, element) => owner,
         _ => null,
     };

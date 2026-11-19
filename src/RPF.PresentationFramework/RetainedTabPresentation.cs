@@ -65,7 +65,7 @@ internal sealed class RetainedTabPresentation
     /// <returns>Whether keyboard focus lies in the host.</returns>
     private static bool ContainsFocus(ContentPresenter presenter)
     {
-        for (var visual = Keyboard.GetContainingVisual(Keyboard.FocusedElement); visual is not null; visual = visual.VisualParent)
+        for (var visual = Keyboard.GetContainingVisual(Keyboard.FocusedElement); visual is not null; visual = visual.ParentVisual)
         {
             if (ReferenceEquals(visual, presenter))
             {

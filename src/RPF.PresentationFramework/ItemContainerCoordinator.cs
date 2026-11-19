@@ -504,7 +504,7 @@ internal sealed partial class ItemContainerCoordinator
         var version = _version;
         var visualIndex = _host.Children.IndexOf(retired.Container);
         TryDetachRetiredEntry(retired.Container, Math.Max(0, visualIndex), version, ref failure);
-        if (replacement.SourceIndex < 0 || replacement.Container.VisualParent is not null)
+        if (replacement.SourceIndex < 0 || replacement.Container.ParentVisual is not null)
         {
             return;
         }
@@ -824,7 +824,7 @@ internal sealed partial class ItemContainerCoordinator
 
                 _ = attached.Add(entry);
                 _entries.Add(entry);
-                if (ReferenceEquals(entry.Container.VisualParent, _host))
+                if (ReferenceEquals(entry.Container.ParentVisual, _host))
                 {
                     continue;
                 }
@@ -848,7 +848,7 @@ internal sealed partial class ItemContainerCoordinator
         foreach (var entry in attached)
         {
             _ = _entries.Remove(entry);
-            if (ReferenceEquals(entry.Container.VisualParent, _host))
+            if (ReferenceEquals(entry.Container.ParentVisual, _host))
             {
                 _host.Children.RemoveInternal(entry.Container);
             }
@@ -1138,13 +1138,13 @@ internal sealed partial class ItemContainerCoordinator
     private void ValidateContainer(UIElement container, bool retained)
     {
         container.VerifyAccess();
-        var ownsHostPosition = (ReferenceEquals(container.VisualParent, _host) || IsGroupLeafHostPanel(container.VisualParent)) && (retained || !HasCommittedContainer(container));
-        if (container.VisualParent is not null && !ownsHostPosition)
+        var ownsHostPosition = (ReferenceEquals(container.ParentVisual, _host) || IsGroupLeafHostPanel(container.ParentVisual)) && (retained || !HasCommittedContainer(container));
+        if (container.ParentVisual is not null && !ownsHostPosition)
         {
             throw new InvalidOperationException("An item container already has a visual parent.");
         }
 
-        for (Visual? ancestor = _host; ancestor is not null; ancestor = ancestor.VisualParent)
+        for (Visual? ancestor = _host; ancestor is not null; ancestor = ancestor.ParentVisual)
         {
             if (ReferenceEquals(ancestor, container))
             {

@@ -61,7 +61,7 @@ public sealed class ContentBrushTests
         const double dpi = 192;
         const double expectedWidth = 24;
         const double expectedHeight = 12;
-        var bitmap = new System.Windows.Media.Imaging.BitmapSource([], pixelWidth, pixelHeight, dpi, dpi);
+        var bitmap = RPF.Presentation.BitmapSourceHost.CreateEncoded([], pixelWidth, pixelHeight, dpi, dpi);
         var brush = new ImageBrush(bitmap);
         await Assert.That(bitmap.Width).IsEqualTo(expectedWidth);
         await Assert.That(bitmap.Height).IsEqualTo(expectedHeight);

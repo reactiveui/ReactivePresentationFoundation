@@ -78,7 +78,7 @@ public abstract class PresentationSource : Threading.DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(visual);
         var root = visual;
-        while (root.VisualParent is { } parent)
+        while (root.ParentVisual is { } parent)
         {
             root = parent;
         }

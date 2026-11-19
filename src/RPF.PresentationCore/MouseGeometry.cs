@@ -16,7 +16,7 @@ internal static class MouseGeometry
     internal static List<UIElement> VisualChain(UIElement element)
     {
         var chain = new List<UIElement>();
-        for (Visual current = element; current is not null; current = current.VisualParent)
+        for (Visual current = element; current is not null; current = current.ParentVisual)
         {
             if (current is UIElement ancestor)
             {
@@ -45,7 +45,7 @@ internal static class MouseGeometry
                 chain.Add(ancestor);
             }
 
-            current = current.VisualParent ?? ancestor?.GetUIParentCore() as Visual;
+            current = current.ParentVisual ?? ancestor?.GetUIParentCore() as Visual;
         }
 
         return chain;
@@ -59,7 +59,7 @@ internal static class MouseGeometry
     {
         var position = localPosition;
         var current = source;
-        while (current.VisualParent is not null)
+        while (current.ParentVisual is not null)
         {
             if (current.LocalTransform is { } transform)
             {
@@ -67,7 +67,7 @@ internal static class MouseGeometry
             }
 
             position = new(position.X + current.Bounds.X, position.Y + current.Bounds.Y);
-            current = current.VisualParent;
+            current = current.ParentVisual;
         }
 
         return position;
@@ -88,7 +88,7 @@ internal static class MouseGeometry
     {
         var target = relativeTo as Visual ?? throw new ArgumentException("The element must be a visual element.", nameof(relativeTo));
         var matrix = Matrix.Identity;
-        for (var current = target; current.VisualParent is not null; current = current.VisualParent)
+        for (var current = target; current.ParentVisual is not null; current = current.ParentVisual)
         {
             if (current.LocalTransform is { } transform)
             {

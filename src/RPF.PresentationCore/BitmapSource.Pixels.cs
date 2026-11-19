@@ -204,7 +204,7 @@ public partial class BitmapSource
     /// <returns>A cached bitmap.</returns>
     private static CachedBitmap CreateRawSnapshot(byte[] pixels, int width, int height, double dpiX, double dpiY, PixelFormat format, BitmapPalette? palette)
     {
-        var source = new BitmapSource
+        var source = new SnapshotBitmapSource
         {
             _bgraPixels = palette is not null && IsIndexed(format)
                 ? RawBitmapConversion.IndexedToBgra(pixels, width, height, RawBitsPerPixel(format), PaletteColors(palette))

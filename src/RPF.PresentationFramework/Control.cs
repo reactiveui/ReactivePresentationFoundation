@@ -589,7 +589,7 @@ public partial class Control : FrameworkElement
     /// <param name="failure">The first initialization failure.</param>
     private void InitializeCurrentTemplateRoot(FrameworkElement root, ulong version, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
-        if (!IsCurrentTemplateRoot(root, version) || !ReferenceEquals(root.VisualParent, this))
+        if (!IsCurrentTemplateRoot(root, version) || !ReferenceEquals(root.ParentVisual, this))
         {
             return;
         }
@@ -603,12 +603,12 @@ public partial class Control : FrameworkElement
     /// <param name="failure">The first original setup error.</param>
     private void ReleaseFailedTemplateAdmission(FrameworkElement root, ulong version, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
-        if (!IsCurrentTemplateRoot(root, version) || _templateRootVersion != version || ReferenceEquals(root.VisualParent, this))
+        if (!IsCurrentTemplateRoot(root, version) || _templateRootVersion != version || ReferenceEquals(root.ParentVisual, this))
         {
             return;
         }
 
-        if (root.VisualParent is not null)
+        if (root.ParentVisual is not null)
         {
             // An actual callback transferred this root; release only this failed request's fields.
             _templateRoot = null;
@@ -652,12 +652,12 @@ public partial class Control : FrameworkElement
     private void ValidateTemplateRoot(FrameworkElement root)
     {
         root.VerifyAccess();
-        if (root.VisualParent is not null)
+        if (root.ParentVisual is not null)
         {
             throw new InvalidOperationException("A visual already has a parent.");
         }
 
-        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.VisualParent)
+        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.ParentVisual)
         {
             if (ReferenceEquals(ancestor, root))
             {
@@ -783,7 +783,7 @@ public partial class Control : FrameworkElement
     /// <returns>Whether the current root still owns this element's ancestry.</returns>
     private bool IsInCurrentTemplate(FrameworkElement element)
     {
-        for (Visual? ancestor = element; ancestor is not null; ancestor = ancestor.VisualParent)
+        for (Visual? ancestor = element; ancestor is not null; ancestor = ancestor.ParentVisual)
         {
             if (ReferenceEquals(ancestor, _templateRoot))
             {
@@ -857,7 +857,7 @@ public partial class Control : FrameworkElement
         foreach (var content in FindTemplateDeclaredElements(element))
         {
             if ((content.RawTemplatedParent is null || ReferenceEquals(content.RawTemplatedParent, this)) &&
-                (!ReferenceEquals(content.VisualParent, element) || IsSuppliedContent(element, content)) &&
+                (!ReferenceEquals(content.ParentVisual, element) || IsSuppliedContent(element, content)) &&
                 !AssignOwner(content, version))
             {
                 return false;

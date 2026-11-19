@@ -32,12 +32,12 @@ public partial class Visual
     {
         VisualTreeHelper.RecordPrecomputeInvalidation(this);
 
-        for (Visual? current = this; current is { IsEmptyPrecomputeDirty: false }; current = current.VisualParent)
+        for (Visual? current = this; current is { IsEmptyPrecomputeDirty: false }; current = current.ParentVisual)
         {
             current.IsEmptyPrecomputeDirty = true;
         }
 
-        for (Visual? current = this; current is { IsPointPrecomputeDirty: false }; current = current.VisualParent)
+        for (Visual? current = this; current is { IsPointPrecomputeDirty: false }; current = current.ParentVisual)
         {
             current.IsPointPrecomputeDirty = true;
         }

@@ -72,7 +72,7 @@ public sealed class BitmapCacheBrush : Brush
     /// <returns>Whether layout is still permitted.</returns>
     internal bool OwnsLayoutRequest(DetachedVisualLayoutRequest request, UIElement element) =>
         ReferenceEquals(_layoutRequest, request) && AutoLayoutContent && ReferenceEquals(Target, element)
-        && element.VisualParent is null && !element.IsPresentationRoot && !Dispatcher.HasShutdownStarted;
+        && element.ParentVisual is null && !element.IsPresentationRoot && !Dispatcher.HasShutdownStarted;
 
     /// <inheritdoc/>
     internal override string ConvertToString(string? format, IFormatProvider? provider) => GetType().FullName!;
@@ -91,7 +91,7 @@ public sealed class BitmapCacheBrush : Brush
 
         _layoutRequest?.Cancel();
         _layoutRequest = null;
-        if (!AutoLayoutContent || Target is not UIElement { VisualParent: null, IsPresentationRoot: false } element || Dispatcher.HasShutdownStarted)
+        if (!AutoLayoutContent || Target is not UIElement { ParentVisual: null, IsPresentationRoot: false } element || Dispatcher.HasShutdownStarted)
         {
             return;
         }

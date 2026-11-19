@@ -159,7 +159,7 @@ public sealed class Viewport3DVisual : Visual
         get
         {
             VerifyAccess();
-            return VisualParent;
+            return ParentVisual;
         }
     }
 
@@ -314,7 +314,7 @@ public sealed class Viewport3DVisual : Visual
     protected override void OnVisualParentChanged()
     {
         base.OnVisualParentChanged();
-        if (VisualParent is not null)
+        if (ParentVisual is not null)
         {
             _wasAttached = true;
         }

@@ -137,7 +137,7 @@ public sealed partial class BindingExpression
     private static DependencyObject? GetBindingGroupParent(DependencyObject current) => current switch
     {
         FrameworkElement { Parent: { } parent } => parent,
-        Visual visual => visual.VisualParent,
+        Visual visual => visual.ParentVisual,
         _ => null,
     };
 

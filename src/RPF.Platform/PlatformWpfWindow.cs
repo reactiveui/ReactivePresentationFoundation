@@ -517,7 +517,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
     {
         ArgumentNullException.ThrowIfNull(source);
         source.VerifyAccess();
-        for (var visual = InputTargetTraversal.GetContainingVisual(Keyboard.FocusedElement); visual is not null; visual = visual.VisualParent)
+        for (var visual = InputTargetTraversal.GetContainingVisual(Keyboard.FocusedElement); visual is not null; visual = VisualTreeHelper.GetParent(visual) as Visual)
         {
             if (visual is Window focused)
             {

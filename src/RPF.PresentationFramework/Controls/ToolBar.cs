@@ -307,7 +307,7 @@ public class ToolBar : HeaderedItemsControl
     protected override void OnKeyDown(KeyEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        if (e.Source is UIElement current && ReferenceEquals(ItemsControlFromItemContainer(current), this) && current.VisualParent is Panel itemsHost)
+        if (e.Source is UIElement current && ReferenceEquals(ItemsControlFromItemContainer(current), this) && current.ParentVisual is Panel itemsHost)
         {
             HandleKey(e, itemsHost);
         }

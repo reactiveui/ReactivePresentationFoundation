@@ -448,9 +448,9 @@ public partial class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     /// <returns>The child, or null when the visual is not a descendant.</returns>
     private UIElement? FindChild(Visual visual)
     {
-        for (var current = visual; current is not null; current = current.VisualParent)
+        for (var current = visual; current is not null; current = current.ParentVisual)
         {
-            if (ReferenceEquals(current.VisualParent, this))
+            if (ReferenceEquals(current.ParentVisual, this))
             {
                 return current as UIElement;
             }

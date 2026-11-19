@@ -99,7 +99,7 @@ public sealed class DrawingGroupTests
         await Assert.That(input.Input).IsEqualTo(BitmapEffectInput.ContextInputSource);
         await Assert.That(input.ShouldSerializeInput()).IsFalse();
         await Assert.That(BitmapEffectInput.ContextInputSource.IsFrozen).IsTrue();
-        BitmapSource bitmap = new(ReadOnlySpan<byte>.Empty, 1, 1);
+        BitmapSource bitmap = RPF.Presentation.BitmapSourceHost.CreateEncoded(ReadOnlySpan<byte>.Empty, 1, 1);
         input.Input = bitmap;
         input.AreaToApplyEffect = new(0, 0, Extent, Extent);
         var clone = input.Clone();

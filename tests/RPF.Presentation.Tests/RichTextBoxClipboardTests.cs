@@ -106,7 +106,7 @@ public sealed class RichTextBoxClipboardTests
     {
         Clipboard.Backend = new EditorClipboard();
         var bytes = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==");
-        var bitmap = new System.Windows.Media.Imaging.BitmapSource(bytes, 1, 1);
+        var bitmap = RPF.Presentation.BitmapSourceHost.CreateEncoded(bytes, 1, 1);
         Clipboard.SetData(DataFormats.Bitmap, bitmap);
         var box = new RichTextBox();
         box.Paste();

@@ -72,12 +72,12 @@ public partial class GroupItem : ContentControl
     /// <param name="presenter">The active group items presenter.</param>
     internal void TransferItemPresentation(ItemsPresenter presenter)
     {
-        if (ReferenceEquals(_items.VisualParent, presenter))
+        if (ReferenceEquals(_items.ParentVisual, presenter))
         {
             return;
         }
 
-        if (_items.VisualParent is ItemsPresenter previous)
+        if (_items.ParentVisual is ItemsPresenter previous)
         {
             previous.DetachItemHost(_items);
         }
@@ -94,7 +94,7 @@ public partial class GroupItem : ContentControl
     internal void ReleaseItemPresentation(ItemsPresenter presenter)
     {
         presenter.DetachItemHost(_items);
-        if (Template is not null || _items.VisualParent is not null)
+        if (Template is not null || _items.ParentVisual is not null)
         {
             return;
         }
@@ -193,12 +193,12 @@ public partial class GroupItem : ContentControl
         }
         else
         {
-            if (_header.VisualParent is null)
+            if (_header.ParentVisual is null)
             {
                 AddChildVisual(_header);
             }
 
-            if (_items.VisualParent is null)
+            if (_items.ParentVisual is null)
             {
                 AddChildVisual(_items);
             }

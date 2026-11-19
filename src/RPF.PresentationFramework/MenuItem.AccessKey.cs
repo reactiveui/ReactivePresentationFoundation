@@ -66,7 +66,7 @@ public partial class MenuItem
     /// <returns>Whether the element belongs to a submenu item of the menu item.</returns>
     private static bool ContainsItemOf(MenuItem menuItem, DependencyObject? source)
     {
-        for (var current = source; current is not null; current = LogicalTreeHelper.GetParent(current) ?? (current as Visual)?.VisualParent)
+        for (var current = source; current is not null; current = LogicalTreeHelper.GetParent(current) ?? (current as Visual)?.ParentVisual)
         {
             if (ReferenceEquals(current, menuItem))
             {

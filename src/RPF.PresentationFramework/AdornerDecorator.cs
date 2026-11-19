@@ -94,7 +94,7 @@ public class AdornerDecorator : Decorator
     /// <param name="version">The child assignment authority before layer removal.</param>
     private void ReplaceChild(UIElement? value, ulong version)
     {
-        var ownsLayerRemoval = ReferenceEquals(_adornerLayer.VisualParent, this);
+        var ownsLayerRemoval = ReferenceEquals(_adornerLayer.ParentVisual, this);
         try
         {
             RemoveVisualChild(_adornerLayer);
@@ -115,7 +115,7 @@ public class AdornerDecorator : Decorator
             throw;
         }
 
-        if (ReferenceEquals(_adornerLayer.VisualParent, this))
+        if (ReferenceEquals(_adornerLayer.ParentVisual, this))
         {
             return;
         }
@@ -127,7 +127,7 @@ public class AdornerDecorator : Decorator
     /// <param name="failure">The original assignment failure.</param>
     private void RestoreLayerAfterFailure(Exception failure)
     {
-        if (_adornerLayer.VisualParent is not null)
+        if (_adornerLayer.ParentVisual is not null)
         {
             return;
         }

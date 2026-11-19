@@ -117,7 +117,7 @@ public class Viewport3D : FrameworkElement, IAddChild
     /// <inheritdoc/>
     protected override void OnVisualParentChanged()
     {
-        if (VisualParent is not null)
+        if (ParentVisual is not null)
         {
             _wasAttached = true;
             _ = OwnedViewport;

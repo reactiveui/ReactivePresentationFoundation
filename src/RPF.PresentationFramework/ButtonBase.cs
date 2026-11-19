@@ -69,7 +69,7 @@ public abstract partial class ButtonBase : ContentControl
     /// <returns>Whether the complete visual tree permits activation.</returns>
     internal bool CanActivate()
     {
-        for (Visual? current = this; current is not null; current = current.VisualParent)
+        for (Visual? current = this; current is not null; current = current.ParentVisual)
         {
             if (current is UIElement { IsEnabled: false } or UIElement { Visibility: not Visibility.Visible })
             {
@@ -297,7 +297,7 @@ public abstract partial class ButtonBase : ContentControl
     protected override void OnVisualParentChanged()
     {
         base.OnVisualParentChanged();
-        if (VisualParent is not null)
+        if (ParentVisual is not null)
         {
             return;
         }

@@ -101,7 +101,7 @@ public static partial class ToolTipService
         }
 
         var allowDisabled = GetShowOnDisabled(target);
-        for (Visual? current = target; current is not null; current = current.VisualParent)
+        for (Visual? current = target; current is not null; current = current.ParentVisual)
         {
             if (current is UIElement element && (element.Visibility != Visibility.Visible || (!allowDisabled && !element.IsEnabled)))
             {
@@ -330,7 +330,7 @@ public static partial class ToolTipService
         /// <returns>The eligible target, if present.</returns>
         private static UIElement? FindCandidate(Window owner, Point position)
         {
-            for (var current = HitTest(owner, position); current is not null; current = current.VisualParent)
+            for (var current = HitTest(owner, position); current is not null; current = current.ParentVisual)
             {
                 if (current is UIElement element && CanShow(element, owner))
                 {
@@ -382,7 +382,7 @@ public static partial class ToolTipService
         /// <param name="target">The newly hovered target.</param>
         private void ObserveSources(UIElement target)
         {
-            for (Visual? current = target; current is UIElement element; current = current.VisualParent)
+            for (Visual? current = target; current is UIElement element; current = current.ParentVisual)
             {
                 var observation = Observations.GetValue(element, static value => new(value));
                 _observations.Add(new(observation));
@@ -443,7 +443,7 @@ public static partial class ToolTipService
             {
                 var content = GetToolTip(target);
                 var tooltip = content as ToolTip ?? new ToolTip { Content = content };
-                if (tooltip.IsOpen || (tooltip.VisualParent is not null && !tooltip.HasOwnPopupParent))
+                if (tooltip.IsOpen || (tooltip.ParentVisual is not null && !tooltip.HasOwnPopupParent))
                 {
                     return;
                 }

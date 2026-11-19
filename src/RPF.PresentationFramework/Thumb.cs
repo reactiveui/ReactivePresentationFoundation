@@ -274,7 +274,7 @@ public class Thumb : Control
     /// <returns>Whether this visual chain permits a drag.</returns>
     private bool CanDrag()
     {
-        for (Visual? visual = this; visual is not null; visual = visual.VisualParent)
+        for (Visual? visual = this; visual is not null; visual = visual.ParentVisual)
         {
             if (visual is UIElement { IsEnabled: false } or UIElement { Visibility: not Visibility.Visible })
             {
@@ -290,7 +290,7 @@ public class Thumb : Control
     /// <returns>The stable visual-root position.</returns>
     private Point RootPosition(Point position)
     {
-        for (var visual = (Visual)this; visual.VisualParent is not null; visual = visual.VisualParent)
+        for (var visual = (Visual)this; visual.ParentVisual is not null; visual = visual.ParentVisual)
         {
             position = new(position.X + visual.Bounds.X, position.Y + visual.Bounds.Y);
         }

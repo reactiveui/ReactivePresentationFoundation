@@ -310,7 +310,7 @@ public partial class ListBox : Primitives.Selector
         if (Template is not null)
         {
             _ = ApplyTemplate();
-            host.Visibility = host.VisualParent is ItemsPresenter ? Visibility.Visible : Visibility.Collapsed;
+            host.Visibility = host.ParentVisual is ItemsPresenter ? Visibility.Visible : Visibility.Collapsed;
             var root = TemplateRoot;
             root?.Measure(constraint);
             return root?.DesiredSize ?? new();
@@ -498,7 +498,7 @@ public partial class ListBox : Primitives.Selector
     /// <param name="next">The surviving occurrences.</param>
     private void TransferRetainedContainer(ItemState state, List<ItemState> next)
     {
-        if (state.Container is not { VisualParent: not null } container)
+        if (state.Container is not { ParentVisual: not null } container)
         {
             return;
         }

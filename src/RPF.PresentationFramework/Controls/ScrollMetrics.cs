@@ -43,7 +43,7 @@ internal sealed class ScrollMetrics
     internal static Vector OffsetWithin(Visual ancestor, Visual visual)
     {
         var offset = default(Vector);
-        for (var current = visual; current is not null && !ReferenceEquals(current, ancestor); current = current.VisualParent)
+        for (var current = visual; current is not null && !ReferenceEquals(current, ancestor); current = current.ParentVisual)
         {
             offset += new Vector(current.Bounds.X, current.Bounds.Y);
         }

@@ -201,7 +201,7 @@ internal sealed partial class ItemContainerCoordinator
 
         foreach (var container in _recycled)
         {
-            if (ReferenceEquals(container.VisualParent, panel))
+            if (ReferenceEquals(container.ParentVisual, panel))
             {
                 panel.Children.RemoveInternal(container);
             }

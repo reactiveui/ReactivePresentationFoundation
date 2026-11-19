@@ -57,7 +57,7 @@ public partial class MenuItem
     /// <inheritdoc/>
     internal override void OnItemPresentationReleased()
     {
-        if (_submenu.Child is not null || ItemsHostPanel.VisualParent is not null)
+        if (_submenu.Child is not null || ItemsHostPanel.ParentVisual is not null)
         {
             return;
         }

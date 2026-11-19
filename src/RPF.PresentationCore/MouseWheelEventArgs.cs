@@ -38,7 +38,7 @@ public class MouseWheelEventArgs : MouseEventArgs
     public Point GetPosition(UIElement? relativeTo)
     {
         var point = _position;
-        for (Media.Visual? current = relativeTo; current?.VisualParent is not null; current = current.VisualParent)
+        for (Media.Visual? current = relativeTo; current?.ParentVisual is not null; current = current.ParentVisual)
         {
             point = new(point.X - current.Bounds.X, point.Y - current.Bounds.Y);
         }

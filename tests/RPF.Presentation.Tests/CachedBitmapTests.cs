@@ -233,7 +233,7 @@ public sealed class CachedBitmapTests
     public async Task PortableEncodedBytesAreDefensiveCopies()
     {
         var input = Convert.FromBase64String(EncodedRedPixel);
-        var source = new BitmapSource(input, 1, 1, HorizontalDpi, VerticalDpi);
+        var source = RPF.Presentation.BitmapSourceHost.CreateEncoded(input, 1, 1, HorizontalDpi, VerticalDpi);
         var bitmap = new CachedBitmap(source, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
         input[0] = 0;
         var sourceCopy = source.GetEncodedBytes();
@@ -255,7 +255,7 @@ public sealed class CachedBitmapTests
         byte[] pixel = [0, 0, byte.MaxValue, byte.MaxValue];
         return BitmapSource.Create(1, 1, HorizontalDpi, VerticalDpi, PixelFormats.Bgra32, null, pixel, pixel.Length);
 #else
-        return new(Convert.FromBase64String(EncodedRedPixel), 1, 1, HorizontalDpi, VerticalDpi);
+        return RPF.Presentation.BitmapSourceHost.CreateEncoded(Convert.FromBase64String(EncodedRedPixel), 1, 1, HorizontalDpi, VerticalDpi);
 #endif
     }
 

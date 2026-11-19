@@ -108,7 +108,7 @@ public partial class ItemsControl
     private void ReplaceItemsHost(Panel? host)
     {
         var previous = ItemsHostPanel;
-        var parent = previous.VisualParent;
+        var parent = previous.ParentVisual;
         if (_containers is { } containers)
         {
             _groupPresentation?.Flatten(containers);

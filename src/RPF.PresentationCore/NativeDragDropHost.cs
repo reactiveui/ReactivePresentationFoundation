@@ -41,7 +41,7 @@ public static class NativeDragDropHost
             return null;
         }
 
-        while (visual.VisualParent is { } parent)
+        while (visual.ParentVisual is { } parent)
         {
             visual = parent;
         }

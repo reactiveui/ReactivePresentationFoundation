@@ -124,7 +124,7 @@ public partial class RichTextBox
         }
 
         view.InvalidateMeasure();
-        for (var visual = view.VisualParent; visual is not null && !ReferenceEquals(visual, this); visual = visual.VisualParent)
+        for (var visual = view.ParentVisual; visual is not null && !ReferenceEquals(visual, this); visual = visual.ParentVisual)
         {
             if (visual is UIElement element)
             {

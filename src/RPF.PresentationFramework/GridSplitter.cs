@@ -228,7 +228,7 @@ public class GridSplitter : Primitives.Thumb
     /// <returns>The resize transaction or null.</returns>
     private GridResizeSession? CreateResize(bool columns)
     {
-        if (VisualParent is not Grid grid || (columns ? Grid.GetColumnSpan(this) : Grid.GetRowSpan(this)) != 1)
+        if (ParentVisual is not Grid grid || (columns ? Grid.GetColumnSpan(this) : Grid.GetRowSpan(this)) != 1)
         {
             return null;
         }
@@ -292,7 +292,7 @@ public class GridSplitter : Primitives.Thumb
             return;
         }
 
-        if (!resize.IsValid || !ReferenceEquals(VisualParent, resize.Grid))
+        if (!resize.IsValid || !ReferenceEquals(ParentVisual, resize.Grid))
         {
             CancelDrag();
             return;

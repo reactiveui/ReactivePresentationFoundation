@@ -520,7 +520,7 @@ public sealed partial class SkiaVisualRenderer
     {
         var x = 0D;
         var y = 0D;
-        for (var current = descendant; current is not null; current = current.VisualParent)
+        for (var current = descendant; current is not null; current = VisualTreeHelper.GetParent(current) as Visual)
         {
             x += current.Bounds.X;
             y += current.Bounds.Y;

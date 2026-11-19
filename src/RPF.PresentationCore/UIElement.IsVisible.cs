@@ -271,7 +271,7 @@ public partial class UIElement
     /// <returns>Whether the ancestor constraint permits visibility.</returns>
     private bool IsVisibleAllowedByParent()
     {
-        for (var parent = VisualParent; parent is not null; parent = parent.VisualParent)
+        for (var parent = ParentVisual; parent is not null; parent = parent.ParentVisual)
         {
             if (parent is UIElement element)
             {

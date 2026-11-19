@@ -181,7 +181,7 @@ public partial class Grid
     /// <param name="args">The property change.</param>
     private static void CellChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
-        if (target is not UIElement { VisualParent: Grid { _data: not null, ListenToNotifications: true } grid })
+        if (target is not UIElement { ParentVisual: Grid { _data: not null, ListenToNotifications: true } grid })
         {
             return;
         }

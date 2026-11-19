@@ -216,7 +216,7 @@ public abstract partial class Visual3D : DependencyObject
         var localToViewport = world * (view * projection * CreateViewportMapping(rectangle));
 
         var viewportToAncestor = Matrix.Identity;
-        for (Visual? visual = viewport; !ReferenceEquals(visual, ancestor); visual = visual.VisualParent)
+        for (Visual? visual = viewport; !ReferenceEquals(visual, ancestor); visual = visual.ParentVisual)
         {
             if (visual is null)
             {

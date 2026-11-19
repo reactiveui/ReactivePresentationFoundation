@@ -356,7 +356,7 @@ public class HeaderedItemsControl : ItemsControl
     /// <param name="host">The actual retained host.</param>
     private void AttachDefaultHost(FrameworkElement host)
     {
-        if (ReferenceEquals(host.VisualParent, this))
+        if (ReferenceEquals(host.ParentVisual, this))
         {
             return;
         }

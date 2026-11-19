@@ -54,7 +54,7 @@ public sealed class VisualBrush : TileBrush
     /// <returns>Whether layout is still permitted.</returns>
     internal bool OwnsLayoutRequest(DetachedVisualLayoutRequest request, UIElement element) =>
         ReferenceEquals(_layoutRequest, request) && AutoLayoutContent && ReferenceEquals(Visual, element)
-        && element.VisualParent is null && !element.IsPresentationRoot && !Dispatcher.HasShutdownStarted;
+        && element.ParentVisual is null && !element.IsPresentationRoot && !Dispatcher.HasShutdownStarted;
 
     /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new VisualBrush();
@@ -83,7 +83,7 @@ public sealed class VisualBrush : TileBrush
 
         _layoutRequest?.Cancel();
         _layoutRequest = null;
-        if (!AutoLayoutContent || Visual is not UIElement { VisualParent: null, IsPresentationRoot: false } element || Dispatcher.HasShutdownStarted)
+        if (!AutoLayoutContent || Visual is not UIElement { ParentVisual: null, IsPresentationRoot: false } element || Dispatcher.HasShutdownStarted)
         {
             return;
         }

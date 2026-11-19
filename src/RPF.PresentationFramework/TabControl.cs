@@ -895,7 +895,7 @@ public class TabControl : Primitives.Selector
             throw new InvalidOperationException("A TabItem already belongs to another TabControl.");
         }
 
-        if (tab.VisualParent is not null && !ReferenceEquals(tab.VisualParent, ItemsHostPanel))
+        if (tab.ParentVisual is not null && !ReferenceEquals(tab.ParentVisual, ItemsHostPanel))
         {
             throw new InvalidOperationException("A TabItem already has a visual parent.");
         }

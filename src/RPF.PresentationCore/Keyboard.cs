@@ -183,7 +183,7 @@ public static partial class Keyboard
             return false;
         }
 
-        for (var current = visual; current is not null; current = current.VisualParent)
+        for (var current = visual; current is not null; current = current.ParentVisual)
         {
             current.VerifyAccess();
             if (current is UIElement { IsEnabled: false } or UIElement { Visibility: not Visibility.Visible } || IsDetachedFocusSuppressed(current))
@@ -283,7 +283,7 @@ public static partial class Keyboard
             {
                 ContentElement content => ContentOperations.GetParent(content),
                 Media.Media3D.Visual3D visual3D => visual3D.Parent3D,
-                _ => (current as Media.Visual)?.VisualParent,
+                _ => (current as Media.Visual)?.ParentVisual,
             };
             if (current is IInputElement candidate && CanFocus(candidate))
             {
@@ -451,7 +451,7 @@ public static partial class Keyboard
         for (var index = frames.Count - 1; index >= 0; index--)
         {
             var root = frames[index].Root;
-            if (ReferenceEquals(root, element) && (root is ContentElement content ? ContentOperations.GetParent(content) is null : ((Media.Visual)root).VisualParent is null))
+            if (ReferenceEquals(root, element) && (root is ContentElement content ? ContentOperations.GetParent(content) is null : ((Media.Visual)root).ParentVisual is null))
             {
                 return true;
             }

@@ -113,7 +113,7 @@ public partial class Visual
     private Visual GetRootVisual()
     {
         var root = this;
-        while (root.VisualParent is { } parent)
+        while (root.ParentVisual is { } parent)
         {
             root = parent;
         }
@@ -130,7 +130,7 @@ public partial class Visual
         var current = this;
         while (!ReferenceEquals(current, ancestor))
         {
-            if (current.VisualParent is not { } parent)
+            if (current.ParentVisual is not { } parent)
             {
                 throw new ArgumentException("The visual is not an ancestor.", nameof(ancestor));
             }

@@ -61,7 +61,7 @@ public partial class RadioButton : Primitives.ToggleButton
     /// <summary>Unchecks options sharing the current portable group scope.</summary>
     private void UpdateGroup()
     {
-        if (VisualParent is null)
+        if (ParentVisual is null)
         {
             return;
         }
@@ -69,7 +69,7 @@ public partial class RadioButton : Primitives.ToggleButton
         // The portable tree currently exposes visual parents; logical parent support is pending.
         if (GroupName.Length == 0)
         {
-            foreach (var sibling in VisualParent.VisualChildren)
+            foreach (var sibling in ParentVisual.VisualChildren)
             {
                 if (sibling is RadioButton { GroupName.Length: 0, IsChecked: true } peer && !ReferenceEquals(peer, this))
                 {
@@ -81,7 +81,7 @@ public partial class RadioButton : Primitives.ToggleButton
         }
 
         Visual scope = this;
-        while (scope is not Window && scope.VisualParent is { } parent)
+        while (scope is not Window && scope.ParentVisual is { } parent)
         {
             scope = parent;
         }

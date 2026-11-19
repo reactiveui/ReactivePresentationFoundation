@@ -9,7 +9,7 @@ public partial class Visual
     /// <summary>Reads logical ancestry where a framework object supplies it.</summary>
     /// <param name="value">The current ancestor.</param>
     /// <returns>The actual context ancestor.</returns>
-    internal static DependencyObject? GetParentContext(DependencyObject value) => (value as IParentContext)?.LogicalParentContext ?? (value as Visual)?.VisualParent;
+    internal static DependencyObject? GetParentContext(DependencyObject value) => (value as IParentContext)?.LogicalParentContext ?? (value as Visual)?.ParentVisual;
 
     /// <summary>Rejects cycles through both current ancestry and masked visual fallback ancestry.</summary>
     /// <param name="parent">The proposed owner.</param>
@@ -74,7 +74,7 @@ public partial class Visual
         ref HashSet<DependencyObject>? visited)
     {
         var logical = (ancestor as IParentContext)?.LogicalParentContext;
-        var visual = (ancestor as Visual)?.VisualParent;
+        var visual = (ancestor as Visual)?.ParentVisual;
         if (logical is not null && visual is not null && !ReferenceEquals(logical, visual))
         {
             pending ??= [];
@@ -113,7 +113,7 @@ public partial class Visual
             if (child is IVisualParentContext context)
             {
                 descendants ??= [];
-                descendants.Add((child, context, child.VisualParent, child._parentChangeVersion, context.ContextVersion));
+                descendants.Add((child, context, child.ParentVisual, child._parentChangeVersion, context.ContextVersion));
             }
             else
             {
@@ -135,7 +135,7 @@ public partial class Visual
     /// <param name="failure">The first original notification failure.</param>
     private void NotifyTransparentContextDescendants(Visual? parent, ulong version, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
-        if (this is IVisualParentContext || _parentChangeVersion != version || !ReferenceEquals(VisualParent, parent))
+        if (this is IVisualParentContext || _parentChangeVersion != version || !ReferenceEquals(ParentVisual, parent))
         {
             return;
         }
@@ -149,7 +149,7 @@ public partial class Visual
 
         foreach (var entry in descendants)
         {
-            if (_parentChangeVersion != version || !ReferenceEquals(VisualParent, parent))
+            if (_parentChangeVersion != version || !ReferenceEquals(ParentVisual, parent))
             {
                 break;
             }
@@ -178,7 +178,7 @@ public partial class Visual
     /// <param name="ancestor">The captured transparent ancestor.</param>
     /// <returns>Whether every captured revision and actual route remains current.</returns>
     private bool IsCurrentTransparentContext(Visual? parent, ulong visualVersion, IVisualParentContext context, ulong contextVersion, Visual ancestor) =>
-        _parentChangeVersion == visualVersion && ReferenceEquals(VisualParent, parent) &&
+        _parentChangeVersion == visualVersion && ReferenceEquals(ParentVisual, parent) &&
         context.ContextVersion == contextVersion && IsActualVisualDescendantOf(ancestor);
 
     /// <summary>Checks actual visual ancestry after a callback may have moved an intermediate bridge.</summary>
@@ -186,7 +186,7 @@ public partial class Visual
     /// <returns>Whether the visual still belongs below that ancestor.</returns>
     private bool IsActualVisualDescendantOf(Visual ancestor)
     {
-        for (var current = VisualParent; current is not null; current = current.VisualParent)
+        for (var current = ParentVisual; current is not null; current = current.ParentVisual)
         {
             if (ReferenceEquals(current, ancestor))
             {

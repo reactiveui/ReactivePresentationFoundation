@@ -19,12 +19,12 @@ public partial class Visual
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(child);
         child.VerifyAccess();
-        if (child.VisualParent is not null)
+        if (child.ParentVisual is not null)
         {
             throw new InvalidOperationException("A visual already has a parent.");
         }
 
-        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.VisualParent)
+        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.ParentVisual)
         {
             if (ReferenceEquals(ancestor, child))
             {
@@ -62,7 +62,7 @@ public partial class Visual
     internal VisualParentChange CommitPreparedChildAttachment(Visual child, int index)
     {
         _children.Insert(index, child);
-        child.VisualParent = this;
+        child.ParentVisual = this;
         child.IsEmptyPrecomputeDirty = true;
         child.IsPointPrecomputeDirty = true;
         InvalidateEmptyPrecompute();
@@ -84,7 +84,7 @@ public partial class Visual
         }
 
         _children.RemoveAt(index);
-        child.VisualParent = null;
+        child.ParentVisual = null;
         InvalidateEmptyPrecompute();
         UIElement.SuspendLayout(child);
         child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
@@ -111,7 +111,7 @@ public partial class Visual
 
         try
         {
-            if (child._parentChangeVersion == version && ReferenceEquals(child.VisualParent, parent))
+            if (child._parentChangeVersion == version && ReferenceEquals(child.ParentVisual, parent))
             {
                 child.DispatchParentNotification(parent, parent is null ? this : null, version, joint);
             }
@@ -154,7 +154,7 @@ public partial class Visual
     {
         try
         {
-            if (child is not UIElement && child._parentChangeVersion == version && ReferenceEquals(child.VisualParent, parent))
+            if (child is not UIElement && child._parentChangeVersion == version && ReferenceEquals(child.ParentVisual, parent))
             {
                 UIElement.UpdateIsVisibleSubtree(child);
             }
@@ -174,7 +174,7 @@ public partial class Visual
     {
         try
         {
-            if (child is not UIElement && child._parentChangeVersion == version && ReferenceEquals(child.VisualParent, parent) && UIElement.IsHitTestVisibleParentConstrained(this))
+            if (child is not UIElement && child._parentChangeVersion == version && ReferenceEquals(child.ParentVisual, parent) && UIElement.IsHitTestVisibleParentConstrained(this))
             {
                 UIElement.UpdateHitTestVisibilitySubtree(child);
             }
@@ -207,7 +207,7 @@ public partial class Visual
     /// <param name="version">The specific committed transition.</param>
     private void NotifySourceChanged(Visual? parent, Visual owner, ulong version)
     {
-        if (_parentChangeVersion != version || !ReferenceEquals(VisualParent, parent))
+        if (_parentChangeVersion != version || !ReferenceEquals(ParentVisual, parent))
         {
             return;
         }

@@ -201,7 +201,7 @@ public abstract partial class Panel : FrameworkElement, Markup.IAddChild
     /// <param name="args">The property change.</param>
     private static void ZIndexChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
-        if (target is not UIElement { VisualParent: Panel panel })
+        if (target is not UIElement { ParentVisual: Panel panel })
         {
             return;
         }

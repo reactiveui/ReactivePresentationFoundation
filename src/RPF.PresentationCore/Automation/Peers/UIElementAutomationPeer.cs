@@ -53,7 +53,7 @@ public class UIElementAutomationPeer : AutomationPeer
     /// <inheritdoc/>
     internal override AutomationPeer? ResolveParent()
     {
-        for (var visual = Owner.VisualParent; visual is not null; visual = visual.VisualParent)
+        for (var visual = Owner.ParentVisual; visual is not null; visual = visual.ParentVisual)
         {
             if (visual is UIElement element && element.GetAutomationPeer() is { } peer)
             {
@@ -100,7 +100,7 @@ public class UIElementAutomationPeer : AutomationPeer
 
         double x = 0;
         double y = 0;
-        for (Visual? visual = Owner; visual is not null; visual = visual.VisualParent)
+        for (Visual? visual = Owner; visual is not null; visual = visual.ParentVisual)
         {
             x += visual.Bounds.X;
             y += visual.Bounds.Y;
@@ -206,7 +206,7 @@ public class UIElementAutomationPeer : AutomationPeer
     /// <returns>True when nothing in the chain is hidden or collapsed.</returns>
     private static bool IsEffectivelyVisible(UIElement element)
     {
-        for (Visual? visual = element; visual is not null; visual = visual.VisualParent)
+        for (Visual? visual = element; visual is not null; visual = visual.ParentVisual)
         {
             if (visual is UIElement { Visibility: not Visibility.Visible })
             {
