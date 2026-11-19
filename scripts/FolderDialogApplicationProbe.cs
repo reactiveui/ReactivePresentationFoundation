@@ -69,6 +69,35 @@ internal static partial class FolderDialogApplicationProbe
             var hidden = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Show hidden items"));
             var validate = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Validate names"));
             var fields = controls.OfType<TextBox>().ToArray();
+            var presets = controls.OfType<ComboBox>().Single();
+            var expectedPresets = new[]
+            {
+                Microsoft.Win32.FileDialogCustomPlaces.Desktop,
+                Microsoft.Win32.FileDialogCustomPlaces.Documents,
+                Microsoft.Win32.FileDialogCustomPlaces.Music,
+                Microsoft.Win32.FileDialogCustomPlaces.Pictures,
+                Microsoft.Win32.FileDialogCustomPlaces.RoamingApplicationData,
+                Microsoft.Win32.FileDialogCustomPlaces.LocalApplicationData,
+                Microsoft.Win32.FileDialogCustomPlaces.Contacts,
+                Microsoft.Win32.FileDialogCustomPlaces.Cookies,
+                Microsoft.Win32.FileDialogCustomPlaces.Favorites,
+                Microsoft.Win32.FileDialogCustomPlaces.Programs,
+                Microsoft.Win32.FileDialogCustomPlaces.SendTo,
+                Microsoft.Win32.FileDialogCustomPlaces.StartMenu,
+                Microsoft.Win32.FileDialogCustomPlaces.Startup,
+                Microsoft.Win32.FileDialogCustomPlaces.System,
+                Microsoft.Win32.FileDialogCustomPlaces.Templates,
+                Microsoft.Win32.FileDialogCustomPlaces.ProgramFiles,
+                Microsoft.Win32.FileDialogCustomPlaces.ProgramFilesCommon,
+            };
+            if (presets.Items.Count != expectedPresets.Length + 1)
+                throw new InvalidOperationException("The predefined known-folder list is incomplete.");
+            for (var index = 0; index < expectedPresets.Length; index++)
+            {
+                presets.SelectedIndex = index + 1;
+                if (!Guid.TryParse(fields[8].Text, out var selectedFolder) || selectedFolder != expectedPresets[index].KnownFolder)
+                    throw new InvalidOperationException($"Known-folder preset {index} populated the wrong GUID.");
+            }
             foreach (var field in fields.Take(6)) field.Text = "changed";
             fields[6].Text = "invalid GUID";
             fields[7].Text = "operator context";
@@ -88,13 +117,13 @@ internal static partial class FolderDialogApplicationProbe
             validate.IsChecked = false;
             reject.IsChecked = true;
             reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reset));
-            var resetPassed = fields.Take(7).All(field => field.Text == string.Empty) && fields[7].Text == "operator context" && fields[8].Text == string.Empty && recent.IsChecked == true &&
+            var resetPassed = fields.Take(7).All(field => field.Text == string.Empty) && fields[7].Text == "operator context" && fields[8].Text == string.Empty && presets.SelectedIndex == 0 && recent.IsChecked == true &&
                 multiple.IsChecked == false && links.IsChecked == true && hidden.IsChecked == false &&
                 validate.IsChecked == true && reject.IsChecked == true &&
                 controls.OfType<TextBlock>().Any(t => t.Text == "Dialog options reset. Tag and the FolderOk rejection setting are retained.");
             if (!resetPassed) throw new InvalidOperationException("Folder dialog reset did not restore the expected values.");
             fields[0].Text = "Choose a folder";
-            fields[8].Text = knownFolder.ToString();
+            presets.SelectedIndex = 1;
             reject.IsChecked = false;
             recent.IsChecked = false;
             var multiRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT");

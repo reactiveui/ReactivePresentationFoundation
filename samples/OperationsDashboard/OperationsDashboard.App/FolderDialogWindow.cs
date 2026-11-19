@@ -14,6 +14,7 @@ public sealed class FolderDialogWindow : Window
     private readonly TextBox _client = new();
     private readonly TextBox _tag = new();
     private readonly TextBox _knownFolder = new();
+    private readonly ComboBox _knownFolderPresets = new();
     private readonly CheckBox _multiple = new() { Content = "Allow multiple folders" };
     private readonly CheckBox _recent = new() { Content = "Add to recent", IsChecked = true };
     private readonly CheckBox _links = new() { Content = "Follow links", IsChecked = true };
@@ -40,6 +41,7 @@ public sealed class FolderDialogWindow : Window
         AddField(panel, "Custom place", _place);
         AddField(panel, "Client GUID (optional)", _client);
         AddField(panel, "Tag (retained on reset)", _tag);
+        AddKnownFolderPresets(panel);
         AddField(panel, "Known-folder GUID (optional)", _knownFolder);
         var options = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
         foreach (var option in new[] { _multiple, _recent, _links, _hidden, _validate, _reject })
@@ -67,6 +69,44 @@ public sealed class FolderDialogWindow : Window
     {
         panel.Children.Add(new TextBlock { Text = label, Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 2) });
         panel.Children.Add(field);
+    }
+
+    private void AddKnownFolderPresets(Panel panel)
+    {
+        var choices = new (string Name, FileDialogCustomPlace? Place)[]
+        {
+            ("Choose a known folder", null),
+            ("Desktop", FileDialogCustomPlaces.Desktop),
+            ("Documents", FileDialogCustomPlaces.Documents),
+            ("Music", FileDialogCustomPlaces.Music),
+            ("Pictures", FileDialogCustomPlaces.Pictures),
+            ("Roaming application data", FileDialogCustomPlaces.RoamingApplicationData),
+            ("Local application data", FileDialogCustomPlaces.LocalApplicationData),
+            ("Contacts", FileDialogCustomPlaces.Contacts),
+            ("Cookies", FileDialogCustomPlaces.Cookies),
+            ("Favorites", FileDialogCustomPlaces.Favorites),
+            ("Programs", FileDialogCustomPlaces.Programs),
+            ("Send To", FileDialogCustomPlaces.SendTo),
+            ("Start menu", FileDialogCustomPlaces.StartMenu),
+            ("Startup", FileDialogCustomPlaces.Startup),
+            ("System", FileDialogCustomPlaces.System),
+            ("Templates", FileDialogCustomPlaces.Templates),
+            ("Program files", FileDialogCustomPlaces.ProgramFiles),
+            ("Common program files", FileDialogCustomPlaces.ProgramFilesCommon),
+        };
+        foreach (var (name, _) in choices)
+        {
+            _knownFolderPresets.Items.Add(name);
+        }
+
+        _knownFolderPresets.SelectionChanged += (_, _) =>
+        {
+            var index = _knownFolderPresets.SelectedIndex;
+            _knownFolder.Text = index >= 0 ? choices[index].Place?.KnownFolder.ToString() ?? string.Empty : string.Empty;
+        };
+        _knownFolderPresets.SelectedIndex = 0;
+        panel.Children.Add(new TextBlock { Text = "Predefined known folder", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 2) });
+        panel.Children.Add(_knownFolderPresets);
     }
 
     private void Choose(object sender, RoutedEventArgs e)
@@ -103,6 +143,7 @@ public sealed class FolderDialogWindow : Window
         _client.Text = dialog.ClientGuid?.ToString() ?? string.Empty;
         _tag.Text = dialog.Tag as string ?? string.Empty;
         _knownFolder.Text = string.Empty;
+        _knownFolderPresets.SelectedIndex = 0;
         _multiple.IsChecked = dialog.Multiselect;
         _recent.IsChecked = dialog.AddToRecent;
         _links.IsChecked = dialog.DereferenceLinks;

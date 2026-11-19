@@ -35,6 +35,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 13. Missing members (including on missing types): 116.
 
+The folder chooser showcase now offers all 17 `FileDialogCustomPlaces` presets as well as a user-entered GUID. Its Fedora 45 headless GTK smoke test checks every preset's GUID and reset behavior; the Windows WPF showcase cross-builds. This does not verify native placement for every known folder, Windows execution or visual parity.
+
 The folder chooser showcase accepts an optional known-folder GUID alongside a literal custom place, validates the entry and clears it on reset. Four folder-demo tests and the Fedora 45 headless GTK cancellation smoke test pass; the Windows WPF showcase cross-builds. A separate isolated Fedora test verifies that the production application-data known-folder mapping and a literal place appear in GTK's native shortcut list in order on both headless Wayland and X11. Other known folders, visible labels, Windows execution and visual parity remain unverified.
 
 The folder chooser showcase preserves nonempty whitespace-only custom-place paths rather than discarding them. Three folder-demo tests and the Fedora 45 headless GTK cancellation smoke test pass, including configuration of such a path. On both headless Wayland and X11, GTK's native shortcut list contains a real directory named with one space after resolving the relative custom place; the test does not check its visual label. The Windows WPF showcase cross-builds, but Windows execution remains unverified.
