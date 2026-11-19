@@ -603,7 +603,7 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
+        if (phase is not ("linux-dbus" or "math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
         var values = new List<string>();
         if (phase == "parent-change-lifecycle") await RunParentChangeLifecycleAsync(window, values);
         else if (phase == "value-serialization") RunValueSerialization(window, values);
@@ -613,6 +613,7 @@ internal static class DashboardApplicationProbe
         else if (phase == "virtualization") await VirtualizationApplicationProbe.RunAsync(window, values);
         else if (phase == "initialization-lifecycle") await RunInitializationLifecycleAsync(window, values);
         else if (phase == "math-3d") RunMath3D(window, values);
+        else if (phase == "linux-dbus") await RunLinuxDbusAsync(window, values);
         else if (phase == "runtime-xaml") RunRuntimeXaml(window, values);
         else if (phase == "progress-feedback") RunProgressFeedback(window, values);
         else if (phase == "browser-invalid") RunBrowserInvalidAddress(window, values);
@@ -635,6 +636,37 @@ internal static class DashboardApplicationProbe
         window.Close();
         System.IO.File.WriteAllLines(path, values);
         return true;
+    }
+
+    private static async Task RunLinuxDbusAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Linux D-Bus"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var view = window.LiveViews.OfType<DbusWindow>().Single();
+        var address = Environment.GetEnvironmentVariable("RPF_DBUS_TEST_ADDRESS") ?? string.Empty;
+        async Task<bool> Query(string target)
+        {
+            var button = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(item => Equals(item.Content, target));
+            button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+            var deadline = System.Diagnostics.Stopwatch.StartNew();
+            while (view.Status == "Connecting..." && deadline.Elapsed < TimeSpan.FromSeconds(12)) await Task.Delay(25);
+            return view.Status.Contains("Bus ID:") && view.Status.Contains("Connection name:") &&
+                view.Status.Contains("Daemon has owner: True") && view.Status.Contains("org.freedesktop.DBus");
+        }
+
+        var isolated = !string.IsNullOrEmpty(address) && Environment.GetEnvironmentVariable("DBUS_SESSION_BUS_ADDRESS") == address &&
+            Environment.GetEnvironmentVariable("DBUS_SYSTEM_BUS_ADDRESS") == address;
+        var session = isolated && await Query("Session");
+        var system = isolated && await Query("System");
+        view.Address = address;
+        var explicitAddress = isolated && await Query("Explicit address");
+        view.Address = string.Empty;
+        var invalid = !await Query("Explicit address") && view.Status.StartsWith("Bus query failed:");
+        values.Add($"linux-dbus-open={ReferenceEquals(view.Owner, window)}");
+        values.Add($"linux-dbus-contrast={HasReadableText(view, "Linux D-Bus")}");
+        values.Add($"linux-dbus-scenario={session && system && explicitAddress && invalid}");
+        view.Close();
+        values.Add($"linux-dbus-close={!window.LiveViews.Contains(view)}");
     }
 
     private static async Task RunViewport3DSceneAsync(MainWindow window, List<string> values, string path)

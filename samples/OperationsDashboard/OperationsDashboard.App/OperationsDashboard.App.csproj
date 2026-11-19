@@ -7,6 +7,8 @@
     <UseWPF>true</UseWPF>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <LangVersion>14.0</LangVersion>
+    <RPFEnableLinuxDbus Condition="'$(RPFBackend)' != 'WindowsWpf'">true</RPFEnableLinuxDbus>
+    <DefineConstants Condition="'$(RPFBackend)' != 'WindowsWpf'">$(DefineConstants);RPF_DASHBOARD_DBUS</DefineConstants>
   </PropertyGroup>
   <PropertyGroup>
     <OutputType>WinExe</OutputType>

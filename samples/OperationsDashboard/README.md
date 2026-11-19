@@ -64,6 +64,10 @@ The **Initialization lifecycle** workspace records real `Initialized` callbacks 
 
 The **3D mathematics** workspace calculates centered point and vector transforms, a point-array transform, quaternion interpolation, and a projective matrix inverse and round trip for an entered rotation angle. A perspective example compares the divided `Point3D` result with the `Point4D` homogeneous coordinates. A point converter accepts invariant input and displays French formatting; a bounds example tests containment and shows a union affected by floating-point rounding. It uses managed mathematics without a native 3D renderer.
 
+The **Linux D-Bus** workspace opens a session, system or explicitly addressed bus on request and displays its ID, the connection's unique name, daemon ownership and the current names. Each query has a ten-second cancellation budget and disposes its connection. The portable build uses the optional Linux D-Bus transport; the Windows WPF build reports that the workspace requires the Linux portable build.
+
+On 2026-11-19 the D-Bus smoke test passed on Fedora 45 under headless Weston using a private daemon for all three connection modes, including a system-bus address override and invalid-address recovery. The Windows WPF reference build passed; Windows execution and visual comparison remain unverified.
+
 The vector example also reports the effect of dividing by a subnormal value and the angle between nearly parallel vectors. On 2026-11-19 the showcase math and Weston smoke tests passed on Fedora 45 and the WPF reference build succeeded; Windows runtime and visual comparison remain unverified.
 
 On 2026-11-18 its five focused tests and interactive TUnit smoke test, including the perspective, point-conversion and bounds examples, passed on Fedora 45 under headless Weston. The showcase cross-built against WPF .NET 10 references; Windows runtime, bounds edge-case parity and visual comparison remain unverified.

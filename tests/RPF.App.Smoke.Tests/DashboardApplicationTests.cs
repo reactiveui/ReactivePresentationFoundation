@@ -263,6 +263,20 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesMath3D(CancellationToken cancellationToken) =>
         RunDashboard("math-3d", cancellationToken);
 
+    /// <summary>Checks session, system and explicit D-Bus queries against a private daemon.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesLinuxDbus(CancellationToken cancellationToken)
+    {
+        if (!OperatingSystem.IsLinux() || string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RPF_DBUS_TEST_ADDRESS")))
+        {
+            Skip.Test("Run on Linux with a private D-Bus session and RPF_DBUS_TEST_ADDRESS set.");
+        }
+
+        return RunDashboard("linux-dbus", cancellationToken);
+    }
+
     /// <summary>Checks parent-change failures and deferred loaded/unloaded observations.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
