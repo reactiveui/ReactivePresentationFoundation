@@ -42,7 +42,7 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
     internal GtkFolderAcceptanceProbe(string[] selection, bool dereferenceLinks, Func<string, bool>? exists = null, Func<string, string>? resolve = null)
     {
         var snapshot = (string[])selection.Clone();
-        _ticket = GtkFolderAcceptanceExecutor.Enqueue(() => Read(() => snapshot, dereferenceLinks, exists ?? Directory.Exists, resolve ?? ResolveLink));
+        _ticket = GtkFolderAcceptanceExecutor.Enqueue(() => Read(() => snapshot, dereferenceLinks, exists ?? CanOpenDirectory, resolve ?? ResolveLink));
     }
 
     /// <summary>Initializes a new instance of the <see cref="GtkFolderAcceptanceProbe"/> class.</summary>
@@ -59,7 +59,7 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
     /// <param name="dereferenceLinks">Whether directory links should be resolved.</param>
     /// <param name="enqueue">Optional work scheduler.</param>
     internal GtkFolderAcceptanceProbe(Func<Func<bool>, List<string>> selection, bool dereferenceLinks, Func<Action, GtkFolderAcceptanceExecutor.Ticket>? enqueue = null)
-        => _ticket = (enqueue ?? GtkFolderAcceptanceExecutor.Enqueue)(() => Read(() => [.. selection(IsClosed)], dereferenceLinks, Directory.Exists, ResolveLink));
+        => _ticket = (enqueue ?? GtkFolderAcceptanceExecutor.Enqueue)(() => Read(() => [.. selection(IsClosed)], dereferenceLinks, CanOpenDirectory, ResolveLink));
 
     /// <inheritdoc/>
     public void Dispose()
@@ -94,6 +94,27 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
             _error = null;
             error?.Throw();
             return true;
+        }
+    }
+
+    /// <summary>Checks that an existing folder can be opened for reading.</summary>
+    /// <param name="path">The selected directory.</param>
+    /// <returns>Whether the directory can be opened.</returns>
+    private static bool CanOpenDirectory(string path)
+    {
+        if (!Directory.Exists(path))
+        {
+            return false;
+        }
+
+        try
+        {
+            using var entries = Directory.EnumerateFileSystemEntries(path).GetEnumerator();
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return false;
         }
     }
 

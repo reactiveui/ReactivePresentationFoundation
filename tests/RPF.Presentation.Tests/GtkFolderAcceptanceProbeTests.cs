@@ -187,6 +187,47 @@ public sealed class GtkFolderAcceptanceProbeTests
         await Assert.That(resolvedPaths).IsEmpty();
     }
 
+    /// <summary>An existing folder that cannot be opened is not an acceptable selection.</summary>
+    /// <param name="dereference">Whether link resolution is enabled.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task UnreadableDirectoryIsRejected(bool dereference)
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Skip.Test("The test uses Unix directory permissions.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-folder-unreadable-");
+        var folder = Directory.CreateDirectory(Path.Combine(root.FullName, "locked"));
+        try
+        {
+            File.SetUnixFileMode(folder.FullName, UnixFileMode.None);
+            try
+            {
+                using var entries = Directory.EnumerateFileSystemEntries(folder.FullName).GetEnumerator();
+                Skip.Test("The current user can bypass directory permissions.");
+                return;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // The fixture is inaccessible to this user while its metadata remains visible.
+            }
+
+            await Assert.That(Directory.Exists(folder.FullName)).IsTrue();
+            using var probe = new GtkFolderAcceptanceProbe([folder.FullName], dereference);
+            await Assert.That(await TakeAsync(probe)).IsEmpty();
+        }
+        finally
+        {
+            File.SetUnixFileMode(folder.FullName, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>A link that disappears after validation rejects the whole selection.</summary>
     /// <param name="error">The native missing-path or non-directory error.</param>
     /// <returns>The assertion task.</returns>

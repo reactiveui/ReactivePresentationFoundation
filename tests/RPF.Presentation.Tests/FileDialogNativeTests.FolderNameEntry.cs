@@ -109,7 +109,22 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(dialog.FolderName).IsEqualTo(valid);
     }
 
-    /// <summary>Characterizes a real GTK chooser when enumeration of the selected folder is denied.</summary>
+    /// <summary>Runs inaccessible folder acceptance independently on an isolated display.</summary>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyFocusedInaccessibleFolder()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-native-folder-access-");
+        try
+        {
+            await VerifyInaccessibleFolderAcceptance(root.FullName);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A GTK chooser rejects a folder that cannot be opened for either validation setting.</summary>
     /// <param name="root">The parent directory.</param>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyInaccessibleFolderAcceptance(string root)
@@ -136,10 +151,11 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(() => Directory.GetFileSystemEntries(child.FullName)).Throws<UnauthorizedAccessException>();
             foreach (var validate in new[] { false, true })
             {
-                var result = ExerciseTypedFolderName(string.Empty, root, child.Name, enter: false, validate: validate);
-                await Assert.That(result.Result).IsTrue();
+                var result = ExerciseMissingFolderName(child.FullName, root, validate);
+                await Assert.That(result.Result).IsFalse();
+                await Assert.That(result.MessageShown).IsTrue();
                 await Assert.That(result.Name).IsEqualTo(child.FullName);
-                await Assert.That(result.Observed).IsEqualTo(child.FullName);
+                await Assert.That(result.EventCount).IsEqualTo(0);
             }
         }
         finally
@@ -607,10 +623,11 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Checks that a missing typed folder produces an error and keeps the chooser open.</summary>
     /// <param name="path">The nonexistent initial name.</param>
     /// <param name="initialDirectory">The displayed directory.</param>
+    /// <param name="validate">The ValidateNames option.</param>
     /// <returns>The observed error and dialog state.</returns>
-    private static (bool? Result, bool MessageShown, string Name, string Path, int EventCount) ExerciseMissingFolderName(string path, string initialDirectory)
+    private static (bool? Result, bool MessageShown, string Name, string Path, int EventCount) ExerciseMissingFolderName(string path, string initialDirectory, bool validate = true)
     {
-        var dialog = new OpenFolderDialog { InitialDirectory = initialDirectory, FolderName = path, AddToRecent = false };
+        var dialog = new OpenFolderDialog { InitialDirectory = initialDirectory, FolderName = path, AddToRecent = false, ValidateNames = validate };
         var eventCount = 0;
         dialog.FolderOk += (_, _) => eventCount++;
         var attempted = false;

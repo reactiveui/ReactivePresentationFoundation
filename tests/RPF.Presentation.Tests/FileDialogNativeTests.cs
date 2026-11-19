@@ -328,10 +328,17 @@ public sealed partial class FileDialogNativeTests
 
     /// <summary>Runs root discovery or the folder selection scenarios.</summary>
     /// <returns>The asynchronous assertions.</returns>
-    private static Task ExecuteRootProbeOrFolderSelection() =>
-        Environment.GetEnvironmentVariable("RPF_ROOT_PROBE_FOCUSED_TESTS") == "1"
+    private static Task ExecuteRootProbeOrFolderSelection()
+    {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_ACCESS_FOCUSED_TESTS") == "1")
+        {
+            return VerifyFocusedInaccessibleFolder();
+        }
+
+        return Environment.GetEnvironmentVariable("RPF_ROOT_PROBE_FOCUSED_TESTS") == "1"
             ? VerifyFocusedRootProbe()
             : ExecuteSelectedFolderScenarios();
+    }
 
     /// <summary>Runs the remaining focused folder scenarios or the complete native suite.</summary>
     /// <returns>The asynchronous assertions.</returns>

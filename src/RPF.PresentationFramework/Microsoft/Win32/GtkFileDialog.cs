@@ -440,7 +440,7 @@ internal sealed partial class GtkFileDialog : IDisposable
 
                 if (_acceptedFolders is null)
                 {
-                    Message("Path does not exist.");
+                    Message("Folder cannot be opened or does not exist.");
                     continue;
                 }
 

@@ -35,6 +35,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 13. Missing members (including on missing types): 116.
 
+GTK folder acceptance now rejects directories that cannot be opened for reading before raising `FolderOk`, regardless of `ValidateNames`. Twenty-one unprivileged Fedora 45 acceptance-probe tests and isolated native GTK tests on headless Wayland and X11 pass; the latter verify both option values. The showcase explains the Linux behavior and its GTK cancellation smoke test passes. A prior WPF Windows probe rejected a sharing-locked folder, but POSIX permissions are a different mechanism; other access cases, Windows execution for this change and Cocoa validation remain unverified. The additional directory open runs on a bounded worker and cannot interrupt an already-blocked filesystem call.
+
 The folder chooser showcase now offers all 17 `FileDialogCustomPlaces` presets as well as a user-entered GUID. Its Fedora 45 headless GTK smoke test checks every preset's GUID and reset behavior; the Windows WPF showcase cross-builds. This does not verify native placement for every known folder, Windows execution or visual parity.
 
 The folder chooser showcase accepts an optional known-folder GUID alongside a literal custom place, validates the entry and clears it on reset. Four folder-demo tests and the Fedora 45 headless GTK cancellation smoke test pass; the Windows WPF showcase cross-builds. A separate isolated Fedora test verifies that the production application-data known-folder mapping and a literal place appear in GTK's native shortcut list in order on both headless Wayland and X11. Other known folders, visible labels, Windows execution and visual parity remain unverified.
