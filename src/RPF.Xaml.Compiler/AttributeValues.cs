@@ -218,6 +218,7 @@ internal sealed class AttributeValues
                 "PasswordChar" => Character(attribute),
                 "FontFamily" => $"new global::System.Windows.Media.FontFamily({XamlSyntax.Quote(attribute.Value)})",
                 "CornerRadius" => Thickness(attribute, "CornerRadius"),
+                "Command" => CommandLiteral.Parse(attribute, _syntax),
                 "InputScope" or "InputMethod.InputScope" => InputScopeValue(attribute),
                 _ => ParseScalar(attribute, property),
             };

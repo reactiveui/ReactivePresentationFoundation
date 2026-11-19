@@ -4,11 +4,11 @@
              xmlns:local="clr-namespace:RoutedCommandParitySample"
              Loaded="OnWorkspaceLoaded">
   <UserControl.CommandBindings>
-    <CommandBinding Command="{x:Static local:WorkspaceCommands.Save}" CanExecute="OnCanSave" Executed="OnSave" />
+    <CommandBinding Command="local:WorkspaceCommands.Save" CanExecute="OnCanSave" Executed="OnSave" />
     <CommandBinding Command="{x:Static local:WorkspaceCommands.Promote}" CanExecute="OnCanPromote" Executed="OnPromote" />
   </UserControl.CommandBindings>
   <UserControl.InputBindings>
-    <KeyBinding Command="{x:Static local:WorkspaceCommands.Save}" Key="S" Modifiers="Control" CommandParameter="gesture-save" />
+    <KeyBinding Command="local:WorkspaceCommands.Save" Key="S" Modifiers="Control" CommandParameter="gesture-save" />
     <KeyBinding Command="{x:Static local:WorkspaceCommands.Promote}" Key="P" Modifiers="Control" CommandParameter="gesture-promote" />
   </UserControl.InputBindings>
   <Border Background="#FFFFFF" BorderBrush="#A0AEC0" BorderThickness="1" Padding="12" Margin="0,0,0,12">

@@ -151,7 +151,7 @@ public sealed class RoutedCommandCompilerTests
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
     [Arguments("<Grid.CommandBindings><CommandBinding /></Grid.CommandBindings>", "requires a Command attribute")]
-    [Arguments("<Grid.CommandBindings><CommandBinding Command=\"Save\" /></Grid.CommandBindings>", "requires an x:Static member reference")]
+    [Arguments("<Grid.CommandBindings><CommandBinding Command=\"{Binding Save}\" /></Grid.CommandBindings>", "Unsupported command markup extension")]
     [Arguments("<Grid.CommandBindings><CommandBinding Command=\"{x:Static local:Commands.Save}\" Executed=\"Bad.Handler\" /></Grid.CommandBindings>", "requires a method name")]
     [Arguments("<Grid.CommandBindings><CommandBinding Command=\"{x:Static local:Commands.Save}\" Unknown=\"value\" /></Grid.CommandBindings>", "Unsupported CommandBinding attribute")]
     [Arguments("<Grid.CommandBindings><KeyBinding /></Grid.CommandBindings>", "requires canonical CommandBinding objects")]
@@ -176,6 +176,48 @@ public sealed class RoutedCommandCompilerTests
         var exception = await Assert.That(failure).IsNotNull();
         await Assert.That(exception.Message).Contains("InvalidRoutedCommands.xaml(");
         await Assert.That(exception.Message).Contains(detail);
+    }
+
+    /// <summary>Compiles plain command text on controls and command collection entries through the runtime converter.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task CommandLiteralsResolveOwnersInTheirXamlNamespace()
+    {
+        var emitter = Emit("""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:ui="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:local="clr-namespace:CommandFixture">
+              <Grid.CommandBindings><CommandBinding Command="local:Commands.Save" /></Grid.CommandBindings>
+              <Grid.InputBindings><KeyBinding Command="Copy" Key="S" Modifiers="Control" /></Grid.InputBindings>
+              <Button Command="Slider.IncreaseLarge" />
+              <Button Command="ScrollBar.PageDownCommand" />
+              <Button Command="ApplicationCommands.Copy" />
+              <Button Command="EditingCommands.ApplyFontSize" />
+              <Button Command="ui:Slider.IncreaseLarge" />
+            </Grid>
+            """);
+        var generated = emitter.Statements.ToString();
+        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"local:Commands.Save\", typeof(global::CommandFixture.Commands))!");
+        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"Copy\", null)!");
+        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"Slider.IncreaseLarge\", typeof(global::System.Windows.Controls.Slider))!");
+        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"ScrollBar.PageDownCommand\", typeof(global::System.Windows.Controls.Primitives.ScrollBar))!");
+        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"ApplicationCommands.Copy\", typeof(global::System.Windows.Input.ApplicationCommands))!");
+        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"EditingCommands.ApplyFontSize\", typeof(global::System.Windows.Documents.EditingCommands))!");
+        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"ui:Slider.IncreaseLarge\", typeof(global::System.Windows.Controls.Slider))!");
+    }
+
+    /// <summary>Reports unresolved namespace prefixes on command owners at the source attribute.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task CommandLiteralUnknownNamespaceIsRejected()
+    {
+        var root = Parse("""
+            <Button xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Command="missing:Commands.Save" />
+            """);
+        var emitter = new XamlEmitter(new("InvalidCommandOwner.xaml"));
+        var failure = await Assert.That(() => emitter.Emit(root, null, false)).Throws<InvalidDataException>();
+        await Assert.That(failure!.Message).Contains("InvalidCommandOwner.xaml(");
+        await Assert.That(failure.Message).Contains("Unsupported XML namespace");
     }
 
     /// <summary>Rejects malformed static references instead of emitting invalid C# expressions.</summary>

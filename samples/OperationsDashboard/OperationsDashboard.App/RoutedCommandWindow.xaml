@@ -25,7 +25,7 @@
       <TextBlock Text="Built-in slider command" FontSize="18" Foreground="#1A365D" />
       <WrapPanel Margin="0,4,0,12">
         <Slider x:Name="CommandSlider" Minimum="0" Maximum="100" Value="20" LargeChange="10" Width="220" VerticalAlignment="Center" />
-        <Button x:Name="IncreaseSliderButton" Content="Increase slider" Command="{x:Static Slider.IncreaseLarge}" CommandTarget="{Binding ElementName=CommandSlider}" Padding="12,6" Margin="12,0,0,0" />
+        <Button x:Name="IncreaseSliderButton" Content="Increase slider" Command="Slider.IncreaseLarge" CommandTarget="{Binding ElementName=CommandSlider}" Padding="12,6" Margin="12,0,0,0" />
       </WrapPanel>
       <local:CommandWorkspace x:Name="PrimaryWorkspace" />
       <local:CommandWorkspace x:Name="SecondaryWorkspace" />

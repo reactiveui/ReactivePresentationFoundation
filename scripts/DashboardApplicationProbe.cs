@@ -2536,6 +2536,9 @@ internal static class DashboardApplicationProbe
             sliderCommand.Execute(null, slider);
         }
         values.Add($"routed-commands-slider={ReferenceEquals(increase.Command, System.Windows.Controls.Slider.IncreaseLarge) && ReferenceEquals(increase.CommandTarget, slider) && slider.Value > initialSlider}");
+        var workspace = (RoutedCommandParitySample.CommandWorkspace)commandWindow.FindName("PrimaryWorkspace");
+        var saveKey = workspace.InputBindings.OfType<System.Windows.Input.KeyBinding>().Single(binding => binding.Key == System.Windows.Input.Key.S);
+        values.Add($"routed-commands-literal-key={ReferenceEquals(saveKey.Command, RoutedCommandParitySample.WorkspaceCommands.Save) && saveKey.Modifiers == System.Windows.Input.ModifierKeys.Control}");
         values.Add($"routed-commands-receipt={status.Text}");
         commandWindow.Close();
         values.Add($"routed-commands-close={!window.LiveViews.Contains(commandWindow)}");

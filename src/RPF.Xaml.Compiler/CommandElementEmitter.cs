@@ -230,7 +230,7 @@ internal sealed class CommandElementEmitter
         }
     }
 
-    /// <summary>Requires a statically resolved command instead of accepting an ambiguous string literal.</summary>
+    /// <summary>Reads a static command reference or a converter-backed command literal.</summary>
     /// <param name="element">The command source declaration.</param>
     /// <returns>The statically qualified command expression.</returns>
     private string ReadCommand(XamlElement element)
@@ -238,7 +238,7 @@ internal sealed class CommandElementEmitter
         var command = element.Attribute(CommandAttributeName) ?? throw _syntax.Error(element, $"{element.Name.LocalName} requires a Command attribute.");
         return StaticMemberMarkup.TryParse(command, _syntax, out var expression)
             ? expression
-            : throw _syntax.Error(command, $"{element.Name.LocalName}.Command requires an x:Static member reference.");
+            : CommandLiteral.Parse(command, _syntax);
     }
 
     /// <summary>Rejects text that cannot populate a strongly typed command collection.</summary>

@@ -98,6 +98,29 @@ public sealed class CommandConverterDiscoveryTests
         }
     }
 
+    /// <summary>The compiled-XAML resolver preserves standard and custom converter behavior without reflection fallback.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CompiledCommandResolverSupportsRegisteredOnlyCustomOwners()
+    {
+        const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var configured) ? configured : RuntimeFeature.IsDynamicCodeSupported;
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            await Assert.That(RPF.CompiledCommandResolver.Resolve("Copy", null)).IsSameReferenceAs(ApplicationCommands.Copy);
+            await Assert.That(RPF.CompiledCommandResolver.Resolve(string.Empty, null)).IsNull();
+            await Assert.That(RPF.CompiledCommandResolver.Resolve("Slider.IncreaseLarge", typeof(Slider))).IsSameReferenceAs(Slider.IncreaseLarge);
+            await Assert.That(RPF.CompiledCommandResolver.Resolve("local:Owner.Property", typeof(CompiledOwner))).IsSameReferenceAs(CompiledOwner.Property);
+            await Assert.That(RPF.CompiledCommandResolver.Resolve("local:Owner.Field", typeof(CompiledOwner))).IsSameReferenceAs(CompiledOwner.Field);
+            await Assert.That(static () => RPF.CompiledCommandResolver.Resolve("local:Owner.Missing", typeof(CompiledOwner))).Throws<NotSupportedException>();
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
     /// <summary>Checks command identity for each member of a control owner.</summary>
     /// <param name="converter">The converter.</param>
     /// <param name="owner">The resolved control owner.</param>
@@ -110,5 +133,15 @@ public sealed class CommandConverterDiscoveryTests
         {
             await Assert.That(converter.ConvertFrom(context, null, $"owner.{name}")).IsSameReferenceAs(command);
         }
+    }
+
+    /// <summary>Provides custom static members for compiled command resolution.</summary>
+    public static class CompiledOwner
+    {
+        /// <summary>A command field.</summary>
+        public static readonly ICommand Field = new RoutedCommand(nameof(Field), typeof(CompiledOwner));
+
+        /// <summary>Gets a command property.</summary>
+        public static ICommand Property { get; } = new RoutedCommand(nameof(Property), typeof(CompiledOwner));
     }
 }

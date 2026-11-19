@@ -8,6 +8,8 @@ Portable compilation runs on .NET 10, independently of the application's target 
 
 The compiler is independently implemented in C#. Its package metadata uses the canonical RPF icon and repository MIT LICENSE.
 
+Command attributes on supported controls, `CommandBinding` and `KeyBinding` accept unqualified command names and namespace-qualified owner/member names, as well as `x:Static`. Generated code calls the additive `RPF.CompiledCommandResolver`, which uses `CommandConverter` and registers the resolved owner's public static metadata for registered-only lookup. Unknown owner types must be resolvable at build time; exception wrapping and empty commands in key-binding constructors have not been established as equivalent to WPF.
+
 See [generated Resources population](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/xaml-resources-initialization.md) for dictionary capture, initialization and live template lookup behavior.
 
 The grouping grammar supports keyed `GroupStyle`, header templates and selectors, header string formats, container styles and selectors, `HidesIfEmpty`, ordered `ItemsControl.GroupStyle` property elements (inline styles or `StaticResource ResourceKey` objects), and `GroupStyleSelector` attributes supplied by `x:Static` or a static delegate resource. Delegates cannot be constructed by a property element or used with `DynamicResource`.

@@ -29,7 +29,7 @@ internal static class XamlTypes
     private static readonly HashSet<string> DocumentTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "FlowDocument", "Paragraph", "Run", "Span", "Bold", "Italic", "Underline", "Hyperlink", "LineBreak",
+        "FlowDocument", "Paragraph", "Run", "Span", "Bold", "Italic", "Underline", "Hyperlink", "LineBreak", "EditingCommands",
         "Section", "List", "ListItem", "BlockUIContainer", "InlineUIContainer", "Table", "TableRowGroup", "TableRow", "TableCell",
     ];
 
@@ -37,14 +37,14 @@ internal static class XamlTypes
     private static readonly HashSet<string> PrimitiveTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "UniformGrid", "RepeatButton", "Thumb", "Popup",
+        "UniformGrid", "RepeatButton", "Thumb", "Popup", "ScrollBar",
     ];
 
     /// <summary>Presentation types declared in the input namespace.</summary>
     private static readonly HashSet<string> InputTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "FocusManager", "KeyboardNavigation",
+        "FocusManager", "KeyboardNavigation", "ApplicationCommands", "NavigationCommands", "ComponentCommands", "MediaCommands",
     ];
 
     /// <summary>Presentation types declared in the data namespace.</summary>
