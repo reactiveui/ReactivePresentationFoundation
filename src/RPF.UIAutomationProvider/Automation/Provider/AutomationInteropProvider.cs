@@ -63,12 +63,16 @@ public static class AutomationInteropProvider
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(e);
         ValidateEventData(e);
-        if (AutomationElementIdentifiers.StructureChangedEvent.Equals(e.EventId))
+        var sink = Volatile.Read(ref _sink);
+        if (sink is null)
         {
-            throw new ArgumentException("Use the method specific to structure changed events.", nameof(e));
+            return;
         }
 
-        Volatile.Read(ref _sink)?.Raise(provider, e);
+        var dispatched = UsesSpecializedEventPath(e) || (e is WindowClosedEventArgs && ReferenceEquals(e.EventId, eventId))
+            ? e
+            : new AutomationEventArgs(eventId);
+        sink.Raise(provider, dispatched);
     }
 
     /// <summary>Raises a property changed event for a provider.</summary>
@@ -94,6 +98,14 @@ public static class AutomationInteropProvider
     /// <summary>Installs or removes the platform bridge that receives provider notifications.</summary>
     /// <param name="sink">The bridge, or <see langword="null"/> to remove it.</param>
     internal static void SetSink(IAutomationInteropSink sink) => Volatile.Write(ref _sink, sink);
+
+    /// <summary>Checks whether WPF dispatches this payload through a specialized native event function.</summary>
+    /// <param name="e">The event data to classify.</param>
+    /// <returns>Whether the payload selects a specialized event path.</returns>
+    private static bool UsesSpecializedEventPath(AutomationEventArgs e) =>
+        ReferenceEquals(e.EventId, AutomationElementIdentifiers.AsyncContentLoadedEvent)
+        || ReferenceEquals(e.EventId, AutomationElementIdentifiers.NotificationEvent)
+        || ReferenceEquals(e.EventId, AutomationElementIdentifiers.ActiveTextPositionChangedEvent);
 
     /// <summary>Checks WPF's specialized event identifiers against their corresponding payload types.</summary>
     /// <param name="e">The event data to validate.</param>

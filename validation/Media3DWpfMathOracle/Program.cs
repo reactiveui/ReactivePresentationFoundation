@@ -99,6 +99,11 @@ var samples = new
         AutomationInteropProvider.RaiseAutomationEvent(AutomationElementIdentifiers.NotificationEvent, new DiagnosticProvider(), new AutomationEventArgs(AutomationElementIdentifiers.NotificationEvent));
         return "accepted";
     }),
+    AutomationProviderGenericStructure = Capture(() =>
+    {
+        AutomationInteropProvider.RaiseAutomationEvent(AutomationElementIdentifiers.MenuOpenedEvent, new DiagnosticProvider(), new StructureChangedEventArgs(StructureChangeType.ChildAdded, [1]));
+        return true;
+    }),
     CornerRadiusNumericConversion = Capture(() => new CornerRadiusConverter().ConvertFrom(null, CultureInfo.InvariantCulture, 2)?.ToString()),
     CornerRadiusDescriptor = Capture(() => ((InstanceDescriptor)new CornerRadiusConverter().ConvertTo(null, CultureInfo.InvariantCulture, new CornerRadius(1, 2, 3, 4), typeof(InstanceDescriptor))!).Invoke()?.ToString()),
     RectInflateNaNIsEmpty = Capture(() => Rect.Inflate(new Rect(0, 0, 1, 1), double.NaN, 0).IsEmpty),

@@ -82,6 +82,11 @@ internal static class Math3DEdgeCases
                 AutomationInteropProvider.RaiseAutomationEvent(AutomationElementIdentifiers.NotificationEvent, new DiagnosticProvider(), new AutomationEventArgs(AutomationElementIdentifiers.NotificationEvent));
                 return "accepted";
             }),
+            Capture("AutomationProviderGenericStructure", () =>
+            {
+                AutomationInteropProvider.RaiseAutomationEvent(AutomationElementIdentifiers.MenuOpenedEvent, new DiagnosticProvider(), new StructureChangedEventArgs(StructureChangeType.ChildAdded, [1]));
+                return true;
+            }),
             Capture("CornerRadiusNumericConversion", () => new CornerRadiusConverter().ConvertFrom(null, CultureInfo.InvariantCulture, 2)),
             Capture("CornerRadiusDescriptor", () => ((InstanceDescriptor)new CornerRadiusConverter().ConvertTo(null, CultureInfo.InvariantCulture, new CornerRadius(1, 2, 3, 4), typeof(InstanceDescriptor))!).Invoke()),
             Capture("RectInflateNaNIsEmpty", () => Rect.Inflate(new Rect(0, 0, 1, 1), double.NaN, 0).IsEmpty),

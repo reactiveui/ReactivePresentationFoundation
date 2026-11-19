@@ -41,6 +41,45 @@ public sealed class EventTests
         await Assert.That(result).IsEqualTo("False|True|False|okButton:InvokePatternIdentifiers.InvokedEvent");
     }
 
+    /// <summary>Ordinary raises use the explicit event ID, while specialized data selects its own event path.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task RoutesExplicitAndSpecializedEventIdentifiers()
+    {
+        var result = await UiaScene.Run(static () =>
+        {
+            using UiaScene scene = new();
+            var window = UiaFind.WindowOf(scene);
+            var provider = AutomationInteropProvider.HostProviderFromHandle(scene.Handle)!;
+            List<string> received = [];
+            AutomationEventHandler handler = (_, e) => received.Add($"{e.EventId.ProgrammaticName}:{e.GetType().Name}");
+            StructureChangedEventHandler structureHandler = (_, _) => received.Add("structure");
+            Automation.AddAutomationEventHandler(AutomationElement.MenuOpenedEvent, window, TreeScope.Element, handler);
+            Automation.AddAutomationEventHandler(AutomationElement.MenuClosedEvent, window, TreeScope.Element, handler);
+            Automation.AddAutomationEventHandler(AutomationElement.NotificationEvent, window, TreeScope.Element, handler);
+            Automation.AddStructureChangedEventHandler(window, TreeScope.Element, structureHandler);
+            try
+            {
+                AutomationInteropProvider.RaiseAutomationEvent(AutomationElement.MenuOpenedEvent, provider, new(AutomationElement.MenuClosedEvent));
+                AutomationInteropProvider.RaiseAutomationEvent(AutomationElement.MenuOpenedEvent, provider, new StructureChangedEventArgs(StructureChangeType.ChildAdded, [1]));
+                var notification = new NotificationEventArgs(AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.All, "done", "activity");
+                AutomationInteropProvider.RaiseAutomationEvent(AutomationElement.MenuOpenedEvent, provider, notification);
+                return string.Join('|', received);
+            }
+            finally
+            {
+                Automation.RemoveAllEventHandlers();
+            }
+        });
+
+        var expected = string.Join(
+            '|',
+            "AutomationElementIdentifiers.MenuOpenedEvent:AutomationEventArgs",
+            "AutomationElementIdentifiers.MenuOpenedEvent:AutomationEventArgs",
+            "AutomationElementIdentifiers.NotificationEvent:NotificationEventArgs");
+        await Assert.That(result).IsEqualTo(expected);
+    }
+
     /// <summary>Verifies the scope decides which elements a handler hears.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
