@@ -481,6 +481,58 @@ public sealed class RoutedCommandTests
         await Assert.That(new KeyGesture(Key.Enter).Key).IsEqualTo(Key.Enter);
     }
 
+    /// <summary>Property changes retain a gesture even when its key is None.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task KeyBindingProjectsIncompleteGesture()
+    {
+        var binding = new KeyBinding();
+        await Assert.That(binding.Gesture).IsNull();
+        binding.Modifiers = ModifierKeys.Control;
+        var modifiersOnly = (KeyGesture)binding.Gesture!;
+        await Assert.That(modifiersOnly.Key).IsEqualTo(Key.None);
+        await Assert.That(modifiersOnly.Modifiers).IsEqualTo(ModifierKeys.Control);
+        binding.Key = Key.A;
+        binding.Modifiers = ModifierKeys.None;
+        var unmodified = (KeyGesture)binding.Gesture!;
+        await Assert.That(unmodified.Key).IsEqualTo(Key.A);
+        await Assert.That(unmodified.Modifiers).IsEqualTo(ModifierKeys.None);
+        binding.Key = Key.None;
+        await Assert.That(((KeyGesture)binding.Gesture!).Key).IsEqualTo(Key.None);
+    }
+
+    /// <summary>Input bindings can clear an assigned command while retaining their gesture.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task KeyBindingCommandCanBeCleared()
+    {
+        var binding = new KeyBinding { Command = ApplicationCommands.Copy, Key = Key.F9 };
+        binding.Command = null!;
+        await Assert.That(binding.Command).IsNull();
+        await Assert.That(binding.ReadLocalValue(InputBinding.CommandProperty)).IsNull();
+        await Assert.That(((KeyGesture)binding.Gesture!).Key).IsEqualTo(Key.F9);
+    }
+
+    /// <summary>Unassigned input bindings do not evaluate their gestures or hide a valid earlier shortcut.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnassignedInputBindingSkipsGestureAndAllowsFallback()
+    {
+        var target = new UIElement();
+        var command = new RoutedCommand();
+        var calls = 0;
+        var gesture = new CountingGesture();
+        var unassigned = new InputBinding(command, gesture) { Command = null! };
+        _ = target.InputBindings.Add(new KeyBinding(command, Key.F9, ModifierKeys.None));
+        _ = target.InputBindings.Add(unassigned);
+        _ = target.CommandBindings.Add(new(command, (_, _) => calls++));
+        var key = new KeyEventArgs(Key.F9) { RoutedEvent = UIElement.KeyDownEvent };
+        target.RaiseEvent(key);
+        await Assert.That(gesture.Calls).IsEqualTo(0);
+        await Assert.That(calls).IsEqualTo(1);
+        await Assert.That(key.Handled).IsTrue();
+    }
+
     /// <summary>Class-level input registrations become immutable just as they do in WPF.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -515,4 +567,18 @@ public sealed class RoutedCommandTests
 
     /// <summary>Provides an isolated class-registration target for duplicate gesture precedence.</summary>
     private sealed class DuplicateClassInputTarget : UIElement;
+
+    /// <summary>Records whether an unassigned input binding evaluates its gesture.</summary>
+    private sealed class CountingGesture : InputGesture
+    {
+        /// <summary>Gets the number of match attempts.</summary>
+        public int Calls { get; private set; }
+
+        /// <inheritdoc/>
+        public override bool Matches(object targetElement, InputEventArgs inputEventArgs)
+        {
+            Calls++;
+            return false;
+        }
+    }
 }

@@ -662,7 +662,7 @@ public sealed partial class DashboardApplicationTests
         return phase switch
         {
             "runtime-xaml" => [standard[0], "repeat", "event", "reload", standard[3]],
-            "routed-commands" => [.. standard, "slider", "literal-key"],
+            "routed-commands" => [.. standard, "slider", "literal-key", "unassigned-key"],
             "browser-invalid" => [.. standard, "presets"],
             "browser-dialogs" => [.. standard, "compact"],
             "browser-laboratory" => [.. standard, "stream", "preset-routes", "media-fixture"],

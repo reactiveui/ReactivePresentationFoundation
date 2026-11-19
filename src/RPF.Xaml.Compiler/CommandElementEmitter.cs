@@ -92,13 +92,6 @@ internal sealed class CommandElementEmitter
         return siblingParts.Length == 2 && siblingParts[1] == collectionName;
     }
 
-    /// <summary>Determines whether an attribute is supplied through the KeyBinding constructor.</summary>
-    /// <param name="attribute">The attribute to inspect.</param>
-    /// <returns>Whether the generated constructor consumes the attribute.</returns>
-    private static bool IsKeyBindingConstructorAttribute(XamlAttribute attribute) =>
-        attribute.Name.Namespace == XamlNamespace.None &&
-        attribute.Name.LocalName is CommandAttributeName or "Key" or "Modifiers";
-
     /// <summary>Validates the declared collection owner.</summary>
     /// <param name="property">The collection property.</param>
     /// <param name="parent">The owning XAML element.</param>
@@ -189,19 +182,13 @@ internal sealed class CommandElementEmitter
         return variable;
     }
 
-    /// <summary>Constructs a complete key gesture before adding its binding to the owner.</summary>
+    /// <summary>Assigns key-binding properties in their XAML order before adding the binding.</summary>
     /// <param name="element">The key binding declaration.</param>
     /// <returns>The generated binding variable.</returns>
     private string EmitKeyBinding(XamlElement element)
     {
-        var command = ReadCommand(element);
-        var keyAttribute = element.Attribute("Key") ?? throw _syntax.Error(element, "KeyBinding requires a Key attribute.");
-        var key = KeyBindingLiterals.Key(keyAttribute, _syntax);
-        var modifiers = element.Attribute("Modifiers") is { } modifierAttribute
-            ? KeyBindingLiterals.Modifiers(modifierAttribute, _syntax)
-            : $"{InputNamespace}ModifierKeys.None";
         var variable = _emitter.NextVariable();
-        _ = _emitter.Statements.AppendLine(CultureInfo.InvariantCulture, $"var {variable} = new {InputNamespace}KeyBinding({command}, {key}, {modifiers});");
+        _ = _emitter.Statements.AppendLine(CultureInfo.InvariantCulture, $"var {variable} = new {InputNamespace}KeyBinding();");
         EmitKeyBindingAttributes(element, variable);
         return variable;
     }
@@ -213,20 +200,23 @@ internal sealed class CommandElementEmitter
     {
         foreach (var attribute in element.Attributes())
         {
-            if (IsKeyBindingConstructorAttribute(attribute))
-            {
-                continue;
-            }
-
-            if (attribute.Name != "CommandParameter")
+            if (attribute.Name.Namespace != XamlNamespace.None)
             {
                 throw _syntax.Error(attribute, $"Unsupported KeyBinding attribute '{attribute.Name.LocalName}'.");
             }
 
-            var value = StaticMemberMarkup.TryParse(attribute, _syntax, out var expression)
-                ? expression
-                : new AttributeValues(_syntax).Parse(attribute);
-            _ = _emitter.Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.CommandParameter = {value};");
+            var name = attribute.Name.LocalName;
+            var value = name switch
+            {
+                CommandAttributeName => ReadCommand(element),
+                "Key" => KeyBindingLiterals.Key(attribute, _syntax),
+                "Modifiers" => KeyBindingLiterals.Modifiers(attribute, _syntax),
+                "CommandParameter" => StaticMemberMarkup.TryParse(attribute, _syntax, out var expression)
+                    ? expression
+                    : new AttributeValues(_syntax).Parse(attribute),
+                _ => throw _syntax.Error(attribute, $"Unsupported KeyBinding attribute '{name}'."),
+            };
+            _ = _emitter.Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{name} = {value};");
         }
     }
 

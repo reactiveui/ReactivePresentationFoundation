@@ -39,7 +39,7 @@ public sealed class RoutedCommandCompilerTests
         await Assert.That(second).IsGreaterThan(first);
     }
 
-    /// <summary>Creates the complete key gesture before inserting it and preserves literal command parameters.</summary>
+    /// <summary>Assigns key-binding attributes in order before insertion and preserves literal command parameters.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
     public async Task InputBindingsCompositeModifiersAndParametersEmitOrderedKeyBindings()
@@ -57,21 +57,41 @@ public sealed class RoutedCommandCompilerTests
             """);
 
         var generated = emitter.Statements.ToString();
-        const string saveBinding = "new global::System.Windows.Input.KeyBinding(global::CommandFixture.Commands.Save, "
-            + "global::System.Windows.Input.Key.S, global::System.Windows.Input.ModifierKeys.Control | "
-            + "global::System.Windows.Input.ModifierKeys.Shift)";
-        await Assert.That(generated).Contains(saveBinding);
+        await Assert.That(generated).Contains("var rpf1 = new global::System.Windows.Input.KeyBinding();");
+        await Assert.That(generated).Contains("rpf1.Command = global::CommandFixture.Commands.Save;");
+        await Assert.That(generated).Contains("rpf1.Key = global::System.Windows.Input.Key.S;");
+        await Assert.That(generated).Contains("rpf1.Modifiers = global::System.Windows.Input.ModifierKeys.Control | global::System.Windows.Input.ModifierKeys.Shift;");
         await Assert.That(generated).Contains("rpf1.CommandParameter = \"keyboard-save\";");
-        const string f8Binding = "new global::System.Windows.Input.KeyBinding(global::CommandFixture.Commands.Clear, "
-            + "global::System.Windows.Input.Key.F8, global::System.Windows.Input.ModifierKeys.None)";
-        const string escapeBinding = "new global::System.Windows.Input.KeyBinding(global::CommandFixture.Commands.Clear, "
-            + "global::System.Windows.Input.Key.Escape, global::System.Windows.Input.ModifierKeys.None)";
-        await Assert.That(generated).Contains(f8Binding);
-        await Assert.That(generated).Contains(escapeBinding);
+        await Assert.That(generated).Contains("rpf2.Key = global::System.Windows.Input.Key.F8;");
+        await Assert.That(generated).Contains("rpf3.Key = global::System.Windows.Input.Key.Escape;");
         var first = generated.IndexOf("rpf0.InputBindings.Add(rpf1);", StringComparison.Ordinal);
         var second = generated.IndexOf("rpf0.InputBindings.Add(rpf2);", StringComparison.Ordinal);
         await Assert.That(first).IsGreaterThan(-1);
         await Assert.That(second).IsGreaterThan(first);
+    }
+
+    /// <summary>Allows empty or omitted commands and incomplete key gestures as XAML property assignments.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task KeyBindingsAllowEmptyCommandsAndUnmodifiedKeys()
+    {
+        var emitter = Emit("""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+              <Grid.InputBindings>
+                <KeyBinding Command="" Key="A" />
+                <KeyBinding Key="F9" />
+                <KeyBinding Command="Copy" />
+                <KeyBinding Modifiers="Control" />
+              </Grid.InputBindings>
+            </Grid>
+            """);
+        var generated = emitter.Statements.ToString();
+        await Assert.That(generated).Contains("rpf1.Command = global::RPF.CompiledCommandResolver.Resolve(\"\", null)!;");
+        await Assert.That(generated).Contains("rpf1.Key = global::System.Windows.Input.Key.A;");
+        await Assert.That(generated).Contains("rpf2.Key = global::System.Windows.Input.Key.F9;");
+        await Assert.That(generated).Contains("rpf3.Command = global::RPF.CompiledCommandResolver.Resolve(\"Copy\", null)!;");
+        await Assert.That(generated).Contains("rpf4.Modifiers = global::System.Windows.Input.ModifierKeys.Control;");
+        await Assert.That(generated).Contains("rpf0.InputBindings.Add(rpf4);");
     }
 
     /// <summary>Uses explicit canonical collection owners even when a custom control hides the CLR property.</summary>
@@ -141,8 +161,9 @@ public sealed class RoutedCommandCompilerTests
             """);
 
         const string modifiers = "global::System.Windows.Input.ModifierKeys.Control | global::System.Windows.Input.ModifierKeys.Windows";
-        var expectedBinding = $"global::System.Windows.Input.Key.{expected}, {modifiers}";
-        await Assert.That(emitter.Statements.ToString()).Contains(expectedBinding);
+        var generated = emitter.Statements.ToString();
+        await Assert.That(generated).Contains($".Key = global::System.Windows.Input.Key.{expected};");
+        await Assert.That(generated).Contains($".Modifiers = {modifiers};");
     }
 
     /// <summary>Reports malformed collection and command declarations at their source location.</summary>
@@ -159,7 +180,7 @@ public sealed class RoutedCommandCompilerTests
     [Arguments("<Grid.CommandBindings>unexpected</Grid.CommandBindings>", "cannot contain text")]
     [Arguments("<Button.CommandBindings />", "require their owning element")]
     [Arguments("<Grid.CommandBindings /><Grid.CommandBindings />", "can be declared only once")]
-    [Arguments("<Grid.InputBindings><KeyBinding Command=\"{x:Static local:Commands.Save}\" /></Grid.InputBindings>", "requires a Key attribute")]
+    [Arguments("<Grid.InputBindings><KeyBinding Gesture=\"Ctrl+S\" /></Grid.InputBindings>", "Unsupported KeyBinding attribute")]
     [Arguments("<Grid.InputBindings><KeyBinding Command=\"{x:Static local:Commands.Save}\" Key=\"UnknownKey\" /></Grid.InputBindings>", "requires a defined keyboard key name")]
     [Arguments("<Grid.InputBindings><KeyBinding Command=\"{x:Static local:Commands.Save}\" Key=\"S\" Modifiers=\"Super\" /></Grid.InputBindings>", "KeyBinding.Modifiers requires")]
     [Arguments("<Grid.CommandBindings><CommandBinding Command=\"{x:Static local:Commands.Save}\"><Button /></CommandBinding></Grid.CommandBindings>", "does not support child elements")]

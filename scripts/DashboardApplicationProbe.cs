@@ -2539,6 +2539,9 @@ internal static class DashboardApplicationProbe
         var workspace = (RoutedCommandParitySample.CommandWorkspace)commandWindow.FindName("PrimaryWorkspace");
         var saveKey = workspace.InputBindings.OfType<System.Windows.Input.KeyBinding>().Single(binding => binding.Key == System.Windows.Input.Key.S);
         values.Add($"routed-commands-literal-key={ReferenceEquals(saveKey.Command, RoutedCommandParitySample.WorkspaceCommands.Save) && saveKey.Modifiers == System.Windows.Input.ModifierKeys.Control}");
+        var emptyKey = workspace.InputBindings.OfType<System.Windows.Input.KeyBinding>().Single(binding => binding.Key == System.Windows.Input.Key.F9);
+        var omittedKey = workspace.InputBindings.OfType<System.Windows.Input.KeyBinding>().Single(binding => binding.Key == System.Windows.Input.Key.F8);
+        values.Add($"routed-commands-unassigned-key={emptyKey.Command is null && omittedKey.Command is null && emptyKey.Gesture is System.Windows.Input.KeyGesture && omittedKey.Gesture is System.Windows.Input.KeyGesture}");
         values.Add($"routed-commands-receipt={status.Text}");
         commandWindow.Close();
         values.Add($"routed-commands-close={!window.LiveViews.Contains(commandWindow)}");

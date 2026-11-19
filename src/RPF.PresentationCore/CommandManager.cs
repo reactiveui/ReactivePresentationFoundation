@@ -239,7 +239,7 @@ public sealed class CommandManager
     {
         foreach (var binding in CaptureInputBindings(sender))
         {
-            if (binding.Gesture?.Matches(sender, input) != true || binding.Command is not { } command)
+            if (binding.Command is null || binding.Gesture?.Matches(sender, input) != true || binding.Command is not { } command)
             {
                 continue;
             }

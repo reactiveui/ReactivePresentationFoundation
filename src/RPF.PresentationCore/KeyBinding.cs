@@ -112,7 +112,7 @@ public class KeyBinding : InputBinding
         _synchronizing = true;
         try
         {
-            base.Gesture = Key == Key.None ? null : new KeyGesture(Key, Modifiers, string.Empty, validate: false);
+            base.Gesture = new KeyGesture(Key, Modifiers, string.Empty, validate: false);
         }
         finally
         {

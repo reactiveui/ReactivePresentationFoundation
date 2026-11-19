@@ -102,6 +102,53 @@ public class CommandConverterTests
     }
 
     [Test]
+    public async Task KeyBindingXamlAllowsEmptyCommandsAndIncompleteGestures()
+    {
+        object? emptyCommand = new();
+        object? omittedCommand = new();
+        object? knownCommand = null;
+        object? clearedCommand = new();
+        KeyGesture? unmodified = null;
+        KeyGesture? modifiersOnly = null;
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                const string xaml = "<Grid xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'><Grid.InputBindings>" +
+                    "<KeyBinding Command='' Key='A'/><KeyBinding Key='F9'/><KeyBinding Command='Copy'/><KeyBinding Modifiers='Control'/>" +
+                    "</Grid.InputBindings></Grid>";
+                var grid = (Grid)XamlReader.Parse(xaml);
+                var first = (KeyBinding)grid.InputBindings[0];
+                var second = (KeyBinding)grid.InputBindings[1];
+                var third = (KeyBinding)grid.InputBindings[2];
+                var fourth = (KeyBinding)grid.InputBindings[3];
+                emptyCommand = first.Command;
+                omittedCommand = second.Command;
+                knownCommand = third.Command;
+                first.Command = ApplicationCommands.Copy;
+                first.Command = null!;
+                clearedCommand = first.Command;
+                unmodified = (KeyGesture)first.Gesture;
+                modifiersOnly = (KeyGesture)fourth.Gesture;
+            }
+            catch (Exception ex) { error = ex; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        await Assert.That(error).IsNull();
+        await Assert.That(emptyCommand).IsNull();
+        await Assert.That(omittedCommand).IsNull();
+        await Assert.That(knownCommand).IsSameReferenceAs(ApplicationCommands.Copy);
+        await Assert.That(clearedCommand).IsNull();
+        await Assert.That(unmodified!.Key).IsEqualTo(Key.A);
+        await Assert.That(unmodified.Modifiers).IsEqualTo(ModifierKeys.None);
+        await Assert.That(modifiersOnly!.Key).IsEqualTo(Key.None);
+        await Assert.That(modifiersOnly.Modifiers).IsEqualTo(ModifierKeys.Control);
+    }
+
+    [Test]
     public async Task ConvertToUsesCommandOwnerNotContext()
     {
         await Assert.That(_converter.ConvertTo(null, CultureInfo.GetCultureInfo("tr-TR"), ApplicationCommands.Copy, typeof(string))).IsEqualTo("Copy");
