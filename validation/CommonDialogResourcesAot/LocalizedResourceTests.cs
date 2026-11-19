@@ -99,4 +99,30 @@ public sealed class LocalizedResourceTests
         await Assert.That(create).IsEqualTo(createTemplate);
         await Assert.That(overwrite).IsEqualTo(overwriteTemplate);
     }
+
+    /// <summary>The missing-file warning uses the WPF resource for the requested culture.</summary>
+    /// <param name="culture">The requested user-interface culture.</param>
+    /// <param name="expected">The missing-file warning template.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments("en-US", "'{0}' does not exist.\nVerify that the file name is correct.")]
+    [Arguments("fr-FR", "'{0}' n'existe pas.\nVérifiez que le nom de fichier est correct.")]
+    [Arguments("fr-CA", "'{0}' n'existe pas.\nVérifiez que le nom de fichier est correct.")]
+    [Arguments("ja-JP", "'{0}' は存在しません。\nファイル名が正しいことを確認してください。")]
+    public async Task MissingFileWarningUsesUiCulture(string culture, string expected)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        string actual;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            actual = CommonDialogResources.GetString("FileDialogFileNotFound");
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+
+        await Assert.That(actual).IsEqualTo(expected);
+    }
 }

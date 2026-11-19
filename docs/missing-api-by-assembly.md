@@ -35,6 +35,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 13. Missing members (including on missing types): 116.
 
+When `CheckFileExists` rejects a missing file with a valid parent, RPF now uses WPF 11.0.0's localized file-not-found message. Fourteen Fedora 45 managed file-dialog cases and 16 focused Native AOT resource cases pass. English and French Wayland showcase tests remove a selected file after the GTK accept response, inspect and dismiss the warning, and verify that `FileOk` does not fire. GTK's earlier validation and other path errors can still differ; physical input and Windows runtime behavior remain unverified.
+
 Save creation and overwrite confirmations now use WPF 11.0.0's localized message resources and include the selected path. Twelve Fedora 45 managed file-dialog cases and 12 focused Native AOT resource cases pass; English and French showcase smokes inspect both real GTK prompts, reject them and cancel. The resource fixture also covers French-Canadian fallback and Japanese. GTK button captions, full visual parity, physical input and Windows runtime behavior remain unverified.
 
 File-dialog invalid-filter, invalid-filter-index and empty-file-name exceptions now use localized WPF resource strings. The neutral strings and 13 translations match WPF 10.0.13 and 11.0.0 source resources for these keys. Fedora 45 managed dialog tests and a focused Native AOT resource fixture cover English, French, French-Canadian fallback and Japanese; the file lab displays the invalid-filter message in English and French in headless Wayland smoke tests. Windows runtime and other file-dialog diagnostics remain unverified.

@@ -15,4 +15,7 @@
 您想要建立它嗎?</value></data>
   <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>'{0}' 已存在。
 您想要取代它嗎?</value></data>
+  <!-- File-not-found text from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogFileNotFound" xml:space="preserve"><value>'{0}' 不存在。
+請確認檔案名稱是正確的。</value></data>
 </root>

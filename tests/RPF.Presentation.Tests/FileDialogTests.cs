@@ -106,6 +106,45 @@ public sealed class FileDialogTests
         }
     }
 
+    /// <summary>A missing selected file uses WPF's warning and does not raise FileOk.</summary>
+    /// <param name="culture">The requested user-interface culture.</param>
+    /// <param name="template">The expected missing-file message template.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("en-US", "'{0}' does not exist.\nVerify that the file name is correct.")]
+    [Arguments("fr-FR", "'{0}' n'existe pas.\nVérifiez que le nom de fichier est correct.")]
+    public async Task MissingFileUsesWpfWarning(string culture, string template)
+    {
+        var directory = Directory.CreateTempSubdirectory("rpf-missing-warning-");
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            var missing = Path.Combine(directory.FullName, "missing % {0}.txt");
+            var dialog = new OpenFileDialog { FileName = PreviousName, CheckFileExists = true };
+            var messages = new List<string>();
+            var attempts = 0;
+            dialog.FileOk += (_, _) => attempts++;
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            var accepted = Accept(dialog, [missing], onMessage: messages.Add);
+            CultureInfo.CurrentUICulture = previous;
+            await Assert.That(accepted).IsFalse();
+            await Assert.That(dialog.FileName).IsEqualTo(PreviousName);
+            await Assert.That(attempts).IsEqualTo(0);
+            await Assert.That(messages.Count).IsEqualTo(1);
+            await Assert.That(messages[0]).IsEqualTo(string.Format(CultureInfo.InvariantCulture, template, missing));
+            dialog.CheckFileExists = false;
+            messages.Clear();
+            await Assert.That(Accept(dialog, [missing], onMessage: messages.Add)).IsTrue();
+            await Assert.That(messages.Count).IsEqualTo(0);
+            await Assert.That(attempts).IsEqualTo(1);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+            directory.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Defaults, reset behavior and retained read-only/create-prompt quirks match WPF.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -476,8 +515,9 @@ public sealed class FileDialogTests
     /// <param name="filter">The selected filter.</param>
     /// <param name="answer">The simulated confirmation result.</param>
     /// <param name="onConfirm">An optional observer for confirmation text.</param>
+    /// <param name="onMessage">An optional observer for validation warnings.</param>
     /// <returns>Whether the selection was accepted.</returns>
-    private static bool Accept(FileDialog dialog, string[] names, int filter = 1, bool answer = true, Action<string>? onConfirm = null)
+    private static bool Accept(FileDialog dialog, string[] names, int filter = 1, bool answer = true, Action<string>? onConfirm = null, Action<string>? onMessage = null)
     {
         try
         {
@@ -489,7 +529,7 @@ public sealed class FileDialogTests
 
             return (bool)typeof(FileDialog).GetMethod("TryAccept", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(
                 dialog,
-                [names, filter, (Func<string, bool>)Confirm, (Action<string>)(static _ => { })])!;
+                [names, filter, (Func<string, bool>)Confirm, onMessage ?? (Action<string>)(static _ => { })])!;
         }
         catch (TargetInvocationException exception)
         {

@@ -25,6 +25,8 @@ internal static partial class FileDialogApplicationProbe
     private static bool _promptSubmitted;
     private static bool _promptAcknowledged;
     private static int _promptsSeen;
+    private static int _promptResponse = -9;
+    private static bool _vanishAfterResponse;
 
     [ModuleInitializer]
     internal static void Initialize()
@@ -155,6 +157,27 @@ internal static partial class FileDialogApplicationProbe
                 if (!_promptAcknowledged || !controls.OfType<TextBlock>().Any(text => text.Text == "Selection cancelled."))
                     throw new InvalidOperationException("The save confirmation was not rejected and cancelled.");
             }
+            boxes["Require existing file"].IsChecked = true;
+            fields[1].Text = "vanishing.txt";
+            _title = "Open a file";
+            _acceptPath = Path.Combine(root, "vanishing.txt");
+            _expectedPrompt = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr"
+                ? $"'{_acceptPath}' n'existe pas.\nVérifiez que le nom de fichier est correct."
+                : $"'{_acceptPath}' does not exist.\nVerify that the file name is correct.";
+            _promptResponse = -5;
+            _promptSubmitted = false;
+            _promptAcknowledged = false;
+            _selectionSet = false;
+            _vanishAfterResponse = true;
+            _save = false;
+            _ticks = 0;
+            _cancel.Start();
+            open.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, open));
+            _cancel.Stop();
+            if (!_promptAcknowledged || !controls.OfType<TextBlock>().Any(text => text.Text == "Selection cancelled.") ||
+                !controls.OfType<TextBlock>().Any(text => text.Text == "FileOk attempts: 0"))
+                throw new InvalidOperationException("The missing-file warning was not dismissed and cancelled.");
+            boxes["Require existing file"].IsChecked = false;
             _expectedPrompt = null;
             boxes["Confirm creation"].IsChecked = false;
             controls.OfType<CheckBox>().Single(box => Equals(box.Content, "Reject selection in FileOk")).IsChecked = true;
@@ -198,7 +221,7 @@ internal static partial class FileDialogApplicationProbe
                     if (!ContainsLabel(window, _expectedPrompt)) throw new InvalidOperationException("The save confirmation text did not match WPF.");
                     _promptAcknowledged = true;
                     _promptsSeen++;
-                    NativeMethods.Respond(window, -9);
+                    NativeMethods.Respond(window, _promptResponse);
                     return;
                 }
                 if (NativeMethods.Visible(window) == 0 || Marshal.PtrToStringUTF8(NativeMethods.Title(window)) != _title) continue;
@@ -238,6 +261,11 @@ internal static partial class FileDialogApplicationProbe
                     else if (_veto) _vetoSubmitted = true;
                     else _cancel!.Stop();
                     NativeMethods.Respond(window, -3);
+                    if (_vanishAfterResponse)
+                    {
+                        File.Delete(_acceptPath);
+                        _vanishAfterResponse = false;
+                    }
                     return;
                 }
                 _nativeSeen++;

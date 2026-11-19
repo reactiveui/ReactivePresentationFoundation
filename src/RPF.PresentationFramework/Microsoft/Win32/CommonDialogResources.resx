@@ -15,4 +15,7 @@
 Do you want to create it?</value></data>
   <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>'{0}' already exists.
 Do you want to replace it?</value></data>
+  <!-- File-not-found text from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogFileNotFound" xml:space="preserve"><value>'{0}' does not exist.
+Verify that the file name is correct.</value></data>
 </root>

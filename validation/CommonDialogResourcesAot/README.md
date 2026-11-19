@@ -11,6 +11,8 @@ The fixture also checks the file-dialog invalid-filter, invalid-filter-index and
 
 Creation and overwrite prompt resources from WPF 11.0.0 are also checked in the same four cultures. All 12 resource cases passed as an unprivileged user in a strict Fedora 45 Linux x64 Native AOT publish. This verifies resource lookup and fallback, not the full dialog or native Windows execution.
 
+The WPF 11.0.0 missing-file warning resource is also checked in those four cultures. All 16 resource cases passed as an unprivileged user in a strict Fedora 45 Linux x64 Native AOT publish. This does not exercise native chooser behavior or Windows runtime.
+
 For example, on Linux x64:
 
 ```sh

@@ -15,4 +15,7 @@
 만드시겠습니까?</value></data>
   <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>'{0}'이(가) 이미 있습니다.
 바꾸시겠습니까?</value></data>
+  <!-- File-not-found text from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogFileNotFound" xml:space="preserve"><value>'{0}'이(가) 없습니다.
+파일 이름이 올바른지 확인하십시오.</value></data>
 </root>

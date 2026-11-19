@@ -15,4 +15,7 @@
 Chcete ho vytvořit?</value></data>
   <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>Prvek {0} již existuje.
 Chcete ho nahradit?</value></data>
+  <!-- File-not-found text from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogFileNotFound" xml:space="preserve"><value>Prvek {0} neexistuje.
+Ověřte, zda je správný název souboru.</value></data>
 </root>

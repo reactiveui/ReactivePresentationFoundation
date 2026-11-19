@@ -15,4 +15,7 @@
 Möchten Sie das Element erstellen?</value></data>
   <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>'{0}' ist bereits vorhanden.
 Möchten Sie das Element ersetzen?</value></data>
+  <!-- File-not-found text from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogFileNotFound" xml:space="preserve"><value>'{0}' ist nicht vorhanden.
+Überprüfen Sie den Dateinamen.</value></data>
 </root>
