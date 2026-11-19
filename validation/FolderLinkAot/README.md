@@ -4,6 +4,8 @@ The linked Cocoa selection checks reject unreadable typed or native selections, 
 
 The shared readability check also has blocked-operation cancellation tests: cancellation observed after an existence lookup skips the subsequent directory open, and cancellation observed after an open discards its success. The 29 GTK acceptance-probe cases and the same 30 Cocoa selection cases pass in a strict Fedora 45 Native AOT publish. Cancellation racing the check can still start an open, and a filesystem call already in progress cannot be interrupted.
 
+The directory-hint tests also block an existence lookup, cancel it, and check that both found and missing results are discarded. The 16 root-probe cases and 90 GTK hint and Cocoa preflight cases passed as an unprivileged user in a strict Fedora 45 Native AOT publish. An initial run exhausted disk space while native build intermediates were present; after those intermediates were removed, the same native executable passed. Windows and native AppKit execution remain unverified.
+
 The linked separator tests cover equivalent folder notifications, child and multiselection recognition, name formatting,
 filesystem roots and Unix symbolic-link selection with repeated trailing separators. They do not exercise native AppKit.
 
