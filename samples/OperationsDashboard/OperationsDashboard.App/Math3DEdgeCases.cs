@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.ComponentModel.Design.Serialization;
 using System.Globalization;
 using System.Windows.Media.Media3D;
 
@@ -66,6 +67,8 @@ internal static class Math3DEdgeCases
             Capture("ThicknessLocalizationUnreadable", () => Attribute.GetCustomAttribute(typeof(Thickness), typeof(LocalizabilityAttribute)) is LocalizabilityAttribute { Category: LocalizationCategory.None, Readability: Readability.Unreadable }),
             Capture("ThicknessInvariantText", () => new Thickness(double.NaN, 1.5, 2, 3).ToString()),
             Capture("ThicknessFrenchAutoRoundTrip", () => new ThicknessConverter().ConvertTo(null, CultureInfo.GetCultureInfo("fr-FR"), new ThicknessConverter().ConvertFrom(null, CultureInfo.GetCultureInfo("fr-FR"), "auto;1,5;2;3"), typeof(string))),
+            Capture("CornerRadiusNumericConversion", () => new CornerRadiusConverter().ConvertFrom(null, CultureInfo.InvariantCulture, 2)),
+            Capture("CornerRadiusDescriptor", () => ((InstanceDescriptor)new CornerRadiusConverter().ConvertTo(null, CultureInfo.InvariantCulture, new CornerRadius(1, 2, 3, 4), typeof(InstanceDescriptor))!).Invoke()),
             Capture("RectInflateNaNIsEmpty", () => Rect.Inflate(new Rect(0, 0, 1, 1), double.NaN, 0).IsEmpty),
             Capture("RectTransformRetainsGeneralMatrixPath", () =>
             {
