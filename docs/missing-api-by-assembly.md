@@ -39,6 +39,8 @@ On 19 November 2026, the `net10.0` Presentation suite built from source at `5e0e
 
 The separately opted-in native file-dialog scenario and keyboard/mouse multi-selection, Ctrl-deselection, empty-selection and cleared-name scenarios subsequently passed on Fedora 45 with native GTK on both private Xvfb/X11 and nested Weston/Wayland, with no skips. These runs reused the source-built `5e0e9e76` test assembly; nested Wayland input was server-injected. See [native dialog verification](../validation/FileDialogs/README.md) for setup and limits.
 
+The previously skipped GTK recent-item launch cases passed on both private Xvfb/X11 and headless Weston/Wayland on Fedora 45 (six tests per backend, no skips). Seven generated binding and selector cases also passed with `RPF.ReflectionFallbackEnabled` disabled at process startup. These runs reused the source-built `5e0e9e76` `net10.0` test assembly and do not establish full trimming, Native AOT, Windows runtime or visual parity.
+
 The showcase folder lab now exercises `OpenFolderDialog.Reset`, displaying restored options while retaining its `FolderOk` veto choice. A Fedora 45 Weston smoke test checks invalid client GUID handling and reset values, then opens and cancels a native GTK chooser; the Windows WPF showcase cross-builds, but Windows execution and visual comparison for this change remain pending. This does not complete the dialog inventory entry.
 
 The folder lab also displays the first path and safe names after acceptance. Fedora 45 Weston smoke tests check a supplied single-folder result, native GTK cancellation, and accepted two-folder paths and safe names after programmatic GTK selection. Physical input, Windows execution and visual comparison of this display remain unverified.

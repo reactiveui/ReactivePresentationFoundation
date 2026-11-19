@@ -6,6 +6,8 @@ This fixture covers the canonical WPF `CommonDialog`, `CommonItemDialog`, `FileD
 
 On 19 November 2026, the source-built Presentation `net10.0` test assembly from `5e0e9e76` ran as an unprivileged user on Fedora 45 with GTK 3. The default native open/save/folder scenario passed on both private Xvfb/X11 and native GTK Wayland under nested Weston. The keyboard and mouse multi-selection, Ctrl-deselection, empty-selection and cleared-name scenarios also passed on both backends, one test per scenario and backend with no skips. Each process used fresh isolated XDG data and state directories. The nested Wayland input was injected through the private Xvfb/Weston host, not physical hardware. An initial X11 attempt incorrectly retained nested-Weston input mode and failed its Wayland-display guard; the corrected X11 run used a direct private Xvfb display. Glycin reported that its bubblewrap sandbox was unavailable in the container. Windows runtime, visual comparison, ordinary desktop input and complete dialog parity remain unverified by these runs.
 
+The same assembly's GTK recent-item command and activation tests subsequently passed on private Xvfb/X11 and headless Weston/Wayland, six tests per backend with no skips, as an unprivileged user with isolated XDG directories. These checks exercise launcher arguments and URI handling; they do not establish physical-input or Windows behavior.
+
 The separate [Native AOT smoke fixture](AotSmoke/README.md) drives a real GTK folder chooser and verifies a veto followed by acceptance. It is scoped to the exercised path and host.
 
 The `RPF_FOLDER_RECENT_RACE_TESTS=1` focused native scenario controls process-identity discovery after folder
