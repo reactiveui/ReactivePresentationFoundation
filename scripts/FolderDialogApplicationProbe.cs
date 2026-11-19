@@ -63,6 +63,7 @@ internal static partial class FolderDialogApplicationProbe
             var fields = controls.OfType<TextBox>().ToArray();
             foreach (var field in fields.Take(6)) field.Text = "changed";
             fields[6].Text = "invalid GUID";
+            fields[7].Text = "operator context";
             choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
             if (!controls.OfType<TextBlock>().Any(t => t.Text == "Enter a valid client GUID or leave it empty."))
                 throw new InvalidOperationException("Invalid client GUID did not prevent opening the chooser.");
@@ -73,10 +74,10 @@ internal static partial class FolderDialogApplicationProbe
             validate.IsChecked = false;
             reject.IsChecked = true;
             reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reset));
-            var resetPassed = fields.All(field => field.Text == string.Empty) && recent.IsChecked == true &&
+            var resetPassed = fields.Take(7).All(field => field.Text == string.Empty) && fields[7].Text == "operator context" && recent.IsChecked == true &&
                 multiple.IsChecked == false && links.IsChecked == true && hidden.IsChecked == false &&
                 validate.IsChecked == true && reject.IsChecked == true &&
-                controls.OfType<TextBlock>().Any(t => t.Text == "Dialog options reset. The FolderOk selection is retained.");
+                controls.OfType<TextBlock>().Any(t => t.Text == "Dialog options reset. Tag and the FolderOk rejection setting are retained.");
             if (!resetPassed) throw new InvalidOperationException("Folder dialog reset did not restore the expected values.");
             fields[0].Text = "Choose a folder";
             reject.IsChecked = false;
