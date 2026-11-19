@@ -145,6 +145,13 @@ two focused tests, twelve existing 3D math tests, five showcase math tests and
 the Weston smoke test passed on Fedora 45. The WPF showcase and oracle
 cross-built; Windows runtime and visual comparison remain pending.
 
+Quaternion addition, subtraction and conjugation retain WPF's distinguished
+identity behavior, including signed zeros and subsequent multiplication. On
+19 November 2026, three focused tests, twelve existing 3D math tests, five
+showcase math tests and the Weston smoke test passed on Fedora 45. The WPF
+showcase and oracle cross-built; Windows runtime and visual comparison remain
+pending.
+
 The strict Release build passed with zero warnings and errors. The full
 Presentation suite passed **755 of 755 tests for each of net8.0, net9.0,
 net10.0 and net11.0 on Linux**, including the eleven mathematical scenarios.

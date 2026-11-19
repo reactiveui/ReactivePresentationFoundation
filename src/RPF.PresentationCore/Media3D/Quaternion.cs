@@ -24,6 +24,9 @@ public struct Quaternion : IFormattable
     /// <summary>The WPF threshold for the fixed perpendicular fallback.</summary>
     private const double SlerpOppositeThreshold = 1e-10 - 1;
 
+    /// <summary>The scalar component of two distinguished identities added together.</summary>
+    private const double IdentitySum = 2;
+
     /// <summary>Stores the x mathematical component or constant.</summary>
     private double _x;
 
@@ -195,7 +198,22 @@ public struct Quaternion : IFormattable
     /// <param name="a">The a value.</param>
     /// <param name="b">The b value.</param>
     /// <returns>The operation result.</returns>
-    public static Quaternion Add(Quaternion a, Quaternion b) => new(a.X + b.X, a.Y + b.Y, a.Z + b.Z, a.W + b.W);
+    public static Quaternion Add(Quaternion a, Quaternion b)
+    {
+        if (!a._explicit && !b._explicit)
+        {
+            return new(0, 0, 0, IdentitySum);
+        }
+
+        if (!a._explicit || !b._explicit)
+        {
+            var value = !a._explicit ? b : a;
+            value._w++;
+            return value;
+        }
+
+        return new(a._x + b._x, a._y + b._y, a._z + b._z, a._w + b._w);
+    }
 
     /// <summary>Performs the Equals operation.</summary>
     /// <param name="a">The a value.</param>
@@ -303,7 +321,23 @@ public struct Quaternion : IFormattable
     /// <param name="a">The a value.</param>
     /// <param name="b">The b value.</param>
     /// <returns>The operation result.</returns>
-    public static Quaternion Subtract(Quaternion a, Quaternion b) => new(a.X - b.X, a.Y - b.Y, a.Z - b.Z, a.W - b.W);
+    public static Quaternion Subtract(Quaternion a, Quaternion b)
+    {
+        if (!a._explicit && !b._explicit)
+        {
+            return new(0, 0, 0, 0);
+        }
+
+        if (!b._explicit)
+        {
+            a._w--;
+            return a;
+        }
+
+        return !a._explicit
+            ? new(-b._x, -b._y, -b._z, 1 - b._w)
+            : new(a._x - b._x, a._y - b._y, a._z - b._z, a._w - b._w);
+    }
 
     /// <summary>Applies the documented arithmetic or conversion operation.</summary>
     /// <param name="a">The a value.</param>
@@ -342,7 +376,17 @@ public struct Quaternion : IFormattable
     || !Media3DNumbers.Exact(a.W, b.W);
 
     /// <summary>Performs the Conjugate operation.</summary>
-    public void Conjugate() => this = new(-X, -Y, -Z, W);
+    public void Conjugate()
+    {
+        if (!_explicit)
+        {
+            return;
+        }
+
+        _x = -_x;
+        _y = -_y;
+        _z = -_z;
+    }
 
     /// <summary>Performs the Equals operation.</summary>
     /// <param name="obj">The obj value.</param>
