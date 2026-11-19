@@ -42,6 +42,7 @@ var samples = new
     RoundedUnionWidth = Rect3D.Union(new Rect3D(1e16, 0, 0, 1, 1, 1), new Rect3D(1e16, 0, 0, 1, 1, 1)).SizeX,
     InfinitePointUnionHasNaNWidth = double.IsNaN(Rect3D.Union(Rect3D.Empty, new Point3D(double.PositiveInfinity, 0, 0)).SizeX),
     SubnormalVectorDivisionOverflows = double.IsPositiveInfinity((new Vector3D(1e-320, 0, 0) / 1e-320).X),
+    NearParallelVectorAngle = Vector3D.AngleBetween(new Vector3D(1, 1, 0), new Vector3D(1, 1 + 4.440892098500626e-16, 0)),
     IntersectionHasNegativeZeroWidth = double.IsNegative(Rect3D.Intersect(new Rect3D(0, 0, 0, negativeZero, 1, 1), new Rect3D(negativeZero, 0, 0, negativeZero, 1, 1)).SizeX),
     FiniteContainsEmpty = new Rect3D(0, 0, 0, 1, 1, 1).Contains(Rect3D.Empty),
     EmptySizeMutation = Capture(() => { var size = Size3D.Empty; size.X = 0; return size.ToString(CultureInfo.InvariantCulture); }),

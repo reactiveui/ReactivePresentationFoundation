@@ -44,6 +44,12 @@ public sealed class Math3DWorkspaceTests
     /// <summary>The second perspective-divided coordinate.</summary>
     private const double Half = 0.5;
 
+    /// <summary>The lower bound of the near-parallel angle fixture in degrees.</summary>
+    private const double NearParallelAngleLowerBound = 1.4e-14;
+
+    /// <summary>The upper bound of the near-parallel angle fixture in degrees.</summary>
+    private const double NearParallelAngleUpperBound = 1.45e-14;
+
     /// <summary>The sixth expected coordinate.</summary>
     private const double Twelve = 12;
 
@@ -103,6 +109,8 @@ public sealed class Math3DWorkspaceTests
         await Assert.That(result.HomogeneousPoint.Z).IsEqualTo(Eight);
         await Assert.That(result.HomogeneousPoint.W).IsEqualTo(Eight);
         await Assert.That(Math3DWorkspace.SubnormalVectorDivisionOverflows()).IsTrue();
+        await Assert.That(Math3DWorkspace.NearParallelAngle()).IsGreaterThan(NearParallelAngleLowerBound);
+        await Assert.That(Math3DWorkspace.NearParallelAngle()).IsLessThan(NearParallelAngleUpperBound);
     }
 
     /// <summary>The converter reads invariant text and the point formats with French separators.</summary>

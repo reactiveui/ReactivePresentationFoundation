@@ -1338,7 +1338,8 @@ internal static class DashboardApplicationProbe
         var initial = view.LastResult is { HasInverse: true } result && Math.Abs(result.Point.Y - 5) < 1e-6 && Math.Abs(result.Halfway.Angle - 45) < 1e-6 &&
             Math.Abs(result.PerspectivePoint.X - 0.25) < 1e-6 && result.HomogeneousPoint.W == 8 &&
             Descendants(view).OfType<System.Windows.Controls.TextBlock>().Any(text => text.Text.Contains("Point3D (divided by W)") &&
-                text.Text.Contains("Point4D (before division)") && text.Text.Contains("Vector division by a subnormal value overflows: True"));
+                text.Text.Contains("Point4D (before division)") && text.Text.Contains("Vector division by a subnormal value overflows: True") &&
+                text.Text.Contains("Near-parallel vector angle (degrees): 1.422387E-014"));
         var angle = Descendants(view).OfType<System.Windows.Controls.TextBox>().Single(text => text.Text == "90");
         var pointText = Descendants(view).OfType<System.Windows.Controls.TextBox>().Single(text => text.Text == "1.5,2.5,3.5");
         var convert = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Convert point"));

@@ -111,7 +111,8 @@ internal sealed class Math3DWindow : Window
                 $"Projective point: {result.Projected}\nInverse available: {result.HasInverse}\nInverse round trip: {result.Restored}\n\n" +
                 $"Perspective projection of (2, 4, 8):\nPoint3D (divided by W): {result.PerspectivePoint}\n" +
             $"Point4D (before division): {result.HomogeneousPoint}\n" +
-            $"Vector division by a subnormal value overflows: {Math3DWorkspace.SubnormalVectorDivisionOverflows()}";
+                $"Vector division by a subnormal value overflows: {Math3DWorkspace.SubnormalVectorDivisionOverflows()}\n" +
+                $"Near-parallel vector angle (degrees): {Math3DWorkspace.NearParallelAngle().ToString("E6", CultureInfo.InvariantCulture)}";
         }
         catch (Exception error)
         {

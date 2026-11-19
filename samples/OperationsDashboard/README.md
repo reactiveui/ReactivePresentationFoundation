@@ -64,7 +64,7 @@ The **Initialization lifecycle** workspace records real `Initialized` callbacks 
 
 The **3D mathematics** workspace calculates centered point and vector transforms, a point-array transform, quaternion interpolation, and a projective matrix inverse and round trip for an entered rotation angle. A perspective example compares the divided `Point3D` result with the `Point4D` homogeneous coordinates. A point converter accepts invariant input and displays French formatting; a bounds example tests containment and shows a union affected by floating-point rounding. It uses managed mathematics without a native 3D renderer.
 
-The vector example also reports the effect of dividing by a subnormal value. On 2026-11-19 the showcase math and Weston smoke tests passed on Fedora 45 and the WPF reference build succeeded; Windows runtime and visual comparison remain unverified.
+The vector example also reports the effect of dividing by a subnormal value and the angle between nearly parallel vectors. On 2026-11-19 the showcase math and Weston smoke tests passed on Fedora 45 and the WPF reference build succeeded; Windows runtime and visual comparison remain unverified.
 
 On 2026-11-18 its five focused tests and interactive TUnit smoke test, including the perspective, point-conversion and bounds examples, passed on Fedora 45 under headless Weston. The showcase cross-built against WPF .NET 10 references; Windows runtime, bounds edge-case parity and visual comparison remain unverified.
 

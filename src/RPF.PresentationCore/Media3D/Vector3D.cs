@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Portions adapted from dotnet/wpf v10.0.0, copyright (c) .NET Foundation and Contributors.
+// The .NET Foundation licenses those portions under the MIT license.
 
 namespace System.Windows.Media.Media3D;
 
@@ -16,6 +18,9 @@ namespace System.Windows.Media.Media3D;
 Justification = "WPF reference metadata implements only IFormattable; adding IEquatable would change the verified public surface.")]
 public struct Vector3D(double x, double y, double z) : IFormattable
 {
+    /// <summary>The factor relating a half angle to the full angle.</summary>
+    private const double AngleFactor = 2;
+
     /// <summary>Gets the Length component or mathematical property.</summary>
     public readonly double Length => Math.Sqrt(LengthSquared);
 
@@ -64,8 +69,10 @@ public struct Vector3D(double x, double y, double z) : IFormattable
         a.Normalize();
         b.Normalize();
 
-        // atan2 avoids catastrophic cancellation near parallel and antiparallel axes.
-        return Math.Atan2(CrossProduct(a, b).Length, DotProduct(a, b)) * (Media3DNumbers.DegreesPerHalfTurn / Math.PI);
+        var theta = DotProduct(a, b) < 0
+            ? Math.PI - (AngleFactor * Math.Asin((-a - b).Length / AngleFactor))
+            : AngleFactor * Math.Asin((a - b).Length / AngleFactor);
+        return theta * (Media3DNumbers.DegreesPerHalfTurn / Math.PI);
     }
 
     /// <summary>Performs the CrossProduct operation.</summary>

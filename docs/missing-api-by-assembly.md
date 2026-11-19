@@ -753,6 +753,8 @@ For a point operand, `Rect3D.Union` constructs bounds from two identical endpoin
 
 `Vector3D` division and the final normalization step multiply by the reciprocal, as in the published WPF 10 source. Two targeted tests, twelve existing 3D math tests, and the showcase smoke test pass on Fedora 45. The WPF showcase and oracle cross-build; Windows runtime comparison remains pending.
 
+`Vector3D.AngleBetween` uses WPF's half-angle calculation for acute and obtuse directions, including nearly parallel vectors. Two targeted tests, twelve existing 3D math tests, five showcase math tests and the Weston smoke test pass on Fedora 45. The WPF showcase and oracle cross-build; Windows runtime comparison remains pending.
+
 ### System.IO.Packaging
 
 ### System.Windows

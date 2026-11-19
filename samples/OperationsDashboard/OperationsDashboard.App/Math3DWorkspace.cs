@@ -39,6 +39,9 @@ internal static class Math3DWorkspace
     /// <summary>A subnormal divisor whose reciprocal overflows.</summary>
     private const double SubnormalDivisor = 1e-320;
 
+    /// <summary>The difference between the near-parallel fixture coordinates.</summary>
+    private const double NearParallelOffset = 4.440892098500626e-16;
+
     /// <summary>Parses invariant point text using the 3D type converter with a French culture.</summary>
     /// <param name="text">The point text to convert.</param>
     /// <returns>The converted point.</returns>
@@ -101,6 +104,10 @@ internal static class Math3DWorkspace
     /// <returns>Whether the resulting X component is positive infinity.</returns>
     internal static bool SubnormalVectorDivisionOverflows() =>
         double.IsPositiveInfinity((new Vector3D(SubnormalDivisor, 0, 0) / SubnormalDivisor).X);
+
+    /// <summary>Computes the small angle between two nearly parallel vectors.</summary>
+    /// <returns>The angle in degrees.</returns>
+    internal static double NearParallelAngle() => Vector3D.AngleBetween(new(1, 1, 0), new(1, 1 + NearParallelOffset, 0));
 
     /// <summary>Calculates centered transforms, array transforms, interpolation and a projective inverse.</summary>
     /// <param name="angle">The rotation angle in degrees.</param>
