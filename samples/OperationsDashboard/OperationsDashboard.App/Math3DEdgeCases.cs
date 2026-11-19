@@ -57,6 +57,9 @@ internal static class Math3DEdgeCases
             Capture("HugeAxisQuaternion", () => QuaternionText(new Quaternion(new Vector3D(3e300, 4e300, 0), 90))),
             Capture("NegativeIdentityAngle", () => new Quaternion(0, 0, 0, -1).Angle),
             Capture("ZeroQuaternionAngle", () => new Quaternion(0, 0, 0, 0).Angle),
+            Capture("TinyQuaternionAngle", () => new Quaternion(1e-200, 0, 0, 1e-200).Angle),
+            Capture("InfiniteWQuaternionAngle", () => new Quaternion(1, 0, 0, double.PositiveInfinity).Angle),
+            Capture("NegativeZeroWQuaternionAngle", () => new Quaternion(0, 0, 0, negativeZero).Angle),
             Capture("NonUnitRotate", () => { var matrix = Matrix3D.Identity; matrix.Rotate(new Quaternion(0, 0, 2, 2)); return matrix.Transform(new Point3D(1, 0, 0)); }),
         ];
     }

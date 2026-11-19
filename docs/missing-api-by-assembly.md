@@ -757,6 +757,8 @@ For a point operand, `Rect3D.Union` constructs bounds from two identical endpoin
 
 The `Quaternion` axis-angle constructor now uses the ordinary axis length and reciprocal division as in the published WPF 10 source, including underflow and overflow behavior. Two targeted tests, twelve existing 3D math tests, five showcase math tests and the Weston smoke test pass on Fedora 45. The WPF showcase and oracle cross-build; Windows runtime comparison remains pending.
 
+`Quaternion.Angle` uses WPF's ordinary-first vector magnitude and overflow fallback, including tiny, infinite-W and signed-zero cases. Two targeted tests, twelve existing 3D math tests, five showcase math tests and the Weston smoke test pass on Fedora 45. The WPF showcase and oracle cross-build; Windows runtime comparison remains pending.
+
 ### System.IO.Packaging
 
 ### System.Windows

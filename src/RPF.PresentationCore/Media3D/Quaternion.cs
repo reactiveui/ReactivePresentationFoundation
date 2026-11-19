@@ -82,18 +82,24 @@ public struct Quaternion : IFormattable
     {
         get
         {
-            var scale = Math.Max(Math.Abs(W), Math.Max(Math.Abs(X), Math.Max(Math.Abs(Y), Math.Abs(Z))));
-
-            if (scale == 0)
+            if (!_explicit)
             {
                 return 0;
             }
 
-            var x = X / scale;
-            var y = Y / scale;
-            var z = Z / scale;
+            var sine = Math.Sqrt((_x * _x) + (_y * _y) + (_z * _z));
+            var cosine = _w;
+            if (!(sine <= double.MaxValue))
+            {
+                var scale = Math.Max(Math.Abs(_x), Math.Max(Math.Abs(_y), Math.Abs(_z)));
+                var x = _x / scale;
+                var y = _y / scale;
+                var z = _z / scale;
+                sine = Math.Sqrt((x * x) + (y * y) + (z * z));
+                cosine = _w / scale;
+            }
 
-            return Media3DNumbers.DoubleAngleFactor * Math.Atan2(Math.Sqrt((x * x) + (y * y) + (z * z)), W / scale) * (Media3DNumbers.DegreesPerHalfTurn / Math.PI);
+            return Math.Atan2(sine, cosine) * (Media3DNumbers.DegreesPerTurn / Math.PI);
         }
     }
 

@@ -60,6 +60,9 @@ var samples = new
     HugeAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(3e300, 4e300, 0), 90))),
     NegativeIdentityAngle = new Quaternion(0, 0, 0, -1).Angle,
     ZeroQuaternionAngle = new Quaternion(0, 0, 0, 0).Angle,
+    TinyQuaternionAngle = new Quaternion(1e-200, 0, 0, 1e-200).Angle,
+    InfiniteWQuaternionAngle = new Quaternion(1, 0, 0, double.PositiveInfinity).Angle,
+    NegativeZeroWQuaternionAngle = new Quaternion(0, 0, 0, negativeZero).Angle,
     NonUnitRotate = Capture(() => { var matrix = Matrix3D.Identity; matrix.Rotate(new Quaternion(0, 0, 2, 2)); return matrix.Transform(new Point3D(1, 0, 0)).ToString(CultureInfo.InvariantCulture); }),
 };
 Console.WriteLine(JsonSerializer.Serialize(samples, new JsonSerializerOptions { WriteIndented = true }));
