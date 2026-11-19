@@ -41,6 +41,15 @@ internal static class FolderDialogDemo
         {
             dialog.FolderOk += static (_, e) => e.Cancel = true;
         }
+        else if (options.RejectFirstSelection)
+        {
+            var first = true;
+            dialog.FolderOk += (_, e) =>
+            {
+                e.Cancel |= first;
+                first = false;
+            };
+        }
 
         return dialog;
     }

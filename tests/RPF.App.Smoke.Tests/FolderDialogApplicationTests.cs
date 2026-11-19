@@ -130,6 +130,32 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(selected).IsEquivalentTo([first, second]);
     }
 
+    /// <summary>Checks that a vetoed selection can be accepted on retry in the same chooser.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task FolderLabRetriesAfterFirstVeto(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(ApplicationVariable);
+        var root = Environment.GetEnvironmentVariable(MultiRootVariable);
+        if (!OperatingSystem.IsLinux() || application is null || root is null || Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_AUTO_MULTI") != "1")
+        {
+            Skip.Test("Run the instrumented Linux folder lab with a two-folder automatic selection fixture.");
+            return;
+        }
+
+        var contents = await RunFolderLabAsync(application, root, cancellationToken, vetoOnce: true);
+        await Assert.That(contents).Contains(LauncherWitness);
+        await Assert.That(contents).Contains(AcceptedWitness);
+        await Assert.That(contents).Contains("FolderOk attempts: 2");
+        await Assert.That(contents).Contains("native-safe-names=True");
+        var marker = $"{ResultMarker}{Environment.NewLine}";
+        await Assert.That(contents).Contains(marker);
+        var selected = contents[(contents.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]
+            .Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries);
+        await Assert.That(selected).IsEquivalentTo([Path.Combine(root, FirstFolder), Path.Combine(root, "Second")]);
+    }
+
     /// <summary>Reports the folder retained by the native chooser after toggling its only selected row.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -186,8 +212,9 @@ public sealed class FolderDialogApplicationTests
     /// <param name="multiRoot">The optional multiple-selection directory.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <param name="deniedRoot">The optional inaccessible-folder fixture root.</param>
+    /// <param name="vetoOnce">Whether the lab vetoes the first selection.</param>
     /// <returns>The probe's report.</returns>
-    private static async Task<string> RunFolderLabAsync(string application, string? multiRoot, CancellationToken cancellationToken, string? deniedRoot = null)
+    private static async Task<string> RunFolderLabAsync(string application, string? multiRoot, CancellationToken cancellationToken, string? deniedRoot = null, bool vetoOnce = false)
     {
         const int TimeoutSeconds = 90;
         var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT") ?? Path.GetTempPath();
@@ -199,6 +226,15 @@ public sealed class FolderDialogApplicationTests
         };
         process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_FOLDER_LAB_REPORT"] = report;
+        if (vetoOnce)
+        {
+            process.StartInfo.Environment["RPF_FOLDER_LAB_VETO_ONCE"] = "1";
+        }
+        else
+        {
+            _ = process.StartInfo.Environment.Remove("RPF_FOLDER_LAB_VETO_ONCE");
+        }
+
         if (deniedRoot is null)
         {
             _ = process.StartInfo.Environment.Remove(DeniedRootVariable);

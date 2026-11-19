@@ -17,6 +17,7 @@ internal static partial class FolderDialogApplicationProbe
     private static bool _gtkNativeSeen;
     private static bool _deniedSubmitted;
     private static bool _deniedAlert;
+    private static bool _vetoSubmitted;
 
     [ModuleInitializer]
     internal static void Initialize()
@@ -68,6 +69,7 @@ internal static partial class FolderDialogApplicationProbe
             var reset = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Reset dialog options"));
             var recent = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Add to recent"));
             var reject = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Reject selection in FolderOk"));
+            var rejectFirst = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Reject first selection only"));
             var multiple = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Allow multiple folders"));
             var links = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Follow links"));
             var hidden = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Show hidden items"));
@@ -120,15 +122,17 @@ internal static partial class FolderDialogApplicationProbe
             hidden.IsChecked = true;
             validate.IsChecked = false;
             reject.IsChecked = true;
+            rejectFirst.IsChecked = true;
             reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reset));
             var resetPassed = fields.Take(7).All(field => field.Text == string.Empty) && fields[7].Text == "operator context" && fields[8].Text == string.Empty && presets.SelectedIndex == 0 && recent.IsChecked == true &&
                 multiple.IsChecked == false && links.IsChecked == true && hidden.IsChecked == false &&
-                validate.IsChecked == true && reject.IsChecked == true &&
+                validate.IsChecked == true && reject.IsChecked == true && rejectFirst.IsChecked == true &&
                 controls.OfType<TextBlock>().Any(t => t.Text == "Dialog options reset. Tag and the FolderOk rejection setting are retained.");
             if (!resetPassed) throw new InvalidOperationException("Folder dialog reset did not restore the expected values.");
             fields[0].Text = "Choose a folder";
             presets.SelectedIndex = 1;
             reject.IsChecked = false;
+            rejectFirst.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
             recent.IsChecked = false;
             var multiRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT");
             var deniedRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_DENIED_ROOT");
@@ -256,6 +260,9 @@ internal static partial class FolderDialogApplicationProbe
                 if (NativeMethods.GtkVisible(window) == 0 || Marshal.PtrToStringUTF8(NativeMethods.GtkTitle(window)) != "Choose a folder") continue;
                 var chooser = FindChooser(window);
                 if (chooser == 0) continue;
+                var veto = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
+                if (veto && _vetoSubmitted && !(Application.Current.MainWindow is MainWindow main && main.LiveViews
+                    .OfType<FolderDialogWindow>().SelectMany(Descendants).OfType<TextBlock>().Any(t => t.Text == "FolderOk attempts: 1"))) continue;
                 var current = NativeMethods.CurrentFolder(chooser);
                 try
                 {
@@ -281,6 +288,12 @@ internal static partial class FolderDialogApplicationProbe
                 finally { NativeMethods.FreeSList(selected); }
 
                 _gtkNativeSeen = true;
+                if (veto && !_vetoSubmitted)
+                {
+                    _vetoSubmitted = true;
+                    NativeMethods.GtkRespond(window, 1);
+                    return;
+                }
                 _cancel!.Stop();
                 NativeMethods.GtkRespond(window, 1);
                 return;

@@ -12,6 +12,9 @@ public sealed class FolderDialogDemoTests
     /// <summary>The literal shortcut used by configuration checks.</summary>
     private const string Place = "place";
 
+    /// <summary>The previous folder used by the veto checks.</summary>
+    private const string PreviousName = "previous";
+
     /// <summary>The laboratory applies all options and displays accepted selections.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -68,12 +71,28 @@ public sealed class FolderDialogDemoTests
     [Test]
     public async Task RejectSelectionVetoesAndRestoresPreviousName()
     {
-        var options = new FolderDialogOptions(string.Empty, string.Empty, string.Empty, string.Empty, "previous", string.Empty, null, false, true, true, false, true, true);
+        var options = new FolderDialogOptions(string.Empty, string.Empty, string.Empty, string.Empty, PreviousName, string.Empty, null, false, true, true, false, true, true);
         var dialog = FolderDialogDemo.Create(options);
         var accept = dialog.GetType().GetMethod("TryAccept", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var accepted = (bool)accept.Invoke(dialog, [new[] { "candidate" }])!;
         await Assert.That(accepted).IsFalse();
-        await Assert.That(dialog.FolderName).IsEqualTo("previous");
+        await Assert.That(dialog.FolderName).IsEqualTo(PreviousName);
         await Assert.That(dialog.CustomPlaces.Count).IsEqualTo(0);
+    }
+
+    /// <summary>A one-time veto leaves the first name intact and accepts a later attempt.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RejectFirstSelectionAllowsRetry()
+    {
+        var empty = string.Empty;
+        var options = new FolderDialogOptions(empty, empty, empty, empty, PreviousName, empty, null, false, true, true, false, true, false, RejectFirstSelection: true);
+        var dialog = FolderDialogDemo.Create(options);
+        var accept = dialog.GetType().GetMethod("TryAccept", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+        await Assert.That((bool)accept.Invoke(dialog, [new[] { "first" }])!).IsFalse();
+        await Assert.That(dialog.FolderName).IsEqualTo(PreviousName);
+        await Assert.That((bool)accept.Invoke(dialog, [new[] { "second" }])!).IsTrue();
+        await Assert.That(dialog.FolderName).IsEqualTo("second");
     }
 }

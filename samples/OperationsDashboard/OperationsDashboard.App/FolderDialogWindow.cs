@@ -21,6 +21,7 @@ public sealed class FolderDialogWindow : Window
     private readonly CheckBox _hidden = new() { Content = "Show hidden items" };
     private readonly CheckBox _validate = new() { Content = "Validate names", IsChecked = true };
     private readonly CheckBox _reject = new() { Content = "Reject selection in FolderOk" };
+    private readonly CheckBox _rejectFirst = new() { Content = "Reject first selection only" };
     private readonly TextBlock _result = new() { Text = "No folder selected.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private readonly TextBlock _names = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private readonly TextBlock _attempts = new() { Text = "FolderOk attempts: 0", Foreground = Brushes.Black };
@@ -45,7 +46,7 @@ public sealed class FolderDialogWindow : Window
         AddKnownFolderPresets(panel);
         AddField(panel, "Known-folder GUID (optional)", _knownFolder);
         var options = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
-        foreach (var option in new[] { _multiple, _recent, _links, _hidden, _validate, _reject })
+        foreach (var option in new[] { _multiple, _recent, _links, _hidden, _validate, _reject, _rejectFirst })
         {
             option.Foreground = Brushes.Black;
             option.Margin = new Thickness(0, 0, 12, 6);
@@ -194,7 +195,7 @@ public sealed class FolderDialogWindow : Window
 
         var options = new FolderDialogOptions(_title.Text, _initial.Text, _fallback.Text, _root.Text, _name.Text, _place.Text,
             client, _multiple.IsChecked == true, _recent.IsChecked == true, _links.IsChecked == true,
-            _hidden.IsChecked == true, _validate.IsChecked == true, _reject.IsChecked == true, knownFolder);
+            _hidden.IsChecked == true, _validate.IsChecked == true, _reject.IsChecked == true, knownFolder, _rejectFirst.IsChecked == true);
         var dialog = FolderDialogDemo.Create(options);
         dialog.Tag = _tag.Text;
         return dialog;
