@@ -69,6 +69,14 @@ var samples = new
     Math3DTypesSerializable = Capture(() => new[] { typeof(Point3D), typeof(Vector3D), typeof(Point4D), typeof(Size3D), typeof(Rect3D), typeof(Quaternion), typeof(Matrix3D) }.All(type => Attribute.IsDefined(type, typeof(SerializableAttribute)))),
     Geometry2DTypesSerializable = Capture(() => new[] { typeof(Point), typeof(Vector), typeof(Size), typeof(Rect), typeof(Matrix) }.All(type => Attribute.IsDefined(type, typeof(SerializableAttribute)))),
     RectInflateNaNIsEmpty = Capture(() => Rect.Inflate(new Rect(0, 0, 1, 1), double.NaN, 0).IsEmpty),
+    RectTransformRetainsGeneralMatrixPath = Capture(() =>
+    {
+        var matrix = Matrix.Identity;
+        matrix.M12 = 0;
+        var rect = Rect.Transform(new Rect(0, 0, double.PositiveInfinity, 1), matrix);
+        return double.IsNaN(rect.Y) && double.IsNaN(rect.Height);
+    }),
+    RectReflectionHasNegativeZeroWidth = Capture(() => double.IsNegative(Rect.Transform(new Rect(0, 0, 0, 1), new Matrix(-1, 0, 0, 1, 0, 0)).Width)),
     ZeroAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(), 45))),
     TinyAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(1e-200, 0, 0), 45))),
     HugeAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(3e300, 4e300, 0), 90))),

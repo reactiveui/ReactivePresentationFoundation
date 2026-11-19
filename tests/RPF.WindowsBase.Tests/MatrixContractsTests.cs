@@ -235,6 +235,30 @@ public sealed partial class MatrixContractsTests
         await Assert.That(Rect.Transform(Rect.Empty, matrix)).IsEqualTo(Rect.Empty);
     }
 
+    /// <summary>A zero-valued off-diagonal setter keeps WPF's general arithmetic path.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RectangleTransformRetainsMatrixClassification()
+    {
+        var matrix = Matrix.Identity;
+        matrix.M12 = 0;
+        var result = Rect.Transform(new(0, 0, double.PositiveInfinity, 1), matrix);
+        await Assert.That(double.IsNaN(result.Y)).IsTrue();
+        await Assert.That(double.IsNaN(result.Height)).IsTrue();
+        await Assert.That(double.IsPositiveInfinity(result.Width)).IsTrue();
+    }
+
+    /// <summary>A reflected zero-width rectangle retains WPF's negative zero width.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RectangleReflectionPreservesNegativeZero()
+    {
+        var result = Rect.Transform(new(0, 0, 0, 1), new(NegativeOne, 0, 0, 1, 0, 0));
+        await Assert.That(double.IsNegative(result.X)).IsTrue();
+        await Assert.That(double.IsNegative(result.Width)).IsTrue();
+        await Assert.That(result.Height).IsEqualTo(1);
+    }
+
     /// <summary>Converters read invariant coefficients and format according to the requested culture.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

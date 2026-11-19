@@ -448,25 +448,7 @@ public struct Rect : IFormattable
     /// <param name="matrix">The transformation.</param>
     public void Transform(Media.Matrix matrix)
     {
-        if (IsEmpty || matrix.IsIdentity)
-        {
-            return;
-        }
-
-        if (matrix.M12 == 0 && matrix.M21 == 0)
-        {
-            Scale(matrix.M11, matrix.M22);
-            Offset(matrix.OffsetX, matrix.OffsetY);
-            return;
-        }
-
-        var topLeft = matrix.Transform(TopLeft);
-        var topRight = matrix.Transform(TopRight);
-        var bottomLeft = matrix.Transform(BottomLeft);
-        var bottomRight = matrix.Transform(BottomRight);
-        this = new(topLeft, topRight);
-        Union(bottomLeft);
-        Union(bottomRight);
+        this = matrix.TransformVisualBounds(this);
     }
 
     /// <summary>Compares values, treating corresponding NaNs as equal.</summary>
