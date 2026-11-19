@@ -71,7 +71,7 @@ public struct Thickness : IEquatable<Thickness>
 
     /// <inheritdoc/>
     [SuppressMessage("Design", "SST1482", Justification = "WPF geometry is a mutable value type; hash collections retain independent copied keys.")]
-    public override int GetHashCode() => _value.GetHashCode();
+    public override int GetHashCode() => HashCode.Combine(Left, Top, Right, Bottom);
 
     /// <inheritdoc/>
     [SuppressMessage("Performance", "SST1460", Justification = "Pinned WPF 10.0.13 ToString metadata has no IsReadOnly method attribute.")]
