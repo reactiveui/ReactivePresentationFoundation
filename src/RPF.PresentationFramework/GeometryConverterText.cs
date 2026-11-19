@@ -52,7 +52,7 @@ internal static class GeometryConverterText
                 throw new FormatException("Empty geometry component.");
             }
 
-            components[count] = lengthUnits ? ParseLength(token, culture) : double.Parse(token, NumberStyles.Float, culture);
+            components[count] = lengthUnits ? ParseLength(token, culture) : double.Parse(token, culture);
             count++;
             remaining = end < 0 ? [] : SkipSeparator(remaining[end..], separator);
         }
@@ -143,6 +143,6 @@ internal static class GeometryConverterText
             token = token[..^UnitLength].TrimEnd();
         }
 
-        return double.Parse(token, NumberStyles.Float, culture) * factor;
+        return token.IsEmpty ? 0 : double.Parse(token, culture) * factor;
     }
 }

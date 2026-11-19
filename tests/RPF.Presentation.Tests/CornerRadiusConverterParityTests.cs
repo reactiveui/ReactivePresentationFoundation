@@ -9,6 +9,9 @@ namespace RPF.Presentation.Tests;
 /// <summary>Checks the WPF corner-radius converter's non-string conversion contract.</summary>
 public sealed class CornerRadiusConverterParityTests
 {
+    /// <summary>The grouped German test value.</summary>
+    private const double GroupedValue = 1234.5;
+
     /// <summary>The uniform numeric value used by the fixtures.</summary>
     private const int Two = 2;
 
@@ -26,6 +29,16 @@ public sealed class CornerRadiusConverterParityTests
     {
         /// <summary>The common numeric value.</summary>
         Two = CornerRadiusConverterParityTests.Two,
+    }
+
+    /// <summary>German grouping and decimal separators are accepted in radius values as in WPF.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GermanGroupedNumbersAreParsed()
+    {
+        var converter = new CornerRadiusConverter();
+        var result = (CornerRadius)converter.ConvertFrom(null, CultureInfo.GetCultureInfo("de-DE"), "1.234,5;2;3;4")!;
+        await Assert.That(result).IsEqualTo(new(GroupedValue, Two, Three, Four));
     }
 
     /// <summary>Capability checks use WPF's supported type codes and destinations.</summary>

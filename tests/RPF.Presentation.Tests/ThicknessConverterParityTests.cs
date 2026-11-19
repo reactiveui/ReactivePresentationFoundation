@@ -9,6 +9,12 @@ namespace RPF.Presentation.Tests;
 /// <summary>Checks the WPF thickness converter's non-string conversion contract.</summary>
 public sealed class ThicknessConverterParityTests
 {
+    /// <summary>The grouped German test value.</summary>
+    private const double GroupedValue = 1234.5;
+
+    /// <summary>The culture used by grouped-value tests.</summary>
+    private const string GermanCulture = "de-DE";
+
     /// <summary>The common numeric test value.</summary>
     private const int Two = 2;
 
@@ -29,6 +35,22 @@ public sealed class ThicknessConverterParityTests
     {
         /// <summary>The common numeric test value.</summary>
         Two = ThicknessConverterParityTests.Two,
+    }
+
+    /// <summary>Grouped numbers and bare length units follow the WPF length parser.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GroupedNumbersAndBareUnitsAreParsed()
+    {
+        var converter = new ThicknessConverter();
+        var culture = CultureInfo.GetCultureInfo(GermanCulture);
+        var grouped = (Thickness)converter.ConvertFrom(null, culture, "1.234,5px;2;3;4")!;
+        await Assert.That(grouped).IsEqualTo(new(GroupedValue, Two, Three, Four));
+        foreach (var unit in new[] { "px", "in", "cm", "pt" })
+        {
+            var result = (Thickness)converter.ConvertFrom(null, culture, unit)!;
+            await Assert.That(result).IsEqualTo(new(0));
+        }
     }
 
     /// <summary>Capability checks use WPF's exact supported type-code set.</summary>
@@ -99,7 +121,7 @@ public sealed class ThicknessConverterParityTests
     public async Task CustomConvertibleReceivesSuppliedCulture()
     {
         var converter = new ThicknessConverter();
-        var culture = CultureInfo.GetCultureInfo("de-DE");
+        var culture = CultureInfo.GetCultureInfo(GermanCulture);
         var input = new CultureProbe();
         var converted = (Thickness)converter.ConvertFrom(null, culture, input)!;
         await Assert.That(converter.CanConvertFrom(null, typeof(CultureProbe))).IsFalse();
@@ -161,7 +183,7 @@ public sealed class ThicknessConverterParityTests
         var converter = new ThicknessConverter();
         var value = new Thickness(FractionalEdge, Two, Three, Four);
         await Assert.That((string)converter.ConvertTo(null, CultureInfo.InvariantCulture, value, typeof(string))!).IsEqualTo("1.5,2,3,4");
-        await Assert.That((string)converter.ConvertTo(null, CultureInfo.GetCultureInfo("de-DE"), value, typeof(string))!).IsEqualTo("1,5;2;3;4");
+        await Assert.That((string)converter.ConvertTo(null, CultureInfo.GetCultureInfo(GermanCulture), value, typeof(string))!).IsEqualTo("1,5;2;3;4");
         await Assert.That((string)converter.ConvertTo(null, null, value, typeof(string))!)
             .IsEqualTo((string)converter.ConvertTo(null, CultureInfo.CurrentCulture, value, typeof(string))!);
     }

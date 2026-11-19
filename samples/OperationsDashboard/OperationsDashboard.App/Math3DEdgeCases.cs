@@ -69,6 +69,8 @@ internal static class Math3DEdgeCases
             Capture("ThicknessLocalizationUnreadable", () => Attribute.GetCustomAttribute(typeof(Thickness), typeof(LocalizabilityAttribute)) is LocalizabilityAttribute { Category: LocalizationCategory.None, Readability: Readability.Unreadable }),
             Capture("ThicknessInvariantText", () => new Thickness(double.NaN, 1.5, 2, 3).ToString()),
             Capture("ThicknessFrenchAutoRoundTrip", () => new ThicknessConverter().ConvertTo(null, CultureInfo.GetCultureInfo("fr-FR"), new ThicknessConverter().ConvertFrom(null, CultureInfo.GetCultureInfo("fr-FR"), "auto;1,5;2;3"), typeof(string))),
+            Capture("ThicknessGermanGrouped", () => new ThicknessConverter().ConvertFrom(null, CultureInfo.GetCultureInfo("de-DE"), "1.234,5px;2;3;4")),
+            Capture("ThicknessBareUnit", () => new ThicknessConverter().ConvertFrom(null, CultureInfo.InvariantCulture, "px")),
             Capture("ThicknessHashUsesSides", () => new Thickness(1, 2, 3, 4).GetHashCode() == HashCode.Combine(1D, 2D, 3D, 4D)),
             Capture("ScrollBarRequiredPatternSets", () => ControlType.ScrollBar.GetRequiredPatternSets().Length),
             Capture("ControlTypePropertyArraysAreDistinct", () => !ReferenceEquals(ControlType.ScrollBar.GetRequiredProperties(), ControlType.ScrollBar.GetRequiredProperties())),
@@ -88,6 +90,7 @@ internal static class Math3DEdgeCases
                 return true;
             }),
             Capture("CornerRadiusNumericConversion", () => new CornerRadiusConverter().ConvertFrom(null, CultureInfo.InvariantCulture, 2)),
+            Capture("CornerRadiusGermanGrouped", () => new CornerRadiusConverter().ConvertFrom(null, CultureInfo.GetCultureInfo("de-DE"), "1.234,5;2;3;4")),
             Capture("CornerRadiusDescriptor", () => ((InstanceDescriptor)new CornerRadiusConverter().ConvertTo(null, CultureInfo.InvariantCulture, new CornerRadius(1, 2, 3, 4), typeof(InstanceDescriptor))!).Invoke()),
             Capture("RectInflateNaNIsEmpty", () => Rect.Inflate(new Rect(0, 0, 1, 1), double.NaN, 0).IsEmpty),
             Capture("RectTransformRetainsGeneralMatrixPath", () =>
