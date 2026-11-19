@@ -7,4 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="CantShowOnDifferentThread" xml:space="preserve"><value>Ein Dialogfeld, das in einem anderen Thread erstellt wurde, kann nicht angezeigt werden.</value></data>
   <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>Es kann kein Dateidialogfeld angezeigt werden, wenn die Anwendung nicht im UserInteractive-Modus ausgeführt wird.</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>Auf die Datei kann nicht zugegriffen werden, da der Dateiname NULL oder leer ist.</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>Die bereitgestellte Filterzeichenfolge ist ungültig. Die Filterzeichenfolge muss eine Beschreibung des Filters enthalten, gefolgt von einem vertikalen Strich und dem Filtermuster. Weitere Paare aus Filterbeschreibung und Muster müssen ebenfalls durch einen vertikalen Strich getrennt werden. Mehrere Erweiterungen in Filtermustern werden mit einem Semikolon getrennt. Beispiel: \"Bilddateien (*.bmp, *.jpg)|*.bmp;*.jpg|Alle Dateien (*.*)|*.*\"</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>Ungültiger Filterindex.</value></data>
 </root>

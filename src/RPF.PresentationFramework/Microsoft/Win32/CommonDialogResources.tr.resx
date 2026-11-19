@@ -7,4 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="CantShowOnDifferentThread" xml:space="preserve"><value>Farklı bir iş parçacığında oluşturulmuş iletişim kutusu gösterilemez.</value></data>
   <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>Uygulama UserInteractive modunda çalışmadığı sürece bir dosya iletişim kutusu görüntülenemez.</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>Dosya adı null veya boş olduğu için dosyaya erişilemiyor.</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>Sağlanan filtre dizesi geçerli değil. Filtre dizesi bir filtre açıklaması, ardından bir dikey çubuk ve filtre deseni içermelidir. Birden fazla filtre açıklaması ve desen çiftleri de bir dikey çubukla ayrılmalıdır. Filtre deseninde birden fazla uzantı noktalı virgülle ayrılmalıdır. Örnek: \"Görüntü dosyaları (*.bmp, *.jpg)|*.bmp;*.jpg|Tüm dosyalar (*.*)|*.*\"</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>Filtre dizini geçerli değil.</value></data>
 </root>

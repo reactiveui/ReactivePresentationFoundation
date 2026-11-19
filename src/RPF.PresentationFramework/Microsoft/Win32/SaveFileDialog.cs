@@ -26,7 +26,7 @@ public sealed class SaveFileDialog : FileDialog
     {
         if (string.IsNullOrEmpty(FileName))
         {
-            throw new InvalidOperationException("Select a file before opening it.");
+            throw new InvalidOperationException(CommonDialogResources.GetString("FileNameMustNotBeNull"));
         }
 
         return new FileStream(FileName, FileMode.Create, FileAccess.ReadWrite);

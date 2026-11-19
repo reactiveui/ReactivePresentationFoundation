@@ -7,4 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="CantShowOnDifferentThread" xml:space="preserve"><value>Impossible d&apos;afficher une boîte de dialogue créée au niveau d&apos;un thread différent.</value></data>
   <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>Impossible d&apos;afficher une boîte de dialogue fichier à moins que l&apos;application ne s&apos;exécute en mode UserInteractive.</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>Impossible d'accéder au fichier parce que le nom de fichier est vide ou a la valeur null.</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>La chaîne de filtre fournie est non valide. La chaîne de filtre doit contenir une description du filtre, suivie d'une barre verticale et du modèle du filtre. Les paires description / modèle de plusieurs filtres doivent également être séparées par une barre verticale. Les extensions multiples d'un modèle de filtre doivent être séparées par un point-virgule. Exemple : \"Fichiers image (*.bmp, *.jpg)|*.bmp;*.jpg|Tous les fichiers (*.*)|*.*\"</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>Index de filtre non valide.</value></data>
 </root>

@@ -7,4 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="CantShowOnDifferentThread" xml:space="preserve"><value>No se puede mostrar un cuadro de diálogo que se creó en un subproceso diferente.</value></data>
   <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>No se puede mostrar un cuadro de diálogo de archivo a no ser que la aplicación se ejecute en modo UserInteractive.</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>No se puede obtener acceso al archivo porque el nombre de archivo es nulo o está vacío.</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>La cadena de filtro especificada no es válida. La cadena de filtro debería incluir una descripción del filtro, seguida de una barra vertical y del patrón del filtro. Las descripciones de múltiples filtros y los pares de patrones también se deben separar mediante una barra vertical. Las múltiples extensiones de un patrón de filtros se deben separar mediante un punto y coma. Ejemplo: \"Archivos de imágenes (*.bmp, *.jpg)|*.bmp;*.jpg|Todos los archivos (*.*)|*.*\"</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>El índice de filtros no es válido.</value></data>
 </root>

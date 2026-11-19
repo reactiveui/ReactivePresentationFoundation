@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
@@ -24,6 +25,48 @@ public sealed class FileDialogTests
 
     /// <summary>The tentative selected file name.</summary>
     private const string CandidateName = "candidate";
+
+    /// <summary>File-dialog exceptions use WPF's localized resource messages.</summary>
+    /// <param name="culture">The requested user-interface culture.</param>
+    /// <param name="fileMessage">The expected empty-file-name message.</param>
+    /// <param name="indexMessage">The expected invalid-filter-index message.</param>
+    /// <param name="filterPrefix">The beginning of the invalid-filter message.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("en-US", "Cannot access file because file name is null or empty.", "Filter index is not valid.", "Provided filter string is not valid.")]
+    [Arguments("fr-FR", "Impossible d'accéder au fichier parce que le nom de fichier est vide ou a la valeur null.", "Index de filtre non valide.", "La chaîne de filtre fournie est non valide.")]
+    [Arguments("fr-CA", "Impossible d'accéder au fichier parce que le nom de fichier est vide ou a la valeur null.", "Index de filtre non valide.", "La chaîne de filtre fournie est non valide.")]
+    [Arguments("ja-JP", "ファイル名が NULL または空のため、ファイルにアクセスできません。", "フィルター インデックスが無効です。", "指定されたフィルター文字列は無効です。")]
+    public async Task DiagnosticsUseWpfResources(string culture, string fileMessage, string indexMessage, string filterPrefix)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        Exception openError;
+        Exception opensError;
+        Exception saveError;
+        Exception filterError;
+        Exception indexError;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            var open = new OpenFileDialog { FileName = string.Empty };
+            openError = Capture(() => open.OpenFile());
+            opensError = Capture(() => open.OpenFiles());
+            saveError = Capture(static () => new SaveFileDialog().OpenFile());
+            filterError = Capture(() => open.Filter = "invalid");
+            open.Filter = TextFilter;
+            indexError = Capture(() => Accept(open, [CandidateName], SecondFilter));
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+
+        await Assert.That(openError is InvalidOperationException && openError.Message == fileMessage).IsTrue();
+        await Assert.That(opensError is InvalidOperationException && opensError.Message == fileMessage).IsTrue();
+        await Assert.That(saveError is InvalidOperationException && saveError.Message == fileMessage).IsTrue();
+        await Assert.That(filterError is ArgumentException && filterError.Message.StartsWith(filterPrefix, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(indexError is InvalidOperationException && indexError.Message == indexMessage).IsTrue();
+    }
 
     /// <summary>Defaults, reset behavior and retained read-only/create-prompt quirks match WPF.</summary>
     /// <returns>The assertion task.</returns>
@@ -370,6 +413,23 @@ public sealed class FileDialogTests
         dialog.CustomPlaces = null;
         await Assert.That(dialog.CustomPlaces).IsNull();
         dialog.Reset();
+    }
+
+    /// <summary>Captures the exception from an operation expected to fail.</summary>
+    /// <param name="operation">The operation to invoke.</param>
+    /// <returns>The thrown exception.</returns>
+    private static Exception Capture(Action operation)
+    {
+        try
+        {
+            operation();
+        }
+        catch (Exception exception)
+        {
+            return exception;
+        }
+
+        throw new InvalidOperationException("The expected exception was not thrown.");
     }
 
     /// <summary>Invokes the selection transaction without substituting a public platform API.</summary>

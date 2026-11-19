@@ -35,4 +35,38 @@ public sealed class LocalizedResourceTests
 
         await Assert.That(actual).IsEqualTo(expected);
     }
+
+    /// <summary>File-dialog diagnostics use the matching WPF satellite resources.</summary>
+    /// <param name="culture">The requested user-interface culture.</param>
+    /// <param name="fileMessage">The expected empty-file-name message.</param>
+    /// <param name="indexMessage">The expected invalid-filter-index message.</param>
+    /// <param name="filterPrefix">The beginning of the invalid-filter message.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments("en-US", "Cannot access file because file name is null or empty.", "Filter index is not valid.", "Provided filter string is not valid.")]
+    [Arguments("fr-FR", "Impossible d'accéder au fichier parce que le nom de fichier est vide ou a la valeur null.", "Index de filtre non valide.", "La chaîne de filtre fournie est non valide.")]
+    [Arguments("fr-CA", "Impossible d'accéder au fichier parce que le nom de fichier est vide ou a la valeur null.", "Index de filtre non valide.", "La chaîne de filtre fournie est non valide.")]
+    [Arguments("ja-JP", "ファイル名が NULL または空のため、ファイルにアクセスできません。", "フィルター インデックスが無効です。", "指定されたフィルター文字列は無効です。")]
+    public async Task FileDialogDiagnosticsUseUiCulture(string culture, string fileMessage, string indexMessage, string filterPrefix)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        string actualFile;
+        string actualIndex;
+        string actualFilter;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            actualFile = CommonDialogResources.GetString("FileNameMustNotBeNull");
+            actualIndex = CommonDialogResources.GetString("FileDialogInvalidFilterIndex");
+            actualFilter = CommonDialogResources.GetString("FileDialogInvalidFilter");
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+
+        await Assert.That(actualFile).IsEqualTo(fileMessage);
+        await Assert.That(actualIndex).IsEqualTo(indexMessage);
+        await Assert.That(actualFilter.StartsWith(filterPrefix, StringComparison.Ordinal)).IsTrue();
+    }
 }

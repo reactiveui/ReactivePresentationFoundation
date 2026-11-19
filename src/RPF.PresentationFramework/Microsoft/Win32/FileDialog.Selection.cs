@@ -142,7 +142,7 @@ public abstract partial class FileDialog
             var index = unchecked((FilterIndex * FilterPairSize) - 1);
             if (index >= tokens.Length)
             {
-                throw new InvalidOperationException("The selected filter index is out of range.");
+                throw new InvalidOperationException(CommonDialogResources.GetString("FileDialogInvalidFilterIndex"));
             }
 
             if (FilterIndex > 0)

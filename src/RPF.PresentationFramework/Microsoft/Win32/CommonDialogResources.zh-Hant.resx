@@ -7,4 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="CantShowOnDifferentThread" xml:space="preserve"><value>無法顯示在不同執行緒上建立的對話方塊。</value></data>
   <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>除非應用程式以 UserInteractive 模式執行，否則無法顯示檔案對話方塊。</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>無法存取檔案，因為檔案名稱是空值或空字串。</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>提供的篩選字串無效。篩選字串應包含篩選的描述，其後接著分隔號與篩選樣式。多個成對的篩選描述與樣式組之間，也必須用分隔號分隔。篩選樣式中的多個副檔名必須用分號分隔。例如: : \"影像檔 (*.bmp、*.jpg)|*.bmp;*.jpg|所有檔案 (*.*)|*.*\"</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>篩選索引無效。</value></data>
 </root>

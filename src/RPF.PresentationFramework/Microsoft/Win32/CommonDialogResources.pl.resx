@@ -7,4 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="CantShowOnDifferentThread" xml:space="preserve"><value>Nie można wyświetlić okna dialogowego, które zostało utworzone w innym wątku.</value></data>
   <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>Nie można wyświetlić okna dialogowego pliku, jeśli aplikacja nie działa w trybie UserInteractive.</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>Nie można uzyskać dostępu do pliku, ponieważ nazwa pliku jest wartością null lub jest pusta.</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>Podany ciąg filtru jest nieprawidłowy. Łańcuch filtru powinien zawierać opis filtru, po którym znajduje się pionowa kreska i szablon filtru. Wiele par opisów filtru i szablonów należy oddzielić pionową kreską. Wiele rozszerzeń w szablonie filtru należy oddzielić średnikiem. Przykład: \„Pliki obrazów (*.bmp, *.jpg)|*.bmp;*.jpg|Wszystkie pliki (*.*)|*.*\”</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>Indeks filtru jest nieprawidłowy.</value></data>
 </root>

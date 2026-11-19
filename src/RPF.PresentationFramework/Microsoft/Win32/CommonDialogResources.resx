@@ -7,4 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="CantShowOnDifferentThread" xml:space="preserve"><value>Cannot show a dialog that was created on a different thread.</value></data>
   <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>Cannot show a file dialog unless the application is running in UserInteractive mode.</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>Cannot access file because file name is null or empty.</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>Provided filter string is not valid. Filter string should contain a description of the filter, followed by a vertical bar and the filter pattern. Must also separate multiple filter description and pattern pairs by a vertical bar. Must separate multiple extensions in a filter pattern with a semicolon. Example: \"Image files (*.bmp, *.jpg)|*.bmp;*.jpg|All files (*.*)|*.*\"</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>Filter index is not valid.</value></data>
 </root>

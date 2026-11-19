@@ -1,6 +1,7 @@
 // Test-only showcase probe. The application creates the native dialogs.
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -25,6 +26,11 @@ internal static partial class FileDialogApplicationProbe
     internal static void Initialize()
     {
         if (Environment.GetEnvironmentVariable("RPF_FILE_LAB_REPORT") is null) return;
+        if (Environment.GetEnvironmentVariable("RPF_FILE_LAB_CULTURE") is { } culture)
+        {
+            CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        }
         _startup = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         _startup.Tick += Start;
         _startup.Start();
@@ -66,7 +72,8 @@ internal static partial class FileDialogApplicationProbe
             foreach (var label in new[] { "Require existing directory", "Add extension", "Confirm overwrite", "Add to recent", "Follow links" }) boxes[label].IsChecked = true;
             fields[2].Text = "invalid filter";
             open.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, open));
-            if (!controls.OfType<TextBlock>().Any(text => text.Text == "Enter a valid filter with description and pattern pairs."))
+            var filterPrefix = Environment.GetEnvironmentVariable("RPF_FILE_LAB_FILTER_PREFIX") ?? "Provided filter string is not valid.";
+            if (!controls.OfType<TextBlock>().Any(text => text.Text.StartsWith(filterPrefix, StringComparison.Ordinal)))
                 throw new InvalidOperationException("The invalid filter was not reported.");
             fields[2].Text = "Text files (*.txt)|*.txt|All files (*.*)|*.*";
             _cancel = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };

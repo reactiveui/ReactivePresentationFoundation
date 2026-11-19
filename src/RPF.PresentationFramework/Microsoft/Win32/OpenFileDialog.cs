@@ -29,7 +29,7 @@ public sealed class OpenFileDialog : FileDialog
     {
         if (string.IsNullOrEmpty(FileName))
         {
-            throw new InvalidOperationException("Select a file before opening it.");
+            throw new InvalidOperationException(CommonDialogResources.GetString("FileNameMustNotBeNull"));
         }
 
         return new FileStream(FileName, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -46,7 +46,7 @@ public sealed class OpenFileDialog : FileDialog
             {
                 if (string.IsNullOrEmpty(name))
                 {
-                    throw new InvalidOperationException("Select a file before opening it.");
+                    throw new InvalidOperationException(CommonDialogResources.GetString("FileNameMustNotBeNull"));
                 }
 
                 streams.Add(new FileStream(name, FileMode.Open, FileAccess.Read, FileShare.Read));

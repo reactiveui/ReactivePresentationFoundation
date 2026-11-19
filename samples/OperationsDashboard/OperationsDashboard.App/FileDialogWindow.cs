@@ -88,9 +88,9 @@ public sealed class FileDialogWindow : Window
         {
             dialog = CreateDialog(save);
         }
-        catch (ArgumentException)
+        catch (ArgumentException error)
         {
-            _result.Text = "Enter a valid filter with description and pattern pairs.";
+            _result.Text = error.Message;
             return;
         }
 

@@ -7,4 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="CantShowOnDifferentThread" xml:space="preserve"><value>无法显示在其他线程上创建的对话框。</value></data>
   <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>无法显示文件对话框，除非应用程序在 UserInteractive 模式下运行。</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>由于文件名为 Null 或者为空，因此无法访问文件。</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>提供的筛选器字符串无效。筛选器字符串应包含筛选器的说明，后跟竖线(|)和筛选模式。多个筛选器说明和模式对还必须以竖线分隔。在一个筛选器模式中的多个扩展名必须用分号分隔。例如: \"图像文件(*.bmp, *.jpg)|*.bmp;*.jpg|所有文件(*.*)|*.*\"</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>筛选器索引无效。</value></data>
 </root>

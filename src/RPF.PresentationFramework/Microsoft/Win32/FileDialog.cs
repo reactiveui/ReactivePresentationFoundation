@@ -73,7 +73,7 @@ public abstract partial class FileDialog : CommonItemDialog
         {
             if (!string.IsNullOrEmpty(value) && value.Split('|').Length % FilterPairSize != 0)
             {
-                throw new ArgumentException("A filter must contain description and pattern pairs.");
+                throw new ArgumentException(CommonDialogResources.GetString("FileDialogInvalidFilter"));
             }
 
             field = value;

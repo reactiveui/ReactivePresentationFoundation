@@ -7,4 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="CantShowOnDifferentThread" xml:space="preserve"><value>異なるスレッドで作成されたダイアログを表示することはできません。</value></data>
   <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>アプリケーションが UserInteractive モードで実行されていない限り、ファイル ダイアログを表示することはできません。</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>ファイル名が NULL または空のため、ファイルにアクセスできません。</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>指定されたフィルター文字列は無効です。フィルター文字列には、フィルターの説明と、その後に縦線およびフィルター パターンが含まれている必要があります。また、複数のフィルターの説明とパターンのペアの間は、縦線で区切る必要があります。フィルター パターンの複数の拡張子は、セミコロンで区切る必要があります。例: \"イメージ ファイル (*.bmp, *.jpg)|*.bmp;*.jpg|すべてのファイル (*.*)|*.*\"</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>フィルター インデックスが無効です。</value></data>
 </root>
