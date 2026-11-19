@@ -39,6 +39,18 @@ public abstract partial class MouseDevice
         SynchronizeOver();
     }
 
+    /// <summary>Queues one hit test of the position of a pointer that is over a window, to run after layout moved content under it.</summary>
+    internal void PostSynchronize()
+    {
+        if (_synchronizePosted || _directlyOver is null || _hoverRoot is not UIElement root)
+        {
+            return;
+        }
+
+        _synchronizePosted = true;
+        _ = root.Dispatcher.BeginInvoke(Threading.DispatcherPriority.Input, new Action(RunPostedSynchronize));
+    }
+
     /// <summary>Publishes whether the pointer is directly over an element.</summary>
     /// <param name="element">The element, or null.</param>
     /// <param name="value">Whether the pointer is directly over the element.</param>
@@ -141,6 +153,13 @@ public abstract partial class MouseDevice
                 RaiseHoverEvent(currentChain[index], Mouse.MouseEnterEvent);
             }
         }
+    }
+
+    /// <summary>Runs the queued hit test of the position of the pointer.</summary>
+    private void RunPostedSynchronize()
+    {
+        _synchronizePosted = false;
+        SynchronizeOver();
     }
 }
 

@@ -30,15 +30,19 @@ the visual elements above the host.
   overload with the pointer position that finds the content under the pointer.
 - **Platform windows.** `WindowInputDispatcher` makes a text host the pointer target when the pointer is over content and no focusable or
   button ancestor takes the input, so hovering a link in plain text works; wheel turns over text have the content as their source.
+- **Paged documents.** The pages of `FlowDocumentPageViewer` and `FlowDocumentReader` (page and two page mode) are rich text boxes, so the pointer
+  reaches their text elements as in the scroll viewer. A route skips a visual that is no element (the container of a page), as WPF does, so
+  clicks and requests for navigation reach the viewer. A viewer with no template gives its default page view the paginator before measuring it.
+- **Capture within.** `IsMouseCaptureWithin` is published on the content parents, the host and the visual ancestors of an element that holds the mouse.
+- **Layout.** After a layout pass that ran work, the mouse device hit tests the last pointer position once (queued at input priority, one for many
+  passes, only while the pointer is over an element of a window), so content that moves or appears under a still pointer takes the mouse over state.
 
 ## What does not work
 
-- `FlowDocumentPageViewer`, `FlowDocumentReader` and `DocumentPageView` show pages the paginator draws; those pages are not content hosts yet, so
-  the pointer reaches the viewer and not the text elements of a page.
+- A page of a `DocumentViewer` that shows a `FixedDocument` is not reached yet: a `Hyperlink` in a `TextBlock` on a `FixedPage`, and a `Path` or `Glyphs` with
+  `FixedPage.NavigateUri`, are not found by the pointer (the hit test of the viewer ends at the root of the viewer template; not investigated further).
 - `RichTextBoxView.HostedElements` is empty, and `GetRectangles` returns one rectangle for each line of the element from the cluster layout.
-- The mouse device does not re-hit-test on its own when layout moves content under a still pointer: it re-tests after a capture ends, after
-  a text host loses an inline and after a visual parent changes, and otherwise on the next pointer message.
 - A `RichTextBox` that has no template (so no view) keeps its older click path for hyperlinks, which does not route events to the link.
-- `IsMouseCaptureWithin` is not published for the ancestors of a content element that holds the mouse.
+- `IsStylusCaptureWithin` is not published for content elements; the stylus path has no capture code to share.
 
 Verified on Linux. Not verified on Windows or macOS.

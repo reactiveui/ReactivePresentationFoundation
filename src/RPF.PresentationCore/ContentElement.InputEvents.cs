@@ -243,5 +243,9 @@ public partial class ContentElement
     /// <summary>Publishes the mouse capture state of this content.</summary>
     /// <param name="value">Whether this content has captured the mouse.</param>
     internal void SetMouseCaptured(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsMouseCapturedPropertyKey, _ => value);
+
+    /// <summary>Publishes whether the mouse is captured by this content or by an element inside it.</summary>
+    /// <param name="value">Whether the capture is within this content.</param>
+    internal void SetMouseCaptureWithin(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsMouseCaptureWithinPropertyKey, _ => value);
 #nullable restore annotations
 }

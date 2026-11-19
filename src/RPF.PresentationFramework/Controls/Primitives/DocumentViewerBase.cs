@@ -220,6 +220,9 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
         }
 
         AttachDefaultView(true);
+
+        // A viewer with no template shows its default view, which has to receive the paginator before it is measured.
+        _ = PageViews;
         _defaultView.Measure(availableSize);
         return _defaultView.DesiredSize;
     }

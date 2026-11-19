@@ -450,6 +450,7 @@ public partial class UIElement
             _recoveryPriority = null;
             _updating = true;
             _yielding = false;
+            var hadLayout = HasLayoutRequests;
             UIElement? currentElement = null;
             try
             {
@@ -463,6 +464,9 @@ public partial class UIElement
                         break;
                     }
                 }
+
+                // As WPF does after layout, ask the mouse device to hit test again, once, where content may have moved under a still pointer.
+                PostMouseSynchronize(hadLayout);
             }
             catch
             {
@@ -474,6 +478,18 @@ public partial class UIElement
                 _updating = false;
                 Schedule();
             }
+        }
+
+        /// <summary>Asks the mouse device to hit test again after a layout pass that did work.</summary>
+        /// <param name="hadLayout">Whether the pass had layout requests to run.</param>
+        private static void PostMouseSynchronize(bool hadLayout)
+        {
+            if (!hadLayout)
+            {
+                return;
+            }
+
+            Input.Mouse.PrimaryDevice.PostSynchronize();
         }
 
         /// <summary>Invalidates accepted phases without application notifications or layout reentry.</summary>

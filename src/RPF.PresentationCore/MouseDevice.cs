@@ -23,6 +23,9 @@ public abstract partial class MouseDevice : InputDevice
     /// <summary>Stores the element directly under the pointer.</summary>
     private IInputElement _directlyOver;
 
+    /// <summary>Stores whether a synchronize after layout is queued, so that one layout pass or many cause one hit test.</summary>
+    private bool _synchronizePosted;
+
     /// <summary>Stores the element that most recently received mouse input.</summary>
     private IInputElement _target;
 
@@ -263,7 +266,7 @@ public abstract partial class MouseDevice : InputDevice
         {
             if (!currentChain.Contains(previousChain[index]))
             {
-                previousChain[index].SetMouseCaptureWithin(false);
+                SetCaptureWithin(previousChain[index], false);
             }
         }
 
@@ -271,16 +274,30 @@ public abstract partial class MouseDevice : InputDevice
         {
             if (!previousChain.Contains(currentChain[index]))
             {
-                currentChain[index].SetMouseCaptureWithin(true);
+                SetCaptureWithin(currentChain[index], true);
             }
         }
     }
 
-    /// <summary>Lists the visual chain of a captured element, or an empty chain for a nonvisual element.</summary>
+    /// <summary>Publishes whether the mouse is captured by an element or by an element inside it.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="value">Whether the capture is within the element.</param>
+    private static void SetCaptureWithin(DependencyObject element, bool value)
+    {
+        if (element is UIElement visual)
+        {
+            visual.SetMouseCaptureWithin(value);
+        }
+        else if (element is ContentElement content)
+        {
+            content.SetMouseCaptureWithin(value);
+        }
+    }
+
+    /// <summary>Lists the elements that report the capture within them: the captured element, its content parents and the visual elements above.</summary>
     /// <param name="element">The element, or null.</param>
-    /// <returns>The chain of visual elements, deepest first.</returns>
-    private static List<UIElement> CaptureChain(IInputElement element) =>
-        element is UIElement visual ? MouseGeometry.VisualChain(visual) : new List<UIElement>();
+    /// <returns>The chain of elements, deepest first.</returns>
+    private static List<DependencyObject> CaptureChain(IInputElement element) => element is UIElement3D ? [] : MouseGeometry.HoverChain(element);
 
     /// <summary>Publishes the capture state of an element that supports it.</summary>
     /// <param name="element">The element, or null.</param>
