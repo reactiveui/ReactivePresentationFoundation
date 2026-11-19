@@ -858,6 +858,8 @@ Missing types: 2. Missing members (including on missing types): 0.
 
 `Rect.Transform` now uses the retained matrix classification and corner arithmetic from [WPF's `MatrixUtil.TransformRect`](https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/Shared/MS/Internal/MatrixUtil.cs), including general-path nonfinite inputs and reflected zero-width bounds. Thirteen matrix, eleven rectangle and five mutable geometry tests, five showcase math tests and the Weston smoke test passed on Fedora 45. The WPF showcase and oracle cross-built; Windows runtime and visual comparison remain pending.
 
+The full WindowsBase `net10.0` suite passed 2,840 of 2,840 tests without skips on Fedora 45 under headless Weston on 19 November 2026, from a fresh source build. This does not establish Windows runtime coverage of the latest rectangle changes or complete WPF parity.
+
 Generic weak-event registration preserves public event metadata for name-based lookup under trimming. A focused Native AOT fixture covers direct and inherited event subscription and removal on Windows and Fedora with the existing 10.0.13 runtime ownership input; broader event delegate, WPF 11 and full WindowsBase AOT behavior remain unverified.
 
 ### System.IO.Packaging
