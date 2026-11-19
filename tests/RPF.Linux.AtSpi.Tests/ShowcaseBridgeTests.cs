@@ -185,7 +185,7 @@ public sealed class ShowcaseBridgeTests
         try
         {
             await Eventually.HoldsAsync(() => File.Exists(ready) || process.HasExited);
-            await Assert.That(process.HasExited).IsFalse();
+            await Assert.That(process.HasExited).IsFalse().Because(process.HasExited ? await stdout + await stderr : string.Empty);
             switches.Enabled = true;
             SignalStatus(status);
             var target = await handler.Embedded.Task.WaitAsync(Deadline);
