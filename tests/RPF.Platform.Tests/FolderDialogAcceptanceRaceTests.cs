@@ -11,17 +11,22 @@ namespace RPF.Platform.Tests;
 [NotInParallel]
 public sealed class FolderDialogAcceptanceRaceTests
 {
+    /// <summary>A selected path used by injected resolver tests.</summary>
+    private const string Selected = "selected";
+
     /// <summary>The cancellation sample immediately after link metadata is read.</summary>
     private const int BeforeRealPath = 2;
 
     /// <summary>Bounds completion of detached filesystem work.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
-    /// <summary>A directory removed or replaced during Unix link resolution invalidates the whole selection.</summary>
+    /// <summary>A directory made inaccessible during Unix link resolution invalidates the whole selection.</summary>
     /// <param name="errorCode">The native Unix resolution error.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
+    [Arguments(1)]
     [Arguments(2)]
+    [Arguments(13)]
     [Arguments(20)]
     public async Task MissingDirectoryDuringLinkResolutionInvalidatesSelection(int errorCode)
     {
@@ -38,6 +43,103 @@ public sealed class FolderDialogAcceptanceRaceTests
         await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out valid, out names), Timeout)).IsTrue();
         await Assert.That(valid).IsFalse();
         await Assert.That(names.Length).IsEqualTo(0);
+    }
+
+    /// <summary>Native symbolic-link loop errors are interpreted using the host's errno values.</summary>
+    /// <param name="error">The native error code.</param>
+    /// <param name="macOS">Whether to use macOS errno values.</param>
+    /// <param name="expected">Whether the error rejects a selection.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(40, false, true)]
+    [Arguments(62, false, false)]
+    [Arguments(40, true, false)]
+    [Arguments(62, true, true)]
+    [Arguments(5, true, false)]
+    public async Task LinkLoopErrorMatchesPlatform(int error, bool macOS, bool expected)
+        => await Assert.That(FolderDialogAcceptanceProbe.IsUnavailableLinkError(error, macOS)).IsEqualTo(expected);
+
+    /// <summary>A direct permission error while resolving a selected link rejects the selection.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task LinkAccessDeniedInvalidatesSelection()
+    {
+        using var probe = new FolderDialogAcceptanceProbe(
+            static _ => (true, [Selected]),
+            true,
+            static (_, _, _) => throw new UnauthorizedAccessException());
+        var valid = true;
+        string[] names = [];
+        await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out valid, out names), Timeout)).IsTrue();
+        await Assert.That(valid).IsFalse();
+        await Assert.That(names).IsEmpty();
+    }
+
+    /// <summary>A permission error outside link dereferencing remains visible to the caller.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task AccessDeniedWithoutDereferencePropagates()
+    {
+        var expected = new UnauthorizedAccessException();
+        using var probe = new FolderDialogAcceptanceProbe(
+            static _ => (true, [Selected]),
+            false,
+            (_, _, _) => throw expected);
+        Exception? observed = null;
+        var completed = SpinWait.SpinUntil(
+            () =>
+            {
+                try
+                {
+                    return probe.TryTake(out _, out _);
+                }
+                catch (UnauthorizedAccessException exception)
+                {
+                    observed = exception;
+                    return true;
+                }
+            },
+            Timeout);
+        await Assert.That(completed).IsTrue();
+        await Assert.That(observed).IsSameReferenceAs(expected);
+    }
+
+    /// <summary>A real link target that becomes cyclic during resolution rejects the selection.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CyclicLinkTargetDuringResolutionInvalidatesSelection()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Exercises Unix symbolic-link resolution.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-cocoa-link-cycle-");
+        try
+        {
+            var target = Directory.CreateDirectory(Path.Combine(root.FullName, "cycle-target")).FullName;
+            var link = Path.Combine(root.FullName, "link");
+            _ = Directory.CreateSymbolicLink(link, target);
+            using var probe = new FolderDialogAcceptanceProbe(
+                _ => (true, [link]),
+                true,
+                (names, _, _) =>
+                {
+                    Directory.Delete(target);
+                    _ = Directory.CreateSymbolicLink(target, target);
+                    names[0] = UnixFileSystemPath.ResolveDirectoryLink(link);
+                });
+            var valid = true;
+            string[] names = [];
+            await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out valid, out names), Timeout)).IsTrue();
+            await Assert.That(valid).IsFalse();
+            await Assert.That(names).IsEmpty();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
     }
 
     /// <summary>Real Unix link resolution rejects a target removed after link metadata was read.</summary>
@@ -150,7 +252,7 @@ public sealed class FolderDialogAcceptanceRaceTests
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(0, true, false)]
-    [Arguments(13, true, false)]
+    [Arguments(5, true, false)]
     [Arguments(2, false, false)]
     [Arguments(20, false, false)]
     [Arguments(2, true, true)]
@@ -159,7 +261,7 @@ public sealed class FolderDialogAcceptanceRaceTests
     {
         var expected = new IOException("link metadata failed", errorCode == 0 ? null : new Win32Exception(errorCode));
         using var probe = new FolderDialogAcceptanceProbe(
-            _ => captureFailure ? throw expected : (true, ["selected"]),
+            _ => captureFailure ? throw expected : (true, [Selected]),
             dereference,
             (_, _, _) => throw expected);
         Exception? observed = null;

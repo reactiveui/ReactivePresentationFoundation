@@ -11,11 +11,23 @@ namespace RPF.Platform;
 /// <summary>Validates a detached folder selection on bounded filesystem workers.</summary>
 internal sealed class FolderDialogAcceptanceProbe : IDisposable
 {
+    /// <summary>Unix error code for an operation denied by policy.</summary>
+    private const int OperationNotPermitted = 1;
+
     /// <summary>Unix error code for a missing path component.</summary>
     private const int NoSuchFileOrDirectory = 2;
 
+    /// <summary>Unix error code for denied access.</summary>
+    private const int PermissionDenied = 13;
+
     /// <summary>Unix error code for a non-directory path component.</summary>
     private const int NotADirectory = 20;
+
+    /// <summary>Linux error code for a symbolic-link cycle.</summary>
+    private const int LinuxLinkLoop = 40;
+
+    /// <summary>The macOS error code for a symbolic-link cycle.</summary>
+    private const int MacLinkLoop = 62;
 
     /// <summary>Protects result delivery and closure.</summary>
     private readonly Lock _gate = new();
@@ -64,6 +76,14 @@ internal sealed class FolderDialogAcceptanceProbe : IDisposable
         }
     }
 
+    /// <summary>Checks for filesystem changes that make a selected link unavailable.</summary>
+    /// <param name="errorCode">The native Unix error.</param>
+    /// <param name="macOS">Whether to use the macOS symbolic-link loop code.</param>
+    /// <returns>Whether the selection should be rejected.</returns>
+    internal static bool IsUnavailableLinkError(int errorCode, bool macOS) =>
+        errorCode is OperationNotPermitted or NoSuchFileOrDirectory or PermissionDenied or NotADirectory ||
+        errorCode == (macOS ? MacLinkLoop : LinuxLinkLoop);
+
     /// <summary>Consumes a completed result and rethrows worker errors on the owner thread.</summary>
     /// <param name="valid">Whether the selection was valid.</param>
     /// <param name="names">The resolved paths.</param>
@@ -87,6 +107,30 @@ internal sealed class FolderDialogAcceptanceProbe : IDisposable
             _error = null;
             error?.Throw();
             return true;
+        }
+    }
+
+    /// <summary>Resolves links while treating expected filesystem races as rejected selections.</summary>
+    /// <param name="resolveLinks">The link resolver.</param>
+    /// <param name="names">The tentative selection.</param>
+    /// <param name="dereferenceLinks">Whether links are dereferenced.</param>
+    /// <param name="isClosed">Whether the operation was abandoned.</param>
+    /// <returns>Whether link resolution succeeded.</returns>
+    private static bool TryResolveLinks(Action<string[], bool, Func<bool>> resolveLinks, string[] names, bool dereferenceLinks, Func<bool> isClosed)
+    {
+        try
+        {
+            resolveLinks(names, dereferenceLinks, isClosed);
+            return true;
+        }
+        catch (IOException exception) when (dereferenceLinks && exception.InnerException is Win32Exception native &&
+            IsUnavailableLinkError(native.NativeErrorCode, OperatingSystem.IsMacOS()))
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException) when (dereferenceLinks)
+        {
+            return false;
         }
     }
 
@@ -119,13 +163,8 @@ internal sealed class FolderDialogAcceptanceProbe : IDisposable
             (valid, names) = resolve(IsClosed);
             if (valid && !IsClosed())
             {
-                try
+                if (!TryResolveLinks(resolveLinks, names, dereferenceLinks, IsClosed))
                 {
-                    resolveLinks(names, dereferenceLinks, IsClosed);
-                }
-                catch (IOException exception) when (dereferenceLinks && exception.InnerException is Win32Exception { NativeErrorCode: NoSuchFileOrDirectory or NotADirectory })
-                {
-                    // Unix realpath reports ENOENT or ENOTDIR if a selected link loses its directory target.
                     valid = false;
                     names = [];
                 }

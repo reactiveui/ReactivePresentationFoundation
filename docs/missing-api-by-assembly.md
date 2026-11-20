@@ -35,6 +35,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 12. Missing members (including on missing types): 46.
 
+The Cocoa folder-selection acceptance probe now rejects link targets that become cyclic or inaccessible during resolution, while preserving unrelated errors. It distinguishes the Linux and macOS symbolic-link loop error codes. On Fedora 45, 35 source-linked cases pass in managed and Native AOT builds, including a real Linux link changed into a cycle and simulated macOS error-code mapping. The platform assembly builds on Fedora; Windows and native macOS behavior remain unverified.
+
 GTK folder acceptance now rejects the selection when a selected link becomes cyclic or inaccessible between its readability check and link resolution, rather than propagating those expected filesystem errors. Other I/O errors still propagate. On Fedora 45, 34 source-linked acceptance cases pass in managed and Native AOT builds, including a real link changed into a cycle; the showcase's existing unreadable-folder Wayland smoke also passes with the rebuilt framework. The race was not reproduced in a live chooser, and Windows and macOS behavior remain unverified.
 
 The shared folder-dialog fixture now selects .NET 11 early enough for TUnit registration. It cross-builds against the exact WPF 11.0.0 reference packs, and all 13 cases pass on Fedora 45 .NET 11 release candidate against previously source-built RPF dependencies. This run does not execute WPF or RPF on Windows or exercise a native chooser; see [the fixture](../validation/OpenFolderManagedContract/README.md).
