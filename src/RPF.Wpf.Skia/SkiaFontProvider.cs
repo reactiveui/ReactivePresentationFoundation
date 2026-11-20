@@ -248,7 +248,7 @@ internal static partial class SkiaFontProvider
             ref var candidate = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(LinuxFallbackFaces, path, out var exists);
             if (!exists)
             {
-                candidate = File.Exists(path) ? SKTypeface.FromFile(path) : null;
+                candidate = File.Exists(path) ? SkiaFontFiles.Record(SKTypeface.FromFile(path), path, 0) : null;
             }
 
             if (candidate is null)
@@ -332,7 +332,7 @@ internal static partial class SkiaFontProvider
         var configured = Environment.GetEnvironmentVariable(variable);
         if (!string.IsNullOrWhiteSpace(configured))
         {
-            return new(SKTypeface.FromFile(configured) ?? throw new InvalidOperationException($"The configured font is unreadable: {configured}"));
+            return new(SkiaFontFiles.Record(SKTypeface.FromFile(configured), configured, 0) ?? throw new InvalidOperationException($"The configured font is unreadable: {configured}"));
         }
 
         if (OperatingSystem.IsLinux())
@@ -371,7 +371,7 @@ internal static partial class SkiaFontProvider
         ];
         foreach (var path in paths)
         {
-            if (File.Exists(path) && SKTypeface.FromFile(path) is { } font)
+            if (File.Exists(path) && SkiaFontFiles.Record(SKTypeface.FromFile(path), path, 0) is { } font)
             {
                 return font;
             }

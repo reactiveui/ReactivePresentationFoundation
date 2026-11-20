@@ -1,0 +1,19 @@
+# Text in XPS pages
+
+`XpsSerializationManager`, `XpsDocumentWriter`, `PrintDialog.PrintVisual` and the paginators of flow documents write every piece of text a visual draws, not only glyph runs. `TextBlock`, `Label`, `TextBox`, flow content and `DrawingContext.DrawText` all draw text with a text command; the serializer turns each command into `Glyphs` elements.
+
+## What is written
+
+- Text drawn by formatted text that has several formatting runs, wrapped lines or decorations is already split into one command for each line and run, with the decorations as line commands. Each plain run becomes one `Glyphs` element with its brush, size, origin on the baseline and `UnicodeString`; decorations are written as paths.
+- When the registered text measurer implements `RPF.Media.ITextGlyphProvider` (the Skia measurer does), the glyphs, advances, offsets and clusters are the ones the screen renderer draws, including fallback fonts. `Indices` carries what differs from the character map of the font: ligatures, combining marks, kerned advances. The font file the renderer used is embedded as an obfuscated subset, exactly as for a glyph run.
+- A right-to-left run is written with `BidiLevel="1"`, its origin at the right edge and its glyphs in reading order.
+- When the font of a run cannot be opened (no file path known, a font collection, an unsupported font), or its embedding rights forbid embedding, the text is written as the outlines of its glyphs in a `Path`. Text is never dropped while a font or an outline provider is available.
+- When no glyph provider is registered, each character takes the glyph and advance its font gives it (no kerning, no joining, no ligatures), with the font of the typeface or the installed font of its family. Complex scripts are therefore not shaped in this case; register `SkiaTextMeasurer` for shaped output.
+- Text drawn without a font face (plain text commands, for example in a `TextBox`) uses the plain text font of the renderer and the same baseline the renderer uses.
+
+## Not done
+
+- Hyperlinks inside flow content are not written as `FixedPage.NavigateUri`.
+- On Windows and macOS the Skia faces come from the platform font manager and have no known file; they are looked up by family, weight and style among the installed fonts, and written as outlines when that fails. Collections (`.ttc`) are written as outlines.
+
+Verified on Linux. Not verified on Windows or macOS.

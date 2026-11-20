@@ -6,7 +6,7 @@ using System.Buffers;
 namespace RPF.Wpf.Skia;
 
 /// <summary>Shares fallback selection and positioned glyphs across measurement and drawing.</summary>
-internal sealed class SkiaTextLayout : IDisposable
+internal sealed partial class SkiaTextLayout : IDisposable
 {
     /// <summary>Bounds stack storage for temporary glyph data.</summary>
     private const int StackGlyphCapacity = 256;

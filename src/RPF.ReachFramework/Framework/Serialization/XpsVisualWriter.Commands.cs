@@ -56,20 +56,24 @@ internal sealed partial class XpsVisualWriter
     }
 
     /// <summary>Writes a command that draws.</summary>
-    /// <param name="command">The command. Text that is not a glyph run, video and three-dimensional content are not written.</param>
+    /// <param name="command">The command. Video and three-dimensional content are not written.</param>
     private void WriteShape(DrawCommand command)
     {
         if (command is RectangleDrawCommand rectangle)
         {
             WritePath(new RectangleGeometry(rectangle.Rect, rectangle.RadiusX, rectangle.RadiusY), rectangle.Brush, rectangle.Pen);
         }
-        else if (command is GeometryDrawCommand { GlyphRun: { } run } text)
+        else if (command is GeometryDrawCommand { GlyphRun: { } run } glyphCommand)
         {
-            WriteGlyphRun(run, text.Brush, text.Geometry);
+            WriteGlyphRun(run, glyphCommand.Brush, glyphCommand.Geometry);
         }
         else if (command is GeometryDrawCommand geometry)
         {
             WritePath(geometry.Geometry, geometry.Brush, geometry.Pen);
+        }
+        else if (command is TextDrawCommand or FormattedTextDrawCommand)
+        {
+            WriteTextCommand(command);
         }
         else if (command is ImageDrawCommand image)
         {

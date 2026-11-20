@@ -217,7 +217,7 @@ internal static partial class LinuxFontConfig
         var style = GetStyle(prepared);
         var key = (path, index);
         var borrowed = retained.TryGetValue(key, out var face);
-        face ??= File.Exists(path) ? SKTypeface.FromFile(path, index) : null;
+        face ??= File.Exists(path) ? SkiaFontFiles.Record(SKTypeface.FromFile(path, index), path, index) : null;
         if (face is null)
         {
             return null;

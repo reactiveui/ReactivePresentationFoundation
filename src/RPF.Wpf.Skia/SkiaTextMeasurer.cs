@@ -4,7 +4,7 @@
 namespace RPF.Wpf.Skia;
 
 /// <summary>Provides skia text measurer behavior.</summary>
-public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.ITextBaselineProvider, RPF.Media.ITextDecorationMetricsProvider, RPF.Media.ITextRunShaper
+public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.ITextBaselineProvider, RPF.Media.ITextDecorationMetricsProvider, RPF.Media.ITextRunShaper, RPF.Media.ITextGlyphProvider
 {
     /// <inheritdoc/>
     /// <param name = "text">The text value.</param>
@@ -90,6 +90,24 @@ public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.
     }
 
     /// <inheritdoc/>
+    public RPF.Media.ShapedText? ShapeGlyphs(string text, double fontSize, Typeface? typeface, RPF.Media.TextShapingOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ValidateFontSize(fontSize);
+        using var layout = SkiaTextLayout.Create(text, fontSize, typeface ?? SkiaFontProvider.DefaultTypeface, options);
+        return new(GetGlyphBaseline(layout, text, fontSize, typeface, options), layout.GetShapedRuns(text));
+    }
+
+    /// <inheritdoc/>
+    public Geometry? BuildOutline(string text, double fontSize, Typeface? typeface, RPF.Media.TextShapingOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ValidateFontSize(fontSize);
+        using var layout = SkiaTextLayout.Create(text, fontSize, typeface ?? SkiaFontProvider.DefaultTypeface, options);
+        return layout.BuildOutline(fontSize, GetGlyphBaseline(layout, text, fontSize, typeface, options));
+    }
+
+    /// <inheritdoc/>
     double RPF.Media.ITextBaselineProvider.MeasureBaseline(string text, double fontSize, Typeface typeface)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -132,6 +150,24 @@ public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.
     /// <returns>The supplied metric.</returns>
     private static float RequireDecorationMetric(float? value, string name) => value
         ?? throw new InvalidOperationException($"The resolved Skia font does not supply the {name} decoration metric.");
+
+    /// <summary>Gets the distance from the top of text to its baseline where the renderer draws it.</summary>
+    /// <param name="layout">The layout of the text.</param>
+    /// <param name="text">The text.</param>
+    /// <param name="fontSize">The font size.</param>
+    /// <param name="typeface">The requested face, or null for plain text drawn without a face.</param>
+    /// <param name="options">The direction and features.</param>
+    /// <returns>The ascent of the layout; for plain text the cap height of the plain font, where the renderer puts the baseline of a direct or right-to-left run.</returns>
+    private static double GetGlyphBaseline(SkiaTextLayout layout, string text, double fontSize, Typeface? typeface, RPF.Media.TextShapingOptions options)
+    {
+        if (typeface is not null)
+        {
+            return layout.Ascent;
+        }
+
+        using var font = SkiaFontProvider.CreateDefaultFont((float)fontSize);
+        return options.IsRightToLeft == true || SkiaFontProvider.Covers(font, text) ? font.Metrics.CapHeight : layout.Ascent;
+    }
 
     /// <summary>Validates a font size representable by Skia.</summary>
     /// <param name="fontSize">The requested font size.</param>

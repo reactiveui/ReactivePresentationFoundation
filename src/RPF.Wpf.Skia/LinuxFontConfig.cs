@@ -169,7 +169,7 @@ internal static partial class LinuxFontConfig
                 // Masking the upper bits silently loads the default instance (often regular).
                 var index = NativeMethods.PatternGetInteger(match, "index", 0, out var value) == 0 ? value : 0;
                 style = GetStyle(match);
-                return File.Exists(path) ? SKTypeface.FromFile(path, index) : null;
+                return File.Exists(path) ? SkiaFontFiles.Record(SKTypeface.FromFile(path, index), path, index) : null;
             }
             finally
             {
