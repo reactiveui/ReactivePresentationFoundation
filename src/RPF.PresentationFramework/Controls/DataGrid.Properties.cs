@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Diagnostics.CodeAnalysis;
 using System.Windows.Media;
 
 namespace System.Windows.Controls;
@@ -341,7 +342,10 @@ public partial class DataGrid
     /// <param name="defaultValue">The default value.</param>
     /// <param name="changed">The change callback, or null.</param>
     /// <returns>The registered property.</returns>
-    private static DependencyProperty Register<T>(string name, T defaultValue, PropertyChangedCallback? changed = null) =>
+    private static DependencyProperty Register<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] T>(
+        string name,
+        T defaultValue,
+        PropertyChangedCallback? changed = null) =>
         DependencyProperty.Register(name, typeof(T), typeof(DataGrid), new FrameworkPropertyMetadata(defaultValue, changed));
 
     /// <summary>Registers a read-only dependency property of the grid.</summary>
@@ -349,6 +353,8 @@ public partial class DataGrid
     /// <param name="name">The property name.</param>
     /// <param name="defaultValue">The default value.</param>
     /// <returns>The key of the registered property.</returns>
-    private static DependencyPropertyKey RegisterReadOnly<T>(string name, T defaultValue) =>
+    private static DependencyPropertyKey RegisterReadOnly<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] T>(
+        string name,
+        T defaultValue) =>
         DependencyProperty.RegisterReadOnly(name, typeof(T), typeof(DataGrid), new FrameworkPropertyMetadata(defaultValue));
 }
