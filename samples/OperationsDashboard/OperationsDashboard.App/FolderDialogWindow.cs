@@ -127,10 +127,10 @@ public sealed class FolderDialogWindow : Window
 
     private void Choose(object sender, RoutedEventArgs e)
     {
+        _attempts.Text = "FolderOk attempts: 0";
         if (CreateDialog() is { } dialog)
         {
             var attempts = 0;
-            _attempts.Text = "FolderOk attempts: 0";
             dialog.FolderOk += (_, _) => _attempts.Text = $"FolderOk attempts: {++attempts}";
             var previousCulture = CultureInfo.CurrentUICulture;
             try

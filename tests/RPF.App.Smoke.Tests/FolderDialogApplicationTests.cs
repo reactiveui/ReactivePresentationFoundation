@@ -86,6 +86,7 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(contents).Contains(LauncherWitness);
         await Assert.That(contents).Contains("safe-names=True");
         await Assert.That(contents).Contains("reset=True");
+        await Assert.That(contents).Contains("invalid-attempts-reset=True");
         await Assert.That(contents).Contains(CancelledWitness);
         await Assert.That(contents).Contains("FolderOk attempts: 0");
         await Assert.That(!OperatingSystem.IsLinux() || contents.Contains("gtk-native-seen=True", StringComparison.Ordinal)).IsTrue();

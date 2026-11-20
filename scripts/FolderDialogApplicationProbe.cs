@@ -115,17 +115,24 @@ internal static partial class FolderDialogApplicationProbe
             foreach (var field in fields.Take(6)) field.Text = "changed";
             fields[6].Text = "invalid GUID";
             fields[7].Text = "operator context";
+            var attemptText = controls.OfType<TextBlock>().Single(t => t.Text.StartsWith("FolderOk attempts:", StringComparison.Ordinal));
+            attemptText.Text = "FolderOk attempts: 7";
             var previousCulture = CultureInfo.CurrentUICulture;
             if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_FRENCH") == "1") languages.SelectedIndex = 2;
             choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
             if (CultureInfo.CurrentUICulture != previousCulture) throw new InvalidOperationException("The dialog UI culture was not restored.");
             if (!controls.OfType<TextBlock>().Any(t => t.Text == "Enter a valid client GUID or leave it empty."))
                 throw new InvalidOperationException("Invalid client GUID did not prevent opening the chooser.");
+            if (attemptText.Text != "FolderOk attempts: 0")
+                throw new InvalidOperationException("Invalid client GUID retained the previous attempt count.");
             fields[6].Text = string.Empty;
             fields[8].Text = "invalid GUID";
+            attemptText.Text = "FolderOk attempts: 7";
             choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
             if (!controls.OfType<TextBlock>().Any(t => t.Text == "Enter a valid known-folder GUID or leave it empty."))
                 throw new InvalidOperationException("Invalid known-folder GUID did not prevent opening the chooser.");
+            if (attemptText.Text != "FolderOk attempts: 0")
+                throw new InvalidOperationException("Invalid known-folder GUID retained the previous attempt count.");
             fields[6].Text = "invalid GUID";
             recent.IsChecked = false;
             multiple.IsChecked = true;
@@ -165,7 +172,7 @@ internal static partial class FolderDialogApplicationProbe
             }
             var apartment = OperatingSystem.IsWindows() ? Thread.CurrentThread.GetApartmentState().ToString() : "not-windows";
             var handle = new System.Windows.Interop.WindowInteropHelper(lab).Handle;
-            var diagnostics = $"launcher=True{Environment.NewLine}safe-names=True{Environment.NewLine}reset=True{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
+            var diagnostics = $"launcher=True{Environment.NewLine}safe-names=True{Environment.NewLine}reset=True{Environment.NewLine}invalid-attempts-reset=True{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
             Write(diagnostics);
             var autoMulti = multiRoot is not null && Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_AUTO_MULTI") == "1";
             if (OperatingSystem.IsLinux() && (multiRoot is null || autoMulti))
