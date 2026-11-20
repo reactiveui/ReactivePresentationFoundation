@@ -1,0 +1,9 @@
+# Open and save file-dialog managed contract
+
+These two TUnit executables compile the same tests against genuine WPF and the RPF source project. The cases cover selected defaults and reset properties, file and safe-name snapshots, filter and extension handling, English diagnostics, retained `FileOk` subscribers, and open/save streams using a temporary file. The event case invokes the protected callback through reflection; it does not simulate native dialog acceptance.
+
+The WPF project defaults to `net10.0-windows` and pins both runtime frameworks to 10.0.13, with patch selection and roll-forward disabled. It can target `net11.0-windows` with `-p:TargetFramework=net11.0-windows`, pinning the WPF 11.0.0 runtime; that target needs the matching reference pack and runtime. The RPF project defaults to portable `net10.0` and may target `net11.0` with `-p:TargetFramework=net11.0` when the source dependencies are built for that target.
+
+On 2026-11-19, the shared source cross-built against WPF 10.0.13 references with zero warnings and errors. On 2026-11-20, all six cases passed on Fedora 45 with .NET 10.0.13 against existing source-built RPF dependencies from before the subsequent fast-forward to `87b88e13`; the fixture itself was built with `--no-dependencies`. Neither WPF nor RPF was executed on Windows for this fixture, and WPF 11 was not built or run. These results do not establish WPF/RPF behavioral parity, native chooser behavior, visual parity, macOS behavior or Native AOT support.
+
+Build each project using `dotnet build` and run its resulting DLL with a writable `--results-directory`. On a machine with the required packages and WPF targeting pack, the projects use their normal project and package references; Windows is required to execute the WPF fixture. The tests do not show a chooser and the stream test creates its own temporary directory.

@@ -35,6 +35,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 12. Missing members (including on missing types): 46.
 
+A [shared managed open/save contract fixture](../validation/FileDialogManagedContract/README.md) covers defaults and reset, names, filters and extensions, English diagnostics, event subscribers and streams. Its six cases pass on Fedora 45 against previously source-built RPF dependencies, and the same source cross-builds against WPF 10.0.13. Windows execution and WPF 11 verification remain pending; this fixture does not exercise native chooser or visual behavior.
+
 The showcase file lab clears the corresponding previous read or write selection before validating a new chooser configuration. This prevents an invalid filter from leaving a stale write target enabled while preserving an unrelated open selection. English and French Fedora 45 Wayland smoke tests cover both invalid open and invalid save attempts; the Windows WPF showcase cross-builds, while Windows execution and visual comparison remain unverified.
 
 When `CheckFileExists` rejects a missing file with a valid parent, RPF now uses WPF 11.0.0's localized file-not-found message. Fourteen Fedora 45 managed file-dialog cases and 16 focused Native AOT resource cases pass. English and French Wayland showcase tests remove a selected file after the GTK accept response, inspect and dismiss the warning, and verify that `FileOk` does not fire. GTK's earlier validation and other path errors can still differ; physical input and Windows runtime behavior remain unverified.
