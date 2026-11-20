@@ -31,6 +31,7 @@ public sealed class FileDialogApplicationTests
             await File.WriteAllTextAsync(Path.Combine(directory.FullName, "vanishing.txt"), "temporary", cancellationToken);
             var contents = await RunApplicationAsync(application, directory.FullName, cancellationToken);
             await Assert.That(contents).Contains("options=True");
+            await Assert.That(contents).Contains("filter-selected=True");
             await Assert.That(contents).Contains("invalid-filter=True");
             await Assert.That(contents).Contains("invalid-index=True");
             await Assert.That(contents).Contains("invalid-clears-selection=True");

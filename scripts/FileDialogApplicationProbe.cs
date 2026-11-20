@@ -104,6 +104,7 @@ internal static partial class FileDialogApplicationProbe
             foreach (var (button, title, name, saving) in new[] { (open, "Open a file", "source.txt", false), (save, "Save a file", "output", true) })
             {
                 fields[1].Text = name;
+                fields[5].Text = saving ? "1" : "2";
                 _title = title;
                 _acceptPath = Path.Combine(root, name);
                 _save = saving;
@@ -114,8 +115,9 @@ internal static partial class FileDialogApplicationProbe
                 _cancel.Stop();
                 var expected = Path.Combine(root, saving ? "output.txt" : name);
                 if (!controls.OfType<TextBlock>().Any(text => text.Text.Contains($"Selected files:{Environment.NewLine}{expected}", StringComparison.Ordinal) &&
-                    text.Text.Contains($"Safe names:{Environment.NewLine}{Path.GetFileName(expected)}", StringComparison.Ordinal)))
-                    throw new InvalidOperationException($"{title} did not display the accepted file and safe name.");
+                    text.Text.Contains($"Safe names:{Environment.NewLine}{Path.GetFileName(expected)}", StringComparison.Ordinal) &&
+                    text.Text.Contains($"Filter index: {(saving ? 1 : 2)}", StringComparison.Ordinal)))
+                    throw new InvalidOperationException($"{title} did not display the accepted file, safe name and filter index.");
                 if (saving)
                 {
                     if (File.Exists(expected)) throw new InvalidOperationException("Selecting the save path created the file.");
@@ -213,7 +215,7 @@ internal static partial class FileDialogApplicationProbe
             if (!controls.OfType<TextBlock>().Any(text => text.Text == "Selection cancelled.") ||
                 !controls.OfType<TextBlock>().Any(text => text.Text == "FileOk attempts: 1") || readFirst.IsEnabled || readAll.IsEnabled)
                 throw new InvalidOperationException("The vetoed selection was not followed by cancellation.");
-            Write($"options=True{Environment.NewLine}invalid-filter=True{Environment.NewLine}invalid-index=True{Environment.NewLine}invalid-clears-selection=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}prompts={_promptsSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}streams=True{Environment.NewLine}");
+            Write($"options=True{Environment.NewLine}filter-selected=True{Environment.NewLine}invalid-filter=True{Environment.NewLine}invalid-index=True{Environment.NewLine}invalid-clears-selection=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}prompts={_promptsSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}streams=True{Environment.NewLine}");
         }
         catch (Exception error)
         {
