@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using System.Globalization;
 using System.IO;
 
 namespace OperationsDashboard.App;
@@ -12,6 +13,7 @@ public sealed class FileDialogWindow : Window
     private readonly TextBox _extension = new() { Text = "txt" };
     private readonly TextBox _contents = new() { Text = "Nexus Operations sample file." };
     private readonly TextBox _filterIndex = new() { Text = "1" };
+    private readonly ComboBox _dialogCulture = new();
     private readonly CheckBox _multiple = new() { Content = "Allow multiple files" };
     private readonly CheckBox _existing = new() { Content = "Require existing file" };
     private readonly CheckBox _existingPath = new() { Content = "Require existing directory", IsChecked = true };
@@ -43,6 +45,15 @@ public sealed class FileDialogWindow : Window
         Background = Brushes.WhiteSmoke;
         var panel = new StackPanel { Margin = new Thickness(16) };
         panel.Children.Add(new TextBlock { Text = "File chooser", FontSize = 22, Foreground = Brushes.Black });
+        panel.Children.Add(new TextBlock { Text = "Dialog UI language", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 2) });
+        foreach (var language in new[] { "Current language", "English", "French", "French (Canada)", "Japanese" })
+        {
+            _dialogCulture.Items.Add(language);
+        }
+
+        _dialogCulture.SelectedIndex = 0;
+        panel.Children.Add(_dialogCulture);
+        panel.Children.Add(new TextBlock { Text = "Some native dialog text follows the operating system language.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
         AddField(panel, "Initial directory", _initial);
         AddField(panel, "Initial file name", _name);
         AddField(panel, "Filter (description|pattern)", _filter);
@@ -132,14 +143,25 @@ public sealed class FileDialogWindow : Window
         };
 
         bool? result;
+        var previousCulture = CultureInfo.CurrentUICulture;
         try
         {
+            var culture = _dialogCulture.SelectedIndex switch { 1 => "en-US", 2 => "fr-FR", 3 => "fr-CA", 4 => "ja-JP", _ => null };
+            if (culture is not null)
+            {
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            }
+
             result = dialog.ShowDialog(this);
         }
         catch (Exception error) when (handlerFailed)
         {
             _result.Text = $"FileOk handler failed: {error.Message}";
             return;
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previousCulture;
         }
 
         if (handlerFailed)

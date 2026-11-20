@@ -21,18 +21,49 @@ public sealed partial class FileDialogNativeTests
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
             var labels = culture switch
             {
-                "fr-FR" or "fr-CA" => new[] { "A_nnuler", "_Sélectionner", "_Ouvrir", "_Enregistrer" },
-                "ja-JP" => new[] { "キャンセル(_C)", "選択(_S)", "開く(_O)", "保存(_S)" },
-                _ => new[] { "_Cancel", "_Select", "_Open", "_Save" },
+                "fr-FR" or "fr-CA" => new[] { "A_nnuler", "_Sélectionner", "_Ouvrir", "_Enregistrer", "_Non", "_Oui", "_OK" },
+                "ja-JP" => new[] { "キャンセル(_C)", "選択(_S)", "開く(_O)", "保存(_S)", "いいえ(_N)", "はい(_Y)", "OK(_O)" },
+                _ => new[] { "_Cancel", "_Select", "_Open", "_Save", "_No", "_Yes", "_OK" },
             };
             await VerifyGtkButtons(new OpenFolderDialog { AddToRecent = false }, 1, labels[0], labels[1]);
             await VerifyGtkButtons(new OpenFileDialog { AddToRecent = false }, Accept, labels[0], labels[2]);
             await VerifyGtkButtons(new SaveFileDialog { AddToRecent = false }, Accept, labels[0], labels[3]);
+            await VerifyGtkPromptButtons(labels[4], labels[5], labels[6]);
         }
         finally
         {
             CultureInfo.CurrentUICulture = previous;
         }
+    }
+
+    /// <summary>Checks labels and response routing in real GTK confirmation and warning prompts.</summary>
+    /// <param name="expectedNo">The expected negative label.</param>
+    /// <param name="expectedYes">The expected affirmative label.</param>
+    /// <param name="expectedOkay">The expected acknowledgement label.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyGtkPromptButtons(string expectedNo, string expectedYes, string expectedOkay)
+    {
+        using var backend = CreateBackend(new OpenFileDialog { AddToRecent = false });
+        string? noLabel = null;
+        string? yesLabel = null;
+        var rejected = Drive(() => (bool)InvokeBackend(backend, "Confirm", "Confirm?")!, (window, _, _) =>
+        {
+            noLabel = ReadButtonLabel(window, No);
+            yesLabel = ReadButtonLabel(window, Yes);
+            NativeMethods.Respond(window, No);
+        });
+        var accepted = Drive(() => (bool)InvokeBackend(backend, "Confirm", "Confirm?")!, static (window, _, _) => NativeMethods.Respond(window, Yes));
+        string? okayLabel = null;
+        _ = Drive(() => InvokeBackend(backend, "Message", "Warning"), (window, _, _) =>
+        {
+            okayLabel = ReadButtonLabel(window, Okay);
+            NativeMethods.Respond(window, Okay);
+        });
+        await Assert.That(noLabel).IsEqualTo(expectedNo);
+        await Assert.That(yesLabel).IsEqualTo(expectedYes);
+        await Assert.That(okayLabel).IsEqualTo(expectedOkay);
+        await Assert.That(rejected).IsFalse();
+        await Assert.That(accepted).IsTrue();
     }
 
     /// <summary>Reads labels from the chooser and dismisses it.</summary>

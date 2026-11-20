@@ -10,6 +10,48 @@ namespace RPF.Validation.CommonDialogResourcesAot;
 [NotInParallel]
 public sealed class LocalizedResourceTests
 {
+    /// <summary>The GTK prompt buttons follow UI culture and parent fallback.</summary>
+    /// <param name="culture">The requested UI culture.</param>
+    /// <param name="no">The negative label.</param>
+    /// <param name="yes">The affirmative label.</param>
+    /// <param name="okay">The acknowledgement label.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments("en-US", "_No", "_Yes", "_OK")]
+    [Arguments("nl-NL", "_No", "_Yes", "_OK")]
+    [Arguments("cs-CZ", "_Ne", "_Ano", "_OK")]
+    [Arguments("de-DE", "_Nein", "_Ja", "_OK")]
+    [Arguments("es-ES", "_No", "_Sí", "_Aceptar")]
+    [Arguments("fr-FR", "_Non", "_Oui", "_OK")]
+    [Arguments("fr-CA", "_Non", "_Oui", "_OK")]
+    [Arguments("it-IT", "_No", "_Sì", "_OK")]
+    [Arguments("ja-JP", "いいえ(_N)", "はい(_Y)", "OK(_O)")]
+    [Arguments("ko-KR", "아니요(_N)", "예(_Y)", "확인(_O)")]
+    [Arguments("pl-PL", "_Nie", "_Tak", "_OK")]
+    [Arguments("pt-BR", "_Não", "_Sim", "_OK")]
+    [Arguments("ru-RU", "_Нет", "_Да", "_ОК")]
+    [Arguments("tr-TR", "_Hayır", "_Evet", "_Tamam")]
+    [Arguments("zh-CN", "否(_N)", "是(_Y)", "确定(_O)")]
+    [Arguments("zh-TW", "否(_N)", "是(_Y)", "確定(_O)")]
+    public async Task GtkPromptButtonsUseUiCulture(string culture, string no, string yes, string okay)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        string[] actual;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            actual = [CommonDialogResources.GetString("GtkDialogNo"), CommonDialogResources.GetString("GtkDialogYes"), CommonDialogResources.GetString("GtkDialogOkay")];
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+
+        await Assert.That(actual[0]).IsEqualTo(no);
+        await Assert.That(actual[1]).IsEqualTo(yes);
+        await Assert.That(actual[2]).IsEqualTo(okay);
+    }
+
     /// <summary>The GTK chooser buttons follow UI culture and parent fallback.</summary>
     /// <param name="culture">The requested UI culture.</param>
     /// <param name="cancel">The cancel label.</param>

@@ -25,4 +25,7 @@ Dosya adının doğruluğunu denetleyin.</value></data>
   <data name="GtkDialogSelect" xml:space="preserve"><value>_Seç</value></data>
   <data name="GtkDialogOpen" xml:space="preserve"><value>_Aç</value></data>
   <data name="GtkDialogSave" xml:space="preserve"><value>_Kaydet</value></data>
+  <data name="GtkDialogNo" xml:space="preserve"><value>_Hayır</value></data>
+  <data name="GtkDialogYes" xml:space="preserve"><value>_Evet</value></data>
+  <data name="GtkDialogOkay" xml:space="preserve"><value>_Tamam</value></data>
 </root>

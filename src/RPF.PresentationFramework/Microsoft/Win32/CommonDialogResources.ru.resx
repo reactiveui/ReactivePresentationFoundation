@@ -25,4 +25,7 @@
   <data name="GtkDialogSelect" xml:space="preserve"><value>_Выбрать</value></data>
   <data name="GtkDialogOpen" xml:space="preserve"><value>_Открыть</value></data>
   <data name="GtkDialogSave" xml:space="preserve"><value>_Сохранить</value></data>
+  <data name="GtkDialogNo" xml:space="preserve"><value>_Нет</value></data>
+  <data name="GtkDialogYes" xml:space="preserve"><value>_Да</value></data>
+  <data name="GtkDialogOkay" xml:space="preserve"><value>_ОК</value></data>
 </root>

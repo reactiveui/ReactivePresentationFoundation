@@ -53,6 +53,11 @@ internal static partial class FileDialogApplicationProbe
             launcher.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, launcher));
             var lab = main.LiveViews.OfType<FileDialogWindow>().Single();
             var controls = Descendants(lab).ToArray();
+            var previousCulture = CultureInfo.CurrentUICulture;
+            var frenchChoice = Environment.GetEnvironmentVariable("RPF_FILE_LAB_FRENCH_CHOICE") == "1";
+            var languages = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Current language"));
+            if (languages.Items.Count != 5) throw new InvalidOperationException("The dialog language choices are incomplete.");
+            if (frenchChoice) languages.SelectedIndex = 2;
             var selected = new Microsoft.Win32.OpenFileDialog { FileName = Path.Combine("parent", "example.txt") };
             lab.DisplayResult(true, selected);
             if (!controls.OfType<TextBlock>().Any(text => text.Text.Contains($"Safe names:{Environment.NewLine}example.txt", StringComparison.Ordinal)))
@@ -163,7 +168,7 @@ internal static partial class FileDialogApplicationProbe
                 fields[1].Text = name;
                 _title = "Save a file";
                 _acceptPath = Path.Combine(root, name);
-                var french = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
+                var french = frenchChoice || CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
                 _expectedPrompt = creating
                     ? french ? $"'{_acceptPath}' n'existe pas.\nVoulez-vous le créer ?" : $"'{_acceptPath}' does not exist.\nDo you want to create it?"
                     : french ? $"'{_acceptPath}' existe déjà.\nVoulez-vous le remplacer ?" : $"'{_acceptPath}' already exists.\nDo you want to replace it?";
@@ -182,7 +187,7 @@ internal static partial class FileDialogApplicationProbe
             fields[1].Text = "vanishing.txt";
             _title = "Open a file";
             _acceptPath = Path.Combine(root, "vanishing.txt");
-            _expectedPrompt = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr"
+            _expectedPrompt = frenchChoice || CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr"
                 ? $"'{_acceptPath}' n'existe pas.\nVérifiez que le nom de fichier est correct."
                 : $"'{_acceptPath}' does not exist.\nVerify that the file name is correct.";
             _promptResponse = -5;
@@ -227,6 +232,7 @@ internal static partial class FileDialogApplicationProbe
             if (!controls.OfType<TextBlock>().Any(text => text.Text == "FileOk handler failed; the previous selection was retained.") ||
                 !controls.OfType<TextBlock>().Any(text => text.Text == "FileOk attempts: 1") || readFirst.IsEnabled || readAll.IsEnabled)
                 throw new InvalidOperationException("The throwing FileOk demonstration did not report restored state safely.");
+            if (CultureInfo.CurrentUICulture != previousCulture) throw new InvalidOperationException("The dialog UI culture was not restored.");
             Write($"options=True{Environment.NewLine}filter-selected=True{Environment.NewLine}invalid-filter=True{Environment.NewLine}invalid-index=True{Environment.NewLine}invalid-clears-selection=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}prompts={_promptsSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}handler-failure=True{Environment.NewLine}streams=True{Environment.NewLine}");
         }
         catch (Exception error)
@@ -252,6 +258,9 @@ internal static partial class FileDialogApplicationProbe
                 {
                     if (_promptAcknowledged) continue;
                     if (!ContainsLabel(window, _expectedPrompt)) throw new InvalidOperationException("The save confirmation text did not match WPF.");
+                    if (Environment.GetEnvironmentVariable("RPF_FILE_LAB_FRENCH_CHOICE") == "1" &&
+                        (_promptResponse == -5 ? ReadButton(window, -5) != "_OK" : ReadButton(window, -8) != "_Oui" || ReadButton(window, -9) != "_Non"))
+                        throw new InvalidOperationException("The prompt button labels did not follow the selected UI culture.");
                     _promptAcknowledged = true;
                     _promptsSeen++;
                     NativeMethods.Respond(window, _promptResponse);
@@ -324,6 +333,12 @@ internal static partial class FileDialogApplicationProbe
         finally { NativeMethods.FreeList(children); }
     }
 
+    private static string? ReadButton(nint window, int response)
+    {
+        var button = NativeMethods.ResponseWidget(window, response);
+        return button == 0 ? null : Marshal.PtrToStringUTF8(NativeMethods.ButtonLabel(button));
+    }
+
     private static nint FindChooser(nint widget)
     {
         if (NativeMethods.IsInstance(widget, NativeMethods.ChooserType()) != 0) return widget;
@@ -359,6 +374,12 @@ internal static partial class FileDialogApplicationProbe
 
     private static partial class NativeMethods
     {
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_dialog_get_widget_for_response")]
+        internal static partial nint ResponseWidget(nint dialog, int response);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_button_get_label")]
+        internal static partial nint ButtonLabel(nint button);
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_window_list_toplevels")]
         internal static partial nint GtkWindows();

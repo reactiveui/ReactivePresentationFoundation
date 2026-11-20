@@ -1339,13 +1339,13 @@ internal sealed partial class GtkFileDialog : IDisposable
         {
             if (confirmation)
             {
-                _ = NativeMethods.AddButton(dialog, "_No", No);
-                _ = NativeMethods.AddButton(dialog, "_Yes", Yes);
+                _ = NativeMethods.AddButton(dialog, CommonDialogResources.GetString("GtkDialogNo"), No);
+                _ = NativeMethods.AddButton(dialog, CommonDialogResources.GetString("GtkDialogYes"), Yes);
                 NativeMethods.DefaultResponse(dialog, No);
             }
             else
             {
-                _ = NativeMethods.AddButton(dialog, "_OK", Okay);
+                _ = NativeMethods.AddButton(dialog, CommonDialogResources.GetString("GtkDialogOkay"), Okay);
             }
 
             var response = GtkDialogLoop.Run(dialog, lifetime: _ownerLifetime);

@@ -25,4 +25,7 @@ Vérifiez que le nom de fichier est correct.</value></data>
   <data name="GtkDialogSelect" xml:space="preserve"><value>_Sélectionner</value></data>
   <data name="GtkDialogOpen" xml:space="preserve"><value>_Ouvrir</value></data>
   <data name="GtkDialogSave" xml:space="preserve"><value>_Enregistrer</value></data>
+  <data name="GtkDialogNo" xml:space="preserve"><value>_Non</value></data>
+  <data name="GtkDialogYes" xml:space="preserve"><value>_Oui</value></data>
+  <data name="GtkDialogOkay" xml:space="preserve"><value>_OK</value></data>
 </root>

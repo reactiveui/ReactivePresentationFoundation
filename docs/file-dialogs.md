@@ -1,6 +1,6 @@
 # File and folder dialogs
 
-The RPF-created GTK Cancel and Select/Open/Save buttons use the current UI culture, with translations for the 13 existing satellite cultures and a neutral fallback. Fedora 45 tests checked actual chooser labels in English, French, French-Canadian fallback and Japanese on X11 and headless Wayland. The translations are supplemental and have not been reviewed against Windows Shell wording. Other chooser text and warning buttons may follow different localization rules.
+The RPF-created GTK Cancel, Select/Open/Save, Yes/No and OK buttons use the current UI culture, with translations for the 13 existing satellite cultures and a neutral fallback. Fedora 45 tests checked actual chooser and prompt labels in English, French, French-Canadian fallback and Japanese on X11 and headless Wayland, including Yes and No response routing. The translations are supplemental and have not been reviewed against Windows Shell wording. Other native chooser text may follow different localization rules.
 
 Windows open and save dialogs use the Shell file picker, with managed `FileOk` validation and warning prompts. The Windows path has not yet been exercised on a Windows desktop; its appearance and interaction with the Shell still need comparison with WPF. Fedora fake-Shell tests cover configuration, result callbacks and prompt focus restoration. See the [interactive Windows fixture](../validation/FileDialogs/README.md).
 

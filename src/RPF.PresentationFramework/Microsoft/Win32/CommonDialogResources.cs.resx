@@ -25,4 +25,7 @@ Ověřte, zda je správný název souboru.</value></data>
   <data name="GtkDialogSelect" xml:space="preserve"><value>_Vybrat</value></data>
   <data name="GtkDialogOpen" xml:space="preserve"><value>_Otevřít</value></data>
   <data name="GtkDialogSave" xml:space="preserve"><value>_Uložit</value></data>
+  <data name="GtkDialogNo" xml:space="preserve"><value>_Ne</value></data>
+  <data name="GtkDialogYes" xml:space="preserve"><value>_Ano</value></data>
+  <data name="GtkDialogOkay" xml:space="preserve"><value>_OK</value></data>
 </root>

@@ -1,6 +1,6 @@
 # Common-dialog resource Native AOT fixture
 
-The RPF-authored GTK chooser button labels are checked for all 13 satellite cultures, the neutral culture and parent fallback. On Fedora 45, all 48 fixture cases passed in a strict Native AOT executable; this verifies resource lookup, not native Windows or macOS dialogs or translation quality.
+The RPF-authored GTK chooser and prompt button labels are checked for all 13 satellite cultures, the neutral culture and parent fallback. On Fedora 45, all 64 fixture cases passed in a strict Native AOT executable; this verifies resource lookup, not native Windows or macOS dialogs or translation quality.
 
 This fixture links the actual common-dialog resource reader and satellite resources into a strict Native AOT TUnit
 executable. It checks neutral, translated and parent-culture lookup. It does not include the dialog implementation or

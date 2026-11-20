@@ -25,4 +25,7 @@
   <data name="GtkDialogSelect" xml:space="preserve"><value>选择(_S)</value></data>
   <data name="GtkDialogOpen" xml:space="preserve"><value>打开(_O)</value></data>
   <data name="GtkDialogSave" xml:space="preserve"><value>保存(_S)</value></data>
+  <data name="GtkDialogNo" xml:space="preserve"><value>否(_N)</value></data>
+  <data name="GtkDialogYes" xml:space="preserve"><value>是(_Y)</value></data>
+  <data name="GtkDialogOkay" xml:space="preserve"><value>确定(_O)</value></data>
 </root>
