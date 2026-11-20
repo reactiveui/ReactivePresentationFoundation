@@ -35,7 +35,7 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 12. Missing members (including on missing types): 46.
 
-A [shared managed open/save contract fixture](../validation/FileDialogManagedContract/README.md) covers defaults and reset, names, filters and extensions, English diagnostics, event subscribers and streams. Its six cases pass on Fedora 45 against freshly built RPF source, and the same source cross-builds against WPF 10.0.13. Windows execution and WPF 11 verification remain pending; this fixture does not exercise native chooser or visual behavior.
+A [shared managed open/save contract fixture](../validation/FileDialogManagedContract/README.md) covers defaults and reset, names, filters and extensions, English diagnostics, event subscribers and streams. Its six cases pass on Fedora 45 against freshly built RPF source on .NET 10.0.13 and .NET 11 release candidate; the same source cross-builds against WPF 10.0.13 and 11.0.0 reference packs. Windows execution remains pending; this fixture does not exercise native chooser or visual behavior.
 
 The showcase file lab clears the corresponding previous read or write selection before validating a new chooser configuration. This prevents an invalid filter from leaving a stale write target enabled while preserving an unrelated open selection. English and French Fedora 45 Wayland smoke tests cover both invalid open and invalid save attempts; the Windows WPF showcase cross-builds, while Windows execution and visual comparison remain unverified.
 
