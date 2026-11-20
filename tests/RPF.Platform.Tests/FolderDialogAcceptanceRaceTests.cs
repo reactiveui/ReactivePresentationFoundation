@@ -55,6 +55,10 @@ public sealed class FolderDialogAcceptanceRaceTests
     [Arguments(62, false, false)]
     [Arguments(40, true, false)]
     [Arguments(62, true, true)]
+    [Arguments(36, false, true)]
+    [Arguments(63, false, false)]
+    [Arguments(36, true, false)]
+    [Arguments(63, true, true)]
     [Arguments(5, true, false)]
     public async Task LinkLoopErrorMatchesPlatform(int error, bool macOS, bool expected)
         => await Assert.That(FolderDialogAcceptanceProbe.IsUnavailableLinkError(error, macOS)).IsEqualTo(expected);
@@ -73,6 +77,59 @@ public sealed class FolderDialogAcceptanceRaceTests
         await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out valid, out names), Timeout)).IsTrue();
         await Assert.That(valid).IsFalse();
         await Assert.That(names).IsEmpty();
+    }
+
+    /// <summary>An overlong resolved path invalidates the selected link.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task LinkPathTooLongInvalidatesSelection()
+    {
+        using var probe = new FolderDialogAcceptanceProbe(static _ => (true, [Selected]), true, static (_, _, _) => throw new PathTooLongException());
+        var valid = true;
+        string[] names = [];
+        await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out valid, out names), Timeout)).IsTrue();
+        await Assert.That(valid).IsFalse();
+        await Assert.That(names).IsEmpty();
+    }
+
+    /// <summary>A selected link whose replacement target is overlong invalidates the selection.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task OverlongLinkTargetDuringResolutionInvalidatesSelection()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Skip.Test("This scenario requires Linux filename limits.");
+            return;
+        }
+
+        const int OverlongComponentLength = 256;
+        var root = Directory.CreateTempSubdirectory("rpf-cocoa-link-long-");
+        try
+        {
+            var target = Directory.CreateDirectory(Path.Combine(root.FullName, "valid-target")).FullName;
+            var link = Path.Combine(root.FullName, "link");
+            var overlong = Path.Combine(root.FullName, new('x', OverlongComponentLength));
+            _ = Directory.CreateSymbolicLink(link, target);
+            using var probe = new FolderDialogAcceptanceProbe(
+                _ => (true, [link]),
+                true,
+                (names, _, _) =>
+                {
+                    File.Delete(link);
+                    _ = Directory.CreateSymbolicLink(link, overlong);
+                    names[0] = UnixFileSystemPath.ResolveDirectoryLink(link);
+                });
+            var valid = true;
+            string[] names = [];
+            await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out valid, out names), Timeout)).IsTrue();
+            await Assert.That(valid).IsFalse();
+            await Assert.That(names).IsEmpty();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
     }
 
     /// <summary>A permission error outside link dereferencing remains visible to the caller.</summary>

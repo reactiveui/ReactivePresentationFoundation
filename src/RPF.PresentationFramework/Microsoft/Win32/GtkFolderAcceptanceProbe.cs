@@ -22,6 +22,9 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
     /// <summary>Unix error code for a non-directory path component.</summary>
     private const int NotADirectory = 20;
 
+    /// <summary>Linux error code for a path or component that is too long.</summary>
+    private const int NameTooLong = 36;
+
     /// <summary>Linux error code for a symbolic-link cycle.</summary>
     private const int TooManySymbolicLinks = 40;
 
@@ -118,7 +121,11 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
             return true;
         }
         catch (IOException exception) when (exception.InnerException is Win32Exception
-            { NativeErrorCode: OperationNotPermitted or NoSuchFileOrDirectory or PermissionDenied or NotADirectory or TooManySymbolicLinks })
+            { NativeErrorCode: OperationNotPermitted or NoSuchFileOrDirectory or PermissionDenied or NotADirectory or NameTooLong or TooManySymbolicLinks })
+        {
+            return false;
+        }
+        catch (PathTooLongException)
         {
             return false;
         }

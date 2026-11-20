@@ -23,11 +23,17 @@ internal sealed class FolderDialogAcceptanceProbe : IDisposable
     /// <summary>Unix error code for a non-directory path component.</summary>
     private const int NotADirectory = 20;
 
+    /// <summary>Linux error code for a path or component that is too long.</summary>
+    private const int LinuxNameTooLong = 36;
+
     /// <summary>Linux error code for a symbolic-link cycle.</summary>
     private const int LinuxLinkLoop = 40;
 
     /// <summary>The macOS error code for a symbolic-link cycle.</summary>
     private const int MacLinkLoop = 62;
+
+    /// <summary>The macOS error code for a path or component that is too long.</summary>
+    private const int MacNameTooLong = 63;
 
     /// <summary>Protects result delivery and closure.</summary>
     private readonly Lock _gate = new();
@@ -82,7 +88,8 @@ internal sealed class FolderDialogAcceptanceProbe : IDisposable
     /// <returns>Whether the selection should be rejected.</returns>
     internal static bool IsUnavailableLinkError(int errorCode, bool macOS) =>
         errorCode is OperationNotPermitted or NoSuchFileOrDirectory or PermissionDenied or NotADirectory ||
-        errorCode == (macOS ? MacLinkLoop : LinuxLinkLoop);
+        errorCode == (macOS ? MacLinkLoop : LinuxLinkLoop) ||
+        errorCode == (macOS ? MacNameTooLong : LinuxNameTooLong);
 
     /// <summary>Consumes a completed result and rethrows worker errors on the owner thread.</summary>
     /// <param name="valid">Whether the selection was valid.</param>
@@ -129,6 +136,10 @@ internal sealed class FolderDialogAcceptanceProbe : IDisposable
             return false;
         }
         catch (UnauthorizedAccessException) when (dereferenceLinks)
+        {
+            return false;
+        }
+        catch (PathTooLongException) when (dereferenceLinks)
         {
             return false;
         }

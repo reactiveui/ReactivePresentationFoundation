@@ -1,5 +1,7 @@
 # File and folder dialogs
 
+GTK and Cocoa folder-selection probes reject links that change to overlong targets during resolution; unrelated errors remain visible. The probes use the Linux and macOS native error numbers respectively. Fedora 45 managed and Native AOT tests cover real Linux link-target changes, direct `PathTooLongException` failures and simulated macOS error mapping. The existing unreadable-folder showcase smoke passes on headless Wayland with rebuilt assemblies but does not reproduce this race. Windows and native AppKit behavior remain unverified.
+
 The Cocoa folder-selection acceptance probe rejects links that become cyclic or inaccessible during resolution, using the macOS loop error code and retaining unrelated errors. Fedora 45 managed and Native AOT tests cover the platform-specific error mapping, simulated permission failures and a real Linux link changed into a cycle. Native AppKit, Windows behavior and the race in a live chooser remain unverified.
 
 On GTK, a directory link that becomes cyclic or inaccessible between the readability check and link resolution is rejected as an invalid selection; unrelated I/O failures still propagate. Fedora 45 managed and Native AOT acceptance-probe tests cover a real link changed into a cycle and simulated permission errors. The showcase's existing unreadable-folder Wayland smoke passes with the rebuilt framework, but does not reproduce this race. Windows and macOS behavior remain unverified.

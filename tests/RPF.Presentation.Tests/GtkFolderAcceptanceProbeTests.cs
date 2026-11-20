@@ -306,6 +306,7 @@ public sealed class GtkFolderAcceptanceProbeTests
     [Arguments(2)]
     [Arguments(13)]
     [Arguments(20)]
+    [Arguments(36)]
     [Arguments(40)]
     public async Task MissingLinkDuringResolutionRejectsSelection(int error)
     {
@@ -330,6 +331,49 @@ public sealed class GtkFolderAcceptanceProbeTests
             static _ => throw new UnauthorizedAccessException());
 
         await Assert.That(await TakeAsync(probe)).IsEmpty();
+    }
+
+    /// <summary>An overlong resolved path rejects the selected link.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PathTooLongDuringLinkResolutionRejectsSelection()
+    {
+        using var probe = new GtkFolderAcceptanceProbe([FirstPath], true, static _ => true, static _ => throw new PathTooLongException());
+        await Assert.That(await TakeAsync(probe)).IsEmpty();
+    }
+
+    /// <summary>A selected link whose replacement target has an overlong component is rejected.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task LinkTargetBecomingOverlongRejectsSelection()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Skip.Test("This scenario requires Linux symbolic-link error codes.");
+            return;
+        }
+
+        const int OverlongComponentLength = 256;
+        var root = Directory.CreateTempSubdirectory("rpf-accept-link-long-");
+        try
+        {
+            var target = Directory.CreateDirectory(Path.Combine(root.FullName, "valid-target")).FullName;
+            var link = Path.Combine(root.FullName, "link");
+            var overlong = Path.Combine(root.FullName, new('x', OverlongComponentLength));
+            _ = Directory.CreateSymbolicLink(link, target);
+            using var probe = new GtkFolderAcceptanceProbe([link], true, Directory.Exists, path =>
+            {
+                File.Delete(link);
+                _ = Directory.CreateSymbolicLink(link, overlong);
+                return UnixFileSystemPath.ResolveDirectoryLink(path);
+            });
+
+            await Assert.That(await TakeAsync(probe)).IsEmpty();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
     }
 
     /// <summary>A selected directory link that becomes cyclic during validation is rejected.</summary>
