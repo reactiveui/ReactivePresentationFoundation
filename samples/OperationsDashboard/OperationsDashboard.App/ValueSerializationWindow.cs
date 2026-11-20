@@ -5,6 +5,9 @@ using System.Xml;
 using System.Windows.Data;
 using SerializerContext;
 using SerializerDirect;
+#if RPF_PORTABLE
+using RPF.CompiledBindings;
+#endif
 
 namespace OperationsDashboard.App;
 
@@ -42,6 +45,11 @@ internal sealed class ValueSerializationWindow : Window
         var templateBinding = new Button { Content = "Serialize template binding", Margin = new Thickness(0, 8, 0, 0) };
         templateBinding.Click += (_, _) => ShowTemplateBindingSerialization();
         panel.Children.Add(templateBinding);
+#if RPF_PORTABLE
+        var compiledBinding = new Button { Content = "Compare compiled-binding serialization", Margin = new Thickness(0, 8, 0, 0) };
+        compiledBinding.Click += (_, _) => CompareCompiledBindingSerialization();
+        panel.Children.Add(compiledBinding);
+#endif
         panel.Children.Add(_result);
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
@@ -160,6 +168,34 @@ internal sealed class ValueSerializationWindow : Window
             _result.Text = $"Serialization failed: {error.Message}";
         }
     }
+
+#if RPF_PORTABLE
+    /// <summary>Shows the resolved forms of an RPF compiled binding.</summary>
+    private void CompareCompiledBindingSerialization()
+    {
+        try
+        {
+            _result.Text = $"Expression: {SerializeCompiledBinding(XamlWriterMode.Expression)}\nValue: {SerializeCompiledBinding(XamlWriterMode.Value)}";
+        }
+        catch (Exception error)
+        {
+            _result.Text = $"Serialization failed: {error.Message}";
+        }
+    }
+
+    /// <summary>Serializes an RPF compiled binding using the selected mode.</summary>
+    /// <param name="mode">The writing mode.</param>
+    /// <returns>The serialized XAML.</returns>
+    private static string SerializeCompiledBinding(XamlWriterMode mode)
+    {
+        var text = new TextBlock();
+        var binding = CompiledBinding.Create<string, string>(static value => new(value), null, null);
+        binding.Source = "compiled-value";
+        binding.Mode = BindingMode.OneTime;
+        _ = BindingOperations.SetBinding(text, TextBlock.TextProperty, binding);
+        return SerializeObject(text, mode);
+    }
+#endif
 
     /// <summary>Serializes an object using the selected writing mode.</summary>
     /// <param name="element">The object to serialize.</param>

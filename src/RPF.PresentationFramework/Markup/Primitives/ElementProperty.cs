@@ -173,6 +173,12 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
             return;
         }
 
+        if (expression is RPF.CompiledBindings.ICompiledBindingWriterRegistration compiled)
+        {
+            compiled.EnsureWriterConverter();
+            return;
+        }
+
         var registration = expression switch
         {
             ResourceReferenceExpression => ResourceExpressionRegistration,

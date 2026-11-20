@@ -2306,6 +2306,12 @@ internal static class DashboardApplicationProbe
         var templateBinding = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Serialize template binding"));
         templateBinding.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateBinding));
         values.Add($"value-serialization-template-binding={view.ResultText.Contains("{TemplateBinding Panel.Background}", StringComparison.Ordinal)}");
+#if RPF_PORTABLE
+        var compiledBinding = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Compare compiled-binding serialization"));
+        compiledBinding.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, compiledBinding));
+        var compiledComparison = view.ResultText.Split('\n');
+        values.Add($"value-serialization-compiled-binding={compiledComparison.Length == 2 && compiledComparison[0].Contains("compiled-value", StringComparison.Ordinal) && compiledComparison[1].Contains("compiled-value", StringComparison.Ordinal)}");
+#endif
         view.Close();
         values.Add($"value-serialization-close={!window.LiveViews.Contains(view)}");
     }

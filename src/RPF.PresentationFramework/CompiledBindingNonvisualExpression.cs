@@ -10,8 +10,11 @@ namespace RPF.CompiledBindings;
 
 /// <summary>Composes portable compiled transfer with raw nonvisual local ownership.</summary>
 /// <typeparam name="TValue">The statically selected source leaf type.</typeparam>
-internal sealed class CompiledBindingNonvisualExpression<TValue> : BindingExpressionBase
+internal sealed class CompiledBindingNonvisualExpression<TValue> : BindingExpressionBase, ICompiledBindingWriterRegistration
 {
+    /// <summary>Registers this closed expression type on first use by the writer.</summary>
+    private static readonly Lazy<bool> WriterConverterRegistration = new(RegisterWriterConverter);
+
     /// <summary>The reusable binding definition.</summary>
     private readonly CompiledBinding<TValue> _binding;
 
@@ -159,6 +162,17 @@ internal sealed class CompiledBindingNonvisualExpression<TValue> : BindingExpres
             base.Dispose(true);
             ReleaseResources();
         }
+    }
+
+    /// <inheritdoc/>
+    void ICompiledBindingWriterRegistration.EnsureWriterConverter() => _ = WriterConverterRegistration.Value;
+
+    /// <summary>Registers the converter for this closed expression type.</summary>
+    /// <returns>True after registration completes.</returns>
+    private static bool RegisterWriterConverter()
+    {
+        RPF.RuntimeTypeRegistration<CompiledBindingNonvisualExpression<TValue>>.RegisterConverter();
+        return true;
     }
 
     /// <summary>Refreshes the current context and optionally resumes an unloaded mentor.</summary>

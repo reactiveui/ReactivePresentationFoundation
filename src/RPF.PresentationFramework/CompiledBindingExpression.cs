@@ -10,8 +10,11 @@ namespace RPF.CompiledBindings;
 
 /// <summary>Owns one compiled source and its ordinary framework expression lifetime.</summary>
 /// <typeparam name="TValue">The source leaf type.</typeparam>
-public sealed class CompiledBindingExpression<TValue> : BindingExpressionBase
+public sealed class CompiledBindingExpression<TValue> : BindingExpressionBase, ICompiledBindingWriterRegistration
 {
+    /// <summary>Registers this closed expression type on first use by the writer.</summary>
+    private static readonly Lazy<bool> WriterConverterRegistration = new(RegisterWriterConverter);
+
     /// <summary>The retained compiled binding definition.</summary>
     private readonly CompiledBinding<TValue> _binding;
 
@@ -127,6 +130,17 @@ public sealed class CompiledBindingExpression<TValue> : BindingExpressionBase
         TargetElement.DataContextChanged -= TargetDataContextChanged;
         TargetElement.Loaded -= TargetLoaded;
         TargetElement.Unloaded -= TargetUnloaded;
+    }
+
+    /// <inheritdoc/>
+    void ICompiledBindingWriterRegistration.EnsureWriterConverter() => _ = WriterConverterRegistration.Value;
+
+    /// <summary>Registers the converter for this closed expression type.</summary>
+    /// <returns>True after registration completes.</returns>
+    private static bool RegisterWriterConverter()
+    {
+        RPF.RuntimeTypeRegistration<CompiledBindingExpression<TValue>>.RegisterConverter();
+        return true;
     }
 
     /// <summary>Resolves an explicit source or the inherited data context.</summary>

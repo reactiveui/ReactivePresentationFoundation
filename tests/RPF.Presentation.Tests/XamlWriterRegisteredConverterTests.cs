@@ -10,8 +10,10 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Documents;
 using System.Windows.Markup;
 using System.Windows.Markup.Primitives;
+using RPF.CompiledBindings;
 
 namespace RPF.Presentation.Tests;
 
@@ -325,6 +327,56 @@ public sealed class XamlWriterRegisteredConverterTests
         }
     }
 
+    /// <summary>Compiled bindings retain their value in registered-only writing mode.</summary>
+    /// <param name="nonvisual">Whether the target is a nonvisual content element.</param>
+    /// <param name="mode">The XAML writing mode.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false, XamlWriterMode.Value)]
+    [Arguments(false, XamlWriterMode.Expression)]
+    [Arguments(true, XamlWriterMode.Value)]
+    [Arguments(true, XamlWriterMode.Expression)]
+    public async Task CompiledBindingUsesRegisteredConverter(bool nonvisual, XamlWriterMode mode)
+    {
+        var (target, _) = CreateCompiledBindingTarget(nonvisual);
+        var property = GetTextMarkupProperty(target, mode);
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, false);
+            await Assert.That(property.Value).IsEqualTo(BoundText);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>A compiled binding keeps a later instance converter and restores its default afterward.</summary>
+    /// <param name="nonvisual">Whether the target is a nonvisual content element.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RegisteredCompiledBindingRetainsLaterInstanceProvider(bool nonvisual)
+    {
+        var (target, expression) = CreateCompiledBindingTarget(nonvisual);
+        var property = GetTextMarkupProperty(target, XamlWriterMode.Expression);
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, false);
+            await Assert.That(property.Value).IsEqualTo(BoundText);
+            var provided = WithProvider(expression, new ExtensionConverter(), reflectionEnabled: false, () => property.Value);
+            await Assert.That(provided is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
+            await Assert.That(property.Value).IsEqualTo(BoundText);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
     /// <summary>A markup extension's constructor information uses its instance-specific converter.</summary>
     /// <param name="reflectionEnabled">Whether reflection-based discovery is enabled.</param>
     /// <returns>The assertion task.</returns>
@@ -372,11 +424,24 @@ public sealed class XamlWriterRegisteredConverterTests
         return (target, target.SetBinding(TextBlock.TextProperty, binding));
     }
 
+    /// <summary>Creates a visual or nonvisual target with an explicitly sourced compiled binding.</summary>
+    /// <param name="nonvisual">Whether to use a content element.</param>
+    /// <returns>The target and its binding expression.</returns>
+    private static (DependencyObject Target, BindingExpressionBase Expression) CreateCompiledBindingTarget(bool nonvisual)
+    {
+        DependencyObject target = nonvisual ? new Run() : new TextBlock();
+        var property = nonvisual ? Run.TextProperty : TextBlock.TextProperty;
+        var binding = CompiledBinding.Create<string, string>(static value => new(value), null, null);
+        binding.Source = BoundText;
+        binding.Mode = BindingMode.OneTime;
+        return (target, BindingOperations.SetBinding(target, property, binding));
+    }
+
     /// <summary>Gets a text property's markup description before changing the discovery switch.</summary>
-    /// <param name="target">The bound text element.</param>
+    /// <param name="target">The bound text object.</param>
     /// <param name="mode">The requested writing mode.</param>
     /// <returns>The markup property.</returns>
-    private static MarkupProperty GetTextMarkupProperty(TextBlock target, XamlWriterMode mode)
+    private static MarkupProperty GetTextMarkupProperty(object target, XamlWriterMode mode)
     {
         var manager = new XamlDesignerSerializationManager(null!) { XamlWriterMode = mode };
         foreach (var item in MarkupWriter.GetMarkupObjectFor(target, manager).Properties)
