@@ -54,7 +54,7 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
     internal GtkFolderAcceptanceProbe(string[] selection, bool dereferenceLinks, Func<string, bool>? exists = null, Func<string, string>? resolve = null)
     {
         var snapshot = (string[])selection.Clone();
-        _ticket = GtkFolderAcceptanceExecutor.Enqueue(() => Read(() => snapshot, dereferenceLinks, exists ?? CanOpenDirectory, resolve ?? ResolveLink));
+        _ticket = GtkFolderAcceptanceExecutor.Enqueue(() => Read(() => snapshot, dereferenceLinks, exists ?? DirectoryExists, resolve ?? ResolveLink));
     }
 
     /// <summary>Initializes a new instance of the <see cref="GtkFolderAcceptanceProbe"/> class.</summary>
@@ -71,7 +71,7 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
     /// <param name="dereferenceLinks">Whether directory links should be resolved.</param>
     /// <param name="enqueue">Optional work scheduler.</param>
     internal GtkFolderAcceptanceProbe(Func<Func<bool>, List<string>> selection, bool dereferenceLinks, Func<Action, GtkFolderAcceptanceExecutor.Ticket>? enqueue = null)
-        => _ticket = (enqueue ?? GtkFolderAcceptanceExecutor.Enqueue)(() => Read(() => [.. selection(IsClosed)], dereferenceLinks, CanOpenDirectory, ResolveLink));
+        => _ticket = (enqueue ?? GtkFolderAcceptanceExecutor.Enqueue)(() => Read(() => [.. selection(IsClosed)], dereferenceLinks, DirectoryExists, ResolveLink));
 
     /// <inheritdoc/>
     public void Dispose()
@@ -135,10 +135,10 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
         }
     }
 
-    /// <summary>Checks a folder's readability while observing abandonment.</summary>
+    /// <summary>Checks a folder's existence while observing abandonment.</summary>
     /// <param name="path">The selected directory.</param>
-    /// <returns>Whether the directory can be opened.</returns>
-    private bool CanOpenDirectory(string path) => UnixFileSystemPath.CanOpenDirectory(path, IsClosed);
+    /// <returns>Whether the directory exists.</returns>
+    private bool DirectoryExists(string path) => UnixFileSystemPath.DirectoryExists(path, IsClosed);
 
     /// <summary>Checks whether the owning dialog has abandoned this operation.</summary>
     /// <returns>Whether work must stop.</returns>

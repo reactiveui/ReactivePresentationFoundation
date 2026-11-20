@@ -15,31 +15,23 @@ internal static partial class UnixFileSystemPath
     /// <summary>Rejects UTF-16 that cannot round-trip as UTF-8.</summary>
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
-    /// <summary>Checks that a selected directory can be opened, stopping between filesystem calls when cancelled.</summary>
+    /// <summary>Checks that a selected directory exists without requiring enumeration access.</summary>
     /// <param name="path">The selected directory.</param>
     /// <param name="isCancelled">Whether the caller abandoned the operation.</param>
     /// <param name="exists">An optional directory-existence check.</param>
-    /// <param name="open">An optional directory-open check.</param>
-    /// <returns>Whether the directory was opened before cancellation.</returns>
-    internal static bool CanOpenDirectory(
+    /// <returns>Whether the directory existed before cancellation.</returns>
+    internal static bool DirectoryExists(
         [NotNullWhen(true)] string? path,
         Func<bool> isCancelled,
-        Func<string, bool>? exists = null,
-        Func<string, bool>? open = null)
+        Func<string, bool>? exists = null)
     {
-        if (path is null || isCancelled() || !(exists ?? Directory.Exists)(path) || isCancelled())
+        if (path is null || isCancelled())
         {
             return false;
         }
 
-        try
-        {
-            return (open ?? OpenDirectory)(path) && !isCancelled();
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            return false;
-        }
+        var found = (exists ?? Directory.Exists)(path);
+        return !isCancelled() && found;
     }
 
     /// <summary>Rejects a path that would identify a different Unix filename when encoded.</summary>
@@ -186,15 +178,6 @@ internal static partial class UnixFileSystemPath
         var actual = ResolveCanonicalPath(lookup, out var error)
             ?? throw new IOException("The selected directory link could not be resolved.", new Win32Exception(error));
         return PreserveEquivalentSpelling(lookup, actual, isCancelled);
-    }
-
-    /// <summary>Opens an enumerator without enumerating a directory's entries.</summary>
-    /// <param name="path">The selected directory.</param>
-    /// <returns>True when the directory could be opened.</returns>
-    private static bool OpenDirectory(string path)
-    {
-        using var entries = Directory.EnumerateFileSystemEntries(path).GetEnumerator();
-        return true;
     }
 
     /// <summary>Stops a cancelled path operation before another filesystem call.</summary>

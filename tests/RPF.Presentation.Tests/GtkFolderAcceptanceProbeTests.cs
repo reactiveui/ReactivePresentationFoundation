@@ -187,7 +187,7 @@ public sealed class GtkFolderAcceptanceProbeTests
         await Assert.That(resolvedPaths).IsEmpty();
     }
 
-    /// <summary>An existing folder that cannot be opened is not an acceptable selection.</summary>
+    /// <summary>An existing folder can be selected even when its contents cannot be opened.</summary>
     /// <param name="dereference">Whether link resolution is enabled.</param>
     /// <param name="symbolicLink">Whether the inaccessible directory is selected through a link.</param>
     /// <param name="multiple">Whether an accessible folder precedes the inaccessible one.</param>
@@ -201,7 +201,7 @@ public sealed class GtkFolderAcceptanceProbeTests
     [Arguments(true, false, true)]
     [Arguments(true, true, false)]
     [Arguments(true, true, true)]
-    public async Task UnreadableDirectoryIsRejected(bool dereference, bool symbolicLink, bool multiple)
+    public async Task UnreadableDirectoryIsAccepted(bool dereference, bool symbolicLink, bool multiple)
     {
         if (!OperatingSystem.IsLinux())
         {
@@ -235,7 +235,9 @@ public sealed class GtkFolderAcceptanceProbeTests
 
             await Assert.That(Directory.Exists(folder.FullName)).IsTrue();
             using var probe = new GtkFolderAcceptanceProbe(multiple ? [readable.FullName, selected] : [selected], dereference);
-            await Assert.That(await TakeAsync(probe)).IsEmpty();
+            var expectedName = dereference && symbolicLink ? folder.FullName : selected;
+            var expected = multiple ? new[] { readable.FullName, expectedName } : [expectedName];
+            await Assert.That((await TakeAsync(probe)).SequenceEqual(expected, StringComparer.Ordinal)).IsTrue();
         }
         finally
         {
@@ -244,53 +246,32 @@ public sealed class GtkFolderAcceptanceProbeTests
         }
     }
 
-    /// <summary>Cancellation prevents a later directory open or discards an open that already started.</summary>
-    /// <param name="blockOpen">Whether to cancel while opening instead of during the existence check.</param>
+    /// <summary>Cancellation discards a directory-existence result after a blocked lookup.</summary>
+    /// <param name="found">Whether the blocked lookup found the directory.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task CancellationIsObservedBetweenDirectoryChecks(bool blockOpen)
+    public async Task CancellationDiscardsDirectoryExistenceResult(bool found)
     {
         using var started = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
         var cancelled = 0;
-        var opens = 0;
         bool Exists(string path)
         {
             _ = path;
-            if (blockOpen)
-            {
-                return true;
-            }
-
             started.Set();
             _ = release.Wait(Timeout);
-            return true;
+            return found;
         }
 
-        bool Open(string path)
-        {
-            _ = path;
-            _ = Interlocked.Increment(ref opens);
-            if (!blockOpen)
-            {
-                return true;
-            }
-
-            started.Set();
-            _ = release.Wait(Timeout);
-            return true;
-        }
-
-        var operation = Task.Run(() => UnixFileSystemPath.CanOpenDirectory(FirstPath, () => Volatile.Read(ref cancelled) != 0, Exists, Open));
+        var operation = Task.Run(() => UnixFileSystemPath.DirectoryExists(FirstPath, () => Volatile.Read(ref cancelled) != 0, Exists));
         try
         {
             await Assert.That(started.Wait(Timeout)).IsTrue();
             Volatile.Write(ref cancelled, 1);
             release.Set();
             await Assert.That(await operation).IsFalse();
-            await Assert.That(Volatile.Read(ref opens)).IsEqualTo(blockOpen ? 1 : 0);
         }
         finally
         {

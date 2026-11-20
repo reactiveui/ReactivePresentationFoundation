@@ -8,7 +8,7 @@ namespace RPF.Platform.Tests;
 /// <summary>Characterizes folder acceptance when Unix directory access is denied.</summary>
 public sealed class FolderDialogPermissionObservationTests
 {
-    /// <summary>Typed and native selections reject unreadable directories and links to them.</summary>
+    /// <summary>Typed and native selections accept existing unreadable directories and links to them.</summary>
     /// <param name="symbolicLink">Whether the selected path is a symbolic link.</param>
     /// <param name="multiple">Whether an accessible folder precedes the inaccessible one.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -17,7 +17,7 @@ public sealed class FolderDialogPermissionObservationTests
     [Arguments(false, true)]
     [Arguments(true, false)]
     [Arguments(true, true)]
-    public async Task ExistingInaccessibleDirectoryIsRejected(bool symbolicLink, bool multiple)
+    public async Task ExistingInaccessibleDirectoryIsAccepted(bool symbolicLink, bool multiple)
     {
         if (OperatingSystem.IsWindows())
         {
@@ -54,13 +54,12 @@ public sealed class FolderDialogPermissionObservationTests
             var state = new FolderDialogNameState(string.Empty, root.FullName, multiselect: multiple);
             var selectedName = Path.GetFileName(selected);
             state.EntryChanged(multiple ? $"\"{readable.Name}\" \"{selectedName}\"" : selectedName);
-            await Assert.That(state.TryResolve(root.FullName, [], out var names)).IsFalse();
-            await Assert.That(names).IsEmpty();
-
             var selection = multiple ? new[] { readable.FullName, selected } : [selected];
+            await Assert.That(state.TryResolve(root.FullName, [], out var names)).IsTrue();
+            await Assert.That(names.SequenceEqual(selection, StringComparer.Ordinal)).IsTrue();
             state.SelectionChanged(root.FullName, selection);
-            await Assert.That(state.TryResolve(root.FullName, selection, out names)).IsFalse();
-            await Assert.That(names).IsEmpty();
+            await Assert.That(state.TryResolve(root.FullName, selection, out names)).IsTrue();
+            await Assert.That(names.SequenceEqual(selection, StringComparer.Ordinal)).IsTrue();
         }
         finally
         {
@@ -69,10 +68,10 @@ public sealed class FolderDialogPermissionObservationTests
         }
     }
 
-    /// <summary>A target that becomes unreadable during link resolution invalidates the selection.</summary>
+    /// <summary>A target that becomes unreadable during link resolution remains selectable.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task TargetBecomingUnreadableDuringResolutionIsRejected()
+    public async Task TargetBecomingUnreadableDuringResolutionIsAccepted()
     {
         if (OperatingSystem.IsWindows())
         {
@@ -106,8 +105,8 @@ public sealed class FolderDialogPermissionObservationTests
             var valid = true;
             string[] names = [];
             await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out valid, out names), TimeSpan.FromSeconds(completionTimeoutSeconds))).IsTrue();
-            await Assert.That(valid).IsFalse();
-            await Assert.That(names).IsEmpty();
+            await Assert.That(valid).IsTrue();
+            await Assert.That(names.SequenceEqual([child.FullName], StringComparer.Ordinal)).IsTrue();
         }
         finally
         {

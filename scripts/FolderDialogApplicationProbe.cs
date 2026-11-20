@@ -47,7 +47,7 @@ internal static partial class FolderDialogApplicationProbe
             launcher.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, launcher));
             var lab = main.LiveViews.OfType<FolderDialogWindow>().Single();
             var controls = Descendants(lab).ToArray();
-            if (!controls.OfType<TextBlock>().Any(t => t.Text == "On Linux and macOS, folders that cannot be opened are rejected before FolderOk."))
+            if (!controls.OfType<TextBlock>().Any(t => t.Text == "Selecting a folder does not grant permission to access its contents."))
                 throw new InvalidOperationException("The folder access guidance was not displayed.");
             var whitespaceOptions = new FolderDialogOptions(string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, " ", null, false, true, true, false, true, false);
             var whitespaceDialog = FolderDialogDemo.Create(whitespaceOptions);
@@ -155,7 +155,7 @@ internal static partial class FolderDialogApplicationProbe
             if (OperatingSystem.IsLinux() && (multiRoot is null || autoMulti))
             {
                 _cancel = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
-                _cancel.Tick += deniedRoot is not null ? RejectGtkUnreadable : autoMulti ? AcceptGtkMultiple : CancelGtk;
+                _cancel.Tick += deniedRoot is not null ? AcceptGtkUnreadable : autoMulti ? AcceptGtkMultiple : CancelGtk;
                 _cancel.Start();
             }
 
@@ -230,7 +230,7 @@ internal static partial class FolderDialogApplicationProbe
         return found;
     }
 
-    private static void RejectGtkUnreadable(object? sender, EventArgs e)
+    private static void AcceptGtkUnreadable(object? sender, EventArgs e)
     {
         if (++_ticks > 200) throw new TimeoutException("GTK unreadable-folder check did not complete.");
         var windows = NativeMethods.GtkWindows();

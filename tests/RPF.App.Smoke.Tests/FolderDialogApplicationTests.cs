@@ -60,11 +60,11 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(!OperatingSystem.IsLinux() || contents.Contains("gtk-native-seen=True", StringComparison.Ordinal)).IsTrue();
     }
 
-    /// <summary>The folder lab reports cancellation after GTK rejects an unreadable folder.</summary>
+    /// <summary>The folder lab accepts an existing unreadable folder through GTK.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    public async Task FolderLabRejectsUnreadableFolder(CancellationToken cancellationToken)
+    public async Task FolderLabAcceptsUnreadableFolder(CancellationToken cancellationToken)
     {
         var application = Environment.GetEnvironmentVariable(ApplicationVariable);
         if (!OperatingSystem.IsLinux() || application is null)
@@ -91,10 +91,10 @@ public sealed class FolderDialogApplicationTests
 
             var contents = await RunFolderLabAsync(application, null, cancellationToken, root.FullName);
             await Assert.That(contents).Contains(LauncherWitness);
-            await Assert.That(contents).Contains("denied-alert=True");
-            await Assert.That(contents).Contains(CancelledWitness);
+            await Assert.That(contents).Contains("denied-alert=False");
+            await Assert.That(contents).Contains($"Selected folders:{Environment.NewLine}{folder.FullName}");
             await Assert.That(contents).Contains("gtk-native-seen=True");
-            await Assert.That(contents).Contains("FolderOk attempts: 0");
+            await Assert.That(contents).Contains("FolderOk attempts: 1");
         }
         finally
         {

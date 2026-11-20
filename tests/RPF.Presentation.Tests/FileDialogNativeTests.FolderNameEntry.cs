@@ -124,7 +124,7 @@ public sealed partial class FileDialogNativeTests
         }
     }
 
-    /// <summary>A GTK chooser rejects a folder that cannot be opened for either validation setting.</summary>
+    /// <summary>A GTK chooser accepts an existing unreadable folder for either validation setting.</summary>
     /// <param name="root">The parent directory.</param>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyInaccessibleFolderAcceptance(string root)
@@ -158,10 +158,10 @@ public sealed partial class FileDialogNativeTests
                     foreach (var path in new[] { child.FullName, link })
                     {
                         var result = ExerciseMissingFolderName(path, root, validate, dereference);
-                        await Assert.That(result.Result).IsFalse();
-                        await Assert.That(result.MessageShown).IsTrue();
-                        await Assert.That(result.Name).IsEqualTo(path);
-                        await Assert.That(result.EventCount).IsEqualTo(0);
+                        await Assert.That(result.Result).IsTrue();
+                        await Assert.That(result.MessageShown).IsFalse();
+                        await Assert.That(result.Name).IsEqualTo(dereference && path == link ? child.FullName : path);
+                        await Assert.That(result.EventCount).IsEqualTo(1);
                     }
                 }
             }

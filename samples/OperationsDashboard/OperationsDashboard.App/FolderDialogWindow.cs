@@ -54,7 +54,7 @@ public sealed class FolderDialogWindow : Window
         }
 
         panel.Children.Add(options);
-        panel.Children.Add(new TextBlock { Text = "On Linux and macOS, folders that cannot be opened are rejected before FolderOk.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
+        panel.Children.Add(new TextBlock { Text = "Selecting a folder does not grant permission to access its contents.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
         var actions = new WrapPanel();
         var choose = new Button { Content = "Choose folder", Padding = new Thickness(8), HorizontalAlignment = HorizontalAlignment.Left };
         choose.Click += Choose;
