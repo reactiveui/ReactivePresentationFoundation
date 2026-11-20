@@ -35,9 +35,6 @@ public sealed partial class HostPointerProcessor : IDisposable
     /// <summary>The contacts that are in range or down.</summary>
     private readonly Dictionary<(HostPointerDevice Kind, int Id), PointerContact> _contacts = [];
 
-    /// <summary>The manipulations that touch contacts drive.</summary>
-    private readonly ManipulationLogic _manipulation = new();
-
     /// <summary>The timer that detects holds while a contact is down.</summary>
     private DispatcherTimer? _holdTimer;
 
@@ -179,6 +176,11 @@ public sealed partial class HostPointerProcessor : IDisposable
         var stylus = StylusInputRegistry.GetDevice(report.Device, report.PointerId);
         var touch = report.Device == HostPointerDevice.Touch ? new HostTouchDevice(report.PointerId, stylus, _root) : null;
         var contact = new PointerContact(stylus, touch);
+        if (touch is not null)
+        {
+            touch.ManipulationCancelled = _ => OnManipulationCancelled(contact);
+        }
+
         _contacts[(report.Device, report.PointerId)] = contact;
         return contact;
     }

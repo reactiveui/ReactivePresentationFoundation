@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Input/ManipulationStartedEventArgs.cs.
 using System.Collections.Generic;
 
 namespace System.Windows.Input;
@@ -10,63 +11,67 @@ namespace System.Windows.Input;
 /// <summary>Provides data when a manipulation starts.</summary>
 public sealed class ManipulationStartedEventArgs : InputEventArgs
 {
-    /// <summary>Stores whether the manipulation has been cancelled.</summary>
-    private bool _cancelled;
-
-    /// <summary>Stores whether the manipulation has been completed.</summary>
-    private bool _completed;
+    /// <summary>Stores the manipulators, which are read from the device on first use.</summary>
+    private IEnumerable<IManipulator> _manipulators;
 
     /// <summary>Initializes a new instance of the <see cref="ManipulationStartedEventArgs"/> class.</summary>
-    /// <param name="inputDevice">The device that started the manipulation.</param>
-    /// <param name="manipulationContainer">The element that contains the manipulation.</param>
-    /// <param name="manipulationOrigin">The origin of the manipulation.</param>
-    /// <param name="manipulators">The manipulators that drive the manipulation.</param>
-    internal ManipulationStartedEventArgs(InputDevice inputDevice, IInputElement manipulationContainer, Point manipulationOrigin, IEnumerable<IManipulator> manipulators)
-        : base(inputDevice, Environment.TickCount)
+    /// <param name="manipulationDevice">The device that started the manipulation.</param>
+    /// <param name="timestamp">The time of the event.</param>
+    /// <param name="manipulationContainer">The element that defines the coordinate space.</param>
+    /// <param name="origin">The origin of the manipulation.</param>
+    internal ManipulationStartedEventArgs(ManipulationDevice manipulationDevice, int timestamp, IInputElement manipulationContainer, Point origin)
+        : base(manipulationDevice, timestamp)
     {
+        RoutedEvent = UIElement.ManipulationStartedEvent;
         ManipulationContainer = manipulationContainer;
-        ManipulationOrigin = manipulationOrigin;
-        Manipulators = manipulators;
+        ManipulationOrigin = origin;
     }
 
-    /// <summary>Gets the element that contains the manipulation.</summary>
+    /// <summary>Gets the element that defines the coordinate space of the other properties.</summary>
     public IInputElement ManipulationContainer { get; }
 
     /// <summary>Gets the origin of the manipulation.</summary>
     public Point ManipulationOrigin { get; }
 
     /// <summary>Gets the manipulators that drive the manipulation.</summary>
-    public IEnumerable<IManipulator> Manipulators { get; }
+    public IEnumerable<IManipulator> Manipulators => _manipulators ??= ((ManipulationDevice)Device).GetManipulatorsReadOnly();
 
-    /// <summary>Gets whether a handler cancelled the manipulation.</summary>
-    internal bool IsCancelled => _cancelled;
+    /// <summary>Gets whether a handler requested that the manipulation complete.</summary>
+    internal bool RequestedComplete { get; private set; }
 
-    /// <summary>Gets whether a handler completed the manipulation.</summary>
-    internal bool IsCompleted => _completed;
+    /// <summary>Gets whether a handler requested to cancel the manipulation.</summary>
+    internal bool RequestedCancel { get; private set; }
 
-    /// <summary>Attempts to cancel the manipulation.</summary>
-    /// <returns>Whether the manipulation was cancelled, which is false when it was already cancelled or completed.</returns>
+    /// <summary>Completes the manipulation without any inertia.</summary>
+    public void Complete()
+    {
+        RequestedComplete = true;
+        RequestedCancel = false;
+    }
+
+    /// <summary>Cancels the manipulation.</summary>
+    /// <returns>Always true.</returns>
     public bool Cancel()
     {
-        if (_cancelled || _completed)
-        {
-            return false;
-        }
-
-        _cancelled = true;
+        RequestedCancel = true;
+        RequestedComplete = false;
         return true;
     }
 
-    /// <summary>Completes the manipulation without any further manipulation changes.</summary>
-    public void Complete() => _completed = true;
-
-    /// <summary>Invokes a <see cref="EventHandler{TEventArgs}"/> for this event data.</summary>
+    /// <summary>Invokes a handler of this event.</summary>
     /// <param name="genericHandler">The handler to invoke.</param>
     /// <param name="genericTarget">The target of the event.</param>
     protected override void InvokeEventHandler(Delegate genericHandler, object genericTarget)
     {
-        var handler = (EventHandler<ManipulationStartedEventArgs>)genericHandler;
-        handler(genericTarget, this);
+        ArgumentNullException.ThrowIfNull(genericHandler);
+        ArgumentNullException.ThrowIfNull(genericTarget);
+        if (RoutedEvent == UIElement.ManipulationStartedEvent)
+        {
+            ((EventHandler<ManipulationStartedEventArgs>)genericHandler)(genericTarget, this);
+            return;
+        }
+
+        base.InvokeEventHandler(genericHandler, genericTarget);
     }
 }
 

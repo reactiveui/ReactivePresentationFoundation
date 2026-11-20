@@ -35,6 +35,9 @@ public abstract partial class TouchDevice : InputDevice, IManipulator
     /// <summary>Stores whether the contact touches the surface.</summary>
     private bool _isDown;
 
+    /// <summary>Stores the element the device is a manipulator of, without keeping it alive.</summary>
+    private WeakReference _manipulatingElement;
+
     /// <summary>Stores the handler that releases the capture when the captured element can no longer be captured.</summary>
     private DependencyPropertyChangedEventHandler _reevaluateCapture;
 
@@ -199,6 +202,7 @@ public abstract partial class TouchDevice : InputDevice, IManipulator
             throw new InvalidOperationException("The touch device is already active.");
         }
 
+        PromotingToManipulation = false;
         IsActive = true;
         (_activeDevices ??= []).Add(this);
         RaiseActivated();
@@ -214,12 +218,13 @@ public abstract partial class TouchDevice : InputDevice, IManipulator
             throw new InvalidOperationException("The touch device is not active.");
         }
 
+        _isDown = false;
         if (_captured is not null)
         {
             ApplyCapture(null, CaptureMode.None);
         }
 
-        _isDown = false;
+        _manipulatingElement = null;
         ChangeDirectlyOver(null);
         _ = _activeDevices?.Remove(this);
         IsActive = false;
@@ -242,6 +247,12 @@ public abstract partial class TouchDevice : InputDevice, IManipulator
     /// <param name="cancel">Whether the manipulation was cancelled.</param>
     protected virtual void OnManipulationEnded(bool cancel)
     {
+        if (!PromotingToManipulation || GetManipulatableElement() is null)
+        {
+            return;
+        }
+
+        _ = Capture(null);
     }
 
     /// <summary>Reports that the contact went down.</summary>
@@ -257,6 +268,11 @@ public abstract partial class TouchDevice : InputDevice, IManipulator
         _isDown = true;
         UpdateDirectlyOver();
         var handled = RaiseTouch(UIElement.PreviewTouchDownEvent, UIElement.TouchDownEvent);
+        if (!handled)
+        {
+            PromoteMainToManipulation(UIElement.TouchDownEvent);
+        }
+
         RaiseUpdated();
         ReportFrame();
         return handled;
@@ -290,6 +306,11 @@ public abstract partial class TouchDevice : InputDevice, IManipulator
         }
 
         var handled = RaiseTouch(UIElement.PreviewTouchUpEvent, UIElement.TouchUpEvent);
+        if (!handled)
+        {
+            PromoteMainToManipulation(UIElement.TouchUpEvent);
+        }
+
         _isDown = false;
         UpdateDirectlyOver();
         RaiseUpdated();

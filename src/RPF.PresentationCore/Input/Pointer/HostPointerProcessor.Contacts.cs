@@ -305,7 +305,7 @@ public sealed partial class HostPointerProcessor
             return;
         }
 
-        CancelTouch(contact, timestamp);
+        EndTouch(contact, timestamp);
     }
 
     /// <summary>Updates the count of consecutive taps of a press, as WPF does.</summary>

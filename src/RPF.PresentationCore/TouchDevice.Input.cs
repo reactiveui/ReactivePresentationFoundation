@@ -33,17 +33,17 @@ public abstract partial class TouchDevice
     /// <summary>Gets or sets whether a handler of the touch frame event suspended the promotion of this contact to the mouse until it goes up.</summary>
     internal bool MousePromotionSuspended { get; set; }
 
-    /// <summary>Notifies the derived device that a manipulation that uses it started.</summary>
-    internal void NotifyManipulationStarted() => OnManipulationStarted();
+    /// <summary>Gets whether the device is a manipulator of an element, which keeps the touch from being promoted to the mouse.</summary>
+    internal bool PromotingToManipulation { get; private set; }
 
-    /// <summary>Checks whether an element can be captured: it must be enabled and not hidden or collapsed.</summary>
+    /// <summary>Checks whether an element can be captured, as WPF does: a visual element must be enabled and visible, and a content element must be enabled.</summary>
     /// <param name="element">The element, or null to release the capture.</param>
     /// <returns>Whether the element can be captured.</returns>
     private static bool CanCapture(IInputElement element) => element switch
     {
         null => true,
-        UIElement visual => visual.IsEnabled && visual.Visibility == Visibility.Visible,
-        UIElement3D visual3D => visual3D.IsEnabled && visual3D.Visibility == Visibility.Visible,
+        UIElement visual => visual.IsEnabled && visual.IsVisible,
+        UIElement3D visual3D => visual3D.IsEnabled && visual3D.IsVisible,
         ContentElement content => content.IsEnabled,
         _ => false,
     };
@@ -135,8 +135,17 @@ public abstract partial class TouchDevice
 
         PointerStateProperties.Set(previous, PointerStateProperties.State.TouchCaptured, previous is DependencyObject old && AnyDevice(old, TouchRelation.Captured));
         PointerStateProperties.Set(element, PointerStateProperties.State.TouchCaptured, true);
-        RaiseCaptureEvent(previous, UIElement.LostTouchCaptureEvent);
-        RaiseCaptureEvent(element, UIElement.GotTouchCaptureEvent);
+        if (!RaiseCaptureEvent(previous, UIElement.LostTouchCaptureEvent))
+        {
+            PromoteMainToManipulation(UIElement.LostTouchCaptureEvent);
+        }
+
+        if (RaiseCaptureEvent(element, UIElement.GotTouchCaptureEvent))
+        {
+            return;
+        }
+
+        PromoteMainToManipulation(UIElement.GotTouchCaptureEvent);
     }
 
     /// <summary>Starts or stops watching the state of the captured element so the capture ends when the element cannot hold it any more.</summary>
@@ -151,11 +160,13 @@ public abstract partial class TouchDevice
             {
                 visual.IsEnabledChanged += _reevaluateCapture;
                 visual.IsVisibleChanged += _reevaluateCapture;
+                visual.IsHitTestVisibleChanged += _reevaluateCapture;
             }
             else
             {
                 visual.IsEnabledChanged -= _reevaluateCapture;
                 visual.IsVisibleChanged -= _reevaluateCapture;
+                visual.IsHitTestVisibleChanged -= _reevaluateCapture;
             }
         }
         else if (element is ContentElement content)
@@ -176,7 +187,7 @@ public abstract partial class TouchDevice
     /// <param name="e">The change.</param>
     private void OnReevaluateCapture(object sender, DependencyPropertyChangedEventArgs e)
     {
-        if (CanCapture(_captured))
+        if (CanCapture(_captured) && _captured is not (UIElement { IsHitTestVisible: false } or UIElement3D { IsHitTestVisible: false }))
         {
             return;
         }
@@ -187,15 +198,17 @@ public abstract partial class TouchDevice
     /// <summary>Raises a capture event on an element.</summary>
     /// <param name="element">The element, or null.</param>
     /// <param name="routedEvent">The capture event.</param>
-    private void RaiseCaptureEvent(IInputElement element, RoutedEvent routedEvent)
+    /// <returns>Whether a handler handled the event, which is true when there is no element.</returns>
+    private bool RaiseCaptureEvent(IInputElement element, RoutedEvent routedEvent)
     {
         if (element is null)
         {
-            return;
+            return true;
         }
 
         var args = new TouchEventArgs(this, Environment.TickCount) { RoutedEvent = routedEvent, Source = element };
         _ = InputManager.Current.ProcessInput(args);
+        return args.Handled;
     }
 
     /// <summary>Checks whether any active device has a relation to an element.</summary>

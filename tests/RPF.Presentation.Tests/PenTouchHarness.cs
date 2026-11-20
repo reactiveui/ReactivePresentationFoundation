@@ -32,6 +32,12 @@ internal sealed class PenTouchHarness : IDisposable
     /// <summary>The pressure of a report that does not set one.</summary>
     internal const float DefaultPressure = 0.5F;
 
+    /// <summary>The time the clock of the manipulation system starts at, in units of 100 nanoseconds.</summary>
+    private const long ManipulationStartTicks = 10_000_000;
+
+    /// <summary>The length of a manipulation frame in units of 100 nanoseconds.</summary>
+    private const long FrameTicks = 160_000;
+
     /// <summary>The routed events with the plain stylus handler type.</summary>
     private static readonly RoutedEvent[] PlainStylusEvents =
     [
@@ -63,6 +69,9 @@ internal sealed class PenTouchHarness : IDisposable
 
     /// <summary>The time of the next report.</summary>
     private int _time = ReportInterval;
+
+    /// <summary>The time of the clock of the manipulation system, in units of 100 nanoseconds.</summary>
+    private long _manipulationTicks = ManipulationStartTicks;
 
     /// <summary>Initializes a new instance of the <see cref="PenTouchHarness"/> class.</summary>
     internal PenTouchHarness()
@@ -138,6 +147,40 @@ internal sealed class PenTouchHarness : IDisposable
         finally
         {
             harness.Dispose();
+        }
+    }
+
+    /// <summary>Creates a harness with its root in a shown window, so that the tree is visible as a manipulation needs, runs a body on a thread of its own and disposes the harness.</summary>
+    /// <typeparam name="T">The type of the result.</typeparam>
+    /// <param name="body">The body.</param>
+    /// <returns>The result of the body.</returns>
+    internal static Task<T> RunInWindow<T>(Func<PenTouchHarness, T> body) =>
+        PopupTests.OnUiThread(_ =>
+        {
+            var harness = new PenTouchHarness();
+            var window = new Window { Content = harness.Root };
+            window.Show();
+            ManipulationClock.SetSource(() => harness._manipulationTicks);
+            try
+            {
+                return body(harness);
+            }
+            finally
+            {
+                ManipulationClock.SetSource(null);
+                harness.Dispose();
+                window.Close();
+            }
+        });
+
+    /// <summary>Advances the clock of the manipulation system by some frames and reports a frame after each, as the rendering does.</summary>
+    /// <param name="frames">The number of frames.</param>
+    internal void ManipulationFrames(int frames)
+    {
+        for (var index = 0; index < frames; index++)
+        {
+            _manipulationTicks += FrameTicks;
+            ManipulationClock.ReportFrame();
         }
     }
 
@@ -232,10 +275,10 @@ internal sealed class PenTouchHarness : IDisposable
         public void MouseMove(Point position) => Record("move", position);
 
         /// <inheritdoc />
-        public void MouseDown(Point position) => Record("down", position);
+        public void MouseDown(Point position, MouseButton button) => Record(button == MouseButton.Left ? "down" : $"down-{button.ToString().ToLowerInvariant()}", position);
 
         /// <inheritdoc />
-        public void MouseUp(Point position) => Record("up", position);
+        public void MouseUp(Point position, MouseButton button) => Record(button == MouseButton.Left ? "up" : $"up-{button.ToString().ToLowerInvariant()}", position);
 
         /// <inheritdoc />
         public void MouseCancel() => Record("cancel", default);

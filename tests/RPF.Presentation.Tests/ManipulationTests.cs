@@ -2,10 +2,11 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Input;
+using System.Windows.Input.Manipulations;
 
 namespace RPF.Presentation.Tests;
 
-/// <summary>Verifies the per-element manipulation settings, the manipulator list, and that no manipulation is ever active on this platform.</summary>
+/// <summary>Verifies the static manipulation API: the exceptions of an element without an active manipulation and the settings of an active one.</summary>
 [NotInParallel]
 public sealed class ManipulationTests
 {
@@ -18,7 +19,10 @@ public sealed class ManipulationTests
     /// <summary>The pivot radius the checks use.</summary>
     private const double PivotRadius = 3;
 
-    /// <summary>An element has no manipulation settings until they are set.</summary>
+    /// <summary>The position of the manipulator the checks use.</summary>
+    private const double Position = 10;
+
+    /// <summary>An element without a manipulation has no mode, container or pivot, and no manipulation is active.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ElementHasNoManipulationSettingsByDefault()
@@ -30,105 +34,101 @@ public sealed class ManipulationTests
         await Assert.That(Manipulation.IsManipulationActive(element)).IsFalse();
     }
 
-    /// <summary>The mode, container and pivot are kept per element, and a null container or pivot clears it.</summary>
+    /// <summary>Changing the mode, container or pivot, adding parameters and completing throw when no manipulation is active, as in WPF.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ModeContainerAndPivotAreKeptPerElement()
+    public async Task ChangingSettingsWithoutAnActiveManipulationThrows()
     {
         var element = new Border();
-        var other = new Border();
-        var container = new Border();
-        var pivot = new ManipulationPivot(new Point(PivotX, PivotY), PivotRadius);
-        const ManipulationModes modes = ManipulationModes.Translate | ManipulationModes.Rotate;
-
-        Manipulation.SetManipulationMode(element, modes);
-        Manipulation.SetManipulationContainer(element, container);
-        Manipulation.SetManipulationPivot(element, pivot);
-
-        await Assert.That(Manipulation.GetManipulationMode(element)).IsEqualTo(modes);
-        await Assert.That(Manipulation.GetManipulationContainer(element)).IsSameReferenceAs(container);
-        await Assert.That(Manipulation.GetManipulationPivot(element)).IsSameReferenceAs(pivot);
-        await Assert.That(Manipulation.GetManipulationMode(other)).IsEqualTo(ManipulationModes.None);
-
-        Manipulation.SetManipulationContainer(element, null);
-        Manipulation.SetManipulationPivot(element, null);
-        await Assert.That(Manipulation.GetManipulationContainer(element)).IsNull();
-        await Assert.That(Manipulation.GetManipulationPivot(element)).IsNull();
+        await Assert.That(() => Manipulation.SetManipulationMode(element, ManipulationModes.Translate)).Throws<InvalidOperationException>();
+        await Assert.That(() => Manipulation.SetManipulationContainer(element, element)).Throws<InvalidOperationException>();
+        await Assert.That(() => Manipulation.SetManipulationPivot(element, null)).Throws<InvalidOperationException>();
+        await Assert.That(() => Manipulation.SetManipulationParameter(element, new ManipulationPivot2D { X = 1, Y = 1, Radius = 1 })).Throws<InvalidOperationException>();
+        await Assert.That(() => Manipulation.CompleteManipulation(element)).Throws<InvalidOperationException>();
+        await Assert.That(() => Manipulation.RemoveManipulator(element, ManipulationHarness.Manipulator(1, 0, 0))).Throws<InvalidOperationException>();
+        await Assert.That(() => Manipulation.StartInertia(element)).ThrowsNothing();
     }
 
-    /// <summary>Completing a manipulation notifies only the manipulators still added, once each, and no manipulation becomes active.</summary>
+    /// <summary>An element that does not enable manipulation cannot get a manipulator.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task CompleteManipulationNotifiesTheRemainingManipulators()
+    public async Task AddingAManipulatorNeedsAnElementThatEnablesManipulation()
     {
         var element = new Border();
-        var kept = new StubManipulator();
-        var removed = new StubManipulator();
-        Manipulation.AddManipulator(element, kept);
-        Manipulation.AddManipulator(element, kept);
-        Manipulation.AddManipulator(element, removed);
-        Manipulation.RemoveManipulator(element, removed);
-        Manipulation.SetManipulationParameter(element, null);
-
-        Manipulation.CompleteManipulation(element);
-        Manipulation.StartInertia(element);
-
-        await Assert.That(kept.EndedCount).IsEqualTo(1);
-        await Assert.That(kept.LastCancel).IsFalse();
-        await Assert.That(removed.EndedCount).IsEqualTo(0);
-        await Assert.That(Manipulation.IsManipulationActive(element)).IsFalse();
+        await Assert.That(() => Manipulation.AddManipulator(element, ManipulationHarness.Manipulator(1, 0, 0))).Throws<InvalidOperationException>();
     }
 
-    /// <summary>The manipulation members reject a null element, and adding reject a null manipulator.</summary>
+    /// <summary>The members reject a null element, and the members that take a manipulator or parameter reject null.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task NullElementsAndManipulatorsAreRejected()
     {
-        var element = new Border();
-        await Assert.That(static () => Manipulation.AddManipulator(null!, new StubManipulator())).Throws<ArgumentNullException>();
+        var element = new Border { IsManipulationEnabled = true };
+        await Assert.That(static () => Manipulation.AddManipulator(null!, ManipulationHarness.Manipulator(1, 0, 0))).Throws<ArgumentNullException>();
         await Assert.That(() => Manipulation.AddManipulator(element, null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => Manipulation.RemoveManipulator(element, null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => Manipulation.SetManipulationParameter(element, null!)).Throws<ArgumentNullException>();
         await Assert.That(static () => Manipulation.CompleteManipulation(null!)).Throws<ArgumentNullException>();
+        await Assert.That(static () => Manipulation.StartInertia(null!)).Throws<ArgumentNullException>();
         await Assert.That(static () => Manipulation.GetManipulationMode(null!)).Throws<ArgumentNullException>();
+        await Assert.That(static () => Manipulation.GetManipulationContainer(null!)).Throws<ArgumentNullException>();
+        await Assert.That(static () => Manipulation.GetManipulationPivot(null!)).Throws<ArgumentNullException>();
         await Assert.That(static () => Manipulation.IsManipulationActive(null!)).Throws<ArgumentNullException>();
     }
 
-    /// <summary>A manipulator that never reports a position, used to fill an element's manipulator list.</summary>
-    private sealed class StubManipulator : IManipulator
+    /// <summary>Adding a manipulator alone does not start a manipulation: it starts at the first frame, when the starting event is raised.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AManipulationStartsAtTheFirstFrame()
     {
-        /// <summary>Stores the subscribers to the updated event.</summary>
-        private EventHandler? _updated;
-
-        /// <summary>Occurs when the manipulator changes.</summary>
-        public event EventHandler Updated
+        var result = await ManipulationHarness.Run(static host =>
         {
-            add => _updated += value;
-            remove => _updated -= value;
-        }
+            var manipulator = ManipulationHarness.Manipulator(1, Position, Position);
+            Manipulation.AddManipulator(host.Element, manipulator);
+            var activeBefore = Manipulation.IsManipulationActive(host.Element);
+            var logBefore = host.Joined();
+            host.Frames(1);
+            var activeAfter = Manipulation.IsManipulationActive(host.Element);
+            Manipulation.RemoveManipulator(host.Element, manipulator);
+            return (activeBefore, logBefore, activeAfter, First: host.Log[0]);
+        });
+        await Assert.That(result.activeBefore).IsFalse();
+        await Assert.That(result.logBefore).IsEqualTo(string.Empty);
+        await Assert.That(result.activeAfter).IsTrue();
+        await Assert.That(result.First).IsEqualTo("starting");
+    }
 
-        /// <summary>Gets the manipulator identifier, which is always zero.</summary>
-        public int Id => 0;
-
-        /// <summary>Gets how many times the manipulation ended.</summary>
-        public int EndedCount { get; private set; }
-
-        /// <summary>Gets whether the last manipulation end was a cancellation.</summary>
-        public bool LastCancel { get; private set; }
-
-        /// <summary>Gets the manipulator position, which is always the origin.</summary>
-        /// <param name="relativeTo">The element to measure against.</param>
-        /// <returns>The origin.</returns>
-        public Point GetPosition(IInputElement relativeTo)
+    /// <summary>The mode, container and pivot of an active manipulation can be changed and read, and a null pivot is accepted.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ModeContainerAndPivotOfAnActiveManipulationCanBeChanged()
+    {
+        var result = await ManipulationHarness.Run(static host =>
         {
-            _ = relativeTo;
-            return default;
-        }
-
-        /// <summary>Records that the manipulation ended.</summary>
-        /// <param name="cancel">Whether the manipulation was cancelled.</param>
-        public void ManipulationEnded(bool cancel)
-        {
-            EndedCount++;
-            LastCancel = cancel;
-        }
+            var container = new Border();
+            var pivot = new ManipulationPivot(new Point(PivotX, PivotY), PivotRadius);
+            var manipulator = ManipulationHarness.Manipulator(1, Position, Position);
+            Manipulation.AddManipulator(host.Element, manipulator);
+            host.Frames(1);
+            var defaultMode = Manipulation.GetManipulationMode(host.Element);
+            var defaultContainer = ReferenceEquals(Manipulation.GetManipulationContainer(host.Element), host.Element);
+            Manipulation.SetManipulationMode(host.Element, ManipulationModes.Translate | ManipulationModes.Rotate);
+            Manipulation.SetManipulationContainer(host.Element, container);
+            Manipulation.SetManipulationPivot(host.Element, pivot);
+            var mode = Manipulation.GetManipulationMode(host.Element);
+            var sameContainer = ReferenceEquals(Manipulation.GetManipulationContainer(host.Element), container);
+            var samePivot = ReferenceEquals(Manipulation.GetManipulationPivot(host.Element), pivot);
+            Manipulation.SetManipulationPivot(host.Element, null);
+            var pivotAfterClear = Manipulation.GetManipulationPivot(host.Element);
+            Manipulation.SetManipulationParameter(host.Element, new ManipulationPivot2D { X = 1, Y = 1, Radius = 1 });
+            Manipulation.RemoveManipulator(host.Element, manipulator);
+            return (defaultMode, defaultContainer, mode, sameContainer, samePivot, pivotAfterClear);
+        });
+        await Assert.That(result.defaultMode).IsEqualTo(ManipulationModes.All);
+        await Assert.That(result.defaultContainer).IsTrue();
+        await Assert.That(result.mode).IsEqualTo(ManipulationModes.Translate | ManipulationModes.Rotate);
+        await Assert.That(result.sameContainer).IsTrue();
+        await Assert.That(result.samePivot).IsTrue();
+        await Assert.That(result.pivotAfterClear).IsNull();
     }
 }

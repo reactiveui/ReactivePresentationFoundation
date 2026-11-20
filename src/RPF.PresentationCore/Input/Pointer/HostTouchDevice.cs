@@ -30,6 +30,9 @@ internal sealed class HostTouchDevice : TouchDevice
     /// <summary>Gets whether this is the first contact that is down, which is the one that is promoted to the mouse.</summary>
     internal bool IsPrimary { get; private set; }
 
+    /// <summary>Gets or sets the action that runs when the manipulation of the contact ended as cancelled, which hands the contact back to the mouse promotion.</summary>
+    internal Action<HostTouchDevice>? ManipulationCancelled { get; set; }
+
     /// <summary>Gets whether a handler of the touch down handled it.</summary>
     internal bool DownHandled { get; private set; }
 
@@ -122,6 +125,12 @@ internal sealed class HostTouchDevice : TouchDevice
     {
         base.OnManipulationEnded(cancel);
         PromotingToOther = cancel;
+        if (!cancel)
+        {
+            return;
+        }
+
+        ManipulationCancelled?.Invoke(this);
     }
 
     /// <inheritdoc />

@@ -20,6 +20,9 @@ internal sealed class PointerContact(StylusDevice stylus, HostTouchDevice? touch
     /// <summary>Gets or sets whether the press of the contact was promoted to the mouse, so its release must be promoted as well.</summary>
     internal bool MouseDown { get; set; }
 
+    /// <summary>Gets or sets the mouse button the press of the contact was promoted to.</summary>
+    internal MouseButton PromotedButton { get; set; }
+
     /// <summary>Gets or sets whether the touch down of the contact was reported, so its touch move and touch up are reported as well.</summary>
     internal bool TouchReported { get; set; }
 

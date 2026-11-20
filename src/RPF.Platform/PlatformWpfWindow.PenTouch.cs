@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Input;
 using RPF.Presentation.Input;
 
 namespace RPF.Platform;
@@ -31,10 +32,27 @@ public sealed partial class PlatformWpfWindow
         public void MouseMove(Point position) => window.DispatchPointerMove(position);
 
         /// <inheritdoc />
-        public void MouseDown(Point position) => window.DispatchPointerPress(position);
+        public void MouseDown(Point position, MouseButton button)
+        {
+            // The window routes only the primary button of a pointer; a secondary button press is not routed, as the secondary button of a mouse is not.
+            if (button != MouseButton.Left)
+            {
+                return;
+            }
+
+            window.DispatchPointerPress(position);
+        }
 
         /// <inheritdoc />
-        public void MouseUp(Point position) => window.DispatchPointerRelease(position);
+        public void MouseUp(Point position, MouseButton button)
+        {
+            if (button != MouseButton.Left)
+            {
+                return;
+            }
+
+            window.DispatchPointerRelease(position);
+        }
 
         /// <inheritdoc />
         public void MouseCancel() => window._input.PointerCanceled();

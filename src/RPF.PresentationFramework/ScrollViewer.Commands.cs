@@ -48,12 +48,13 @@ public partial class ScrollViewer
     {
         var scrollViewer = (ScrollViewer)target;
         var command = args.Command;
-        if (TryRunOffsetCommand(scrollViewer, command, args.Parameter) || TryRunLineOrPageCommand(scrollViewer, command))
+        if (!TryRunOffsetCommand(scrollViewer, command, args.Parameter) && !TryRunLineOrPageCommand(scrollViewer, command))
         {
-            return;
+            TryRunEdgeCommand(scrollViewer, command);
         }
 
-        TryRunEdgeCommand(scrollViewer, command);
+        // A scroll command during the inertia of a pan completes the manipulation.
+        scrollViewer._completeScrollManipulation = true;
     }
 
     /// <summary>

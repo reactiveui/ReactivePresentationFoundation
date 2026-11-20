@@ -109,12 +109,12 @@ public sealed class TouchPipelineTests
         await Assert.That(result).IsEqualTo(string.Empty);
     }
 
-    /// <summary>A touch device that is captured keeps the touch events on the capturing element and publishes the capture properties.</summary>
+    /// <summary>A touch device that is captured keeps the touch events on the capturing element and publishes the capture properties in a shown window.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task CaptureRedirectsTouchEventsAndPublishesTheCaptureState()
     {
-        var result = PenTouchHarness.Run(static host =>
+        var result = await PenTouchHarness.RunInWindow(static host =>
         {
             TouchDevice? device = null;
             host.Child.AddHandler(UIElement.TouchDownEvent, new EventHandler<TouchEventArgs>((_, e) =>

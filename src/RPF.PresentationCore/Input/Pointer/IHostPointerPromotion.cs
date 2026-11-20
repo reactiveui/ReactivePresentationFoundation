@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows;
+using System.Windows.Input;
 
 namespace RPF.Presentation.Input;
 
@@ -12,13 +13,15 @@ public interface IHostPointerPromotion
     /// <param name="position">The position relative to the root element.</param>
     void MouseMove(Point position);
 
-    /// <summary>Presses the left mouse button.</summary>
+    /// <summary>Presses a mouse button: the left button for a pen tip or a finger, and the right button for a pen whose barrel button was held when it touched.</summary>
     /// <param name="position">The position relative to the root element.</param>
-    void MouseDown(Point position);
+    /// <param name="button">The button that is pressed.</param>
+    void MouseDown(Point position, MouseButton button);
 
-    /// <summary>Releases the left mouse button.</summary>
+    /// <summary>Releases the mouse button that <see cref="MouseDown(Point, MouseButton)"/> pressed.</summary>
     /// <param name="position">The position relative to the root element.</param>
-    void MouseUp(Point position);
+    /// <param name="button">The button that is released.</param>
+    void MouseUp(Point position, MouseButton button);
 
     /// <summary>Cancels the mouse gesture that was in progress.</summary>
     void MouseCancel();

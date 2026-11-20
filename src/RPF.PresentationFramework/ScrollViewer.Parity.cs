@@ -196,7 +196,7 @@ public partial class ScrollViewer
     /// <param name="e">The property change.</param>
     private static void OnPanningModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => (d as ScrollViewer)?.OnPanningModeChanged();
 
-    /// <summary>Enables manipulation on a viewer with a template while panning is on, as WPF does; RPF does not pan by touch yet.</summary>
+    /// <summary>Enables manipulation on a viewer with a template while panning is on, as WPF does.</summary>
     private void OnPanningModeChanged()
     {
         if (TemplateRoot is null)

@@ -67,7 +67,6 @@ public sealed partial class HostPointerProcessor
             return;
         }
 
-        _manipulation.Down(touch, report.Timestamp);
         if (!CanPromote(touch))
         {
             return;
@@ -89,7 +88,6 @@ public sealed partial class HostPointerProcessor
         }
 
         var handled = touch.Move();
-        _manipulation.Move(touch, report.Timestamp);
         if (handled || !contact.MouseDown || !CanPromote(touch))
         {
             return;
@@ -110,7 +108,6 @@ public sealed partial class HostPointerProcessor
             _ = touch.Up();
         }
 
-        _manipulation.Up(touch, report.Timestamp);
         if (contact.MouseDown)
         {
             PromoteUp(contact, report.Position);
@@ -119,13 +116,17 @@ public sealed partial class HostPointerProcessor
         EndTouch(contact, report.Timestamp);
     }
 
-    /// <summary>Cancels a touch contact.</summary>
+    /// <summary>Hands a touch contact back to the mouse promotion after the manipulation it was part of was cancelled, as the mouse press the manipulation held back.</summary>
     /// <param name="contact">The contact.</param>
-    /// <param name="timestamp">The time of the cancellation.</param>
-    private void CancelTouch(PointerContact contact, int timestamp)
+    private void OnManipulationCancelled(PointerContact contact)
     {
-        _manipulation.Cancel(contact.Touch!);
-        EndTouch(contact, timestamp);
+        var touch = contact.Touch!;
+        if (contact.MouseDown || !touch.IsDown || !CanPromote(touch))
+        {
+            return;
+        }
+
+        PromoteDown(contact, contact.Stylus.RootPosition);
     }
 
     /// <summary>Forgets a touch contact that ended and removes its stylus device.</summary>
@@ -152,6 +153,7 @@ public sealed partial class HostPointerProcessor
         }
 
         contact.MouseDown = true;
+        contact.PromotedButton = contact.BarrelAtDown ? MouseButton.Right : MouseButton.Left;
         Promote(contact, Promotion.Down, position);
     }
 
@@ -196,11 +198,11 @@ public sealed partial class HostPointerProcessor
             }
             else if (kind == Promotion.Down)
             {
-                _promotion.MouseDown(position);
+                _promotion.MouseDown(position, contact.PromotedButton);
             }
             else if (kind == Promotion.Up)
             {
-                _promotion.MouseUp(position);
+                _promotion.MouseUp(position, contact.PromotedButton);
             }
             else if (kind == Promotion.Cancel)
             {
