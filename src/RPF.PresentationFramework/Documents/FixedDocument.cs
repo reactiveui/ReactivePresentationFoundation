@@ -9,9 +9,8 @@ namespace System.Windows.Documents;
 
 /// <summary>Owns and paginates an ordered sequence of fixed pages.</summary>
 /// <remarks>
-/// Supports inline pagination and opaque page-boundary position lookup. Fixed-text offsets, text services, document
-/// automation, hyperlink navigation, and XPS structure loading
-/// are not implemented. These omissions prevent full WPF parity.
+/// Supports inline pagination, opaque page-boundary position lookup, and the text of the pages for selection and search in a viewer.
+/// The text is read in markup order; WPF infers the reading order from the layout. XPS structure loading is not implemented.
 /// </remarks>
 [ContentProperty(nameof(Pages))]
 public partial class FixedDocument : FrameworkContentElement, IDocumentPaginatorSource, IAddChild, IServiceProvider, IFixedNavigate, IUriContext
@@ -62,9 +61,8 @@ public partial class FixedDocument : FrameworkContentElement, IDocumentPaginator
     {
         ArgumentNullException.ThrowIfNull(serviceType);
 
-        // WPF recognizes only its internal ITextContainer and RubberbandSelector types.
-        // Those fixed-text services do not exist in RPF yet; all other types are unknown.
-        return null;
+        // WPF answers its internal ITextContainer and RubberbandSelector types; RPF answers its fixed text container and has no rubber band selector.
+        return serviceType == typeof(FixedTextContainer) ? FixedContainer : null;
     }
 
     /// <inheritdoc/>
@@ -73,7 +71,7 @@ public partial class FixedDocument : FrameworkContentElement, IDocumentPaginator
         ArgumentNullException.ThrowIfNull(value);
         if (value is not PageContent content)
         {
-            throw new ArgumentException("FixedDocument children must be PageContent instances.", nameof(value));
+            throw new ArgumentException($"Parameter is unexpected type '{value.GetType()}'. Expected type is '{typeof(PageContent)}'.", nameof(value));
         }
 
         if (content.IsInitialized)
@@ -84,7 +82,7 @@ public partial class FixedDocument : FrameworkContentElement, IDocumentPaginator
         {
             if (_partialPage is not null)
             {
-                throw new InvalidOperationException("The previous PageContent has not finished initialization.");
+                throw new InvalidOperationException("Cannot add PageContent while previous partial page is still loading.");
             }
 
             _partialPage = content;
@@ -101,7 +99,7 @@ public partial class FixedDocument : FrameworkContentElement, IDocumentPaginator
             return;
         }
 
-        throw new ArgumentException("FixedDocument does not accept text content.");
+        throw new ArgumentException($"'{text}' text cannot be added because text is not valid in this element.");
     }
 
     /// <summary>Publishes pagination notifications after appending a page.</summary>

@@ -57,6 +57,41 @@ internal static class DocumentViewerHelper
         return result;
     }
 
+    /// <summary>Gets the search flags that the options of the find tool bar select.</summary>
+    /// <param name="findToolBar">The find tool bar.</param>
+    /// <returns>The flags.</returns>
+    internal static FindFlags GetFlags(FindToolBar findToolBar)
+    {
+        var flags = FindFlags.None;
+        flags |= findToolBar.SearchUp ? FindFlags.FindInReverse : FindFlags.None;
+        flags |= findToolBar.MatchCase ? FindFlags.MatchCase : FindFlags.None;
+        flags |= findToolBar.MatchWholeWord ? FindFlags.FindWholeWordsOnly : FindFlags.None;
+        flags |= findToolBar.MatchDiacritic ? FindFlags.MatchDiacritics : FindFlags.None;
+        flags |= findToolBar.MatchKashida ? FindFlags.MatchKashida : FindFlags.None;
+        flags |= findToolBar.MatchAlefHamza ? FindFlags.MatchAlefHamza : FindFlags.None;
+        return flags;
+    }
+
+    /// <summary>Gets the culture that decides how the text of a document is compared.</summary>
+    /// <param name="element">An element of the document.</param>
+    /// <returns>The specific culture of the language of the element, or the current culture.</returns>
+    internal static CultureInfo GetDocumentCultureInfo(DependencyObject? element)
+    {
+        if (element?.GetValue(FrameworkElement.LanguageProperty) is XmlLanguage language)
+        {
+            try
+            {
+                return language.GetSpecificCulture();
+            }
+            catch (InvalidOperationException)
+            {
+                // Someone set a bogus language on the document.
+            }
+        }
+
+        return CultureInfo.CurrentCulture;
+    }
+
     /// <summary>Shows the message that the search found nothing.</summary>
     /// <param name="findToolBar">The find tool bar.</param>
     internal static void ShowFindUnsuccessfulMessage(FindToolBar findToolBar)
@@ -78,21 +113,6 @@ internal static class DocumentViewerHelper
         {
             // A message box needs a display; without one a search without a match is silent.
         }
-    }
-
-    /// <summary>Gets the search flags that the options of the find tool bar select.</summary>
-    /// <param name="findToolBar">The find tool bar.</param>
-    /// <returns>The flags.</returns>
-    private static FindFlags GetFlags(FindToolBar findToolBar)
-    {
-        var flags = FindFlags.None;
-        flags |= findToolBar.SearchUp ? FindFlags.FindInReverse : FindFlags.None;
-        flags |= findToolBar.MatchCase ? FindFlags.MatchCase : FindFlags.None;
-        flags |= findToolBar.MatchWholeWord ? FindFlags.FindWholeWordsOnly : FindFlags.None;
-        flags |= findToolBar.MatchDiacritic ? FindFlags.MatchDiacritics : FindFlags.None;
-        flags |= findToolBar.MatchKashida ? FindFlags.MatchKashida : FindFlags.None;
-        flags |= findToolBar.MatchAlefHamza ? FindFlags.MatchAlefHamza : FindFlags.None;
-        return flags;
     }
 
     /// <summary>
@@ -141,25 +161,5 @@ internal static class DocumentViewerHelper
         }
 
         return up ? (documentStart, from) : (from, documentEnd);
-    }
-
-    /// <summary>Gets the culture that decides how the text of a document is compared.</summary>
-    /// <param name="element">An element of the document.</param>
-    /// <returns>The specific culture of the language of the element, or the current culture.</returns>
-    private static CultureInfo GetDocumentCultureInfo(DependencyObject? element)
-    {
-        if (element?.GetValue(FrameworkElement.LanguageProperty) is XmlLanguage language)
-        {
-            try
-            {
-                return language.GetSpecificCulture();
-            }
-            catch (InvalidOperationException)
-            {
-                // Someone set a bogus language on the document.
-            }
-        }
-
-        return CultureInfo.CurrentCulture;
     }
 }

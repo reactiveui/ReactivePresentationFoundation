@@ -12,22 +12,35 @@ namespace MS.Internal.Documents;
 /// Shows the find tool bar of a flow document viewer in the host of its template and runs the searches. The viewer owns one and forwards to it the key presses
 /// and the commands that concern the search.
 /// </summary>
-/// <param name="surface">The viewer that is searched.</param>
+/// <param name="target">The viewer that is searched.</param>
 /// <param name="toggled">The action to run after the tool bar was shown or hidden, with whether it is shown; or null.</param>
-internal sealed class FindToolBarController(IFindSurface surface, Action<bool>? toggled = null)
+internal sealed class FindToolBarController(IFindTarget target, Action<bool>? toggled = null)
 {
     /// <summary>Stores the host of the find tool bar in the template of the viewer.</summary>
-    private Decorator? _host;
+    private FrameworkElement? _host;
+
+    /// <summary>Initializes a new instance of the <see cref="FindToolBarController"/> class for a viewer of a flow document.</summary>
+    /// <param name="surface">The viewer that is searched.</param>
+    /// <param name="toggled">The action to run after the tool bar was shown or hidden, with whether it is shown; or null.</param>
+    internal FindToolBarController(IFindSurface surface, Action<bool>? toggled = null)
+        : this(new FlowFindTarget(surface), toggled)
+    {
+    }
 
     /// <summary>Gets the find tool bar that the host shows, or null while it is hidden.</summary>
-    internal FindToolBar? ToolBar => _host?.Child as FindToolBar;
+    internal FindToolBar? ToolBar => _host switch
+    {
+        Decorator decorator => decorator.Child as FindToolBar,
+        ContentControl control => control.Content as FindToolBar,
+        _ => null,
+    };
 
     /// <summary>Gets a value indicating whether the find tool bar can be shown: the template has a host and the viewer has a document to search.</summary>
-    internal bool CanShow => _host is not null && surface.FindSelection is not null;
+    internal bool CanShow => _host is not null && target.CanFind;
 
     /// <summary>Sets the host of the find tool bar from the template; a tool bar that the previous host showed is closed.</summary>
-    /// <param name="host">The host, or null when the template has none.</param>
-    internal void SetHost(Decorator? host)
+    /// <param name="host">The host, a decorator or a content control, or null when the template has none.</param>
+    internal void SetHost(FrameworkElement? host)
     {
         if (ToolBar is not null)
         {
@@ -49,7 +62,7 @@ internal sealed class FindToolBarController(IFindSurface surface, Action<bool>? 
         if (enable)
         {
             var findToolBar = new FindToolBar();
-            host.Child = findToolBar;
+            SetContent(host, findToolBar);
             host.Visibility = Visibility.Visible;
             KeyboardNavigation.SetTabNavigation(host, KeyboardNavigationMode.Continue);
             FocusManager.SetIsFocusScope(host, true);
@@ -67,7 +80,7 @@ internal sealed class FindToolBarController(IFindSurface surface, Action<bool>? 
             bar.DocumentLoaded = false;
         }
 
-        host.Child = null;
+        SetContent(host, null);
         host.Visibility = Visibility.Collapsed;
         KeyboardNavigation.SetTabNavigation(host, KeyboardNavigationMode.None);
         host.ClearValue(FocusManager.IsFocusScopeProperty);
@@ -117,6 +130,21 @@ internal sealed class FindToolBarController(IFindSurface surface, Action<bool>? 
         return true;
     }
 
+    /// <summary>Sets the content of the host.</summary>
+    /// <param name="host">The host.</param>
+    /// <param name="content">The content, or null.</param>
+    private static void SetContent(FrameworkElement host, UIElement? content)
+    {
+        if (host is Decorator decorator)
+        {
+            decorator.Child = content;
+        }
+        else if (host is ContentControl control)
+        {
+            control.Content = content;
+        }
+    }
+
     /// <summary>Searches again in the direction that the modifiers select, or shows the tool bar when it is hidden.</summary>
     /// <param name="modifiers">The modifier keys, where Shift searches up.</param>
     private void FindAgain(ModifierKeys modifiers)
@@ -136,15 +164,14 @@ internal sealed class FindToolBarController(IFindSurface surface, Action<bool>? 
     /// <param name="e">The event data.</param>
     private void OnFindClicked(object? sender, EventArgs e)
     {
-        if (ToolBar is not { } bar || surface.FindSelection is null)
+        if (ToolBar is not { } bar || !target.CanFind)
         {
             return;
         }
 
-        surface.FocusForFind();
-        if (DocumentViewerHelper.Find(bar, surface) is { IsEmpty: false } result)
+        target.FocusForFind();
+        if (target.FindAndShow(bar))
         {
-            surface.ShowFindResult(result);
             return;
         }
 

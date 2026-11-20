@@ -51,29 +51,74 @@ internal static class TextFindEngine
         return needle.Length == 0 || searched.Text.Length == 0 ? null : FindIn(searched, needle, flags, culture);
     }
 
+    /// <summary>Finds the first or the last match of a text in a part of a text whose characters have positions that the caller keeps.</summary>
+    /// <param name="text">The text, in which an element boundary is <c>\uf8ff</c>.</param>
+    /// <param name="start">The index of the first character to search.</param>
+    /// <param name="end">The index behind the last character to search.</param>
+    /// <param name="pattern">The text to find.</param>
+    /// <param name="flags">How to match.</param>
+    /// <param name="culture">The culture that decides the case and the word boundaries.</param>
+    /// <returns>The index of the first character and the index behind the last character of the match, or null when the part holds no match.</returns>
+    internal static (int Start, int End)? FindInText(string text, int start, int end, string pattern, FindFlags flags, CultureInfo culture)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(pattern);
+        ArgumentNullException.ThrowIfNull(culture);
+        var needle = Normalize(pattern, flags);
+        if (needle.Length == 0 || start >= end)
+        {
+            return null;
+        }
+
+        var kept = new StringBuilder(end - start);
+        List<int> map = [];
+        for (var i = start; i < end; i++)
+        {
+            if ((text[i] == ElementSeparator ? text[i] : Filter(text[i], flags)) is not { } value)
+            {
+                continue;
+            }
+
+            _ = kept.Append(value);
+            map.Add(i);
+        }
+
+        var (index, length) = FindSpan(kept.ToString(), needle, flags, culture);
+        return length == 0 ? null : (map[index], map[index + length - 1] + 1);
+    }
+
     /// <summary>Finds the first or the last match of a text in the collected text.</summary>
     /// <param name="searched">The collected text.</param>
     /// <param name="needle">The text to find, in the form that is searched.</param>
     /// <param name="flags">How to match.</param>
     /// <param name="culture">The culture that decides the case.</param>
     /// <returns>The range of the match, or null when the text holds no match.</returns>
-    private static TextRange? FindIn(SearchedText searched, string needle, FindFlags flags, CultureInfo culture)
+    private static TextRange? FindIn(SearchedText searched, string needle, FindFlags flags, CultureInfo culture) =>
+        FindSpan(searched.Text, needle, flags, culture) is var (index, matched) && matched > 0 ? searched.ToRange(index, matched) : null;
+
+    /// <summary>Finds the first or the last match of a text in a text.</summary>
+    /// <param name="text">The text to search.</param>
+    /// <param name="needle">The text to find, in the form that is searched.</param>
+    /// <param name="flags">How to match.</param>
+    /// <param name="culture">The culture that decides the case.</param>
+    /// <returns>The index and the length of the match, or a length of zero when the text holds no match.</returns>
+    private static (int Index, int Length) FindSpan(string text, string needle, FindFlags flags, CultureInfo culture)
     {
         var options = (flags & FindFlags.MatchCase) != 0 ? CompareOptions.None : CompareOptions.IgnoreCase;
         var reverse = (flags & FindFlags.FindInReverse) != 0;
         var low = 0;
-        var high = searched.Text.Length;
+        var high = text.Length;
         while (low < high)
         {
-            if (!TryMatch(searched.Text.AsSpan(low, high - low), needle, options, culture, reverse, out var index, out var matched))
+            if (!TryMatch(text.AsSpan(low, high - low), needle, options, culture, reverse, out var index, out var matched))
             {
-                return null;
+                return default;
             }
 
             index += low;
-            if (Accepts(searched.Text, index, matched, needle, flags))
+            if (Accepts(text, index, matched, needle, flags))
             {
-                return searched.ToRange(index, matched);
+                return (index, matched);
             }
 
             // The match is part of a longer word: continue behind it, or in front of it when searching up.
@@ -87,7 +132,7 @@ internal static class TextFindEngine
             }
         }
 
-        return null;
+        return default;
     }
 
     /// <summary>Finds a match of a text in a span of the searched text.</summary>

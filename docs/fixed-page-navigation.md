@@ -19,9 +19,8 @@ Not implemented:
 
 - The browser status bar and URI spoofing countermeasures of `Hyperlink` (off by default in WPF), `Hyperlink.QueryCursor` for editable text
   (RPF has no `TextEditor.IsReadOnly` for hyperlinks) and the user-initiated check of input events.
-- `FixedPage.OnVisualParentChanged` adds a `HighlightVisual` adorner for text selection; `FixedPage.OnPreviewMouseWheel` only acts in WPF debug builds.
-- `FixedPage.GetElement`/`CreateFixedNode`, `XpsValidatingLoader.DocumentMode` and the `FixedDocument` text services (`ITextContainer`,
-  `RubberbandSelector`) belong to the fixed text selection area, which is not started.
+- `FixedPage.OnPreviewMouseWheel` only acts in WPF debug builds.
+- `XpsValidatingLoader.DocumentMode` and the `RubberbandSelector` service of `FixedDocument`. Text selection, `GetElement` and `CreateFixedNode` are described in [fixed-document-text.md](fixed-document-text.md).
 - The `NavigationService` attached property of WPF does not exist; the fragment handler is called from `NavigationService` directly.
 
 Verified on Linux. Not verified on Windows or macOS.

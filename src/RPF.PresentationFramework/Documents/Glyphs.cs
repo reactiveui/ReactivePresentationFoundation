@@ -5,6 +5,8 @@ using System.ComponentModel;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Navigation;
+using MS.Internal;
+using MS.Internal.Utility;
 
 #nullable disable annotations
 
@@ -183,7 +185,15 @@ public sealed class Glyphs : FrameworkElement, IUriContext
             return;
         }
 
-        drawingContext.DrawGlyphRun(Fill, _glyphRun);
+        drawingContext.PushGuidelineSet(new(null, [_origin.Y]));
+        try
+        {
+            drawingContext.DrawGlyphRun(Fill, _glyphRun);
+        }
+        finally
+        {
+            drawingContext.Pop();
+        }
     }
 
     /// <inheritdoc/>
@@ -291,13 +301,16 @@ public sealed class Glyphs : FrameworkElement, IUriContext
         var unicode = UnicodeString;
         if (string.IsNullOrEmpty(unicode) && string.IsNullOrEmpty(Indices))
         {
-            throw new ArgumentException("UnicodeString and Indices cannot both be empty.");
+            throw new ArgumentException("Glyphs Indices and UnicodeString properties cannot both be empty.");
         }
 
         if (!uri.IsAbsoluteUri)
         {
-            uri = new(BaseUriHelper.GetBaseUri(this), uri);
+            uri = BindUriHelper.GetResolvedUri(BaseUriHelper.GetBaseUri(this), uri);
         }
+
+        // Inside an XPS package the font must come from the same package.
+        XpsLoadingContext.EnforcePackageRelativeUri(BaseUriHelper.GetBaseUri(this), uri);
 
         var typeface = new GlyphTypeface(uri, StyleSimulations);
         var parser = new GlyphsParser(typeface, unicode, IsSideways);

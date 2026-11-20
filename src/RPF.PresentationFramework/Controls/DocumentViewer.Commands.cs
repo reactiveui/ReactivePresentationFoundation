@@ -68,10 +68,8 @@ public partial class DocumentViewer
     /// <summary>Handles the ViewThumbnails command.</summary>
     protected virtual void OnViewThumbnailsCommand() => OnFitToMaxPagesAcrossCommand(Math.Max(1, Math.Min(PageCount, ThumbnailColumns)));
 
-    /// <summary>Handles the Find command; the find toolbar is not available on this platform.</summary>
-    protected virtual void OnFindCommand()
-    {
-    }
+    /// <summary>Handles the Find command: shows the find tool bar, or hides it.</summary>
+    protected virtual void OnFindCommand() => FindController.OnFindCommand();
 
     /// <summary>Handles the IncreaseZoom command.</summary>
     protected virtual void OnIncreaseZoomCommand()
@@ -164,6 +162,12 @@ public partial class DocumentViewer
             return;
         }
 
+        if (FindController.OnKeyDown(e))
+        {
+            e.Handled = true;
+            return;
+        }
+
         e.Handled = HandleKey(e.Key, (Keyboard.Modifiers & ModifierKeys.Control) != 0);
     }
 
@@ -173,6 +177,23 @@ public partial class DocumentViewer
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseLeftButtonDown(e);
         _ = Focus();
+        BeginFixedSelection(e.GetPosition(this));
+    }
+
+    /// <inheritdoc/>
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnMouseMove(e);
+        ExtendFixedSelection(e.GetPosition(this));
+    }
+
+    /// <inheritdoc/>
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnMouseLeftButtonUp(e);
+        _selectionAnchor = null;
     }
 
     /// <inheritdoc/>
@@ -214,7 +235,9 @@ public partial class DocumentViewer
         Bind(FitToHeightCommand, static v => v.OnFitToHeightCommand(), static _ => true);
         Bind(FitToMaxPagesAcrossCommand, static v => v.OnFitToMaxPagesAcrossCommand(), static _ => true);
         Bind(ViewThumbnailsCommand, static v => v.OnViewThumbnailsCommand(), static v => v.PageCount > 0);
-        Bind(ApplicationCommands.Find, static v => v.OnFindCommand(), static _ => false);
+        Bind(ApplicationCommands.Find, static v => v.OnFindCommand(), static v => v.FindController.CanShow);
+        Bind(ApplicationCommands.Copy, static v => v.CopyFixedSelection(), static v => v.HasFixedSelection);
+        Bind(ApplicationCommands.SelectAll, static v => v.SelectAllFixedText(), static v => v.FixedText?.GetAllRange() is not null);
         Bind(ScrollBar.LineUpCommand, static v => v.OnMoveUpCommand(), static v => v.CanMoveUp);
         Bind(ScrollBar.LineDownCommand, static v => v.OnMoveDownCommand(), static v => v.CanMoveDown);
         Bind(ScrollBar.LineLeftCommand, static v => v.OnMoveLeftCommand(), static v => v.CanMoveLeft);

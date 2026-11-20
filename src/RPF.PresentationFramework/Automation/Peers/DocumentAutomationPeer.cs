@@ -18,7 +18,7 @@ public class DocumentAutomationPeer : ContentTextAutomationPeer
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Document;
 
     /// <inheritdoc/>
-    protected override string GetClassNameCore() => Owner.GetType().Name;
+    protected override string GetClassNameCore() => "Document";
 
     /// <inheritdoc/>
     protected override bool IsControlElementCore() => true;

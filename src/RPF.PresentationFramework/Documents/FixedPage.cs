@@ -102,6 +102,8 @@ public sealed partial class FixedPage : FrameworkElement, Markup.IAddChild, Mark
     /// <summary>Gets the attached Left value.</summary>
     /// <param name="element">The target element.</param>
     /// <returns>The left offset.</returns>
+    [TypeConverter(typeof(LengthConverter))]
+    [AttachedPropertyBrowsableForChildren]
     public static double GetLeft(UIElement element)
     {
         ArgumentNullException.ThrowIfNull(element);
@@ -120,6 +122,8 @@ public sealed partial class FixedPage : FrameworkElement, Markup.IAddChild, Mark
     /// <summary>Gets the attached Top value.</summary>
     /// <param name="element">The target element.</param>
     /// <returns>The top offset.</returns>
+    [TypeConverter(typeof(LengthConverter))]
+    [AttachedPropertyBrowsableForChildren]
     public static double GetTop(UIElement element)
     {
         ArgumentNullException.ThrowIfNull(element);
@@ -138,6 +142,8 @@ public sealed partial class FixedPage : FrameworkElement, Markup.IAddChild, Mark
     /// <summary>Gets the attached Right value.</summary>
     /// <param name="element">The target element.</param>
     /// <returns>The right offset.</returns>
+    [TypeConverter(typeof(LengthConverter))]
+    [AttachedPropertyBrowsableForChildren]
     public static double GetRight(UIElement element)
     {
         ArgumentNullException.ThrowIfNull(element);
@@ -156,6 +162,8 @@ public sealed partial class FixedPage : FrameworkElement, Markup.IAddChild, Mark
     /// <summary>Gets the attached Bottom value.</summary>
     /// <param name="element">The target element.</param>
     /// <returns>The bottom offset.</returns>
+    [TypeConverter(typeof(LengthConverter))]
+    [AttachedPropertyBrowsableForChildren]
     public static double GetBottom(UIElement element)
     {
         ArgumentNullException.ThrowIfNull(element);
@@ -174,6 +182,7 @@ public sealed partial class FixedPage : FrameworkElement, Markup.IAddChild, Mark
     /// <summary>Gets the attached NavigateUri value.</summary>
     /// <param name="element">The target element.</param>
     /// <returns>The navigation destination, or null.</returns>
+    [AttachedPropertyBrowsableForChildren]
     public static Uri? GetNavigateUri(UIElement element)
     {
         ArgumentNullException.ThrowIfNull(element);
@@ -223,7 +232,7 @@ public sealed partial class FixedPage : FrameworkElement, Markup.IAddChild, Mark
         ArgumentNullException.ThrowIfNull(value);
         if (value is not UIElement element)
         {
-            throw new ArgumentException("A fixed page child must be a UIElement.", nameof(value));
+            throw new ArgumentException($"Parameter is unexpected type '{value.GetType()}'. Expected type is '{typeof(UIElement)}'.", nameof(value));
         }
 
         _ = Children.Add(element);
@@ -236,7 +245,7 @@ public sealed partial class FixedPage : FrameworkElement, Markup.IAddChild, Mark
             return;
         }
 
-        throw new ArgumentException("A fixed page cannot contain text directly.", nameof(text));
+        throw new ArgumentException($"'{text}' text cannot be added because text is not valid in this element.");
     }
 
     /// <summary>Measures children without contributing to the desired size.</summary>

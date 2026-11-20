@@ -13,7 +13,7 @@ namespace System.Windows.Controls;
 /// <summary>Displays paginated documents with zoom, scrolling and page navigation.</summary>
 /// <remarks>
 /// The style of the theme gives the viewer a scroll viewer named PART_ContentHost, which shows a grid of the pages scaled by <see cref="Zoom"/> and scrolled by the offsets.
-/// Thumbnail layout, the find toolbar and printing are not available on this platform.
+/// Thumbnail layout and printing are not available on this platform. For a fixed document, the viewer selects text with the mouse, copies it, and finds it with the find tool bar.
 /// </remarks>
 public partial class DocumentViewer : DocumentViewerBase
 {
@@ -301,7 +301,7 @@ public partial class DocumentViewer : DocumentViewerBase
     /// <summary>Shows the pages as thumbnails.</summary>
     public void ViewThumbnails() => OnViewThumbnailsCommand();
 
-    /// <summary>Opens the find toolbar; it is not available on this platform.</summary>
+    /// <summary>Shows the find tool bar, or hides it.</summary>
     public void Find() => OnFindCommand();
 
     /// <inheritdoc/>
@@ -309,6 +309,7 @@ public partial class DocumentViewer : DocumentViewerBase
     {
         base.OnApplyTemplate();
         FindContentHost();
+        FindController.SetHost(GetTemplateChild(FindToolBarHostName) as FrameworkElement);
         InvalidateMeasure();
     }
 
@@ -330,6 +331,8 @@ public partial class DocumentViewer : DocumentViewerBase
     {
         base.OnDocumentChanged();
         ResetOffsets();
+        _selectionAnchor = null;
+        FindController.CloseIfUnavailable();
     }
 
     /// <inheritdoc/>
