@@ -39,6 +39,9 @@ internal static unsafe class WindowsFolderDialog
     /// <summary>The IFileDialog.SetFileName virtual method slot.</summary>
     private const int SetFileNameSlot = 15;
 
+    /// <summary>The IFileDialog.SetDefaultExtension virtual method slot.</summary>
+    private const int SetDefaultExtensionSlot = 22;
+
     /// <summary>The buffer size WPF uses to resolve a known-folder path.</summary>
     private const int KnownFolderPathCapacity = 260;
 
@@ -161,6 +164,22 @@ internal static unsafe class WindowsFolderDialog
         }
 
         throw error;
+    }
+
+    /// <summary>Applies WPF's file-specific Shell configuration after common item options.</summary>
+    /// <param name="dialog">The borrowed Shell dialog.</param>
+    /// <param name="model">The live file-dialog options.</param>
+    internal static void ConfigureFileDialog(nint dialog, FileDialog model)
+    {
+        ConfigureItemDialog(dialog, model);
+        SetText(dialog, model.DefaultExt, SetDefaultExtensionSlot);
+        var filter = model.Filter;
+        if (filter.Length == 0)
+        {
+            return;
+        }
+
+        SetFileTypes(dialog, model, filter.Split('|'));
     }
 
     /// <summary>Initializes COM unless the caller already has a different apartment model.</summary>
@@ -335,6 +354,39 @@ internal static unsafe class WindowsFolderDialog
         foreach (var place in places)
         {
             AddPlace(dialog, place);
+        }
+    }
+
+    /// <summary>Passes filter pairs to the Shell and then samples the selected filter index.</summary>
+    /// <param name="dialog">The borrowed Shell dialog.</param>
+    /// <param name="model">The live file-dialog options.</param>
+    /// <param name="tokens">Alternating descriptions and patterns, including empty fields.</param>
+    private static void SetFileTypes(nint dialog, FileDialog model, string[] tokens)
+    {
+        const int PairSize = 2;
+        var specs = new ShellFilterSpec[tokens.Length / PairSize];
+        try
+        {
+            for (var index = 0; index < specs.Length; index++)
+            {
+                specs[index].Name = Marshal.StringToCoTaskMemUni(tokens[index * PairSize]);
+                specs[index].Pattern = Marshal.StringToCoTaskMemUni(tokens[(index * PairSize) + 1]);
+            }
+
+            fixed (ShellFilterSpec* values = specs)
+            {
+                Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, ShellFilterSpec*, int>)Table(dialog)[4])(dialog, (uint)specs.Length, values));
+            }
+
+            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(dialog)[5])(dialog, unchecked((uint)model.FilterIndex)));
+        }
+        finally
+        {
+            foreach (var spec in specs)
+            {
+                Marshal.FreeCoTaskMem(spec.Name);
+                Marshal.FreeCoTaskMem(spec.Pattern);
+            }
         }
     }
 
@@ -546,5 +598,16 @@ internal static unsafe class WindowsFolderDialog
         }
 
         _ = ((delegate* unmanaged[Stdcall]<nint, uint>)Table(instance)[2])(instance);
+    }
+
+    /// <summary>Native COMDLG_FILTERSPEC containing two borrowed UTF-16 pointers.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ShellFilterSpec
+    {
+        /// <summary>Gets or sets the filter description pointer.</summary>
+        internal nint Name { readonly get; set; }
+
+        /// <summary>Gets or sets the filter pattern pointer.</summary>
+        internal nint Pattern { readonly get; set; }
     }
 }

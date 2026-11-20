@@ -33,6 +33,18 @@ public sealed partial class WindowsFolderDialogConfigureTests
     /// <summary>The SetOptions vtable index.</summary>
     private const int OptionsSlot = 9;
 
+    /// <summary>The SetFileTypes vtable index.</summary>
+    private const int FileTypesSlot = 4;
+
+    /// <summary>The SetFileTypeIndex vtable index.</summary>
+    private const int FileTypeIndexSlot = 5;
+
+    /// <summary>The SetDefaultExtension vtable index.</summary>
+    private const int DefaultExtensionSlot = 22;
+
+    /// <summary>The number of pointers in one native filter pair.</summary>
+    private const int FilterPointerCount = 2;
+
     /// <summary>The SetDefaultFolder vtable index.</summary>
     private const int DefaultFolderSlot = 11;
 
@@ -59,6 +71,9 @@ public sealed partial class WindowsFolderDialogConfigureTests
 
     /// <summary>The ordered calls received by the fake dialog.</summary>
     private static readonly List<string> Calls = [];
+
+    /// <summary>The filter pairs observed by the fake Shell dialog.</summary>
+    private static readonly List<string> FilterPairs = [];
 
     /// <summary>The slot configured to fail.</summary>
     private static int _failureSlot;
@@ -98,6 +113,15 @@ public sealed partial class WindowsFolderDialogConfigureTests
 
     /// <summary>The directory-removal failure observed in the unmanaged callback.</summary>
     private static Exception? _removeFailure;
+
+    /// <summary>The configured default extension.</summary>
+    private static string? _defaultExtension;
+
+    /// <summary>The unsigned filter index observed by the fake Shell dialog.</summary>
+    private static uint _filterIndex;
+
+    /// <summary>Optional reentrant work during SetFileTypes.</summary>
+    private static Action? _onFileTypes;
 
     /// <summary>Checks that the native calls preserve WPF's ordering and values.</summary>
     /// <returns>The assertion task.</returns>
@@ -204,6 +228,78 @@ public sealed partial class WindowsFolderDialogConfigureTests
         dialog.GetType().GetProperty(option)!.SetValue(dialog, value);
         InvokeItemConfigure(dialog);
         await Assert.That(initial ^ _options).IsEqualTo(flag);
+    }
+
+    /// <summary>File-specific setup supplies every filter pair after the default extension.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FileConfigurationSuppliesFiltersAndExtension()
+    {
+        var dialog = new OpenFileDialog { DefaultExt = ".txt", Filter = "Text|*.txt;*.md||*.bin|All|*.*", FilterIndex = -1 };
+        InvokeItemConfigure(dialog, fileSpecific: true);
+        await Assert.That(string.Join(",", Calls)).IsEqualTo("title,name,options,extension,types,index");
+        await Assert.That(_defaultExtension).IsEqualTo("txt");
+        await Assert.That(string.Join("/", FilterPairs)).IsEqualTo("Text=*.txt;*.md/=*.bin/All=*.*");
+        await Assert.That(_filterIndex).IsEqualTo(uint.MaxValue);
+    }
+
+    /// <summary>An absent filter does not call either Shell file-type setter.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FileConfigurationOmitsEmptyFilter()
+    {
+        InvokeItemConfigure(new SaveFileDialog(), fileSpecific: true);
+        await Assert.That(string.Join(",", Calls)).IsEqualTo("title,name,options,extension");
+        await Assert.That(_defaultExtension).IsEqualTo(string.Empty);
+        await Assert.That(FilterPairs).IsEmpty();
+    }
+
+    /// <summary>Shell filter strings use NUL-terminated UTF-16 while the public property remains intact.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FileConfigurationPassesNativeStringPrefixes()
+    {
+        const string Filter = "Text\0hidden|*.txt\0ignored";
+        var dialog = new SaveFileDialog { DefaultExt = "txt\0ignored", Filter = Filter };
+        InvokeItemConfigure(dialog, fileSpecific: true);
+        await Assert.That(_defaultExtension).IsEqualTo("txt");
+        await Assert.That(string.Join("/", FilterPairs)).IsEqualTo("Text=*.txt");
+        await Assert.That(dialog.Filter).IsEqualTo(Filter);
+    }
+
+    /// <summary>WPF samples FilterIndex after SetFileTypes returns.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FileConfigurationSamplesIndexAfterFileTypes()
+    {
+        const int ReentrantIndex = 7;
+        var dialog = new SaveFileDialog { Filter = "Text|*.txt", FilterIndex = 1 };
+        InvokeItemConfigure(dialog, fileSpecific: true, onFileTypes: () => dialog.FilterIndex = ReentrantIndex);
+        await Assert.That(_filterIndex).IsEqualTo((uint)ReentrantIndex);
+    }
+
+    /// <summary>Failed Shell setters stop subsequent file-specific configuration.</summary>
+    /// <param name="slot">The failing native method.</param>
+    /// <param name="calls">The calls expected before the failure.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(DefaultExtensionSlot, "title,name,options,extension")]
+    [Arguments(FileTypesSlot, "title,name,options,extension,types")]
+    [Arguments(FileTypeIndexSlot, "title,name,options,extension,types,index")]
+    public async Task FileConfigurationPropagatesSetterFailure(int slot, string calls)
+    {
+        TargetInvocationException? failure = null;
+        try
+        {
+            InvokeItemConfigure(new OpenFileDialog { Filter = "Text|*.txt" }, slot, Failure, fileSpecific: true);
+        }
+        catch (TargetInvocationException exception)
+        {
+            failure = exception;
+        }
+
+        await Assert.That(failure?.InnerException?.HResult).IsEqualTo(Failure);
+        await Assert.That(string.Join(",", Calls)).IsEqualTo(calls);
     }
 
     /// <summary>The Shell reads root and place hints through NUL-terminated UTF-16 strings.</summary>
@@ -582,7 +678,16 @@ public sealed partial class WindowsFolderDialogConfigureTests
     /// <param name="failureResult">The HRESULT to return on failure.</param>
     /// <param name="retainDefaultFolder">Whether to retain the default Shell item.</param>
     /// <param name="removeOnDefault">An optional directory to remove during configuration.</param>
-    private static unsafe void InvokeItemConfigure(CommonItemDialog model, int failureSlot = -1, int failureResult = 0, bool retainDefaultFolder = false, string? removeOnDefault = null)
+    /// <param name="fileSpecific">Whether to invoke file-specific Shell configuration.</param>
+    /// <param name="onFileTypes">Optional reentrant work during SetFileTypes.</param>
+    private static unsafe void InvokeItemConfigure(
+        CommonItemDialog model,
+        int failureSlot = -1,
+        int failureResult = 0,
+        bool retainDefaultFolder = false,
+        string? removeOnDefault = null,
+        bool fileSpecific = false,
+        Action? onFileTypes = null)
     {
         Calls.Clear();
         _failureSlot = failureSlot;
@@ -598,18 +703,12 @@ public sealed partial class WindowsFolderDialogConfigureTests
         _initialFolder = 0;
         _removeOnDefault = removeOnDefault;
         _removeFailure = null;
+        FilterPairs.Clear();
+        _defaultExtension = null;
+        _filterIndex = 0;
+        _onFileTypes = onFileTypes;
         Span<nint> slots = stackalloc nint[29];
-        slots.Clear();
-        slots[0] = (nint)(delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)&QueryInterface;
-        slots[2] = (nint)(delegate* unmanaged[Stdcall]<nint, uint>)&Release;
-        slots[9] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, int>)&SetOptions;
-        slots[11] = (nint)(delegate* unmanaged[Stdcall]<nint, nint, int>)&SetDefaultFolder;
-        slots[12] = (nint)(delegate* unmanaged[Stdcall]<nint, nint, int>)&SetFolder;
-        slots[15] = (nint)(delegate* unmanaged[Stdcall]<nint, char*, int>)&SetName;
-        slots[17] = (nint)(delegate* unmanaged[Stdcall]<nint, char*, int>)&SetTitle;
-        slots[21] = (nint)(delegate* unmanaged[Stdcall]<nint, nint, int, int>)&AddPlace;
-        slots[24] = (nint)(delegate* unmanaged[Stdcall]<nint, Guid*, int>)&SetClientGuid;
-        slots[28] = (nint)(delegate* unmanaged[Stdcall]<nint, nint, int>)&SetRoot;
+        FillDialogSlots(slots);
         fixed (nint* table = slots)
         {
             var instance = (nint)table;
@@ -617,14 +716,40 @@ public sealed partial class WindowsFolderDialogConfigureTests
             try
             {
                 var method = model is OpenFolderDialog ? "Configure" : "ConfigureItemDialog";
+                if (fileSpecific)
+                {
+                    method = "ConfigureFileDialog";
+                }
+
                 _ = type.GetMethod(method, BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [(nint)(&instance), model]);
             }
             finally
             {
                 ReleaseRetainedFolder();
                 _removeOnDefault = null;
+                _onFileTypes = null;
             }
         }
+    }
+
+    /// <summary>Installs the fake native methods used by the configuration tests.</summary>
+    /// <param name="slots">The dialog's virtual method table.</param>
+    private static unsafe void FillDialogSlots(Span<nint> slots)
+    {
+        slots.Clear();
+        slots[0] = (nint)(delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)&QueryInterface;
+        slots[2] = (nint)(delegate* unmanaged[Stdcall]<nint, uint>)&Release;
+        slots[FileTypesSlot] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)&SetFileTypes;
+        slots[FileTypeIndexSlot] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, int>)&SetFileTypeIndex;
+        slots[9] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, int>)&SetOptions;
+        slots[11] = (nint)(delegate* unmanaged[Stdcall]<nint, nint, int>)&SetDefaultFolder;
+        slots[12] = (nint)(delegate* unmanaged[Stdcall]<nint, nint, int>)&SetFolder;
+        slots[15] = (nint)(delegate* unmanaged[Stdcall]<nint, char*, int>)&SetName;
+        slots[17] = (nint)(delegate* unmanaged[Stdcall]<nint, char*, int>)&SetTitle;
+        slots[21] = (nint)(delegate* unmanaged[Stdcall]<nint, nint, int, int>)&AddPlace;
+        slots[DefaultExtensionSlot] = (nint)(delegate* unmanaged[Stdcall]<nint, char*, int>)&SetDefaultExtension;
+        slots[24] = (nint)(delegate* unmanaged[Stdcall]<nint, Guid*, int>)&SetClientGuid;
+        slots[28] = (nint)(delegate* unmanaged[Stdcall]<nint, nint, int>)&SetRoot;
     }
 
     /// <summary>Balances the fake dialog's retained Shell item reference.</summary>
@@ -673,6 +798,47 @@ public sealed partial class WindowsFolderDialogConfigureTests
     {
         Calls.Add(call);
         return _failureSlot == slot ? _failureResult : 0;
+    }
+
+    /// <summary>Records a Shell default extension.</summary>
+    /// <param name="instance">The fake dialog.</param>
+    /// <param name="value">The extension text.</param>
+    /// <returns>The configured HRESULT.</returns>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static unsafe int SetDefaultExtension(nint instance, char* value)
+    {
+        _defaultExtension = Marshal.PtrToStringUni((nint)value);
+        return Record("extension", DefaultExtensionSlot);
+    }
+
+    /// <summary>Copies the native filter pairs while their pointers are valid.</summary>
+    /// <param name="instance">The fake dialog.</param>
+    /// <param name="count">The filter-pair count.</param>
+    /// <param name="values">The native pair array.</param>
+    /// <returns>The configured HRESULT.</returns>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static unsafe int SetFileTypes(nint instance, uint count, nint* values)
+    {
+        for (var index = 0U; index < count; index++)
+        {
+            var name = Marshal.PtrToStringUni(values[index * FilterPointerCount]);
+            var pattern = Marshal.PtrToStringUni(values[(index * FilterPointerCount) + 1]);
+            FilterPairs.Add($"{name}={pattern}");
+        }
+
+        _onFileTypes?.Invoke();
+        return Record("types", FileTypesSlot);
+    }
+
+    /// <summary>Records the selected Shell file-type index.</summary>
+    /// <param name="instance">The fake dialog.</param>
+    /// <param name="value">The one-based index.</param>
+    /// <returns>The configured HRESULT.</returns>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static int SetFileTypeIndex(nint instance, uint value)
+    {
+        _filterIndex = value;
+        return Record("index", FileTypeIndexSlot);
     }
 
     /// <summary>Provides the fake dialog interface.</summary>
