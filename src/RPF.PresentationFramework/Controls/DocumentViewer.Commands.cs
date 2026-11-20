@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
-using System.Diagnostics.CodeAnalysis;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -252,13 +251,19 @@ public partial class DocumentViewer
         e.Handled = true;
     }
 
-    /// <summary>Creates a read-only property key.</summary>
+    /// <summary>Creates a read-only numeric property key.</summary>
     /// <param name="name">The property name.</param>
-    /// <param name="type">The property type.</param>
     /// <param name="defaultValue">The default value.</param>
     /// <returns>The key.</returns>
-    private static DependencyPropertyKey RegisterKey(string name, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type type, object defaultValue) =>
-        DependencyProperty.RegisterReadOnly(name, type, typeof(DocumentViewer), new FrameworkPropertyMetadata(defaultValue));
+    private static DependencyPropertyKey RegisterKey(string name, double defaultValue) =>
+        DependencyProperty.RegisterReadOnly(name, typeof(double), typeof(DocumentViewer), new FrameworkPropertyMetadata(defaultValue));
+
+    /// <summary>Creates a read-only Boolean property key.</summary>
+    /// <param name="name">The property name.</param>
+    /// <param name="defaultValue">The default value.</param>
+    /// <returns>The key.</returns>
+    private static DependencyPropertyKey RegisterKey(string name, bool defaultValue) =>
+        DependencyProperty.RegisterReadOnly(name, typeof(bool), typeof(DocumentViewer), new FrameworkPropertyMetadata(defaultValue));
 
     /// <summary>Registers the class command bindings of the viewer.</summary>
     private static void RegisterCommands()

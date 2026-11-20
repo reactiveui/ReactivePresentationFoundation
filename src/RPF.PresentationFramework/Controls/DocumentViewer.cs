@@ -165,25 +165,25 @@ public partial class DocumentViewer : DocumentViewerBase
     /// <summary>Initializes static members of the <see cref="DocumentViewer"/> class.</summary>
     static DocumentViewer()
     {
-        ExtentWidthKey = RegisterKey(nameof(ExtentWidth), typeof(double), 0.0);
+        ExtentWidthKey = RegisterKey(nameof(ExtentWidth), 0.0);
         ExtentWidthProperty = ExtentWidthKey.DependencyProperty;
-        ExtentHeightKey = RegisterKey(nameof(ExtentHeight), typeof(double), 0.0);
+        ExtentHeightKey = RegisterKey(nameof(ExtentHeight), 0.0);
         ExtentHeightProperty = ExtentHeightKey.DependencyProperty;
-        ViewportWidthKey = RegisterKey(nameof(ViewportWidth), typeof(double), 0.0);
+        ViewportWidthKey = RegisterKey(nameof(ViewportWidth), 0.0);
         ViewportWidthProperty = ViewportWidthKey.DependencyProperty;
-        ViewportHeightKey = RegisterKey(nameof(ViewportHeight), typeof(double), 0.0);
+        ViewportHeightKey = RegisterKey(nameof(ViewportHeight), 0.0);
         ViewportHeightProperty = ViewportHeightKey.DependencyProperty;
-        CanMoveUpKey = RegisterKey(nameof(CanMoveUp), typeof(bool), false);
+        CanMoveUpKey = RegisterKey(nameof(CanMoveUp), false);
         CanMoveUpProperty = CanMoveUpKey.DependencyProperty;
-        CanMoveDownKey = RegisterKey(nameof(CanMoveDown), typeof(bool), false);
+        CanMoveDownKey = RegisterKey(nameof(CanMoveDown), false);
         CanMoveDownProperty = CanMoveDownKey.DependencyProperty;
-        CanMoveLeftKey = RegisterKey(nameof(CanMoveLeft), typeof(bool), false);
+        CanMoveLeftKey = RegisterKey(nameof(CanMoveLeft), false);
         CanMoveLeftProperty = CanMoveLeftKey.DependencyProperty;
-        CanMoveRightKey = RegisterKey(nameof(CanMoveRight), typeof(bool), false);
+        CanMoveRightKey = RegisterKey(nameof(CanMoveRight), false);
         CanMoveRightProperty = CanMoveRightKey.DependencyProperty;
-        CanIncreaseZoomKey = RegisterKey(nameof(CanIncreaseZoom), typeof(bool), true);
+        CanIncreaseZoomKey = RegisterKey(nameof(CanIncreaseZoom), true);
         CanIncreaseZoomProperty = CanIncreaseZoomKey.DependencyProperty;
-        CanDecreaseZoomKey = RegisterKey(nameof(CanDecreaseZoom), typeof(bool), true);
+        CanDecreaseZoomKey = RegisterKey(nameof(CanDecreaseZoom), true);
         CanDecreaseZoomProperty = CanDecreaseZoomKey.DependencyProperty;
         DefaultStyleKeyProperty.OverrideMetadata(typeof(DocumentViewer), new FrameworkPropertyMetadata(typeof(DocumentViewer)));
         RegisterCommands();

@@ -4,7 +4,6 @@
 
 using System.Collections;
 using System.Collections.ObjectModel;
-using System.Diagnostics.CodeAnalysis;
 using System.Windows.Automation.Peers;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -76,13 +75,13 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
     /// <summary>Initializes static members of the <see cref="DocumentViewerBase"/> class.</summary>
     static DocumentViewerBase()
     {
-        PageCountPropertyKey = RegisterKey(nameof(PageCount), typeof(int), 0);
+        PageCountPropertyKey = RegisterKey(nameof(PageCount), 0);
         PageCountProperty = PageCountPropertyKey.DependencyProperty;
-        MasterPageNumberPropertyKey = RegisterKey(nameof(MasterPageNumber), typeof(int), 0);
+        MasterPageNumberPropertyKey = RegisterKey(nameof(MasterPageNumber), 0);
         MasterPageNumberProperty = MasterPageNumberPropertyKey.DependencyProperty;
-        CanGoToPreviousPagePropertyKey = RegisterKey(nameof(CanGoToPreviousPage), typeof(bool), false);
+        CanGoToPreviousPagePropertyKey = RegisterKey(nameof(CanGoToPreviousPage), false);
         CanGoToPreviousPageProperty = CanGoToPreviousPagePropertyKey.DependencyProperty;
-        CanGoToNextPagePropertyKey = RegisterKey(nameof(CanGoToNextPage), typeof(bool), false);
+        CanGoToNextPagePropertyKey = RegisterKey(nameof(CanGoToNextPage), false);
         CanGoToNextPageProperty = CanGoToNextPagePropertyKey.DependencyProperty;
         Bind(NavigationCommands.PreviousPage, static v => v.OnPreviousPageCommand(), static v => v.CanGoToPreviousPage);
         Bind(NavigationCommands.NextPage, static v => v.OnNextPageCommand(), static v => v.CanGoToNextPage);
@@ -382,13 +381,19 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
         UpdateReadOnlyProperties(true, true);
     }
 
-    /// <summary>Registers a read-only property of the viewer.</summary>
+    /// <summary>Registers a read-only integer property of the viewer.</summary>
     /// <param name="name">The property name.</param>
-    /// <param name="type">The property type.</param>
     /// <param name="defaultValue">The default value.</param>
     /// <returns>The key.</returns>
-    private static DependencyPropertyKey RegisterKey(string name, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type type, object defaultValue) =>
-        DependencyProperty.RegisterReadOnly(name, type, typeof(DocumentViewerBase), new FrameworkPropertyMetadata(defaultValue));
+    private static DependencyPropertyKey RegisterKey(string name, int defaultValue) =>
+        DependencyProperty.RegisterReadOnly(name, typeof(int), typeof(DocumentViewerBase), new FrameworkPropertyMetadata(defaultValue));
+
+    /// <summary>Registers a read-only Boolean property of the viewer.</summary>
+    /// <param name="name">The property name.</param>
+    /// <param name="defaultValue">The default value.</param>
+    /// <returns>The key.</returns>
+    private static DependencyPropertyKey RegisterKey(string name, bool defaultValue) =>
+        DependencyProperty.RegisterReadOnly(name, typeof(bool), typeof(DocumentViewerBase), new FrameworkPropertyMetadata(defaultValue));
 
     /// <summary>Registers a class command binding.</summary>
     /// <param name="command">The command.</param>

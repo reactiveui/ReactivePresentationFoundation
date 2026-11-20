@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Navigation;
@@ -17,40 +16,88 @@ namespace System.Windows.Documents;
 public sealed class Glyphs : FrameworkElement, IUriContext
 {
     /// <summary>Identifies the <see cref="Fill"/> dependency property.</summary>
-    public static readonly DependencyProperty FillProperty = Register(nameof(Fill), typeof(Brush), null, FrameworkPropertyMetadataOptions.None, OnFillChanged);
+    public static readonly DependencyProperty FillProperty = DependencyProperty.Register(
+        nameof(Fill),
+        typeof(Brush),
+        typeof(Glyphs),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.None, OnFillChanged));
 
     /// <summary>Identifies the <see cref="Indices"/> dependency property.</summary>
-    public static readonly DependencyProperty IndicesProperty = Register(nameof(Indices), typeof(string), string.Empty, MeasureAndRender, OnRunPropertyChanged);
+    public static readonly DependencyProperty IndicesProperty = DependencyProperty.Register(
+        nameof(Indices),
+        typeof(string),
+        typeof(Glyphs),
+        new FrameworkPropertyMetadata(string.Empty, MeasureAndRender, OnRunPropertyChanged));
 
     /// <summary>Identifies the <see cref="UnicodeString"/> dependency property.</summary>
-    public static readonly DependencyProperty UnicodeStringProperty = Register(nameof(UnicodeString), typeof(string), string.Empty, MeasureAndRender, OnRunPropertyChanged);
+    public static readonly DependencyProperty UnicodeStringProperty = DependencyProperty.Register(
+        nameof(UnicodeString),
+        typeof(string),
+        typeof(Glyphs),
+        new FrameworkPropertyMetadata(string.Empty, MeasureAndRender, OnRunPropertyChanged));
 
     /// <summary>Identifies the <see cref="CaretStops"/> dependency property.</summary>
-    public static readonly DependencyProperty CaretStopsProperty = Register(nameof(CaretStops), typeof(string), string.Empty, FrameworkPropertyMetadataOptions.AffectsRender, OnRunPropertyChanged);
+    public static readonly DependencyProperty CaretStopsProperty = DependencyProperty.Register(
+        nameof(CaretStops),
+        typeof(string),
+        typeof(Glyphs),
+        new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender, OnRunPropertyChanged));
 
     /// <summary>Identifies the <see cref="FontRenderingEmSize"/> dependency property.</summary>
-    public static readonly DependencyProperty FontRenderingEmSizeProperty = Register(nameof(FontRenderingEmSize), typeof(double), 0.0, MeasureAndRender, OnRunPropertyChanged);
+    public static readonly DependencyProperty FontRenderingEmSizeProperty = DependencyProperty.Register(
+        nameof(FontRenderingEmSize),
+        typeof(double),
+        typeof(Glyphs),
+        new FrameworkPropertyMetadata(0.0, MeasureAndRender, OnRunPropertyChanged));
 
     /// <summary>Identifies the <see cref="OriginX"/> dependency property.</summary>
-    public static readonly DependencyProperty OriginXProperty = Register(nameof(OriginX), typeof(double), double.NaN, MeasureAndRender, OnOriginChanged);
+    public static readonly DependencyProperty OriginXProperty = DependencyProperty.Register(
+        nameof(OriginX),
+        typeof(double),
+        typeof(Glyphs),
+        new FrameworkPropertyMetadata(double.NaN, MeasureAndRender, OnOriginChanged));
 
     /// <summary>Identifies the <see cref="OriginY"/> dependency property.</summary>
-    public static readonly DependencyProperty OriginYProperty = Register(nameof(OriginY), typeof(double), double.NaN, MeasureAndRender, OnOriginChanged);
+    public static readonly DependencyProperty OriginYProperty = DependencyProperty.Register(
+        nameof(OriginY),
+        typeof(double),
+        typeof(Glyphs),
+        new FrameworkPropertyMetadata(double.NaN, MeasureAndRender, OnOriginChanged));
 
     /// <summary>Identifies the <see cref="FontUri"/> dependency property.</summary>
-    public static readonly DependencyProperty FontUriProperty = Register(nameof(FontUri), typeof(Uri), null, MeasureAndRender, OnRunPropertyChanged);
+    public static readonly DependencyProperty FontUriProperty = DependencyProperty.Register(
+        nameof(FontUri),
+        typeof(Uri),
+        typeof(Glyphs),
+        new FrameworkPropertyMetadata(null, MeasureAndRender, OnRunPropertyChanged));
 
     /// <summary>Identifies the <see cref="StyleSimulations"/> dependency property.</summary>
-    public static readonly DependencyProperty StyleSimulationsProperty = Register(nameof(StyleSimulations), typeof(StyleSimulations), StyleSimulations.None, MeasureAndRender, OnRunPropertyChanged);
+    public static readonly DependencyProperty StyleSimulationsProperty = DependencyProperty.Register(
+        nameof(StyleSimulations),
+        typeof(StyleSimulations),
+        typeof(Glyphs),
+        new FrameworkPropertyMetadata(StyleSimulations.None, MeasureAndRender, OnRunPropertyChanged));
 
     /// <summary>Identifies the <see cref="IsSideways"/> dependency property.</summary>
-    public static readonly DependencyProperty IsSidewaysProperty = Register(nameof(IsSideways), typeof(bool), false, MeasureAndRender, OnRunPropertyChanged);
+    public static readonly DependencyProperty IsSidewaysProperty = DependencyProperty.Register(
+        nameof(IsSideways),
+        typeof(bool),
+        typeof(Glyphs),
+        new FrameworkPropertyMetadata(false, MeasureAndRender, OnRunPropertyChanged));
 
     /// <summary>Identifies the <see cref="BidiLevel"/> dependency property.</summary>
-    public static readonly DependencyProperty BidiLevelProperty = Register(nameof(BidiLevel), typeof(int), 0, MeasureAndRender, OnRunPropertyChanged);
+    public static readonly DependencyProperty BidiLevelProperty = DependencyProperty.Register(
+        nameof(BidiLevel),
+        typeof(int),
+        typeof(Glyphs),
+        new FrameworkPropertyMetadata(0, MeasureAndRender, OnRunPropertyChanged));
 
     /// <summary>Identifies the <see cref="DeviceFontName"/> dependency property.</summary>
-    public static readonly DependencyProperty DeviceFontNameProperty = Register(nameof(DeviceFontName), typeof(string), null, FrameworkPropertyMetadataOptions.AffectsRender, OnRunPropertyChanged);
+    public static readonly DependencyProperty DeviceFontNameProperty = DependencyProperty.Register(
+        nameof(DeviceFontName),
+        typeof(string),
+        typeof(Glyphs),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnRunPropertyChanged));
 
     /// <summary>The scale from hundredths of an em to em units.</summary>
     private const double EmMultiplier = 100.0;
@@ -210,21 +257,6 @@ public sealed class Glyphs : FrameworkElement, IUriContext
         box.Offset(_origin.X, _origin.Y);
         return new(Math.Max(0, box.Right), Math.Max(0, box.Bottom));
     }
-
-    /// <summary>Registers a dependency property.</summary>
-    /// <param name="name">The property name.</param>
-    /// <param name="type">The property type.</param>
-    /// <param name="defaultValue">The default value.</param>
-    /// <param name="options">The metadata options.</param>
-    /// <param name="changed">The change callback.</param>
-    /// <returns>The registered property.</returns>
-    private static DependencyProperty Register(
-        string name,
-        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type type,
-        object defaultValue,
-        FrameworkPropertyMetadataOptions options,
-        PropertyChangedCallback changed) =>
-        DependencyProperty.Register(name, type, typeof(Glyphs), new FrameworkPropertyMetadata(defaultValue, options, changed));
 
     /// <summary>Counts the caret stops required for a run.</summary>
     /// <param name="data">The run data.</param>

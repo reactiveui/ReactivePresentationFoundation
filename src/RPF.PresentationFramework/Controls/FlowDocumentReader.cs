@@ -4,7 +4,6 @@
 
 using System.Collections;
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
 using System.Windows.Automation.Peers;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -204,17 +203,17 @@ public partial class FlowDocumentReader : Control
         DefaultStyleKeyProperty.OverrideMetadata(
             typeof(FlowDocumentReader),
             new FrameworkPropertyMetadata(new ComponentResourceKey(typeof(PresentationUIStyleResources), "PUIFlowDocumentReader")));
-        PageNumberPropertyKey = RegisterKey(nameof(PageNumber), typeof(int), 0);
+        PageNumberPropertyKey = RegisterKey(nameof(PageNumber), 0);
         PageNumberProperty = PageNumberPropertyKey.DependencyProperty;
-        PageCountPropertyKey = RegisterKey(nameof(PageCount), typeof(int), 0);
+        PageCountPropertyKey = RegisterKey(nameof(PageCount), 0);
         PageCountProperty = PageCountPropertyKey.DependencyProperty;
-        CanGoToPreviousPagePropertyKey = RegisterKey(nameof(CanGoToPreviousPage), typeof(bool), false);
+        CanGoToPreviousPagePropertyKey = RegisterKey(nameof(CanGoToPreviousPage), false);
         CanGoToPreviousPageProperty = CanGoToPreviousPagePropertyKey.DependencyProperty;
-        CanGoToNextPagePropertyKey = RegisterKey(nameof(CanGoToNextPage), typeof(bool), false);
+        CanGoToNextPagePropertyKey = RegisterKey(nameof(CanGoToNextPage), false);
         CanGoToNextPageProperty = CanGoToNextPagePropertyKey.DependencyProperty;
-        CanIncreaseZoomPropertyKey = RegisterKey(nameof(CanIncreaseZoom), typeof(bool), true);
+        CanIncreaseZoomPropertyKey = RegisterKey(nameof(CanIncreaseZoom), true);
         CanIncreaseZoomProperty = CanIncreaseZoomPropertyKey.DependencyProperty;
-        CanDecreaseZoomPropertyKey = RegisterKey(nameof(CanDecreaseZoom), typeof(bool), true);
+        CanDecreaseZoomPropertyKey = RegisterKey(nameof(CanDecreaseZoom), true);
         CanDecreaseZoomProperty = CanDecreaseZoomPropertyKey.DependencyProperty;
         SwitchViewingModeCommand = new("Switch Viewing Mode", nameof(SwitchViewingMode), typeof(FlowDocumentReader));
         RegisterCommands();
@@ -531,13 +530,19 @@ public partial class FlowDocumentReader : Control
             typeof(FlowDocumentReader),
             new FrameworkPropertyMetadata(true, null, (d, v) => CoerceEnabled((FlowDocumentReader)d, mode, (bool)v!)));
 
-    /// <summary>Registers a read-only property.</summary>
+    /// <summary>Registers a read-only integer property.</summary>
     /// <param name="name">The property name.</param>
-    /// <param name="type">The property type.</param>
     /// <param name="defaultValue">The default value.</param>
     /// <returns>The property key.</returns>
-    private static DependencyPropertyKey RegisterKey(string name, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type type, object defaultValue) =>
-        DependencyProperty.RegisterReadOnly(name, type, typeof(FlowDocumentReader), new FrameworkPropertyMetadata(defaultValue));
+    private static DependencyPropertyKey RegisterKey(string name, int defaultValue) =>
+        DependencyProperty.RegisterReadOnly(name, typeof(int), typeof(FlowDocumentReader), new FrameworkPropertyMetadata(defaultValue));
+
+    /// <summary>Registers a read-only Boolean property.</summary>
+    /// <param name="name">The property name.</param>
+    /// <param name="defaultValue">The default value.</param>
+    /// <returns>The property key.</returns>
+    private static DependencyPropertyKey RegisterKey(string name, bool defaultValue) =>
+        DependencyProperty.RegisterReadOnly(name, typeof(bool), typeof(FlowDocumentReader), new FrameworkPropertyMetadata(defaultValue));
 
     /// <summary>Keeps at least one viewing mode enabled and the current one available.</summary>
     /// <param name="reader">The reader.</param>
