@@ -12,6 +12,22 @@ internal sealed partial class FixedTextContainer
     /// <summary>The weight of the vertical distance, so that the nearest line wins over the nearest run of another line.</summary>
     private const double LineWeight = 1000;
 
+    /// <summary>Gets the bounds of a run in the coordinates of its page.</summary>
+    /// <param name="run">The run.</param>
+    /// <param name="page">The page element.</param>
+    /// <returns>The bounds, or an empty rectangle when the run has no glyph run.</returns>
+    internal static Rect GetBounds(FixedTextRun run, FixedPage page)
+    {
+        if (run.Glyphs.ToGlyphRun() is not { } glyphRun)
+        {
+            return Rect.Empty;
+        }
+
+        var box = glyphRun.ComputeAlignmentBox();
+        box.Offset(glyphRun.BaselineOrigin.X, glyphRun.BaselineOrigin.Y);
+        return run.Glyphs.TransformToAncestor(page).TransformBounds(box);
+    }
+
     /// <summary>Gets the position nearest to a point of a page.</summary>
     /// <param name="page">The page index.</param>
     /// <param name="point">The point in the coordinates of the page element.</param>
@@ -69,22 +85,6 @@ internal sealed partial class FixedTextContainer
         }
 
         return highlights;
-    }
-
-    /// <summary>Gets the bounds of a run in the coordinates of its page.</summary>
-    /// <param name="run">The run.</param>
-    /// <param name="page">The page element.</param>
-    /// <returns>The bounds, or an empty rectangle when the run has no glyph run.</returns>
-    private static Rect GetBounds(FixedTextRun run, FixedPage page)
-    {
-        if (run.Glyphs.ToGlyphRun() is not { } glyphRun)
-        {
-            return Rect.Empty;
-        }
-
-        var box = glyphRun.ComputeAlignmentBox();
-        box.Offset(glyphRun.BaselineOrigin.X, glyphRun.BaselineOrigin.Y);
-        return run.Glyphs.TransformToAncestor(page).TransformBounds(box);
     }
 
     /// <summary>Gets the distance between a point and a rectangle.</summary>

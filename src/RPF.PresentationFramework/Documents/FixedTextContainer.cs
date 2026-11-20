@@ -6,17 +6,14 @@ using System.Text;
 namespace System.Windows.Documents;
 
 /// <summary>
-/// Gives access to the text of the pages of a fixed document or document sequence: the <see cref="Glyphs"/> elements of each page in markup order,
-/// the selection, and the highlights that show it. WPF infers the reading order from the layout of the page; RPF uses markup order.
+/// Gives access to the text of the pages of a fixed document or document sequence: the <see cref="Glyphs"/> elements of each page in reading order,
+/// the selection, and the highlights that show it. The reading order is inferred from the layout of the page as WPF does.
 /// </summary>
 /// <param name="source">The fixed document or fixed document sequence.</param>
 internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source)
 {
     /// <summary>The character that separates the text runs in the searched text, so a match never spans two of them.</summary>
     internal const char RunSeparator = '';
-
-    /// <summary>The factor from a height to its half.</summary>
-    private const double HalfFactor = 0.5;
 
     /// <summary>The text of the pages that were read, by page index.</summary>
     private readonly Dictionary<int, PageText> _pages = [];
@@ -26,6 +23,12 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
 
     /// <summary>Gets the selection, or null when nothing is selected.</summary>
     internal FixedTextRange? Selection { get; private set; }
+
+    /// <summary>Gets the end of the selection that stays where it is when the selection is extended, or null when nothing was selected.</summary>
+    internal FixedTextPosition? SelectionAnchor { get; private set; }
+
+    /// <summary>Gets the end of the selection that moves when the selection is extended, or null when nothing was selected.</summary>
+    internal FixedTextPosition? SelectionActive { get; private set; }
 
     /// <summary>Gets the number of pages of the document or of all documents of the sequence.</summary>
     internal int PageCount
@@ -44,7 +47,7 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
 
     /// <summary>Gets the text runs of a page.</summary>
     /// <param name="page">The page index.</param>
-    /// <returns>The runs in markup order; empty when the page cannot be read.</returns>
+    /// <returns>The runs in reading order; empty when the page cannot be read.</returns>
     internal IReadOnlyList<FixedTextRun> GetRuns(int page) => GetPageText(page)?.Runs ?? [];
 
     /// <summary>Gets the page element of a page index.</summary>
@@ -79,20 +82,17 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
 
     /// <summary>Gets the text of a range.</summary>
     /// <param name="range">The range.</param>
-    /// <returns>The text; runs on one line are joined by a space, lines and pages by a line break.</returns>
+    /// <returns>The text in reading order; runs that are not adjacent are joined by a space, paragraphs and pages by a line break.</returns>
     internal string GetText(FixedTextRange range)
     {
         var builder = new StringBuilder();
-        Rect? previous = null;
         for (var page = range.Start.Page; page <= range.End.Page; page++)
         {
             var runs = GetRuns(page);
             for (var index = 0; index < runs.Count; index++)
             {
-                AppendRun(builder, range, runs[index], page, index, ref previous);
+                AppendRun(builder, range, runs[index], page, index);
             }
-
-            previous = null;
         }
 
         return builder.ToString();
@@ -102,17 +102,25 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <param name="range">The range; null or an empty range clears the selection.</param>
     internal void Select(FixedTextRange? range)
     {
-        var old = Selection;
-        var next = range is { IsEmpty: false } value ? value : (FixedTextRange?)null;
-        if (old == next)
+        if (range is { } value)
         {
+            Select(value.Start, value.End);
             return;
         }
 
-        Selection = next;
-        UpdateHighlights(old);
-        UpdateHighlights(next);
-        SelectionChanged?.Invoke(this, EventArgs.Empty);
+        SelectionAnchor = null;
+        SelectionActive = null;
+        SetSelection(null);
+    }
+
+    /// <summary>Selects the text between an anchor and the end that moves.</summary>
+    /// <param name="anchor">The end that stays where it is when the selection is extended.</param>
+    /// <param name="active">The end that moves; it may lie before the anchor.</param>
+    internal void Select(FixedTextPosition anchor, FixedTextPosition active)
+    {
+        SelectionAnchor = anchor;
+        SelectionActive = active;
+        SetSelection(new FixedTextRange(anchor, active));
     }
 
     /// <summary>Forgets the text that was read, so it is read again when needed.</summary>
@@ -141,15 +149,29 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
         return root;
     }
 
-    /// <summary>Gets whether two runs are on the same line.</summary>
-    /// <param name="first">The bounds of the first run.</param>
-    /// <param name="second">The bounds of the second run.</param>
-    /// <returns>True when the vertical centre of each lies within the other.</returns>
-    private static bool SameLine(Rect first, Rect second)
+    /// <summary>Appends the part of a run that a range covers.</summary>
+    /// <param name="builder">The text so far.</param>
+    /// <param name="range">The range.</param>
+    /// <param name="run">The run.</param>
+    /// <param name="page">The page index of the run.</param>
+    /// <param name="index">The index of the run on the page.</param>
+    private static void AppendRun(StringBuilder builder, FixedTextRange range, FixedTextRun run, int page, int index)
     {
-        var firstMiddle = first.Top + (first.Height * HalfFactor);
-        var secondMiddle = second.Top + (second.Height * HalfFactor);
-        return firstMiddle >= second.Top && firstMiddle <= second.Bottom && secondMiddle >= first.Top && secondMiddle <= first.Bottom;
+        var runStart = new FixedTextPosition(page, index, 0);
+        var runEnd = new FixedTextPosition(page, index, run.Text.Length);
+        if (range.End <= runStart || range.Start >= runEnd)
+        {
+            return;
+        }
+
+        var from = range.Start > runStart ? range.Start.Offset : 0;
+        var to = range.End < runEnd ? range.End.Offset : run.Text.Length;
+        if (builder.Length > 0 && run.Break != FixedTextBreak.None)
+        {
+            _ = builder.Append(run.Break == FixedTextBreak.Space ? " " : "\n");
+        }
+
+        _ = builder.Append(run.Text, from, to - from);
     }
 
     /// <summary>Adds the glyph elements below an element to the runs, in markup order.</summary>
@@ -257,37 +279,26 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
             CollectRuns(root, page, root.Children[index], runs);
         }
 
-        var text = new PageText(root, document, runs);
+        var text = new PageText(root, document, FixedTextFlow.Order(runs, root));
         _pages[page] = text;
         return text;
     }
 
-    /// <summary>Appends the part of a run that a range covers.</summary>
-    /// <param name="builder">The text so far.</param>
-    /// <param name="range">The range.</param>
-    /// <param name="run">The run.</param>
-    /// <param name="page">The page index of the run.</param>
-    /// <param name="index">The index of the run on the page.</param>
-    /// <param name="previous">The bounds of the previous run on the page, in the coordinates of the page; updated.</param>
-    private void AppendRun(StringBuilder builder, FixedTextRange range, FixedTextRun run, int page, int index, ref Rect? previous)
+    /// <summary>Sets the selection, redraws the highlights and raises the change event.</summary>
+    /// <param name="range">The new selection.</param>
+    private void SetSelection(FixedTextRange? range)
     {
-        var runStart = new FixedTextPosition(page, index, 0);
-        var runEnd = new FixedTextPosition(page, index, run.Text.Length);
-        if (range.End <= runStart || range.Start >= runEnd)
+        var old = Selection;
+        var next = range is { IsEmpty: false } value ? value : (FixedTextRange?)null;
+        if (old == next)
         {
             return;
         }
 
-        var from = range.Start > runStart ? range.Start.Offset : 0;
-        var to = range.End < runEnd ? range.End.Offset : run.Text.Length;
-        var bounds = GetBounds(run, GetPage(page)!);
-        if (builder.Length > 0)
-        {
-            _ = builder.Append(previous is { } before && SameLine(before, bounds) ? ' ' : '\n');
-        }
-
-        _ = builder.Append(run.Text, from, to - from);
-        previous = bounds;
+        Selection = next;
+        UpdateHighlights(old);
+        UpdateHighlights(next);
+        SelectionChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Shows a range as highlights on its pages.</summary>

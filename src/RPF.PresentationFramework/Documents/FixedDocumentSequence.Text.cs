@@ -8,4 +8,7 @@ public partial class FixedDocumentSequence
 {
     /// <summary>Gets the access to the text of the pages of all documents, created when it is first needed.</summary>
     internal FixedTextContainer FixedContainer => field ??= new(this);
+
+    /// <summary>Gets the selector of a rectangle of a page, created when it is first needed.</summary>
+    internal RubberbandSelector Rubberband => field ??= new();
 }

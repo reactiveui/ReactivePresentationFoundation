@@ -10,6 +10,9 @@ public partial class FixedDocument
     /// <summary>Gets the access to the text of the pages, created when it is first needed.</summary>
     internal FixedTextContainer FixedContainer => field ??= new(this);
 
+    /// <summary>Gets the selector of a rectangle of a page, created when it is first needed.</summary>
+    internal RubberbandSelector Rubberband => field ??= new();
+
     /// <summary>Gets the highlighted parts of the text on the pages of this document.</summary>
     internal Dictionary<FixedPage, List<FixedHighlight>> Highlights { get; } = [];
 
