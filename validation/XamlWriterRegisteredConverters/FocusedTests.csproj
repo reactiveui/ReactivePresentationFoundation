@@ -12,6 +12,7 @@
     <Using Include="TUnit.Assertions.Extensions" />
     <Compile Include="../../tests/RPF.Presentation.Tests/XamlWriterRegisteredConverterTests.cs" Link="XamlWriterRegisteredConverterTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/XamlWriterNullDefaultAttributeTests.cs" Link="XamlWriterNullDefaultAttributeTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/XamlWriterDictionaryKeyTypeTests.cs" Link="XamlWriterDictionaryKeyTypeTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/XamlWriterSaveApiTests.cs" Link="XamlWriterSaveApiTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/XamlWriterSaveResourceTests.cs" Link="XamlWriterSaveResourceTests.cs" />
   </ItemGroup>

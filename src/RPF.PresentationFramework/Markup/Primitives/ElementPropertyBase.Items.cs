@@ -19,7 +19,7 @@ internal abstract partial class ElementPropertyBase
     /// <returns>The key type of its generic dictionary interface, or object.</returns>
     private static Type GetDictionaryKeyType(IDictionary value)
     {
-        foreach (var interfaceType in value.GetType().GetInterfaces())
+        foreach (var interfaceType in RPF.XamlCollectionSchemaRegistry.GetInterfaces(value.GetType()))
         {
             if (interfaceType.IsGenericType && interfaceType.GetGenericTypeDefinition() == typeof(IDictionary<,>))
             {

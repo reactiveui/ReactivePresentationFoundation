@@ -661,7 +661,7 @@ public sealed partial class DashboardApplicationTests
         string[] standard = ["open", "contrast", "scenario", "close"];
         return phase switch
         {
-            "value-serialization" => [.. standard, "resource", "binding", "multi-binding", "priority-binding", "template-binding", "property-provider", "null-default-collection",
+            "value-serialization" => [.. standard, "resource", "binding", "multi-binding", "priority-binding", "template-binding", "property-provider", "null-default-collection", "typed-dictionary",
                 .. (OperatingSystem.IsLinux() ? new[] { "compiled-binding" } : Array.Empty<string>())],
             "runtime-xaml" => [standard[0], "repeat", "event", "reload", standard[3]],
             "routed-commands" => [.. standard, "slider", "literal-key", "unassigned-key", "suppressed-key", "cleared-during-match", "live-binding", "carried-context"],

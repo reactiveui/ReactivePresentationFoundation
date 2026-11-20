@@ -53,6 +53,9 @@ internal sealed class ValueSerializationWindow : Window
         var collection = new Button { Content = "Serialize null-default collection", Margin = new Thickness(0, 8, 0, 0) };
         collection.Click += (_, _) => ShowNullDefaultCollection();
         panel.Children.Add(collection);
+        var dictionary = new Button { Content = "Serialize typed dictionary", Margin = new Thickness(0, 8, 0, 0) };
+        dictionary.Click += (_, _) => ShowTypedDictionary();
+        panel.Children.Add(dictionary);
 #if RPF_PORTABLE
         var compiledBinding = new Button { Content = "Compare compiled-binding serialization", Margin = new Thickness(0, 8, 0, 0) };
         compiledBinding.Click += (_, _) => CompareCompiledBindingSerialization();
@@ -236,6 +239,22 @@ internal sealed class ValueSerializationWindow : Window
         {
             var value = new CollectionEnvelope { Items = new ArrayList { "alpha", "beta" } };
             _result.Text = $"Collection: {SerializeObject(value, XamlWriterMode.Value)}";
+        }
+        catch (Exception error)
+        {
+            _result.Text = $"Serialization failed: {error.Message}";
+        }
+    }
+
+    /// <summary>Shows a dictionary whose keys are integers.</summary>
+    private void ShowTypedDictionary()
+    {
+        try
+        {
+            var value = new DictionaryEnvelope();
+            value.Items.Add(1, "north");
+            value.Items.Add(2, "south");
+            _result.Text = $"Dictionary: {SerializeObject(value, XamlWriterMode.Value)}";
         }
         catch (Exception error)
         {

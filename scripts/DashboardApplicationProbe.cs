@@ -2313,6 +2313,9 @@ internal static class DashboardApplicationProbe
         var collection = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Serialize null-default collection"));
         collection.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, collection));
         values.Add($"value-serialization-null-default-collection={view.ResultText.StartsWith("Collection:", StringComparison.Ordinal) && view.ResultText.Contains("ArrayList", StringComparison.Ordinal) && view.ResultText.Contains("alpha", StringComparison.Ordinal) && view.ResultText.Contains("beta", StringComparison.Ordinal)}");
+        var dictionary = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Serialize typed dictionary"));
+        dictionary.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, dictionary));
+        values.Add($"value-serialization-typed-dictionary={view.ResultText.StartsWith("Dictionary:", StringComparison.Ordinal) && view.ResultText.Contains("Key=", StringComparison.Ordinal) && view.ResultText.Contains("north", StringComparison.Ordinal) && view.ResultText.Contains("south", StringComparison.Ordinal)}");
 #if RPF_PORTABLE
         var compiledBinding = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Compare compiled-binding serialization"));
         compiledBinding.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, compiledBinding));
