@@ -2,6 +2,8 @@
 
 `DocumentViewer` selects, copies and finds the text of a `FixedDocument` or a `FixedDocumentSequence`. The text is that of the `Glyphs` elements of each page, in the reading order that WPF infers from the layout of the page.
 
+The showcase's **Fixed report** view demonstrates a two-page document and a two-document sequence. It offers selection, copy and Find, and displays the document and selected text reported by UI Automation. Its bundled Lato font is distributed under the SIL Open Font License included with the asset.
+
 ## What works
 
 * `FixedPage.CreateFixedNode`, `GetElement` and `GetGlyphsElement` (internal, as in WPF) identify an element by its page index and the index path from the page: the index of each element in its parent, where the parent is the page, a `Canvas` or any other logical parent. `FixedNode` is ported from WPF.
