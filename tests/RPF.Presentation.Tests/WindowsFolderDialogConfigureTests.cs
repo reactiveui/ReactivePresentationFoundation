@@ -137,6 +137,75 @@ public sealed partial class WindowsFolderDialogConfigureTests
         await Assert.That(_options).IsEqualTo(0x20001860U);
     }
 
+    /// <summary>The reusable Shell setup sends open-file options and live text in WPF order.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SharedConfigurationMapsOpenFileOptions()
+    {
+        var dialog = new OpenFileDialog();
+        InvokeItemConfigure(dialog);
+        await Assert.That(string.Join(",", Calls)).IsEqualTo(TextAndOptionsCalls);
+        await Assert.That(_options).IsEqualTo(0x20001840U);
+
+        dialog.Title = "Choose a file";
+        dialog.FileName = "chosen.txt";
+        dialog.CheckPathExists = false;
+        dialog.CheckFileExists = false;
+        dialog.RestoreDirectory = true;
+        dialog.Multiselect = true;
+        dialog.ForcePreviewPane = true;
+        dialog.AddToRecent = false;
+        dialog.DereferenceLinks = false;
+        dialog.ShowHiddenItems = true;
+        dialog.ValidateNames = false;
+        InvokeItemConfigure(dialog);
+        await Assert.That(string.Join(",", Calls)).IsEqualTo(TextAndOptionsCalls);
+        await Assert.That(_title).IsEqualTo("Choose a file");
+        await Assert.That(_name).IsEqualTo("chosen.txt");
+        await Assert.That(_options).IsEqualTo(0x72100348U);
+    }
+
+    /// <summary>Save options include the Shell write-test and directory-restoration flags.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SharedConfigurationMapsSaveFileOptions()
+    {
+        var dialog = new SaveFileDialog();
+        InvokeItemConfigure(dialog);
+        await Assert.That(_options).IsEqualTo(0x20000840U);
+        dialog.CreateTestFile = false;
+        dialog.RestoreDirectory = true;
+        dialog.AddToRecent = false;
+        InvokeItemConfigure(dialog);
+        await Assert.That(_options).IsEqualTo(0x22010848U);
+    }
+
+    /// <summary>Each exposed option changes only its corresponding Shell flag.</summary>
+    /// <param name="option">The option to change.</param>
+    /// <param name="value">The value to assign.</param>
+    /// <param name="flag">The expected changed bit.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(nameof(FileDialog.CheckPathExists), false, 0x800U)]
+    [Arguments(nameof(FileDialog.CheckFileExists), false, 0x1000U)]
+    [Arguments(nameof(FileDialog.RestoreDirectory), true, 0x8U)]
+    [Arguments(nameof(OpenFileDialog.Multiselect), true, 0x200U)]
+    [Arguments(nameof(OpenFileDialog.ForcePreviewPane), true, 0x40000000U)]
+    [Arguments(nameof(FileDialog.AddToRecent), false, 0x02000000U)]
+    [Arguments(nameof(FileDialog.DereferenceLinks), false, 0x00100000U)]
+    [Arguments(nameof(FileDialog.ShowHiddenItems), true, 0x10000000U)]
+    [Arguments(nameof(FileDialog.ValidateNames), false, 0x100U)]
+    [Arguments(nameof(SaveFileDialog.CreateTestFile), false, 0x10000U)]
+    public async Task SharedConfigurationMapsIndividualFileFlags(string option, bool value, uint flag)
+    {
+        FileDialog dialog = option == nameof(SaveFileDialog.CreateTestFile) ? new SaveFileDialog() : new OpenFileDialog();
+        InvokeItemConfigure(dialog);
+        var initial = _options;
+        dialog.GetType().GetProperty(option)!.SetValue(dialog, value);
+        InvokeItemConfigure(dialog);
+        await Assert.That(initial ^ _options).IsEqualTo(flag);
+    }
+
     /// <summary>The Shell reads root and place hints through NUL-terminated UTF-16 strings.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -504,7 +573,16 @@ public sealed partial class WindowsFolderDialogConfigureTests
     /// <param name="failureResult">The HRESULT to return on failure.</param>
     /// <param name="retainDefaultFolder">Whether to retain the default Shell item until configuration completes.</param>
     /// <param name="removeOnDefault">An optional empty directory to remove inside the default-folder callback.</param>
-    private static unsafe void InvokeConfigure(OpenFolderDialog model, int failureSlot = -1, int failureResult = 0, bool retainDefaultFolder = false, string? removeOnDefault = null)
+    private static void InvokeConfigure(OpenFolderDialog model, int failureSlot = -1, int failureResult = 0, bool retainDefaultFolder = false, string? removeOnDefault = null)
+        => InvokeItemConfigure(model, failureSlot, failureResult, retainDefaultFolder, removeOnDefault);
+
+    /// <summary>Invokes shared native configuration for any item-dialog model.</summary>
+    /// <param name="model">The dialog model.</param>
+    /// <param name="failureSlot">The vtable slot that should fail.</param>
+    /// <param name="failureResult">The HRESULT to return on failure.</param>
+    /// <param name="retainDefaultFolder">Whether to retain the default Shell item.</param>
+    /// <param name="removeOnDefault">An optional directory to remove during configuration.</param>
+    private static unsafe void InvokeItemConfigure(CommonItemDialog model, int failureSlot = -1, int failureResult = 0, bool retainDefaultFolder = false, string? removeOnDefault = null)
     {
         Calls.Clear();
         _failureSlot = failureSlot;
@@ -538,7 +616,8 @@ public sealed partial class WindowsFolderDialogConfigureTests
             var type = typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.WindowsFolderDialog", throwOnError: true)!;
             try
             {
-                _ = type.GetMethod("Configure", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [(nint)(&instance), model]);
+                var method = model is OpenFolderDialog ? "Configure" : "ConfigureItemDialog";
+                _ = type.GetMethod(method, BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [(nint)(&instance), model]);
             }
             finally
             {

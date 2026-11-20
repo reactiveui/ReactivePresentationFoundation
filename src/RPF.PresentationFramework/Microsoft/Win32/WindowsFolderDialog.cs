@@ -304,7 +304,12 @@ internal static unsafe class WindowsFolderDialog
     /// <summary>Applies the WPF common item options to IFileDialog.</summary>
     /// <param name="dialog">The dialog argument.</param>
     /// <param name="model">The model argument.</param>
-    private static void Configure(nint dialog, OpenFolderDialog model)
+    private static void Configure(nint dialog, OpenFolderDialog model) => ConfigureItemDialog(dialog, model);
+
+    /// <summary>Applies the common item-dialog settings shared by Shell folder and file dialogs.</summary>
+    /// <param name="dialog">The borrowed Shell dialog.</param>
+    /// <param name="model">The live item-dialog options.</param>
+    private static void ConfigureItemDialog(nint dialog, CommonItemDialog model)
     {
         if (model.ClientGuid is { } clientId)
         {
@@ -319,7 +324,7 @@ internal static unsafe class WindowsFolderDialog
 
         SetNavigationRoot(dialog, model.RootDirectory);
         SetText(dialog, model.Title, SetTitleSlot);
-        SetText(dialog, model.FolderName, SetFileNameSlot);
+        SetText(dialog, model is OpenFolderDialog folder ? folder.FolderName : ((FileDialog)model).FileName, SetFileNameSlot);
         var options = GetOptions(model);
         Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(dialog)[9])(dialog, options));
         if (model.CustomPlaces is not { Count: not 0 } places)
@@ -336,15 +341,42 @@ internal static unsafe class WindowsFolderDialog
     /// <summary>Combines the WPF options with folder picker defaults.</summary>
     /// <param name="model">The managed options.</param>
     /// <returns>The FILEOPENDIALOGOPTIONS value.</returns>
-    private static uint GetOptions(OpenFolderDialog model)
+    private static uint GetOptions(CommonItemDialog model)
     {
-        // PICKFOLDERS | FORCEFILESYSTEM | PATHMUSTEXIST | FILEMUSTEXIST | DEFAULTNOMINIMODE.
-        var options = 0x20001860U;
-        options |= model.Multiselect ? 0x200U : 0;
+        // FORCEFILESYSTEM | DEFAULTNOMINIMODE; individual dialogs add their own options.
+        var options = 0x20000040U;
+        options |= model is OpenFolderDialog folder ? GetFolderOptions(folder) : GetFileOptions((FileDialog)model);
         options |= model.AddToRecent ? 0 : 0x02000000U;
         options |= model.DereferenceLinks ? 0 : 0x00100000U;
         options |= model.ShowHiddenItems ? 0x10000000U : 0;
         options |= model.ValidateNames ? 0 : 0x100U;
+        return options;
+    }
+
+    /// <summary>Builds the pick-folders, path-exists, file-exists and multiple-selection flags.</summary>
+    /// <param name="folder">The folder-dialog options.</param>
+    /// <returns>The folder-specific flags.</returns>
+    private static uint GetFolderOptions(OpenFolderDialog folder)
+        => 0x1820U | (folder.Multiselect ? 0x200U : 0);
+
+    /// <summary>Builds the file-specific Shell flags.</summary>
+    /// <param name="file">The open or save options.</param>
+    /// <returns>The file-specific flags.</returns>
+    private static uint GetFileOptions(FileDialog file)
+    {
+        var options = file.CheckPathExists ? 0x800U : 0;
+        options |= file.CheckFileExists ? 0x1000U : 0;
+        options |= file.RestoreDirectory ? 0x8U : 0;
+        if (file is OpenFileDialog open)
+        {
+            options |= open.Multiselect ? 0x200U : 0;
+            options |= open.ForcePreviewPane ? 0x40000000U : 0;
+        }
+        else if (file is SaveFileDialog save)
+        {
+            options |= save.CreateTestFile ? 0 : 0x10000U;
+        }
+
         return options;
     }
 
@@ -373,7 +405,7 @@ internal static unsafe class WindowsFolderDialog
     /// <param name="model">The live dialog options.</param>
     /// <param name="parse">The Shell-item resolver.</param>
     /// <param name="release">Releases the resolved Shell item.</param>
-    private static void SetInitialFolder(nint dialog, OpenFolderDialog model, Func<string, nint> parse, Action<nint> release)
+    private static void SetInitialFolder(nint dialog, CommonItemDialog model, Func<string, nint> parse, Action<nint> release)
     {
         var item = parse(model.InitialDirectory);
         try
