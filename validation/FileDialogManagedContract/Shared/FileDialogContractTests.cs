@@ -109,6 +109,27 @@ public sealed class FileDialogContractTests
         await Assert.That(filterError is ArgumentException && filterError.Message.StartsWith("Provided filter string is not valid.", StringComparison.Ordinal)).IsTrue();
     }
 
+    /// <summary>Even empty filter fields form pairs and invalid updates leave the last value intact.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FilterPairsPreserveEmptyFieldsAndRejectUnmatchedFields()
+    {
+        foreach (FileDialog dialog in new FileDialog[] { new OpenFileDialog(), new SaveFileDialog() })
+        {
+            foreach (var filter in new[] { "|", "Name|", "|*.txt", "|||", "Name|*.txt|Other|*.md" })
+            {
+                dialog.Filter = filter;
+                await Assert.That(dialog.Filter).IsEqualTo(filter);
+            }
+
+            var previous = dialog.Filter;
+            await Assert.That(() => dialog.Filter = "Name|*.txt|unmatched").Throws<ArgumentException>();
+            await Assert.That(dialog.Filter).IsEqualTo(previous);
+            dialog.Filter = string.Empty;
+            await Assert.That(dialog.Filter).IsEqualTo(string.Empty);
+        }
+    }
+
     /// <summary>FileOk subscribers survive reset and receive a shared cancellation argument.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

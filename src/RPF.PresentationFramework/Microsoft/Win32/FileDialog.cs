@@ -71,7 +71,7 @@ public abstract partial class FileDialog : CommonItemDialog
         get => field ?? string.Empty;
         set
         {
-            if (!string.IsNullOrEmpty(value) && value.Split('|').Length % FilterPairSize != 0)
+            if (!string.IsNullOrEmpty(value) && value.AsSpan().Count('|') % FilterPairSize == 0)
             {
                 throw new ArgumentException(CommonDialogResources.GetString("FileDialogInvalidFilter"));
             }

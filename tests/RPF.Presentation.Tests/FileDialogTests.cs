@@ -26,6 +26,27 @@ public sealed class FileDialogTests
     /// <summary>The tentative selected file name.</summary>
     private const string CandidateName = "candidate";
 
+    /// <summary>Large filters retain WPF's pair validation without allocating one string per token.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task LargeFilterValidationAvoidsTokenAllocations()
+    {
+        const int PairCount = 20_000;
+        const int MaximumAllocation = 65_536;
+        var dialog = new OpenFileDialog();
+        var filter = $"{string.Concat(Enumerable.Repeat("Label|*.txt|", PairCount))}Last|*.txt";
+        dialog.Filter = TextFilter;
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        dialog.Filter = filter;
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        await Assert.That(dialog.Filter).IsEqualTo(filter);
+        await Assert.That(allocated < MaximumAllocation).IsTrue();
+
+        var invalid = $"{filter}|extra";
+        await Assert.That(() => dialog.Filter = invalid).Throws<ArgumentException>();
+        await Assert.That(dialog.Filter).IsEqualTo(filter);
+    }
+
     /// <summary>File-dialog exceptions use WPF's localized resource messages.</summary>
     /// <param name="culture">The requested user-interface culture.</param>
     /// <param name="fileMessage">The expected empty-file-name message.</param>
