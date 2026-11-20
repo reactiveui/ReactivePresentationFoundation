@@ -30,7 +30,7 @@ internal sealed partial class WindowsFolderDialogEvents(OpenFolderDialog model, 
 
         try
         {
-            WindowsFolderDialog.ObserveDialogWindow(dialog);
+            _ = WindowsFolderDialog.ObserveDialogWindow(dialog);
 
             return model.TryAcceptFromWindows(dialog) ? 0 : 1;
         }

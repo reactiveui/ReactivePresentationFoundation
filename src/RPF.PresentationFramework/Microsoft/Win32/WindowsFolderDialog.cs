@@ -121,7 +121,8 @@ internal static unsafe class WindowsFolderDialog
 
     /// <summary>Queries the callback dialog's window as WPF does before reading results.</summary>
     /// <param name="dialog">The borrowed IFileDialog callback interface.</param>
-    internal static void ObserveDialogWindow(nint dialog)
+    /// <returns>The window handle reported by the Shell.</returns>
+    internal static nint ObserveDialogWindow(nint dialog)
     {
         if (dialog == 0)
         {
@@ -137,6 +138,7 @@ internal static unsafe class WindowsFolderDialog
 
             // IOleWindow.GetWindow is PreserveSig in WPF; its HRESULT is ignored.
             _ = ((delegate* unmanaged[Stdcall]<nint, nint*, int>)Table(window)[3])(window, &handle);
+            return handle;
         }
         finally
         {
