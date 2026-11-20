@@ -348,6 +348,12 @@ internal sealed partial class GtkFolderRootTree : IDisposable
 
         UnsafeNativeMethods.ContainerAdd(_widget, tree);
         NativeMethods.SetWidgetName(tree, "rpf-folder-root-tree");
+        var accessible = NativeMethods.GetWidgetAccessible(tree);
+        if (accessible != 0)
+        {
+            NativeMethods.SetAccessibleName(accessible, "Folder navigation");
+        }
+
         UnsafeNativeMethods.SetHeadersVisible(tree, 0);
         var renderer = UnsafeNativeMethods.CellRendererTextNew();
         var column = UnsafeNativeMethods.TreeViewColumnNew();

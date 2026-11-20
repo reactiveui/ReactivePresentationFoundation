@@ -8,6 +8,20 @@ namespace Microsoft.Win32;
 /// <summary>Declares GTK folder-name widget ABI calls.</summary>
 internal static partial class NativeMethods
 {
+    /// <summary>Gets the accessibility object associated with a GTK widget.</summary>
+    /// <param name="widget">The GTK widget.</param>
+    /// <returns>The borrowed accessibility object.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_widget_get_accessible")]
+    internal static partial nint GetWidgetAccessible(nint widget);
+
+    /// <summary>Assigns a descriptive name to an accessibility object.</summary>
+    /// <param name="accessible">The borrowed accessibility object.</param>
+    /// <param name="name">The accessible name.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libatk-1.0.so.0", EntryPoint = "atk_object_set_name", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial void SetAccessibleName(nint accessible, string name);
+
     /// <summary>Creates a GTK box.</summary>
     /// <param name="orientation">The layout orientation.</param>
     /// <param name="spacing">The spacing in pixels.</param>

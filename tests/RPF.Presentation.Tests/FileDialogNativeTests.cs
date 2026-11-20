@@ -154,7 +154,7 @@ public sealed partial class FileDialogNativeTests
 
         if (Environment.GetEnvironmentVariable("RPF_ROOT_TREE_FOCUSED_TESTS") == "1")
         {
-            return VerifyFolderRootTreeScenario();
+            return ExecuteRootTreeScenario();
         }
 
         if (Environment.GetEnvironmentVariable("RPF_ROOT_CLEANUP_FOCUSED_TESTS") == "1")

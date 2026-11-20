@@ -35,6 +35,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 12. Missing members (including on missing types): 46.
 
+The supplemental GTK root tree exposes the accessible name `Folder navigation`. A focused real-chooser test reads the GTK accessibility object and passes on Fedora 45 under isolated X11 and headless Wayland. The name is currently English; AT-SPI client delivery, screen-reader behavior, Windows comparison and other locales remain unverified.
+
 GTK typed-folder resolution now checks cancellation after each path lookup, including the final lookup and missing results. On Fedora 45, 43 source-linked acceptance cases pass in managed and strict Native AOT runs, and the showcase's unreadable-folder chooser smoke passes on headless Wayland with source-built presentation assemblies and a test-only PresentationUI dependency entry. The chooser smoke does not reproduce the lookup race; Windows runtime and visual comparison remain unverified.
 
 A Fedora 45 strict Native AOT publish of the `5db97ddf` working checkout failed with 482 analysis-error lines and produced no folder-dialog executable. Managed outputs were retained and native analysis was forced to rerun. Generated enum registrations and expression-serialization converter discovery remain among the failures; see [the AOT smoke notes](../validation/FileDialogs/AotSmoke/README.md) for the configuration and limits. Windows runtime verification remains unavailable.
