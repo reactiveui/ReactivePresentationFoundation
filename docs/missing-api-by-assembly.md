@@ -35,6 +35,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 12. Missing members (including on missing types): 46.
 
+The showcase file lab accepts an initial filter index for both open and save dialogs. Its Fedora 45 headless Wayland smoke checks the configured index and verifies that non-numeric input reports an error and clears the prior save action without clearing the open selection. The smoke uses source-built framework assemblies with a test-only PresentationUI dependency entry. The WPF showcase cross-builds; Windows execution and visual comparison remain unverified.
+
 The showcase file lab exposes name validation and the save write-access test, with both enabled initially. A Fedora 45 headless Wayland smoke test checks their initial and disabled configuration before exercising the chooser; the test used source-built framework assemblies with a test-only PresentationUI dependency entry. The WPF showcase cross-builds, but Windows execution and visual comparison remain unverified.
 
 A [shared managed open/save contract fixture](../validation/FileDialogManagedContract/README.md) covers defaults and reset, names, filters and extensions, English diagnostics, event subscribers and streams. Its six cases pass on Fedora 45 against freshly built RPF source on .NET 10.0.13 and .NET 11 release candidate; the same source cross-builds against WPF 10.0.13 and 11.0.0 reference packs. Windows execution remains pending; this fixture does not exercise native chooser or visual behavior.

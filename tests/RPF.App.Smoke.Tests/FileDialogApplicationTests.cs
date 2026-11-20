@@ -32,6 +32,7 @@ public sealed class FileDialogApplicationTests
             var contents = await RunApplicationAsync(application, directory.FullName, cancellationToken);
             await Assert.That(contents).Contains("options=True");
             await Assert.That(contents).Contains("invalid-filter=True");
+            await Assert.That(contents).Contains("invalid-index=True");
             await Assert.That(contents).Contains("invalid-clears-selection=True");
             await Assert.That(contents).Contains("native-dialogs=8");
             await Assert.That(contents).Contains("prompts=3");

@@ -11,6 +11,7 @@ public sealed class FileDialogWindow : Window
     private readonly TextBox _filter = new() { Text = "Text files (*.txt)|*.txt|All files (*.*)|*.*" };
     private readonly TextBox _extension = new() { Text = "txt" };
     private readonly TextBox _contents = new() { Text = "Nexus Operations sample file." };
+    private readonly TextBox _filterIndex = new() { Text = "1" };
     private readonly CheckBox _multiple = new() { Content = "Allow multiple files" };
     private readonly CheckBox _existing = new() { Content = "Require existing file" };
     private readonly CheckBox _existingPath = new() { Content = "Require existing directory", IsChecked = true };
@@ -46,6 +47,7 @@ public sealed class FileDialogWindow : Window
         AddField(panel, "Filter (description|pattern)", _filter);
         AddField(panel, "Default extension", _extension);
         AddField(panel, "Text to write", _contents);
+        AddField(panel, "Initial filter index (1-based)", _filterIndex);
         var options = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
         foreach (var option in new[] { _multiple, _existing, _existingPath, _append, _overwrite, _create, _testWrite, _validate, _recent, _links, _hidden, _preview, _reject })
         {
@@ -141,12 +143,18 @@ public sealed class FileDialogWindow : Window
     /// <returns>The configured dialog.</returns>
     internal FileDialog CreateDialog(bool save)
     {
+        if (!int.TryParse(_filterIndex.Text, out var filterIndex))
+        {
+            throw new ArgumentException("Filter index must be a 32-bit integer.");
+        }
+
         FileDialog dialog = save
             ? new SaveFileDialog { Title = "Save a file", OverwritePrompt = _overwrite.IsChecked == true, CreatePrompt = _create.IsChecked == true, CreateTestFile = _testWrite.IsChecked == true }
             : new OpenFileDialog { Title = "Open a file", Multiselect = _multiple.IsChecked == true, ForcePreviewPane = _preview.IsChecked == true };
         dialog.InitialDirectory = _initial.Text;
         dialog.FileName = _name.Text;
         dialog.Filter = _filter.Text;
+        dialog.FilterIndex = filterIndex;
         dialog.DefaultExt = _extension.Text;
         dialog.AddExtension = _append.IsChecked == true;
         dialog.CheckFileExists = _existing.IsChecked == true;

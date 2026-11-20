@@ -68,15 +68,17 @@ internal static partial class FileDialogApplicationProbe
             var boxes = controls.OfType<CheckBox>().ToDictionary(box => (string)box.Content);
             if (!lab.CreateDialog(false).ValidateNames || !((Microsoft.Win32.SaveFileDialog)lab.CreateDialog(true)).CreateTestFile)
                 throw new InvalidOperationException("The default validation and save access options were not enabled.");
+            fields[5].Text = "2";
             foreach (var label in new[] { "Allow multiple files", "Require existing file", "Confirm creation", "Show hidden items", "Force preview pane" }) boxes[label].IsChecked = true;
             foreach (var label in new[] { "Require existing directory", "Add extension", "Confirm overwrite", "Test save write access", "Validate names", "Add to recent", "Follow links" }) boxes[label].IsChecked = false;
             var configuredOpen = (Microsoft.Win32.OpenFileDialog)lab.CreateDialog(false);
             var configuredSave = (Microsoft.Win32.SaveFileDialog)lab.CreateDialog(true);
             if (!configuredOpen.Multiselect || !configuredOpen.ForcePreviewPane || !configuredOpen.CheckFileExists || configuredOpen.CheckPathExists ||
                 configuredOpen.AddExtension || configuredOpen.AddToRecent || configuredOpen.DereferenceLinks || !configuredOpen.ShowHiddenItems ||
-                configuredOpen.ValidateNames || configuredSave.ValidateNames || configuredSave.CreateTestFile ||
+                configuredOpen.ValidateNames || configuredSave.ValidateNames || configuredSave.CreateTestFile || configuredOpen.FilterIndex != 2 || configuredSave.FilterIndex != 2 ||
                 !configuredSave.CreatePrompt || configuredSave.OverwritePrompt || configuredSave.AddToRecent || !configuredSave.ShowHiddenItems)
                 throw new InvalidOperationException("The file dialog options were not applied.");
+            fields[5].Text = "1";
             foreach (var label in new[] { "Allow multiple files", "Require existing file", "Confirm creation", "Show hidden items", "Force preview pane" }) boxes[label].IsChecked = false;
             foreach (var label in new[] { "Require existing directory", "Add extension", "Confirm overwrite", "Test save write access", "Validate names", "Add to recent", "Follow links" }) boxes[label].IsChecked = true;
             fields[2].Text = "invalid filter";
@@ -137,6 +139,12 @@ internal static partial class FileDialogApplicationProbe
                     }
                 }
             }
+            fields[5].Text = "not a number";
+            save.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, save));
+            if (write.IsEnabled || !readFirst.IsEnabled || !readAll.IsEnabled ||
+                !controls.OfType<TextBlock>().Any(text => text.Text == "Filter index must be a 32-bit integer."))
+                throw new InvalidOperationException("An invalid filter index was not reported or retained the old write target.");
+            fields[5].Text = "1";
             fields[2].Text = "invalid filter";
             save.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, save));
             if (write.IsEnabled || !readFirst.IsEnabled || !readAll.IsEnabled)
@@ -205,7 +213,7 @@ internal static partial class FileDialogApplicationProbe
             if (!controls.OfType<TextBlock>().Any(text => text.Text == "Selection cancelled.") ||
                 !controls.OfType<TextBlock>().Any(text => text.Text == "FileOk attempts: 1") || readFirst.IsEnabled || readAll.IsEnabled)
                 throw new InvalidOperationException("The vetoed selection was not followed by cancellation.");
-            Write($"options=True{Environment.NewLine}invalid-filter=True{Environment.NewLine}invalid-clears-selection=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}prompts={_promptsSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}streams=True{Environment.NewLine}");
+            Write($"options=True{Environment.NewLine}invalid-filter=True{Environment.NewLine}invalid-index=True{Environment.NewLine}invalid-clears-selection=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}prompts={_promptsSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}streams=True{Environment.NewLine}");
         }
         catch (Exception error)
         {
