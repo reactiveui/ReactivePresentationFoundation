@@ -20,4 +20,9 @@ Sostituirlo?</value></data>
 Verificare che il nome di file sia corretto.</value></data>
   <!-- RPF supplemental GTK folder tree. -->
   <data name="FolderNavigationAccessibleName" xml:space="preserve"><value>Navigazione cartelle</value></data>
+  <!-- RPF supplemental GTK chooser buttons. -->
+  <data name="GtkDialogCancel" xml:space="preserve"><value>A_nnulla</value></data>
+  <data name="GtkDialogSelect" xml:space="preserve"><value>_Seleziona</value></data>
+  <data name="GtkDialogOpen" xml:space="preserve"><value>_Apri</value></data>
+  <data name="GtkDialogSave" xml:space="preserve"><value>_Salva</value></data>
 </root>

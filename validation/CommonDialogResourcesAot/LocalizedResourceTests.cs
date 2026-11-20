@@ -10,6 +10,51 @@ namespace RPF.Validation.CommonDialogResourcesAot;
 [NotInParallel]
 public sealed class LocalizedResourceTests
 {
+    /// <summary>The GTK chooser buttons follow UI culture and parent fallback.</summary>
+    /// <param name="culture">The requested UI culture.</param>
+    /// <param name="cancel">The cancel label.</param>
+    /// <param name="select">The folder-select label.</param>
+    /// <param name="open">The open label.</param>
+    /// <param name="save">The save label.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments("en-US", "_Cancel", "_Select", "_Open", "_Save")]
+    [Arguments("nl-NL", "_Cancel", "_Select", "_Open", "_Save")]
+    [Arguments("cs-CZ", "_Zrušit", "_Vybrat", "_Otevřít", "_Uložit")]
+    [Arguments("de-DE", "_Abbrechen", "_Auswählen", "_Öffnen", "_Speichern")]
+    [Arguments("es-ES", "_Cancelar", "_Seleccionar", "_Abrir", "_Guardar")]
+    [Arguments("fr-FR", "A_nnuler", "_Sélectionner", "_Ouvrir", "_Enregistrer")]
+    [Arguments("fr-CA", "A_nnuler", "_Sélectionner", "_Ouvrir", "_Enregistrer")]
+    [Arguments("it-IT", "A_nnulla", "_Seleziona", "_Apri", "_Salva")]
+    [Arguments("ja-JP", "キャンセル(_C)", "選択(_S)", "開く(_O)", "保存(_S)")]
+    [Arguments("ko-KR", "취소(_C)", "선택(_S)", "열기(_O)", "저장(_S)")]
+    [Arguments("pl-PL", "_Anuluj", "_Wybierz", "_Otwórz", "_Zapisz")]
+    [Arguments("pt-BR", "_Cancelar", "_Selecionar", "_Abrir", "_Salvar")]
+    [Arguments("ru-RU", "_Отмена", "_Выбрать", "_Открыть", "_Сохранить")]
+    [Arguments("tr-TR", "_İptal", "_Seç", "_Aç", "_Kaydet")]
+    [Arguments("zh-CN", "取消(_C)", "选择(_S)", "打开(_O)", "保存(_S)")]
+    [Arguments("zh-TW", "取消(_C)", "選取(_S)", "開啟(_O)", "儲存(_S)")]
+    public async Task GtkButtonsUseUiCulture(string culture, string cancel, string select, string open, string save)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        string[] actual;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            actual = [CommonDialogResources.GetString("GtkDialogCancel"), CommonDialogResources.GetString("GtkDialogSelect"),
+                CommonDialogResources.GetString("GtkDialogOpen"), CommonDialogResources.GetString("GtkDialogSave")];
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+
+        await Assert.That(actual[0]).IsEqualTo(cancel);
+        await Assert.That(actual[1]).IsEqualTo(select);
+        await Assert.That(actual[2]).IsEqualTo(open);
+        await Assert.That(actual[3]).IsEqualTo(save);
+    }
+
     /// <summary>The supplemental tree name follows the UI culture and parent fallback.</summary>
     /// <param name="culture">The requested user-interface culture.</param>
     /// <param name="expected">The accessible name.</param>

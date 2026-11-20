@@ -17,9 +17,17 @@ public sealed partial class FileDialogNativeTests
 
     /// <summary>Runs either the accessibility check or the full rooted-tree scenario.</summary>
     /// <returns>The assertion task.</returns>
-    private static Task ExecuteRootTreeScenario() => Environment.GetEnvironmentVariable("RPF_ROOT_ACCESSIBILITY_FOCUSED_TESTS") == "1"
-        ? VerifyRootTreeAccessibleName()
-        : VerifyFolderRootTreeScenario();
+    private static Task ExecuteRootTreeScenario()
+    {
+        if (Environment.GetEnvironmentVariable("RPF_DIALOG_BUTTON_FOCUSED_TESTS") == "1")
+        {
+            return VerifyGtkButtonLabels();
+        }
+
+        return Environment.GetEnvironmentVariable("RPF_ROOT_ACCESSIBILITY_FOCUSED_TESTS") == "1"
+            ? VerifyRootTreeAccessibleName()
+            : VerifyFolderRootTreeScenario();
+    }
 
     /// <summary>The supplemental tree exposes a name through GTK's accessibility object.</summary>
     /// <returns>The assertion task.</returns>

@@ -6,14 +6,14 @@ using System.Resources;
 
 namespace Microsoft.Win32;
 
-/// <summary>Supplies WPF's localized common-dialog diagnostics.</summary>
+/// <summary>Supplies common-dialog diagnostics and supplemental GTK labels.</summary>
 internal static class CommonDialogResources
 {
-    /// <summary>The resource manager for the retained WPF messages.</summary>
+    /// <summary>The resource manager for common-dialog strings.</summary>
     private static readonly ResourceManager Resources = new(typeof(CommonDialogResources));
 
-    /// <summary>Gets a diagnostic for the caller's user-interface culture.</summary>
-    /// <param name="key">The WPF resource identifier.</param>
-    /// <returns>The localized diagnostic.</returns>
+    /// <summary>Gets a string for the caller's user-interface culture.</summary>
+    /// <param name="key">The resource identifier.</param>
+    /// <returns>The localized string.</returns>
     internal static string GetString(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture)!;
 }

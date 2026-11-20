@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Win32;
 
 namespace OperationsDashboard.App;
@@ -15,6 +16,7 @@ public sealed class FolderDialogWindow : Window
     private readonly TextBox _tag = new();
     private readonly TextBox _knownFolder = new();
     private readonly ComboBox _knownFolderPresets = new();
+    private readonly ComboBox _dialogCulture = new();
     private readonly CheckBox _multiple = new() { Content = "Allow multiple folders" };
     private readonly CheckBox _recent = new() { Content = "Add to recent", IsChecked = true };
     private readonly CheckBox _links = new() { Content = "Follow links", IsChecked = true };
@@ -36,6 +38,15 @@ public sealed class FolderDialogWindow : Window
         var panel = new StackPanel { Margin = new Thickness(16) };
         panel.Children.Add(new TextBlock { Text = "Folder chooser", FontSize = 22, Foreground = Brushes.Black });
         AddField(panel, "Dialog title", _title);
+        panel.Children.Add(new TextBlock { Text = "Dialog UI language", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 2) });
+        foreach (var language in new[] { "Current language", "English", "French", "French (Canada)", "Japanese" })
+        {
+            _dialogCulture.Items.Add(language);
+        }
+
+        _dialogCulture.SelectedIndex = 0;
+        panel.Children.Add(_dialogCulture);
+        panel.Children.Add(new TextBlock { Text = "Some native dialog text follows the operating system language.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
         AddField(panel, "Initial directory", _initial);
         AddField(panel, "Default directory", _fallback);
         AddField(panel, "Root directory hint", _root);
@@ -120,7 +131,21 @@ public sealed class FolderDialogWindow : Window
             var attempts = 0;
             _attempts.Text = "FolderOk attempts: 0";
             dialog.FolderOk += (_, _) => _attempts.Text = $"FolderOk attempts: {++attempts}";
-            DisplayResult(dialog.ShowDialog(this), dialog);
+            var previousCulture = CultureInfo.CurrentUICulture;
+            try
+            {
+                var culture = _dialogCulture.SelectedIndex switch { 1 => "en-US", 2 => "fr-FR", 3 => "fr-CA", 4 => "ja-JP", _ => null };
+                if (culture is not null)
+                {
+                    CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+                }
+
+                DisplayResult(dialog.ShowDialog(this), dialog);
+            }
+            finally
+            {
+                CultureInfo.CurrentUICulture = previousCulture;
+            }
         }
     }
 

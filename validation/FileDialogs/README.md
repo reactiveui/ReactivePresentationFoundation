@@ -1,5 +1,7 @@
 # Linux file-dialog compatibility validation
 
+With `RPF_ROOT_TREE_FOCUSED_TESTS=1` and `RPF_DIALOG_BUTTON_FOCUSED_TESTS=1`, the native scenario reads the Cancel and Select/Open/Save labels from actual GTK folder, open and save chooser buttons, then cancels each dialog. `RPF_ROOT_ACCESSIBLE_CULTURE` selects the test culture. English, French, French-Canadian fallback and Japanese passed on Fedora 45 under isolated X11 and headless Wayland. The translations have not been reviewed against Windows Shell wording.
+
 This fixture covers the canonical WPF `CommonDialog`, `CommonItemDialog`, `FileDialog`, `OpenFileDialog` and `SaveFileDialog` contracts and native GTK 3 operation. Implementation and validation code use C# only. See [behavior and limitations](../../docs/file-dialogs.md).
 
 `FocusedTests` links the file-dialog tests from `RPF.Presentation.Tests` and references the source framework. Native tests require `RPF_FILE_DIALOG_NATIVE_TESTS=1`; otherwise the native test is explicitly skipped. Build for net10.0 or net11.0 with the repository SDK, matching the framework's current targets. Run each executable with its corresponding runtime. The net10.0 fixture additionally runs the genuine reference caller.

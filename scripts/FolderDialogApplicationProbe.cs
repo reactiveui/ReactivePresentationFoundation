@@ -1,6 +1,7 @@
 // Test-only dashboard probe. The native chooser is still created by the application.
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -76,7 +77,9 @@ internal static partial class FolderDialogApplicationProbe
             var hidden = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Show hidden items"));
             var validate = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Validate names"));
             var fields = controls.OfType<TextBox>().ToArray();
-            var presets = controls.OfType<ComboBox>().Single();
+            var presets = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Choose a known folder"));
+            var languages = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Current language"));
+            if (languages.Items.Count != 5) throw new InvalidOperationException("The dialog language choices are incomplete.");
             var expectedPresets = new[]
             {
                 Microsoft.Win32.FileDialogCustomPlaces.Desktop,
@@ -108,7 +111,10 @@ internal static partial class FolderDialogApplicationProbe
             foreach (var field in fields.Take(6)) field.Text = "changed";
             fields[6].Text = "invalid GUID";
             fields[7].Text = "operator context";
+            var previousCulture = CultureInfo.CurrentUICulture;
+            if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_FRENCH") == "1") languages.SelectedIndex = 2;
             choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
+            if (CultureInfo.CurrentUICulture != previousCulture) throw new InvalidOperationException("The dialog UI culture was not restored.");
             if (!controls.OfType<TextBlock>().Any(t => t.Text == "Enter a valid client GUID or leave it empty."))
                 throw new InvalidOperationException("Invalid client GUID did not prevent opening the chooser.");
             fields[6].Text = string.Empty;
@@ -161,6 +167,7 @@ internal static partial class FolderDialogApplicationProbe
 
             choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
             _cancel?.Stop();
+            if (CultureInfo.CurrentUICulture != previousCulture) throw new InvalidOperationException("The dialog UI culture was not restored after the chooser closed.");
             var result = Descendants(lab).OfType<TextBlock>().Select(t => t.Text)
                 .SingleOrDefault(t => t == "Selection cancelled." || t.StartsWith("Selected folders:", StringComparison.Ordinal));
             var displayedNames = controls.OfType<TextBlock>().Select(t => t.Text).SingleOrDefault(t => t.StartsWith("First folder:", StringComparison.Ordinal));
@@ -197,6 +204,8 @@ internal static partial class FolderDialogApplicationProbe
                     string.Equals(Marshal.PtrToStringUTF8(NativeMethods.GtkTitle(window)), "Choose a folder", StringComparison.Ordinal))
                 {
                     _gtkNativeSeen = true;
+                    if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_FRENCH") == "1" && CultureInfo.CurrentUICulture.Name != "fr-FR")
+                        throw new InvalidOperationException("The folder chooser did not use the selected UI culture.");
                     var expected = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_CONTACTS");
                     if (expected is not null)
                     {

@@ -20,4 +20,9 @@ Chcete ho nahradit?</value></data>
 Ověřte, zda je správný název souboru.</value></data>
   <!-- RPF supplemental GTK folder tree. -->
   <data name="FolderNavigationAccessibleName" xml:space="preserve"><value>Navigace složkami</value></data>
+  <!-- RPF supplemental GTK chooser buttons. -->
+  <data name="GtkDialogCancel" xml:space="preserve"><value>_Zrušit</value></data>
+  <data name="GtkDialogSelect" xml:space="preserve"><value>_Vybrat</value></data>
+  <data name="GtkDialogOpen" xml:space="preserve"><value>_Otevřít</value></data>
+  <data name="GtkDialogSave" xml:space="preserve"><value>_Uložit</value></data>
 </root>

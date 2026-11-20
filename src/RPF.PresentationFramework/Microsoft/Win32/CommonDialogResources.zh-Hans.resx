@@ -20,4 +20,9 @@
 请验证文件名是否正确。</value></data>
   <!-- RPF supplemental GTK folder tree. -->
   <data name="FolderNavigationAccessibleName" xml:space="preserve"><value>文件夹导航</value></data>
+  <!-- RPF supplemental GTK chooser buttons. -->
+  <data name="GtkDialogCancel" xml:space="preserve"><value>取消(_C)</value></data>
+  <data name="GtkDialogSelect" xml:space="preserve"><value>选择(_S)</value></data>
+  <data name="GtkDialogOpen" xml:space="preserve"><value>打开(_O)</value></data>
+  <data name="GtkDialogSave" xml:space="preserve"><value>保存(_S)</value></data>
 </root>

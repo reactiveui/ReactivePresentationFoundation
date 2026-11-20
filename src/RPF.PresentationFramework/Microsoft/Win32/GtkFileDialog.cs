@@ -923,12 +923,12 @@ internal sealed partial class GtkFileDialog : IDisposable
         Func<string, string?>? initialDirectoryResolver,
         Func<Guid, string?>? readRememberedDirectory)
     {
-        _ = NativeMethods.AddButton(_dialog, "_Cancel", Cancel);
+        _ = NativeMethods.AddButton(_dialog, CommonDialogResources.GetString("GtkDialogCancel"), Cancel);
         var acceptLabel = _model switch
         {
-            SaveFileDialog => "_Save",
-            OpenFolderDialog => "_Select",
-            _ => "_Open",
+            SaveFileDialog => CommonDialogResources.GetString("GtkDialogSave"),
+            OpenFolderDialog => CommonDialogResources.GetString("GtkDialogSelect"),
+            _ => CommonDialogResources.GetString("GtkDialogOpen"),
         };
         var acceptResponse = _model is OpenFolderDialog ? FolderAccept : Accept;
         _ = NativeMethods.AddButton(_dialog, acceptLabel, acceptResponse);
