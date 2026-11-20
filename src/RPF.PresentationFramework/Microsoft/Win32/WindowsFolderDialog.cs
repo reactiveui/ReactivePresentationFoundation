@@ -109,6 +109,16 @@ internal static unsafe class WindowsFolderDialog
         }
     }
 
+    /// <summary>Reads the selected Shell filter index using WPF's unchecked conversion.</summary>
+    /// <param name="dialog">The borrowed IFileDialog interface.</param>
+    /// <returns>The selected index.</returns>
+    internal static int ReadFileTypeIndex(nint dialog)
+    {
+        uint index = 0;
+        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint*, int>)Table(dialog)[6])(dialog, &index));
+        return unchecked((int)index);
+    }
+
     /// <summary>Queries the callback dialog's window as WPF does before reading results.</summary>
     /// <param name="dialog">The borrowed IFileDialog callback interface.</param>
     internal static void ObserveDialogWindow(nint dialog)

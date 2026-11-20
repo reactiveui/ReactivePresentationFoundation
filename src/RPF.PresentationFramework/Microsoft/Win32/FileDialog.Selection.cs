@@ -27,6 +27,62 @@ public abstract partial class FileDialog
     internal bool TryAcceptFromNative(string[] names, int filterIndex, Func<string, bool> confirm, Action<string> message)
         => TryAcceptCore(names, filterIndex, confirm, message, suppressHandlerFailure: true);
 
+    /// <summary>Processes a Shell selection while preserving the previous state on rejection.</summary>
+    /// <param name="readNames">Reads the Shell parsing names.</param>
+    /// <param name="readFilterIndex">Reads the Shell's selected filter index.</param>
+    /// <param name="confirm">The confirmation presenter.</param>
+    /// <param name="message">The validation-error presenter.</param>
+    /// <returns>Whether the selection was accepted.</returns>
+    internal bool TryAcceptFromWindows(Func<string[]> readNames, Func<int> readFilterIndex, Func<string, bool> confirm, Action<string> message)
+    {
+        var previous = Items;
+        var previousFilter = FilterIndex;
+        var filterCaptured = false;
+        var accepted = false;
+        try
+        {
+            Items = readNames();
+            previousFilter = FilterIndex;
+            filterCaptured = true;
+            FilterIndex = readFilterIndex();
+            if (ValidateNames && !ProcessWindowsSelection(confirm, message))
+            {
+                return false;
+            }
+
+            var args = new CancelEventArgs();
+            OnItemOk(args);
+            accepted = !args.Cancel;
+            return accepted;
+        }
+        finally
+        {
+            if (!accepted)
+            {
+                Items = previous;
+                if (filterCaptured)
+                {
+                    FilterIndex = previousFilter;
+                }
+            }
+        }
+    }
+
+    /// <summary>Checks existence using WPF's full-path and overlong-path handling.</summary>
+    /// <param name="name">The selected name.</param>
+    /// <returns>Whether the file exists.</returns>
+    private static bool WindowsFileExists(string name)
+    {
+        try
+        {
+            return File.Exists(Path.GetFullPath(name));
+        }
+        catch (PathTooLongException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Processes one tentative native selection.</summary>
     /// <param name="names">The native selection.</param>
     /// <param name="filterIndex">The selected one-based filter.</param>
@@ -88,6 +144,47 @@ public abstract partial class FileDialog
         }
 
         return true;
+    }
+
+    /// <summary>Performs the managed processing WPF applies after the Shell has validated a file.</summary>
+    /// <param name="confirm">The confirmation presenter.</param>
+    /// <param name="message">The validation-error presenter.</param>
+    /// <returns>Whether every selected file was accepted.</returns>
+    private bool ProcessWindowsSelection(Func<string, bool> confirm, Action<string> message)
+    {
+        var extensions = GetExtensions();
+        for (var index = 0; index < Items.Length; index++)
+        {
+            var name = Items[index];
+            if (AddExtension && !Path.HasExtension(name))
+            {
+                name = AppendExtension(name, extensions);
+                Items[index] = name;
+            }
+
+            if (!PromptWindowsSelection(name, confirm, message))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Applies WPF's managed missing-file and save confirmation checks.</summary>
+    /// <param name="name">The selected name.</param>
+    /// <param name="confirm">The confirmation presenter.</param>
+    /// <param name="message">The validation-error presenter.</param>
+    /// <returns>Whether the selection was accepted.</returns>
+    private bool PromptWindowsSelection(string name, Func<string, bool> confirm, Action<string> message)
+    {
+        if (CheckFileExists && !WindowsFileExists(name))
+        {
+            message(string.Format(CultureInfo.CurrentCulture, CommonDialogResources.GetString("FileDialogFileNotFound"), name));
+            return false;
+        }
+
+        return this is not SaveFileDialog save || save.ConfirmSelectedPath(name, File.Exists(name), confirm);
     }
 
     /// <summary>Normalizes a single selected path and applies link and extension preferences.</summary>

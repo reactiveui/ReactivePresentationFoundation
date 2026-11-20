@@ -45,17 +45,22 @@ public sealed class SaveFileDialog : FileDialog
     internal override bool ValidateSelectedPath(string name, Func<string, bool> confirm, Action<string> message)
     {
         var exists = File.Exists(name);
+        return ConfirmSelectedPath(name, exists, confirm) && (!CreateTestFile || TestWriteAccess(name, exists, message));
+    }
+
+    /// <summary>Runs WPF's managed creation or overwrite confirmation for a selected name.</summary>
+    /// <param name="name">The selected file.</param>
+    /// <param name="exists">Whether the file existed when confirmation began.</param>
+    /// <param name="confirm">The confirmation presenter.</param>
+    /// <returns>Whether the user accepted the necessary confirmation.</returns>
+    internal bool ConfirmSelectedPath(string name, bool exists, Func<string, bool> confirm)
+    {
         if (CreatePrompt && !exists && !confirm(string.Format(CultureInfo.CurrentCulture, CommonDialogResources.GetString("FileDialogCreatePrompt"), name)))
         {
             return false;
         }
 
-        if (OverwritePrompt && exists && !confirm(string.Format(CultureInfo.CurrentCulture, CommonDialogResources.GetString("FileDialogOverwritePrompt"), name)))
-        {
-            return false;
-        }
-
-        return !CreateTestFile || TestWriteAccess(name, exists, message);
+        return !OverwritePrompt || !exists || confirm(string.Format(CultureInfo.CurrentCulture, CommonDialogResources.GetString("FileDialogOverwritePrompt"), name));
     }
 
     /// <summary>Checks write access without truncating an existing target.</summary>

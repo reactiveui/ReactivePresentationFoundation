@@ -29,6 +29,7 @@
     <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogServiceTests.cs" Link="FolderDialogServiceTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogServiceCompletionTests.cs" Link="FolderDialogServiceCompletionTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFolderDialogResultTests.cs" Link="WindowsFolderDialogResultTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFileDialogSelectionTests.cs" Link="WindowsFileDialogSelectionTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFolderDialogConfigureTests.cs" Link="WindowsFolderDialogConfigureTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFolderDialogConfigureTests.CustomPlaces.cs" Link="WindowsFolderDialogConfigureTests.CustomPlaces.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFolderDialogConfigureTests.KnownFolders.cs" Link="WindowsFolderDialogConfigureTests.KnownFolders.cs" />
