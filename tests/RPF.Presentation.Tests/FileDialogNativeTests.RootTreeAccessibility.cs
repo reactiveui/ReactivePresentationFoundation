@@ -32,10 +32,11 @@ public sealed partial class FileDialogNativeTests
         {
             const string AccessibleChildName = "rpf-atspi-child";
             _ = Directory.CreateDirectory(Path.Combine(directory.FullName, AccessibleChildName));
-            var requestedCulture = Environment.GetEnvironmentVariable("RPF_ROOT_ACCESSIBLE_CULTURE") ?? "en-US";
             var expectedName = Environment.GetEnvironmentVariable("RPF_ROOT_ACCESSIBLE_NAME") ?? "Folder navigation";
-            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(requestedCulture);
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(Environment.GetEnvironmentVariable("RPF_ROOT_ACCESSIBLE_CULTURE") ?? "en-US");
             var dialog = new OpenFolderDialog { RootDirectory = directory.FullName, AddToRecent = false };
+            string? acceptedFolder = null;
+            dialog.FolderOk += (_, _) => acceptedFolder = dialog.FolderName;
             var clientPath = Environment.GetEnvironmentVariable("RPF_ROOT_ACCESSIBLE_CLIENT");
             var missingName = Environment.GetEnvironmentVariable("RPF_ROOT_ACCESSIBLE_CLIENT_MISSING") == "1";
             int? clientExit = null;
@@ -74,10 +75,10 @@ public sealed partial class FileDialogNativeTests
                     }
                 }
 
-                NativeMethods.Respond(window, Cancel);
+                NativeMethods.Respond(window, clientPath is not null && clientExit == (missingName ? 1 : 0) ? Accept : Cancel);
             });
             await AssertAccessibleClient(found, accessibleName, expectedName, clientPath, clientExit, missingName, navigationObserved);
-            await Assert.That(result).IsFalse();
+            await AssertAccessibleAcceptance(dialog, clientPath, Path.Combine(directory.FullName, AccessibleChildName), acceptedFolder, result);
         }
         finally
         {
@@ -85,6 +86,26 @@ public sealed partial class FileDialogNativeTests
             CultureInfo.CurrentUICulture = previousCulture;
             directory.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Checks the accepted folder and callback after accessible navigation.</summary>
+    /// <param name="dialog">The dialog under test.</param>
+    /// <param name="clientPath">The optional client path.</param>
+    /// <param name="expected">The folder selected by the client.</param>
+    /// <param name="acceptedFolder">The folder reported by the callback.</param>
+    /// <param name="result">The modal result.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task AssertAccessibleAcceptance(OpenFolderDialog dialog, string? clientPath, string expected, string? acceptedFolder, bool? result)
+    {
+        if (clientPath is null)
+        {
+            await Assert.That(result).IsFalse();
+            return;
+        }
+
+        await Assert.That(result).IsTrue();
+        await Assert.That(dialog.FolderName).IsEqualTo(expected);
+        await Assert.That(acceptedFolder).IsEqualTo(expected);
     }
 
     /// <summary>Checks the optional external client's navigation.</summary>
