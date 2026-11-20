@@ -4,6 +4,7 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Windows.Markup;
 using System.Windows.Markup.Primitives;
 
 namespace RPF.Presentation.Tests;
@@ -71,6 +72,56 @@ public sealed class XamlWriterNullDefaultAttributeTests
         }
 
         await Assert.That(checkedCount).IsEqualTo(PropertyCount);
+    }
+
+    /// <summary>Array collection tags follow CLR array assignability, including value-type and nested arrays.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ArrayExtensionMatchesArrayPropertyUsingClrAssignability()
+    {
+        const int ArrayCaseCount = 6;
+        var properties = MarkupWriter.GetMarkupObjectFor(new ArrayDefaults()).Properties;
+        var method = typeof(MarkupWriter).GetMethod("IsMatchingArray", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var tagMethod = typeof(MarkupWriter).GetMethod("NeedToWriteExplicitTag", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var checkedCount = 0;
+        foreach (var property in properties)
+        {
+            (Type elementType, bool expected)[] cases = property.Name switch
+            {
+                nameof(ArrayDefaults.Objects) => [(typeof(string), true), (typeof(int), false)],
+                nameof(ArrayDefaults.Integers) => [(typeof(uint), true), (typeof(long), false)],
+                nameof(ArrayDefaults.Nested) => [(typeof(string[]), true), (typeof(int[]), false)],
+                _ => [],
+            };
+
+            foreach (var (elementType, expected) in cases)
+            {
+                var extension = new ArrayExtension(elementType);
+                var actual = (bool)method.Invoke(null, [property, extension])!;
+                await Assert.That(actual).IsEqualTo(expected);
+                var needsTag = (bool)tagMethod.Invoke(null, [property, MarkupWriter.GetMarkupObjectFor(extension)])!;
+                await Assert.That(needsTag).IsEqualTo(!expected);
+                checkedCount++;
+            }
+        }
+
+        await Assert.That(checkedCount).IsEqualTo(ArrayCaseCount);
+    }
+
+    /// <summary>Supplies arrays for checking collection-tag decisions.</summary>
+    public sealed class ArrayDefaults
+    {
+        /// <summary>Gets or sets a reference-type array.</summary>
+        [DefaultValue(null)]
+        public object[] Objects { get; set; } = ["item"];
+
+        /// <summary>Gets or sets a value-type array.</summary>
+        [DefaultValue(null)]
+        public int[] Integers { get; set; } = [1];
+
+        /// <summary>Gets or sets an array of reference-type arrays.</summary>
+        [DefaultValue(null)]
+        public object[][] Nested { get; set; } = [["item"]];
     }
 
     /// <summary>Supplies collection properties with different default metadata.</summary>
