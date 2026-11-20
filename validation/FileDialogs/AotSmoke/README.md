@@ -122,6 +122,8 @@ The `KeyTime` and `RepeatBehavior` converters use registered built-in converters
 
 The read-only `CollectionViewSource` property registration helper propagates its property-type constructor preservation requirement. A Fedora strict publish no longer reports its former IL2067 diagnostic, but still fails on other diagnostics and does not produce a verified Native AOT smoke executable.
 
+The private `DocumentViewer`, `DocumentViewerBase`, `FlowDocumentReader` and `Glyphs` registration helpers now propagate the same property-type requirement. A Fedora 45 strict publish of the working checkout based on `01697b58` rebuilt the framework and emitted 483 analysis-error lines; it did not report the four corresponding IL2067 warnings present in an earlier source revision's log. The differing revisions make the totals unsuitable for a controlled comparison. The publish failed and produced no verified chooser executable. Twenty-nine existing managed viewer, reader and glyph tests passed on Fedora against the rebuilt framework; Windows execution remains unverified.
+
 ```sh
 dotnet publish validation/FileDialogs/AotSmoke/RPF.FileDialogs.AotSmoke.csproj -c Release -f net10.0 -r linux-x64 --self-contained true -p:IlcTreatWarningsAsErrors=true
 data=$(mktemp -d /tmp/rpf-dialog-test-data-XXXXXX)

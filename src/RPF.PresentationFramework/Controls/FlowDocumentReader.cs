@@ -4,6 +4,7 @@
 
 using System.Collections;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Windows.Automation.Peers;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -535,7 +536,7 @@ public partial class FlowDocumentReader : Control
     /// <param name="type">The property type.</param>
     /// <param name="defaultValue">The default value.</param>
     /// <returns>The property key.</returns>
-    private static DependencyPropertyKey RegisterKey(string name, Type type, object defaultValue) =>
+    private static DependencyPropertyKey RegisterKey(string name, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type type, object defaultValue) =>
         DependencyProperty.RegisterReadOnly(name, type, typeof(FlowDocumentReader), new FrameworkPropertyMetadata(defaultValue));
 
     /// <summary>Keeps at least one viewing mode enabled and the current one available.</summary>

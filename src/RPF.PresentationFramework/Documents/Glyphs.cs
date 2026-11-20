@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Navigation;
@@ -217,7 +218,12 @@ public sealed class Glyphs : FrameworkElement, IUriContext
     /// <param name="options">The metadata options.</param>
     /// <param name="changed">The change callback.</param>
     /// <returns>The registered property.</returns>
-    private static DependencyProperty Register(string name, Type type, object defaultValue, FrameworkPropertyMetadataOptions options, PropertyChangedCallback changed) =>
+    private static DependencyProperty Register(
+        string name,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type type,
+        object defaultValue,
+        FrameworkPropertyMetadataOptions options,
+        PropertyChangedCallback changed) =>
         DependencyProperty.Register(name, type, typeof(Glyphs), new FrameworkPropertyMetadata(defaultValue, options, changed));
 
     /// <summary>Counts the caret stops required for a run.</summary>

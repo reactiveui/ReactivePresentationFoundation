@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -256,7 +257,7 @@ public partial class DocumentViewer
     /// <param name="type">The property type.</param>
     /// <param name="defaultValue">The default value.</param>
     /// <returns>The key.</returns>
-    private static DependencyPropertyKey RegisterKey(string name, Type type, object defaultValue) =>
+    private static DependencyPropertyKey RegisterKey(string name, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type type, object defaultValue) =>
         DependencyProperty.RegisterReadOnly(name, type, typeof(DocumentViewer), new FrameworkPropertyMetadata(defaultValue));
 
     /// <summary>Registers the class command bindings of the viewer.</summary>
