@@ -28,4 +28,6 @@
   <data name="GtkDialogNo" xml:space="preserve"><value>_Нет</value></data>
   <data name="GtkDialogYes" xml:space="preserve"><value>_Да</value></data>
   <data name="GtkDialogOkay" xml:space="preserve"><value>_ОК</value></data>
+  <!-- RPF supplemental GTK folder validation warning. -->
+  <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>Не удается открыть папку или она не существует.</value></data>
 </root>

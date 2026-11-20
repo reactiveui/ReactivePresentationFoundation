@@ -29,6 +29,7 @@ public sealed partial class FileDialogNativeTests
             await VerifyGtkButtons(new OpenFileDialog { AddToRecent = false }, Accept, labels[0], labels[2]);
             await VerifyGtkButtons(new SaveFileDialog { AddToRecent = false }, Accept, labels[0], labels[3]);
             await VerifyGtkPromptButtons(labels[4], labels[5], labels[6]);
+            await VerifyGtkFolderWarning(culture);
         }
         finally
         {

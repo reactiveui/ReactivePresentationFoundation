@@ -38,6 +38,37 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The optional root for the unreadable-folder scenario.</summary>
     private const string DeniedRootVariable = "RPF_FOLDER_LAB_DENIED_ROOT";
 
+    /// <summary>The optional invalid-folder fixture root.</summary>
+    private const string InvalidRootVariable = "RPF_FOLDER_LAB_INVALID_ROOT";
+
+    /// <summary>The lab displays the localized invalid-folder warning and returns to the chooser.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task FolderLabShowsLocalizedInvalidWarning(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(ApplicationVariable);
+        if (!OperatingSystem.IsLinux() || application is null)
+        {
+            Skip.Test("Run the instrumented folder lab on Linux with RPF_FOLDER_LAB_APP.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-folder-warning-lab-");
+        try
+        {
+            _ = root.CreateSubdirectory("child");
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, invalidRoot: root.FullName);
+            await Assert.That(contents).Contains("invalid-warning=True");
+            await Assert.That(contents).Contains(CancelledWitness);
+            await Assert.That(contents).Contains("FolderOk attempts: 0");
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Opens the lab and checks the result after cancelling its native chooser.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -245,6 +276,7 @@ public sealed class FolderDialogApplicationTests
     /// <param name="deniedRoot">The optional inaccessible-folder fixture root.</param>
     /// <param name="vetoOnce">Whether the lab vetoes the first selection.</param>
     /// <param name="profileRoot">An optional private profile with a Contacts directory.</param>
+    /// <param name="invalidRoot">The optional invalid-folder fixture root.</param>
     /// <returns>The probe's report.</returns>
     private static async Task<string> RunFolderLabAsync(
         string application,
@@ -252,7 +284,8 @@ public sealed class FolderDialogApplicationTests
         CancellationToken cancellationToken,
         string? deniedRoot = null,
         bool vetoOnce = false,
-        string? profileRoot = null)
+        string? profileRoot = null,
+        string? invalidRoot = null)
     {
         const int TimeoutSeconds = 90;
         var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT") ?? Path.GetTempPath();
@@ -265,6 +298,8 @@ public sealed class FolderDialogApplicationTests
         process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_FOLDER_LAB_REPORT"] = report;
         ConfigureProbeEnvironment(process.StartInfo, profileRoot, vetoOnce);
+
+        ConfigureInvalidProbe(process.StartInfo, invalidRoot);
 
         if (deniedRoot is null)
         {
@@ -306,6 +341,21 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         return await File.ReadAllTextAsync(report, cancellationToken);
+    }
+
+    /// <summary>Configures an optional localized invalid-folder fixture.</summary>
+    /// <param name="startInfo">The application process configuration.</param>
+    /// <param name="invalidRoot">The optional invalid-folder fixture root.</param>
+    private static void ConfigureInvalidProbe(ProcessStartInfo startInfo, string? invalidRoot)
+    {
+        if (invalidRoot is null)
+        {
+            _ = startInfo.Environment.Remove(InvalidRootVariable);
+            return;
+        }
+
+        startInfo.Environment[InvalidRootVariable] = invalidRoot;
+        startInfo.Environment["RPF_FOLDER_LAB_FRENCH"] = "1";
     }
 
     /// <summary>Configures the optional profile and one-time veto scenarios.</summary>

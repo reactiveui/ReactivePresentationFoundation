@@ -1,5 +1,7 @@
 # File and folder dialogs
 
+GTK's invalid-folder warning follows the current UI culture, with neutral fallback and 13 supplemental translations. Tests on Fedora 45 exercised an invalid multi-folder entry and returned to the chooser in English, French, French-Canadian fallback and Japanese on X11 and headless Wayland. The warning is RPF-authored; its translations and correspondence to Windows Shell wording remain unreviewed.
+
 The RPF-created GTK Cancel, Select/Open/Save, Yes/No and OK buttons use the current UI culture, with translations for the 13 existing satellite cultures and a neutral fallback. Fedora 45 tests checked actual chooser and prompt labels in English, French, French-Canadian fallback and Japanese on X11 and headless Wayland, including Yes and No response routing. The translations are supplemental and have not been reviewed against Windows Shell wording. Other native chooser text may follow different localization rules.
 
 Windows open and save dialogs use the Shell file picker, with managed `FileOk` validation and warning prompts. The Windows path has not yet been exercised on a Windows desktop; its appearance and interaction with the Shell still need comparison with WPF. Fedora fake-Shell tests cover configuration, result callbacks and prompt focus restoration. See the [interactive Windows fixture](../validation/FileDialogs/README.md).

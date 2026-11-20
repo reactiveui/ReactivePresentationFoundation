@@ -28,4 +28,6 @@
   <data name="GtkDialogNo" xml:space="preserve"><value>否(_N)</value></data>
   <data name="GtkDialogYes" xml:space="preserve"><value>是(_Y)</value></data>
   <data name="GtkDialogOkay" xml:space="preserve"><value>確定(_O)</value></data>
+  <!-- RPF supplemental GTK folder validation warning. -->
+  <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>無法開啟資料夾，或資料夾不存在。</value></data>
 </root>

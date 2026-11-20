@@ -28,4 +28,6 @@ Vérifiez que le nom de fichier est correct.</value></data>
   <data name="GtkDialogNo" xml:space="preserve"><value>_Non</value></data>
   <data name="GtkDialogYes" xml:space="preserve"><value>_Oui</value></data>
   <data name="GtkDialogOkay" xml:space="preserve"><value>_OK</value></data>
+  <!-- RPF supplemental GTK folder validation warning. -->
+  <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>Le dossier ne peut pas être ouvert ou n'existe pas.</value></data>
 </root>

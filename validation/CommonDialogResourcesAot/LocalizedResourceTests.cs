@@ -10,6 +10,44 @@ namespace RPF.Validation.CommonDialogResourcesAot;
 [NotInParallel]
 public sealed class LocalizedResourceTests
 {
+    /// <summary>The GTK invalid-folder warning follows UI culture and parent fallback.</summary>
+    /// <param name="culture">The requested UI culture.</param>
+    /// <param name="expected">The expected warning.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments("en-US", "Folder cannot be opened or does not exist.")]
+    [Arguments("nl-NL", "Folder cannot be opened or does not exist.")]
+    [Arguments("cs-CZ", "Složku nelze otevřít nebo neexistuje.")]
+    [Arguments("de-DE", "Der Ordner kann nicht geöffnet werden oder ist nicht vorhanden.")]
+    [Arguments("es-ES", "No se puede abrir la carpeta o no existe.")]
+    [Arguments("fr-FR", "Le dossier ne peut pas être ouvert ou n'existe pas.")]
+    [Arguments("fr-CA", "Le dossier ne peut pas être ouvert ou n'existe pas.")]
+    [Arguments("it-IT", "Impossibile aprire la cartella o la cartella non esiste.")]
+    [Arguments("ja-JP", "フォルダーを開けないか、フォルダーが存在しません。")]
+    [Arguments("ko-KR", "폴더를 열 수 없거나 폴더가 존재하지 않습니다.")]
+    [Arguments("pl-PL", "Nie można otworzyć folderu lub folder nie istnieje.")]
+    [Arguments("pt-BR", "Não é possível abrir a pasta ou ela não existe.")]
+    [Arguments("ru-RU", "Не удается открыть папку или она не существует.")]
+    [Arguments("tr-TR", "Klasör açılamıyor veya mevcut değil.")]
+    [Arguments("zh-CN", "无法打开文件夹，或文件夹不存在。")]
+    [Arguments("zh-TW", "無法開啟資料夾，或資料夾不存在。")]
+    public async Task GtkFolderWarningUsesUiCulture(string culture, string expected)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        string actual;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            actual = CommonDialogResources.GetString("GtkFolderInvalidSelection");
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+
+        await Assert.That(actual).IsEqualTo(expected);
+    }
+
     /// <summary>The GTK prompt buttons follow UI culture and parent fallback.</summary>
     /// <param name="culture">The requested UI culture.</param>
     /// <param name="no">The negative label.</param>

@@ -65,6 +65,7 @@ public sealed class FolderDialogWindow : Window
         }
 
         panel.Children.Add(options);
+        panel.Children.Add(new TextBlock { Text = "To try folder validation, allow multiple folders and enter quoted folder names in the chooser, including a name that does not exist.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
         panel.Children.Add(new TextBlock { Text = "Selecting a folder does not grant permission to access its contents.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
         var actions = new WrapPanel();
         var choose = new Button { Content = "Choose folder", Padding = new Thickness(8), HorizontalAlignment = HorizontalAlignment.Left };

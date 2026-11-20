@@ -20,6 +20,8 @@ internal static partial class FolderDialogApplicationProbe
     private static bool _deniedAlert;
     private static bool _vetoSubmitted;
     private static bool _contactsSeen;
+    private static bool _invalidSubmitted;
+    private static bool _invalidWarning;
 
     [ModuleInitializer]
     internal static void Initialize()
@@ -50,6 +52,8 @@ internal static partial class FolderDialogApplicationProbe
             var controls = Descendants(lab).ToArray();
             if (!controls.OfType<TextBlock>().Any(t => t.Text == "Selecting a folder does not grant permission to access its contents."))
                 throw new InvalidOperationException("The folder access guidance was not displayed.");
+            if (!controls.OfType<TextBlock>().Any(t => t.Text == "To try folder validation, allow multiple folders and enter quoted folder names in the chooser, including a name that does not exist."))
+                throw new InvalidOperationException("The folder validation guidance was not displayed.");
             var whitespaceOptions = new FolderDialogOptions(string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, " ", null, false, true, true, false, true, false);
             var whitespaceDialog = FolderDialogDemo.Create(whitespaceOptions);
             if (whitespaceDialog.CustomPlaces.Count != 1 || whitespaceDialog.CustomPlaces[0].Path != " ")
@@ -143,6 +147,7 @@ internal static partial class FolderDialogApplicationProbe
             recent.IsChecked = false;
             var multiRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT");
             var deniedRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_DENIED_ROOT");
+            var invalidRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_INVALID_ROOT");
             if (multiRoot is not null)
             {
                 controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Allow multiple folders")).IsChecked = true;
@@ -153,6 +158,11 @@ internal static partial class FolderDialogApplicationProbe
                 fields[1].Text = deniedRoot;
                 fields[4].Text = Path.Combine(deniedRoot, "unreadable");
             }
+            if (invalidRoot is not null)
+            {
+                fields[1].Text = invalidRoot;
+                multiple.IsChecked = true;
+            }
             var apartment = OperatingSystem.IsWindows() ? Thread.CurrentThread.GetApartmentState().ToString() : "not-windows";
             var handle = new System.Windows.Interop.WindowInteropHelper(lab).Handle;
             var diagnostics = $"launcher=True{Environment.NewLine}safe-names=True{Environment.NewLine}reset=True{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
@@ -161,13 +171,14 @@ internal static partial class FolderDialogApplicationProbe
             if (OperatingSystem.IsLinux() && (multiRoot is null || autoMulti))
             {
                 _cancel = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
-                _cancel.Tick += deniedRoot is not null ? AcceptGtkUnreadable : autoMulti ? AcceptGtkMultiple : CancelGtk;
+                _cancel.Tick += invalidRoot is not null ? SubmitGtkInvalid : deniedRoot is not null ? AcceptGtkUnreadable : autoMulti ? AcceptGtkMultiple : CancelGtk;
                 _cancel.Start();
             }
 
             choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
             _cancel?.Stop();
             if (CultureInfo.CurrentUICulture != previousCulture) throw new InvalidOperationException("The dialog UI culture was not restored after the chooser closed.");
+            if (invalidRoot is not null && !_invalidWarning) throw new InvalidOperationException("The localized invalid-folder warning was not shown.");
             var result = Descendants(lab).OfType<TextBlock>().Select(t => t.Text)
                 .SingleOrDefault(t => t == "Selection cancelled." || t.StartsWith("Selected folders:", StringComparison.Ordinal));
             var displayedNames = controls.OfType<TextBlock>().Select(t => t.Text).SingleOrDefault(t => t.StartsWith("First folder:", StringComparison.Ordinal));
@@ -179,7 +190,7 @@ internal static partial class FolderDialogApplicationProbe
                 var expected = paths.Length == 0 ? string.Empty : $"First folder: {paths[0]}{Environment.NewLine}First safe name: {Path.GetFileName(paths[0])}{Environment.NewLine}Safe names:{Environment.NewLine}{string.Join(Environment.NewLine, paths.Select(Path.GetFileName))}";
                 nativeNames = displayedNames == expected;
             }
-            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
+            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}invalid-warning={_invalidWarning}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
         }
         catch (Exception error)
         {
@@ -282,6 +293,86 @@ internal static partial class FolderDialogApplicationProbe
         finally { NativeMethods.FreeList(windows); }
     }
 
+    private static void SubmitGtkInvalid(object? sender, EventArgs e)
+    {
+        if (++_ticks > 200) throw new TimeoutException("GTK invalid-folder warning did not complete.");
+        var windows = NativeMethods.GtkWindows();
+        try
+        {
+            for (var node = windows; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var window = Marshal.ReadIntPtr(node);
+                if (NativeMethods.GtkVisible(window) == 0) continue;
+                if (NativeMethods.IsInstance(window, NativeMethods.MessageType()) != 0)
+                {
+                    var expected = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_FRENCH") == "1"
+                        ? "Le dossier ne peut pas être ouvert ou n'existe pas."
+                        : "Folder cannot be opened or does not exist.";
+                    if (!ContainsGtkLabel(window, expected)) throw new InvalidOperationException("The invalid-folder warning used the wrong language.");
+                    _invalidWarning = true;
+                    NativeMethods.GtkRespond(window, -5);
+                    return;
+                }
+
+                if (Marshal.PtrToStringUTF8(NativeMethods.GtkTitle(window)) != "Choose a folder") continue;
+                _gtkNativeSeen = true;
+                if (_invalidWarning)
+                {
+                    _cancel!.Stop();
+                    NativeMethods.GtkRespond(window, -6);
+                    return;
+                }
+
+                if (_invalidSubmitted || _ticks < 10) continue;
+                var chooser = FindChooser(window);
+                var entry = FindNamedEntry(window);
+                if (chooser == 0 || entry == 0) continue;
+                var current = NativeMethods.CurrentFolder(chooser);
+                try
+                {
+                    if (Marshal.PtrToStringUTF8(current) != Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_INVALID_ROOT")) continue;
+                }
+                finally { NativeMethods.Free(current); }
+                NativeMethods.SetEntryText(entry, "\"child\" \"missing folder\"");
+                _invalidSubmitted = true;
+                NativeMethods.GtkRespond(window, 1);
+                return;
+            }
+        }
+        finally { NativeMethods.FreeList(windows); }
+    }
+
+    private static nint FindNamedEntry(nint widget)
+    {
+        if (NativeMethods.IsInstance(widget, NativeMethods.EntryType()) != 0 && Marshal.PtrToStringUTF8(NativeMethods.WidgetName(widget)) == "rpf-folder-name") return widget;
+        if (NativeMethods.IsInstance(widget, NativeMethods.ContainerType()) == 0) return 0;
+        var children = NativeMethods.Children(widget);
+        try
+        {
+            for (var node = children; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var found = FindNamedEntry(Marshal.ReadIntPtr(node));
+                if (found != 0) return found;
+            }
+            return 0;
+        }
+        finally { NativeMethods.FreeList(children); }
+    }
+
+    private static bool ContainsGtkLabel(nint widget, string expected)
+    {
+        if (NativeMethods.IsInstance(widget, NativeMethods.LabelType()) != 0 && Marshal.PtrToStringUTF8(NativeMethods.LabelText(widget)) == expected) return true;
+        if (NativeMethods.IsInstance(widget, NativeMethods.ContainerType()) == 0) return false;
+        var children = NativeMethods.Children(widget);
+        try
+        {
+            for (var node = children; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+                if (ContainsGtkLabel(Marshal.ReadIntPtr(node), expected)) return true;
+            return false;
+        }
+        finally { NativeMethods.FreeList(children); }
+    }
+
     private static void AcceptGtkMultiple(object? sender, EventArgs e)
     {
         if (++_ticks > 200) throw new TimeoutException("GTK multi-selection did not become ready.");
@@ -371,6 +462,21 @@ internal static partial class FolderDialogApplicationProbe
 
     private static partial class NativeMethods
     {
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_entry_get_type")]
+        internal static partial nuint EntryType();
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_get_name")]
+        internal static partial nint WidgetName(nint widget);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_entry_set_text", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial void SetEntryText(nint entry, string text);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_label_get_type")]
+        internal static partial nuint LabelType();
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_label_get_text")]
+        internal static partial nint LabelText(nint label);
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_widget_get_type")]
         internal static partial nuint ChooserType();

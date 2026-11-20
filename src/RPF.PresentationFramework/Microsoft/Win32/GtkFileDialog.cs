@@ -440,7 +440,7 @@ internal sealed partial class GtkFileDialog : IDisposable
 
                 if (_acceptedFolders is null)
                 {
-                    Message("Folder cannot be opened or does not exist.");
+                    Message(CommonDialogResources.GetString("GtkFolderInvalidSelection"));
                     continue;
                 }
 

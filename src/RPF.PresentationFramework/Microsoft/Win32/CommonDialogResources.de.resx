@@ -28,4 +28,6 @@ Möchten Sie das Element ersetzen?</value></data>
   <data name="GtkDialogNo" xml:space="preserve"><value>_Nein</value></data>
   <data name="GtkDialogYes" xml:space="preserve"><value>_Ja</value></data>
   <data name="GtkDialogOkay" xml:space="preserve"><value>_OK</value></data>
+  <!-- RPF supplemental GTK folder validation warning. -->
+  <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>Der Ordner kann nicht geöffnet werden oder ist nicht vorhanden.</value></data>
 </root>
