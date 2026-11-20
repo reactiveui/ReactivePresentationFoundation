@@ -21,39 +21,32 @@ internal static partial class Program
     private const int InitializationFailure = 2;
 
     /// <summary>The maximum number of expected names supplied by the test.</summary>
-    private const int MaximumArguments = 2;
+    private const int MaximumArguments = 4;
+
+    /// <summary>The minimum arguments identifying the tree and its root row.</summary>
+    private const int MinimumArguments = 3;
 
     /// <summary>The exit code when the expected tree never appears.</summary>
     private const int ExpectedTreeMissing = 3;
 
     /// <summary>Runs the independent client.</summary>
-    /// <param name="args">The expected accessible name and an optional name that must be absent.</param>
-    /// <returns>Zero if a matching tree was found.</returns>
+    /// <param name="args">The tree, root and child names, followed by an optional absent name.</param>
+    /// <returns>Zero if the requested accessible objects were found.</returns>
     private static int Main(string[] args)
     {
-        if (args.Length is < 1 or > MaximumArguments || NativeMethods.Initialize() != 0)
+        if (args.Length is < MinimumArguments or > MaximumArguments || NativeMethods.Initialize() != 0)
         {
             return InitializationFailure;
         }
 
         try
         {
+            var expanded = false;
             for (var attempt = 0; attempt < Attempts; attempt++)
             {
-                var desktop = NativeMethods.Desktop(0);
-                if (desktop != 0)
+                if (ObserveDesktop(args, ref expanded) is { } result)
                 {
-                    try
-                    {
-                        if (Find(desktop, args[0], 0))
-                        {
-                            return args.Length == 1 || Find(desktop, args[1], 0) ? 0 : 1;
-                        }
-                    }
-                    finally
-                    {
-                        NativeMethods.Unref(desktop);
-                    }
+                    return result;
                 }
 
                 Thread.Sleep(RetryMilliseconds);
@@ -67,26 +60,56 @@ internal static partial class Program
         }
     }
 
-    /// <summary>Searches accessible children for the expected tree name.</summary>
+    /// <summary>Expands the expected root and checks for its accessible child.</summary>
+    /// <param name="args">The expected names and optional absent name.</param>
+    /// <param name="expanded">Whether the root action was already invoked.</param>
+    /// <returns>The process result, or null while the tree is still loading.</returns>
+    private static int? ObserveDesktop(string[] args, ref bool expanded)
+    {
+        var desktop = NativeMethods.Desktop(0);
+        if (desktop == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            if (!expanded)
+            {
+                expanded = Find(desktop, args[0], treeOnly: true, requiredChild: args[1], expandMatch: true, depth: 0);
+            }
+
+            if (!expanded || !Find(desktop, args[0], treeOnly: true, requiredChild: args[2], expandMatch: false, depth: 0))
+            {
+                return null;
+            }
+
+            return args.Length == MinimumArguments || Find(desktop, args[3], treeOnly: false, requiredChild: null, expandMatch: false, depth: 0) ? 0 : 1;
+        }
+        finally
+        {
+            NativeMethods.Unref(desktop);
+        }
+    }
+
+    /// <summary>Searches the accessible hierarchy for a named object.</summary>
     /// <param name="node">The borrowed accessible object.</param>
-    /// <param name="expected">The expected localized name.</param>
+    /// <param name="expected">The expected accessible name.</param>
+    /// <param name="treeOnly">Whether the matching object must have a tree role.</param>
+    /// <param name="requiredChild">An optional descendant name required on the matching object.</param>
+    /// <param name="expandMatch">Whether to expand the matching row.</param>
     /// <param name="depth">The current traversal depth.</param>
-    /// <returns>Whether the named tree was found.</returns>
-    private static unsafe bool Find(nint node, string expected, int depth)
+    /// <returns>Whether the requested object was found.</returns>
+    private static unsafe bool Find(nint node, string expected, bool treeOnly, string? requiredChild, bool expandMatch, int depth)
     {
         if (depth > MaximumDepth)
         {
             return false;
         }
 
-        var name = ReadText(node, &NativeMethods.Name);
-        if (name == expected)
+        if (Matches(node, expected, treeOnly, requiredChild, expandMatch, depth))
         {
-            var role = ReadText(node, &NativeMethods.RoleName);
-            if (role is "tree" or "tree table")
-            {
-                return true;
-            }
+            return true;
         }
 
         nint error = 0;
@@ -104,7 +127,7 @@ internal static partial class Program
 
             try
             {
-                if (Find(child, expected, depth + 1))
+                if (Find(child, expected, treeOnly, requiredChild, expandMatch, depth + 1))
                 {
                     return true;
                 }
@@ -116,6 +139,75 @@ internal static partial class Program
         }
 
         return false;
+    }
+
+    /// <summary>Checks the name, optional role and optional descendant of one accessible object.</summary>
+    /// <param name="node">The borrowed accessible object.</param>
+    /// <param name="expected">The expected name.</param>
+    /// <param name="treeOnly">Whether a tree role is required.</param>
+    /// <param name="requiredChild">The optional descendant name.</param>
+    /// <param name="expandMatch">Whether to expand the matching row.</param>
+    /// <param name="depth">The current traversal depth.</param>
+    /// <returns>Whether the object satisfies the search.</returns>
+    private static unsafe bool Matches(nint node, string expected, bool treeOnly, string? requiredChild, bool expandMatch, int depth)
+    {
+        if (ReadText(node, &NativeMethods.Name) != expected)
+        {
+            return false;
+        }
+
+        var role = treeOnly ? ReadText(node, &NativeMethods.RoleName) : null;
+        return (!treeOnly || role is "tree" or "tree table") &&
+            (requiredChild is null
+                ? !expandMatch || Expand(node)
+                : Find(node, requiredChild, treeOnly: false, requiredChild: null, expandMatch, depth + 1));
+    }
+
+    /// <summary>Invokes GTK's expand action on an accessible tree row.</summary>
+    /// <param name="node">The borrowed accessible row.</param>
+    /// <returns>Whether expansion was requested.</returns>
+    private static unsafe bool Expand(nint node)
+    {
+        var action = NativeMethods.ActionInterface(node);
+        if (action == 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            nint error = 0;
+            var count = NativeMethods.ActionCount(action, &error);
+            ThrowIfError(error);
+            for (var index = 0; index < count; index++)
+            {
+                error = 0;
+                var name = NativeMethods.ActionName(action, index, &error);
+                try
+                {
+                    ThrowIfError(error);
+                    if (Marshal.PtrToStringUTF8(name) != "expand or contract")
+                    {
+                        continue;
+                    }
+
+                    error = 0;
+                    var accepted = NativeMethods.DoAction(action, index, &error);
+                    ThrowIfError(error);
+                    return accepted != 0;
+                }
+                finally
+                {
+                    NativeMethods.Free(name);
+                }
+            }
+
+            return false;
+        }
+        finally
+        {
+            NativeMethods.Unref(action);
+        }
     }
 
     /// <summary>Reads and releases an AT-SPI string.</summary>
@@ -204,6 +296,39 @@ internal static partial class Program
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libatspi.so.0", EntryPoint = "atspi_accessible_get_child_at_index")]
         internal static partial nint Child(nint node, int index, nint* error);
+
+        /// <summary>Gets an accessible object's action interface.</summary>
+        /// <param name="node">The accessible object.</param>
+        /// <returns>An owned action interface, or zero.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libatspi.so.0", EntryPoint = "atspi_accessible_get_action_iface")]
+        internal static partial nint ActionInterface(nint node);
+
+        /// <summary>Gets the number of available actions.</summary>
+        /// <param name="action">The action interface.</param>
+        /// <param name="error">An optional error.</param>
+        /// <returns>The action count.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libatspi.so.0", EntryPoint = "atspi_action_get_n_actions")]
+        internal static partial int ActionCount(nint action, nint* error);
+
+        /// <summary>Gets the invariant action name.</summary>
+        /// <param name="action">The action interface.</param>
+        /// <param name="index">The action index.</param>
+        /// <param name="error">An optional error.</param>
+        /// <returns>An allocated UTF-8 string.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libatspi.so.0", EntryPoint = "atspi_action_get_action_name")]
+        internal static partial nint ActionName(nint action, int index, nint* error);
+
+        /// <summary>Invokes an accessible action.</summary>
+        /// <param name="action">The action interface.</param>
+        /// <param name="index">The action index.</param>
+        /// <param name="error">An optional error.</param>
+        /// <returns>Nonzero when the action was accepted.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libatspi.so.0", EntryPoint = "atspi_action_do_action")]
+        internal static partial int DoAction(nint action, int index, nint* error);
 
         /// <summary>Releases an accessible object.</summary>
         /// <param name="value">The owned object.</param>

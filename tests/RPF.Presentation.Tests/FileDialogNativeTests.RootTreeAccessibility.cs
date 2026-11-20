@@ -12,6 +12,9 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
 public sealed partial class FileDialogNativeTests
 {
+    /// <summary>Allows time for a separate AT-SPI client and asynchronous tree loading.</summary>
+    private const int AccessibleMaximumTicks = 600;
+
     /// <summary>Runs either the accessibility check or the full rooted-tree scenario.</summary>
     /// <returns>The assertion task.</returns>
     private static Task ExecuteRootTreeScenario() => Environment.GetEnvironmentVariable("RPF_ROOT_ACCESSIBILITY_FOCUSED_TESTS") == "1"
@@ -27,6 +30,8 @@ public sealed partial class FileDialogNativeTests
         Process? client = null;
         try
         {
+            const string AccessibleChildName = "rpf-atspi-child";
+            _ = Directory.CreateDirectory(Path.Combine(directory.FullName, AccessibleChildName));
             var requestedCulture = Environment.GetEnvironmentVariable("RPF_ROOT_ACCESSIBLE_CULTURE") ?? "en-US";
             var expectedName = Environment.GetEnvironmentVariable("RPF_ROOT_ACCESSIBLE_NAME") ?? "Folder navigation";
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(requestedCulture);
@@ -37,7 +42,7 @@ public sealed partial class FileDialogNativeTests
             int? clientExit = null;
             string? accessibleName = null;
             var found = false;
-            var result = Drive(() => dialog.ShowDialog(), (window, message, _) =>
+            var result = DriveAccessible(() => dialog.ShowDialog(), (window, message, _) =>
             {
                 if (message)
                 {
@@ -55,8 +60,7 @@ public sealed partial class FileDialogNativeTests
                 accessibleName = accessible == 0 ? null : Marshal.PtrToStringUTF8(NativeMethods.AccessibleName(accessible));
                 if (clientPath is not null)
                 {
-                    client ??= StartAccessibleClient(clientPath, expectedName, missingName ? clientName : null);
-
+                    client ??= StartAccessibleClient(clientPath, expectedName, Path.GetFileName(directory.FullName), AccessibleChildName, missingName ? clientName : null);
                     if (!client.HasExited)
                     {
                         return;
@@ -67,7 +71,6 @@ public sealed partial class FileDialogNativeTests
 
                 NativeMethods.Respond(window, Cancel);
             });
-
             await Assert.That(found).IsTrue();
             await Assert.That(accessibleName).IsEqualTo(expectedName);
             if (clientPath is not null)
@@ -85,16 +88,27 @@ public sealed partial class FileDialogNativeTests
         }
     }
 
+    /// <summary>Runs a chooser with enough time for the external accessibility client.</summary>
+    /// <typeparam name="T">The dialog result type.</typeparam>
+    /// <param name="show">The modal operation.</param>
+    /// <param name="step">The periodic native observation.</param>
+    /// <returns>The dialog result.</returns>
+    private static T DriveAccessible<T>(Func<T> show, Action<nint, bool, int> step) => Drive(show, step, AccessibleMaximumTicks);
+
     /// <summary>Starts a separate AT-SPI client for the localized tree name.</summary>
     /// <param name="path">The client assembly path.</param>
     /// <param name="expectedName">The expected accessible name.</param>
+    /// <param name="rootName">The expected root row name.</param>
+    /// <param name="childName">The expected child after expanding the root.</param>
     /// <param name="missingName">An optional name the client should not find.</param>
     /// <returns>The running process.</returns>
-    private static Process StartAccessibleClient(string path, string expectedName, string? missingName)
+    private static Process StartAccessibleClient(string path, string expectedName, string rootName, string childName, string? missingName)
     {
         var start = new ProcessStartInfo("dotnet") { UseShellExecute = false };
         start.ArgumentList.Add(path);
         start.ArgumentList.Add(expectedName);
+        start.ArgumentList.Add(rootName);
+        start.ArgumentList.Add(childName);
         if (missingName is not null)
         {
             start.ArgumentList.Add(missingName);
