@@ -355,6 +355,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     {
         base.OnPropertyChanged(e);
         NotifyContentView(e.Property);
+        OnImePropertyChanged(e.Property);
         if (_document is not null && ReferenceEquals(e.Property, IsDocumentEnabledProperty))
         {
             _document.DocumentInteractionEnabled = IsDocumentEnabled;
@@ -403,6 +404,13 @@ public partial class RichTextBox : Primitives.TextBoxBase
     protected override void OnTextInput(TextCompositionEventArgs e)
     {
         base.OnTextInput(e);
+        if (e.TextComposition is Documents.FrameworkTextComposition composition && ReferenceEquals(composition.Owner, this))
+        {
+            CompleteIme(composition);
+            e.Handled = true;
+            return;
+        }
+
         if (IsReadOnly)
         {
             return;
@@ -817,6 +825,11 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return;
         }
 
+        if (!_imeEditing)
+        {
+            AbandonImeComposition();
+        }
+
         var previous = Capture();
         if (_documentAttachmentVersion != attachmentVersion)
         {
@@ -841,6 +854,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return false;
         }
 
+        AbandonImeComposition();
         var document = _document;
         var attachmentVersion = _documentAttachmentVersion;
         var reverse = Capture();
@@ -910,6 +924,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     private void AttachDocument(Documents.FlowDocument document)
     {
         ReserveDocument(document);
+        AbandonImeComposition();
         Documents.TextSelection selection;
         EditorState previous;
         try

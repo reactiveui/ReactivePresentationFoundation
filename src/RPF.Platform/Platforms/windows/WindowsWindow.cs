@@ -648,6 +648,14 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
         }
 
         Windows[Handle] = this;
+
+        // An input method is only wanted once a text control takes focus, so a window starts without one.
+        if (_isPopup)
+        {
+            return;
+        }
+
+        _ = SetTextInputEnabled(false, TextInputPurpose.Normal);
     }
 
     /// <summary>Handles one message.</summary>
@@ -680,6 +688,8 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
         Win32.WmKeyDown or Win32.WmSysKeyDown => Key(window, wordParameter, longParameter, pressed: true, message),
         Win32.WmKeyUp or Win32.WmSysKeyUp => Key(window, wordParameter, longParameter, pressed: false, message),
         Win32.WmChar => Text(wordParameter),
+        Imm32.WmImeStartComposition or Imm32.WmImeComposition or Imm32.WmImeEndComposition => ImeComposition(window, message, wordParameter, longParameter),
+        Imm32.WmImeSetContext => ImeSetContext(window, message, wordParameter, longParameter),
         Win32.WmDpiChanged => DpiChanged(longParameter),
         Win32.WmNonClientDestroy => Destroyed(window, message, wordParameter, longParameter),
         _ => Default(window, message, wordParameter, longParameter),

@@ -64,6 +64,7 @@ public partial class RichTextBox
     /// <param name = "position">The position value.</param>
     protected override void OnPointerPressed(Point position)
     {
+        CompleteImeComposition();
         base.OnPointerPressed(position);
         if (!IsEnabled)
         {

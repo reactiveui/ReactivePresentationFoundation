@@ -127,6 +127,7 @@ internal sealed partial class MacWindow : IDisposable
         {
             _window.Delegate = null;
             _closeDelegate.Dispose();
+            _view?.Dispose();
         }
     }
 
@@ -336,7 +337,7 @@ internal sealed partial class MacWindow : IDisposable
     /// <summary>Makes the content layer-backed and tracks the pointer entering and leaving it.</summary>
     private void PrepareContent()
     {
-        var view = _window.ContentView!;
+        var view = InstallContentView();
         view.WantsLayer = true;
         const NSTrackingAreaOptions Options = NSTrackingAreaOptions.MouseEnteredAndExited | NSTrackingAreaOptions.MouseMoved
             | NSTrackingAreaOptions.ActiveAlways | NSTrackingAreaOptions.InVisibleRect;
@@ -435,26 +436,54 @@ internal sealed partial class MacWindow : IDisposable
     private bool KeyChanged(NSEvent nativeEvent, bool pressed)
     {
         var modifiers = ToModifiers(nativeEvent.ModifierFlags);
-        var key = MacKeyMap.Map(nativeEvent.KeyCode);
-        if (key != HostKey.None)
+        var outcome = InputMethodOutcome(nativeEvent, pressed, modifiers);
+        if (outcome == MacKeyOutcome.Composing)
         {
-            Input.Push(new InputPacket
-            {
-                Category = InputPacket.KeyboardCategory,
-                Kind = pressed ? InputPacket.KeyPressed : InputPacket.KeyReleased,
-                Key = (uint)key,
-                Modifiers = modifiers,
-                Repeat = pressed && nativeEvent.IsARepeat ? 1U : 0U,
-            });
+            return true;
         }
 
-        if (!pressed || (modifiers & (HostControl | HostSuper)) != 0)
+        PushKey(nativeEvent, pressed, modifiers);
+
+        // Text that the input method inserted, and the keys that it turned into commands, reach the host as notifications, not as characters.
+        if (!pressed || outcome != MacKeyOutcome.NotHandled || (modifiers & (HostControl | HostSuper)) != 0)
         {
             return true;
         }
 
         PushText(nativeEvent.Characters, modifiers);
         return true;
+    }
+
+    /// <summary>Gives a key press to the input method when the focused control takes composition and no command modifier is held.</summary>
+    /// <param name="nativeEvent">The event.</param>
+    /// <param name="pressed">Whether the key went down.</param>
+    /// <param name="modifiers">The host modifiers of the event.</param>
+    /// <returns>What the input method did with the event, or <see cref="MacKeyOutcome.NotHandled"/> when it was not asked.</returns>
+    private MacKeyOutcome InputMethodOutcome(NSEvent nativeEvent, bool pressed, uint modifiers) =>
+        pressed && TextInput.IsEnabled && (modifiers & (HostControl | HostSuper)) == 0
+            ? ProcessWithInputMethod(nativeEvent)
+            : MacKeyOutcome.NotHandled;
+
+    /// <summary>Queues the key packet of a key transition when the key has a host mapping.</summary>
+    /// <param name="nativeEvent">The event.</param>
+    /// <param name="pressed">Whether the key went down.</param>
+    /// <param name="modifiers">The host modifiers of the event.</param>
+    private void PushKey(NSEvent nativeEvent, bool pressed, uint modifiers)
+    {
+        var key = MacKeyMap.Map(nativeEvent.KeyCode);
+        if (key == HostKey.None)
+        {
+            return;
+        }
+
+        Input.Push(new InputPacket
+        {
+            Category = InputPacket.KeyboardCategory,
+            Kind = pressed ? InputPacket.KeyPressed : InputPacket.KeyReleased,
+            Key = (uint)key,
+            Modifiers = modifiers,
+            Repeat = pressed && nativeEvent.IsARepeat ? 1U : 0U,
+        });
     }
 
     /// <summary>Queues a modifier key press or release; Cocoa reports both as flag changes, so each key toggles.</summary>

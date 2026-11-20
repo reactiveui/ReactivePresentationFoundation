@@ -1,0 +1,69 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+namespace RPF.Platform.Windows.Interop;
+
+/// <summary>Declares the input method manager calls the window backend makes; signatures follow Microsoft Learn.</summary>
+internal static unsafe partial class UnsafeNativeMethods
+{
+    /// <summary>Gets the input context of a window.</summary>
+    /// <param name="window">The window.</param>
+    /// <returns>The input context, or zero when the window has none.</returns>
+    [LibraryImport("imm32.dll", EntryPoint = "ImmGetContext")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial nint ImmGetContext(nint window);
+
+    /// <summary>Releases an input context that <see cref="ImmGetContext"/> returned.</summary>
+    /// <param name="window">The window.</param>
+    /// <param name="context">The input context.</param>
+    /// <returns>Nonzero on success.</returns>
+    [LibraryImport("imm32.dll", EntryPoint = "ImmReleaseContext")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int ImmReleaseContext(nint window, nint context);
+
+    /// <summary>Reads a composition string, its attributes or its cursor position.</summary>
+    /// <param name="context">The input context.</param>
+    /// <param name="index">The GCS_ index of the information.</param>
+    /// <param name="buffer">The buffer that receives the information, or null to ask for its size in bytes.</param>
+    /// <param name="length">The size of the buffer in bytes.</param>
+    /// <returns>The number of bytes, the cursor position, or a negative error.</returns>
+    [LibraryImport("imm32.dll", EntryPoint = "ImmGetCompositionStringW")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int ImmGetCompositionString(nint context, uint index, byte* buffer, uint length);
+
+    /// <summary>Places the composition window.</summary>
+    /// <param name="context">The input context.</param>
+    /// <param name="form">The placement.</param>
+    /// <returns>Nonzero on success.</returns>
+    [LibraryImport("imm32.dll", EntryPoint = "ImmSetCompositionWindow")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int ImmSetCompositionWindow(nint context, CompositionForm* form);
+
+    /// <summary>Places a candidate window.</summary>
+    /// <param name="context">The input context.</param>
+    /// <param name="form">The placement.</param>
+    /// <returns>Nonzero on success.</returns>
+    [LibraryImport("imm32.dll", EntryPoint = "ImmSetCandidateWindow")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int ImmSetCandidateWindow(nint context, CandidateForm* form);
+
+    /// <summary>Associates an input context with a window, or removes the association.</summary>
+    /// <param name="window">The window.</param>
+    /// <param name="context">The input context, or zero to remove the association.</param>
+    /// <param name="flags">The IACE_ flags.</param>
+    /// <returns>Nonzero on success.</returns>
+    [LibraryImport("imm32.dll", EntryPoint = "ImmAssociateContextEx")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int ImmAssociateContextEx(nint window, nint context, uint flags);
+
+    /// <summary>Tells the input method to change its composition.</summary>
+    /// <param name="context">The input context.</param>
+    /// <param name="action">The NI_ action.</param>
+    /// <param name="index">The action index, such as CPS_CANCEL.</param>
+    /// <param name="value">The action value.</param>
+    /// <returns>Nonzero on success.</returns>
+    [LibraryImport("imm32.dll", EntryPoint = "ImmNotifyIME")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int ImmNotifyIME(nint context, uint action, uint index, uint value);
+}
