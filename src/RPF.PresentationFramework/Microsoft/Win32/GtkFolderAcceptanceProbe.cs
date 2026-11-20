@@ -10,11 +10,20 @@ namespace Microsoft.Win32;
 /// <summary>Validates an immutable selection on a separately bounded filesystem worker.</summary>
 internal sealed class GtkFolderAcceptanceProbe : IDisposable
 {
+    /// <summary>Linux error code for a forbidden operation.</summary>
+    private const int OperationNotPermitted = 1;
+
     /// <summary>Unix error code for a missing path component.</summary>
     private const int NoSuchFileOrDirectory = 2;
 
+    /// <summary>Linux error code for denied access.</summary>
+    private const int PermissionDenied = 13;
+
     /// <summary>Unix error code for a non-directory path component.</summary>
     private const int NotADirectory = 20;
+
+    /// <summary>Linux error code for a symbolic-link cycle.</summary>
+    private const int TooManySymbolicLinks = 40;
 
     /// <summary>Protects result publication.</summary>
     private readonly Lock _gate = new();
@@ -97,6 +106,28 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
         }
     }
 
+    /// <summary>Resolves a link unless its target became unavailable after validation.</summary>
+    /// <param name="resolve">The filesystem link resolver.</param>
+    /// <param name="path">The selected path, replaced by its resolved value on success.</param>
+    /// <returns>Whether the link could be resolved.</returns>
+    private static bool TryResolveLink(Func<string, string> resolve, ref string path)
+    {
+        try
+        {
+            path = resolve(path);
+            return true;
+        }
+        catch (IOException exception) when (exception.InnerException is Win32Exception
+            { NativeErrorCode: OperationNotPermitted or NoSuchFileOrDirectory or PermissionDenied or NotADirectory or TooManySymbolicLinks })
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Checks a folder's readability while observing abandonment.</summary>
     /// <param name="path">The selected directory.</param>
     /// <returns>Whether the directory can be opened.</returns>
@@ -151,13 +182,8 @@ internal sealed class GtkFolderAcceptanceProbe : IDisposable
                     }
                 }
 
-                try
+                if (!TryResolveLink(resolve, ref selection[index]))
                 {
-                    selection[index] = resolve(selection[index]);
-                }
-                catch (IOException exception) when (exception.InnerException is Win32Exception { NativeErrorCode: NoSuchFileOrDirectory or NotADirectory })
-                {
-                    // The selected directory or a parent disappeared after the existence check.
                     selection = [];
                     break;
                 }

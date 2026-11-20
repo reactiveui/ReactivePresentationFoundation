@@ -35,6 +35,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 12. Missing members (including on missing types): 46.
 
+GTK folder acceptance now rejects the selection when a selected link becomes cyclic or inaccessible between its readability check and link resolution, rather than propagating those expected filesystem errors. Other I/O errors still propagate. On Fedora 45, 34 source-linked acceptance cases pass in managed and Native AOT builds, including a real link changed into a cycle; the showcase's existing unreadable-folder Wayland smoke also passes with the rebuilt framework. The race was not reproduced in a live chooser, and Windows and macOS behavior remain unverified.
+
 The shared folder-dialog fixture now selects .NET 11 early enough for TUnit registration. It cross-builds against the exact WPF 11.0.0 reference packs, and all 13 cases pass on Fedora 45 .NET 11 release candidate against previously source-built RPF dependencies. This run does not execute WPF or RPF on Windows or exercise a native chooser; see [the fixture](../validation/OpenFolderManagedContract/README.md).
 
 The showcase file lab accepts an initial filter index for both open and save dialogs. Its Fedora 45 headless Wayland smoke verifies that the open chooser returns index 2 and the save chooser returns index 1, and that non-numeric input reports an error and clears the prior save action without clearing the open selection. The smoke uses source-built framework assemblies with a test-only PresentationUI dependency entry. The WPF showcase cross-builds; Windows execution and visual comparison remain unverified.

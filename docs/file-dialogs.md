@@ -1,5 +1,7 @@
 # File and folder dialogs
 
+On GTK, a directory link that becomes cyclic or inaccessible between the readability check and link resolution is rejected as an invalid selection; unrelated I/O failures still propagate. Fedora 45 managed and Native AOT acceptance-probe tests cover a real link changed into a cycle and simulated permission errors. The showcase's existing unreadable-folder Wayland smoke passes with the rebuilt framework, but does not reproduce this race. Windows and macOS behavior remain unverified.
+
 The showcase file lab accepts an initial filter index and reports non-integer input before presenting a chooser. A Fedora 45 headless Wayland smoke verifies that the open chooser returns index 2 and the save chooser returns index 1, and checks the error's effect on previous file actions. It uses source-built framework assemblies with a test-only PresentationUI dependency entry. The WPF showcase cross-builds; Windows execution and visual comparison remain unverified.
 
 The showcase file lab exposes `ValidateNames` and `SaveFileDialog.CreateTestFile` as initially enabled options. An instrumented Fedora 45 Wayland smoke checks their configuration and exercises the chooser; it uses source-built framework assemblies in the cached showcase output with a test-only PresentationUI dependency entry. The WPF showcase cross-builds, while Windows execution and visual comparison remain unverified.

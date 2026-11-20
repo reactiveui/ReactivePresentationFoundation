@@ -298,12 +298,15 @@ public sealed class GtkFolderAcceptanceProbeTests
         }
     }
 
-    /// <summary>A link that disappears after validation rejects the whole selection.</summary>
-    /// <param name="error">The native missing-path or non-directory error.</param>
+    /// <summary>A link that becomes inaccessible or unresolvable rejects the whole selection.</summary>
+    /// <param name="error">The native filesystem error.</param>
     /// <returns>The assertion task.</returns>
     [Test]
+    [Arguments(1)]
     [Arguments(2)]
+    [Arguments(13)]
     [Arguments(20)]
+    [Arguments(40)]
     public async Task MissingLinkDuringResolutionRejectsSelection(int error)
     {
         using var probe = new GtkFolderAcceptanceProbe(
@@ -313,6 +316,52 @@ public sealed class GtkFolderAcceptanceProbeTests
             _ => throw new IOException("link disappeared", new Win32Exception(error)));
 
         await Assert.That(await TakeAsync(probe)).IsEmpty();
+    }
+
+    /// <summary>A permission failure raised directly during link resolution rejects the selection.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task AccessDeniedDuringLinkResolutionRejectsSelection()
+    {
+        using var probe = new GtkFolderAcceptanceProbe(
+            [FirstPath],
+            true,
+            static _ => true,
+            static _ => throw new UnauthorizedAccessException());
+
+        await Assert.That(await TakeAsync(probe)).IsEmpty();
+    }
+
+    /// <summary>A selected directory link that becomes cyclic during validation is rejected.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task LinkBecomingCyclicDuringResolutionRejectsSelection()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Skip.Test("This scenario requires Linux symbolic-link error codes.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-accept-link-loop-");
+        try
+        {
+            var target = Directory.CreateDirectory(Path.Combine(root.FullName, "cyclic-target")).FullName;
+            var link = Path.Combine(root.FullName, "link");
+            _ = Directory.CreateSymbolicLink(link, target);
+            using var probe = new GtkFolderAcceptanceProbe([link], true, Directory.Exists, path =>
+            {
+                File.Delete(link);
+                _ = Directory.CreateSymbolicLink(link, link);
+                return UnixFileSystemPath.ResolveDirectoryLink(path);
+            });
+
+            await Assert.That(await TakeAsync(probe)).IsEmpty();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
     }
 
     /// <summary>A real link whose target disappears during acceptance is rejected.</summary>
@@ -387,8 +436,8 @@ public sealed class GtkFolderAcceptanceProbeTests
     [Test]
     public async Task OtherLinkResolutionIoFailureIsDelivered()
     {
-        const int PermissionDenied = 13;
-        var expected = new IOException("link resolution failed", new Win32Exception(PermissionDenied));
+        const int InputOutputError = 5;
+        var expected = new IOException("link resolution failed", new Win32Exception(InputOutputError));
         using var probe = new GtkFolderAcceptanceProbe([FirstPath], true, static _ => true, _ => throw expected);
 
         await Assert.That(await TakeFailureAsync(probe)).IsSameReferenceAs(expected);
