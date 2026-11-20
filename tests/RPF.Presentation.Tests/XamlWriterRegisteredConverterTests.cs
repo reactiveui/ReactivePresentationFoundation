@@ -1,0 +1,242 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Collections;
+using System.ComponentModel;
+using System.ComponentModel.Design.Serialization;
+using System.Globalization;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Markup;
+using System.Windows.Markup.Primitives;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Checks instance-specific converter discovery in markup serialization.</summary>
+[NotInParallel]
+public sealed class XamlWriterRegisteredConverterTests
+{
+    /// <summary>The runtime type-discovery feature switch.</summary>
+    private const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
+
+    /// <summary>The marker produced by the registered converter.</summary>
+    private const string Marker = "registered-instance";
+
+    /// <summary>A converted property uses the current instance's registered converter.</summary>
+    /// <param name="reflectionEnabled">Whether reflection-based discovery is enabled.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task PropertyValueUsesInstanceProvider(bool reflectionEnabled)
+    {
+        var value = new object();
+        var result = WithProvider(value, new ExtensionConverter(), reflectionEnabled, () =>
+            ElementPropertyMethod("CheckForMarkupExtension").Invoke(null, [typeof(object), value, null, false]));
+        await Assert.That(reflectionEnabled ? ReferenceEquals(result, value) : result is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
+    }
+
+    /// <summary>A local expression uses its own converter in expression writing mode.</summary>
+    /// <param name="reflectionEnabled">Whether reflection-based discovery is enabled.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task LocalExpressionUsesInstanceProvider(bool reflectionEnabled)
+    {
+        var target = new TextBlock();
+        var expression = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding { Source = "bound", Mode = BindingMode.OneTime });
+        var manager = new XamlDesignerSerializationManager(null!) { XamlWriterMode = XamlWriterMode.Expression };
+        MarkupProperty? property = null;
+        foreach (var item in MarkupWriter.GetMarkupObjectFor(target, manager).Properties)
+        {
+            if (item.Name == nameof(TextBlock.Text))
+            {
+                property = item;
+                break;
+            }
+        }
+
+        ArgumentNullException.ThrowIfNull(property);
+        _ = property.DependencyProperty;
+        var result = WithProvider(expression, new ExtensionConverter(), reflectionEnabled, () => property.Value);
+        await Assert.That(reflectionEnabled ? Equals(result, "bound") : result is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
+    }
+
+    /// <summary>The built-in dynamic-resource expression is available in registered-only mode.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DynamicResourceUsesRegisteredConverter()
+    {
+        const double ResourceWidth = 42;
+        var target = new Border();
+        target.Resources.Add(Marker, ResourceWidth);
+        target.SetResourceReference(FrameworkElement.WidthProperty, Marker);
+        var manager = new XamlDesignerSerializationManager(null!) { XamlWriterMode = XamlWriterMode.Expression };
+        MarkupProperty? property = null;
+        foreach (var item in MarkupWriter.GetMarkupObjectFor(target, manager).Properties)
+        {
+            if (item.Name == nameof(FrameworkElement.Width))
+            {
+                property = item;
+                break;
+            }
+        }
+
+        ArgumentNullException.ThrowIfNull(property);
+        _ = property.DependencyProperty;
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, false);
+            await Assert.That(property.Value is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>An instance provider still overrides the registered built-in resource converter.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DynamicResourceRetainsInstanceProvider()
+    {
+        const string OriginalKey = "original-resource";
+        const double ResourceWidth = 42;
+        var target = new Border();
+        target.Resources.Add(OriginalKey, ResourceWidth);
+        target.SetResourceReference(FrameworkElement.WidthProperty, OriginalKey);
+        var manager = new XamlDesignerSerializationManager(null!) { XamlWriterMode = XamlWriterMode.Expression };
+        MarkupProperty? property = null;
+        foreach (var item in MarkupWriter.GetMarkupObjectFor(target, manager).Properties)
+        {
+            if (item.Name == nameof(FrameworkElement.Width))
+            {
+                property = item;
+                break;
+            }
+        }
+
+        ArgumentNullException.ThrowIfNull(property);
+        _ = property.DependencyProperty;
+        var expression = target.ReadLocalValue(FrameworkElement.WidthProperty);
+        var result = WithProvider(expression, new ExtensionConverter(), reflectionEnabled: false, () => property.Value);
+        await Assert.That(result is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
+    }
+
+    /// <summary>A markup extension's constructor information uses its instance-specific converter.</summary>
+    /// <param name="reflectionEnabled">Whether reflection-based discovery is enabled.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ConstructorArgumentsUseInstanceProvider(bool reflectionEnabled)
+    {
+        var value = new ProbeExtension("initial");
+        var markup = MarkupWriter.GetMarkupObjectFor(value);
+        object?[] arguments = [value, null, null];
+        var method = markup.GetType().GetMethod("TryGetConstructorInfoArguments", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var found = WithProvider(value, new ConstructorConverter(), reflectionEnabled, () => (bool)method.Invoke(markup, arguments)!);
+        await Assert.That(found).IsEqualTo(!reflectionEnabled);
+        if (reflectionEnabled)
+        {
+            return;
+        }
+
+        var enumerator = ((ICollection)arguments[2]!).GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        await Assert.That(enumerator.Current).IsEqualTo("initial");
+        await Assert.That(enumerator.MoveNext()).IsFalse();
+    }
+
+    /// <summary>Invokes a nonpublic production serializer helper.</summary>
+    /// <param name="name">The method name.</param>
+    /// <returns>The production method.</returns>
+    private static MethodInfo ElementPropertyMethod(string name) => typeof(MarkupWriter).Assembly
+        .GetType("System.Windows.Markup.Primitives.ElementProperty", throwOnError: true)!.GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)!;
+
+    /// <summary>Runs a check with a converter provider installed on one instance.</summary>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="instance">The instance receiving the provider.</param>
+    /// <param name="converter">The registered-only converter.</param>
+    /// <param name="reflectionEnabled">Whether reflection-based discovery is enabled.</param>
+    /// <param name="action">The check to run.</param>
+    /// <returns>The check result.</returns>
+    private static T WithProvider<T>(object instance, TypeConverter converter, bool reflectionEnabled, Func<T> action)
+    {
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        var provider = new ProbeProvider(converter);
+        TypeDescriptor.AddProvider(provider, instance);
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, reflectionEnabled);
+            return action();
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+            TypeDescriptor.RemoveProvider(provider, instance);
+        }
+    }
+
+    /// <summary>A markup extension with one constructor argument.</summary>
+    /// <param name="value">The constructor value.</param>
+    private sealed class ProbeExtension(string value) : MarkupExtension
+    {
+        /// <summary>Gets the constructor value.</summary>
+        public string Value { get; } = value;
+
+        /// <inheritdoc/>
+        public override object ProvideValue(IServiceProvider serviceProvider) => this;
+    }
+
+    /// <summary>Converts the supplied value into a recognizable markup extension.</summary>
+    private sealed class ExtensionConverter : TypeConverter
+    {
+        /// <inheritdoc/>
+        public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType) => destinationType == typeof(MarkupExtension);
+
+        /// <inheritdoc/>
+        public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType) => new DynamicResourceExtension(Marker);
+    }
+
+    /// <summary>Converts a markup extension into its constructor description.</summary>
+    private sealed class ConstructorConverter : TypeConverter
+    {
+        /// <inheritdoc/>
+        public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType) => destinationType == typeof(InstanceDescriptor);
+
+        /// <inheritdoc/>
+        public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType) =>
+            new InstanceDescriptor(typeof(ProbeExtension).GetConstructor([typeof(string)])!, new object[] { ((ProbeExtension)value!).Value });
+    }
+
+    /// <summary>Exposes distinct reflection and registered converter paths.</summary>
+    /// <param name="converter">The converter exposed by registered discovery.</param>
+    private sealed class ProbeProvider(TypeConverter converter) : TypeDescriptionProvider
+    {
+        /// <inheritdoc/>
+        public override ICustomTypeDescriptor GetTypeDescriptor(Type objectType, object? instance) => new ProbeDescriptor(new TypeConverter());
+
+        /// <inheritdoc/>
+        public override ICustomTypeDescriptor GetTypeDescriptorFromRegisteredType(Type objectType, object? instance) => new ProbeDescriptor(converter);
+
+        /// <inheritdoc/>
+        public override bool IsRegisteredType(Type type) => true;
+    }
+
+    /// <summary>Returns the supplied converter for both descriptor APIs.</summary>
+    /// <param name="converter">The descriptor converter.</param>
+    private sealed class ProbeDescriptor(TypeConverter converter) : CustomTypeDescriptor
+    {
+        /// <inheritdoc/>
+        public override TypeConverter GetConverter() => converter;
+
+        /// <inheritdoc/>
+        public override TypeConverter GetConverterFromRegisteredType() => converter;
+    }
+}

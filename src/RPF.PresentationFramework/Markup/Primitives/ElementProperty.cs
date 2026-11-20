@@ -17,6 +17,9 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
     /// <summary>The name of the visual tree property.</summary>
     private const string VisualTreeName = "VisualTree";
 
+    /// <summary>Registers the built-in resource expression only when registered discovery is used.</summary>
+    private static readonly Lazy<bool> ResourceExpressionRegistration = new(RegisterResourceExpression);
+
     /// <summary>The descriptor of the property.</summary>
     private readonly PropertyDescriptor _descriptor;
 
@@ -83,7 +86,7 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
             return new NullExtension();
         }
 
-        var converter = TypeDescriptor.GetConverter(value);
+        var converter = RPF.RuntimeTypeRegistry.GetConverterForInstance(value);
         if (converter.CanConvertTo(context, typeof(MarkupExtension)))
         {
             return converter.ConvertTo(context, CultureInfo.InvariantCulture, value, typeof(MarkupExtension));
@@ -102,6 +105,14 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
         }
 
         return value is Array array ? new ArrayExtension(array) : value;
+    }
+
+    /// <summary>Registers the internal dynamic-resource expression's converter.</summary>
+    /// <returns>True after registration completes.</returns>
+    private static bool RegisterResourceExpression()
+    {
+        RPF.RuntimeTypeRegistration<ResourceReferenceExpression>.RegisterConverter();
+        return true;
     }
 
     /// <summary>Reads the value of the property, converting it to a markup extension unless a serializer can write it as text.</summary>
@@ -139,7 +150,12 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
         if (value is Expression expression)
         {
             // Expressions are converted to a markup extension when that is requested and possible, and evaluated otherwise.
-            var converter = TypeDescriptor.GetConverter(value);
+            if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled && expression is ResourceReferenceExpression)
+            {
+                _ = ResourceExpressionRegistration.Value;
+            }
+
+            var converter = RPF.RuntimeTypeRegistry.GetConverterForInstance(value);
             value = Manager.XamlWriterMode == XamlWriterMode.Expression && converter.CanConvertTo(typeof(MarkupExtension))
                 ? converter.ConvertTo(expression, typeof(MarkupExtension))
                 : dependencyObject.GetValue(dp);

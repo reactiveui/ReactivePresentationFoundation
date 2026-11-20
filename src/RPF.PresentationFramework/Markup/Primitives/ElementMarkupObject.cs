@@ -194,7 +194,7 @@ internal sealed partial class ElementMarkupObject : MarkupObject
     {
         parameters = null;
         arguments = null;
-        var converter = TypeDescriptor.GetConverter(instance);
+        var converter = RPF.RuntimeTypeRegistry.GetConverterForInstance(instance);
         if (converter?.CanConvertTo(Context, typeof(InstanceDescriptor)) != true)
         {
             return false;

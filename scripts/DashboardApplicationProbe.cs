@@ -2287,6 +2287,10 @@ internal static class DashboardApplicationProbe
             lines[2] == "Distance: 12.5 · True" && lines[3] == "Reference: ref:7 · True";
         values.Add($"value-serialization-scenario={passed}");
         values.Add($"value-serialization-detail={view.ResultText.Replace('\n', '|')}");
+        var compare = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Compare resource serialization"));
+        compare.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, compare));
+        var comparison = view.ResultText.Split('\n');
+        values.Add($"value-serialization-resource={comparison.Length == 2 && comparison[0].Contains("{DynamicResource sampleWidth}", StringComparison.Ordinal) && comparison[1].Contains("Width=\"42\"", StringComparison.Ordinal)}");
         view.Close();
         values.Add($"value-serialization-close={!window.LiveViews.Contains(view)}");
     }

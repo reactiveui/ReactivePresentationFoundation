@@ -1,4 +1,7 @@
 using System.Windows.Markup;
+using System.Globalization;
+using System.IO;
+using System.Xml;
 using SerializerContext;
 using SerializerDirect;
 
@@ -23,8 +26,41 @@ internal sealed class ValueSerializationWindow : Window
         var run = new Button { Content = "Run serialization", Margin = new Thickness(0, 12, 0, 0) };
         run.Click += (_, _) => RunScenario();
         panel.Children.Add(run);
+        var compare = new Button { Content = "Compare resource serialization", Margin = new Thickness(0, 8, 0, 0) };
+        compare.Click += (_, _) => CompareResourceSerialization();
+        panel.Children.Add(compare);
         panel.Children.Add(_result);
         Content = panel;
+    }
+
+    /// <summary>Shows the expression and resolved-value forms of a dynamic resource.</summary>
+    private void CompareResourceSerialization()
+    {
+        try
+        {
+            _result.Text = $"Expression: {SerializeResource(XamlWriterMode.Expression)}\nValue: {SerializeResource(XamlWriterMode.Value)}";
+        }
+        catch (Exception error)
+        {
+            _result.Text = $"Serialization failed: {error.Message}";
+        }
+    }
+
+    /// <summary>Serializes a control using the selected writing mode.</summary>
+    /// <param name="mode">Whether to retain expressions or write their values.</param>
+    /// <returns>The serialized XAML.</returns>
+    private static string SerializeResource(XamlWriterMode mode)
+    {
+        var border = new Border();
+        border.Resources.Add("sampleWidth", 42d);
+        border.SetResourceReference(FrameworkElement.WidthProperty, "sampleWidth");
+        using var output = new StringWriter(CultureInfo.InvariantCulture);
+        using (var xml = XmlWriter.Create(output, new XmlWriterSettings { OmitXmlDeclaration = true }))
+        {
+            XamlWriter.Save(border, new XamlDesignerSerializationManager(xml) { XamlWriterMode = mode });
+        }
+
+        return output.ToString();
     }
 
     /// <summary>Gets the most recent scenario output.</summary>
