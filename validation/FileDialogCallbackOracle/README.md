@@ -7,3 +7,5 @@ On an interactive Windows desktop with .NET and Windows Desktop 11.0.0 installed
 Both runtime frameworks and reference packs are pinned to 11.0.0, with patch selection and roll-forward disabled. A cross-build does not establish Windows runtime behavior; record the actual result before treating this expectation as an observation.
 
 The fixture cross-built on Fedora 45 against the pinned WPF 11.0.0 references with no warnings or errors, and the generated TUnit registration includes its tests. It has not been executed on Windows.
+
+`FileDialogVetoCancellationTests` is also linked into the RPF `FocusedTests` fixture. On an interactive Windows desktop, set `RPF_WINDOWS_FILE_VETO_TESTS=1` and run that class once against WPF 11 and once against RPF. For each open/save chooser, select the path shown in its title, accept once, then cancel after the handler vetoes the selection. The shared cases check the observed selected name, callback count, final result, restored name and filter index, and whether the target file exists. Both implementations require Windows runtime execution; a Fedora skip or Windows cross-build does not establish the result.
