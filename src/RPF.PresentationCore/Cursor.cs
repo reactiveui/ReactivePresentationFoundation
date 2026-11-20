@@ -93,6 +93,12 @@ public sealed class Cursor : IDisposable
     /// <returns>The system cursor.</returns>
     internal static Cursor CreateSystem(CursorType type) => new([], type.ToString(), false, type);
 
+    /// <summary>Creates a cursor from the data of a cursor file that the application generated, which names what it shows.</summary>
+    /// <param name="data">The data of the cursor file.</param>
+    /// <param name="name">The name of the cursor.</param>
+    /// <returns>The cursor.</returns>
+    internal static Cursor CreateCustom(byte[] data, string name) => new(data, name, false);
+
     /// <summary>Gets the cursor bytes, which are empty for a predefined system cursor.</summary>
     /// <returns>The cursor bytes.</returns>
     internal byte[] GetData() => _data;

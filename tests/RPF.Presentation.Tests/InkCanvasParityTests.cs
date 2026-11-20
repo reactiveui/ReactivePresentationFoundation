@@ -289,7 +289,7 @@ public sealed class InkCanvasParityTests
 
         canvas.RaiseEvent(query);
 
-        await Assert.That(ReferenceEquals(query.Cursor, Cursors.Pen)).IsTrue();
+        await Assert.That(query.Cursor?.ToString()).StartsWith("InkPen");
     }
 
     /// <summary>Verifies a handled cursor query is left alone when the cursor is not forced.</summary>

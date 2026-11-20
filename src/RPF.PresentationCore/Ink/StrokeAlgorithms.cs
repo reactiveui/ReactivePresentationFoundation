@@ -24,6 +24,12 @@ internal static class StrokeAlgorithms
     /// <summary>The factor that turns a tip's radius into its diameter.</summary>
     private const double RadiusToDiameter = 2;
 
+    /// <summary>The factor that scales the pressure of a stylus point, which WPF maps from 0 to 1 onto 0.25 to 1.75.</summary>
+    private const double PressureSlope = 1.5;
+
+    /// <summary>The smallest scale that a pressure gives the tip, which WPF uses for a pressure of zero.</summary>
+    private const double PressureOffset = 0.25;
+
     /// <summary>The fraction of a neighbouring point's span that a Bezier control point takes.</summary>
     private const double BezierSpan = 6;
 
@@ -55,19 +61,36 @@ internal static class StrokeAlgorithms
     /// <param name="points">The stylus points of the stroke.</param>
     /// <param name="attributes">The drawing attributes that give the tip its shape.</param>
     /// <returns>The geometry.</returns>
-    internal static Geometry Geometry(IList<StylusPoint> points, DrawingAttributes attributes)
+    internal static Geometry Geometry(IList<StylusPoint> points, DrawingAttributes attributes) => IncrementalGeometry(null, points, attributes);
+
+    /// <summary>Gets the pressure scale of the tip at a stylus point, which is one when the attributes ignore pressure.</summary>
+    /// <param name="point">The stylus point.</param>
+    /// <param name="attributes">The drawing attributes of the stroke.</param>
+    /// <returns>The scale of the tip.</returns>
+    internal static double PressureScale(StylusPoint point, DrawingAttributes attributes) =>
+        attributes.IgnorePressure ? 1 : (PressureSlope * point.PressureFactor) + PressureOffset;
+
+    /// <summary>Gets the geometry that new points add to a stroke: the tip at each point and the outline of each segment, starting at the previous point.</summary>
+    /// <param name="previous">The last point that was drawn before, or none when the stroke starts with the new points.</param>
+    /// <param name="points">The new stylus points.</param>
+    /// <param name="attributes">The drawing attributes that give the tip its shape; the pressure of the points scales the tip unless they ignore pressure.</param>
+    /// <returns>The geometry.</returns>
+    internal static GeometryGroup IncrementalGeometry(StylusPoint? previous, IList<StylusPoint> points, DrawingAttributes attributes)
     {
         var group = new GeometryGroup();
         var radius = TipRadius(attributes);
-        var positions = Positions(points);
-        for (var index = 0; index + 1 < positions.Length; index++)
+        var last = previous;
+        for (var index = 0; index < points.Count; index++)
         {
-            group.Children.Add(SegmentOutline(positions[index], positions[index + 1], radius));
-        }
+            var point = points[index];
+            var scale = PressureScale(point, attributes);
+            if (last is { } from)
+            {
+                group.Children.Add(SegmentOutline(new(from.X, from.Y), new(point.X, point.Y), radius * PressureScale(from, attributes), radius * scale));
+            }
 
-        foreach (var position in positions)
-        {
-            group.Children.Add(TipGeometry(position, attributes));
+            group.Children.Add(TipGeometry(new(point.X, point.Y), attributes, scale));
+            last = point;
         }
 
         return group;
@@ -274,21 +297,20 @@ internal static class StrokeAlgorithms
     /// <summary>Gets the outline of the area that a tip sweeps between two positions.</summary>
     /// <param name="start">The start position.</param>
     /// <param name="end">The end position.</param>
-    /// <param name="radius">The radius of the tip.</param>
+    /// <param name="startRadius">The radius of the tip at the start.</param>
+    /// <param name="endRadius">The radius of the tip at the end.</param>
     /// <returns>The outline.</returns>
-    private static PathGeometry SegmentOutline(Point start, Point end, double radius)
+    private static PathGeometry SegmentOutline(Point start, Point end, double startRadius, double endRadius)
     {
         var length = Distance(start, end);
         var normalX = length == 0 ? 0 : -(end.Y - start.Y) / length;
         var normalY = length == 0 ? 1 : (end.X - start.X) / length;
-        var offsetX = normalX * radius;
-        var offsetY = normalY * radius;
         var figure = new PathFigure(
-            new(start.X + offsetX, start.Y + offsetY),
+            new(start.X + (normalX * startRadius), start.Y + (normalY * startRadius)),
             [
-                new LineSegment(new(end.X + offsetX, end.Y + offsetY), true),
-                new LineSegment(new(end.X - offsetX, end.Y - offsetY), true),
-                new LineSegment(new(start.X - offsetX, start.Y - offsetY), true),
+                new LineSegment(new(end.X + (normalX * endRadius), end.Y + (normalY * endRadius)), true),
+                new LineSegment(new(end.X - (normalX * endRadius), end.Y - (normalY * endRadius)), true),
+                new LineSegment(new(start.X - (normalX * startRadius), start.Y - (normalY * startRadius)), true),
             ],
             true);
         return new([figure]);
@@ -297,13 +319,14 @@ internal static class StrokeAlgorithms
     /// <summary>Gets the geometry of a tip at a position.</summary>
     /// <param name="position">The position of the tip.</param>
     /// <param name="attributes">The drawing attributes that give the tip its shape.</param>
+    /// <param name="scale">The pressure scale of the tip.</param>
     /// <returns>The geometry of the tip.</returns>
-    private static Geometry TipGeometry(Point position, DrawingAttributes attributes)
+    private static Geometry TipGeometry(Point position, DrawingAttributes attributes, double scale)
     {
-        var halfWidth = attributes.Width * HalfSize;
-        var halfHeight = attributes.Height * HalfSize;
+        var halfWidth = attributes.Width * HalfSize * scale;
+        var halfHeight = attributes.Height * HalfSize * scale;
         return attributes.StylusTip == StylusTip.Rectangle
-            ? new RectangleGeometry(new(position.X - halfWidth, position.Y - halfHeight, attributes.Width, attributes.Height))
+            ? new RectangleGeometry(new(position.X - halfWidth, position.Y - halfHeight, halfWidth * RadiusToDiameter, halfHeight * RadiusToDiameter))
             : new EllipseGeometry(position, halfWidth, halfHeight);
     }
 }

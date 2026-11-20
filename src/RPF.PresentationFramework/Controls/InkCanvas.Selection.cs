@@ -202,7 +202,14 @@ public partial class InkCanvas
     {
         if (ActiveEditingMode != InkCanvasEditingMode.Select)
         {
-            EditingMode = InkCanvasEditingMode.Select;
+            if (_editingCoordinator.IsStylusInverted)
+            {
+                EditingModeInverted = InkCanvasEditingMode.Select;
+            }
+            else
+            {
+                EditingMode = InkCanvasEditingMode.Select;
+            }
         }
 
         return ActiveEditingMode == InkCanvasEditingMode.Select;

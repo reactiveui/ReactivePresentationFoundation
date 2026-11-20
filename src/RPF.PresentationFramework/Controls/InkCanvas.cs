@@ -15,9 +15,9 @@ namespace System.Windows.Controls;
 
 /// <summary>A control that receives and displays ink strokes.</summary>
 /// <remarks>
-/// Strokes are collected from the mouse; stylus and touch plug-ins are not driven by the canvas, so the
-/// protected <c>DynamicRenderer</c> property is stored only. Because the mouse has no inverted tip, the
-/// <see cref="ActiveEditingMode"/> always follows <see cref="EditingMode"/>.
+/// Strokes are collected from the stylus, from touch (a touch contact is a stylus device) and from the mouse. The
+/// <see cref="ActiveEditingMode"/> follows <see cref="EditingModeInverted"/> while the stylus is inverted and <see cref="EditingMode"/> otherwise.
+/// The <c>DynamicRenderer</c> draws the ink of a stylus while it is collected.
 /// </remarks>
 [ContentProperty(nameof(Children))]
 public partial class InkCanvas : FrameworkElement, IAddChild
@@ -163,6 +163,9 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     /// <summary>Copies to and pastes from the clipboard.</summary>
     private readonly InkCanvasClipboard _clipboard = new();
 
+    /// <summary>Decides which device edits the canvas and follows the inverted tip.</summary>
+    private readonly InkCanvasEditingCoordinator _editingCoordinator;
+
     /// <summary>The recognizer used for gestures.</summary>
     private GestureRecognizer? _gestureRecognizer;
 
@@ -190,6 +193,10 @@ public partial class InkCanvas : FrameworkElement, IAddChild
         ActiveEditingModeProperty = ActiveEditingModePropertyKey.DependencyProperty;
         OverrideInheritedMetadata();
         RegisterCommands();
+        EventManager.RegisterClassHandler(typeof(InkCanvas), Stylus.StylusDownEvent, new StylusDownEventHandler(OnDeviceDown));
+        EventManager.RegisterClassHandler(typeof(InkCanvas), Mouse.MouseDownEvent, new MouseButtonEventHandler(OnDeviceDown));
+        EventManager.RegisterClassHandler(typeof(InkCanvas), Stylus.StylusUpEvent, new StylusEventHandler(OnDeviceUp));
+        EventManager.RegisterClassHandler(typeof(InkCanvas), Mouse.MouseUpEvent, new MouseButtonEventHandler(OnDeviceUp));
         EventManager.RegisterClassHandler(typeof(InkCanvas), Mouse.QueryCursorEvent, new QueryCursorEventHandler(OnQueryCursorClassHandler), true);
     }
 
@@ -204,6 +211,12 @@ public partial class InkCanvas : FrameworkElement, IAddChild
         AddVisualChild(_overlay);
         SetValue(StrokesProperty, new StrokeCollection());
         SetValue(DefaultDrawingAttributesProperty, new DrawingAttributes());
+        _dynamicRenderer = new() { Enabled = false };
+        StylusPlugIns.Add(_dynamicRenderer);
+        _editingCoordinator = new(this);
+        _editingCoordinator.UpdateActiveEditingState();
+        ApplyDynamicRendererMode(ActiveEditingMode);
+        UpdateDynamicRenderer();
     }
 
     /// <summary>Gets or sets the brush used to paint the background.</summary>
@@ -247,6 +260,7 @@ public partial class InkCanvas : FrameworkElement, IAddChild
             VerifyAccess();
             ArgumentNullException.ThrowIfNull(value);
             _eraserShape = value;
+            UpdateCursor();
         }
     }
 
@@ -280,7 +294,13 @@ public partial class InkCanvas : FrameworkElement, IAddChild
         set
         {
             VerifyAccess();
+            if (_useCustomCursor == value)
+            {
+                return;
+            }
+
             _useCustomCursor = value;
+            UpdateCursor();
         }
     }
 
@@ -579,12 +599,17 @@ public partial class InkCanvas : FrameworkElement, IAddChild
             throw new ArgumentNullException(nameof(e), "The default drawing attributes cannot be null.");
         }
 
+        var canvas = (InkCanvas)d;
+        newValue.AttributeChanged += canvas.OnDefaultAttributeChanged;
+        canvas.UpdateDynamicRenderer(newValue);
+        canvas.UpdateCursor();
         if (e.OldValue is not DrawingAttributes oldValue)
         {
             return;
         }
 
-        ((InkCanvas)d).OnDefaultDrawingAttributesReplaced(new(newValue, oldValue));
+        oldValue.AttributeChanged -= canvas.OnDefaultAttributeChanged;
+        canvas.OnDefaultDrawingAttributesReplaced(new(newValue, oldValue));
     }
 
     /// <summary>Applies a changed editing mode.</summary>
@@ -593,7 +618,7 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     private static void OnEditingModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var canvas = (InkCanvas)d;
-        canvas.SetValue(ActiveEditingModePropertyKey, e.NewValue);
+        canvas._editingCoordinator.UpdateEditingState(false);
         canvas.OnEditingModeChanged(new(EditingModeChangedEvent, canvas));
     }
 
@@ -603,6 +628,7 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     private static void OnEditingModeInvertedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var canvas = (InkCanvas)d;
+        canvas._editingCoordinator.UpdateEditingState(true);
         canvas.OnEditingModeInvertedChanged(new(EditingModeInvertedChangedEvent, canvas));
     }
 
@@ -618,8 +644,15 @@ public partial class InkCanvas : FrameworkElement, IAddChild
             canvas.ClearSelectionSilently();
         }
 
+        canvas.ApplyDynamicRendererMode((InkCanvasEditingMode)e.NewValue!);
+
         canvas.OnActiveEditingModeChanged(new(ActiveEditingModeChangedEvent, canvas));
     }
+
+    /// <summary>Asks for the pen cursor to be queried again when the default drawing attributes change.</summary>
+    /// <param name="sender">The drawing attributes.</param>
+    /// <param name="e">The change data.</param>
+    private void OnDefaultAttributeChanged(object sender, PropertyDataChangedEventArgs e) => UpdateCursor();
 
     /// <summary>Drops selected strokes that are no longer part of the strokes and redraws.</summary>
     /// <param name="sender">The strokes.</param>

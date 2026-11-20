@@ -27,6 +27,12 @@ internal sealed class InkCanvasPointerSession
     /// <summary>Gets the most recent point.</summary>
     internal Point Current => Points[^1];
 
+    /// <summary>Gets a value indicating whether the interaction is driven by a stylus; otherwise the mouse drives it.</summary>
+    internal bool FromStylus { get; init; }
+
+    /// <summary>Gets the points of the stroke being collected, with their pressure.</summary>
+    internal StylusPointCollection? StylusPoints { get; init; }
+
     /// <summary>Gets the selection bounds when the interaction began.</summary>
     internal Rect OriginalBounds { get; init; }
 

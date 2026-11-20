@@ -7,7 +7,7 @@ using System.Windows.Input;
 
 namespace System.Windows.Controls;
 
-/// <summary>Mouse input handling of the <see cref="InkCanvas"/>.</summary>
+/// <summary>Stylus, touch and mouse input handling of the <see cref="InkCanvas"/>.</summary>
 public partial class InkCanvas
 {
     /// <summary>The percentage of a stroke or element that must be inside the lasso to be selected.</summary>
@@ -18,6 +18,9 @@ public partial class InkCanvas
 
     /// <summary>The number of points a lasso needs to enclose an area.</summary>
     private const int MinimumLassoPoints = 3;
+
+    /// <summary>Gets a value indicating whether a stylus or the mouse is editing the canvas, which is the case from the first point of an interaction until it ends.</summary>
+    internal bool UserIsEditing => _session is not null;
 
     /// <summary>Adds a collected stroke, or raises the gesture event when the stroke is a gesture.</summary>
     /// <param name="stroke">The collected stroke.</param>
@@ -61,86 +64,101 @@ public partial class InkCanvas
         RefreshOverlay();
     }
 
-    /// <summary>Starts an interaction depending on the active editing mode.</summary>
-    /// <param name="e">The event data.</param>
-    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    /// <summary>Applies the editing mode of the coordinator as the active editing mode and raises the change event when it differs.</summary>
+    internal void RaiseActiveEditingModeChanged()
     {
-        base.OnMouseLeftButtonDown(e);
-        if (e.Handled || _session is not null || !BeginSession(e.GetPosition(this)))
+        var mode = _editingCoordinator.ActiveEditingMode;
+        if (mode == ActiveEditingMode)
         {
             return;
         }
 
-        _ = CaptureMouse();
-        e.Handled = true;
+        SetValue(ActiveEditingModePropertyKey, mode);
     }
 
-    /// <summary>Continues the interaction.</summary>
-    /// <param name="e">The event data.</param>
-    protected override void OnMouseMove(MouseEventArgs e)
+    /// <summary>Asks for the cursor to be queried again when the mouse is over the canvas.</summary>
+    internal void UpdateCursor()
     {
-        base.OnMouseMove(e);
-        if (_session is null)
+        if (!IsMouseOver)
         {
             return;
         }
 
-        ContinueSession(e.GetPosition(this));
-        e.Handled = true;
+        Mouse.UpdateCursor();
     }
 
-    /// <summary>Completes the interaction.</summary>
-    /// <param name="e">The event data.</param>
-    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    /// <summary>Feeds points of the stylus or the mouse to the interaction of the active editing mode, which starts with the first points.</summary>
+    /// <param name="stylusPoints">The points relative to the canvas.</param>
+    /// <param name="fromStylus">Whether the points come from a stylus; otherwise they come from the mouse.</param>
+    internal void AddStylusPoints(StylusPointCollection stylusPoints, bool fromStylus)
     {
-        base.OnMouseLeftButtonUp(e);
-        if (_session is null)
+        if (stylusPoints.Count == 0)
         {
             return;
         }
 
-        ContinueSession(e.GetPosition(this));
+        var first = 0;
+        if (_session is null)
+        {
+            if (!BeginSession(stylusPoints[0], stylusPoints.Description, fromStylus))
+            {
+                return;
+            }
+
+            first = 1;
+            if (_session!.Kind == InkCanvasPointerKind.Ink)
+            {
+                ResetDynamicRendererIfFlagged(stylusPoints);
+            }
+        }
+
+        for (var index = first; index < stylusPoints.Count; index++)
+        {
+            ContinueSession(stylusPoints[index]);
+        }
+
+        RefreshOverlay();
+    }
+
+    /// <summary>Ends the interaction and applies it, or discards it.</summary>
+    /// <param name="commit">Whether to apply what was collected.</param>
+    internal void CommitSession(bool commit)
+    {
         var session = _session;
+        if (session is null)
+        {
+            return;
+        }
+
         _session = null;
-        FinishSession(session);
-        ReleaseMouseCapture();
-        e.Handled = true;
+        if (commit)
+        {
+            FinishSession(session);
+            return;
+        }
+
+        RefreshOverlay();
     }
 
-    /// <summary>Abandons the interaction when the mouse capture is lost.</summary>
-    /// <param name="e">The event data.</param>
-    protected override void OnLostMouseCapture(MouseEventArgs e)
-    {
-        base.OnLostMouseCapture(e);
-        CancelSession();
-    }
-
-    /// <summary>Supplies a cursor for the drawing modes unless <see cref="UseCustomCursor"/> is set; a handled query is only answered when the cursor is forced.</summary>
+    /// <summary>Hands the press of a stylus or the mouse to the editing coordinator.</summary>
     /// <param name="sender">The canvas.</param>
     /// <param name="e">The event data.</param>
-    private static void OnQueryCursorClassHandler(object sender, QueryCursorEventArgs e)
-    {
-        var canvas = (InkCanvas)sender;
-        if (canvas.UseCustomCursor || (e.Handled && !canvas.ForceCursor))
-        {
-            return;
-        }
+    private static void OnDeviceDown(object sender, StylusDownEventArgs e) => ((InkCanvas)sender)._editingCoordinator.OnDeviceDown(e);
 
-        var cursor = canvas.ActiveEditingMode switch
-        {
-            InkCanvasEditingMode.Ink or InkCanvasEditingMode.GestureOnly or InkCanvasEditingMode.InkAndGesture => Cursors.Pen,
-            InkCanvasEditingMode.EraseByPoint or InkCanvasEditingMode.EraseByStroke => Cursors.Cross,
-            _ => null,
-        };
+    /// <summary>Hands the press of a stylus or the mouse to the editing coordinator.</summary>
+    /// <param name="sender">The canvas.</param>
+    /// <param name="e">The event data.</param>
+    private static void OnDeviceDown(object sender, MouseButtonEventArgs e) => ((InkCanvas)sender)._editingCoordinator.OnDeviceDown(e);
 
-        if (cursor is null)
-        {
-            return;
-        }
+    /// <summary>Hands the release of a stylus or the mouse to the editing coordinator.</summary>
+    /// <param name="sender">The canvas.</param>
+    /// <param name="e">The event data.</param>
+    private static void OnDeviceUp(object sender, StylusEventArgs e) => ((InkCanvas)sender)._editingCoordinator.OnDeviceUp(e);
 
-        e.Cursor = cursor;
-        e.Handled = true;
-    }
+    /// <summary>Hands the release of a stylus or the mouse to the editing coordinator.</summary>
+    /// <param name="sender">The canvas.</param>
+    /// <param name="e">The event data.</param>
+    private static void OnDeviceUp(object sender, MouseButtonEventArgs e) => ((InkCanvas)sender)._editingCoordinator.OnDeviceUp(e);
 
     /// <summary>Gets the bounding rectangle of points.</summary>
     /// <param name="points">The points.</param>
@@ -185,23 +203,26 @@ public partial class InkCanvas
         };
     }
 
-    /// <summary>Gets the stroke previewed while collecting.</summary>
+    /// <summary>Gets the stroke previewed while collecting; the ink of a stylus is previewed by the dynamic renderer instead.</summary>
     /// <returns>The stroke, or <see langword="null"/>.</returns>
-    private Stroke? GetPreviewStroke() => _session is { Kind: InkCanvasPointerKind.Ink } session
-        ? new Stroke(new StylusPointCollection(session.Points), DefaultDrawingAttributes)
+    private Stroke? GetPreviewStroke() => _session is { Kind: InkCanvasPointerKind.Ink, FromStylus: false, StylusPoints: { } points }
+        ? new Stroke(points.Clone(), DefaultDrawingAttributes)
         : null;
 
     /// <summary>Starts an interaction.</summary>
-    /// <param name="point">The pointer position.</param>
+    /// <param name="first">The first point of the interaction.</param>
+    /// <param name="description">The description of the points.</param>
+    /// <param name="fromStylus">Whether the point comes from a stylus; otherwise it comes from the mouse.</param>
     /// <returns><see langword="true"/> when the mode handles pointer input.</returns>
-    private bool BeginSession(Point point)
+    private bool BeginSession(StylusPoint first, StylusPointDescription description, bool fromStylus)
     {
+        var point = new Point(first.X, first.Y);
         _session = ActiveEditingMode switch
         {
             InkCanvasEditingMode.Ink or InkCanvasEditingMode.GestureOnly or InkCanvasEditingMode.InkAndGesture =>
-                new InkCanvasPointerSession(InkCanvasPointerKind.Ink, point),
+                new InkCanvasPointerSession(InkCanvasPointerKind.Ink, point) { FromStylus = fromStylus, StylusPoints = new(description) { first } },
             InkCanvasEditingMode.EraseByPoint or InkCanvasEditingMode.EraseByStroke =>
-                new InkCanvasPointerSession(InkCanvasPointerKind.Erase, point),
+                new InkCanvasPointerSession(InkCanvasPointerKind.Erase, point) { FromStylus = fromStylus },
             InkCanvasEditingMode.Select => CreateSelectSession(point),
             _ => null,
         };
@@ -238,8 +259,8 @@ public partial class InkCanvas
     }
 
     /// <summary>Records a pointer position for the current interaction.</summary>
-    /// <param name="point">The pointer position.</param>
-    private void ContinueSession(Point point)
+    /// <param name="stylusPoint">The pointer position with its pressure.</param>
+    private void ContinueSession(StylusPoint stylusPoint)
     {
         var session = _session;
         if (session is null)
@@ -247,6 +268,7 @@ public partial class InkCanvas
             return;
         }
 
+        var point = new Point(stylusPoint.X, stylusPoint.Y);
         if (session.Kind == InkCanvasPointerKind.Erase)
         {
             var previous = session.Current;
@@ -257,9 +279,8 @@ public partial class InkCanvas
         else
         {
             session.Points.Add(point);
+            session.StylusPoints?.Add(stylusPoint);
         }
-
-        RefreshOverlay();
     }
 
     /// <summary>Applies a completed interaction.</summary>
@@ -268,7 +289,7 @@ public partial class InkCanvas
     {
         if (session.Kind == InkCanvasPointerKind.Ink)
         {
-            RaiseGestureOrStrokeCollected(new(new StylusPointCollection(session.Points), DefaultDrawingAttributes.Clone()));
+            RaiseGestureOrStrokeCollected(new(session.StylusPoints ?? new StylusPointCollection(session.Points), DefaultDrawingAttributes.Clone()));
         }
         else if (session.Kind == InkCanvasPointerKind.Lasso)
         {
@@ -307,11 +328,10 @@ public partial class InkCanvas
         ChangeSelection(strokes, elements);
     }
 
-    /// <summary>Erases the strokes touched by the eraser along a path.</summary>
+    /// <summary>Erases the strokes touched by the eraser along a path, and raises the erasing and erased events for each stroke.</summary>
     /// <param name="path">The eraser path.</param>
     private void EraseAlong(List<Point> path)
     {
-        var erased = false;
         foreach (var stroke in Strokes.HitTest(path, EraserShape))
         {
             var args = new InkCanvasStrokeErasingEventArgs(stroke);
@@ -321,23 +341,28 @@ public partial class InkCanvas
                 continue;
             }
 
-            erased = true;
-            if (ActiveEditingMode == InkCanvasEditingMode.EraseByStroke)
+            if (Strokes.Contains(stroke))
             {
-                _ = Strokes.Remove(stroke);
+                EraseStroke(stroke, path);
             }
-            else
-            {
-                Strokes.Replace(stroke, stroke.GetEraseResult(path, EraserShape));
-            }
-        }
 
-        if (!erased)
+            OnStrokeErased(new(StrokeErasedEvent, this));
+        }
+    }
+
+    /// <summary>Removes a stroke, or the parts of it that the eraser passed over.</summary>
+    /// <param name="stroke">The stroke that was hit.</param>
+    /// <param name="path">The eraser path.</param>
+    private void EraseStroke(Stroke stroke, List<Point> path)
+    {
+        var remaining = ActiveEditingMode == InkCanvasEditingMode.EraseByStroke ? new StrokeCollection() : stroke.GetEraseResult(path, EraserShape);
+        if (remaining.Count > 0)
         {
+            Strokes.Replace(stroke, remaining);
             return;
         }
 
-        OnStrokeErased(new(StrokeErasedEvent, this));
+        _ = Strokes.Remove(stroke);
     }
 
     /// <summary>Raises the gesture event for a stroke when it is recognized as a gesture.</summary>
