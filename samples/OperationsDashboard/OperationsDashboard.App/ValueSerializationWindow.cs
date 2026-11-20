@@ -4,6 +4,7 @@ using System.IO;
 using System.Xml;
 using System.Windows.Data;
 using System.ComponentModel;
+using System.Collections;
 using SerializerContext;
 using SerializerDirect;
 #if RPF_PORTABLE
@@ -49,6 +50,9 @@ internal sealed class ValueSerializationWindow : Window
         var provider = new Button { Content = "Compare property provider", Margin = new Thickness(0, 8, 0, 0) };
         provider.Click += (_, _) => ComparePropertyProvider();
         panel.Children.Add(provider);
+        var collection = new Button { Content = "Serialize null-default collection", Margin = new Thickness(0, 8, 0, 0) };
+        collection.Click += (_, _) => ShowNullDefaultCollection();
+        panel.Children.Add(collection);
 #if RPF_PORTABLE
         var compiledBinding = new Button { Content = "Compare compiled-binding serialization", Margin = new Thickness(0, 8, 0, 0) };
         compiledBinding.Click += (_, _) => CompareCompiledBindingSerialization();
@@ -218,6 +222,20 @@ internal sealed class ValueSerializationWindow : Window
             {
                 TypeDescriptor.RemoveProvider(provider, border);
             }
+        }
+        catch (Exception error)
+        {
+            _result.Text = $"Serialization failed: {error.Message}";
+        }
+    }
+
+    /// <summary>Shows how a non-null collection with a null default is written.</summary>
+    private void ShowNullDefaultCollection()
+    {
+        try
+        {
+            var value = new CollectionEnvelope { Items = new ArrayList { "alpha", "beta" } };
+            _result.Text = $"Collection: {SerializeObject(value, XamlWriterMode.Value)}";
         }
         catch (Exception error)
         {

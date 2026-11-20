@@ -131,7 +131,7 @@ public sealed partial class MarkupWriter
     {
         // An explicit tag is needed when the property is a collection with a null DefaultValue and
         // the first item is not already an explicit collection.
-        if (!property.IsCollectionProperty || !property.Attributes.Contains(NullDefaultValueAttribute))
+        if (!property.IsCollectionProperty || !HasNullDefaultValue(property.Attributes))
         {
             return false;
         }
@@ -140,6 +140,12 @@ public sealed partial class MarkupWriter
             ? extension is not NullExtension && !IsMatchingArray(property, extension)
             : !property.PropertyType.IsAssignableFrom(firstItem.ObjectType);
     }
+
+    /// <summary>Checks for a null default using the attribute collection's type lookup.</summary>
+    /// <param name="attributes">The property's current attributes.</param>
+    /// <returns>Whether the selected default-value attribute equals the null default.</returns>
+    private static bool HasNullDefaultValue(AttributeCollection attributes) =>
+        attributes[typeof(DefaultValueAttribute)]?.Equals(NullDefaultValueAttribute) == true;
 
     /// <summary>Gets a value indicating whether an array extension produces the array type of a property.</summary>
     /// <param name="property">The property.</param>

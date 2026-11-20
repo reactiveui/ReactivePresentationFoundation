@@ -124,6 +124,8 @@ The read-only `CollectionViewSource` property registration helper propagates its
 
 The private `DocumentViewer`, `DocumentViewerBase`, `FlowDocumentReader` and `Glyphs` registration helpers now propagate the same property-type requirement. A Fedora 45 strict publish of the working checkout based on `01697b58` rebuilt the framework and emitted 483 analysis-error lines; it did not report the four corresponding IL2067 warnings present in an earlier source revision's log. The differing revisions make the totals unsuitable for a controlled comparison. The publish failed and produced no verified chooser executable. Twenty-nine existing managed viewer, reader and glyph tests passed on Fedora against the rebuilt framework; Windows execution remains unverified.
 
+The XAML writer's null-default collection check now uses the same typed attribute lookup and equality as `AttributeCollection.Contains`. A Fedora 45 strict publish of the working checkout based on `4f1c6571` rebuilt the framework, reran native analysis and emitted 481 analysis-error lines; the earlier `NeedToWriteExplicitTag` call to `AttributeCollection.Contains` was not reported, and neither was an error in the replacement helper. The source revisions differ, so the total is not a controlled comparison. The publish still failed and produced no verified chooser executable. Forty-two non-explicit managed writer cases and the headless Wayland showcase smoke passed; the late-registration regression remains explicit and failing, and Windows execution remains unverified.
+
 ```sh
 dotnet publish validation/FileDialogs/AotSmoke/RPF.FileDialogs.AotSmoke.csproj -c Release -f net10.0 -r linux-x64 --self-contained true -p:IlcTreatWarningsAsErrors=true
 data=$(mktemp -d /tmp/rpf-dialog-test-data-XXXXXX)
