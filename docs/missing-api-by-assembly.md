@@ -35,6 +35,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 12. Missing members (including on missing types): 46.
 
+The shared folder-dialog fixture now selects .NET 11 early enough for TUnit registration. It cross-builds against the exact WPF 11.0.0 reference packs, and all 13 cases pass on Fedora 45 .NET 11 release candidate against previously source-built RPF dependencies. This run does not execute WPF or RPF on Windows or exercise a native chooser; see [the fixture](../validation/OpenFolderManagedContract/README.md).
+
 The showcase file lab accepts an initial filter index for both open and save dialogs. Its Fedora 45 headless Wayland smoke verifies that the open chooser returns index 2 and the save chooser returns index 1, and that non-numeric input reports an error and clears the prior save action without clearing the open selection. The smoke uses source-built framework assemblies with a test-only PresentationUI dependency entry. The WPF showcase cross-builds; Windows execution and visual comparison remain unverified.
 
 The showcase file lab exposes name validation and the save write-access test, with both enabled initially. A Fedora 45 headless Wayland smoke test checks their initial and disabled configuration before exercising the chooser; the test used source-built framework assemblies with a test-only PresentationUI dependency entry. The WPF showcase cross-builds, but Windows execution and visual comparison remain unverified.
