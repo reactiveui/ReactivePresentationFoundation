@@ -19,6 +19,41 @@ public sealed class GtkFolderAcceptanceProbeTests
     /// <summary>The maximum time to wait for background work.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
+    /// <summary>Cancellation during any lookup discards both found and missing results.</summary>
+    /// <param name="text">The entered name or names.</param>
+    /// <param name="cancelAt">The lookup that observes cancellation.</param>
+    /// <param name="found">Whether that lookup finds a path.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("first", 1, true)]
+    [Arguments("first", 1, false)]
+    [Arguments("\"first\" \"second\"", 1, true)]
+    [Arguments("\"first\" \"second\"", 1, false)]
+    [Arguments("\"first\" \"second\"", 2, true)]
+    [Arguments("\"first\" \"second\"", 2, false)]
+    public async Task TypedPathLookupDiscardsResultAfterCancellation(string text, int cancelAt, bool found)
+    {
+        var cancelled = false;
+        var calls = 0;
+        string? Resolve(string name, string? folder, Func<bool> check)
+        {
+            _ = folder;
+            _ = check;
+            calls++;
+            if (calls == cancelAt)
+            {
+                cancelled = true;
+                return found ? name : null;
+            }
+
+            return name;
+        }
+
+        await Assert.That(() => GtkFolderEntryResolver.ResolveCore(text, Path.GetTempPath(), true, () => cancelled, Resolve))
+            .Throws<OperationCanceledException>();
+        await Assert.That(calls).IsEqualTo(cancelAt);
+    }
+
     /// <summary>Disposal during a typed-name lookup prevents later names from starting filesystem work.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

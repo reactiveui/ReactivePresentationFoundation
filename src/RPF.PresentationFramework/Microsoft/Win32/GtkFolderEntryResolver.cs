@@ -37,6 +37,7 @@ internal static class GtkFolderEntryResolver
         {
             ThrowIfCancelled(isCancelled);
             var path = resolve(text, currentFolder, isCancelled);
+            ThrowIfCancelled(isCancelled);
             return path is null ? [] : [path];
         }
 
@@ -47,6 +48,7 @@ internal static class GtkFolderEntryResolver
             GtkFileSystemPath.Validate(names[index]);
             ThrowIfCancelled(isCancelled);
             var path = resolve(names[index], currentFolder, isCancelled);
+            ThrowIfCancelled(isCancelled);
             if (path is null)
             {
                 return [];
@@ -58,7 +60,7 @@ internal static class GtkFolderEntryResolver
         return paths;
     }
 
-    /// <summary>Stops an abandoned selection before another path lookup.</summary>
+    /// <summary>Stops an abandoned selection at a path lookup boundary.</summary>
     /// <param name="isCancelled">The owning operation's cancellation check.</param>
     private static void ThrowIfCancelled(Func<bool> isCancelled)
     {

@@ -4,6 +4,8 @@ The linked Cocoa selection checks accept existing unreadable typed or native sel
 
 The shared existence check has blocked-operation cancellation tests for both found and missing results. A filesystem call already in progress cannot be interrupted.
 
+The GTK typed-name resolver also discards results when cancellation occurs during a path lookup. Six cases cover found and missing results for one or multiple names; the complete 43-case GTK acceptance-probe suite passes in managed and strict Native AOT runs on Fedora 45. These source-linked tests do not reproduce a blocked lookup in a native chooser, and Windows execution remains unverified.
+
 The directory-hint tests also block an existence lookup, cancel it, and check that both found and missing results are discarded. The 16 root-probe cases and 90 GTK hint and Cocoa preflight cases passed as an unprivileged user in a strict Fedora 45 Native AOT publish. An initial run exhausted disk space while native build intermediates were present; after those intermediates were removed, the same native executable passed. Windows and native AppKit execution remain unverified.
 
 The linked separator tests cover equivalent folder notifications, child and multiselection recognition, name formatting,
