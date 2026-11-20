@@ -25,6 +25,9 @@ public sealed class XamlWriterRegisteredConverterTests
     /// <summary>The marker produced by the registered converter.</summary>
     private const string Marker = "registered-instance";
 
+    /// <summary>The bound value used by the serialization checks.</summary>
+    private const string BoundText = "bound";
+
     /// <summary>A converted property uses the current instance's registered converter.</summary>
     /// <param name="reflectionEnabled">Whether reflection-based discovery is enabled.</param>
     /// <returns>The assertion task.</returns>
@@ -48,7 +51,7 @@ public sealed class XamlWriterRegisteredConverterTests
     public async Task LocalExpressionUsesInstanceProvider(bool reflectionEnabled)
     {
         var target = new TextBlock();
-        var expression = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding { Source = "bound", Mode = BindingMode.OneTime });
+        var expression = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding { Source = BoundText, Mode = BindingMode.OneTime });
         var manager = new XamlDesignerSerializationManager(null!) { XamlWriterMode = XamlWriterMode.Expression };
         MarkupProperty? property = null;
         foreach (var item in MarkupWriter.GetMarkupObjectFor(target, manager).Properties)
@@ -63,7 +66,7 @@ public sealed class XamlWriterRegisteredConverterTests
         ArgumentNullException.ThrowIfNull(property);
         _ = property.DependencyProperty;
         var result = WithProvider(expression, new ExtensionConverter(), reflectionEnabled, () => property.Value);
-        await Assert.That(reflectionEnabled ? Equals(result, "bound") : result is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
+        await Assert.That(reflectionEnabled ? Equals(result, BoundText) : result is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
     }
 
     /// <summary>The built-in dynamic-resource expression is available in registered-only mode.</summary>
@@ -126,6 +129,76 @@ public sealed class XamlWriterRegisteredConverterTests
         var expression = target.ReadLocalValue(FrameworkElement.WidthProperty);
         var result = WithProvider(expression, new ExtensionConverter(), reflectionEnabled: false, () => property.Value);
         await Assert.That(result is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
+    }
+
+    /// <summary>Built-in binding expressions retain their evaluated value in registered-only mode.</summary>
+    /// <param name="mode">The XAML writing mode.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(XamlWriterMode.Value)]
+    [Arguments(XamlWriterMode.Expression)]
+    public async Task BindingUsesRegisteredConverter(XamlWriterMode mode)
+    {
+        var target = new TextBlock();
+        _ = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding { Source = BoundText, Mode = BindingMode.OneTime });
+        var manager = new XamlDesignerSerializationManager(null!) { XamlWriterMode = mode };
+        MarkupProperty? property = null;
+        foreach (var item in MarkupWriter.GetMarkupObjectFor(target, manager).Properties)
+        {
+            if (item.Name == nameof(TextBlock.Text))
+            {
+                property = item;
+                break;
+            }
+        }
+
+        ArgumentNullException.ThrowIfNull(property);
+        _ = property.DependencyProperty;
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, false);
+            await Assert.That(property.Value).IsEqualTo(BoundText);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>A provider installed after built-in binding registration remains effective and removable.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RegisteredBindingRetainsLaterInstanceProvider()
+    {
+        var target = new TextBlock();
+        var expression = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding { Source = BoundText, Mode = BindingMode.OneTime });
+        var manager = new XamlDesignerSerializationManager(null!) { XamlWriterMode = XamlWriterMode.Expression };
+        MarkupProperty? property = null;
+        foreach (var item in MarkupWriter.GetMarkupObjectFor(target, manager).Properties)
+        {
+            if (item.Name == nameof(TextBlock.Text))
+            {
+                property = item;
+                break;
+            }
+        }
+
+        ArgumentNullException.ThrowIfNull(property);
+        _ = property.DependencyProperty;
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, false);
+            await Assert.That(property.Value).IsEqualTo(BoundText);
+            var provided = WithProvider(expression, new ExtensionConverter(), reflectionEnabled: false, () => property.Value);
+            await Assert.That(provided is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
+            await Assert.That(property.Value).IsEqualTo(BoundText);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
     }
 
     /// <summary>A markup extension's constructor information uses its instance-specific converter.</summary>

@@ -20,6 +20,9 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
     /// <summary>Registers the built-in resource expression only when registered discovery is used.</summary>
     private static readonly Lazy<bool> ResourceExpressionRegistration = new(RegisterResourceExpression);
 
+    /// <summary>Registers the built-in binding expression only when registered discovery is used.</summary>
+    private static readonly Lazy<bool> BindingExpressionRegistration = new(RegisterBindingExpression);
+
     /// <summary>The descriptor of the property.</summary>
     private readonly PropertyDescriptor _descriptor;
 
@@ -115,6 +118,14 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
         return true;
     }
 
+    /// <summary>Registers the built-in binding expression's converter.</summary>
+    /// <returns>True after registration completes.</returns>
+    private static bool RegisterBindingExpression()
+    {
+        RPF.RuntimeTypeRegistration<System.Windows.Data.BindingExpression>.RegisterConverter();
+        return true;
+    }
+
     /// <summary>Reads the value of the property, converting it to a markup extension unless a serializer can write it as text.</summary>
     /// <returns>The value to write.</returns>
     private object ReadValue()
@@ -153,6 +164,11 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
             if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled && expression is ResourceReferenceExpression)
             {
                 _ = ResourceExpressionRegistration.Value;
+            }
+
+            if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled && expression is System.Windows.Data.BindingExpression)
+            {
+                _ = BindingExpressionRegistration.Value;
             }
 
             var converter = RPF.RuntimeTypeRegistry.GetConverterForInstance(value);

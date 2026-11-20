@@ -2291,6 +2291,10 @@ internal static class DashboardApplicationProbe
         compare.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, compare));
         var comparison = view.ResultText.Split('\n');
         values.Add($"value-serialization-resource={comparison.Length == 2 && comparison[0].Contains("{DynamicResource sampleWidth}", StringComparison.Ordinal) && comparison[1].Contains("Width=\"42\"", StringComparison.Ordinal)}");
+        var binding = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Compare binding serialization"));
+        binding.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, binding));
+        var bindingComparison = view.ResultText.Split('\n');
+        values.Add($"value-serialization-binding={bindingComparison.Length == 2 && bindingComparison[0].Contains("bound-value", StringComparison.Ordinal) && bindingComparison[1].Contains("bound-value", StringComparison.Ordinal)}");
         view.Close();
         values.Add($"value-serialization-close={!window.LiveViews.Contains(view)}");
     }

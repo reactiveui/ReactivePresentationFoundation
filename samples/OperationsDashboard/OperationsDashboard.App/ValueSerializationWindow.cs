@@ -2,6 +2,7 @@ using System.Windows.Markup;
 using System.Globalization;
 using System.IO;
 using System.Xml;
+using System.Windows.Data;
 using SerializerContext;
 using SerializerDirect;
 
@@ -29,6 +30,9 @@ internal sealed class ValueSerializationWindow : Window
         var compare = new Button { Content = "Compare resource serialization", Margin = new Thickness(0, 8, 0, 0) };
         compare.Click += (_, _) => CompareResourceSerialization();
         panel.Children.Add(compare);
+        var binding = new Button { Content = "Compare binding serialization", Margin = new Thickness(0, 8, 0, 0) };
+        binding.Click += (_, _) => CompareBindingSerialization();
+        panel.Children.Add(binding);
         panel.Children.Add(_result);
         Content = panel;
     }
@@ -54,10 +58,42 @@ internal sealed class ValueSerializationWindow : Window
         var border = new Border();
         border.Resources.Add("sampleWidth", 42d);
         border.SetResourceReference(FrameworkElement.WidthProperty, "sampleWidth");
+        return SerializeElement(border, mode);
+    }
+
+    /// <summary>Shows the expression and resolved-value forms of a bound text value.</summary>
+    private void CompareBindingSerialization()
+    {
+        try
+        {
+            _result.Text = $"Expression: {SerializeBinding(XamlWriterMode.Expression)}\nValue: {SerializeBinding(XamlWriterMode.Value)}";
+        }
+        catch (Exception error)
+        {
+            _result.Text = $"Serialization failed: {error.Message}";
+        }
+    }
+
+    /// <summary>Serializes a bound text value using the selected writing mode.</summary>
+    /// <param name="mode">Whether to retain expressions or write their values.</param>
+    /// <returns>The serialized XAML.</returns>
+    private static string SerializeBinding(XamlWriterMode mode)
+    {
+        var text = new TextBlock();
+        _ = BindingOperations.SetBinding(text, TextBlock.TextProperty, new Binding { Source = "bound-value", Mode = BindingMode.OneTime });
+        return SerializeElement(text, mode);
+    }
+
+    /// <summary>Serializes an element using the selected writing mode.</summary>
+    /// <param name="element">The element to serialize.</param>
+    /// <param name="mode">The writing mode.</param>
+    /// <returns>The serialized XAML.</returns>
+    private static string SerializeElement(FrameworkElement element, XamlWriterMode mode)
+    {
         using var output = new StringWriter(CultureInfo.InvariantCulture);
         using (var xml = XmlWriter.Create(output, new XmlWriterSettings { OmitXmlDeclaration = true }))
         {
-            XamlWriter.Save(border, new XamlDesignerSerializationManager(xml) { XamlWriterMode = mode });
+            XamlWriter.Save(element, new XamlDesignerSerializationManager(xml) { XamlWriterMode = mode });
         }
 
         return output.ToString();
