@@ -89,6 +89,63 @@ public sealed class ConverterTests
         }
     }
 
+    /// <summary>Direct TypeDescriptor registration is accepted without a separate RPF registration.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task DirectTypeDescriptorRegistrationProvidesInstanceConverter()
+    {
+        TypeDescriptor.RegisterType<DirectlyRegisteredInstance>();
+        var instance = new DirectlyRegisteredInstance();
+        var expected = TypeDescriptor.GetConverterFromRegisteredType(instance);
+        await Assert.That(RuntimeTypeRegistry.GetConverter(typeof(DirectlyRegisteredInstance)).GetType()).IsEqualTo(expected.GetType());
+        await Assert.That(RuntimeTypeRegistry.GetConverterForInstance(instance).GetType()).IsEqualTo(expected.GetType());
+
+        var converter = new ProbeConverter(instance, "instance converter");
+        var provider = new ProbeProvider(converter);
+        TypeDescriptor.AddProvider(provider, instance);
+        try
+        {
+            await Assert.That(RuntimeTypeRegistry.GetConverterForInstance(instance)).IsSameReferenceAs(converter);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, instance);
+        }
+
+        var typeConverter = new ProbeConverter(instance, "type converter");
+        var typeProvider = new ProbeProvider(typeConverter);
+        TypeDescriptor.AddProvider(typeProvider, typeof(DirectlyRegisteredInstance));
+        try
+        {
+            await Assert.That(RuntimeTypeRegistry.GetConverter(typeof(DirectlyRegisteredInstance))).IsSameReferenceAs(typeConverter);
+            await Assert.That(RuntimeTypeRegistry.GetConverterForInstance(instance)).IsSameReferenceAs(typeConverter);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(typeProvider, typeof(DirectlyRegisteredInstance));
+            TypeDescriptor.Refresh(typeof(DirectlyRegisteredInstance));
+        }
+    }
+
+    /// <summary>An instance provider can independently expose a registered converter.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task RegisteredInstanceProviderDoesNotRequireTypeRegistration()
+    {
+        var instance = new ProviderOnlyInstance(0);
+        var converter = new ProbeConverter(instance, "instance only");
+        var provider = new ProbeProvider(converter);
+        TypeDescriptor.AddProvider(provider, instance);
+        try
+        {
+            await Assert.That(RuntimeTypeRegistry.GetConverterForInstance(instance)).IsSameReferenceAs(converter);
+        }
+        finally
+        {
+            TypeDescriptor.RemoveProvider(provider, instance);
+        }
+    }
+
     /// <summary>Default converters retain culture-sensitive parsing and formatting.</summary>
     /// <returns>The assertions.</returns>
     [Test]
@@ -165,7 +222,14 @@ public sealed class ConverterTests
         public override object ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) => Result;
     }
 
-    /// <summary>Exposes a concrete converter through both TypeDescriptor APIs.</summary>
+    /// <summary>A type registered directly with TypeDescriptor.</summary>
+    public sealed class DirectlyRegisteredInstance
+    {
+        /// <summary>Gets or sets the sample value.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>A provider exposing an instance-specific converter.</summary>
     /// <param name="converter">The converter to expose.</param>
     private sealed class ProbeProvider(TypeConverter converter) : TypeDescriptionProvider
     {
@@ -250,4 +314,8 @@ public sealed class ConverterTests
     /// <summary>A conversion type deliberately absent from the registry.</summary>
     /// <param name="Value">A value on the unregistered object.</param>
     private sealed record UnregisteredInstance(int Value);
+
+    /// <summary>A type whose registered converter is supplied only for one instance.</summary>
+    /// <param name="Value">A value on the instance.</param>
+    private sealed record ProviderOnlyInstance(int Value);
 }

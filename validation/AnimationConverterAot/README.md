@@ -2,6 +2,8 @@
 
 This TUnit fixture links the production `KeyTime`, `RepeatBehavior`, and `Duration` implementations and the runtime type registry. It verifies culture-sensitive conversions, late type and instance providers, `TypeDescriptor.AddAttributes`, provider removal, and forwarding of the caller's context and culture. It also checks registered instance-property descriptors, type and instance provider replacement and removal, registered CLR property lookup, and inherited static-field metadata. The fixture disables the assembly-wide registration generator so it can exercise these bounded paths independently of the remaining full-application AOT regression.
 
+Converter lookup in registered-only mode also accepts types registered directly with `TypeDescriptor`, and a registered instance provider can supply a converter without registering the type through RPF. Seven converter cases pass on Fedora 45 in each of the two managed modes and in a strict Native AOT executable, including direct type registration, type and instance providers, and rejection of an unregistered instance. Windows execution of this change and the full folder-dialog AOT publish remain unverified.
+
 ```sh
 dotnet publish validation/AnimationConverterAot/AnimationConverterAot.csproj -c Release -r linux-x64 --self-contained true
 ./validation/AnimationConverterAot/bin/Release/net10.0/linux-x64/publish/AnimationConverterAot

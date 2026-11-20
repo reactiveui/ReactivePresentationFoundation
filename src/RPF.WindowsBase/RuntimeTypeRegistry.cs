@@ -155,6 +155,7 @@ public static partial class RuntimeTypeRegistry
     /// <summary>Gets the current TypeDescriptor converter using the application's supported discovery path.</summary>
     /// <param name="type">The conversion source or destination type.</param>
     /// <returns>The type's converter, including any registered TypeDescriptor provider.</returns>
+    /// <remarks>In registered-only mode, direct TypeDescriptor registration is accepted as well as RPF registration.</remarks>
     public static TypeConverter GetConverter(Type type)
     {
         ArgumentNullException.ThrowIfNull(type);
@@ -165,7 +166,12 @@ public static partial class RuntimeTypeRegistry
 
         if (!ConversionTypes.TryGetValue(type, out var registration))
         {
-            throw MissingConverter(type);
+            if (!TypeDescriptor.GetProvider(type).IsRegisteredType(type))
+            {
+                throw MissingConverter(type);
+            }
+
+            return TypeDescriptor.GetConverterFromRegisteredType(type);
         }
 
         registration.EnsureProviderRegistered();
@@ -175,6 +181,7 @@ public static partial class RuntimeTypeRegistry
     /// <summary>Gets the current TypeDescriptor converter for a particular instance.</summary>
     /// <param name="instance">The conversion source, including any instance-specific provider.</param>
     /// <returns>The instance's current converter.</returns>
+    /// <remarks>In registered-only mode, a provider may supply a directly registered instance type without RPF registration.</remarks>
     public static TypeConverter GetConverterForInstance(object instance)
     {
         ArgumentNullException.ThrowIfNull(instance);
@@ -186,7 +193,12 @@ public static partial class RuntimeTypeRegistry
         var type = instance.GetType();
         if (!ConversionTypes.TryGetValue(type, out var registration))
         {
-            throw MissingConverter(type);
+            if (!TypeDescriptor.GetProvider(instance).IsRegisteredType(type))
+            {
+                throw MissingConverter(type);
+            }
+
+            return TypeDescriptor.GetConverterFromRegisteredType(instance);
         }
 
         registration.EnsureProviderRegistered(instance);
