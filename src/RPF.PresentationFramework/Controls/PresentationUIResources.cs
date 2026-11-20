@@ -42,6 +42,9 @@ internal static partial class PresentationUIResources
     /// <summary>The name of the host of the viewer of the reader.</summary>
     internal const string ContentHostName = "PART_ContentHost";
 
+    /// <summary>The key of the style of the find tool bar.</summary>
+    internal static readonly ComponentResourceKey FindToolBarKey = Key(FindToolBarStyleId);
+
     /// <summary>The identifier of the style of the find tool bar.</summary>
     private const string FindToolBarStyleId = "PUIFlowViewers_FindToolBar";
 
@@ -85,6 +88,7 @@ internal static partial class PresentationUIResources
     private static readonly Dictionary<object, Func<object>> NonShared = new()
     {
         [Key(ContextMenuId)] = CreateContextMenu,
+        [Key(DocumentViewerContextMenuId)] = CreateDocumentViewerContextMenu,
     };
 
     /// <summary>Initializes static members of the <see cref="PresentationUIResources"/> class: registers the element types the templates create.</summary>
@@ -95,7 +99,8 @@ internal static partial class PresentationUIResources
             typeof(Border), typeof(DockPanel), typeof(Grid), typeof(StackPanel), typeof(RepeatButton), typeof(ToggleButton), typeof(RadioButton),
             typeof(Viewbox), typeof(ShapePath), typeof(TextBlock), typeof(Slider), typeof(Track), typeof(TickBar), typeof(Rectangle),
             typeof(Canvas), typeof(ContentPresenter), typeof(DocumentPageView), typeof(AdornerDecorator), typeof(Thumb), typeof(ColumnDefinition),
-            typeof(RowDefinition), typeof(ToolBarPanel),
+            typeof(RowDefinition), typeof(ToolBarPanel), typeof(ScrollViewer), typeof(Button), typeof(Separator), typeof(ToolBar), typeof(Menu), typeof(MenuItem),
+            typeof(RichTextBox), typeof(InkCanvas),
         ];
         foreach (var type in types)
         {
@@ -120,9 +125,13 @@ internal static partial class PresentationUIResources
         var parts = new ToolBarParts(repeat, zoomOut, zoomIn, slider, toggle, radio);
         dictionary.Add(Key(PageViewerStyleId), CreatePageViewerStyle(parts));
         dictionary.Add(Key(ReaderStyleId), CreateReaderStyle(parts));
+        dictionary.Add(Key(ScrollViewerStyleId), CreateScrollViewerStyle(parts));
+        dictionary.Add(Key(ScrollViewStyleId), CreateScrollViewStyle());
         dictionary.Add(Key(PageViewStyleId), CreatePageViewStyle());
         dictionary.Add(Key(TwoPageViewStyleId), CreateTwoPageViewStyle());
         dictionary.Add(Key(FindToolBarStyleId), CreateFindToolBarStyle());
+        AddDocumentViewerResources(dictionary);
+        AddStickyNoteResources(dictionary);
         return dictionary;
     }
 

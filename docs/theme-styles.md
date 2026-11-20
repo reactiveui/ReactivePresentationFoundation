@@ -304,7 +304,7 @@ styles of the green buttons and drop downs at 6414-7120) and 7906-8100 (`Frame`)
   `NavigateJournal` takes the journal entry from the data context of the element that runs it (the item of the menu), as the menu items of the theme send it.
   The two chrome styles of the window use the legacy buttons, which list the stacks once (the binding is one time, as in the sources).
 
-Not ported: the text editor, thumbnails and find tool bar of the document viewer (the tool bar host exists, `DocumentViewer` still has no find). The styles of
+Not ported: the text editor and thumbnails of the document viewer (`DocumentViewer` has the tool bar and the context menu of PresentationUI, but still no find). The styles of
 the chrome are in the dictionary but nothing selects them yet, as in WPF a window takes them only through the system parameter of the platform.
 
 Verified on Linux. Not verified on Windows or macOS, not verified under a Native AOT publish, and not compared with WPF's pixels.
@@ -333,8 +333,33 @@ and `"PUIFlowDocumentReader"`, as WPF's `SinglePageViewer.cs` and `FlowDocumentR
 - **Page views.** `DocumentViewerBase.PageViews` no longer asks for itself while the page views are being built (a viewer whose template has a
   `DocumentPageView` asked for the collection during the update).
 
-Not ported: `PUIFlowDocumentScrollViewer` and `PUIScrollViewStyleKey` (the scroll viewer of the reader is still a `FlowDocumentScrollViewer` with its own
-chrome), the find tool bar content (the host and `PUIFlowViewers_FindToolBar` exist, find is disabled as before), the sticky note styles of PresentationUI,
-and the sizing of the toolbars to the pixel.
+- **Scroll viewer and scroll view.** `FlowDocumentScrollViewer` has `DefaultStyleKey` `PUIFlowDocumentScrollViewer`: the template has `PART_ContentHost` (a
+  `ScrollViewer`), `PART_ToolBarHost` (collapsed unless `IsToolBarVisible`, or while the find tool bar is shown) with `PART_FindToolBarHost` and the zoom
+  buttons and slider. The reader shows its scroll mode viewer with `PUIScrollViewStyleKey` (the content host alone). The viewer still lays its document out in
+  a composed `RichTextBox`, which scrolls by itself, so the template scroll viewer holds that text box with both scroll bars disabled and the visibilities of
+  the viewer are given to the text box: deviation from WPF, where the scroll viewer of the template scrolls a `FlowDocumentView`.
+- **Find tool bar.** `ApplicationCommands.Find` (Ctrl+F, `Find()`), F3 (Shift+F3 searches up) and Escape work on `FlowDocumentPageViewer`, `FlowDocumentReader`
+  and `FlowDocumentScrollViewer`, and the command is enabled once the template has `PART_FindToolBarHost` and a document is set (and `IsFindEnabled` for the
+  reader). The tool bar (`MS.Internal.Documents.FindToolBar`, built in code from `FindToolBar.xaml`) has the search box with its prompt, the find previous and
+  next buttons and the options menu (whole word, case, diacritic, kashida, alef hamza), styled with `PUIFlowViewers_FindToolBar`. The search
+  (`TextFindEngine`, `DocumentViewerHelper.Find`) follows WPF: it starts at the insertion point, at the selection, or at the edge of the view when the
+  insertion point is out of view; it selects the match and brings it into view (a page viewer turns to the page, the scroll viewer scrolls its text box); a search
+  without a match shows the message of WPF (or nothing when the platform has no display for a message box). Differences: the search compares with the
+  culture of the document, but the diacritics, kashida and alef hamza options are handled by RPF itself rather than by native string comparison; the scroll viewer
+  searches from the insertion point (it does not know the first visible position); the tool bar does not animate the border when the search box gets the focus.
+- **Document viewer.** `PUIDocumentViewerToolBarStyleKey` (print, copy, zoom in, zoom out, actual size, page width, whole page, two pages), `PUIDocumentViewerButtonStyle`,
+  the nine glyph brushes (`PUIDocumentViewer*Button`, kept as text in `PresentationUIGlyphs*.cs` and built without XAML) and `PUIDocumentViewerContextMenu`
+  (Copy, Find, zoom in, zoom out, acting on the placement target) are in the dictionary. The Aero2 `DocumentViewer` style uses the tool bar style for its
+  tool bar host and the context menu. The other theme families of RPF (Aero, AeroLite, Classic, Luna, Royale) have no `DocumentViewer` style at all, so
+  there is nothing there to point at the keys yet.
+- **Sticky note.** `StickyNoteControl` has `DefaultStyleKey` `StickyNoteControlStyleKey`, with the styles, templates and sizes of PresentationUI
+  (`StickyNoteExpandedTextTemplate` and `StickyNoteExpandedInkTemplate` with `PART_TitleThumb`, `PART_CloseButton`, the edit menu items, `PART_ContentControl` and
+  `PART_ResizeBottomRightThumb`; `StickyNoteIconTemplate` with `PART_IconButton`). The ink template holds an `InkCanvas`. Not ported: the close and open opacity
+  animations of the templates and the paragraph margin style of the text box (the note logic of WPF, which the annotation service drives, is not in RPF).
+- **Resource dictionaries.** A generic dictionary is built without publishing changes (`ResourceDictionary.SuppressPublication`): the entries it adds used
+  to make every element with a resource reference look its resources up again while the dictionary was still being built, so that the first element to ask for
+  a key of a lazily built dictionary never got it.
+
+Not ported: the sizing of the toolbars to the pixel, and the `PUIDocumentApplication*`, `PUISignature*` and `PUIRMStatus*` resources of the XPS viewer application.
 
 Verified on Linux. Not verified on Windows or macOS, not verified under a Native AOT publish, and not compared with WPF's pixels.

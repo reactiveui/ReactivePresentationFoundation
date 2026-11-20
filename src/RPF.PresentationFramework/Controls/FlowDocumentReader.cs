@@ -46,7 +46,7 @@ public partial class FlowDocumentReader : Control
         nameof(IsFindEnabled),
         typeof(bool),
         typeof(FlowDocumentReader),
-        new FrameworkPropertyMetadata(true));
+        new FrameworkPropertyMetadata(true, OnIsFindEnabledChanged));
 
     /// <summary>Identifies the <see cref="IsPrintEnabled"/> property.</summary>
     public static readonly DependencyProperty IsPrintEnabledProperty = DependencyProperty.Register(
@@ -160,6 +160,9 @@ public partial class FlowDocumentReader : Control
 
     /// <summary>The key of the style of the page viewer that shows two pages.</summary>
     private static readonly ComponentResourceKey TwoPageViewStyleKey = new(typeof(PresentationUIStyleResources), "PUITwoPageViewStyleKey");
+
+    /// <summary>The key of the style of the scroll viewer that shows the document in scroll mode.</summary>
+    private static readonly ComponentResourceKey ScrollViewStyleKey = new(typeof(PresentationUIStyleResources), "PUIScrollViewStyleKey");
 
     /// <summary>Identifies the read-only <see cref="PageNumber"/> property.</summary>
     private static readonly DependencyPropertyKey PageNumberPropertyKey;
@@ -347,6 +350,7 @@ public partial class FlowDocumentReader : Control
     {
         base.OnApplyTemplate();
         DetachActive();
+        FindController.SetHost(GetTemplateChild(FindToolBarHostName) as Decorator);
         _contentHost = GetTemplateChild(ContentHostName) as Decorator;
         AttachActive();
     }
@@ -416,6 +420,12 @@ public partial class FlowDocumentReader : Control
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnKeyDown(e);
+        if (!e.Handled && HandleFindKey(e))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Handled || (Keyboard.Modifiers & ModifierKeys.Control) == 0)
         {
             return;
@@ -466,11 +476,6 @@ public partial class FlowDocumentReader : Control
         }
 
         Zoom -= ZoomIncrement;
-    }
-
-    /// <summary>Handles the Find command; the find toolbar is not available on this platform.</summary>
-    protected virtual void OnFindCommand()
-    {
     }
 
     /// <summary>Handles the Print command; printing is not available on this platform.</summary>
@@ -557,7 +562,7 @@ public partial class FlowDocumentReader : Control
         Bind(NavigationCommands.LastPage, static (v, _) => v.PageViewer.LastPage(), static (v, _) => v.CanGoToNextPage);
         Bind(NavigationCommands.IncreaseZoom, static (v, _) => v.OnIncreaseZoomCommand(), static (v, _) => v.CanIncreaseZoom);
         Bind(NavigationCommands.DecreaseZoom, static (v, _) => v.OnDecreaseZoomCommand(), static (v, _) => v.CanDecreaseZoom);
-        Bind(ApplicationCommands.Find, static (v, _) => v.OnFindCommand(), static (v, _) => v.IsFindEnabled && false);
+        Bind(ApplicationCommands.Find, static (v, _) => v.OnFindCommand(), static (v, _) => v.FindController.CanShow);
         Bind(ApplicationCommands.Print, static (v, _) => v.OnPrintCommand(), static (v, _) => v.IsPrintEnabled && false);
         Bind(ApplicationCommands.CancelPrint, static (v, _) => v.OnCancelPrintCommand(), static (v, _) => v.IsPrintEnabled && false);
         Bind(SwitchViewingModeCommand, static (v, p) => v.ExecuteSwitch(p), static (v, p) => v.CanExecuteSwitch(p));
@@ -714,6 +719,7 @@ public partial class FlowDocumentReader : Control
         }
 
         UpdatePageState();
+        FindController.CloseIfUnavailable();
     }
 
     /// <summary>Shows the viewer for the current viewing mode.</summary>
@@ -721,6 +727,7 @@ public partial class FlowDocumentReader : Control
     {
         FrameworkElement target = ViewingMode == FlowDocumentReaderViewingMode.Scroll ? ScrollViewer : PageViewer;
         PageViewer.SetResourceReference(StyleProperty, ViewingMode == FlowDocumentReaderViewingMode.TwoPage ? TwoPageViewStyleKey : PageViewStyleKey);
+        ScrollViewer.SetResourceReference(StyleProperty, ScrollViewStyleKey);
         if (ReferenceEquals(_active, target))
         {
             return;

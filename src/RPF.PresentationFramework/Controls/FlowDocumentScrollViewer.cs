@@ -11,7 +11,7 @@ using System.Windows.Media;
 namespace System.Windows.Controls;
 
 /// <summary>Displays a flow document in a continuously scrolling view.</summary>
-/// <remarks>The tool bar, text selection highlighting options, the find toolbar and printing are not available on this platform.</remarks>
+/// <remarks>Printing is not available on this platform.</remarks>
 public partial class FlowDocumentScrollViewer : Control
 {
     /// <summary>Identifies the <see cref="Document"/> property.</summary>
@@ -94,7 +94,7 @@ public partial class FlowDocumentScrollViewer : Control
         nameof(IsToolBarVisible),
         typeof(bool),
         typeof(FlowDocumentScrollViewer),
-        new FrameworkPropertyMetadata(false));
+        new FrameworkPropertyMetadata(false, OnIsToolBarVisibleChanged));
 
     /// <summary>Identifies the <see cref="HorizontalScrollBarVisibility"/> property.</summary>
     public static readonly DependencyProperty HorizontalScrollBarVisibilityProperty = DependencyProperty.Register(
@@ -146,13 +146,16 @@ public partial class FlowDocumentScrollViewer : Control
     /// <summary>Initializes static members of the <see cref="FlowDocumentScrollViewer"/> class.</summary>
     static FlowDocumentScrollViewer()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(
+            typeof(FlowDocumentScrollViewer),
+            new FrameworkPropertyMetadata(new ComponentResourceKey(typeof(PresentationUIStyleResources), "PUIFlowDocumentScrollViewer")));
         CanIncreaseZoomPropertyKey = DependencyProperty.RegisterReadOnly(nameof(CanIncreaseZoom), typeof(bool), typeof(FlowDocumentScrollViewer), new FrameworkPropertyMetadata(true));
         CanIncreaseZoomProperty = CanIncreaseZoomPropertyKey.DependencyProperty;
         CanDecreaseZoomPropertyKey = DependencyProperty.RegisterReadOnly(nameof(CanDecreaseZoom), typeof(bool), typeof(FlowDocumentScrollViewer), new FrameworkPropertyMetadata(true));
         CanDecreaseZoomProperty = CanDecreaseZoomPropertyKey.DependencyProperty;
         Bind(NavigationCommands.IncreaseZoom, static v => v.OnIncreaseZoomCommand(), static v => v.CanIncreaseZoom);
         Bind(NavigationCommands.DecreaseZoom, static v => v.OnDecreaseZoomCommand(), static v => v.CanDecreaseZoom);
-        Bind(ApplicationCommands.Find, static v => v.OnFindCommand(), static _ => false);
+        Bind(ApplicationCommands.Find, static v => v.OnFindCommand(), static v => v.FindController.CanShow);
         Bind(ApplicationCommands.Print, static v => v.OnPrintCommand(), static _ => false);
         Bind(ApplicationCommands.CancelPrint, static v => v.OnCancelPrintCommand(), static _ => false);
     }
@@ -161,6 +164,7 @@ public partial class FlowDocumentScrollViewer : Control
     public FlowDocumentScrollViewer()
     {
         AddChildVisual(_host);
+        _hostIsVisualChild = true;
         _host.VerticalScrollBarVisibility = VerticalScrollBarVisibility;
         _host.HorizontalScrollBarVisibility = HorizontalScrollBarVisibility;
         _host.IsKeyboardFocusWithinChanged += (_, _) => SetValue(IsSelectionActiveProperty, _host.IsKeyboardFocusWithin);
@@ -238,7 +242,7 @@ public partial class FlowDocumentScrollViewer : Control
     /// <summary>Decreases the zoom by <see cref="ZoomIncrement"/>.</summary>
     public void DecreaseZoom() => OnDecreaseZoomCommand();
 
-    /// <summary>Opens the find toolbar; it is not available on this platform.</summary>
+    /// <summary>Shows the find tool bar, or hides it; this is the Find command.</summary>
     public void Find() => OnFindCommand();
 
     /// <summary>Prints the document; printing is not available on this platform.</summary>
@@ -296,11 +300,6 @@ public partial class FlowDocumentScrollViewer : Control
         Zoom -= ZoomIncrement;
     }
 
-    /// <summary>Handles the Find command; the find toolbar is not available on this platform.</summary>
-    protected virtual void OnFindCommand()
-    {
-    }
-
     /// <summary>Handles the Print command; printing is not available on this platform.</summary>
     protected virtual void OnPrintCommand()
     {
@@ -328,6 +327,12 @@ public partial class FlowDocumentScrollViewer : Control
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnKeyDown(e);
+        if (!e.Handled && HandleFindKey(e))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Handled || (Keyboard.Modifiers & ModifierKeys.Control) == 0)
         {
             return;
@@ -447,6 +452,7 @@ public partial class FlowDocumentScrollViewer : Control
         }
 
         _host.Document = newDocument?.Clone() ?? new FlowDocument();
+        FindController.CloseIfUnavailable();
         InvalidateMeasure();
     }
 

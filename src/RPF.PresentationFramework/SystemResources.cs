@@ -207,7 +207,20 @@ internal static partial class SystemResources
             _ = Registrations.TryGetValue(key, out factory);
         }
 
-        if (factory?.Invoke() is not { } dictionary)
+        // Nobody can use the dictionary before it is complete, so building it publishes no changes: a lookup that was running when the dictionary was
+        // asked for would otherwise be asked again by the first entry, find nothing yet, and never take the resource that the dictionary then holds.
+        var published = ResourceDictionary.SuppressPublication();
+        ResourceDictionary? dictionary;
+        try
+        {
+            dictionary = factory?.Invoke();
+        }
+        finally
+        {
+            ResourceDictionary.RestorePublication(published);
+        }
+
+        if (dictionary is null)
         {
             return null;
         }

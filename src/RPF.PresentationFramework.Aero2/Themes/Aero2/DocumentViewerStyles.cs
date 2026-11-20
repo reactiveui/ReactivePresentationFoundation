@@ -49,6 +49,12 @@ internal static class DocumentViewerStyles
     /// <summary>Gets the key of the brush of the tool bar of the viewer, which fades down from the inactive caption colors.</summary>
     internal static ComponentResourceKey ToolBarGradientKey { get; } = new(typeof(FrameworkElement), "DocumentViewerToolBarGradient");
 
+    /// <summary>Gets the key of the context menu of the document viewer, which is a resource of PresentationUI.</summary>
+    internal static ComponentResourceKey ContextMenuKey { get; } = new(typeof(PresentationUIStyleResources), "PUIDocumentViewerContextMenu");
+
+    /// <summary>Gets the key of the style of the tool bar of the document viewer, which is a resource of PresentationUI.</summary>
+    internal static ComponentResourceKey ToolBarStyleKey { get; } = new(typeof(PresentationUIStyleResources), "PUIDocumentViewerToolBarStyleKey");
+
     /// <summary>Gets the key of the style of the container of a page that shows a border.</summary>
     internal static ComponentResourceKey PageContainerKey { get; } = new(typeof(FrameworkElement), PageContainerResourceId);
 
@@ -102,6 +108,7 @@ internal static class DocumentViewerStyles
         style.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.WindowTextBrushKey)));
         style.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(SystemColors.ControlBrushKey)));
         style.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, null));
+        style.Setters.Add(new Setter(FrameworkElement.ContextMenuProperty, new DynamicResourceExtension(ContextMenuKey)));
 
         var grid = new FrameworkElementFactory(typeof(Grid));
         ThemeParts.TemplateBind(grid, Panel.BackgroundProperty, Control.BackgroundProperty);
@@ -111,8 +118,9 @@ internal static class DocumentViewerStyles
         grid.AppendChild(CreateDefinition(typeof(RowDefinition), new(1, GridUnitType.Star)));
         grid.AppendChild(CreateDefinition(typeof(RowDefinition), GridLength.Auto));
 
-        // The style of the tool bar is a resource of PresentationUI, which RPF does not provide: the host stays empty.
+        // The tool bar is the style of this content control, which PresentationUI holds.
         var toolBarHost = new FrameworkElementFactory(typeof(ContentControl));
+        toolBarHost.SetValue(FrameworkElement.StyleProperty, new DynamicResourceExtension(ToolBarStyleKey));
         toolBarHost.SetValue(Grid.RowProperty, FirstIndex);
         toolBarHost.SetValue(Grid.ColumnProperty, FirstIndex);
         ThemeParts.TemplateBind(toolBarHost, UIElement.FocusableProperty, UIElement.FocusableProperty);

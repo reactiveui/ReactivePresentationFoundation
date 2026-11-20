@@ -12,7 +12,7 @@ using System.Windows.Media;
 namespace System.Windows.Controls;
 
 /// <summary>Displays a flow document one page at a time.</summary>
-/// <remarks>Text selection, the find toolbar and printing are not available on this platform.</remarks>
+/// <remarks>Pointer input does not select text and printing is not available on this platform.</remarks>
 public partial class FlowDocumentPageViewer : DocumentViewerBase
 {
     /// <summary>Identifies the <see cref="Zoom"/> property.</summary>
@@ -118,7 +118,7 @@ public partial class FlowDocumentPageViewer : DocumentViewerBase
         CanDecreaseZoomProperty = CanDecreaseZoomPropertyKey.DependencyProperty;
         Bind(NavigationCommands.IncreaseZoom, static v => v.OnIncreaseZoomCommand(), static v => v.CanIncreaseZoom);
         Bind(NavigationCommands.DecreaseZoom, static v => v.OnDecreaseZoomCommand(), static v => v.CanDecreaseZoom);
-        Bind(ApplicationCommands.Find, static v => v.OnFindCommand(), static _ => false);
+        Bind(ApplicationCommands.Find, static v => v.OnFindCommand(), static v => v.FindController.CanShow);
     }
 
     /// <summary>Gets or sets the zoom percentage.</summary>
@@ -161,7 +161,7 @@ public partial class FlowDocumentPageViewer : DocumentViewerBase
     /// <summary>Decreases the zoom by <see cref="ZoomIncrement"/>.</summary>
     public void DecreaseZoom() => OnDecreaseZoomCommand();
 
-    /// <summary>Opens the find toolbar; it is not available on this platform.</summary>
+    /// <summary>Shows the find tool bar, or hides it; this is the Find command.</summary>
     public void Find() => OnFindCommand();
 
     /// <inheritdoc/>
@@ -196,11 +196,6 @@ public partial class FlowDocumentPageViewer : DocumentViewerBase
         Zoom -= ZoomIncrement;
     }
 
-    /// <summary>Handles the Find command; the find toolbar is not available on this platform.</summary>
-    protected virtual void OnFindCommand()
-    {
-    }
-
     /// <summary>Called when a print job completed.</summary>
     protected virtual void OnPrintCompleted()
     {
@@ -220,6 +215,12 @@ public partial class FlowDocumentPageViewer : DocumentViewerBase
         base.OnKeyDown(e);
         if (e.Handled)
         {
+            return;
+        }
+
+        if (HandleFindKey(e))
+        {
+            e.Handled = true;
             return;
         }
 

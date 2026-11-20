@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Portions adapted from .NET WPF, licensed to the .NET Foundation under the MIT license.
 using System.Windows.Annotations;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Xml;
@@ -12,7 +13,7 @@ namespace System.Windows.Controls;
 /// <summary>A control that displays and edits the text or ink of a sticky note annotation.</summary>
 /// <remarks>
 /// Annotations are not supported, so the control works standalone: <see cref="AnchorInfo"/> is <see langword="null"/>
-/// and the delete command is never enabled. The control has no default template.
+/// and the delete command is never enabled. The template and the style come from PresentationUI.
 /// </remarks>
 public sealed class StickyNoteControl : Control
 {
@@ -122,6 +123,9 @@ public sealed class StickyNoteControl : Control
     /// <summary>Initializes static members of the <see cref="StickyNoteControl"/> class.</summary>
     static StickyNoteControl()
     {
+        DefaultStyleKeyProperty.OverrideMetadata(
+            typeof(StickyNoteControl),
+            new FrameworkPropertyMetadata(new ComponentResourceKey(typeof(PresentationUIStyleResources), "StickyNoteControlStyleKey")));
         AuthorProperty = AuthorPropertyKey.DependencyProperty;
         IsMouseOverAnchorProperty = IsMouseOverAnchorPropertyKey.DependencyProperty;
         StickyNoteTypeProperty = StickyNoteTypePropertyKey.DependencyProperty;

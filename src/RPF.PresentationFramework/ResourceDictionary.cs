@@ -19,6 +19,10 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     [ThreadStatic]
     private static HashSet<string>? _loadingSources;
 
+    /// <summary>Tells whether publication of changes is suppressed on the current thread.</summary>
+    [ThreadStatic]
+    private static bool _publicationSuppressed;
+
     /// <summary>Tracks mutations even when subscribers belong to another UI thread.</summary>
     private static long _version;
 
@@ -393,13 +397,26 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <param name="mergedChange">The affected merged dictionaries, when applicable.</param>
     internal static void PublishChanged(bool publish, ResourceDictionary? dictionary, object? key = null, NotifyCollectionChangedEventArgs? mergedChange = null)
     {
-        if (!publish)
+        if (!publish || _publicationSuppressed)
         {
             return;
         }
 
         ChangedHandlers.Raise(dictionary, new ResourceMutationEventArgs(key, mergedChange));
     }
+
+    /// <summary>Stops publishing changes of dictionaries on the current thread, while a dictionary that nobody uses yet is built.</summary>
+    /// <returns>Whether publication was suppressed before, to hand to <see cref="RestorePublication"/>.</returns>
+    internal static bool SuppressPublication()
+    {
+        var previous = _publicationSuppressed;
+        _publicationSuppressed = true;
+        return previous;
+    }
+
+    /// <summary>Restores the publication of changes that <see cref="SuppressPublication"/> stopped.</summary>
+    /// <param name="previous">The value that <see cref="SuppressPublication"/> returned.</param>
+    internal static void RestorePublication(bool previous) => _publicationSuppressed = previous;
 
     /// <summary>Marks a style mutation for resolution before the next read or layout pass.</summary>
     internal static void AdvanceVersion() => _ = Interlocked.Increment(ref _version);
