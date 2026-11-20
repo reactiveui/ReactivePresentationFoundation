@@ -35,7 +35,7 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 Missing types: 12. Missing members (including on missing types): 46.
 
-The supplemental GTK root tree exposes the accessible name `Folder navigation`. A focused real-chooser test reads the GTK accessibility object and passes on Fedora 45 under isolated X11 and headless Wayland. The name is currently English; AT-SPI client delivery, screen-reader behavior, Windows comparison and other locales remain unverified.
+The supplemental GTK root tree exposes a localized accessible name through its GTK accessibility object. RPF supplies a neutral name and translations for its 13 satellite cultures; these supplemental labels are not WPF resource strings. A strict Fedora 45 Native AOT resource fixture checks all of them and fallback, and real-chooser tests inspect English, French, French-Canadian fallback and Japanese on isolated X11 and headless Wayland. AT-SPI client delivery, screen-reader behavior, translation review and Windows comparison remain unverified.
 
 GTK typed-folder resolution now checks cancellation after each path lookup, including the final lookup and missing results. On Fedora 45, 43 source-linked acceptance cases pass in managed and strict Native AOT runs, and the showcase's unreadable-folder chooser smoke passes on headless Wayland with source-built presentation assemblies and a test-only PresentationUI dependency entry. The chooser smoke does not reproduce the lookup race; Windows runtime and visual comparison remain unverified.
 

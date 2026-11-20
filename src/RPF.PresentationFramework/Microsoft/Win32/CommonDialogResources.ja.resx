@@ -18,4 +18,6 @@
   <!-- File-not-found text from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
   <data name="FileDialogFileNotFound" xml:space="preserve"><value>'{0}' は存在しません。
 ファイル名が正しいことを確認してください。</value></data>
+  <!-- RPF supplemental GTK folder tree. -->
+  <data name="FolderNavigationAccessibleName" xml:space="preserve"><value>フォルダー ナビゲーション</value></data>
 </root>

@@ -10,6 +10,44 @@ namespace RPF.Validation.CommonDialogResourcesAot;
 [NotInParallel]
 public sealed class LocalizedResourceTests
 {
+    /// <summary>The supplemental tree name follows the UI culture and parent fallback.</summary>
+    /// <param name="culture">The requested user-interface culture.</param>
+    /// <param name="expected">The accessible name.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments("en-US", "Folder navigation")]
+    [Arguments("nl-NL", "Folder navigation")]
+    [Arguments("cs-CZ", "Navigace složkami")]
+    [Arguments("de-DE", "Ordnernavigation")]
+    [Arguments("es-ES", "Navegación de carpetas")]
+    [Arguments("fr-FR", "Navigation dans les dossiers")]
+    [Arguments("fr-CA", "Navigation dans les dossiers")]
+    [Arguments("it-IT", "Navigazione cartelle")]
+    [Arguments("ja-JP", "フォルダー ナビゲーション")]
+    [Arguments("ko-KR", "폴더 탐색")]
+    [Arguments("pl-PL", "Nawigacja po folderach")]
+    [Arguments("pt-BR", "Navegação de pastas")]
+    [Arguments("ru-RU", "Навигация по папкам")]
+    [Arguments("tr-TR", "Klasör gezintisi")]
+    [Arguments("zh-CN", "文件夹导航")]
+    [Arguments("zh-TW", "資料夾導覽")]
+    public async Task FolderNavigationUsesUiCulture(string culture, string expected)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        string actual;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            actual = CommonDialogResources.GetString("FolderNavigationAccessibleName");
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+
+        await Assert.That(actual).IsEqualTo(expected);
+    }
+
     /// <summary>Loads neutral, translated and parent-culture resources.</summary>
     /// <param name="culture">The caller's UI culture.</param>
     /// <param name="expected">The WPF thread-affinity message.</param>

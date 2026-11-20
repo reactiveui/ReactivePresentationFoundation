@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
@@ -20,9 +21,13 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The assertion task.</returns>
     private static async Task VerifyRootTreeAccessibleName()
     {
+        var previousCulture = CultureInfo.CurrentUICulture;
         var directory = Directory.CreateTempSubdirectory("rpf-accessible-tree-");
         try
         {
+            var requestedCulture = Environment.GetEnvironmentVariable("RPF_ROOT_ACCESSIBLE_CULTURE") ?? "en-US";
+            var expectedName = Environment.GetEnvironmentVariable("RPF_ROOT_ACCESSIBLE_NAME") ?? "Folder navigation";
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(requestedCulture);
             var dialog = new OpenFolderDialog { RootDirectory = directory.FullName, AddToRecent = false };
             string? accessibleName = null;
             var found = false;
@@ -46,11 +51,12 @@ public sealed partial class FileDialogNativeTests
             });
 
             await Assert.That(found).IsTrue();
-            await Assert.That(accessibleName).IsEqualTo("Folder navigation");
+            await Assert.That(accessibleName).IsEqualTo(expectedName);
             await Assert.That(result).IsFalse();
         }
         finally
         {
+            CultureInfo.CurrentUICulture = previousCulture;
             directory.Delete(recursive: true);
         }
     }

@@ -351,7 +351,7 @@ internal sealed partial class GtkFolderRootTree : IDisposable
         var accessible = NativeMethods.GetWidgetAccessible(tree);
         if (accessible != 0)
         {
-            NativeMethods.SetAccessibleName(accessible, "Folder navigation");
+            NativeMethods.SetAccessibleName(accessible, CommonDialogResources.GetString("FolderNavigationAccessibleName"));
         }
 
         UnsafeNativeMethods.SetHeadersVisible(tree, 0);
