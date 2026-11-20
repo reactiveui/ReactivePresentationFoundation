@@ -1,5 +1,7 @@
 # File and folder dialogs
 
+The showcase file lab exposes `ValidateNames` and `SaveFileDialog.CreateTestFile` as initially enabled options. An instrumented Fedora 45 Wayland smoke checks their configuration and exercises the chooser; it uses source-built framework assemblies in the cached showcase output with a test-only PresentationUI dependency entry. The WPF showcase cross-builds, while Windows execution and visual comparison remain unverified.
+
 `OpenFolderDialog` has a partial implementation using GTK on Linux, a Windows Shell picker, and an initial Cocoa panel on macOS. It exposes folder names, multiple selection and the cancellable `FolderOk` event. On Linux, `DereferenceLinks` resolves a selected directory symbolic link to its final target before `FolderOk`; when disabled, the selected link path is retained. GTK and Cocoa do not reproduce the Windows navigation tree; folder name-validation options also need further parity work. Windows folder dialogs forward the owner HWND when the host exposes it; a native Windows test verifies Shell ownership. The inventory entry remains open until the missing platform behavior and verification are complete.
 
 The Windows event subscription propagates a failed Shell `Unadvise` HRESULT as WPF does and releases its local COM event sink even on failure. Synthetic COM tests exercise this failure path; no real Shell `Unadvise` failure was reproduced.

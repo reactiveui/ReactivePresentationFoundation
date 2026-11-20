@@ -17,6 +17,8 @@ public sealed class FileDialogWindow : Window
     private readonly CheckBox _append = new() { Content = "Add extension", IsChecked = true };
     private readonly CheckBox _overwrite = new() { Content = "Confirm overwrite", IsChecked = true };
     private readonly CheckBox _create = new() { Content = "Confirm creation" };
+    private readonly CheckBox _testWrite = new() { Content = "Test save write access", IsChecked = true };
+    private readonly CheckBox _validate = new() { Content = "Validate names", IsChecked = true };
     private readonly CheckBox _recent = new() { Content = "Add to recent", IsChecked = true };
     private readonly CheckBox _links = new() { Content = "Follow links", IsChecked = true };
     private readonly CheckBox _hidden = new() { Content = "Show hidden items" };
@@ -45,7 +47,7 @@ public sealed class FileDialogWindow : Window
         AddField(panel, "Default extension", _extension);
         AddField(panel, "Text to write", _contents);
         var options = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
-        foreach (var option in new[] { _multiple, _existing, _existingPath, _append, _overwrite, _create, _recent, _links, _hidden, _preview, _reject })
+        foreach (var option in new[] { _multiple, _existing, _existingPath, _append, _overwrite, _create, _testWrite, _validate, _recent, _links, _hidden, _preview, _reject })
         {
             option.Foreground = Brushes.Black;
             option.Margin = new Thickness(0, 0, 12, 6);
@@ -140,7 +142,7 @@ public sealed class FileDialogWindow : Window
     internal FileDialog CreateDialog(bool save)
     {
         FileDialog dialog = save
-            ? new SaveFileDialog { Title = "Save a file", OverwritePrompt = _overwrite.IsChecked == true, CreatePrompt = _create.IsChecked == true }
+            ? new SaveFileDialog { Title = "Save a file", OverwritePrompt = _overwrite.IsChecked == true, CreatePrompt = _create.IsChecked == true, CreateTestFile = _testWrite.IsChecked == true }
             : new OpenFileDialog { Title = "Open a file", Multiselect = _multiple.IsChecked == true, ForcePreviewPane = _preview.IsChecked == true };
         dialog.InitialDirectory = _initial.Text;
         dialog.FileName = _name.Text;
@@ -152,6 +154,7 @@ public sealed class FileDialogWindow : Window
         dialog.AddToRecent = _recent.IsChecked == true;
         dialog.DereferenceLinks = _links.IsChecked == true;
         dialog.ShowHiddenItems = _hidden.IsChecked == true;
+        dialog.ValidateNames = _validate.IsChecked == true;
         return dialog;
     }
 

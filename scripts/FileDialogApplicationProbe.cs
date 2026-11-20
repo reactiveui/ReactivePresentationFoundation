@@ -66,16 +66,19 @@ internal static partial class FileDialogApplicationProbe
             var write = controls.OfType<ButtonBase>().Single(button => Equals(button.Content, "Write selected file (replaces contents)"));
             if (readFirst.IsEnabled || readAll.IsEnabled || write.IsEnabled) throw new InvalidOperationException("File actions were enabled before selection.");
             var boxes = controls.OfType<CheckBox>().ToDictionary(box => (string)box.Content);
+            if (!lab.CreateDialog(false).ValidateNames || !((Microsoft.Win32.SaveFileDialog)lab.CreateDialog(true)).CreateTestFile)
+                throw new InvalidOperationException("The default validation and save access options were not enabled.");
             foreach (var label in new[] { "Allow multiple files", "Require existing file", "Confirm creation", "Show hidden items", "Force preview pane" }) boxes[label].IsChecked = true;
-            foreach (var label in new[] { "Require existing directory", "Add extension", "Confirm overwrite", "Add to recent", "Follow links" }) boxes[label].IsChecked = false;
+            foreach (var label in new[] { "Require existing directory", "Add extension", "Confirm overwrite", "Test save write access", "Validate names", "Add to recent", "Follow links" }) boxes[label].IsChecked = false;
             var configuredOpen = (Microsoft.Win32.OpenFileDialog)lab.CreateDialog(false);
             var configuredSave = (Microsoft.Win32.SaveFileDialog)lab.CreateDialog(true);
             if (!configuredOpen.Multiselect || !configuredOpen.ForcePreviewPane || !configuredOpen.CheckFileExists || configuredOpen.CheckPathExists ||
                 configuredOpen.AddExtension || configuredOpen.AddToRecent || configuredOpen.DereferenceLinks || !configuredOpen.ShowHiddenItems ||
+                configuredOpen.ValidateNames || configuredSave.ValidateNames || configuredSave.CreateTestFile ||
                 !configuredSave.CreatePrompt || configuredSave.OverwritePrompt || configuredSave.AddToRecent || !configuredSave.ShowHiddenItems)
                 throw new InvalidOperationException("The file dialog options were not applied.");
             foreach (var label in new[] { "Allow multiple files", "Require existing file", "Confirm creation", "Show hidden items", "Force preview pane" }) boxes[label].IsChecked = false;
-            foreach (var label in new[] { "Require existing directory", "Add extension", "Confirm overwrite", "Add to recent", "Follow links" }) boxes[label].IsChecked = true;
+            foreach (var label in new[] { "Require existing directory", "Add extension", "Confirm overwrite", "Test save write access", "Validate names", "Add to recent", "Follow links" }) boxes[label].IsChecked = true;
             fields[2].Text = "invalid filter";
             open.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, open));
             var filterPrefix = Environment.GetEnvironmentVariable("RPF_FILE_LAB_FILTER_PREFIX") ?? "Provided filter string is not valid.";
