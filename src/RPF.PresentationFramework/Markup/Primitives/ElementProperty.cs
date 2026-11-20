@@ -23,6 +23,9 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
     /// <summary>Registers the built-in binding expression only when registered discovery is used.</summary>
     private static readonly Lazy<bool> BindingExpressionRegistration = new(RegisterBindingExpression);
 
+    /// <summary>Registers the built-in multi-binding expression for registered discovery.</summary>
+    private static readonly Lazy<bool> MultiBindingExpressionRegistration = new(RegisterMultiBindingExpression);
+
     /// <summary>The descriptor of the property.</summary>
     private readonly PropertyDescriptor _descriptor;
 
@@ -126,6 +129,33 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
         return true;
     }
 
+    /// <summary>Registers the built-in multi-binding expression's converter.</summary>
+    /// <returns>True after registration completes.</returns>
+    private static bool RegisterMultiBindingExpression()
+    {
+        RPF.RuntimeTypeRegistration<System.Windows.Data.MultiBindingExpression>.RegisterConverter();
+        return true;
+    }
+
+    /// <summary>Registers built-in expression converters when registered discovery is enabled.</summary>
+    /// <param name="expression">The expression being serialized.</param>
+    private static void EnsureExpressionRegistration(Expression expression)
+    {
+        if (RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            return;
+        }
+
+        var registration = expression switch
+        {
+            ResourceReferenceExpression => ResourceExpressionRegistration,
+            System.Windows.Data.BindingExpression => BindingExpressionRegistration,
+            System.Windows.Data.MultiBindingExpression => MultiBindingExpressionRegistration,
+            _ => null,
+        };
+        _ = registration?.Value;
+    }
+
     /// <summary>Reads the value of the property, converting it to a markup extension unless a serializer can write it as text.</summary>
     /// <returns>The value to write.</returns>
     private object ReadValue()
@@ -161,16 +191,7 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
         if (value is Expression expression)
         {
             // Expressions are converted to a markup extension when that is requested and possible, and evaluated otherwise.
-            if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled && expression is ResourceReferenceExpression)
-            {
-                _ = ResourceExpressionRegistration.Value;
-            }
-
-            if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled && expression is System.Windows.Data.BindingExpression)
-            {
-                _ = BindingExpressionRegistration.Value;
-            }
-
+            EnsureExpressionRegistration(expression);
             var converter = RPF.RuntimeTypeRegistry.GetConverterForInstance(value);
             value = Manager.XamlWriterMode == XamlWriterMode.Expression && converter.CanConvertTo(typeof(MarkupExtension))
                 ? converter.ConvertTo(expression, typeof(MarkupExtension))

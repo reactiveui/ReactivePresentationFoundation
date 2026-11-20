@@ -28,6 +28,9 @@ public sealed class XamlWriterRegisteredConverterTests
     /// <summary>The bound value used by the serialization checks.</summary>
     private const string BoundText = "bound";
 
+    /// <summary>The expected formatted multi-binding value.</summary>
+    private const string MultiBoundText = "north / south";
+
     /// <summary>A converted property uses the current instance's registered converter.</summary>
     /// <param name="reflectionEnabled">Whether reflection-based discovery is enabled.</param>
     /// <returns>The assertion task.</returns>
@@ -52,19 +55,7 @@ public sealed class XamlWriterRegisteredConverterTests
     {
         var target = new TextBlock();
         var expression = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding { Source = BoundText, Mode = BindingMode.OneTime });
-        var manager = new XamlDesignerSerializationManager(null!) { XamlWriterMode = XamlWriterMode.Expression };
-        MarkupProperty? property = null;
-        foreach (var item in MarkupWriter.GetMarkupObjectFor(target, manager).Properties)
-        {
-            if (item.Name == nameof(TextBlock.Text))
-            {
-                property = item;
-                break;
-            }
-        }
-
-        ArgumentNullException.ThrowIfNull(property);
-        _ = property.DependencyProperty;
+        var property = GetTextMarkupProperty(target, XamlWriterMode.Expression);
         var result = WithProvider(expression, new ExtensionConverter(), reflectionEnabled, () => property.Value);
         await Assert.That(reflectionEnabled ? Equals(result, BoundText) : result is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
     }
@@ -141,19 +132,7 @@ public sealed class XamlWriterRegisteredConverterTests
     {
         var target = new TextBlock();
         _ = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding { Source = BoundText, Mode = BindingMode.OneTime });
-        var manager = new XamlDesignerSerializationManager(null!) { XamlWriterMode = mode };
-        MarkupProperty? property = null;
-        foreach (var item in MarkupWriter.GetMarkupObjectFor(target, manager).Properties)
-        {
-            if (item.Name == nameof(TextBlock.Text))
-            {
-                property = item;
-                break;
-            }
-        }
-
-        ArgumentNullException.ThrowIfNull(property);
-        _ = property.DependencyProperty;
+        var property = GetTextMarkupProperty(target, mode);
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
@@ -173,19 +152,7 @@ public sealed class XamlWriterRegisteredConverterTests
     {
         var target = new TextBlock();
         var expression = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding { Source = BoundText, Mode = BindingMode.OneTime });
-        var manager = new XamlDesignerSerializationManager(null!) { XamlWriterMode = XamlWriterMode.Expression };
-        MarkupProperty? property = null;
-        foreach (var item in MarkupWriter.GetMarkupObjectFor(target, manager).Properties)
-        {
-            if (item.Name == nameof(TextBlock.Text))
-            {
-                property = item;
-                break;
-            }
-        }
-
-        ArgumentNullException.ThrowIfNull(property);
-        _ = property.DependencyProperty;
+        var property = GetTextMarkupProperty(target, XamlWriterMode.Expression);
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
@@ -194,6 +161,50 @@ public sealed class XamlWriterRegisteredConverterTests
             var provided = WithProvider(expression, new ExtensionConverter(), reflectionEnabled: false, () => property.Value);
             await Assert.That(provided is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
             await Assert.That(property.Value).IsEqualTo(BoundText);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>Multi-binding expressions retain their evaluated value in registered-only mode.</summary>
+    /// <param name="mode">The XAML writing mode.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(XamlWriterMode.Value)]
+    [Arguments(XamlWriterMode.Expression)]
+    public async Task MultiBindingUsesRegisteredConverter(XamlWriterMode mode)
+    {
+        var (target, _) = CreateMultiBindingTarget();
+        var property = GetTextMarkupProperty(target, mode);
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, false);
+            await Assert.That(property.Value).IsEqualTo(MultiBoundText);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>A provider added after multi-binding registration remains effective and removable.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RegisteredMultiBindingRetainsLaterInstanceProvider()
+    {
+        var (target, expression) = CreateMultiBindingTarget();
+        var property = GetTextMarkupProperty(target, XamlWriterMode.Expression);
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, false);
+            await Assert.That(property.Value).IsEqualTo(MultiBoundText);
+            var provided = WithProvider(expression, new ExtensionConverter(), reflectionEnabled: false, () => property.Value);
+            await Assert.That(provided is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
+            await Assert.That(property.Value).IsEqualTo(MultiBoundText);
         }
         finally
         {
@@ -224,6 +235,36 @@ public sealed class XamlWriterRegisteredConverterTests
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current).IsEqualTo("initial");
         await Assert.That(enumerator.MoveNext()).IsFalse();
+    }
+
+    /// <summary>Creates a text element with a two-source multi-binding.</summary>
+    /// <returns>The target and its binding expression.</returns>
+    private static (TextBlock Target, BindingExpressionBase Expression) CreateMultiBindingTarget()
+    {
+        var target = new TextBlock();
+        var binding = new MultiBinding { StringFormat = "{0} / {1}" };
+        binding.Bindings.Add(new Binding { Source = "north", Mode = BindingMode.OneTime });
+        binding.Bindings.Add(new Binding { Source = "south", Mode = BindingMode.OneTime });
+        return (target, target.SetBinding(TextBlock.TextProperty, binding));
+    }
+
+    /// <summary>Gets a text property's markup description before changing the discovery switch.</summary>
+    /// <param name="target">The bound text element.</param>
+    /// <param name="mode">The requested writing mode.</param>
+    /// <returns>The markup property.</returns>
+    private static MarkupProperty GetTextMarkupProperty(TextBlock target, XamlWriterMode mode)
+    {
+        var manager = new XamlDesignerSerializationManager(null!) { XamlWriterMode = mode };
+        foreach (var item in MarkupWriter.GetMarkupObjectFor(target, manager).Properties)
+        {
+            if (item.Name == nameof(TextBlock.Text))
+            {
+                _ = item.DependencyProperty;
+                return item;
+            }
+        }
+
+        throw new InvalidOperationException("The text property was not serialized.");
     }
 
     /// <summary>Invokes a nonpublic production serializer helper.</summary>

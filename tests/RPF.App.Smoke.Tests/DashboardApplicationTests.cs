@@ -661,7 +661,7 @@ public sealed partial class DashboardApplicationTests
         string[] standard = ["open", "contrast", "scenario", "close"];
         return phase switch
         {
-            "value-serialization" => [.. standard, "resource", "binding"],
+            "value-serialization" => [.. standard, "resource", "binding", "multi-binding"],
             "runtime-xaml" => [standard[0], "repeat", "event", "reload", standard[3]],
             "routed-commands" => [.. standard, "slider", "literal-key", "unassigned-key", "suppressed-key", "cleared-during-match", "live-binding", "carried-context"],
             "browser-invalid" => [.. standard, "presets"],

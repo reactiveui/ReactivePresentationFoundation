@@ -18,7 +18,7 @@ internal sealed class ValueSerializationWindow : Window
     {
         Title = "Value serialization";
         Width = 660;
-        Height = 390;
+        Height = 440;
         Background = Brushes.White;
         Foreground = Brushes.Black;
         var panel = new StackPanel { Margin = new Thickness(20) };
@@ -33,8 +33,11 @@ internal sealed class ValueSerializationWindow : Window
         var binding = new Button { Content = "Compare binding serialization", Margin = new Thickness(0, 8, 0, 0) };
         binding.Click += (_, _) => CompareBindingSerialization();
         panel.Children.Add(binding);
+        var multiBinding = new Button { Content = "Compare multi-binding serialization", Margin = new Thickness(0, 8, 0, 0) };
+        multiBinding.Click += (_, _) => CompareMultiBindingSerialization();
+        panel.Children.Add(multiBinding);
         panel.Children.Add(_result);
-        Content = panel;
+        Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
 
     /// <summary>Shows the expression and resolved-value forms of a dynamic resource.</summary>
@@ -81,6 +84,32 @@ internal sealed class ValueSerializationWindow : Window
     {
         var text = new TextBlock();
         _ = BindingOperations.SetBinding(text, TextBlock.TextProperty, new Binding { Source = "bound-value", Mode = BindingMode.OneTime });
+        return SerializeElement(text, mode);
+    }
+
+    /// <summary>Shows the expression and resolved-value forms of a multi-binding.</summary>
+    private void CompareMultiBindingSerialization()
+    {
+        try
+        {
+            _result.Text = $"Expression: {SerializeMultiBinding(XamlWriterMode.Expression)}\nValue: {SerializeMultiBinding(XamlWriterMode.Value)}";
+        }
+        catch (Exception error)
+        {
+            _result.Text = $"Serialization failed: {error.Message}";
+        }
+    }
+
+    /// <summary>Serializes a two-source multi-binding using the selected writing mode.</summary>
+    /// <param name="mode">Whether to retain expressions or write their values.</param>
+    /// <returns>The serialized XAML.</returns>
+    private static string SerializeMultiBinding(XamlWriterMode mode)
+    {
+        var text = new TextBlock();
+        var binding = new MultiBinding { StringFormat = "{0} / {1}" };
+        binding.Bindings.Add(new Binding { Source = "north", Mode = BindingMode.OneTime });
+        binding.Bindings.Add(new Binding { Source = "south", Mode = BindingMode.OneTime });
+        _ = text.SetBinding(TextBlock.TextProperty, binding);
         return SerializeElement(text, mode);
     }
 
