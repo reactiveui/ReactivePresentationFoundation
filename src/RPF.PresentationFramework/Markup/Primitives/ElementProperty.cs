@@ -29,6 +29,9 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
     /// <summary>Registers the built-in priority-binding expression for registered discovery.</summary>
     private static readonly Lazy<bool> PriorityBindingExpressionRegistration = new(RegisterPriorityBindingExpression);
 
+    /// <summary>Registers the built-in template-binding expression for registered discovery.</summary>
+    private static readonly Lazy<bool> TemplateBindingExpressionRegistration = new(RegisterTemplateBindingExpression);
+
     /// <summary>The descriptor of the property.</summary>
     private readonly PropertyDescriptor _descriptor;
 
@@ -95,6 +98,11 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
             return new NullExtension();
         }
 
+        if (value is Expression expression)
+        {
+            EnsureExpressionRegistration(expression);
+        }
+
         var converter = RPF.RuntimeTypeRegistry.GetConverterForInstance(value);
         if (converter.CanConvertTo(context, typeof(MarkupExtension)))
         {
@@ -148,6 +156,14 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
         return true;
     }
 
+    /// <summary>Registers the built-in template-binding expression's converter.</summary>
+    /// <returns>True after registration completes.</returns>
+    private static bool RegisterTemplateBindingExpression()
+    {
+        RPF.RuntimeTypeRegistration<TemplateBindingExpression>.RegisterConverter();
+        return true;
+    }
+
     /// <summary>Registers built-in expression converters when registered discovery is enabled.</summary>
     /// <param name="expression">The expression being serialized.</param>
     private static void EnsureExpressionRegistration(Expression expression)
@@ -163,6 +179,7 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
             System.Windows.Data.BindingExpression => BindingExpressionRegistration,
             System.Windows.Data.MultiBindingExpression => MultiBindingExpressionRegistration,
             System.Windows.Data.PriorityBindingExpression => PriorityBindingExpressionRegistration,
+            TemplateBindingExpression when expression.GetType() == typeof(TemplateBindingExpression) => TemplateBindingExpressionRegistration,
             _ => null,
         };
         _ = registration?.Value;

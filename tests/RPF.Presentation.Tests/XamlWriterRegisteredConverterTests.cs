@@ -34,6 +34,9 @@ public sealed class XamlWriterRegisteredConverterTests
     /// <summary>The expected priority-binding fallback value.</summary>
     private const string PriorityBoundText = "available";
 
+    /// <summary>The production markup-extension conversion helper.</summary>
+    private const string MarkupConversionMethod = "CheckForMarkupExtension";
+
     /// <summary>A converted property uses the current instance's registered converter.</summary>
     /// <param name="reflectionEnabled">Whether reflection-based discovery is enabled.</param>
     /// <returns>The assertion task.</returns>
@@ -44,7 +47,7 @@ public sealed class XamlWriterRegisteredConverterTests
     {
         var value = new object();
         var result = WithProvider(value, new ExtensionConverter(), reflectionEnabled, () =>
-            ElementPropertyMethod("CheckForMarkupExtension").Invoke(null, [typeof(object), value, null, false]));
+            ElementPropertyMethod(MarkupConversionMethod).Invoke(null, [typeof(object), value, null, false]));
         await Assert.That(reflectionEnabled ? ReferenceEquals(result, value) : result is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
     }
 
@@ -252,6 +255,69 @@ public sealed class XamlWriterRegisteredConverterTests
             var provided = WithProvider(expression, new ExtensionConverter(), reflectionEnabled: false, () => property.Value);
             await Assert.That(provided is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
             await Assert.That(property.Value).IsEqualTo(PriorityBoundText);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>A template-binding expression converts to its original extension in registered-only mode.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task TemplateBindingUsesRegisteredConverter()
+    {
+        var extension = new TemplateBindingExtension(Control.BackgroundProperty);
+        var expression = (TemplateBindingExpression)extension.ProvideValue(null!);
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, false);
+            var result = ElementPropertyMethod(MarkupConversionMethod).Invoke(null, [typeof(object), expression, null, false]);
+            await Assert.That(result).IsSameReferenceAs(extension);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>General markup conversion registers a built-in binding expression as well.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GeneralConversionRegistersBindingExpression()
+    {
+        var target = new TextBlock();
+        var expression = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding { Source = BoundText, Mode = BindingMode.OneTime });
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, false);
+            var result = ElementPropertyMethod(MarkupConversionMethod).Invoke(null, [typeof(object), expression, null, false]);
+            await Assert.That(result).IsSameReferenceAs(expression);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>An instance provider can override and restore the built-in template-binding converter.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RegisteredTemplateBindingRetainsLaterInstanceProvider()
+    {
+        var extension = new TemplateBindingExtension(Control.BackgroundProperty);
+        var expression = (TemplateBindingExpression)extension.ProvideValue(null!);
+        var method = ElementPropertyMethod(MarkupConversionMethod);
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, false);
+            await Assert.That(method.Invoke(null, [typeof(object), expression, null, false])).IsSameReferenceAs(extension);
+            var provided = WithProvider(expression, new ExtensionConverter(), reflectionEnabled: false, () => method.Invoke(null, [typeof(object), expression, null, false]));
+            await Assert.That(provided is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
+            await Assert.That(method.Invoke(null, [typeof(object), expression, null, false])).IsSameReferenceAs(extension);
         }
         finally
         {

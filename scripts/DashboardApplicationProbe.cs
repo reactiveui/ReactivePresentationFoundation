@@ -2303,6 +2303,9 @@ internal static class DashboardApplicationProbe
         priorityBinding.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, priorityBinding));
         var priorityComparison = view.ResultText.Split('\n');
         values.Add($"value-serialization-priority-binding={priorityComparison.Length == 2 && priorityComparison[0].Contains("available", StringComparison.Ordinal) && priorityComparison[1].Contains("available", StringComparison.Ordinal)}");
+        var templateBinding = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Serialize template binding"));
+        templateBinding.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateBinding));
+        values.Add($"value-serialization-template-binding={view.ResultText.Contains("{TemplateBinding Panel.Background}", StringComparison.Ordinal)}");
         view.Close();
         values.Add($"value-serialization-close={!window.LiveViews.Contains(view)}");
     }

@@ -39,6 +39,9 @@ internal sealed class ValueSerializationWindow : Window
         var priorityBinding = new Button { Content = "Compare priority-binding serialization", Margin = new Thickness(0, 8, 0, 0) };
         priorityBinding.Click += (_, _) => ComparePriorityBindingSerialization();
         panel.Children.Add(priorityBinding);
+        var templateBinding = new Button { Content = "Serialize template binding", Margin = new Thickness(0, 8, 0, 0) };
+        templateBinding.Click += (_, _) => ShowTemplateBindingSerialization();
+        panel.Children.Add(templateBinding);
         panel.Children.Add(_result);
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
@@ -64,7 +67,7 @@ internal sealed class ValueSerializationWindow : Window
         var border = new Border();
         border.Resources.Add("sampleWidth", 42d);
         border.SetResourceReference(FrameworkElement.WidthProperty, "sampleWidth");
-        return SerializeElement(border, mode);
+        return SerializeObject(border, mode);
     }
 
     /// <summary>Shows the expression and resolved-value forms of a bound text value.</summary>
@@ -87,7 +90,7 @@ internal sealed class ValueSerializationWindow : Window
     {
         var text = new TextBlock();
         _ = BindingOperations.SetBinding(text, TextBlock.TextProperty, new Binding { Source = "bound-value", Mode = BindingMode.OneTime });
-        return SerializeElement(text, mode);
+        return SerializeObject(text, mode);
     }
 
     /// <summary>Shows the expression and resolved-value forms of a multi-binding.</summary>
@@ -113,7 +116,7 @@ internal sealed class ValueSerializationWindow : Window
         binding.Bindings.Add(new Binding { Source = "north", Mode = BindingMode.OneTime });
         binding.Bindings.Add(new Binding { Source = "south", Mode = BindingMode.OneTime });
         _ = text.SetBinding(TextBlock.TextProperty, binding);
-        return SerializeElement(text, mode);
+        return SerializeObject(text, mode);
     }
 
     /// <summary>Shows the expression and resolved-value forms of a priority binding.</summary>
@@ -139,14 +142,30 @@ internal sealed class ValueSerializationWindow : Window
         binding.Bindings.Add(new Binding("Missing") { Source = new(), Mode = BindingMode.OneTime });
         binding.Bindings.Add(new Binding { Source = "available", Mode = BindingMode.OneTime });
         _ = text.SetBinding(TextBlock.TextProperty, binding);
-        return SerializeElement(text, mode);
+        return SerializeObject(text, mode);
     }
 
-    /// <summary>Serializes an element using the selected writing mode.</summary>
-    /// <param name="element">The element to serialize.</param>
+    /// <summary>Shows a control template with a template-binding expression.</summary>
+    private void ShowTemplateBindingSerialization()
+    {
+        try
+        {
+            var border = new FrameworkElementFactory(typeof(Border));
+            border.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
+            var template = new ControlTemplate(typeof(Button)) { VisualTree = border };
+            _result.Text = $"Template: {SerializeObject(template, XamlWriterMode.Expression)}";
+        }
+        catch (Exception error)
+        {
+            _result.Text = $"Serialization failed: {error.Message}";
+        }
+    }
+
+    /// <summary>Serializes an object using the selected writing mode.</summary>
+    /// <param name="element">The object to serialize.</param>
     /// <param name="mode">The writing mode.</param>
     /// <returns>The serialized XAML.</returns>
-    private static string SerializeElement(FrameworkElement element, XamlWriterMode mode)
+    private static string SerializeObject(object element, XamlWriterMode mode)
     {
         using var output = new StringWriter(CultureInfo.InvariantCulture);
         using (var xml = XmlWriter.Create(output, new XmlWriterSettings { OmitXmlDeclaration = true }))
