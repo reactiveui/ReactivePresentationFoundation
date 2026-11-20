@@ -2306,6 +2306,10 @@ internal static class DashboardApplicationProbe
         var templateBinding = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Serialize template binding"));
         templateBinding.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateBinding));
         values.Add($"value-serialization-template-binding={view.ResultText.Contains("{TemplateBinding Panel.Background}", StringComparison.Ordinal)}");
+        var propertyProvider = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Compare property provider"));
+        propertyProvider.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, propertyProvider));
+        var propertyComparison = view.ResultText.Split('\n');
+        values.Add($"value-serialization-property-provider={propertyComparison.Length == 2 && propertyComparison[0].Contains("Width=\"42\"", StringComparison.Ordinal) && propertyComparison[1].Contains("Height=\"24\"", StringComparison.Ordinal) && !propertyComparison[1].Contains("Width=", StringComparison.Ordinal)}");
 #if RPF_PORTABLE
         var compiledBinding = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Compare compiled-binding serialization"));
         compiledBinding.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, compiledBinding));

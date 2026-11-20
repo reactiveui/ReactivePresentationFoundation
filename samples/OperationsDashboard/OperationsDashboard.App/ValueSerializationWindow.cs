@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Xml;
 using System.Windows.Data;
+using System.ComponentModel;
 using SerializerContext;
 using SerializerDirect;
 #if RPF_PORTABLE
@@ -45,6 +46,9 @@ internal sealed class ValueSerializationWindow : Window
         var templateBinding = new Button { Content = "Serialize template binding", Margin = new Thickness(0, 8, 0, 0) };
         templateBinding.Click += (_, _) => ShowTemplateBindingSerialization();
         panel.Children.Add(templateBinding);
+        var provider = new Button { Content = "Compare property provider", Margin = new Thickness(0, 8, 0, 0) };
+        provider.Click += (_, _) => ComparePropertyProvider();
+        panel.Children.Add(provider);
 #if RPF_PORTABLE
         var compiledBinding = new Button { Content = "Compare compiled-binding serialization", Margin = new Thickness(0, 8, 0, 0) };
         compiledBinding.Click += (_, _) => CompareCompiledBindingSerialization();
@@ -197,6 +201,30 @@ internal sealed class ValueSerializationWindow : Window
     }
 #endif
 
+    /// <summary>Shows how an instance-specific provider changes serialized properties.</summary>
+    private void ComparePropertyProvider()
+    {
+        try
+        {
+            var border = new Border { Width = 42, Height = 24 };
+            var before = SerializeObject(border, XamlWriterMode.Value);
+            var provider = new HiddenWidthProvider(TypeDescriptor.GetProvider(border));
+            TypeDescriptor.AddProvider(provider, border);
+            try
+            {
+                _result.Text = $"Before: {before}\nWith provider: {SerializeObject(border, XamlWriterMode.Value)}";
+            }
+            finally
+            {
+                TypeDescriptor.RemoveProvider(provider, border);
+            }
+        }
+        catch (Exception error)
+        {
+            _result.Text = $"Serialization failed: {error.Message}";
+        }
+    }
+
     /// <summary>Serializes an object using the selected writing mode.</summary>
     /// <param name="element">The object to serialize.</param>
     /// <param name="mode">The writing mode.</param>
@@ -248,6 +276,35 @@ internal sealed class ValueSerializationWindow : Window
         catch (Exception error)
         {
             _result.Text = $"Serialization failed: {error.Message}";
+        }
+    }
+
+    /// <summary>Supplies a descriptor that hides Width for one instance.</summary>
+    /// <param name="parent">The preceding instance provider.</param>
+    private sealed class HiddenWidthProvider(TypeDescriptionProvider parent) : TypeDescriptionProvider
+    {
+        /// <inheritdoc/>
+        public override ICustomTypeDescriptor GetTypeDescriptor(Type objectType, object? instance) =>
+            new HiddenWidthDescriptor(parent.GetTypeDescriptor(objectType, instance)!);
+    }
+
+    /// <summary>Filters Width while retaining the parent descriptor's other metadata.</summary>
+    /// <param name="parent">The preceding instance descriptor.</param>
+    private sealed class HiddenWidthDescriptor(ICustomTypeDescriptor parent) : CustomTypeDescriptor(parent)
+    {
+        /// <inheritdoc/>
+        public override PropertyDescriptorCollection GetProperties()
+        {
+            var filtered = new List<PropertyDescriptor>();
+            foreach (PropertyDescriptor property in base.GetProperties())
+            {
+                if (property.Name != nameof(FrameworkElement.Width))
+                {
+                    filtered.Add(property);
+                }
+            }
+
+            return new(filtered.ToArray(), true);
         }
     }
 }

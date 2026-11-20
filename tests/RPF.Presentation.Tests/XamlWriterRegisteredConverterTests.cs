@@ -39,6 +39,61 @@ public sealed class XamlWriterRegisteredConverterTests
     /// <summary>The production markup-extension conversion helper.</summary>
     private const string MarkupConversionMethod = "CheckForMarkupExtension";
 
+    /// <summary>The writer uses the current instance provider for the selected property-discovery mode.</summary>
+    /// <param name="reflectionEnabled">Whether reflection-based discovery is enabled.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task WriterPropertiesUseCurrentInstanceProvider(bool reflectionEnabled)
+    {
+        RPF.RuntimeTypeRegistration<PropertyProbe>.RegisterConverter();
+        var target = new PropertyProbe { Name = Marker };
+        var descriptor = TypeDescriptor.GetProperties(target)[nameof(PropertyProbe.Name)]!;
+        var provider = new PropertyProbeProvider(TypeDescriptor.GetProvider(target), descriptor);
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        TypeDescriptor.AddProvider(provider, target);
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, reflectionEnabled);
+            var property = FindPropertyProbeName(target);
+            await Assert.That(property is not null).IsEqualTo(!reflectionEnabled);
+            if (property is not null)
+            {
+                await Assert.That(property.Value).IsEqualTo(Marker);
+            }
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+            TypeDescriptor.RemoveProvider(provider, target);
+        }
+
+        await Assert.That(FindPropertyProbeName(target)).IsNotNull();
+    }
+
+    /// <summary>Tracks the unresolved late-registration case after ordinary metadata inspection.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Explicit]
+    public async Task WriterReadsFrameworkElementAfterEarlierMetadataLookup()
+    {
+        var target = new TextBlock { Text = Marker };
+        _ = TypeDescriptor.GetProperties(target);
+        RPF.RuntimeTypeRegistration<TextBlock>.RegisterConverter();
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, false);
+            var property = GetTextMarkupProperty(target, XamlWriterMode.Value);
+            await Assert.That(property.Value).IsEqualTo(Marker);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
     /// <summary>A converted property uses the current instance's registered converter.</summary>
     /// <param name="reflectionEnabled">Whether reflection-based discovery is enabled.</param>
     /// <returns>The assertion task.</returns>
@@ -437,6 +492,22 @@ public sealed class XamlWriterRegisteredConverterTests
         return (target, BindingOperations.SetBinding(target, property, binding));
     }
 
+    /// <summary>Finds the probe's name property in the writer's descriptors.</summary>
+    /// <param name="target">The probe instance.</param>
+    /// <returns>The markup property, or null when the provider omits it.</returns>
+    private static MarkupProperty? FindPropertyProbeName(PropertyProbe target)
+    {
+        foreach (var property in MarkupWriter.GetMarkupObjectFor(target).Properties)
+        {
+            if (property.Name == nameof(PropertyProbe.Name))
+            {
+                return property;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Gets a text property's markup description before changing the discovery switch.</summary>
     /// <param name="target">The bound text object.</param>
     /// <param name="mode">The requested writing mode.</param>
@@ -484,6 +555,42 @@ public sealed class XamlWriterRegisteredConverterTests
             AppContext.SetSwitch(ReflectionSwitch, previous);
             TypeDescriptor.RemoveProvider(provider, instance);
         }
+    }
+
+    /// <summary>A model used to observe writer property discovery.</summary>
+    public sealed class PropertyProbe
+    {
+        /// <summary>Gets or sets the value exposed by the property provider.</summary>
+        public string Name { get; set; } = string.Empty;
+    }
+
+    /// <summary>Provides different property sets to reflection and registered discovery.</summary>
+    /// <param name="parent">The previous instance provider.</param>
+    /// <param name="property">The registered property descriptor.</param>
+    private sealed class PropertyProbeProvider(TypeDescriptionProvider parent, PropertyDescriptor property) : TypeDescriptionProvider
+    {
+        /// <inheritdoc/>
+        public override ICustomTypeDescriptor GetTypeDescriptor(Type objectType, object? instance) =>
+            new PropertyProbeDescriptor(parent.GetTypeDescriptor(objectType, instance)!, property);
+
+        /// <inheritdoc/>
+        public override ICustomTypeDescriptor GetTypeDescriptorFromRegisteredType(Type objectType, object? instance) =>
+            new PropertyProbeDescriptor(parent.GetTypeDescriptorFromRegisteredType(objectType, instance)!, property);
+
+        /// <inheritdoc/>
+        public override bool IsRegisteredType(Type type) => true;
+    }
+
+    /// <summary>Returns the property only through registered discovery.</summary>
+    /// <param name="parent">The previous descriptor.</param>
+    /// <param name="property">The registered property descriptor.</param>
+    private sealed class PropertyProbeDescriptor(ICustomTypeDescriptor parent, PropertyDescriptor property) : CustomTypeDescriptor(parent)
+    {
+        /// <inheritdoc/>
+        public override PropertyDescriptorCollection GetProperties() => PropertyDescriptorCollection.Empty;
+
+        /// <inheritdoc/>
+        public override PropertyDescriptorCollection GetPropertiesFromRegisteredType() => new([property]);
     }
 
     /// <summary>A markup extension with one constructor argument.</summary>

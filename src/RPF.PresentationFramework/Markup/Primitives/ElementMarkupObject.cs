@@ -145,7 +145,7 @@ internal sealed partial class ElementMarkupObject : MarkupObject
     /// <returns>The properties.</returns>
     private IEnumerable<MarkupProperty> CreateDescriptorProperties(HashSet<string> argumentNames)
     {
-        foreach (PropertyDescriptor descriptor in TypeDescriptor.GetProperties(_instance))
+        foreach (PropertyDescriptor descriptor in RPF.RuntimeTypeRegistry.GetPropertiesForInstance(_instance))
         {
             if (IsSerializableProperty(descriptor) && !IsConstructorArgumentProperty(descriptor, argumentNames))
             {
