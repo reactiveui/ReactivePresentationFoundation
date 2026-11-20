@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Controls.Primitives;
 using System.Windows.Markup;
 using System.Windows.Media;
 
@@ -64,6 +65,22 @@ public sealed class FrameworkElementFactoryTests
         await Assert.That(second.Children.Count).IsEqualTo(1);
         await Assert.That(ReferenceEquals(first.ColumnDefinitions[0], second.ColumnDefinitions[0])).IsFalse();
         await Assert.That(ReferenceEquals(first.RowDefinitions[0], second.RowDefinitions[0])).IsFalse();
+    }
+
+    /// <summary>The first child of a bullet decorator factory is the bullet, as the Bullet property element of a XAML template, and the second is the child.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BulletDecoratorFactoryTakesTheFirstChildAsTheBullet()
+    {
+        var root = new FrameworkElementFactory(typeof(BulletDecorator));
+        root.AppendChild(new(typeof(Border)));
+        root.AppendChild(new(typeof(ContentPresenter)));
+        var template = new ControlTemplate { VisualTree = root };
+        template.Seal();
+
+        var decorator = (BulletDecorator)template.LoadContent();
+        await Assert.That(decorator.Bullet).IsTypeOf<Border>();
+        await Assert.That(decorator.Child).IsTypeOf<ContentPresenter>();
     }
 
     /// <summary>A content property alone cannot receive factory children without IAddChild.</summary>

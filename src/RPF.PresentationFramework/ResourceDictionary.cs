@@ -6,6 +6,9 @@ namespace System.Windows;
 /// <summary>Stores local resources and resolves merged dictionaries in reverse order.</summary>
 public partial class ResourceDictionary : IDictionary, IDictionary<object, object>
 {
+    /// <summary>The authority of the pack URIs that name the resources of the application.</summary>
+    private const string ApplicationAuthority = "application:,,,";
+
     /// <summary>Stores compiled dictionary factories.</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Func<ResourceDictionary>> Sources = new(StringComparer.Ordinal);
 
@@ -87,7 +90,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         {
             ValidateSource(value);
 
-            if (IsUnsafe || !Sources.TryGetValue(value.OriginalString, out var factory))
+            if (IsUnsafe || !TryGetRegisteredSource(value, out var factory))
             {
                 field = value;
                 LoadPackageSource(value);
@@ -503,6 +506,26 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         {
             _ = loading.Remove(sourceKey);
         }
+    }
+
+    /// <summary>Finds the factory registered for a source URI. A URI into a theme assembly of PresentationFramework loads the assembly first, which registers its dictionaries.</summary>
+    /// <param name="source">The source URI.</param>
+    /// <param name="factory">The registered factory.</param>
+    /// <returns>Whether a factory is registered for the URI.</returns>
+    private static bool TryGetRegisteredSource(Uri source, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Func<ResourceDictionary>? factory)
+    {
+        // A pack URI of the application names the same resource as the relative component URI that the assembly registers.
+        var relative = source.IsAbsoluteUri && string.Equals(source.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(source.Authority, ApplicationAuthority, StringComparison.OrdinalIgnoreCase)
+            ? source.AbsolutePath
+            : null;
+        if (Sources.TryGetValue(source.OriginalString, out factory) || (relative is not null && Sources.TryGetValue(relative, out factory)))
+        {
+            return true;
+        }
+
+        return SystemResources.TryLoadThemeAssembly(source)
+            && (Sources.TryGetValue(source.OriginalString, out factory) || (relative is not null && Sources.TryGetValue(relative, out factory)));
     }
 
     /// <summary>Loads an explicitly registered compiled source.</summary>

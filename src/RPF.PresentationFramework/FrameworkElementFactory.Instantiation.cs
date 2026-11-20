@@ -32,12 +32,7 @@ public partial class FrameworkElementFactory
     /// <param name="isText">Whether the factory represents a text node.</param>
     private static void AddContent(DependencyObject parent, object value, bool isText)
     {
-        if (!isText && parent is Grid grid && TryAddGridDefinition(grid, value))
-        {
-            return;
-        }
-
-        if (!isText && parent is Controls.Primitives.Track track && TryAddTrackPart(track, value))
+        if (!isText && TryAddPart(parent, value))
         {
             return;
         }
@@ -56,6 +51,18 @@ public partial class FrameworkElementFactory
             receiver.AddChild(value);
         }
     }
+
+    /// <summary>Gives a child to a parent that takes it as one of its parts, as a grid takes its definitions and a track its repeat buttons and thumb.</summary>
+    /// <param name="parent">The actual receiver.</param>
+    /// <param name="value">The child object.</param>
+    /// <returns>Whether the parent took the child as a part.</returns>
+    private static bool TryAddPart(DependencyObject parent, object value) => parent switch
+    {
+        Grid grid => TryAddGridDefinition(grid, value),
+        Controls.Primitives.Track track => TryAddTrackPart(track, value),
+        Controls.Primitives.BulletDecorator decorator => TryAddBullet(decorator, value),
+        _ => false,
+    };
 
     /// <summary>
     /// Sets the parts of a track from its children, which stand in for the property elements of a XAML template: the first repeat button
@@ -86,6 +93,24 @@ public partial class FrameworkElementFactory
             track.IncreaseRepeatButton = button;
         }
 
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the bullet of a bullet decorator from its first child, which stands in for the Bullet property element of a XAML template; the second
+    /// child is the child of the decorator.
+    /// </summary>
+    /// <param name="decorator">The parent decorator.</param>
+    /// <param name="value">The child object.</param>
+    /// <returns>Whether the child became the bullet.</returns>
+    private static bool TryAddBullet(Controls.Primitives.BulletDecorator decorator, object value)
+    {
+        if (value is not UIElement bullet || decorator.Bullet is not null || decorator.Child is not null)
+        {
+            return false;
+        }
+
+        decorator.Bullet = bullet;
         return true;
     }
 

@@ -7,8 +7,9 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("System.Windows.Controls.Ribbon, PublicKey=00000000000000000400000000000000")]
 
 // The theme assemblies register their theme dictionaries with the framework, which WPF loads from their BAML resources instead.
-[assembly: InternalsVisibleTo(
-    "PresentationFramework.Aero2, PublicKey=" +
-    "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd4" +
-    "02ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87d" +
-    "ba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+[assembly: InternalsVisibleTo($"PresentationFramework.Aero2, {System.Windows.ThemeAssemblyIdentity.PublicKey}")]
+[assembly: InternalsVisibleTo($"PresentationFramework.Aero, {System.Windows.ThemeAssemblyIdentity.PublicKey}")]
+[assembly: InternalsVisibleTo($"PresentationFramework.AeroLite, {System.Windows.ThemeAssemblyIdentity.PublicKey}")]
+[assembly: InternalsVisibleTo($"PresentationFramework.Classic, {System.Windows.ThemeAssemblyIdentity.PublicKey}")]
+[assembly: InternalsVisibleTo($"PresentationFramework.Luna, {System.Windows.ThemeAssemblyIdentity.PublicKey}")]
+[assembly: InternalsVisibleTo($"PresentationFramework.Royale, {System.Windows.ThemeAssemblyIdentity.PublicKey}")]

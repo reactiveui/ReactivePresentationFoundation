@@ -19,6 +19,8 @@
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/DataGridHeaderBorder.cs" Link="Themes/DataGridHeaderBorder.cs" />
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/Aero/DataGridHeaderBorder.Aero.cs" Link="Themes/DataGridHeaderBorder.Aero.cs" />
     <Compile Include="../RPF.PresentationFramework.Themes.Shared/ProgressBarHighlightConverter.cs" Link="Themes/ProgressBarHighlightConverter.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/ThemeBuildSupport.cs" Link="Themes/ThemeBuildSupport.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/ThemeBuildSupport.HighContrast.cs" Link="Themes/ThemeBuildSupport.HighContrast.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
