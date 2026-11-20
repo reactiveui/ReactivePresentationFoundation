@@ -332,6 +332,7 @@ public partial class DocumentViewer : DocumentViewerBase
         base.OnDocumentChanged();
         ResetOffsets();
         _selectionAnchor = null;
+        EndRubberbandMode();
         FindController.CloseIfUnavailable();
     }
 

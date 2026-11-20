@@ -168,7 +168,15 @@ public partial class DocumentViewer
             return;
         }
 
-        e.Handled = HandleKey(e.Key, (Keyboard.Modifiers & ModifierKeys.Control) != 0);
+        e.Handled = (Keyboard.Modifiers & ModifierKeys.Shift) == 0 && HandleKey(e.Key, (Keyboard.Modifiers & ModifierKeys.Control) != 0);
+    }
+
+    /// <inheritdoc/>
+    protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnPreviewMouseLeftButtonDown(e);
+        UpdateRubberbandMode((Keyboard.Modifiers & ModifierKeys.Alt) != 0);
     }
 
     /// <inheritdoc/>
@@ -176,8 +184,19 @@ public partial class DocumentViewer
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseLeftButtonDown(e);
+        if (_rubberband is not null)
+        {
+            return;
+        }
+
         _ = Focus();
-        BeginFixedSelection(e.GetPosition(this));
+        BeginFixedSelection(e.GetPosition(this), e.ClickCount);
+        if (_selectionAnchor is null)
+        {
+            return;
+        }
+
+        _ = CaptureMouse();
     }
 
     /// <inheritdoc/>
@@ -193,6 +212,20 @@ public partial class DocumentViewer
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseLeftButtonUp(e);
+        _selectionAnchor = null;
+        if (!IsMouseCaptured)
+        {
+            return;
+        }
+
+        ReleaseMouseCapture();
+    }
+
+    /// <inheritdoc/>
+    protected override void OnLostMouseCapture(MouseEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnLostMouseCapture(e);
         _selectionAnchor = null;
     }
 
@@ -238,6 +271,7 @@ public partial class DocumentViewer
         Bind(ApplicationCommands.Find, static v => v.OnFindCommand(), static v => v.FindController.CanShow);
         Bind(ApplicationCommands.Copy, static v => v.CopyFixedSelection(), static v => v.HasFixedSelection);
         Bind(ApplicationCommands.SelectAll, static v => v.SelectAllFixedText(), static v => v.FixedText?.GetAllRange() is not null);
+        RegisterSelectionCommands();
         Bind(ScrollBar.LineUpCommand, static v => v.OnMoveUpCommand(), static v => v.CanMoveUp);
         Bind(ScrollBar.LineDownCommand, static v => v.OnMoveDownCommand(), static v => v.CanMoveDown);
         Bind(ScrollBar.LineLeftCommand, static v => v.OnMoveLeftCommand(), static v => v.CanMoveLeft);

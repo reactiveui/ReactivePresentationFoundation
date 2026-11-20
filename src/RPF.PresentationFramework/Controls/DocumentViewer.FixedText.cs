@@ -17,6 +17,12 @@ public partial class DocumentViewer
     /// <summary>The position where the selection by the mouse started, or null while the mouse is not selecting.</summary>
     private FixedTextPosition? _selectionAnchor;
 
+    /// <summary>What a drag extends the selection by.</summary>
+    private FixedSelectionUnit _selectionUnit;
+
+    /// <summary>The word or paragraph that a double or triple click selected, or null after a single click.</summary>
+    private FixedTextRange? _selectionOrigin;
+
     /// <summary>Gets the access to the text of the document, or null when the document has none, such as a flow document.</summary>
     internal FixedTextContainer? FixedText => (Document as IServiceProvider)?.GetService(typeof(FixedTextContainer)) as FixedTextContainer;
 
@@ -40,6 +46,22 @@ public partial class DocumentViewer
         }
 
         return pages;
+    }
+
+    /// <summary>Gets the fixed page that a page view shows.</summary>
+    /// <param name="pageNumber">The page index.</param>
+    /// <returns>The page, or null when the page is not in view or is not a fixed page.</returns>
+    internal FixedPage? GetFixedPage(int pageNumber)
+    {
+        foreach (var view in PageViews)
+        {
+            if (view.PageNumber == pageNumber && view.DocumentPage != DocumentPage.Missing)
+            {
+                return FindFixedPage(view.DocumentPage.Visual);
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Selects all text of the document.</summary>
@@ -77,17 +99,43 @@ public partial class DocumentViewer
         return null;
     }
 
-    /// <summary>Starts a selection by the mouse when the mouse is over text.</summary>
+    /// <summary>Starts a selection by the mouse when the mouse is over text: a click puts the anchor, a double click selects a word and a triple click a paragraph.</summary>
     /// <param name="point">The point in the coordinates of the viewer.</param>
-    private void BeginFixedSelection(Point point)
+    /// <param name="clickCount">The number of clicks in a row.</param>
+    private void BeginFixedSelection(Point point, int clickCount)
     {
         if (FixedText is not { } container)
         {
             return;
         }
 
-        container.Select(null);
-        _selectionAnchor = GetFixedPosition(container, point, false);
+        _selectionUnit = FixedSelectionUnit.Character;
+        _selectionAnchor = null;
+        if (GetFixedPosition(container, point, false) is not { } position)
+        {
+            container.Select(null);
+            return;
+        }
+
+        var shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
+        if (shift && container.SelectionAnchor is { } existing)
+        {
+            _selectionAnchor = existing;
+            container.Select(existing, position);
+            return;
+        }
+
+        _selectionUnit = shift ? FixedSelectionUnit.Character : GetUnit(clickCount);
+        _selectionOrigin = GetUnitRange(container, position);
+        if (_selectionOrigin is { } origin)
+        {
+            _selectionAnchor = origin.Start;
+            container.Select(origin.Start, origin.End);
+            return;
+        }
+
+        _selectionAnchor = position;
+        container.Select(position, position);
     }
 
     /// <summary>Extends the selection by the mouse to a point.</summary>
@@ -99,7 +147,20 @@ public partial class DocumentViewer
             return;
         }
 
-        container.Select(new(anchor, position));
+        if (_selectionUnit == FixedSelectionUnit.Character || _selectionOrigin is not { } origin || GetUnitRange(container, position) is not { } unit)
+        {
+            container.Select(anchor, position);
+            return;
+        }
+
+        if (position < origin.Start)
+        {
+            container.Select(origin.End, unit.Start);
+        }
+        else
+        {
+            container.Select(origin.Start, unit.End);
+        }
     }
 
     /// <summary>Gets the position of the text that is nearest to a point.</summary>

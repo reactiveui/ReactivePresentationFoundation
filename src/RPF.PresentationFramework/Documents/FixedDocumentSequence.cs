@@ -74,7 +74,12 @@ public partial class FixedDocumentSequence : FrameworkContentElement, IDocumentP
     {
         ArgumentNullException.ThrowIfNull(serviceType);
 
-        // WPF answers its internal ITextContainer and RubberbandSelector types; RPF answers its fixed text container and has no rubber band selector.
+        // WPF answers its internal ITextContainer and RubberbandSelector types; RPF answers its fixed text container and the rubber band selector.
+        if (serviceType == typeof(RubberbandSelector))
+        {
+            return Rubberband;
+        }
+
         return serviceType == typeof(FixedTextContainer) ? FixedContainer : null;
     }
 

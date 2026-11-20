@@ -15,4 +15,8 @@
     <Using Include="TUnit.Assertions.Extensions" />
     <Using Include="System.Windows" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../RPF.Presentation.Tests/GlyphsFontFixture.cs" Link="GlyphsFontFixture.cs" />
+    <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

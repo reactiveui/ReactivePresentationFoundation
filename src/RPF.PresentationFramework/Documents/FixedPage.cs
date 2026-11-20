@@ -68,6 +68,9 @@ public sealed partial class FixedPage : FrameworkElement, Markup.IAddChild, Mark
         });
     }
 
+    /// <summary>Initializes a new instance of the <see cref="FixedPage"/> class; in document mode the page does not inherit property values.</summary>
+    public FixedPage() => InheritanceBehavior = XpsValidatingLoader.DocumentMode ? InheritanceBehavior.SkipAllNext : InheritanceBehavior.Default;
+
     /// <summary>Gets the page's visual and logical children.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public UIElementCollection Children
