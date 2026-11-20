@@ -18,6 +18,14 @@ JIT fixture tests switching to registered-only lookup after module initializatio
 owners not discoverable from fields or direct registration calls, inaccessible or open types, and types needed before generated module initialization
 still require explicit registration. These linked fixtures do not exercise the full attached-descriptor pipeline.
 
+The managed JIT fixture also characterizes the default .NET component-model provider's registration order. On Fedora 45,
+its four tests pass under .NET 10.0.13 and .NET 11.0.0-rc.3.26522.148. A fresh type registers successfully; after ordinary
+`TypeDescriptor.GetProperties` has inspected a different type, `TypeDescriptor.RegisterType<T>()` leaves it unregistered
+and registered-property lookup throws. This matches the early return for an existing metadata entry in the [.NET 10
+provider](https://github.com/dotnet/runtime/blob/v10.0.13/src/libraries/System.ComponentModel.TypeConverter/src/System/ComponentModel/ReflectTypeDescriptionProvider.cs)
+and [.NET 11 provider](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.ComponentModel.TypeConverter/src/System/ComponentModel/ReflectTypeDescriptionProvider.cs).
+The characterization does not resolve the RPF writer's late-registration failure, verify Windows, or establish Native AOT support.
+
 The focused `ReflectionTypeInputTests` check exact input identity, current provider projections and registration retry,
 including a provider that reenters during converter registration. The complete fixture passed 27 tests on Windows
 managed and under strict Fedora Linux Native AOT with the generator enabled. This is an isolated registry check and

@@ -46,7 +46,11 @@ Custom TypeDescriptionProvider implementations used under Native AOT must suppor
 APIs. Ordinary applications retain the original TypeDescriptor discovery path, including dynamically added providers.
 Before registered converter lookup, RPF checks the current type provider and repeats the typed registration if that
 provider reports the type unregistered. This restores an underlying reflection provider exposed after an earlier custom
-provider is removed. Providers that continue to report a type unregistered can receive repeated registration calls;
+provider is removed when that provider can register the type. On .NET 10.0.13 and .NET 11 release candidate, the
+default reflection provider does not upgrade a type whose ordinary component metadata was already inspected before
+registration: it continues to report that type unregistered and registered-type lookup throws. Register before ordinary
+`TypeDescriptor` inspection when using registered-only discovery. Switching modes after inspection and full XAML writer
+support in that situation remain unresolved. Providers that continue to report a type unregistered can receive repeated registration calls;
 provider changes concurrent with lookup are not atomic, and concurrent lookups can run registration callbacks at the
 same time. A same-thread converter lookup during a provider's registration
 does not recursively start another registration for that type. Provider failures still propagate and a later lookup may retry.

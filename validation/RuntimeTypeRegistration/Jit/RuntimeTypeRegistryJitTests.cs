@@ -13,6 +13,21 @@ public sealed class RuntimeTypeRegistryJitTests
     /// <summary>Records actual constructor execution without observing the owner's static members.</summary>
     private static readonly ConcurrentDictionary<Type, bool> Initialized = new();
 
+    /// <summary>Characterizes .NET registration after ordinary metadata was already inspected.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ComponentModelDoesNotUpgradePreviouslyInspectedType()
+    {
+        TypeDescriptor.RegisterType<FreshMetadata>();
+        await Assert.That(TypeDescriptor.GetProvider(typeof(FreshMetadata)).IsRegisteredType(typeof(FreshMetadata))).IsTrue();
+
+        _ = TypeDescriptor.GetProperties(typeof(PreviouslyInspectedMetadata));
+        TypeDescriptor.RegisterType<PreviouslyInspectedMetadata>();
+        await Assert.That(TypeDescriptor.GetProvider(typeof(PreviouslyInspectedMetadata)).IsRegisteredType(typeof(PreviouslyInspectedMetadata))).IsFalse();
+        await Assert.That(static () => TypeDescriptor.GetPropertiesFromRegisteredType(typeof(PreviouslyInspectedMetadata)))
+            .ThrowsExactly<InvalidOperationException>();
+    }
+
     /// <summary>Generated owner method metadata remains available when reflection is disabled after startup.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -63,6 +78,20 @@ public sealed class RuntimeTypeRegistryJitTests
     /// <summary>Supplies a private value type with no generated or explicit registration.</summary>
     /// <param name="Value">The example value.</param>
     private readonly record struct DynamicValue(int Value);
+
+    /// <summary>A type registered before component metadata is inspected.</summary>
+    public sealed class FreshMetadata
+    {
+        /// <summary>Gets or sets an ordinary property.</summary>
+        public string Name { get; set; } = string.Empty;
+    }
+
+    /// <summary>A type inspected before component metadata registration.</summary>
+    public sealed class PreviouslyInspectedMetadata
+    {
+        /// <summary>Gets or sets an ordinary property.</summary>
+        public string Name { get; set; } = string.Empty;
+    }
 
     /// <summary>Supplies the public converter dynamically installed by the test.</summary>
     public sealed class DynamicValueConverter : TypeConverter
