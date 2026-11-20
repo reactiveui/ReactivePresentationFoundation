@@ -16,6 +16,25 @@ public abstract partial class FileDialog
     /// <param name="message">The validation-error presenter.</param>
     /// <returns>Whether the selection was accepted.</returns>
     internal bool TryAccept(string[] names, int filterIndex, Func<string, bool> confirm, Action<string> message)
+        => TryAcceptCore(names, filterIndex, confirm, message, suppressHandlerFailure: false);
+
+    /// <summary>Handles a native selection using the WPF callback failure result.</summary>
+    /// <param name="names">The native selection.</param>
+    /// <param name="filterIndex">The selected one-based filter.</param>
+    /// <param name="confirm">The confirmation presenter.</param>
+    /// <param name="message">The validation-error presenter.</param>
+    /// <returns>Whether the native chooser should close.</returns>
+    internal bool TryAcceptFromNative(string[] names, int filterIndex, Func<string, bool> confirm, Action<string> message)
+        => TryAcceptCore(names, filterIndex, confirm, message, suppressHandlerFailure: true);
+
+    /// <summary>Processes one tentative native selection.</summary>
+    /// <param name="names">The native selection.</param>
+    /// <param name="filterIndex">The selected one-based filter.</param>
+    /// <param name="confirm">The confirmation presenter.</param>
+    /// <param name="message">The validation-error presenter.</param>
+    /// <param name="suppressHandlerFailure">Whether a throwing handler closes the native chooser.</param>
+    /// <returns>Whether the selection was accepted or a native handler failure closed the chooser.</returns>
+    private bool TryAcceptCore(string[] names, int filterIndex, Func<string, bool> confirm, Action<string> message, bool suppressHandlerFailure)
     {
         var previous = Items;
         var previousFilter = FilterIndex;
@@ -30,7 +49,16 @@ public abstract partial class FileDialog
             }
 
             var args = new CancelEventArgs();
-            OnItemOk(args);
+            try
+            {
+                OnItemOk(args);
+            }
+            catch (Exception) when (suppressHandlerFailure)
+            {
+                // The shared WPF Shell callback's observed folder behavior closes after rollback.
+                return true;
+            }
+
             accepted = !args.Cancel;
             return accepted;
         }

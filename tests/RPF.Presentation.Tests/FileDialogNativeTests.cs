@@ -330,6 +330,12 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteRootProbeOrFolderSelection()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FILE_CALLBACK_FOCUSED_TESTS") == "1")
+        {
+            VerifyFocusedFileCallbackFailures();
+            return Task.CompletedTask;
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_ACCESS_FOCUSED_TESTS") == "1")
         {
             return VerifyFocusedInaccessibleFolder();
@@ -625,9 +631,41 @@ public sealed partial class FileDialogNativeTests
         result = Drive(() => dialog.ShowDialog(), (window, _, tick) => RespondWhenLoaded(window, tick, vetoes == 0 ? Accept : Cancel));
         Require(result == false && vetoes == 1 && dialog.FileName == file, "FileOk veto did not preserve the dialog state.");
         dialog = new OpenFileDialog { FileName = file, AddToRecent = false };
-        dialog.FileOk += static (_, _) => throw new IOException("native FileOk callback failure");
-        RequireException<IOException>(() => Drive(() => dialog.ShowDialog(), static (window, _, tick) => RespondWhenLoaded(window, tick)));
-        Require(dialog.FileName == file, "Throwing FileOk handler did not restore state.");
+        dialog.FileOk += (_, _) =>
+        {
+            dialog.FileName = "handler-change";
+            dialog.FilterIndex = SecondFilter;
+            throw new IOException("native FileOk callback failure");
+        };
+        result = Drive(() => dialog.ShowDialog(), static (window, _, tick) => RespondWhenLoaded(window, tick));
+        Require(result == true && dialog.FileName == file && dialog.FilterIndex == 1, "Throwing FileOk handler did not close with restored state.");
+    }
+
+    /// <summary>Exercises open and save callback failures in real GTK choosers.</summary>
+    private static void VerifyFocusedFileCallbackFailures()
+    {
+        var directory = Directory.CreateTempSubdirectory("rpf-file-callback-native-");
+        try
+        {
+            var file = Path.Combine(directory.FullName, "existing.txt");
+            File.WriteAllText(file, "unchanged");
+            VerifyCancellationAndVeto(file);
+            var save = new SaveFileDialog { FileName = Path.Combine(directory.FullName, "new.txt"), AddToRecent = false, CreateTestFile = false };
+            var previous = save.FileName;
+            save.FileOk += (_, _) =>
+            {
+                save.FileName = "handler-change";
+                save.FilterIndex = SecondFilter;
+                throw new IOException("native save FileOk callback failure");
+            };
+            var result = Drive(() => save.ShowDialog(), static (window, _, tick) => RespondWhenLoaded(window, tick));
+            Require(result == true && save.FileName == previous && save.FilterIndex == 1, "Throwing save FileOk handler did not restore state.");
+            Require(!File.Exists(previous), "The save chooser created the selected file.");
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
     }
 
     /// <summary>Creation, extension addition, overwrite rejection and confirmation leave files intact until OpenFile.</summary>

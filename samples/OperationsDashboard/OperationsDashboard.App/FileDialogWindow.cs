@@ -25,6 +25,7 @@ public sealed class FileDialogWindow : Window
     private readonly CheckBox _hidden = new() { Content = "Show hidden items" };
     private readonly CheckBox _preview = new() { Content = "Force preview pane" };
     private readonly CheckBox _reject = new() { Content = "Reject selection in FileOk" };
+    private readonly CheckBox _fail = new() { Content = "Throw from FileOk" };
     private readonly TextBlock _result = new() { Text = "No file selected.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private readonly TextBlock _attempts = new() { Text = "FileOk attempts: 0", Foreground = Brushes.Black };
     private readonly Button _readFirst = new() { Content = "Read first file", Padding = new Thickness(8), IsEnabled = false };
@@ -49,7 +50,7 @@ public sealed class FileDialogWindow : Window
         AddField(panel, "Text to write", _contents);
         AddField(panel, "Initial filter index (1-based)", _filterIndex);
         var options = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
-        foreach (var option in new[] { _multiple, _existing, _existingPath, _append, _overwrite, _create, _testWrite, _validate, _recent, _links, _hidden, _preview, _reject })
+        foreach (var option in new[] { _multiple, _existing, _existingPath, _append, _overwrite, _create, _testWrite, _validate, _recent, _links, _hidden, _preview, _reject, _fail })
         {
             option.Foreground = Brushes.Black;
             option.Margin = new Thickness(0, 0, 12, 6);
@@ -111,18 +112,42 @@ public sealed class FileDialogWindow : Window
         }
 
         var reject = _reject.IsChecked == true;
+        var fail = _fail.IsChecked == true;
+        var handlerFailed = false;
         var attempts = 0;
         _attempts.Text = "FileOk attempts: 0";
         dialog.FileOk += (_, e) =>
         {
             _attempts.Text = $"FileOk attempts: {++attempts}";
+            if (fail)
+            {
+                handlerFailed = true;
+                throw new InvalidOperationException("FileOk demonstration failure.");
+            }
+
             if (reject)
             {
                 e.Cancel = true;
             }
         };
 
-        var result = dialog.ShowDialog(this);
+        bool? result;
+        try
+        {
+            result = dialog.ShowDialog(this);
+        }
+        catch (Exception error) when (handlerFailed)
+        {
+            _result.Text = $"FileOk handler failed: {error.Message}";
+            return;
+        }
+
+        if (handlerFailed)
+        {
+            _result.Text = "FileOk handler failed; the previous selection was retained.";
+            return;
+        }
+
         if (result == true && dialog is OpenFileDialog open)
         {
             _lastOpen = open;

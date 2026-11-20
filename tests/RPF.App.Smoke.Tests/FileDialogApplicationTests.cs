@@ -35,11 +35,12 @@ public sealed class FileDialogApplicationTests
             await Assert.That(contents).Contains("invalid-filter=True");
             await Assert.That(contents).Contains("invalid-index=True");
             await Assert.That(contents).Contains("invalid-clears-selection=True");
-            await Assert.That(contents).Contains("native-dialogs=8");
+            await Assert.That(contents).Contains("native-dialogs=9");
             await Assert.That(contents).Contains("prompts=3");
             await Assert.That(contents).Contains("cancelled=True");
             await Assert.That(contents).Contains("accepted=True");
             await Assert.That(contents).Contains("veto=True");
+            await Assert.That(contents).Contains("handler-failure=True");
             await Assert.That(contents).Contains("streams=True");
             await Assert.That(await File.ReadAllTextAsync(Path.Combine(directory.FullName, "output.txt"), cancellationToken)).IsEqualTo("replacement");
             await Assert.That(await File.ReadAllTextAsync(Path.Combine(directory.FullName, "source.txt"), cancellationToken)).IsEqualTo("fixture");

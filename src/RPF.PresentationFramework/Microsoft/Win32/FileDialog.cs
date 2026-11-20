@@ -131,7 +131,7 @@ public abstract partial class FileDialog : CommonItemDialog
         while (dialog.Show())
         {
             var names = dialog.FileNames;
-            if (TryAccept(names, dialog.FilterIndex, dialog.Confirm, dialog.Message))
+            if (TryAcceptFromNative(names, dialog.FilterIndex, dialog.Confirm, dialog.Message))
             {
                 if (dialog.IsCancelled)
                 {

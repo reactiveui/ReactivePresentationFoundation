@@ -215,7 +215,19 @@ internal static partial class FileDialogApplicationProbe
             if (!controls.OfType<TextBlock>().Any(text => text.Text == "Selection cancelled.") ||
                 !controls.OfType<TextBlock>().Any(text => text.Text == "FileOk attempts: 1") || readFirst.IsEnabled || readAll.IsEnabled)
                 throw new InvalidOperationException("The vetoed selection was not followed by cancellation.");
-            Write($"options=True{Environment.NewLine}filter-selected=True{Environment.NewLine}invalid-filter=True{Environment.NewLine}invalid-index=True{Environment.NewLine}invalid-clears-selection=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}prompts={_promptsSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}streams=True{Environment.NewLine}");
+            boxes["Reject selection in FileOk"].IsChecked = false;
+            boxes["Throw from FileOk"].IsChecked = true;
+            _veto = false;
+            _vetoSubmitted = false;
+            _selectionSet = false;
+            _ticks = 0;
+            _cancel.Start();
+            open.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, open));
+            _cancel.Stop();
+            if (!controls.OfType<TextBlock>().Any(text => text.Text == "FileOk handler failed; the previous selection was retained.") ||
+                !controls.OfType<TextBlock>().Any(text => text.Text == "FileOk attempts: 1") || readFirst.IsEnabled || readAll.IsEnabled)
+                throw new InvalidOperationException("The throwing FileOk demonstration did not report restored state safely.");
+            Write($"options=True{Environment.NewLine}filter-selected=True{Environment.NewLine}invalid-filter=True{Environment.NewLine}invalid-index=True{Environment.NewLine}invalid-clears-selection=True{Environment.NewLine}native-dialogs={_nativeSeen}{Environment.NewLine}prompts={_promptsSeen}{Environment.NewLine}cancelled=True{Environment.NewLine}accepted=True{Environment.NewLine}veto=True{Environment.NewLine}handler-failure=True{Environment.NewLine}streams=True{Environment.NewLine}");
         }
         catch (Exception error)
         {

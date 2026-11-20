@@ -329,6 +329,43 @@ public sealed class FileDialogTests
         await Assert.That(Accept(dialog, [CandidateName])).IsTrue();
     }
 
+    /// <summary>A native FileOk handler failure closes the chooser after restoring its previous state.</summary>
+    /// <param name="save">Whether to exercise a save dialog.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task NativeFileOkFailureRestoresStateAndCloses(bool save)
+    {
+        const int HandlerFilterIndex = 17;
+        FileDialog dialog = save ? new SaveFileDialog() : new OpenFileDialog();
+        dialog.FileName = PreviousName;
+        dialog.FilterIndex = SecondFilter;
+        dialog.ValidateNames = false;
+        var calls = 0;
+        dialog.FileOk += (_, _) =>
+        {
+            calls++;
+            dialog.FileName = "handler-change";
+            dialog.FilterIndex = HandlerFilterIndex;
+            throw new IOException("handler failure");
+        };
+        dialog.FileOk += (_, _) => calls++;
+        var accept = typeof(FileDialog).GetMethod("TryAcceptFromNative", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var arguments = new object[] { new[] { CandidateName }, 1, (Func<string, bool>)(static _ => true), (Action<string>)(static _ => { }) };
+        await Assert.That((bool)accept.Invoke(dialog, arguments)!).IsTrue();
+        await Assert.That(calls).IsEqualTo(1);
+        await Assert.That(dialog.FileName).IsEqualTo(PreviousName);
+        await Assert.That(dialog.FilterIndex).IsEqualTo(SecondFilter);
+
+        dialog.ValidateNames = true;
+        dialog.Filter = TextFilter;
+        arguments[1] = SecondFilter;
+        await Assert.That(() => accept.Invoke(dialog, arguments)).Throws<TargetInvocationException>();
+        await Assert.That(dialog.FileName).IsEqualTo(PreviousName);
+        await Assert.That(dialog.FilterIndex).IsEqualTo(SecondFilter);
+    }
+
     /// <summary>Stream methods access real files and clean up partially opened multi-file results.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
