@@ -41,6 +41,9 @@ public sealed class PenTouchWindowTests
     /// <summary>The device value of a touch contact.</summary>
     private const uint TouchContact = 2;
 
+    /// <summary>The pen flag of a held barrel button.</summary>
+    private const uint BarrelFlag = 2;
+
     /// <summary>The identifier of the contact the tests use.</summary>
     private const uint ContactId = 7;
 
@@ -119,6 +122,42 @@ public sealed class PenTouchWindowTests
         await Assert.That(string.Join(",", events)).IsEqualTo("inrange,down 0.75,up,outofrange");
         await Assert.That(mouseStylus.Count).IsEqualTo(1);
         await Assert.That(mouseStylus[0]).IsTrue();
+    }
+
+    /// <summary>A pen tap with the barrel button held reaches the elements as the right mouse button and does not click a button.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ABarrelTapRaisesTheRightMouseButton()
+    {
+        var button = new Button();
+        var events = new List<string>();
+        var clicks = 0;
+        button.Click += (_, _) => clicks++;
+        button.PreviewMouseRightButtonDown += (_, e) => events.Add($"rightdown {e.StylusDevice is not null}");
+        button.MouseRightButtonUp += (_, e) => events.Add($"rightup {e.StylusDevice is not null}");
+        button.PreviewMouseLeftButtonDown += (_, _) => events.Add("leftdown");
+        var window = new Window { Content = button, Width = Extent, Height = Extent, Visibility = Visibility.Visible };
+        var backend = new PacketBackend();
+        var host = new PlatformWpfWindow(window, backend);
+        var previousMeasurer = TextServices.Measurer;
+        try
+        {
+            TextServices.Measurer = new RPF.Wpf.Skia.SkiaTextMeasurer();
+            host.Show();
+            backend.Events.Enqueue(Packet(ProximityEntered, Pen, 0));
+            backend.Events.Enqueue(Packet(Pressed, Pen, FirmPressure) with { PenFlags = BarrelFlag });
+            backend.Events.Enqueue(Packet(Released, Pen, 0) with { PenFlags = BarrelFlag });
+            backend.Events.Enqueue(Packet(ProximityLeft, Pen, 0));
+            host.Pump();
+        }
+        finally
+        {
+            host.Dispose();
+            TextServices.Measurer = previousMeasurer;
+        }
+
+        await Assert.That(string.Join(",", events)).IsEqualTo("rightdown True,rightup True");
+        await Assert.That(clicks).IsEqualTo(0);
     }
 
     /// <summary>Mouse packets keep their path: they raise mouse events with no stylus device and no stylus events.</summary>

@@ -106,6 +106,7 @@ public sealed partial class PasswordBox : Control
         IsSelectionActiveProperty = IsSelectionActivePropertyKey.DependencyProperty;
         InputMethod.IsInputMethodEnabledProperty.OverrideMetadata(typeof(PasswordBox), new(false));
         DefaultStyleKeyProperty.OverrideMetadata(typeof(PasswordBox), new FrameworkPropertyMetadata(typeof(PasswordBox)));
+        RegisterClipboardCommands();
     }
 
     /// <summary>Gets or sets the password. Assignment bypasses MaxLength and resets selection to the end; null clears it.</summary>

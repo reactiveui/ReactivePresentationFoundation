@@ -82,6 +82,12 @@ internal static class Win32
     /// <summary>The WM_MBUTTONUP constant.</summary>
     internal const uint WmMiddleButtonUp = 0x0208;
 
+    /// <summary>The WM_XBUTTONDOWN constant.</summary>
+    internal const uint WmExtraButtonDown = 0x020B;
+
+    /// <summary>The WM_XBUTTONUP constant.</summary>
+    internal const uint WmExtraButtonUp = 0x020C;
+
     /// <summary>The WM_MOUSEWHEEL constant.</summary>
     internal const uint WmMouseWheel = 0x020A;
 

@@ -21,9 +21,6 @@ internal sealed partial class MacWindow : IDisposable
     /// <summary>The host identity of the right mouse button.</summary>
     private const uint RightButton = 2;
 
-    /// <summary>The host identity of the middle mouse button.</summary>
-    private const uint MiddleButton = 3;
-
     /// <summary>The host modifier bit for Alt (Option).</summary>
     private const uint HostAlt = 1;
 
@@ -35,9 +32,6 @@ internal sealed partial class MacWindow : IDisposable
 
     /// <summary>The host modifier bit for the Windows or Command key.</summary>
     private const uint HostSuper = 8;
-
-    /// <summary>The Cocoa button number of the middle button.</summary>
-    private const int CocoaMiddleButton = 2;
 
     /// <summary>The bytes in one 32-bit pixel.</summary>
     private const int BytesPerPixel = 4;
@@ -332,7 +326,7 @@ internal sealed partial class MacWindow : IDisposable
     /// <summary>Maps a Cocoa other-button number to a host button identity.</summary>
     /// <param name="nativeEvent">The event.</param>
     /// <returns>The host button.</returns>
-    private static uint OtherButton(NSEvent nativeEvent) => nativeEvent.ButtonNumber == CocoaMiddleButton ? MiddleButton : (uint)(nativeEvent.ButtonNumber + 1);
+    private static uint OtherButton(NSEvent nativeEvent) => MacMouseButtons.FromOtherButtonNumber((long)nativeEvent.ButtonNumber);
 
     /// <summary>Makes the content layer-backed and tracks the pointer entering and leaving it.</summary>
     private void PrepareContent()

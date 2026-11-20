@@ -682,6 +682,8 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
         Win32.WmRightButtonUp => ButtonChanged(RightButton, pressed: false, longParameter),
         Win32.WmMiddleButtonDown => ButtonChanged(MiddleButton, pressed: true, longParameter),
         Win32.WmMiddleButtonUp => ButtonChanged(MiddleButton, pressed: false, longParameter),
+        Win32.WmExtraButtonDown => ExtraButtonChanged(wordParameter, pressed: true, longParameter),
+        Win32.WmExtraButtonUp => ExtraButtonChanged(wordParameter, pressed: false, longParameter),
         Win32.WmCaptureChanged => CaptureLost(longParameter),
         Win32.WmMouseWheel => Wheel(wordParameter, longParameter, vertical: true),
         Win32.WmMouseHorizontalWheel => Wheel(wordParameter, longParameter, vertical: false),
@@ -840,6 +842,23 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
 
         Input.Push(PointerPacket(pressed ? InputPacket.PointerPressed : InputPacket.PointerReleased, button));
         return 0;
+    }
+
+    /// <summary>Queues the transition of an extra mouse button, which Windows asks to be answered with TRUE once handled.</summary>
+    /// <param name="wordParameter">The word parameter naming the button.</param>
+    /// <param name="pressed">Whether the button is now down.</param>
+    /// <param name="longParameter">The client coordinates.</param>
+    /// <returns>One when the message was handled, or zero for an unknown button.</returns>
+    private nint ExtraButtonChanged(nuint wordParameter, bool pressed, nint longParameter)
+    {
+        var button = WindowsMouseButtons.ExtraButton(wordParameter);
+        if (button == 0)
+        {
+            return 0;
+        }
+
+        _ = ButtonChanged(button, pressed, longParameter);
+        return 1;
     }
 
     /// <summary>Cancels the gesture when another window takes the mouse capture.</summary>

@@ -109,6 +109,7 @@ public partial class TextBoxBase
         IsSelectionActiveProperty = IsSelectionActivePropertyKey.DependencyProperty;
         AllowDropProperty.OverrideMetadata(typeof(TextBoxBase), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.Inherits));
         TextCursorQuery.Register(typeof(TextBoxBase));
+        RegisterClipboardCommands();
     }
 
     /// <summary>Gets or sets whether return inserts a new line.</summary>

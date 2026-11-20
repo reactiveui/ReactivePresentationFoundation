@@ -32,6 +32,12 @@ internal static class KeyMap
     /// <summary>The Linux code of the middle mouse button (BTN_MIDDLE).</summary>
     private const uint ButtonMiddle = 0x112;
 
+    /// <summary>The Linux code of the first extra mouse button (BTN_SIDE).</summary>
+    private const uint ButtonSide = 0x113;
+
+    /// <summary>The Linux code of the second extra mouse button (BTN_EXTRA).</summary>
+    private const uint ButtonExtra = 0x114;
+
     /// <summary>The host button identity for the left button.</summary>
     private const uint HostLeft = 1;
 
@@ -40,6 +46,12 @@ internal static class KeyMap
 
     /// <summary>The host button identity for the middle button.</summary>
     private const uint HostMiddle = 3;
+
+    /// <summary>The host button identity for the first extra button.</summary>
+    private const uint HostExtraOne = 4;
+
+    /// <summary>The host button identity for the second extra button.</summary>
+    private const uint HostExtraTwo = 5;
 
     /// <summary>Gets the host key code for a Linux key code.</summary>
     /// <param name="evdevCode">The Linux key code.</param>
@@ -60,12 +72,14 @@ internal static class KeyMap
 
     /// <summary>Gets the host button identity for a Linux button code.</summary>
     /// <param name="evdevButton">The Linux button code.</param>
-    /// <returns>One for left, two for right, three for middle, otherwise zero.</returns>
+    /// <returns>One for left, two for right, three for middle, four and five for the extra buttons, otherwise zero.</returns>
     internal static uint HostButton(uint evdevButton) => evdevButton switch
     {
         ButtonLeft => HostLeft,
         ButtonRight => HostRight,
         ButtonMiddle => HostMiddle,
+        ButtonSide => HostExtraOne,
+        ButtonExtra => HostExtraTwo,
         _ => 0,
     };
 

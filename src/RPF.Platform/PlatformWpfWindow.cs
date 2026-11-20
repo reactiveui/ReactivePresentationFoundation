@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.ExceptionServices;
+using System.Windows.Input;
 using RPF.Presentation;
 
 namespace RPF.Platform;
@@ -167,8 +168,8 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         _pointerCanceled = _ => _input.PointerCanceled();
         _pointerExited = _ => DispatchPointerExit();
         _pointerMoved = pointer => DispatchPointerMove(new(pointer.X / _scale, pointer.Y / _scale));
-        _pointerPressed = pointer => DispatchPointerPress(new(pointer.X / _scale, pointer.Y / _scale));
-        _pointerReleased = pointer => DispatchPointerRelease(new(pointer.X / _scale, pointer.Y / _scale));
+        _pointerPressed = pointer => DispatchPointerPress(new(pointer.X / _scale, pointer.Y / _scale), ButtonOf(pointer));
+        _pointerReleased = pointer => DispatchPointerRelease(new(pointer.X / _scale, pointer.Y / _scale), ButtonOf(pointer));
         _window.IsEnabledChanged += OnEnabledChanged;
     }
 
@@ -601,6 +602,11 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         return IsOpen && _handle != 0 && ReferenceEquals(_backend, backend) ? _handle : 0;
     }
 
+    /// <summary>Gets the mouse button a pointer packet reports, which is the primary button for an identity that names none.</summary>
+    /// <param name="pointer">The packet.</param>
+    /// <returns>The mouse button.</returns>
+    private static MouseButton ButtonOf(NativePointerEvent pointer) => PointerButtonMapping.TryMap(pointer.Button, out var button) ? button : MouseButton.Left;
+
     /// <summary>Checks the native owned-handle close result so disposal can report a failed shutdown phase.</summary>
     /// <param name="backend">The backend that owns the handle.</param>
     /// <param name="handle">The native handle detached from this host before cleanup.</param>
@@ -1010,8 +1016,8 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
             PointerCanceled => _pointerCanceled,
             PointerExited => _pointerExited,
             PointerMoved => _pointerMoved,
-            PointerButtonPressed when pointer.Button == 1 => _pointerPressed,
-            PointerButtonReleased when pointer.Button == 1 => _pointerReleased,
+            PointerButtonPressed when PointerButtonMapping.TryMap(pointer.Button, out _) => _pointerPressed,
+            PointerButtonReleased when PointerButtonMapping.TryMap(pointer.Button, out _) => _pointerReleased,
             _ => null,
         };
         dispatch?.Invoke(pointer);
@@ -1060,7 +1066,8 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
 
     /// <summary>Dismisses outside transient surfaces before beginning a pointer gesture.</summary>
     /// <param name="position">The logical client point.</param>
-    private void DispatchPointerPress(Point position)
+    /// <param name="button">The button that was pressed.</param>
+    private void DispatchPointerPress(Point position, MouseButton button = MouseButton.Left)
     {
         var epoch = _inputSuppressionEpoch;
         if (CanRouteTransientPointer)
@@ -1073,7 +1080,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
             return;
         }
 
-        if (TryStartChromeGesture(position))
+        if (button == MouseButton.Left && TryStartChromeGesture(position))
         {
             return;
         }
@@ -1081,7 +1088,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         _deferCursor = true;
         try
         {
-            _input.PointerPressed(position);
+            _input.PointerPressed(position, button);
         }
         finally
         {
@@ -1093,12 +1100,13 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
 
     /// <summary>Completes a pointer gesture and shows the cursor of the element then under the pointer.</summary>
     /// <param name="position">The logical client point.</param>
-    private void DispatchPointerRelease(Point position)
+    /// <param name="button">The button that was released.</param>
+    private void DispatchPointerRelease(Point position, MouseButton button = MouseButton.Left)
     {
         _deferCursor = true;
         try
         {
-            _input.PointerReleased(position);
+            _input.PointerReleased(position, button);
         }
         finally
         {

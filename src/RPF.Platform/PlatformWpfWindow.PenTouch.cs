@@ -32,27 +32,10 @@ public sealed partial class PlatformWpfWindow
         public void MouseMove(Point position) => window.DispatchPointerMove(position);
 
         /// <inheritdoc />
-        public void MouseDown(Point position, MouseButton button)
-        {
-            // The window routes only the primary button of a pointer; a secondary button press is not routed, as the secondary button of a mouse is not.
-            if (button != MouseButton.Left)
-            {
-                return;
-            }
-
-            window.DispatchPointerPress(position);
-        }
+        public void MouseDown(Point position, MouseButton button) => window.DispatchPointerPress(position, button);
 
         /// <inheritdoc />
-        public void MouseUp(Point position, MouseButton button)
-        {
-            if (button != MouseButton.Left)
-            {
-                return;
-            }
-
-            window.DispatchPointerRelease(position);
-        }
+        public void MouseUp(Point position, MouseButton button) => window.DispatchPointerRelease(position, button);
 
         /// <inheritdoc />
         public void MouseCancel() => window._input.PointerCanceled();

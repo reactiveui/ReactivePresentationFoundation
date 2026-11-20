@@ -336,6 +336,27 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         OnPointerPressed(position);
     }
 
+    /// <summary>Dispatches the press of a mouse button in element-local coordinates; only the left button also starts a control gesture.</summary>
+    /// <param name="position">The element-local position.</param>
+    /// <param name="button">The button that was pressed.</param>
+    public void DispatchPointerPressed(Point position, Input.MouseButton button)
+    {
+        if (button == Input.MouseButton.Left)
+        {
+            DispatchPointerPressed(position);
+            return;
+        }
+
+        VerifyAccess();
+        if (!IsEnabled || Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        Input.Keyboard.NotifyPointerInput();
+        RaiseButtonTransition(button, position, true);
+    }
+
     /// <summary>Dispatches pointer motion in element-local coordinates.</summary>
     /// <param name="position">The element-local position.</param>
     public void DispatchPointerMoved(Point position)
@@ -367,6 +388,21 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
 
         RaiseButtonTransition(Input.MouseButton.Left, position, false);
         OnPointerReleased(position);
+    }
+
+    /// <summary>Dispatches the release of a mouse button in element-local coordinates; only the left button also ends a control gesture.</summary>
+    /// <param name="position">The element-local position.</param>
+    /// <param name="button">The button that was released.</param>
+    public void DispatchPointerReleased(Point position, Input.MouseButton button)
+    {
+        if (button == Input.MouseButton.Left)
+        {
+            DispatchPointerReleased(position);
+            return;
+        }
+
+        VerifyAccess();
+        RaiseButtonTransition(button, position, false);
     }
 
     /// <summary>Cancels a captured gesture without treating it as a successful release.</summary>

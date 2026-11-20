@@ -94,6 +94,9 @@ public partial class TextBox
     internal override bool CanRedoCore => _redoStates.Count > 0;
 
     /// <inheritdoc/>
+    internal override bool HasSelectionCore => SelectionLength > 0;
+
+    /// <inheritdoc/>
     internal override Size ExtentSize
     {
         get
@@ -208,6 +211,26 @@ public partial class TextBox
     /// <param name="manager">The serialization manager.</param>
     /// <returns>Whether the text should be serialized.</returns>
     public bool ShouldSerializeText(XamlDesignerSerializationManager manager) => manager is not null && manager.XmlWriter is null;
+
+    /// <inheritdoc/>
+    internal override bool PrepareContextMenuAt(Point position)
+    {
+        var index = IndexFromPoint(position, true, out var upstream);
+        if (index >= SelectionStart && index < SelectionStart + SelectionLength)
+        {
+            return true;
+        }
+
+        if (IsReadOnly)
+        {
+            return false;
+        }
+
+        Select(index, 0);
+        _caretHasUpstreamAffinity = upstream;
+        InvalidateContent();
+        return false;
+    }
 
     /// <inheritdoc/>
     internal override void SelectAllCore() => Select(0, Text.Length);

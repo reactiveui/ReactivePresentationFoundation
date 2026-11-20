@@ -148,6 +148,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Gets whether an undone document edit can be restored.</summary>
     internal override bool CanRedoCore => _redo.Count > 0;
 
+    /// <summary>Gets whether any text is selected.</summary>
+    internal override bool HasSelectionCore => SelectedLength > 0;
+
     /// <summary>Gets the plain-text document representation.</summary>
     internal string Text
     {
@@ -211,6 +214,24 @@ public partial class RichTextBox : Primitives.TextBoxBase
         }
 
         return paragraph.Inlines.Count > 1 || paragraph.Inlines[0] is not Documents.Run run || run.Text.Length > 0;
+    }
+
+    /// <inheritdoc/>
+    internal override bool PrepareContextMenuAt(Point position)
+    {
+        var offset = HitTestOffset(position);
+        if (offset >= SelectedStart && offset < SelectedStart + SelectedLength)
+        {
+            return true;
+        }
+
+        if (IsReadOnly)
+        {
+            return false;
+        }
+
+        MoveCaret(offset, false);
+        return false;
     }
 
     /// <summary>Selects the entire document.</summary>
