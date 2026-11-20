@@ -20,6 +20,9 @@ public static class Touch
         remove => _frameReported -= value;
     }
 
+    /// <summary>Gets whether any handler listens to the touch frame event.</summary>
+    internal static bool HasFrameSubscribers => _frameReported is not null;
+
     /// <summary>Reports a touch frame to the subscribers.</summary>
     /// <param name="frame">The frame to report.</param>
     internal static void ReportFrame(TouchFrameEventArgs frame) => _frameReported?.Invoke(null, frame);

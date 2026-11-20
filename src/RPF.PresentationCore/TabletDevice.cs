@@ -10,6 +10,9 @@ namespace System.Windows.Input;
 /// <summary>Describes a tablet device and the stylus devices it provides.</summary>
 public sealed class TabletDevice : InputDevice
 {
+    /// <summary>Stores the stylus devices that the tablet currently provides.</summary>
+    private readonly List<StylusDevice> _stylusDevices = [];
+
     /// <summary>Initializes a new instance of the <see cref="TabletDevice"/> class.</summary>
     /// <param name="id">The device identifier.</param>
     /// <param name="name">The device name.</param>
@@ -25,11 +28,11 @@ public sealed class TabletDevice : InputDevice
         Type = type;
         TabletHardwareCapabilities = hardwareCapabilities;
         SupportedStylusPointProperties = new(supportedStylusPointProperties);
-        StylusDevices = new([]);
+        StylusDevices = new(_stylusDevices);
     }
 
     /// <summary>Gets the presentation source that receives this device's input, when it has one.</summary>
-    public override PresentationSource ActiveSource => null;
+    public override PresentationSource ActiveSource => StylusDevice.Current is { } current && ReferenceEquals(current.TabletDevice, this) ? current.ActiveSource : null;
 
     /// <summary>Gets the device identifier.</summary>
     public int Id { get; }
@@ -58,6 +61,15 @@ public sealed class TabletDevice : InputDevice
     /// <summary>Returns the device name.</summary>
     /// <returns>The device name.</returns>
     public override string ToString() => Name;
+
+    /// <summary>Adds a stylus device to the tablet.</summary>
+    /// <param name="stylusDevice">The stylus device.</param>
+    internal void AddStylusDevice(StylusDevice stylusDevice) => _stylusDevices.Add(stylusDevice);
+
+    /// <summary>Removes a stylus device from the tablet.</summary>
+    /// <param name="stylusDevice">The stylus device.</param>
+    /// <returns>Whether the device was part of the tablet.</returns>
+    internal bool RemoveStylusDevice(StylusDevice stylusDevice) => _stylusDevices.Remove(stylusDevice);
 }
 
 #nullable restore annotations

@@ -38,6 +38,12 @@ public sealed class ManipulationStartedEventArgs : InputEventArgs
     /// <summary>Gets the manipulators that drive the manipulation.</summary>
     public IEnumerable<IManipulator> Manipulators { get; }
 
+    /// <summary>Gets whether a handler cancelled the manipulation.</summary>
+    internal bool IsCancelled => _cancelled;
+
+    /// <summary>Gets whether a handler completed the manipulation.</summary>
+    internal bool IsCompleted => _completed;
+
     /// <summary>Attempts to cancel the manipulation.</summary>
     /// <returns>Whether the manipulation was cancelled, which is false when it was already cancelled or completed.</returns>
     public bool Cancel()

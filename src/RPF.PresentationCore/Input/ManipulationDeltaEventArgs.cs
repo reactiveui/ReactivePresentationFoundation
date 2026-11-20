@@ -63,6 +63,12 @@ public sealed class ManipulationDeltaEventArgs : InputEventArgs
     /// <summary>Gets the current velocities of the manipulation.</summary>
     public ManipulationVelocities Velocities { get; }
 
+    /// <summary>Gets whether a handler cancelled the manipulation.</summary>
+    internal bool IsCancelled => _cancelled;
+
+    /// <summary>Gets whether a handler completed the manipulation.</summary>
+    internal bool IsCompleted => _completed;
+
     /// <summary>Gets whether inertia has been started for the manipulation.</summary>
     internal bool IsInertiaStarted { get; private set; }
 

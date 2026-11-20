@@ -9,6 +9,7 @@ using System.Windows.Input.StylusWisp;
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies the static stylus surface and the stylus plug-in types.</summary>
+[NotInParallel]
 public sealed class StylusPlugInTests
 {
     /// <summary>The default attached property values are enabled and can be changed per element.</summary>

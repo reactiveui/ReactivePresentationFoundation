@@ -75,6 +75,54 @@ public abstract class StylusPlugIn
         _owner = null;
     }
 
+    /// <summary>Invokes the callback of the plug-in for one kind of stylus input.</summary>
+    /// <param name="kind">The kind of input.</param>
+    /// <param name="rawStylusInput">The raw input.</param>
+    /// <param name="confirmed">Whether an enter or leave is confirmed.</param>
+    internal void Dispatch(StylusPlugInEvent kind, RawStylusInput rawStylusInput, bool confirmed)
+    {
+        if (kind == StylusPlugInEvent.Enter)
+        {
+            OnStylusEnter(rawStylusInput, confirmed);
+        }
+        else if (kind == StylusPlugInEvent.Leave)
+        {
+            OnStylusLeave(rawStylusInput, confirmed);
+        }
+        else if (kind == StylusPlugInEvent.Down)
+        {
+            OnStylusDown(rawStylusInput);
+        }
+        else if (kind == StylusPlugInEvent.Move)
+        {
+            OnStylusMove(rawStylusInput);
+        }
+        else
+        {
+            OnStylusUp(rawStylusInput);
+        }
+    }
+
+    /// <summary>Invokes the processed callback of the plug-in on the application thread.</summary>
+    /// <param name="kind">The kind of input that was processed.</param>
+    /// <param name="callbackData">The data supplied to NotifyWhenProcessed.</param>
+    /// <param name="targetVerified">Whether the target element was verified.</param>
+    internal void DispatchProcessed(StylusPlugInEvent kind, object callbackData, bool targetVerified)
+    {
+        if (kind == StylusPlugInEvent.Down)
+        {
+            OnStylusDownProcessed(callbackData, targetVerified);
+        }
+        else if (kind == StylusPlugInEvent.Move)
+        {
+            OnStylusMoveProcessed(callbackData, targetVerified);
+        }
+        else if (kind == StylusPlugInEvent.Up)
+        {
+            OnStylusUpProcessed(callbackData, targetVerified);
+        }
+    }
+
     /// <summary>Recomputes whether the plug-in is active and raises the change notification.</summary>
     internal void InvalidateIsActiveForInput()
     {

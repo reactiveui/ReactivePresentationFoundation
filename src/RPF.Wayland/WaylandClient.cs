@@ -394,6 +394,7 @@ internal sealed partial class WaylandClient : IDisposable
             _clipboard?.Retire();
             _clipboard = null;
             _clipboardCreated = false;
+            RetireTablets();
             RetireDragDrop();
             OnCapabilities(seat, 0);
             seat.Release(_seatVersion);
@@ -454,6 +455,7 @@ internal sealed partial class WaylandClient : IDisposable
         Registry.Bind(global.Key, "wl_seat"u8, _seatVersion, seat);
         seat.CapabilitiesChanged = capabilities => OnCapabilities(seat, capabilities);
         Seat = seat;
+        ConnectTablets(seat);
     }
 
     /// <summary>Reconciles pointer and keyboard objects with the seat's current capabilities.</summary>
@@ -473,6 +475,8 @@ internal sealed partial class WaylandClient : IDisposable
             _pointer.Release(_seatVersion);
             _pointer = null;
         }
+
+        ReconcileTouch(seat, capabilities);
 
         if ((capabilities & WlSeat.KeyboardCapability) != 0 && _keyboard is null)
         {

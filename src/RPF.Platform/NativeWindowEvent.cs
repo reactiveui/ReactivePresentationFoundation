@@ -43,4 +43,22 @@ internal record struct NativeWindowEvent
 
     /// <summary>Gets or sets the vertical wheel delta.</summary>
     internal int Vertical { get; set; }
+
+    /// <summary>Gets or sets the device kind of a pointer event: mouse, pen or touch.</summary>
+    internal uint Device { get; set; }
+
+    /// <summary>Gets or sets the stable identifier of the pen or touch contact.</summary>
+    internal uint PointerId { get; set; }
+
+    /// <summary>Gets or sets the pressure from 0 to 1.</summary>
+    internal float Pressure { get; set; }
+
+    /// <summary>Gets or sets the pen tilt along the x axis in degrees.</summary>
+    internal float TiltX { get; set; }
+
+    /// <summary>Gets or sets the pen tilt along the y axis in degrees.</summary>
+    internal float TiltY { get; set; }
+
+    /// <summary>Gets or sets the pen flags: inverted and barrel button.</summary>
+    internal uint PenFlags { get; set; }
 }

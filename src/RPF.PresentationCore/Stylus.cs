@@ -5,7 +5,7 @@ namespace System.Windows.Input;
 
 #nullable disable annotations
 
-/// <summary>Provides access to the stylus routed events and attached properties; no stylus devices exist on this platform.</summary>
+/// <summary>Provides access to the stylus routed events and attached properties; stylus devices appear once a host reports pen or touch input.</summary>
 public static class Stylus
 {
     /// <summary>Identifies the tunneling stylus down event.</summary>
@@ -95,8 +95,8 @@ public static class Stylus
     /// <summary>Gets the element that has captured the stylus, falling back to the mouse capture.</summary>
     public static IInputElement Captured => CurrentStylusDevice?.Captured ?? Mouse.Captured;
 
-    /// <summary>Gets the stylus device that is currently producing input, which is none on this platform.</summary>
-    public static StylusDevice CurrentStylusDevice => null;
+    /// <summary>Gets the stylus device that is currently producing input, which is none while no stylus is in range.</summary>
+    public static StylusDevice CurrentStylusDevice => StylusDevice.Current;
 
     /// <summary>Adds a handler for the tunneling stylus down event.</summary>
     /// <param name="element">The element to observe.</param>
@@ -358,22 +358,20 @@ public static class Stylus
     /// <param name="enabled">True to enable touch feedback.</param>
     public static void SetIsTouchFeedbackEnabled(DependencyObject element, bool enabled) => SetFlag(element, IsTouchFeedbackEnabledProperty, enabled);
 
-    /// <summary>Captures the stylus to an element; stylus capture is carried by the mouse.</summary>
+    /// <summary>Captures the stylus to an element; the stylus that is in range captures, or the mouse when no stylus is in range.</summary>
     /// <param name="element">The element that should receive capture, or none to release it.</param>
     /// <returns>True when capture was taken.</returns>
-    public static bool Capture(IInputElement element) => Mouse.Capture(element);
+    public static bool Capture(IInputElement element) => Capture(element, CaptureMode.Element);
 
-    /// <summary>Captures the stylus to an element using a capture mode; stylus capture is carried by the mouse.</summary>
+    /// <summary>Captures the stylus to an element using a capture mode; the stylus that is in range captures, or the mouse when no stylus is in range.</summary>
     /// <param name="element">The element that should receive capture, or none to release it.</param>
     /// <param name="captureMode">The scope of the capture.</param>
     /// <returns>True when capture was taken.</returns>
-    public static bool Capture(IInputElement element, CaptureMode captureMode) => Mouse.Capture(element, captureMode);
+    public static bool Capture(IInputElement element, CaptureMode captureMode) =>
+        CurrentStylusDevice is { } current ? current.Capture(element, captureMode) : Mouse.Capture(element, captureMode);
 
-    /// <summary>Forces the stylus to resynchronize, which has no effect while no stylus device exists.</summary>
-    public static void Synchronize()
-    {
-        // Intentionally empty: there is no stylus device to resynchronize.
-    }
+    /// <summary>Forces the current stylus to resynchronize, which has no effect while no stylus device is in range.</summary>
+    public static void Synchronize() => CurrentStylusDevice?.Synchronize();
 
     /// <summary>Reads a boolean attached property.</summary>
     /// <param name="element">The element to read.</param>

@@ -348,7 +348,7 @@ internal sealed partial class MacWindow : IDisposable
     /// <summary>Queues the input an event carries.</summary>
     /// <param name="nativeEvent">The event.</param>
     /// <returns>Whether the event was input this window consumes.</returns>
-    private bool Handle(NSEvent nativeEvent) => nativeEvent.Type switch
+    private bool HandleInput(NSEvent nativeEvent) => nativeEvent.Type switch
     {
         NSEventType.LeftMouseDown => ButtonChanged(nativeEvent, LeftButton, pressed: true),
         NSEventType.LeftMouseUp => ButtonChanged(nativeEvent, LeftButton, pressed: false),

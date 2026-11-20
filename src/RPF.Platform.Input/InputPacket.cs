@@ -40,6 +40,27 @@ internal record struct InputPacket
     /// <summary>The pointer kind for a cancelled gesture.</summary>
     internal const uint PointerCanceled = 7;
 
+    /// <summary>The pointer kind for a pen coming into the range of the tablet.</summary>
+    internal const uint PointerProximityEntered = 8;
+
+    /// <summary>The pointer kind for a pen leaving the range of the tablet.</summary>
+    internal const uint PointerProximityLeft = 9;
+
+    /// <summary>The device value for a mouse, which is the default so existing mouse packets keep their meaning.</summary>
+    internal const uint DeviceMouse = 0;
+
+    /// <summary>The device value for a pen.</summary>
+    internal const uint DevicePen = 1;
+
+    /// <summary>The device value for a touch contact.</summary>
+    internal const uint DeviceTouch = 2;
+
+    /// <summary>The pen flag set while the eraser end of the pen is the active end.</summary>
+    internal const uint PenInverted = 1;
+
+    /// <summary>The pen flag set while the barrel button of the pen is held.</summary>
+    internal const uint PenBarrel = 2;
+
     /// <summary>Gets or sets the keyboard, pointer or wheel category.</summary>
     internal uint Category { get; set; }
 
@@ -72,4 +93,22 @@ internal record struct InputPacket
 
     /// <summary>Gets or sets the vertical wheel delta.</summary>
     internal int Vertical { get; set; }
+
+    /// <summary>Gets or sets the device kind of a pointer event: mouse, pen or touch.</summary>
+    internal uint Device { get; set; }
+
+    /// <summary>Gets or sets the stable identifier of the pen or touch contact.</summary>
+    internal uint PointerId { get; set; }
+
+    /// <summary>Gets or sets the pressure from 0 to 1.</summary>
+    internal float Pressure { get; set; }
+
+    /// <summary>Gets or sets the pen tilt along the x axis in degrees from -90 to 90.</summary>
+    internal float TiltX { get; set; }
+
+    /// <summary>Gets or sets the pen tilt along the y axis in degrees from -90 to 90.</summary>
+    internal float TiltY { get; set; }
+
+    /// <summary>Gets or sets the pen flags: inverted and barrel button.</summary>
+    internal uint PenFlags { get; set; }
 }

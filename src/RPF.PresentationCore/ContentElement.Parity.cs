@@ -93,74 +93,34 @@ public partial class ContentElement
     public static readonly RoutedEvent PreviewStylusButtonUpEvent = Stylus.PreviewStylusButtonUpEvent.AddOwner(typeof(ContentElement));
 
     /// <summary>Identifies the preview touch down routed event.</summary>
-    public static readonly RoutedEvent PreviewTouchDownEvent = EventManager.RegisterRoutedEvent(
-        nameof(PreviewTouchDown),
-        RoutingStrategy.Tunnel,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(ContentElement));
+    public static readonly RoutedEvent PreviewTouchDownEvent = UIElement.PreviewTouchDownEvent.AddOwner(typeof(ContentElement));
 
     /// <summary>Identifies the touch down routed event.</summary>
-    public static readonly RoutedEvent TouchDownEvent = EventManager.RegisterRoutedEvent(
-        nameof(TouchDown),
-        RoutingStrategy.Bubble,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(ContentElement));
+    public static readonly RoutedEvent TouchDownEvent = UIElement.TouchDownEvent.AddOwner(typeof(ContentElement));
 
     /// <summary>Identifies the preview touch move routed event.</summary>
-    public static readonly RoutedEvent PreviewTouchMoveEvent = EventManager.RegisterRoutedEvent(
-        nameof(PreviewTouchMove),
-        RoutingStrategy.Tunnel,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(ContentElement));
+    public static readonly RoutedEvent PreviewTouchMoveEvent = UIElement.PreviewTouchMoveEvent.AddOwner(typeof(ContentElement));
 
     /// <summary>Identifies the touch move routed event.</summary>
-    public static readonly RoutedEvent TouchMoveEvent = EventManager.RegisterRoutedEvent(
-        nameof(TouchMove),
-        RoutingStrategy.Bubble,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(ContentElement));
+    public static readonly RoutedEvent TouchMoveEvent = UIElement.TouchMoveEvent.AddOwner(typeof(ContentElement));
 
     /// <summary>Identifies the preview touch up routed event.</summary>
-    public static readonly RoutedEvent PreviewTouchUpEvent = EventManager.RegisterRoutedEvent(
-        nameof(PreviewTouchUp),
-        RoutingStrategy.Tunnel,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(ContentElement));
+    public static readonly RoutedEvent PreviewTouchUpEvent = UIElement.PreviewTouchUpEvent.AddOwner(typeof(ContentElement));
 
     /// <summary>Identifies the touch up routed event.</summary>
-    public static readonly RoutedEvent TouchUpEvent = EventManager.RegisterRoutedEvent(
-        nameof(TouchUp),
-        RoutingStrategy.Bubble,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(ContentElement));
+    public static readonly RoutedEvent TouchUpEvent = UIElement.TouchUpEvent.AddOwner(typeof(ContentElement));
 
     /// <summary>Identifies the got touch capture routed event.</summary>
-    public static readonly RoutedEvent GotTouchCaptureEvent = EventManager.RegisterRoutedEvent(
-        nameof(GotTouchCapture),
-        RoutingStrategy.Bubble,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(ContentElement));
+    public static readonly RoutedEvent GotTouchCaptureEvent = UIElement.GotTouchCaptureEvent.AddOwner(typeof(ContentElement));
 
     /// <summary>Identifies the lost touch capture routed event.</summary>
-    public static readonly RoutedEvent LostTouchCaptureEvent = EventManager.RegisterRoutedEvent(
-        nameof(LostTouchCapture),
-        RoutingStrategy.Bubble,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(ContentElement));
+    public static readonly RoutedEvent LostTouchCaptureEvent = UIElement.LostTouchCaptureEvent.AddOwner(typeof(ContentElement));
 
     /// <summary>Identifies the touch enter routed event.</summary>
-    public static readonly RoutedEvent TouchEnterEvent = EventManager.RegisterRoutedEvent(
-        nameof(TouchEnter),
-        RoutingStrategy.Direct,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(ContentElement));
+    public static readonly RoutedEvent TouchEnterEvent = UIElement.TouchEnterEvent.AddOwner(typeof(ContentElement));
 
     /// <summary>Identifies the touch leave routed event.</summary>
-    public static readonly RoutedEvent TouchLeaveEvent = EventManager.RegisterRoutedEvent(
-        nameof(TouchLeave),
-        RoutingStrategy.Direct,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(ContentElement));
+    public static readonly RoutedEvent TouchLeaveEvent = UIElement.TouchLeaveEvent.AddOwner(typeof(ContentElement));
 
     /// <summary>Identifies the read-only IsStylusDirectlyOver dependency property.</summary>
     public static readonly DependencyProperty IsStylusDirectlyOverProperty;
@@ -665,16 +625,16 @@ public partial class ContentElement
     public bool IsInputMethodEnabled => (bool)GetValue(InputMethod.IsInputMethodEnabledProperty)!;
 
     /// <summary>Gets the stylus devices that captured this element.</summary>
-    public IEnumerable<TouchDevice> TouchesCaptured => [];
+    public IEnumerable<TouchDevice> TouchesCaptured => TouchDevice.FindDevices(this, TouchDevice.TouchRelation.Captured);
 
     /// <summary>Gets the stylus devices that captured this element or a descendant.</summary>
-    public IEnumerable<TouchDevice> TouchesCapturedWithin => [];
+    public IEnumerable<TouchDevice> TouchesCapturedWithin => TouchDevice.FindDevices(this, TouchDevice.TouchRelation.CapturedWithin);
 
     /// <summary>Gets the touch devices over this element or a descendant.</summary>
-    public IEnumerable<TouchDevice> TouchesOver => [];
+    public IEnumerable<TouchDevice> TouchesOver => TouchDevice.FindDevices(this, TouchDevice.TouchRelation.Over);
 
     /// <summary>Gets the touch devices directly over this element.</summary>
-    public IEnumerable<TouchDevice> TouchesDirectlyOver => [];
+    public IEnumerable<TouchDevice> TouchesDirectlyOver => TouchDevice.FindDevices(this, TouchDevice.TouchRelation.DirectlyOver);
 
     /// <summary>Gets a value indicating the IsStylusDirectlyOver state.</summary>
     public bool IsStylusDirectlyOver => (bool)GetValue(IsStylusDirectlyOverProperty)!;
@@ -711,7 +671,7 @@ public partial class ContentElement
     public bool CaptureStylus() => Stylus.Capture(this);
 
     /// <summary>Releases stylus capture held by this element.</summary>
-    public void ReleaseStylusCapture() => ReleaseMouseCapture();
+    public void ReleaseStylusCapture() => _ = Stylus.Capture(null, CaptureMode.None);
 
     /// <summary>Captures a touch device for this element.</summary>
     /// <param name="touchDevice">The device to capture.</param>
@@ -734,7 +694,10 @@ public partial class ContentElement
     /// <summary>Releases every touch device captured by this element.</summary>
     public void ReleaseAllTouchCaptures()
     {
-        // No touch device registry exists, so there is nothing to enumerate.
+        foreach (var device in TouchDevice.FindDevices(this, TouchDevice.TouchRelation.Captured))
+        {
+            _ = device.Capture(null);
+        }
     }
 
     /// <summary>Adds this element's handlers to an event route.</summary>

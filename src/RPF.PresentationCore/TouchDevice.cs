@@ -8,8 +8,12 @@ namespace System.Windows.Input;
 #nullable disable annotations
 
 /// <summary>Describes a touch device, its active contact and the element that receives its input.</summary>
-public abstract class TouchDevice : InputDevice, IManipulator
+public abstract partial class TouchDevice : InputDevice, IManipulator
 {
+    /// <summary>Stores the touch devices that are active on this thread, in the order they were activated.</summary>
+    [ThreadStatic]
+    private static List<TouchDevice> _activeDevices;
+
     /// <summary>Stores the element that captured the device.</summary>
     private IInputElement _captured;
 
@@ -19,11 +23,20 @@ public abstract class TouchDevice : InputDevice, IManipulator
     /// <summary>Stores the element directly under the contact.</summary>
     private IInputElement _directlyOver;
 
-    /// <summary>Stores the element that most recently received the device's input.</summary>
-    private IInputElement _target;
+    /// <summary>Stores the elements the contact is over, deepest first.</summary>
+    private List<DependencyObject> _overChain = [];
+
+    /// <summary>Stores the elements that are within the captured element, deepest first.</summary>
+    private List<DependencyObject> _captureChain = [];
 
     /// <summary>Stores the presentation source assigned by the derived device.</summary>
     private PresentationSource _activeSource;
+
+    /// <summary>Stores whether the contact touches the surface.</summary>
+    private bool _isDown;
+
+    /// <summary>Stores the handler that releases the capture when the captured element can no longer be captured.</summary>
+    private DependencyPropertyChangedEventHandler _reevaluateCapture;
 
     /// <summary>Initializes a new instance of the <see cref="TouchDevice"/> class.</summary>
     /// <param name="id">The device identifier.</param>
@@ -51,7 +64,7 @@ public abstract class TouchDevice : InputDevice, IManipulator
                 return _activeSource;
             }
 
-            var visual = _target as Visual;
+            var visual = Target as Visual;
             return visual is null ? null : PresentationSource.FromVisual(visual);
         }
     }
@@ -71,28 +84,47 @@ public abstract class TouchDevice : InputDevice, IManipulator
     /// <summary>Gets whether the device has an active contact.</summary>
     public bool IsActive { get; internal set; }
 
-    /// <summary>Gets the element that most recently received the device's input.</summary>
-    public override IInputElement Target => _target;
+    /// <summary>Gets the element that receives the device's input: the captured element, or the element under the contact.</summary>
+    public override IInputElement Target => _captured ?? _directlyOver;
 
     /// <summary>Captures the device to an element.</summary>
     /// <param name="element">The element to capture the device to, or null to release the capture.</param>
-    /// <returns>Whether the capture was applied, which requires an active contact.</returns>
+    /// <returns>Whether the capture was applied.</returns>
     public bool Capture(IInputElement element) => Capture(element, CaptureMode.Element);
 
     /// <summary>Captures the device to an element in the given mode.</summary>
     /// <param name="element">The element to capture the device to, or null to release the capture.</param>
     /// <param name="captureMode">The capture mode.</param>
-    /// <returns>Whether the capture was applied, which requires an active contact.</returns>
+    /// <returns>Whether the capture was applied, which requires an enabled and visible element.</returns>
+    /// <exception cref="ArgumentException">The element is not a UIElement, a ContentElement or a UIElement3D.</exception>
     public bool Capture(IInputElement element, CaptureMode captureMode)
     {
-        if (!IsActive && element is not null)
+        VerifyAccess();
+        if (element is null || captureMode == CaptureMode.None)
+        {
+            element = null;
+            captureMode = CaptureMode.None;
+        }
+
+        if (element is not null && element is not (UIElement or ContentElement or UIElement3D))
+        {
+            throw new ArgumentException("The element must be a UIElement, a ContentElement or a UIElement3D.", nameof(element));
+        }
+
+        if (ReferenceEquals(_captured, element))
+        {
+            _captureMode = captureMode;
+            return true;
+        }
+
+        if (!CanCapture(element))
         {
             return false;
         }
 
-        _captured = captureMode == CaptureMode.None ? null : element;
-        _captureMode = captureMode;
+        ApplyCapture(element, captureMode);
         OnCapture(element, captureMode);
+        Synchronize();
         return true;
     }
 
@@ -106,10 +138,38 @@ public abstract class TouchDevice : InputDevice, IManipulator
     /// <returns>The current contact point.</returns>
     public abstract TouchPoint GetTouchPoint(IInputElement relativeTo);
 
-    /// <summary>Synchronizes the device state with the platform; the state is updated as contacts are reported.</summary>
+    /// <summary>Synchronizes the element under the contact with the position of the contact.</summary>
     public void Synchronize()
     {
-        // Contact state is updated as the platform reports it, so there is nothing further to read.
+        if (!IsActive)
+        {
+            return;
+        }
+
+        UpdateDirectlyOver();
+    }
+
+    /// <summary>Gets the active touch devices that match a relation to an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="relation">The relation the devices must have to the element.</param>
+    /// <returns>The matching devices.</returns>
+    internal static List<TouchDevice> FindDevices(DependencyObject element, TouchRelation relation)
+    {
+        var result = new List<TouchDevice>();
+        if (_activeDevices is null)
+        {
+            return result;
+        }
+
+        foreach (var device in _activeDevices)
+        {
+            if (device.Matches(element, relation))
+            {
+                result.Add(device);
+            }
+        }
+
+        return result;
     }
 
     /// <summary>Raises the activated notification.</summary>
@@ -123,11 +183,11 @@ public abstract class TouchDevice : InputDevice, IManipulator
 
     /// <summary>Records the element directly under the contact.</summary>
     /// <param name="element">The element under the contact.</param>
-    internal void SetDirectlyOver(IInputElement element)
-    {
-        _directlyOver = element;
-        _target = element;
-    }
+    internal void SetDirectlyOver(IInputElement element) => ChangeDirectlyOver(element);
+
+    /// <summary>Gets the root element that is hit tested to find the element under the contact.</summary>
+    /// <returns>The root element, or null when the device has none.</returns>
+    internal virtual UIElement GetHitTestRoot() => _activeSource?.RootVisual as UIElement;
 
     /// <summary>Activates the device so that it reports contact.</summary>
     /// <exception cref="InvalidOperationException">The device is already active.</exception>
@@ -140,6 +200,7 @@ public abstract class TouchDevice : InputDevice, IManipulator
         }
 
         IsActive = true;
+        (_activeDevices ??= []).Add(this);
         RaiseActivated();
     }
 
@@ -153,10 +214,14 @@ public abstract class TouchDevice : InputDevice, IManipulator
             throw new InvalidOperationException("The touch device is not active.");
         }
 
-        _captured = null;
-        _captureMode = CaptureMode.None;
-        _directlyOver = null;
-        _target = null;
+        if (_captured is not null)
+        {
+            ApplyCapture(null, CaptureMode.None);
+        }
+
+        _isDown = false;
+        ChangeDirectlyOver(null);
+        _ = _activeDevices?.Remove(this);
         IsActive = false;
         RaiseDeactivated();
     }
@@ -180,7 +245,7 @@ public abstract class TouchDevice : InputDevice, IManipulator
     }
 
     /// <summary>Reports that the contact went down.</summary>
-    /// <returns>Whether the report was accepted, which requires an active device.</returns>
+    /// <returns>Whether a handler handled the touch down; false also when the device is not active.</returns>
     protected bool ReportDown()
     {
         VerifyAccess();
@@ -189,17 +254,48 @@ public abstract class TouchDevice : InputDevice, IManipulator
             return false;
         }
 
+        _isDown = true;
+        UpdateDirectlyOver();
+        var handled = RaiseTouch(UIElement.PreviewTouchDownEvent, UIElement.TouchDownEvent);
         RaiseUpdated();
-        return true;
+        ReportFrame();
+        return handled;
     }
 
     /// <summary>Reports that the contact moved.</summary>
-    /// <returns>Whether the report was accepted, which requires an active device.</returns>
-    protected bool ReportMove() => ReportDown();
+    /// <returns>Whether a handler handled the touch move; false also when the device is not active.</returns>
+    protected bool ReportMove()
+    {
+        VerifyAccess();
+        if (!IsActive)
+        {
+            return false;
+        }
+
+        UpdateDirectlyOver();
+        var handled = RaiseTouch(UIElement.PreviewTouchMoveEvent, UIElement.TouchMoveEvent);
+        RaiseUpdated();
+        ReportFrame();
+        return handled;
+    }
 
     /// <summary>Reports that the contact went up.</summary>
-    /// <returns>Whether the report was accepted, which requires an active device.</returns>
-    protected bool ReportUp() => ReportMove();
+    /// <returns>Whether a handler handled the touch up; false also when the device is not active.</returns>
+    protected bool ReportUp()
+    {
+        VerifyAccess();
+        if (!IsActive)
+        {
+            return false;
+        }
+
+        var handled = RaiseTouch(UIElement.PreviewTouchUpEvent, UIElement.TouchUpEvent);
+        _isDown = false;
+        UpdateDirectlyOver();
+        RaiseUpdated();
+        ReportFrame();
+        return handled;
+    }
 
     /// <summary>Assigns the presentation source that receives the device's input.</summary>
     /// <param name="activeSource">The presentation source.</param>

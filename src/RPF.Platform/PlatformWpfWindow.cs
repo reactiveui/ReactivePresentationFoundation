@@ -492,6 +492,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         _window.IsEnabledChanged -= OnEnabledChanged;
         ExceptionDispatchInfo? failure = null;
         CaptureDisposeFailure(_input.Deactivate, ref failure);
+        CaptureDisposeFailure(() => _penTouch?.Dispose(), ref failure);
         CaptureDisposeFailure(() => ViewportTargetRetirement.Retire(_window), ref failure);
         if (_handle != 0)
         {
@@ -682,6 +683,24 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
 
         return new() { Version = 1, Activate = activate ? 1U : 0U, X = bounds.X, Y = bounds.Y, Width = bounds.Width, Height = bounds.Height, Reserved = 0 };
     }
+
+    /// <summary>Converts an ordered native event to a pointer packet.</summary>
+    /// <param name="input">The ordered native event.</param>
+    /// <returns>The pointer packet.</returns>
+    private static NativePointerEvent CreatePointerPacket(NativeWindowEvent input) =>
+        new()
+        {
+            Kind = checked((int)input.Kind),
+            X = input.X,
+            Y = input.Y,
+            Button = input.Button,
+            Device = input.Device,
+            PointerId = input.PointerId,
+            Pressure = input.Pressure,
+            TiltX = input.TiltX,
+            TiltY = input.TiltY,
+            PenFlags = input.PenFlags,
+        };
 
     /// <summary>Shows a prepared native window after applying its latest constraints.</summary>
     /// <returns>Whether the window is still available to show.</returns>
@@ -917,6 +936,12 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
                 continue;
             }
 
+            if (input.Category == PointerCategory)
+            {
+                DispatchPointer(CreatePointerPacket(input));
+                continue;
+            }
+
             switch (input.Category)
             {
                 case KeyboardCategory:
@@ -931,19 +956,6 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
                             Repeat = input.Repeat,
                         };
                         DispatchKeyboard(packet);
-                        break;
-                    }
-
-                case PointerCategory:
-                    {
-                        var packet = new NativePointerEvent
-                        {
-                            Kind = checked((int)input.Kind),
-                            X = input.X,
-                            Y = input.Y,
-                            Button = input.Button,
-                        };
-                        DispatchPointer(packet);
                         break;
                     }
 
@@ -987,6 +999,12 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
     /// <param name="pointer">The captured pointer transition.</param>
     private void DispatchPointer(NativePointerEvent pointer)
     {
+        if (PenTouchMapping.IsPenOrTouch(pointer))
+        {
+            DispatchPenTouch(pointer);
+            return;
+        }
+
         var dispatch = pointer.Kind switch
         {
             PointerCanceled => _pointerCanceled,

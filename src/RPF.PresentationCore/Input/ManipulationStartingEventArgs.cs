@@ -24,6 +24,7 @@ public sealed class ManipulationStartingEventArgs : InputEventArgs
         ManipulationContainer = manipulationContainer;
         Manipulators = manipulators;
         Mode = ManipulationModes.All;
+        IsSingleTouchEnabled = true;
     }
 
     /// <summary>Gets or sets whether a single touch point can start the manipulation.</summary>
@@ -40,6 +41,9 @@ public sealed class ManipulationStartingEventArgs : InputEventArgs
 
     /// <summary>Gets or sets the pivot that the manipulation rotates and scales around.</summary>
     public ManipulationPivot Pivot { get; set; }
+
+    /// <summary>Gets whether a handler cancelled the manipulation.</summary>
+    internal bool IsCancelled => _cancelled;
 
     /// <summary>Gets the parameters set for the manipulation engine.</summary>
     internal ManipulationParameters2D ManipulationParameter { get; private set; }

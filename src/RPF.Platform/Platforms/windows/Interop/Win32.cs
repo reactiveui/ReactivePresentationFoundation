@@ -91,6 +91,24 @@ internal static class Win32
     /// <summary>The WM_CAPTURECHANGED constant.</summary>
     internal const uint WmCaptureChanged = 0x0215;
 
+    /// <summary>The WM_POINTERUPDATE constant.</summary>
+    internal const uint WmPointerUpdate = 0x0245;
+
+    /// <summary>The WM_POINTERDOWN constant.</summary>
+    internal const uint WmPointerDown = 0x0246;
+
+    /// <summary>The WM_POINTERUP constant.</summary>
+    internal const uint WmPointerUp = 0x0247;
+
+    /// <summary>The WM_POINTERENTER constant.</summary>
+    internal const uint WmPointerEnter = 0x0249;
+
+    /// <summary>The WM_POINTERLEAVE constant.</summary>
+    internal const uint WmPointerLeave = 0x024A;
+
+    /// <summary>The WM_POINTERCAPTURECHANGED constant.</summary>
+    internal const uint WmPointerCaptureChanged = 0x024C;
+
     /// <summary>The WM_MOUSELEAVE constant.</summary>
     internal const uint WmMouseLeave = 0x02A3;
 

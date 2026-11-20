@@ -664,7 +664,7 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
     /// <param name="wordParameter">The first parameter.</param>
     /// <param name="longParameter">The second parameter.</param>
     /// <returns>The message result.</returns>
-    private nint Process(nint window, uint message, nuint wordParameter, nint longParameter) => message switch
+    private nint ProcessMessage(nint window, uint message, nuint wordParameter, nint longParameter) => message switch
     {
         Win32.WmSysColorChange or Win32.WmSettingChange or Win32.WmThemeChanged or Win32.WmDwmColorizationColorChanged => SettingsChanged(window, message, wordParameter, longParameter),
         Win32.WmClose => Close(),

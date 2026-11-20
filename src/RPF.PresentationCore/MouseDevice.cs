@@ -330,7 +330,7 @@ public abstract partial class MouseDevice : InputDevice
     /// <param name="routedEvent">The hover event.</param>
     private void RaiseHoverEvent(DependencyObject element, RoutedEvent routedEvent)
     {
-        var args = new MouseEventArgs(this, Environment.TickCount) { RoutedEvent = routedEvent };
+        var args = new MouseEventArgs(this, Environment.TickCount, StylusPromotion.Current) { RoutedEvent = routedEvent };
         if (element is UIElement visual)
         {
             visual.RaiseEvent(args);
@@ -345,7 +345,7 @@ public abstract partial class MouseDevice : InputDevice
     /// <param name="routedEvent">The capture event to raise.</param>
     private void RaiseCaptureEvent(IInputElement element, RoutedEvent routedEvent)
     {
-        var args = new MouseEventArgs(this, Environment.TickCount) { RoutedEvent = routedEvent };
+        var args = new MouseEventArgs(this, Environment.TickCount, StylusPromotion.Current) { RoutedEvent = routedEvent };
         if (element is UIElement target)
         {
             target.RaiseEvent(args);

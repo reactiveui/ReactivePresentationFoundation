@@ -40,6 +40,9 @@ public class RawStylusInput
     /// <summary>Gets the plug-in collection that receives the input.</summary>
     internal StylusPlugInCollection Target { get; }
 
+    /// <summary>Gets whether a plug-in replaced the stylus points.</summary>
+    internal bool StylusPointsModified { get; private set; }
+
     /// <summary>Gets or sets the plug-in that currently handles the input, which is set while a plug-in callback runs.</summary>
     internal StylusPlugIn CurrentNotifyPlugIn { get; set; }
 
@@ -66,6 +69,7 @@ public class RawStylusInput
         }
 
         _stylusPoints = stylusPoints.Clone();
+        StylusPointsModified = true;
     }
 
     /// <summary>Requests a callback on the application thread once the input is processed.</summary>

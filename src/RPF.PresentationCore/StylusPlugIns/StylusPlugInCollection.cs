@@ -14,8 +14,8 @@ public sealed class StylusPlugInCollection : Collection<StylusPlugIn>
     /// <param name="element">The element that owns the collection.</param>
     internal StylusPlugInCollection(UIElement element) => Element = element;
 
-    /// <summary>Gets whether the collection receives stylus input, which requires a tablet device that does not exist on this platform.</summary>
-    internal static bool IsActiveForInput => false;
+    /// <summary>Gets whether the collection receives stylus input, which requires that a host reports pen or touch input.</summary>
+    internal static bool IsActiveForInput => StylusInputRegistry.IsActive;
 
     /// <summary>Gets the element that owns the collection.</summary>
     internal UIElement Element { get; }

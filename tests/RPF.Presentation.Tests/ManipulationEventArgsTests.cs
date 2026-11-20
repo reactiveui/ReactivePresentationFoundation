@@ -118,19 +118,19 @@ public sealed class ManipulationEventArgsTests
         await Assert.That(ReadInternal(args, "ReportedBoundaryFeedback")).IsSameReferenceAs(delta);
     }
 
-    /// <summary>Starting data defaults to all manipulation modes and single-touch off, and its properties are settable.</summary>
+    /// <summary>Starting data defaults to all manipulation modes and single-touch on, as in WPF, and its properties are settable.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task StartingDataDefaultsAndSetters()
     {
         var args = Create<ManipulationStartingEventArgs>(Keyboard.PrimaryDevice, null, new List<IManipulator>());
         await Assert.That(args.Mode).IsEqualTo(ManipulationModes.All);
-        await Assert.That(args.IsSingleTouchEnabled).IsFalse();
+        await Assert.That(args.IsSingleTouchEnabled).IsTrue();
 
         args.Mode = ManipulationModes.Rotate;
-        args.IsSingleTouchEnabled = true;
+        args.IsSingleTouchEnabled = false;
         await Assert.That(args.Mode).IsEqualTo(ManipulationModes.Rotate);
-        await Assert.That(args.IsSingleTouchEnabled).IsTrue();
+        await Assert.That(args.IsSingleTouchEnabled).IsFalse();
         await Assert.That(args.Cancel()).IsTrue();
         await Assert.That(args.Cancel()).IsFalse();
     }

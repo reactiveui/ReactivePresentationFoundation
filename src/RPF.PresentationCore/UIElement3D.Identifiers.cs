@@ -204,72 +204,32 @@ public partial class UIElement3D
     public static readonly RoutedEvent DropEvent = UIElement.DropEvent.AddOwner(typeof(UIElement3D));
 
     /// <summary>Identifies the preview touch down routed event.</summary>
-    public static readonly RoutedEvent PreviewTouchDownEvent = EventManager.RegisterRoutedEvent(
-        nameof(PreviewTouchDown),
-        RoutingStrategy.Tunnel,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(UIElement3D));
+    public static readonly RoutedEvent PreviewTouchDownEvent = UIElement.PreviewTouchDownEvent.AddOwner(typeof(UIElement3D));
 
     /// <summary>Identifies the touch down routed event.</summary>
-    public static readonly RoutedEvent TouchDownEvent = EventManager.RegisterRoutedEvent(
-        nameof(TouchDown),
-        RoutingStrategy.Bubble,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(UIElement3D));
+    public static readonly RoutedEvent TouchDownEvent = UIElement.TouchDownEvent.AddOwner(typeof(UIElement3D));
 
     /// <summary>Identifies the preview touch move routed event.</summary>
-    public static readonly RoutedEvent PreviewTouchMoveEvent = EventManager.RegisterRoutedEvent(
-        nameof(PreviewTouchMove),
-        RoutingStrategy.Tunnel,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(UIElement3D));
+    public static readonly RoutedEvent PreviewTouchMoveEvent = UIElement.PreviewTouchMoveEvent.AddOwner(typeof(UIElement3D));
 
     /// <summary>Identifies the touch move routed event.</summary>
-    public static readonly RoutedEvent TouchMoveEvent = EventManager.RegisterRoutedEvent(
-        nameof(TouchMove),
-        RoutingStrategy.Bubble,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(UIElement3D));
+    public static readonly RoutedEvent TouchMoveEvent = UIElement.TouchMoveEvent.AddOwner(typeof(UIElement3D));
 
     /// <summary>Identifies the preview touch up routed event.</summary>
-    public static readonly RoutedEvent PreviewTouchUpEvent = EventManager.RegisterRoutedEvent(
-        nameof(PreviewTouchUp),
-        RoutingStrategy.Tunnel,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(UIElement3D));
+    public static readonly RoutedEvent PreviewTouchUpEvent = UIElement.PreviewTouchUpEvent.AddOwner(typeof(UIElement3D));
 
     /// <summary>Identifies the touch up routed event.</summary>
-    public static readonly RoutedEvent TouchUpEvent = EventManager.RegisterRoutedEvent(
-        nameof(TouchUp),
-        RoutingStrategy.Bubble,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(UIElement3D));
+    public static readonly RoutedEvent TouchUpEvent = UIElement.TouchUpEvent.AddOwner(typeof(UIElement3D));
 
     /// <summary>Identifies the got touch capture routed event.</summary>
-    public static readonly RoutedEvent GotTouchCaptureEvent = EventManager.RegisterRoutedEvent(
-        nameof(GotTouchCapture),
-        RoutingStrategy.Bubble,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(UIElement3D));
+    public static readonly RoutedEvent GotTouchCaptureEvent = UIElement.GotTouchCaptureEvent.AddOwner(typeof(UIElement3D));
 
     /// <summary>Identifies the lost touch capture routed event.</summary>
-    public static readonly RoutedEvent LostTouchCaptureEvent = EventManager.RegisterRoutedEvent(
-        nameof(LostTouchCapture),
-        RoutingStrategy.Bubble,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(UIElement3D));
+    public static readonly RoutedEvent LostTouchCaptureEvent = UIElement.LostTouchCaptureEvent.AddOwner(typeof(UIElement3D));
 
     /// <summary>Identifies the touch enter routed event.</summary>
-    public static readonly RoutedEvent TouchEnterEvent = EventManager.RegisterRoutedEvent(
-        nameof(TouchEnter),
-        RoutingStrategy.Direct,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(UIElement3D));
+    public static readonly RoutedEvent TouchEnterEvent = UIElement.TouchEnterEvent.AddOwner(typeof(UIElement3D));
 
     /// <summary>Identifies the touch leave routed event.</summary>
-    public static readonly RoutedEvent TouchLeaveEvent = EventManager.RegisterRoutedEvent(
-        nameof(TouchLeave),
-        RoutingStrategy.Direct,
-        typeof(EventHandler<TouchEventArgs>),
-        typeof(UIElement3D));
+    public static readonly RoutedEvent TouchLeaveEvent = UIElement.TouchLeaveEvent.AddOwner(typeof(UIElement3D));
 }

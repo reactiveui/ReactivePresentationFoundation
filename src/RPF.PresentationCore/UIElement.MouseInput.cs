@@ -208,9 +208,9 @@ public partial class UIElement
         var mouse = Input.Mouse.PrimaryDevice;
         mouse.RecordPointer(route.Target, route.Over, route.Host, route.HostPosition);
         var timestamp = Environment.TickCount;
-        var preview = new MouseEventArgs(mouse, timestamp) { RoutedEvent = Input.Mouse.PreviewMouseMoveEvent };
+        var preview = new MouseEventArgs(mouse, timestamp, Input.StylusPromotion.Current) { RoutedEvent = Input.Mouse.PreviewMouseMoveEvent };
         route.Target.RaiseEvent(preview);
-        var bubble = new MouseEventArgs(mouse, timestamp) { RoutedEvent = Input.Mouse.MouseMoveEvent, Handled = preview.Handled };
+        var bubble = new MouseEventArgs(mouse, timestamp, Input.StylusPromotion.Current) { RoutedEvent = Input.Mouse.MouseMoveEvent, Handled = preview.Handled };
         route.Target.RaiseEvent(bubble);
         _ = mouse.QueryCursorOver(route.Target);
     }
@@ -378,7 +378,7 @@ public partial class UIElement
     /// <returns>The event data for the stage.</returns>
     private static MouseButtonEventArgs CreateButtonArgs(MouseDevice mouse, int timestamp, MouseButton button, RoutedEvent routedEvent, bool handled, int clickCount)
     {
-        var args = new MouseButtonEventArgs(mouse, timestamp, button)
+        var args = new MouseButtonEventArgs(mouse, timestamp, button, Input.StylusPromotion.Current)
         {
             RoutedEvent = routedEvent,
             Handled = handled,

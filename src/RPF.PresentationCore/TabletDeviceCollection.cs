@@ -42,4 +42,9 @@ public class TabletDeviceCollection : ICollection
     /// <summary>Adds a tablet device discovered by the platform.</summary>
     /// <param name="device">The device to add.</param>
     internal void Add(TabletDevice device) => _devices.Add(device);
+
+    /// <summary>Removes a tablet device from the collection.</summary>
+    /// <param name="device">The tablet device.</param>
+    /// <returns>Whether the device was in the collection.</returns>
+    internal bool Remove(TabletDevice device) => _devices.Remove(device);
 }

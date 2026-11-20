@@ -27,10 +27,10 @@ public class StylusButton
     public string Name { get; }
 
     /// <summary>Gets the button state.</summary>
-    public StylusButtonState StylusButtonState { get; }
+    public StylusButtonState StylusButtonState { get; internal set; }
 
     /// <summary>Gets the stylus that owns the button.</summary>
-    public StylusDevice StylusDevice { get; }
+    public StylusDevice StylusDevice { get; internal set; }
 
     /// <summary>Returns the button name.</summary>
     /// <returns>The button name.</returns>

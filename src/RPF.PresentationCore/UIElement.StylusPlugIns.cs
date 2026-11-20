@@ -5,12 +5,15 @@ using System.Windows.Input.StylusPlugIns;
 
 namespace System.Windows;
 
-/// <summary>Stylus plug-in support for <see cref="UIElement"/>.</summary>
+/// <summary>Holds the stylus plug-ins of an element.</summary>
 public partial class UIElement
 {
-    /// <summary>Stores the lazily created plug-in collection.</summary>
+    /// <summary>Stores the stylus plug-ins of the element, which exist once the element or a derived type asked for them.</summary>
     private StylusPlugInCollection? _stylusPlugIns;
 
-    /// <summary>Gets the stylus plug-ins that receive this element's stylus input.</summary>
+    /// <summary>Gets the stylus plug-ins of the element when they were requested, otherwise null, without creating them.</summary>
+    internal StylusPlugInCollection? ExistingStylusPlugIns => _stylusPlugIns;
+
+    /// <summary>Gets the stylus plug-ins of the element.</summary>
     protected StylusPlugInCollection StylusPlugIns => _stylusPlugIns ??= new StylusPlugInCollection(this);
 }

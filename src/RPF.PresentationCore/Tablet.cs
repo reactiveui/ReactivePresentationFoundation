@@ -9,7 +9,7 @@ namespace System.Windows.Input;
 public static class Tablet
 {
     /// <summary>Gets the tablet that most recently provided input, which is none until a tablet is connected.</summary>
-    public static TabletDevice CurrentTabletDevice => null;
+    public static TabletDevice CurrentTabletDevice => StylusDevice.Current?.TabletDevice;
 
     /// <summary>Gets the tablet devices connected to the system, which is empty until a tablet is connected.</summary>
     public static TabletDeviceCollection TabletDevices { get; } = new();

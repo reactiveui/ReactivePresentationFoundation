@@ -207,16 +207,16 @@ public abstract partial class UIElement3D : Visual3D, IInputElement
     }
 
     /// <summary>Gets the stylus devices that captured this element.</summary>
-    public IEnumerable<TouchDevice> TouchesCaptured => [];
+    public IEnumerable<TouchDevice> TouchesCaptured => TouchDevice.FindDevices(this, TouchDevice.TouchRelation.Captured);
 
     /// <summary>Gets the stylus devices that captured this element or a descendant.</summary>
-    public IEnumerable<TouchDevice> TouchesCapturedWithin => [];
+    public IEnumerable<TouchDevice> TouchesCapturedWithin => TouchDevice.FindDevices(this, TouchDevice.TouchRelation.CapturedWithin);
 
     /// <summary>Gets the touch devices over this element or a descendant.</summary>
-    public IEnumerable<TouchDevice> TouchesOver => [];
+    public IEnumerable<TouchDevice> TouchesOver => TouchDevice.FindDevices(this, TouchDevice.TouchRelation.Over);
 
     /// <summary>Gets the touch devices directly over this element.</summary>
-    public IEnumerable<TouchDevice> TouchesDirectlyOver => [];
+    public IEnumerable<TouchDevice> TouchesDirectlyOver => TouchDevice.FindDevices(this, TouchDevice.TouchRelation.DirectlyOver);
 
     /// <summary>Gets the enabled contribution of the implementation.</summary>
     protected virtual bool IsEnabledCore => true;
@@ -253,7 +253,7 @@ public abstract partial class UIElement3D : Visual3D, IInputElement
     public bool CaptureStylus() => Stylus.Capture(this);
 
     /// <summary>Releases stylus capture held by this element.</summary>
-    public void ReleaseStylusCapture() => ReleaseMouseCapture();
+    public void ReleaseStylusCapture() => _ = Stylus.Capture(null, CaptureMode.None);
 
     /// <summary>Captures a touch device for this element.</summary>
     /// <param name="touchDevice">The device to capture.</param>
@@ -276,7 +276,10 @@ public abstract partial class UIElement3D : Visual3D, IInputElement
     /// <summary>Releases every touch device captured by this element.</summary>
     public void ReleaseAllTouchCaptures()
     {
-        // No touch device registry exists, so there is nothing to enumerate.
+        foreach (var device in TouchDevice.FindDevices(this, TouchDevice.TouchRelation.Captured))
+        {
+            _ = device.Capture(null);
+        }
     }
 
     /// <summary>Attempts to set keyboard focus to this element.</summary>

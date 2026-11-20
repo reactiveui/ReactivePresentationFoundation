@@ -329,5 +329,11 @@ internal sealed partial class MacNativeWindowBackend : INativeWindowBackend, IIn
         Button = packet.Button,
         Horizontal = packet.Horizontal,
         Vertical = packet.Vertical,
+        Device = packet.Device,
+        PointerId = packet.PointerId,
+        Pressure = packet.Pressure,
+        TiltX = packet.TiltX,
+        TiltY = packet.TiltY,
+        PenFlags = packet.PenFlags,
     };
 }
