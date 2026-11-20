@@ -27,6 +27,7 @@ public sealed class FolderDialogWindow : Window
     private readonly TextBlock _result = new() { Text = "No folder selected.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private readonly TextBlock _names = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private readonly TextBlock _attempts = new() { Text = "FolderOk attempts: 0", Foreground = Brushes.Black };
+    private readonly TextBlock _lastAttempt = new() { Text = "No FolderOk selection yet.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
 
     /// <summary>Initializes the folder chooser laboratory.</summary>
     public FolderDialogWindow()
@@ -78,6 +79,7 @@ public sealed class FolderDialogWindow : Window
         panel.Children.Add(_result);
         panel.Children.Add(_names);
         panel.Children.Add(_attempts);
+        panel.Children.Add(_lastAttempt);
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
 
@@ -128,10 +130,15 @@ public sealed class FolderDialogWindow : Window
     private void Choose(object sender, RoutedEventArgs e)
     {
         _attempts.Text = "FolderOk attempts: 0";
+        _lastAttempt.Text = "No FolderOk selection yet.";
         if (CreateDialog() is { } dialog)
         {
             var attempts = 0;
-            dialog.FolderOk += (_, _) => _attempts.Text = $"FolderOk attempts: {++attempts}";
+            dialog.FolderOk += (_, args) =>
+            {
+                _attempts.Text = $"FolderOk attempts: {++attempts}";
+                _lastAttempt.Text = $"Last FolderOk: {(args.Cancel ? "vetoed" : "allowed")}{Environment.NewLine}{string.Join(Environment.NewLine, dialog.FolderNames)}";
+            };
             var previousCulture = CultureInfo.CurrentUICulture;
             try
             {
@@ -185,6 +192,7 @@ public sealed class FolderDialogWindow : Window
         _result.Text = "Dialog options reset. Tag and the FolderOk rejection setting are retained.";
         _names.Text = string.Empty;
         _attempts.Text = "FolderOk attempts: 0";
+        _lastAttempt.Text = "No FolderOk selection yet.";
     }
 
     private OpenFolderDialog? CreateDialog(bool allowInvalidValues = false)

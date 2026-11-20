@@ -19,6 +19,7 @@ internal static partial class FolderDialogApplicationProbe
     private static bool _deniedSubmitted;
     private static bool _deniedAlert;
     private static bool _vetoSubmitted;
+    private static bool _vetoDisplayed;
     private static bool _contactsSeen;
     private static bool _invalidSubmitted;
     private static bool _invalidWarning;
@@ -116,7 +117,9 @@ internal static partial class FolderDialogApplicationProbe
             fields[6].Text = "invalid GUID";
             fields[7].Text = "operator context";
             var attemptText = controls.OfType<TextBlock>().Single(t => t.Text.StartsWith("FolderOk attempts:", StringComparison.Ordinal));
+            var lastAttemptText = controls.OfType<TextBlock>().Single(t => t.Text == "No FolderOk selection yet.");
             attemptText.Text = "FolderOk attempts: 7";
+            lastAttemptText.Text = "Last FolderOk: vetoed";
             var previousCulture = CultureInfo.CurrentUICulture;
             if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_FRENCH") == "1") languages.SelectedIndex = 2;
             choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
@@ -125,14 +128,19 @@ internal static partial class FolderDialogApplicationProbe
                 throw new InvalidOperationException("Invalid client GUID did not prevent opening the chooser.");
             if (attemptText.Text != "FolderOk attempts: 0")
                 throw new InvalidOperationException("Invalid client GUID retained the previous attempt count.");
+            if (lastAttemptText.Text != "No FolderOk selection yet.")
+                throw new InvalidOperationException("Invalid client GUID retained the previous selection.");
             fields[6].Text = string.Empty;
             fields[8].Text = "invalid GUID";
             attemptText.Text = "FolderOk attempts: 7";
+            lastAttemptText.Text = "Last FolderOk: vetoed";
             choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
             if (!controls.OfType<TextBlock>().Any(t => t.Text == "Enter a valid known-folder GUID or leave it empty."))
                 throw new InvalidOperationException("Invalid known-folder GUID did not prevent opening the chooser.");
             if (attemptText.Text != "FolderOk attempts: 0")
                 throw new InvalidOperationException("Invalid known-folder GUID retained the previous attempt count.");
+            if (lastAttemptText.Text != "No FolderOk selection yet.")
+                throw new InvalidOperationException("Invalid known-folder GUID retained the previous selection.");
             fields[6].Text = "invalid GUID";
             recent.IsChecked = false;
             multiple.IsChecked = true;
@@ -191,13 +199,16 @@ internal static partial class FolderDialogApplicationProbe
             var displayedNames = controls.OfType<TextBlock>().Select(t => t.Text).SingleOrDefault(t => t.StartsWith("First folder:", StringComparison.Ordinal));
             var attempts = controls.OfType<TextBlock>().Select(t => t.Text).Single(t => t.StartsWith("FolderOk attempts:", StringComparison.Ordinal));
             var nativeNames = false;
+            var nativeAttempt = false;
             if (result is not null && result.StartsWith("Selected folders:", StringComparison.Ordinal))
             {
                 var paths = result.Split(Environment.NewLine).Skip(1).ToArray();
                 var expected = paths.Length == 0 ? string.Empty : $"First folder: {paths[0]}{Environment.NewLine}First safe name: {Path.GetFileName(paths[0])}{Environment.NewLine}Safe names:{Environment.NewLine}{string.Join(Environment.NewLine, paths.Select(Path.GetFileName))}";
                 nativeNames = displayedNames == expected;
+                nativeAttempt = lastAttemptText.Text == $"Last FolderOk: allowed{Environment.NewLine}{string.Join(Environment.NewLine, paths)}";
             }
-            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}invalid-warning={_invalidWarning}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
+            var lastAttempt = lastAttemptText.Text.Replace(Environment.NewLine, " | ", StringComparison.Ordinal);
+            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}invalid-warning={_invalidWarning}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}native-last-attempt={nativeAttempt}{Environment.NewLine}veto-displayed={_vetoDisplayed}{Environment.NewLine}last-attempt={lastAttempt}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
         }
         catch (Exception error)
         {
@@ -395,6 +406,15 @@ internal static partial class FolderDialogApplicationProbe
                 var veto = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
                 if (veto && _vetoSubmitted && !(Application.Current.MainWindow is MainWindow main && main.LiveViews
                     .OfType<FolderDialogWindow>().SelectMany(Descendants).OfType<TextBlock>().Any(t => t.Text == "FolderOk attempts: 1"))) continue;
+                if (veto && _vetoSubmitted)
+                {
+                    var root = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT")!;
+                    var text = ((MainWindow)Application.Current.MainWindow).LiveViews.OfType<FolderDialogWindow>()
+                        .SelectMany(Descendants).OfType<TextBlock>().Select(t => t.Text)
+                        .Single(t => t.StartsWith("Last FolderOk:", StringComparison.Ordinal));
+                    _vetoDisplayed = text.StartsWith("Last FolderOk: vetoed", StringComparison.Ordinal) &&
+                        text.Contains(Path.Combine(root, "First"), StringComparison.Ordinal) && text.Contains(Path.Combine(root, "Second"), StringComparison.Ordinal);
+                }
                 var current = NativeMethods.CurrentFolder(chooser);
                 try
                 {

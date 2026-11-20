@@ -211,6 +211,9 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(contents).Contains(LauncherWitness);
         await Assert.That(contents).Contains(AcceptedWitness);
         await Assert.That(contents).Contains("FolderOk attempts: 2");
+        await Assert.That(contents).Contains("veto-displayed=True");
+        await Assert.That(contents).Contains("last-attempt=Last FolderOk: allowed");
+        await Assert.That(contents).Contains("native-last-attempt=True");
         await Assert.That(contents).Contains("native-safe-names=True");
         var marker = $"{ResultMarker}{Environment.NewLine}";
         await Assert.That(contents).Contains(marker);
