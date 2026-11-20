@@ -26,6 +26,9 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
     /// <summary>Registers the built-in multi-binding expression for registered discovery.</summary>
     private static readonly Lazy<bool> MultiBindingExpressionRegistration = new(RegisterMultiBindingExpression);
 
+    /// <summary>Registers the built-in priority-binding expression for registered discovery.</summary>
+    private static readonly Lazy<bool> PriorityBindingExpressionRegistration = new(RegisterPriorityBindingExpression);
+
     /// <summary>The descriptor of the property.</summary>
     private readonly PropertyDescriptor _descriptor;
 
@@ -137,6 +140,14 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
         return true;
     }
 
+    /// <summary>Registers the built-in priority-binding expression's converter.</summary>
+    /// <returns>True after registration completes.</returns>
+    private static bool RegisterPriorityBindingExpression()
+    {
+        RPF.RuntimeTypeRegistration<System.Windows.Data.PriorityBindingExpression>.RegisterConverter();
+        return true;
+    }
+
     /// <summary>Registers built-in expression converters when registered discovery is enabled.</summary>
     /// <param name="expression">The expression being serialized.</param>
     private static void EnsureExpressionRegistration(Expression expression)
@@ -151,6 +162,7 @@ internal sealed class ElementProperty : ElementObjectPropertyBase
             ResourceReferenceExpression => ResourceExpressionRegistration,
             System.Windows.Data.BindingExpression => BindingExpressionRegistration,
             System.Windows.Data.MultiBindingExpression => MultiBindingExpressionRegistration,
+            System.Windows.Data.PriorityBindingExpression => PriorityBindingExpressionRegistration,
             _ => null,
         };
         _ = registration?.Value;

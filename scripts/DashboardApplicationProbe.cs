@@ -2299,6 +2299,10 @@ internal static class DashboardApplicationProbe
         multiBinding.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, multiBinding));
         var multiComparison = view.ResultText.Split('\n');
         values.Add($"value-serialization-multi-binding={multiComparison.Length == 2 && multiComparison[0].Contains("north / south", StringComparison.Ordinal) && multiComparison[1].Contains("north / south", StringComparison.Ordinal)}");
+        var priorityBinding = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Compare priority-binding serialization"));
+        priorityBinding.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, priorityBinding));
+        var priorityComparison = view.ResultText.Split('\n');
+        values.Add($"value-serialization-priority-binding={priorityComparison.Length == 2 && priorityComparison[0].Contains("available", StringComparison.Ordinal) && priorityComparison[1].Contains("available", StringComparison.Ordinal)}");
         view.Close();
         values.Add($"value-serialization-close={!window.LiveViews.Contains(view)}");
     }

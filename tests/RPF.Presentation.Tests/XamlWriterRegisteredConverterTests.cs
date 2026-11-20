@@ -31,6 +31,9 @@ public sealed class XamlWriterRegisteredConverterTests
     /// <summary>The expected formatted multi-binding value.</summary>
     private const string MultiBoundText = "north / south";
 
+    /// <summary>The expected priority-binding fallback value.</summary>
+    private const string PriorityBoundText = "available";
+
     /// <summary>A converted property uses the current instance's registered converter.</summary>
     /// <param name="reflectionEnabled">Whether reflection-based discovery is enabled.</param>
     /// <returns>The assertion task.</returns>
@@ -212,6 +215,50 @@ public sealed class XamlWriterRegisteredConverterTests
         }
     }
 
+    /// <summary>Priority-binding expressions retain their evaluated value in registered-only mode.</summary>
+    /// <param name="mode">The XAML writing mode.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(XamlWriterMode.Value)]
+    [Arguments(XamlWriterMode.Expression)]
+    public async Task PriorityBindingUsesRegisteredConverter(XamlWriterMode mode)
+    {
+        var (target, _) = CreatePriorityBindingTarget();
+        var property = GetTextMarkupProperty(target, mode);
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, false);
+            await Assert.That(property.Value).IsEqualTo(PriorityBoundText);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>A provider added after priority-binding registration remains effective and removable.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RegisteredPriorityBindingRetainsLaterInstanceProvider()
+    {
+        var (target, expression) = CreatePriorityBindingTarget();
+        var property = GetTextMarkupProperty(target, XamlWriterMode.Expression);
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+        try
+        {
+            AppContext.SetSwitch(ReflectionSwitch, false);
+            await Assert.That(property.Value).IsEqualTo(PriorityBoundText);
+            var provided = WithProvider(expression, new ExtensionConverter(), reflectionEnabled: false, () => property.Value);
+            await Assert.That(provided is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
+            await Assert.That(property.Value).IsEqualTo(PriorityBoundText);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
     /// <summary>A markup extension's constructor information uses its instance-specific converter.</summary>
     /// <param name="reflectionEnabled">Whether reflection-based discovery is enabled.</param>
     /// <returns>The assertion task.</returns>
@@ -245,6 +292,17 @@ public sealed class XamlWriterRegisteredConverterTests
         var binding = new MultiBinding { StringFormat = "{0} / {1}" };
         binding.Bindings.Add(new Binding { Source = "north", Mode = BindingMode.OneTime });
         binding.Bindings.Add(new Binding { Source = "south", Mode = BindingMode.OneTime });
+        return (target, target.SetBinding(TextBlock.TextProperty, binding));
+    }
+
+    /// <summary>Creates a text element whose priority binding uses its fallback child.</summary>
+    /// <returns>The target and its binding expression.</returns>
+    private static (TextBlock Target, BindingExpressionBase Expression) CreatePriorityBindingTarget()
+    {
+        var target = new TextBlock();
+        var binding = new PriorityBinding();
+        binding.Bindings.Add(new Binding("Missing") { Source = new(), Mode = BindingMode.OneTime });
+        binding.Bindings.Add(new Binding { Source = PriorityBoundText, Mode = BindingMode.OneTime });
         return (target, target.SetBinding(TextBlock.TextProperty, binding));
     }
 

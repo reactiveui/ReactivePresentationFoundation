@@ -36,6 +36,9 @@ internal sealed class ValueSerializationWindow : Window
         var multiBinding = new Button { Content = "Compare multi-binding serialization", Margin = new Thickness(0, 8, 0, 0) };
         multiBinding.Click += (_, _) => CompareMultiBindingSerialization();
         panel.Children.Add(multiBinding);
+        var priorityBinding = new Button { Content = "Compare priority-binding serialization", Margin = new Thickness(0, 8, 0, 0) };
+        priorityBinding.Click += (_, _) => ComparePriorityBindingSerialization();
+        panel.Children.Add(priorityBinding);
         panel.Children.Add(_result);
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
@@ -109,6 +112,32 @@ internal sealed class ValueSerializationWindow : Window
         var binding = new MultiBinding { StringFormat = "{0} / {1}" };
         binding.Bindings.Add(new Binding { Source = "north", Mode = BindingMode.OneTime });
         binding.Bindings.Add(new Binding { Source = "south", Mode = BindingMode.OneTime });
+        _ = text.SetBinding(TextBlock.TextProperty, binding);
+        return SerializeElement(text, mode);
+    }
+
+    /// <summary>Shows the expression and resolved-value forms of a priority binding.</summary>
+    private void ComparePriorityBindingSerialization()
+    {
+        try
+        {
+            _result.Text = $"Expression: {SerializePriorityBinding(XamlWriterMode.Expression)}\nValue: {SerializePriorityBinding(XamlWriterMode.Value)}";
+        }
+        catch (Exception error)
+        {
+            _result.Text = $"Serialization failed: {error.Message}";
+        }
+    }
+
+    /// <summary>Serializes a priority binding whose second child supplies the value.</summary>
+    /// <param name="mode">Whether to retain expressions or write their values.</param>
+    /// <returns>The serialized XAML.</returns>
+    private static string SerializePriorityBinding(XamlWriterMode mode)
+    {
+        var text = new TextBlock();
+        var binding = new PriorityBinding();
+        binding.Bindings.Add(new Binding("Missing") { Source = new(), Mode = BindingMode.OneTime });
+        binding.Bindings.Add(new Binding { Source = "available", Mode = BindingMode.OneTime });
         _ = text.SetBinding(TextBlock.TextProperty, binding);
         return SerializeElement(text, mode);
     }
