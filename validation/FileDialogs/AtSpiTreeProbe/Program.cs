@@ -76,15 +76,15 @@ internal static partial class Program
         {
             if (!expanded)
             {
-                expanded = Find(desktop, args[0], treeOnly: true, requiredChild: args[1], expandMatch: true, depth: 0);
+                expanded = Find(desktop, args[0], treeOnly: true, requiredChild: args[1], ProbeAction.Expand, depth: 0);
             }
 
-            if (!expanded || !Find(desktop, args[0], treeOnly: true, requiredChild: args[2], expandMatch: false, depth: 0))
+            if (!expanded || !Find(desktop, args[0], treeOnly: true, requiredChild: args[2], ProbeAction.Select, depth: 0))
             {
                 return null;
             }
 
-            return args.Length == MinimumArguments || Find(desktop, args[3], treeOnly: false, requiredChild: null, expandMatch: false, depth: 0) ? 0 : 1;
+            return args.Length == MinimumArguments || Find(desktop, args[3], treeOnly: false, requiredChild: null, ProbeAction.None, depth: 0) ? 0 : 1;
         }
         finally
         {
@@ -97,17 +97,17 @@ internal static partial class Program
     /// <param name="expected">The expected accessible name.</param>
     /// <param name="treeOnly">Whether the matching object must have a tree role.</param>
     /// <param name="requiredChild">An optional descendant name required on the matching object.</param>
-    /// <param name="expandMatch">Whether to expand the matching row.</param>
+    /// <param name="action">The action to perform on the matching row.</param>
     /// <param name="depth">The current traversal depth.</param>
     /// <returns>Whether the requested object was found.</returns>
-    private static unsafe bool Find(nint node, string expected, bool treeOnly, string? requiredChild, bool expandMatch, int depth)
+    private static unsafe bool Find(nint node, string expected, bool treeOnly, string? requiredChild, ProbeAction action, int depth)
     {
         if (depth > MaximumDepth)
         {
             return false;
         }
 
-        if (Matches(node, expected, treeOnly, requiredChild, expandMatch, depth))
+        if (Matches(node, expected, treeOnly, requiredChild, action, depth))
         {
             return true;
         }
@@ -127,7 +127,7 @@ internal static partial class Program
 
             try
             {
-                if (Find(child, expected, treeOnly, requiredChild, expandMatch, depth + 1))
+                if (Find(child, expected, treeOnly, requiredChild, action, depth + 1))
                 {
                     return true;
                 }
@@ -146,10 +146,10 @@ internal static partial class Program
     /// <param name="expected">The expected name.</param>
     /// <param name="treeOnly">Whether a tree role is required.</param>
     /// <param name="requiredChild">The optional descendant name.</param>
-    /// <param name="expandMatch">Whether to expand the matching row.</param>
+    /// <param name="action">The action to perform on the matching row.</param>
     /// <param name="depth">The current traversal depth.</param>
     /// <returns>Whether the object satisfies the search.</returns>
-    private static unsafe bool Matches(nint node, string expected, bool treeOnly, string? requiredChild, bool expandMatch, int depth)
+    private static unsafe bool Matches(nint node, string expected, bool treeOnly, string? requiredChild, ProbeAction action, int depth)
     {
         if (ReadText(node, &NativeMethods.Name) != expected)
         {
@@ -159,8 +159,53 @@ internal static partial class Program
         var role = treeOnly ? ReadText(node, &NativeMethods.RoleName) : null;
         return (!treeOnly || role is "tree" or "tree table") &&
             (requiredChild is null
-                ? !expandMatch || Expand(node)
-                : Find(node, requiredChild, treeOnly: false, requiredChild: null, expandMatch, depth + 1));
+                ? action switch { ProbeAction.Expand => Expand(node), ProbeAction.Select => Select(node), _ => true }
+                : Find(node, requiredChild, treeOnly: false, requiredChild: null, action, depth + 1));
+    }
+
+    /// <summary>Selects an accessible row using its parent's selection interface.</summary>
+    /// <param name="node">The borrowed accessible row.</param>
+    /// <returns>Whether the selection was accepted.</returns>
+    private static unsafe bool Select(nint node)
+    {
+        nint error = 0;
+        var parent = NativeMethods.Parent(node, &error);
+        ThrowIfError(error);
+        if (parent == 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            var selection = NativeMethods.SelectionInterface(parent);
+            if (selection == 0)
+            {
+                return false;
+            }
+
+            try
+            {
+                var index = NativeMethods.IndexInParent(node, &error);
+                ThrowIfError(error);
+                if (index < 0)
+                {
+                    return false;
+                }
+
+                var accepted = NativeMethods.SelectChild(selection, index, &error);
+                ThrowIfError(error);
+                return accepted != 0;
+            }
+            finally
+            {
+                NativeMethods.Unref(selection);
+            }
+        }
+        finally
+        {
+            NativeMethods.Unref(parent);
+        }
     }
 
     /// <summary>Invokes GTK's expand action on an accessible tree row.</summary>
@@ -296,6 +341,38 @@ internal static partial class Program
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libatspi.so.0", EntryPoint = "atspi_accessible_get_child_at_index")]
         internal static partial nint Child(nint node, int index, nint* error);
+
+        /// <summary>Gets an accessible object's owned parent.</summary>
+        /// <param name="node">The accessible object.</param>
+        /// <param name="error">An optional error.</param>
+        /// <returns>The owned parent, or zero.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libatspi.so.0", EntryPoint = "atspi_accessible_get_parent")]
+        internal static partial nint Parent(nint node, nint* error);
+
+        /// <summary>Gets an accessible object's index within its parent.</summary>
+        /// <param name="node">The accessible object.</param>
+        /// <param name="error">An optional error.</param>
+        /// <returns>The index, or a negative value.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libatspi.so.0", EntryPoint = "atspi_accessible_get_index_in_parent")]
+        internal static partial int IndexInParent(nint node, nint* error);
+
+        /// <summary>Gets an owned selection interface, if available.</summary>
+        /// <param name="node">The accessible object.</param>
+        /// <returns>The owned interface, or zero.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libatspi.so.0", EntryPoint = "atspi_accessible_get_selection_iface")]
+        internal static partial nint SelectionInterface(nint node);
+
+        /// <summary>Selects a child by index.</summary>
+        /// <param name="selection">The selection interface.</param>
+        /// <param name="index">The child index.</param>
+        /// <param name="error">An optional error.</param>
+        /// <returns>Nonzero if selected.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libatspi.so.0", EntryPoint = "atspi_selection_select_child")]
+        internal static partial int SelectChild(nint selection, int index, nint* error);
 
         /// <summary>Gets an accessible object's action interface.</summary>
         /// <param name="node">The accessible object.</param>

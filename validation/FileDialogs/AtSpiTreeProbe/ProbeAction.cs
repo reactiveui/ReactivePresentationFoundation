@@ -1,0 +1,15 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace RPF.Validation.AtSpiTreeProbe;
+
+/// <summary>Actions supported by the probe on a matching row.</summary>
+internal enum ProbeAction
+{
+    /// <summary>Only check for the object.</summary>
+    None,
+    /// <summary>Expand the row.</summary>
+    Expand,
+    /// <summary>Select the row.</summary>
+    Select,
+}

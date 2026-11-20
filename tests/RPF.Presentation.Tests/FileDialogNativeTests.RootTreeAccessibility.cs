@@ -38,9 +38,9 @@ public sealed partial class FileDialogNativeTests
             var dialog = new OpenFolderDialog { RootDirectory = directory.FullName, AddToRecent = false };
             var clientPath = Environment.GetEnvironmentVariable("RPF_ROOT_ACCESSIBLE_CLIENT");
             var missingName = Environment.GetEnvironmentVariable("RPF_ROOT_ACCESSIBLE_CLIENT_MISSING") == "1";
-            var clientName = missingName ? $"rpf-absent-tree-{Guid.NewGuid():N}" : expectedName;
             int? clientExit = null;
             string? accessibleName = null;
+            var navigationObserved = false;
             var found = false;
             var result = DriveAccessible(() => dialog.ShowDialog(), (window, message, _) =>
             {
@@ -60,24 +60,23 @@ public sealed partial class FileDialogNativeTests
                 accessibleName = accessible == 0 ? null : Marshal.PtrToStringUTF8(NativeMethods.AccessibleName(accessible));
                 if (clientPath is not null)
                 {
-                    client ??= StartAccessibleClient(clientPath, expectedName, Path.GetFileName(directory.FullName), AccessibleChildName, missingName ? clientName : null);
+                    client ??= StartAccessibleClient(clientPath, expectedName, Path.GetFileName(directory.FullName), AccessibleChildName, missingName ? $"rpf-absent-tree-{Guid.NewGuid():N}" : null);
                     if (!client.HasExited)
                     {
                         return;
                     }
 
                     clientExit = client.ExitCode;
+                    navigationObserved = CurrentFolder(window) == Path.Combine(directory.FullName, AccessibleChildName);
+                    if (clientExit == (missingName ? 1 : 0) && !navigationObserved)
+                    {
+                        return;
+                    }
                 }
 
                 NativeMethods.Respond(window, Cancel);
             });
-            await Assert.That(found).IsTrue();
-            await Assert.That(accessibleName).IsEqualTo(expectedName);
-            if (clientPath is not null)
-            {
-                await Assert.That(clientExit).IsEqualTo(missingName ? 1 : 0);
-            }
-
+            await AssertAccessibleClient(found, accessibleName, expectedName, clientPath, clientExit, missingName, navigationObserved);
             await Assert.That(result).IsFalse();
         }
         finally
@@ -86,6 +85,28 @@ public sealed partial class FileDialogNativeTests
             CultureInfo.CurrentUICulture = previousCulture;
             directory.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Checks the optional external client's navigation.</summary>
+    /// <param name="found">Whether the tree was found.</param>
+    /// <param name="accessibleName">The observed name.</param>
+    /// <param name="expectedName">The expected name.</param>
+    /// <param name="clientPath">The optional client path.</param>
+    /// <param name="clientExit">The observed exit code.</param>
+    /// <param name="missingName">Whether an absent name was requested.</param>
+    /// <param name="navigationObserved">Whether the chooser navigated.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task AssertAccessibleClient(bool found, string? accessibleName, string expectedName, string? clientPath, int? clientExit, bool missingName, bool navigationObserved)
+    {
+        await Assert.That(found).IsTrue();
+        await Assert.That(accessibleName).IsEqualTo(expectedName);
+        if (clientPath is null)
+        {
+            return;
+        }
+
+        await Assert.That(clientExit).IsEqualTo(missingName ? 1 : 0);
+        await Assert.That(navigationObserved).IsTrue();
     }
 
     /// <summary>Runs a chooser with enough time for the external accessibility client.</summary>
