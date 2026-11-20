@@ -127,6 +127,11 @@ public abstract partial class FileDialog : CommonItemDialog
     /// <inheritdoc/>
     private protected override bool RunNativeDialog(IntPtr hwndOwner)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            return WindowsFolderDialog.Show(this, hwndOwner);
+        }
+
         using var dialog = new GtkFileDialog(this);
         while (dialog.Show())
         {

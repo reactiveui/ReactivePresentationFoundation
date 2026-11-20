@@ -54,6 +54,9 @@ internal static unsafe class WindowsFolderDialog
     /// <summary>The interface used by WPF for multiple selected items.</summary>
     private static readonly Guid FileOpenDialogId = new("d57c7288-d4ad-4768-be02-9d969532d960");
 
+    /// <summary>The interface common to Shell open and save dialogs.</summary>
+    private static readonly Guid FileDialogId = new("42f85136-db7e-439c-85f1-e4075d135fc8");
+
     /// <summary>Shows the picker on the calling apartment thread.</summary>
     /// <param name="model">The options and selection callback.</param>
     /// <param name="owner">The optional native owner window.</param>
@@ -71,7 +74,7 @@ internal static unsafe class WindowsFolderDialog
             var interfaceId = FileOpenDialogId;
             Marshal.ThrowExceptionForHR(NativeMethods.CreateInstance(in classId, 0, 1, in interfaceId, out dialog));
             Configure(dialog, model);
-            accepted = ShowCore(dialog, model, owner, callbacks);
+            accepted = ShowCore(dialog, new WindowsFolderDialogEvents(model, callbacks), owner, callbacks);
         }
         finally
         {
@@ -85,6 +88,46 @@ internal static unsafe class WindowsFolderDialog
         callbacks.Error?.Throw();
         return accepted;
     }
+
+    /// <summary>Shows an open or save dialog using the Windows Shell.</summary>
+    /// <param name="model">The file-dialog settings and acceptance callback.</param>
+    /// <param name="owner">The optional native owner window.</param>
+    /// <returns>Whether the user accepted the selection.</returns>
+    internal static bool Show(FileDialog model, nint owner = 0)
+    {
+        var initialized = InitializeApartment();
+        nint dialog = 0;
+        WindowsFolderDialogCallbackState callbacks;
+        bool accepted;
+        try
+        {
+            callbacks = new();
+            var classId = FileDialogClassId(model);
+            var interfaceId = FileDialogId;
+            Marshal.ThrowExceptionForHR(NativeMethods.CreateInstance(in classId, 0, 1, in interfaceId, out dialog));
+            ConfigureFileDialog(dialog, model);
+            var events = new WindowsFileDialogEvents(model, callbacks, WindowsFileDialogPrompts.Confirm, WindowsFileDialogPrompts.Message);
+            accepted = ShowCore(dialog, events, owner, callbacks);
+        }
+        finally
+        {
+            Release(dialog);
+            if (initialized)
+            {
+                NativeMethods.UninitializeCom();
+            }
+        }
+
+        callbacks.Error?.Throw();
+        return accepted;
+    }
+
+    /// <summary>Chooses the Shell class corresponding to the managed file dialog.</summary>
+    /// <param name="model">The open or save dialog.</param>
+    /// <returns>The Shell class identifier.</returns>
+    internal static Guid FileDialogClassId(FileDialog model) => model is SaveFileDialog
+        ? new("c0b4e2f3-ba21-4773-8dba-335ec946eb8b")
+        : new("dc1c5a9c-e88a-4dde-a5a1-60f82a20aef7");
 
     /// <summary>Gets all accepted Shell items while OnFileOk is running.</summary>
     /// <param name="dialog">The borrowed IFileDialog callback pointer.</param>
@@ -293,13 +336,12 @@ internal static unsafe class WindowsFolderDialog
 
     /// <summary>Subscribes for selection validation until the modal call returns.</summary>
     /// <param name="dialog">The dialog argument.</param>
-    /// <param name="model">The model argument.</param>
+    /// <param name="events">The event sink kept alive for the modal call.</param>
     /// <param name="owner">The owner argument.</param>
     /// <param name="callbacks">The first failure shared by native callbacks.</param>
     /// <returns>The native result.</returns>
-    private static bool ShowCore(nint dialog, OpenFolderDialog model, nint owner, WindowsFolderDialogCallbackState callbacks)
+    private static bool ShowCore(nint dialog, IWindowsFolderDialogEvents events, nint owner, WindowsFolderDialogCallbackState callbacks)
     {
-        var events = new WindowsFolderDialogEvents(model, callbacks);
         var sink = ComInterfaceMarshaller<IWindowsFolderDialogEvents>.ConvertToUnmanaged(events);
         uint cookie = 0;
         var subscribed = false;
