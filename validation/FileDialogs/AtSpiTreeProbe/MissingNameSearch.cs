@@ -6,6 +6,15 @@ namespace RPF.Validation.AtSpiTreeProbe;
 /// <summary>Retries a read-only search when AT-SPI retires an object during traversal.</summary>
 internal static class MissingNameSearch
 {
+    /// <summary>Retries only discovery, leaving operations that may change state single-shot.</summary>
+    /// <param name="search">The search or operation.</param>
+    /// <param name="wait">The delay between read-only attempts.</param>
+    /// <param name="attempts">The maximum number of read-only attempts.</param>
+    /// <param name="readOnly">Whether repeating the operation is safe.</param>
+    /// <returns>The completed result.</returns>
+    internal static bool RunEntry(Func<bool> search, Action wait, int attempts, bool readOnly) =>
+        readOnly ? Run(search, wait, attempts) : search();
+
     /// <summary>Runs a complete search or propagates its final error.</summary>
     /// <param name="search">The read-only search.</param>
     /// <param name="wait">The delay between attempts.</param>

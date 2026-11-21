@@ -127,7 +127,10 @@ internal static partial class Program
 
         try
         {
-            if (!Find(desktop, present, treeOnly: false, requiredChild: null, ProbeAction.FindText, depth: 0))
+            if (!MissingNameSearch.Run(
+                () => Find(desktop, present, treeOnly: false, requiredChild: null, ProbeAction.FindText, depth: 0),
+                () => RefreshAccessibleCache(desktop),
+                Attempts))
             {
                 return null;
             }
@@ -159,7 +162,11 @@ internal static partial class Program
         try
         {
             var action = EntryAction(replacement, activate);
-            return Find(desktop, name, treeOnly: false, requiredChild: replacement, action, depth: 0) ? 0 : null;
+            return MissingNameSearch.RunEntry(
+                () => Find(desktop, name, treeOnly: false, requiredChild: replacement, action, depth: 0),
+                () => RefreshAccessibleCache(desktop),
+                Attempts,
+                readOnly: replacement is null) ? 0 : null;
         }
         finally
         {
@@ -180,7 +187,10 @@ internal static partial class Program
 
         try
         {
-            return Find(desktop, name, treeOnly: false, requiredChild: null, ProbeAction.FindEntry, depth: 0) ? 0 : null;
+            return MissingNameSearch.Run(
+                () => Find(desktop, name, treeOnly: false, requiredChild: null, ProbeAction.FindEntry, depth: 0),
+                () => RefreshAccessibleCache(desktop),
+                Attempts) ? 0 : null;
         }
         finally
         {

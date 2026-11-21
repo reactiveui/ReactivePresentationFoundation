@@ -68,4 +68,33 @@ public sealed class MissingNameSearchTests
         await Assert.That(() => MissingNameSearch.Run(Search, () => waits++, SearchAttempts)).Throws<InvalidOperationException>();
         await Assert.That(waits).IsEqualTo(0);
     }
+
+    /// <summary>Retries entry discovery but never repeats an edit or activation after an error.</summary>
+    /// <param name="readOnly">Whether the entry request is a read-only lookup.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task EntryRequestsRetryOnlyWhenReadOnly(bool readOnly)
+    {
+        var calls = 0;
+        var waits = 0;
+        bool Search()
+        {
+            calls++;
+            return calls == 1 ? throw new InvalidOperationException(Retired) : true;
+        }
+
+        if (readOnly)
+        {
+            await Assert.That(MissingNameSearch.RunEntry(Search, () => waits++, SearchAttempts, readOnly)).IsTrue();
+        }
+        else
+        {
+            await Assert.That(() => MissingNameSearch.RunEntry(Search, () => waits++, SearchAttempts, readOnly)).Throws<InvalidOperationException>();
+        }
+
+        await Assert.That(calls).IsEqualTo(readOnly ? TwoSearches : 1);
+        await Assert.That(waits).IsEqualTo(readOnly ? 1 : 0);
+    }
 }

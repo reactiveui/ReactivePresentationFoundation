@@ -33,6 +33,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+The separate folder-dialog AT-SPI test client now retries read-only entry discovery after the known retired-object traversal error, without repeating an edit or activation after an error. Six focused policy cases and the four English and French showcase acceptance and veto cases passed on Fedora 45. The error is simulated in the focused tests; Windows runtime and visual parity remain unverified.
+
 The Fedora 45 showcase's real-registry accessibility check now covers a veto and retry through the same GTK entry while both RPF and GTK bridges are active. English and French passed under headless Wayland, with source-built framework assemblies and a test-only dependency adjustment. Windows runtime, physical input and visual parity remain unverified.
 
 At `a9df9004`, the Fedora 45 folder-dialog response suite passed on isolated X11 and a nested Weston Wayland seat. It exercises Select, Return in the folder-name entry, the native location entry, stock and file-activated responses, and cancellation with recent-history and veto options. The keyboard input was synthetic. Windows runtime and visual parity remain unverified; `OpenFolderDialog` remains incomplete.
