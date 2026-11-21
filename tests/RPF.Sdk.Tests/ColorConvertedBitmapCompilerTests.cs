@@ -394,6 +394,49 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(emitter.DeferredStatements.ToString()).Contains($".FindResource({expected})");
     }
 
+    /// <summary>A nested Static extension supplies the constructor argument directly.</summary>
+    /// <param name="extension">The nested static-member markup.</param>
+    /// <param name="brush">Whether the target is an inline image brush.</param>
+    /// <param name="template">Whether the target belongs to a template.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("x:Static local:Values.Argument", false, false)]
+    [Arguments("x:Static Member=local:Values.Argument", false, true)]
+    [Arguments("lang:StaticExtension local:Values.Argument", true, false)]
+    [Arguments("x:Static local:Values.Argument", true, true)]
+    public async Task ColorBitmapSupportsNestedStaticMember(string extension, bool brush, bool template)
+    {
+        string markup = $"{{ColorConvertedBitmap {{{extension}}}}}";
+        string content = brush ? $"<Border.Background><ImageBrush ImageSource='{markup}' /></Border.Background>" : string.Empty;
+        string root = brush ? BorderHostName : "Image";
+        string attribute = brush ? string.Empty : $"Source='{markup}'";
+        var element = XamlDocument.Parse($$"""
+            <{{root}} xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:lang="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:local="clr-namespace:Fixtures" {{attribute}}>{{content}}</{{root}}>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, template);
+        await Assert.That(emitter.Statements.ToString()).Contains("ColorConvertedBitmapExtension(global::Fixtures.Values.Argument)");
+        await Assert.That(emitter.DeferredStatements.ToString()).DoesNotContain("global::Fixtures.Values.Argument");
+    }
+
+    /// <summary>Quoted Static-looking content stays a literal rather than being evaluated.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task QuotedStaticColorBitmapArgumentStaysLiteral()
+    {
+        var element = XamlDocument.Parse("""
+            <Image xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Fixtures"
+                   Source="{ColorConvertedBitmap '{x:Static local:Values.Argument}'}" />
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, false);
+        await Assert.That(emitter.Statements.ToString()).Contains("ColorConvertedBitmapExtension(\"{x:Static local:Values.Argument}\")");
+    }
+
     /// <summary>Emits a keyed image brush with a converted image and opacity.</summary>
     /// <param name="name">The extension token.</param>
     /// <returns>The assertion task.</returns>

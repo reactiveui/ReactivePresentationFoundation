@@ -2178,6 +2178,7 @@ internal static class DashboardApplicationProbe
         var clrFormat = clrSource?.Source as System.Windows.Media.Imaging.FormatConvertedBitmap;
         values.Add($"inspection-gallery-profile-clr={clrFormat?.Source is System.Windows.Media.Imaging.BitmapFrame && clrSource?.PixelWidth == 320 && !ReferenceEquals(profileSource, clrSource)}");
         values.Add($"inspection-gallery-profile-resource={ExerciseResourceProfile(gallery, image, profileSource)}");
+        values.Add($"inspection-gallery-profile-static={ExerciseStaticProfile(gallery, image, profileSource)}");
         var decodedButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Decoded bitmap");
         decodedButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, decodedButton));
         var decodedBitmap = image.Source as System.Windows.Media.Imaging.BitmapImage;
@@ -2291,6 +2292,14 @@ internal static class DashboardApplicationProbe
         return localSource?.SourceColorContext?.ProfileUri.OriginalString.Contains("AdobeCompat-v2.icc", StringComparison.Ordinal) == true &&
             parentSource?.SourceColorContext?.ProfileUri.OriginalString.Contains("sRGB-v2-nano.icc", StringComparison.Ordinal) == true &&
             ProfileBrushRenders(local) && ProfileBrushRenders(parent);
+    }
+
+    private static bool ExerciseStaticProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, System.Windows.Media.Imaging.ColorConvertedBitmap? original)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (static)");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var source = image.Source as System.Windows.Media.Imaging.ColorConvertedBitmap;
+        return source?.Source is System.Windows.Media.Imaging.FormatConvertedBitmap && source.PixelWidth == 320 && !ReferenceEquals(original, source);
     }
 
     private static bool ExerciseResourceProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, System.Windows.Media.Imaging.ColorConvertedBitmap? original)

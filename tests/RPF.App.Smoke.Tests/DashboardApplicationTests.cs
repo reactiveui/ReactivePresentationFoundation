@@ -679,7 +679,7 @@ public sealed partial class DashboardApplicationTests
             "browser-dialogs" => [.. standard, "compact"],
             "browser-laboratory" => [.. standard, "stream", "preset-routes", "media-fixture"],
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
-            "inspection-gallery" => [.. standard, "crop", "sizing", "profile", "profile-clr", "profile-resource", "decoded-bitmap", "resource-bitmap",
+            "inspection-gallery" => [.. standard, "crop", "sizing", "profile", "profile-clr", "profile-resource", "profile-static", "decoded-bitmap", "resource-bitmap",
                 "profile-brush", "profile-brush-rendered", "scoped-brush",
                 "original-brush", "shared-brush", "native-brush", "nested-brush", "cropped-brush", "tiled-brush", "inline-brush", "inline-panel", "inline-control", "inline-control-border",
                 "inline-canvas", "inline-checkbox", "inline-checkbox-border", "inline-text-foreground", "inline-text-pixels",

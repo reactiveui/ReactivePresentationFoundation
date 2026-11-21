@@ -63,6 +63,9 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the image whose color-conversion arguments come from a resource.</summary>
     public ImageSource ResourceImage => ResourceProfileImage.Source ?? throw new InvalidOperationException("The resource profile image is unavailable.");
 
+    /// <summary>Gets the image whose color-conversion arguments come from a static member.</summary>
+    public ImageSource StaticImage => StaticProfileImage.Source ?? throw new InvalidOperationException("The static profile image is unavailable.");
+
     /// <summary>Gets the decoded bitmap from an Image.Source property element.</summary>
     public ImageSource InlineBitmap => InlineBitmapHost.Source ?? throw new InvalidOperationException("The inline bitmap is unavailable.");
 
@@ -140,6 +143,13 @@ public partial class InspectionProfile : UserControl
 
     /// <summary>Gets the template containing inline image brushes.</summary>
     public ControlTemplate BrushTemplate => (ControlTemplate)Resources["TemplateBrush"];
+}
+
+/// <summary>Supplies the gallery's static color-conversion arguments.</summary>
+public static class InspectionImageValues
+{
+    /// <summary>Gets the image and color profile paths.</summary>
+    public static string Arguments => "Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc";
 }
 
 /// <summary>Holds an image and projects it through a binding to itself.</summary>

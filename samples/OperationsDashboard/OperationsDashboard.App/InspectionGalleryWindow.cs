@@ -45,6 +45,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile example", (_, _) => ShowProfileExample());
         AddAction(actions, "Color profile (CLR XAML)", (_, _) => ShowProfileExample(useClr: true));
         AddAction(actions, "Color profile (resource)", (_, _) => ShowResourceProfileExample());
+        AddAction(actions, "Color profile (static)", (_, _) => ShowStaticProfileExample());
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
         AddAction(actions, "Resource bitmap", (_, _) => ShowResourceBitmap(dynamicResource: false));
         AddAction(actions, "Dynamic bitmap", (_, _) => ShowResourceBitmap(dynamicResource: true));
@@ -156,6 +157,15 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = Profile.ResourceImage;
         _description.Text = "Color profile example · resource arguments";
+        RefreshSize();
+    }
+
+    private void ShowStaticProfileExample()
+    {
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = Profile.StaticImage;
+        _description.Text = "Color profile example · static arguments";
         RefreshSize();
     }
 

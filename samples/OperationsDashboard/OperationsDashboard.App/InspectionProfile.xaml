@@ -35,7 +35,7 @@
         <ControlTemplate x:Key="TemplateBrush" TargetType="Button">
             <Border x:Name="TemplateBrushSurface" BorderThickness="2">
                 <Border.Background>
-                    <ImageBrush ImageSource="{p:ColorConvertedBitmap {StaticResource {x:Type local:InspectionImageRule}}}" />
+                    <ImageBrush ImageSource="{p:ColorConvertedBitmap {x:Static local:InspectionImageValues.Arguments}}" />
                 </Border.Background>
                 <Border.BorderBrush>
                     <ImageBrush ImageSource="Assets/profile-gradient.bmp" />
@@ -89,6 +89,7 @@
         <Image x:Name="ProfileImage" Source="{p:ColorConvertedBitmapExtension &#x9;Assets/profile\,gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc&#x9;}" />
         <Image x:Name="ClrProfileImage" Source="{w:ColorConvertedBitmap 'Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc'}" />
         <Image x:Name="ResourceProfileImage" Source="{p:ColorConvertedBitmap {StaticResource ResourceKey={x:Type local:InspectionImageRule}}}" />
+        <Image x:Name="StaticProfileImage" Source="{p:ColorConvertedBitmap {x:Static local:InspectionImageValues.Arguments}}" />
         <Grid>
             <Grid.Resources>
                 <ImageBrush x:Key="ParentScopeBrush" ImageSource="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />

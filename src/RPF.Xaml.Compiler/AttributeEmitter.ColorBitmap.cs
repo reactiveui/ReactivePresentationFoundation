@@ -1,0 +1,220 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+namespace RPF.Xaml.Compiler;
+
+/// <summary>Emits color-converted bitmap markup.</summary>
+internal sealed partial class AttributeEmitter
+{
+    /// <summary>Recognizes color-converted image markup in the presentation namespace.</summary>
+    /// <param name="attribute">The source markup.</param>
+    /// <param name="type">The target type.</param>
+    /// <param name="variable">The target variable.</param>
+    /// <param name="template">Whether this is template content.</param>
+    /// <param name="resourceLookup">The optional resource lookup with a key placeholder.</param>
+    /// <param name="deferResource">Whether lookup must wait for an owner to be attached.</param>
+    /// <returns>Whether the extension was emitted.</returns>
+    private bool TryEmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template, string? resourceLookup = null, bool? deferResource = null)
+    {
+        if (!TryReadColorBitmapName(attribute.Value, out var parts, out int end))
+        {
+            return false;
+        }
+
+        string markup = ColorBitmapMarkup(attribute, parts, end, out ColorBitmapArgumentKind kind);
+        EmitColorBitmap(attribute, type, variable, template, markup, kind, (resourceLookup, deferResource));
+        return true;
+    }
+
+    /// <summary>Validates the extension namespace and extracts its positional text.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="parts">The extension token parts.</param>
+    /// <param name="end">The character following the extension name.</param>
+    /// <param name="kind">The parsed positional argument kind.</param>
+    /// <returns>The positional argument.</returns>
+    private string ColorBitmapMarkup(XamlAttribute attribute, string[] parts, int end, out ColorBitmapArgumentKind kind)
+    {
+        string text = attribute.Value;
+        ValidateColorBitmapNamespace(attribute, parts);
+        if (end < 0 || !text.EndsWith('}') || (text[end] == '}' && end != text.Length - 1))
+        {
+            throw _syntax.Error(attribute, "ColorConvertedBitmap markup requires a closing brace.");
+        }
+
+        string argument = text[end] == '}' ? string.Empty : text[(end + 1)..^1];
+        string nested = argument.Trim();
+        if (nested.StartsWith(StaticResourcePrefix, StringComparison.Ordinal))
+        {
+            kind = ColorBitmapArgumentKind.Resource;
+            return nested;
+        }
+
+        if (StaticMemberMarkup.TryParse(attribute, _syntax, nested, out string expression))
+        {
+            kind = ColorBitmapArgumentKind.StaticMember;
+            return expression;
+        }
+
+        kind = ColorBitmapArgumentKind.Literal;
+        return DecodeColorBitmapArgument(attribute, argument);
+    }
+
+    /// <summary>Decodes positional argument escapes and optional quotation as WPF markup-extension syntax does.</summary>
+    /// <param name="attribute">The source attribute for diagnostics.</param>
+    /// <param name="argument">The extension argument text.</param>
+    /// <returns>The argument with quotation delimiters and escapes removed.</returns>
+    private string DecodeColorBitmapArgument(XamlAttribute attribute, string argument)
+    {
+        string trimmed = argument.TrimStart();
+        if (trimmed.Length == 0 || trimmed[0] is not ('\'' or '"'))
+        {
+            return DecodeUnquotedColorBitmapArgument(attribute, trimmed.TrimEnd());
+        }
+
+        char quote = trimmed[0];
+        var result = new StringBuilder();
+        for (int index = 1; index < trimmed.Length; index++)
+        {
+            char current = trimmed[index];
+            if (current == '\\' && index + 1 < trimmed.Length)
+            {
+                index++;
+                _ = result.Append(trimmed[index]);
+            }
+            else if (current == quote)
+            {
+                if (!string.IsNullOrWhiteSpace(trimmed[(index + 1)..]))
+                {
+                    throw _syntax.Error(attribute, "ColorConvertedBitmap requires one positional argument.");
+                }
+
+                return result.ToString();
+            }
+            else
+            {
+                _ = result.Append(current);
+            }
+        }
+
+        throw _syntax.Error(attribute, "ColorConvertedBitmap contains an unterminated quoted argument.");
+    }
+
+    /// <summary>Removes markup escapes from an unquoted positional argument.</summary>
+    /// <param name="attribute">The source attribute for diagnostics.</param>
+    /// <param name="argument">The positional argument.</param>
+    /// <returns>The decoded text.</returns>
+    private string DecodeUnquotedColorBitmapArgument(XamlAttribute attribute, string argument)
+    {
+        var result = new StringBuilder(argument.Length);
+        for (int index = 0; index < argument.Length; index++)
+        {
+            char current = argument[index];
+            if (current == '\\')
+            {
+                if (index + 1 == argument.Length)
+                {
+                    throw _syntax.Error(attribute, "ColorConvertedBitmap contains an incomplete escape.");
+                }
+
+                index++;
+                current = argument[index];
+            }
+            else if (current is ',' or '=')
+            {
+                throw _syntax.Error(attribute, "ColorConvertedBitmap requires one positional argument; escape commas and equals signs in the argument.");
+            }
+
+            _ = result.Append(current);
+        }
+
+        return result.ToString();
+    }
+
+    /// <summary>Checks that an extension token resolves to the presentation namespace.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="parts">The extension token parts.</param>
+    private void ValidateColorBitmapNamespace(XamlAttribute attribute, string[] parts)
+    {
+        var element = attribute.Parent ?? throw _syntax.Error(attribute, "ColorConvertedBitmap requires an owning element.");
+        var extensionNamespace = parts.Length == 1 ? element.GetDefaultNamespace() : element.GetNamespaceOfPrefix(parts[0]);
+        if (parts.Length <= 2 && (parts.Length != 2 || parts[0].Length != 0) && IsColorBitmapNamespace(extensionNamespace?.NamespaceName))
+        {
+            return;
+        }
+
+        throw _syntax.Error(attribute, "ColorConvertedBitmap must use the presentation namespace.");
+    }
+
+    /// <summary>Emits the supported color-converted image markup with its page URI context.</summary>
+    /// <param name="attribute">The source markup.</param>
+    /// <param name="type">The target type.</param>
+    /// <param name="variable">The target variable.</param>
+    /// <param name="template">Whether this is template content.</param>
+    /// <param name="markup">The extension's positional argument.</param>
+    /// <param name="kind">The parsed positional argument kind.</param>
+    /// <param name="scope">The optional resource lookup and its deferred-attachment policy.</param>
+    private void EmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template, string markup, ColorBitmapArgumentKind kind, (string? Lookup, bool? Defer) scope)
+    {
+        var name = attribute.Name.LocalName;
+        bool imageSource = type == "global::System.Windows.Controls.Image" && name == SourcePropertyName;
+        bool brushSource = type == "global::System.Windows.Media.ImageBrush" && name == "ImageSource";
+        if (!imageSource && !brushSource)
+        {
+            throw _syntax.Error(attribute, "ColorConvertedBitmap markup is supported on Image.Source and ImageBrush.ImageSource.");
+        }
+
+        string pageUri = PageUriExpression(attribute);
+        string services = $"rpfColorServices{_nextColorBitmap.ToString(CultureInfo.InvariantCulture)}";
+        _nextColorBitmap++;
+        const string Context = "global::System.Windows.Markup.IUriContext";
+        var statements = kind == ColorBitmapArgumentKind.Resource && (scope.Defer ?? !template) ? _deferredStatements : _statements;
+        string argument = kind switch
+        {
+            ColorBitmapArgumentKind.Resource => ColorBitmapResource(attribute, markup, variable, scope.Lookup),
+            ColorBitmapArgumentKind.StaticMember => markup,
+            _ => XamlSyntax.Quote(markup),
+        };
+        _ = statements.AppendLine(CultureInfo.InvariantCulture, $"var {services} = new global::System.ComponentModel.Design.ServiceContainer();");
+        _ = statements.AppendLine(
+            CultureInfo.InvariantCulture,
+            $"{services}.AddService(typeof({Context}), new global::System.Windows.Markup.ParserContext {{ BaseUri = {pageUri} }});");
+        string value = $"(global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension({argument}).ProvideValue({services})";
+        _ = statements.AppendLine(Assignment(type, variable, name, value, template));
+    }
+
+    /// <summary>Resolves a nested static resource used as the extension's argument.</summary>
+    /// <param name="attribute">The source attribute for diagnostics.</param>
+    /// <param name="markup">The nested markup.</param>
+    /// <param name="variable">The target image.</param>
+    /// <param name="resourceLookup">The optional resource lookup with a key placeholder.</param>
+    /// <returns>The expression retrieving the resource value.</returns>
+    private string ColorBitmapResource(XamlAttribute attribute, string markup, string variable, string? resourceLookup)
+    {
+        if (!markup.EndsWith('}'))
+        {
+            throw _syntax.Error(attribute, "Nested ColorConvertedBitmap resource requires a closing brace.");
+        }
+
+        string key = markup[StaticResourcePrefix.Length..^1].Trim();
+        string keyValue = key;
+        const string KeyProperty = "ResourceKey";
+        if (keyValue.StartsWith(KeyProperty, StringComparison.Ordinal) && keyValue[KeyProperty.Length..].TrimStart().StartsWith('='))
+        {
+            keyValue = keyValue[(keyValue.IndexOf('=') + 1)..].Trim();
+        }
+
+        if (keyValue.Contains('=') || keyValue.Contains(','))
+        {
+            throw _syntax.Error(attribute, "Nested ColorConvertedBitmap resource requires a string or x:Type key.");
+        }
+
+        string expression = ResourceKeyExpression(attribute, key);
+        if (resourceLookup is not null)
+        {
+            return resourceLookup.Replace("{0}", expression, StringComparison.Ordinal);
+        }
+
+        return ResourceLookup is { } dictionary ? $"{dictionary}[{expression}]" : $"{variable}.FindResource({expression})";
+    }
+}

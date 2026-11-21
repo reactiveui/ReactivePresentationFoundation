@@ -13,14 +13,23 @@ internal static class StaticMemberMarkup
     /// <param name="expression">The qualified static member expression.</param>
     /// <returns>Whether the attribute selects a Static extension.</returns>
     internal static bool TryParse(XamlAttribute attribute, XamlSyntax syntax, out string expression)
+        => TryParse(attribute, syntax, attribute.Value, out expression);
+
+    /// <summary>Resolves a nested Static extension using its containing attribute's namespace context.</summary>
+    /// <param name="attribute">The containing source attribute.</param>
+    /// <param name="syntax">The source diagnostics.</param>
+    /// <param name="value">The nested markup value.</param>
+    /// <param name="expression">The qualified static member expression.</param>
+    /// <returns>Whether the value selects a Static extension.</returns>
+    internal static bool TryParse(XamlAttribute attribute, XamlSyntax syntax, string value, out string expression)
     {
         expression = string.Empty;
-        if (!TryGetExtension(attribute.Value, out var extension, out var end) || !IsStaticExtension(extension))
+        if (!TryGetExtension(value, out var extension, out var end) || !IsStaticExtension(extension))
         {
             return false;
         }
 
-        expression = ResolveExpression(attribute, syntax, extension, end);
+        expression = ResolveExpression(attribute, syntax, value, extension, end);
         return true;
     }
 
@@ -55,10 +64,11 @@ internal static class StaticMemberMarkup
     /// <summary>Resolves a validated Static extension against its namespace context.</summary>
     /// <param name="attribute">The source attribute.</param>
     /// <param name="syntax">The source diagnostics.</param>
+    /// <param name="source">The markup value.</param>
     /// <param name="extension">The parsed extension token.</param>
     /// <param name="end">The end position of the extension token.</param>
     /// <returns>The generated static member expression.</returns>
-    private static string ResolveExpression(XamlAttribute attribute, XamlSyntax syntax, string extension, int end)
+    private static string ResolveExpression(XamlAttribute attribute, XamlSyntax syntax, string source, string extension, int end)
     {
         var element = attribute.Parent ?? throw syntax.Error(attribute, "x:Static requires an owning element.");
         var separator = extension.IndexOf(':', StringComparison.Ordinal);
@@ -67,7 +77,6 @@ internal static class StaticMemberMarkup
             throw syntax.Error(attribute, "x:Static must use the XAML language namespace.");
         }
 
-        var source = attribute.Value;
         if (end < 0 || !source.EndsWith('}'))
         {
             throw syntax.Error(attribute, "x:Static requires a type member and a closing brace.");
