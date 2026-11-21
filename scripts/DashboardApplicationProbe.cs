@@ -2294,6 +2294,18 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-inverted-grayscale-tiff={ExerciseInvertedGrayscaleTiff(gallery, image)}");
         values.Add($"inspection-gallery-planar-tiff={ExercisePlanarTiff(gallery, image, alpha: false)}");
         values.Add($"inspection-gallery-planar-alpha-tiff={ExercisePlanarTiff(gallery, image, alpha: true)}");
+        values.Add($"inspection-gallery-planar-gray-tiff={ExercisePlanarGrayscaleTiff(gallery, image)}");
+    }
+
+    private static bool ExercisePlanarGrayscaleTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Planar grayscale TIFF");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        if (image.Source is not System.Windows.Media.Imaging.BitmapSource frame || frame.PixelWidth != 2 || frame.PixelHeight != 2) return false;
+        byte[] pixels = new byte[16];
+        new System.Windows.Media.Imaging.FormatConvertedBitmap(frame, System.Windows.Media.PixelFormats.Bgra32, null, 0).CopyPixels(pixels, 8, 0);
+        return pixels.SequenceEqual(Convert.FromHexString("FFFFFF80BFBFBFFF7F7F7F4000000000")) &&
+            ProfileBrushRenders(new System.Windows.Media.ImageBrush(frame));
     }
 
     private static bool ExercisePlanarTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, bool alpha)

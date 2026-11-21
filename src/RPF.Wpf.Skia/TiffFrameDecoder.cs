@@ -6,7 +6,7 @@ using System.Windows.Media.Imaging;
 
 namespace RPF.Wpf.Skia;
 
-/// <summary>Decodes bounded, uncompressed TIFF grayscale and RGB strips, including planar RGB and optional straight alpha.</summary>
+/// <summary>Decodes bounded, uncompressed TIFF grayscale and RGB strips with optional straight alpha.</summary>
 internal static class TiffFrameDecoder
 {
     /// <summary>The size of a classic TIFF header.</summary>
@@ -239,7 +239,7 @@ internal static class TiffFrameDecoder
         uint photometric = Scalar(data, directory, PhotometricTag, bigEndian, 0);
         uint planar = Scalar(data, directory, PlanarTag, bigEndian, 1);
         byte[] pixels = planar == SeparatePlanes
-            ? ExpandPlanarRgb(data, (int)width, (int)height, (int)samples, rowsPerStrip, offsets, lengths)
+            ? ExpandPlanar(data, (int)width, (int)height, new((int)samples, photometric), rowsPerStrip, offsets, lengths)
             : ExpandStrips(data, (int)width, (int)height, new((int)samples, photometric), rowsPerStrip, offsets, lengths);
         uint unit = Scalar(data, directory, ResolutionUnitTag, bigEndian, InchUnit);
         double dpiX = Resolution(data, directory, ResolutionXTag, bigEndian, unit);
@@ -274,19 +274,18 @@ internal static class TiffFrameDecoder
         (samples is 1 or GrayAlphaSamples
             ? Scalar(data, directory, PhotometricTag, bigEndian, 0) <= BlackIsZero
             : samples is RgbSamples or RgbaSamples && Scalar(data, directory, PhotometricTag, bigEndian, 0) == PhotometricRgb) &&
-        HasSupportedPlanarConfiguration(data, directory, bigEndian, samples) &&
+        HasSupportedPlanarConfiguration(data, directory, bigEndian) &&
         (samples is not (GrayAlphaSamples or RgbaSamples) || Scalar(data, directory, ExtraSamplesTag, bigEndian, 0) == StraightAlpha);
 
     /// <summary>Checks whether the planar configuration is supported for the sample count.</summary>
     /// <param name="data">The encoded image.</param>
     /// <param name="directory">The frame directory.</param>
     /// <param name="bigEndian">Whether the values are big-endian.</param>
-    /// <param name="samples">The number of samples per pixel.</param>
     /// <returns>Whether the configuration is supported.</returns>
-    private static bool HasSupportedPlanarConfiguration(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint samples)
+    private static bool HasSupportedPlanarConfiguration(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian)
     {
         uint planar = Scalar(data, directory, PlanarTag, bigEndian, 1);
-        return planar == 1 || (samples is RgbSamples or RgbaSamples && planar == SeparatePlanes);
+        return planar is 1 or SeparatePlanes;
     }
 
     /// <summary>Checks bit depth and unsigned sample representation.</summary>
@@ -360,16 +359,16 @@ internal static class TiffFrameDecoder
         return pixels;
     }
 
-    /// <summary>Expands uncompressed RGB or straight-alpha RGBA strips arranged by plane and then by row.</summary>
+    /// <summary>Expands uncompressed strips arranged by plane and then by row.</summary>
     /// <param name="data">The encoded image.</param>
     /// <param name="width">The frame width.</param>
     /// <param name="height">The frame height.</param>
-    /// <param name="samples">The number of color and alpha planes.</param>
+    /// <param name="layout">The sample count and photometric interpretation.</param>
     /// <param name="rowsPerStrip">The declared rows per strip.</param>
     /// <param name="offsets">The strip offsets, ordered by plane.</param>
     /// <param name="lengths">The strip byte counts, ordered by plane.</param>
     /// <returns>The tightly packed straight BGRA pixels.</returns>
-    private static byte[] ExpandPlanarRgb(ReadOnlySpan<byte> data, int width, int height, int samples, uint rowsPerStrip, uint[] offsets, uint[] lengths)
+    private static byte[] ExpandPlanar(ReadOnlySpan<byte> data, int width, int height, PixelLayout layout, uint rowsPerStrip, uint[] offsets, uint[] lengths)
     {
         if (rowsPerStrip == 0)
         {
@@ -378,12 +377,12 @@ internal static class TiffFrameDecoder
 
         int rows = (int)Math.Min(rowsPerStrip, (uint)height);
         int stripsPerPlane = (height + rows - 1) / rows;
-        if (offsets.Length != stripsPerPlane * samples || lengths.Length != offsets.Length)
+        if (offsets.Length != stripsPerPlane * layout.Samples || lengths.Length != offsets.Length)
         {
             throw new FormatException(InvalidData);
         }
 
-        for (int plane = 0; plane < samples; plane++)
+        for (int plane = 0; plane < layout.Samples; plane++)
         {
             ValidateStrips(data, width, height, 1, rows, offsets.AsSpan(plane * stripsPerPlane, stripsPerPlane), lengths.AsSpan(plane * stripsPerPlane, stripsPerPlane));
         }
@@ -394,9 +393,8 @@ internal static class TiffFrameDecoder
             pixels[alpha] = byte.MaxValue;
         }
 
-        for (int plane = 0; plane < samples; plane++)
+        for (int plane = 0; plane < layout.Samples; plane++)
         {
-            int channel = plane == AlphaOffset ? AlphaOffset : RedOffset - plane;
             for (int strip = 0; strip < stripsPerPlane; strip++)
             {
                 int input = (int)offsets[(plane * stripsPerPlane) + strip];
@@ -405,12 +403,40 @@ internal static class TiffFrameDecoder
                 for (int index = 0; index < count; index++)
                 {
                     int pixel = output + (index * BytesPerPixel);
-                    pixels[pixel + channel] = data[input + index];
+                    CopyPlanarSample(pixels.AsSpan(pixel, BytesPerPixel), data[input + index], plane, layout);
                 }
             }
         }
 
         return pixels;
+    }
+
+    /// <summary>Writes one planar sample to a straight BGRA pixel.</summary>
+    /// <param name="pixel">The destination pixel.</param>
+    /// <param name="sample">The source sample.</param>
+    /// <param name="plane">The source plane index.</param>
+    /// <param name="layout">The sample count and photometric interpretation.</param>
+    private static void CopyPlanarSample(Span<byte> pixel, byte sample, int plane, PixelLayout layout)
+    {
+        if (layout.Samples is 1 or GrayAlphaSamples)
+        {
+            if (plane == 0)
+            {
+                byte gray = layout.Photometric == 0 ? (byte)(byte.MaxValue - sample) : sample;
+                pixel[0] = gray;
+                pixel[1] = gray;
+                pixel[RedOffset] = gray;
+            }
+            else
+            {
+                pixel[AlphaOffset] = sample;
+            }
+
+            return;
+        }
+
+        int channel = plane == AlphaOffset ? AlphaOffset : RedOffset - plane;
+        pixel[channel] = sample;
     }
 
     /// <summary>Expands one sample group to straight BGRA.</summary>

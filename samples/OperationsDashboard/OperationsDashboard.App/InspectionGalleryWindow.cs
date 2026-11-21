@@ -61,6 +61,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Inverted grayscale TIFF", (_, _) => ShowInvertedGrayscaleTiff());
         AddAction(actions, "Planar RGB TIFF", (_, _) => ShowPlanarTiff());
         AddAction(actions, "Planar RGBA TIFF", (_, _) => ShowPlanarTiff(alpha: true));
+        AddAction(actions, "Planar grayscale TIFF", (_, _) => ShowPlanarGrayscaleTiff());
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
@@ -343,6 +344,34 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = frame;
         _description.Text = alpha ? "Planar TIFF · separate RGBA channels" : "Planar TIFF · separate RGB channels";
+        RefreshSize();
+    }
+
+    private void ShowPlanarGrayscaleTiff()
+    {
+        byte[] bytes = Convert.FromHexString(
+            "4D4D002A00000008000B" +
+            "010000040000000100000002" +
+            "010100040000000100000002" +
+            "010200030000000200080008" +
+            "010300030000000100010000" +
+            "010600030000000100000000" +
+            "011100040000000400000092" +
+            "011500030000000100020000" +
+            "011600040000000100000001" +
+            "0117000400000004000000A2" +
+            "011C00030000000100020000" +
+            "015200030000000100020000" +
+            "00000000" +
+            "000000B2000000B4000000B6000000B8" +
+            "00000002000000020000000200000002" +
+            "004080FF80FF4000");
+        using var stream = new MemoryStream(bytes);
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = frame;
+        _description.Text = "Planar TIFF · grayscale and alpha";
         RefreshSize();
     }
 

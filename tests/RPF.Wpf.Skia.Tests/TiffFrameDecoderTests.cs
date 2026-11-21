@@ -151,6 +151,40 @@ public sealed class TiffFrameDecoderTests
         "0000000200000002000000020000000200000002000000020000000200000002" +
         "FF00004000FF00200000FF1080FF4000");
 
+    /// <summary>A big-endian grayscale and straight-alpha fixture with two strips per plane.</summary>
+    private static readonly byte[] PlanarGrayAlpha = Convert.FromHexString(
+        "4D4D002A00000008000B" +
+        "010000040000000100000002" +
+        "010100040000000100000002" +
+        "010200030000000200080008" +
+        "010300030000000100010000" +
+        "010600030000000100000000" +
+        "011100040000000400000092" +
+        "011500030000000100020000" +
+        "011600040000000100000001" +
+        "0117000400000004000000A2" +
+        "011C00030000000100020000" +
+        "015200030000000100020000" +
+        "00000000" +
+        "000000B2000000B4000000B6000000B8" +
+        "00000002000000020000000200000002" +
+        "004080FF80FF4000");
+
+    /// <summary>A big-endian grayscale fixture marked planar with two row strips.</summary>
+    private static readonly byte[] PlanarGray = Convert.FromHexString(
+        "4D4D002A00000008000A" +
+        "010000040000000100000002" +
+        "010100040000000100000002" +
+        "010200030000000100080000" +
+        "010300030000000100010000" +
+        "010600030000000100010000" +
+        "011100040000000200000086" +
+        "011500030000000100010000" +
+        "011600040000000100000001" +
+        "01170004000000020000008E" +
+        "011C00030000000100020000" +
+        "0000000000000096000000980000000200000002004080FF");
+
     /// <summary>Encoder-produced RGB and RGBA frames decode to frozen independent snapshots.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -203,6 +237,44 @@ public sealed class TiffFrameDecoderTests
         await Assert.That(frames.Count).IsEqualTo(1);
         await AssertFrame(frames[0], AlphaPixels);
         await Assert.That(decoder.DecodeBgra32(PlanarRgba, out _, out _).SequenceEqual(AlphaPixels)).IsTrue();
+    }
+
+    /// <summary>Planar grayscale applies both intensity interpretations while retaining straight alpha.</summary>
+    /// <param name="blackIsZero">Whether zero represents black.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task BigEndianPlanarGrayscaleAlphaDecodes(bool blackIsZero)
+    {
+        const int PhotometricLowByte = 67;
+        byte[] encoded = (byte[])PlanarGrayAlpha.Clone();
+        encoded[PhotometricLowByte] = blackIsZero ? (byte)1 : (byte)0;
+        byte[] expected = Convert.FromHexString(blackIsZero
+            ? "00000080404040FF80808040FFFFFF00"
+            : "FFFFFF80BFBFBFFF7F7F7F4000000000");
+        var decoder = new SkiaImageDecoder();
+        await AssertFrame(decoder.DecodeFrames(encoded, BitmapCreateOptions.None)[0], expected);
+        await Assert.That(decoder.DecodeBgra32(encoded, out _, out _).SequenceEqual(expected)).IsTrue();
+    }
+
+    /// <summary>A planar grayscale image without alpha is opaque.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BigEndianPlanarGrayscaleIsOpaque()
+    {
+        byte[] expected = Convert.FromHexString("000000FF404040FF808080FFFFFFFFFF");
+        var decoder = new SkiaImageDecoder();
+        await AssertFrame(decoder.DecodeFrames(PlanarGray, BitmapCreateOptions.None)[0], expected);
+    }
+
+    /// <summary>A truncated grayscale alpha plane is rejected.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TruncatedPlanarGrayscaleAlphaIsRejected()
+    {
+        byte[] truncated = PlanarGrayAlpha[..^1];
+        await Assert.That(() => new SkiaImageDecoder().DecodeFrames(truncated, BitmapCreateOptions.None)).Throws<FormatException>();
     }
 
     /// <summary>A truncated planar alpha strip is rejected before any pixel read.</summary>
