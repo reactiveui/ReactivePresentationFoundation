@@ -39,6 +39,15 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the inline control border brush.</summary>
     public ImageBrush InlineControlBorderBrush => (ImageBrush)(InlineControlHost.BorderBrush ?? throw new InvalidOperationException("The inline control border brush is unavailable."));
 
+    /// <summary>Gets the inline canvas background brush.</summary>
+    public ImageBrush InlineCanvasBrush => (ImageBrush)(InlineCanvasHost.Background ?? throw new InvalidOperationException("The inline canvas brush is unavailable."));
+
+    /// <summary>Gets the inline check box background brush.</summary>
+    public ImageBrush InlineCheckBoxBrush => (ImageBrush)(InlineCheckBoxHost.Background ?? throw new InvalidOperationException("The inline check box brush is unavailable."));
+
+    /// <summary>Gets the inline check box border brush.</summary>
+    public ImageBrush InlineCheckBoxBorderBrush => (ImageBrush)(InlineCheckBoxHost.BorderBrush ?? throw new InvalidOperationException("The inline check box border brush is unavailable."));
+
     /// <summary>Gets the template containing inline image brushes.</summary>
     public ControlTemplate BrushTemplate => (ControlTemplate)Resources["TemplateBrush"];
 }

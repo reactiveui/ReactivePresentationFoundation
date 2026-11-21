@@ -135,9 +135,12 @@ public sealed class InspectionGalleryWindow : Window
             0 => (profile.InlineBrush, "border background"),
             1 => (profile.InlinePanelBrush, "grid background"),
             2 => (profile.InlineControlBrush, "button background"),
-            _ => (profile.InlineControlBorderBrush, "button border"),
+            3 => (profile.InlineControlBorderBrush, "button border"),
+            4 => (profile.InlineCanvasBrush, "canvas background"),
+            5 => (profile.InlineCheckBoxBrush, "check box background"),
+            _ => (profile.InlineCheckBoxBorderBrush, "check box border"),
         };
-        _inlineBrushIndex = (_inlineBrushIndex + 1) % 4;
+        _inlineBrushIndex = (_inlineBrushIndex + 1) % 7;
         _profileSwatch.Background = brush;
         _description.Text = $"Color profile example · inline {description}";
     }

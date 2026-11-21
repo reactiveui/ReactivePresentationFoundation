@@ -2208,6 +2208,15 @@ internal static class DashboardApplicationProbe
         inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
         var inlineControlBorder = swatch.Background as System.Windows.Media.ImageBrush;
         values.Add($"inspection-gallery-inline-control-border={inlineControlBorder?.ImageSource is System.Windows.Media.Imaging.BitmapFrame && ProfileBrushRenders(inlineControlBorder)}");
+        inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
+        var inlineCanvas = swatch.Background as System.Windows.Media.ImageBrush;
+        values.Add($"inspection-gallery-inline-canvas={inlineCanvas?.ImageSource is System.Windows.Media.Imaging.ColorConvertedBitmap && ProfileBrushRenders(inlineCanvas)}");
+        inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
+        var inlineCheckBox = swatch.Background as System.Windows.Media.ImageBrush;
+        values.Add($"inspection-gallery-inline-checkbox={inlineCheckBox?.ImageSource is System.Windows.Media.Imaging.ColorConvertedBitmap && ProfileBrushRenders(inlineCheckBox)}");
+        inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
+        var inlineCheckBoxBorder = swatch.Background as System.Windows.Media.ImageBrush;
+        values.Add($"inspection-gallery-inline-checkbox-border={inlineCheckBoxBorder?.ImageSource is System.Windows.Media.Imaging.BitmapFrame && ProfileBrushRenders(inlineCheckBoxBorder)}");
         var templateButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (template)");
         templateButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateButton));
         var templateSwatch = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => Equals(button.Tag, "GalleryTemplateSwatch"));

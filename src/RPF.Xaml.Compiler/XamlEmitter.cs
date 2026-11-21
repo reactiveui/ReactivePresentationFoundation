@@ -447,8 +447,8 @@ internal sealed partial class XamlEmitter
 
         return owner switch
         {
-            "Panel" => parent.Name.LocalName is "Grid" or "StackPanel",
-            "Control" => parent.Name.LocalName == "Button",
+            "Panel" => PanelTypes.Contains(parent.Name.LocalName),
+            "Control" => parent.Name.LocalName is "Button" or "CheckBox" or "TextBox" or "ComboBox" or "Slider" or "ProgressBar" or "Label",
             _ => parent.Name.LocalName == owner,
         };
     }

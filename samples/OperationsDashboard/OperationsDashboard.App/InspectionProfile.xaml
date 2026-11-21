@@ -51,5 +51,18 @@
                 <ImageBrush ImageSource="Assets/profile-gradient.bmp" />
             </Control.BorderBrush>
         </Button>
+        <Canvas x:Name="InlineCanvasHost">
+            <Panel.Background>
+                <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+            </Panel.Background>
+        </Canvas>
+        <CheckBox x:Name="InlineCheckBoxHost">
+            <Control.Background>
+                <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+            </Control.Background>
+            <Control.BorderBrush>
+                <ImageBrush ImageSource="Assets/profile-gradient.bmp" />
+            </Control.BorderBrush>
+        </CheckBox>
     </Grid>
 </UserControl>
