@@ -2221,6 +2221,7 @@ internal static class DashboardApplicationProbe
         inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
         var inlineText = profileText.Foreground as System.Windows.Media.ImageBrush;
         values.Add($"inspection-gallery-inline-text-foreground={inlineText?.ImageSource is System.Windows.Media.Imaging.ColorConvertedBitmap && ProfileBrushRenders(inlineText)}");
+        values.Add($"inspection-gallery-inline-text-pixels={TextImageBrushRenders(inlineText)}");
         inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
         var inlineForeground = profileText.Foreground as System.Windows.Media.ImageBrush;
         values.Add($"inspection-gallery-inline-control-foreground={inlineForeground?.ImageSource is System.Windows.Media.Imaging.BitmapFrame && ProfileBrushRenders(inlineForeground)}");
@@ -2298,6 +2299,43 @@ internal static class DashboardApplicationProbe
             !pixels.AsSpan(top, 4).SequenceEqual(pixels.AsSpan(bottom, 4)) &&
             (!tiled || pixels.AsSpan(top, 4).SequenceEqual(pixels.AsSpan(repeated, 4)));
 #endif
+    }
+
+    private static bool TextImageBrushRenders(System.Windows.Media.ImageBrush? brush)
+    {
+        if (brush is null) return false;
+        const int width = 160;
+        const int height = 48;
+        var target = new System.Windows.Controls.TextBlock { Text = "MMMMMM", FontSize = 32, Foreground = brush };
+        target.Measure(new System.Windows.Size(width, height));
+        target.Arrange(new System.Windows.Rect(0, 0, width, height));
+        target.UpdateLayout();
+#if RPF_PORTABLE
+        using var image = new SkiaSharp.SKBitmap(width, height);
+        using var canvas = new SkiaSharp.SKCanvas(image);
+        canvas.Clear(SkiaSharp.SKColors.Transparent);
+        new RPF.Wpf.Skia.SkiaVisualRenderer().Render(target, canvas);
+        var colors = new System.Collections.Generic.HashSet<int>();
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                var pixel = image.GetPixel(x, y);
+                if (pixel.Alpha == 255) colors.Add((pixel.Red << 16) | (pixel.Green << 8) | pixel.Blue);
+            }
+        }
+#else
+        var image = new System.Windows.Media.Imaging.RenderTargetBitmap(width, height, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        image.Render(target);
+        var pixels = new byte[width * height * 4];
+        image.CopyPixels(pixels, width * 4, 0);
+        var colors = new System.Collections.Generic.HashSet<int>();
+        for (int i = 0; i < pixels.Length; i += 4)
+        {
+            if (pixels[i + 3] == 255) colors.Add((pixels[i + 2] << 16) | (pixels[i + 1] << 8) | pixels[i]);
+        }
+#endif
+        return colors.Count > 1;
     }
 
     private static async Task<bool> ExerciseGallerySizingAsync(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, System.Windows.Controls.CheckBox crop)
