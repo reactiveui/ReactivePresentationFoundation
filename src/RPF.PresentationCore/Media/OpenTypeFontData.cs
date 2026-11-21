@@ -13,6 +13,12 @@ internal sealed class OpenTypeFontData
     /// <summary>The OS/2 metrics table tag.</summary>
     private const uint Os2Tag = 0x4F532F32;
 
+    /// <summary>The fsSelection flag that selects the typographic line metrics.</summary>
+    private const ushort UseTypographicMetricsFlag = 0x0080;
+
+    /// <summary>The number of parts a line gap is split into above and below the text.</summary>
+    private const int LineGapDivisor = 2;
+
     /// <summary>The OpenType version string name identifier.</summary>
     private const ushort VersionNameId = 5;
 
@@ -152,6 +158,16 @@ internal sealed class OpenTypeFontData
         }
 
         return ((typo.Ascent + (typo.LineGap * 0.5)) / metadata.UnitsPerEm, (double)(typo.Ascent - typo.Descent + typo.LineGap) / metadata.UnitsPerEm);
+    }
+
+    /// <summary>Reads the baseline and line spacing of a family from its regular face, as DirectWrite reports them.</summary>
+    /// <returns>The baseline, which includes half of the line gap, and the line spacing in em units.</returns>
+    internal (double Baseline, double LineSpacing) ReadFamilyMetrics()
+    {
+        var line = LineMetrics;
+        var gap = ReadLineGap();
+        double unitsPerEm = Metrics.UnitsPerEm;
+        return ((line.Ascent + ((double)gap / LineGapDivisor)) / unitsPerEm, (line.Ascent + line.Descent + gap) / unitsPerEm);
     }
 
     /// <summary>Gets whether the retained face is classified as a symbol font.</summary>
@@ -322,6 +338,23 @@ internal sealed class OpenTypeFontData
     /// <summary>Interprets horizontal line metrics only when a caller requests them.</summary>
     /// <returns>The effective line metrics in design units.</returns>
     private OpenTypeFontLineMetrics CreateLineMetrics() => OpenTypeFontLineMetrics.Parse(_bytes, _directoryOffset);
+
+    /// <summary>Reads the line gap that goes with the line metrics: the typographic gap when the face selects typographic metrics, otherwise the horizontal header gap.</summary>
+    /// <returns>The nonnegative line gap in design units.</returns>
+    private int ReadLineGap()
+    {
+        try
+        {
+            var metadata = OpenTypeFontMetadata.Parse(_bytes, _directoryOffset);
+            return metadata.Os2 is { Typographic: { } typographic } os2 && (os2.SelectionFlags & UseTypographicMetricsFlag) != 0
+                ? Math.Max((int)typographic.LineGap, 0)
+                : Math.Max((int)metadata.Horizontal.LineGap, 0);
+        }
+        catch (InvalidDataException)
+        {
+            return 0;
+        }
+    }
 
     /// <summary>Interprets the retained face's symbol-font classification.</summary>
     /// <returns>Whether the face is a symbol font.</returns>

@@ -22,6 +22,9 @@ public sealed class FontsEnumerationTests
     /// <summary>The controlled regular face name.</summary>
     private const string RegularFaceName = "Regular";
 
+    /// <summary>The number of faces of the controlled font collection.</summary>
+    private const int CollectionFaceCount = 2;
+
     /// <summary>The OpenType legacy face name identifier.</summary>
     private const int LegacyFaceNameId = 2;
 
@@ -332,10 +335,10 @@ public sealed class FontsEnumerationTests
         await Assert.That(Fonts.GetTypefaces(uri.AbsoluteUri).Count).IsEqualTo(0);
     }
 
-    /// <summary>Multiple or unsupported font sources are not silently omitted.</summary>
+    /// <summary>A directory with several font sources is read as a collection and a source that cannot be read is skipped.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RejectsDirectoryWithUnsupportedFontSource()
+    public async Task SkipsUnreadableFontSourceInDirectory()
     {
         var fixture = CreateFixture();
         var directory = Path.GetDirectoryName(fixture.Uri.LocalPath)!;
@@ -343,7 +346,8 @@ public sealed class FontsEnumerationTests
         File.WriteAllBytes(extra, []);
         try
         {
-            await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri)).ThrowsExactly<NotSupportedException>();
+            await Assert.That(Fonts.GetFontFamilies(fixture.Uri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(fixture.Uri).Count).IsEqualTo(1);
         }
         finally
         {
@@ -351,14 +355,15 @@ public sealed class FontsEnumerationTests
         }
     }
 
-    /// <summary>Collection data is not silently treated as a single standalone face.</summary>
+    /// <summary>Collection data in a file with a TrueType name is read as a collection and not as a single standalone face.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RejectsCollectionDataInTrueTypeNamedFile()
+    public async Task EnumeratesCollectionDataInTrueTypeNamedFile()
     {
         var bytes = ControlledTrueTypeFont.CreateCollection(false, Guid.NewGuid().ToString("N"));
         var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
-        await Assert.That(() => Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri).Count).IsEqualTo(CollectionFaceCount);
+        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(CollectionFaceCount);
     }
 
     /// <summary>A one-face collection can be enumerated by file or directory.</summary>

@@ -49,6 +49,9 @@ public class Typeface
     /// <summary>The selected composite typeface definition, or null for default metrics.</summary>
     private FamilyTypeface _compositeFace;
 
+    /// <summary>The installed face the typeface resolved to, when it resolved among the installed fonts.</summary>
+    private SystemFontFace _systemFace;
+
     /// <summary>Initializes a new instance of the <see cref = "Typeface"/> class.</summary>
     /// <param name = "typefaceName">The typefaceName value.</param>
     public Typeface(string typefaceName)
@@ -119,7 +122,6 @@ public class Typeface
     public double StrikethroughThickness => TryGetGlyphTypeface(out var face) ? face.StrikethroughThickness : _compositeFace?.StrikethroughThickness ?? DefaultDecorationThickness;
 
     /// <summary>Gets the localized face names.</summary>
-    [SuppressMessage("Style", "SST2227", Justification = "The explicit check keeps unsupported missing face names separate from conversion.")]
     public LanguageSpecificStringDictionary FaceNames
     {
         get
@@ -131,19 +133,7 @@ public class Typeface
                 return new(compositeNames);
             }
 
-            var names = face.FaceNames;
-            if (names is null)
-            {
-                throw new NotSupportedException("Face names are unavailable for this font.");
-            }
-
-            var localized = new Dictionary<XmlLanguage, string>();
-            foreach (var entry in names)
-            {
-                localized[XmlLanguage.GetLanguage(entry.Key.IetfLanguageTag)] = entry.Value;
-            }
-
-            return new(localized);
+            return new(_systemFace is not null ? GetSystemFaceNames(_systemFace) : GetPhysicalFaceNames(face));
         }
     }
 
@@ -171,6 +161,11 @@ public class Typeface
             _resolvedComposite = true;
             glyphTypeface = null;
             return false;
+        }
+
+        if (sourceFamily.UsesSystemFonts)
+        {
+            return TryResolveSystemFace(sourceFamily, out glyphTypeface);
         }
 
         var face = Fonts.ResolvePhysicalFamilyFace(sourceFamily.Source, sourceFamily.BaseUri);
@@ -211,5 +206,69 @@ public class Typeface
             hash = (hash * HashMultiplier) + Stretch.GetHashCode();
             return (int)((uint)(HashScrambler * hash) % HashPrime);
         }
+    }
+
+    /// <summary>Gets the face names of a physical face keyed by language.</summary>
+    /// <param name="face">The physical face.</param>
+    /// <returns>The face names.</returns>
+    private static Dictionary<XmlLanguage, string> GetPhysicalFaceNames(GlyphTypeface face)
+    {
+        var names = face.FaceNames ?? throw new NotSupportedException("Face names are unavailable for this font.");
+        var localized = new Dictionary<XmlLanguage, string>();
+        foreach (var entry in names)
+        {
+            localized[XmlLanguage.GetLanguage(entry.Key.IetfLanguageTag)] = entry.Value;
+        }
+
+        return localized;
+    }
+
+    /// <summary>Gets the face names of an installed face keyed by language.</summary>
+    /// <param name="face">The installed face.</param>
+    /// <returns>The face names.</returns>
+    private static Dictionary<XmlLanguage, string> GetSystemFaceNames(SystemFontFace face)
+    {
+        var names = face.FaceNames.Length == 0 ? face.FamilyNames : face.FaceNames;
+        var localized = new Dictionary<XmlLanguage, string>(names.Length);
+        foreach (var (locale, text) in names)
+        {
+            localized[XmlLanguage.GetLanguage(locale)] = text;
+        }
+
+        return localized;
+    }
+
+    /// <summary>Resolves the typeface among the installed fonts: the first family that exists, then the fallback family, then the null font, and the nearest face of that family.</summary>
+    /// <param name="sourceFamily">The family of the typeface.</param>
+    /// <param name="glyphTypeface">The glyph typeface, when the family is physical.</param>
+    /// <returns>Whether a physical glyph typeface was resolved; false when the typeface resolved to a composite font.</returns>
+    private bool TryResolveSystemFace(FontFamily sourceFamily, out GlyphTypeface glyphTypeface)
+    {
+        var style = Style;
+        var weight = Weight;
+        var stretch = Stretch;
+        var match = SystemFontResolver.ResolveFirst(sourceFamily.Source, sourceFamily.BaseUri, ref style, ref weight, ref stretch);
+        if (!match.IsFound && _fallbackFontFamily?.Source is { } fallbackSource)
+        {
+            match = SystemFontResolver.ResolveFirst(fallbackSource, _fallbackFontFamily.BaseUri, ref style, ref weight, ref stretch);
+        }
+
+        if (!match.IsFound)
+        {
+            match = SystemFontResolver.ResolveNullFont();
+        }
+
+        if (match.Physical is { } physical && physical.TryOpenNearestFace(style, weight, stretch, out var face, out var opened))
+        {
+            _systemFace = face;
+            _physicalFace = opened;
+            glyphTypeface = opened;
+            return true;
+        }
+
+        _compositeFace = (match.Composite ?? SystemCompositeFont.All[0]).FindTypeface(style, weight, stretch);
+        _resolvedComposite = true;
+        glyphTypeface = null;
+        return false;
     }
 }

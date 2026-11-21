@@ -67,7 +67,13 @@ public static partial class Fonts
     /// <exception cref="NotSupportedException">The font location or its naming data is not yet supported.</exception>
     public static ICollection<FontFamily> GetFontFamilies(Uri baseUri, string location)
     {
-        var (family, _) = ReadStandaloneLocation(baseUri, location);
+        var fontLocation = ResolveFontLocation(baseUri, ref location);
+        if (TryGetLocationCatalog(fontLocation, out var catalog))
+        {
+            return Array.AsReadOnly(catalog.CreateFontFamilies(baseUri, location));
+        }
+
+        var (family, _) = ReadStandaloneFamily(fontLocation, baseUri, location);
         return Array.AsReadOnly<FontFamily>(family is null ? [] : [family]);
     }
 
@@ -96,16 +102,22 @@ public static partial class Fonts
     /// <exception cref="NotSupportedException">The font location or its naming data is not yet supported.</exception>
     public static ICollection<Typeface> GetTypefaces(Uri baseUri, string location)
     {
-        var (family, face) = ReadStandaloneLocation(baseUri, location);
+        var fontLocation = ResolveFontLocation(baseUri, ref location);
+        if (TryGetLocationCatalog(fontLocation, out var catalog))
+        {
+            return Array.AsReadOnly(catalog.CreateAllTypefaces(baseUri, location));
+        }
+
+        var (family, face) = ReadStandaloneFamily(fontLocation, baseUri, location);
         return new StandaloneTypefaceCollection(family, face);
     }
 
-    /// <summary>Resolves and reads a supported standalone font location.</summary>
+    /// <summary>Resolves a font location against an optional base URI.</summary>
     /// <param name="baseUri">An optional absolute base URI.</param>
-    /// <param name="location">An optional absolute or relative location.</param>
-    /// <returns>The family and face.</returns>
+    /// <param name="location">An optional absolute or relative location, replaced by its normalized form.</param>
+    /// <returns>The absolute font location.</returns>
     [SuppressMessage("Performance", "PSH1409", Justification = "WPF provides a specific message when both the base URI and an absolute location are absent.")]
-    private static (FontFamily Family, GlyphTypeface Face) ReadStandaloneLocation(Uri baseUri, string location)
+    private static Uri ResolveFontLocation(Uri baseUri, ref string location)
     {
         if (baseUri?.IsAbsoluteUri == false)
         {
@@ -142,7 +154,23 @@ public static partial class Fonts
             fontLocation = new(baseUri, location);
         }
 
-        return ReadStandaloneFamily(fontLocation, baseUri, location);
+        return fontLocation;
+    }
+
+    /// <summary>Finds the collection of fonts at a file location that holds several fonts or faces.</summary>
+    /// <param name="fontLocation">The absolute font location.</param>
+    /// <param name="catalog">The collection, when the location holds several fonts or faces.</param>
+    /// <returns>Whether the location is served by a collection rather than the strict single-font reader.</returns>
+    private static bool TryGetLocationCatalog(Uri fontLocation, [NotNullWhen(true)] out SystemFontCatalog catalog)
+    {
+        catalog = null;
+        if (!fontLocation.IsFile || fontLocation.Fragment.Length != 0 || fontLocation.Query.Length != 0 || SystemFontResolver.IsSingleFontLocation(fontLocation))
+        {
+            return false;
+        }
+
+        catalog = SystemFontResolver.GetLocationCatalog(fontLocation.LocalPath);
+        return catalog is not null;
     }
 
     /// <summary>Reads a single unambiguous standalone font family.</summary>

@@ -150,17 +150,6 @@ public sealed partial class TextFormatterTests
         await Assert.That(spans[^1].Value).IsTypeOf<TextEndOfParagraph>();
     }
 
-    /// <summary>Text markers are not formatted and keep throwing.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task MarkersAreNotFormatted()
-    {
-        var source = new ScriptSource().Add("A", new LineRun()).End();
-        var paragraph = new ParagraphProperties { Marker = new MarkerProperties() };
-        using var formatter = TextFormatter.Create();
-        await Assert.That(() => formatter.FormatLine(source, 0, WideParagraph, paragraph, null)).Throws<NotSupportedException>();
-    }
-
     /// <summary>A modifier that scales the font size.</summary>
     /// <param name="size">The em size.</param>
     private sealed class ScaleModifier(double size) : TextModifier

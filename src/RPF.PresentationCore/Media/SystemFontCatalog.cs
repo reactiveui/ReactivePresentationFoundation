@@ -3,91 +3,234 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
+using System.Runtime.InteropServices;
 
 namespace System.Windows.Media;
 
-/// <summary>Enumerates the TrueType and OpenType faces installed in the platform font directories.</summary>
-internal sealed class SystemFontCatalog
+/// <summary>A collection of installed font families, read from font directories without loading whole font files.</summary>
+internal sealed partial class SystemFontCatalog
 {
-    /// <summary>The lock for the lazily created shared catalog.</summary>
-    private static readonly Lazy<SystemFontCatalog> Shared = new(Load, LazyThreadSafetyMode.ExecutionAndPublication);
+    /// <summary>The name of the font directory below an XDG data directory or a user profile.</summary>
+    private const string FontsFolder = "fonts";
+
+    /// <summary>The lock for the lazily created collection of the platform font directories.</summary>
+    private static readonly Lazy<SystemFontCatalog> Shared = new(CreateSystem, LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>The font file extensions that are enumerated.</summary>
-    private static readonly string[] FontExtensions = [".ttf", ".otf", ".ttc"];
+    private static readonly string[] FontExtensions = [".ttf", ".otf", ".ttc", ".otc"];
 
-    /// <summary>The font file of each family, weight and style.</summary>
-    private readonly Dictionary<string, string> _files;
+    /// <summary>The extensions WPF reads font sources from.</summary>
+    private static readonly string[] WpfFontExtensions = [".ttf", ".tte", ".ttc", ".otf", ".compositefont"];
+
+    /// <summary>The collection that replaces the platform collection while a test seam is active.</summary>
+    private static volatile SystemFontCatalog? _replacement;
+
+    /// <summary>The families ordered by name.</summary>
+    private readonly SystemFontFamily[] _families;
+
+    /// <summary>The families keyed by every localized family name.</summary>
+    private readonly Dictionary<string, SystemFontFamily> _byName = [with(StringComparer.OrdinalIgnoreCase)];
+
+    /// <summary>Whether the four system composite fonts belong to the collection.</summary>
+    private readonly bool _includesComposites;
+
+    /// <summary>The families as WPF font family objects.</summary>
+    private readonly Lazy<ReadOnlyCollection<FontFamily>> _familyList;
+
+    /// <summary>The faces as WPF typeface objects.</summary>
+    private readonly Lazy<ReadOnlyCollection<Typeface>> _typefaceList;
 
     /// <summary>Initializes a new instance of the <see cref="SystemFontCatalog"/> class.</summary>
-    /// <param name="families">The sorted family collection.</param>
-    /// <param name="typefaces">The sorted typeface collection.</param>
-    /// <param name="files">The font file of each family, weight and style.</param>
-    private SystemFontCatalog(ReadOnlyCollection<FontFamily> families, ReadOnlyCollection<Typeface> typefaces, Dictionary<string, string> files)
+    /// <param name="files">The font files in the order that decides which of two equal faces is kept.</param>
+    /// <param name="includesComposites">Whether the four system composite fonts belong to the collection.</param>
+    private SystemFontCatalog(List<string> files, bool includesComposites)
     {
-        Families = families;
-        Typefaces = typefaces;
-        _files = files;
+        _includesComposites = includesComposites;
+        _families = Build(files);
+        foreach (var family in _families)
+        {
+            _ = _byName.TryAdd(family.Name, family);
+        }
+
+        foreach (var family in _families)
+        {
+            foreach (var (_, name) in family.Names)
+            {
+                _ = _byName.TryAdd(name, family);
+            }
+        }
+
+        _familyList = new(CreateFamilyList, LazyThreadSafetyMode.ExecutionAndPublication);
+        _typefaceList = new(CreateTypefaceList, LazyThreadSafetyMode.ExecutionAndPublication);
     }
 
-    /// <summary>Gets the shared catalog, enumerating the font directories on first use.</summary>
-    internal static SystemFontCatalog Instance => Shared.Value;
+    /// <summary>Gets the shared collection of the platform font directories, enumerated on first use.</summary>
+    internal static SystemFontCatalog Instance => _replacement ?? Shared.Value;
 
-    /// <summary>Gets the installed font families ordered by name.</summary>
-    internal ReadOnlyCollection<FontFamily> Families { get; }
+    /// <summary>Gets the installed font families ordered by name, followed by the system composite fonts.</summary>
+    internal ReadOnlyCollection<FontFamily> Families => _familyList.Value;
 
-    /// <summary>Gets the installed typefaces ordered by family name, weight, style and stretch.</summary>
-    internal ReadOnlyCollection<Typeface> Typefaces { get; }
+    /// <summary>Gets the installed typefaces ordered by family, stretch, weight and style, followed by the system composite typefaces.</summary>
+    internal ReadOnlyCollection<Typeface> Typefaces => _typefaceList.Value;
 
-    /// <summary>Finds the font file of an installed face.</summary>
+    /// <summary>Gets the installed families ordered by name.</summary>
+    internal SystemFontFamily[] PhysicalFamilies => _families;
+
+    /// <summary>Replaces the platform collection with one read from other directories, so that tests do not depend on the installed fonts.</summary>
+    /// <param name="directories">The directories to read recursively, or null to use the platform directories again.</param>
+    internal static void UseDirectories(IReadOnlyList<string>? directories) =>
+        _replacement = directories is null ? null : FromDirectories(directories, recurse: true, includesComposites: true);
+
+    /// <summary>Reads the fonts of directories.</summary>
+    /// <param name="directories">The directories.</param>
+    /// <param name="recurse">Whether subdirectories are read.</param>
+    /// <param name="includesComposites">Whether the four system composite fonts belong to the collection.</param>
+    /// <returns>The collection.</returns>
+    internal static SystemFontCatalog FromDirectories(IEnumerable<string> directories, bool recurse, bool includesComposites)
+    {
+        var files = new List<string>();
+        var options = new EnumerationOptions { RecurseSubdirectories = recurse, IgnoreInaccessible = true };
+        foreach (var directory in directories)
+        {
+            if (!Directory.Exists(directory))
+            {
+                continue;
+            }
+
+            var found = new List<string>();
+            foreach (var path in Directory.EnumerateFiles(directory, "*", options))
+            {
+                if (IsFontFile(path))
+                {
+                    found.Add(path);
+                }
+            }
+
+            found.Sort(StringComparer.Ordinal);
+            files.AddRange(found);
+        }
+
+        return new(files, includesComposites);
+    }
+
+    /// <summary>Reads the faces of one font file or collection file.</summary>
+    /// <param name="path">The font file.</param>
+    /// <returns>The collection.</returns>
+    internal static SystemFontCatalog FromFile(string path) => new([path], includesComposites: false);
+
+    /// <summary>Gets the friendly name of a family at a location, as WPF writes it.</summary>
+    /// <param name="familyName">The family name.</param>
+    /// <param name="location">The location reference, or null for the platform fonts.</param>
+    /// <returns>The friendly name, with commas doubled and the reserved characters of the family name escaped.</returns>
+    internal static string CreateFriendlyName(string familyName, string? location)
+    {
+        var reference = familyName.Replace("%", "%25", StringComparison.Ordinal).Replace("#", "%23", StringComparison.Ordinal);
+        if (!string.IsNullOrEmpty(location))
+        {
+            reference = $"{location}#{reference}";
+        }
+
+        return reference.Replace(",", ",,", StringComparison.Ordinal);
+    }
+
+    /// <summary>Checks whether a path has an extension WPF reads font sources from.</summary>
+    /// <param name="path">The path.</param>
+    /// <returns>Whether the extension is .ttf, .tte, .ttc, .otf or .compositefont.</returns>
+    internal static bool IsWpfFontFile(string path) => Array.IndexOf(WpfFontExtensions, Path.GetExtension(path).ToLowerInvariant()) >= 0;
+
+    /// <summary>Creates the typefaces of a family.</summary>
+    /// <param name="family">The family.</param>
+    /// <param name="fontFamily">The font family object the typefaces refer to.</param>
+    /// <returns>The typefaces ordered by stretch, weight and style.</returns>
+    internal static Typeface[] CreateTypefaces(SystemFontFamily family, FontFamily fontFamily)
+    {
+        var result = new Typeface[family.Faces.Length];
+        for (var i = 0; i < result.Length; i++)
+        {
+            var face = family.Faces[i];
+            result[i] = new(fontFamily, face.Style, face.Weight, face.Stretch);
+        }
+
+        return result;
+    }
+
+    /// <summary>Finds the font file of an installed face of the first face index.</summary>
     /// <param name="family">The family name.</param>
     /// <param name="weight">The weight.</param>
     /// <param name="style">The style.</param>
     /// <param name="path">The path of the font file, when the face is installed.</param>
     /// <returns>Whether the face is installed.</returns>
-    internal bool TryFindFile(string family, FontWeight weight, FontStyle style, [NotNullWhen(true)] out string? path) =>
-        _files.TryGetValue(FileKey(family, weight, style), out path);
-
-    /// <summary>Gets the key of the font file of a face.</summary>
-    /// <param name="family">The family name.</param>
-    /// <param name="weight">The weight.</param>
-    /// <param name="style">The style.</param>
-    /// <returns>The key.</returns>
-    private static string FileKey(string family, FontWeight weight, FontStyle style) =>
-        string.Create(CultureInfo.InvariantCulture, $"{family}|{weight.ToOpenTypeWeight()}|{style}");
-
-    /// <summary>Enumerates the font directories.</summary>
-    /// <returns>The catalog.</returns>
-    private static SystemFontCatalog Load()
+    internal bool TryFindFile(string family, FontWeight weight, FontStyle style, [NotNullWhen(true)] out string? path)
     {
-        var families = new SortedDictionary<string, FontFamily>(StringComparer.OrdinalIgnoreCase);
-        var typefaces = new SortedDictionary<string, Typeface>(StringComparer.OrdinalIgnoreCase);
-        var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true };
-        foreach (var root in GetRoots())
+        path = null;
+        if (!_byName.TryGetValue(family, out var found))
         {
-            if (!Directory.Exists(root))
-            {
-                continue;
-            }
+            return false;
+        }
 
-            foreach (var path in Directory.EnumerateFiles(root, "*", options))
+        foreach (var face in found.Faces)
+        {
+            if (face.FaceIndex == 0 && face.Weight == weight && face.Style == style)
             {
-                Add(path, families, typefaces, files);
+                path = face.Path;
+                return true;
             }
         }
 
-        return new([.. families.Values], [.. typefaces.Values], files);
+        return false;
     }
+
+    /// <summary>Creates the font family objects of the collection.</summary>
+    /// <param name="baseUri">The base URI of the families, or null.</param>
+    /// <param name="location">The location reference of the families, or null for the platform fonts.</param>
+    /// <returns>The families ordered by name, followed by the system composite fonts when the collection includes them.</returns>
+    internal FontFamily[] CreateFontFamilies(Uri? baseUri, string? location)
+    {
+        var result = new List<FontFamily>(_families.Length + SystemCompositeFont.All.Length);
+        foreach (var family in _families)
+        {
+            result.Add(new(baseUri, CreateFriendlyName(family.Name, location)));
+        }
+
+        if (_includesComposites)
+        {
+            foreach (var composite in SystemCompositeFont.All)
+            {
+                result.Add(new(baseUri, CreateFriendlyName(composite.Name, location)));
+            }
+        }
+
+        return [.. result];
+    }
+
+    /// <summary>Creates the typefaces of every family of the collection.</summary>
+    /// <param name="baseUri">The base URI of the families, or null.</param>
+    /// <param name="location">The location reference of the families, or null for the platform fonts.</param>
+    /// <returns>The typefaces of the families in order.</returns>
+    internal Typeface[] CreateAllTypefaces(Uri? baseUri, string? location)
+    {
+        var result = new List<Typeface>();
+        var families = CreateFontFamilies(baseUri, location);
+        for (var i = 0; i < _families.Length; i++)
+        {
+            result.AddRange(CreateTypefaces(_families[i], families[i]));
+        }
+
+        return [.. result];
+    }
+
+    /// <summary>Creates the collection of the platform font directories.</summary>
+    /// <returns>The collection.</returns>
+    private static SystemFontCatalog CreateSystem() => FromDirectories(GetRoots(), recurse: true, includesComposites: true);
 
     /// <summary>Lists the directories that may contain installed fonts.</summary>
     /// <returns>The candidate directories.</returns>
-    private static string[] GetRoots()
+    private static List<string> GetRoots()
     {
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        return
-        [
+        var roots = new List<string>
+        {
             Environment.GetFolderPath(Environment.SpecialFolder.Fonts),
             Path.Combine(local, "Microsoft", "Windows", "Fonts"),
             "/usr/share/fonts",
@@ -95,55 +238,128 @@ internal sealed class SystemFontCatalog
             "/System/Library/Fonts",
             "/Library/Fonts",
             Path.Combine(home, ".fonts"),
-            Path.Combine(home, ".local", "share", "fonts"),
+            Path.Combine(home, ".local", "share", FontsFolder),
             Path.Combine(home, "Library", "Fonts"),
-        ];
+        };
+        AddXdgRoots(roots);
+        return roots;
     }
 
-    /// <summary>Adds the family and typeface of one font file when it can be read.</summary>
-    /// <param name="path">The file path.</param>
-    /// <param name="families">The families found so far.</param>
-    /// <param name="typefaces">The typefaces found so far.</param>
-    /// <param name="files">The font files found so far.</param>
-    private static void Add(string path, SortedDictionary<string, FontFamily> families, SortedDictionary<string, Typeface> typefaces, Dictionary<string, string> files)
+    /// <summary>Adds the font directories of the XDG data directories.</summary>
+    /// <param name="roots">The directories so far.</param>
+    private static void AddXdgRoots(List<string> roots)
     {
-        if (Array.IndexOf(FontExtensions, Path.GetExtension(path).ToLowerInvariant()) < 0)
+        if (OperatingSystem.IsWindows())
         {
             return;
         }
 
-        try
+        if (Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } dataHome)
         {
-            var face = new GlyphTypeface(new Uri(path));
-            var name = GetFamilyName(face);
-            if (name is null)
-            {
-                return;
-            }
-
-            _ = families.TryAdd(name, new(name));
-            var key = string.Create(CultureInfo.InvariantCulture, $"{name}|{face.Weight.ToOpenTypeWeight()}|{face.Style}|{face.Stretch.ToOpenTypeStretch()}");
-            _ = typefaces.TryAdd(key, new(families[name], face.Style, face.Weight, face.Stretch));
-            _ = files.TryAdd(FileKey(name, face.Weight, face.Style), path);
+            roots.Add(Path.Combine(dataHome, FontsFolder));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidDataException or ArgumentException or FormatException)
+
+        if (Environment.GetEnvironmentVariable("XDG_DATA_DIRS") is not { Length: > 0 } dataDirs)
         {
-            // Unreadable or unsupported fonts are not part of the catalog.
+            return;
+        }
+
+        foreach (var directory in dataDirs.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var fonts = Path.Combine(directory, FontsFolder);
+            if (!roots.Contains(fonts))
+            {
+                roots.Add(fonts);
+            }
         }
     }
 
-    /// <summary>Selects the family name WPF would report for a face.</summary>
-    /// <param name="face">The face.</param>
-    /// <returns>The English name when present, otherwise the first available name; null when the face has none.</returns>
-    private static string? GetFamilyName(GlyphTypeface face)
+    /// <summary>Checks whether a path has a font file extension.</summary>
+    /// <param name="path">The path.</param>
+    /// <returns>Whether the file is a TrueType or OpenType font or collection by extension.</returns>
+    private static bool IsFontFile(string path) => Array.IndexOf(FontExtensions, Path.GetExtension(path).ToLowerInvariant()) >= 0;
+
+    /// <summary>Reads the faces of the files and groups them into families.</summary>
+    /// <param name="files">The font files.</param>
+    /// <returns>The sealed families ordered by name.</returns>
+    private static SystemFontFamily[] Build(List<string> files)
     {
-        var names = face.FamilyNames is { Count: > 0 } preferred ? preferred : face.Win32FamilyNames;
-        if (names.TryGetValue(CultureInfo.GetCultureInfo("en-US"), out var english))
+        var faces = new List<SystemFontFace>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var file in files)
         {
-            return english;
+            if (seen.Add(file))
+            {
+                SystemFontFaceReader.ReadFile(file, faces);
+            }
         }
 
-        using var enumerator = names.Values.GetEnumerator();
-        return enumerator.MoveNext() ? enumerator.Current : null;
+        var groups = new Dictionary<string, SystemFontFamily>(StringComparer.OrdinalIgnoreCase);
+        foreach (var face in faces)
+        {
+            var name = GetPrimaryName(face.FamilyNames);
+            ref var family = ref CollectionsMarshal.GetValueRefOrAddDefault(groups, name, out _);
+            family ??= new(name);
+            family.Add(face);
+        }
+
+        var result = new SystemFontFamily[groups.Count];
+        groups.Values.CopyTo(result, 0);
+        Array.Sort(result, CompareFamilies);
+        foreach (var family in result)
+        {
+            family.Seal();
+        }
+
+        return result;
+    }
+
+    /// <summary>Orders two families by name, ignoring case first.</summary>
+    /// <param name="left">The first family.</param>
+    /// <param name="right">The second family.</param>
+    /// <returns>The comparison result.</returns>
+    private static int CompareFamilies(SystemFontFamily left, SystemFontFamily right)
+    {
+        var order = StringComparer.OrdinalIgnoreCase.Compare(left.Name, right.Name);
+        return order != 0 ? order : string.CompareOrdinal(left.Name, right.Name);
+    }
+
+    /// <summary>Selects the primary name of a face's family: the English name, otherwise the first name.</summary>
+    /// <param name="names">The localized family names in locale order.</param>
+    /// <returns>The primary name.</returns>
+    private static string GetPrimaryName((string LocaleName, string Text)[] names)
+    {
+        foreach (var (locale, text) in names)
+        {
+            if (string.Equals(locale, "en-us", StringComparison.Ordinal))
+            {
+                return text;
+            }
+        }
+
+        return names[0].Text;
+    }
+
+    /// <summary>Creates the font family objects of the platform collection.</summary>
+    /// <returns>The read-only list.</returns>
+    private ReadOnlyCollection<FontFamily> CreateFamilyList() => Array.AsReadOnly(CreateFontFamilies(null, null));
+
+    /// <summary>Creates the typeface objects of the collection.</summary>
+    /// <returns>The read-only list.</returns>
+    private ReadOnlyCollection<Typeface> CreateTypefaceList()
+    {
+        var result = new List<Typeface>();
+        var families = CreateFontFamilies(null, null);
+        for (var i = 0; i < _families.Length; i++)
+        {
+            result.AddRange(CreateTypefaces(_families[i], families[i]));
+        }
+
+        for (var i = _families.Length; i < families.Length; i++)
+        {
+            result.AddRange(families[i].GetTypefaces());
+        }
+
+        return result.AsReadOnly();
     }
 }

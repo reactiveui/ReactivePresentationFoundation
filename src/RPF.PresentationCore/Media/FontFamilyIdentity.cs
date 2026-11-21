@@ -65,6 +65,22 @@ internal static class FontFamilyIdentity
         return false;
     }
 
+    /// <summary>Gets the canonical references of a family source, in order.</summary>
+    /// <param name="source">The family source.</param>
+    /// <param name="baseUri">The optional base URI.</param>
+    /// <returns>For each reference its font location or default-folder file name, both null for a bare family name, and its upper-case family name, empty when unresolvable.</returns>
+    internal static (Uri? Location, string? FileName, string FamilyName)[] GetReferences(string source, Uri? baseUri)
+    {
+        var references = Canonicalize(source, baseUri);
+        var result = new (Uri? Location, string? FileName, string FamilyName)[references.Length];
+        for (var i = 0; i < result.Length; i++)
+        {
+            result[i] = (references[i].Location, references[i].FileName, references[i].FamilyName);
+        }
+
+        return result;
+    }
+
     /// <summary>Computes the WPF font-family identifier hash.</summary>
     /// <param name="source">The source string.</param>
     /// <param name="baseUri">The base URI.</param>

@@ -26,8 +26,9 @@ namespace System.Windows.Media;
 /// selected per-Font DICT multiples at up to 6553 units per em. Paint and stroke values are ignored.
 /// Tested high-design-unit fallback faces use table metrics and empty outlines. Unsupported profiles
 /// or charstring operators are rejected, and other CFF matrix and CID behaviors remain incomplete.
-/// Tested TrueType and CFF1 profiles support italic simulation. Bold simulation, CFF2, other CFF
-/// collection profiles, additional font sources and other WPF members remain incomplete.
+/// Tested TrueType and CFF1 profiles support italic simulation. The public constructor rejects bold simulation;
+/// faces of installed system fonts carry it as a reported flag and weight only, without emboldened outlines or advances.
+/// CFF2, other CFF collection profiles, additional font sources and other WPF members remain incomplete.
 /// </remarks>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes GlyphTypeface as a nonsealed class.")]
 public class GlyphTypeface : ISupportInitialize
@@ -114,7 +115,13 @@ public class GlyphTypeface : ISupportInitialize
     /// <param name="typefaceSource">The absolute font URI.</param>
     /// <param name="styleSimulations">The requested simulation flags.</param>
     /// <exception cref="NotSupportedException">The requested simulations include bold simulation.</exception>
-    public GlyphTypeface(Uri typefaceSource, StyleSimulations styleSimulations) => Initialize(typefaceSource, styleSimulations);
+    public GlyphTypeface(Uri typefaceSource, StyleSimulations styleSimulations) => Initialize(typefaceSource, styleSimulations, allowBoldSimulation: false);
+
+    /// <summary>Initializes a new instance of the <see cref="GlyphTypeface"/> class for a system font face.</summary>
+    /// <param name="typefaceSource">The absolute font URI.</param>
+    /// <param name="styleSimulations">The style simulations the face stands in for.</param>
+    /// <param name="allowBoldSimulation">Whether bold simulation is accepted.</param>
+    private GlyphTypeface(Uri typefaceSource, StyleSimulations styleSimulations, bool allowBoldSimulation) => Initialize(typefaceSource, styleSimulations, allowBoldSimulation);
 
     /// <summary>Gets or sets the original font URI.</summary>
     public Uri FontUri
@@ -164,7 +171,7 @@ public class GlyphTypeface : ISupportInitialize
     public FontStyle Style => HasItalicSimulation ? FontStyles.Oblique : new(Font.FaceTraits.Style);
 
     /// <summary>Gets the face's font weight.</summary>
-    public FontWeight Weight => FontWeight.FromOpenTypeWeight(Font.FaceTraits.Weight);
+    public FontWeight Weight => HasBoldSimulation ? FontWeights.Bold : FontWeight.FromOpenTypeWeight(Font.FaceTraits.Weight);
 
     /// <summary>Gets the face's font stretch.</summary>
     public FontStretch Stretch => FontStretch.FromOpenTypeStretch(Font.FaceTraits.Stretch);
@@ -318,8 +325,11 @@ public class GlyphTypeface : ISupportInitialize
         }
     }
 
+    /// <summary>Gets a value indicating whether the face uses the synthetic bold weight.</summary>
+    private bool HasBoldSimulation => (StyleSimulations & StyleSimulations.BoldSimulation) != 0;
+
     /// <summary>Gets a value indicating whether the face uses the synthetic oblique style.</summary>
-    private bool HasItalicSimulation => StyleSimulations == StyleSimulations.ItalicSimulation;
+    private bool HasItalicSimulation => (StyleSimulations & StyleSimulations.ItalicSimulation) != 0;
 
     /// <summary>Opens a stream over the font data.</summary>
     /// <returns>An independent font stream positioned at its beginning.</returns>
@@ -423,6 +433,16 @@ public class GlyphTypeface : ISupportInitialize
         return FontUri.GetHashCode() ^ (int)StyleSimulations;
     }
 
+    /// <summary>Creates a face of a system font, which may carry bold simulation.</summary>
+    /// <param name="fontUri">The absolute font URI, with the face index as the fragment.</param>
+    /// <param name="styleSimulations">The style simulations the face stands in for.</param>
+    /// <returns>The initialized face.</returns>
+    internal static GlyphTypeface CreateForSystemFace(Uri fontUri, StyleSimulations styleSimulations) => new(fontUri, styleSimulations, allowBoldSimulation: true);
+
+    /// <summary>Reads the baseline and line spacing that describe a whole family when this is its regular face.</summary>
+    /// <returns>The family metrics in em units.</returns>
+    internal (double Baseline, double LineSpacing) ReadFamilyMetrics() => Font.ReadFamilyMetrics();
+
     /// <summary>Reads bounded raw naming records from the initialized font snapshot.</summary>
     /// <param name="maximumDecodedCharacters">The decoded-text budget.</param>
     /// <returns>The raw naming records.</returns>
@@ -465,7 +485,7 @@ public class GlyphTypeface : ISupportInitialize
     void ISupportInitialize.EndInit()
     {
         CheckInitializing();
-        Initialize(_fontUri!, _styleSimulations);
+        Initialize(_fontUri!, _styleSimulations, allowBoldSimulation: false);
     }
 
     /// <summary>Combines the font's vertical tables and glyph bounds using WPF's signed-word arithmetic.</summary>
@@ -588,7 +608,8 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Initializes the selected font face.</summary>
     /// <param name="typefaceSource">The absolute original URI.</param>
     /// <param name="styleSimulations">The requested simulation flags.</param>
-    private void Initialize(Uri typefaceSource, StyleSimulations styleSimulations)
+    /// <param name="allowBoldSimulation">Whether bold simulation is accepted.</param>
+    private void Initialize(Uri typefaceSource, StyleSimulations styleSimulations, bool allowBoldSimulation)
     {
         ArgumentNullException.ThrowIfNull(typefaceSource);
         if (!typefaceSource.IsAbsoluteUri)
@@ -602,7 +623,7 @@ public class GlyphTypeface : ISupportInitialize
             throw new InvalidEnumArgumentException(nameof(styleSimulations), (int)styleSimulations, typeof(StyleSimulations));
         }
 
-        if ((styleSimulations & StyleSimulations.BoldSimulation) != 0)
+        if (!allowBoldSimulation && (styleSimulations & StyleSimulations.BoldSimulation) != 0)
         {
             throw new NotSupportedException("Bold font style simulation is not yet supported.");
         }

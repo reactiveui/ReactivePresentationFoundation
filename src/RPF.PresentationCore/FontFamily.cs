@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Markup;
 
@@ -15,6 +16,15 @@ public class FontFamily
 {
     /// <summary>The maximum supported multiplier of em.</summary>
     private const double MaximumEmMultiplier = 100;
+
+    /// <summary>The state of a family whose serving fonts are not decided yet.</summary>
+    private const int NotDecided = 0;
+
+    /// <summary>The state of a family served by the strict reader of one explicit font file.</summary>
+    private const int StrictSingleFont = 1;
+
+    /// <summary>The state of a family served by the installed fonts.</summary>
+    private const int InstalledFonts = 2;
 
     /// <summary>The shared empty map collection for named physical families.</summary>
     private static readonly FontFamilyMapCollection EmptyFamilyMaps = new();
@@ -51,6 +61,12 @@ public class FontFamily
 
     /// <summary>The first resolved family used for composite metric fallback.</summary>
     private FontFamily _firstCompositeFamily;
+
+    /// <summary>The first family of a named family that exists among the installed fonts, resolved on first use.</summary>
+    private SystemFontMatch _systemMatch;
+
+    /// <summary>Whether the named family is served by the installed fonts: 0 not decided, 1 strict single explicit font, 2 installed fonts.</summary>
+    private int _systemState;
 
     /// <summary>Initializes a new instance of the <see cref="FontFamily"/> class as an anonymous font family.</summary>
     public FontFamily()
@@ -91,7 +107,7 @@ public class FontFamily
     public double Baseline
     {
         get => Source is not null
-            ? Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadTypographicFamilyMetrics().Baseline
+            ? GetNamedMetrics().Baseline
             : _baseline != 0 ? _baseline : (_baseline = GetFirstCompositeFamily().Baseline);
         set
         {
@@ -108,7 +124,7 @@ public class FontFamily
     public double LineSpacing
     {
         get => Source is not null
-            ? Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadTypographicFamilyMetrics().LineSpacing
+            ? GetNamedMetrics().LineSpacing
             : _lineSpacing != 0 ? _lineSpacing : (_lineSpacing = GetFirstCompositeFamily().LineSpacing);
         set
         {
@@ -134,18 +150,7 @@ public class FontFamily
                 return _familyNames;
             }
 
-            if (_physicalNames is null)
-            {
-                var names = Fonts.ResolvePhysicalFamilyNames(Source, BaseUri);
-                var localized = new Dictionary<XmlLanguage, string>();
-                foreach (var entry in names)
-                {
-                    _ = localized.TryAdd(XmlLanguage.GetLanguage(entry.Key.Name), entry.Value);
-                }
-
-                _physicalNames = localized;
-            }
-
+            _physicalNames ??= UsesSystemFonts ? GetSystemNames() : GetLocationNames();
             return new(_physicalNames);
         }
     }
@@ -160,13 +165,16 @@ public class FontFamily
     /// <summary>Gets the family source name.</summary>
     public string Source => _source;
 
+    /// <summary>Gets a value indicating whether the named family is served by the installed fonts rather than by the strict reader of one explicit font file.</summary>
+    internal bool UsesSystemFonts => _source is not null && ResolveUsesSystemFonts();
+
     /// <summary>Gets the typefaces in the font family.</summary>
     /// <returns>The family typefaces.</returns>
 #pragma warning disable CS3021 // Preserve WPF's CLSCompliant(false) metadata.
     [CLSCompliant(false)]
     public ICollection<Typeface> GetTypefaces() => Source is null
         ? new CompositeTypefaceCollection(new FontFamily(), FamilyTypefaces)
-        : Fonts.ResolvePhysicalTypefaces(this);
+        : GetNamedTypefaces();
 #pragma warning restore CS3021
 
     /// <inheritdoc/>
@@ -271,5 +279,98 @@ public class FontFamily
         }
 
         return value;
+    }
+
+    /// <summary>Decides, once, whether the named family is served by the installed fonts.</summary>
+    /// <returns>Whether the installed fonts serve the family.</returns>
+    private bool ResolveUsesSystemFonts()
+    {
+        var state = Volatile.Read(ref _systemState);
+        if (state == NotDecided)
+        {
+            var strict = FontFamilyIdentity.TryGetSingleLocation(_source, _baseUri, out var location, out _) && SystemFontResolver.IsSingleFontLocation(location!);
+            state = strict ? StrictSingleFont : InstalledFonts;
+            Volatile.Write(ref _systemState, state);
+        }
+
+        return state == InstalledFonts;
+    }
+
+    /// <summary>Gets the baseline and line spacing of a named family from its installed fonts or from its one explicit font file.</summary>
+    /// <returns>The metrics in em units.</returns>
+    private (double Baseline, double LineSpacing) GetNamedMetrics() =>
+        UsesSystemFonts ? GetSystemMetrics() : Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadTypographicFamilyMetrics();
+
+    /// <summary>Gets the typefaces of a named family from its installed fonts or from its one explicit font file.</summary>
+    /// <returns>The typefaces.</returns>
+    private ICollection<Typeface> GetNamedTypefaces() => UsesSystemFonts ? GetSystemTypefaces() : Fonts.ResolvePhysicalTypefaces(this);
+
+    /// <summary>Gets the first family of the source that exists among the installed fonts, or the family WPF substitutes.</summary>
+    /// <returns>The match, which is never empty.</returns>
+    private SystemFontMatch GetSystemMatch()
+    {
+        if (_systemMatch.IsFound)
+        {
+            return _systemMatch;
+        }
+
+        var style = FontStyles.Normal;
+        var weight = FontWeights.Normal;
+        var stretch = FontStretches.Normal;
+        var match = SystemFontResolver.ResolveFirst(_source, _baseUri, ref style, ref weight, ref stretch);
+        _systemMatch = match.IsFound ? match : SystemFontResolver.ResolveNullFont();
+        return _systemMatch;
+    }
+
+    /// <summary>Gets the baseline and line spacing of the first installed family.</summary>
+    /// <returns>The metrics in em units.</returns>
+    private (double Baseline, double LineSpacing) GetSystemMetrics()
+    {
+        var match = GetSystemMatch();
+        return match.Physical is { } physical ? physical.GetMetrics() : (match.Composite!.Baseline, match.Composite.LineSpacing);
+    }
+
+    /// <summary>Gets the localized names of the first installed family.</summary>
+    /// <returns>The names keyed by language.</returns>
+    private Dictionary<XmlLanguage, string> GetSystemNames()
+    {
+        var match = GetSystemMatch();
+        return match.Physical is { } physical
+            ? physical.GetLocalizedNames()
+            : new() { [XmlLanguage.GetLanguage("en-US")] = match.Composite!.Name };
+    }
+
+    /// <summary>Gets the typefaces of the first installed family.</summary>
+    /// <returns>The read-only typeface list.</returns>
+    private ReadOnlyCollection<Typeface> GetSystemTypefaces()
+    {
+        var match = GetSystemMatch();
+        var family = new FontFamily(_baseUri, _source);
+        if (match.Physical is { } physical)
+        {
+            return Array.AsReadOnly(SystemFontCatalog.CreateTypefaces(physical, family));
+        }
+
+        var definitions = match.Composite!.Typefaces;
+        var result = new Typeface[definitions.Count];
+        for (var i = 0; i < result.Length; i++)
+        {
+            result[i] = new(family, definitions[i].Style, definitions[i].Weight, definitions[i].Stretch);
+        }
+
+        return Array.AsReadOnly(result);
+    }
+
+    /// <summary>Reads the localized names of the strict single explicit font file.</summary>
+    /// <returns>The names keyed by language.</returns>
+    private Dictionary<XmlLanguage, string> GetLocationNames()
+    {
+        var localized = new Dictionary<XmlLanguage, string>();
+        foreach (var entry in Fonts.ResolvePhysicalFamilyNames(Source, BaseUri))
+        {
+            _ = localized.TryAdd(XmlLanguage.GetLanguage(entry.Key.Name), entry.Value);
+        }
+
+        return localized;
     }
 }
