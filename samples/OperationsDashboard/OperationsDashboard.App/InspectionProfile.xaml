@@ -50,6 +50,11 @@
                             <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
                         </TextBlock.Foreground>
                     </TextBlock>
+                    <Image x:Name="TemplateImage">
+                        <Image.Source>
+                            <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" />
+                        </Image.Source>
+                    </Image>
                 </Grid>
             </Border>
         </ControlTemplate>
@@ -60,6 +65,11 @@
         </Panel.Background>
         <Image x:Name="ProfileImage" Source="{p:ColorConvertedBitmapExtension Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
         <Image x:Name="ClrProfileImage" Source="{w:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+        <Image x:Name="InlineBitmapHost">
+            <Image.Source>
+                <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" />
+            </Image.Source>
+        </Image>
         <TextBlock x:Name="InlineTextHost" Text="Profile">
             <TextBlock.Background>
                 <ImageBrush ImageSource="Assets/profile-gradient.bmp" />

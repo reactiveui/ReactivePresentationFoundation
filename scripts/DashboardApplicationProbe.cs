@@ -2177,6 +2177,10 @@ internal static class DashboardApplicationProbe
         var clrSource = image.Source as System.Windows.Media.Imaging.ColorConvertedBitmap;
         var clrFormat = clrSource?.Source as System.Windows.Media.Imaging.FormatConvertedBitmap;
         values.Add($"inspection-gallery-profile-clr={clrFormat?.Source is System.Windows.Media.Imaging.BitmapFrame && clrSource?.PixelWidth == 320 && !ReferenceEquals(profileSource, clrSource)}");
+        var decodedButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Decoded bitmap");
+        decodedButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, decodedButton));
+        var decodedBitmap = image.Source as System.Windows.Media.Imaging.BitmapImage;
+        values.Add($"inspection-gallery-decoded-bitmap={decodedBitmap?.PixelWidth == 80 && decodedBitmap.PixelHeight == 45 && ProfileBrushRenders(new System.Windows.Media.ImageBrush(decodedBitmap))}");
         var brushButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (brush)");
         brushButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, brushButton));
         var swatch = Descendants(gallery).OfType<System.Windows.Controls.Border>().Single(border => Equals(border.Tag, "GalleryProfileSwatch"));
@@ -2308,7 +2312,18 @@ internal static class DashboardApplicationProbe
         bool overridden = ReferenceEquals(text.Background, System.Windows.Media.Brushes.Red) && ReferenceEquals(text.Foreground, System.Windows.Media.Brushes.Blue);
         text.ClearValue(System.Windows.Controls.TextBlock.BackgroundProperty);
         text.ClearValue(System.Windows.Controls.TextBlock.ForegroundProperty);
-        return overridden && ReferenceEquals(text.Background, background) && ReferenceEquals(text.Foreground, foreground);
+        return overridden && ReferenceEquals(text.Background, background) && ReferenceEquals(text.Foreground, foreground) && TemplateImageHasPrecedence(owner);
+    }
+
+    private static bool TemplateImageHasPrecedence(System.Windows.Controls.Button owner)
+    {
+        var image = owner.Template?.FindName("TemplateImage", owner) as System.Windows.Controls.Image;
+        if (image?.Source is not System.Windows.Media.Imaging.BitmapImage source || source.PixelWidth != 80 || source.PixelHeight != 45) return false;
+        var replacement = new System.Windows.Media.Imaging.BitmapImage();
+        image.Source = replacement;
+        bool overridden = ReferenceEquals(image.Source, replacement);
+        image.ClearValue(System.Windows.Controls.Image.SourceProperty);
+        return overridden && ReferenceEquals(image.Source, source);
     }
 
     private static bool BitmapRotationMatches(System.Windows.Media.ImageBrush? originalBrush, System.Windows.Media.Imaging.BitmapImage rotated)

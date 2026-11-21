@@ -21,6 +21,9 @@ public sealed class ColorConvertedBitmapCompilerTests
     /// <summary>The emitted image-brush construction.</summary>
     private const string ImageBrushConstruction = "new global::System.Windows.Media.ImageBrush()";
 
+    /// <summary>The emitted bitmap construction.</summary>
+    private const string BitmapImageConstruction = "new global::System.Windows.Media.Imaging.BitmapImage()";
+
     /// <summary>The bitmap initialization start call.</summary>
     private const string BeginBitmapInit = ".BeginInit();";
 
@@ -153,6 +156,51 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(source).Contains($"\"{uri}\")");
     }
 
+    /// <summary>Compiles a bitmap in an Image.Source property element.</summary>
+    /// <param name="template">Whether the image belongs to a template.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ImageSourceCompilesNestedBitmap(bool template)
+    {
+        var element = XamlDocument.Parse("""
+            <Image xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+                <Image.Source><BitmapImage UriSource="image.bmp" DecodePixelWidth="80" /></Image.Source>
+            </Image>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
+        _ = emitter.Emit(element, null, template);
+        string source = emitter.Statements.ToString();
+        await Assert.That(source).Contains(BitmapImageConstruction);
+        await Assert.That(source).Contains(".DecodePixelWidth = 80;");
+        await Assert.That(source).Contains(BrushComponentUri);
+        await Assert.That(source).Contains(template
+            ? ".SetTemplateValue(global::System.Windows.Controls.Image.SourceProperty,"
+            : ".Source = ");
+    }
+
+    /// <summary>Rejects conflicting or malformed nested bitmap sources.</summary>
+    /// <param name="attribute">The Image attribute.</param>
+    /// <param name="content">The Image.Source content.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("Source='first.bmp'", "<BitmapImage UriSource='second.bmp' />")]
+    [Arguments("", "<BitmapImage x:Key='Wrong' UriSource='image.bmp' />")]
+    [Arguments("", "text<BitmapImage UriSource='image.bmp' />")]
+    [Arguments("", "<BitmapImage UriSource='a.bmp' /><BitmapImage UriSource='b.bmp' />")]
+    public async Task ImageSourceRejectsMalformedNestedBitmap(string attribute, string content)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Image xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" {{attribute}}>
+                <Image.Source>{{content}}</Image.Source>
+            </Image>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+    }
+
     /// <summary>Compiles a bitmap resource shared by an image brush.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -170,7 +218,7 @@ public sealed class ColorConvertedBitmapCompilerTests
         var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
         _ = emitter.Emit(element, null, false);
         string source = emitter.Statements.ToString();
-        await Assert.That(source).Contains("new global::System.Windows.Media.Imaging.BitmapImage()");
+        await Assert.That(source).Contains(BitmapImageConstruction);
         await Assert.That(source).Contains(BeginBitmapInit);
         await Assert.That(source).Contains(EndBitmapInit);
         await Assert.That(source).Contains("global::System.Windows.Markup.IUriContext");
@@ -376,7 +424,7 @@ public sealed class ColorConvertedBitmapCompilerTests
         _ = emitter.Emit(element, null, template);
         string source = emitter.Statements.ToString();
         await Assert.That(source).Contains(ImageBrushConstruction);
-        await Assert.That(source).Contains("new global::System.Windows.Media.Imaging.BitmapImage()");
+        await Assert.That(source).Contains(BitmapImageConstruction);
         await Assert.That(source).Contains(".DecodePixelWidth = 80;");
         await Assert.That(source).Contains(".ImageSource = ");
         await Assert.That(source).Contains(BrushComponentUri);

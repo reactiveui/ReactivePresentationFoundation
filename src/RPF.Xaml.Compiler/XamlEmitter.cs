@@ -655,7 +655,42 @@ internal sealed partial class XamlEmitter
     /// <param name="template">Whether the owner belongs to a template.</param>
     /// <returns>Whether the property was handled.</returns>
     private bool EmitSpecialObjectProperty(XamlElement propertyElement, string variable, string property, bool template) =>
+        EmitInlineBitmapImage(propertyElement, variable, template) ||
         EmitInlineImageBrush(propertyElement, variable, property, template) || EmitCompiledObjectProperty(propertyElement, variable, template);
+
+    /// <summary>Emits a BitmapImage assigned through an Image.Source property element.</summary>
+    /// <param name="propertyElement">The source property declaration.</param>
+    /// <param name="variable">The owning image variable.</param>
+    /// <param name="template">Whether the image belongs to a template.</param>
+    /// <returns>Whether the property was handled.</returns>
+    private bool EmitInlineBitmapImage(XamlElement propertyElement, string variable, bool template)
+    {
+        var parent = propertyElement.Parent;
+        if (propertyElement.Name != XamlName.Get("Image.Source", XamlTypes.PresentationNamespace) ||
+            parent is null || parent.Name != XamlName.Get("Image", XamlTypes.PresentationNamespace))
+        {
+            return false;
+        }
+
+        var children = propertyElement.Elements();
+        if (children.Length != 1 || children[0].Name != XamlName.Get("BitmapImage", XamlTypes.PresentationNamespace))
+        {
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(propertyElement.Value) || children[0].Attribute(XamlSyntax.Language + "Key") is not null ||
+            parent.Attribute("Source") is not null)
+        {
+            throw _syntax.Error(propertyElement, "Image.Source requires one unkeyed bitmap and cannot be assigned twice.");
+        }
+
+        var bitmap = new ResourceEmitter(_syntax, this).EmitValue(children[0], $"{variable}.Resources");
+        string assignment = template
+            ? $"{variable}.SetTemplateValue(global::System.Windows.Controls.Image.SourceProperty, {bitmap});"
+            : $"{variable}.Source = {bitmap};";
+        _ = Statements.AppendLine(assignment);
+        return true;
+    }
 
     /// <summary>Emits an inline ImageBrush assigned to a supported brush property.</summary>
     /// <param name="propertyElement">The property declaration.</param>

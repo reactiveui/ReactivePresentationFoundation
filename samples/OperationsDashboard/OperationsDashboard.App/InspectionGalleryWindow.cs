@@ -37,6 +37,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Next image", (_, _) => Move(1));
         AddAction(actions, "Color profile example", (_, _) => ShowProfileExample());
         AddAction(actions, "Color profile (CLR XAML)", (_, _) => ShowProfileExample(useClr: true));
+        AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
         AddAction(actions, "Color profile (brush)", (_, _) => ShowProfileBrush());
         AddAction(actions, "Original image (brush)", (_, _) => ShowProfileBrush(original: true));
         AddAction(actions, "Shared image (brush)", (_, _) => ShowSharedImageBrush());
@@ -125,6 +126,15 @@ public sealed class InspectionGalleryWindow : Window
         var profile = new InspectionProfile();
         _profileSwatch.Background = original ? profile.OriginalBrush : profile.Brush;
         _description.Text = original ? "Original image · image brush" : "Color profile example · image brush";
+    }
+
+    private void ShowInlineBitmap()
+    {
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = new InspectionProfile().InlineBitmap;
+        _description.Text = "Image source · decoded at 80 pixels wide";
+        RefreshSize();
     }
 
     private void ShowTiledProfileBrush()
