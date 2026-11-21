@@ -126,3 +126,17 @@ public sealed class InspectionImageConverter : System.Windows.Data.IValueConvert
     /// <inheritdoc/>
     public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => System.Windows.Data.Binding.DoNothing;
 }
+
+/// <summary>Accepts image values and counts target-update validation calls.</summary>
+public sealed class InspectionImageRule : System.Windows.Controls.ValidationRule
+{
+    /// <summary>Gets the number of validations performed.</summary>
+    public int Calls { get; private set; }
+
+    /// <inheritdoc/>
+    public override System.Windows.Controls.ValidationResult Validate(object value, System.Globalization.CultureInfo cultureInfo)
+    {
+        Calls++;
+        return System.Windows.Controls.ValidationResult.ValidResult;
+    }
+}

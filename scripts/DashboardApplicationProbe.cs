@@ -2300,10 +2300,12 @@ internal static class DashboardApplicationProbe
         var converter = (InspectionImageConverter)profile.Resources["ImageConverter"];
         var example = resource ? profile.BoundResourceBrush : profile.BoundImageBrush;
         var binding = System.Windows.Data.BindingOperations.GetBinding(example, System.Windows.Media.ImageBrush.ImageSourceProperty);
+        var rule = binding?.ValidationRules.OfType<InspectionImageRule>().SingleOrDefault();
+        int previousValidations = rule?.Calls ?? 0;
         int previousCalls = converter.Calls;
         profile.SetBoundImage(native: true);
         return first && ReferenceEquals(brush, swatch.Background) && decoded?.PixelWidth == 80 && !ReferenceEquals(native, decoded) &&
-            ReferenceEquals(binding?.Converter, converter) && converter.Calls > previousCalls;
+            ReferenceEquals(binding?.Converter, converter) && converter.Calls > previousCalls && rule?.Calls > previousValidations;
     }
 
     private static bool TemplateBrushHasPrecedence(System.Windows.Controls.Button button)
@@ -2390,10 +2392,12 @@ internal static class DashboardApplicationProbe
             !ReferenceEquals(brush.ImageSource, profile.Picture)) return false;
         var converter = (InspectionImageConverter)profile.Resources["ImageConverter"];
         var binding = System.Windows.Data.BindingOperations.GetBinding(brush, System.Windows.Media.ImageBrush.ImageSourceProperty);
+        var rule = binding?.ValidationRules.OfType<InspectionImageRule>().SingleOrDefault();
+        int previousValidations = rule?.Calls ?? 0;
         int previousCalls = converter.Calls;
         profile.SetBoundImage(native: true);
         var full = brush.ImageSource;
-        bool updated = ReferenceEquals(full, profile.Picture) && ReferenceEquals(binding?.Converter, converter) && converter.Calls > previousCalls;
+        bool updated = ReferenceEquals(full, profile.Picture) && ReferenceEquals(binding?.Converter, converter) && converter.Calls > previousCalls && rule?.Calls > previousValidations;
         profile.SetBoundImage(native: false);
         return updated && ReferenceEquals(brush.ImageSource, profile.Picture) && !ReferenceEquals(full, brush.ImageSource) && ProfileBrushRenders(brush);
     }

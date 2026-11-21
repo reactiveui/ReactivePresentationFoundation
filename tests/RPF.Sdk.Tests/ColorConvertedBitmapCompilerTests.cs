@@ -24,6 +24,21 @@ public sealed class ColorConvertedBitmapCompilerTests
     /// <summary>The emitted bitmap construction.</summary>
     private const string BitmapImageConstruction = "new global::System.Windows.Media.Imaging.BitmapImage()";
 
+    /// <summary>The keyed brush opening markup.</summary>
+    private const string ResourceBrushOpening = "<Grid.Resources><ImageBrush x:Key='Brush'>";
+
+    /// <summary>The inline brush opening markup.</summary>
+    private const string InlineBrushOpening = "<Border.Background><ImageBrush>";
+
+    /// <summary>The keyed brush closing markup.</summary>
+    private const string ResourceBrushClosing = "</ImageBrush></Grid.Resources>";
+
+    /// <summary>The inline brush closing markup.</summary>
+    private const string InlineBrushClosing = "</ImageBrush></Border.Background>";
+
+    /// <summary>The inline brush host name.</summary>
+    private const string BorderHostName = "Border";
+
     /// <summary>The bitmap initialization start call.</summary>
     private const string BeginBitmapInit = ".BeginInit();";
 
@@ -427,6 +442,40 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
     }
 
+    /// <summary>Constructs image-brush binding validation rules before installing the binding.</summary>
+    /// <param name="resource">Whether the brush is a keyed resource.</param>
+    /// <param name="template">Whether the inline owner belongs to a template.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(true, false)]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    public async Task ImageBrushBindingObjectCompilesValidationRules(bool resource, bool template)
+    {
+        string opening = resource ? ResourceBrushOpening : InlineBrushOpening;
+        string closing = resource ? ResourceBrushClosing : InlineBrushClosing;
+        string root = resource ? "Grid" : BorderHostName;
+        var element = XamlDocument.Parse($$"""
+            <{{root}} xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                {{opening}}<ImageBrush.ImageSource><Binding Path="Picture"><Binding.ValidationRules>
+                    <ExceptionValidationRule /><DataErrorValidationRule />
+                </Binding.ValidationRules></Binding></ImageBrush.ImageSource>{{closing}}
+            </{{root}}>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, template);
+        string source = resource || template ? emitter.Statements.ToString() : emitter.DeferredStatements.ToString();
+        int first = source.IndexOf("ValidationRules.Add(", StringComparison.Ordinal);
+        int second = source.IndexOf("ValidationRules.Add(", first + 1, StringComparison.Ordinal);
+        int attach = source.IndexOf("BindingOperations.SetBinding(", StringComparison.Ordinal);
+        await Assert.That(source).Contains("new global::System.Windows.Controls.ExceptionValidationRule()");
+        await Assert.That(source).Contains("new global::System.Windows.Controls.DataErrorValidationRule()");
+        await Assert.That(first).IsGreaterThan(-1);
+        await Assert.That(second).IsGreaterThan(first);
+        await Assert.That(attach).IsGreaterThan(second);
+    }
+
     /// <summary>Defers inline binding-object converter lookup until the visual is attached.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -458,9 +507,9 @@ public sealed class ColorConvertedBitmapCompilerTests
     [Arguments(false, true)]
     public async Task ImageBrushCompilesBindingObject(bool resource, bool template)
     {
-        string opening = resource ? "<Grid.Resources><ImageBrush x:Key='Brush'>" : "<Border.Background><ImageBrush>";
-        string closing = resource ? "</ImageBrush></Grid.Resources>" : "</ImageBrush></Border.Background>";
-        string root = resource ? "Grid" : "Border";
+        string opening = resource ? ResourceBrushOpening : InlineBrushOpening;
+        string closing = resource ? ResourceBrushClosing : InlineBrushClosing;
+        string root = resource ? "Grid" : BorderHostName;
         var element = XamlDocument.Parse($$"""
             <{{root}} xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -540,9 +589,9 @@ public sealed class ColorConvertedBitmapCompilerTests
     [Arguments(false, true)]
     public async Task ImageBrushCompilesNestedBitmap(bool resource, bool template)
     {
-        string opening = resource ? "<Grid.Resources><ImageBrush x:Key='Brush'>" : "<Border.Background><ImageBrush>";
-        string closing = resource ? "</ImageBrush></Grid.Resources>" : "</ImageBrush></Border.Background>";
-        string root = resource ? "Grid" : "Border";
+        string opening = resource ? ResourceBrushOpening : InlineBrushOpening;
+        string closing = resource ? ResourceBrushClosing : InlineBrushClosing;
+        string root = resource ? "Grid" : BorderHostName;
         var element = XamlDocument.Parse($$"""
             <{{root}} xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
