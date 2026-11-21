@@ -6,7 +6,7 @@ using System.Windows.Media.Imaging;
 
 namespace RPF.Wpf.Skia;
 
-/// <summary>Decodes bounded, uncompressed TIFF RGB and straight-alpha RGBA strips.</summary>
+/// <summary>Decodes bounded, uncompressed TIFF grayscale, RGB and straight-alpha RGBA strips.</summary>
 internal static class TiffFrameDecoder
 {
     /// <summary>The size of a classic TIFF header.</summary>
@@ -93,6 +93,9 @@ internal static class TiffFrameDecoder
     /// <summary>The RGB photometric interpretation.</summary>
     private const uint PhotometricRgb = 2;
 
+    /// <summary>The grayscale photometric interpretation with zero as black.</summary>
+    private const uint BlackIsZero = 1;
+
     /// <summary>The number of RGB samples.</summary>
     private const int RgbSamples = 3;
 
@@ -133,7 +136,7 @@ internal static class TiffFrameDecoder
     private const string InvalidData = "The TIFF data is malformed or exceeds the decoding limits.";
 
     /// <summary>The unsupported-layout diagnostic.</summary>
-    private const string UnsupportedData = "Only uncompressed, chunky 8-bit RGB or straight-alpha RGBA TIFF images are supported.";
+    private const string UnsupportedData = "Only uncompressed, chunky 8-bit grayscale, RGB or straight-alpha RGBA TIFF images are supported.";
 
     /// <summary>Checks for a classic TIFF header in either byte order.</summary>
     /// <param name="data">The encoded image.</param>
@@ -205,7 +208,7 @@ internal static class TiffFrameDecoder
         return entries;
     }
 
-    /// <summary>Validates one RGB directory and expands its strips to BGRA.</summary>
+    /// <summary>Validates one image directory and expands its strips to BGRA.</summary>
     /// <param name="data">The encoded image.</param>
     /// <param name="directory">The frame directory.</param>
     /// <param name="bigEndian">Whether the values are big-endian.</param>
@@ -227,7 +230,8 @@ internal static class TiffFrameDecoder
         uint[] offsets = Values(data, Required(directory, StripOffsetsTag), bigEndian);
         uint[] lengths = Values(data, Required(directory, StripLengthsTag), bigEndian);
         uint rowsPerStrip = Scalar(data, directory, RowsTag, bigEndian, uint.MaxValue);
-        byte[] pixels = ExpandStrips(data, (int)width, (int)height, (int)samples, rowsPerStrip, offsets, lengths);
+        uint photometric = Scalar(data, directory, PhotometricTag, bigEndian, 0);
+        byte[] pixels = ExpandStrips(data, (int)width, (int)height, new((int)samples, photometric), rowsPerStrip, offsets, lengths);
         uint unit = Scalar(data, directory, ResolutionUnitTag, bigEndian, InchUnit);
         double dpiX = Resolution(data, directory, ResolutionXTag, bigEndian, unit);
         double dpiY = Resolution(data, directory, ResolutionYTag, bigEndian, unit);
@@ -257,8 +261,11 @@ internal static class TiffFrameDecoder
     /// <param name="samples">The number of samples per pixel.</param>
     /// <returns>Whether the layout is supported.</returns>
     private static bool HasSupportedLayout(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint samples) =>
-        Scalar(data, directory, CompressionTag, bigEndian, 1) == 1 && Scalar(data, directory, PhotometricTag, bigEndian, 0) == PhotometricRgb &&
-        Scalar(data, directory, PlanarTag, bigEndian, 1) == 1 && samples is RgbSamples or RgbaSamples &&
+        Scalar(data, directory, CompressionTag, bigEndian, 1) == 1 &&
+        (samples == 1
+            ? Scalar(data, directory, PhotometricTag, bigEndian, 0) <= BlackIsZero
+            : samples is RgbSamples or RgbaSamples && Scalar(data, directory, PhotometricTag, bigEndian, 0) == PhotometricRgb) &&
+        Scalar(data, directory, PlanarTag, bigEndian, 1) == 1 &&
         (samples != RgbaSamples || Scalar(data, directory, ExtraSamplesTag, bigEndian, 0) == StraightAlpha);
 
     /// <summary>Checks bit depth and unsigned sample representation.</summary>
@@ -294,12 +301,12 @@ internal static class TiffFrameDecoder
     /// <param name="data">The encoded image.</param>
     /// <param name="width">The frame width.</param>
     /// <param name="height">The frame height.</param>
-    /// <param name="samples">The sample count.</param>
+    /// <param name="layout">The sample count and photometric interpretation.</param>
     /// <param name="rowsPerStrip">The declared rows per strip.</param>
     /// <param name="offsets">The strip offsets.</param>
     /// <param name="lengths">The strip byte counts.</param>
     /// <returns>The tightly packed BGRA pixels.</returns>
-    private static byte[] ExpandStrips(ReadOnlySpan<byte> data, int width, int height, int samples, uint rowsPerStrip, uint[] offsets, uint[] lengths)
+    private static byte[] ExpandStrips(ReadOnlySpan<byte> data, int width, int height, PixelLayout layout, uint rowsPerStrip, uint[] offsets, uint[] lengths)
     {
         if (rowsPerStrip == 0)
         {
@@ -313,26 +320,45 @@ internal static class TiffFrameDecoder
             throw new FormatException(InvalidData);
         }
 
-        ValidateStrips(data, width, height, samples, rows, offsets, lengths);
+        ValidateStrips(data, width, height, layout.Samples, rows, offsets, lengths);
         var pixels = new byte[checked(width * height * BytesPerPixel)];
         int output = 0;
         for (int strip = 0; strip < stripCount; strip++)
         {
-            int count = checked(width * Math.Min(rows, height - (strip * rows)) * samples);
+            int count = checked(width * Math.Min(rows, height - (strip * rows)) * layout.Samples);
             int input = (int)offsets[strip];
             int end = input + count;
             while (input < end)
             {
-                pixels[output] = data[input + RedOffset];
-                pixels[output + 1] = data[input + 1];
-                pixels[output + RedOffset] = data[input];
-                pixels[output + AlphaOffset] = samples == RgbaSamples ? data[input + AlphaOffset] : byte.MaxValue;
-                input += samples;
+                CopyPixel(data[input..], pixels.AsSpan(output), layout);
+                input += layout.Samples;
                 output += BytesPerPixel;
             }
         }
 
         return pixels;
+    }
+
+    /// <summary>Expands one sample group to straight BGRA.</summary>
+    /// <param name="source">The source samples.</param>
+    /// <param name="destination">The BGRA destination.</param>
+    /// <param name="layout">The source layout.</param>
+    private static void CopyPixel(ReadOnlySpan<byte> source, Span<byte> destination, PixelLayout layout)
+    {
+        if (layout.Samples == 1)
+        {
+            byte gray = layout.Photometric == 0 ? (byte)(byte.MaxValue - source[0]) : source[0];
+            destination[0] = gray;
+            destination[1] = gray;
+            destination[RedOffset] = gray;
+            destination[AlphaOffset] = byte.MaxValue;
+            return;
+        }
+
+        destination[0] = source[RedOffset];
+        destination[1] = source[1];
+        destination[RedOffset] = source[0];
+        destination[AlphaOffset] = layout.Samples == RgbaSamples ? source[AlphaOffset] : byte.MaxValue;
     }
 
     /// <summary>Validates every strip before allocating the decoded pixel buffer.</summary>
@@ -482,4 +508,9 @@ internal static class TiffFrameDecoder
     /// <param name="Count">The number of values.</param>
     /// <param name="ValueOffset">The location of the inline value or offset.</param>
     private readonly record struct Entry(ushort Type, uint Count, int ValueOffset);
+
+    /// <summary>The pixel sample count and photometric interpretation.</summary>
+    /// <param name="Samples">The number of samples per pixel.</param>
+    /// <param name="Photometric">The TIFF photometric interpretation.</param>
+    private readonly record struct PixelLayout(int Samples, uint Photometric);
 }

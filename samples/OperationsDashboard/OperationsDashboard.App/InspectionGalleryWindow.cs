@@ -56,6 +56,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (static)", (_, _) => ShowStaticProfileExample());
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
         AddAction(actions, "Deferred PNG", (_, _) => ShowDeferredPng());
+        AddAction(actions, "Grayscale TIFF", (_, _) => ShowGrayscaleTiff());
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
@@ -233,6 +234,29 @@ public sealed class InspectionGalleryWindow : Window
 
     private BitmapSource CreateGalleryBitmap() => BitmapSource.Create(
         InspectionGallery.Width, InspectionGallery.Height, 96, 96, PixelFormats.Bgra32, null, _gallery.CreatePixels(), InspectionGallery.Width * 4);
+
+    private void ShowGrayscaleTiff()
+    {
+        byte[] bytes = Convert.FromHexString(
+            "49492A00080000000900" +
+            "000104000100000002000000" +
+            "010104000100000002000000" +
+            "020103000100000008000000" +
+            "030103000100000001000000" +
+            "060103000100000001000000" +
+            "11010400010000007A000000" +
+            "150103000100000001000000" +
+            "160104000100000002000000" +
+            "170104000100000004000000" +
+            "00000000004080FF");
+        using var stream = new MemoryStream(bytes);
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = frame;
+        _description.Text = "Grayscale TIFF · four intensity levels";
+        RefreshSize();
+    }
 
     private void ShowPngMetadataEdit()
     {

@@ -25,6 +25,9 @@ public sealed class TiffFrameDecoderTests
     /// <summary>The TIFF compression tag.</summary>
     private const ushort CompressionTag = 259;
 
+    /// <summary>The photometric interpretation tag.</summary>
+    private const ushort PhotometricTag = 262;
+
     /// <summary>The TIFF image width tag.</summary>
     private const ushort WidthTag = 256;
 
@@ -63,6 +66,20 @@ public sealed class TiffFrameDecoderTests
 
     /// <summary>Unassociated-alpha fixture pixels in BGRA order.</summary>
     private static readonly byte[] AlphaPixels = [0, 0, 255, 128, 0, 255, 0, 255, 255, 0, 0, 64, 16, 32, 64, 0];
+
+    /// <summary>An 8-bit grayscale TIFF with a single strip.</summary>
+    private static readonly byte[] GrayTiff = Convert.FromHexString(
+        "49492A00080000000900" +
+        "000104000100000002000000" +
+        "010104000100000002000000" +
+        "020103000100000008000000" +
+        "030103000100000001000000" +
+        "060103000100000001000000" +
+        "11010400010000007A000000" +
+        "150103000100000001000000" +
+        "160104000100000002000000" +
+        "170104000100000004000000" +
+        "00000000004080FF");
 
     /// <summary>A big-endian RGB fixture with one strip per row.</summary>
     private static readonly byte[] BigEndianStrips = Convert.FromHexString(
@@ -107,6 +124,33 @@ public sealed class TiffFrameDecoderTests
         var frames = new SkiaImageDecoder().DecodeFrames(BigEndianStrips, BitmapCreateOptions.None);
         await Assert.That(frames.Count).IsEqualTo(1);
         await AssertFrame(frames[0], OpaquePixels);
+    }
+
+    /// <summary>Both grayscale interpretations preserve the expected sample brightness.</summary>
+    /// <param name="whiteIsZero">Whether zero represents white.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GrayscaleSamplesDecode(bool whiteIsZero)
+    {
+        byte[] bytes = (byte[])GrayTiff.Clone();
+        if (whiteIsZero)
+        {
+            int directory = DirectoryOffset(bytes);
+            int count = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(directory));
+            int photometric = FindEntry(bytes, directory, count, PhotometricTag);
+            BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(photometric + ValueOffset), 0);
+        }
+
+        byte[] expected = Convert.FromHexString(whiteIsZero
+            ? "FFFFFFFFBFBFBFFF7F7F7FFF000000FF"
+            : "000000FF404040FF808080FFFFFFFFFF");
+        var decoder = new SkiaImageDecoder();
+        var frames = decoder.DecodeFrames(bytes, BitmapCreateOptions.None);
+        await Assert.That(frames.Count).IsEqualTo(1);
+        await AssertFrame(frames[0], expected);
+        await Assert.That(decoder.DecodeBgra32(bytes, out _, out _).SequenceEqual(expected)).IsTrue();
     }
 
     /// <summary>Centimetre resolution is converted to DPI without scaling a missing or invalid default.</summary>
