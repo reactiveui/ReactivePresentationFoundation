@@ -21,6 +21,7 @@ public sealed class InspectionGalleryWindow : Window
     private int _inlineBrushIndex;
     private bool _frameSizing = true;
     private bool _boundNative;
+    private bool _rejectBoundImage;
     private InspectionProfile? _profile;
 
     private InspectionProfile Profile => _profile ??= new InspectionProfile();
@@ -54,6 +55,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (inline)", (_, _) => ShowInlineProfileBrush());
         AddAction(actions, "Bound image (brush)", (_, _) => ShowBoundImageBrush());
         AddAction(actions, "Bound resource (brush)", (_, _) => ShowBoundImageBrush(resource: true));
+        AddAction(actions, "Validate bound image", (_, _) => ShowBoundValidation());
         AddAction(actions, "Color profile (template)", (_, _) => ShowTemplateProfileBrush());
         AddAction(actions, "Fit frame", (_, _) => SetStretch(Stretch.Uniform));
         AddAction(actions, "Fill frame", (_, _) => SetStretch(Stretch.UniformToFill));
@@ -216,6 +218,16 @@ public sealed class InspectionGalleryWindow : Window
         Profile.SetBoundImage(_boundNative);
         _profileSwatch.Background = resource ? Profile.BoundResourceBrush : Profile.BoundImageBrush;
         _description.Text = _boundNative ? "Bound image brush · full-size image" : "Bound image brush · decoded image";
+    }
+
+    private void ShowBoundValidation()
+    {
+        _rejectBoundImage = !_rejectBoundImage;
+        Profile.SetBoundValidation(_rejectBoundImage);
+        _profileSwatch.Background = Profile.BoundImageBrush;
+        _description.Text = System.Windows.Controls.Validation.GetHasError(Profile.BoundImageBrush)
+            ? "Bound image brush · image exceeds preview size"
+            : "Bound image brush · validation passed";
     }
 
     private void ShowTemplateProfileBrush()

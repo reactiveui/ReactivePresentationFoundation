@@ -2261,6 +2261,7 @@ internal static class DashboardApplicationProbe
             nestedBackground.PixelWidth == 80 && ProfileBrushRenders(inlineTextBackground)}");
         values.Add($"inspection-gallery-bound-brush={ExerciseBoundBrush(gallery, swatch, resource: false)}");
         values.Add($"inspection-gallery-bound-resource-brush={ExerciseBoundBrush(gallery, swatch, resource: true)}");
+        values.Add($"inspection-gallery-bound-validation={ExerciseBoundValidation(gallery, swatch)}");
         var templateButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (template)");
         templateButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateButton));
         var templateSwatch = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => Equals(button.Tag, "GalleryTemplateSwatch"));
@@ -2306,6 +2307,17 @@ internal static class DashboardApplicationProbe
         profile.SetBoundImage(native: true);
         return first && ReferenceEquals(brush, swatch.Background) && decoded?.PixelWidth == 80 && !ReferenceEquals(native, decoded) &&
             ReferenceEquals(binding?.Converter, converter) && converter.Calls > previousCalls && rule?.Calls > previousValidations;
+    }
+
+    private static bool ExerciseBoundValidation(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Validate bound image");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var brush = swatch.Background as System.Windows.Media.ImageBrush;
+        bool rejected = brush is not null && System.Windows.Controls.Validation.GetHasError(brush) &&
+            System.Windows.Controls.Validation.GetErrors(brush).Any(error => Equals(error.ErrorContent, "Image exceeds the preview size."));
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        return rejected && ReferenceEquals(brush, swatch.Background) && brush is not null && !System.Windows.Controls.Validation.GetHasError(brush);
     }
 
     private static bool TemplateBrushHasPrecedence(System.Windows.Controls.Button button)

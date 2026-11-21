@@ -682,7 +682,7 @@ public sealed partial class DashboardApplicationTests
             "inspection-gallery" => [.. standard, "crop", "sizing", "profile", "profile-clr", "decoded-bitmap", "resource-bitmap", "profile-brush", "profile-brush-rendered",
                 "original-brush", "shared-brush", "native-brush", "nested-brush", "cropped-brush", "tiled-brush", "inline-brush", "inline-panel", "inline-control", "inline-control-border",
                 "inline-canvas", "inline-checkbox", "inline-checkbox-border", "inline-text-foreground", "inline-text-pixels",
-                "inline-control-foreground", "inline-text-background", "bound-brush", "bound-resource-brush", "template-brush"],
+                "inline-control-foreground", "inline-text-background", "bound-brush", "bound-resource-brush", "bound-validation", "template-brush"],
             "relative-bindings" => [.. standard, "limitation"],
             "parent-change-lifecycle" => [.. standard, "cancel"],
             "reusable-control-compatibility" => [.. standard, "card"],

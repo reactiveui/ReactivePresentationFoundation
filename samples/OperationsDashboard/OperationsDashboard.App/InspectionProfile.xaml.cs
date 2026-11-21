@@ -31,6 +31,17 @@ public partial class InspectionProfile : UserControl
     /// <param name="native">Whether to select the full-size image.</param>
     public void SetBoundImage(bool native) => Picture = native ? (ImageSource)Resources["NativeImage"] : _initialBoundImage;
 
+    /// <summary>Enables or clears the image-size validation example.</summary>
+    /// <param name="reject">Whether to reject the full-size image.</param>
+    public void SetBoundValidation(bool reject)
+    {
+        var binding = System.Windows.Data.BindingOperations.GetBinding(BoundImageBrush, ImageBrush.ImageSourceProperty)
+            ?? throw new InvalidOperationException("The brush binding is unavailable.");
+        var rule = binding.ValidationRules.OfType<InspectionImageRule>().Single();
+        rule.RejectFullSize = reject;
+        SetBoundImage(reject);
+    }
+
     /// <summary>Gets the converted image for the gallery.</summary>
     public ImageSource Image => ProfileImage.Source ?? throw new InvalidOperationException("The converted profile image is unavailable.");
 
@@ -133,10 +144,15 @@ public sealed class InspectionImageRule : System.Windows.Controls.ValidationRule
     /// <summary>Gets the number of validations performed.</summary>
     public int Calls { get; private set; }
 
+    /// <summary>Gets or sets whether full-size images are rejected.</summary>
+    public bool RejectFullSize { get; set; }
+
     /// <inheritdoc/>
     public override System.Windows.Controls.ValidationResult Validate(object value, System.Globalization.CultureInfo cultureInfo)
     {
         Calls++;
-        return System.Windows.Controls.ValidationResult.ValidResult;
+        return RejectFullSize && value is System.Windows.Media.Imaging.BitmapSource { PixelWidth: > 80 }
+            ? new System.Windows.Controls.ValidationResult(false, "Image exceeds the preview size.")
+            : System.Windows.Controls.ValidationResult.ValidResult;
     }
 }
