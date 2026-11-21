@@ -25,8 +25,7 @@ public sealed partial class FileDialogNativeTests
             var shown = false;
             var translated = false;
             var stayedOpen = false;
-            var mnemonicMatches = false;
-            var mnemonicFocused = false;
+            var mnemonic = new FolderMnemonicObservation(expectedName, expectedMnemonic);
             var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
             {
                 if (message)
@@ -50,9 +49,11 @@ public sealed partial class FileDialogNativeTests
                     return;
                 }
 
-                var label = FindGtkLabel(window, expectedName);
-                mnemonicMatches = label != 0 && NativeMethods.GtkMnemonicWidget(label) == entry && NativeMethods.GtkMnemonicKey(label) == expectedMnemonic;
-                mnemonicFocused = mnemonicMatches && NativeMethods.GtkActivateMnemonic(label, 0) != 0 && NativeMethods.GtkWindowFocus(window) == entry;
+                if (!mnemonic.Ready(window, entry))
+                {
+                    return;
+                }
+
                 _ = Call("SetEntryText", entry, "\"child\" \"missing folder\"");
                 submitted = true;
                 ClickFolderSelect(window);
@@ -60,8 +61,9 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(submitted).IsTrue();
             await Assert.That(shown).IsTrue();
             await Assert.That(translated).IsTrue();
-            await Assert.That(mnemonicMatches).IsTrue();
-            await Assert.That(mnemonicFocused).IsTrue();
+            await Assert.That(mnemonic.Matches).IsTrue();
+            await Assert.That(mnemonic.Focused).IsTrue();
+            await Assert.That(mnemonic.KeyVerified).IsTrue();
             await Assert.That(stayedOpen).IsTrue();
             await Assert.That(result).IsFalse();
             await Assert.That(dialog.FolderNames.Length).IsEqualTo(0);
@@ -70,6 +72,28 @@ public sealed partial class FileDialogNativeTests
         {
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Sends an Alt mnemonic chord through the isolated X11 display.</summary>
+    /// <param name="window">The chooser window.</param>
+    /// <param name="mnemonic">The label's mnemonic key.</param>
+    /// <returns>Whether every transition was submitted.</returns>
+    private static bool SendFolderMnemonic(nint window, char mnemonic)
+    {
+        const nuint AltLeft = 0xffe9;
+        var down = SendChooserKey(window, AltLeft, pressed: true);
+        var key = false;
+        var up = false;
+        try
+        {
+            key = down && SendChooserKey(window, mnemonic, focusChooser: false);
+        }
+        finally
+        {
+            up = SendChooserKey(window, AltLeft, pressed: false, focusChooser: false);
+        }
+
+        return down && key && up;
     }
 
     /// <summary>Gets the expected warning and label for the tested culture.</summary>
@@ -168,5 +192,63 @@ public sealed partial class FileDialogNativeTests
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_window_get_focus")]
         internal static partial nint GtkWindowFocus(nint window);
+    }
+
+    /// <summary>Tracks the native mnemonic checks across GTK timer callbacks.</summary>
+    /// <param name="name">The expected label.</param>
+    /// <param name="key">The expected mnemonic key.</param>
+    private sealed class FolderMnemonicObservation(string name, char key)
+    {
+        /// <summary>Whether to send an XTest chord.</summary>
+        private readonly bool _testKey = Environment.GetEnvironmentVariable("RPF_DIALOG_MNEMONIC_XTEST") == "1";
+
+        /// <summary>Whether the chord was submitted.</summary>
+        private bool _keySubmitted;
+
+        /// <summary>Gets whether the label and mnemonic target match.</summary>
+        internal bool Matches { get; private set; }
+
+        /// <summary>Gets whether programmatic activation focused the entry.</summary>
+        internal bool Focused { get; private set; }
+
+        /// <summary>Gets whether the optional XTest chord focused the entry.</summary>
+        internal bool KeyVerified { get; private set; }
+
+        /// <summary>Advances the mnemonic check without blocking GTK event delivery.</summary>
+        /// <param name="window">The chooser.</param>
+        /// <param name="entry">The expected focus target.</param>
+        /// <returns>Whether the remaining dialog test can proceed.</returns>
+        internal bool Ready(nint window, nint entry)
+        {
+            if (!Matches)
+            {
+                var label = FindGtkLabel(window, name);
+                Matches = label != 0 && NativeMethods.GtkMnemonicWidget(label) == entry && NativeMethods.GtkMnemonicKey(label) == key;
+                Focused = Matches && NativeMethods.GtkActivateMnemonic(label, 0) != 0 && NativeMethods.GtkWindowFocus(window) == entry;
+                if (_testKey && Focused)
+                {
+                    _keySubmitted = BeginKey(window);
+                    return false;
+                }
+            }
+
+            KeyVerified = !_testKey || (_keySubmitted && NativeMethods.GtkWindowFocus(window) == entry);
+            return KeyVerified;
+        }
+
+        /// <summary>Focuses Cancel before sending the mnemonic chord.</summary>
+        /// <param name="window">The chooser.</param>
+        /// <returns>Whether focus changed and the chord was submitted.</returns>
+        private bool BeginKey(nint window)
+        {
+            var cancel = NativeMethods.ResponseWidget(window, Cancel);
+            if (cancel == 0)
+            {
+                return false;
+            }
+
+            NativeMethods.EscapeGrabFocus(cancel);
+            return NativeMethods.GtkWindowFocus(window) == cancel && SendFolderMnemonic(window, key);
+        }
     }
 }
