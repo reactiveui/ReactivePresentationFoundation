@@ -3,7 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using System.Net;
+using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Windows;
 using System.Windows.Markup;
@@ -23,15 +25,26 @@ public sealed class BitmapImageHttpContractTests
     /// <summary>The successful image path.</summary>
     private const string ImagePath = "image";
 
-    /// <summary>Loads and color-converts an HTTP image after the dispatcher completes its download.</summary>
+    /// <summary>Loads and color-converts a network image after the dispatcher completes its download.</summary>
+    /// <param name="https">Whether the image is served over TLS.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ColorConvertedHttpImageUpdatesAfterDownload()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ColorConvertedHttpImageUpdatesAfterDownload(bool https)
     {
         const int ExpectedWidth = 2;
         const int Stride = 8;
         const string RedPixels = "0000FFFF0000FFFF";
-        await using var server = new ImageServer();
+        string? certificatePath = Environment.GetEnvironmentVariable("RPF_HTTPS_TEST_CERTIFICATE");
+        if (https && string.IsNullOrEmpty(certificatePath))
+        {
+            Skip.Test("An isolated, trusted HTTPS test certificate is required.");
+            return;
+        }
+
+        using var certificate = https ? X509CertificateLoader.LoadPkcs12FromFile(certificatePath!, string.Empty, X509KeyStorageFlags.EphemeralKeySet) : null;
+        await using var server = new ImageServer(certificate);
 #if !WPF_ORACLE
         ImageServices.Decoder = new SkiaImageDecoder();
 #endif
@@ -70,17 +83,28 @@ public sealed class BitmapImageHttpContractTests
         await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(RedPixels);
     }
 
-    /// <summary>Loads a delayed bitmap, including an HTTP redirect.</summary>
+    /// <summary>Loads a delayed bitmap, including a redirect over HTTP or HTTPS.</summary>
     /// <param name="redirect">Whether the first response redirects.</param>
+    /// <param name="https">Whether the image is served over TLS.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task HttpImageUpdatesAfterDownload(bool redirect)
+    [Arguments(false, false)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(true, true)]
+    public async Task HttpImageUpdatesAfterDownload(bool redirect, bool https)
     {
         const int ExpectedWidth = 2;
         const int MaximumProgress = 100;
-        await using var server = new ImageServer();
+        string? certificatePath = Environment.GetEnvironmentVariable("RPF_HTTPS_TEST_CERTIFICATE");
+        if (https && string.IsNullOrEmpty(certificatePath))
+        {
+            Skip.Test("An isolated, trusted HTTPS test certificate is required.");
+            return;
+        }
+
+        using var certificate = https ? X509CertificateLoader.LoadPkcs12FromFile(certificatePath!, string.Empty, X509KeyStorageFlags.EphemeralKeySet) : null;
+        await using var server = new ImageServer(certificate);
 #if !WPF_ORACLE
         ImageServices.Decoder = new SkiaImageDecoder();
 #endif
@@ -257,6 +281,9 @@ public sealed class BitmapImageHttpContractTests
         /// <summary>The listener.</summary>
         private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
 
+        /// <summary>The optional TLS certificate.</summary>
+        private readonly X509Certificate2? _certificate;
+
         /// <summary>Bounds the server lifetime.</summary>
         private readonly CancellationTokenSource _cancellation = new(TimeSpan.FromSeconds(20));
 
@@ -267,8 +294,10 @@ public sealed class BitmapImageHttpContractTests
         private readonly Task _task;
 
         /// <summary>Initializes a new instance of the <see cref="ImageServer"/> class.</summary>
-        internal ImageServer()
+        /// <param name="certificate">The certificate for TLS, or null for HTTP.</param>
+        internal ImageServer(X509Certificate2? certificate = null)
         {
+            _certificate = certificate;
             _listener.Start();
             _task = Task.Run(ServeAsync);
         }
@@ -298,7 +327,7 @@ public sealed class BitmapImageHttpContractTests
         /// <summary>Returns a URI for this server.</summary>
         /// <param name="path">The resource path.</param>
         /// <returns>The URI.</returns>
-        internal Uri UriFor(string path) => new($"http://127.0.0.1:{((IPEndPoint)_listener.LocalEndpoint).Port}/{path}");
+        internal Uri UriFor(string path) => new($"{(_certificate is null ? "http" : "https")}://127.0.0.1:{((IPEndPoint)_listener.LocalEndpoint).Port}/{path}");
 
         /// <summary>Allows the server to send its responses.</summary>
         internal void Release() => _release.TrySetResult();
@@ -320,7 +349,14 @@ public sealed class BitmapImageHttpContractTests
         private async Task RespondAsync(TcpClient client)
         {
             const int BufferSize = 1024;
-            await using var stream = client.GetStream();
+            await using var network = client.GetStream();
+            await using var tls = _certificate is null ? null : new SslStream(network, leaveInnerStreamOpen: true);
+            if (tls is not null)
+            {
+                await tls.AuthenticateAsServerAsync(new SslServerAuthenticationOptions { ServerCertificate = _certificate }, _cancellation.Token);
+            }
+
+            Stream stream = tls ?? (Stream)network;
             using var reader = new StreamReader(stream, Encoding.ASCII, false, BufferSize, leaveOpen: true);
             string? firstLine = await reader.ReadLineAsync(_cancellation.Token);
             if (firstLine is null)
