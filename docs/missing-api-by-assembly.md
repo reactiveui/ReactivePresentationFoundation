@@ -39,6 +39,8 @@ DataGrid now begins, commits and cancels an explicitly supplied row binding grou
 
 At `e0fe5fce`, the Fedora 45 headless Wayland folder-lab accessibility test passed acceptance and veto/retry in English and French with both the RPF and GTK AT-SPI bridges active. The instrumented showcase used source-built WindowsBase and presentation assemblies and a test-only dependency adjustment. These synthetic actions do not verify physical input, a screen reader, Windows runtime or visual parity.
 
+On GTK dispatcher shutdown, a pending accepted recent-folder update now emits the manager's changed signal before its observer is detached. GTK's class handler attempts the bookmark write synchronously; normal modal acceptance and owner cancellation are unchanged. On Fedora 45, the showcase's four English and French accessibility acceptance and veto cases persisted their selected entries after immediate shutdown, without the earlier three-second test delay; all four failed before this change. Three cancellation, multi-selection and veto/retry cases passed with recent history enabled on Wayland, with history disabled on Wayland, and with the GTK chooser on X11 and a Wayland showcase owner. A source-linked native GTK signal test passed in managed and strict Native AOT builds. The showcase used synthetic input, source-built presentation assemblies and a test-only dependency adjustment; the Windows WPF showcase cross-built. GTK writes remain best effort: disabled settings, an observer timeout before shutdown, a write error or abrupt termination can prevent persistence. Signal listeners and filesystem I/O run synchronously during shutdown, and GTK's already scheduled notification may fire again if another GLib loop continues. Real screen readers, physical input, Windows runtime, macOS and visual parity remain unverified.
+
 At merge `6a78211f`, Fedora 45 again passed the 13 managed folder-dialog contract cases, four English and French AT-SPI acceptance and veto cases, and native cancellation, multiple-selection and veto/retry showcase checks. The headless Wayland showcase used synthetic input, source-built presentation assemblies and a test-only dependency adjustment. A separate showcase value-serialization smoke also passed. These checks do not establish Windows runtime behavior, physical input or visual parity.
 
 The showcase's Data grid workspace demonstrates `NullableBoolConverter` with true, false and empty inputs. The Fedora 45 headless Wayland scenario passed all three conversions using source-built assemblies and a test-only dependency adjustment; the Windows WPF showcase cross-built. The converter now preserves the fixed Boolean metadata needed by its WPF-required `NullableConverter` base and uses a narrowly targeted assembly-level trimming suppression, leaving the public constructor's attributes unchanged. A source-linked strict Native AOT fixture passed standard conversion and a custom Boolean provider on Fedora 45. A registered-only strict folder-dialog publish based on `786b2ac4` with this change overlaid still failed with 626 emitted analysis-error lines, but no longer reported the converter constructor diagnostic. Windows runtime, visual comparison and full folder-dialog Native AOT support remain unverified.
@@ -564,10 +566,10 @@ GTK command execution, GIO with and without a supplied file, an alternate suppli
 and shell metacharacters. The showcase's headless Wayland folder lab recorded distinct commands for two selected folders
 under a path containing spaces, Unicode and a percent sign. Four English and French accessibility acceptance and veto
 cases also recorded escaped entries with both bridges active. These showcase runs used source-built presentation
-assemblies, a test-only dependency adjustment and synthetic input; the accessibility probe kept the dispatcher alive
-for three seconds after selection. Without that wait, two earlier runs passed selection but no recent database existed
-when the probe exited. Immediate-shutdown persistence, real desktop activation, Windows runtime and visual parity remain
-unverified or incomplete. The Windows WPF showcase cross-built.
+assemblies, a test-only dependency adjustment and synthetic input; that earlier accessibility probe kept the dispatcher
+alive for three seconds after selection. A subsequent shutdown-flush change and its immediate-shutdown verification are
+described above. Real desktop activation, Windows runtime and visual parity remain unverified. The Windows WPF showcase
+cross-built.
 
 `ArrayExtension` has an opt-in registered element-type factory for Native AOT. It retains the normal WPF conversion
 path by default; with the separate dynamic-code fallback switch disabled, each exact element type must be registered.

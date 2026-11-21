@@ -295,10 +295,28 @@ internal static class GtkRecentFolders
         /// <param name="data">The callback data.</param>
         private void OnChanged(nint manager, nint data) => _changed = true;
 
-        /// <summary>Releases the observer during dispatcher shutdown.</summary>
+        /// <summary>Flushes a pending GTK change before releasing the observer during shutdown.</summary>
         /// <param name="sender">The dispatcher.</param>
         /// <param name="e">The event data.</param>
-        private void OnShutdown(object? sender, EventArgs e) => Dispose();
+        private void OnShutdown(object? sender, EventArgs e)
+        {
+            try
+            {
+                if (_added && !_changed && RecentFilesEnabled())
+                {
+                    // GTK's changed class handler writes its pending bookmark data synchronously.
+                    NativeMethods.EmitRecentChanged(_manager, "changed");
+                }
+            }
+            catch (Exception exception) when (IsBestEffortFailure(exception))
+            {
+                // Recent history is best effort and must not prevent dispatcher shutdown.
+            }
+            finally
+            {
+                Dispose();
+            }
+        }
 
         /// <summary>Pumps ready native events without blocking.</summary>
         /// <param name="sender">The timer.</param>

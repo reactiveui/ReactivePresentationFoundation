@@ -149,6 +149,7 @@ public sealed class FolderDialogApplicationTests
             }
 
             await Assert.That(contents).Contains($"{ResultMarker}{Environment.NewLine}{selected}").Because(contents);
+            await VerifyRecentItems(selected);
         }
         finally
         {
@@ -339,12 +340,18 @@ public sealed class FolderDialogApplicationTests
     }
 
     /// <summary>Checks the recent database written by the actual multiple-selection showcase.</summary>
-    /// <param name="first">The first accepted folder.</param>
-    /// <param name="second">The second accepted folder.</param>
+    /// <param name="paths">The accepted folders.</param>
     /// <returns>The assertion task.</returns>
-    private static async Task VerifyRecentItems(string first, string second)
+    private static async Task VerifyRecentItems(params string[] paths)
     {
-        if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_RECENT") != "1")
+        var requested = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_RECENT");
+        if (requested == "0")
+        {
+            await VerifyNoRecentItems(paths);
+            return;
+        }
+
+        if (requested != "1")
         {
             return;
         }
@@ -357,7 +364,7 @@ public sealed class FolderDialogApplicationTests
         var root = document.Root ?? throw new InvalidDataException("The recent-item database has no root.");
         XNamespace desktop = "http://www.freedesktop.org/standards/desktop-bookmarks";
         var commands = new List<string>();
-        foreach (var path in new[] { first, second })
+        foreach (var path in paths)
         {
             var uri = new Uri(path).AbsoluteUri;
             var command = FindRecentCommand(root, desktop, uri);
@@ -370,12 +377,49 @@ public sealed class FolderDialogApplicationTests
             commands.Add(command!);
         }
 
-        if (!new Uri(first).AbsoluteUri.Contains('%') || !new Uri(second).AbsoluteUri.Contains('%'))
+        if (paths.Length != 2 || !new Uri(paths[0]).AbsoluteUri.Contains('%') || !new Uri(paths[1]).AbsoluteUri.Contains('%'))
         {
             return;
         }
 
         await Assert.That(commands[0]).IsNotEqualTo(commands[1]);
+    }
+
+    /// <summary>Checks that disabling recent history did not add the accepted folders.</summary>
+    /// <param name="paths">The accepted folders.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyNoRecentItems(string[] paths)
+    {
+        var directory = Environment.GetEnvironmentVariable("XDG_DATA_HOME") ?? throw new InvalidOperationException("An isolated data directory is required.");
+        var file = Path.Combine(directory, "recently-used.xbel");
+        if (!File.Exists(file))
+        {
+            return;
+        }
+
+        await using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        var root = XDocument.Load(stream).Root ?? throw new InvalidDataException("The recent-item database has no root.");
+        foreach (var path in paths)
+        {
+            await Assert.That(HasRecentItem(root, new Uri(path).AbsoluteUri)).IsFalse();
+        }
+    }
+
+    /// <summary>Checks whether the recent database contains an exact item URI.</summary>
+    /// <param name="root">The recent database root.</param>
+    /// <param name="uri">The item URI.</param>
+    /// <returns>Whether the item is present.</returns>
+    private static bool HasRecentItem(XElement root, string uri)
+    {
+        foreach (var item in root.Elements("bookmark"))
+        {
+            if ((string?)item.Attribute("href") == uri)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Finds the first recorded application command for an exact recent-item URI.</summary>

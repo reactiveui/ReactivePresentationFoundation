@@ -8,4 +8,10 @@ internal static partial class NativeMethods
 {
     /// <summary>The GLib runtime library.</summary>
     private const string GLib = "libglib-2.0.so.0";
+
+    /// <summary>The GTK runtime library.</summary>
+    private const string Gtk = "libgtk-3.so.0";
+
+    /// <summary>The GObject runtime library.</summary>
+    private const string GObject = "libgobject-2.0.so.0";
 }

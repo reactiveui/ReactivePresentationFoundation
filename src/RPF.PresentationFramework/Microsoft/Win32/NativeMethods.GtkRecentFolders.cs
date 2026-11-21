@@ -32,6 +32,13 @@ internal static partial class NativeMethods
     [LibraryImport(Gtk, EntryPoint = "gtk_recent_manager_add_full")]
     internal static partial int AddRecentItemFull(nint manager, nint uri, nint data);
 
+    /// <summary>Emits the recent manager's parameterless changed signal.</summary>
+    /// <param name="manager">The borrowed GTK manager.</param>
+    /// <param name="signal">The native signal name.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(GObject, EntryPoint = "g_signal_emit_by_name", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial void EmitRecentChanged(nint manager, string signal);
+
     /// <summary>Gets the borrowed default GTK settings.</summary>
     /// <returns>The settings, or zero.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
