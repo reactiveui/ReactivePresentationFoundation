@@ -638,7 +638,7 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     private static void OnActiveEditingModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var canvas = (InkCanvas)d;
-        canvas.CancelSession();
+        canvas.SwitchSessionTo((InkCanvasEditingMode)e.NewValue!);
         if ((InkCanvasEditingMode)e.NewValue! != InkCanvasEditingMode.Select)
         {
             canvas.ClearSelectionSilently();

@@ -78,28 +78,36 @@ internal sealed partial class LunaHomesteadDictionary
     /// <param name="controlTemplate2">The object to add to.</param>
     private static void Create472(ControlTemplate controlTemplate2)
     {
-        var trigger9 = new Trigger { Property = Popup.HasDropShadowProperty, Value = true, SourceName = TextPART_Popup };
-        trigger9.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0055), TextShdw));
-        trigger9.Setters.Add(new Setter(SystemDropShadowChrome.ColorProperty, ThemeBuildSupport.ColorOf(Text71000000), TextShdw));
-        controlTemplate2.Triggers.Add(trigger9);
-        var trigger10 = new Trigger { Property = ItemsControl.HasItemsProperty, Value = false };
-        trigger10.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, Double95, TextDropDownBorder));
+        var multiTrigger9 = new MultiTrigger();
+        multiTrigger9.Conditions.Add(new Condition { Property = ComboBox.IsSelectionBoxHighlightedProperty, Value = true });
+        multiTrigger9.Conditions.Add(new Condition { Property = ComboBox.IsDropDownOpenProperty, Value = false });
+        multiTrigger9.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.HighlightTextBrushKey)));
+        controlTemplate2.Triggers.Add(multiTrigger9);
+        var trigger10 = new Trigger { Property = ComboBox.IsSelectionBoxHighlightedProperty, Value = true };
+        trigger10.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(SystemColors.HighlightBrushKey), "SelectedItemBorder"));
         controlTemplate2.Triggers.Add(trigger10);
-        var trigger11 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
-        trigger11.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
-        trigger11.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(SystemColors.ControlBrushKey), TextBd));
+        var trigger11 = new Trigger { Property = Popup.HasDropShadowProperty, Value = true, SourceName = TextPART_Popup };
+        trigger11.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0055), TextShdw));
+        trigger11.Setters.Add(new Setter(SystemDropShadowChrome.ColorProperty, ThemeBuildSupport.ColorOf(Text71000000), TextShdw));
         controlTemplate2.Triggers.Add(trigger11);
-        var multiTrigger12 = new MultiTrigger();
-        multiTrigger12.Conditions.Add(new Condition { Property = ItemsControl.IsGroupingProperty, Value = true });
-        multiTrigger12.Conditions.Add(new Condition { Property = VirtualizingPanel.IsVirtualizingWhenGroupingProperty, Value = false });
-        multiTrigger12.Setters.Add(new Setter(ScrollViewer.CanContentScrollProperty, false));
-        controlTemplate2.Triggers.Add(multiTrigger12);
-        var trigger13 = new Trigger { Property = ScrollViewer.CanContentScrollProperty, Value = false, SourceName = TextDropDownScrollViewer };
-        trigger13.Setters.Add(
-            new Setter(Canvas.TopProperty, new Binding { Path = new(ScrollViewer.VerticalOffsetProperty), ElementName = TextDropDownScrollViewer }, TextOpaqueRect));
-        trigger13.Setters.Add(
-            new Setter(Canvas.LeftProperty, new Binding { Path = new(ScrollViewer.HorizontalOffsetProperty), ElementName = TextDropDownScrollViewer }, TextOpaqueRect));
+        var trigger12 = new Trigger { Property = ItemsControl.HasItemsProperty, Value = false };
+        trigger12.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, Double95, TextDropDownBorder));
+        controlTemplate2.Triggers.Add(trigger12);
+        var trigger13 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+        trigger13.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
+        trigger13.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(SystemColors.ControlBrushKey), TextBd));
         controlTemplate2.Triggers.Add(trigger13);
+        var multiTrigger14 = new MultiTrigger();
+        multiTrigger14.Conditions.Add(new Condition { Property = ItemsControl.IsGroupingProperty, Value = true });
+        multiTrigger14.Conditions.Add(new Condition { Property = VirtualizingPanel.IsVirtualizingWhenGroupingProperty, Value = false });
+        multiTrigger14.Setters.Add(new Setter(ScrollViewer.CanContentScrollProperty, false));
+        controlTemplate2.Triggers.Add(multiTrigger14);
+        var trigger15 = new Trigger { Property = ScrollViewer.CanContentScrollProperty, Value = false, SourceName = TextDropDownScrollViewer };
+        trigger15.Setters.Add(
+            new Setter(Canvas.TopProperty, new Binding { Path = new(ScrollViewer.VerticalOffsetProperty), ElementName = TextDropDownScrollViewer }, TextOpaqueRect));
+        trigger15.Setters.Add(
+            new Setter(Canvas.LeftProperty, new Binding { Path = new(ScrollViewer.HorizontalOffsetProperty), ElementName = TextDropDownScrollViewer }, TextOpaqueRect));
+        controlTemplate2.Triggers.Add(trigger15);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 8389 of the XAML).</summary>

@@ -32,7 +32,9 @@ internal sealed partial class WaylandWindow
     /// <param name="id">The contact id of the compositor.</param>
     /// <param name="x">The x position in surface units.</param>
     /// <param name="y">The y position in surface units.</param>
-    internal void OnTouch(uint kind, int id, double x, double y) => Input.Push(new()
+    /// <param name="width">The width of the contact area in surface units, or 0 when unknown.</param>
+    /// <param name="height">The height of the contact area in surface units, or 0 when unknown.</param>
+    internal void OnTouch(uint kind, int id, double x, double y, float width, float height) => Input.Push(new()
     {
         Category = InputPacket.PointerCategory,
         Kind = kind,
@@ -42,5 +44,7 @@ internal sealed partial class WaylandWindow
         Device = InputPacket.DeviceTouch,
         PointerId = unchecked((uint)id),
         Pressure = kind is InputPacket.PointerReleased or InputPacket.PointerCanceled ? 0F : 1F,
+        ContactWidth = width * Scale,
+        ContactHeight = height * Scale,
     });
 }

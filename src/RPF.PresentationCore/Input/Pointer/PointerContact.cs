@@ -44,6 +44,9 @@ internal sealed class PointerContact(StylusDevice stylus, HostTouchDevice? touch
     /// <summary>Gets or sets whether the barrel button was held when the contact went down.</summary>
     internal bool BarrelAtDown { get; set; }
 
+    /// <summary>Gets or sets whether the hold cancelled the left mouse press that was promoted, so the release becomes a right click.</summary>
+    internal bool HoldCancelledMouse { get; set; }
+
     /// <summary>Gets the plug-in collections the stylus entered, which are notified when it leaves them.</summary>
     internal List<UIElement> PlugInElements { get; } = [];
 

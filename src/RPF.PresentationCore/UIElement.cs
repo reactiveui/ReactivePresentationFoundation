@@ -348,6 +348,11 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         }
 
         VerifyAccess();
+        if (TryRaiseButtonOnCapturedElement(button, position, true))
+        {
+            return;
+        }
+
         if (!IsEnabled || Visibility != Visibility.Visible)
         {
             return;
@@ -402,6 +407,11 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         }
 
         VerifyAccess();
+        if (TryRaiseButtonOnCapturedElement(button, position, false))
+        {
+            return;
+        }
+
         RaiseButtonTransition(button, position, false);
     }
 

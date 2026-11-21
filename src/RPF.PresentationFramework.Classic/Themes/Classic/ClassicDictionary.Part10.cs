@@ -20,7 +20,7 @@ internal sealed partial class ClassicDictionary
 {
     /// <summary>Creates top level resource 138 of the dictionary (line 5946 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Style Create318()
+    private static Style Create319()
     {
         var style1 = new Style(typeof(Thumb));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
@@ -51,7 +51,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 139 of the dictionary (line 5986 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Style Create319()
+    private static Style Create320()
     {
         var style1 = new Style(typeof(Thumb));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
@@ -81,18 +81,18 @@ internal sealed partial class ClassicDictionary
         path7.SetValue(ShapePath.DataProperty, ThemeBuildSupport.GeometryOf("M 19 1.5 L 5.5 1.5 L 1.5 5 L 1.5 5.5"));
         canvas3.AppendChild(path7);
         var path8 = new FrameworkElementFactory(typeof(ShapePath));
-        Create320(path8);
+        Create321(path8);
         canvas3.AppendChild(path8);
-        Create321(canvas3);
+        Create322(canvas3);
         var controlTemplate2 = new ControlTemplate(typeof(Thumb)) { VisualTree = canvas3 };
-        Create313(controlTemplate2);
+        Create314(controlTemplate2);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
         return style1;
     }
 
     /// <summary>Adds more to an object of an earlier method (line 6018 of the XAML).</summary>
     /// <param name="path8">The object to add to.</param>
-    private static void Create320(FrameworkElementFactory path8)
+    private static void Create321(FrameworkElementFactory path8)
     {
         path8.SetResourceReference(Shape.StrokeProperty, SystemColors.ControlDarkBrushKey);
         path8.SetValue(Shape.StrokeThicknessProperty, 1.0);
@@ -101,7 +101,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 6022 of the XAML).</summary>
     /// <param name="canvas3">The object to add to.</param>
-    private static void Create321(FrameworkElementFactory canvas3)
+    private static void Create322(FrameworkElementFactory canvas3)
     {
         var path9 = new FrameworkElementFactory(typeof(ShapePath));
         path9.SetValue(Shape.FillProperty, new TemplateBindingExtension(Control.ForegroundProperty));
@@ -112,7 +112,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 140 of the dictionary (line 6042 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Style Create323()
+    private static Style Create324()
     {
         var style1 = new Style(typeof(Thumb));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
@@ -142,16 +142,16 @@ internal sealed partial class ClassicDictionary
         path7.SetValue(Shape.StrokeThicknessProperty, 1.0);
         path7.SetValue(ShapePath.DataProperty, ThemeBuildSupport.GeometryOf("M 1.5 9 L 1.5 1.5 L 15.5 1.5 L 19.5 5 L 19.5 5.5"));
         canvas3.AppendChild(path7);
-        Create324(canvas3);
+        Create325(canvas3);
         var controlTemplate2 = new ControlTemplate(typeof(Thumb)) { VisualTree = canvas3 };
-        Create325(controlTemplate2);
+        Create326(controlTemplate2);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
         return style1;
     }
 
     /// <summary>Adds more to an object of an earlier method (line 6076 of the XAML).</summary>
     /// <param name="canvas3">The object to add to.</param>
-    private static void Create324(FrameworkElementFactory canvas3)
+    private static void Create325(FrameworkElementFactory canvas3)
     {
         var path8 = new FrameworkElementFactory(typeof(ShapePath));
         path8.SetResourceReference(Shape.StrokeProperty, SystemColors.ControlDarkBrushKey);
@@ -167,7 +167,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 6085 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private static void Create325(ControlTemplate controlTemplate2)
+    private static void Create326(ControlTemplate controlTemplate2)
     {
         var trigger8 = new Trigger { Property = Thumb.IsDraggingProperty, Value = true };
         trigger8.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.ControlLightLightBrushKey)));
@@ -179,7 +179,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 6196 of the XAML).</summary>
     /// <param name="grid4">The object to add to.</param>
-    private static void Create328(FrameworkElementFactory grid4)
+    private static void Create329(FrameworkElementFactory grid4)
     {
         var tickBar17 = new FrameworkElementFactory(typeof(TickBar), TextBottomTick);
         tickBar17.SetValue(TickBar.FillProperty, new TemplateBindingExtension(Control.ForegroundProperty));
@@ -192,7 +192,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 6288 of the XAML).</summary>
     /// <param name="classicBorderDecorator19">The object to add to.</param>
-    private static void Create331(FrameworkElementFactory classicBorderDecorator19)
+    private static void Create332(FrameworkElementFactory classicBorderDecorator19)
     {
         classicBorderDecorator19.SetValue(FrameworkElement.WidthProperty, Double4);
         classicBorderDecorator19.SetValue(Grid.ColumnProperty, 1);
@@ -211,7 +211,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 142 of the dictionary (line 6401 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Style Create334()
+    private static Style Create335()
     {
         var style1 = new Style(typeof(StatusBar));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(SystemColors.ControlBrushKey)));
@@ -236,7 +236,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 143 of the dictionary (line 6429 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Style Create335()
+    private static Style Create336()
     {
         var style1 = new Style(typeof(Separator));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(SystemColors.ControlDarkBrushKey)));
@@ -255,7 +255,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 144 of the dictionary (line 6450 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Style Create336()
+    private static Style Create337()
     {
         var style1 = new Style(typeof(StatusBarItem));
         style1.Setters.Add(new Setter(Control.PaddingProperty, ThemeBuildSupport.ThicknessOf(Text32)));
@@ -283,7 +283,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 145 of the dictionary (line 6490 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Style Create337()
+    private static Style Create338()
     {
         var style1 = new Style(typeof(TabControl));
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.ControlTextBrushKey)));
@@ -313,18 +313,18 @@ internal sealed partial class ClassicDictionary
         grid3.AppendChild(rowDefinition7);
         var tabPanel8 = new FrameworkElementFactory(typeof(TabPanel), TextHeaderPanel);
         tabPanel8.SetValue(Panel.ZIndexProperty, 1);
-        Create338(tabPanel8);
+        Create339(tabPanel8);
         grid3.AppendChild(tabPanel8);
-        Create339(grid3);
+        Create340(grid3);
         var controlTemplate2 = new ControlTemplate(typeof(TabControl)) { VisualTree = grid3 };
-        Create340(controlTemplate2);
+        Create341(controlTemplate2);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
         return style1;
     }
 
     /// <summary>Adds more to an object of an earlier method (line 6529 of the XAML).</summary>
     /// <param name="tabPanel8">The object to add to.</param>
-    private static void Create338(FrameworkElementFactory tabPanel8)
+    private static void Create339(FrameworkElementFactory tabPanel8)
     {
         tabPanel8.SetValue(KeyboardNavigation.TabIndexProperty, 1);
         tabPanel8.SetValue(Grid.ColumnProperty, 0);
@@ -336,7 +336,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 6537 of the XAML).</summary>
     /// <param name="grid3">The object to add to.</param>
-    private static void Create339(FrameworkElementFactory grid3)
+    private static void Create340(FrameworkElementFactory grid3)
     {
         var grid9 = new FrameworkElementFactory(typeof(Grid), TextContentPanel);
         grid9.SetValue(KeyboardNavigation.TabNavigationProperty, KeyboardNavigationMode.Local);
@@ -360,7 +360,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 6555 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private static void Create340(ControlTemplate controlTemplate2)
+    private static void Create341(ControlTemplate controlTemplate2)
     {
         var trigger9 = new Trigger { Property = TabControl.TabStripPlacementProperty, Value = Dock.Bottom };
         trigger9.Setters.Add(new Setter(Grid.RowProperty, 1, TextHeaderPanel));
@@ -391,12 +391,12 @@ internal sealed partial class ClassicDictionary
         trigger11.Setters.Add(new Setter(RowDefinition.HeightProperty, ThemeBuildSupport.GridLengthOf(Text02), TextRowDefinition1));
         trigger11.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf("0,2,2,2"), TextHeaderPanel));
         controlTemplate2.Triggers.Add(trigger11);
-        Create341(controlTemplate2);
+        Create342(controlTemplate2);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 6633 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private static void Create341(ControlTemplate controlTemplate2)
+    private static void Create342(ControlTemplate controlTemplate2)
     {
         var trigger12 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         trigger12.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
@@ -405,7 +405,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 146 of the dictionary (line 6645 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Style Create342()
+    private static Style Create343()
     {
         var style1 = new Style();
         var rectangle3 = new FrameworkElementFactory(typeof(Rectangle));
@@ -421,7 +421,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 6702 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private static void Create344(ControlTemplate controlTemplate2)
+    private static void Create345(ControlTemplate controlTemplate2)
     {
         var trigger6 = new Trigger { Property = TabItem.TabStripPlacementProperty, Value = Dock.Bottom };
         trigger6.Setters.Add(new Setter(ClassicBorderDecorator.BorderStyleProperty, ClassicBorderStyle.TabBottom, TextClassicBorder));
@@ -451,14 +451,14 @@ internal sealed partial class ClassicDictionary
         var multiTrigger12 = new MultiTrigger();
         multiTrigger12.Conditions.Add(new Condition { Property = TabItem.IsSelectedProperty, Value = true });
         multiTrigger12.Conditions.Add(new Condition { Property = TabItem.TabStripPlacementProperty, Value = Dock.Right });
-        Create345(multiTrigger12);
+        Create346(multiTrigger12);
         controlTemplate2.Triggers.Add(multiTrigger12);
-        Create346(controlTemplate2);
+        Create347(controlTemplate2);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 6763 of the XAML).</summary>
     /// <param name="multiTrigger12">The object to add to.</param>
-    private static void Create345(MultiTrigger multiTrigger12)
+    private static void Create346(MultiTrigger multiTrigger12)
     {
         multiTrigger12.Setters.Add(new Setter(Control.PaddingProperty, ThemeBuildSupport.ThicknessOf("14,2,11,2")));
         multiTrigger12.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text23)));
@@ -466,7 +466,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 6768 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private static void Create346(ControlTemplate controlTemplate2)
+    private static void Create347(ControlTemplate controlTemplate2)
     {
         var trigger13 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         trigger13.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
@@ -475,14 +475,14 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 148 of the dictionary (line 6780 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Thickness Create347()
+    private static Thickness Create348()
     {
         return ThemeBuildSupport.ThicknessOf(Text5);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 6836 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private static void Create350(ControlTemplate controlTemplate2)
+    private static void Create351(ControlTemplate controlTemplate2)
     {
         var multiDataTrigger7 = new MultiDataTrigger();
         multiDataTrigger7.Conditions.Add(new Condition { Binding = ThemeBuildSupport.HighContrastBinding(), Value = true });
@@ -493,7 +493,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 6849 of the XAML).</summary>
     /// <param name="style1">The object to add to.</param>
-    private static void Create351(Style style1)
+    private static void Create352(Style style1)
     {
         var multiTrigger7 = new MultiTrigger();
         multiTrigger7.Conditions.Add(new Condition { Property = TextBoxBase.IsInactiveSelectionHighlightEnabledProperty, Value = true });
@@ -505,7 +505,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 6941 of the XAML).</summary>
     /// <param name="style1">The object to add to.</param>
-    private static void Create354(Style style1)
+    private static void Create355(Style style1)
     {
         var multiTrigger6 = new MultiTrigger();
         multiTrigger6.Conditions.Add(new Condition { Property = PasswordBox.IsInactiveSelectionHighlightEnabledProperty, Value = true });
@@ -517,7 +517,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates a resource of a local dictionary (line 6975 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Style Create357()
+    private static Style Create358()
     {
         var style1 = new Style(typeof(FlowDocument));
         style1.Setters.Add(new Setter(FrameworkContentElement.OverridesDefaultStyleProperty, true));
@@ -526,7 +526,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 153 of the dictionary (line 7010 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Style Create359()
+    private static Style Create360()
     {
         var style1 = new Style(typeof(Thumb));
         style1.Setters.Add(new Setter(Stylus.IsPressAndHoldEnabledProperty, false));
@@ -560,7 +560,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 154 of the dictionary (line 7048 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create360()
+    private static SolidColorBrush Create361()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#8592B5") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -569,7 +569,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 155 of the dictionary (line 7050 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create361()
+    private static SolidColorBrush Create362()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#D4D0C8") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -578,7 +578,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 156 of the dictionary (line 7052 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create362()
+    private static SolidColorBrush Create363()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#8D8D8D") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -587,7 +587,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 157 of the dictionary (line 7054 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create363()
+    private static SolidColorBrush Create364()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#A6A6A6") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -596,7 +596,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 158 of the dictionary (line 7056 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create364()
+    private static SolidColorBrush Create365()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#B6BDD2") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -605,7 +605,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 159 of the dictionary (line 7058 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create365()
+    private static SolidColorBrush Create366()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#0A246A") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -614,7 +614,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 160 of the dictionary (line 7060 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create366()
+    private static SolidColorBrush Create367()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#D4D5D8") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -623,7 +623,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 163 of the dictionary (line 7066 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create369()
+    private static SolidColorBrush Create370()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#666666") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -632,7 +632,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 164 of the dictionary (line 7068 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create370()
+    private static SolidColorBrush Create371()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#F9F8F7") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -641,7 +641,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 166 of the dictionary (line 7072 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static LinearGradientBrush Create372()
+    private static LinearGradientBrush Create373()
     {
         var gradientStop2 = new GradientStop { Color = ThemeBuildSupport.ColorOf("#F9F7F6"), Offset = 0.0 };
         ThemeBuildSupport.Freeze(gradientStop2);
@@ -656,7 +656,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 167 of the dictionary (line 7082 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static LinearGradientBrush Create373()
+    private static LinearGradientBrush Create374()
     {
         var gradientStop2 = new GradientStop { Color = ThemeBuildSupport.ColorOf("#D4D0C8"), Offset = 0.0 };
         ThemeBuildSupport.Freeze(gradientStop2);
@@ -676,7 +676,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 168 of the dictionary (line 7093 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static LinearGradientBrush Create374()
+    private static LinearGradientBrush Create375()
     {
         var gradientStop2 = new GradientStop { Color = ThemeBuildSupport.ColorOf("#E2E0DB"), Offset = 0.0 };
         ThemeBuildSupport.Freeze(gradientStop2);
@@ -697,7 +697,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 169 of the dictionary (line 7107 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static LinearGradientBrush Create375()
+    private static LinearGradientBrush Create376()
     {
         var gradientStop2 = new GradientStop { Color = ThemeBuildSupport.ColorOf("#E2E0DB"), Offset = 0.0 };
         ThemeBuildSupport.Freeze(gradientStop2);
@@ -718,7 +718,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 170 of the dictionary (line 7121 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create376()
+    private static SolidColorBrush Create377()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#A0A0A0") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -727,7 +727,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 171 of the dictionary (line 7123 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static LinearGradientBrush Create377()
+    private static LinearGradientBrush Create378()
     {
         var gradientStop2 = new GradientStop { Color = ThemeBuildSupport.ColorOf("#E6E6E6"), Offset = 0.0 };
         ThemeBuildSupport.Freeze(gradientStop2);
@@ -745,7 +745,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 172 of the dictionary (line 7135 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static LinearGradientBrush Create378()
+    private static LinearGradientBrush Create379()
     {
         var gradientStop2 = new GradientStop { Color = ThemeBuildSupport.ColorOf("#E6E6E6"), Offset = 0.0 };
         ThemeBuildSupport.Freeze(gradientStop2);
@@ -763,14 +763,14 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 173 of the dictionary (line 7149 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Geometry Create379()
+    private static Geometry Create380()
     {
         return ThemeBuildSupport.GeometryOf("M 0,2.5 L 2.5,5 L 7,0.5");
     }
 
     /// <summary>Creates top level resource 174 of the dictionary (line 7151 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Style Create380()
+    private static Style Create381()
     {
         var style1 = new Style(typeof(Border));
         var dataTrigger2 = new DataTrigger { Binding = ThemeBuildSupport.HighContrastBinding(), Value = true };
@@ -783,21 +783,21 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 7488 of the XAML).</summary>
     /// <param name="border7">The object to add to.</param>
-    private static void Create393(FrameworkElementFactory border7)
+    private static void Create394(FrameworkElementFactory border7)
     {
         border7.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 7542 of the XAML).</summary>
     /// <param name="itemsPresenter15">The object to add to.</param>
-    private static void Create397(FrameworkElementFactory itemsPresenter15)
+    private static void Create398(FrameworkElementFactory itemsPresenter15)
     {
         itemsPresenter15.SetValue(KeyboardNavigation.DirectionalNavigationProperty, KeyboardNavigationMode.Contained);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 7617 of the XAML).</summary>
     /// <param name="trigger13">The object to add to.</param>
-    private static void Create399(Trigger trigger13)
+    private static void Create400(Trigger trigger13)
     {
         trigger13.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0055), TextShdw));
         trigger13.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true, TextShdw));
@@ -806,7 +806,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 7627 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private static void Create400(ControlTemplate controlTemplate2)
+    private static void Create401(ControlTemplate controlTemplate2)
     {
         var trigger14 = new Trigger { Property = ItemsControl.HasItemsProperty, Value = false };
         trigger14.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, Double95, TextDropDownBorder));
@@ -836,21 +836,21 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 7869 of the XAML).</summary>
     /// <param name="textBlock13">The object to add to.</param>
-    private static void Create408(FrameworkElementFactory textBlock13)
+    private static void Create409(FrameworkElementFactory textBlock13)
     {
         textBlock13.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Right);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 7945 of the XAML).</summary>
     /// <param name="contentPresenter10">The object to add to.</param>
-    private static void Create411(FrameworkElementFactory contentPresenter10)
+    private static void Create412(FrameworkElementFactory contentPresenter10)
     {
         contentPresenter10.SetValue(UIElement.SnapsToDevicePixelsProperty, new TemplateBindingExtension(UIElement.SnapsToDevicePixelsProperty));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 7973 of the XAML).</summary>
     /// <param name="columnDefinition18">The object to add to.</param>
-    private static void Create413(FrameworkElementFactory columnDefinition18)
+    private static void Create414(FrameworkElementFactory columnDefinition18)
     {
         columnDefinition18.SetValue(ColumnDefinition.MinWidthProperty, Double24);
         columnDefinition18.SetValue(ColumnDefinition.WidthProperty, ThemeBuildSupport.GridLengthOf(TextAuto));
@@ -859,7 +859,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 8064 of the XAML).</summary>
     /// <param name="trigger18">The object to add to.</param>
-    private static void Create417(Trigger trigger18)
+    private static void Create418(Trigger trigger18)
     {
         trigger18.Setters.Add(
             new Setter(Canvas.LeftProperty, new Binding { Path = new(ScrollViewer.HorizontalOffsetProperty), ElementName = TextSubMenuScrollViewer }, TextOpaqueRect));
@@ -867,49 +867,49 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 8103 of the XAML).</summary>
     /// <param name="contentPresenter17">The object to add to.</param>
-    private static void Create419(FrameworkElementFactory contentPresenter17)
+    private static void Create420(FrameworkElementFactory contentPresenter17)
     {
         contentPresenter17.SetValue(UIElement.SnapsToDevicePixelsProperty, new TemplateBindingExtension(UIElement.SnapsToDevicePixelsProperty));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 8193 of the XAML).</summary>
     /// <param name="contentPresenter29">The object to add to.</param>
-    private static void Create423(FrameworkElementFactory contentPresenter29)
+    private static void Create424(FrameworkElementFactory contentPresenter29)
     {
         contentPresenter29.SetValue(UIElement.SnapsToDevicePixelsProperty, new TemplateBindingExtension(UIElement.SnapsToDevicePixelsProperty));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 8220 of the XAML).</summary>
     /// <param name="columnDefinition36">The object to add to.</param>
-    private static void Create425(FrameworkElementFactory columnDefinition36)
+    private static void Create426(FrameworkElementFactory columnDefinition36)
     {
         columnDefinition36.SetValue(DefinitionBase.SharedSizeGroupProperty, TextMenuItemIconColumnGroup);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 8223 of the XAML).</summary>
     /// <param name="columnDefinition37">The object to add to.</param>
-    private static void Create426(FrameworkElementFactory columnDefinition37)
+    private static void Create427(FrameworkElementFactory columnDefinition37)
     {
         columnDefinition37.SetValue(ColumnDefinition.WidthProperty, ThemeBuildSupport.GridLengthOf(Text9));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 8355 of the XAML).</summary>
     /// <param name="trigger9">The object to add to.</param>
-    private static void Create430(Trigger trigger9)
+    private static void Create431(Trigger trigger9)
     {
         trigger9.Setters.Add(new Setter(FrameworkElement.CursorProperty, Cursors.SizeAll));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 8395 of the XAML).</summary>
     /// <param name="path8">The object to add to.</param>
-    private static void Create432(FrameworkElementFactory path8)
+    private static void Create433(FrameworkElementFactory path8)
     {
         path8.SetValue(ShapePath.DataProperty, ThemeBuildSupport.GeometryOf("M 0.5 4 L 6.5 4 L 3.5 7 Z"));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 8397 of the XAML).</summary>
     /// <param name="canvas5">The object to add to.</param>
-    private static void Create433(FrameworkElementFactory canvas5)
+    private static void Create434(FrameworkElementFactory canvas5)
     {
         var path9 = new FrameworkElementFactory(typeof(ShapePath));
         path9.SetValue(Shape.FillProperty, new TemplateBindingExtension(Control.ForegroundProperty));
@@ -919,14 +919,14 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 8456 of the XAML).</summary>
     /// <param name="path8">The object to add to.</param>
-    private static void Create436(FrameworkElementFactory path8)
+    private static void Create437(FrameworkElementFactory path8)
     {
         path8.SetValue(ShapePath.DataProperty, ThemeBuildSupport.GeometryOf("M 3.5 0.5 L 7 3.5 L 4 6.5 Z"));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 8458 of the XAML).</summary>
     /// <param name="canvas5">The object to add to.</param>
-    private static void Create437(FrameworkElementFactory canvas5)
+    private static void Create438(FrameworkElementFactory canvas5)
     {
         var path9 = new FrameworkElementFactory(typeof(ShapePath));
         path9.SetValue(Shape.FillProperty, new TemplateBindingExtension(Control.ForegroundProperty));
@@ -936,7 +936,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 8641 of the XAML).</summary>
     /// <param name="controlTemplate3">The object to add to.</param>
-    private static void Create444(ControlTemplate controlTemplate3)
+    private static void Create445(ControlTemplate controlTemplate3)
     {
         var trigger14 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         trigger14.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
@@ -945,7 +945,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 189 of the dictionary (line 8667 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Style Create446()
+    private static Style Create447()
     {
         var style1 = new Style(typeof(ToolTip));
         style1.Setters.Add(new Setter(Control.BorderThicknessProperty, ThemeBuildSupport.ThicknessOf(Text13)));
@@ -976,14 +976,14 @@ internal sealed partial class ClassicDictionary
         border4.AppendChild(contentPresenter5);
         systemDropShadowChrome3.AppendChild(border4);
         var controlTemplate2 = new ControlTemplate(typeof(ToolTip)) { VisualTree = systemDropShadowChrome3 };
-        Create447(controlTemplate2);
+        Create448(controlTemplate2);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
         return style1;
     }
 
     /// <summary>Adds more to an object of an earlier method (line 8710 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private static void Create447(ControlTemplate controlTemplate2)
+    private static void Create448(ControlTemplate controlTemplate2)
     {
         var trigger6 = new Trigger { Property = ToolTip.HasDropShadowProperty, Value = true };
         trigger6.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0055), TextShdw));

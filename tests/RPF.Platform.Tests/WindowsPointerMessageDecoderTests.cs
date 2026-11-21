@@ -49,6 +49,9 @@ public sealed class WindowsPointerMessageDecoderTests
     /// <summary>The tolerance of a pressure comparison.</summary>
     private const float Tolerance = 0.001F;
 
+    /// <summary>The contact area of the touch in screen pixels: 30 wide and 50 high.</summary>
+    private static readonly NativeRect ContactArea = new() { Left = 100, Top = 200, Right = 130, Bottom = 250 };
+
     /// <summary>A pen stroke becomes a proximity entry, a press, a move, a release and a proximity exit, with the client position, the normalized pressure, the tilt and the pen state.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -149,6 +152,25 @@ public sealed class WindowsPointerMessageDecoderTests
         await Assert.That(decoder.TryDequeue(out _)).IsFalse();
     }
 
+    /// <summary>A touch that reports its contact area carries the width and height of the area, and one that does not carries none.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ATouchCarriesItsContactArea()
+    {
+        var decoder = new PointerMessageDecoder();
+        var reader = new FakeReader();
+        reader.SetTouchArea(TouchId, PointerMessageDecoder.InContactFlag, ContactArea, PointerMessageDecoder.TouchContactAreaMask);
+        _ = decoder.Handle(Win32.WmPointerDown, TouchId, reader);
+        reader.SetTouchArea(TouchId, PointerMessageDecoder.InContactFlag, ContactArea, 0);
+        _ = decoder.Handle(Win32.WmPointerUpdate, TouchId, reader);
+        var packets = Drain(decoder);
+
+        await Assert.That(packets[0].ContactWidth).IsEqualTo(ContactArea.Width);
+        await Assert.That(packets[0].ContactHeight).IsEqualTo(ContactArea.Height);
+        await Assert.That(packets[1].ContactWidth).IsEqualTo(0F);
+        await Assert.That(packets[1].ContactHeight).IsEqualTo(0F);
+    }
+
     /// <summary>The pointer identifier is the low word of the word parameter.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -234,6 +256,22 @@ public sealed class WindowsPointerMessageDecoderTests
         {
             Types[id] = PointerMessageDecoder.TouchType;
             Touches[id] = new() { Pointer = new() { PointerId = id, PointerFlags = flags, PixelLocation = new() { X = ScreenX, Y = ScreenY } } };
+        }
+
+        /// <summary>Sets the state of a touch contact that reports its contact area.</summary>
+        /// <param name="id">The pointer identifier.</param>
+        /// <param name="flags">The pointer flags.</param>
+        /// <param name="contact">The contact area in screen pixels.</param>
+        /// <param name="mask">The TOUCH_MASK_ values.</param>
+        internal void SetTouchArea(uint id, uint flags, NativeRect contact, uint mask)
+        {
+            Types[id] = PointerMessageDecoder.TouchType;
+            Touches[id] = new()
+            {
+                Pointer = new() { PointerId = id, PointerFlags = flags, PixelLocation = new() { X = ScreenX, Y = ScreenY } },
+                TouchMask = mask,
+                Contact = contact,
+            };
         }
     }
 }

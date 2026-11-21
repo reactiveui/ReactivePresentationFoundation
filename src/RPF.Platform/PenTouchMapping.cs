@@ -38,7 +38,9 @@ internal static class PenTouchMapping
             pointer.TiltX,
             pointer.TiltY,
             MapPenState(pointer.PenFlags),
-            timestamp);
+            timestamp,
+            (float)(pointer.ContactWidth / scale),
+            (float)(pointer.ContactHeight / scale));
         return true;
     }
 

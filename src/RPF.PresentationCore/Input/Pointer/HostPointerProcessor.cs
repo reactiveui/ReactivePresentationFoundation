@@ -188,8 +188,16 @@ public sealed partial class HostPointerProcessor : IDisposable
     /// <summary>Records a report on its stylus device: the position, the points, the pressure and the pen state.</summary>
     /// <param name="contact">The contact.</param>
     /// <param name="report">The report.</param>
-    private void Apply(PointerContact contact, in HostPointerReport report) =>
+    private void Apply(PointerContact contact, in HostPointerReport report)
+    {
         contact.Stylus.Update(_root, report.Position, CreatePoints(contact.Stylus, report), (report.PenState & HostPenState.Inverted) != 0);
+        if (contact.Touch is not { } touch)
+        {
+            return;
+        }
+
+        touch.ContactSize = new(Math.Max(report.ContactWidth, 0F), Math.Max(report.ContactHeight, 0F));
+    }
 
     /// <summary>Finds the element under the stylus again, unless the stylus is captured, and publishes a change.</summary>
     /// <param name="contact">The contact.</param>

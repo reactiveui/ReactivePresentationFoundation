@@ -21,7 +21,7 @@ internal sealed partial class WindowInputDispatcher
 
         root.VerifyAccess();
         ValidatePosition(position);
-        if (FindWheelTarget(position) is not { } target)
+        if (FindButtonTarget(position) is not { } target)
         {
             return;
         }
@@ -44,7 +44,13 @@ internal sealed partial class WindowInputDispatcher
         ValidatePosition(position);
 
         // A release must always reach the mouse device, or a button would stay down when its element became disabled meanwhile.
-        var target = FindWheelTarget(position) ?? root;
+        var target = FindButtonTarget(position) ?? root;
         target.DispatchPointerReleased(LocalPosition(target, position), button);
     }
+
+    /// <summary>Finds the element that raises a press or release of a non-primary button: the element under the pointer, or the window while the mouse is captured.</summary>
+    /// <param name="position">The root-local point.</param>
+    /// <returns>The element that raises the input, which sends it to the element that holds the mouse capture.</returns>
+    private UIElement? FindButtonTarget(Point position) =>
+        FindWheelTarget(position) ?? (Mouse.Captured is { } captured && BelongsToRoot(captured) ? root : null);
 }

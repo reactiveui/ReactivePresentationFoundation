@@ -8,7 +8,7 @@ namespace RPF.Platform.Tests;
 
 /// <summary>Verifies that every native mouse button reaches the elements as the matching WPF mouse events.</summary>
 [NotInParallel]
-public sealed class NativeHostMouseButtonTests
+public sealed partial class NativeHostMouseButtonTests
 {
     /// <summary>The ordered native pointer-press packet kind.</summary>
     private const int PressKind = 4;

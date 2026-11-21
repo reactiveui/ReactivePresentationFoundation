@@ -124,6 +124,7 @@ public partial class ComboBox : Primitives.Selector
         SelectionBoxItemProperty = SelectionBoxItemPropertyKey.DependencyProperty;
         SelectionBoxItemTemplateProperty = SelectionBoxItemTemplatePropertyKey.DependencyProperty;
         SelectionBoxItemStringFormatProperty = SelectionBoxItemStringFormatPropertyKey.DependencyProperty;
+        IsSelectionBoxHighlightedProperty = IsSelectionBoxHighlightedPropertyKey.DependencyProperty;
         IsTextSearchEnabledProperty.OverrideMetadata(typeof(ComboBox), new FrameworkPropertyMetadata(true));
     }
 
@@ -534,6 +535,7 @@ public partial class ComboBox : Primitives.Selector
         if (property == IsDropDownOpenProperty)
         {
             UpdateDropDown();
+            CoerceValue(IsSelectionBoxHighlightedProperty);
             return;
         }
 

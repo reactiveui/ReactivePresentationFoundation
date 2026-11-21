@@ -6,6 +6,9 @@ namespace System.Windows.Input;
 /// <summary>A touch device that reports the contacts a host delivers, and is backed by the stylus device of the contact.</summary>
 internal sealed class HostTouchDevice : TouchDevice
 {
+    /// <summary>The factor that turns the size of the contact into the distance from its center to its edge.</summary>
+    private const double Half = 0.5;
+
     /// <summary>Stores the number of touch devices that are active, the first of which is the primary one.</summary>
     [ThreadStatic]
     private static int _activeCount;
@@ -30,6 +33,9 @@ internal sealed class HostTouchDevice : TouchDevice
     /// <summary>Gets whether this is the first contact that is down, which is the one that is promoted to the mouse.</summary>
     internal bool IsPrimary { get; private set; }
 
+    /// <summary>Gets or sets the size of the contact area in device independent pixels relative to the root element, which is empty when the host reports none.</summary>
+    internal Size ContactSize { get; set; }
+
     /// <summary>Gets or sets the action that runs when the manipulation of the contact ended as cancelled, which hands the contact back to the mouse promotion.</summary>
     internal Action<HostTouchDevice>? ManipulationCancelled { get; set; }
 
@@ -49,10 +55,11 @@ internal sealed class HostTouchDevice : TouchDevice
     {
         var result = new TouchPointCollection();
         var points = Stylus.GetStylusPoints(relativeTo);
+        var rootPoints = Stylus.RootPoints;
         for (var index = 0; index < points.Count; index++)
         {
             var position = new Point(points[index].X, points[index].Y);
-            result.Add(new(this, position, new(position, default(Size)), _lastAction));
+            result.Add(new(this, position, GetBounds(relativeTo, new(rootPoints[index].X, rootPoints[index].Y), position), _lastAction));
         }
 
         return result;
@@ -64,7 +71,7 @@ internal sealed class HostTouchDevice : TouchDevice
     public override TouchPoint GetTouchPoint(IInputElement relativeTo)
     {
         var position = Stylus.GetPosition(relativeTo);
-        return new(this, position, new(position, default(Size)), _lastAction);
+        return new(this, position, GetBounds(relativeTo, Stylus.RootPosition, position), _lastAction);
     }
 
     /// <summary>Begins the contact and makes it the primary contact when no other contact is down.</summary>
@@ -138,5 +145,23 @@ internal sealed class HostTouchDevice : TouchDevice
     {
         base.OnManipulationStarted();
         PromotingToOther = false;
+    }
+
+    /// <summary>Gets the area of the contact: a rectangle of the contact size centered on the contact, in the coordinates of an element.</summary>
+    /// <param name="relativeTo">The element to measure against.</param>
+    /// <param name="rootPosition">The position of the contact relative to the root element.</param>
+    /// <param name="position">The position of the contact relative to the element.</param>
+    /// <returns>The bounds, which are empty at the position when the host reports no contact size.</returns>
+    private Rect GetBounds(IInputElement relativeTo, Point rootPosition, Point position)
+    {
+        var size = ContactSize;
+        if (size.IsEmpty || size.Width <= 0 || size.Height <= 0)
+        {
+            return new(position, default(Size));
+        }
+
+        var corner = PointerGeometry.FromRoot(new(rootPosition.X - (size.Width * Half), rootPosition.Y - (size.Height * Half)), relativeTo);
+        var opposite = PointerGeometry.FromRoot(new(rootPosition.X + (size.Width * Half), rootPosition.Y + (size.Height * Half)), relativeTo);
+        return new(corner, opposite);
     }
 }

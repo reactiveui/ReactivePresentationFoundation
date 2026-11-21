@@ -15,6 +15,8 @@ namespace RPF.Presentation.Input;
 /// <param name="TiltY">The tilt of the pen along the y axis in degrees from -90 to 90.</param>
 /// <param name="PenState">The pen state.</param>
 /// <param name="Timestamp">The time of the event in milliseconds.</param>
+/// <param name="ContactWidth">The width of the contact area of a touch in device independent pixels, or 0 when the device reports none.</param>
+/// <param name="ContactHeight">The height of the contact area of a touch in device independent pixels, or 0 when the device reports none.</param>
 public readonly record struct HostPointerReport(
     HostPointerDevice Device,
     HostPointerAction Action,
@@ -24,4 +26,6 @@ public readonly record struct HostPointerReport(
     float TiltX,
     float TiltY,
     HostPenState PenState,
-    int Timestamp);
+    int Timestamp,
+    float ContactWidth = 0,
+    float ContactHeight = 0);

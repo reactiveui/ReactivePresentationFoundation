@@ -366,6 +366,8 @@ internal sealed partial class WindowsNativeWindowBackend : INativeWindowBackend,
         TiltX = packet.TiltX,
         TiltY = packet.TiltY,
         PenFlags = packet.PenFlags,
+        ContactWidth = packet.ContactWidth,
+        ContactHeight = packet.ContactHeight,
     };
 
     /// <summary>Creates and registers a top-level window.</summary>

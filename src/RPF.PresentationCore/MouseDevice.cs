@@ -97,6 +97,9 @@ public abstract partial class MouseDevice : InputDevice
     /// <summary>Gets the element that most recently received the pointer.</summary>
     internal UIElement LastSource { get; private set; }
 
+    /// <summary>Gets the mode of the current capture.</summary>
+    internal CaptureMode CaptureMode { get; private set; }
+
     /// <summary>Gets the element-local position of the pointer on the last recorded event.</summary>
     internal Point LastLocalPosition { get; private set; }
 
@@ -116,6 +119,7 @@ public abstract partial class MouseDevice : InputDevice
     {
         var previous = _captured;
         _captured = captureMode == CaptureMode.None ? null : element;
+        CaptureMode = _captured is null ? CaptureMode.None : captureMode;
         if (ReferenceEquals(previous, _captured))
         {
             return true;

@@ -65,6 +65,12 @@ public sealed class PenTouchMappingTests
     /// <summary>The y tilt of the packet in degrees.</summary>
     private const float PacketTiltY = 45;
 
+    /// <summary>The width of the contact area of the packet in buffer pixels.</summary>
+    private const float ContactWidth = 30;
+
+    /// <summary>The height of the contact area of the packet in buffer pixels.</summary>
+    private const float ContactHeight = 50;
+
     /// <summary>The time of the packet in the tests.</summary>
     private const int Timestamp = 123;
 
@@ -125,6 +131,19 @@ public sealed class PenTouchMappingTests
         await Assert.That(report.TiltY).IsEqualTo(PacketTiltY);
         await Assert.That(report.PenState).IsEqualTo(HostPenState.Inverted | HostPenState.Barrel);
         await Assert.That(report.Timestamp).IsEqualTo(Timestamp);
+    }
+
+    /// <summary>The contact size of a touch packet is converted from buffer pixels to device independent pixels like the position.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task TheContactSizeIsScaledLikeThePosition()
+    {
+        var packet = new NativePointerEvent { Device = TouchContact, Kind = Pressed, X = PacketX, Y = PacketY, PointerId = PacketId, ContactWidth = ContactWidth, ContactHeight = ContactHeight };
+
+        _ = PenTouchMapping.TryCreateReport(packet, Scale, Timestamp, out var report);
+
+        await Assert.That(report.ContactWidth).IsEqualTo(ContactWidth / (float)Scale);
+        await Assert.That(report.ContactHeight).IsEqualTo(ContactHeight / (float)Scale);
     }
 
     /// <summary>Packets of the mouse are not pen or touch packets.</summary>

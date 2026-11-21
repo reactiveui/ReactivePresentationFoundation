@@ -30,6 +30,12 @@ internal sealed class WlTouch : WaylandObject
     /// <summary>The cancel event opcode.</summary>
     private const int CancelEvent = 4;
 
+    /// <summary>The shape event opcode, available since version 6.</summary>
+    private const int ShapeEvent = 5;
+
+    /// <summary>The orientation event opcode, available since version 6.</summary>
+    private const int OrientationEvent = 6;
+
     /// <summary>Whether the device has been retired.</summary>
     private bool _released;
 
@@ -55,6 +61,12 @@ internal sealed class WlTouch : WaylandObject
     /// <summary>Gets or sets the handler called when the compositor cancels every contact.</summary>
     internal Action? Canceled { get; set; }
 
+    /// <summary>Gets or sets the handler called when the shape of a contact is reported, with the contact id and the major and minor diameters of the contact ellipse in surface units.</summary>
+    internal Action<int, double, double>? ShapeChanged { get; set; }
+
+    /// <summary>Gets or sets the handler called when the orientation of a contact is reported, with the contact id and the angle in degrees of the major axis from the vertical.</summary>
+    internal Action<int, double>? OrientationChanged { get; set; }
+
     /// <summary>Retires this device and releases it on versions supporting the request.</summary>
     /// <param name="version">The bound seat version inherited by the device.</param>
     internal void Release(uint version)
@@ -70,6 +82,8 @@ internal sealed class WlTouch : WaylandObject
         Motion = null;
         FrameEnded = null;
         Canceled = null;
+        ShapeChanged = null;
+        OrientationChanged = null;
         if (version < ReleaseVersion)
         {
             return;
@@ -94,6 +108,8 @@ internal sealed class WlTouch : WaylandObject
             MotionEvent => AnnounceMotion(ref body),
             FrameEvent => AnnounceFrame(),
             CancelEvent => AnnounceCancel(),
+            ShapeEvent => AnnounceShape(ref body),
+            OrientationEvent => AnnounceOrientation(ref body),
             _ => false,
         };
     }
@@ -142,6 +158,28 @@ internal sealed class WlTouch : WaylandObject
     private bool AnnounceFrame()
     {
         FrameEnded?.Invoke();
+        return true;
+    }
+
+    /// <summary>Reads a shape event.</summary>
+    /// <param name="body">The event arguments.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceShape(ref WireReader body)
+    {
+        var id = body.ReadInt();
+        var major = body.ReadFixed();
+        var minor = body.ReadFixed();
+        ShapeChanged?.Invoke(id, major, minor);
+        return true;
+    }
+
+    /// <summary>Reads an orientation event.</summary>
+    /// <param name="body">The event arguments.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceOrientation(ref WireReader body)
+    {
+        var id = body.ReadInt();
+        OrientationChanged?.Invoke(id, body.ReadFixed());
         return true;
     }
 

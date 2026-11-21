@@ -108,7 +108,6 @@ internal sealed partial class ClassicDictionary
     private ResourceDictionary Build()
     {
         _resources.BeginInit();
-        Build482();
         Build483();
         Build484();
         Build485();
@@ -117,6 +116,7 @@ internal sealed partial class ClassicDictionary
         Build488();
         Build489();
         Build490();
+        Build491();
         _resources.EndInit();
         return _resources;
     }

@@ -37,4 +37,10 @@ internal record struct NativePointerEvent
 
     /// <summary>Gets or sets the pen flags.</summary>
     internal uint PenFlags { get; set; }
+
+    /// <summary>Gets or sets the width of the contact area of a touch in pixels, or 0 when the device reports none.</summary>
+    internal float ContactWidth { get; set; }
+
+    /// <summary>Gets or sets the height of the contact area of a touch in pixels, or 0 when the device reports none.</summary>
+    internal float ContactHeight { get; set; }
 }

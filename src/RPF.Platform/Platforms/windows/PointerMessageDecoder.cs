@@ -45,6 +45,9 @@ internal sealed class PointerMessageDecoder
     /// <summary>The PEN_MASK_TILT_Y flag.</summary>
     internal const uint PenTiltYMask = 0x8;
 
+    /// <summary>The TOUCH_MASK_CONTACTAREA flag.</summary>
+    internal const uint TouchContactAreaMask = 0x1;
+
     /// <summary>The TOUCH_MASK_PRESSURE flag.</summary>
     internal const uint TouchPressureMask = 0x4;
 
@@ -153,6 +156,8 @@ internal sealed class PointerMessageDecoder
             X = x,
             Y = y,
             Pressure = (touch.TouchMask & TouchPressureMask) != 0 ? Math.Min(touch.Pressure / MaximumPressure, 1F) : 1F,
+            ContactWidth = (touch.TouchMask & TouchContactAreaMask) != 0 ? Math.Max(touch.Contact.Width, 0) : 0,
+            ContactHeight = (touch.TouchMask & TouchContactAreaMask) != 0 ? Math.Max(touch.Contact.Height, 0) : 0,
         };
         Enqueue(TouchKinds(message, id, touch.Pointer.PointerFlags), packet);
         return true;

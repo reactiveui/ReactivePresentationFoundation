@@ -110,7 +110,6 @@ internal sealed partial class RoyaleNormalColorDictionary
     private ResourceDictionary Build()
     {
         _resources.BeginInit();
-        Build575();
         Build576();
         Build577();
         Build578();
@@ -122,6 +121,7 @@ internal sealed partial class RoyaleNormalColorDictionary
         Build584();
         Build585();
         Build586();
+        Build587();
         _resources.EndInit();
         return _resources;
     }

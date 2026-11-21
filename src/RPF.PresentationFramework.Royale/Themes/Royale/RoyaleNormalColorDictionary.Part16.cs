@@ -19,7 +19,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 {
     /// <summary>Creates top level resource 266 of the dictionary (line 9043 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create519()
+    private Style Create520()
     {
         var style1 = new Style(typeof(ToggleButton));
         style1.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, 0.0));
@@ -51,14 +51,14 @@ internal sealed partial class RoyaleNormalColorDictionary
         border6.AppendChild(path7);
         grid3.AppendChild(border6);
         var controlTemplate2 = new ControlTemplate(typeof(ToggleButton)) { VisualTree = grid3 };
-        Create520(controlTemplate2);
+        Create521(controlTemplate2);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
         return style1;
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9080 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private void Create520(ControlTemplate controlTemplate2)
+    private void Create521(ControlTemplate controlTemplate2)
     {
         var trigger8 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         trigger8.Setters.Add(new Setter(Border.BorderBrushProperty, null, TextChrome));
@@ -87,7 +87,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 267 of the dictionary (line 9133 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create521()
+    private Style Create522()
     {
         var style1 = new Style(typeof(ComboBox));
         style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, null));
@@ -117,20 +117,20 @@ internal sealed partial class RoyaleNormalColorDictionary
         columnDefinition6.SetValue(DefinitionBase.SharedSizeGroupProperty, TextComboBoxButton);
         grid4.AppendChild(columnDefinition6);
         var border7 = new FrameworkElementFactory(typeof(Border), TextBackground);
-        Create522(border7);
+        Create523(border7);
         grid4.AppendChild(border7);
-        Create523(grid4);
+        Create524(grid4);
         grid3.AppendChild(grid4);
-        Create525(grid3);
+        Create526(grid3);
         var controlTemplate2 = new ControlTemplate(typeof(ComboBox)) { VisualTree = grid3 };
-        Create527(controlTemplate2);
+        Create528(controlTemplate2);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
         return style1;
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9177 of the XAML).</summary>
     /// <param name="grid4">The object to add to.</param>
-    private void Create523(FrameworkElementFactory grid4)
+    private void Create524(FrameworkElementFactory grid4)
     {
         var border8 = new FrameworkElementFactory(typeof(Border), "SelectedContentBorder");
         border8.SetValue(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf("2,2,1,2"));
@@ -160,13 +160,13 @@ internal sealed partial class RoyaleNormalColorDictionary
         var textBox12 = new FrameworkElementFactory(typeof(TextBox), TextPART_EditableTextBox);
         textBox12.SetValue(Control.PaddingProperty, new TemplateBindingExtension(Control.PaddingProperty));
         textBox12.SetValue(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf("1,1,0,1"));
-        Create524(textBox12);
+        Create525(textBox12);
         grid4.AppendChild(textBox12);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9197 of the XAML).</summary>
     /// <param name="textBox12">The object to add to.</param>
-    private void Create524(FrameworkElementFactory textBox12)
+    private void Create525(FrameworkElementFactory textBox12)
     {
         textBox12.SetValue(FrameworkElement.MinHeightProperty, Double18);
         textBox12.SetValue(FrameworkElement.StyleProperty, (Style)_resources[Text648]!);
@@ -177,7 +177,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 9206 of the XAML).</summary>
     /// <param name="grid3">The object to add to.</param>
-    private void Create525(FrameworkElementFactory grid3)
+    private void Create526(FrameworkElementFactory grid3)
     {
         var popup8 = new FrameworkElementFactory(typeof(Popup), TextPART_Popup);
         popup8.SetValue(Popup.AllowsTransparencyProperty, true);
@@ -207,7 +207,7 @@ internal sealed partial class RoyaleNormalColorDictionary
         canvas13.AppendChild(rectangle14);
         grid12.AppendChild(canvas13);
         var itemsPresenter15 = new FrameworkElementFactory(typeof(ItemsPresenter), TextItemsPresenter);
-        Create526(itemsPresenter15);
+        Create527(itemsPresenter15);
         grid12.AppendChild(itemsPresenter15);
         scrollViewer11.AppendChild(grid12);
         border10.AppendChild(scrollViewer11);
@@ -218,7 +218,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 9237 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private void Create527(ControlTemplate controlTemplate2)
+    private void Create528(ControlTemplate controlTemplate2)
     {
         var trigger8 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         trigger8.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
@@ -248,14 +248,14 @@ internal sealed partial class RoyaleNormalColorDictionary
         trigger12.Setters.Add(new Setter(Border.BorderBrushProperty, (Brush)_resources[Text671]!, TextBorder));
         controlTemplate2.Triggers.Add(trigger12);
         var trigger13 = new Trigger { Property = Popup.HasDropShadowProperty, Value = true, SourceName = TextPART_Popup };
-        Create528(trigger13);
+        Create529(trigger13);
         controlTemplate2.Triggers.Add(trigger13);
-        Create529(controlTemplate2);
+        Create530(controlTemplate2);
     }
 
     /// <summary>Creates top level resource 268 of the dictionary (line 9364 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create530()
+    private Style Create531()
     {
         var style1 = new Style(typeof(TextBox));
         style1.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, null));
@@ -285,14 +285,14 @@ internal sealed partial class RoyaleNormalColorDictionary
         trigger5.Setters.Add(new Setter(Border.BackgroundProperty, (Brush)_resources[Text663]!, TextBorder));
         trigger5.Setters.Add(new Setter(Border.BorderBrushProperty, (Brush)_resources[Text665]!, TextBorder));
         controlTemplate2.Triggers.Add(trigger5);
-        Create531(controlTemplate2);
+        Create532(controlTemplate2);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
         return style1;
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9414 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private void Create531(ControlTemplate controlTemplate2)
+    private void Create532(ControlTemplate controlTemplate2)
     {
         var trigger6 = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
         trigger6.Setters.Add(new Setter(Border.BorderBrushProperty, (Brush)_resources[Text671]!, TextBorder));
@@ -304,7 +304,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 269 of the dictionary (line 9433 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create532()
+    private Style Create533()
     {
         var style1 = new Style(typeof(Menu));
         style1.Setters.Add(new Setter(Control.FontFamilyProperty, new DynamicResourceExtension(SystemFonts.MenuFontFamilyKey)));
@@ -325,14 +325,14 @@ internal sealed partial class RoyaleNormalColorDictionary
         border3.AppendChild(itemsPresenter4);
         var controlTemplate2 = new ControlTemplate(typeof(Menu)) { VisualTree = border3 };
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
-        style1.Resources.Add(MenuItem.SeparatorStyleKey, Create533());
-        style1.Resources.Add(typeof(MenuItem), Create534());
+        style1.Resources.Add(MenuItem.SeparatorStyleKey, Create534());
+        style1.Resources.Add(typeof(MenuItem), Create535());
         return style1;
     }
 
     /// <summary>Creates a resource of a local dictionary (line 9463 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create533()
+    private Style Create534()
     {
         var style1 = new Style(typeof(Separator));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
@@ -363,7 +363,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates a resource of a local dictionary (line 9484 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create534()
+    private Style Create535()
     {
         var style1 = new Style(typeof(MenuItem));
         style1.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
@@ -393,17 +393,17 @@ internal sealed partial class RoyaleNormalColorDictionary
         style1.Setters.Add(new Setter(Stylus.IsFlicksEnabledProperty, false));
         var grid3 = new FrameworkElementFactory(typeof(Grid));
         grid3.SetValue(Panel.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent));
-        Create535(grid3);
+        Create536(grid3);
         var controlTemplate2 = new ControlTemplate(typeof(MenuItem)) { VisualTree = grid3 };
-        Create538(controlTemplate2);
+        Create539(controlTemplate2);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
-        Create539(style1);
+        Create540(style1);
         return style1;
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9512 of the XAML).</summary>
     /// <param name="grid3">The object to add to.</param>
-    private void Create535(FrameworkElementFactory grid3)
+    private void Create536(FrameworkElementFactory grid3)
     {
         grid3.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
         var columnDefinition4 = new FrameworkElementFactory(typeof(ColumnDefinition));
@@ -434,12 +434,12 @@ internal sealed partial class RoyaleNormalColorDictionary
         contentPresenter9.SetValue(ContentPresenter.ContentSourceProperty, TextIcon);
         contentPresenter9.SetValue(UIElement.SnapsToDevicePixelsProperty, new TemplateBindingExtension(UIElement.SnapsToDevicePixelsProperty));
         grid3.AppendChild(contentPresenter9);
-        Create536(grid3);
+        Create537(grid3);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9535 of the XAML).</summary>
     /// <param name="grid3">The object to add to.</param>
-    private void Create536(FrameworkElementFactory grid3)
+    private void Create537(FrameworkElementFactory grid3)
     {
         var border10 = new FrameworkElementFactory(typeof(Border), TextGlyphPanel);
         border10.SetValue(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text012));
@@ -469,13 +469,13 @@ internal sealed partial class RoyaleNormalColorDictionary
         textBlock13.SetValue(Grid.ColumnProperty, Int2);
         textBlock13.SetValue(TextBlock.TextProperty, new TemplateBindingExtension(MenuItem.InputGestureTextProperty));
         textBlock13.SetValue(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf("4,3,2,3"));
-        Create537(textBlock13);
+        Create538(textBlock13);
         grid3.AppendChild(textBlock13);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9562 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private void Create538(ControlTemplate controlTemplate2)
+    private void Create539(ControlTemplate controlTemplate2)
     {
         var trigger4 = new Trigger { Property = MenuItem.IconProperty, Value = null };
         trigger4.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Collapsed, TextIcon));
@@ -497,7 +497,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 9602 of the XAML).</summary>
     /// <param name="style1">The object to add to.</param>
-    private void Create539(Style style1)
+    private void Create540(Style style1)
     {
         var trigger4 = new Trigger { Property = MenuItem.RoleProperty, Value = MenuItemRole.TopLevelHeader };
         trigger4.Setters.Add(new Setter(Control.PaddingProperty, ThemeBuildSupport.ThicknessOf("6,2,7,2")));
@@ -527,20 +527,20 @@ internal sealed partial class RoyaleNormalColorDictionary
         contentPresenter10.SetValue(ContentPresenter.ContentSourceProperty, TextHeader);
         contentPresenter10.SetValue(FrameworkElement.MarginProperty, new TemplateBindingExtension(Control.PaddingProperty));
         contentPresenter10.SetValue(ContentPresenter.RecognizesAccessKeyProperty, true);
-        Create540(contentPresenter10);
+        Create541(contentPresenter10);
         dockPanel7.AppendChild(contentPresenter10);
-        Create541(dockPanel7);
+        Create542(dockPanel7);
         border6.AppendChild(dockPanel7);
         var controlTemplate5 = new ControlTemplate(typeof(MenuItem)) { VisualTree = border6 };
-        Create545(controlTemplate5);
+        Create546(controlTemplate5);
         trigger4.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate5));
         style1.Triggers.Add(trigger4);
-        Create547(style1);
+        Create548(style1);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9637 of the XAML).</summary>
     /// <param name="dockPanel7">The object to add to.</param>
-    private void Create541(FrameworkElementFactory dockPanel7)
+    private void Create542(FrameworkElementFactory dockPanel7)
     {
         var popup11 = new FrameworkElementFactory(typeof(Popup), TextPART_Popup);
         popup11.SetValue(Popup.PlacementProperty, PlacementMode.Bottom);
@@ -570,12 +570,12 @@ internal sealed partial class RoyaleNormalColorDictionary
         grid17.SetValue(RenderOptions.ClearTypeHintProperty, ClearTypeHint.Enabled);
         grid17.SetValue(Grid.IsSharedSizeScopeProperty, true);
         var columnDefinition18 = new FrameworkElementFactory(typeof(ColumnDefinition));
-        Create542(columnDefinition18);
+        Create543(columnDefinition18);
         grid17.AppendChild(columnDefinition18);
         var columnDefinition19 = new FrameworkElementFactory(typeof(ColumnDefinition));
         Create99(columnDefinition19);
         grid17.AppendChild(columnDefinition19);
-        Create544(grid17);
+        Create545(grid17);
         scrollViewer16.AppendChild(grid17);
         grid14.AppendChild(scrollViewer16);
         border13.AppendChild(grid14);
@@ -586,7 +586,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 9665 of the XAML).</summary>
     /// <param name="grid17">The object to add to.</param>
-    private void Create544(FrameworkElementFactory grid17)
+    private void Create545(FrameworkElementFactory grid17)
     {
         var canvas20 = new FrameworkElementFactory(typeof(Canvas));
         canvas20.SetValue(FrameworkElement.HeightProperty, 0.0);
@@ -614,7 +614,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 9688 of the XAML).</summary>
     /// <param name="controlTemplate5">The object to add to.</param>
-    private void Create545(ControlTemplate controlTemplate5)
+    private void Create546(ControlTemplate controlTemplate5)
     {
         var trigger11 = new Trigger { Property = MenuItem.IsSuspendingPopupAnimationProperty, Value = true };
         trigger11.Setters.Add(new Setter(Popup.PopupAnimationProperty, PopupAnimation.None, TextPART_Popup));
@@ -645,13 +645,13 @@ internal sealed partial class RoyaleNormalColorDictionary
         var trigger18 = new Trigger { Property = ScrollViewer.CanContentScrollProperty, Value = false, SourceName = TextSubMenuScrollViewer };
         trigger18.Setters.Add(
             new Setter(Canvas.TopProperty, new Binding { Path = new(ScrollViewer.VerticalOffsetProperty), ElementName = TextSubMenuScrollViewer }, TextOpaqueRect));
-        Create546(trigger18);
+        Create547(trigger18);
         controlTemplate5.Triggers.Add(trigger18);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9760 of the XAML).</summary>
     /// <param name="style1">The object to add to.</param>
-    private void Create547(Style style1)
+    private void Create548(Style style1)
     {
         var trigger11 = new Trigger { Property = MenuItem.RoleProperty, Value = MenuItemRole.TopLevelItem };
         trigger11.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0101)));
@@ -681,19 +681,19 @@ internal sealed partial class RoyaleNormalColorDictionary
         contentPresenter17.SetValue(ContentPresenter.ContentSourceProperty, TextHeader);
         contentPresenter17.SetValue(FrameworkElement.MarginProperty, new TemplateBindingExtension(Control.PaddingProperty));
         contentPresenter17.SetValue(ContentPresenter.RecognizesAccessKeyProperty, true);
-        Create548(contentPresenter17);
+        Create549(contentPresenter17);
         dockPanel14.AppendChild(contentPresenter17);
         border13.AppendChild(dockPanel14);
         var controlTemplate12 = new ControlTemplate(typeof(MenuItem)) { VisualTree = border13 };
-        Create549(controlTemplate12);
+        Create550(controlTemplate12);
         trigger11.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate12));
         style1.Triggers.Add(trigger11);
-        Create550(style1);
+        Create551(style1);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9797 of the XAML).</summary>
     /// <param name="controlTemplate12">The object to add to.</param>
-    private void Create549(ControlTemplate controlTemplate12)
+    private void Create550(ControlTemplate controlTemplate12)
     {
         var trigger18 = new Trigger { Property = MenuItem.IconProperty, Value = null };
         trigger18.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Collapsed, TextIcon));
@@ -713,7 +713,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 9831 of the XAML).</summary>
     /// <param name="style1">The object to add to.</param>
-    private void Create550(Style style1)
+    private void Create551(Style style1)
     {
         var trigger18 = new Trigger { Property = MenuItem.RoleProperty, Value = MenuItemRole.SubmenuHeader };
         trigger18.Setters.Add(new Setter(DockPanel.DockProperty, Dock.Top));
@@ -744,16 +744,16 @@ internal sealed partial class RoyaleNormalColorDictionary
         border25.SetValue(Grid.ColumnSpanProperty, Int4);
         border25.SetValue(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text102));
         grid20.AppendChild(border25);
-        Create551(grid20);
+        Create552(grid20);
         var controlTemplate19 = new ControlTemplate(typeof(MenuItem)) { VisualTree = grid20 };
-        Create557(controlTemplate19);
+        Create558(controlTemplate19);
         trigger18.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate19));
         style1.Triggers.Add(trigger18);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9860 of the XAML).</summary>
     /// <param name="grid20">The object to add to.</param>
-    private void Create551(FrameworkElementFactory grid20)
+    private void Create552(FrameworkElementFactory grid20)
     {
         var contentPresenter26 = new FrameworkElementFactory(typeof(ContentPresenter), TextIcon);
         contentPresenter26.SetValue(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text3));
@@ -783,14 +783,14 @@ internal sealed partial class RoyaleNormalColorDictionary
         contentPresenter29.SetValue(ContentPresenter.ContentSourceProperty, TextHeader);
         contentPresenter29.SetValue(FrameworkElement.MarginProperty, new TemplateBindingExtension(Control.PaddingProperty));
         contentPresenter29.SetValue(ContentPresenter.RecognizesAccessKeyProperty, true);
-        Create552(contentPresenter29);
+        Create553(contentPresenter29);
         grid20.AppendChild(contentPresenter29);
-        Create553(grid20);
+        Create554(grid20);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9885 of the XAML).</summary>
     /// <param name="grid20">The object to add to.</param>
-    private void Create553(FrameworkElementFactory grid20)
+    private void Create554(FrameworkElementFactory grid20)
     {
         var path30 = new FrameworkElementFactory(typeof(ShapePath));
         path30.SetValue(Grid.ColumnProperty, Int3);
@@ -820,12 +820,12 @@ internal sealed partial class RoyaleNormalColorDictionary
         var columnDefinition36 = new FrameworkElementFactory(typeof(ColumnDefinition));
         columnDefinition36.SetValue(ColumnDefinition.MinWidthProperty, Double24);
         columnDefinition36.SetValue(ColumnDefinition.WidthProperty, ThemeBuildSupport.GridLengthOf(TextAuto));
-        Create554(columnDefinition36);
+        Create555(columnDefinition36);
         grid35.AppendChild(columnDefinition36);
         var columnDefinition37 = new FrameworkElementFactory(typeof(ColumnDefinition));
-        Create555(columnDefinition37);
+        Create556(columnDefinition37);
         grid35.AppendChild(columnDefinition37);
-        Create556(grid35);
+        Create557(grid35);
         scrollViewer34.AppendChild(grid35);
         border33.AppendChild(scrollViewer34);
         systemDropShadowChrome32.AppendChild(border33);
@@ -835,7 +835,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 9912 of the XAML).</summary>
     /// <param name="grid35">The object to add to.</param>
-    private void Create556(FrameworkElementFactory grid35)
+    private void Create557(FrameworkElementFactory grid35)
     {
         var canvas38 = new FrameworkElementFactory(typeof(Canvas));
         canvas38.SetValue(FrameworkElement.HeightProperty, 0.0);
@@ -863,7 +863,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 9933 of the XAML).</summary>
     /// <param name="controlTemplate19">The object to add to.</param>
-    private void Create557(ControlTemplate controlTemplate19)
+    private void Create558(ControlTemplate controlTemplate19)
     {
         var trigger26 = new Trigger { Property = MenuItem.IsSuspendingPopupAnimationProperty, Value = true };
         trigger26.Setters.Add(new Setter(Popup.PopupAnimationProperty, PopupAnimation.None, TextPART_Popup));
@@ -899,7 +899,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 270 of the dictionary (line 10010 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create558()
+    private Style Create559()
     {
         var style1 = new Style(typeof(Thumb));
         var border3 = new FrameworkElementFactory(typeof(Border));
@@ -929,7 +929,7 @@ internal sealed partial class RoyaleNormalColorDictionary
         border3.AppendChild(rectangle4);
         var controlTemplate2 = new ControlTemplate(typeof(Thumb)) { VisualTree = border3 };
         var trigger9 = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
-        Create559(trigger9);
+        Create560(trigger9);
         controlTemplate2.Triggers.Add(trigger9);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
         return style1;
