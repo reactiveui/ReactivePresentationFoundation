@@ -62,6 +62,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Planar RGB TIFF", (_, _) => ShowPlanarTiff());
         AddAction(actions, "Planar RGBA TIFF", (_, _) => ShowPlanarTiff(alpha: true));
         AddAction(actions, "Planar grayscale TIFF", (_, _) => ShowPlanarGrayscaleTiff());
+        AddAction(actions, "PackBits TIFF", (_, _) => ShowPackBitsTiff());
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
@@ -372,6 +373,29 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = frame;
         _description.Text = "Planar TIFF · grayscale and alpha";
+        RefreshSize();
+    }
+
+    private void ShowPackBitsTiff()
+    {
+        byte[] bytes = Convert.FromHexString(
+            "49492A00080000000900" +
+            "000104000100000002000000" +
+            "010104000100000002000000" +
+            "020103000100000008000000" +
+            "030103000100000005800000" +
+            "060103000100000001000000" +
+            "11010400010000007A000000" +
+            "150103000100000001000000" +
+            "160104000100000002000000" +
+            "170104000100000006000000" +
+            "00000000FF00800140FF");
+        using var stream = new MemoryStream(bytes);
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = frame;
+        _description.Text = "PackBits TIFF · compressed grayscale";
         RefreshSize();
     }
 

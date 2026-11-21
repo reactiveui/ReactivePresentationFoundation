@@ -6,7 +6,7 @@ using System.Windows.Media.Imaging;
 
 namespace RPF.Wpf.Skia;
 
-/// <summary>Decodes bounded, uncompressed TIFF grayscale and RGB strips with optional straight alpha.</summary>
+/// <summary>Decodes bounded TIFF grayscale and RGB strips with optional straight alpha.</summary>
 internal static class TiffFrameDecoder
 {
     /// <summary>The size of a classic TIFF header.</summary>
@@ -84,6 +84,12 @@ internal static class TiffFrameDecoder
     /// <summary>The separate-plane configuration value.</summary>
     private const uint SeparatePlanes = 2;
 
+    /// <summary>The PackBits compression identifier.</summary>
+    private const uint PackBits = 32_773;
+
+    /// <summary>The maximum expanded size of one compressed strip.</summary>
+    private const int MaximumExpandedStrip = 32 * 1024 * 1024;
+
     /// <summary>The resolution unit tag.</summary>
     private const ushort ResolutionUnitTag = 296;
 
@@ -142,7 +148,7 @@ internal static class TiffFrameDecoder
     private const string InvalidData = "The TIFF data is malformed or exceeds the decoding limits.";
 
     /// <summary>The unsupported-layout diagnostic.</summary>
-    private const string UnsupportedData = "Only uncompressed 8-bit grayscale or RGB TIFF images in supported strip layouts are supported.";
+    private const string UnsupportedData = "Only supported 8-bit grayscale or RGB TIFF strip layouts and compression are supported.";
 
     /// <summary>Checks for a classic TIFF header in either byte order.</summary>
     /// <param name="data">The encoded image.</param>
@@ -238,9 +244,14 @@ internal static class TiffFrameDecoder
         uint rowsPerStrip = Scalar(data, directory, RowsTag, bigEndian, uint.MaxValue);
         uint photometric = Scalar(data, directory, PhotometricTag, bigEndian, 0);
         uint planar = Scalar(data, directory, PlanarTag, bigEndian, 1);
-        byte[] pixels = planar == SeparatePlanes
-            ? ExpandPlanar(data, (int)width, (int)height, new((int)samples, photometric), rowsPerStrip, offsets, lengths)
-            : ExpandStrips(data, (int)width, (int)height, new((int)samples, photometric), rowsPerStrip, offsets, lengths);
+        uint compression = Scalar(data, directory, CompressionTag, bigEndian, 1);
+        PixelLayout layout = new((int)samples, photometric);
+        byte[] pixels = (compression, planar) switch
+        {
+            (PackBits, _) => ExpandPackBits(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
+            (_, SeparatePlanes) => ExpandPlanar(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
+            _ => ExpandStrips(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
+        };
         uint unit = Scalar(data, directory, ResolutionUnitTag, bigEndian, InchUnit);
         double dpiX = Resolution(data, directory, ResolutionXTag, bigEndian, unit);
         double dpiY = Resolution(data, directory, ResolutionYTag, bigEndian, unit);
@@ -270,12 +281,23 @@ internal static class TiffFrameDecoder
     /// <param name="samples">The number of samples per pixel.</param>
     /// <returns>Whether the layout is supported.</returns>
     private static bool HasSupportedLayout(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint samples) =>
-        Scalar(data, directory, CompressionTag, bigEndian, 1) == 1 &&
+        HasSupportedCompression(data, directory, bigEndian) &&
         (samples is 1 or GrayAlphaSamples
             ? Scalar(data, directory, PhotometricTag, bigEndian, 0) <= BlackIsZero
             : samples is RgbSamples or RgbaSamples && Scalar(data, directory, PhotometricTag, bigEndian, 0) == PhotometricRgb) &&
         HasSupportedPlanarConfiguration(data, directory, bigEndian) &&
         (samples is not (GrayAlphaSamples or RgbaSamples) || Scalar(data, directory, ExtraSamplesTag, bigEndian, 0) == StraightAlpha);
+
+    /// <summary>Checks compression and restricts PackBits to chunky strips.</summary>
+    /// <param name="data">The encoded image.</param>
+    /// <param name="directory">The frame directory.</param>
+    /// <param name="bigEndian">Whether the values are big-endian.</param>
+    /// <returns>Whether the compression and planar configuration are supported.</returns>
+    private static bool HasSupportedCompression(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian)
+    {
+        uint compression = Scalar(data, directory, CompressionTag, bigEndian, 1);
+        return compression == 1 || (compression == PackBits && Scalar(data, directory, PlanarTag, bigEndian, 1) == 1);
+    }
 
     /// <summary>Checks whether the planar configuration is supported for the sample count.</summary>
     /// <param name="data">The encoded image.</param>
@@ -357,6 +379,102 @@ internal static class TiffFrameDecoder
         }
 
         return pixels;
+    }
+
+    /// <summary>Expands bounded chunky PackBits strips to straight BGRA.</summary>
+    /// <param name="data">The encoded image.</param>
+    /// <param name="width">The frame width.</param>
+    /// <param name="height">The frame height.</param>
+    /// <param name="layout">The sample layout.</param>
+    /// <param name="rowsPerStrip">The declared rows per strip.</param>
+    /// <param name="offsets">The strip offsets.</param>
+    /// <param name="lengths">The encoded strip lengths.</param>
+    /// <returns>The tightly packed BGRA pixels.</returns>
+    private static byte[] ExpandPackBits(ReadOnlySpan<byte> data, int width, int height, PixelLayout layout, uint rowsPerStrip, uint[] offsets, uint[] lengths)
+    {
+        if (rowsPerStrip == 0)
+        {
+            throw new FormatException(InvalidData);
+        }
+
+        int rows = (int)Math.Min(rowsPerStrip, (uint)height);
+        int stripCount = (height + rows - 1) / rows;
+        if (offsets.Length != stripCount || lengths.Length != stripCount)
+        {
+            throw new FormatException(InvalidData);
+        }
+
+        for (int strip = 0; strip < stripCount; strip++)
+        {
+            _ = CheckedOffset(data, offsets[strip], lengths[strip]);
+            int count = checked(width * Math.Min(rows, height - (strip * rows)) * layout.Samples);
+            if (count > MaximumExpandedStrip)
+            {
+                throw new FormatException(InvalidData);
+            }
+        }
+
+        var pixels = new byte[checked(width * height * BytesPerPixel)];
+        int output = 0;
+        for (int strip = 0; strip < stripCount; strip++)
+        {
+            int count = checked(width * Math.Min(rows, height - (strip * rows)) * layout.Samples);
+            byte[] decoded = DecodePackBits(data.Slice((int)offsets[strip], (int)lengths[strip]), count);
+            for (int input = 0; input < decoded.Length; input += layout.Samples)
+            {
+                CopyPixel(decoded.AsSpan(input), pixels.AsSpan(output), layout);
+                output += BytesPerPixel;
+            }
+        }
+
+        return pixels;
+    }
+
+    /// <summary>Decodes PackBits literal and repeated-byte runs into a fixed-size strip.</summary>
+    /// <param name="source">The encoded strip.</param>
+    /// <param name="length">The exact expected decoded length.</param>
+    /// <returns>The decoded bytes.</returns>
+    private static byte[] DecodePackBits(ReadOnlySpan<byte> source, int length)
+    {
+        var output = new byte[length];
+        int input = 0;
+        int written = 0;
+        while (written < length)
+        {
+            if (input >= source.Length)
+            {
+                throw new FormatException(InvalidData);
+            }
+
+            int control = unchecked((sbyte)source[input]);
+            input++;
+            if (control >= 0)
+            {
+                int count = control + 1;
+                if (count > source.Length - input || count > length - written)
+                {
+                    throw new FormatException(InvalidData);
+                }
+
+                source.Slice(input, count).CopyTo(output.AsSpan(written));
+                input += count;
+                written += count;
+            }
+            else if (control != sbyte.MinValue)
+            {
+                int count = 1 - control;
+                if (input >= source.Length || count > length - written)
+                {
+                    throw new FormatException(InvalidData);
+                }
+
+                output.AsSpan(written, count).Fill(source[input]);
+                input++;
+                written += count;
+            }
+        }
+
+        return output;
     }
 
     /// <summary>Expands uncompressed strips arranged by plane and then by row.</summary>

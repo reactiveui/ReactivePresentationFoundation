@@ -84,6 +84,34 @@ public sealed class TiffFrameDecoderTests
         "170104000100000004000000" +
         "00000000004080FF");
 
+    /// <summary>A grayscale TIFF using PackBits literal, repeated and no-op runs.</summary>
+    private static readonly byte[] PackBitsGray = Convert.FromHexString(
+        "49492A00080000000900" +
+        "000104000100000002000000" +
+        "010104000100000002000000" +
+        "020103000100000008000000" +
+        "030103000100000005800000" +
+        "060103000100000001000000" +
+        "11010400010000007A000000" +
+        "150103000100000001000000" +
+        "160104000100000002000000" +
+        "170104000100000006000000" +
+        "00000000FF00800140FF");
+
+    /// <summary>An RGB TIFF using a PackBits literal run for each row.</summary>
+    private static readonly byte[] PackBitsRgb = Convert.FromHexString(
+        "49492A00080000000900" +
+        "000104000100000002000000" +
+        "010104000100000002000000" +
+        "020103000100000008000000" +
+        "030103000100000005800000" +
+        "060103000100000002000000" +
+        "11010400010000007A000000" +
+        "150103000100000003000000" +
+        "160104000100000002000000" +
+        "17010400010000000E000000" +
+        "0000000005FF000000FF00050000FF402010");
+
     /// <summary>An 8-bit grayscale TIFF with unassociated alpha.</summary>
     private static readonly byte[] GrayAlphaTiff = Convert.FromHexString(
         "49492A00080000000A00" +
@@ -320,6 +348,41 @@ public sealed class TiffFrameDecoderTests
         await Assert.That(frames.Count).IsEqualTo(1);
         await AssertFrame(frames[0], expected);
         await Assert.That(decoder.DecodeBgra32(bytes, out _, out _).SequenceEqual(expected)).IsTrue();
+    }
+
+    /// <summary>PackBits literal, repeat and no-op runs decode to grayscale pixels.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PackBitsGrayscaleRunsDecode()
+    {
+        byte[] expected = Convert.FromHexString("000000FF000000FF404040FFFFFFFFFF");
+        var decoder = new SkiaImageDecoder();
+        await AssertFrame(decoder.DecodeFrames(PackBitsGray, BitmapCreateOptions.None)[0], expected);
+        await Assert.That(decoder.DecodeBgra32(PackBitsGray, out _, out _).SequenceEqual(expected)).IsTrue();
+    }
+
+    /// <summary>PackBits literal runs preserve RGB channel order.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PackBitsRgbDecodes()
+    {
+        var decoder = new SkiaImageDecoder();
+        await AssertFrame(decoder.DecodeFrames(PackBitsRgb, BitmapCreateOptions.None)[0], OpaquePixels);
+    }
+
+    /// <summary>Truncated input and runs exceeding the expected output are rejected.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MalformedPackBitsRunsAreRejected()
+    {
+        const int RepeatControl = 122;
+        const byte OverflowingRepeat = 252;
+        byte[] truncated = PackBitsGray[..^1];
+        var decoder = new SkiaImageDecoder();
+        await Assert.That(() => decoder.DecodeFrames(truncated, BitmapCreateOptions.None)).Throws<FormatException>();
+        byte[] overflowing = (byte[])PackBitsGray.Clone();
+        overflowing[RepeatControl] = OverflowingRepeat;
+        await Assert.That(() => decoder.DecodeFrames(overflowing, BitmapCreateOptions.None)).Throws<FormatException>();
     }
 
     /// <summary>Grayscale samples retain straight alpha for both grayscale interpretations.</summary>
