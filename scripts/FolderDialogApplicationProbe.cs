@@ -357,6 +357,8 @@ internal static partial class FolderDialogApplicationProbe
                     if (Marshal.PtrToStringUTF8(current) != Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_INVALID_ROOT")) continue;
                 }
                 finally { NativeMethods.Free(current); }
+                if (NativeMethods.ActivateMnemonic(label, 0) == 0 || NativeMethods.GtkFocus(window) != entry)
+                    throw new InvalidOperationException("The folder-name mnemonic did not focus its entry.");
                 NativeMethods.SetEntryText(entry, "\"child\" \"missing folder\"");
                 _invalidSubmitted = true;
                 NativeMethods.GtkRespond(window, 1);
@@ -521,6 +523,12 @@ internal static partial class FolderDialogApplicationProbe
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_label_get_mnemonic_keyval")]
         internal static partial uint MnemonicKey(nint label);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_mnemonic_activate")]
+        internal static partial int ActivateMnemonic(nint widget, int groupCycling);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_window_get_focus")]
+        internal static partial nint GtkFocus(nint window);
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_widget_get_type")]
         internal static partial nuint ChooserType();
