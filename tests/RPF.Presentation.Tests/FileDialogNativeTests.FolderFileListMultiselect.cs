@@ -190,12 +190,12 @@ public sealed partial class FileDialogNativeTests
         throw new InvalidOperationException($"Multi-selection stage={stage}, focused={focused}, input={input}, mode={mode}, count={count}, folder={CurrentFolder(window)}");
     }
 
-    /// <summary>Gets the loaded three-row native file list.</summary>
+    /// <summary>Gets the loaded native file list with the expected number of rows.</summary>
     /// <param name="window">The dialog.</param>
+    /// <param name="expectedRows">The expected number of loaded rows.</param>
     /// <returns>The borrowed tree view, or zero before loading.</returns>
-    private static nint FindMultipleFileList(nint window)
+    private static nint FindMultipleFileList(nint window, int expectedRows = 3)
     {
-        const int expectedRows = 3;
         var type = (nuint)Call("GetFileChooserWidgetType")!;
         var tree = NativeMethods.GetChooserTemplateChild(FileChooser(window), type, "browse_files_tree_view");
         var model = tree == 0 ? 0 : NativeMethods.RefreshTreeModel(tree);

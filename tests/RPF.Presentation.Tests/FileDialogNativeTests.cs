@@ -330,6 +330,11 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteRootProbeOrFolderSelection()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_ESCAPED_MOUSE_FOCUSED_TESTS") == "1")
+        {
+            return VerifyFocusedEscapedFolderMouse();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_ESCAPED_NAMES_FOCUSED_TESTS") == "1")
         {
             return VerifyFocusedEscapedFolderNames();

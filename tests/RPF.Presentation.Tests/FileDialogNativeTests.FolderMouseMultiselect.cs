@@ -136,12 +136,12 @@ public sealed partial class FileDialogNativeTests
     /// <param name="window">The GTK chooser.</param>
     /// <param name="tree">The native file list.</param>
     /// <param name="range">Whether to use Shift rather than Ctrl.</param>
+    /// <param name="finalRow">The zero-based row to add.</param>
     /// <returns>Whether all input transitions were sent.</returns>
-    private static bool SendFolderListModifiedClick(nint window, nint tree, bool range)
+    private static bool SendFolderListModifiedClick(nint window, nint tree, bool range, int finalRow = 2)
     {
         const nuint shift = 0xffe1;
         const nuint control = 0xffe3;
-        const int finalRow = 2;
         var modifier = range ? shift : control;
         var down = SendChooserKey(window, modifier, pressed: true);
         var clicked = false;
