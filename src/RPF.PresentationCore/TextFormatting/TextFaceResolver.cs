@@ -4,6 +4,7 @@
 
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 
 namespace System.Windows.Media.TextFormatting;
@@ -12,7 +13,7 @@ namespace System.Windows.Media.TextFormatting;
 internal static class TextFaceResolver
 {
     /// <summary>Caches opened faces by file.</summary>
-    private static readonly ConcurrentDictionary<(string Path, StyleSimulations Simulations), GlyphTypeface?> Opened = [];
+    private static readonly ConcurrentDictionary<(string Path, int FaceIndex, StyleSimulations Simulations), GlyphTypeface?> Opened = [];
 
     /// <summary>Resolves the face of a typeface from the font file its family names.</summary>
     /// <param name="typeface">The typeface.</param>
@@ -53,7 +54,7 @@ internal static class TextFaceResolver
         face = null;
         return family is { Length: > 0 }
             && SystemFontCatalog.Instance.TryFindFile(family, typeface.Weight, typeface.Style, out var path)
-            && TryOpen(path, StyleSimulations.None, out face);
+            && TryOpen(path, 0, StyleSimulations.None, out face);
     }
 
     /// <summary>Resolves the face a shaped run names.</summary>
@@ -62,39 +63,53 @@ internal static class TextFaceResolver
     /// <param name="weight">The weight.</param>
     /// <param name="style">The style.</param>
     /// <param name="simulations">The simulations.</param>
+    /// <param name="faceIndex">The index of the face in the font file, zero unless the file is a collection.</param>
     /// <param name="face">Receives the face.</param>
     /// <returns>Whether a face was found.</returns>
-    internal static bool TryResolve(string? path, string? family, FontWeight weight, FontStyle style, StyleSimulations simulations, [NotNullWhen(true)] out GlyphTypeface? face)
+    internal static bool TryResolve(string? path, string? family, FontWeight weight, FontStyle style, StyleSimulations simulations, int faceIndex, [NotNullWhen(true)] out GlyphTypeface? face)
     {
         if (path is null && family is not null && SystemFontCatalog.Instance.TryFindFile(family, weight, style, out var found))
         {
             path = found;
+            faceIndex = 0;
         }
 
         face = null;
-        return path is not null && TryOpen(path, simulations, out face);
+        return path is not null && TryOpen(path, faceIndex, simulations, out face);
+    }
+
+    /// <summary>Gets the URI that opens a face of a font file, with the face index as the fragment for faces after the first.</summary>
+    /// <param name="path">The font file.</param>
+    /// <param name="faceIndex">The face index within the file.</param>
+    /// <returns>The font URI.</returns>
+    internal static Uri GetFaceUri(string path, int faceIndex)
+    {
+        var uri = new Uri(path, UriKind.Absolute);
+        return faceIndex <= 0 ? uri : new(string.Create(CultureInfo.InvariantCulture, $"{uri.AbsoluteUri}#{faceIndex}"), UriKind.Absolute);
     }
 
     /// <summary>Opens a font file once.</summary>
     /// <param name="path">The font file.</param>
+    /// <param name="faceIndex">The face index within the file.</param>
     /// <param name="simulations">The simulations.</param>
     /// <param name="face">Receives the face.</param>
     /// <returns>Whether the file opened.</returns>
-    private static bool TryOpen(string path, StyleSimulations simulations, [NotNullWhen(true)] out GlyphTypeface? face)
+    private static bool TryOpen(string path, int faceIndex, StyleSimulations simulations, [NotNullWhen(true)] out GlyphTypeface? face)
     {
-        face = Opened.GetOrAdd((path, simulations), static key => Open(key.Path, key.Simulations));
+        face = Opened.GetOrAdd((path, faceIndex, simulations), static key => Open(key.Path, key.FaceIndex, key.Simulations));
         return face is not null;
     }
 
     /// <summary>Opens a font file.</summary>
     /// <param name="path">The font file.</param>
+    /// <param name="faceIndex">The face index within the file.</param>
     /// <param name="simulations">The simulations.</param>
     /// <returns>The face, or null when the file cannot be read.</returns>
-    private static GlyphTypeface? Open(string path, StyleSimulations simulations)
+    private static GlyphTypeface? Open(string path, int faceIndex, StyleSimulations simulations)
     {
         try
         {
-            return new(new Uri(path, UriKind.Absolute), simulations);
+            return new(GetFaceUri(path, faceIndex), simulations);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidDataException or ArgumentException or FormatException or UriFormatException)
         {

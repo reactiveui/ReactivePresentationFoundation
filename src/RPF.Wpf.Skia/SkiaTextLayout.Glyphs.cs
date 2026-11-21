@@ -42,12 +42,13 @@ internal sealed partial class SkiaTextLayout
             }
 
             var face = run.Font.Face;
+            var file = SkiaFontFiles.Find(face);
             var simulations = (run.Font.Style.Embolden ? StyleSimulations.BoldSimulation : StyleSimulations.None)
                 | (run.Font.Style.SkewX != 0 ? StyleSimulations.ItalicSimulation : StyleSimulations.None);
             runs.Add(new(
                 run.Start,
                 run.Length,
-                SkiaFontFiles.Find(face),
+                file.Path,
                 face.FamilyName,
                 FontWeight.FromOpenTypeWeight(face.FontWeight),
                 face.FontSlant == SKFontStyleSlant.Upright ? FontStyles.Normal : FontStyles.Italic,
@@ -58,7 +59,10 @@ internal sealed partial class SkiaTextLayout
                 glyphs,
                 advances,
                 raised,
-                clusters));
+                clusters)
+            {
+                FaceIndex = file.FaceIndex,
+            });
         }
 
         return runs;

@@ -201,13 +201,20 @@ time:
 1. When `TextServices.Measurer` implements `RPF.Media.ITextGlyphProvider` (the Skia renderer does), the provider shapes
    the run. Its glyph ids, advances, clusters and font fallback are used; the font file of each shaped run is opened
    the way `XpsVisualWriter` opens it (font file, else family name through `SystemFontCatalog`). The typography features
-   of the run are passed in the options. A shaped run whose face cannot be opened (for example a fallback face that
-   lives in a font collection such as `wqy-zenhei.ttc`: the shaped run carries no face index and a glyph typeface opens
-   a file as its first face only) keeps the advances and clusters of the provider, so it has widths and hit testing, but
+   of the run are passed in the options. A shaped run of a face of a font collection names the face in `ShapedTextRun.FaceIndex`, and the glyph typeface opens
+   that face (`file.ttc#1`). A shaped run whose face cannot be opened (for example a face of `wqy-zenhei.ttc`, which the
+   strict font reader refuses because its table offsets are not multiples of four) keeps the advances and clusters of the provider, so it has widths and hit testing, but
    it has no glyph run: `GetIndexedGlyphRuns` skips it and drawing uses `FormattedText` for it.
 2. Otherwise a managed shaper uses the font file the typeface resolves to (`Typeface.TryGetGlyphTypeface`, then the
    installed fonts): one glyph per code point from the character map, advances from `GlyphTypeface.AdvanceWidths`,
-   combining marks and joiners attached to the cluster before them.
+   combining marks and joiners attached to the cluster before them. A character that the typeface has no glyph for
+   takes the installed face that `SystemFontCatalog.TryResolveFallbackFace` gives for the Global User Interface composite
+   font (the language of the run, the style, weight and stretch of the typeface), as the composite font fallback of WPF
+   does: the text is split there into runs of one face each, so glyph runs, hit testing and bounds follow the faces. Control
+   and format characters stay in the run they are in, a combining mark stays with its base character, and a character
+   that no installed face covers keeps the missing glyph of the typeface. An application can turn this fallback off with
+   `AppContext.SetSwitch("RPF.TextFormatterFontFallbackEnabled", false)` (an RPF addition; the tests use it to stay
+   independent of the installed fonts); the missing glyph of the typeface is then used.
 3. When no font file resolves, the registered measurer measures the text (`TextServices.ShapeFormatted`, or the
    `ITextRunShaper` of the measurer when the options are not the defaults). Such a line has widths and hit testing but
    no glyph runs: `GetIndexedGlyphRuns` returns nothing and drawing uses `FormattedText`. If there is no measurer

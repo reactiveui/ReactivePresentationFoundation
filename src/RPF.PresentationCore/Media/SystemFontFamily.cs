@@ -170,6 +170,25 @@ internal sealed class SystemFontFamily
         return false;
     }
 
+    /// <summary>Determines whether the face of the family nearest to normal weight, stretch and style has a glyph for a character; the fonts are not kept open for it.</summary>
+    /// <param name="codePoint">The Unicode scalar value.</param>
+    /// <returns>Whether the face covers the character.</returns>
+    internal bool Covers(int codePoint)
+    {
+        var failed = new SystemFontFace[_sealedFaces.Length];
+        for (var failedCount = 0; FindNearestFace(FontStyles.Normal, FontWeights.Normal, FontStretches.Normal, failed.AsSpan(0, failedCount)) is { } candidate; failedCount++)
+        {
+            if (candidate.TryCovers(codePoint, out var covered))
+            {
+                return covered;
+            }
+
+            failed[failedCount] = candidate;
+        }
+
+        return false;
+    }
+
     /// <summary>Checks whether a face is in a list of excluded faces.</summary>
     /// <param name="excluded">The excluded faces.</param>
     /// <param name="face">The face to look for.</param>

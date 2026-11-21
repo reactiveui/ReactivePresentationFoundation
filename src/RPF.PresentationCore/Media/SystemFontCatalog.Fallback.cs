@@ -50,14 +50,6 @@ internal sealed partial class SystemFontCatalog
         return family is not null && family.TryOpenNearestFace(style, weight, stretch, out _, out glyphTypeface);
     }
 
-    /// <summary>Checks whether the regular face of a family has a glyph for a character.</summary>
-    /// <param name="family">The family.</param>
-    /// <param name="codePoint">The Unicode scalar value.</param>
-    /// <returns>Whether the face covers the character.</returns>
-    private static bool Covers(SystemFontFamily family, int codePoint) =>
-        family.TryOpenNearestFace(FontStyles.Normal, FontWeights.Normal, FontStretches.Normal, out _, out var face)
-        && face.CharacterToGlyphMap.ContainsKey(codePoint);
-
     /// <summary>Finds the family that covers a character for a composite font.</summary>
     /// <param name="composite">The composite font.</param>
     /// <param name="codePoint">The Unicode scalar value.</param>
@@ -78,7 +70,7 @@ internal sealed partial class SystemFontCatalog
 
         foreach (var any in _families)
         {
-            if (Covers(any, codePoint))
+            if (any.Covers(codePoint))
             {
                 return any;
             }
@@ -95,7 +87,7 @@ internal sealed partial class SystemFontCatalog
     {
         foreach (var name in names)
         {
-            if (FindFamily(name) is { } family && Covers(family, codePoint))
+            if (FindFamily(name) is { } family && family.Covers(codePoint))
             {
                 return family;
             }

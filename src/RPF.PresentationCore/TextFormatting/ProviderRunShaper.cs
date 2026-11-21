@@ -100,7 +100,7 @@ internal sealed class ProviderRunShaper : IRunShaper
             starts[0] = 0;
         }
 
-        _ = TextFaceResolver.TryResolve(run.FontFile, run.FamilyName, run.Weight, run.Style, run.Simulations, out var face);
+        _ = TextFaceResolver.TryResolve(run.FontFile, run.FamilyName, run.Weight, run.Style, run.Simulations, run.FaceIndex, out var face);
         data = new(face, run.Length, run.IsRightToLeft, [.. starts], [.. widths], face is null ? null : new GlyphData(glyphs, advances, clusters));
         return true;
     }

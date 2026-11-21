@@ -11,7 +11,7 @@ Verified on Linux. Not verified on Windows or macOS.
 - Files with the extensions `.ttf`, `.otf`, `.ttc` and `.otc` are read. Other formats (`.woff`, Type 1, `.dfont`, bitmap fonts) are ignored.
 - Only the headers are read: the SFNT table directory and the `name`, `OS/2` and `head` tables (`name` up to 4 MiB, `OS/2` and `head` their first bytes). Outlines, character maps and metrics are not parsed until a face is used. The three tables are copied into a small synthetic font image and given to the same name and trait parsers that `GlyphTypeface` uses, so names and traits are identical in both places.
 - Tests do not depend on the installed fonts: the internal `SystemFontCatalog.UseDirectories` replaces the platform directories with temporary ones holding generated fixture fonts.
-- Every face of a `.ttc`/`.otc` collection is read, with its face index (the glyph typeface of face N opens the file with the fragment `#N`).
+- Every face of a `.ttc`/`.otc` collection is read, with its face index (the glyph typeface of face N opens the file with the fragment `#N`). The renderer (Skia) reports the face index of the face it chose in `RPF.Media.ShapedTextRun.FaceIndex`, so the text formatter and the XPS writer open that face of the file.
 - A face that cannot be read (truncated file, no `name` or `head` table, unknown signature such as `true`, a name table the reader rejects, no usable family name) is skipped; enumeration never throws for it. A face the header reader accepts can still be refused later by the strict `GlyphTypeface` loader (for example an unsupported cmap or outline profile). `Typeface.TryGetGlyphTypeface` then tries the next nearest face of the family, and when no face of the family opens it behaves like a composite typeface (it returns false).
 - Measured on the development machine (Linux, 27 families in 108 faces, one of the files a 3-face collection): the first access to `Fonts.SystemFontFamilies` in a fresh process takes 21 ms including JIT compilation, and reading `/usr/share/fonts` again takes 2 to 3 ms. 400 generated font files are enumerated in 5 ms once warm (the test asserts 5 s at most, so that a slow disk does not fail it).
 
@@ -61,14 +61,14 @@ For a character the collection resolves the map's target families through the in
 2. the families of a short ordered list for the script of the character (Latin and others: Arial, Helvetica Neue, Helvetica, Liberation Sans, DejaVu Sans, Noto Sans, Cantarell, Ubuntu; right-to-left, symbols/emoji, Simplified and Traditional Chinese, Japanese and Korean have their own lists in `SystemFontFallback`), the first installed one that covers the character;
 3. otherwise the first installed family, in name order, that covers the character.
 
-Coverage is checked for the requested character, not the first character of the range, and for the face nearest to normal weight. The result is cached per composite font, character and language. The scan in step 3 opens each candidate font in full; opened fonts stay cached with their family, so a machine with very many large fonts pays for this once per character.
+Coverage is checked for the requested character, not the first character of the range, and for the face nearest to normal weight. The result is cached per composite font, character and language. Coverage is read from the character map of each candidate font once and kept as a short list of code point ranges (a few kilobytes for each face); the candidate font itself is closed again, so only the faces that were chosen for a character stay open. The text formatter uses this fallback for the characters its typeface lacks (see `text-formatter-lines.md`).
 
 `Typeface.TryGetGlyphTypeface` for a family that does not exist does not throw and returns false, exactly as WPF does: the typeface resolves to the composite family, whose typefaces carry fixed metrics (`XHeight` 0.3, `CapsHeight` 0.5, underline and strikethrough values from the composite definition). Rendering code obtains the physical face for a character from the collection (`SystemFontCatalog.TryResolveFallbackFace`, internal). `FontFamily.FamilyMaps` stays empty for named families; user-defined composite families keep their own maps.
 
 ## Deviations from WPF and DirectWrite
 
 - DirectWrite's internal matching, grouping and simulation rules are not available as source; the rules above (bold threshold 600, `MatchingStyle`, grouping by English family name) are this implementation's and may differ for unusual fonts.
-- Simulated faces are not listed by `GetTypefaces()`/`SystemTypefaces`, and bold simulation changes only the reported `StyleSimulations` and `Weight`: advance widths and outlines are not emboldened (italic simulation is complete, as for explicit font files). The public `GlyphTypeface(Uri, StyleSimulations)` constructor still rejects `BoldSimulation`.
+- Simulated faces are not listed by `GetTypefaces()`/`SystemTypefaces`. Bold simulation reports `StyleSimulations` and `Weight == Bold` and widens every advance width by 1/50 em, the one value DirectWrite gave for the test fixture of `validation/GlyphTypefaceOracle/GlyphTypefaceNativeTests.cs` (advance 0.6 em becomes 0.62 em, side bearings unchanged); that value was measured for one glyph of one font, so it is not verified for other fonts or glyphs. Outlines are not emboldened (the emboldening is native DirectWrite code, not part of the WPF sources), and the right side bearing of a bold italic face differs from the native value (-0.123 here, -0.13 native). Italic simulation is complete, as for explicit font files. The public `GlyphTypeface(Uri, StyleSimulations)` constructor accepts `BoldSimulation`, as in WPF.
 - Duplicate faces are collapsed (see Names).
 - `.compositefont` files, application-package fonts in lists of names and the legacy Arabic font substitution of Windows Vista are not part of the lookup.
 - Faces are read from files only; fonts embedded in the application or installed through other APIs are not part of the collection.
@@ -76,15 +76,14 @@ Coverage is checked for the requested character, not the first character of the 
 
 ## Glyph runs from installed faces
 
-`GlyphRun` and `GlyphRunDrawing` need no change for installed fonts: the glyph typeface of an installed face is an ordinary `GlyphTypeface`, so `ComputeInkBoundingBox()` and `BuildGeometry()` work for the faces the managed outline reader accepts (TrueType outlines, faces of collections and CFF1 faces within the supported profile). A face with `ItalicSimulation` draws the sheared outline; a face with `BoldSimulation` draws the regular outline and advance (see Deviations).
+`GlyphRun` and `GlyphRunDrawing` need no change for installed fonts: the glyph typeface of an installed face is an ordinary `GlyphTypeface`, so `ComputeInkBoundingBox()` and `BuildGeometry()` work for the faces the managed outline reader accepts (TrueType outlines, faces of collections and CFF1 faces within the supported profile). A face with `ItalicSimulation` draws the sheared outline; a face with `BoldSimulation` draws the regular outline with the widened advance (see Deviations).
 
 What the managed reader refuses among the fonts installed on the development machine (Linux, `/usr/share/fonts`; 108 faces, three of them in one collection file), by reason, for the glyph of "A" at 12 em:
 
 | Faces | Reason |
 | ---: | --- |
-| 61 | opened; outline, ink bounds and geometry produced |
-| 40 | `NotSupportedException`: "The CFF font matrix is outside the supported uniform scale profile." (Inter, Inter Display and Loma OpenType files, whose FontMatrix is not an exact reciprocal of the supported units per em) |
-| 3 | `FileFormatException`: the strict loader rejects all three faces of `wqy-zenhei.ttc` as an invalid file format (cause inside the table validation was not analyzed) |
+| 101 | opened; outline, ink bounds and geometry produced (this includes the 40 faces of Inter, Inter Display and Loma, whose FontMatrix is the reciprocal of 2048 units per em written with 5 to 6 significant digits; they were refused before) |
+| 3 | `FileFormatException`: the strict loader rejects all three faces of `wqy-zenhei.ttc` as an invalid file format: the table directory of every face lists tables whose offsets are not multiples of four (for example `FFTM` at 8579 and `cvt` at 8575), which the OpenType specification forbids (table data must begin on four-byte boundaries) and `OpenTypeFontMetrics.IsTableRangeValid` rejects. The file does not conform to the specification, so the reader is not changed. |
 | 4 | opened, but the face has no glyph for "A" (symbol and ornament fonts) |
 
-Such faces are listed by the collection and are skipped by `Typeface.TryGetGlyphTypeface` only when they cannot be opened at all (the three above); the 40 CFF faces open and fail later, when an outline is requested.
+Such faces are listed by the collection and are skipped by `Typeface.TryGetGlyphTypeface` only when they cannot be opened at all (the three above); every other face opens and produces outlines or has no glyph for the character.

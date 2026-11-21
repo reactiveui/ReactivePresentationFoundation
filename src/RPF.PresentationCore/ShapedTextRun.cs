@@ -35,4 +35,8 @@ public sealed record ShapedTextRun(
     IReadOnlyList<ushort> GlyphIndices,
     IReadOnlyList<double> Advances,
     IReadOnlyList<double>? VerticalOffsets,
-    IReadOnlyList<int> Clusters);
+    IReadOnlyList<int> Clusters)
+{
+    /// <summary>Gets the index of the face in its font file when the file is a collection (<c>.ttc</c>, <c>.otc</c>); zero otherwise.</summary>
+    public int FaceIndex { get; init; }
+}

@@ -13,7 +13,7 @@ internal sealed partial class XpsVisualWriter
     private const string PlainTextFamily = "Segoe UI";
 
     /// <summary>The faces opened for the font files of the text on the page, by file and simulations; null for a file that cannot be used.</summary>
-    private readonly Dictionary<(string Path, StyleSimulations Simulations), GlyphTypeface?> _textFaces = [];
+    private readonly Dictionary<(string Path, int FaceIndex, StyleSimulations Simulations), GlyphTypeface?> _textFaces = [];
 
     /// <summary>Gets the distance from the top of text to its baseline: what the registered measurer reports, or the ascent of the font.</summary>
     /// <param name="request">The text and how it is drawn.</param>
@@ -106,21 +106,24 @@ internal sealed partial class XpsVisualWriter
     private GlyphTypeface? OpenTextFace(ShapedTextRun run)
     {
         var path = run.FontFile;
+        var faceIndex = run.FaceIndex;
         if (path is null && run.FamilyName is { } family && SystemFontCatalog.Instance.TryFindFile(family, run.Weight, run.Style, out var found))
         {
             path = found;
+            faceIndex = 0;
         }
 
-        return path is null ? null : OpenTextFace(path, run.Simulations);
+        return path is null ? null : OpenTextFace(path, faceIndex, run.Simulations);
     }
 
     /// <summary>Opens the face of a font file once for the page.</summary>
     /// <param name="path">The font file.</param>
+    /// <param name="faceIndex">The index of the face in the font file.</param>
     /// <param name="simulations">The simulated styles.</param>
     /// <returns>The face, or null when the file cannot be used.</returns>
-    private GlyphTypeface? OpenTextFace(string path, StyleSimulations simulations)
+    private GlyphTypeface? OpenTextFace(string path, int faceIndex, StyleSimulations simulations)
     {
-        if (_textFaces.TryGetValue((path, simulations), out var cached))
+        if (_textFaces.TryGetValue((path, faceIndex, simulations), out var cached))
         {
             return cached;
         }
@@ -128,14 +131,14 @@ internal sealed partial class XpsVisualWriter
         GlyphTypeface? face;
         try
         {
-            face = new(new Uri(path, UriKind.Absolute), simulations);
+            face = new(System.Windows.Media.TextFormatting.TextFaceResolver.GetFaceUri(path, faceIndex), simulations);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidDataException or ArgumentException or FormatException or UriFormatException)
         {
             face = null;
         }
 
-        _textFaces[(path, simulations)] = face;
+        _textFaces[(path, faceIndex, simulations)] = face;
         return face;
     }
 
@@ -173,6 +176,6 @@ internal sealed partial class XpsVisualWriter
 
         var source = typeface.FontFamily.Source;
         var family = source is null ? PlainTextFamily : source.Split(',')[0].Trim();
-        return SystemFontCatalog.Instance.TryFindFile(family, typeface.Weight, typeface.Style, out var path) ? OpenTextFace(path, StyleSimulations.None) : null;
+        return SystemFontCatalog.Instance.TryFindFile(family, typeface.Weight, typeface.Style, out var path) ? OpenTextFace(path, 0, StyleSimulations.None) : null;
     }
 }
