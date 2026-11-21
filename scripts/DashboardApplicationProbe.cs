@@ -2296,6 +2296,18 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-planar-alpha-tiff={ExercisePlanarTiff(gallery, image, alpha: true)}");
         values.Add($"inspection-gallery-planar-gray-tiff={ExercisePlanarGrayscaleTiff(gallery, image)}");
         values.Add($"inspection-gallery-packbits-tiff={ExercisePackBitsTiff(gallery, image)}");
+        values.Add($"inspection-gallery-packbits-alpha-tiff={ExercisePackBitsAlphaTiff(gallery, image)}");
+    }
+
+    private static bool ExercisePackBitsAlphaTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "PackBits RGBA TIFF");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        if (image.Source is not System.Windows.Media.Imaging.BitmapSource frame || frame.PixelWidth != 2 || frame.PixelHeight != 2) return false;
+        byte[] pixels = new byte[16];
+        new System.Windows.Media.Imaging.FormatConvertedBitmap(frame, System.Windows.Media.PixelFormats.Bgra32, null, 0).CopyPixels(pixels, 8, 0);
+        return pixels.SequenceEqual(Convert.FromHexString("0000FF8000FF00FFFF000040102040FF")) &&
+            ProfileBrushRenders(new System.Windows.Media.ImageBrush(frame));
     }
 
     private static bool ExercisePackBitsTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
