@@ -15,6 +15,9 @@ public sealed class ColorConvertedBitmapCompilerTests
     /// <summary>The brush fixture assembly name.</summary>
     private const string BrushAssembly = "Sample";
 
+    /// <summary>The component URI for the linked brush page.</summary>
+    private const string BrushComponentUri = "/Sample;component/Views/Brush.xaml";
+
     /// <summary>The emitted image-brush construction.</summary>
     private const string ImageBrushConstruction = "new global::System.Windows.Media.ImageBrush()";
 
@@ -116,7 +119,7 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(source).Contains(ImageBrushConstruction);
         await Assert.That(source).Contains(".ImageSource = (global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension");
         await Assert.That(source).Contains(".Opacity = 0.5d;");
-        await Assert.That(source).Contains("/Sample;component/Views/Brush.xaml");
+        await Assert.That(source).Contains(BrushComponentUri);
         await Assert.That(source).Contains("[\"Preview\"] =");
     }
 
@@ -140,8 +143,51 @@ public sealed class ColorConvertedBitmapCompilerTests
         _ = emitter.Emit(element, null, false);
         string source = emitter.Statements.ToString();
         await Assert.That(source).Contains("BitmapFrame.Create(new global::System.Uri(");
-        await Assert.That(source).Contains("/Sample;component/Views/Brush.xaml");
+        await Assert.That(source).Contains(BrushComponentUri);
         await Assert.That(source).Contains($"\"{uri}\")");
+    }
+
+    /// <summary>Compiles a bitmap resource shared by an image brush.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ImageBrushResourceUsesSharedBitmap()
+    {
+        var element = XamlDocument.Parse("""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources>
+                    <BitmapImage x:Key="Picture" UriSource="../image.bmp" />
+                    <ImageBrush x:Key="Preview" ImageSource="{StaticResource Picture}" />
+                </Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
+        _ = emitter.Emit(element, null, false);
+        string source = emitter.Statements.ToString();
+        await Assert.That(source).Contains("new global::System.Windows.Media.Imaging.BitmapImage(new global::System.Uri(");
+        await Assert.That(source).Contains(BrushComponentUri);
+        await Assert.That(source).Contains("\"../image.bmp\")");
+        await Assert.That(source).Contains(".ImageSource = (global::System.Windows.Media.ImageSource)");
+        await Assert.That(source).Contains("[\"Picture\"]");
+    }
+
+    /// <summary>Rejects unsupported bitmap resource initialization forms.</summary>
+    /// <param name="content">The bitmap attributes or content.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("")]
+    [Arguments("UriSource='{Binding Image}'")]
+    [Arguments("UriSource='image.bmp' DecodePixelWidth='40'")]
+    public async Task BitmapResourceRejectsUnsupportedForms(string content)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><BitmapImage x:Key="Picture" {{content}} /></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
+        await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
     }
 
     /// <summary>Assigns an inline image brush with the appropriate template precedence.</summary>

@@ -42,6 +42,7 @@ internal sealed class ResourceEmitter
         ColorName,
         "SolidColorBrush",
         "ImageBrush",
+        "BitmapImage",
         "LinearGradientBrush",
         DoubleAnimationName,
         "Style",
@@ -173,7 +174,8 @@ internal sealed class ResourceEmitter
                 "MultiBinding" => _emitter.EmitMultiBindingResource(element, dictionary),
                 "PriorityBinding" => _emitter.EmitPriorityBindingResource(element, dictionary),
                 "SolidColorBrush" => EmitBrush(element, dictionary),
-                "ImageBrush" => EmitImageBrush(element),
+                "ImageBrush" => EmitImageBrush(element, dictionary),
+                "BitmapImage" => EmitBitmapImage(element),
                 "LinearGradientBrush" => EmitLinearGradientBrush(element, dictionary),
                 DoubleAnimationName => EmitDoubleAnimation(element),
                 ColorName => EmitColor(element),
@@ -604,8 +606,9 @@ internal sealed class ResourceEmitter
 
     /// <summary>Compiles an image brush with a converted or URI image source.</summary>
     /// <param name="element">The brush declaration.</param>
+    /// <param name="dictionary">The containing resource dictionary.</param>
     /// <returns>The constructed brush variable.</returns>
-    private string EmitImageBrush(XamlElement element)
+    private string EmitImageBrush(XamlElement element, string dictionary)
     {
         ValidateAttributes(element, ["ImageSource", OpacityName, "Stretch", "TileMode", "Viewport", "ViewportUnits", "Viewbox", "ViewboxUnits", "AlignmentX", "AlignmentY"]);
         if (element.HasElements || !string.IsNullOrWhiteSpace(element.Value))
@@ -624,7 +627,11 @@ internal sealed class ResourceEmitter
 
             if (attribute.Name.LocalName == "ImageSource")
             {
-                if (!_emitter.EmitColorBitmapBrush(attribute, variable))
+                if (attribute.Value.StartsWith(StaticPrefix, StringComparison.Ordinal) && element.Attribute(XamlSyntax.Language + "Key") is not null)
+                {
+                    Append($"{variable}.ImageSource = (global::System.Windows.Media.ImageSource){Reference(element, attribute.Value, dictionary)};");
+                }
+                else if (!_emitter.EmitColorBitmapBrush(attribute, variable))
                 {
                     EmitImageBrushUri(attribute, variable);
                 }
@@ -636,6 +643,26 @@ internal sealed class ResourceEmitter
         }
 
         return variable;
+    }
+
+    /// <summary>Compiles a URI-based bitmap resource with the page's resource context.</summary>
+    /// <param name="element">The bitmap declaration.</param>
+    /// <returns>The bitmap expression.</returns>
+    private string EmitBitmapImage(XamlElement element)
+    {
+        ValidateAttributes(element, ["UriSource"]);
+        if (element.HasElements || !string.IsNullOrWhiteSpace(element.Value))
+        {
+            throw _syntax.Error(element, "BitmapImage does not support child content.");
+        }
+
+        var source = element.Attribute("UriSource") ?? throw _syntax.Error(element, "BitmapImage requires UriSource.");
+        if (source.Value.Length == 0 || source.Value.StartsWith('{'))
+        {
+            throw _syntax.Error(source, "BitmapImage.UriSource requires an image URI.");
+        }
+
+        return $"new global::System.Windows.Media.Imaging.BitmapImage(new global::System.Uri({_emitter.ResourcePageUri(source)}, {XamlSyntax.Quote(source.Value)}))";
     }
 
     /// <summary>Compiles the supported image-brush layout values.</summary>

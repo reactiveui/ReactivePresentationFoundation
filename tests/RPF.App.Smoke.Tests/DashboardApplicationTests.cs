@@ -680,7 +680,7 @@ public sealed partial class DashboardApplicationTests
             "browser-laboratory" => [.. standard, "stream", "preset-routes", "media-fixture"],
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop", "sizing", "profile", "profile-clr", "profile-brush", "profile-brush-rendered",
-                "original-brush", "tiled-brush", "inline-brush", "inline-panel", "inline-control", "inline-control-border",
+                "original-brush", "shared-brush", "tiled-brush", "inline-brush", "inline-panel", "inline-control", "inline-control-border",
                 "inline-canvas", "inline-checkbox", "inline-checkbox-border", "inline-text-foreground", "inline-text-pixels",
                 "inline-control-foreground", "inline-text-background", "template-brush"],
             "relative-bindings" => [.. standard, "limitation"],

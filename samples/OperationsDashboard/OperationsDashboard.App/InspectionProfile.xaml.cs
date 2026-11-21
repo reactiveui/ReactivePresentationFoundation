@@ -24,6 +24,9 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the image-brush resource loaded from a relative URI.</summary>
     public ImageBrush OriginalBrush => (ImageBrush)Resources["OriginalBrush"];
 
+    /// <summary>Gets the image brush using a shared bitmap resource.</summary>
+    public ImageBrush SharedImageBrush => (ImageBrush)Resources["SharedImageBrush"];
+
     /// <summary>Gets the tiled color-converted image-brush resource.</summary>
     public ImageBrush TiledBrush => (ImageBrush)Resources["TiledBrush"];
 

@@ -2189,6 +2189,10 @@ internal static class DashboardApplicationProbe
         var originalBrush = swatch.Background as System.Windows.Media.ImageBrush;
         var originalFrame = originalBrush?.ImageSource as System.Windows.Media.Imaging.BitmapFrame;
         values.Add($"inspection-gallery-original-brush={originalFrame?.PixelWidth == 320 && ProfileBrushRenders(originalBrush)}");
+        var sharedButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Shared image (brush)");
+        sharedButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, sharedButton));
+        var sharedBrush = swatch.Background as System.Windows.Media.ImageBrush;
+        values.Add($"inspection-gallery-shared-brush={sharedBrush?.ImageSource is System.Windows.Media.Imaging.BitmapImage bitmap && bitmap.PixelWidth == 320 && ProfileBrushRenders(sharedBrush)}");
         var tiledButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (tiled)");
         tiledButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, tiledButton));
         var tiledBrush = swatch.Background as System.Windows.Media.ImageBrush;
