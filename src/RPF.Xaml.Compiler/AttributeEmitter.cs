@@ -370,6 +370,21 @@ internal sealed class AttributeEmitter
     internal bool EmitColorBitmapBrush(XamlAttribute attribute, string variable) =>
         TryEmitColorBitmap(attribute, "global::System.Windows.Media.ImageBrush", variable, false);
 
+    /// <summary>Builds the application package URI for an attribute's compiled page.</summary>
+    /// <param name="attribute">The source attribute for diagnostics.</param>
+    /// <returns>The generated page URI expression.</returns>
+    internal string PageUriExpression(XamlAttribute attribute)
+    {
+        if (LogicalPage is null)
+        {
+            throw _syntax.Error(attribute, "A logical page path is required to resolve image resources.");
+        }
+
+        string part = PageAssembly is null ? $"/{LogicalPage}" : $"/{PageAssembly};component/{LogicalPage}";
+        const string Prefix = "global::System.IO.Packaging.PackUriHelper.Create(new global::System.Uri(\"application:///\"), ";
+        return $"{Prefix}new global::System.Uri({XamlSyntax.Quote(part)}, global::System.UriKind.Relative))";
+    }
+
     /// <summary>Reads a possible color bitmap extension token.</summary>
     /// <param name="text">The source attribute value.</param>
     /// <param name="parts">The optional prefix and extension name.</param>
@@ -923,18 +938,11 @@ internal sealed class AttributeEmitter
             throw _syntax.Error(attribute, "ColorConvertedBitmap markup is supported on Image.Source and ImageBrush.ImageSource.");
         }
 
-        if (LogicalPage is null)
-        {
-            throw _syntax.Error(attribute, "ColorConvertedBitmap markup requires a logical page path.");
-        }
-
-        string part = PageAssembly is null ? $"/{LogicalPage}" : $"/{PageAssembly};component/{LogicalPage}";
+        string pageUri = PageUriExpression(attribute);
         string services = $"rpfColorServices{_nextColorBitmap.ToString(CultureInfo.InvariantCulture)}";
         _nextColorBitmap++;
         const string Context = "global::System.Windows.Markup.IUriContext";
         _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"var {services} = new global::System.ComponentModel.Design.ServiceContainer();");
-        string pageUri = "global::System.IO.Packaging.PackUriHelper.Create(new global::System.Uri(\"application:///\"), " +
-            $"new global::System.Uri({XamlSyntax.Quote(part)}, global::System.UriKind.Relative))";
         _ = _statements.AppendLine(
             CultureInfo.InvariantCulture,
             $"{services}.AddService(typeof({Context}), new global::System.Windows.Markup.ParserContext {{ BaseUri = {pageUri} }});");

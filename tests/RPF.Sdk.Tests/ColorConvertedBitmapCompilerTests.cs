@@ -111,6 +111,30 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(source).Contains("[\"Preview\"] =");
     }
 
+    /// <summary>Resolves ordinary image brush URIs using the compiled page identity.</summary>
+    /// <param name="uri">The source URI.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("../Assets/image.bmp")]
+    [Arguments("Assets/image%20one.bmp")]
+    [Arguments("/Assets/image.bmp")]
+    [Arguments("https://example.test/image.bmp")]
+    public async Task ImageBrushResourceResolvesUri(string uri)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><ImageBrush x:Key="Preview" ImageSource="{{uri}}" /></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), "Views/Brush.xaml", false, true, "Sample");
+        _ = emitter.Emit(element, null, false);
+        string source = emitter.Statements.ToString();
+        await Assert.That(source).Contains("BitmapFrame.Create(new global::System.Uri(");
+        await Assert.That(source).Contains("/Sample;component/Views/Brush.xaml");
+        await Assert.That(source).Contains($"\"{uri}\")");
+    }
+
     /// <summary>Rejects image brush sources outside the implemented resource subset.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -119,13 +143,13 @@ public sealed class ColorConvertedBitmapCompilerTests
         var element = XamlDocument.Parse("""
             <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-                <Grid.Resources><ImageBrush x:Key="Preview" ImageSource="image.bmp" /></Grid.Resources>
+                <Grid.Resources><ImageBrush x:Key="Preview" ImageSource="{Binding Picture}" /></Grid.Resources>
             </Grid>
             """);
         var emitter = new XamlEmitter(new(BrushPage), BrushPage);
         var error = await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
         ArgumentNullException.ThrowIfNull(error);
-        await Assert.That(error.Message).Contains("ImageBrush.ImageSource currently requires ColorConvertedBitmap markup.");
+        await Assert.That(error.Message).Contains("ImageBrush.ImageSource requires an image URI or ColorConvertedBitmap markup.");
     }
 
     /// <summary>Rejects child content instead of silently discarding it.</summary>

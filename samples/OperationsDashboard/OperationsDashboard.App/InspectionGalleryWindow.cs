@@ -35,6 +35,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile example", (_, _) => ShowProfileExample());
         AddAction(actions, "Color profile (CLR XAML)", (_, _) => ShowProfileExample(useClr: true));
         AddAction(actions, "Color profile (brush)", (_, _) => ShowProfileBrush());
+        AddAction(actions, "Original image (brush)", (_, _) => ShowProfileBrush(original: true));
         AddAction(actions, "Fit frame", (_, _) => SetStretch(Stretch.Uniform));
         AddAction(actions, "Fill frame", (_, _) => SetStretch(Stretch.UniformToFill));
         AddAction(actions, "Actual pixels", (_, _) => SetStretch(Stretch.None));
@@ -107,10 +108,11 @@ public sealed class InspectionGalleryWindow : Window
         RefreshSize();
     }
 
-    private void ShowProfileBrush()
+    private void ShowProfileBrush(bool original = false)
     {
-        _profileSwatch.Background = new InspectionProfile().Brush;
-        _description.Text = "Color profile example · image brush";
+        var profile = new InspectionProfile();
+        _profileSwatch.Background = original ? profile.OriginalBrush : profile.Brush;
+        _description.Text = original ? "Original image · image brush" : "Color profile example · image brush";
     }
 
     private void RefreshSize()

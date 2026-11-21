@@ -602,7 +602,7 @@ internal sealed class ResourceEmitter
         return element.Attribute(OpacityName) is { } opacity ? expression + $" {{ Opacity = {_values.Parse(opacity)} }}" : expression;
     }
 
-    /// <summary>Compiles an image brush with a color-converted image source.</summary>
+    /// <summary>Compiles an image brush with a converted or URI image source.</summary>
     /// <param name="element">The brush declaration.</param>
     /// <returns>The constructed brush variable.</returns>
     private string EmitImageBrush(XamlElement element)
@@ -628,11 +628,25 @@ internal sealed class ResourceEmitter
             }
             else if (!_emitter.EmitColorBitmapBrush(attribute, variable))
             {
-                throw _syntax.Error(attribute, "ImageBrush.ImageSource currently requires ColorConvertedBitmap markup.");
+                EmitImageBrushUri(attribute, variable);
             }
         }
 
         return variable;
+    }
+
+    /// <summary>Emits a URI image source resolved against the compiled page.</summary>
+    /// <param name="attribute">The image-source attribute.</param>
+    /// <param name="variable">The brush variable.</param>
+    private void EmitImageBrushUri(XamlAttribute attribute, string variable)
+    {
+        if (attribute.Value.Length == 0 || attribute.Value.StartsWith('{'))
+        {
+            throw _syntax.Error(attribute, "ImageBrush.ImageSource requires an image URI or ColorConvertedBitmap markup.");
+        }
+
+        string uri = $"new global::System.Uri({_emitter.ResourcePageUri(attribute)}, {XamlSyntax.Quote(attribute.Value)})";
+        Append($"{variable}.ImageSource = global::System.Windows.Media.Imaging.BitmapFrame.Create({uri});");
     }
 
     /// <summary>Compiles a keyed Color value without changing it into a brush.</summary>

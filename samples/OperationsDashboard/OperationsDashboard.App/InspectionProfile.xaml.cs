@@ -20,4 +20,7 @@ public partial class InspectionProfile : UserControl
 
     /// <summary>Gets the compiled image-brush resource.</summary>
     public ImageBrush Brush => (ImageBrush)Resources["ProfileBrush"];
+
+    /// <summary>Gets the image-brush resource loaded from a relative URI.</summary>
+    public ImageBrush OriginalBrush => (ImageBrush)Resources["OriginalBrush"];
 }

@@ -159,6 +159,11 @@ internal sealed partial class XamlEmitter
     /// <returns>Whether the extension was recognized.</returns>
     internal bool EmitColorBitmapBrush(XamlAttribute attribute, string variable) => _attributes.EmitColorBitmapBrush(attribute, variable);
 
+    /// <summary>Builds the compiled page URI for a resource attribute.</summary>
+    /// <param name="attribute">The resource attribute.</param>
+    /// <returns>The generated URI expression.</returns>
+    internal string ResourcePageUri(XamlAttribute attribute) => _attributes.PageUriExpression(attribute);
+
     /// <summary>Emits an element and its children, returning its C# variable.</summary>
     /// <param name="element">The visual element to emit.</param>
     /// <param name="existing">An existing instance name, or null to create an instance.</param>

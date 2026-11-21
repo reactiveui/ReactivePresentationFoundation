@@ -2184,6 +2184,11 @@ internal static class DashboardApplicationProbe
         var brushSource = brush?.ImageSource as System.Windows.Media.Imaging.ColorConvertedBitmap;
         values.Add($"inspection-gallery-profile-brush={brushSource?.Source is System.Windows.Media.Imaging.FormatConvertedBitmap && brushSource.PixelWidth == 320}");
         values.Add($"inspection-gallery-profile-brush-rendered={ProfileBrushRenders(brush)}");
+        var originalBrushButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Original image (brush)");
+        originalBrushButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, originalBrushButton));
+        var originalBrush = swatch.Background as System.Windows.Media.ImageBrush;
+        var originalFrame = originalBrush?.ImageSource as System.Windows.Media.Imaging.BitmapFrame;
+        values.Add($"inspection-gallery-original-brush={originalFrame?.PixelWidth == 320 && ProfileBrushRenders(originalBrush)}");
         values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor} crop:{cropMatches}");
         gallery.Close();
         values.Add($"inspection-gallery-close={!window.LiveViews.Contains(gallery)}");
