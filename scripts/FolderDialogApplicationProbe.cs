@@ -335,7 +335,11 @@ internal static partial class FolderDialogApplicationProbe
                 if (Marshal.PtrToStringUTF8(NativeMethods.GtkTitle(window)) != "Choose a folder") continue;
                 _gtkNativeSeen = true;
                 var expectedLabel = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_FRENCH") == "1" ? "Nom du dossier :" : "Folder name:";
-                if (!ContainsGtkLabel(window, expectedLabel)) throw new InvalidOperationException("The folder-name label used the wrong language.");
+                var label = FindGtkLabel(window, expectedLabel);
+                var nameEntry = FindNamedEntry(window);
+                var expectedMnemonic = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_FRENCH") == "1" ? 'd' : 'n';
+                if (label == 0 || nameEntry == 0 || NativeMethods.MnemonicWidget(label) != nameEntry || NativeMethods.MnemonicKey(label) != expectedMnemonic)
+                    throw new InvalidOperationException("The folder-name label or its mnemonic was incorrect.");
                 if (_invalidWarning)
                 {
                     _cancel!.Stop();
@@ -379,16 +383,21 @@ internal static partial class FolderDialogApplicationProbe
         finally { NativeMethods.FreeList(children); }
     }
 
-    private static bool ContainsGtkLabel(nint widget, string expected)
+    private static bool ContainsGtkLabel(nint widget, string expected) => FindGtkLabel(widget, expected) != 0;
+
+    private static nint FindGtkLabel(nint widget, string expected)
     {
-        if (NativeMethods.IsInstance(widget, NativeMethods.LabelType()) != 0 && Marshal.PtrToStringUTF8(NativeMethods.LabelText(widget)) == expected) return true;
-        if (NativeMethods.IsInstance(widget, NativeMethods.ContainerType()) == 0) return false;
+        if (NativeMethods.IsInstance(widget, NativeMethods.LabelType()) != 0 && Marshal.PtrToStringUTF8(NativeMethods.LabelText(widget)) == expected) return widget;
+        if (NativeMethods.IsInstance(widget, NativeMethods.ContainerType()) == 0) return 0;
         var children = NativeMethods.Children(widget);
         try
         {
             for (var node = children; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
-                if (ContainsGtkLabel(Marshal.ReadIntPtr(node), expected)) return true;
-            return false;
+            {
+                var found = FindGtkLabel(Marshal.ReadIntPtr(node), expected);
+                if (found != 0) return found;
+            }
+            return 0;
         }
         finally { NativeMethods.FreeList(children); }
     }
@@ -506,6 +515,12 @@ internal static partial class FolderDialogApplicationProbe
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_label_get_text")]
         internal static partial nint LabelText(nint label);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_label_get_mnemonic_widget")]
+        internal static partial nint MnemonicWidget(nint label);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_label_get_mnemonic_keyval")]
+        internal static partial uint MnemonicKey(nint label);
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_widget_get_type")]
         internal static partial nuint ChooserType();
