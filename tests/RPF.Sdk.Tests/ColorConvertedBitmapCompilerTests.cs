@@ -197,6 +197,27 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
     }
 
+    /// <summary>WPF treats unescaped commas and equals signs as markup delimiters.</summary>
+    /// <param name="argument">The malformed positional text.</param>
+    /// <param name="brush">Whether the target is a keyed brush.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("image,one.bmp source.icc", false)]
+    [Arguments("image,one.bmp source.icc", true)]
+    [Arguments("image=one.bmp source.icc", false)]
+    [Arguments("image=one.bmp source.icc", true)]
+    [Arguments("image\\,one.bmp source=profile.icc", false)]
+    public async Task UnescapedImageArgumentDelimitersAreRejected(string argument, bool brush)
+    {
+        string markup = $"{{ColorConvertedBitmap {argument}}}";
+        string content = brush
+            ? $"<Grid.Resources><ImageBrush x:Key='Preview' ImageSource='{markup}' /></Grid.Resources>"
+            : $"<Image Source='{markup}' />";
+        var element = XamlDocument.Parse($"<Grid xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>{content}</Grid>");
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+    }
+
     /// <summary>Emits a keyed image brush with a converted image and opacity.</summary>
     /// <param name="name">The extension token.</param>
     /// <returns>The assertion task.</returns>

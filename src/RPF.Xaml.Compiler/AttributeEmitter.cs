@@ -954,11 +954,6 @@ internal sealed class AttributeEmitter
     /// <returns>The decoded text.</returns>
     private string DecodeUnquotedColorBitmapArgument(XamlAttribute attribute, string argument)
     {
-        if (!argument.Contains('\\'))
-        {
-            return argument;
-        }
-
         var result = new StringBuilder(argument.Length);
         for (int index = 0; index < argument.Length; index++)
         {
@@ -972,6 +967,10 @@ internal sealed class AttributeEmitter
 
                 index++;
                 current = argument[index];
+            }
+            else if (current is ',' or '=')
+            {
+                throw _syntax.Error(attribute, "ColorConvertedBitmap requires one positional argument; escape commas and equals signs in the argument.");
             }
 
             _ = result.Append(current);
