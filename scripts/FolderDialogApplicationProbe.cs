@@ -340,6 +340,9 @@ internal static partial class FolderDialogApplicationProbe
                 var expectedMnemonic = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_FRENCH") == "1" ? 'd' : 'n';
                 if (label == 0 || nameEntry == 0 || NativeMethods.MnemonicWidget(label) != nameEntry || NativeMethods.MnemonicKey(label) != expectedMnemonic)
                     throw new InvalidOperationException("The folder-name label or its mnemonic was incorrect.");
+                var accessible = NativeMethods.WidgetAccessible(nameEntry);
+                if (accessible == 0 || Marshal.PtrToStringUTF8(NativeMethods.AccessibleName(accessible)) != expectedLabel)
+                    throw new InvalidOperationException("The folder-name entry has the wrong accessible name.");
                 if (_invalidWarning)
                 {
                     _cancel!.Stop();
@@ -520,6 +523,12 @@ internal static partial class FolderDialogApplicationProbe
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_label_get_mnemonic_widget")]
         internal static partial nint MnemonicWidget(nint label);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_get_accessible")]
+        internal static partial nint WidgetAccessible(nint widget);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libatk-1.0.so.0", EntryPoint = "atk_object_get_name")]
+        internal static partial nint AccessibleName(nint accessible);
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_label_get_mnemonic_keyval")]
         internal static partial uint MnemonicKey(nint label);

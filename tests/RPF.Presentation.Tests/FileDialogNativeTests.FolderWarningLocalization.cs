@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
@@ -25,7 +26,7 @@ public sealed partial class FileDialogNativeTests
             var shown = false;
             var translated = false;
             var stayedOpen = false;
-            var mnemonic = new FolderMnemonicObservation(expectedName, expectedMnemonic);
+            using var mnemonic = new FolderMnemonicObservation(expectedName, expectedMnemonic);
             var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
             {
                 if (message)
@@ -55,6 +56,7 @@ public sealed partial class FileDialogNativeTests
                 }
 
                 _ = Call("SetEntryText", entry, "\"child\" \"missing folder\"");
+                mnemonic.ObserveAfterEdit(entry);
                 submitted = true;
                 ClickFolderSelect(window);
             });
@@ -62,6 +64,9 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(shown).IsTrue();
             await Assert.That(translated).IsTrue();
             await Assert.That(mnemonic.Matches).IsTrue();
+            await Assert.That(mnemonic.AccessibleNameMatches).IsTrue();
+            await Assert.That(mnemonic.AccessibleNameAfterEditMatches).IsTrue();
+            await Assert.That(mnemonic.ClientMatches).IsTrue();
             await Assert.That(mnemonic.Focused).IsTrue();
             await Assert.That(mnemonic.KeyVerified).IsTrue();
             await Assert.That(stayedOpen).IsTrue();
@@ -197,7 +202,7 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Tracks the native mnemonic checks across GTK timer callbacks.</summary>
     /// <param name="name">The expected label.</param>
     /// <param name="key">The expected mnemonic key.</param>
-    private sealed class FolderMnemonicObservation(string name, char key)
+    private sealed class FolderMnemonicObservation(string name, char key) : IDisposable
     {
         /// <summary>Whether to send an XTest chord.</summary>
         private readonly bool _testKey = Environment.GetEnvironmentVariable("RPF_DIALOG_MNEMONIC_XTEST") == "1";
@@ -205,17 +210,51 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Whether keys are sent through a nested Weston host.</summary>
         private readonly bool _nested = Environment.GetEnvironmentVariable("RPF_NESTED_WESTON_PID") is not null;
 
+        /// <summary>The optional independent accessibility client.</summary>
+        private readonly string? _clientPath = Environment.GetEnvironmentVariable("RPF_FOLDER_ENTRY_ACCESSIBLE_CLIENT");
+
+        /// <summary>Whether the independent client should reject an absent entry name.</summary>
+        private readonly bool _testMissing = Environment.GetEnvironmentVariable("RPF_FOLDER_ENTRY_ACCESSIBLE_MISSING") == "1";
+
+        /// <summary>The running accessibility client, if requested.</summary>
+        private Process? _client;
+
         /// <summary>Whether the chord was submitted.</summary>
         private bool _keySubmitted;
 
         /// <summary>Gets whether the label and mnemonic target match.</summary>
         internal bool Matches { get; private set; }
 
+        /// <summary>Gets whether the entry exposes the displayed label as its accessible name.</summary>
+        internal bool AccessibleNameMatches { get; private set; }
+
+        /// <summary>Gets whether editing the entry preserves its accessible name.</summary>
+        internal bool AccessibleNameAfterEditMatches { get; private set; }
+
+        /// <summary>Gets whether the optional external client found the named text entry.</summary>
+        internal bool ClientMatches { get; private set; } = true;
+
         /// <summary>Gets whether programmatic activation focused the entry.</summary>
         internal bool Focused { get; private set; }
 
         /// <summary>Gets whether the optional XTest chord focused the entry.</summary>
         internal bool KeyVerified { get; private set; }
+
+        /// <inheritdoc />
+        public void Dispose()
+        {
+            if (_client is null)
+            {
+                return;
+            }
+
+            if (!_client.HasExited)
+            {
+                _client.Kill(entireProcessTree: true);
+            }
+
+            _client.Dispose();
+        }
 
         /// <summary>Advances the mnemonic check without blocking GTK event delivery.</summary>
         /// <param name="window">The chooser.</param>
@@ -240,7 +279,49 @@ public sealed partial class FileDialogNativeTests
             }
 
             KeyVerified = !_testKey || (_keySubmitted && NativeMethods.GtkWindowFocus(window) == entry);
-            return KeyVerified;
+            return KeyVerified && CheckClient();
+        }
+
+        /// <summary>Checks that the entry's accessible name still identifies it after editing.</summary>
+        /// <param name="entry">The folder-name entry.</param>
+        internal void ObserveAfterEdit(nint entry)
+        {
+            var accessible = NativeMethods.WidgetAccessible(entry);
+            AccessibleNameAfterEditMatches = accessible != 0 && Marshal.PtrToStringUTF8(NativeMethods.AccessibleName(accessible)) == name;
+        }
+
+        /// <summary>Starts and checks the optional independent AT-SPI client.</summary>
+        /// <returns>Whether the check has finished or was not requested.</returns>
+        private bool CheckClient()
+        {
+            if (_clientPath is null)
+            {
+                return true;
+            }
+
+            if (_client is null)
+            {
+                var start = new ProcessStartInfo("dotnet") { UseShellExecute = false };
+                start.ArgumentList.Add(_clientPath);
+                start.ArgumentList.Add(_testMissing ? "--entry-missing" : "--entry");
+                start.ArgumentList.Add(_testMissing ? $"rpf-absent-entry-{Guid.NewGuid():N}" : name);
+                if (_testMissing)
+                {
+                    start.ArgumentList.Add(name);
+                }
+
+                _client = Process.Start(start) ?? throw new InvalidOperationException("Could not start the AT-SPI entry client.");
+                return false;
+            }
+
+            if (!_client.HasExited)
+            {
+                return false;
+            }
+
+            const int expectedMissing = 3;
+            ClientMatches = _client.ExitCode == (_testMissing ? expectedMissing : 0);
+            return true;
         }
 
         /// <summary>Checks the Wayland window is active before sending nested Weston input.</summary>
@@ -255,6 +336,8 @@ public sealed partial class FileDialogNativeTests
         {
             var label = FindGtkLabel(window, name);
             Matches = label != 0 && NativeMethods.GtkMnemonicWidget(label) == entry && NativeMethods.GtkMnemonicKey(label) == key;
+            var accessible = NativeMethods.WidgetAccessible(entry);
+            AccessibleNameMatches = accessible != 0 && Marshal.PtrToStringUTF8(NativeMethods.AccessibleName(accessible)) == name;
             Focused = Matches && NativeMethods.GtkActivateMnemonic(label, 0) != 0 && NativeMethods.GtkWindowFocus(window) == entry;
         }
 

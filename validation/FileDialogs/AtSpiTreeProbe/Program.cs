@@ -26,15 +26,15 @@ internal static partial class Program
     /// <summary>The minimum arguments identifying the tree and its root row.</summary>
     private const int MinimumArguments = 3;
 
-    /// <summary>The exit code when the expected tree never appears.</summary>
-    private const int ExpectedTreeMissing = 3;
+    /// <summary>The exit code when the expected accessible object is absent.</summary>
+    private const int ExpectedObjectMissing = 3;
 
     /// <summary>Runs the independent client.</summary>
-    /// <param name="args">The tree, root and child names, followed by an optional absent name.</param>
+    /// <param name="args">The tree, root and child names, or --entry and an accessible entry name.</param>
     /// <returns>Zero if the requested accessible objects were found.</returns>
     private static int Main(string[] args)
     {
-        if (args.Length is < MinimumArguments or > MaximumArguments || NativeMethods.Initialize() != 0)
+        if (!ValidArguments(args) || NativeMethods.Initialize() != 0)
         {
             return InitializationFailure;
         }
@@ -44,19 +44,90 @@ internal static partial class Program
             var expanded = false;
             for (var attempt = 0; attempt < Attempts; attempt++)
             {
-                if (ObserveDesktop(args, ref expanded) is { } result)
+                var result = ObserveRequest(args, ref expanded);
+                if (result is not null)
                 {
-                    return result;
+                    return result.Value;
                 }
 
                 Thread.Sleep(RetryMilliseconds);
             }
 
-            return ExpectedTreeMissing;
+            return ExpectedObjectMissing;
         }
         finally
         {
             _ = NativeMethods.Shutdown();
+        }
+    }
+
+    /// <summary>Checks whether the arguments identify a supported lookup.</summary>
+    /// <param name="args">The command-line arguments.</param>
+    /// <returns>Whether the arguments can be processed.</returns>
+    private static bool ValidArguments(string[] args) =>
+        (args.Length == 2 && args[0] == "--entry") || args.Length is >= MinimumArguments and <= MaximumArguments;
+
+    /// <summary>Runs the requested tree or entry lookup.</summary>
+    /// <param name="args">The command-line arguments.</param>
+    /// <param name="expanded">Whether the tree root was already expanded.</param>
+    /// <returns>The process result, or null while the requested object is unavailable.</returns>
+    private static int? ObserveRequest(string[] args, ref bool expanded)
+    {
+        if (args.Length == 2 && args[0] == "--entry")
+        {
+            return ObserveEntry(args[1]);
+        }
+
+        return args.Length == 3 && args[0] == "--entry-missing"
+            ? ObserveMissingEntry(args[1], args[2])
+            : ObserveDesktop(args, ref expanded);
+    }
+
+    /// <summary>Rejects an absent entry only after confirming that the expected real entry is visible.</summary>
+    /// <param name="missing">A name that must not exist.</param>
+    /// <param name="present">The real entry name.</param>
+    /// <returns>The missing-name result, or null while the real entry is unavailable.</returns>
+    private static int? ObserveMissingEntry(string missing, string present)
+    {
+        var desktop = NativeMethods.Desktop(0);
+        if (desktop == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            if (!Find(desktop, present, treeOnly: false, requiredChild: null, ProbeAction.FindText, depth: 0))
+            {
+                return null;
+            }
+
+            return Find(desktop, missing, treeOnly: false, requiredChild: null, ProbeAction.FindText, depth: 0) ? 1 : ExpectedObjectMissing;
+        }
+        finally
+        {
+            NativeMethods.Unref(desktop);
+        }
+    }
+
+    /// <summary>Finds the named text entry through the accessibility bus.</summary>
+    /// <param name="name">The expected accessible name.</param>
+    /// <returns>Zero if found, or null while the bridge is still loading.</returns>
+    private static int? ObserveEntry(string name)
+    {
+        var desktop = NativeMethods.Desktop(0);
+        if (desktop == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            return Find(desktop, name, treeOnly: false, requiredChild: null, ProbeAction.FindText, depth: 0) ? 0 : null;
+        }
+        finally
+        {
+            NativeMethods.Unref(desktop);
         }
     }
 
@@ -156,12 +227,20 @@ internal static partial class Program
             return false;
         }
 
-        var role = treeOnly ? ReadText(node, &NativeMethods.RoleName) : null;
-        return (!treeOnly || role is "tree" or "tree table") &&
+        var role = treeOnly || action == ProbeAction.FindText ? ReadText(node, &NativeMethods.RoleName) : null;
+        return MatchesRole(role, treeOnly, action) &&
             (requiredChild is null
                 ? action switch { ProbeAction.Expand => Expand(node), ProbeAction.Select => Select(node), _ => true }
                 : Find(node, requiredChild, treeOnly: false, requiredChild: null, action, depth + 1));
     }
+
+    /// <summary>Checks the role required by a tree or text-entry lookup.</summary>
+    /// <param name="role">The accessible role name.</param>
+    /// <param name="treeOnly">Whether a tree role is required.</param>
+    /// <param name="action">The requested probe action.</param>
+    /// <returns>Whether the role satisfies the lookup.</returns>
+    private static bool MatchesRole(string? role, bool treeOnly, ProbeAction action) =>
+        (!treeOnly || role is "tree" or "tree table") && (action != ProbeAction.FindText || role == "text");
 
     /// <summary>Selects an accessible row using its parent's selection interface.</summary>
     /// <param name="node">The borrowed accessible row.</param>

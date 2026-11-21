@@ -8,6 +8,8 @@ internal enum ProbeAction
 {
     /// <summary>Only check for the object.</summary>
     None,
+    /// <summary>Find a text entry with the requested name.</summary>
+    FindText,
     /// <summary>Expand the row.</summary>
     Expand,
     /// <summary>Select the row.</summary>

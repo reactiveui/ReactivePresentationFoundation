@@ -122,6 +122,13 @@ internal sealed class GtkFolderNameEntry
         _entry = NativeMethods.CreateEntry();
         NativeMethods.SetWidgetName(_entry, "rpf-folder-name");
         NativeMethods.SetMnemonicWidget(label, _entry);
+        var accessible = NativeMethods.GetWidgetAccessible(_entry);
+        var labelText = Marshal.PtrToStringUTF8(NativeMethods.GetLabelText(label));
+        if (accessible != 0 && labelText is not null)
+        {
+            NativeMethods.SetAccessibleName(accessible, labelText);
+        }
+
         NativeMethods.SetEntryActivatesDefault(_entry, 1);
         NativeMethods.PackBox(box, label, 0, 0, 0);
         NativeMethods.PackBox(box, _entry, 1, 1, 0);

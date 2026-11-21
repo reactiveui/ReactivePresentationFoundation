@@ -22,6 +22,13 @@ internal static partial class NativeMethods
     [LibraryImport("libatk-1.0.so.0", EntryPoint = "atk_object_set_name", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial void SetAccessibleName(nint accessible, string name);
 
+    /// <summary>Gets a label's displayed text without mnemonic markup.</summary>
+    /// <param name="label">The GTK label.</param>
+    /// <returns>The borrowed UTF-8 text.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_label_get_text")]
+    internal static partial nint GetLabelText(nint label);
+
     /// <summary>Creates a GTK box.</summary>
     /// <param name="orientation">The layout orientation.</param>
     /// <param name="spacing">The spacing in pixels.</param>
