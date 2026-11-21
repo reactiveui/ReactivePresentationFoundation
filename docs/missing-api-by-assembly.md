@@ -245,6 +245,8 @@ The portable SDK now generates a synchronous STA process entry point while waiti
 
 Eleven managed `OpenFolderDialog` cases covering names, options, reset, snapshots and event behavior match WPF 11.0.0 on Windows and pass against a fresh RPF source build on Windows and Fedora 45 (using copied portable binaries and the available .NET 11 release-candidate runtime). They do not exercise a native chooser or establish complete dialog behavior; see [the focused fixture](../validation/OpenFolderManagedContract/README.md).
 
+At `ba3e7add`, all 13 expanded managed folder-dialog cases passed against a fresh Fedora 45 source build targeting .NET 10. This run did not exercise a native chooser or Windows runtime.
+
 GTK folder recent-item registration waits responsively for launch identity for up to 250 ms before using its fallback. A later identity attempt gets a fresh wait, while repeated acceptances during one stalled attempt do not. Controlled native X11 tests cover completion during the wait and a stalled reader; deterministic coordinator tests pass on Windows and Fedora 45. The fallback can still omit host arguments, and Wayland, macOS and full Native AOT remain unverified for this change; see [dialog limitations](file-dialogs.md).
 
 Nested GTK recent-item acceptances retain their own deadlines across identity retries, and the coordinator rechecks the reader after registration callbacks. Portable tests cover expiry, reentry and registration failure; the nested timing cases have not yet been exercised with a native chooser.

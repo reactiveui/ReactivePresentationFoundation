@@ -6,6 +6,8 @@ Eleven tests exercise caller-supplied names (empty, ordinary, whitespace, Unicod
 
 Two additional cases check all common option values after reset, null text assignments and a null custom-place collection. On 2026-11-19, the expanded fixture cross-built against WPF references with zero warnings or errors; all 13 cases passed against a fresh RPF source build on Fedora 45 with .NET 11 release candidate. The new cases have not yet run against WPF or RPF on Windows. The showcase folder lab demonstrates the reset behavior.
 
+On 2026-11-21, all 13 cases passed on Fedora 45 against a fresh Release source build at `ba3e7add`, using .NET 10.0.14 and overriding the fixture's target framework to `net10.0`. The build had zero warnings and errors. This run did not execute WPF or RPF on Windows or open a native chooser.
+
 These are managed API observations. The embedded-NUL test does not submit the name to a native chooser. No chooser, callback transaction, Windows Shell, GTK, macOS backend, Native AOT, package boundary or complete API parity is established by this fixture.
 
 On 2026-11-20, the fixture was corrected to select its target framework before NuGet imports, so the test-platform adapter is registered for .NET 11. The WPF project cross-built with zero warnings and errors against the exact 11.0.0 core and Windows Desktop reference packs using the Fedora .NET 11 release-candidate SDK and `UseAppHost=false`; its generated entry point registers TUnit and its runtime configuration pins both frameworks to 11.0.0. The RPF fixture built with `--no-dependencies` and all 13 cases passed on Fedora 45 .NET 11.0.0-rc.3.26522.148 against source dependencies built at `81188b13`. This run did not execute WPF or RPF on Windows or exercise a native chooser.
