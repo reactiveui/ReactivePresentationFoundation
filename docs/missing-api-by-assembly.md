@@ -33,6 +33,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Fedora 45 passed 178 focused compiler cases, including deferred lookup of an inline image-brush binding converter. The headless Wayland gallery smoke checked converter identity across keyed, inline and template binding objects, converter invocation on source changes, and rendering, using source-built assemblies, a test-only dependency adjustment and synthetic input. The Windows WPF showcase and probe cross-built. Other binding options, validation rules, Windows runtime and visual parity remain unverified.
+
 Image brushes accept a `Binding` object inside `ImageBrush.ImageSource`. Fedora 45 passed 177 focused compiler cases, including three valid keyed, inline and template cases rejected by the previous compiler. The headless Wayland gallery smoke checked data-context inheritance, source updates and rendering for all three forms using source-built assemblies, a test-only dependency adjustment and synthetic input. The Windows WPF showcase and probe cross-built. Other binding options, validation rules, Windows runtime and visual parity remain unverified.
 
 Keyed image brushes accept `Binding` on `ImageSource`. Fedora 45 passed 174 focused compiler cases, including one rejected by the previous compiler. The headless Wayland gallery smoke checked a resource-owner data context, source-property changes, brush identity and rendering using source-built assemblies, a test-only dependency adjustment and synthetic input. The Windows WPF showcase and probe cross-built. Other resource-owner arrangements, binding configurations, Windows runtime and visual parity remain unverified.

@@ -427,6 +427,27 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
     }
 
+    /// <summary>Defers inline binding-object converter lookup until the visual is attached.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InlineImageBrushBindingObjectDefersConverterLookup()
+    {
+        var element = XamlDocument.Parse("""
+            <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+                <Border.Background>
+                    <ImageBrush><ImageBrush.ImageSource><Binding Path="Picture" Converter="{StaticResource ImageConverter}" /></ImageBrush.ImageSource></ImageBrush>
+                </Border.Background>
+            </Border>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, false);
+        string immediate = emitter.Statements.ToString();
+        string deferred = emitter.DeferredStatements.ToString();
+        await Assert.That(immediate).DoesNotContain("FindResource(\"ImageConverter\")");
+        await Assert.That(deferred).Contains("FindResource(\"ImageConverter\")");
+        await AssertImageBrushBinding(deferred);
+    }
+
     /// <summary>Compiles a nested binding object on an image brush.</summary>
     /// <param name="resource">Whether the brush is a keyed resource.</param>
     /// <param name="template">Whether the inline owner belongs to a template.</param>

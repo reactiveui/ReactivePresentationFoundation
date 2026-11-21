@@ -109,3 +109,20 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the template containing inline image brushes.</summary>
     public ControlTemplate BrushTemplate => (ControlTemplate)Resources["TemplateBrush"];
 }
+
+/// <summary>Passes images through while counting binding conversions for the gallery.</summary>
+public sealed class InspectionImageConverter : System.Windows.Data.IValueConverter
+{
+    /// <summary>Gets the number of conversions performed.</summary>
+    public int Calls { get; private set; }
+
+    /// <inheritdoc/>
+    public object? Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+    {
+        Calls++;
+        return value;
+    }
+
+    /// <inheritdoc/>
+    public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => System.Windows.Data.Binding.DoNothing;
+}

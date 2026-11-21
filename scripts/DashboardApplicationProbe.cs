@@ -2296,7 +2296,14 @@ internal static class DashboardApplicationProbe
         bool first = native?.PixelWidth == 320 && ProfileBrushRenders(brush);
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
         var decoded = (swatch.Background as System.Windows.Media.ImageBrush)?.ImageSource as System.Windows.Media.Imaging.BitmapImage;
-        return first && ReferenceEquals(brush, swatch.Background) && decoded?.PixelWidth == 80 && !ReferenceEquals(native, decoded);
+        var profile = new InspectionProfile();
+        var converter = (InspectionImageConverter)profile.Resources["ImageConverter"];
+        var example = resource ? profile.BoundResourceBrush : profile.BoundImageBrush;
+        var binding = System.Windows.Data.BindingOperations.GetBinding(example, System.Windows.Media.ImageBrush.ImageSourceProperty);
+        int previousCalls = converter.Calls;
+        profile.SetBoundImage(native: true);
+        return first && ReferenceEquals(brush, swatch.Background) && decoded?.PixelWidth == 80 && !ReferenceEquals(native, decoded) &&
+            ReferenceEquals(binding?.Converter, converter) && converter.Calls > previousCalls;
     }
 
     private static bool TemplateBrushHasPrecedence(System.Windows.Controls.Button button)
@@ -2381,9 +2388,12 @@ internal static class DashboardApplicationProbe
         var border = owner.Template?.FindName("TemplateBoundBrush", owner) as System.Windows.Controls.Border;
         if (owner.DataContext is not InspectionProfile profile || border?.Background is not System.Windows.Media.ImageBrush brush ||
             !ReferenceEquals(brush.ImageSource, profile.Picture)) return false;
+        var converter = (InspectionImageConverter)profile.Resources["ImageConverter"];
+        var binding = System.Windows.Data.BindingOperations.GetBinding(brush, System.Windows.Media.ImageBrush.ImageSourceProperty);
+        int previousCalls = converter.Calls;
         profile.SetBoundImage(native: true);
         var full = brush.ImageSource;
-        bool updated = ReferenceEquals(full, profile.Picture);
+        bool updated = ReferenceEquals(full, profile.Picture) && ReferenceEquals(binding?.Converter, converter) && converter.Calls > previousCalls;
         profile.SetBoundImage(native: false);
         return updated && ReferenceEquals(brush.ImageSource, profile.Picture) && !ReferenceEquals(full, brush.ImageSource) && ProfileBrushRenders(brush);
     }

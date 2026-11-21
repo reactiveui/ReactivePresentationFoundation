@@ -1,13 +1,15 @@
 <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:p="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:local="clr-namespace:OperationsDashboard.App"
              xmlns:w="clr-namespace:System.Windows;assembly=PresentationFramework"
              x:Class="OperationsDashboard.App.InspectionProfile">
     <UserControl.Resources>
+        <local:InspectionImageConverter x:Key="ImageConverter" />
         <BitmapImage x:Key="SharedImage" UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" DecodePixelHeight="45" />
         <ImageBrush x:Key="SharedImageBrush" ImageSource="{StaticResource SharedImage}" />
         <ImageBrush x:Key="BoundResourceBrush">
-            <ImageBrush.ImageSource><Binding Path="Picture" /></ImageBrush.ImageSource>
+            <ImageBrush.ImageSource><Binding Path="Picture" Converter="{StaticResource ImageConverter}" /></ImageBrush.ImageSource>
         </ImageBrush>
         <BitmapImage x:Key="NativeImage" UriSource="Assets/profile-gradient.bmp" CacheOption="OnLoad" CreateOptions="PreservePixelFormat" />
         <ImageBrush x:Key="NativeImageBrush" ImageSource="{StaticResource NativeImage}" />
@@ -66,7 +68,7 @@
                     <Image x:Name="TemplateDynamicImage" Source="{DynamicResource TemplatePicture}" />
                     <Border x:Name="TemplateBoundBrush">
                         <Border.Background>
-                            <ImageBrush><ImageBrush.ImageSource><Binding Path="Picture" /></ImageBrush.ImageSource></ImageBrush>
+                            <ImageBrush><ImageBrush.ImageSource><Binding Path="Picture" Converter="{StaticResource ImageConverter}" /></ImageBrush.ImageSource></ImageBrush>
                         </Border.Background>
                     </Border>
                 </Grid>
@@ -105,7 +107,7 @@
         </Border>
         <Border x:Name="BoundBrushHost">
             <Border.Background>
-                <ImageBrush><ImageBrush.ImageSource><Binding Path="Picture" /></ImageBrush.ImageSource></ImageBrush>
+                <ImageBrush><ImageBrush.ImageSource><Binding Path="Picture" Converter="{StaticResource ImageConverter}" /></ImageBrush.ImageSource></ImageBrush>
             </Border.Background>
         </Border>
         <Border x:Name="BoundResourceBrushHost" Background="{StaticResource BoundResourceBrush}" />
