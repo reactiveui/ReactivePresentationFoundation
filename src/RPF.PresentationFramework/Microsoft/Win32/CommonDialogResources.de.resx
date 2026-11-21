@@ -30,4 +30,5 @@ Möchten Sie das Element ersetzen?</value></data>
   <data name="GtkDialogOkay" xml:space="preserve"><value>_OK</value></data>
   <!-- RPF supplemental GTK folder validation warning. -->
   <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>Der Ordner kann nicht geöffnet werden oder ist nicht vorhanden.</value></data>
+  <data name="GtkFolderNameLabel" xml:space="preserve"><value>Ordner_name:</value></data>
 </root>

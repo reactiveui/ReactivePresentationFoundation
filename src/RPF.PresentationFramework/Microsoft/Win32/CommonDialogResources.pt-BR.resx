@@ -30,4 +30,5 @@ Verifique se o nome de arquivo está correto.</value></data>
   <data name="GtkDialogOkay" xml:space="preserve"><value>_OK</value></data>
   <!-- RPF supplemental GTK folder validation warning. -->
   <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>Não é possível abrir a pasta ou ela não existe.</value></data>
+  <data name="GtkFolderNameLabel" xml:space="preserve"><value>_Nome da pasta:</value></data>
 </root>

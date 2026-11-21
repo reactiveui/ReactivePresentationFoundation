@@ -10,6 +10,44 @@ namespace RPF.Validation.CommonDialogResourcesAot;
 [NotInParallel]
 public sealed class LocalizedResourceTests
 {
+    /// <summary>The GTK folder-name mnemonic follows UI culture and parent fallback.</summary>
+    /// <param name="culture">The requested UI culture.</param>
+    /// <param name="expected">The translated mnemonic label.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments("en-US", "Folder _name:")]
+    [Arguments("nl-NL", "Folder _name:")]
+    [Arguments("cs-CZ", "_Název složky:")]
+    [Arguments("de-DE", "Ordner_name:")]
+    [Arguments("es-ES", "_Nombre de carpeta:")]
+    [Arguments("fr-FR", "Nom du _dossier :")]
+    [Arguments("fr-CA", "Nom du _dossier :")]
+    [Arguments("it-IT", "_Nome cartella:")]
+    [Arguments("ja-JP", "フォルダー名(_N):")]
+    [Arguments("ko-KR", "폴더 이름(_N):")]
+    [Arguments("pl-PL", "_Nazwa folderu:")]
+    [Arguments("pt-BR", "_Nome da pasta:")]
+    [Arguments("ru-RU", "Имя _папки:")]
+    [Arguments("tr-TR", "Klasör _adı:")]
+    [Arguments("zh-CN", "文件夹名称(_N):")]
+    [Arguments("zh-TW", "資料夾名稱(_N):")]
+    public async Task GtkFolderNameUsesUiCulture(string culture, string expected)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        string actual;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            actual = CommonDialogResources.GetString("GtkFolderNameLabel");
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+
+        await Assert.That(actual).IsEqualTo(expected);
+    }
+
     /// <summary>The GTK invalid-folder warning follows UI culture and parent fallback.</summary>
     /// <param name="culture">The requested UI culture.</param>
     /// <param name="expected">The expected warning.</param>

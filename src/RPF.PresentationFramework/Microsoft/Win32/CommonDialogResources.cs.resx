@@ -30,4 +30,5 @@ Ověřte, zda je správný název souboru.</value></data>
   <data name="GtkDialogOkay" xml:space="preserve"><value>_OK</value></data>
   <!-- RPF supplemental GTK folder validation warning. -->
   <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>Složku nelze otevřít nebo neexistuje.</value></data>
+  <data name="GtkFolderNameLabel" xml:space="preserve"><value>_Název složky:</value></data>
 </root>

@@ -118,7 +118,7 @@ internal sealed class GtkFolderNameEntry
         _multiselect = multiselect;
         _initialName = name;
         var box = NativeMethods.CreateBox(0, EntrySpacing);
-        var label = NativeMethods.CreateMnemonicLabel("Folder _name:");
+        var label = NativeMethods.CreateMnemonicLabel(CommonDialogResources.GetString("GtkFolderNameLabel"));
         _entry = NativeMethods.CreateEntry();
         NativeMethods.SetWidgetName(_entry, "rpf-folder-name");
         NativeMethods.SetMnemonicWidget(label, _entry);

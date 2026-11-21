@@ -39,6 +39,8 @@ At `d27e88a7`, four additional Fedora 45 showcase smokes passed under headless W
 
 The Cocoa invalid-folder alert now retrieves the shared dialog warning using the current UI culture, rather than hard-coding English. Fedora 45 tests cover English, French-Canadian fallback and Japanese in a source-linked fixture; the portable platform assembly builds cleanly and the strict Linux Native AOT fixture passed 423 cases with nine skips. The AppKit backend was not compiled or run on this host, and Windows runtime and visual parity remain unverified.
 
+The GTK folder-name entry label now follows UI culture with translated mnemonics. On Fedora 45, all 96 managed and strict Linux Native AOT resource cases passed, and the source-built showcase's French label and invalid-folder warning passed under headless Wayland; the label check failed with the preceding presentation binary. The Windows WPF showcase cross-built, while Windows runtime and visual comparison remain unverified.
+
 Missing types: 12. Missing members (including on missing types): 46.
 
 The GTK invalid-folder warning follows the current UI culture with neutral fallback and 13 supplemental translations. Fedora 45 real-chooser checks submitted a missing folder, inspected the warning and returned to the chooser in English, French, French-Canadian fallback and Japanese on X11 and headless Wayland. The showcase folder lab's French invalid-selection smoke passed on headless Wayland, and all 80 common-dialog resource cases passed under strict Native AOT. The warning is RPF-authored; translation review, WPF Shell wording, Windows runtime and visual comparison remain unverified.

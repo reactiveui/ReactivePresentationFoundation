@@ -15,6 +15,8 @@ Creation and overwrite prompt resources from WPF 11.0.0 are also checked in the 
 
 The WPF 11.0.0 missing-file warning resource is also checked in those four cultures. All 16 resource cases passed as an unprivileged user in a strict Fedora 45 Linux x64 Native AOT publish. This does not exercise native chooser behavior or Windows runtime.
 
+The RPF GTK folder-name label now uses localized mnemonic text. All 96 resource cases, including the new supported-culture and fallback cases, passed on Fedora 45 in managed execution and a strict Linux x64 Native AOT publish. A source-built showcase smoke on headless Wayland checked the French label and invalid-folder warning; the same label check failed against the prior presentation binary. The showcase output used a test-only PresentationUI dependency entry. The Windows WPF showcase cross-built, but Windows runtime, physical input and visual comparison remain unverified.
+
 For example, on Linux x64:
 
 ```sh

@@ -334,6 +334,8 @@ internal static partial class FolderDialogApplicationProbe
 
                 if (Marshal.PtrToStringUTF8(NativeMethods.GtkTitle(window)) != "Choose a folder") continue;
                 _gtkNativeSeen = true;
+                var expectedLabel = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_FRENCH") == "1" ? "Nom du dossier :" : "Folder name:";
+                if (!ContainsGtkLabel(window, expectedLabel)) throw new InvalidOperationException("The folder-name label used the wrong language.");
                 if (_invalidWarning)
                 {
                     _cancel!.Stop();
