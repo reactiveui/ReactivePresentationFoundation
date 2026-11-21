@@ -39,10 +39,13 @@ public sealed class ShowcaseBridgeTests
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(45);
 
     /// <summary>A separate client can read the showcase tree while its bridge is running.</summary>
+    /// <param name="inspectFolder">Whether to inspect the folder lab's named controls.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [RunOn(OS.Linux)]
-    public async Task ShowcaseStartsServesAndStops()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ShowcaseStartsServesAndStops(bool inspectFolder)
     {
         var application = Environment.GetEnvironmentVariable(ApplicationVariable);
         if (string.IsNullOrWhiteSpace(application))
@@ -63,6 +66,7 @@ public sealed class ShowcaseBridgeTests
         var release = Path.Join(directory, ReleaseMarker);
         var report = Path.Join(directory, ReportMarker);
         using var process = CreateProcess(application, daemon.Address, ready, release, report);
+        ConfigureFolderProbe(process, inspectFolder);
         _ = process.Start();
         var stdout = process.StandardOutput.ReadToEndAsync();
         var stderr = process.StandardError.ReadToEndAsync();
@@ -75,6 +79,11 @@ public sealed class ShowcaseBridgeTests
             await client.ConnectAsync();
             await Assert.That(await ReadNameAsync(client, target)).IsEqualTo("Nexus Operations");
             await Assert.That(await CountChildrenAsync(client, target)).IsGreaterThan(0);
+            if (inspectFolder)
+            {
+                await AssertFolderNamesAsync(client, target);
+            }
+
             await File.WriteAllTextAsync(release, ReleaseContent);
             await process.WaitForExitAsync().WaitAsync(Deadline);
             var diagnostics = await stdout + await stderr;
@@ -188,7 +197,7 @@ public sealed class ShowcaseBridgeTests
             await Assert.That(process.HasExited).IsFalse().Because(process.HasExited ? await stdout + await stderr : string.Empty);
             switches.Enabled = true;
             SignalStatus(status);
-            var target = await handler.Embedded.Task.WaitAsync(Deadline);
+            var target = await WaitForEmbedAsync(handler.Embedded.Task, process, stdout, stderr, report, switches);
             using var client = new DBusConnection(daemon.Address);
             await client.ConnectAsync();
             await Assert.That(await ReadNameAsync(client, target)).IsEqualTo("Nexus Operations");
@@ -209,6 +218,27 @@ public sealed class ShowcaseBridgeTests
             await RetireProcessAsync(process);
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    /// <summary>Waits for the watcher to attach, preserving child diagnostics if it exits early.</summary>
+    /// <param name="embedded">The registry attachment.</param>
+    /// <param name="process">The showcase process.</param>
+    /// <param name="stdout">The captured standard output.</param>
+    /// <param name="stderr">The captured standard error.</param>
+    /// <param name="report">The showcase report path.</param>
+    /// <param name="status">The private status handler.</param>
+    /// <returns>The bridge connection name.</returns>
+    private static async Task<string> WaitForEmbedAsync(Task<string> embedded, Process process, Task<string> stdout, Task<string> stderr, string report, StatusHandler status)
+    {
+        var completion = await Task.WhenAny(embedded, process.WaitForExitAsync()).WaitAsync(Deadline);
+        if (completion == embedded)
+        {
+            return await embedded;
+        }
+
+        await RetireProcessAsync(process);
+        var contents = File.Exists(report) ? await File.ReadAllTextAsync(report) : "No report was written.";
+        throw new InvalidOperationException($"The showcase did not attach to the accessibility registry. Status reads: {status.Reads}. {contents}\n{await stdout}\n{await stderr}");
     }
 
     /// <summary>Sends an accessibility status change on the private session bus.</summary>
@@ -253,6 +283,19 @@ public sealed class ShowcaseBridgeTests
         }
     }
 
+    /// <summary>Enables the optional folder-lab probe in the child process.</summary>
+    /// <param name="process">The showcase process.</param>
+    /// <param name="inspectFolder">Whether to open the folder lab.</param>
+    private static void ConfigureFolderProbe(Process process, bool inspectFolder)
+    {
+        if (!inspectFolder)
+        {
+            return;
+        }
+
+        process.StartInfo.Environment["RPF_ATSPI_TEST_FOLDER"] = "1";
+    }
+
     /// <summary>Configures the showcase process for an isolated accessibility probe.</summary>
     /// <param name="application">The showcase assembly.</param>
     /// <param name="address">The private bus address.</param>
@@ -264,6 +307,9 @@ public sealed class ShowcaseBridgeTests
     {
         Process process = new() { StartInfo = new("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false } };
         process.StartInfo.ArgumentList.Add(application);
+
+        // This fixture exercises RPF's bridge against a minimal private registry, not GTK's separate bridge.
+        process.StartInfo.Environment["NO_AT_BRIDGE"] = "1";
         process.StartInfo.Environment[PhaseVariable] = "accessibility";
         process.StartInfo.Environment["RPF_SMOKE_REPORT"] = report;
         process.StartInfo.Environment["RPF_ATSPI_TEST_ADDRESS"] = address;
@@ -275,19 +321,114 @@ public sealed class ShowcaseBridgeTests
     /// <summary>Reads the exposed application name from the accessibility bus.</summary>
     /// <param name="client">The client connection.</param>
     /// <param name="target">The bridge connection name.</param>
+    /// <param name="path">The accessible object path.</param>
     /// <returns>The application name.</returns>
-    private static Task<string> ReadNameAsync(DBusConnection client, string target)
+    private static Task<string> ReadNameAsync(DBusConnection client, string target, string path = AtSpiNames.RootPath)
     {
         MessageBuffer message;
         using (var writer = client.GetMessageWriter())
         {
-            writer.WriteMethodCallHeader(target, AtSpiNames.RootPath, AtSpiNames.PropertiesInterface, "Get", "ss");
+            writer.WriteMethodCallHeader(target, path, AtSpiNames.PropertiesInterface, "Get", "ss");
             writer.WriteString(AtSpiNames.AccessibleInterface);
             writer.WriteString("Name");
             message = writer.CreateMessage();
         }
 
         return client.CallMethodAsync(message, static (reply, _) => reply.GetBodyReader().ReadVariantValue().GetString());
+    }
+
+    /// <summary>Checks the folder lab's input names and roles through a separate bus connection.</summary>
+    /// <param name="client">The client connection.</param>
+    /// <param name="target">The bridge connection name.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task AssertFolderNamesAsync(DBusConnection client, string target)
+    {
+        var expected = new Dictionary<string, uint>(StringComparer.Ordinal)
+        {
+            ["Dialog title"] = AtSpiRoles.Entry,
+            ["Initial directory"] = AtSpiRoles.Entry,
+            ["Default directory"] = AtSpiRoles.Entry,
+            ["Root directory hint"] = AtSpiRoles.Entry,
+            ["Initial folder name"] = AtSpiRoles.Entry,
+            ["Custom place"] = AtSpiRoles.Entry,
+            ["Client GUID (optional)"] = AtSpiRoles.Entry,
+            ["Tag (retained on reset)"] = AtSpiRoles.Entry,
+            ["Known-folder GUID (optional)"] = AtSpiRoles.Entry,
+            ["Predefined known folder"] = AtSpiRoles.ComboBox,
+            ["Dialog UI language"] = AtSpiRoles.ComboBox,
+        };
+        var pending = new Queue<string>();
+        foreach (var path in await ChildrenAsync(client, target, AtSpiNames.RootPath))
+        {
+            if (await ReadNameAsync(client, target, path) == "Nexus Operations · folder chooser")
+            {
+                pending.Enqueue(path);
+            }
+        }
+
+        while (pending.Count != 0 && expected.Count != 0)
+        {
+            var path = pending.Dequeue();
+            var name = await ReadNameAsync(client, target, path);
+            if (expected.TryGetValue(name, out var role) && await ReadRoleAsync(client, target, path) == role)
+            {
+                _ = expected.Remove(name);
+            }
+
+            foreach (var child in await ChildrenAsync(client, target, path))
+            {
+                pending.Enqueue(child);
+            }
+        }
+
+        await Assert.That(expected.Keys).IsEmpty();
+    }
+
+    /// <summary>Reads the AT-SPI role for one accessible object.</summary>
+    /// <param name="client">The client connection.</param>
+    /// <param name="target">The bridge connection name.</param>
+    /// <param name="path">The accessible object path.</param>
+    /// <returns>The AT-SPI role.</returns>
+    private static Task<uint> ReadRoleAsync(DBusConnection client, string target, string path)
+    {
+        MessageBuffer message;
+        using (var writer = client.GetMessageWriter())
+        {
+            writer.WriteMethodCallHeader(target, path, AtSpiNames.AccessibleInterface, "GetRole");
+            message = writer.CreateMessage();
+        }
+
+        return client.CallMethodAsync(message, static (reply, _) => reply.GetBodyReader().ReadUInt32());
+    }
+
+    /// <summary>Reads the object paths of the accessible children.</summary>
+    /// <param name="client">The client connection.</param>
+    /// <param name="target">The bridge connection name.</param>
+    /// <param name="path">The parent object path.</param>
+    /// <returns>The child object paths.</returns>
+    private static Task<List<string>> ChildrenAsync(DBusConnection client, string target, string path)
+    {
+        MessageBuffer message;
+        using (var writer = client.GetMessageWriter())
+        {
+            writer.WriteMethodCallHeader(target, path, AtSpiNames.AccessibleInterface, "GetChildren");
+            message = writer.CreateMessage();
+        }
+
+        return client.CallMethodAsync(message, static (reply, _) =>
+        {
+            var reader = reply.GetBodyReader();
+            var end = reader.ReadArrayStart(DBusType.Struct);
+            var paths = new List<string>();
+            while (reader.HasNext(end))
+            {
+                reader.AlignStruct();
+                _ = reader.ReadString();
+                paths.Add(reader.ReadObjectPathAsString());
+            }
+
+            return paths;
+        });
     }
 
     /// <summary>Counts exposed top-level windows.</summary>
@@ -378,11 +519,17 @@ public sealed class ShowcaseBridgeTests
     /// <summary>Provides the desktop accessibility status flags on a private bus.</summary>
     private sealed class StatusHandler : IPathMethodHandler
     {
+        /// <summary>The number of status requests handled.</summary>
+        private int _reads;
+
         /// <inheritdoc/>
         public string Path => AtSpiNames.BusPath;
 
         /// <inheritdoc/>
         public bool HandlesChildPaths => false;
+
+        /// <summary>Gets the number of status requests handled.</summary>
+        internal int Reads => Volatile.Read(ref _reads);
 
         /// <summary>Gets or sets whether assistive technology is enabled.</summary>
         internal bool Enabled
@@ -394,6 +541,7 @@ public sealed class ShowcaseBridgeTests
         /// <inheritdoc/>
         public ValueTask HandleMethodAsync(MethodContext context)
         {
+            _ = Interlocked.Increment(ref _reads);
             var reader = context.Request.GetBodyReader();
             _ = reader.ReadString();
             var property = reader.ReadString();

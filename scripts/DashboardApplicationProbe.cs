@@ -708,6 +708,14 @@ internal static class DashboardApplicationProbe
 
     private static async Task RunAccessibilityAsync(MainWindow window, List<string> values)
     {
+        FolderDialogWindow? folder = null;
+        if (Environment.GetEnvironmentVariable("RPF_ATSPI_TEST_FOLDER") == "1")
+        {
+            var folderLauncher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Folder chooser"));
+            folderLauncher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, folderLauncher));
+            folder = window.LiveViews.OfType<FolderDialogWindow>().Single();
+        }
+
         var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Accessibility bridge"));
         launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
         var view = window.LiveViews.OfType<AccessibilityWindow>().Single();
@@ -746,6 +754,7 @@ internal static class DashboardApplicationProbe
         values.Add($"accessibility-contrast={HasReadableText(view, "Accessibility bridge")}");
         values.Add($"accessibility-scenario={initial && invalid && started && released && stopped && restarted}");
         view.Close();
+        folder?.Close();
         values.Add($"accessibility-close={!window.LiveViews.Contains(view) && !view.IsServing}");
     }
 
@@ -819,6 +828,10 @@ internal static class DashboardApplicationProbe
         timer.Restart();
         while (view.IsStarting && timer.Elapsed < TimeSpan.FromSeconds(15)) await Task.Delay(25);
         var restarted = view.IsWatching;
+        values.Add($"accessibility-watch-session-match={Environment.GetEnvironmentVariable("DBUS_SESSION_BUS_ADDRESS") == view.Address}");
+        values.Add($"accessibility-watch-observed-serving={observedServing}");
+        values.Add($"accessibility-watch-released={released}");
+        values.Add($"accessibility-watch-idle={idle}");
         view.Close();
         await view.Shutdown;
         values.Add($"accessibility-watch-scenario={watching && observedServing && released && idle && stopped && restarted && !view.IsWatching && !window.LiveViews.Contains(view)}");
@@ -2578,7 +2591,7 @@ internal static class DashboardApplicationProbe
         }
         values.Add($"routed-commands-slider={ReferenceEquals(increase.Command, System.Windows.Controls.Slider.IncreaseLarge) && ReferenceEquals(increase.CommandTarget, slider) && slider.Value > initialSlider}");
         var workspace = (RoutedCommandParitySample.CommandWorkspace)commandWindow.FindName("PrimaryWorkspace");
-        var f7 = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.F7) { RoutedEvent = System.Windows.UIElement.KeyDownEvent };
+        var f7 = CreateProbeKey(workspace, System.Windows.Input.Key.F7);
         workspace.RaiseEvent(f7);
         var workspaceStatus = (System.Windows.Controls.TextBlock)workspace.FindName("WorkspaceStatus");
         values.Add($"routed-commands-carried-context={f7.Handled && workspaceStatus.Text == "F7 parameter=shortcut-context target=EditorPane"}");
@@ -2588,22 +2601,33 @@ internal static class DashboardApplicationProbe
         var omittedKey = workspace.InputBindings.OfType<System.Windows.Input.KeyBinding>().Single(binding => binding.Key == System.Windows.Input.Key.F8);
         values.Add($"routed-commands-unassigned-key={emptyKey.Command is null && omittedKey.Command is null && emptyKey.Gesture is System.Windows.Input.KeyGesture && omittedKey.Gesture is System.Windows.Input.KeyGesture}");
         var suppressedBindings = workspace.InputBindings.OfType<System.Windows.Input.KeyBinding>().Where(binding => binding.Key == System.Windows.Input.Key.F10).ToArray();
-        var suppressedKey = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.F10) { RoutedEvent = System.Windows.UIElement.KeyDownEvent };
+        var suppressedKey = CreateProbeKey(workspace, System.Windows.Input.Key.F10);
         workspace.RaiseEvent(suppressedKey);
         values.Add($"routed-commands-suppressed-key={suppressedBindings.Length == 2 && ReferenceEquals(suppressedBindings[0].Command, RoutedCommandParitySample.WorkspaceCommands.Save) && ReferenceEquals(suppressedBindings[1].Command, System.Windows.Input.ApplicationCommands.NotACommand) && !suppressedKey.Handled}");
-        var firstF11 = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.F11) { RoutedEvent = System.Windows.UIElement.KeyDownEvent };
-        var secondF11 = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.F11) { RoutedEvent = System.Windows.UIElement.KeyDownEvent };
+        var firstF11 = CreateProbeKey(workspace, System.Windows.Input.Key.F11);
+        var secondF11 = CreateProbeKey(workspace, System.Windows.Input.Key.F11);
         workspace.RaiseEvent(firstF11);
         workspace.RaiseEvent(secondF11);
         values.Add($"routed-commands-cleared-during-match={!firstF11.Handled && secondF11.Handled}");
         var editor = (RoutedCommandParitySample.EditorPane)workspace.FindName("Editor");
         editor.Edit("live shortcut");
-        var f12 = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.F12) { RoutedEvent = System.Windows.UIElement.KeyDownEvent };
+        var f12 = CreateProbeKey(workspace, System.Windows.Input.Key.F12);
         workspace.RaiseEvent(f12);
         values.Add($"routed-commands-live-binding={f12.Handled && editor.Text == "LIVE SHORTCUT"}");
         values.Add($"routed-commands-receipt={status.Text}");
         commandWindow.Close();
         values.Add($"routed-commands-close={!window.LiveViews.Contains(commandWindow)}");
+    }
+
+    private static System.Windows.Input.KeyEventArgs CreateProbeKey(System.Windows.Media.Visual visual, System.Windows.Input.Key key)
+    {
+#if RPF_PORTABLE
+        _ = visual;
+        return new System.Windows.Input.KeyEventArgs(key) { RoutedEvent = System.Windows.UIElement.KeyDownEvent };
+#else
+        var source = System.Windows.PresentationSource.FromVisual(visual) ?? throw new InvalidOperationException("The command workspace has no presentation source.");
+        return new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = System.Windows.Input.Keyboard.KeyDownEvent };
+#endif
     }
 
     private static async Task RunMultiBindingAsync(MainWindow window, List<string> values)
