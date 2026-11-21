@@ -52,7 +52,7 @@ internal sealed partial class LineBreaker
         _context = context;
         _segments = segments;
         _available = context.AvailableWidth;
-        _wrap = _available != int.MaxValue && context.Paragraph.TextWrapping != TextWrapping.NoWrap;
+        _wrap = _available != int.MaxValue && context.Wrapping != TextWrapping.NoWrap;
         _textStart = context.ParagraphIndent + context.TextIndent;
     }
 
@@ -173,11 +173,12 @@ internal sealed partial class LineBreaker
     /// <summary>Takes one cluster into the line or ends the line before it.</summary>
     /// <param name="segment">The index of the segment of the cluster.</param>
     /// <param name="cluster">The index of the cluster.</param>
-    /// <param name="current">The class information of the cluster.</param>
+    /// <param name="clusterInfo">The class information of the cluster.</param>
     /// <param name="width">The advance of the cluster.</param>
     /// <returns>The result when the line ends before the cluster.</returns>
-    private BreakResult? ProcessCluster(int segment, int cluster, BreakInfo current, int width)
+    private BreakResult? ProcessCluster(int segment, int cluster, BreakInfo clusterInfo, int width)
     {
+        var current = clusterInfo.Follow(_previous, _hasPrevious);
         if (NoteBreakOpportunity(segment, cluster, current) is { } forced)
         {
             return forced;
@@ -214,7 +215,7 @@ internal sealed partial class LineBreaker
             return Take(segment, cluster, false);
         }
 
-        _lastBreak = (segment, cluster);
+        _lastBreak = _context.BreakAlways ? _lastBreak : (segment, cluster);
         return null;
     }
 
@@ -229,7 +230,7 @@ internal sealed partial class LineBreaker
             return Take(lastBreak.Segment, lastBreak.Cluster, false);
         }
 
-        if (_context.Paragraph.TextWrapping == TextWrapping.Wrap)
+        if (_context.Wrapping == TextWrapping.Wrap)
         {
             return Take(segment, cluster, false);
         }

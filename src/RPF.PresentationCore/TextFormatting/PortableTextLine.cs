@@ -71,13 +71,16 @@ internal sealed partial class PortableTextLine : TextLine
     public override double Extent => GetBounds().Height;
 
     /// <inheritdoc/>
-    public override double OverhangLeading => GetBounds().Left - Start;
+    public override double OverhangLeading => _layout.IsRightToLeft ? ParagraphWidthReal - Start - GetBounds().Right : GetBounds().Left - Start;
 
     /// <inheritdoc/>
-    public override double OverhangTrailing => Start + Width - GetBounds().Right;
+    public override double OverhangTrailing => _layout.IsRightToLeft ? GetBounds().Left - (ParagraphWidthReal - Start - Width) : Start + Width - GetBounds().Right;
 
     /// <inheritdoc/>
     public override double OverhangAfter => GetBounds().Bottom - Height;
+
+    /// <summary>Gets the paragraph width of the line in device-independent units.</summary>
+    private double ParagraphWidthReal => _layout.Units.ToReal(_layout.ParagraphWidth);
 
     /// <inheritdoc/>
     public override void Dispose() => _disposed = true;

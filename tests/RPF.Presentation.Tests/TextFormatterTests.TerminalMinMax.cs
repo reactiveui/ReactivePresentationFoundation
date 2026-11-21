@@ -60,7 +60,7 @@ public sealed partial class TextFormatterTests
         }
     }
 
-    /// <summary>Checks failed source callbacks and unsupported runs leave the new layout cache retryable.</summary>
+    /// <summary>Checks failed source callbacks and missing runs leave the new layout cache retryable.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task TerminalMinMaxLayoutRetriesFailedSource()
@@ -70,8 +70,8 @@ public sealed partial class TextFormatterTests
         var cache = new TextRunCache();
         var paragraph = new ParagraphProperties { Alignment = TextAlignment.Center, Wrapping = TextWrapping.NoWrap };
         await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, TerminalIndex, paragraph, cache)).Throws<InvalidOperationException>();
-        source.Fetch = static () => new TextHidden(1);
-        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, TerminalIndex, paragraph, cache)).Throws<NotSupportedException>();
+        source.Fetch = static () => null!;
+        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, TerminalIndex, paragraph, cache)).Throws<ArgumentException>();
         source.Fetch = static () => new TextEndOfLine(MinMaxShortTerminalLength);
         var result = formatter.FormatMinMaxParagraphWidth(source, TerminalIndex, paragraph, cache);
         source.Fetch = static () => throw new InvalidOperationException("cached");
@@ -81,10 +81,10 @@ public sealed partial class TextFormatterTests
         await Assert.That(source.Calls).IsEqualTo(ThreeCalls);
     }
 
-    /// <summary>Checks unsupported layouts reject even a cached terminal before any source fetch.</summary>
+    /// <summary>Checks undefined enumeration values reject even a cached terminal before any source fetch.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task TerminalMinMaxRejectsUnsupportedLayoutBeforeSourceAccess()
+    public async Task TerminalMinMaxRejectsUndefinedLayoutBeforeSourceAccess()
     {
         using var formatter = TextFormatter.Create();
         var source = new TerminalSource();
@@ -92,14 +92,9 @@ public sealed partial class TextFormatterTests
         _ = formatter.FormatMinMaxParagraphWidth(source, TerminalIndex, new ParagraphProperties(), cache);
         var unsupported = new[]
         {
-            new ParagraphProperties { Alignment = TextAlignment.Justify },
             new ParagraphProperties { Alignment = (TextAlignment)(-1) },
             new ParagraphProperties { Wrapping = (TextWrapping)(-1) },
-            new ParagraphProperties { Direction = FlowDirection.RightToLeft },
-            new ParagraphProperties { Height = 1 },
-            new ParagraphProperties { Indentation = 1 },
-            new ParagraphProperties { ParagraphIndentation = 1 },
-            new ParagraphProperties { Marker = new MarkerProperties() },
+            new ParagraphProperties { Direction = (FlowDirection)(-1) },
         };
         foreach (var paragraph in unsupported)
         {
@@ -108,6 +103,33 @@ public sealed partial class TextFormatterTests
         }
 
         await Assert.That(source.RequestCount).IsEqualTo(1);
+    }
+
+    /// <summary>Checks layouts that earlier measurement refused: only the indent shows in the width of an empty paragraph.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TerminalMinMaxMeasuresIndentedAndRightToLeftParagraphs()
+    {
+        using var formatter = TextFormatter.Create();
+        var source = new TerminalSource();
+        var empty = new[]
+        {
+            new ParagraphProperties { Alignment = TextAlignment.Justify },
+            new ParagraphProperties { Direction = FlowDirection.RightToLeft },
+            new ParagraphProperties { Height = 1 },
+            new ParagraphProperties { ParagraphIndentation = 1 },
+            new ParagraphProperties { Marker = new MarkerProperties() },
+        };
+        foreach (var paragraph in empty)
+        {
+            var widths = formatter.FormatMinMaxParagraphWidth(source, TerminalIndex, paragraph);
+            await Assert.That(widths.MinWidth).IsEqualTo(0.0);
+            await Assert.That(widths.MaxWidth).IsEqualTo(0.0);
+        }
+
+        var indented = formatter.FormatMinMaxParagraphWidth(source, TerminalIndex, new ParagraphProperties { Indentation = 1 });
+        await Assert.That(indented.MinWidth).IsEqualTo(1.0);
+        await Assert.That(indented.MaxWidth).IsEqualTo(1.0);
     }
 
     /// <summary>Checks paragraph measurement retains previously accepted collapse and decoration settings.</summary>

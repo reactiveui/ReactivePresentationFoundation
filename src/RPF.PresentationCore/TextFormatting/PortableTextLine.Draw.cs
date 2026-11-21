@@ -38,6 +38,44 @@ internal sealed partial class PortableTextLine
         }
     }
 
+    /// <summary>Draws a glyph run inside the transforms and clips of the text effects that cover it, with the last foreground the effects set.</summary>
+    /// <param name="drawingContext">The drawing context.</param>
+    /// <param name="effects">The text effects, or null.</param>
+    /// <param name="foreground">The foreground of the run.</param>
+    /// <param name="glyphRun">The glyph run.</param>
+    private static void DrawGlyphsWithEffects(DrawingContext drawingContext, IReadOnlyList<TextEffect>? effects, Brush foreground, GlyphRun glyphRun)
+    {
+        var pushed = 0;
+        try
+        {
+            foreach (var effect in effects ?? [])
+            {
+                if (effect.Transform is { } transform && !ReferenceEquals(transform, Transform.Identity))
+                {
+                    drawingContext.PushTransform(transform);
+                    pushed++;
+                }
+
+                if (effect.Clip is { } clip)
+                {
+                    drawingContext.PushClip(clip);
+                    pushed++;
+                }
+
+                foreground = effect.Foreground ?? foreground;
+            }
+
+            drawingContext.DrawGlyphRun(foreground, glyphRun);
+        }
+        finally
+        {
+            for (var count = 0; count < pushed; count++)
+            {
+                drawingContext.Pop();
+            }
+        }
+    }
+
     /// <summary>Gets the ink bounds of the line relative to its origin, computing them on first use.</summary>
     /// <returns>The bounds, or an empty rectangle at the start of the line when nothing is drawn.</returns>
     private Rect GetBounds()
@@ -49,7 +87,7 @@ internal sealed partial class PortableTextLine
         }
 
         var bounds = Render(null, new(0, 0));
-        _bounds = bounds.IsEmpty ? new(Start, 0, 0, 0) : bounds;
+        _bounds = bounds.IsEmpty ? new(_layout.IsRightToLeft ? ParagraphWidthReal - Start - Width : Start, 0, Width, 0) : bounds;
         return _bounds.Value;
     }
 
@@ -65,10 +103,13 @@ internal sealed partial class PortableTextLine
         drawingContext?.PushGuidelineSet(guidelines);
         try
         {
+            bounds.Union(RenderMarker(drawingContext, origin));
             foreach (var index in _layout.FlowOrder)
             {
                 bounds.Union(RenderSegment(drawingContext, _layout.Segments[index], index, origin));
             }
+
+            bounds.Union(RenderSymbol(drawingContext, origin));
         }
         finally
         {
@@ -104,13 +145,31 @@ internal sealed partial class PortableTextLine
     /// <param name="segment">The segment.</param>
     /// <param name="origin">The top left of the line.</param>
     /// <returns>The left end of the baseline of a left-to-right segment and the right end of a right-to-left segment.</returns>
-    private Point GetBaselineOrigin(LineSegment segment, Point origin)
+    private Point GetBaselineOrigin(LineSegment segment, Point origin) =>
+        GetBaselineOrigin(_layout.ContentStart + segment.Offset, segment.Width, segment.IsRightToLeft, _layout.Baseline + segment.BaselineShift, origin);
+
+    /// <summary>Gets the baseline origin of the glyphs that cover a stretch of the line.</summary>
+    /// <param name="flowStart">The distance of the start of the run from the start edge of the paragraph, in ideal units.</param>
+    /// <param name="width">The advance of the run in ideal units.</param>
+    /// <param name="rightToLeft">Whether the glyphs of the run read from right to left.</param>
+    /// <param name="baseline">The distance of the baseline from the top of the line, in ideal units.</param>
+    /// <param name="origin">The top left of the line.</param>
+    /// <returns>The left end of the baseline of a left-to-right run and the right end of a right-to-left run.</returns>
+    private Point GetBaselineOrigin(int flowStart, int width, bool rightToLeft, int baseline, Point origin)
     {
         var units = _layout.Units;
-        var left = origin.X + units.ToReal(_layout.ContentStart + segment.Offset);
-        var x = segment.IsRightToLeft ? left + units.ToReal(segment.Width) : left;
-        return new(x, origin.Y + units.ToReal(_layout.Baseline + segment.BaselineShift));
+        var left = GetPhysicalLeft(flowStart, width, origin.X);
+        var x = rightToLeft ? left + units.ToReal(width) : left;
+        return new(x, origin.Y + units.ToReal(baseline));
     }
+
+    /// <summary>Maps a stretch of the line, measured from the start edge of the paragraph in the direction of the text flow, to its left edge on the surface.</summary>
+    /// <param name="flowStart">The distance of the start of the stretch from the start edge of the paragraph, in ideal units.</param>
+    /// <param name="width">The width of the stretch in ideal units.</param>
+    /// <param name="originX">The left of the paragraph on the surface.</param>
+    /// <returns>The left edge of the stretch.</returns>
+    private double GetPhysicalLeft(int flowStart, int width, double originX) =>
+        originX + _layout.Units.ToReal(_layout.IsRightToLeft ? _layout.ParagraphWidth - flowStart - width : flowStart);
 
     /// <summary>Draws a text segment: background, glyphs and decorations.</summary>
     /// <param name="drawingContext">The drawing context, or null.</param>
@@ -123,7 +182,7 @@ internal sealed partial class PortableTextLine
         var properties = segment.Properties!;
         var units = _layout.Units;
         var baselineOrigin = GetBaselineOrigin(segment, origin);
-        var left = origin.X + units.ToReal(_layout.ContentStart + segment.Offset);
+        var left = GetPhysicalLeft(_layout.ContentStart + segment.Offset, segment.Width, origin.X);
         var width = units.ToReal(segment.Width);
         _ = LineBuilder.TryGetExtent(segment, units, out var height, out var baseline);
         var box = new Rect(left, baselineOrigin.Y - units.ToReal(baseline), width, units.ToReal(height));
@@ -164,7 +223,7 @@ internal sealed partial class PortableTextLine
         var properties = segment.Properties!;
         if (glyphRun is not null)
         {
-            drawingContext.DrawGlyphRun(properties.ForegroundBrush, glyphRun);
+            DrawGlyphsWithEffects(drawingContext, segment.Effects, properties.ForegroundBrush, glyphRun);
             return;
         }
 
@@ -189,15 +248,18 @@ internal sealed partial class PortableTextLine
         var units = _layout.Units;
         var embedded = (TextEmbeddedObject)segment.Run;
         var baselineY = origin.Y + units.ToReal(_layout.Baseline + segment.BaselineShift);
-        var left = origin.X + units.ToReal(_layout.ContentStart + segment.Offset);
+        var left = GetPhysicalLeft(_layout.ContentStart + segment.Offset, segment.Width, origin.X);
+        var rightToLeft = _layout.IsRightToLeft;
+
+        // The object is always drawn as if it ran in the direction of the paragraph, from its start edge in the flow.
+        var x = rightToLeft ? left + units.ToReal(segment.Width) : left;
         var top = baselineY - (segment.Metrics?.Baseline ?? 0);
-        var rightToLeft = segment.IsRightToLeft;
         if (drawingContext is not null)
         {
             drawingContext.PushGuidelineSet(new(null, [baselineY, 0], true));
             try
             {
-                embedded.Draw(drawingContext, new(left, top), rightToLeft, false);
+                embedded.Draw(drawingContext, new(x, top), rightToLeft, false);
             }
             finally
             {
@@ -206,6 +268,11 @@ internal sealed partial class PortableTextLine
         }
 
         var box = embedded.ComputeBoundingBox(rightToLeft, false);
-        return box.IsEmpty ? Rect.Empty : new(left + box.X, top + box.Y, box.Width, box.Height);
+        if (box.IsEmpty)
+        {
+            return Rect.Empty;
+        }
+
+        return new(rightToLeft ? x - box.X - box.Width : x + box.X, top + box.Y, box.Width, box.Height);
     }
 }

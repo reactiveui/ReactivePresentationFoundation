@@ -15,6 +15,11 @@ internal sealed partial class PortableTextLine
         ThrowIfDisposed();
         ClampRange(ref firstTextSourceCharacterIndex, ref textLength);
         var end = firstTextSourceCharacterIndex + textLength;
+        if (_layout.IsSymbolOnly)
+        {
+            return [new(new(0, 0, 0, Height), FlowDirection.LeftToRight, null!)];
+        }
+
         var covered = CollectCovered(firstTextSourceCharacterIndex, end);
         if (covered.Count == 0)
         {
@@ -32,6 +37,11 @@ internal sealed partial class PortableTextLine
                 bounds.Add(CreateBounds(covered, first, index - first, firstTextSourceCharacterIndex, end));
                 first = index;
             }
+        }
+
+        if (IsSymbolSelected(firstTextSourceCharacterIndex, textLength))
+        {
+            bounds.Add(CreateSymbolBounds());
         }
 
         return bounds;
@@ -53,6 +63,25 @@ internal sealed partial class PortableTextLine
         }
 
         return runs;
+    }
+
+    /// <summary>Determines whether a range of text covers the collapsing symbol.</summary>
+    /// <param name="first">The first position of the range.</param>
+    /// <param name="length">The length of the range.</param>
+    /// <returns>Whether the symbol is more than half covered, as the collapsed range is counted from its start.</returns>
+    private bool IsSymbolSelected(int first, int length) =>
+        _layout is { Symbol: not null, CollapsedRange: { } range }
+        && first < range.TextSourceCharacterIndex
+        && first + length - range.TextSourceCharacterIndex > range.Length / Half;
+
+    /// <summary>Creates the bounds of the collapsing symbol.</summary>
+    /// <returns>The bounds.</returns>
+    private TextBounds CreateSymbolBounds()
+    {
+        var units = _layout.Units;
+        var left = _layout.ContentStart + _layout.ContentWidth - _layout.SymbolWidth;
+        var flow = _layout.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        return new(new(units.ToReal(left), 0, units.ToReal(_layout.SymbolWidth), Height), flow, null!);
     }
 
     /// <summary>Normalizes a requested range to the positions of the line.</summary>
@@ -85,7 +114,7 @@ internal sealed partial class PortableTextLine
         List<CaretEntry> covered = [];
         foreach (var entry in GetCaretMap().Entries)
         {
-            if (entry.IsNavigable && entry.Index < end && entry.Index + entry.Length > start)
+            if (entry.IsNavigable && entry.Segment != LineCaretMap.CollapsedSegment && entry.Index < end && entry.Index + entry.Length > start)
             {
                 covered.Add(entry);
             }

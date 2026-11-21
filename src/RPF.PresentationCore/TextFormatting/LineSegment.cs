@@ -37,6 +37,9 @@ internal sealed class LineSegment
     /// <summary>Gets the effective properties, or null for a segment that has none.</summary>
     internal TextRunProperties? Properties { get; }
 
+    /// <summary>Gets the text effects that apply to a text segment, or null.</summary>
+    internal IReadOnlyList<TextEffect>? Effects { get; init; }
+
     /// <summary>Gets or sets the position of the segment in the bidirectional text of the line.</summary>
     internal int BidiStart { get; set; }
 
@@ -99,6 +102,7 @@ internal sealed class LineSegment
         var slice = new LineSegment(Kind, Run, Index + start, length, Properties)
         {
             Text = Text.Substring(start, length),
+            Effects = Effects,
             Shaped = shaped.Slice(firstCluster, clusterCount),
             Level = Level,
         };

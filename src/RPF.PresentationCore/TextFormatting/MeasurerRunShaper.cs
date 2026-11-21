@@ -13,7 +13,8 @@ internal sealed class MeasurerRunShaper : IRunShaper
     /// <inheritdoc/>
     public bool TryShape(string text, TextRunProperties properties, bool rightToLeft, in LineUnits units, List<ShapedRunData> output)
     {
-        var clusters = TextServices.ShapeFormatted(text, properties.FontRenderingEmSize, properties.Typeface);
+        var features = RunFeatures.Compile(properties.TypographyProperties);
+        var clusters = TextRunServices.Shape(text, properties.FontRenderingEmSize, properties.Typeface, new(rightToLeft ? true : null, features));
         var starts = new int[clusters.Count];
         var widths = new int[clusters.Count];
         var position = 0;

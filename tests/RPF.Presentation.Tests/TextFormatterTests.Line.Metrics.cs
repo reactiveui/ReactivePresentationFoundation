@@ -83,7 +83,7 @@ public sealed partial class TextFormatterTests
         await Assert.That(line.Start + line.Width).IsEqualTo(Paragraph - (free * (1 - fraction))).Within(1.0 / LineIdeal);
     }
 
-    /// <summary>The first line indent is part of the line and the paragraph indent moves its start.</summary>
+    /// <summary>The indent is part of the line, also when the line is not the first of its paragraph as the formatter applies it, and the paragraph indent moves its start.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task IndentsOffsetTheLine()
@@ -94,7 +94,7 @@ public sealed partial class TextFormatterTests
         await Assert.That(line.Start).IsEqualTo(Hanging).Within(LineTolerance);
         await Assert.That(line.Width).IsEqualTo(FirstLineIndent + LineAdvance(Abc)).Within(LineTolerance);
         using var later = FormatTextLine(source, 0, WideParagraph, new() { FirstIndent = FirstLineIndent, First = false });
-        await Assert.That(later.Width).IsEqualTo(LineAdvance(Abc)).Within(LineTolerance);
+        await Assert.That(later.Width).IsEqualTo(FirstLineIndent + LineAdvance(Abc)).Within(LineTolerance);
     }
 
     /// <summary>A requested line height replaces the height of the line and scales its baseline.</summary>

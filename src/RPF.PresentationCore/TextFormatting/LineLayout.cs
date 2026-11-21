@@ -70,6 +70,30 @@ internal sealed class LineLayout
     /// <summary>Gets or sets the modifier scopes that continue onto the next line, or null.</summary>
     internal TextLineBreak? Break { get; set; }
 
+    /// <summary>Gets or sets the context the line was formatted in, which collapsing uses to format it again.</summary>
+    internal LineContext? Context { get; set; }
+
+    /// <summary>Gets or sets the break of the previous line the line was formatted after, or null.</summary>
+    internal TextLineBreak? PreviousBreak { get; set; }
+
+    /// <summary>Gets or sets the formatted marker, or null.</summary>
+    internal MarkerPlacement? Marker { get; set; }
+
+    /// <summary>Gets or sets the shaped collapsing symbol that follows the content, or null.</summary>
+    internal List<LineSegment>? Symbol { get; init; }
+
+    /// <summary>Gets or sets the advance of the collapsing symbol in ideal units; the content width includes it.</summary>
+    internal int SymbolWidth { get; set; }
+
+    /// <summary>Gets or sets the range of the source text a collapsed line replaced with its symbol, or null.</summary>
+    internal TextCollapsedRange? CollapsedRange { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the line was collapsed.</summary>
+    internal bool HasCollapsed { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether a collapsed line holds nothing but its symbol.</summary>
+    internal bool IsSymbolOnly { get; set; }
+
     /// <summary>Gets a value indicating whether the paragraph flows from right to left.</summary>
     internal bool IsRightToLeft => Paragraph.FlowDirection == FlowDirection.RightToLeft;
 }

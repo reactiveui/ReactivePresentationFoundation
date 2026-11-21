@@ -214,6 +214,15 @@ public sealed partial class TextFormatterTests
         /// <summary>Gets the baseline alignment.</summary>
         public BaselineAlignment Alignment { get; init; } = BaselineAlignment.Baseline;
 
+        /// <summary>Gets the text effects, or null.</summary>
+        public TextEffectCollection? Effects { get; init; }
+
+        /// <summary>Gets the number substitution, or null.</summary>
+        public NumberSubstitution? Substitution { get; init; }
+
+        /// <summary>Gets the typography properties, or null.</summary>
+        public TextRunTypographyProperties? Typography { get; init; }
+
         /// <inheritdoc/>
         public override Typeface Typeface => Face;
 
@@ -236,10 +245,16 @@ public sealed partial class TextFormatterTests
         public override CultureInfo CultureInfo => CultureInfo.InvariantCulture;
 
         /// <inheritdoc/>
-        public override TextEffectCollection TextEffects => null!;
+        public override TextEffectCollection TextEffects => Effects!;
 
         /// <inheritdoc/>
         public override BaselineAlignment BaselineAlignment => Alignment;
+
+        /// <inheritdoc/>
+        public override NumberSubstitution NumberSubstitution => Substitution!;
+
+        /// <inheritdoc/>
+        public override TextRunTypographyProperties TypographyProperties => Typography!;
     }
 
     /// <summary>Paragraph properties of the line tests.</summary>
@@ -272,6 +287,9 @@ public sealed partial class TextFormatterTests
         /// <summary>Gets the paragraph decorations.</summary>
         public TextDecorationCollection? Decorations { get; init; }
 
+        /// <summary>Gets the marker properties, or null.</summary>
+        public TextMarkerProperties? Marker { get; init; }
+
         /// <summary>Gets the default run properties.</summary>
         public TextRunProperties Run { get; init; } = new LineRun();
 
@@ -297,7 +315,7 @@ public sealed partial class TextFormatterTests
         public override TextWrapping TextWrapping => Wrapping;
 
         /// <inheritdoc/>
-        public override TextMarkerProperties TextMarkerProperties => null!;
+        public override TextMarkerProperties TextMarkerProperties => Marker!;
 
         /// <inheritdoc/>
         public override double Indent => FirstIndent;

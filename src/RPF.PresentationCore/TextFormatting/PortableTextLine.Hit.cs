@@ -8,6 +8,9 @@ namespace System.Windows.Media.TextFormatting;
 /// <summary>Hit testing and caret navigation of a portable line.</summary>
 internal sealed partial class PortableTextLine
 {
+    /// <summary>The divisor that halves a distance.</summary>
+    private const int Half = 2;
+
     /// <summary>The source index parameter name used by native WPF.</summary>
     private const string SourceIndexParameter = "cpFirst";
 
@@ -16,38 +19,24 @@ internal sealed partial class PortableTextLine
     {
         var map = GetCaretMap();
         var x = (int)Math.Round(distance * LineUnits.IdealPerDip);
+        if (TryHitCollapsedSymbol(x) is { } symbolHit)
+        {
+            return symbolHit;
+        }
+
         var first = map.NextNavigable(0);
-        if (first < 0)
-        {
-            return new(_layout.FirstIndex, 0);
-        }
-
-        var left = first;
-        var right = first;
-        for (var index = first; index < map.Entries.Count; index++)
-        {
-            var entry = map.Entries[index];
-            if (!entry.IsNavigable)
-            {
-                continue;
-            }
-
-            if (x >= entry.Left && x < entry.Right)
-            {
-                return x - entry.Left < entry.Right - x ? EdgeHit(entry, true) : EdgeHit(entry, false);
-            }
-
-            left = entry.Left < map.Entries[left].Left ? index : left;
-            right = entry.Right > map.Entries[right].Right ? index : right;
-        }
-
-        return x < map.Entries[left].Left ? EdgeHit(map.Entries[left], true) : EdgeHit(map.Entries[right], false);
+        return first < 0 ? new(_layout.FirstIndex, 0) : FindNearestEdge(map, first, x);
     }
 
     /// <inheritdoc/>
     public override double GetDistanceFromCharacterHit(CharacterHit characterHit)
     {
         VerifyHit(characterHit);
+        if (_layout.IsSymbolOnly)
+        {
+            return 0;
+        }
+
         var map = GetCaretMap();
         var index = map.Find(characterHit.FirstCharacterIndex);
         if (index >= map.Entries.Count)
@@ -63,6 +52,11 @@ internal sealed partial class PortableTextLine
     public override CharacterHit GetNextCaretCharacterHit(CharacterHit characterHit)
     {
         VerifyHit(characterHit);
+        if (_layout.IsSymbolOnly)
+        {
+            return characterHit;
+        }
+
         var map = GetCaretMap();
         var index = map.Find(characterHit.FirstCharacterIndex);
         var target = characterHit.TrailingLength == 0 ? map.NextNavigable(index) : -1;
@@ -74,6 +68,11 @@ internal sealed partial class PortableTextLine
     public override CharacterHit GetPreviousCaretCharacterHit(CharacterHit characterHit)
     {
         VerifyHit(characterHit);
+        if (_layout.IsSymbolOnly)
+        {
+            return characterHit;
+        }
+
         var map = GetCaretMap();
         var index = map.Find(characterHit.FirstCharacterIndex);
         var trailing = characterHit.TrailingLength != 0;
@@ -118,12 +117,41 @@ internal sealed partial class PortableTextLine
         return spans;
     }
 
-    /// <summary>Gets the hit that stands for one physical edge of a cluster.</summary>
+    /// <summary>Finds the edge of a cluster that is nearest to a distance.</summary>
+    /// <param name="map">The caret map.</param>
+    /// <param name="first">The index of the first navigable cluster.</param>
+    /// <param name="x">The distance from the start edge of the paragraph in ideal units.</param>
+    /// <returns>The hit at the nearest edge.</returns>
+    private static CharacterHit FindNearestEdge(LineCaretMap map, int first, int x)
+    {
+        var left = first;
+        var right = first;
+        for (var index = first; index < map.Entries.Count; index++)
+        {
+            var entry = map.Entries[index];
+            if (!entry.IsNavigable)
+            {
+                continue;
+            }
+
+            if (x >= entry.Left && x < entry.Right)
+            {
+                return x - entry.Left < entry.Right - x ? EdgeHit(entry, true) : EdgeHit(entry, false);
+            }
+
+            left = entry.Left < map.Entries[left].Left ? index : left;
+            right = entry.Right > map.Entries[right].Right ? index : right;
+        }
+
+        return x < map.Entries[left].Left ? EdgeHit(map.Entries[left], true) : EdgeHit(map.Entries[right], false);
+    }
+
+    /// <summary>Gets the hit that stands for one edge of a cluster.</summary>
     /// <param name="entry">The cluster.</param>
-    /// <param name="physicalLeft">Whether the left edge is meant.</param>
+    /// <param name="nearEdge">Whether the edge nearer the start of the paragraph is meant.</param>
     /// <returns>The hit.</returns>
-    private static CharacterHit EdgeHit(CaretEntry entry, bool physicalLeft) =>
-        physicalLeft != Bidi.IsRightToLeft(entry.Level) ? new(entry.Index, 0) : new(entry.Index, entry.Length);
+    private static CharacterHit EdgeHit(CaretEntry entry, bool nearEdge) =>
+        nearEdge != entry.Reversed ? new(entry.Index, 0) : new(entry.Index, entry.Length);
 
     /// <summary>Checks that a caret hit belongs to the line, preserving WPF's parameter names.</summary>
     /// <param name="characterHit">The caret position.</param>
