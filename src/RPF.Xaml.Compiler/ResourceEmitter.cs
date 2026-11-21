@@ -607,7 +607,7 @@ internal sealed class ResourceEmitter
     /// <returns>The constructed brush variable.</returns>
     private string EmitImageBrush(XamlElement element)
     {
-        ValidateAttributes(element, ["ImageSource", OpacityName]);
+        ValidateAttributes(element, ["ImageSource", OpacityName, "Stretch", "TileMode", "Viewport", "ViewportUnits", "Viewbox", "ViewboxUnits", "AlignmentX", "AlignmentY"]);
         if (element.HasElements || !string.IsNullOrWhiteSpace(element.Value))
         {
             throw _syntax.Error(element, "ImageBrush does not support child content.");
@@ -622,17 +622,67 @@ internal sealed class ResourceEmitter
                 continue;
             }
 
-            if (attribute.Name.LocalName == OpacityName)
+            if (attribute.Name.LocalName == "ImageSource")
             {
-                Append($"{variable}.Opacity = {_values.Parse(attribute)};");
+                if (!_emitter.EmitColorBitmapBrush(attribute, variable))
+                {
+                    EmitImageBrushUri(attribute, variable);
+                }
+
+                continue;
             }
-            else if (!_emitter.EmitColorBitmapBrush(attribute, variable))
-            {
-                EmitImageBrushUri(attribute, variable);
-            }
+
+            Append($"{variable}.{attribute.Name.LocalName} = {ImageBrushValue(attribute)};");
         }
 
         return variable;
+    }
+
+    /// <summary>Compiles the supported image-brush layout values.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <returns>The typed value expression.</returns>
+    private string ImageBrushValue(XamlAttribute attribute)
+    {
+        if (attribute.Value.StartsWith('{'))
+        {
+            throw _syntax.Error(attribute, "ImageBrush layout properties require literal values.");
+        }
+
+        return attribute.Name.LocalName switch
+        {
+            OpacityName => _values.Parse(attribute),
+            "Stretch" => ImageBrushEnum(attribute, "Stretch", ["None", "Fill", "Uniform", "UniformToFill"]),
+            "TileMode" => ImageBrushEnum(attribute, "TileMode", ["None", "FlipX", "FlipY", "FlipXY", "Tile"]),
+            "ViewportUnits" or "ViewboxUnits" => ImageBrushEnum(attribute, "BrushMappingMode", ["Absolute", "RelativeToBoundingBox"]),
+            "AlignmentX" => ImageBrushEnum(attribute, "AlignmentX", ["Left", "Center", "Right"]),
+            "AlignmentY" => ImageBrushEnum(attribute, "AlignmentY", ["Top", "Center", "Bottom"]),
+            "Viewport" or "Viewbox" => $"global::System.Windows.Rect.Parse({XamlSyntax.Quote(attribute.Value)})",
+            _ => throw _syntax.Error(attribute, "Unsupported ImageBrush layout property."),
+        };
+    }
+
+    /// <summary>Compiles a named or numeric media enumeration value.</summary>
+    /// <param name="attribute">The source value.</param>
+    /// <param name="type">The enum type name.</param>
+    /// <param name="values">The names in numeric order.</param>
+    /// <returns>The qualified enum expression.</returns>
+    private string ImageBrushEnum(XamlAttribute attribute, string type, string[] values)
+    {
+        string text = attribute.Value.Trim();
+        foreach (string value in values)
+        {
+            if (string.Equals(value, text, StringComparison.OrdinalIgnoreCase))
+            {
+                return $"global::System.Windows.Media.{type}.{value}";
+            }
+        }
+
+        if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) && number >= 0 && number < values.Length)
+        {
+            return $"global::System.Windows.Media.{type}.{values[number]}";
+        }
+
+        throw _syntax.Error(attribute, $"Unsupported {type} value.");
     }
 
     /// <summary>Emits a URI image source resolved against the compiled page.</summary>

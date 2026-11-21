@@ -135,6 +135,56 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(source).Contains($"\"{uri}\")");
     }
 
+    /// <summary>Emits the supported tile layout properties with their typed values.</summary>
+    /// <param name="property">The brush property name.</param>
+    /// <param name="value">The XAML literal.</param>
+    /// <param name="expression">The expected generated value.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("Stretch", "uniformtofill", "global::System.Windows.Media.Stretch.UniformToFill")]
+    [Arguments("TileMode", "4", "global::System.Windows.Media.TileMode.Tile")]
+    [Arguments("ViewportUnits", "RelativeToBoundingBox", "global::System.Windows.Media.BrushMappingMode.RelativeToBoundingBox")]
+    [Arguments("ViewboxUnits", "0", "global::System.Windows.Media.BrushMappingMode.Absolute")]
+    [Arguments("AlignmentX", "Right", "global::System.Windows.Media.AlignmentX.Right")]
+    [Arguments("AlignmentY", "bottom", "global::System.Windows.Media.AlignmentY.Bottom")]
+    [Arguments("Viewport", "0,0,0.5,0.5", "global::System.Windows.Rect.Parse(\"0,0,0.5,0.5\")")]
+    [Arguments("Viewbox", "Empty", "global::System.Windows.Rect.Parse(\"Empty\")")]
+    public async Task ImageBrushResourceCompilesLayout(string property, string value, string expression)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><ImageBrush x:Key="Preview" {{property}}="{{value}}" /></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, false);
+        await Assert.That(emitter.Statements.ToString()).Contains($".{property} = {expression};");
+    }
+
+    /// <summary>Rejects undefined or nonliteral tile layout values.</summary>
+    /// <param name="property">The brush property name.</param>
+    /// <param name="value">The unsupported literal.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("TileMode", "Unknown")]
+    [Arguments("Stretch", "4")]
+    [Arguments("ViewportUnits", "2")]
+    [Arguments("AlignmentX", "{Binding Side}")]
+    public async Task ImageBrushResourceRejectsInvalidLayout(string property, string value)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><ImageBrush x:Key="Preview" {{property}}="{{value}}" /></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        var error = await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+        ArgumentNullException.ThrowIfNull(error);
+        await Assert.That(error.Message).Contains("Brush.xaml(");
+    }
+
     /// <summary>Rejects image brush sources outside the implemented resource subset.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

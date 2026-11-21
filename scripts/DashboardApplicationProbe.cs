@@ -2189,12 +2189,17 @@ internal static class DashboardApplicationProbe
         var originalBrush = swatch.Background as System.Windows.Media.ImageBrush;
         var originalFrame = originalBrush?.ImageSource as System.Windows.Media.Imaging.BitmapFrame;
         values.Add($"inspection-gallery-original-brush={originalFrame?.PixelWidth == 320 && ProfileBrushRenders(originalBrush)}");
+        var tiledButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (tiled)");
+        tiledButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, tiledButton));
+        var tiledBrush = swatch.Background as System.Windows.Media.ImageBrush;
+        var tiledSource = tiledBrush?.ImageSource as System.Windows.Media.Imaging.ColorConvertedBitmap;
+        values.Add($"inspection-gallery-tiled-brush={tiledSource?.PixelWidth == 320 && tiledBrush?.TileMode == System.Windows.Media.TileMode.Tile && ProfileBrushRenders(tiledBrush, tiled: true)}");
         values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor} crop:{cropMatches}");
         gallery.Close();
         values.Add($"inspection-gallery-close={!window.LiveViews.Contains(gallery)}");
     }
 
-    private static bool ProfileBrushRenders(System.Windows.Media.ImageBrush? brush)
+    private static bool ProfileBrushRenders(System.Windows.Media.ImageBrush? brush, bool tiled = false)
     {
         if (brush is null) return false;
         const int width = 80;
@@ -2210,7 +2215,7 @@ internal static class DashboardApplicationProbe
         new RPF.Wpf.Skia.SkiaVisualRenderer().Render(target, canvas);
         var top = image.GetPixel(width / 2, 4);
         var bottom = image.GetPixel(width / 2, height - 5);
-        return top.Alpha > 0 && bottom.Alpha > 0 && top != bottom;
+        return top.Alpha > 0 && bottom.Alpha > 0 && top != bottom && (!tiled || top == image.GetPixel(width / 2, 20));
 #else
         var image = new System.Windows.Media.Imaging.RenderTargetBitmap(width, height, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
         image.Render(target);
@@ -2218,8 +2223,10 @@ internal static class DashboardApplicationProbe
         image.CopyPixels(pixels, width * 4, 0);
         int top = ((4 * width) + (width / 2)) * 4;
         int bottom = (((height - 5) * width) + (width / 2)) * 4;
+        int repeated = ((20 * width) + (width / 2)) * 4;
         return pixels[top + 3] > 0 && pixels[bottom + 3] > 0 &&
-            !pixels.AsSpan(top, 4).SequenceEqual(pixels.AsSpan(bottom, 4));
+            !pixels.AsSpan(top, 4).SequenceEqual(pixels.AsSpan(bottom, 4)) &&
+            (!tiled || pixels.AsSpan(top, 4).SequenceEqual(pixels.AsSpan(repeated, 4)));
 #endif
     }
 
