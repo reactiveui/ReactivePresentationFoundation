@@ -17,3 +17,5 @@
 - On Windows and macOS the Skia faces come from the platform font manager and have no known file; they are looked up by family, weight and style among the installed fonts, and written as outlines when that fails. Collections (`.ttc`) are written as outlines.
 
 Verified on Linux. Not verified on Windows or macOS.
+
+The text writing tests also run in a [Native AOT fixture](../validation/XpsTextAot/README.md) (Linux x64, Windows and macOS were not tested). It publishes with 36 analysis warnings that come from the XAML schema registries and the collection-view registry, none from the XPS writer, and passes; the two tests that load the saved package through the XAML loader are not part of it.

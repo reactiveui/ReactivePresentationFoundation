@@ -53,4 +53,6 @@ A malformed profile (truncated tag table, tags or elements outside the profile, 
 
 Not measured. Expect differences of a few code values from different interpolation (tetrahedral here), table resampling of curves and rounding (nearest). Matrix/TRC to matrix/TRC conversion in `IccMatrixProfile` is unchanged.
 
+The profile reading, transform and `ColorConvertedBitmap` conversion tests also run in a [Native AOT fixture](../validation/IccColorAot/README.md) that covers 8-bit and 16-bit pixel formats; it publishes without trim or AOT warnings and passes on Linux x64 (Windows and macOS were not tested).
+
 Verified on Linux. Not verified on Windows or macOS.

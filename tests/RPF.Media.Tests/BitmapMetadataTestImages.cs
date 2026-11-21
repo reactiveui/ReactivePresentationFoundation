@@ -3,7 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 using System.Buffers.Binary;
 using System.Globalization;
+#if !NATIVE_AOT_FIXTURE
 using System.Reflection;
+#endif
 using System.Text;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -25,8 +27,10 @@ internal static class BitmapMetadataTestImages
     /// <summary>The size of the global color table of the test GIF files: four entries of three bytes.</summary>
     private const int GlobalTableBytes = 12;
 
+#if !NATIVE_AOT_FIXTURE
     /// <summary>The field of the registered decoder.</summary>
     private static readonly FieldInfo DecoderField = typeof(ImageServices).GetField("_decoder", BindingFlags.Static | BindingFlags.NonPublic)!;
+#endif
 
     /// <summary>Decodes an image with a host that returns one blank frame per requested frame.</summary>
     /// <param name="bytes">The encoded image.</param>
@@ -44,6 +48,11 @@ internal static class BitmapMetadataTestImages
     /// <param name="action">The action.</param>
     internal static void WithHost(int frameCount, Action action)
     {
+#if NATIVE_AOT_FIXTURE
+        // A Native AOT executable cannot reach the private decoder field by reflection; the fixture process uses this host only.
+        ImageServices.Decoder = new BlankHost(frameCount);
+        action();
+#else
         var previous = DecoderField.GetValue(null);
         ImageServices.Decoder = new BlankHost(frameCount);
         try
@@ -54,6 +63,7 @@ internal static class BitmapMetadataTestImages
         {
             DecoderField.SetValue(null, previous);
         }
+#endif
     }
 
     /// <summary>Decodes an image and returns the metadata of its first frame.</summary>

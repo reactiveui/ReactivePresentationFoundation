@@ -107,17 +107,36 @@ internal static class BitmapMetadataTestValues
         }
 
         var items = text.Split(',');
-        var array = Array.CreateInstance(ScalarType(type), items.Length);
+        return type switch
+        {
+            "byte" => ParseItems<byte>(items),
+            "sbyte" => ParseItems<sbyte>(items),
+            "uint16" => ParseItems<ushort>(items),
+            "int16" => ParseItems<short>(items),
+            "uint32" => ParseItems<uint>(items),
+            "int32" => ParseItems<int>(items),
+            "uint64" => ParseItems<ulong>(items),
+            "int64" => ParseItems<long>(items),
+            "single" => ParseItems<float>(items),
+            "double" => ParseItems<double>(items),
+            "boolean" => ParseItems<bool>(items),
+            _ => throw new ArgumentException($"Unknown array element type {type}."),
+        };
+    }
+
+    /// <summary>Parses the items of an array of one element type.</summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <param name="items">The element texts.</param>
+    /// <returns>The array.</returns>
+    private static T[] ParseItems<T>(string[] items)
+        where T : IParsable<T>
+    {
+        var array = new T[items.Length];
         for (var i = 0; i < items.Length; i++)
         {
-            array.SetValue(ParseScalar(type, items[i]), i);
+            array[i] = T.Parse(items[i], CultureInfo.InvariantCulture);
         }
 
         return array;
     }
-
-    /// <summary>Gets the runtime type of a scalar type name.</summary>
-    /// <param name="type">The type name.</param>
-    /// <returns>The type.</returns>
-    private static Type ScalarType(string type) => ParseScalar(type, type is "boolean" ? "true" : "0").GetType();
 }

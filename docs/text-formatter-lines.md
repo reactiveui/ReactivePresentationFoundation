@@ -244,4 +244,6 @@ Line services features that are not reproduced, and anything else that differs:
 - A collapsing symbol that is not a `TextCharacters` run.
 - A line of more than 4,194,304 source positions.
 
+The line tests also run in a [Native AOT fixture](../validation/TextFormatterLinesAot/README.md) that publishes without trim or AOT warnings and passes on Linux x64 (Windows and macOS were not tested).
+
 Verified on Linux. Not verified on Windows or macOS.
