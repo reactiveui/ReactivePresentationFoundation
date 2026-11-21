@@ -26,4 +26,7 @@ public partial class InspectionProfile : UserControl
 
     /// <summary>Gets the tiled color-converted image-brush resource.</summary>
     public ImageBrush TiledBrush => (ImageBrush)Resources["TiledBrush"];
+
+    /// <summary>Gets the inline color-converted image brush.</summary>
+    public ImageBrush InlineBrush => (ImageBrush)(InlineBrushHost.Background ?? throw new InvalidOperationException("The inline profile brush is unavailable."));
 }

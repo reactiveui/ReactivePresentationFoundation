@@ -9,6 +9,12 @@ public sealed class ColorConvertedBitmapCompilerTests
     /// <summary>The diagnostic and logical path for image brush fixtures.</summary>
     private const string BrushPage = "Brush.xaml";
 
+    /// <summary>The linked brush page path.</summary>
+    private const string LinkedBrushPage = "Views/Brush.xaml";
+
+    /// <summary>The brush fixture assembly name.</summary>
+    private const string BrushAssembly = "Sample";
+
     /// <summary>Uses the logical page and component assembly for relative profile resources.</summary>
     /// <param name="template">Whether to emit a template value.</param>
     /// <returns>The assertion task.</returns>
@@ -101,7 +107,7 @@ public sealed class ColorConvertedBitmapCompilerTests
                 </Grid.Resources>
             </Grid>
             """);
-        var emitter = new XamlEmitter(new(BrushPage), "Views/Brush.xaml", false, true, "Sample");
+        var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
         _ = emitter.Emit(element, null, false);
         string source = emitter.Statements.ToString();
         await Assert.That(source).Contains("new global::System.Windows.Media.ImageBrush()");
@@ -127,12 +133,57 @@ public sealed class ColorConvertedBitmapCompilerTests
                 <Grid.Resources><ImageBrush x:Key="Preview" ImageSource="{{uri}}" /></Grid.Resources>
             </Grid>
             """);
-        var emitter = new XamlEmitter(new(BrushPage), "Views/Brush.xaml", false, true, "Sample");
+        var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
         _ = emitter.Emit(element, null, false);
         string source = emitter.Statements.ToString();
         await Assert.That(source).Contains("BitmapFrame.Create(new global::System.Uri(");
         await Assert.That(source).Contains("/Sample;component/Views/Brush.xaml");
         await Assert.That(source).Contains($"\"{uri}\")");
+    }
+
+    /// <summary>Assigns an inline image brush with the appropriate template precedence.</summary>
+    /// <param name="property">The border brush property.</param>
+    /// <param name="template">Whether the border belongs to a template.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("Background", false)]
+    [Arguments("Background", true)]
+    [Arguments("BorderBrush", false)]
+    [Arguments("BorderBrush", true)]
+    public async Task InlineBorderImageBrushUsesPropertyPrecedence(string property, bool template)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+                <Border.{{property}}>
+                    <ImageBrush ImageSource="{ColorConvertedBitmap image.bmp source.icc}" TileMode="Tile" />
+                </Border.{{property}}>
+            </Border>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
+        _ = emitter.Emit(element, null, template);
+        string source = emitter.Statements.ToString();
+        await Assert.That(source).Contains("new global::System.Windows.Media.ImageBrush()");
+        await Assert.That(source).Contains(".ImageSource = (global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension");
+        await Assert.That(source).Contains(".TileMode = global::System.Windows.Media.TileMode.Tile;");
+        await Assert.That(source).Contains(template
+            ? $".SetTemplateValue(global::System.Windows.Controls.Border.{property}Property,"
+            : $".{property} =");
+    }
+
+    /// <summary>Does not silently discard text surrounding an inline brush.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InlineBorderBrushRejectsTextContent()
+    {
+        var element = XamlDocument.Parse("""
+            <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+                <Border.Background>unexpected<ImageBrush /></Border.Background>
+            </Border>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        var error = await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+        ArgumentNullException.ThrowIfNull(error);
+        await Assert.That(error.Message).Contains("A Border brush property cannot contain text.");
     }
 
     /// <summary>Emits the supported tile layout properties with their typed values.</summary>

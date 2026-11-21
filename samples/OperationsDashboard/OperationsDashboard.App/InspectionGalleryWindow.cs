@@ -37,6 +37,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (brush)", (_, _) => ShowProfileBrush());
         AddAction(actions, "Original image (brush)", (_, _) => ShowProfileBrush(original: true));
         AddAction(actions, "Color profile (tiled)", (_, _) => ShowTiledProfileBrush());
+        AddAction(actions, "Color profile (inline)", (_, _) => ShowInlineProfileBrush());
         AddAction(actions, "Fit frame", (_, _) => SetStretch(Stretch.Uniform));
         AddAction(actions, "Fill frame", (_, _) => SetStretch(Stretch.UniformToFill));
         AddAction(actions, "Actual pixels", (_, _) => SetStretch(Stretch.None));
@@ -120,6 +121,12 @@ public sealed class InspectionGalleryWindow : Window
     {
         _profileSwatch.Background = new InspectionProfile().TiledBrush;
         _description.Text = "Color profile example · tiled image brush";
+    }
+
+    private void ShowInlineProfileBrush()
+    {
+        _profileSwatch.Background = new InspectionProfile().InlineBrush;
+        _description.Text = "Color profile example · inline image brush";
     }
 
     private void RefreshSize()

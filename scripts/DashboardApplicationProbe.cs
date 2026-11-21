@@ -2194,6 +2194,11 @@ internal static class DashboardApplicationProbe
         var tiledBrush = swatch.Background as System.Windows.Media.ImageBrush;
         var tiledSource = tiledBrush?.ImageSource as System.Windows.Media.Imaging.ColorConvertedBitmap;
         values.Add($"inspection-gallery-tiled-brush={tiledSource?.PixelWidth == 320 && tiledBrush?.TileMode == System.Windows.Media.TileMode.Tile && ProfileBrushRenders(tiledBrush, tiled: true)}");
+        var inlineButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (inline)");
+        inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
+        var inlineBrush = swatch.Background as System.Windows.Media.ImageBrush;
+        var inlineSource = inlineBrush?.ImageSource as System.Windows.Media.Imaging.ColorConvertedBitmap;
+        values.Add($"inspection-gallery-inline-brush={inlineSource?.PixelWidth == 320 && ProfileBrushRenders(inlineBrush)}");
         values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor} crop:{cropMatches}");
         gallery.Close();
         values.Add($"inspection-gallery-close={!window.LiveViews.Contains(gallery)}");

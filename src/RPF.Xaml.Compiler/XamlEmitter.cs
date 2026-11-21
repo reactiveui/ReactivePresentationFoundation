@@ -349,7 +349,7 @@ internal sealed partial class XamlEmitter
             return;
         }
 
-        if (EmitCompiledObjectProperty(child, variable, template))
+        if (EmitSpecialObjectProperty(child, variable, property, template))
         {
             return;
         }
@@ -573,6 +573,50 @@ internal sealed partial class XamlEmitter
 
         var value = new ResourceEmitter(_syntax, this).EmitValue(controlTemplate, $"{variable}.Resources");
         _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.Template = {value};");
+    }
+
+    /// <summary>Emits supported specialized object properties.</summary>
+    /// <param name="propertyElement">The property declaration.</param>
+    /// <param name="variable">The owner variable.</param>
+    /// <param name="property">The unqualified property name.</param>
+    /// <param name="template">Whether the owner belongs to a template.</param>
+    /// <returns>Whether the property was handled.</returns>
+    private bool EmitSpecialObjectProperty(XamlElement propertyElement, string variable, string property, bool template) =>
+        EmitInlineBorderImageBrush(propertyElement, variable, property, template) || EmitCompiledObjectProperty(propertyElement, variable, template);
+
+    /// <summary>Emits an inline ImageBrush assigned to a Border brush property.</summary>
+    /// <param name="propertyElement">The property declaration.</param>
+    /// <param name="variable">The border variable.</param>
+    /// <param name="property">The unqualified property name.</param>
+    /// <param name="template">Whether the border is part of a template.</param>
+    /// <returns>Whether the property was handled.</returns>
+    private bool EmitInlineBorderImageBrush(XamlElement propertyElement, string variable, string property, bool template)
+    {
+        if (propertyElement.Name.NamespaceName != XamlTypes.PresentationNamespace ||
+            propertyElement.Name.LocalName is not ("Border.Background" or "Border.BorderBrush") ||
+            propertyElement.Parent?.Name != XamlName.Get("Border", XamlTypes.PresentationNamespace))
+        {
+            return false;
+        }
+
+        var children = propertyElement.Elements();
+        if (children.Length != 1 || children[0].Name != XamlName.Get("ImageBrush", XamlTypes.PresentationNamespace))
+        {
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(propertyElement.Value))
+        {
+            throw _syntax.Error(propertyElement, "A Border brush property cannot contain text.");
+        }
+
+        var child = _syntax.SingleChild(propertyElement, "A Border brush property requires exactly one ImageBrush.");
+        var brush = new ResourceEmitter(_syntax, this).EmitValue(child, $"{variable}.Resources");
+        string assignment = template
+            ? $"{variable}.SetTemplateValue(global::System.Windows.Controls.Border.{property}Property, {brush});"
+            : $"{variable}.{property} = {brush};";
+        _ = Statements.AppendLine(assignment);
+        return true;
     }
 
     /// <summary>Rejects property-element writes to the computed header state.</summary>
