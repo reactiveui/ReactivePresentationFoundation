@@ -6,7 +6,7 @@ Eleven tests exercise caller-supplied names (empty, ordinary, whitespace, Unicod
 
 Two additional cases check all common option values after reset, null text assignments and a null custom-place collection. On 2026-11-19, the expanded fixture cross-built against WPF references with zero warnings or errors; all 13 cases passed against a fresh RPF source build on Fedora 45 with .NET 11 release candidate. The new cases have not yet run against WPF or RPF on Windows. The showcase folder lab demonstrates the reset behavior.
 
-On 2026-11-21, all 13 cases passed on Fedora 45 against a fresh Release source build at `ba3e7add`, using .NET 10.0.14 and overriding the fixture's target framework to `net10.0`. The build had zero warnings and errors. This run did not execute WPF or RPF on Windows or open a native chooser.
+On 2026-11-21, all 13 cases passed on Fedora 45 against fresh Release source builds at `ba3e7add` and merge `6a78211f`, using .NET 10.0.13 and overriding the fixture's target framework to `net10.0`. The builds had zero warnings and errors. These runs did not execute WPF or RPF on Windows or open a native chooser.
 
 These are managed API observations. The embedded-NUL test does not submit the name to a native chooser. No chooser, callback transaction, Windows Shell, GTK, macOS backend, Native AOT, package boundary or complete API parity is established by this fixture.
 
