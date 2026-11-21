@@ -4,6 +4,7 @@
 
 #nullable disable
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Windows.Markup;
 using System.Xaml.Schema;
@@ -732,8 +733,21 @@ public partial class XamlType
     /// <returns>The resolved metadata value.</returns>
     private Type ResolveAttributeType(string name)
     {
-        return string.IsNullOrEmpty(name) ? null : Type.GetType(name, false) ?? UnderlyingType?.Assembly.GetType(name, false);
+        if (string.IsNullOrEmpty(name))
+        {
+            return null;
+        }
+
+        return RPF.XamlAttributeTypeNameRegistry.ReflectionFallbackEnabled
+            ? ResolveAttributeTypeWithReflection(name)
+            : RPF.XamlAttributeTypeNameRegistry.ResolveRegistered(name, UnderlyingType?.Assembly);
     }
+
+    /// <summary>Resolves an attribute name using the WPF-compatible lazy assembly fallback.</summary>
+    /// <param name="name">The attribute type name.</param>
+    /// <returns>The resolved type, or null when unavailable.</returns>
+    [RequiresUnreferencedCode("Attribute type-name lookup requires the named type to be preserved.")]
+    private Type ResolveAttributeTypeWithReflection(string name) => Type.GetType(name, false) ?? UnderlyingType?.Assembly.GetType(name, false);
 
     /// <summary>Resolves the property or unknown.</summary>
     /// <param name = "name">The name.</param>

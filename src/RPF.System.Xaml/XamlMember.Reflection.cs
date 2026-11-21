@@ -70,7 +70,7 @@ public partial class XamlMember
     /// <returns>The resolved type.</returns>
     private static Type ResolveAttributeType(string name)
     {
-        Type result = System.Type.GetType(name, false);
+        Type result = RPF.XamlAttributeTypeNameRegistry.Resolve(name);
         return result ?? throw new XamlSchemaException($"Unable to resolve attribute type '{name}'.");
     }
 
@@ -88,7 +88,7 @@ public partial class XamlMember
 
         if (attributeType == typeof(TypeConverterAttribute))
         {
-            return System.Type.GetType(((TypeConverterAttribute)value).ConverterTypeName, false);
+            return RPF.XamlAttributeTypeNameRegistry.Resolve(((TypeConverterAttribute)value).ConverterTypeName);
         }
 
         if (attributeType == typeof(ValueSerializerAttribute))
@@ -97,7 +97,7 @@ public partial class XamlMember
         }
 
         var loader = (XamlDeferLoadAttribute)value;
-        return loader.LoaderType ?? System.Type.GetType(loader.LoaderTypeName, false);
+        return loader.LoaderType ?? RPF.XamlAttributeTypeNameRegistry.Resolve(loader.LoaderTypeName);
     }
 
     /// <summary>Checks whether an attribute is present.</summary>

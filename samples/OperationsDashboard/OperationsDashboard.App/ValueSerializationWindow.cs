@@ -54,6 +54,11 @@ internal sealed class ValueSerializationWindow : Window
         var typeAttributes = new Button { Content = "Compare type attributes", Margin = new Thickness(0, 8, 0, 0) };
         typeAttributes.Click += (_, _) => CompareTypeAttributes();
         panel.Children.Add(typeAttributes);
+#if RPF_PORTABLE
+        var namedConverter = new Button { Content = "Inspect named converter metadata", Margin = new Thickness(0, 8, 0, 0) };
+        namedConverter.Click += (_, _) => ShowNamedConverter();
+        panel.Children.Add(namedConverter);
+#endif
         var collection = new Button { Content = "Serialize null-default collection", Margin = new Thickness(0, 8, 0, 0) };
         collection.Click += (_, _) => ShowNullDefaultCollection();
         panel.Children.Add(collection);
@@ -281,6 +286,26 @@ internal sealed class ValueSerializationWindow : Window
     /// <returns>The current description.</returns>
     private static string? GetDescription(TypeAttributeEnvelope value) =>
         (MarkupWriter.GetMarkupObjectFor(value).Attributes[typeof(DescriptionAttribute)] as DescriptionAttribute)?.Description;
+
+#if RPF_PORTABLE
+    /// <summary>Resolves the same named converter on a type and a member.</summary>
+    private void ShowNamedConverter()
+    {
+        try
+        {
+            RPF.XamlAttributeTypeNameRegistry.Register(NamedConverterExample.ConverterName, typeof(NamedConverterExample).Assembly, typeof(ShowcaseStringConverter));
+            RPF.XamlAttributeTypeNameRegistry.Register(NamedConverterExample.ConverterName, null, typeof(ShowcaseStringConverter));
+            var type = new System.Xaml.XamlSchemaContext().GetXamlType(typeof(NamedConverterExample));
+            var member = type.GetMember(nameof(NamedConverterExample.Value));
+            var lookup = RPF.XamlAttributeTypeNameRegistry.ReflectionFallbackEnabled ? "reflection" : "registered";
+            _result.Text = $"Type converter: {type.TypeConverter.ConverterType.Name}\nMember converter: {member.TypeConverter.ConverterType.Name}\nLookup: {lookup}";
+        }
+        catch (Exception error)
+        {
+            _result.Text = $"Converter metadata lookup failed: {error.Message}";
+        }
+    }
+#endif
 
     /// <summary>Shows how a populated array is represented in XAML.</summary>
     private void ShowArraySerialization()

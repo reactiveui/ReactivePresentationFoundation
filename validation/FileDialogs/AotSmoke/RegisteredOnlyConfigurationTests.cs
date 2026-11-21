@@ -17,6 +17,7 @@ public sealed class RegisteredOnlyConfigurationTests
             "RPF.ReflectionFallbackEnabled",
             "RPF.CollectionViewReflectionFallbackEnabled",
             "RPF.XamlArrayDynamicCodeFallbackEnabled",
+            "RPF.XamlAttributeTypeNameReflectionFallbackEnabled",
             "RPF.XamlWriterAttributeReflectionFallbackEnabled",
             "RPF.XamlCollectionMethodReflectionFallbackEnabled",
             "RPF.XamlCollectionSchemaReflectionFallbackEnabled",
@@ -39,6 +40,7 @@ public sealed class RegisteredOnlyConfigurationTests
 #else
         await Assert.That(AppContext.TryGetSwitch("RPF.XamlSchemaMemberReflectionFallbackEnabled", out _)).IsFalse();
         await Assert.That(AppContext.TryGetSwitch("RPF.XamlPrivateAccessReflectionFallbackEnabled", out _)).IsFalse();
+        await Assert.That(AppContext.TryGetSwitch("RPF.XamlAttributeTypeNameReflectionFallbackEnabled", out _)).IsFalse();
 #endif
     }
 }

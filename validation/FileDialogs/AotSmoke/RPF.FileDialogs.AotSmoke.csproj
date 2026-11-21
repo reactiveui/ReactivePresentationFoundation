@@ -27,6 +27,7 @@
     <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" Condition="'$(PublishAot)' != 'true' and '$(PublishTrimmed)' != 'true'" />
     <RuntimeHostConfigurationOption Include="RPF.CollectionViewReflectionFallbackEnabled" Value="false" Trim="true" />
     <RuntimeHostConfigurationOption Include="RPF.XamlArrayDynamicCodeFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlAttributeTypeNameReflectionFallbackEnabled" Value="false" Trim="true" />
     <RuntimeHostConfigurationOption Include="RPF.XamlWriterAttributeReflectionFallbackEnabled" Value="false" Trim="true" />
     <RuntimeHostConfigurationOption Include="RPF.XamlCollectionMethodReflectionFallbackEnabled" Value="false" Trim="true" />
     <RuntimeHostConfigurationOption Include="RPF.XamlCollectionSchemaReflectionFallbackEnabled" Value="false" Trim="true" />
