@@ -4,6 +4,13 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
+[assembly: UnconditionalSuppressMessage(
+    "Trimming",
+    "IL2026",
+    Scope = "member",
+    Target = "M:System.Windows.NullableBoolConverter.#ctor",
+    Justification = "WPF requires the NullableConverter base; its fixed Boolean underlying type and default converter are preserved.")]
+
 namespace System.Windows;
 
 #nullable disable annotations
@@ -18,6 +25,7 @@ public class NullableBoolConverter : NullableConverter
     public NullableBoolConverter()
         : base(typeof(bool?))
     {
+        PreserveBooleanMetadata();
     }
 
     /// <summary>Returns whether this converter provides standard values.</summary>
@@ -36,5 +44,12 @@ public class NullableBoolConverter : NullableConverter
     [SuppressMessage("Performance", "PSH1004:Hoist constant arrays", Justification = "WPF creates a distinct cached standard-values collection and backing array for each thread.")]
     public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext context) =>
         _standardValues ??= new StandardValuesCollection(new bool?[] { true, false, null });
+
+    /// <summary>Retains the fixed underlying type and default converter for the WPF base constructor.</summary>
+    [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(bool))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, typeof(BooleanConverter))]
+    private static void PreserveBooleanMetadata()
+    {
+    }
 }
 #nullable restore annotations
