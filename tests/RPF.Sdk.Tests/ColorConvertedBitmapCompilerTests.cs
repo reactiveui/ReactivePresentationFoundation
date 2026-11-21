@@ -346,6 +346,32 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(source).Contains(".ImageSource =");
     }
 
+    /// <summary>Named and Type keys use the ordinary static-resource key resolver.</summary>
+    /// <param name="key">The nested resource key markup.</param>
+    /// <param name="brush">Whether the target is an inline image brush.</param>
+    /// <param name="expected">The expected emitted key expression.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("ResourceKey=ProfileArguments", false, "\"ProfileArguments\"")]
+    [Arguments("ResourceKey=ProfileArguments", true, "\"ProfileArguments\"")]
+    [Arguments("{x:Type Button}", false, "typeof(global::System.Windows.Controls.Button)")]
+    [Arguments("{x:Type Button}", true, "typeof(global::System.Windows.Controls.Button)")]
+    [Arguments("ResourceKey={x:Type Button}", false, "typeof(global::System.Windows.Controls.Button)")]
+    public async Task NestedColorBitmapResourceSupportsNamedAndTypeKeys(string key, bool brush, string expected)
+    {
+        string markup = $"{{ColorConvertedBitmap {{StaticResource {key}}}}}";
+        string content = brush ? $"<Border.Background><ImageBrush ImageSource='{markup}' /></Border.Background>" : string.Empty;
+        string root = brush ? BorderHostName : "Image";
+        string attribute = brush ? string.Empty : $"Source='{markup}'";
+        var element = XamlDocument.Parse($$"""
+            <{{root}} xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" {{attribute}}>{{content}}</{{root}}>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, false);
+        await Assert.That(emitter.DeferredStatements.ToString()).Contains($".FindResource({expected})");
+    }
+
     /// <summary>Emits a keyed image brush with a converted image and opacity.</summary>
     /// <param name="name">The extension token.</param>
     /// <returns>The assertion task.</returns>

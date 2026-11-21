@@ -7,6 +7,7 @@
              x:Class="OperationsDashboard.App.InspectionProfile">
     <UserControl.Resources>
         <sys:String x:Key="ProfileArguments">Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc</sys:String>
+        <sys:String x:Key="{x:Type local:InspectionImageRule}">Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc</sys:String>
         <local:InspectionImageConverter x:Key="ImageConverter" />
         <BitmapImage x:Key="SharedImage" UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" DecodePixelHeight="45" />
         <ImageBrush x:Key="SharedImageBrush" ImageSource="{StaticResource SharedImage}" />
@@ -27,14 +28,14 @@
                 <BitmapImage UriSource="Assets/profile-gradient.bmp" SourceRect="80,45,160,90" DecodePixelWidth="80" />
             </ImageBrush.ImageSource>
         </ImageBrush>
-        <ImageBrush x:Key="ProfileBrush" ImageSource="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
+        <ImageBrush x:Key="ProfileBrush" ImageSource="{p:ColorConvertedBitmap {StaticResource ResourceKey=ProfileArguments}}" />
         <ImageBrush x:Key="OriginalBrush" ImageSource="Assets/profile-gradient.bmp" />
         <ImageBrush x:Key="TiledBrush" ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}"
                     TileMode="Tile" Viewport="0,0,0.5,0.5" ViewportUnits="RelativeToBoundingBox" Stretch="Fill" />
         <ControlTemplate x:Key="TemplateBrush" TargetType="Button">
             <Border x:Name="TemplateBrushSurface" BorderThickness="2">
                 <Border.Background>
-                    <ImageBrush ImageSource="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
+                    <ImageBrush ImageSource="{p:ColorConvertedBitmap {StaticResource {x:Type local:InspectionImageRule}}}" />
                 </Border.Background>
                 <Border.BorderBrush>
                     <ImageBrush ImageSource="Assets/profile-gradient.bmp" />
@@ -87,7 +88,7 @@
         </Panel.Background>
         <Image x:Name="ProfileImage" Source="{p:ColorConvertedBitmapExtension &#x9;Assets/profile\,gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc&#x9;}" />
         <Image x:Name="ClrProfileImage" Source="{w:ColorConvertedBitmap 'Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc'}" />
-        <Image x:Name="ResourceProfileImage" Source="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
+        <Image x:Name="ResourceProfileImage" Source="{p:ColorConvertedBitmap {StaticResource ResourceKey={x:Type local:InspectionImageRule}}}" />
         <Image x:Name="StaticBitmapHost" Source="{StaticResource SharedImage}" />
         <Image x:Name="DynamicBitmapHost" Source="{DynamicResource SharedImage}" />
         <Image x:Name="InlineBitmapHost">

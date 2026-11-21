@@ -1047,18 +1047,25 @@ internal sealed class AttributeEmitter
         }
 
         string key = markup[StaticResourcePrefix.Length..^1].Trim();
-        if (key.Length == 0 || key.Contains('{') || key.Contains('}') || key.Contains('=') || key.Contains(','))
+        string keyValue = key;
+        const string KeyProperty = "ResourceKey";
+        if (keyValue.StartsWith(KeyProperty, StringComparison.Ordinal) && keyValue[KeyProperty.Length..].TrimStart().StartsWith('='))
         {
-            throw _syntax.Error(attribute, "Nested ColorConvertedBitmap resource requires a string key.");
+            keyValue = keyValue[(keyValue.IndexOf('=') + 1)..].Trim();
         }
 
-        string quoted = XamlSyntax.Quote(key);
+        if (keyValue.Contains('=') || keyValue.Contains(','))
+        {
+            throw _syntax.Error(attribute, "Nested ColorConvertedBitmap resource requires a string or x:Type key.");
+        }
+
+        string expression = ResourceKeyExpression(attribute, key);
         if (resourceLookup is not null)
         {
-            return resourceLookup.Replace("{0}", quoted, StringComparison.Ordinal);
+            return resourceLookup.Replace("{0}", expression, StringComparison.Ordinal);
         }
 
-        return ResourceLookup is { } dictionary ? $"{dictionary}[{quoted}]" : $"{variable}.FindResource({quoted})";
+        return ResourceLookup is { } dictionary ? $"{dictionary}[{expression}]" : $"{variable}.FindResource({expression})";
     }
 
     /// <summary>Emits attached Canvas offsets and DockPanel docking values.</summary>
@@ -1354,9 +1361,15 @@ internal sealed class AttributeEmitter
     /// <param name="attribute">The resource markup attribute.</param>
     /// <param name="prefix">The resource markup prefix.</param>
     /// <returns>The validated string or Type resource key expression.</returns>
-    private string ResourceKey(XamlAttribute attribute, string prefix)
+    private string ResourceKey(XamlAttribute attribute, string prefix) => ResourceKeyExpression(attribute, attribute.Value[prefix.Length..^1]);
+
+    /// <summary>Converts a resource key's text to a string or Type expression.</summary>
+    /// <param name="attribute">The source attribute for diagnostics and namespaces.</param>
+    /// <param name="value">The resource key text.</param>
+    /// <returns>The generated key expression.</returns>
+    private string ResourceKeyExpression(XamlAttribute attribute, string value)
     {
-        var key = attribute.Value[prefix.Length..^1].Trim();
+        var key = value.Trim();
         const string KeyProperty = "ResourceKey";
         if (key.StartsWith(KeyProperty, StringComparison.Ordinal) && key[KeyProperty.Length..].TrimStart().StartsWith('='))
         {
