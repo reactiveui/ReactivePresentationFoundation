@@ -164,7 +164,12 @@ public class DataGridComboBoxColumn : DataGridColumn
         }
 
         _ = comboBox.Focus();
-        return comboBox.SelectedItem;
+        if (SelectedItemBinding is not null)
+        {
+            return comboBox.SelectedItem;
+        }
+
+        return SelectedValueBinding is not null ? comboBox.SelectedValue : comboBox.Text;
     }
 
     /// <inheritdoc/>

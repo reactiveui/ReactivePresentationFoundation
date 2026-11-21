@@ -652,8 +652,9 @@ internal static class DashboardApplicationProbe
         await Task.Delay(100);
         view.UpdateLayout();
         var columns = view.Grid.Columns;
-        var combo = columns.OfType<DataGridComboBoxColumn>().SingleOrDefault();
-        var generated = columns.Count == 3 && columns.OfType<DataGridTextColumn>().Count() == 1 &&
+        var combo = columns.OfType<DataGridComboBoxColumn>().SingleOrDefault(column => Equals(column.Header, nameof(GridAsset.State)));
+        var valueCombo = columns.OfType<DataGridComboBoxColumn>().SingleOrDefault(column => Equals(column.Header, "State (value)"));
+        var generated = columns.Count == 4 && valueCombo is not null && columns.OfType<DataGridTextColumn>().Count() == 1 &&
             columns.OfType<DataGridCheckBoxColumn>().Count() == 1 && combo?.ItemsSource is GridAssetState[] choices &&
             choices.SequenceEqual(Enum.GetValues<GridAssetState>());
         var select = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Select first asset"));
@@ -701,6 +702,7 @@ internal static class DashboardApplicationProbe
         var checkColumn = columns.OfType<DataGridCheckBoxColumn>().SingleOrDefault();
         var booleanEdited = false;
         var enumEdited = false;
+        var valueEdited = false;
         var stylesChanged = false;
         if (selected is not null && checkColumn is not null && combo is not null)
         {
@@ -761,8 +763,21 @@ internal static class DashboardApplicationProbe
             }
         }
 
+        if (selected is not null && combo is not null && valueCombo is not null)
+        {
+            var shown = valueCombo.GetCellContent(selected) is ComboBox valueDisplay && Equals(valueDisplay.SelectedValue, GridAssetState.Standby);
+            view.Grid.CurrentCell = new DataGridCellInfo(selected, valueCombo);
+            if (view.Grid.BeginEdit() && valueCombo.GetCellContent(selected) is ComboBox valueEditor)
+            {
+                valueEditor.SetCurrentValue(System.Windows.Controls.Primitives.Selector.SelectedValueProperty, GridAssetState.Running);
+                valueEdited = view.Grid.CommitEdit() && shown && selected.State == GridAssetState.Running &&
+                    combo.GetCellContent(selected) is ComboBox { SelectedItem: GridAssetState.Running };
+            }
+        }
+
         values.Add($"data-grid-boolean={booleanEdited}");
         values.Add($"data-grid-enum={enumEdited}");
+        values.Add($"data-grid-value={valueEdited}");
         values.Add($"data-grid-style={stylesChanged}");
         view.Close();
         values.Add($"data-grid-close={!window.LiveViews.Contains(view)}");

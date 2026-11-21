@@ -35,6 +35,18 @@ internal sealed class DataGridWindow : Window
         }
 
         _grid.ItemsSource = assets;
+        _grid.Columns.Add(new DataGridComboBoxColumn
+        {
+            Header = "State (value)",
+            ItemsSource = new[]
+            {
+                new GridStateChoice { Value = GridAssetState.Running, Label = "Running" },
+                new GridStateChoice { Value = GridAssetState.Standby, Label = "Standby" },
+            },
+            DisplayMemberPath = nameof(GridStateChoice.Label),
+            SelectedValuePath = nameof(GridStateChoice.Value),
+            SelectedValueBinding = new System.Windows.Data.Binding(nameof(GridAsset.State)),
+        });
         panel.Children.Add(_grid);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
         var select = new Button { Content = "Select first asset", Padding = new Thickness(12, 4, 12, 4) };
@@ -47,7 +59,7 @@ internal sealed class DataGridWindow : Window
         {
             foreach (var column in _grid.Columns)
             {
-                if (column is DataGridComboBoxColumn status)
+                if (column is DataGridComboBoxColumn status && Equals(status.Header, nameof(GridAsset.State)))
                 {
                     status.ElementStyle = ReferenceEquals(status.ElementStyle, accent) ? DataGridComboBoxColumn.DefaultElementStyle : accent;
                     break;
@@ -78,6 +90,16 @@ public enum GridAssetState
     Running,
     /// <summary>The asset is standing by.</summary>
     Standby,
+}
+
+/// <summary>A display label and value for the value-bound status column.</summary>
+public sealed class GridStateChoice
+{
+    /// <summary>Gets or sets the status value.</summary>
+    public GridAssetState Value { get; set; }
+
+    /// <summary>Gets or sets the label.</summary>
+    public string Label { get; set; } = string.Empty;
 }
 
 /// <summary>A row in the data-grid workspace.</summary>
