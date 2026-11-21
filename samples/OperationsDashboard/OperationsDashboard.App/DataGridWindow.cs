@@ -21,7 +21,7 @@ internal sealed class DataGridWindow : Window
         Foreground = Brushes.Black;
         var panel = new StackPanel { Margin = new Thickness(20) };
         panel.Children.Add(new TextBlock { Text = "Data grid", FontSize = 24 });
-        panel.Children.Add(new TextBlock { Text = "Select an asset or edit its name, status and online flag.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) });
+        panel.Children.Add(new TextBlock { Text = "Select an asset or edit its name, status and online flag. Use Edit status to try cancelling a change.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) });
         _grid = new DataGrid { AutoGenerateColumns = true, CanUserAddRows = false, Height = 230 };
         _grid.SelectionChanged += (_, _) => UpdateStatus();
         var assets = new[]
@@ -67,6 +67,32 @@ internal sealed class DataGridWindow : Window
             }
         };
         actions.Children.Add(toggleStyle);
+        var editStatus = new Button { Content = "Edit status", Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(12, 4, 12, 4) };
+        editStatus.Click += (_, _) =>
+        {
+            if (_grid.SelectedItem is not GridAsset item)
+            {
+                return;
+            }
+
+            foreach (var column in _grid.Columns)
+            {
+                if (column is DataGridComboBoxColumn status && Equals(status.Header, "State (value)"))
+                {
+                    _grid.CurrentCell = new DataGridCellInfo(item, status);
+                    if (_grid.BeginEdit() && status.GetCellContent(item) is ComboBox editor)
+                    {
+                        editor.BindingGroup ??= new System.Windows.Data.BindingGroup();
+                    }
+
+                    break;
+                }
+            }
+        };
+        actions.Children.Add(editStatus);
+        var cancel = new Button { Content = "Cancel edit", Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(12, 4, 12, 4) };
+        cancel.Click += (_, _) => _grid.CancelEdit(DataGridEditingUnit.Cell);
+        actions.Children.Add(cancel);
         panel.Children.Add(actions);
         panel.Children.Add(_status);
         Content = panel;

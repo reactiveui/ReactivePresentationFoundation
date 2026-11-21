@@ -1,7 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using RPF.Presentation.Tests;
 
 namespace RPF.DataGridPropertyRegistration.Tests;
 
@@ -44,6 +46,62 @@ public sealed class DataGridComboBoxEditTests
         await Assert.That(new ExposedColumn().Capture(combo)).IsEqualTo(text);
     }
 
+    /// <summary>A standalone editor without a binding group is not changed by cancellation.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CancelWithoutGroupLeavesSelectionAndBindingIntact()
+    {
+        var item = new Choice { Value = ChoiceValue };
+        var alternative = new Choice();
+        var source = new Selection { Item = item };
+        var combo = CreateCombo(item);
+        combo.ItemsSource = new[] { item, alternative };
+        var expression = BindingOperations.SetBinding(combo, Selector.SelectedItemProperty, new Binding(nameof(Selection.Item)) { Source = source });
+        var column = new ExposedColumn();
+        column.Cancel(combo, alternative);
+        await Assert.That(combo.SelectedItem).IsSameReferenceAs(item);
+        await Assert.That(BindingOperations.GetBindingExpressionBase(combo, Selector.SelectedItemProperty)).IsSameReferenceAs(expression);
+    }
+
+    /// <summary>Cancelling refreshes grouped bindings in the edited cell but leaves other cells untouched.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CancelRefreshesOnlyBindingsWithinEditedCell()
+    {
+        const int firstValue = 1;
+        const int secondValue = 2;
+        const string original = "original";
+        const string pending = "pending";
+        var first = new Choice { Value = firstValue };
+        var second = new Choice { Value = secondValue };
+        var source = new Selection { Value = firstValue, Text = original };
+        var group = new BindingGroup();
+        var panel = new StackPanel { DataContext = source, BindingGroup = group };
+        var combo = new ComboBox { ItemsSource = new[] { first, second }, SelectedValuePath = nameof(Choice.Value) };
+        var other = new TextBox();
+        _ = panel.Children.Add(new DataGridCell { Content = combo });
+        _ = panel.Children.Add(new DataGridCell { Content = other });
+        ItemsLayout.Run(panel);
+        var valueBinding = BindingOperations.SetBinding(
+            combo,
+            Selector.SelectedValueProperty,
+            new Binding(nameof(Selection.Value)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.Explicit });
+        _ = BindingOperations.SetBinding(
+            other,
+            TextBox.TextProperty,
+            new Binding(nameof(Selection.Text)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.Explicit });
+        combo.SetCurrentValue(Selector.SelectedValueProperty, secondValue);
+        other.SetCurrentValue(TextBox.TextProperty, pending);
+        var column = new ExposedColumn();
+        column.Cancel(combo, firstValue);
+        await Assert.That(group.BindingExpressions.Count).IsEqualTo(secondValue);
+        await Assert.That(combo.SelectedValue).IsEqualTo(firstValue);
+        await Assert.That(BindingOperations.GetBindingExpressionBase(combo, Selector.SelectedValueProperty)).IsSameReferenceAs(valueBinding);
+        await Assert.That(other.Text).IsEqualTo(pending);
+        await Assert.That(source.Value).IsEqualTo(firstValue);
+        await Assert.That(source.Text).IsEqualTo(original);
+    }
+
     /// <summary>Creates a selection whose item and selected value are different objects.</summary>
     /// <param name="item">The selected choice.</param>
     /// <returns>A configured combo box.</returns>
@@ -56,6 +114,19 @@ public sealed class DataGridComboBoxEditTests
         public int Value { get; set; }
     }
 
+    /// <summary>Stores the two bound source values.</summary>
+    private sealed class Selection
+    {
+        /// <summary>Gets or sets a selected item.</summary>
+        public Choice? Item { get; set; }
+
+        /// <summary>Gets or sets a selected value.</summary>
+        public int Value { get; set; }
+
+        /// <summary>Gets or sets other text.</summary>
+        public string Text { get; set; } = string.Empty;
+    }
+
     /// <summary>Exposes the protected editing hook.</summary>
     private sealed class ExposedColumn : DataGridComboBoxColumn
     {
@@ -63,5 +134,10 @@ public sealed class DataGridComboBoxEditTests
         /// <param name="editor">The editing element.</param>
         /// <returns>The unedited value.</returns>
         internal object? Capture(FrameworkElement editor) => PrepareCellForEdit(editor, new());
+
+        /// <summary>Cancels the editor through the protected hook.</summary>
+        /// <param name="editor">The editing element.</param>
+        /// <param name="original">The initial value.</param>
+        internal void Cancel(FrameworkElement editor, object? original) => CancelCellEdit(editor, original);
     }
 }

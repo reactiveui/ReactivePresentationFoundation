@@ -4,6 +4,7 @@
 
 using System.ComponentModel;
 using System.Windows.Data;
+using System.Windows.Media;
 
 namespace System.Windows.Controls;
 
@@ -326,6 +327,20 @@ public abstract class DataGridColumn : DependencyObject
     /// <param name="uneditedValue">The unedited value.</param>
     protected virtual void CancelCellEdit(FrameworkElement editingElement, object? uneditedValue)
     {
+        if (editingElement.BindingGroup is not { } group || editingElement.Parent is not DataGridCell cell)
+        {
+            return;
+        }
+
+        var expressions = new BindingExpressionBase[group.BindingExpressions.Count];
+        group.BindingExpressions.CopyTo(expressions, 0);
+        foreach (var expression in expressions)
+        {
+            if (!expression.IsDetached && IsInCell(cell, expression.Target))
+            {
+                expression.UpdateTarget();
+            }
+        }
     }
 
     /// <summary>Commits an edit.</summary>
@@ -356,6 +371,28 @@ public abstract class DataGridColumn : DependencyObject
         }
 
         NotifyPropertyChanged(e.Property.Name);
+    }
+
+    /// <summary>Checks whether a visual belongs to this cell without crossing another cell.</summary>
+    /// <param name="cell">The cell whose bindings are being restored.</param>
+    /// <param name="target">The binding target.</param>
+    /// <returns>Whether the target is in the cell's visual tree.</returns>
+    private static bool IsInCell(DataGridCell cell, DependencyObject target)
+    {
+        for (DependencyObject? current = target; current is not null; current = VisualTreeHelper.GetParent(current))
+        {
+            if (ReferenceEquals(current, cell))
+            {
+                return true;
+            }
+
+            if (current is DataGridCell)
+            {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Refreshes the visuals when a visual property changed.</summary>

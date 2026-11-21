@@ -173,15 +173,8 @@ public class DataGridComboBoxColumn : DataGridColumn
     }
 
     /// <inheritdoc/>
-    protected override void CancelCellEdit(FrameworkElement editingElement, object? uneditedValue)
-    {
-        if (editingElement is not ComboBox comboBox)
-        {
-            return;
-        }
-
-        comboBox.SelectedItem = uneditedValue;
-    }
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1181", Justification = "WPF declares this protected override; its editable-text flow-direction handling remains incomplete.")]
+    protected override void CancelCellEdit(FrameworkElement editingElement, object? uneditedValue) => base.CancelCellEdit(editingElement, uneditedValue);
 
     /// <inheritdoc/>
     protected override bool CommitCellEdit(FrameworkElement editingElement)

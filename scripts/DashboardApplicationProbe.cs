@@ -703,6 +703,7 @@ internal static class DashboardApplicationProbe
         var booleanEdited = false;
         var enumEdited = false;
         var valueEdited = false;
+        var valueCancelled = false;
         var stylesChanged = false;
         if (selected is not null && checkColumn is not null && combo is not null)
         {
@@ -775,9 +776,34 @@ internal static class DashboardApplicationProbe
             }
         }
 
+        if (selected is not null && valueCombo is not null && valueEdited)
+        {
+            var edit = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Edit status"));
+            edit.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, edit));
+            if (view.Grid.BeginEdit() && valueCombo.GetCellContent(selected) is ComboBox cancelEditor)
+            {
+                var restored = false;
+                cancelEditor.SelectionChanged += (_, _) =>
+                {
+                    if (Equals(cancelEditor.SelectedValue, GridAssetState.Running) &&
+                        System.Windows.Data.BindingOperations.IsDataBound(cancelEditor, System.Windows.Controls.Primitives.Selector.SelectedValueProperty))
+                    {
+                        restored = true;
+                    }
+                };
+                cancelEditor.SetCurrentValue(System.Windows.Controls.Primitives.Selector.SelectedValueProperty, GridAssetState.Standby);
+                var sourceUnchanged = selected.State == GridAssetState.Running;
+                var cancel = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Cancel edit"));
+                cancel.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, cancel));
+                valueCancelled = sourceUnchanged && restored && selected.State == GridAssetState.Running;
+                _ = view.Grid.CommitEdit();
+            }
+        }
+
         values.Add($"data-grid-boolean={booleanEdited}");
         values.Add($"data-grid-enum={enumEdited}");
         values.Add($"data-grid-value={valueEdited}");
+        values.Add($"data-grid-cancel={valueCancelled}");
         values.Add($"data-grid-style={stylesChanged}");
         view.Close();
         values.Add($"data-grid-close={!window.LiveViews.Contains(view)}");
