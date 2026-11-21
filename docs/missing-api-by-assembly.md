@@ -35,6 +35,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 At `93babf3a`, the Fedora 45 showcase's native GTK folder-dialog cancellation and veto/retry smokes passed under headless Wayland with a freshly built platform assembly and previously source-built showcase and presentation binaries. The generated dependency manifest included a test-only PresentationUI entry. These tests do not exercise the Cocoa lookup race, Windows execution, or visual parity; the `OpenFolderDialog` entry remains incomplete.
 
+At `d27e88a7`, four additional Fedora 45 showcase smokes passed under headless Weston: the French invalid-selection warning, selection of an unreadable folder, the Contacts shortcut, and automatic multiple selection. A first warning test failed because the manually assembled output contained an older French satellite; copying the satellite matching the source-built presentation assembly resolved it. The test output also used a test-only PresentationUI dependency entry. Windows and macOS runtime and visual comparison remain unverified.
+
 Missing types: 12. Missing members (including on missing types): 46.
 
 The GTK invalid-folder warning follows the current UI culture with neutral fallback and 13 supplemental translations. Fedora 45 real-chooser checks submitted a missing folder, inspected the warning and returned to the chooser in English, French, French-Canadian fallback and Japanese on X11 and headless Wayland. The showcase folder lab's French invalid-selection smoke passed on headless Wayland, and all 80 common-dialog resource cases passed under strict Native AOT. The warning is RPF-authored; translation review, WPF Shell wording, Windows runtime and visual comparison remain unverified.
