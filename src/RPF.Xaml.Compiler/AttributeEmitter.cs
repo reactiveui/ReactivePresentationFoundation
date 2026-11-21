@@ -905,19 +905,19 @@ internal sealed class AttributeEmitter
         }
 
         string argument = text[end] == '}' ? string.Empty : text[(end + 1)..^1];
-        return UnquoteColorBitmapArgument(attribute, argument);
+        return DecodeColorBitmapArgument(attribute, argument);
     }
 
-    /// <summary>Decodes a quoted positional argument as WPF markup-extension syntax does.</summary>
+    /// <summary>Decodes positional argument escapes and optional quotation as WPF markup-extension syntax does.</summary>
     /// <param name="attribute">The source attribute for diagnostics.</param>
     /// <param name="argument">The extension argument text.</param>
     /// <returns>The argument with quotation delimiters and escapes removed.</returns>
-    private string UnquoteColorBitmapArgument(XamlAttribute attribute, string argument)
+    private string DecodeColorBitmapArgument(XamlAttribute attribute, string argument)
     {
         string trimmed = argument.TrimStart();
         if (trimmed.Length == 0 || trimmed[0] is not ('\'' or '"'))
         {
-            return argument;
+            return DecodeUnquotedColorBitmapArgument(attribute, argument);
         }
 
         char quote = trimmed[0];
@@ -946,6 +946,38 @@ internal sealed class AttributeEmitter
         }
 
         throw _syntax.Error(attribute, "ColorConvertedBitmap contains an unterminated quoted argument.");
+    }
+
+    /// <summary>Removes markup escapes from an unquoted positional argument.</summary>
+    /// <param name="attribute">The source attribute for diagnostics.</param>
+    /// <param name="argument">The positional argument.</param>
+    /// <returns>The decoded text.</returns>
+    private string DecodeUnquotedColorBitmapArgument(XamlAttribute attribute, string argument)
+    {
+        if (!argument.Contains('\\'))
+        {
+            return argument;
+        }
+
+        var result = new StringBuilder(argument.Length);
+        for (int index = 0; index < argument.Length; index++)
+        {
+            char current = argument[index];
+            if (current == '\\')
+            {
+                if (index + 1 == argument.Length)
+                {
+                    throw _syntax.Error(attribute, "ColorConvertedBitmap contains an incomplete escape.");
+                }
+
+                index++;
+                current = argument[index];
+            }
+
+            _ = result.Append(current);
+        }
+
+        return result.ToString();
     }
 
     /// <summary>Checks that an extension token resolves to the presentation namespace.</summary>

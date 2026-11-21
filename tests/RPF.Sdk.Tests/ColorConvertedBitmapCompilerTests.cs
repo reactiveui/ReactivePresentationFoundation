@@ -167,6 +167,36 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(emitter.Statements.ToString()).Contains("ColorConvertedBitmapExtension(\"image,one.bmp source.icc\")");
     }
 
+    /// <summary>Unquoted positional text decodes WPF markup escapes for images and image brushes.</summary>
+    /// <param name="brush">Whether the target is a keyed image brush.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task UnquotedImageArgumentsDecodeEscapes(bool brush)
+    {
+        const string markup = "{ColorConvertedBitmap image\\,one.bmp source\\=profile.icc}";
+        string content = brush
+            ? $"<Grid.Resources><ImageBrush x:Key='Preview' ImageSource='{markup}' /></Grid.Resources>"
+            : $"<Image Source='{markup}' />";
+        var element = XamlDocument.Parse($"<Grid xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>{content}</Grid>");
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, false);
+        await Assert.That(emitter.Statements.ToString()).Contains("ColorConvertedBitmapExtension(\"image,one.bmp source=profile.icc\")");
+    }
+
+    /// <summary>An incomplete escape is rejected instead of becoming part of an image URI.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnquotedImageArgumentRejectsIncompleteEscape()
+    {
+        var element = XamlDocument.Parse("""
+            <Image xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Source="{ColorConvertedBitmap image.bmp source.icc\}" />
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+    }
+
     /// <summary>Emits a keyed image brush with a converted image and opacity.</summary>
     /// <param name="name">The extension token.</param>
     /// <returns>The assertion task.</returns>
