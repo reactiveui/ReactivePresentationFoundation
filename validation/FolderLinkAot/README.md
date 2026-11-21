@@ -69,6 +69,8 @@ The shared Cocoa startup-history helper now discards successful or unsuccessful 
 
 The shared GTK and Cocoa link resolver now samples cancellation after link metadata, native target resolution and optional candidate resolution; Cocoa selection handling also samples it after directory-existence lookup. On Fedora 45, 89 focused managed acceptance and race cases passed, and the complete strict Native AOT fixture passed 418 cases with nine platform-specific or opt-in skips. Four of the new cases failed against the previous source. The showcase's native GTK cancellation and veto/retry smokes passed on headless Wayland with source-built presentation assemblies and a test-only PresentationUI dependency entry; they did not reproduce the lookup race. A running filesystem call remains non-interruptible. Native Cocoa, Windows runtime and visual comparison remain unverified.
 
+Detached Cocoa name-state validation also checks cancellation after observing each native selection's directory existence, before recording that selection or returning an invalid result. On Fedora 45, all 16 managed acceptance-probe cases and 420 strict Native AOT fixture cases passed, with nine platform-specific or opt-in skips. These tests do not exercise AppKit; a filesystem call already in progress cannot be interrupted. Windows and native Cocoa execution remain unverified.
+
 ```sh
 dotnet publish validation/FolderLinkAot/FolderLinkAot.csproj -c Release -r linux-x64 --self-contained true
 ./validation/FolderLinkAot/bin/Release/net10.0/linux-x64/publish/FolderLinkAot

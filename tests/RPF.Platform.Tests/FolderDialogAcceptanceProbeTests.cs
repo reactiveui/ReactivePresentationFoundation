@@ -359,6 +359,43 @@ public sealed class FolderDialogAcceptanceProbeTests
         }
     }
 
+    /// <summary>Cancellation during an observed selection lookup leaves the entry unchanged.</summary>
+    /// <param name="exists">Whether the selected directory exists.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task CancellationAfterObservedSelectionLookupPreservesEntry(bool exists)
+    {
+        const int CancelAfterLookup = 3;
+        var root = Directory.CreateTempSubdirectory("rpf-observed-cancel-");
+        try
+        {
+            var selected = Path.Combine(root.FullName, Child);
+            if (exists)
+            {
+                _ = Directory.CreateDirectory(selected);
+            }
+
+            var state = new FolderDialogNameState(Initial, root.FullName);
+            var checks = 0;
+            bool IsCancelled()
+            {
+                checks++;
+                return checks == CancelAfterLookup;
+            }
+
+            await Assert.That(() => state.TryResolveCancellable(root.FullName, [selected], IsCancelled, out _))
+                .Throws<OperationCanceledException>();
+            await Assert.That(checks).IsEqualTo(CancelAfterLookup);
+            await Assert.That(state.Text).IsEqualTo(Initial);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Abandoned validation stops between selected paths.</summary>
     /// <returns>The assertions.</returns>
     [Test]

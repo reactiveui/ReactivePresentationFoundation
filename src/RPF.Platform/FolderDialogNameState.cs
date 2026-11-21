@@ -347,7 +347,9 @@ internal sealed class FolderDialogNameState
         foreach (var selected in nativeSelection)
         {
             ThrowIfCancelled(isCancelled);
-            if (!Directory.Exists(selected))
+            var exists = Directory.Exists(selected);
+            ThrowIfCancelled(isCancelled);
+            if (!exists)
             {
                 return false;
             }
