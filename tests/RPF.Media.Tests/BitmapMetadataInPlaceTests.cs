@@ -198,16 +198,16 @@ public sealed class BitmapMetadataInPlaceTests
         await Assert.That(Describe(fresh.GetQuery(TitleQuery))).IsEqualTo("string:Moved");
     }
 
-    /// <summary>Writers need a writable seekable stream and a cache option that keeps it, and only JPEG is supported.</summary>
+    /// <summary>Writers need a writable seekable stream and a cache option that keeps it, and BMP is not supported.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task WriterCreationValidatesStreamCacheOptionAndFormat()
     {
         var jpeg = Encode(new JpegBitmapEncoder(), Filled());
-        var png = Encode(new PngBitmapEncoder(), new("png"));
+        var bmp = Encode(new BmpBitmapEncoder(), null);
         var readOnlyCreation = true;
         var onLoadCreation = true;
-        var pngCreation = true;
+        var bmpCreation = true;
         var closedFailure = false;
         var sourceFrame = true;
         WithHost(OneFrame, () =>
@@ -216,8 +216,8 @@ public sealed class BitmapMetadataInPlaceTests
             readOnlyCreation = Throws<InvalidOperationException>(() => readOnly.CreateInPlaceBitmapMetadataWriter());
             var onLoad = BitmapDecoder.Create(new MemoryStream(jpeg), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
             onLoadCreation = Throws<InvalidOperationException>(() => onLoad.CreateInPlaceBitmapMetadataWriter());
-            var pngDecoder = BitmapDecoder.Create(new MemoryStream(png), BitmapCreateOptions.None, BitmapCacheOption.Default);
-            pngCreation = Throws<NotSupportedException>(() => pngDecoder.CreateInPlaceBitmapMetadataWriter());
+            var bmpDecoder = BitmapDecoder.Create(new MemoryStream(bmp), BitmapCreateOptions.None, BitmapCacheOption.Default);
+            bmpCreation = Throws<NotSupportedException>(() => bmpDecoder.CreateInPlaceBitmapMetadataWriter());
             var closed = new MemoryStream(jpeg);
             var writer = BitmapDecoder.Create(closed, BitmapCreateOptions.None, BitmapCacheOption.Default).CreateInPlaceBitmapMetadataWriter();
             closed.Dispose();
@@ -226,7 +226,7 @@ public sealed class BitmapMetadataInPlaceTests
         });
         await Assert.That(readOnlyCreation).IsTrue();
         await Assert.That(onLoadCreation).IsTrue();
-        await Assert.That(pngCreation).IsTrue();
+        await Assert.That(bmpCreation).IsTrue();
         await Assert.That(closedFailure).IsTrue();
         await Assert.That(sourceFrame).IsTrue();
     }

@@ -164,7 +164,7 @@ internal static class TiffIfdReader
     /// <summary>Gets the size in bytes of one element of a TIFF field type.</summary>
     /// <param name="type">The field type.</param>
     /// <returns>The element size, or zero for an unsupported type.</returns>
-    private static int ElementSize(ushort type) => type switch
+    internal static int ElementSize(ushort type) => type switch
     {
         TypeByte or TypeAscii or TypeSignedByte or TypeUndefined => 1,
         TypeShort or TypeSignedShort => Size16,

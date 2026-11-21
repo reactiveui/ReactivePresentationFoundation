@@ -65,12 +65,13 @@ public abstract partial class BitmapDecoder
         return Open(bytes, expected, host, options, cacheOption, uri, false);
     }
 
-    /// <summary>Decodes frames immediately unless creation is delayed.</summary>
+    /// <summary>Decodes frames immediately only for OnLoad without DelayCreation, as WPF does; unrecognized data is always decoded so that the host can reject it.</summary>
     /// <param name="options">The bitmap creation options.</param>
     /// <param name="cacheOption">The requested cache option.</param>
     internal void Initialize(BitmapCreateOptions options, BitmapCacheOption cacheOption)
     {
-        if ((options & BitmapCreateOptions.DelayCreation) != 0 && cacheOption != BitmapCacheOption.OnLoad)
+        var deferred = (options & BitmapCreateOptions.DelayCreation) != 0 || cacheOption != BitmapCacheOption.OnLoad;
+        if (deferred && _container is { Format: not BitmapContainerFormat.Unknown })
         {
             return;
         }
@@ -199,6 +200,9 @@ public abstract partial class BitmapDecoder
         /// <summary>Gets whether the container has no decoder-level thumbnail.</summary>
         internal bool HasNoDecoderThumbnail => HasKnownOptionalValues || (bytes.Length >= 2 && bytes[0] == 0xff && bytes[1] == 0xd8);
 
+        /// <summary>Gets whether the container format has an in-place metadata writer.</summary>
+        internal bool IsWritableFormat => Format is BitmapContainerFormat.Jpeg or BitmapContainerFormat.Png or BitmapContainerFormat.Tiff or BitmapContainerFormat.Gif;
+
         /// <summary>Gets whether this container has no decoder-level metadata reader.</summary>
         internal bool HasNoContainerMetadata { get; } = bytes.AsSpan().StartsWith("BM"u8) ||
             bytes.AsSpan().StartsWith("\0\0\u0001\0"u8) ||
@@ -246,23 +250,29 @@ public abstract partial class BitmapDecoder
         /// <summary>Creates a writer that edits the metadata of one frame in the source stream.</summary>
         /// <param name="owner">The decoder that owns the frames.</param>
         /// <param name="frameIndex">The frame index.</param>
+        /// <param name="container">Whether the writer edits the container metadata, which only GIF files have, instead of the frame metadata.</param>
         /// <returns>The writer.</returns>
-        internal InPlaceBitmapMetadataWriter CreateInPlaceWriter(BitmapDecoder owner, int frameIndex)
+        internal InPlaceBitmapMetadataWriter CreateInPlaceWriter(BitmapDecoder owner, int frameIndex, bool container)
         {
             var stream = _source ?? throw new InvalidOperationException("The decoder holds no writable, seekable stream; BitmapCacheOption.OnLoad releases it.");
-            if (Format != BitmapContainerFormat.Jpeg)
+            var start = _sourceStart;
+            if (Format == BitmapContainerFormat.Gif && container)
             {
-                throw new NotSupportedException("In-place metadata writing is implemented for JPEG images only.");
+                return CreateContainerWriter(stream, start);
+            }
+
+            if (!IsWritableFormat)
+            {
+                throw new NotSupportedException("In-place metadata writing is implemented for JPEG, PNG, TIFF and GIF images only.");
             }
 
             var frames = GetFrames(owner);
-            if (frameIndex >= frames.Count || frames[frameIndex].Metadata is not BitmapMetadata metadata)
+            if (frameIndex >= frames.Count || frames[frameIndex].Metadata is not BitmapMetadata frameMetadata)
             {
                 throw new NotSupportedException("The frame has no metadata to update.");
             }
 
-            var start = _sourceStart;
-            return new("jpg", metadata.RootNode.Copy(), root => InPlaceJpegUpdater.TrySave(stream, start, root));
+            return CreateFrameWriter(stream, start, frameIndex, frameMetadata.RootNode.Copy());
         }
 
         /// <summary>Reads the container-level metadata of the file on first access.</summary>
@@ -361,13 +371,46 @@ public abstract partial class BitmapDecoder
                     throw new InvalidOperationException("The image frame decoder must return independently owned, frozen frame snapshots.");
                 }
 
-                var frame = BitmapFrame.CreateDecoded(snapshot, owner, i, i < metadataRoots.Count ? BitmapMetadata.CreateDecoded(metadataRoots[i]) : null);
+                var root = i < metadataRoots.Count ? metadataRoots[i] : null;
+                var frame = BitmapFrame.CreateDecoded(
+                    snapshot,
+                    owner,
+                    i,
+                    root is null ? null : BitmapMetadata.CreateDecoded(root),
+                    EmbeddedColorProfiles.Read(bytes, Format, i, root));
                 frame.Freeze();
                 frames[i] = frame;
             }
 
             _frames = Array.AsReadOnly(frames);
             return _frames;
+        }
+
+        /// <summary>Creates the writer of the container metadata of a GIF file.</summary>
+        /// <param name="stream">The source stream.</param>
+        /// <param name="start">The position of the container within the stream.</param>
+        /// <returns>The writer.</returns>
+        private InPlaceBitmapMetadataWriter CreateContainerWriter(Stream stream, long start)
+        {
+            var metadata = GetContainerMetadata() ?? throw new NotSupportedException("The GIF file has no container metadata to update.");
+            return new("gif", metadata.RootNode.Copy(), root => InPlaceGifUpdater.TrySave(stream, start, -1, root));
+        }
+
+        /// <summary>Creates the writer of a frame for the format of the container.</summary>
+        /// <param name="stream">The source stream.</param>
+        /// <param name="start">The position of the container within the stream.</param>
+        /// <param name="frameIndex">The frame index.</param>
+        /// <param name="copy">The copy of the frame metadata that the writer edits.</param>
+        /// <returns>The writer.</returns>
+        private InPlaceBitmapMetadataWriter CreateFrameWriter(Stream stream, long start, int frameIndex, MetadataNode copy)
+        {
+            return Format switch
+            {
+                BitmapContainerFormat.Jpeg => new("jpg", copy, root => InPlaceJpegUpdater.TrySave(stream, start, root)),
+                BitmapContainerFormat.Png => new("png", copy, root => InPlacePngUpdater.TrySave(stream, start, root)),
+                BitmapContainerFormat.Tiff => new("tiff", copy, root => InPlaceTiffUpdater.TrySave(stream, start, frameIndex, root)),
+                _ => new("gif", copy, root => InPlaceGifUpdater.TrySave(stream, start, frameIndex, root)),
+            };
         }
     }
 

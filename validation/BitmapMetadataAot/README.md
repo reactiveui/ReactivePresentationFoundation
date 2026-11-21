@@ -6,12 +6,12 @@ The shared test helper `BitmapMetadataTestImages.cs` replaces its reflection ove
 
 The fixture takes the assembly name `RPF.Media.Tests` and the WPF assembly identity, so that it can see the PresentationCore internals the shared tests use. The published executable is therefore called `RPF.Media.Tests`. The optional RPF runtime-registration generator is disabled, and the command line must pass `-p:RPFEnableRuntimeRegistrationGenerator=false` so that it reaches the transitive projects as well; a generator-enabled publish reports IL2026, IL2111 and IL3050 errors in the generated registrations of `RPF.WindowsBase` and `RPF.System.Xaml`, none from the metadata code.
 
-On Linux x64, a publish using SDK `11.0.100` (the ILCompiler package is 10.0.15) produced a native ELF executable without trim or AOT warnings, and all 47 of its test cases passed. Windows and macOS were not tested.
+On Linux x64, a publish using SDK `11.0.100` (the ILCompiler package is 10.0.15) produced a native ELF executable without trim or AOT warnings, and all 81 of its test cases passed. Windows and macOS were not tested.
 
 From the repository root, using a working .NET 10 Native AOT toolchain:
 
 ```sh
 artifact_dir=$(mktemp -d "${TMPDIR:-/tmp}/rpf-bitmap-metadata-aot.XXXXXX")
 dotnet publish validation/BitmapMetadataAot/BitmapMetadataAot.csproj --artifacts-path "$artifact_dir" -c Release -r linux-x64 -p:RPFEnableRuntimeRegistrationGenerator=false
-"$artifact_dir/publish/BitmapMetadataAot/release_linux-x64/RPF.Media.Tests" --progress off --minimum-expected-tests 47
+"$artifact_dir/publish/BitmapMetadataAot/release_linux-x64/RPF.Media.Tests" --progress off --minimum-expected-tests 81
 ```

@@ -199,6 +199,22 @@ internal static class TiffIfdWriter
         return new(tag, type, count, offset);
     }
 
+    /// <summary>Encodes a stored value as a little-endian TIFF field.</summary>
+    /// <param name="value">The stored value.</param>
+    /// <param name="field">The field type, element count and value bytes.</param>
+    /// <returns>Whether the value has a TIFF representation.</returns>
+    internal static bool TryEncode(object value, out (ushort Type, uint Count, byte[] Bytes) field)
+    {
+        field = default;
+        if (!Encoders.TryGetValue(value.GetType(), out var encode))
+        {
+            return false;
+        }
+
+        field = encode(value);
+        return field.Count != 0;
+    }
+
     /// <summary>Encodes SBYTE values.</summary>
     /// <param name="values">The values.</param>
     /// <returns>The field.</returns>

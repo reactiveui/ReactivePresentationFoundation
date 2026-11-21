@@ -1,0 +1,32 @@
+# Bitmap decoder creation options, stream lifetime and embedded color profiles
+
+Verified on Linux. Not verified on Windows or macOS. The behaviour of native WIC was not available for comparison; the rules below are taken from the WPF 11.0.0 sources (`BitmapDecoder.cs`, `BitmapFrameDecode.cs`, `BitmapSource.cs`, `StreamAsIStream.cs`) and every place where those sources do not settle the behaviour is named.
+
+## When frames are decoded
+
+`BitmapDecoder.Create(Stream | Uri, createOptions, cacheOption)` reads the encoded bytes at once (up to 32 MiB) and identifies the container. As in WPF (`BitmapDecoder.Initialize`), the frames are set up at creation only when the cache option is `OnLoad` and `DelayCreation` is not set. In every other case the host decodes the frames when `Frames` is first read, so a decode error of a corrupt image surfaces there and not at creation. `Frames` is created once and returns the same collection afterwards.
+
+Data that none of the built-in signatures (BMP, GIF, JPEG, PNG, TIFF, ICO, JPEG XR) recognizes is decoded at creation whatever the options say. The registered `IImageFrameDecoder` may support more formats (for example WebP), so RPF does not reject unknown data by itself and the decoder host decides which exception an unknown, empty or truncated image produces.
+
+Not implemented (the WPF sources do not decide them, or they depend on the host):
+
+- The exceptions WPF gives for empty, truncated and unknown data come from the native WIC error codes (`WINCODEC_ERR_COMPONENTNOTFOUND`, `WINCODEC_ERR_BADHEADER`) that the managed sources only forward. RPF keeps what the host throws.
+- `BitmapCacheOption.None` has no observable effect because decoded frames are always independent snapshots.
+- `BitmapCreateOptions.PreservePixelFormat` is applied by the host decoder (covered by the Skia decoder tests); `IgnoreImageCache` has no effect because RPF has no decoder cache.
+- `IgnoreColorProfile` only controls whether WPF converts the pixels with the embedded profile. RPF never applies the profile while decoding, so the option changes nothing. `BitmapFrame.ColorContexts` is not affected by it, as in WPF (`BitmapFrameDecode.ColorContexts` reads the codec regardless of the options).
+
+## Stream lifetime
+
+WPF reads a stream that is read-only and at most 1 MiB, or not seekable, into memory and then ignores it. Other streams (writable ones, or larger than 1 MiB) are read by the codec on demand, and `StreamAsIStream` turns the `ObjectDisposedException` of a closed stream into an HRESULT that the native codec reports; the managed source does not show which exception reaches the caller. RPF therefore keeps its tolerant behaviour: the bytes were read at creation, so frames, pixels and metadata stay usable after the caller closes the stream with every cache option. The only use of the retained stream is the in-place metadata writer, which throws `ObjectDisposedException` from `TrySave` once the stream is closed.
+
+## Embedded color profiles
+
+`BitmapFrame.ColorContexts` of a decoded frame exposes the ICC profile embedded in the file, or `null` when there is none, as WPF does:
+
+| Container | Source of the profile |
+| --- | --- |
+| JPEG | APP2 `ICC_PROFILE` segments, joined by sequence number; incomplete sets are ignored |
+| PNG | the `iCCP` chunk before the image data, inflated with zlib (compression method 0 only, at most 32 MiB) |
+| TIFF | tag 34675 of the directory of the frame |
+
+A profile whose ICC header is invalid is omitted. The contexts of embedded profiles have a null `ProfileUri`, as in WPF. `BitmapDecoder.ColorContexts` is unchanged.

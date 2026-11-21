@@ -61,6 +61,10 @@ public partial class ColorContext
         ValidateHeader(_profile);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="ColorContext"/> class for a profile embedded in an image; it has no profile URI.</summary>
+    /// <param name="profile">The validated profile bytes.</param>
+    internal ColorContext(byte[] profile) => _profile = profile;
+
     /// <summary>Gets the URI of the color profile.</summary>
     public Uri ProfileUri { get; }
 
@@ -90,6 +94,11 @@ public partial class ColorContext
     /// <summary>Opens the loaded color profile for reading.</summary>
     /// <returns>A stream over the profile snapshot.</returns>
     public Stream OpenProfileStream() => new MemoryStream(_profile, writable: false);
+
+    /// <summary>Creates a context for a profile embedded in an image.</summary>
+    /// <param name="profile">The profile bytes.</param>
+    /// <returns>The context, or null when the profile is too large or has an invalid ICC header.</returns>
+    internal static ColorContext TryCreateEmbedded(byte[] profile) => profile.Length <= MaximumProfileBytes && HasValidHeader(profile) ? new(profile) : null;
 
     /// <summary>Gets an independent copy of the profile snapshot.</summary>
     /// <returns>The profile bytes.</returns>
@@ -185,12 +194,18 @@ public partial class ColorContext
         return ReadStreamProfile(file);
     }
 
+    /// <summary>Determines whether the profile has a basic ICC header.</summary>
+    /// <param name="profile">The profile snapshot.</param>
+    /// <returns>Whether the header is valid.</returns>
+    private static bool HasValidHeader(byte[] profile) =>
+        profile.Length >= HeaderSize && BinaryPrimitives.ReadUInt32BigEndian(profile.AsSpan(SignatureOffset)) == ProfileSignature &&
+        BinaryPrimitives.ReadUInt32BigEndian(profile) >= HeaderSize && BinaryPrimitives.ReadUInt32BigEndian(profile) <= profile.Length;
+
     /// <summary>Checks the basic ICC header without requiring a particular color space or transform.</summary>
     /// <param name="profile">The profile snapshot.</param>
     private static void ValidateHeader(byte[] profile)
     {
-        if (profile.Length >= HeaderSize && BinaryPrimitives.ReadUInt32BigEndian(profile.AsSpan(SignatureOffset)) == ProfileSignature &&
-            BinaryPrimitives.ReadUInt32BigEndian(profile) >= HeaderSize && BinaryPrimitives.ReadUInt32BigEndian(profile) <= profile.Length)
+        if (HasValidHeader(profile))
         {
             return;
         }

@@ -11,11 +11,11 @@ namespace System.Windows.Media.Imaging;
 /// <remarks>
 /// RPF loads streams, absolute file URIs and registered package resources synchronously through the rendering host's
 /// <see cref="IImageFrameDecoder"/>. Returned frames are frozen, independently owned snapshots.
-/// All cache options retain independent pixel snapshots; DelayCreation defers frame decoding.
-/// HTTP and HTTPS URIs produce an asynchronous late-bound decoder. WPF source-stream lifetime rules,
-/// and URI decoder caching are not implemented.
+/// All cache options retain independent pixel snapshots; frames are decoded on first use unless the cache option is OnLoad without DelayCreation (docs/bitmap-decoder-options.md).
+/// HTTP and HTTPS URIs produce an asynchronous late-bound decoder. WPF source-stream lifetime rules
+/// (a closed stream is tolerated) and URI decoder caching are not implemented.
 /// GIF container metadata and the metadata of JPEG, TIFF, PNG and GIF frames are read from the encoded bytes (see docs/bitmap-metadata-queries.md).
-/// Color contexts, global palettes, previews and thumbnails
+/// Decoder-level color contexts, global palettes, previews and thumbnails
 /// require host capabilities that are not yet available and report <see cref="NotSupportedException"/>.
 /// </remarks>
 public abstract partial class BitmapDecoder : DispatcherObject
@@ -218,7 +218,7 @@ public abstract partial class BitmapDecoder : DispatcherObject
 
     /// <summary>Creates a writer that edits metadata in the original encoded source.</summary>
     /// <returns>The metadata writer.</returns>
-    public virtual InPlaceBitmapMetadataWriter CreateInPlaceBitmapMetadataWriter() => CreateInPlaceWriter(0);
+    public virtual InPlaceBitmapMetadataWriter CreateInPlaceBitmapMetadataWriter() => CreateInPlaceWriter(0, true);
 
     /// <inheritdoc/>
     public override string ToString()
@@ -234,12 +234,13 @@ public abstract partial class BitmapDecoder : DispatcherObject
 
     /// <summary>Creates a writer that edits the metadata of one frame in the original stream.</summary>
     /// <param name="frameIndex">The frame index.</param>
+    /// <param name="containerLevel">Whether the writer edits the container metadata instead of the frame metadata.</param>
     /// <returns>The writer.</returns>
-    internal InPlaceBitmapMetadataWriter CreateInPlaceWriter(int frameIndex)
+    internal InPlaceBitmapMetadataWriter CreateInPlaceWriter(int frameIndex, bool containerLevel = false)
     {
         var container = GetContainer();
         VerifyOriginalWritable();
-        return container.CreateInPlaceWriter(this, frameIndex);
+        return container.CreateInPlaceWriter(this, frameIndex, containerLevel);
     }
 
     /// <summary>Checks original-source writability without restricting frozen-frame thread access.</summary>
