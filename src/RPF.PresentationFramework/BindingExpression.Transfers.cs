@@ -664,6 +664,7 @@ public sealed partial class BindingExpression
             _hasTransferredTargetValue = true;
             _isDirty = false;
             _needsValidation &= _updatingSource;
+            CompleteSharedProposalAdoption();
             return;
         }
 
@@ -687,6 +688,7 @@ public sealed partial class BindingExpression
         // WPF cleans after forward rules and their error callbacks have returned.
         _isDirty = false;
         _needsValidation &= _updatingSource;
+        CompleteSharedProposalAdoption();
     }
 
     /// <summary>Validates the current target while a nested initial OneTime transfer unwinds.</summary>

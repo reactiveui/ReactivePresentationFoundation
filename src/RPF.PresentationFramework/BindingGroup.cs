@@ -282,14 +282,29 @@ public partial class BindingGroup : DependencyObject
     internal void RemoveMember(BindingExpressionBase expression)
     {
         VerifyAccess();
-        if (_sharesProposedValues && GetSourceBinding(expression) is { } binding && binding.CanUpdateSource && binding.IsDirty &&
-            binding.TryGetGroupRawValue(out var rawValue) && binding.TryGetGroupConvertedValue(rawValue, out var convertedValue))
+        if (GetSourceBinding(expression) is { } binding)
         {
-            StoreSharedProposal(new(binding, rawValue, convertedValue));
+            PreserveSharedProposal(binding);
         }
 
         Expressions.RemoveOwned(expression);
         ReconcileNotifyDataErrorSubscriptions();
+    }
+
+    /// <summary>Preserves a dirty member before its source context or membership changes.</summary>
+    /// <param name="binding">The current source-writing binding.</param>
+    internal void PreserveSharedProposal(BindingExpression binding)
+    {
+        var item = binding.SourceItem;
+        var property = binding.SourcePropertyName;
+        if (!_sharesProposedValues || !binding.CanUpdateSource || !binding.IsDirty || item is null || string.IsNullOrEmpty(property) ||
+            !binding.TryGetGroupRawValue(out var rawValue) || !binding.TryGetGroupConvertedValue(rawValue, out var convertedValue) ||
+            !ReferenceEquals(item, binding.SourceItem) || !string.Equals(property, binding.SourcePropertyName, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        StoreSharedProposal(new(binding, rawValue, convertedValue));
     }
 
     /// <summary>Refreshes the source-item projection when a priority root changes its active child.</summary>
@@ -666,7 +681,7 @@ public partial class BindingGroup : DependencyObject
         _sharedProposedValues.Add(proposal);
     }
 
-    /// <summary>Removes a retained proposal when its live expression rejoins.</summary>
+    /// <summary>Transfers a compatible retained proposal to a replacement source-writing expression.</summary>
     /// <param name="expression">The expression whose retained proposal is obsolete.</param>
     private void RemoveSharedProposal(BindingExpressionBase expression)
     {
@@ -682,6 +697,12 @@ public partial class BindingGroup : DependencyObject
         }
 
         _ = _sharedProposedValues.Remove(proposal);
+        if (expression is not BindingExpression || !binding.CanUpdateSource || binding.TargetProperty is not { } property || !property.IsValidValue(proposal.RawValue!))
+        {
+            return;
+        }
+
+        binding.AdoptSharedProposal(this, proposal.Item, proposal.RawValue);
     }
 
     /// <summary>Builds a distinct current item snapshot.</summary>

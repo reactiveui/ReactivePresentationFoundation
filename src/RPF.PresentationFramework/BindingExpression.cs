@@ -875,22 +875,6 @@ public sealed partial class BindingExpression : BindingExpressionBase
             : _transferStatus;
     }
 
-    /// <summary>Scopes notification source reads without creating a source-write or nested-update transaction.</summary>
-    /// <param name="transferring">The requested source-to-target transfer state.</param>
-    /// <param name="failed">Whether the notification getter failed before target transfer.</param>
-    /// <returns>The previous state to restore after the observer finishes reading.</returns>
-    private bool ExchangeNotificationTransfer(bool transferring, bool failed)
-    {
-        var previous = _transferringTarget;
-        _transferringTarget = transferring;
-        if (failed)
-        {
-            _isDirty = false;
-        }
-
-        return previous;
-    }
-
     /// <summary>Starts an ordinary observer only after attachment, then refreshes subsequent requests.</summary>
     /// <param name="initialized">Whether target initialization had already completed.</param>
     private void RefreshSourceObserver(bool initialized)

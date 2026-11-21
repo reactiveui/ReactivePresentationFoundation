@@ -136,6 +136,7 @@ public partial class DataGrid
                 view.EditItem(item);
             }
 
+            row.BindingGroup?.BeginEdit();
             row.SetEditing(true);
         }
 
@@ -216,6 +217,11 @@ public partial class DataGrid
             return false;
         }
 
+        if (row.BindingGroup is { } group && !group.CommitEdit())
+        {
+            return false;
+        }
+
         if (Items is IEditableCollectionView { IsEditingItem: true } view)
         {
             view.CommitEdit();
@@ -241,6 +247,7 @@ public partial class DataGrid
             return false;
         }
 
+        row.BindingGroup?.CancelEdit();
         if (Items is IEditableCollectionView { IsEditingItem: true, CanCancelEdit: true } view)
         {
             view.CancelEdit();

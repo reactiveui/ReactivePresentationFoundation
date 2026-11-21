@@ -9,6 +9,12 @@ namespace System.Windows.Data;
 /// <content>Provides transactional binding-group participation.</content>
 public sealed partial class BindingExpression
 {
+    /// <summary>The group owning an edit adopted during the initial transfer.</summary>
+    private BindingGroup? _pendingSharedProposalGroup;
+
+    /// <summary>The source item associated with an edit adopted during the initial transfer.</summary>
+    private object? _pendingSharedProposalItem;
+
     /// <inheritdoc/>
     internal override void RefreshBindingGroupMembership()
     {
@@ -104,6 +110,34 @@ public sealed partial class BindingExpression
         return true;
     }
 
+    /// <summary>Adopts a compatible retained proposal without losing its pending source update.</summary>
+    /// <param name="group">The group that owns the proposal.</param>
+    /// <param name="item">The original source item.</param>
+    /// <param name="value">The original raw target value.</param>
+    internal void AdoptSharedProposal(BindingGroup group, object item, object? value)
+    {
+        if (TargetProperty is not { } property)
+        {
+            return;
+        }
+
+        Target.SetCurrentValue(property, value!);
+        if (IsDetached || !ReferenceEquals(BindingGroup, group) || !ReferenceEquals(SourceItem, item))
+        {
+            return;
+        }
+
+        _needsValidation = true;
+        _isDirty = true;
+        if (_hasCompletedTargetTransfer)
+        {
+            return;
+        }
+
+        _pendingSharedProposalGroup = group;
+        _pendingSharedProposalItem = item;
+    }
+
     /// <summary>Finds a locally owned named group through intervening differently named groups.</summary>
     /// <param name="element">The binding target where the ancestor search begins.</param>
     /// <param name="name">The requested group name.</param>
@@ -140,6 +174,56 @@ public sealed partial class BindingExpression
         Visual visual => visual.ParentVisual,
         _ => null,
     };
+
+    /// <summary>Retains an adopted edit after the initial source-to-target transfer finishes.</summary>
+    private void CompleteSharedProposalAdoption()
+    {
+        var group = _pendingSharedProposalGroup;
+        var item = _pendingSharedProposalItem;
+        _pendingSharedProposalGroup = null;
+        _pendingSharedProposalItem = null;
+        if (group is null || IsDetached || !ReferenceEquals(BindingGroup, group) || !ReferenceEquals(SourceItem, item))
+        {
+            return;
+        }
+
+        _needsValidation = true;
+        _isDirty = true;
+    }
+
+    /// <summary>Scopes notification reads and preserves a dirty value before its data context changes.</summary>
+    /// <param name="transferring">The requested source-to-target transfer state.</param>
+    /// <param name="failed">Whether the notification getter failed before target transfer.</param>
+    /// <returns>The previous state to restore after the observer finishes reading.</returns>
+    private bool ExchangeNotificationTransfer(bool transferring, bool failed)
+    {
+        var previous = _transferringTarget;
+        _transferringTarget = transferring;
+        if (transferring && !previous)
+        {
+            PreserveSharedProposalForContextChange();
+        }
+
+        if (failed)
+        {
+            _isDirty = false;
+        }
+
+        return previous;
+    }
+
+    /// <summary>Captures an ordinary data-context proposal before the observer switches sources.</summary>
+    private void PreserveSharedProposalForContextChange()
+    {
+        if (_source.IsDirectSourceChange || !_isDirty || BindingGroup is not { SharesProposedValues: true } group ||
+            ParentBinding.HasExplicitSource || ParentBinding.RelativeSource is not null || ParentBinding.ElementName is not null ||
+            Target is not FrameworkElement element || ReferenceEquals(element.DataContext, DataItem))
+        {
+            return;
+        }
+
+        group.PreserveSharedProposal(this);
+    }
 
     /// <summary>Writes a group proposal only when the binding has a source update to perform.</summary>
     /// <param name="value">The prevalidated proposal.</param>

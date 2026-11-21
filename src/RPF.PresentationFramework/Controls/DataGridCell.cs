@@ -113,6 +113,7 @@ public class DataGridCell : ContentControl
             return;
         }
 
+        RemoveBindingGroupExpressions();
         Content = column.BuildVisualTree(IsEditing, RowItem, this);
         if (column.CellStyle is not { } style)
         {
@@ -234,6 +235,46 @@ public class DataGridCell : ContentControl
     {
         var cell = (DataGridCell)d;
         cell.RaiseSelectionEvent((bool)e.NewValue!);
+    }
+
+    /// <summary>Removes this cell's outgoing expressions before its visual tree is replaced.</summary>
+    private void RemoveBindingGroupExpressions()
+    {
+        if (Content is not DependencyObject || DataGridRow.GetRowContainingElement(this)?.BindingGroup is not { } group)
+        {
+            return;
+        }
+
+        var expressions = new System.Windows.Data.BindingExpressionBase[group.BindingExpressions.Count];
+        group.BindingExpressions.CopyTo(expressions, 0);
+        foreach (var expression in expressions)
+        {
+            if (!expression.IsDetached && IsTargetInCell(expression.Target))
+            {
+                _ = group.BindingExpressions.Remove(expression);
+            }
+        }
+    }
+
+    /// <summary>Checks the target's visual ancestry without crossing another cell.</summary>
+    /// <param name="target">The binding target.</param>
+    /// <returns>Whether the target belongs to this cell.</returns>
+    private bool IsTargetInCell(DependencyObject target)
+    {
+        for (DependencyObject? current = target; current is not null; current = VisualTreeHelper.GetParent(current))
+        {
+            if (ReferenceEquals(current, this))
+            {
+                return true;
+            }
+
+            if (current is DataGridCell)
+            {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Draws the grid line along the right or the bottom edge of the cell, when the data grid shows it.</summary>

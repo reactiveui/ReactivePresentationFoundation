@@ -12,7 +12,11 @@
     <Using Include="TUnit.Assertions.Extensions" />
     <Using Include="System.Windows" />
     <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Data" />
     <Using Include="System.Windows.Media" />
+    <Using Include="System.ComponentModel" />
+    <Using Include="RPF.Core" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/BindingGroupTests.cs" Link="BindingGroupTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/DataGridTests.cs" Link="DataGridTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/DataGridPropertyRegistrationTests.cs" Link="DataGridPropertyRegistrationTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/ItemsLayout.cs" Link="ItemsLayout.cs" />

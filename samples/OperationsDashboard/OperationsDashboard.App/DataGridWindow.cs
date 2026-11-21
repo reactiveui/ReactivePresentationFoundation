@@ -16,12 +16,12 @@ internal sealed class DataGridWindow : Window
     {
         Title = "Data grid";
         Width = 700;
-        Height = 410;
+        Height = 455;
         Background = Brushes.White;
         Foreground = Brushes.Black;
         var panel = new StackPanel { Margin = new Thickness(20) };
         panel.Children.Add(new TextBlock { Text = "Data grid", FontSize = 24 });
-        panel.Children.Add(new TextBlock { Text = "Select an asset or edit its name, status and online flag. Use Edit status to try cancelling a change.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) });
+        panel.Children.Add(new TextBlock { Text = "Select an asset to edit its name, status and online flag. Try cancelling a status edit or committing a grouped online edit.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) });
         _grid = new DataGrid { AutoGenerateColumns = true, CanUserAddRows = false, Height = 230 };
         _grid.SelectionChanged += (_, _) => UpdateStatus();
         var assets = new[]
@@ -94,6 +94,32 @@ internal sealed class DataGridWindow : Window
         cancel.Click += (_, _) => _grid.CancelEdit(DataGridEditingUnit.Cell);
         actions.Children.Add(cancel);
         panel.Children.Add(actions);
+        var rowActions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+        var editOnline = new Button { Content = "Edit online as row", Padding = new Thickness(12, 4, 12, 4) };
+        editOnline.Click += (_, _) =>
+        {
+            if (_grid.SelectedItem is not GridAsset item || _grid.ItemContainerGenerator.ContainerFromItem(item) is not DataGridRow row)
+            {
+                return;
+            }
+
+            row.BindingGroup ??= new System.Windows.Data.BindingGroup();
+            row.BindingGroup.SharesProposedValues = true;
+            foreach (var column in _grid.Columns)
+            {
+                if (column is DataGridCheckBoxColumn)
+                {
+                    _grid.CurrentCell = new DataGridCellInfo(item, column);
+                    _ = _grid.BeginEdit();
+                    break;
+                }
+            }
+        };
+        rowActions.Children.Add(editOnline);
+        var commitRow = new Button { Content = "Commit row", Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(12, 4, 12, 4) };
+        commitRow.Click += (_, _) => _ = _grid.CommitEdit();
+        rowActions.Children.Add(commitRow);
+        panel.Children.Add(rowActions);
         panel.Children.Add(_status);
         Content = panel;
         UpdateStatus();

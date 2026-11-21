@@ -704,6 +704,7 @@ internal static class DashboardApplicationProbe
         var enumEdited = false;
         var valueEdited = false;
         var valueCancelled = false;
+        var groupCommitted = false;
         var stylesChanged = false;
         if (selected is not null && checkColumn is not null && combo is not null)
         {
@@ -800,10 +801,27 @@ internal static class DashboardApplicationProbe
             }
         }
 
+        if (selected is not null && checkColumn is not null)
+        {
+            var edit = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Edit online as row"));
+            edit.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, edit));
+            if (checkColumn.GetCellContent(selected) is CheckBox groupedEditor &&
+                view.Grid.ItemContainerGenerator.ContainerFromItem(selected) is DataGridRow groupedRow)
+            {
+                groupedEditor.SetCurrentValue(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, true);
+                var pending = groupedRow.BindingGroup?.TryGetValue(selected, nameof(GridAsset.Online), out var proposed) == true && proposed is true;
+                var deferred = !selected.Online;
+                var commit = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Commit row"));
+                commit.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, commit));
+                groupCommitted = pending && deferred && selected.Online;
+            }
+        }
+
         values.Add($"data-grid-boolean={booleanEdited}");
         values.Add($"data-grid-enum={enumEdited}");
         values.Add($"data-grid-value={valueEdited}");
         values.Add($"data-grid-cancel={valueCancelled}");
+        values.Add($"data-grid-group-commit={groupCommitted}");
         values.Add($"data-grid-style={stylesChanged}");
         view.Close();
         values.Add($"data-grid-close={!window.LiveViews.Contains(view)}");
