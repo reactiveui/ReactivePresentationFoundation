@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 
 namespace RPF.Validation.AtSpiTreeProbe;
 
-/// <summary>Finds a named accessible tree through a separate AT-SPI client process.</summary>
+/// <summary>Inspects named accessible trees and entries through a separate AT-SPI client process.</summary>
 internal static partial class Program
 {
     /// <summary>Bounds the time spent waiting for the GTK bridge to register.</summary>
@@ -30,7 +30,7 @@ internal static partial class Program
     private const int ExpectedObjectMissing = 3;
 
     /// <summary>Runs the independent client.</summary>
-    /// <param name="args">The tree, root and child names, or --entry and an accessible entry name.</param>
+    /// <param name="args">Tree names or an entry lookup or edit request.</param>
     /// <returns>Zero if the requested accessible objects were found.</returns>
     private static int Main(string[] args)
     {
@@ -78,6 +78,11 @@ internal static partial class Program
             return ObserveEntry(args[1]);
         }
 
+        if (args.Length == 3 && args[0] == "--edit-entry")
+        {
+            return ObserveEntry(args[1], args[2]);
+        }
+
         return args.Length == 3 && args[0] == "--entry-missing"
             ? ObserveMissingEntry(args[1], args[2])
             : ObserveDesktop(args, ref expanded);
@@ -112,8 +117,9 @@ internal static partial class Program
 
     /// <summary>Finds the named text entry through the accessibility bus.</summary>
     /// <param name="name">The expected accessible name.</param>
+    /// <param name="replacement">The optional new text.</param>
     /// <returns>Zero if found, or null while the bridge is still loading.</returns>
-    private static int? ObserveEntry(string name)
+    private static int? ObserveEntry(string name, string? replacement = null)
     {
         var desktop = NativeMethods.Desktop(0);
         if (desktop == 0)
@@ -123,7 +129,8 @@ internal static partial class Program
 
         try
         {
-            return Find(desktop, name, treeOnly: false, requiredChild: null, ProbeAction.FindText, depth: 0) ? 0 : null;
+            var action = replacement is null ? ProbeAction.FindText : ProbeAction.EditText;
+            return Find(desktop, name, treeOnly: false, requiredChild: replacement, action, depth: 0) ? 0 : null;
         }
         finally
         {
@@ -167,7 +174,7 @@ internal static partial class Program
     /// <param name="node">The borrowed accessible object.</param>
     /// <param name="expected">The expected accessible name.</param>
     /// <param name="treeOnly">Whether the matching object must have a tree role.</param>
-    /// <param name="requiredChild">An optional descendant name required on the matching object.</param>
+    /// <param name="requiredChild">A required descendant name, or replacement text for an edit.</param>
     /// <param name="action">The action to perform on the matching row.</param>
     /// <param name="depth">The current traversal depth.</param>
     /// <returns>Whether the requested object was found.</returns>
@@ -216,7 +223,7 @@ internal static partial class Program
     /// <param name="node">The borrowed accessible object.</param>
     /// <param name="expected">The expected name.</param>
     /// <param name="treeOnly">Whether a tree role is required.</param>
-    /// <param name="requiredChild">The optional descendant name.</param>
+    /// <param name="requiredChild">A required descendant name, or replacement text for an edit.</param>
     /// <param name="action">The action to perform on the matching row.</param>
     /// <param name="depth">The current traversal depth.</param>
     /// <returns>Whether the object satisfies the search.</returns>
@@ -227,11 +234,8 @@ internal static partial class Program
             return false;
         }
 
-        var role = treeOnly || action == ProbeAction.FindText ? ReadText(node, &NativeMethods.RoleName) : null;
-        return MatchesRole(role, treeOnly, action) &&
-            (requiredChild is null
-                ? action switch { ProbeAction.Expand => Expand(node), ProbeAction.Select => Select(node), _ => true }
-                : Find(node, requiredChild, treeOnly: false, requiredChild: null, action, depth + 1));
+        var role = treeOnly || action is ProbeAction.FindText or ProbeAction.EditText ? ReadText(node, &NativeMethods.RoleName) : null;
+        return MatchesRole(role, treeOnly, action) && MatchesContent(node, requiredChild, action, depth);
     }
 
     /// <summary>Checks the role required by a tree or text-entry lookup.</summary>
@@ -240,7 +244,50 @@ internal static partial class Program
     /// <param name="action">The requested probe action.</param>
     /// <returns>Whether the role satisfies the lookup.</returns>
     private static bool MatchesRole(string? role, bool treeOnly, ProbeAction action) =>
-        (!treeOnly || role is "tree" or "tree table") && (action != ProbeAction.FindText || role == "text");
+        (!treeOnly || role is "tree" or "tree table") && (action is not (ProbeAction.FindText or ProbeAction.EditText) || role == "text");
+
+    /// <summary>Checks a descendant or performs the requested action on a matching object.</summary>
+    /// <param name="node">The matching accessible object.</param>
+    /// <param name="requiredChild">The descendant name, or replacement text for an edit.</param>
+    /// <param name="action">The requested action.</param>
+    /// <param name="depth">The current traversal depth.</param>
+    /// <returns>Whether the requested operation succeeded.</returns>
+    private static bool MatchesContent(nint node, string? requiredChild, ProbeAction action, int depth)
+    {
+        if (action == ProbeAction.EditText)
+        {
+            return requiredChild is not null && EditText(node, requiredChild);
+        }
+
+        return requiredChild is null
+            ? action switch { ProbeAction.Expand => Expand(node), ProbeAction.Select => Select(node), _ => true }
+            : Find(node, requiredChild, treeOnly: false, requiredChild: null, action, depth + 1);
+    }
+
+    /// <summary>Replaces an accessible text entry's contents through AT-SPI.</summary>
+    /// <param name="node">The borrowed entry.</param>
+    /// <param name="text">The replacement text.</param>
+    /// <returns>Whether the edit was accepted.</returns>
+    private static unsafe bool EditText(nint node, string text)
+    {
+        var editable = NativeMethods.EditableTextInterface(node);
+        if (editable == 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            nint error = 0;
+            var accepted = NativeMethods.SetTextContents(editable, text, &error);
+            ThrowIfError(error);
+            return accepted != 0;
+        }
+        finally
+        {
+            NativeMethods.Unref(editable);
+        }
+    }
 
     /// <summary>Selects an accessible row using its parent's selection interface.</summary>
     /// <param name="node">The borrowed accessible row.</param>
@@ -436,6 +483,22 @@ internal static partial class Program
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libatspi.so.0", EntryPoint = "atspi_accessible_get_index_in_parent")]
         internal static partial int IndexInParent(nint node, nint* error);
+
+        /// <summary>Gets an accessible object's editable-text interface.</summary>
+        /// <param name="node">The accessible object.</param>
+        /// <returns>The owned interface, or zero.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libatspi.so.0", EntryPoint = "atspi_accessible_get_editable_text_iface")]
+        internal static partial nint EditableTextInterface(nint node);
+
+        /// <summary>Replaces the entire contents of an editable text object.</summary>
+        /// <param name="editable">The editable-text interface.</param>
+        /// <param name="text">The replacement text.</param>
+        /// <param name="error">An optional error.</param>
+        /// <returns>Nonzero if the edit succeeded.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libatspi.so.0", EntryPoint = "atspi_editable_text_set_text_contents", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial int SetTextContents(nint editable, string text, nint* error);
 
         /// <summary>Gets an owned selection interface, if available.</summary>
         /// <param name="node">The accessible object.</param>

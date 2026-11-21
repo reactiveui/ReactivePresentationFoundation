@@ -3,13 +3,15 @@
 // See the LICENSE file in the project root for full license information.
 namespace RPF.Validation.AtSpiTreeProbe;
 
-/// <summary>Actions supported by the probe on a matching row.</summary>
+/// <summary>Actions supported by the probe on a matching accessible object.</summary>
 internal enum ProbeAction
 {
     /// <summary>Only check for the object.</summary>
     None,
     /// <summary>Find a text entry with the requested name.</summary>
     FindText,
+    /// <summary>Set the contents of a named text entry.</summary>
+    EditText,
     /// <summary>Expand the row.</summary>
     Expand,
     /// <summary>Select the row.</summary>
