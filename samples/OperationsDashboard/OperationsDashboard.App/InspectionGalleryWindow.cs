@@ -64,6 +64,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Planar grayscale TIFF", (_, _) => ShowPlanarGrayscaleTiff());
         AddAction(actions, "PackBits TIFF", (_, _) => ShowPackBitsTiff());
         AddAction(actions, "PackBits RGBA TIFF", (_, _) => ShowPackBitsAlphaTiff());
+        AddAction(actions, "PackBits planar TIFF", (_, _) => ShowPackBitsPlanarTiff());
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
@@ -423,6 +424,33 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = frame;
         _description.Text = "PackBits TIFF · RGBA in separate strips";
+        RefreshSize();
+    }
+
+    private void ShowPackBitsPlanarTiff()
+    {
+        byte[] bytes = Convert.FromHexString(
+            "4D4D002A00000008000A" +
+            "010000040000000100000002" +
+            "010100040000000100000002" +
+            "010200030000000300000086" +
+            "010300030000000180050000" +
+            "010600030000000100020000" +
+            "01110004000000060000008C" +
+            "011500030000000100030000" +
+            "011600040000000100000001" +
+            "0117000400000006000000A4" +
+            "011C00030000000100020000" +
+            "00000000000800080008" +
+            "000000BC000000BF000000C2000000C5000000C8000000CB" +
+            "000000030000000300000003000000030000000300000003" +
+            "01FF000100400100FF01002001000001FF10");
+        using var stream = new MemoryStream(bytes);
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = frame;
+        _description.Text = "PackBits TIFF · planar RGB strips";
         RefreshSize();
     }
 

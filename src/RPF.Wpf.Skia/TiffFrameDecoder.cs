@@ -245,11 +245,11 @@ internal static class TiffFrameDecoder
         uint photometric = Scalar(data, directory, PhotometricTag, bigEndian, 0);
         uint planar = Scalar(data, directory, PlanarTag, bigEndian, 1);
         uint compression = Scalar(data, directory, CompressionTag, bigEndian, 1);
-        PixelLayout layout = new((int)samples, photometric);
+        PixelLayout layout = new((int)samples, photometric, compression == PackBits);
         byte[] pixels = (compression, planar) switch
         {
-            (PackBits, _) => ExpandPackBits(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
             (_, SeparatePlanes) => ExpandPlanar(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
+            (PackBits, _) => ExpandPackBits(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
             _ => ExpandStrips(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
         };
         uint unit = Scalar(data, directory, ResolutionUnitTag, bigEndian, InchUnit);
@@ -288,15 +288,15 @@ internal static class TiffFrameDecoder
         HasSupportedPlanarConfiguration(data, directory, bigEndian) &&
         (samples is not (GrayAlphaSamples or RgbaSamples) || Scalar(data, directory, ExtraSamplesTag, bigEndian, 0) == StraightAlpha);
 
-    /// <summary>Checks compression and restricts PackBits to chunky strips.</summary>
+    /// <summary>Checks the supported compression values.</summary>
     /// <param name="data">The encoded image.</param>
     /// <param name="directory">The frame directory.</param>
     /// <param name="bigEndian">Whether the values are big-endian.</param>
-    /// <returns>Whether the compression and planar configuration are supported.</returns>
+    /// <returns>Whether the compression is supported.</returns>
     private static bool HasSupportedCompression(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian)
     {
         uint compression = Scalar(data, directory, CompressionTag, bigEndian, 1);
-        return compression == 1 || (compression == PackBits && Scalar(data, directory, PlanarTag, bigEndian, 1) == 1);
+        return compression is 1 or PackBits;
     }
 
     /// <summary>Checks whether the planar configuration is supported for the sample count.</summary>
@@ -477,7 +477,7 @@ internal static class TiffFrameDecoder
         return output;
     }
 
-    /// <summary>Expands uncompressed strips arranged by plane and then by row.</summary>
+    /// <summary>Expands uncompressed or PackBits strips arranged by plane and then by row.</summary>
     /// <param name="data">The encoded image.</param>
     /// <param name="width">The frame width.</param>
     /// <param name="height">The frame height.</param>
@@ -502,7 +502,7 @@ internal static class TiffFrameDecoder
 
         for (int plane = 0; plane < layout.Samples; plane++)
         {
-            ValidateStrips(data, width, height, 1, rows, offsets.AsSpan(plane * stripsPerPlane, stripsPerPlane), lengths.AsSpan(plane * stripsPerPlane, stripsPerPlane));
+            ValidatePlanarStrips(data, width, height, rows, offsets.AsSpan(plane * stripsPerPlane, stripsPerPlane), lengths.AsSpan(plane * stripsPerPlane, stripsPerPlane), layout.Compressed);
         }
 
         var pixels = new byte[checked(width * height * BytesPerPixel)];
@@ -517,16 +517,45 @@ internal static class TiffFrameDecoder
             {
                 int input = (int)offsets[(plane * stripsPerPlane) + strip];
                 int count = checked(width * Math.Min(rows, height - (strip * rows)));
+                ReadOnlySpan<byte> source = layout.Compressed
+                    ? DecodePackBits(data.Slice(input, (int)lengths[(plane * stripsPerPlane) + strip]), count)
+                    : data.Slice(input, count);
                 int output = checked(strip * rows * width * BytesPerPixel);
                 for (int index = 0; index < count; index++)
                 {
                     int pixel = output + (index * BytesPerPixel);
-                    CopyPlanarSample(pixels.AsSpan(pixel, BytesPerPixel), data[input + index], plane, layout);
+                    CopyPlanarSample(pixels.AsSpan(pixel, BytesPerPixel), source[index], plane, layout);
                 }
             }
         }
 
         return pixels;
+    }
+
+    /// <summary>Validates one plane of compressed or uncompressed strips.</summary>
+    /// <param name="data">The encoded image.</param>
+    /// <param name="width">The frame width.</param>
+    /// <param name="height">The frame height.</param>
+    /// <param name="rows">The rows per strip.</param>
+    /// <param name="offsets">The plane's strip offsets.</param>
+    /// <param name="lengths">The plane's strip lengths.</param>
+    /// <param name="compressed">Whether the strips use PackBits.</param>
+    private static void ValidatePlanarStrips(ReadOnlySpan<byte> data, int width, int height, int rows, ReadOnlySpan<uint> offsets, ReadOnlySpan<uint> lengths, bool compressed)
+    {
+        if (!compressed)
+        {
+            ValidateStrips(data, width, height, 1, rows, offsets, lengths);
+            return;
+        }
+
+        for (int strip = 0; strip < offsets.Length; strip++)
+        {
+            _ = CheckedOffset(data, offsets[strip], lengths[strip]);
+            if (checked(width * Math.Min(rows, height - (strip * rows))) > MaximumExpandedStrip)
+            {
+                throw new FormatException(InvalidData);
+            }
+        }
     }
 
     /// <summary>Writes one planar sample to a straight BGRA pixel.</summary>
@@ -730,5 +759,6 @@ internal static class TiffFrameDecoder
     /// <summary>The pixel sample count and photometric interpretation.</summary>
     /// <param name="Samples">The number of samples per pixel.</param>
     /// <param name="Photometric">The TIFF photometric interpretation.</param>
-    private readonly record struct PixelLayout(int Samples, uint Photometric);
+    /// <param name="Compressed">Whether the strips use PackBits.</param>
+    private readonly record struct PixelLayout(int Samples, uint Photometric, bool Compressed);
 }

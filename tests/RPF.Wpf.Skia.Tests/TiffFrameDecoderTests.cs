@@ -160,6 +160,62 @@ public sealed class TiffFrameDecoderTests
         "000000020000000200000002000000020000000200000002" +
         "FF00004000FF00200000FF10");
 
+    /// <summary>A big-endian planar RGB image with PackBits-compressed row strips.</summary>
+    private static readonly byte[] PackBitsPlanarRgb = Convert.FromHexString(
+        "4D4D002A00000008000A" +
+        "010000040000000100000002" +
+        "010100040000000100000002" +
+        "010200030000000300000086" +
+        "010300030000000180050000" +
+        "010600030000000100020000" +
+        "01110004000000060000008C" +
+        "011500030000000100030000" +
+        "011600040000000100000001" +
+        "0117000400000006000000A4" +
+        "011C00030000000100020000" +
+        "00000000000800080008" +
+        "000000BC000000BF000000C2000000C5000000C8000000CB" +
+        "000000030000000300000003000000030000000300000003" +
+        "01FF000100400100FF01002001000001FF10");
+
+    /// <summary>A grayscale and alpha image with independently compressed planar strips.</summary>
+    private static readonly byte[] PackBitsPlanarGrayAlpha = Convert.FromHexString(
+        "4D4D002A00000008000B" +
+        "010000040000000100000002" +
+        "010100040000000100000002" +
+        "010200030000000200080008" +
+        "010300030000000180050000" +
+        "010600030000000100000000" +
+        "011100040000000400000092" +
+        "011500030000000100020000" +
+        "011600040000000100000001" +
+        "0117000400000004000000A2" +
+        "011C00030000000100020000" +
+        "015200030000000100020000" +
+        "00000000" +
+        "000000B2000000B5000000B8000000BB" +
+        "00000003000000030000000300000003" +
+        "0100400180FF0180FF014000");
+
+    /// <summary>An RGBA image with independently compressed planar strips.</summary>
+    private static readonly byte[] PackBitsPlanarRgba = Convert.FromHexString(
+        "4D4D002A00000008000B" +
+        "010000040000000100000002" +
+        "010100040000000100000002" +
+        "010200030000000400000092" +
+        "010300030000000180050000" +
+        "010600030000000100020000" +
+        "01110004000000080000009A" +
+        "011500030000000100040000" +
+        "011600040000000100000001" +
+        "0117000400000008000000BA" +
+        "011C00030000000100020000" +
+        "015200030000000100020000" +
+        "000000000008000800080008" +
+        "000000DA000000DD000000E0000000E3000000E6000000E9000000EC000000EF" +
+        "0000000300000003000000030000000300000003000000030000000300000003" +
+        "01FF000100400100FF01002001000001FF100180FF014000");
+
     /// <summary>A big-endian straight-alpha RGBA fixture with two strips per plane.</summary>
     private static readonly byte[] PlanarRgba = Convert.FromHexString(
         "4D4D002A00000008000B" +
@@ -253,6 +309,44 @@ public sealed class TiffFrameDecoderTests
         await Assert.That(frames.Count).IsEqualTo(1);
         await AssertFrame(frames[0], OpaquePixels);
         await Assert.That(decoder.DecodeBgra32(PlanarRgb, out _, out _).SequenceEqual(OpaquePixels)).IsTrue();
+    }
+
+    /// <summary>PackBits strips are independently expanded in plane and row order.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PackBitsPlanarRgbStripsDecode()
+    {
+        var decoder = new SkiaImageDecoder();
+        await AssertFrame(decoder.DecodeFrames(PackBitsPlanarRgb, BitmapCreateOptions.None)[0], OpaquePixels);
+        await Assert.That(decoder.DecodeBgra32(PackBitsPlanarRgb, out _, out _).SequenceEqual(OpaquePixels)).IsTrue();
+    }
+
+    /// <summary>PackBits grayscale planes preserve white-is-zero and straight alpha.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PackBitsPlanarGrayscaleAlphaDecodes()
+    {
+        byte[] expected = Convert.FromHexString("FFFFFF80BFBFBFFF7F7F7F4000000000");
+        var decoder = new SkiaImageDecoder();
+        await AssertFrame(decoder.DecodeFrames(PackBitsPlanarGrayAlpha, BitmapCreateOptions.None)[0], expected);
+    }
+
+    /// <summary>PackBits RGBA planes retain their straight alpha samples.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PackBitsPlanarRgbaDecodes()
+    {
+        var decoder = new SkiaImageDecoder();
+        await AssertFrame(decoder.DecodeFrames(PackBitsPlanarRgba, BitmapCreateOptions.None)[0], AlphaPixels);
+    }
+
+    /// <summary>A truncated compressed plane is rejected.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TruncatedPackBitsPlanarStripIsRejected()
+    {
+        byte[] truncated = PackBitsPlanarRgb[..^1];
+        await Assert.That(() => new SkiaImageDecoder().DecodeFrames(truncated, BitmapCreateOptions.None)).Throws<FormatException>();
     }
 
     /// <summary>Planar RGBA keeps each unassociated alpha sample with its color.</summary>
