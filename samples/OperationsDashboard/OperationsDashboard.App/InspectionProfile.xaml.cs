@@ -60,6 +60,9 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the image loaded through the CLR namespace form.</summary>
     public ImageSource ClrImage => ClrProfileImage.Source ?? throw new InvalidOperationException("The CLR namespace profile image is unavailable.");
 
+    /// <summary>Gets the image whose color-conversion arguments come from a resource.</summary>
+    public ImageSource ResourceImage => ResourceProfileImage.Source ?? throw new InvalidOperationException("The resource profile image is unavailable.");
+
     /// <summary>Gets the decoded bitmap from an Image.Source property element.</summary>
     public ImageSource InlineBitmap => InlineBitmapHost.Source ?? throw new InvalidOperationException("The inline bitmap is unavailable.");
 

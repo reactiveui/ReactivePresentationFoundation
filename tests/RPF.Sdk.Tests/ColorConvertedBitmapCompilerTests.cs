@@ -18,6 +18,12 @@ public sealed class ColorConvertedBitmapCompilerTests
     /// <summary>The emitted color bitmap with the common image and profile fixture.</summary>
     private const string CommonColorBitmap = "ColorConvertedBitmapExtension(\"image.bmp source.icc\")";
 
+    /// <summary>The template assignment for an image source.</summary>
+    private const string TemplateImageSource = ".SetTemplateValue(global::System.Windows.Controls.Image.SourceProperty";
+
+    /// <summary>The local assignment for an image source.</summary>
+    private const string LocalImageSource = ".Source =";
+
     /// <summary>The component URI for the linked brush page.</summary>
     private const string BrushComponentUri = "/Sample;component/Views/Brush.xaml";
 
@@ -66,7 +72,7 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(source).Contains("/Sample.Assembly;component/Linked Views/Page.xaml");
         await Assert.That(source).Contains("new global::System.Windows.ColorConvertedBitmapExtension(\"../image.bmp ../source.icc ../destination.icc\")");
         await Assert.That(source).Contains("typeof(global::System.Windows.Markup.IUriContext)");
-        await Assert.That(source).Contains(template ? ".SetTemplateValue(global::System.Windows.Controls.Image.SourceProperty" : ".Source =");
+        await Assert.That(source).Contains(template ? TemplateImageSource : LocalImageSource);
     }
 
     /// <summary>Resolves the short and full extension names in the presentation namespace.</summary>
@@ -138,7 +144,7 @@ public sealed class ColorConvertedBitmapCompilerTests
         _ = emitter.Emit(element, null, template);
         string source = emitter.Statements.ToString();
         await Assert.That(source).Contains("ColorConvertedBitmapExtension(\" image.bmp source.icc \")");
-        await Assert.That(source).Contains(template ? ".SetTemplateValue(global::System.Windows.Controls.Image.SourceProperty" : ".Source =");
+        await Assert.That(source).Contains(template ? TemplateImageSource : LocalImageSource);
     }
 
     /// <summary>Incomplete or multiple quoted arguments do not silently become image paths.</summary>
@@ -239,6 +245,67 @@ public sealed class ColorConvertedBitmapCompilerTests
         var emitter = new XamlEmitter(new(BrushPage), BrushPage);
         _ = emitter.Emit(element, null, template);
         await Assert.That(emitter.Statements.ToString()).Contains(CommonColorBitmap);
+    }
+
+    /// <summary>Nested static resource arguments are resolved in the image's lexical scope.</summary>
+    /// <param name="template">Whether the image is produced by a template.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ImageSourceSupportsNestedStaticResource(bool template)
+    {
+        var element = XamlDocument.Parse("""
+            <Image xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   Source="{ColorConvertedBitmap {StaticResource ProfileArguments}}" />
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage) { ResourceLookup = template ? "resources" : null };
+        _ = emitter.Emit(element, null, template);
+        string source = template ? emitter.Statements.ToString() : emitter.DeferredStatements.ToString();
+        string lookup = template ? "resources[\"ProfileArguments\"]" : ".FindResource(\"ProfileArguments\")";
+        await Assert.That(source).Contains(lookup);
+        await Assert.That(source).Contains("new global::System.Windows.ColorConvertedBitmapExtension(");
+        await Assert.That(source).Contains(template ? TemplateImageSource : LocalImageSource);
+        if (template)
+        {
+            return;
+        }
+
+        await Assert.That(emitter.Statements.ToString()).DoesNotContain("FindResource(\"ProfileArguments\")");
+    }
+
+    /// <summary>Quoted text resembling resource markup remains a literal extension argument.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task QuotedNestedResourceTextRemainsLiteral()
+    {
+        var element = XamlDocument.Parse("""
+            <Image xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   Source="{ColorConvertedBitmap '{StaticResource ProfileArguments}'}" />
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, false);
+        await Assert.That(emitter.Statements.ToString()).Contains("ColorConvertedBitmapExtension(\"{StaticResource ProfileArguments}\")");
+        await Assert.That(emitter.DeferredStatements.ToString()).DoesNotContain("FindResource");
+    }
+
+    /// <summary>The WPF CLR namespace form declares the string used by nested markup.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ClrStringResourceCanSupplyColorBitmapArguments()
+    {
+        var element = XamlDocument.Parse("""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:sys="clr-namespace:System;assembly=mscorlib">
+                <Grid.Resources><sys:String x:Key="ProfileArguments">image.bmp source.icc</sys:String></Grid.Resources>
+                <Image Source="{ColorConvertedBitmap {StaticResource ProfileArguments}}" />
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, false);
+        await Assert.That(emitter.Statements.ToString()).Contains("\"image.bmp source.icc\"");
+        await Assert.That(emitter.DeferredStatements.ToString()).Contains(".FindResource(\"ProfileArguments\")");
     }
 
     /// <summary>Emits a keyed image brush with a converted image and opacity.</summary>

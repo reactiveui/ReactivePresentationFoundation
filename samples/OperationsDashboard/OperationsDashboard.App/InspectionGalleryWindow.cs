@@ -43,6 +43,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Next image", (_, _) => Move(1));
         AddAction(actions, "Color profile example", (_, _) => ShowProfileExample());
         AddAction(actions, "Color profile (CLR XAML)", (_, _) => ShowProfileExample(useClr: true));
+        AddAction(actions, "Color profile (resource)", (_, _) => ShowResourceProfileExample());
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
         AddAction(actions, "Resource bitmap", (_, _) => ShowResourceBitmap(dynamicResource: false));
         AddAction(actions, "Dynamic bitmap", (_, _) => ShowResourceBitmap(dynamicResource: true));
@@ -138,6 +139,15 @@ public sealed class InspectionGalleryWindow : Window
         var profile = Profile;
         _profileSwatch.Background = original ? profile.OriginalBrush : profile.Brush;
         _description.Text = original ? "Original image · image brush" : "Color profile example · image brush";
+    }
+
+    private void ShowResourceProfileExample()
+    {
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = Profile.ResourceImage;
+        _description.Text = "Color profile example · resource arguments";
+        RefreshSize();
     }
 
     private void ShowInlineBitmap()

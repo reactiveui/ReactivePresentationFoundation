@@ -1318,7 +1318,7 @@ internal sealed class ResourceEmitter
         return $"{value.ToString("R", CultureInfo.InvariantCulture)}d";
     }
 
-    /// <summary>Compiles a language namespace string resource.</summary>
+    /// <summary>Compiles a XAML or CLR namespace string resource.</summary>
     /// <param name="element">The string declaration.</param>
     /// <returns>The string expression.</returns>
     private string EmitString(XamlElement element)
@@ -1338,6 +1338,7 @@ internal sealed class ResourceEmitter
     {
         var expected = element.Name.LocalName == "String" ? XamlSyntax.Language.NamespaceName : "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
         if (element.Name.NamespaceName == expected ||
+            (element.Name.LocalName == "String" && element.Name.NamespaceName == "clr-namespace:System;assembly=mscorlib") ||
             GroupingElementEmitter.IsObject(element) ||
             (element.Name.NamespaceName.StartsWith("clr-namespace:", StringComparison.Ordinal) &&
              !IsBuiltInResource(element.Name.LocalName)))

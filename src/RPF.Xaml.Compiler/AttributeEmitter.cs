@@ -885,8 +885,8 @@ internal sealed class AttributeEmitter
             return false;
         }
 
-        string markup = ColorBitmapMarkup(attribute, parts, end);
-        EmitColorBitmap(attribute, type, variable, template, markup);
+        string markup = ColorBitmapMarkup(attribute, parts, end, out bool resource);
+        EmitColorBitmap(attribute, type, variable, template, markup, resource);
         return true;
     }
 
@@ -894,8 +894,9 @@ internal sealed class AttributeEmitter
     /// <param name="attribute">The source attribute.</param>
     /// <param name="parts">The extension token parts.</param>
     /// <param name="end">The character following the extension name.</param>
+    /// <param name="resource">Whether the argument is a nested static resource.</param>
     /// <returns>The positional argument.</returns>
-    private string ColorBitmapMarkup(XamlAttribute attribute, string[] parts, int end)
+    private string ColorBitmapMarkup(XamlAttribute attribute, string[] parts, int end, out bool resource)
     {
         string text = attribute.Value;
         ValidateColorBitmapNamespace(attribute, parts);
@@ -905,7 +906,9 @@ internal sealed class AttributeEmitter
         }
 
         string argument = text[end] == '}' ? string.Empty : text[(end + 1)..^1];
-        return DecodeColorBitmapArgument(attribute, argument);
+        string nested = argument.Trim();
+        resource = nested.StartsWith(StaticResourcePrefix, StringComparison.Ordinal);
+        return resource ? nested : DecodeColorBitmapArgument(attribute, argument);
     }
 
     /// <summary>Decodes positional argument escapes and optional quotation as WPF markup-extension syntax does.</summary>
@@ -1000,7 +1003,8 @@ internal sealed class AttributeEmitter
     /// <param name="variable">The target variable.</param>
     /// <param name="template">Whether this is template content.</param>
     /// <param name="markup">The extension's positional argument.</param>
-    private void EmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template, string markup)
+    /// <param name="resource">Whether the argument is a nested static resource.</param>
+    private void EmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template, string markup, bool resource)
     {
         var name = attribute.Name.LocalName;
         bool imageSource = type == "global::System.Windows.Controls.Image" && name == SourcePropertyName;
@@ -1010,16 +1014,45 @@ internal sealed class AttributeEmitter
             throw _syntax.Error(attribute, "ColorConvertedBitmap markup is supported on Image.Source and ImageBrush.ImageSource.");
         }
 
+        if (resource && !imageSource)
+        {
+            throw _syntax.Error(attribute, "Nested ColorConvertedBitmap resources are currently supported on Image.Source.");
+        }
+
         string pageUri = PageUriExpression(attribute);
         string services = $"rpfColorServices{_nextColorBitmap.ToString(CultureInfo.InvariantCulture)}";
         _nextColorBitmap++;
         const string Context = "global::System.Windows.Markup.IUriContext";
-        _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"var {services} = new global::System.ComponentModel.Design.ServiceContainer();");
-        _ = _statements.AppendLine(
+        var statements = resource && !template ? _deferredStatements : _statements;
+        string argument = resource ? ColorBitmapResource(attribute, markup, variable) : XamlSyntax.Quote(markup);
+        _ = statements.AppendLine(CultureInfo.InvariantCulture, $"var {services} = new global::System.ComponentModel.Design.ServiceContainer();");
+        _ = statements.AppendLine(
             CultureInfo.InvariantCulture,
             $"{services}.AddService(typeof({Context}), new global::System.Windows.Markup.ParserContext {{ BaseUri = {pageUri} }});");
-        string value = $"(global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension({XamlSyntax.Quote(markup)}).ProvideValue({services})";
-        _ = _statements.AppendLine(Assignment(type, variable, name, value, template));
+        string value = $"(global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension({argument}).ProvideValue({services})";
+        _ = statements.AppendLine(Assignment(type, variable, name, value, template));
+    }
+
+    /// <summary>Resolves a nested static resource used as the extension's argument.</summary>
+    /// <param name="attribute">The source attribute for diagnostics.</param>
+    /// <param name="markup">The nested markup.</param>
+    /// <param name="variable">The target image.</param>
+    /// <returns>The expression retrieving the resource value.</returns>
+    private string ColorBitmapResource(XamlAttribute attribute, string markup, string variable)
+    {
+        if (!markup.EndsWith('}'))
+        {
+            throw _syntax.Error(attribute, "Nested ColorConvertedBitmap resource requires a closing brace.");
+        }
+
+        string key = markup[StaticResourcePrefix.Length..^1].Trim();
+        if (key.Length == 0 || key.Contains('{') || key.Contains('}') || key.Contains('=') || key.Contains(','))
+        {
+            throw _syntax.Error(attribute, "Nested ColorConvertedBitmap resource requires a string key.");
+        }
+
+        string quoted = XamlSyntax.Quote(key);
+        return ResourceLookup is { } dictionary ? $"{dictionary}[{quoted}]" : $"{variable}.FindResource({quoted})";
     }
 
     /// <summary>Emits attached Canvas offsets and DockPanel docking values.</summary>
