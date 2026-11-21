@@ -31,4 +31,5 @@
   <!-- RPF supplemental GTK folder validation warning. -->
   <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>无法打开文件夹，或文件夹不存在。</value></data>
   <data name="GtkFolderNameLabel" xml:space="preserve"><value>文件夹名称(_N):</value></data>
+  <data name="CocoaFolderNameLabel" xml:space="preserve"><value>文件夹名称:</value></data>
 </root>

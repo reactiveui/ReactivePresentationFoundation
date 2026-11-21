@@ -58,8 +58,8 @@
     <Compile Include="../../tests/RPF.Platform.Tests/DialogClientStateStoreReadCancellationTests.cs" Link="DialogClientStateStoreReadCancellationTests.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/DialogClientStateStoreFifoTests.cs" Link="DialogClientStateStoreFifoTests.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogHistory.cs" Link="Production/FolderDialogHistory.cs" />
-    <Compile Include="../../src/RPF.Platform/FolderDialogAlertText.cs" Link="Production/FolderDialogAlertText.cs" />
-    <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogAlertTextTests.cs" Link="FolderDialogAlertTextTests.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogText.cs" Link="Production/FolderDialogText.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogTextTests.cs" Link="FolderDialogTextTests.cs" />
     <EmbeddedResource Include="../../src/RPF.PresentationFramework/Microsoft/Win32/CommonDialogResources*.resx" Link="Microsoft/Win32/%(Filename)%(Extension)">
       <ManifestResourceName>Microsoft.Win32.%(Filename)</ManifestResourceName>
     </EmbeddedResource>

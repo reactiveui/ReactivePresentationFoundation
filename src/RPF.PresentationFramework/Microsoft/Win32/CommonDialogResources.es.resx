@@ -31,4 +31,5 @@ Compruebe que el nombre de archivo sea correcto.</value></data>
   <!-- RPF supplemental GTK folder validation warning. -->
   <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>No se puede abrir la carpeta o no existe.</value></data>
   <data name="GtkFolderNameLabel" xml:space="preserve"><value>_Nombre de carpeta:</value></data>
+  <data name="CocoaFolderNameLabel" xml:space="preserve"><value>Nombre de carpeta:</value></data>
 </root>

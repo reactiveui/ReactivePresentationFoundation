@@ -43,6 +43,8 @@ The GTK folder-name entry label now follows UI culture with translated mnemonics
 
 The Fedora 45 headless Wayland showcase now checks the GTK folder-name label's mnemonic key and target entry in both English and French, along with the invalid-selection warning. Both cases passed with source-built presentation assemblies and a test-only PresentationUI dependency entry. This inspects GTK's association without pressing the mnemonic key; physical input, Windows execution and visual comparison remain unverified. The showcase uses RPF's Wayland backend, so an attempted X11-only launch could not start it.
 
+The Cocoa folder-name accessory label now uses shared translations and reserves additional label width. Fedora 45 tests cover supported cultures and fallback; all 19 focused cases passed against both source-linked resources and freshly built presentation and platform assemblies, and 439 strict Native AOT folder-fixture cases passed with nine skips. AppKit compilation, label sizing and native macOS behavior remain unverified, as do Windows runtime and visual comparison.
+
 Missing types: 12. Missing members (including on missing types): 46.
 
 The GTK invalid-folder warning follows the current UI culture with neutral fallback and 13 supplemental translations. Fedora 45 real-chooser checks submitted a missing folder, inspected the warning and returned to the chooser in English, French, French-Canadian fallback and Japanese on X11 and headless Wayland. The showcase folder lab's French invalid-selection smoke passed on headless Wayland, and all 80 common-dialog resource cases passed under strict Native AOT. The warning is RPF-authored; translation review, WPF Shell wording, Windows runtime and visual comparison remain unverified.

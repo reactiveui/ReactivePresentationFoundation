@@ -75,6 +75,8 @@ At `93babf3a`, the Fedora 45 platform assembly rebuilt with zero warnings or err
 
 The linked Cocoa alert-text helper reads the shared dialog resources using the current UI culture. English, French-Canadian fallback and Japanese passed in managed and strict Linux Native AOT runs; the full native fixture passed 423 cases with nine platform-specific or opt-in skips. The portable platform assembly built with zero warnings or errors. This does not compile or exercise the AppKit alert, verify macOS resource deployment, or compare the alert with WPF.
 
+The shared Cocoa text helper now also resolves the folder-name label in each supported culture, including parent and neutral fallback. On Fedora 45, all 19 focused managed cases passed against both source-linked resources and freshly built platform and presentation assemblies; 439 strict Linux Native AOT fixture cases passed, with nine platform-specific or opt-in skips. The AppKit accessory and its resized label have not been compiled or run here; macOS resource deployment and visual sizing remain unverified.
+
 ```sh
 dotnet publish validation/FolderLinkAot/FolderLinkAot.csproj -c Release -r linux-x64 --self-contained true
 ./validation/FolderLinkAot/bin/Release/net10.0/linux-x64/publish/FolderLinkAot

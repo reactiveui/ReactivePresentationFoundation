@@ -5,6 +5,7 @@
 using System.Runtime.ExceptionServices;
 using AppKit;
 using CoreGraphics;
+using Microsoft.Win32;
 
 namespace RPF.Platform.MacOS;
 
@@ -30,16 +31,16 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
     private const int LabelOffset = 3;
 
     /// <summary>The label's width.</summary>
-    private const int LabelWidth = 92;
+    private const int LabelWidth = 144;
 
     /// <summary>The label's height.</summary>
     private const int LabelHeight = 22;
 
     /// <summary>The entry's horizontal offset.</summary>
-    private const int EntryOffset = 96;
+    private const int EntryOffset = 148;
 
     /// <summary>The entry's width.</summary>
-    private const int EntryWidth = 304;
+    private const int EntryWidth = 252;
 
     /// <summary>The entry's height.</summary>
     private const int EntryHeight = 24;
@@ -110,7 +111,7 @@ internal sealed partial class MacFolderDialogAccessory : IDisposable
         _root = root;
         _view = new(new CGRect(0, 0, Width, _baseHeight));
 
-        _label = NSTextField.CreateLabel("Folder name:");
+        _label = NSTextField.CreateLabel(FolderDialogText.NameLabel(typeof(OpenFolderDialog).Assembly));
         _label.Frame = new(0, LabelOffset, LabelWidth, LabelHeight);
         _entry = new(new CGRect(EntryOffset, 1, EntryWidth, EntryHeight)) { StringValue = _state.Text };
         _view.AddSubview(_label);

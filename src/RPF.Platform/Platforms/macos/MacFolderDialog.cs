@@ -238,7 +238,7 @@ internal static class MacFolderDialog
             return;
         }
 
-        using var alert = new NSAlert { MessageText = FolderDialogAlertText.Get(typeof(OpenFolderDialog).Assembly) };
+        using var alert = new NSAlert { MessageText = FolderDialogText.Warning(typeof(OpenFolderDialog).Assembly) };
         var application = NSApplication.SharedApplication;
         var window = alert.Window;
         var pump = new FolderDialogModalPump(

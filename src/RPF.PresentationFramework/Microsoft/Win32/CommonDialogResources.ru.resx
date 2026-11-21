@@ -31,4 +31,5 @@
   <!-- RPF supplemental GTK folder validation warning. -->
   <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>Не удается открыть папку или она не существует.</value></data>
   <data name="GtkFolderNameLabel" xml:space="preserve"><value>Имя _папки:</value></data>
+  <data name="CocoaFolderNameLabel" xml:space="preserve"><value>Имя папки:</value></data>
 </root>
