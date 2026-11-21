@@ -7,9 +7,9 @@ namespace System.Windows.Documents;
 /// <summary>
 /// Rebuilds the structure of a fixed page from the layout of its text runs: runs that lie together form a block (a paragraph),
 /// blocks that lie together form a group (a column), and the groups are put in reading order.
-/// Tables, ruling lines and images that WPF takes into account are not part of this model.
+/// Ruling lines separate blocks, and the tables that they form hold the blocks that lie in their cells.
 /// </summary>
-internal sealed class FixedSomPageBuilder
+internal sealed partial class FixedSomPageBuilder
 {
     /// <summary>The share of the height of a run that may overlap the block above or below it.</summary>
     private const double VerticalOverlapRatio = 0.2;
@@ -38,21 +38,38 @@ internal sealed class FixedSomPageBuilder
     /// <summary>The vertical distance up to which blocks of a group are linked.</summary>
     private const double GroupInflate = 30;
 
-    /// <summary>The blocks of the page in the order they were made.</summary>
-    private readonly List<FixedSomBlock> _blocks = [];
+    /// <summary>The ruling lines of the page.</summary>
+    private readonly FixedSomLineCollection _lines = new();
+
+    /// <summary>The blocks and tables of the page in the order they were made; groups replace them in the end.</summary>
+    private List<IFixedSomBox> _boxes = [];
 
     /// <summary>The block that received the last run.</summary>
     private FixedSomBlock? _current;
 
     /// <summary>Puts the text runs of a page in reading order.</summary>
-    /// <param name="runs">The runs in markup order.</param>
-    /// <returns>The groups of blocks in reading order.</returns>
-    internal static List<FixedSomGroup> Build(List<FixedSomTextRun> runs)
+    /// <param name="runs">The text runs of the elements in markup order.</param>
+    /// <param name="page">The page; its paths give the ruling lines.</param>
+    /// <returns>The groups of blocks and tables in reading order.</returns>
+    internal static List<FixedSomGroup> Build(List<FixedTextRun> runs, FixedPage page)
     {
         FixedSomPageBuilder builder = new();
+        FixedSomLineBuilder.Collect(page, builder._lines);
+        List<FixedSomTextRun> parts = [];
         for (var index = 0; index < runs.Count; index++)
         {
-            builder.AddRun(runs[index]);
+            if (runs[index].Glyphs is null)
+            {
+                builder.AddImage(runs[index], index, page);
+                continue;
+            }
+
+            parts.Clear();
+            FixedSomTextRun.CreateAll(runs[index], index, page, builder._lines, parts);
+            for (var part = 0; part < parts.Count; part++)
+            {
+                builder.AddRun(parts[part]);
+            }
         }
 
         return builder.Finish();
@@ -126,6 +143,23 @@ internal sealed class FixedSomPageBuilder
         return ratio <= HeightDifferenceRatio || FixedSomCompare.IsSameLine(line.Top - runRect.Top, runRect.Height, line.Height);
     }
 
+    /// <summary>Adds an image as a block of its own.</summary>
+    /// <param name="source">The text run of the image element.</param>
+    /// <param name="markupIndex">The index of the element in markup order.</param>
+    /// <param name="page">The page.</param>
+    private void AddImage(FixedTextRun source, int markupIndex, FixedPage page)
+    {
+        if (FixedSomImage.Create(source, markupIndex, page) is not { } image)
+        {
+            return;
+        }
+
+        var block = new FixedSomBlock();
+        block.AddImage(image);
+        _boxes.Add(block);
+        _current = block;
+    }
+
     /// <summary>Adds a run to a block that holds it, or to a new block.</summary>
     /// <param name="run">The run.</param>
     private void AddRun(FixedSomTextRun run)
@@ -134,7 +168,7 @@ internal sealed class FixedSomPageBuilder
         if (block is null)
         {
             block = new();
-            _blocks.Add(block);
+            _boxes.Add(block);
         }
 
         block.AddRun(run);
@@ -145,13 +179,14 @@ internal sealed class FixedSomPageBuilder
     /// <returns>The groups in reading order.</returns>
     private List<FixedSomGroup> Finish()
     {
-        for (var index = 0; index < _blocks.Count; index++)
+        for (var index = 0; index < _boxes.Count; index++)
         {
-            _blocks[index].SortRuns();
+            (_boxes[index] as FixedSomBlock)?.SortRuns();
         }
 
+        DetectTables();
         CombinePass();
-        var groups = CreateGroups();
+        var groups = CreateGroups(_boxes);
         groups.Sort(FixedSomGroup.Compare);
         return groups;
     }
@@ -179,11 +214,11 @@ internal sealed class FixedSomPageBuilder
         }
 
         FixedSomBlock? found = null;
-        for (var index = 0; index < _blocks.Count; index++)
+        for (var index = 0; index < _boxes.Count; index++)
         {
-            if (IsCombinable(_blocks[index], run))
+            if (_boxes[index] is FixedSomBlock candidate && IsCombinable(candidate, run))
             {
-                found = _blocks[index];
+                found = candidate;
             }
         }
 
@@ -196,13 +231,12 @@ internal sealed class FixedSomPageBuilder
     /// <returns>True when the run lies in or near the block and is of the same kind.</returns>
     private bool IsCombinable(FixedSomBlock block, FixedSomTextRun run)
     {
-        if (block.Runs.Count == 0)
+        if (block.Runs.Count == 0 || block.IsFloatingImage)
         {
             return false;
         }
 
         var runRect = run.BoundingRect;
-        var blockRect = block.BoundingRect;
         if (runRect.Bottom <= block.Runs[^1].BoundingRect.Top)
         {
             return false;
@@ -214,14 +248,42 @@ internal sealed class FixedSomPageBuilder
             return false;
         }
 
-        if (!HaveSameLinearPart(block.Matrix, run.Matrix) || !IsHeightCompatible(block, runRect, compareLine))
+        return HaveSameLinearPart(block.Matrix, run.Matrix) && IsHeightCompatible(block, runRect, compareLine) && IsNearBlock(block, run, compareLine);
+    }
+
+    /// <summary>Gets whether a run lies near a block, comes from another element than its last run, and is not separated from it by a ruling line.</summary>
+    /// <param name="block">The block.</param>
+    /// <param name="run">The run.</param>
+    /// <param name="compareLine">The run that the run is on another line than, or null.</param>
+    /// <returns>True when the run may join the block.</returns>
+    private bool IsNearBlock(FixedSomBlock block, FixedSomTextRun run, FixedSomTextRun? compareLine)
+    {
+        var runRect = run.BoundingRect;
+        var inflate = GetHorizontalInflate(block, run, compareLine);
+        return IsSpatiallyCombinable(block.BoundingRect, runRect, inflate, runRect.Height * VerticalInflateFactor)
+            && block.Runs[^1].MarkupIndex != run.MarkupIndex
+            && !IsSeparatedByLine(block.BoundingRect, runRect);
+    }
+
+    /// <summary>Gets whether a ruling line lies between a block and a run that is combinable otherwise.</summary>
+    /// <param name="blockRect">The bounds of the block.</param>
+    /// <param name="runRect">The bounds of the run.</param>
+    /// <returns>True when a horizontal line lies between them, or a vertical line when they overlap vertically.</returns>
+    private bool IsSeparatedByLine(Rect blockRect, Rect runRect)
+    {
+        var margin = runRect.Height * VerticalOverlapRatio;
+        var blockBelow = (runRect.Bottom - margin) < blockRect.Top;
+        var runBelow = !blockBelow && (runRect.Top + margin) > blockRect.Bottom;
+        if (runBelow || blockBelow)
         {
-            return false;
+            var top = runBelow ? blockRect.Bottom - margin : runRect.Bottom - margin;
+            var bottom = runBelow ? runRect.Top + margin : blockRect.Top + margin;
+            return _lines.IsHorizontallySeparated(Math.Max(blockRect.Left, runRect.Left), top, Math.Min(blockRect.Right, runRect.Right), bottom);
         }
 
-        var inflate = GetHorizontalInflate(block, run, compareLine);
-        return IsSpatiallyCombinable(blockRect, runRect, inflate, runRect.Height * VerticalInflateFactor)
-            && block.Runs[^1].MarkupIndex != run.MarkupIndex;
+        var left = Math.Min(blockRect.Right, runRect.Right);
+        var right = Math.Max(blockRect.Left, runRect.Left);
+        return left < right && _lines.IsVerticallySeparated(left, runRect.Top, right, runRect.Bottom);
     }
 
     /// <summary>Gets whether white space may be combined with a block: it must follow in markup and lie on the same line.</summary>
@@ -245,66 +307,5 @@ internal sealed class FixedSomPageBuilder
         var heightRatio = GetRatio(block.LineHeight, run.BoundingRect.Height);
         var consecutive = ReferenceEquals(block, _current) && compareLine is null && heightRatio < ConsecutiveHeightRatio;
         return consecutive ? ConsecutiveInflate : width * HorizontalInflateFactor;
-    }
-
-    /// <summary>Joins blocks that lie together until no more blocks can be joined.</summary>
-    private void CombinePass()
-    {
-        int previousCount;
-        do
-        {
-            previousCount = _blocks.Count;
-            for (var i = 0; i < _blocks.Count; i++)
-            {
-                CombineFrom(i);
-            }
-        }
-        while (_blocks.Count > 1 && _blocks.Count != previousCount);
-    }
-
-    /// <summary>Joins the blocks after a block that lie against it.</summary>
-    /// <param name="index">The index of the block.</param>
-    private void CombineFrom(int index)
-    {
-        var first = _blocks[index];
-        for (var j = index + 1; j < _blocks.Count; j++)
-        {
-            var second = _blocks[j];
-            if (second.Matrix.Equals(first.Matrix) && IsSpatiallyCombinable(first.BoundingRect, second.BoundingRect, 0, 0))
-            {
-                first.CombineWith(second);
-                _blocks.RemoveAt(j);
-            }
-        }
-    }
-
-    /// <summary>Gathers the blocks into groups: a block that lies against and not above the previous block joins its group.</summary>
-    /// <returns>The groups in the order of their first block.</returns>
-    private List<FixedSomGroup> CreateGroups()
-    {
-        List<FixedSomGroup> groups = [];
-        if (_blocks.Count == 0)
-        {
-            return groups;
-        }
-
-        var group = new FixedSomGroup();
-        var previous = _blocks[0];
-        group.AddBlock(previous);
-        groups.Add(group);
-        for (var index = 1; index < _blocks.Count; index++)
-        {
-            var next = _blocks[index];
-            if (!(IsSpatiallyCombinable(previous.BoundingRect, next.BoundingRect, 0, GroupInflate) && next.BoundingRect.Top >= previous.BoundingRect.Top))
-            {
-                group = new();
-                groups.Add(group);
-            }
-
-            group.AddBlock(next);
-            previous = next;
-        }
-
-        return groups;
     }
 }

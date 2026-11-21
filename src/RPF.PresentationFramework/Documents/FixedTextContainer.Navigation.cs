@@ -279,12 +279,23 @@ internal sealed partial class FixedTextContainer
     {
         var runs = GetRuns(position.Page);
         var run = runs[Math.Min(position.Run, runs.Count - 1)];
-        if (run.Glyphs.ToGlyphRun() is not { } glyphRun || GetPage(position.Page) is not { } page)
+        if (GetPage(position.Page) is not { } page)
         {
             return default;
         }
 
-        var local = new Point(glyphRun.BaselineOrigin.X + GetDistance(glyphRun, position.Offset), glyphRun.BaselineOrigin.Y);
-        return run.Glyphs.TransformToAncestor(page).Transform(local);
+        if (run.Glyphs is not { } glyphs)
+        {
+            var area = GetBounds(run, page);
+            return new(position.Offset > 0 ? area.Right : area.Left, area.Bottom);
+        }
+
+        if (glyphs.ToGlyphRun() is not { } glyphRun)
+        {
+            return default;
+        }
+
+        var local = new Point(glyphRun.BaselineOrigin.X + GetDistance(glyphRun, run.StartIndex + Math.Min(position.Offset, run.GlyphLength)), glyphRun.BaselineOrigin.Y);
+        return glyphs.TransformToAncestor(page).Transform(local);
     }
 }

@@ -84,6 +84,15 @@ public sealed class XpsTextMarkupTests
     /// <summary>Right-to-left text.</summary>
     private const string HebrewText = "\u05D0\u05D1\u05D2";
 
+    /// <summary>The attribute that holds the target of a link.</summary>
+    private const string NavigateUriAttribute = "FixedPage.NavigateUri";
+
+    /// <summary>The target of the link of the tests.</summary>
+    private const string LinkTarget = "https://example.org/target";
+
+    /// <summary>The text of the link of the tests.</summary>
+    private const string LinkText = "CD";
+
     /// <summary>The text of the tests: letters the test font has glyphs for.</summary>
     private const string Text = "ABC DE";
 
@@ -307,6 +316,96 @@ public sealed class XpsTextMarkupTests
         var page = XpsSavedPackage.ReadPage(stream, 0, 0);
 
         await Assert.That(XpsSavedPackage.CountElements(page, GlyphsElement) + XpsSavedPackage.CountElements(page, PathElement)).IsGreaterThanOrEqualTo(1);
+    }
+
+    /// <summary>Verifies the text of a hyperlink in a flow document page is written as glyph runs that carry the target of the link.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task HyperlinkTextOfAFlowDocumentCarriesTheNavigateUri()
+    {
+        using var fixture = new XpsTextFixture(true);
+        var target = new Uri(LinkTarget);
+        await using var stream = new MemoryStream();
+        XpsSavedPackage.Save(stream, ((IDocumentPaginatorSource)LinkDocument(target)).DocumentPaginator);
+
+        var glyphs = GlyphsOf(XpsSavedPackage.ReadPage(stream, 0, 0));
+        var linked = glyphs.FindAll(static element => XpsSavedPackage.Attribute(element, NavigateUriAttribute) is not null);
+
+        await Assert.That(linked.Count).IsGreaterThanOrEqualTo(1);
+        await Assert.That(string.Concat(linked.ConvertAll(static element => XpsSavedPackage.Attribute(element, UnicodeStringAttribute)))).IsEqualTo(LinkText);
+        await Assert.That(XpsSavedPackage.Attribute(linked[0], NavigateUriAttribute)).IsEqualTo(LinkTarget);
+        await Assert.That(string.Concat(glyphs.ConvertAll(static element => XpsSavedPackage.Attribute(element, UnicodeStringAttribute)))).IsEqualTo($"AB {LinkText} EF");
+    }
+
+    /// <summary>Verifies a saved flow document page loads with the target of its link on the glyph runs of the link and on no other.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task LoadedGlyphRunsOfAHyperlinkHaveTheNavigateUri()
+    {
+        using var fixture = new XpsTextFixture(true);
+        var target = new Uri(LinkTarget);
+        await using var stream = new MemoryStream();
+        XpsSavedPackage.Save(stream, ((IDocumentPaginatorSource)LinkDocument(target)).DocumentPaginator);
+
+        var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.xps");
+        try
+        {
+            await File.WriteAllBytesAsync(path, stream.ToArray());
+            using var document = new XpsDocument(path, FileAccess.Read);
+            var page = document.GetFixedDocumentSequence()!.References[0].GetDocument(false)!.Pages[0].GetPageRoot(false)!;
+            var linked = new List<string>();
+            var plain = new List<string>();
+            CollectLinks(page, target, linked, plain);
+            await Assert.That(string.Concat(linked)).IsEqualTo(LinkText);
+            await Assert.That(string.Concat(plain)).IsEqualTo("AB  EF");
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    /// <summary>Creates a flow document with a paragraph that holds a link between two runs.</summary>
+    /// <param name="target">The target of the link.</param>
+    /// <returns>The document.</returns>
+    private static FlowDocument LinkDocument(Uri target) => new(CreateLinkParagraph(target))
+    {
+        PageWidth = PageWidth,
+        PageHeight = PageHeight,
+        FontSize = FontSize,
+    };
+
+    /// <summary>Creates the paragraph of the link test.</summary>
+    /// <param name="target">The target of the link.</param>
+    /// <returns>The paragraph.</returns>
+    private static Paragraph CreateLinkParagraph(Uri target)
+    {
+        var paragraph = new Paragraph();
+        paragraph.Inlines.Add(new Run("AB "));
+        paragraph.Inlines.Add(new Hyperlink(new Run(LinkText)) { NavigateUri = target });
+        paragraph.Inlines.Add(new Run(" EF"));
+        return paragraph;
+    }
+
+    /// <summary>Collects the text of the glyph runs below an element of a loaded page, separately for those that have a target and those that have none.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="target">The target that the linked runs must have.</param>
+    /// <param name="linked">Receives the text of the runs with the target.</param>
+    /// <param name="plain">Receives the text of the runs without a target.</param>
+    private static void CollectLinks(DependencyObject element, Uri target, List<string> linked, List<string> plain)
+    {
+        if (element is Glyphs glyphs)
+        {
+            (FixedPage.GetNavigateUri(glyphs) == target ? linked : plain).Add(glyphs.UnicodeString);
+        }
+
+        foreach (var child in LogicalTreeHelper.GetChildren(element))
+        {
+            if (child is DependencyObject next)
+            {
+                CollectLinks(next, target, linked, plain);
+            }
+        }
     }
 
     /// <summary>Collects the text of the glyph runs below an element of a loaded page.</summary>

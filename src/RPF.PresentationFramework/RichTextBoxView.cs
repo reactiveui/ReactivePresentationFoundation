@@ -11,7 +11,7 @@ namespace System.Windows.Controls;
 /// Shows the document, the selection and the caret of a templated <see cref="RichTextBox"/> inside the content host of its template.
 /// The view scrolls its own content for the scroll viewer of the host, and it holds the embedded visuals of the document.
 /// </summary>
-internal sealed class RichTextBoxView : FrameworkElement, IScrollInfo, IContentHost
+internal sealed class RichTextBoxView : FrameworkElement, IScrollInfo, IContentHost, RPF.Presentation.IVisualNavigateUriProvider
 {
     /// <summary>The number of lines a wheel detent scrolls.</summary>
     private const double WheelLines = 3;
@@ -67,6 +67,9 @@ internal sealed class RichTextBoxView : FrameworkElement, IScrollInfo, IContentH
 
     /// <summary>Gets the size of the visible region.</summary>
     internal Size Viewport => _viewport;
+
+    /// <inheritdoc/>
+    Uri? RPF.Presentation.IVisualNavigateUriProvider.GetNavigateUri(Rect bounds) => _owner.GetNavigateUri(bounds);
 
     /// <inheritdoc/>
     public void LineDown() => SetVerticalOffset(VerticalOffset + _owner.ScrollLineHeight);

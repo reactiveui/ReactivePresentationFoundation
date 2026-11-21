@@ -14,12 +14,14 @@ internal sealed class FixedSomTextRun
 
     /// <summary>Initializes a new instance of the <see cref="FixedSomTextRun"/> class.</summary>
     /// <param name="source">The text run of the element.</param>
+    /// <param name="glyphs">The element.</param>
     /// <param name="markupIndex">The index of the element in markup order.</param>
     /// <param name="boundingRect">The bounds of the run in the coordinates of the page.</param>
     /// <param name="matrix">The transform from the element to the page.</param>
-    private FixedSomTextRun(FixedTextRun source, int markupIndex, Rect boundingRect, Matrix matrix)
+    private FixedSomTextRun(FixedTextRun source, Glyphs glyphs, int markupIndex, Rect boundingRect, Matrix matrix)
     {
         Source = source;
+        Glyphs = glyphs;
         MarkupIndex = markupIndex;
         BoundingRect = boundingRect;
         Matrix = matrix;
@@ -27,6 +29,9 @@ internal sealed class FixedSomTextRun
 
     /// <summary>Gets the text run of the element.</summary>
     internal FixedTextRun Source { get; }
+
+    /// <summary>Gets the element.</summary>
+    internal Glyphs Glyphs { get; }
 
     /// <summary>Gets the index of the element in markup order.</summary>
     internal int MarkupIndex { get; }
@@ -36,6 +41,9 @@ internal sealed class FixedSomTextRun
 
     /// <summary>Gets the transform from the element to the page, with its offsets.</summary>
     internal Matrix Matrix { get; }
+
+    /// <summary>Gets the index in the Unicode string of the element behind the last character of the run.</summary>
+    internal int EndIndex => Source.StartIndex + Source.GlyphLength;
 
     /// <summary>Gets the width of a typical character, in the coordinates of the page.</summary>
     internal double DefaultCharWidth { get; private set; }
@@ -55,41 +63,29 @@ internal sealed class FixedSomTextRun
     /// <summary>Gets or sets the block that holds the run.</summary>
     internal FixedSomBlock? Block { get; set; }
 
-    /// <summary>Creates the run of a text run of a page.</summary>
+    /// <summary>Creates the runs of an element of a page: one run, or several when a wide space that a vertical ruling line crosses splits its text.</summary>
     /// <param name="source">The text run of the element.</param>
     /// <param name="markupIndex">The index of the element in markup order.</param>
     /// <param name="page">The page.</param>
-    /// <returns>The run, or null when the element has no glyph run or no usable size.</returns>
-    internal static FixedSomTextRun? Create(FixedTextRun source, int markupIndex, FixedPage page)
+    /// <param name="lines">The ruling lines of the page.</param>
+    /// <param name="runs">Receives the runs.</param>
+    internal static void CreateAll(FixedTextRun source, int markupIndex, FixedPage page, FixedSomLineCollection lines, List<FixedSomTextRun> runs)
     {
-        var glyphs = source.Glyphs;
-        if (glyphs.FontRenderingEmSize <= 0 || glyphs.ToGlyphRun() is not { } glyphRun)
+        if (source.Glyphs is not { } glyphs || glyphs.FontRenderingEmSize <= 0 || glyphs.ToGlyphRun() is not { } glyphRun)
         {
-            return null;
-        }
-
-        var bounds = FixedTextContainer.GetBounds(source, page);
-        if (bounds.IsEmpty)
-        {
-            return null;
+            return;
         }
 
         var matrix = GetMatrix(glyphs, page);
-        var typeface = glyphRun.GlyphTypeface;
-        var width = typeface.XHeight > 0 ? typeface.XHeight * glyphs.FontRenderingEmSize : GetFirstAdvance(glyphRun);
-        if (!matrix.IsIdentity)
+        var transform = glyphs.TransformToAncestor(page);
+        foreach (var segment in FixedSomGlyphSplitter.Split(glyphs, glyphRun, page, lines))
         {
-            width *= Math.Sqrt((matrix.M11 * matrix.M11) + (matrix.M21 * matrix.M21));
+            var bounds = transform.TransformBounds(segment.Bounds);
+            if (!bounds.IsEmpty)
+            {
+                runs.Add(Create(source with { Text = source.Text.Substring(segment.Start, segment.End - segment.Start), StartIndex = segment.Start }, glyphs, markupIndex, bounds, matrix, glyphRun));
+            }
         }
-
-        return new(source, markupIndex, bounds, matrix)
-        {
-            DefaultCharWidth = width,
-            IsWhiteSpace = IsAllWhiteSpace(source.Text),
-            IsRtl = (glyphs.BidiLevel & RightToLeftBit) != 0,
-            IsSideways = glyphs.IsSideways,
-            Culture = glyphs.Language.GetSpecificCulture(),
-        };
     }
 
     /// <summary>Compares two runs of a block in reading order.</summary>
@@ -125,11 +121,21 @@ internal sealed class FixedSomTextRun
         return thisRect.Top < otherRect.Top ? -1 : 1;
     }
 
+    /// <summary>Gets the factor that the transform from an element to its page scales the vertical direction by.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="page">The page.</param>
+    /// <returns>The length of the second column of the matrix of the transform.</returns>
+    internal static double GetScale(UIElement element, FixedPage page)
+    {
+        var matrix = GetMatrix(element, page);
+        return Math.Sqrt((matrix.M12 * matrix.M12) + (matrix.M22 * matrix.M22));
+    }
+
     /// <summary>Gets the transform from an element to its page as a matrix.</summary>
     /// <param name="element">The element.</param>
     /// <param name="page">The page.</param>
     /// <returns>The matrix that maps the origin, the x axis and the y axis of the element to the page.</returns>
-    private static Matrix GetMatrix(UIElement element, FixedPage page)
+    internal static Matrix GetMatrix(UIElement element, FixedPage page)
     {
         var transform = element.TransformToAncestor(page);
         Point zero = new(0, 0);
@@ -141,10 +147,38 @@ internal sealed class FixedSomTextRun
         return new(x.X - origin.X, x.Y - origin.Y, y.X - origin.X, y.Y - origin.Y, origin.X, origin.Y);
     }
 
-    /// <summary>Gets the advance of the first glyph of a glyph run.</summary>
+    /// <summary>Creates the run of a part of an element.</summary>
+    /// <param name="source">The text run of the part.</param>
+    /// <param name="glyphs">The element.</param>
+    /// <param name="markupIndex">The index of the element in markup order.</param>
+    /// <param name="bounds">The bounds of the part in the coordinates of the page.</param>
+    /// <param name="matrix">The transform from the element to the page.</param>
+    /// <param name="glyphRun">The glyph run of the element.</param>
+    /// <returns>The run.</returns>
+    private static FixedSomTextRun Create(FixedTextRun source, Glyphs glyphs, int markupIndex, Rect bounds, Matrix matrix, GlyphRun glyphRun)
+    {
+        var typeface = glyphRun.GlyphTypeface;
+        var width = typeface.XHeight > 0 ? typeface.XHeight * glyphs.FontRenderingEmSize : GetAdvance(glyphRun, source.StartIndex);
+        if (!matrix.IsIdentity)
+        {
+            width *= Math.Sqrt((matrix.M11 * matrix.M11) + (matrix.M21 * matrix.M21));
+        }
+
+        return new(source, glyphs, markupIndex, bounds, matrix)
+        {
+            DefaultCharWidth = width,
+            IsWhiteSpace = IsAllWhiteSpace(source.Text),
+            IsRtl = (glyphs.BidiLevel & RightToLeftBit) != 0,
+            IsSideways = glyphs.IsSideways,
+            Culture = glyphs.Language.GetSpecificCulture(),
+        };
+    }
+
+    /// <summary>Gets the advance of a glyph of a glyph run.</summary>
     /// <param name="glyphRun">The glyph run.</param>
-    /// <returns>The advance, or zero when the run has no glyphs.</returns>
-    private static double GetFirstAdvance(GlyphRun glyphRun) => glyphRun.AdvanceWidths.Count > 0 ? glyphRun.AdvanceWidths[0] : 0;
+    /// <param name="index">The index of the glyph.</param>
+    /// <returns>The advance, or zero when the run has no such glyph.</returns>
+    private static double GetAdvance(GlyphRun glyphRun, int index) => index < glyphRun.AdvanceWidths.Count ? glyphRun.AdvanceWidths[index] : 0;
 
     /// <summary>Gets whether a text holds only white space.</summary>
     /// <param name="text">The text.</param>

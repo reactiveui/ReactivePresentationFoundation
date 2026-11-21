@@ -12,20 +12,34 @@ internal sealed partial class FixedTextContainer
     /// <summary>The weight of the vertical distance, so that the nearest line wins over the nearest run of another line.</summary>
     private const double LineWeight = 1000;
 
+    /// <summary>The factor that takes the middle of a length.</summary>
+    private const double Half = 0.5;
+
     /// <summary>Gets the bounds of a run in the coordinates of its page.</summary>
     /// <param name="run">The run.</param>
     /// <param name="page">The page element.</param>
     /// <returns>The bounds, or an empty rectangle when the run has no glyph run.</returns>
     internal static Rect GetBounds(FixedTextRun run, FixedPage page)
     {
-        if (run.Glyphs.ToGlyphRun() is not { } glyphRun)
+        if (run.Glyphs is not { } glyphs)
+        {
+            return FixedSomImage.GetBounds(run.Element, page);
+        }
+
+        if (glyphs.ToGlyphRun() is not { } glyphRun)
         {
             return Rect.Empty;
         }
 
+        var transform = glyphs.TransformToAncestor(page);
+        if ((run.StartIndex > 0 || run.GlyphLength < glyphRun.Characters.Count) && GetSpan(glyphs, run.StartIndex, run.StartIndex + run.GlyphLength) is { } span)
+        {
+            return transform.TransformBounds(span);
+        }
+
         var box = glyphRun.ComputeAlignmentBox();
         box.Offset(glyphRun.BaselineOrigin.X, glyphRun.BaselineOrigin.Y);
-        return run.Glyphs.TransformToAncestor(page).TransformBounds(box);
+        return transform.TransformBounds(box);
     }
 
     /// <summary>Gets the position nearest to a point of a page.</summary>
@@ -78,9 +92,16 @@ internal sealed partial class FixedTextContainer
 
             var from = range.Start > runStart ? range.Start.Offset : 0;
             var to = range.End < runEnd ? range.End.Offset : runs[index].Text.Length;
-            if (GetSpan(runs[index].Glyphs, from, to) is { } bounds)
+            var run = runs[index];
+            if (run.Glyphs is not { } glyphs)
             {
-                highlights.Add(new(runs[index].Glyphs, bounds));
+                highlights.Add(new(run.Element, FixedSomImage.GetArea(run.Element), run.Line));
+                continue;
+            }
+
+            if (GetSpan(glyphs, run.StartIndex + Math.Min(from, run.GlyphLength), run.StartIndex + Math.Min(to, run.GlyphLength)) is { } bounds)
+            {
+                highlights.Add(new(glyphs, bounds, run.Line));
             }
         }
 
@@ -110,14 +131,20 @@ internal sealed partial class FixedTextContainer
     /// <returns>The number of characters before the point.</returns>
     private static int GetOffset(FixedTextRun run, FixedPage page, Point point)
     {
-        if (run.Glyphs.ToGlyphRun() is not { } glyphRun || page.TransformToDescendant(run.Glyphs) is not { } transform)
+        if (run.Glyphs is not { } glyphs)
+        {
+            var area = GetBounds(run, page);
+            return point.X > area.Left + (area.Width * Half) ? 1 : 0;
+        }
+
+        if (glyphs.ToGlyphRun() is not { } glyphRun || page.TransformToDescendant(glyphs) is not { } transform)
         {
             return 0;
         }
 
         var local = transform.Transform(point);
         var hit = glyphRun.GetCaretCharacterHitFromDistance(local.X - glyphRun.BaselineOrigin.X, out _);
-        return Math.Clamp(hit.FirstCharacterIndex + hit.TrailingLength, 0, run.Text.Length);
+        return Math.Clamp(hit.FirstCharacterIndex + hit.TrailingLength - run.StartIndex, 0, run.GlyphLength);
     }
 
     /// <summary>Gets the rectangle of a span of characters of a glyph element.</summary>

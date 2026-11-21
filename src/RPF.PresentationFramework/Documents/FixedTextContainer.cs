@@ -15,6 +15,9 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <summary>The character that separates the text runs in the searched text, so a match never spans two of them.</summary>
     internal const char RunSeparator = '';
 
+    /// <summary>The text that stands for an image: a space, as for any embedded object.</summary>
+    private const string ImageText = " ";
+
     /// <summary>The text of the pages that were read, by page index.</summary>
     private readonly Dictionary<int, PageText> _pages = [];
 
@@ -168,7 +171,7 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
         var to = range.End < runEnd ? range.End.Offset : run.Text.Length;
         if (builder.Length > 0 && run.Break != FixedTextBreak.None)
         {
-            _ = builder.Append(run.Break == FixedTextBreak.Space ? " " : "\n");
+            _ = builder.Append('\n');
         }
 
         _ = builder.Append(run.Text, from, to - from);
@@ -183,6 +186,12 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     {
         if (node is UIElement { Visibility: not Visibility.Visible })
         {
+            return;
+        }
+
+        if (node is UIElement image && FixedSomLineBuilder.IsImage(node))
+        {
+            runs.Add(new(root.CreateFixedNode(page, image), image, ImageText));
             return;
         }
 

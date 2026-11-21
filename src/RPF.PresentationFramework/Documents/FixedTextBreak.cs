@@ -9,9 +9,6 @@ internal enum FixedTextBreak
     /// <summary>Nothing: the runs are two parts of one word.</summary>
     None = 0,
 
-    /// <summary>A space: the runs are on one paragraph and are not adjacent.</summary>
-    Space,
-
     /// <summary>A paragraph break: the run starts a block or a page.</summary>
     Paragraph,
 }

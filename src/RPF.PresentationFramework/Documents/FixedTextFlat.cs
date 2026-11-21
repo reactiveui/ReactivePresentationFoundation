@@ -139,7 +139,7 @@ internal sealed class FixedTextFlat
     {
         if (_text.Length > 0 && run.Break != FixedTextBreak.None)
         {
-            _ = _text.Append(run.Break == FixedTextBreak.Space ? ' ' : '\n');
+            _ = _text.Append('\n');
             _textToStop.Add(_stops.Count);
         }
 

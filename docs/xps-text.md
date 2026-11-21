@@ -9,11 +9,11 @@
 - A right-to-left run is written with `BidiLevel="1"`, its origin at the right edge and its glyphs in reading order.
 - When the font of a run cannot be opened (no file path known, a font collection, an unsupported font), or its embedding rights forbid embedding, the text is written as the outlines of its glyphs in a `Path`. Text is never dropped while a font or an outline provider is available.
 - When no glyph provider is registered, each character takes the glyph and advance its font gives it (no kerning, no joining, no ligatures), with the font of the typeface or the installed font of its family. Complex scripts are therefore not shaped in this case; register `SkiaTextMeasurer` for shaped output.
+- The text of a `Hyperlink` in flow content is written as `Glyphs` elements that carry `FixedPage.NavigateUri` (a loaded page navigates through the pseudo-hyperlink handling of `FixedPage`). The page host (`RichTextBoxView`) answers `RPF.Presentation.IVisualNavigateUriProvider.GetNavigateUri` for the area of each drawn run; the writer takes the link from the innermost `Hyperlink` at the centre of the run. Text is drawn per formatted run, so a link boundary is also a run boundary; a run that holds text inside and outside a link is not split and takes the link of its centre.
 - Text drawn without a font face (plain text commands, for example in a `TextBox`) uses the plain text font of the renderer and the same baseline the renderer uses.
 
 ## Not done
 
-- Hyperlinks inside flow content are not written as `FixedPage.NavigateUri`.
 - On Windows and macOS the Skia faces come from the platform font manager and have no known file; they are looked up by family, weight and style among the installed fonts, and written as outlines when that fails. Collections (`.ttc`) are written as outlines.
 
 Verified on Linux. Not verified on Windows or macOS.

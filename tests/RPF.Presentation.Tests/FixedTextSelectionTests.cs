@@ -18,6 +18,9 @@ public sealed class FixedTextSelectionTests
     /// <summary>The text of the first line.</summary>
     private const string FirstLineText = "AB CD";
 
+    /// <summary>The text of the first line with the space that the flow text adds because the next line is not adjacent.</summary>
+    private const string FirstLineWithSpace = "AB CD ";
+
     /// <summary>The text of the first paragraph, which wraps to a second line.</summary>
     private const string FirstParagraph = "AB CD EA";
 
@@ -103,7 +106,7 @@ public sealed class FixedTextSelectionTests
         Press(viewer, Key.Right, ModifierKeys.Shift);
 
         Press(viewer, Key.End, ModifierKeys.Shift);
-        await Assert.That(Copy(viewer)).IsEqualTo(FirstLineText);
+        await Assert.That(Copy(viewer)).IsEqualTo(FirstLineWithSpace);
 
         Press(viewer, Key.Home, ModifierKeys.Shift);
         await Assert.That(ApplicationCommands.Copy.CanExecute(null, viewer)).IsFalse();
@@ -139,7 +142,7 @@ public sealed class FixedTextSelectionTests
         await Assert.That(Copy(viewer)).IsEqualTo(FirstParagraph);
 
         Press(viewer, Key.Left, ModifierKeys.Control | ModifierKeys.Shift);
-        await Assert.That(Copy(viewer)).IsEqualTo(FirstLineText);
+        await Assert.That(Copy(viewer)).IsEqualTo(FirstLineWithSpace);
     }
 
     /// <summary>Ctrl+Shift+Down moves to the start of the next paragraph, Ctrl+Shift+End to the end of the document, and Ctrl+Shift+Up to the paragraph start.</summary>

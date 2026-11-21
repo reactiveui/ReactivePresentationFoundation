@@ -24,6 +24,9 @@ internal sealed partial class XpsVisualWriter(XmlWriter writer, XpsImageWriter i
     /// <summary>The names already written on the page, each of which may be used once.</summary>
     private readonly HashSet<string> _names = [with(StringComparer.Ordinal)];
 
+    /// <summary>The provider of the link targets of the visual whose own drawing is written, or null.</summary>
+    private IVisualNavigateUriProvider? _links;
+
     /// <summary>Writes a visual with its descendants.</summary>
     /// <param name="visual">The visual.</param>
     internal void WriteVisual(Visual visual)
@@ -119,7 +122,10 @@ internal sealed partial class XpsVisualWriter(XmlWriter writer, XpsImageWriter i
         var commands = recorder.Commands;
         if (writeOwnDrawing)
         {
+            var outer = _links;
+            _links = visual as IVisualNavigateUriProvider;
             WriteCommands(commands, bounds);
+            _links = outer;
         }
 
         foreach (var child in visual.DrawingChildren)

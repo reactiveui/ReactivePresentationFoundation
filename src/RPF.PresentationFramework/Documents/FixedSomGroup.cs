@@ -5,7 +5,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Blocks of a fixed page that lie together, such as a column; groups are read one after the other.</summary>
-internal sealed class FixedSomGroup
+internal sealed class FixedSomGroup : IFixedSomBox
 {
     /// <summary>The number of left to right blocks.</summary>
     private int _ltrCount;
@@ -13,14 +13,14 @@ internal sealed class FixedSomGroup
     /// <summary>The number of right to left blocks.</summary>
     private int _rtlCount;
 
-    /// <summary>Gets the blocks of the group in markup order.</summary>
-    internal List<FixedSomBlock> Blocks { get; } = [];
+    /// <summary>Gets the bounds of all boxes.</summary>
+    public Rect BoundingRect { get; private set; } = Rect.Empty;
 
-    /// <summary>Gets the bounds of all blocks.</summary>
-    internal Rect BoundingRect { get; private set; } = Rect.Empty;
+    /// <inheritdoc/>
+    public bool IsRtl => _rtlCount > _ltrCount;
 
-    /// <summary>Gets a value indicating whether most blocks read right to left.</summary>
-    internal bool IsRtl => _rtlCount > _ltrCount;
+    /// <summary>Gets the blocks and tables of the group in the order they were added.</summary>
+    internal List<IFixedSomBox> Boxes { get; } = [];
 
     /// <summary>Compares two groups in reading order.</summary>
     /// <param name="first">The first group.</param>
@@ -39,13 +39,13 @@ internal sealed class FixedSomGroup
         };
     }
 
-    /// <summary>Adds a block to the group.</summary>
-    /// <param name="block">The block.</param>
-    internal void AddBlock(FixedSomBlock block)
+    /// <summary>Adds a block or a table to the group.</summary>
+    /// <param name="box">The block or table.</param>
+    internal void AddBox(IFixedSomBox box)
     {
-        if (!block.IsWhiteSpace)
+        if (box is not FixedSomBlock { IsWhiteSpace: true } and not FixedSomBlock { IsFloatingImage: true })
         {
-            if (block.IsRtl)
+            if (box.IsRtl)
             {
                 _rtlCount++;
             }
@@ -55,8 +55,8 @@ internal sealed class FixedSomGroup
             }
         }
 
-        Blocks.Add(block);
-        BoundingRect = BoundingRect.IsEmpty ? block.BoundingRect : Rect.Union(BoundingRect, block.BoundingRect);
+        Boxes.Add(box);
+        BoundingRect = BoundingRect.IsEmpty ? box.BoundingRect : Rect.Union(BoundingRect, box.BoundingRect);
     }
 
     /// <summary>Orders two groups that start at the same height by their horizontal comparison.</summary>

@@ -3,7 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Documents;
 
-/// <summary>The part of one <see cref="Glyphs"/> element that is highlighted, in the coordinates of the element.</summary>
-/// <param name="Glyphs">The element.</param>
+/// <summary>The part of one glyph run element or one image that is highlighted, in the coordinates of the element.</summary>
+/// <param name="Element">The element.</param>
 /// <param name="Bounds">The highlighted rectangle.</param>
-internal sealed record FixedHighlight(Glyphs Glyphs, Rect Bounds);
+/// <param name="Line">The index of the line of the element on its page, in reading order.</param>
+internal sealed record FixedHighlight(UIElement Element, Rect Bounds, int Line = 0);

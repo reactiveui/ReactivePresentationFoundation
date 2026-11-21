@@ -120,11 +120,11 @@ internal sealed class HighlightVisual : Adorner
     /// <param name="highlight">The highlight.</param>
     private void DrawHighlight(DrawingContext drawingContext, FixedHighlight highlight)
     {
-        var transform = highlight.Glyphs.TransformToAncestor(_page);
+        var transform = highlight.Element.TransformToAncestor(_page);
         var matrix = transform as Transform ?? Transform.Identity;
         drawingContext.PushTransform(matrix);
         drawingContext.DrawRectangle(SystemColors.HighlightBrush, null, highlight.Bounds);
-        if (highlight.Glyphs.ToGlyphRun() is { } glyphRun)
+        if (highlight.Element is Glyphs glyphs && glyphs.ToGlyphRun() is { } glyphRun)
         {
             drawingContext.PushClip(new RectangleGeometry(highlight.Bounds));
             drawingContext.DrawGlyphRun(SystemColors.HighlightTextBrush, glyphRun);

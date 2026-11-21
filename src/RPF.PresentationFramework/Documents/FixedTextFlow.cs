@@ -25,28 +25,61 @@ internal static class FixedTextFlow
     /// <returns>The runs in reading order, each with what separates it from the run before it.</returns>
     internal static List<FixedTextRun> Order(List<FixedTextRun> markupRuns, FixedPage page)
     {
-        List<FixedSomTextRun> structured = [];
-        for (var index = 0; index < markupRuns.Count; index++)
-        {
-            if (FixedSomTextRun.Create(markupRuns[index], index, page) is { } run)
-            {
-                structured.Add(run);
-            }
-        }
-
         List<FixedTextRun> ordered = [];
         var line = -1;
         var paragraph = -1;
-        foreach (var group in FixedSomPageBuilder.Build(structured))
+        foreach (var group in FixedSomPageBuilder.Build(markupRuns, page))
         {
-            foreach (var block in group.Blocks)
+            AddBoxes(group.Boxes, ordered, ref paragraph, ref line);
+        }
+
+        return ordered;
+    }
+
+    /// <summary>Adds the runs of the blocks and tables of a group or a cell to the runs in reading order; a table is read cell by cell, row by row.</summary>
+    /// <param name="boxes">The blocks and tables.</param>
+    /// <param name="ordered">The runs so far.</param>
+    /// <param name="paragraph">The index of the last paragraph so far; updated.</param>
+    /// <param name="line">The index of the last line so far; updated.</param>
+    private static void AddBoxes(List<IFixedSomBox> boxes, List<FixedTextRun> ordered, ref int paragraph, ref int line)
+    {
+        foreach (var box in boxes)
+        {
+            if (box is FixedSomBlock block)
             {
                 paragraph++;
                 AddBlock(block, paragraph, ordered, ref line);
             }
+            else if (box is FixedSomTable table)
+            {
+                AddTable(table, ordered, ref paragraph, ref line);
+            }
         }
+    }
 
-        return ordered;
+    /// <summary>Adds the runs of the cells of a table to the runs in reading order.</summary>
+    /// <param name="table">The table.</param>
+    /// <param name="ordered">The runs so far.</param>
+    /// <param name="paragraph">The index of the last paragraph so far; updated.</param>
+    /// <param name="line">The index of the last line so far; updated.</param>
+    private static void AddTable(FixedSomTable table, List<FixedTextRun> ordered, ref int paragraph, ref int line)
+    {
+        foreach (var row in table.Rows)
+        {
+            foreach (var cell in row.Cells)
+            {
+                if (cell.Groups is null)
+                {
+                    AddBoxes(cell.Boxes, ordered, ref paragraph, ref line);
+                    continue;
+                }
+
+                foreach (var group in cell.Groups)
+                {
+                    AddBoxes(group.Boxes, ordered, ref paragraph, ref line);
+                }
+            }
+        }
     }
 
     /// <summary>Adds the runs of a block to the runs in reading order.</summary>
@@ -56,24 +89,27 @@ internal static class FixedTextFlow
     /// <param name="line">The index of the last line so far; updated.</param>
     private static void AddBlock(FixedSomBlock block, int paragraph, List<FixedTextRun> ordered, ref int line)
     {
+        if (block.Image is { } image)
+        {
+            line++;
+            ordered.Add(image.Source with { Break = FixedTextBreak.Paragraph, Line = line, Paragraph = paragraph });
+            return;
+        }
+
         FixedSomTextRun? previous = null;
         foreach (var run in block.Runs)
         {
-            var comparison = previous is null ? FixedGlyphComparison.DifferentLine : CompareGlyphs(previous.Source.Glyphs, run.Source.Glyphs);
-            var separator = previous is null ? FixedTextBreak.Paragraph : GetBreak(previous, run, comparison);
+            var comparison = previous is null ? FixedGlyphComparison.DifferentLine : CompareGlyphs(previous.Glyphs, run.Glyphs);
             line += comparison == FixedGlyphComparison.DifferentLine ? 1 : 0;
-            ordered.Add(run.Source with { Break = separator, Line = line, Paragraph = paragraph });
+            if (previous is not null && IsNonContiguous(previous, run, comparison))
+            {
+                ordered[^1] = ordered[^1] with { Text = ordered[^1].Text + Space, TrailingSpace = true };
+            }
+
+            ordered.Add(run.Source with { Break = previous is null ? FixedTextBreak.Paragraph : FixedTextBreak.None, Line = line, Paragraph = paragraph });
             previous = run;
         }
     }
-
-    /// <summary>Gets what separates two consecutive runs of a block.</summary>
-    /// <param name="previous">The first run.</param>
-    /// <param name="current">The second run.</param>
-    /// <param name="comparison">How the glyph elements of the runs lie to each other.</param>
-    /// <returns>A space when the runs are not adjacent, else nothing.</returns>
-    private static FixedTextBreak GetBreak(FixedSomTextRun previous, FixedSomTextRun current, FixedGlyphComparison comparison) =>
-        IsNonContiguous(previous, current, comparison) ? FixedTextBreak.Space : FixedTextBreak.None;
 
     /// <summary>Gets whether the language of a culture is written without spaces between words.</summary>
     /// <param name="culture">The culture.</param>
@@ -103,6 +139,11 @@ internal static class FixedTextFlow
     /// <returns>True when the runs are not adjacent.</returns>
     private static bool IsNonContiguous(FixedSomTextRun previous, FixedSomTextRun current, FixedGlyphComparison comparison)
     {
+        if (previous.MarkupIndex == current.MarkupIndex)
+        {
+            return current.Source.StartIndex != previous.EndIndex;
+        }
+
         if (!previous.Culture.Equals(current.Culture))
         {
             return true;
@@ -118,6 +159,16 @@ internal static class FixedTextFlow
             return true;
         }
 
+        return IsTextNonContiguous(previous, current, comparison);
+    }
+
+    /// <summary>Decides from the characters of two runs and their places whether the second needs a space after the first.</summary>
+    /// <param name="previous">The first run.</param>
+    /// <param name="current">The second run.</param>
+    /// <param name="comparison">How the glyph elements of the runs lie to each other.</param>
+    /// <returns>True when the runs are not adjacent.</returns>
+    private static bool IsTextNonContiguous(FixedSomTextRun previous, FixedSomTextRun current, FixedGlyphComparison comparison)
+    {
         var previousText = previous.Source.Text;
         if (previousText.Length == 0 || current.Source.Text.Length == 0 || previous.IsSideways)
         {

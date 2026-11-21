@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/TextRangeAdaptor.cs.
 using System.Globalization;
-using System.Windows.Automation;
 using System.Windows.Automation.Provider;
 using System.Windows.Automation.Text;
 using System.Windows.Controls;
@@ -53,13 +52,6 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
     }
 
     /// <inheritdoc/>
-    public ITextRangeProvider FindAttribute(int attribute, object value, bool backward)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-        return null!;
-    }
-
-    /// <inheritdoc/>
     public ITextRangeProvider FindText(string text, bool backward, bool ignoreCase)
     {
         ArgumentException.ThrowIfNullOrEmpty(text);
@@ -67,9 +59,6 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
         var found = _adaptor.Container.Find(text, flags, CultureInfo.CurrentCulture, _start, _end);
         return found is { } range ? new FixedTextRangeAdaptor(_adaptor, range) : null!;
     }
-
-    /// <inheritdoc/>
-    public object GetAttributeValue(int attribute) => AutomationElementIdentifiers.NotSupported;
 
     /// <inheritdoc/>
     public double[] GetBoundingRectangles()
@@ -133,6 +122,42 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
     private static FixedTextRangeAdaptor? Check(ITextRangeProvider range) =>
         range is FixedTextRangeAdaptor other ? other : null;
 
+    /// <summary>Gets the part of a page that is visible in a viewer.</summary>
+    /// <param name="viewer">The viewer.</param>
+    /// <param name="page">The page index.</param>
+    /// <returns>The bounds of the page in screen coordinates, cut to the bounds of the viewer.</returns>
+    private static Rect GetVisibleArea(DocumentViewer viewer, int page)
+    {
+        var element = viewer.GetFixedPage(page)!;
+        var pageArea = new Rect(element.PointToScreen(default), element.PointToScreen(new(element.RenderSize.Width, element.RenderSize.Height)));
+        var viewerArea = new Rect(viewer.PointToScreen(default), viewer.PointToScreen(new(viewer.RenderSize.Width, viewer.RenderSize.Height)));
+        pageArea.Intersect(viewerArea);
+        return pageArea;
+    }
+
+    /// <summary>Adds a rectangle of one line, cut to the visible area.</summary>
+    /// <param name="numbers">Receives the left, top, width and height.</param>
+    /// <param name="rectangle">The rectangle in screen coordinates; empty for none.</param>
+    /// <param name="visible">The visible area in screen coordinates.</param>
+    private static void AddRectangle(List<double> numbers, Rect rectangle, Rect visible)
+    {
+        if (rectangle.IsEmpty)
+        {
+            return;
+        }
+
+        rectangle.Intersect(visible);
+        if (rectangle.IsEmpty)
+        {
+            return;
+        }
+
+        numbers.Add(rectangle.X);
+        numbers.Add(rectangle.Y);
+        numbers.Add(rectangle.Width);
+        numbers.Add(rectangle.Height);
+    }
+
     /// <summary>Gets an end of the range.</summary>
     /// <param name="endpoint">The end.</param>
     /// <returns>The position.</returns>
@@ -149,14 +174,26 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
             return;
         }
 
+        var visible = GetVisibleArea(viewer, page);
+        var line = -1;
+        var current = Rect.Empty;
         foreach (var highlight in _adaptor.Container.GetHighlights(new(_start, _end), page))
         {
-            var topLeft = highlight.Glyphs.PointToScreen(highlight.Bounds.TopLeft);
-            var bottomRight = highlight.Glyphs.PointToScreen(highlight.Bounds.BottomRight);
-            numbers.Add(Math.Min(topLeft.X, bottomRight.X));
-            numbers.Add(Math.Min(topLeft.Y, bottomRight.Y));
-            numbers.Add(Math.Abs(bottomRight.X - topLeft.X));
-            numbers.Add(Math.Abs(bottomRight.Y - topLeft.Y));
+            var topLeft = highlight.Element.PointToScreen(highlight.Bounds.TopLeft);
+            var bottomRight = highlight.Element.PointToScreen(highlight.Bounds.BottomRight);
+            var rectangle = new Rect(topLeft, bottomRight);
+            if (highlight.Line != line)
+            {
+                AddRectangle(numbers, current, visible);
+                current = rectangle;
+                line = highlight.Line;
+            }
+            else
+            {
+                current.Union(rectangle);
+            }
         }
+
+        AddRectangle(numbers, current, visible);
     }
 }

@@ -43,6 +43,9 @@ public sealed class FixedTextAutomationTests
     /// <summary>The text of the first line.</summary>
     private const string FirstLineText = "AB CD";
 
+    /// <summary>The text of the first line with the space that the flow text adds because the next line is not adjacent.</summary>
+    private const string FirstLineWithSpace = "AB CD ";
+
     /// <summary>The text of the second paragraph.</summary>
     private const string SecondParagraph = "BB DD";
 
@@ -72,6 +75,30 @@ public sealed class FixedTextAutomationTests
 
     /// <summary>The top of the second paragraph.</summary>
     private const double SecondParagraphTop = 100;
+
+    /// <summary>The factor from device independent pixels to points.</summary>
+    private const double PointsPerPixel = 0.75;
+
+    /// <summary>The OpenType weight of regular text.</summary>
+    private const int RegularWeight = 400;
+
+    /// <summary>The language identifier of United States English.</summary>
+    private const int EnglishUs = 1033;
+
+    /// <summary>The colour value of blue.</summary>
+    private const int BlueValue = 255;
+
+    /// <summary>An attribute identifier that no text pattern attribute has.</summary>
+    private const int UnknownAttribute = 1;
+
+    /// <summary>The number of lines of the test page.</summary>
+    private const int ThreeLines = 3;
+
+    /// <summary>The number of values of one bounding rectangle.</summary>
+    private const int NumbersPerRectangle = 4;
+
+    /// <summary>The distance of a run that is clear of another run on the same line.</summary>
+    private const double FarOffset = 48;
 
     /// <summary>The number of layout passes that settle the viewer.</summary>
     private const int LayoutPasses = 4;
@@ -140,9 +167,9 @@ public sealed class FixedTextAutomationTests
         var first = text.DocumentRange.FindText("AB", false, false);
 
         await Assert.That(Expanded(found, TextUnit.Character)).IsEqualTo("CD");
-        await Assert.That(Expanded(found, TextUnit.Word)).IsEqualTo("CD");
+        await Assert.That(Expanded(found, TextUnit.Word)).IsEqualTo("CD ");
         await Assert.That(Expanded(first, TextUnit.Word)).IsEqualTo("AB ");
-        await Assert.That(Expanded(found, TextUnit.Line)).IsEqualTo(FirstLineText);
+        await Assert.That(Expanded(found, TextUnit.Line)).IsEqualTo(FirstLineWithSpace);
         await Assert.That(Expanded(found, TextUnit.Paragraph)).IsEqualTo(FirstParagraph);
         await Assert.That(Expanded(found, TextUnit.Page)).IsEqualTo(DocumentText);
         await Assert.That(Expanded(found, TextUnit.Document)).IsEqualTo(DocumentText);
@@ -163,7 +190,7 @@ public sealed class FixedTextAutomationTests
         var range = text.DocumentRange.FindText("AB", false, false);
 
         await Assert.That(range.Move(TextUnit.Word, 1)).IsEqualTo(1);
-        await Assert.That(range.GetText(-1)).IsEqualTo("CD");
+        await Assert.That(range.GetText(-1)).IsEqualTo("CD ");
         await Assert.That(range.Move(TextUnit.Word, 1)).IsEqualTo(1);
         await Assert.That(range.GetText(-1)).IsEqualTo("EA");
         await Assert.That(range.Move(TextUnit.Paragraph, 1)).IsEqualTo(1);
@@ -241,6 +268,54 @@ public sealed class FixedTextAutomationTests
         await Assert.That(() => text.RangeFromChild(null!)).Throws<ArgumentNullException>();
     }
 
+    /// <summary>The attributes of a range come from the glyph runs it covers: font size in points, weight, style, colour, language and the defaults of a viewer.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task AttributesDescribeTheGlyphRunsOfARange()
+    {
+        var text = TextOf(Host());
+        var range = text.DocumentRange.FindText("CD", false, false);
+
+        await Assert.That(range.GetAttributeValue(TextPatternIdentifiers.FontSizeAttribute.Id)).IsEqualTo(Em * PointsPerPixel);
+        await Assert.That(range.GetAttributeValue(TextPatternIdentifiers.FontWeightAttribute.Id)).IsEqualTo(RegularWeight);
+        await Assert.That((bool)range.GetAttributeValue(TextPatternIdentifiers.IsItalicAttribute.Id)).IsFalse();
+        await Assert.That(range.GetAttributeValue(TextPatternIdentifiers.ForegroundColorAttribute.Id)).IsEqualTo(0);
+        await Assert.That(range.GetAttributeValue(TextPatternIdentifiers.CultureAttribute.Id)).IsEqualTo(EnglishUs);
+        await Assert.That((bool)range.GetAttributeValue(TextPatternIdentifiers.IsReadOnlyAttribute.Id)).IsTrue();
+        await Assert.That(range.GetAttributeValue(TextPatternIdentifiers.UnderlineStyleAttribute.Id)).IsEqualTo(TextDecorationLineStyle.None);
+        await Assert.That(range.GetAttributeValue(TextPatternIdentifiers.TextFlowDirectionsAttribute.Id)).IsEqualTo(FlowDirections.Default);
+        await Assert.That(range.GetAttributeValue(TextPatternIdentifiers.FontNameAttribute.Id)).IsTypeOf<string>();
+        await Assert.That(range.GetAttributeValue(UnknownAttribute)).IsEqualTo(AutomationElementIdentifiers.NotSupported);
+    }
+
+    /// <summary>An attribute that differs between the runs of a range is mixed, and FindAttribute finds the runs that have a value.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task AttributesThatDifferAreMixedAndCanBeFound()
+    {
+        var text = TextOf(Host(Brushes.Blue));
+        var id = TextPatternIdentifiers.ForegroundColorAttribute.Id;
+
+        await Assert.That(text.DocumentRange.GetAttributeValue(id)).IsEqualTo(TextPatternIdentifiers.MixedAttributeValue);
+        await Assert.That(text.DocumentRange.FindAttribute(id, BlueValue, false).GetText(-1)).IsEqualTo("EA");
+        await Assert.That(text.DocumentRange.FindAttribute(id, BlueValue, true).GetText(-1)).IsEqualTo("EA");
+        await Assert.That(text.DocumentRange.FindAttribute(id, 0, false).GetText(-1)).IsEqualTo(FirstLineWithSpace);
+        await Assert.That(text.DocumentRange.FindAttribute(id, 1, false)).IsNull();
+        await Assert.That(() => text.DocumentRange.FindAttribute(id, null!, false)).Throws<ArgumentNullException>();
+    }
+
+    /// <summary>The bounding rectangles of a range are one for each line, also when a line has several runs.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task BoundingRectanglesAreOneForEachLine()
+    {
+        var text = TextOf(Host());
+        var line = TextOf(HostTwoRunsOnALine());
+
+        await Assert.That(text.DocumentRange.GetBoundingRectangles().Length).IsEqualTo(ThreeLines * NumbersPerRectangle);
+        await Assert.That(line.DocumentRange.GetBoundingRectangles().Length).IsEqualTo(NumbersPerRectangle);
+    }
+
     /// <summary>Gets the text of a range after it was expanded to a unit.</summary>
     /// <param name="range">The range, which stays as it is.</param>
     /// <param name="unit">The unit.</param>
@@ -265,10 +340,11 @@ public sealed class FixedTextAutomationTests
     /// <summary>Creates a glyphs element of the fixture font.</summary>
     /// <param name="text">The text.</param>
     /// <param name="top">The top edge.</param>
+    /// <param name="fill">The brush of the text, or null for black.</param>
     /// <returns>The element.</returns>
-    private static Glyphs CreateGlyphs(string text, double top)
+    private static Glyphs CreateGlyphs(string text, double top, Brush? fill = null)
     {
-        var glyphs = new Glyphs { FontUri = GlyphsFontFixture.Source, UnicodeString = text, FontRenderingEmSize = Em, Fill = Brushes.Black };
+        var glyphs = new Glyphs { FontUri = GlyphsFontFixture.Source, UnicodeString = text, FontRenderingEmSize = Em, Fill = fill ?? Brushes.Black };
         FixedPage.SetLeft(glyphs, Left);
         FixedPage.SetTop(glyphs, top);
         return glyphs;
@@ -276,12 +352,33 @@ public sealed class FixedTextAutomationTests
 
     /// <summary>Hosts a viewer of the test page in an adorner decorator and lays it out.</summary>
     /// <returns>The viewer.</returns>
-    private static DocumentViewer Host()
+    /// <param name="secondLineBrush">The brush of the second line, or null for black.</param>
+    private static DocumentViewer Host(Brush? secondLineBrush = null)
     {
         var page = new FixedPage { Width = PageWidth, Height = PageHeight };
         _ = page.Children.Add(CreateGlyphs(FirstLineText, FirstLine));
-        _ = page.Children.Add(CreateGlyphs("EA", SecondLine));
+        _ = page.Children.Add(CreateGlyphs("EA", SecondLine, secondLineBrush));
         _ = page.Children.Add(CreateGlyphs(SecondParagraph, SecondParagraphTop));
+        return Show(page);
+    }
+
+    /// <summary>Hosts a viewer of a page with two runs on one line, which are far apart.</summary>
+    /// <returns>The viewer.</returns>
+    private static DocumentViewer HostTwoRunsOnALine()
+    {
+        var page = new FixedPage { Width = PageWidth, Height = PageHeight };
+        _ = page.Children.Add(CreateGlyphs("AA", FirstLine));
+        var far = CreateGlyphs("BB", FirstLine);
+        FixedPage.SetLeft(far, Left + FarOffset);
+        _ = page.Children.Add(far);
+        return Show(page);
+    }
+
+    /// <summary>Shows a page in a viewer in an adorner decorator and lays it out.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns>The viewer.</returns>
+    private static DocumentViewer Show(FixedPage page)
+    {
         var document = new FixedDocument();
         _ = document.Pages.Add(new PageContent { Child = page });
         var viewer = new DocumentViewer { Document = document };

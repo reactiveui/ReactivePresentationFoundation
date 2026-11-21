@@ -54,6 +54,7 @@ internal sealed partial class XpsVisualWriter
         writer.WriteAttributeString("OriginX", XpsMarkupText.Number(origin.X));
         writer.WriteAttributeString("OriginY", XpsMarkupText.Number(origin.Y));
         WriteGlyphRunState(run);
+        WriteOptionalAttribute(XpsMarkup.NavigateUri, GetNavigateUri(run));
         WriteOptionalAttribute("UnicodeString", UnicodeText(characters));
         WriteOptionalAttribute("Indices", indices.Length == 0 ? null : indices);
         if (ColorText(fill) is null)
@@ -64,6 +65,21 @@ internal sealed partial class XpsVisualWriter
         }
 
         writer.WriteEndElement();
+    }
+
+    /// <summary>Gets the target of the link that a glyph run is part of.</summary>
+    /// <param name="run">The glyph run.</param>
+    /// <returns>The target, or null when the visual has no link at the run.</returns>
+    private string? GetNavigateUri(GlyphRun run)
+    {
+        if (_links is null)
+        {
+            return null;
+        }
+
+        var box = run.ComputeAlignmentBox();
+        box.Offset(run.BaselineOrigin.X, run.BaselineOrigin.Y);
+        return _links.GetNavigateUri(box)?.OriginalString;
     }
 
     /// <summary>Writes the style simulations, the direction and the orientation of a glyph run that differ from the defaults.</summary>

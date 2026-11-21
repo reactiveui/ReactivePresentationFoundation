@@ -5,7 +5,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>A paragraph of a fixed page: text runs that belong together, with the bounds that hold them.</summary>
-internal sealed class FixedSomBlock
+internal sealed class FixedSomBlock : IFixedSomBox
 {
     /// <summary>The height ratio below which a last run is taken for a subscript or a superscript.</summary>
     private const double ScriptRatio = 0.75;
@@ -19,17 +19,23 @@ internal sealed class FixedSomBlock
     /// <summary>The number of right to left runs.</summary>
     private int _rtlCount;
 
+    /// <summary>Gets the bounds of all runs, in the coordinates of the page.</summary>
+    public Rect BoundingRect { get; private set; } = Rect.Empty;
+
+    /// <inheritdoc/>
+    public bool IsRtl => _rtlCount > _ltrCount;
+
     /// <summary>Gets the runs of the block, in reading order after <see cref="SortRuns"/>.</summary>
     internal List<FixedSomTextRun> Runs { get; } = [];
 
-    /// <summary>Gets the bounds of all runs, in the coordinates of the page.</summary>
-    internal Rect BoundingRect { get; private set; } = Rect.Empty;
+    /// <summary>Gets the image that the block holds instead of text, or null.</summary>
+    internal FixedSomImage? Image { get; private set; }
+
+    /// <summary>Gets a value indicating whether the block is one image that has no text around it.</summary>
+    internal bool IsFloatingImage => Image is not null;
 
     /// <summary>Gets the rotation and scale of the first run; the offsets are zero.</summary>
     internal Matrix Matrix { get; private set; }
-
-    /// <summary>Gets a value indicating whether most runs read right to left.</summary>
-    internal bool IsRtl => _rtlCount > _ltrCount;
 
     /// <summary>Gets a value indicating whether the block holds only white space.</summary>
     internal bool IsWhiteSpace => Runs.Count > 0 && AreAllWhiteSpace(Runs);
@@ -77,6 +83,18 @@ internal sealed class FixedSomBlock
         {
             _ltrCount++;
         }
+    }
+
+    /// <summary>Makes the image the content of the block.</summary>
+    /// <param name="image">The image.</param>
+    internal void AddImage(FixedSomImage image)
+    {
+        Image = image;
+        BoundingRect = image.BoundingRect;
+        var matrix = image.Matrix;
+        matrix.OffsetX = 0;
+        matrix.OffsetY = 0;
+        Matrix = matrix;
     }
 
     /// <summary>Adds the runs of another block to this block.</summary>

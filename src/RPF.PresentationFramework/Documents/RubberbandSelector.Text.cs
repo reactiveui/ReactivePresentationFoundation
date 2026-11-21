@@ -118,6 +118,38 @@ internal sealed partial class RubberbandSelector
         return true;
     }
 
+    /// <summary>Finds the first and the last character of a run that a rectangle covers.</summary>
+    /// <param name="run">The run.</param>
+    /// <param name="page">The page.</param>
+    /// <param name="rect">The rectangle in the coordinates of the page.</param>
+    /// <param name="begin">The offset in the run of the first covered character.</param>
+    /// <param name="end">The offset in the run behind the last covered character.</param>
+    /// <param name="includeEnd">Whether the covered part reaches the end of the run.</param>
+    /// <returns>True when the rectangle covers a part of the run.</returns>
+    private static bool IntersectRun(FixedTextRun run, FixedPage page, Rect rect, out int begin, out int end, out bool includeEnd)
+    {
+        if (run.Glyphs is not { } glyphs)
+        {
+            begin = 0;
+            end = run.Text.Length;
+            includeEnd = true;
+            return FixedTextContainer.GetBounds(run, page).IntersectsWith(rect);
+        }
+
+        if (!IntersectGlyphs(glyphs, page, rect, out begin, out end, out includeEnd))
+        {
+            return false;
+        }
+
+        var length = run.GlyphLength;
+        var overlaps = end > run.StartIndex && begin < run.StartIndex + length;
+        var whole = run.StartIndex == 0 && end <= length;
+        includeEnd = end >= run.StartIndex + length;
+        begin = Math.Clamp(begin - run.StartIndex, 0, length);
+        end = Math.Clamp(end - run.StartIndex, 0, length);
+        return overlaps || whole;
+    }
+
     /// <summary>Gets the text of the characters that the rectangle covers: one line of text for each run of covered characters.</summary>
     /// <returns>The text, each line followed by a line break.</returns>
     private string GetText()
@@ -139,7 +171,7 @@ internal sealed partial class RubberbandSelector
                 current = -1;
             }
 
-            if (!IntersectGlyphs(runs[index].Glyphs, page, SelectionRect, out var begin, out var end, out var includeEnd))
+            if (!IntersectRun(runs[index], page, SelectionRect, out var begin, out var end, out var includeEnd))
             {
                 current = -1;
                 continue;

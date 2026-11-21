@@ -8,10 +8,30 @@ namespace System.Windows.Controls;
 /// <content>Answers the content host queries of the view of the document.</content>
 public partial class RichTextBox
 {
+    /// <summary>The factor that takes the middle of a length.</summary>
+    private const double HalfExtent = 0.5;
+
     /// <summary>Finds the text element of the document at a point of the view.</summary>
     /// <param name="viewPoint">The point relative to the view.</param>
     /// <returns>The innermost text element at the point, or null when no text is there.</returns>
     internal IInputElement? HitTestContent(Point viewPoint) => FindGlyphInView(viewPoint)?.Element;
+
+    /// <summary>Gets the target of the hyperlink that the text in an area of the view belongs to.</summary>
+    /// <param name="bounds">The area relative to the view.</param>
+    /// <returns>The target of the innermost hyperlink that holds the text at the centre of the area, or null when there is none.</returns>
+    internal Uri? GetNavigateUri(Rect bounds)
+    {
+        var centre = new Point(bounds.X + (bounds.Width * HalfExtent), bounds.Y + (bounds.Height * HalfExtent));
+        for (var current = FindGlyphInView(centre)?.Element; current is not null; current = current.Parent as Documents.TextElement)
+        {
+            if (current is Documents.Hyperlink { NavigateUri: { } target })
+            {
+                return target;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Gets the rectangles of the text of a text element in the view, one for each line the element covers.</summary>
     /// <param name="child">The text element.</param>
