@@ -6,6 +6,7 @@ namespace OperationsDashboard.App;
 /// <summary>Displays offline inspection images with real image sizing and scrollable magnification.</summary>
 public sealed class InspectionGalleryWindow : Window
 {
+    private const string PngTitleQuery = "/tEXt/{str=Title}";
     private readonly InspectionGallery _gallery = new();
     private readonly Image _image = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _imageFrame = new() { ClipToBounds = true };
@@ -50,6 +51,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (static)", (_, _) => ShowStaticProfileExample());
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
         AddAction(actions, "Deferred PNG", (_, _) => ShowDeferredPng());
+        AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Resource bitmap", (_, _) => ShowResourceBitmap(dynamicResource: false));
         AddAction(actions, "Dynamic bitmap", (_, _) => ShowResourceBitmap(dynamicResource: true));
         AddAction(actions, "Color profile (brush)", (_, _) => ShowProfileBrush());
@@ -112,7 +114,7 @@ public sealed class InspectionGalleryWindow : Window
 
     private void RefreshImage()
     {
-        var original = BitmapSource.Create(InspectionGallery.Width, InspectionGallery.Height, 96, 96, PixelFormats.Bgra32, null, _gallery.CreatePixels(), InspectionGallery.Width * 4);
+        var original = CreateGalleryBitmap();
         BitmapSource selected = _monochrome.IsChecked == true
             ? new FormatConvertedBitmap(original, PixelFormats.Gray8, null, 0)
             : original;
@@ -200,9 +202,8 @@ public sealed class InspectionGalleryWindow : Window
 
     private void PrepareDeferredPng()
     {
-        var bitmap = BitmapSource.Create(InspectionGallery.Width, InspectionGallery.Height, 96, 96, PixelFormats.Bgra32, null, _gallery.CreatePixels(), InspectionGallery.Width * 4);
         var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        encoder.Frames.Add(BitmapFrame.Create(CreateGalleryBitmap()));
         var stream = new MemoryStream();
         try
         {
@@ -219,6 +220,45 @@ public sealed class InspectionGalleryWindow : Window
         _deferredStream?.Dispose();
         _deferredStream = stream;
         _description.Text = "Deferred decode · PNG ready; press again to display";
+    }
+
+    private BitmapSource CreateGalleryBitmap() => BitmapSource.Create(
+        InspectionGallery.Width, InspectionGallery.Height, 96, 96, PixelFormats.Bgra32, null, _gallery.CreatePixels(), InspectionGallery.Width * 4);
+
+    private void ShowPngMetadataEdit()
+    {
+        var metadata = new BitmapMetadata("png");
+        metadata.SetQuery(PngTitleQuery, "Pending");
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(CreateGalleryBitmap(), null, metadata, null));
+        using var stream = new MemoryStream();
+        encoder.Save(stream);
+        long length = stream.Length;
+        stream.Position = 0;
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnDemand);
+        var writer = decoder.Frames[0].CreateInPlaceBitmapMetadataWriter();
+        if (writer is null)
+        {
+            _description.Text = "PNG metadata · in-place editing unavailable";
+            return;
+        }
+
+        writer.SetQuery(PngTitleQuery, "Checked");
+        if (!writer.TrySave() || stream.Length != length)
+        {
+            _description.Text = "PNG metadata · in-place save did not succeed";
+            return;
+        }
+
+        stream.Position = 0;
+        var updated = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = updated;
+        _description.Text = (updated.Metadata as BitmapMetadata)?.GetQuery(PngTitleQuery) is "Checked"
+            ? "PNG metadata · Pending → Checked in place"
+            : "PNG metadata · saved title could not be read";
+        RefreshSize();
     }
 
     private void ShowResourceBitmap(bool dynamicResource)

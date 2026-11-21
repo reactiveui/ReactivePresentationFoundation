@@ -93,6 +93,8 @@ The policy setters write: JPEG and TIFF to the EXIF tags (`Title`, `Subject`, `C
 
 `BitmapDecoder.CreateInPlaceBitmapMetadataWriter()` and `BitmapFrame.CreateInPlaceBitmapMetadataWriter()` return a writer that starts with a copy of the frame metadata (the decoder-level writer of a GIF starts with the container metadata). The decoder keeps the stream when it is writable and seekable and the cache option is not `OnLoad`. `TrySave()` re-serializes the changed blocks and overwrites the existing bytes without changing the file length. It returns `true` when every change fits the space of the existing data, and `false`, leaving the stream untouched, when a change does not fit or addresses a block or entry that the file does not have. After a successful save the writer keeps working: a later `TrySave()` compares with the new file content. `TrySave` throws `ObjectDisposedException` once the stream is closed. The writer cannot be cloned. PNG, TIFF and GIF re-read the edited bytes with its own metadata reader and saves only when the result equals the edited metadata.
 
+The showcase's inspection gallery edits an existing PNG title from `Pending` to `Checked` in a writable memory stream, then reopens the frame. The Fedora 45 gallery smoke test verifies the saved title, unchanged stream length and unchanged pixels. The Windows WPF showcase cross-builds, but the in-place workflow has not been run on Windows.
+
 | Format | What is rewritten |
 | --- | --- |
 | JPEG | EXIF, XMP, IPTC and comment segments; EXIF, IPTC and comment are zero-padded, XMP uses the padding inside the packet; a block removed from the writer is written as an empty block |
