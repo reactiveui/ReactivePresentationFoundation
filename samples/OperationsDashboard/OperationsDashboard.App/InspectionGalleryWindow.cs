@@ -69,6 +69,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Deflate TIFF", (_, _) => ShowDeflateTiff());
         AddAction(actions, "Legacy Deflate TIFF", (_, _) => ShowDeflateTiff(legacy: true));
         AddAction(actions, "LZW TIFF", (_, _) => ShowLzwTiff());
+        AddAction(actions, "LZW RGBA TIFF", (_, _) => ShowLzwTiff(rgba: true));
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
@@ -516,15 +517,15 @@ public sealed class InspectionGalleryWindow : Window
         RefreshSize();
     }
 
-    private void ShowLzwTiff()
+    private void ShowLzwTiff(bool rgba = false)
     {
-        string path = Path.Combine(AppContext.BaseDirectory, "Assets", "lzw-reference.tiff");
+        string path = Path.Combine(AppContext.BaseDirectory, "Assets", rgba ? "lzw-rgba.tiff" : "lzw-reference.tiff");
         using var stream = File.OpenRead(path);
         var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
         _monochrome.IsChecked = false;
         _crop.IsChecked = false;
         _image.Source = frame;
-        _description.Text = "LZW TIFF · independently encoded grayscale";
+        _description.Text = rgba ? "LZW TIFF · multi-strip RGBA" : "LZW TIFF · independently encoded grayscale";
         RefreshSize();
     }
 
