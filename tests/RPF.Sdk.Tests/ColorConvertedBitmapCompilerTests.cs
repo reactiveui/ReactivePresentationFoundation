@@ -427,6 +427,26 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
     }
 
+    /// <summary>Compiles a binding on a keyed brush image source.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ImageBrushResourceCompilesBinding()
+    {
+        var element = XamlDocument.Parse("""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><ImageBrush x:Key="Brush" ImageSource="{Binding Picture}" /></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, false);
+        string source = emitter.Statements.ToString();
+        await Assert.That(source).Contains("global::System.Windows.Data.BindingOperations.SetBinding(");
+        await Assert.That(source).Contains("global::System.Windows.Media.ImageBrush.ImageSourceProperty");
+        await Assert.That(source).Contains("new global::System.Windows.Data.Binding(\"Picture\")");
+        await Assert.That(source).Contains("[\"Brush\"] =");
+    }
+
     /// <summary>Compiles a binding on an inline brush image source.</summary>
     /// <param name="template">Whether the owner belongs to a template.</param>
     /// <returns>The assertion task.</returns>
@@ -777,7 +797,7 @@ public sealed class ColorConvertedBitmapCompilerTests
         var element = XamlDocument.Parse("""
             <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-                <Grid.Resources><ImageBrush x:Key="Preview" ImageSource="{Binding Picture}" /></Grid.Resources>
+                <Grid.Resources><ImageBrush x:Key="Preview" ImageSource="{DynamicResource Picture}" /></Grid.Resources>
             </Grid>
             """);
         var emitter = new XamlEmitter(new(BrushPage), BrushPage);

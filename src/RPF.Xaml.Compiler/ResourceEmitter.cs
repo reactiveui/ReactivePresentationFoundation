@@ -674,9 +674,10 @@ internal sealed class ResourceEmitter
         {
             EmitInlineImageBrushReference(element, attribute.Value, variable);
         }
-        else if (attribute.Value.StartsWith("{Binding", StringComparison.Ordinal) && _inlineOwner is not null)
+        else if (attribute.Value.StartsWith("{Binding", StringComparison.Ordinal) &&
+            (_inlineOwner is not null || element.Attribute(XamlSyntax.Language + "Key") is not null))
         {
-            EmitInlineImageBrushBinding(attribute, variable);
+            EmitImageBrushBinding(attribute, variable, dictionary);
         }
         else if (attribute.Value.StartsWith(StaticPrefix, StringComparison.Ordinal) && element.Attribute(XamlSyntax.Language + "Key") is not null)
         {
@@ -688,15 +689,21 @@ internal sealed class ResourceEmitter
         }
     }
 
-    /// <summary>Installs an image-source binding on an inline brush.</summary>
+    /// <summary>Installs an image-source binding on a brush.</summary>
     /// <param name="attribute">The binding markup.</param>
     /// <param name="variable">The brush variable.</param>
-    private void EmitInlineImageBrushBinding(XamlAttribute attribute, string variable)
+    /// <param name="resourceDictionary">The containing dictionary.</param>
+    private void EmitImageBrushBinding(XamlAttribute attribute, string variable, string resourceDictionary)
     {
-        string lookup = _emitter.ResourceLookup is { } dictionary ? $"{dictionary}[{{0}}]" : $"{_inlineOwner}.FindResource({{0}})";
+        string lookup = $"{resourceDictionary}[{{0}}]";
+        if (_inlineOwner is not null)
+        {
+            lookup = _emitter.ResourceLookup is { } dictionary ? $"{dictionary}[{{0}}]" : $"{_inlineOwner}.FindResource({{0}})";
+        }
+
         string binding = new BindingMarkupParser(_syntax).Parse(attribute, lookup);
         string assignment = $"global::System.Windows.Data.BindingOperations.SetBinding({variable}, global::System.Windows.Media.ImageBrush.ImageSourceProperty, {binding});";
-        if (_inlineTemplate)
+        if (_inlineOwner is null || _inlineTemplate)
         {
             Append(assignment);
             return;

@@ -2259,7 +2259,8 @@ internal static class DashboardApplicationProbe
         var inlineTextBackground = profileText.Background as System.Windows.Media.ImageBrush;
         values.Add($"inspection-gallery-inline-text-background={inlineTextBackground?.ImageSource is System.Windows.Media.Imaging.BitmapImage nestedBackground &&
             nestedBackground.PixelWidth == 80 && ProfileBrushRenders(inlineTextBackground)}");
-        values.Add($"inspection-gallery-bound-brush={ExerciseBoundBrush(gallery, swatch)}");
+        values.Add($"inspection-gallery-bound-brush={ExerciseBoundBrush(gallery, swatch, resource: false)}");
+        values.Add($"inspection-gallery-bound-resource-brush={ExerciseBoundBrush(gallery, swatch, resource: true)}");
         var templateButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (template)");
         templateButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateButton));
         var templateSwatch = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => Equals(button.Tag, "GalleryTemplateSwatch"));
@@ -2285,9 +2286,10 @@ internal static class DashboardApplicationProbe
             ReferenceEquals(imageResources.StaticBitmap, originalResource) && ReferenceEquals(imageResources.DynamicBitmap, imageResources.Resources["NativeImage"]);
     }
 
-    private static bool ExerciseBoundBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch)
+    private static bool ExerciseBoundBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch, bool resource)
     {
-        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Bound image (brush)");
+        string caption = resource ? "Bound resource (brush)" : "Bound image (brush)";
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == caption);
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
         var brush = swatch.Background as System.Windows.Media.ImageBrush;
         var native = brush?.ImageSource as System.Windows.Media.Imaging.BitmapImage;

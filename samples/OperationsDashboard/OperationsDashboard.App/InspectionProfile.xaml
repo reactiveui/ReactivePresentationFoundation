@@ -6,6 +6,7 @@
     <UserControl.Resources>
         <BitmapImage x:Key="SharedImage" UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" DecodePixelHeight="45" />
         <ImageBrush x:Key="SharedImageBrush" ImageSource="{StaticResource SharedImage}" />
+        <ImageBrush x:Key="BoundResourceBrush" ImageSource="{Binding Picture}" />
         <BitmapImage x:Key="NativeImage" UriSource="Assets/profile-gradient.bmp" CacheOption="OnLoad" CreateOptions="PreservePixelFormat" />
         <ImageBrush x:Key="NativeImageBrush" ImageSource="{StaticResource NativeImage}" />
         <ImageBrush x:Key="NestedImageBrush">
@@ -105,6 +106,7 @@
                 <ImageBrush ImageSource="{Binding Picture}" />
             </Border.Background>
         </Border>
+        <Border x:Name="BoundResourceBrushHost" Background="{StaticResource BoundResourceBrush}" />
         <Button x:Name="InlineControlHost">
             <Control.Foreground>
                 <ImageBrush ImageSource="Assets/profile-gradient.bmp" />

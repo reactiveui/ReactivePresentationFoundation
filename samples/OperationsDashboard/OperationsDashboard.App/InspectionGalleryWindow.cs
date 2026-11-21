@@ -53,6 +53,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (tiled)", (_, _) => ShowTiledProfileBrush());
         AddAction(actions, "Color profile (inline)", (_, _) => ShowInlineProfileBrush());
         AddAction(actions, "Bound image (brush)", (_, _) => ShowBoundImageBrush());
+        AddAction(actions, "Bound resource (brush)", (_, _) => ShowBoundImageBrush(resource: true));
         AddAction(actions, "Color profile (template)", (_, _) => ShowTemplateProfileBrush());
         AddAction(actions, "Fit frame", (_, _) => SetStretch(Stretch.Uniform));
         AddAction(actions, "Fill frame", (_, _) => SetStretch(Stretch.UniformToFill));
@@ -209,11 +210,11 @@ public sealed class InspectionGalleryWindow : Window
         _description.Text = $"Color profile example · inline {description}";
     }
 
-    private void ShowBoundImageBrush()
+    private void ShowBoundImageBrush(bool resource = false)
     {
         _boundNative = !_boundNative;
         Profile.SetBoundImage(_boundNative);
-        _profileSwatch.Background = Profile.BoundImageBrush;
+        _profileSwatch.Background = resource ? Profile.BoundResourceBrush : Profile.BoundImageBrush;
         _description.Text = _boundNative ? "Bound image brush · full-size image" : "Bound image brush · decoded image";
     }
 
