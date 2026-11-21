@@ -34,6 +34,9 @@ internal sealed class ResourceEmitter
     /// <summary>The browser navigation source property name.</summary>
     private const string SourcePropertyName = "Source";
 
+    /// <summary>The image brush source property name.</summary>
+    private const string ImageSourcePropertyName = "ImageSource";
+
     /// <summary>Resource declarations with compiler-owned construction semantics.</summary>
     private static readonly HashSet<string> BuiltInResources =
     [
@@ -610,8 +613,8 @@ internal sealed class ResourceEmitter
     /// <returns>The constructed brush variable.</returns>
     private string EmitImageBrush(XamlElement element, string dictionary)
     {
-        ValidateAttributes(element, ["ImageSource", OpacityName, "Stretch", "TileMode", "Viewport", "ViewportUnits", "Viewbox", "ViewboxUnits", "AlignmentX", "AlignmentY"]);
-        if (element.HasElements || !string.IsNullOrWhiteSpace(element.Value))
+        ValidateAttributes(element, [ImageSourcePropertyName, OpacityName, "Stretch", "TileMode", "Viewport", "ViewportUnits", "Viewbox", "ViewboxUnits", "AlignmentX", "AlignmentY"]);
+        if (!string.IsNullOrWhiteSpace(element.Value))
         {
             throw _syntax.Error(element, "ImageBrush does not support child content.");
         }
@@ -625,7 +628,7 @@ internal sealed class ResourceEmitter
                 continue;
             }
 
-            if (attribute.Name.LocalName == "ImageSource")
+            if (attribute.Name.LocalName == ImageSourcePropertyName)
             {
                 if (attribute.Value.StartsWith(StaticPrefix, StringComparison.Ordinal) && element.Attribute(XamlSyntax.Language + "Key") is not null)
                 {
@@ -642,7 +645,39 @@ internal sealed class ResourceEmitter
             Append($"{variable}.{attribute.Name.LocalName} = {ImageBrushValue(attribute)};");
         }
 
+        if (element.HasElements)
+        {
+            EmitImageBrushSourceElement(element, variable);
+        }
+
         return variable;
+    }
+
+    /// <summary>Compiles a nested BitmapImage source on an image brush.</summary>
+    /// <param name="element">The brush declaration.</param>
+    /// <param name="variable">The brush variable.</param>
+    private void EmitImageBrushSourceElement(XamlElement element, string variable)
+    {
+        const string diagnostic = "ImageBrush does not support child content.";
+        if (element.Attribute(ImageSourcePropertyName) is not null)
+        {
+            throw _syntax.Error(element, "ImageBrush.ImageSource cannot be assigned twice.");
+        }
+
+        var property = _syntax.SingleChild(element, diagnostic);
+        if (property.Name != XamlName.Get("ImageBrush.ImageSource", XamlTypes.PresentationNamespace))
+        {
+            throw _syntax.Error(property, diagnostic);
+        }
+
+        _syntax.RejectAttributes(property, diagnostic);
+        var bitmap = _syntax.SingleChild(property, diagnostic);
+        if (bitmap.Name != XamlName.Get("BitmapImage", XamlTypes.PresentationNamespace) || bitmap.Attribute(XamlSyntax.Language + "Key") is not null)
+        {
+            throw _syntax.Error(bitmap, diagnostic);
+        }
+
+        Append($"{variable}.ImageSource = {EmitBitmapImage(bitmap)};");
     }
 
     /// <summary>Compiles a URI-based bitmap resource with the page's resource context.</summary>

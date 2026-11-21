@@ -40,6 +40,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (brush)", (_, _) => ShowProfileBrush());
         AddAction(actions, "Original image (brush)", (_, _) => ShowProfileBrush(original: true));
         AddAction(actions, "Shared image (brush)", (_, _) => ShowSharedImageBrush());
+        AddAction(actions, "Nested image (brush)", (_, _) => ShowNestedImageBrush());
         AddAction(actions, "Color profile (tiled)", (_, _) => ShowTiledProfileBrush());
         AddAction(actions, "Color profile (inline)", (_, _) => ShowInlineProfileBrush());
         AddAction(actions, "Color profile (template)", (_, _) => ShowTemplateProfileBrush());
@@ -134,6 +135,12 @@ public sealed class InspectionGalleryWindow : Window
     {
         _profileSwatch.Background = new InspectionProfile().SharedImageBrush;
         _description.Text = "Shared image resource · decoded at 80 × 45 pixels";
+    }
+
+    private void ShowNestedImageBrush()
+    {
+        _profileSwatch.Background = new InspectionProfile().NestedImageBrush;
+        _description.Text = "Nested bitmap · decoded at 80 pixels wide";
     }
 
     private void ShowInlineProfileBrush()

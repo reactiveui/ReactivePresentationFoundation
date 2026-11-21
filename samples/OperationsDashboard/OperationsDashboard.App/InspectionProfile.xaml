@@ -6,6 +6,11 @@
     <UserControl.Resources>
         <BitmapImage x:Key="SharedImage" UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" DecodePixelHeight="45" />
         <ImageBrush x:Key="SharedImageBrush" ImageSource="{StaticResource SharedImage}" />
+        <ImageBrush x:Key="NestedImageBrush">
+            <ImageBrush.ImageSource>
+                <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" />
+            </ImageBrush.ImageSource>
+        </ImageBrush>
         <ImageBrush x:Key="ProfileBrush" ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
         <ImageBrush x:Key="OriginalBrush" ImageSource="Assets/profile-gradient.bmp" />
         <ImageBrush x:Key="TiledBrush" ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}"

@@ -2197,6 +2197,10 @@ internal static class DashboardApplicationProbe
             bitmap.DecodePixelWidth == 80 && bitmap.DecodePixelHeight == 45 &&
             bitmap.UriSource is { IsAbsoluteUri: false, OriginalString: "Assets/profile-gradient.bmp" } &&
             ReferenceEquals(resourceProfile.SharedImageBrush.ImageSource, resourceProfile.Resources["SharedImage"]) && ProfileBrushRenders(sharedBrush)}");
+        var nestedButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Nested image (brush)");
+        nestedButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, nestedButton));
+        var nestedBrush = swatch.Background as System.Windows.Media.ImageBrush;
+        values.Add($"inspection-gallery-nested-brush={nestedBrush?.ImageSource is System.Windows.Media.Imaging.BitmapImage nested && nested.PixelWidth == 80 && nested.PixelHeight == 45 && ProfileBrushRenders(nestedBrush)}");
         var tiledButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (tiled)");
         tiledButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, tiledButton));
         var tiledBrush = swatch.Background as System.Windows.Media.ImageBrush;

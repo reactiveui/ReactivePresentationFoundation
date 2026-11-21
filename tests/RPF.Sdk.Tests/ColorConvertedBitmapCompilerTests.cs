@@ -219,6 +219,56 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(assignment).IsLessThan(source.IndexOf(".EndInit();", StringComparison.Ordinal));
     }
 
+    /// <summary>Compiles a bitmap nested in an image-brush property element.</summary>
+    /// <param name="resource">Whether the brush is a keyed resource.</param>
+    /// <param name="template">Whether the parent belongs to a template.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(true, false)]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    public async Task ImageBrushCompilesNestedBitmap(bool resource, bool template)
+    {
+        string opening = resource ? "<Grid.Resources><ImageBrush x:Key='Brush'>" : "<Border.Background><ImageBrush>";
+        string closing = resource ? "</ImageBrush></Grid.Resources>" : "</ImageBrush></Border.Background>";
+        string root = resource ? "Grid" : "Border";
+        var element = XamlDocument.Parse($$"""
+            <{{root}} xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                {{opening}}<ImageBrush.ImageSource><BitmapImage UriSource="image.bmp" DecodePixelWidth="80" /></ImageBrush.ImageSource>{{closing}}
+            </{{root}}>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
+        _ = emitter.Emit(element, null, template);
+        string source = emitter.Statements.ToString();
+        await Assert.That(source).Contains(ImageBrushConstruction);
+        await Assert.That(source).Contains("new global::System.Windows.Media.Imaging.BitmapImage()");
+        await Assert.That(source).Contains(".DecodePixelWidth = 80;");
+        await Assert.That(source).Contains(".ImageSource = ");
+        await Assert.That(source).Contains(BrushComponentUri);
+    }
+
+    /// <summary>Rejects malformed nested bitmap source declarations.</summary>
+    /// <param name="attribute">The image brush attribute.</param>
+    /// <param name="content">The property-element content.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("ImageSource='image.bmp'", "<ImageBrush.ImageSource><BitmapImage UriSource='other.bmp' /></ImageBrush.ImageSource>")]
+    [Arguments("", "<ImageBrush.ImageSource><BitmapImage UriSource='a.bmp' /><BitmapImage UriSource='b.bmp' /></ImageBrush.ImageSource>")]
+    [Arguments("", "<ImageBrush.ImageSource><BitmapImage x:Key='Wrong' UriSource='a.bmp' /></ImageBrush.ImageSource>")]
+    [Arguments("", "<ImageBrush.ImageSource><Image /></ImageBrush.ImageSource>")]
+    public async Task ImageBrushRejectsMalformedNestedSource(string attribute, string content)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><ImageBrush x:Key="Brush" {{attribute}}>{{content}}</ImageBrush></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+    }
+
     /// <summary>Assigns an inline image brush with the appropriate template precedence.</summary>
     /// <param name="property">The border brush property.</param>
     /// <param name="template">Whether the border belongs to a template.</param>
