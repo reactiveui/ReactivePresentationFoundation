@@ -2225,6 +2225,9 @@ internal static class DashboardApplicationProbe
         inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
         var inlineForeground = profileText.Foreground as System.Windows.Media.ImageBrush;
         values.Add($"inspection-gallery-inline-control-foreground={inlineForeground?.ImageSource is System.Windows.Media.Imaging.BitmapFrame && ProfileBrushRenders(inlineForeground)}");
+        inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
+        var inlineTextBackground = profileText.Background as System.Windows.Media.ImageBrush;
+        values.Add($"inspection-gallery-inline-text-background={inlineTextBackground?.ImageSource is System.Windows.Media.Imaging.BitmapFrame && ProfileBrushRenders(inlineTextBackground)}");
         var templateButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (template)");
         templateButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateButton));
         var templateSwatch = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => Equals(button.Tag, "GalleryTemplateSwatch"));
@@ -2267,7 +2270,21 @@ internal static class DashboardApplicationProbe
         panel.ClearValue(System.Windows.Controls.Panel.BackgroundProperty);
         control.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
         control.ClearValue(System.Windows.Controls.Control.BorderBrushProperty);
-        return overridden && ReferenceEquals(panel.Background, panelBrush) && ReferenceEquals(control.Background, controlBrush) && ReferenceEquals(control.BorderBrush, borderBrush);
+        return overridden && ReferenceEquals(panel.Background, panelBrush) && ReferenceEquals(control.Background, controlBrush) &&
+            ReferenceEquals(control.BorderBrush, borderBrush) && TemplateTextBrushesHavePrecedence(owner);
+    }
+
+    private static bool TemplateTextBrushesHavePrecedence(System.Windows.Controls.Button owner)
+    {
+        var text = owner.Template?.FindName("TemplateText", owner) as System.Windows.Controls.TextBlock;
+        if (text?.Background is not System.Windows.Media.ImageBrush background || text.Foreground is not System.Windows.Media.ImageBrush foreground ||
+            background.ImageSource is not System.Windows.Media.Imaging.BitmapFrame || foreground.ImageSource is not System.Windows.Media.Imaging.ColorConvertedBitmap) return false;
+        text.Background = System.Windows.Media.Brushes.Red;
+        text.Foreground = System.Windows.Media.Brushes.Blue;
+        bool overridden = ReferenceEquals(text.Background, System.Windows.Media.Brushes.Red) && ReferenceEquals(text.Foreground, System.Windows.Media.Brushes.Blue);
+        text.ClearValue(System.Windows.Controls.TextBlock.BackgroundProperty);
+        text.ClearValue(System.Windows.Controls.TextBlock.ForegroundProperty);
+        return overridden && ReferenceEquals(text.Background, background) && ReferenceEquals(text.Foreground, foreground);
     }
 
     private static bool ProfileBrushRenders(System.Windows.Media.ImageBrush? brush, bool tiled = false)

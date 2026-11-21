@@ -197,6 +197,8 @@ public sealed class ColorConvertedBitmapCompilerTests
     [Test]
     [Arguments("Grid", "Background", false)]
     [Arguments("Grid", "Background", true)]
+    [Arguments("TextBlock", "Background", false)]
+    [Arguments("TextBlock", "Background", true)]
     [Arguments("StackPanel", "Background", false)]
     [Arguments("StackPanel", "Background", true)]
     [Arguments("Canvas", "Background", false)]

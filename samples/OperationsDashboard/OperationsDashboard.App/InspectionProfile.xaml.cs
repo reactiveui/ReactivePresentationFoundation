@@ -42,6 +42,9 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the inline text foreground brush.</summary>
     public ImageBrush InlineTextBrush => (ImageBrush)InlineTextHost.Foreground;
 
+    /// <summary>Gets the inline text background brush.</summary>
+    public ImageBrush InlineTextBackgroundBrush => (ImageBrush)InlineTextHost.Background;
+
     /// <summary>Gets the inline control foreground brush.</summary>
     public ImageBrush InlineControlForegroundBrush => (ImageBrush)InlineControlHost.Foreground;
 

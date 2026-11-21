@@ -33,6 +33,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Inline image brushes now support `TextBlock.Background`. Fedora 45 passed 126 focused compiler cases, including two that failed with the previous compiler. The headless Wayland gallery smoke checked the background brush and verified local override and restoration of both TextBlock brush properties in a control template, using source-built assemblies, a test-only dependency adjustment and synthetic input. The Windows WPF showcase and probe cross-built; Windows runtime and visual comparison remain unverified.
+
 The Fedora 45 headless showcase smoke now renders a TextBlock with the converted inline foreground brush and confirms multiple opaque image colors appear in its glyphs. It uses source-built assemblies, a test-only dependency adjustment and synthetic input. The Windows WPF showcase and probe cross-built, but WPF runtime comparison, other foreground owners, template instances and overall visual parity remain unverified.
 
 Inline image brushes accept `TextBlock.Foreground` and foreground properties qualified by Control, Button, CheckBox, TextBox, ComboBox, Slider, ProgressBar or Label. Fedora 45 passed 124 focused compiler cases, including 20 that failed with the previous compiler. The headless Wayland gallery smoke checked the TextBlock and Control foreground brush assignments and rendered the brushes in a swatch, using source-built assemblies, a test-only dependency adjustment and synthetic input. The Windows WPF showcase and probe cross-built. Foreground glyph rendering, other newly supported owners and template instances, Windows runtime and visual parity remain unverified.

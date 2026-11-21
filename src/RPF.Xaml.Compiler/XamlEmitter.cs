@@ -449,6 +449,7 @@ internal sealed partial class XamlEmitter
         "ProgressBar.Background" or "ProgressBar.BorderBrush" => "ProgressBar",
         "Label.Background" or "Label.BorderBrush" => "Label",
         "Control.Background" or "Control.BorderBrush" => "Control",
+        "TextBlock.Background" => "TextBlock",
         _ => InlineImageBrushForegroundOwner(name),
     };
 

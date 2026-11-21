@@ -142,11 +142,14 @@ public sealed class InspectionGalleryWindow : Window
             5 => (profile.InlineCheckBoxBrush, "check box background"),
             6 => (profile.InlineCheckBoxBorderBrush, "check box border"),
             7 => (profile.InlineTextBrush, "text foreground"),
-            _ => (profile.InlineControlForegroundBrush, "control foreground"),
+            8 => (profile.InlineControlForegroundBrush, "control foreground"),
+            _ => (profile.InlineTextBackgroundBrush, "text background"),
         };
-        _inlineBrushIndex = (_inlineBrushIndex + 1) % 9;
+        bool textBackground = _inlineBrushIndex == 9;
+        _inlineBrushIndex = (_inlineBrushIndex + 1) % 10;
         _profileSwatch.Background = brush;
-        _profileText.Foreground = brush;
+        _profileText.Foreground = textBackground ? Brushes.Black : brush;
+        _profileText.Background = textBackground ? brush : Brushes.Transparent;
         _description.Text = $"Color profile example · inline {description}";
     }
 
