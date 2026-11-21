@@ -14,4 +14,7 @@ public partial class InspectionProfile : UserControl
 
     /// <summary>Gets the converted image for the gallery.</summary>
     public ImageSource Image => ProfileImage.Source ?? throw new InvalidOperationException("The converted profile image is unavailable.");
+
+    /// <summary>Gets the image loaded through the CLR namespace form.</summary>
+    public ImageSource ClrImage => ClrProfileImage.Source ?? throw new InvalidOperationException("The CLR namespace profile image is unavailable.");
 }

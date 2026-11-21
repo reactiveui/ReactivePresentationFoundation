@@ -48,6 +48,25 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(emitter.Statements.ToString()).Contains("ColorConvertedBitmapExtension(\"image.bmp source.icc\")");
     }
 
+    /// <summary>Resolves the extension through its WPF CLR namespace and assembly.</summary>
+    /// <param name="name">The extension token.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("w:ColorConvertedBitmap")]
+    [Arguments("w:ColorConvertedBitmapExtension")]
+    public async Task PresentationFrameworkClrNamespaceCompiles(string name)
+    {
+        string markup = $"{{{name} image.bmp source.icc}}";
+        var element = XamlDocument.Parse($$"""
+            <Image xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:w="clr-namespace:System.Windows;assembly=PresentationFramework"
+                   Source="{{markup}}" />
+            """);
+        var emitter = new XamlEmitter(new("ClrAlias.xaml"), "ClrAlias.xaml");
+        _ = emitter.Emit(element, null, false);
+        await Assert.That(emitter.Statements.ToString()).Contains("ColorConvertedBitmapExtension(\"image.bmp source.icc\")");
+    }
+
     /// <summary>Preserves the empty argument for the extension's normal missing-image diagnostic.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -69,6 +88,8 @@ public sealed class ColorConvertedBitmapCompilerTests
     [Arguments("<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Source='{ColorConvertedBitmap image profile' />")]
     [Arguments("<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Source='{missing:ColorConvertedBitmap image profile}' />")]
     [Arguments("<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:p='urn:other' Source='{p:ColorConvertedBitmap image profile}' />")]
+    [Arguments("<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:w='clr-namespace:System.Windows;assembly=Other' Source='{w:ColorConvertedBitmap image profile}' />")]
+    [Arguments("<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:w='clr-namespace:X;assembly=PresentationFramework' Source='{w:ColorConvertedBitmap image profile}' />")]
     [Arguments("<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Source='{ColorConvertedBitmap}}' />")]
     public async Task UnsupportedMarkupHasSourceDiagnostic(string markup)
     {

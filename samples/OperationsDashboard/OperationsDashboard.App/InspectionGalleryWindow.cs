@@ -32,6 +32,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Previous image", (_, _) => Move(-1));
         AddAction(actions, "Next image", (_, _) => Move(1));
         AddAction(actions, "Color profile example", (_, _) => ShowProfileExample());
+        AddAction(actions, "Color profile (CLR XAML)", (_, _) => ShowProfileExample(useClr: true));
         AddAction(actions, "Fit frame", (_, _) => SetStretch(Stretch.Uniform));
         AddAction(actions, "Fill frame", (_, _) => SetStretch(Stretch.UniformToFill));
         AddAction(actions, "Actual pixels", (_, _) => SetStretch(Stretch.None));
@@ -93,12 +94,13 @@ public sealed class InspectionGalleryWindow : Window
         RefreshSize();
     }
 
-    private void ShowProfileExample()
+    private void ShowProfileExample(bool useClr = false)
     {
         _monochrome.IsChecked = false;
         _crop.IsChecked = false;
-        _image.Source = new InspectionProfile().Image;
-        _description.Text = "Color profile example · sRGB to Adobe-compatible RGB";
+        var profile = new InspectionProfile();
+        _image.Source = useClr ? profile.ClrImage : profile.Image;
+        _description.Text = useClr ? "Color profile example · CLR namespace" : "Color profile example · sRGB to Adobe-compatible RGB";
         RefreshSize();
     }
 

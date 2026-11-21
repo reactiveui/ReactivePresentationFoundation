@@ -1,6 +1,10 @@
 <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:p="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:w="clr-namespace:System.Windows;assembly=PresentationFramework"
              x:Class="OperationsDashboard.App.InspectionProfile">
-    <Image x:Name="ProfileImage" Source="{p:ColorConvertedBitmapExtension Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+    <Grid>
+        <Image x:Name="ProfileImage" Source="{p:ColorConvertedBitmapExtension Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+        <Image x:Name="ClrProfileImage" Source="{w:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+    </Grid>
 </UserControl>

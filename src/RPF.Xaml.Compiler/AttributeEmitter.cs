@@ -40,6 +40,9 @@ internal sealed class AttributeEmitter
     /// <summary>The namespace containing presentation controls.</summary>
     private const string PresentationNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
 
+    /// <summary>The CLR namespace containing the WPF color bitmap extension.</summary>
+    private const string ColorBitmapClrNamespace = "clr-namespace:System.Windows;assembly=PresentationFramework";
+
     /// <summary>The supported attached tooltip service settings.</summary>
     private static readonly HashSet<string> ToolTipSettings =
     [
@@ -381,6 +384,11 @@ internal sealed class AttributeEmitter
         string name = parts[^1];
         return name is ColorBitmapName or "ColorConvertedBitmapExtension";
     }
+
+    /// <summary>Checks the presentation namespace and its canonical CLR mapping.</summary>
+    /// <param name="name">The resolved XAML namespace.</param>
+    /// <returns>Whether the namespace identifies the color bitmap extension.</returns>
+    private static bool IsColorBitmapNamespace(string? name) => name is PresentationNamespace or ColorBitmapClrNamespace;
 
     /// <summary>Builds a template or local property assignment.</summary>
     /// <param name="type">The dependency-property owner type.</param>
@@ -884,7 +892,7 @@ internal sealed class AttributeEmitter
     {
         var element = attribute.Parent ?? throw _syntax.Error(attribute, "ColorConvertedBitmap requires an owning element.");
         var extensionNamespace = parts.Length == 1 ? element.GetDefaultNamespace() : element.GetNamespaceOfPrefix(parts[0]);
-        if (parts.Length <= 2 && (parts.Length != 2 || parts[0].Length != 0) && extensionNamespace?.NamespaceName == PresentationNamespace)
+        if (parts.Length <= 2 && (parts.Length != 2 || parts[0].Length != 0) && IsColorBitmapNamespace(extensionNamespace?.NamespaceName))
         {
             return;
         }

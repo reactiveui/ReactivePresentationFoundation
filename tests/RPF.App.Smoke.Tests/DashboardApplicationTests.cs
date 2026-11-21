@@ -679,7 +679,7 @@ public sealed partial class DashboardApplicationTests
             "browser-dialogs" => [.. standard, "compact"],
             "browser-laboratory" => [.. standard, "stream", "preset-routes", "media-fixture"],
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
-            "inspection-gallery" => [.. standard, "crop", "sizing", "profile"],
+            "inspection-gallery" => [.. standard, "crop", "sizing", "profile", "profile-clr"],
             "relative-bindings" => [.. standard, "limitation"],
             "parent-change-lifecycle" => [.. standard, "cancel"],
             "reusable-control-compatibility" => [.. standard, "card"],
