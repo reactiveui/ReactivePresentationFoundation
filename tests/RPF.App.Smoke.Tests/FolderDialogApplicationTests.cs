@@ -87,6 +87,7 @@ public sealed class FolderDialogApplicationTests
 
         var contents = await RunFolderLabAsync(application, null, cancellationToken);
         await Assert.That(contents).Contains(LauncherWitness);
+        await Assert.That(contents).Contains("automation-names=True");
         await Assert.That(contents).Contains("safe-names=True");
         await Assert.That(contents).Contains("reset=True");
         await Assert.That(contents).Contains("invalid-attempts-reset=True");

@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
@@ -85,6 +86,12 @@ internal static partial class FolderDialogApplicationProbe
             var fields = controls.OfType<TextBox>().ToArray();
             var presets = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Choose a known folder"));
             var languages = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Current language"));
+            var expectedNames = new[] { "Dialog title", "Initial directory", "Default directory", "Root directory hint", "Initial folder name", "Custom place", "Client GUID (optional)", "Tag (retained on reset)", "Known-folder GUID (optional)" };
+            if (fields.Length != expectedNames.Length || fields.Where((field, index) => UIElementAutomationPeer.CreatePeerForElement(field)!.GetName() != expectedNames[index]).Any())
+                throw new InvalidOperationException("The folder fields do not expose their captions to automation.");
+            if (UIElementAutomationPeer.CreatePeerForElement(presets)!.GetName() != "Predefined known folder" ||
+                UIElementAutomationPeer.CreatePeerForElement(languages)!.GetName() != "Dialog UI language")
+                throw new InvalidOperationException("The folder selectors do not expose their captions to automation.");
             if (languages.Items.Count != 5) throw new InvalidOperationException("The dialog language choices are incomplete.");
             var expectedPresets = new[]
             {
@@ -183,7 +190,7 @@ internal static partial class FolderDialogApplicationProbe
             }
             var apartment = OperatingSystem.IsWindows() ? Thread.CurrentThread.GetApartmentState().ToString() : "not-windows";
             var handle = new System.Windows.Interop.WindowInteropHelper(lab).Handle;
-            var diagnostics = $"launcher=True{Environment.NewLine}safe-names=True{Environment.NewLine}reset=True{Environment.NewLine}invalid-attempts-reset=True{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
+            var diagnostics = $"launcher=True{Environment.NewLine}automation-names=True{Environment.NewLine}safe-names=True{Environment.NewLine}reset=True{Environment.NewLine}invalid-attempts-reset=True{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
             Write(diagnostics);
             var autoMulti = multiRoot is not null && Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_AUTO_MULTI") == "1";
             if (OperatingSystem.IsLinux() && (multiRoot is null || autoMulti))

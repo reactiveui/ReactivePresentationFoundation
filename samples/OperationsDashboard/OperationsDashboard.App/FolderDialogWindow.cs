@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Windows.Automation;
 using Microsoft.Win32;
 
 namespace OperationsDashboard.App;
@@ -46,6 +47,7 @@ public sealed class FolderDialogWindow : Window
         }
 
         _dialogCulture.SelectedIndex = 0;
+        AutomationProperties.SetName(_dialogCulture, "Dialog UI language");
         panel.Children.Add(_dialogCulture);
         panel.Children.Add(new TextBlock { Text = "Some native dialog text follows the operating system language.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
         AddField(panel, "Initial directory", _initial);
@@ -86,6 +88,7 @@ public sealed class FolderDialogWindow : Window
     private static void AddField(Panel panel, string label, TextBox field)
     {
         panel.Children.Add(new TextBlock { Text = label, Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 2) });
+        AutomationProperties.SetName(field, label);
         panel.Children.Add(field);
     }
 
@@ -124,6 +127,7 @@ public sealed class FolderDialogWindow : Window
         };
         _knownFolderPresets.SelectedIndex = 0;
         panel.Children.Add(new TextBlock { Text = "Predefined known folder", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 2) });
+        AutomationProperties.SetName(_knownFolderPresets, "Predefined known folder");
         panel.Children.Add(_knownFolderPresets);
     }
 
