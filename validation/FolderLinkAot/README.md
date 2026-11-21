@@ -73,6 +73,8 @@ Detached Cocoa name-state validation also checks cancellation after observing ea
 
 At `93babf3a`, the Fedora 45 platform assembly rebuilt with zero warnings or errors. The instrumented showcase's native GTK cancellation and veto/retry tests both passed under headless Weston Wayland with that assembly and previously source-built showcase and presentation binaries. The generated showcase dependency manifest included a test-only PresentationUI entry. These smokes did not reproduce the Cocoa selection lookup race or compare appearance with Windows.
 
+The linked Cocoa alert-text helper reads the shared dialog resources using the current UI culture. English, French-Canadian fallback and Japanese passed in managed and strict Linux Native AOT runs; the full native fixture passed 423 cases with nine platform-specific or opt-in skips. The portable platform assembly built with zero warnings or errors. This does not compile or exercise the AppKit alert, verify macOS resource deployment, or compare the alert with WPF.
+
 ```sh
 dotnet publish validation/FolderLinkAot/FolderLinkAot.csproj -c Release -r linux-x64 --self-contained true
 ./validation/FolderLinkAot/bin/Release/net10.0/linux-x64/publish/FolderLinkAot

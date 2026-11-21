@@ -58,6 +58,11 @@
     <Compile Include="../../tests/RPF.Platform.Tests/DialogClientStateStoreReadCancellationTests.cs" Link="DialogClientStateStoreReadCancellationTests.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/DialogClientStateStoreFifoTests.cs" Link="DialogClientStateStoreFifoTests.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogHistory.cs" Link="Production/FolderDialogHistory.cs" />
+    <Compile Include="../../src/RPF.Platform/FolderDialogAlertText.cs" Link="Production/FolderDialogAlertText.cs" />
+    <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogAlertTextTests.cs" Link="FolderDialogAlertTextTests.cs" />
+    <EmbeddedResource Include="../../src/RPF.PresentationFramework/Microsoft/Win32/CommonDialogResources*.resx" Link="Microsoft/Win32/%(Filename)%(Extension)">
+      <ManifestResourceName>Microsoft.Win32.%(Filename)</ManifestResourceName>
+    </EmbeddedResource>
     <Compile Include="../../src/RPF.Platform/FolderDialogCloseGuard.cs" Link="Production/FolderDialogCloseGuard.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogModalPump.cs" Link="Production/FolderDialogModalPump.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogModalPanelWork.cs" Link="Production/FolderDialogModalPanelWork.cs" />
