@@ -15,6 +15,7 @@ public sealed class InspectionGalleryWindow : Window
     private readonly CheckBox _monochrome = new() { Content = "Grayscale", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 6, 6), Tag = "GalleryGrayscale" };
     private readonly CheckBox _crop = new() { Content = "Center crop", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 6, 6), Tag = "GalleryCrop" };
     private readonly Border _profileSwatch = new() { Width = 80, Height = 32, BorderBrush = Brushes.Black, BorderThickness = new Thickness(1), Tag = "GalleryProfileSwatch" };
+    private readonly Button _templateSwatch = new() { Width = 80, Height = 32, Tag = "GalleryTemplateSwatch" };
     private int _zoom = 1;
     private bool _frameSizing = true;
 
@@ -38,6 +39,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Original image (brush)", (_, _) => ShowProfileBrush(original: true));
         AddAction(actions, "Color profile (tiled)", (_, _) => ShowTiledProfileBrush());
         AddAction(actions, "Color profile (inline)", (_, _) => ShowInlineProfileBrush());
+        AddAction(actions, "Color profile (template)", (_, _) => ShowTemplateProfileBrush());
         AddAction(actions, "Fit frame", (_, _) => SetStretch(Stretch.Uniform));
         AddAction(actions, "Fill frame", (_, _) => SetStretch(Stretch.UniformToFill));
         AddAction(actions, "Actual pixels", (_, _) => SetStretch(Stretch.None));
@@ -49,6 +51,7 @@ public sealed class InspectionGalleryWindow : Window
         _crop.Unchecked += (_, _) => RefreshImage();
         actions.Children.Add(_crop);
         actions.Children.Add(_profileSwatch);
+        actions.Children.Add(_templateSwatch);
         header.Children.Add(actions);
         header.Children.Add(new TextBlock { Text = "Synthetic inspection data · no camera, network or files required. Scroll to inspect enlarged imagery.", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 8) });
         DockPanel.SetDock(header, Dock.Top);
@@ -127,6 +130,13 @@ public sealed class InspectionGalleryWindow : Window
     {
         _profileSwatch.Background = new InspectionProfile().InlineBrush;
         _description.Text = "Color profile example · inline image brush";
+    }
+
+    private void ShowTemplateProfileBrush()
+    {
+        _templateSwatch.Template = new InspectionProfile().BrushTemplate;
+        _ = _templateSwatch.ApplyTemplate();
+        _description.Text = "Color profile example · template image brush";
     }
 
     private void RefreshSize()

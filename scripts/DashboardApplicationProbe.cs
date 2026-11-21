@@ -2199,9 +2199,28 @@ internal static class DashboardApplicationProbe
         var inlineBrush = swatch.Background as System.Windows.Media.ImageBrush;
         var inlineSource = inlineBrush?.ImageSource as System.Windows.Media.Imaging.ColorConvertedBitmap;
         values.Add($"inspection-gallery-inline-brush={inlineSource?.PixelWidth == 320 && ProfileBrushRenders(inlineBrush)}");
+        var templateButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (template)");
+        templateButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateButton));
+        var templateSwatch = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => Equals(button.Tag, "GalleryTemplateSwatch"));
+        values.Add($"inspection-gallery-template-brush={TemplateBrushHasPrecedence(templateSwatch)}");
         values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor} crop:{cropMatches}");
         gallery.Close();
         values.Add($"inspection-gallery-close={!window.LiveViews.Contains(gallery)}");
+    }
+
+    private static bool TemplateBrushHasPrecedence(System.Windows.Controls.Button button)
+    {
+        _ = button.ApplyTemplate();
+        var border = button.Template?.FindName("TemplateBrushSurface", button) as System.Windows.Controls.Border;
+        if (border?.Background is not System.Windows.Media.ImageBrush background || border.BorderBrush is not System.Windows.Media.ImageBrush outline ||
+            background.ImageSource is not System.Windows.Media.Imaging.ColorConvertedBitmap converted || converted.PixelWidth != 320 ||
+            outline.ImageSource is not System.Windows.Media.Imaging.BitmapFrame || !ProfileBrushRenders(background)) return false;
+        border.Background = System.Windows.Media.Brushes.Red;
+        border.BorderBrush = System.Windows.Media.Brushes.Blue;
+        var overridden = ReferenceEquals(border.Background, System.Windows.Media.Brushes.Red) && ReferenceEquals(border.BorderBrush, System.Windows.Media.Brushes.Blue);
+        border.ClearValue(System.Windows.Controls.Border.BackgroundProperty);
+        border.ClearValue(System.Windows.Controls.Border.BorderBrushProperty);
+        return overridden && ReferenceEquals(border.Background, background) && ReferenceEquals(border.BorderBrush, outline);
     }
 
     private static bool ProfileBrushRenders(System.Windows.Media.ImageBrush? brush, bool tiled = false)

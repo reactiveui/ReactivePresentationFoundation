@@ -8,6 +8,16 @@
         <ImageBrush x:Key="OriginalBrush" ImageSource="Assets/profile-gradient.bmp" />
         <ImageBrush x:Key="TiledBrush" ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}"
                     TileMode="Tile" Viewport="0,0,0.5,0.5" ViewportUnits="RelativeToBoundingBox" Stretch="Fill" />
+        <ControlTemplate x:Key="TemplateBrush" TargetType="Button">
+            <Border x:Name="TemplateBrushSurface" BorderThickness="2">
+                <Border.Background>
+                    <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+                </Border.Background>
+                <Border.BorderBrush>
+                    <ImageBrush ImageSource="Assets/profile-gradient.bmp" />
+                </Border.BorderBrush>
+            </Border>
+        </ControlTemplate>
     </UserControl.Resources>
     <Grid>
         <Image x:Name="ProfileImage" Source="{p:ColorConvertedBitmapExtension Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
