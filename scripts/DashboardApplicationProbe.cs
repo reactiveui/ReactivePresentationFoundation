@@ -2277,21 +2277,29 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-template-brush={TemplateBrushHasPrecedence(templateSwatch)}");
         values.Add($"inspection-gallery-deferred-decoder={ExerciseDeferredDecoder(gallery, image, original)}");
         values.Add($"inspection-gallery-png-metadata={ExercisePngMetadataEdit(gallery, image, original)}");
-        values.Add($"inspection-gallery-jpeg-metadata={ExerciseJpegMetadataEdit(gallery, image)}");
+        AddExifMetadataResults(gallery, image, values);
         values.Add($"inspection-gallery-embedded-profile={ExerciseEmbeddedProfile(gallery, image)}");
         values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor} crop:{cropMatches}");
         gallery.Close();
         values.Add($"inspection-gallery-close={!window.LiveViews.Contains(gallery)}");
     }
 
-    private static bool ExerciseJpegMetadataEdit(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    private static void AddExifMetadataResults(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, List<string> values)
     {
-        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Edit JPEG metadata");
+        values.Add($"inspection-gallery-jpeg-metadata={ExerciseExifMetadataEdit(gallery, image, tiff: false)}");
+        values.Add($"inspection-gallery-tiff-metadata={ExerciseExifMetadataEdit(gallery, image, tiff: true)}");
+    }
+
+    private static bool ExerciseExifMetadataEdit(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, bool tiff)
+    {
+        string format = tiff ? "TIFF" : "JPEG";
+        string query = tiff ? "/ifd/{ushort=271}" : "/app1/ifd/{ushort=271}";
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == $"Edit {format} metadata");
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
         if (image.Source is not System.Windows.Media.Imaging.BitmapFrame frame || frame.Metadata is not System.Windows.Media.Imaging.BitmapMetadata metadata ||
-            !Equals(metadata.GetQuery("/app1/ifd/{ushort=271}"), "Nexus01")) return false;
+            !Equals(metadata.GetQuery(query), "Nexus01")) return false;
         return frame.PixelWidth == 480 && frame.PixelHeight == 270 && ProfileBrushRenders(new System.Windows.Media.ImageBrush(frame)) &&
-            Descendants(gallery).OfType<System.Windows.Controls.TextBlock>().Any(text => text.Text == "JPEG metadata · Contoso → Nexus01 in place");
+            Descendants(gallery).OfType<System.Windows.Controls.TextBlock>().Any(text => text.Text == $"{format} metadata · Contoso → Nexus01 in place");
     }
 
     private static bool ExerciseEmbeddedProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)

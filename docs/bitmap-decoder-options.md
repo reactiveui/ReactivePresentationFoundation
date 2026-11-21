@@ -10,6 +10,8 @@ Data that none of the built-in signatures (BMP, GIF, JPEG, PNG, TIFF, ICO, JPEG 
 
 The showcase's inspection gallery demonstrates `DelayCreation` with an in-memory PNG: the first action prepares the decoder and the second reads and displays its first frame. On Fedora 45, the gallery smoke test verifies both stages and the decoded pixels; the Windows WPF showcase cross-builds, but the workflow has not been run on Windows.
 
+The Skia host also decodes classic TIFF files containing uncompressed, chunky 8-bit RGB or straight-alpha RGBA strips, including multiple strips and frames in either byte order. It produces frozen BGRA32 snapshots and validates strip ranges before allocating pixels. Compressed, tiled, indexed, grayscale, planar, associated-alpha and other TIFF layouts remain unsupported; `PreservePixelFormat`, detailed DPI equivalence and malformed-data diagnostics are not verified against WPF. Fedora tests cover RPF encoder round trips, a big-endian multi-strip fixture and malformed input. The gallery exercises TIFF encoding, decoding and an in-place metadata edit; its WPF target cross-builds but has not been run on Windows.
+
 Not implemented (the WPF sources do not decide them, or they depend on the host):
 
 - The exceptions WPF gives for empty, truncated and unknown data come from the native WIC error codes (`WINCODEC_ERR_COMPONENTNOTFOUND`, `WINCODEC_ERR_BADHEADER`) that the managed sources only forward. RPF keeps what the host throws.

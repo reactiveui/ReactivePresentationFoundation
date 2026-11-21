@@ -5,7 +5,7 @@ using System.Windows.Media.Imaging;
 
 namespace RPF.Wpf.Skia;
 
-/// <summary>Decodes PNG, JPEG, BMP, GIF and ICO snapshots. Animated images display their first frame.</summary>
+/// <summary>Decodes PNG, JPEG, BMP, GIF, ICO and supported uncompressed TIFF snapshots.</summary>
 public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IImageContainerOnLoadValidator, IPngImageEncoder, IUnmanagedColorImageDecoder
 {
     /// <summary>The maximum encoded image payload size.</summary>
@@ -36,14 +36,14 @@ public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IImageContai
     public byte[] DecodeBgra32(ReadOnlySpan<byte> encodedBytes, out int width, out int height)
     {
         ValidatePayload(encodedBytes);
-        if (IcoFrameDecoder.IsIco(encodedBytes))
+        if (IcoFrameDecoder.IsIco(encodedBytes) || TiffFrameDecoder.IsTiff(encodedBytes))
         {
-            var iconFrame = IcoFrameDecoder.DecodeFrames(encodedBytes)[0];
-            width = iconFrame.PixelWidth;
-            height = iconFrame.PixelHeight;
+            var decodedFrame = IcoFrameDecoder.IsIco(encodedBytes) ? IcoFrameDecoder.DecodeFrames(encodedBytes)[0] : TiffFrameDecoder.DecodeFrames(encodedBytes)[0];
+            width = decodedFrame.PixelWidth;
+            height = decodedFrame.PixelHeight;
             int stride = checked(width * BytesPerPixel);
             byte[] resultPixels = new byte[checked(stride * height)];
-            iconFrame.CopyPixels(resultPixels, stride, 0);
+            decodedFrame.CopyPixels(resultPixels, stride, 0);
             return resultPixels;
         }
 
@@ -81,6 +81,11 @@ public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IImageContai
         if (IcoFrameDecoder.IsIco(encodedBytes))
         {
             return IcoFrameDecoder.DecodeFrames(encodedBytes);
+        }
+
+        if (TiffFrameDecoder.IsTiff(encodedBytes))
+        {
+            return TiffFrameDecoder.DecodeFrames(encodedBytes);
         }
 
         using var source = new SKMemoryStream(encodedBytes.ToArray());
@@ -144,14 +149,14 @@ public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IImageContai
             return RPF.Presentation.BitmapSourceHost.CreateEncodedSnapshot(encodedBytes, first);
         }
 
-        return DecodeNonIcon(encodedBytes, options);
+        return TiffFrameDecoder.IsTiff(encodedBytes) ? TiffFrameDecoder.DecodeFrames(encodedBytes)[0] : DecodeNonIcon(encodedBytes, options);
     }
 
     /// <inheritdoc/>
     public byte[] EncodePng(ReadOnlySpan<byte> encodedBytes)
     {
         ValidatePayload(encodedBytes);
-        if (IcoFrameDecoder.IsIco(encodedBytes))
+        if (IcoFrameDecoder.IsIco(encodedBytes) || TiffFrameDecoder.IsTiff(encodedBytes))
         {
             byte[] pixels = DecodeBgra32(encodedBytes, out int width, out int height);
             using var first = new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Unpremul));

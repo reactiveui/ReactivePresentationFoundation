@@ -1,0 +1,224 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
+using System.Windows.Media.Imaging;
+
+namespace RPF.Wpf.Skia.Tests;
+
+/// <summary>Exercises the portable host's uncompressed TIFF frame decoder.</summary>
+[NotInParallel]
+public sealed class TiffFrameDecoderTests
+{
+    /// <summary>The fixture width and height.</summary>
+    private const int Side = 2;
+
+    /// <summary>The number of frames in the round-trip fixture.</summary>
+    private const int TwoFrames = 2;
+
+    /// <summary>The fixture stride.</summary>
+    private const int Stride = 8;
+
+    /// <summary>The fixture resolution.</summary>
+    private const double Dpi = 96;
+
+    /// <summary>The TIFF compression tag.</summary>
+    private const ushort CompressionTag = 259;
+
+    /// <summary>The TIFF image width tag.</summary>
+    private const ushort WidthTag = 256;
+
+    /// <summary>The TIFF strip offsets tag.</summary>
+    private const ushort StripOffsetsTag = 273;
+
+    /// <summary>The TIFF horizontal resolution tag.</summary>
+    private const ushort ResolutionXTag = 282;
+
+    /// <summary>The TIFF resolution unit tag.</summary>
+    private const ushort ResolutionUnitTag = 296;
+
+    /// <summary>The TIFF centimetre resolution unit.</summary>
+    private const ushort CentimetreUnit = 3;
+
+    /// <summary>The number of centimetres per inch.</summary>
+    private const double CentimetresPerInch = 2.54;
+
+    /// <summary>The TIFF LONG offset in the header.</summary>
+    private const int FirstDirectoryOffset = 4;
+
+    /// <summary>The size of a directory entry.</summary>
+    private const int EntrySize = 12;
+
+    /// <summary>The size of the directory entry count.</summary>
+    private const int CountSize = 2;
+
+    /// <summary>The location of the entry's inline value.</summary>
+    private const int ValueOffset = 8;
+
+    /// <summary>The LZW compression identifier.</summary>
+    private const ushort LzwCompression = 5;
+
+    /// <summary>Opaque fixture pixels in BGRA order.</summary>
+    private static readonly byte[] OpaquePixels = [0, 0, 255, 255, 0, 255, 0, 255, 255, 0, 0, 255, 16, 32, 64, 255];
+
+    /// <summary>Unassociated-alpha fixture pixels in BGRA order.</summary>
+    private static readonly byte[] AlphaPixels = [0, 0, 255, 128, 0, 255, 0, 255, 255, 0, 0, 64, 16, 32, 64, 0];
+
+    /// <summary>A big-endian RGB fixture with one strip per row.</summary>
+    private static readonly byte[] BigEndianStrips = Convert.FromHexString(
+        "4D4D002A00000008000A" +
+        "010000040000000100000002" +
+        "010100040000000100000002" +
+        "010200030000000300000086" +
+        "010300030000000100010000" +
+        "010600030000000100020000" +
+        "01110004000000020000008C" +
+        "011500030000000100030000" +
+        "011600040000000100000001" +
+        "011700040000000200000094" +
+        "011C00030000000100010000" +
+        "000000000008000800080000009C000000A20000000600000006FF000000FF000000FF402010");
+
+    /// <summary>Encoder-produced RGB and RGBA frames decode to frozen independent snapshots.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EncoderFramesRoundTripWithAlpha()
+    {
+        byte[] bytes = Encode(OpaquePixels, AlphaPixels);
+        var decoder = new SkiaImageDecoder();
+        var frames = decoder.DecodeFrames(bytes, BitmapCreateOptions.None);
+        await Assert.That(frames.Count).IsEqualTo(TwoFrames);
+        await AssertFrame(frames[0], OpaquePixels);
+        await AssertFrame(frames[1], AlphaPixels);
+        await AssertFrame(decoder.Decode(bytes), OpaquePixels);
+        byte[] first = decoder.DecodeBgra32(bytes, out int width, out int height);
+        await Assert.That(width).IsEqualTo(Side);
+        await Assert.That(height).IsEqualTo(Side);
+        await Assert.That(first.SequenceEqual(OpaquePixels)).IsTrue();
+        byte[] png = decoder.EncodePng(bytes);
+        await Assert.That(png.AsSpan().StartsWith(Convert.FromHexString("89504E470D0A1A0A"))).IsTrue();
+    }
+
+    /// <summary>Big-endian directories and separate row strips decode in raster order.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BigEndianMultipleStripsDecode()
+    {
+        var frames = new SkiaImageDecoder().DecodeFrames(BigEndianStrips, BitmapCreateOptions.None);
+        await Assert.That(frames.Count).IsEqualTo(1);
+        await AssertFrame(frames[0], OpaquePixels);
+    }
+
+    /// <summary>Centimetre resolution is converted to DPI without scaling a missing or invalid default.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CentimetreResolutionPreservesInvalidDefault()
+    {
+        byte[] bytes = Encode(OpaquePixels);
+        int directory = DirectoryOffset(bytes);
+        int count = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(directory));
+        int unit = FindEntry(bytes, directory, count, ResolutionUnitTag);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(unit + ValueOffset), CentimetreUnit);
+        int horizontal = FindEntry(bytes, directory, count, ResolutionXTag);
+        int rational = (int)BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(horizontal + ValueOffset));
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(rational), 0);
+        var frame = new SkiaImageDecoder().DecodeFrames(bytes, BitmapCreateOptions.None)[0];
+        await Assert.That(frame.DpiX).IsEqualTo(Dpi);
+        await Assert.That(frame.DpiY).IsEqualTo(Dpi * CentimetresPerInch);
+    }
+
+    /// <summary>Unsupported compression and malformed directory chains fail without unsafe reads.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InvalidAndUnsupportedDirectoriesAreRejected()
+    {
+        byte[] compressed = Encode(OpaquePixels);
+        int directory = DirectoryOffset(compressed);
+        int count = BinaryPrimitives.ReadUInt16LittleEndian(compressed.AsSpan(directory));
+        int compression = FindEntry(compressed, directory, count, CompressionTag);
+        BinaryPrimitives.WriteUInt16LittleEndian(compressed.AsSpan(compression + ValueOffset), LzwCompression);
+        var decoder = new SkiaImageDecoder();
+        await Assert.That(() => decoder.DecodeFrames(compressed, BitmapCreateOptions.None)).Throws<NotSupportedException>();
+
+        byte[] cyclic = Encode(OpaquePixels);
+        directory = DirectoryOffset(cyclic);
+        count = BinaryPrimitives.ReadUInt16LittleEndian(cyclic.AsSpan(directory));
+        int next = directory + CountSize + (count * EntrySize);
+        BinaryPrimitives.WriteUInt32LittleEndian(cyclic.AsSpan(next), (uint)directory);
+        await Assert.That(() => decoder.DecodeFrames(cyclic, BitmapCreateOptions.None)).Throws<FormatException>();
+        byte[] truncated = cyclic[..^1];
+        await Assert.That(() => decoder.DecodeFrames(truncated, BitmapCreateOptions.None)).Throws<FormatException>();
+
+        byte[] invalidOffset = Encode(OpaquePixels);
+        directory = DirectoryOffset(invalidOffset);
+        count = BinaryPrimitives.ReadUInt16LittleEndian(invalidOffset.AsSpan(directory));
+        int strip = FindEntry(invalidOffset, directory, count, StripOffsetsTag);
+        BinaryPrimitives.WriteUInt32LittleEndian(invalidOffset.AsSpan(strip + ValueOffset), uint.MaxValue);
+        await Assert.That(() => decoder.DecodeFrames(invalidOffset, BitmapCreateOptions.None)).Throws<FormatException>();
+
+        byte[] oversized = Encode(OpaquePixels);
+        directory = DirectoryOffset(oversized);
+        count = BinaryPrimitives.ReadUInt16LittleEndian(oversized.AsSpan(directory));
+        int width = FindEntry(oversized, directory, count, WidthTag);
+        BinaryPrimitives.WriteUInt32LittleEndian(oversized.AsSpan(width + ValueOffset), uint.MaxValue);
+        await Assert.That(() => decoder.DecodeFrames(oversized, BitmapCreateOptions.None)).Throws<FormatException>();
+    }
+
+    /// <summary>Checks a decoded frame's size, DPI and exact pixels.</summary>
+    /// <param name="frame">The decoded frame.</param>
+    /// <param name="expected">The expected BGRA pixels.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertFrame(BitmapSource frame, byte[] expected)
+    {
+        var pixels = new byte[expected.Length];
+        frame.CopyPixels(pixels, Stride, 0);
+        await Assert.That(frame.IsFrozen).IsTrue();
+        await Assert.That(frame.PixelWidth).IsEqualTo(Side);
+        await Assert.That(frame.PixelHeight).IsEqualTo(Side);
+        await Assert.That(frame.DpiX).IsEqualTo(Dpi);
+        await Assert.That(frame.DpiY).IsEqualTo(Dpi);
+        await Assert.That(pixels.SequenceEqual(expected)).IsTrue();
+    }
+
+    /// <summary>Encodes fixture pixel arrays as TIFF frames.</summary>
+    /// <param name="frames">The source BGRA frames.</param>
+    /// <returns>The encoded TIFF.</returns>
+    private static byte[] Encode(params byte[][] frames)
+    {
+        var encoder = new TiffBitmapEncoder();
+        foreach (byte[] pixels in frames)
+        {
+            var image = BitmapSource.Create(Side, Side, Dpi, Dpi, PixelFormats.Bgra32, null, pixels, Stride);
+            encoder.Frames.Add(BitmapFrame.Create(image));
+        }
+
+        using var stream = new MemoryStream();
+        encoder.Save(stream);
+        return stream.ToArray();
+    }
+
+    /// <summary>Reads the first directory offset of an encoder-produced TIFF.</summary>
+    /// <param name="bytes">The encoded TIFF.</param>
+    /// <returns>The directory offset.</returns>
+    private static int DirectoryOffset(byte[] bytes) => (int)BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(FirstDirectoryOffset));
+
+    /// <summary>Finds a fixture directory entry by tag.</summary>
+    /// <param name="bytes">The encoded TIFF.</param>
+    /// <param name="directory">The directory offset.</param>
+    /// <param name="count">The entry count.</param>
+    /// <param name="tag">The requested tag.</param>
+    /// <returns>The entry offset.</returns>
+    private static int FindEntry(byte[] bytes, int directory, int count, ushort tag)
+    {
+        for (int index = 0; index < count; index++)
+        {
+            int offset = directory + CountSize + (index * EntrySize);
+            if (BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(offset)) == tag)
+            {
+                return offset;
+            }
+        }
+
+        throw new InvalidOperationException("The fixture tag was not found.");
+    }
+}
