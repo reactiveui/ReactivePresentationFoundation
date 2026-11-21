@@ -917,7 +917,7 @@ internal sealed class AttributeEmitter
         string trimmed = argument.TrimStart();
         if (trimmed.Length == 0 || trimmed[0] is not ('\'' or '"'))
         {
-            return DecodeUnquotedColorBitmapArgument(attribute, argument);
+            return DecodeUnquotedColorBitmapArgument(attribute, trimmed.TrimEnd());
         }
 
         char quote = trimmed[0];

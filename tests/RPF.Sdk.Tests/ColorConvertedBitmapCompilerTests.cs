@@ -15,6 +15,9 @@ public sealed class ColorConvertedBitmapCompilerTests
     /// <summary>The brush fixture assembly name.</summary>
     private const string BrushAssembly = "Sample";
 
+    /// <summary>The emitted color bitmap with the common image and profile fixture.</summary>
+    private const string CommonColorBitmap = "ColorConvertedBitmapExtension(\"image.bmp source.icc\")";
+
     /// <summary>The component URI for the linked brush page.</summary>
     private const string BrushComponentUri = "/Sample;component/Views/Brush.xaml";
 
@@ -84,7 +87,7 @@ public sealed class ColorConvertedBitmapCompilerTests
             """);
         var emitter = new XamlEmitter(new("Alias.xaml"), "Alias.xaml");
         _ = emitter.Emit(element, null, false);
-        await Assert.That(emitter.Statements.ToString()).Contains("ColorConvertedBitmapExtension(\"image.bmp source.icc\")");
+        await Assert.That(emitter.Statements.ToString()).Contains(CommonColorBitmap);
     }
 
     /// <summary>Resolves the extension through its WPF CLR namespace and assembly.</summary>
@@ -103,7 +106,7 @@ public sealed class ColorConvertedBitmapCompilerTests
             """);
         var emitter = new XamlEmitter(new("ClrAlias.xaml"), "ClrAlias.xaml");
         _ = emitter.Emit(element, null, false);
-        await Assert.That(emitter.Statements.ToString()).Contains("ColorConvertedBitmapExtension(\"image.bmp source.icc\")");
+        await Assert.That(emitter.Statements.ToString()).Contains(CommonColorBitmap);
     }
 
     /// <summary>Preserves the empty argument for the extension's normal missing-image diagnostic.</summary>
@@ -216,6 +219,26 @@ public sealed class ColorConvertedBitmapCompilerTests
         var element = XamlDocument.Parse($"<Grid xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>{content}</Grid>");
         var emitter = new XamlEmitter(new(BrushPage), BrushPage);
         await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+    }
+
+    /// <summary>Unquoted argument boundary whitespace is trimmed before the extension receives its value.</summary>
+    /// <param name="whitespace">The XML-encoded boundary whitespace.</param>
+    /// <param name="template">Whether the value is assigned inside a template.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("&#x9;", false)]
+    [Arguments("&#x9;", true)]
+    [Arguments("&#xA;", false)]
+    [Arguments("&#xD;", false)]
+    public async Task UnquotedImageArgumentTrimsBoundaryWhitespace(string whitespace, bool template)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Image xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   Source="{ColorConvertedBitmap {{whitespace}}image.bmp source.icc{{whitespace}}}" />
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, template);
+        await Assert.That(emitter.Statements.ToString()).Contains(CommonColorBitmap);
     }
 
     /// <summary>Emits a keyed image brush with a converted image and opacity.</summary>
