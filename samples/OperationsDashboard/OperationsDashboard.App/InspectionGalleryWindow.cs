@@ -25,6 +25,8 @@ public sealed class InspectionGalleryWindow : Window
     private bool _selfNative;
     private bool _localProfileScope;
     private InspectionProfile? _profile;
+    private BitmapDecoder? _deferredDecoder;
+    private MemoryStream? _deferredStream;
 
     private InspectionProfile Profile => _profile ??= new InspectionProfile();
 
@@ -47,6 +49,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (resource)", (_, _) => ShowResourceProfileExample());
         AddAction(actions, "Color profile (static)", (_, _) => ShowStaticProfileExample());
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
+        AddAction(actions, "Deferred PNG", (_, _) => ShowDeferredPng());
         AddAction(actions, "Resource bitmap", (_, _) => ShowResourceBitmap(dynamicResource: false));
         AddAction(actions, "Dynamic bitmap", (_, _) => ShowResourceBitmap(dynamicResource: true));
         AddAction(actions, "Color profile (brush)", (_, _) => ShowProfileBrush());
@@ -90,6 +93,7 @@ public sealed class InspectionGalleryWindow : Window
         };
         panel.Children.Add(_scroll);
         Content = panel;
+        Closed += (_, _) => _deferredStream?.Dispose();
         RefreshImage();
     }
 
@@ -176,6 +180,45 @@ public sealed class InspectionGalleryWindow : Window
         _image.Source = Profile.InlineBitmap;
         _description.Text = "Image source · decoded at 80 pixels wide";
         RefreshSize();
+    }
+
+    private void ShowDeferredPng()
+    {
+        if (_deferredDecoder is null)
+        {
+            PrepareDeferredPng();
+            return;
+        }
+
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = _deferredDecoder.Frames[0];
+        _deferredDecoder = null;
+        _description.Text = "Deferred decode · PNG frame displayed";
+        RefreshSize();
+    }
+
+    private void PrepareDeferredPng()
+    {
+        var bitmap = BitmapSource.Create(InspectionGallery.Width, InspectionGallery.Height, 96, 96, PixelFormats.Bgra32, null, _gallery.CreatePixels(), InspectionGallery.Width * 4);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        var stream = new MemoryStream();
+        try
+        {
+            encoder.Save(stream);
+            stream.Position = 0;
+            _deferredDecoder = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.OnLoad);
+        }
+        catch
+        {
+            stream.Dispose();
+            throw;
+        }
+
+        _deferredStream?.Dispose();
+        _deferredStream = stream;
+        _description.Text = "Deferred decode · PNG ready; press again to display";
     }
 
     private void ShowResourceBitmap(bool dynamicResource)

@@ -8,6 +8,8 @@ Verified on Linux. Not verified on Windows or macOS. The behaviour of native WIC
 
 Data that none of the built-in signatures (BMP, GIF, JPEG, PNG, TIFF, ICO, JPEG XR) recognizes is decoded at creation whatever the options say. The registered `IImageFrameDecoder` may support more formats (for example WebP), so RPF does not reject unknown data by itself and the decoder host decides which exception an unknown, empty or truncated image produces.
 
+The showcase's inspection gallery demonstrates `DelayCreation` with an in-memory PNG: the first action prepares the decoder and the second reads and displays its first frame. On Fedora 45, the gallery smoke test verifies both stages and the decoded pixels; the Windows WPF showcase cross-builds, but the workflow has not been run on Windows.
+
 Not implemented (the WPF sources do not decide them, or they depend on the host):
 
 - The exceptions WPF gives for empty, truncated and unknown data come from the native WIC error codes (`WINCODEC_ERR_COMPONENTNOTFOUND`, `WINCODEC_ERR_BADHEADER`) that the managed sources only forward. RPF keeps what the host throws.

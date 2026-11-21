@@ -2275,9 +2275,27 @@ internal static class DashboardApplicationProbe
         templateButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateButton));
         var templateSwatch = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => Equals(button.Tag, "GalleryTemplateSwatch"));
         values.Add($"inspection-gallery-template-brush={TemplateBrushHasPrecedence(templateSwatch)}");
+        values.Add($"inspection-gallery-deferred-decoder={ExerciseDeferredDecoder(gallery, image, original)}");
         values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor} crop:{cropMatches}");
         gallery.Close();
         values.Add($"inspection-gallery-close={!window.LiveViews.Contains(gallery)}");
+    }
+
+    private static bool ExerciseDeferredDecoder(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, System.Windows.Media.Imaging.BitmapSource expected)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Deferred PNG");
+        var before = image.Source;
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        bool pending = ReferenceEquals(before, image.Source) && Descendants(gallery).OfType<System.Windows.Controls.TextBlock>()
+            .Any(text => text.Text == "Deferred decode · PNG ready; press again to display");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        if (image.Source is not System.Windows.Media.Imaging.BitmapFrame frame || frame.PixelWidth != expected.PixelWidth || frame.PixelHeight != expected.PixelHeight) return false;
+        int stride = expected.PixelWidth * 4;
+        var expectedPixels = new byte[stride * expected.PixelHeight];
+        var actualPixels = new byte[expectedPixels.Length];
+        expected.CopyPixels(expectedPixels, stride, 0);
+        new System.Windows.Media.Imaging.FormatConvertedBitmap(frame, System.Windows.Media.PixelFormats.Bgra32, null, 0).CopyPixels(actualPixels, stride, 0);
+        return pending && expectedPixels.SequenceEqual(actualPixels);
     }
 
     private static bool ExerciseScopedProfileBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch)
