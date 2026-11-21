@@ -21,8 +21,8 @@ internal static class GtkRecentLaunchCommand
     /// <param name="uri">The item URI.</param>
     /// <returns>The command for this item.</returns>
     /// <remarks>
-    /// Escaped URIs use a fixed shell script whose data is encoded as octal bytes, avoiding both stages' percent
-    /// expansion. A supplied file takes precedence. Oversized scripts retain the previous bookmark command.
+    /// Escaped URIs use a fixed shell script with safe literal and octal-encoded bytes, avoiding both stages'
+    /// percent expansion. A supplied file takes precedence. Oversized scripts retain the previous bookmark command.
     /// </remarks>
     internal static string ForBookmarkItem(string fallbackProgram, string[]? prefix, string uri)
     {
@@ -196,7 +196,7 @@ internal static class GtkRecentLaunchCommand
         _ = result.Append('"');
     }
 
-    /// <summary>Encodes UTF-8 as octal escapes interpreted only by the fixed shell script.</summary>
+    /// <summary>Encodes UTF-8 for a literal printf format in the fixed shell script.</summary>
     /// <param name="script">The script being constructed.</param>
     /// <param name="value">The value to encode.</param>
     private static void AppendDecoded(StringBuilder script, string value)
@@ -205,6 +205,12 @@ internal static class GtkRecentLaunchCommand
         _ = script.Append("$(printf '");
         foreach (var item in Encoding.UTF8.GetBytes(value))
         {
+            if (IsSafeFormatByte(item))
+            {
+                _ = script.Append((char)item);
+                continue;
+            }
+
             _ = script.Append('\\');
             _ = script.Append((char)('0' + ((item >> 6) & octalMask)));
             _ = script.Append((char)('0' + ((item >> 3) & octalMask)));
@@ -213,6 +219,13 @@ internal static class GtkRecentLaunchCommand
 
         _ = script.Append("')");
     }
+
+    /// <summary>Checks bytes that are literal in both a shell single-quoted string and a printf format.</summary>
+    /// <remarks>A leading hyphen is excluded because some shell printf implementations parse it as an option.</remarks>
+    /// <param name="value">The UTF-8 byte.</param>
+    /// <returns>Whether the byte is safe without octal encoding.</returns>
+    private static bool IsSafeFormatByte(byte value) =>
+        value is >= (byte)'a' and <= (byte)'z' or >= (byte)'A' and <= (byte)'Z' or >= (byte)'0' and <= (byte)'9' or (byte)'/' or (byte)'.' or (byte)'_';
 
     /// <summary>Checks a complete prefix before deciding whether to use its fallback.</summary>
     /// <param name="prefix">The prepared launch prefix.</param>

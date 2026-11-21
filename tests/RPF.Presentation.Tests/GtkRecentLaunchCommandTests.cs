@@ -122,12 +122,48 @@ public sealed partial class GtkRecentLaunchTests
     public async Task EncodedItemUsesLegacyCommandForPlainOrOversizedInputs()
     {
         string[] prefix = ["/app", "fixed"];
-        const int oversizedLength = 20_000;
+        const int oversizedLength = 70_000;
         string[] oversized = ["/app", new string('x', oversizedLength)];
         await Assert.That(GtkRecentLaunchCommand.ForBookmarkItem(Fallback, prefix, "file:///tmp/plain"))
             .IsEqualTo(GtkRecentLaunchCommand.ForBookmark(Fallback, prefix));
         await Assert.That(GtkRecentLaunchCommand.ForBookmarkItem(Fallback, oversized, "file:///tmp/space%20name"))
             .IsEqualTo(GtkRecentLaunchCommand.ForBookmark(Fallback, oversized));
+    }
+
+    /// <summary>Preserves a long ordinary argument and an escaped folder URI through the native launchers.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EncodedItemPreservesLongArgumentsAcrossConsumers()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable(NativeTestVariable) != "1")
+        {
+            Skip.Test(NativeTestSkip);
+            return;
+        }
+
+        if (NativeMethods.Init(0, 0) == 0)
+        {
+            throw new InvalidOperationException(DisplayFailure);
+        }
+
+        const int ArgumentLength = 20_000;
+        const int ExpectedCount = 2;
+        const string Uri = "file:///tmp/long%20folder%25u";
+        string argument = $"-n{new string('x', ArgumentLength)}";
+        using var harness = new RecentLaunchHarness(true);
+        var command = GtkRecentLaunchCommand.ForBookmarkItem(Fallback, [harness.ScriptPath, argument], Uri);
+        var direct = harness.Launch(command, Uri, direct: true);
+        var gio = harness.Launch(command, Uri);
+        var withFile = harness.Launch(command, Uri, passFile: true);
+        foreach (var result in new[] { direct.Arguments, gio.Arguments, withFile.Arguments })
+        {
+            await Assert.That(result.Length).IsEqualTo(ExpectedCount);
+            await Assert.That(result[0]).IsEqualTo(argument);
+        }
+
+        await Assert.That(direct.Arguments[1]).IsEqualTo(Uri);
+        await Assert.That(gio.Arguments[1]).IsEqualTo(Uri);
+        await Assert.That(withFile.Arguments[1]).IsEqualTo("/tmp/long folder%u");
     }
 
     /// <summary>Preserves the selected expansion stage and quotes literal arguments.</summary>

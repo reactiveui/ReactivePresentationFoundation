@@ -27,6 +27,10 @@
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogNativeTests*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/OpenFolderDialogTests.cs" Link="OpenFolderDialogTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogDemoTests.cs" Link="FolderDialogDemoTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkRecentLaunchTests.cs" Link="GtkRecentLaunchTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkRecentLaunchCommandTests.cs" Link="GtkRecentLaunchCommandTests.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchCommand.cs" Link="GtkRecentLaunchCommand.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchSuffixMode.cs" Link="GtkRecentLaunchSuffixMode.cs" />
     <Compile Include="../../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogDemo.cs" Link="FolderDialogDemo.cs" />
     <Compile Include="../../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogOptions.cs" Link="FolderDialogOptions.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogServiceTests.cs" Link="FolderDialogServiceTests.cs" />

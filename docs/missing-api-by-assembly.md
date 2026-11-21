@@ -634,6 +634,12 @@ expansions that previously corrupted such URIs. The script uses a file supplied 
 recorded URI. Ordinary unescaped URIs retain the prior command; scripts over 64 KiB fall back to that prior command
 and can still corrupt escaped URIs. The registered executable for encoded entries is `/bin/sh`, which may affect
 third-party consumers that inspect executable identity. The prefix's existing safety checks and fallback still apply.
+Safe ASCII data now stays compact in the shell format string, so a 20,002-character fixed argument can retain an escaped
+folder URI without reaching that size fallback. Fedora 45 X11 and headless Wayland passed the direct GTK and GIO launch checks,
+including an argument beginning with `-n`. Four headless Wayland showcase accessibility acceptance and veto cases also
+passed with recent-item recording enabled; they used synthetic input and did not exercise a long launch argument. Larger
+scripts still use the earlier fallback. The Windows WPF showcase and probe cross-built; Windows runtime and visual
+comparison remain unverified.
 
 On Fedora 45, ten focused GTK/GIO cases passed in managed and strict source-linked Native AOT builds, including direct
 GTK command execution, GIO with and without a supplied file, an alternate supplied file, quoted and empty arguments,
