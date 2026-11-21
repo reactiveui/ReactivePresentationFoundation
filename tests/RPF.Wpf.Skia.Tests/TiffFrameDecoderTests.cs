@@ -76,8 +76,8 @@ public sealed class TiffFrameDecoderTests
     /// <summary>The location of the entry's inline value.</summary>
     private const int ValueOffset = 8;
 
-    /// <summary>The LZW compression identifier.</summary>
-    private const ushort LzwCompression = 5;
+    /// <summary>An unsupported TIFF compression identifier.</summary>
+    private const ushort UnsupportedCompression = 6;
 
     /// <summary>Opaque fixture pixels in BGRA order.</summary>
     private static readonly byte[] OpaquePixels = [0, 0, 255, 255, 0, 255, 0, 255, 255, 0, 0, 255, 16, 32, 64, 255];
@@ -363,6 +363,101 @@ public sealed class TiffFrameDecoderTests
         "01170004000000020000008E" +
         "011C00030000000100020000" +
         "0000000000000096000000980000000200000002004080FF");
+
+    /// <summary>A libtiff-generated LZW image exercises dictionary growth with independently generated pixels.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task LibTiffLzwGrayscaleDecodes()
+    {
+        const int Width = 128;
+        const int Height = 64;
+        const int Multiplier = 73;
+        const int ShiftOne = 3;
+        const int ShiftTwo = 7;
+        const int PixelBytes = 4;
+        const int Red = 2;
+        const int Alpha = 3;
+        byte[] encoded = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "lzw-reference.tiff"));
+        var decoder = new SkiaImageDecoder();
+        byte[] pixels = decoder.DecodeBgra32(encoded, out int width, out int height);
+        await Assert.That(width).IsEqualTo(Width);
+        await Assert.That(height).IsEqualTo(Height);
+        bool matches = true;
+        for (int index = 0; index < Width * Height; index++)
+        {
+            byte expected = unchecked((byte)((index * Multiplier) ^ (index >> ShiftOne) ^ (index >> ShiftTwo)));
+            int offset = index * PixelBytes;
+            matches &= pixels[offset] == expected && pixels[offset + 1] == expected && pixels[offset + Red] == expected && pixels[offset + Alpha] == byte.MaxValue;
+        }
+
+        await Assert.That(matches).IsTrue();
+    }
+
+    /// <summary>A libtiff RGB image combines LZW with horizontal prediction.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task LibTiffLzwRgbWithPredictorDecodes()
+    {
+        const int Width = 64;
+        const int Height = 32;
+        const int RedMultiplier = 17;
+        const int GreenMultiplier = 37;
+        const int GreenOffset = 9;
+        const int BlueMultiplier = 71;
+        const int BlueOffset = 23;
+        const int PixelBytes = 4;
+        const int Red = 2;
+        const int Alpha = 3;
+        byte[] encoded = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "lzw-rgb-predictor.tiff"));
+        byte[] pixels = new SkiaImageDecoder().DecodeBgra32(encoded, out int width, out int height);
+        await Assert.That(width).IsEqualTo(Width);
+        await Assert.That(height).IsEqualTo(Height);
+        bool matches = true;
+        for (int index = 0; index < Width * Height; index++)
+        {
+            int offset = index * PixelBytes;
+            matches &= pixels[offset] == unchecked((byte)((index * BlueMultiplier) + BlueOffset)) &&
+                pixels[offset + 1] == unchecked((byte)((index * GreenMultiplier) + GreenOffset)) &&
+                pixels[offset + Red] == unchecked((byte)(index * RedMultiplier)) && pixels[offset + Alpha] == byte.MaxValue;
+        }
+
+        await Assert.That(matches).IsTrue();
+    }
+
+    /// <summary>An LZW strip without its initial clear code is rejected.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task LzwWithoutClearIsRejected()
+    {
+        const int FirstStripByte = 8;
+        byte[] encoded = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "lzw-reference.tiff"));
+        encoded[FirstStripByte] = 0;
+        await Assert.That(() => new SkiaImageDecoder().DecodeFrames(encoded, BitmapCreateOptions.None)).Throws<FormatException>();
+    }
+
+    /// <summary>The LZW next-code case and a dictionary reset preserve output order.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task LzwNextCodeAndResetDecode()
+    {
+        const int ExpectedLength = 4;
+        byte[] encoded = Convert.FromHexString("80106050021404");
+        byte[] expected = "AAAB"u8.ToArray();
+        await Assert.That(TiffLzwDecoder.Decode(encoded, ExpectedLength).SequenceEqual(expected)).IsTrue();
+    }
+
+    /// <summary>Missing end codes and output-size mismatches are rejected.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task IncompleteLzwStreamIsRejected()
+    {
+        const int ExpectedLength = 3;
+        byte[] incomplete = Convert.FromHexString("80106050");
+        byte[] complete = Convert.FromHexString("8010605010");
+        await Assert.That(() => TiffLzwDecoder.Decode(incomplete, ExpectedLength)).Throws<FormatException>();
+        await Assert.That(() => TiffLzwDecoder.Decode(complete, ExpectedLength + 1)).Throws<FormatException>();
+        await Assert.That(() => TiffLzwDecoder.Decode(complete, ExpectedLength - 1)).Throws<FormatException>();
+    }
 
     /// <summary>Encoder-produced RGB and RGBA frames decode to frozen independent snapshots.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -769,7 +864,7 @@ public sealed class TiffFrameDecoderTests
         int directory = DirectoryOffset(compressed);
         int count = BinaryPrimitives.ReadUInt16LittleEndian(compressed.AsSpan(directory));
         int compression = FindEntry(compressed, directory, count, CompressionTag);
-        BinaryPrimitives.WriteUInt16LittleEndian(compressed.AsSpan(compression + ValueOffset), LzwCompression);
+        BinaryPrimitives.WriteUInt16LittleEndian(compressed.AsSpan(compression + ValueOffset), UnsupportedCompression);
         var decoder = new SkiaImageDecoder();
         await Assert.That(() => decoder.DecodeFrames(compressed, BitmapCreateOptions.None)).Throws<NotSupportedException>();
 

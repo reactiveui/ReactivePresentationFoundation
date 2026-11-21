@@ -28,6 +28,8 @@
     <Compile Include="../../validation/BitmapSourcePixelOracle/JpegNestedIfdContractTests.cs" Link="JpegNestedIfdContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapFrameDecodedContractTests.cs" Link="BitmapFrameDecodedContractTests.cs" />
     <None Include="../../validation/BitmapSourcePixelOracle/GifFixtures/random16.gif" Link="random16.gif" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/lzw-reference.tiff" Link="lzw-reference.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../validation/BitmapSourcePixelOracle/TiffFixtures/lzw-rgb-predictor.tiff" Link="lzw-rgb-predictor.tiff" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../validation/BitmapSourcePixelOracle/JpegFixtures/*.jpg" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/HttpColorContextContractTests.cs" Link="HttpColorContextContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/StreamColorContextContractTests.cs" Link="StreamColorContextContractTests.cs" />

@@ -91,6 +91,9 @@ internal static class TiffFrameDecoder
     /// <summary>The Adobe Deflate compression identifier.</summary>
     private const uint Deflate = 8;
 
+    /// <summary>The TIFF LZW compression identifier.</summary>
+    private const uint Lzw = 5;
+
     /// <summary>The legacy Deflate compression identifier.</summary>
     private const uint LegacyDeflate = 32_946;
 
@@ -263,7 +266,7 @@ internal static class TiffFrameDecoder
         byte[] pixels = (compression, planar) switch
         {
             (_, SeparatePlanes) => ExpandPlanar(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
-            (PackBits or Deflate or LegacyDeflate, _) => ExpandCompressed(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
+            (PackBits or Deflate or LegacyDeflate or Lzw, _) => ExpandCompressed(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
             _ => ExpandStrips(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
         };
         uint unit = Scalar(data, directory, ResolutionUnitTag, bigEndian, InchUnit);
@@ -311,7 +314,7 @@ internal static class TiffFrameDecoder
     private static bool HasSupportedCompression(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian)
     {
         uint compression = Scalar(data, directory, CompressionTag, bigEndian, 1);
-        return compression is 1 or PackBits or Deflate or LegacyDeflate;
+        return compression is 1 or PackBits or Deflate or LegacyDeflate or Lzw;
     }
 
     /// <summary>Checks whether the planar configuration is supported for the sample count.</summary>
@@ -462,9 +465,12 @@ internal static class TiffFrameDecoder
     /// <param name="length">The expected decoded length.</param>
     /// <param name="compression">The TIFF compression value.</param>
     /// <returns>The decoded bytes.</returns>
-    private static byte[] DecodeCompressed(ReadOnlySpan<byte> source, int length, uint compression) => compression == PackBits
-        ? DecodePackBits(source, length)
-        : DecodeDeflate(source, length);
+    private static byte[] DecodeCompressed(ReadOnlySpan<byte> source, int length, uint compression) => compression switch
+    {
+        PackBits => DecodePackBits(source, length),
+        Lzw => TiffLzwDecoder.Decode(source, length),
+        _ => DecodeDeflate(source, length),
+    };
 
     /// <summary>Expands a zlib-wrapped Deflate strip to its exact expected length.</summary>
     /// <param name="source">The encoded strip.</param>

@@ -68,6 +68,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Predicted TIFF", (_, _) => ShowPredictedTiff());
         AddAction(actions, "Deflate TIFF", (_, _) => ShowDeflateTiff());
         AddAction(actions, "Legacy Deflate TIFF", (_, _) => ShowDeflateTiff(legacy: true));
+        AddAction(actions, "LZW TIFF", (_, _) => ShowLzwTiff());
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
@@ -512,6 +513,18 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = frame;
         _description.Text = legacy ? "Legacy Deflate TIFF · compressed grayscale" : "Deflate TIFF · compressed grayscale";
+        RefreshSize();
+    }
+
+    private void ShowLzwTiff()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "Assets", "lzw-reference.tiff");
+        using var stream = File.OpenRead(path);
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = frame;
+        _description.Text = "LZW TIFF · independently encoded grayscale";
         RefreshSize();
     }
 

@@ -2301,6 +2301,18 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-predicted-tiff={ExercisePredictedTiff(gallery, image)}");
         values.Add($"inspection-gallery-deflate-tiff={ExerciseDeflateTiff(gallery, image, legacy: false)}");
         values.Add($"inspection-gallery-legacy-deflate-tiff={ExerciseDeflateTiff(gallery, image, legacy: true)}");
+        values.Add($"inspection-gallery-lzw-tiff={ExerciseLzwTiff(gallery, image)}");
+    }
+
+    private static bool ExerciseLzwTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "LZW TIFF");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        if (image.Source is not System.Windows.Media.Imaging.BitmapSource frame || frame.PixelWidth != 128 || frame.PixelHeight != 64) return false;
+        byte[] pixels = new byte[128 * 64 * 4];
+        new System.Windows.Media.Imaging.FormatConvertedBitmap(frame, System.Windows.Media.PixelFormats.Bgra32, null, 0).CopyPixels(pixels, 128 * 4, 0);
+        return pixels.AsSpan(0, 12).SequenceEqual(Convert.FromHexString("000000FF494949FF929292FF")) &&
+            ProfileBrushRenders(new System.Windows.Media.ImageBrush(frame));
     }
 
     private static bool ExerciseDeflateTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, bool legacy)
