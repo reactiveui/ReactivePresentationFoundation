@@ -33,6 +33,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+The Fedora 45 headless gallery smoke now renders a nested `BitmapImage` in an inline text-background brush and verifies template brush override and restoration, using source-built assemblies, a test-only dependency adjustment and synthetic input. The Windows WPF showcase and probe cross-built. Other inline owners, Windows runtime and visual parity remain unverified.
+
 The Fedora 45 headless gallery smoke now exercises static and dynamic `Image.Source` resources inside a control template. It checks a dynamic resource replacement and local override restoration, using source-built assemblies, a test-only dependency adjustment and synthetic input. The Windows WPF showcase and probe cross-built. Other template scopes, Windows runtime and visual parity remain unverified.
 
 Compiled `Image.Source` supports static image resource references, alongside existing dynamic references. Fedora 45 passed 169 focused compiler cases, including two static cases rejected by the previous compiler. The headless Wayland gallery smoke verified shared identity and replacement of a dynamic image while the static image remained unchanged, using source-built assemblies, a test-only dependency adjustment and synthetic input. Reusing the gallery profile reduced this smoke run from a 30-second timeout to about 12 seconds. The Windows WPF showcase and probe cross-built. Template resource instances, other scopes, Windows runtime and visual parity remain unverified.

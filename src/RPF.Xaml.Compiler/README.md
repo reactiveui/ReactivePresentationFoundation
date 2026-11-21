@@ -18,7 +18,7 @@ Keyed `ImageBrush` resources support that same color-converted form, a nonempty 
 
 `BitmapImage.CacheOption` accepts supported names and defined numeric values, and `CreateOptions` accepts named flag combinations or integer values. The Fedora gallery verifies `OnLoad` and `PreservePixelFormat` on a 24-bit BMP and renders the resulting brush. Cache lifetimes and the other creation flags retain the underlying RPF implementation's documented limitations; Windows runtime and visual comparison remain unverified.
 
-An `ImageBrush.ImageSource` property element may contain a single `BitmapImage` with the same supported URI and decode dimensions, both in keyed brushes and supported inline brush properties. The Fedora gallery exercises a keyed nested bitmap; inline and template forms have compiler coverage only. Other nested source types and bitmap properties remain unsupported or unverified.
+An `ImageBrush.ImageSource` property element may contain a single `BitmapImage` with the same supported URI and decode dimensions, both in keyed brushes and supported inline brush properties. The Fedora gallery exercises keyed and inline nested bitmaps and verifies local override restoration in a template. Other nested source types and bitmap properties remain unsupported or unverified.
 
 An `Image.Source` property element may also contain a single unkeyed `BitmapImage` with the supported initialization options. The Fedora gallery shows the decoded image and checks local override and restoration of its template form. Other nested image source types, Windows runtime and visual comparison remain unverified.
 

@@ -44,7 +44,11 @@
                     </Button>
                     <TextBlock x:Name="TemplateText" Text="Profile">
                         <TextBlock.Background>
-                            <ImageBrush ImageSource="Assets/profile-gradient.bmp" />
+                            <ImageBrush>
+                                <ImageBrush.ImageSource>
+                                    <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" />
+                                </ImageBrush.ImageSource>
+                            </ImageBrush>
                         </TextBlock.Background>
                         <TextBlock.Foreground>
                             <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
@@ -76,7 +80,11 @@
         </Image>
         <TextBlock x:Name="InlineTextHost" Text="Profile">
             <TextBlock.Background>
-                <ImageBrush ImageSource="Assets/profile-gradient.bmp" />
+                <ImageBrush>
+                    <ImageBrush.ImageSource>
+                        <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" />
+                    </ImageBrush.ImageSource>
+                </ImageBrush>
             </TextBlock.Background>
             <TextBlock.Foreground>
                 <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
