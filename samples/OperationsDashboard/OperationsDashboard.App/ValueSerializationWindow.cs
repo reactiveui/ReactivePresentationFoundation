@@ -10,6 +10,7 @@ using SerializerContext;
 using SerializerDirect;
 #if RPF_PORTABLE
 using RPF.CompiledBindings;
+[assembly: RPF.XamlValueSerializerReaderOnly(typeof(OperationsDashboard.App.ValueSerializationWindow.ReaderDistance))]
 #endif
 
 namespace OperationsDashboard.App;
@@ -321,7 +322,7 @@ internal sealed class ValueSerializationWindow : Window
             RPF.XamlValueSerializerRegistry.RegisterSerializerType(typeof(ReaderDistanceSerializer));
             RPF.XamlValueSerializerRegistry.RegisterValueTypeAttributeReader(
                 type, static () => new AttributeCollection(new ValueSerializerAttribute(typeof(ReaderDistanceSerializer))));
-            var serializer = ValueSerializer.GetSerializerFor(type);
+            var serializer = ValueSerializer.GetSerializerFor(typeof(ReaderDistance));
             var sample = new ReaderDistance(12.5);
             var text = serializer?.CanConvertToString(sample, null) == true ? serializer.ConvertToString(sample, null) : "unsupported";
             var direct = new ReaderDistanceSerializer().ConvertToString(sample, null);
@@ -341,7 +342,7 @@ internal sealed class ValueSerializationWindow : Window
 
     /// <summary>A value used only by the registered-reader example.</summary>
     /// <param name="Meters">The sample distance.</param>
-    private sealed record ReaderDistance(double Meters);
+    internal sealed record ReaderDistance(double Meters);
 
     /// <summary>Serializes the registered-reader example's distance.</summary>
     public sealed class ReaderDistanceSerializer : ValueSerializer

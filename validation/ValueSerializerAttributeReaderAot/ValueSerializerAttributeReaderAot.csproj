@@ -8,10 +8,10 @@
     <PublishAot>true</PublishAot>
     <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
     <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
-    <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/RPF.System.Xaml/XamlValueSerializerRegistry.cs" Link="Production/XamlValueSerializerRegistry.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlValueSerializerReaderOnlyAttribute.cs" Link="Production/XamlValueSerializerReaderOnlyAttribute.cs" />
     <RuntimeHostConfigurationOption Include="RPF.ValueSerializerReflectionFallbackEnabled" Value="false" Trim="true" />
     <PackageReference Include="TUnit" />
     <Using Include="TUnit.Core" />

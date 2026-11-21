@@ -24,6 +24,12 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <summary>The value type registration method name.</summary>
     private const string ValueRegistrationName = "RegisterValueType";
 
+    /// <summary>The opt-in marker that leaves value metadata to an explicit reader.</summary>
+    private const string ReaderOnlyAttributeName = "RPF.XamlValueSerializerReaderOnlyAttribute";
+
+    /// <summary>The value serializer registry metadata name.</summary>
+    private const string ValueSerializerRegistryName = "RPF.XamlValueSerializerRegistry";
+
     /// <summary>The serializer type registration method name.</summary>
     private const string SerializerRegistrationName = "RegisterSerializerType";
 
@@ -190,7 +196,7 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <returns>Whether all required registry members are available.</returns>
     private static bool HasValueSerializerRegistry(Compilation compilation, INamedTypeSymbol serializer)
     {
-        var registry = compilation.GetTypeByMetadataName("RPF.XamlValueSerializerRegistry");
+        var registry = compilation.GetTypeByMetadataName(ValueSerializerRegistryName);
         return registry is not null && SymbolEqualityComparer.Default.Equals(serializer.ContainingAssembly, registry.ContainingAssembly) &&
             HasBooleanProperty(registry, "ReflectionFallbackEnabled") && HasSerializerRegistration(registry, ValueRegistrationName) && HasSerializerRegistration(registry, SerializerRegistrationName);
     }
@@ -389,9 +395,12 @@ public sealed partial class RuntimeRegistrationGenerator
         var enumConverters = ImmutableArray.CreateBuilder<StaticMemberOwner?>();
         CollectValueSerializerCandidates(candidates, values, enumValues, serializers, converters, enumConverters);
 
-        var valueNames = CollectStaticMemberRegistrations(context, compilation, values.ToImmutable(), "RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(T))");
-        var enumValueNames = CollectStaticMemberRegistrations(context, compilation, enumValues.ToImmutable(), "RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(T))");
-        ReportEnumSerializerLimitations(context, enumValues);
+        var readerOnly = FindReaderOnlyTypes(compilation);
+        var retainedValues = ExcludeReaderOnlyTypes(values, readerOnly);
+        var retainedEnumValues = ExcludeReaderOnlyTypes(enumValues, readerOnly);
+        var valueNames = CollectStaticMemberRegistrations(context, compilation, retainedValues.ToImmutable(), "RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(T))");
+        var enumValueNames = CollectStaticMemberRegistrations(context, compilation, retainedEnumValues.ToImmutable(), "RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(T))");
+        ReportEnumSerializerLimitations(context, retainedEnumValues);
         var serializerNames = CollectStaticMemberRegistrations(context, compilation, serializers.ToImmutable(), "RPF.XamlValueSerializerRegistry.RegisterSerializerType(typeof(T))");
         var converterContract = FindStandaloneConverterRegistrationContract(compilation);
         var converterNames = converterContract is null ? [] : CollectStaticMemberRegistrations(context, compilation, converters.ToImmutable(), $"{converterContract}<T>.RegisterConverter()");
@@ -419,6 +428,52 @@ public sealed partial class RuntimeRegistrationGenerator
 
         _ = source.Append("    }\n}\n");
         context.AddSource("RpfValueSerializerRegistrations.g.cs", SourceText.From(source.ToString(), Encoding.UTF8));
+    }
+
+    /// <summary>Finds exact types explicitly managed by attribute readers in the consumer assembly.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <returns>The explicitly opted-out types.</returns>
+    private static HashSet<ITypeSymbol> FindReaderOnlyTypes(Compilation compilation)
+    {
+        var types = new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default);
+        var registry = compilation.GetTypeByMetadataName(ValueSerializerRegistryName);
+        var marker = registry?.ContainingAssembly.GetTypeByMetadataName(ReaderOnlyAttributeName);
+        if (marker is null)
+        {
+            return types;
+        }
+
+        foreach (var attribute in compilation.Assembly.GetAttributes())
+        {
+            if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, marker) &&
+                attribute.ConstructorArguments.Length == 1 &&
+                attribute.ConstructorArguments[0].Value is ITypeSymbol { TypeKind: not TypeKind.Error } type)
+            {
+                _ = types.Add(type);
+            }
+        }
+
+        return types;
+    }
+
+    /// <summary>Leaves explicitly managed types out of generated broad value metadata.</summary>
+    /// <param name="candidates">The discovered value types.</param>
+    /// <param name="readerOnly">The exact types managed by explicit readers.</param>
+    /// <returns>The remaining candidates in their original order.</returns>
+    private static ImmutableArray<StaticMemberOwner?>.Builder ExcludeReaderOnlyTypes(
+        ImmutableArray<StaticMemberOwner?>.Builder candidates,
+        HashSet<ITypeSymbol> readerOnly)
+    {
+        var retained = ImmutableArray.CreateBuilder<StaticMemberOwner?>();
+        foreach (var candidate in candidates)
+        {
+            if (candidate is null || !readerOnly.Contains(candidate.Type))
+            {
+                retained.Add(candidate);
+            }
+        }
+
+        return retained;
     }
 
     /// <summary>Finds the standalone contract when WindowsBase does not own converter registration.</summary>
@@ -594,7 +649,7 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <returns>The registration type name, or null if the required contracts are absent.</returns>
     private static string? FindConverterRegistrationContract(Compilation compilation)
     {
-        var registry = compilation.GetTypeByMetadataName("RPF.XamlValueSerializerRegistry");
+        var registry = compilation.GetTypeByMetadataName(ValueSerializerRegistryName);
         var serializer = compilation.GetTypeByMetadataName(ValueSerializerTypeName);
         var standalone = compilation.GetTypeByMetadataName("RPF.XamlValueSerializerRegistration`1");
         return registry is not null && serializer is not null && standalone is not null &&

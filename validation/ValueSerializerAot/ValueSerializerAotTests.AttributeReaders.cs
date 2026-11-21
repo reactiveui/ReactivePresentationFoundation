@@ -7,6 +7,8 @@ using System.Windows.Markup;
 using RPF;
 using RPF.ValueSerializerAot.ExternalTypes;
 
+[assembly: XamlValueSerializerReaderOnly(typeof(ExternalReaderValue))]
+
 namespace RPF.ValueSerializerAot.Tests;
 
 /// <summary>Checks explicit current-attribute readers for registered-only discovery.</summary>
@@ -32,7 +34,7 @@ public sealed partial class ValueSerializerAotTests
         });
         try
         {
-            await Assert.That(ValueSerializer.GetSerializerFor(type)).IsNull();
+            await Assert.That(ValueSerializer.GetSerializerFor(typeof(ExternalReaderValue))).IsNull();
             selected = true;
             await Assert.That(ValueSerializer.GetSerializerFor(type)?.GetType()).IsEqualTo(typeof(TypeSerializer));
             await Assert.That(calls).IsEqualTo(expectedCalls);
@@ -72,6 +74,7 @@ public sealed partial class ValueSerializerAotTests
         AppContext.SetSwitch("RPF.ValueSerializerReflectionFallbackEnabled", true);
         try
         {
+            await Assert.That(ValueSerializer.GetSerializerFor(typeof(ExternalReaderValue))).IsNull();
             await Assert.That(ValueSerializer.GetSerializerFor(type)).IsNull();
             _ = XamlValueSerializerRegistry.UnregisterValueTypeAttributeReader(type);
             await Assert.That(ValueSerializer.GetSerializerFor(type)?.GetType()).IsEqualTo(typeof(TypeSerializer));
