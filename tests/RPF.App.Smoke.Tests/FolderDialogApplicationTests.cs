@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Xml.Linq;
 
 namespace RPF.App.Smoke.Tests;
 
@@ -254,6 +255,7 @@ public sealed class FolderDialogApplicationTests
         var selected = contents[(contents.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]
             .Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries);
         await Assert.That(selected).IsEquivalentTo([first, second]);
+        await VerifyRecentItems(first, second);
     }
 
     /// <summary>Checks that a vetoed selection can be accepted on retry in the same chooser.</summary>
@@ -334,6 +336,67 @@ public sealed class FolderDialogApplicationTests
         var selected = contents[(contents.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]
             .Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries);
         await Assert.That(selected).IsEquivalentTo([root]);
+    }
+
+    /// <summary>Checks the recent database written by the actual multiple-selection showcase.</summary>
+    /// <param name="first">The first accepted folder.</param>
+    /// <param name="second">The second accepted folder.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyRecentItems(string first, string second)
+    {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_RECENT") != "1")
+        {
+            return;
+        }
+
+        var directory = Environment.GetEnvironmentVariable("XDG_DATA_HOME") ?? throw new InvalidOperationException("An isolated data directory is required.");
+        var file = Path.Combine(directory, "recently-used.xbel");
+        await Assert.That(File.Exists(file)).IsTrue();
+        await using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        var document = XDocument.Load(stream);
+        var root = document.Root ?? throw new InvalidDataException("The recent-item database has no root.");
+        XNamespace desktop = "http://www.freedesktop.org/standards/desktop-bookmarks";
+        var commands = new List<string>();
+        foreach (var path in new[] { first, second })
+        {
+            var uri = new Uri(path).AbsoluteUri;
+            var command = FindRecentCommand(root, desktop, uri);
+            await Assert.That(command).IsNotNull();
+            if (uri.Contains('%'))
+            {
+                await Assert.That(command!).Contains("/bin/sh");
+            }
+
+            commands.Add(command!);
+        }
+
+        if (!new Uri(first).AbsoluteUri.Contains('%') || !new Uri(second).AbsoluteUri.Contains('%'))
+        {
+            return;
+        }
+
+        await Assert.That(commands[0]).IsNotEqualTo(commands[1]);
+    }
+
+    /// <summary>Finds the first recorded application command for an exact recent-item URI.</summary>
+    /// <param name="root">The recent database root.</param>
+    /// <param name="desktop">The bookmark namespace.</param>
+    /// <param name="uri">The item URI.</param>
+    /// <returns>The stored command, or null when absent.</returns>
+    private static string? FindRecentCommand(XElement root, XNamespace desktop, string uri)
+    {
+        foreach (var item in root.Elements("bookmark"))
+        {
+            if ((string?)item.Attribute("href") != uri)
+            {
+                continue;
+            }
+
+            using var applications = item.Descendants(desktop + "application").GetEnumerator();
+            return applications.MoveNext() ? (string?)applications.Current.Attribute("exec") : null;
+        }
+
+        return null;
     }
 
     /// <summary>Runs the probe under a bounded child process and returns its report.</summary>

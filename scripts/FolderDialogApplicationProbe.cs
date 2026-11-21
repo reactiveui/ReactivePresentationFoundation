@@ -193,7 +193,7 @@ internal static partial class FolderDialogApplicationProbe
             presets.SelectedIndex = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_CONTACTS") is null ? 1 : 7;
             reject.IsChecked = false;
             rejectFirst.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
-            recent.IsChecked = false;
+            recent.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_RECENT") == "1";
             var multiRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT");
             var deniedRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_DENIED_ROOT");
             var invalidRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_INVALID_ROOT");
@@ -221,7 +221,7 @@ internal static partial class FolderDialogApplicationProbe
             }
             var apartment = OperatingSystem.IsWindows() ? Thread.CurrentThread.GetApartmentState().ToString() : "not-windows";
             var handle = new System.Windows.Interop.WindowInteropHelper(lab).Handle;
-            var diagnostics = $"launcher=True{Environment.NewLine}automation-names=True{Environment.NewLine}safe-names=True{Environment.NewLine}reset=True{Environment.NewLine}invalid-attempts-reset=True{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
+            var diagnostics = $"launcher=True{Environment.NewLine}automation-names=True{Environment.NewLine}safe-names=True{Environment.NewLine}reset=True{Environment.NewLine}invalid-attempts-reset=True{Environment.NewLine}recent-enabled={recent.IsChecked}{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
             Write(diagnostics);
             var autoMulti = multiRoot is not null && Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_AUTO_MULTI") == "1";
             if (OperatingSystem.IsLinux() && (multiRoot is null || autoMulti))
@@ -234,6 +234,8 @@ internal static partial class FolderDialogApplicationProbe
             choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
             _cancel?.Stop();
             await CompleteAccessibleActivationAsync(accessibleRoot);
+            if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_RECENT_WAIT") == "1")
+                await Task.Delay(TimeSpan.FromSeconds(3));
             if (CultureInfo.CurrentUICulture != previousCulture) throw new InvalidOperationException("The dialog UI culture was not restored after the chooser closed.");
             if (invalidRoot is not null && !_invalidWarning) throw new InvalidOperationException("The localized invalid-folder warning was not shown.");
             var result = Descendants(lab).OfType<TextBlock>().Select(t => t.Text)

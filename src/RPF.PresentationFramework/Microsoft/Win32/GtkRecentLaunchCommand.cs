@@ -15,6 +15,46 @@ internal static class GtkRecentLaunchCommand
     internal static string ForBookmark(string fallbackProgram, string[]? prefix) =>
         Create(IsSafePrefix(prefix) ? prefix! : [fallbackProgram], "%u", GtkRecentLaunchSuffixMode.BookmarkPlaceholder);
 
+    /// <summary>Builds a per-item launch command for GTK bookmarks and GIO.</summary>
+    /// <param name="fallbackProgram">GTK's application program name.</param>
+    /// <param name="prefix">A prepared launch prefix, if available.</param>
+    /// <param name="uri">The item URI.</param>
+    /// <returns>The command for this item.</returns>
+    /// <remarks>
+    /// Escaped URIs use a fixed shell script whose data is encoded as octal bytes, avoiding both stages' percent
+    /// expansion. A supplied file takes precedence. Oversized scripts retain the previous bookmark command.
+    /// </remarks>
+    internal static string ForBookmarkItem(string fallbackProgram, string[]? prefix, string uri)
+    {
+        const int maximumScriptLength = 65_536;
+        ArgumentNullException.ThrowIfNull(uri);
+        if (!uri.Contains('%'))
+        {
+            return ForBookmark(fallbackProgram, prefix);
+        }
+
+        var arguments = IsSafePrefix(prefix) ? prefix! : [fallbackProgram];
+        if (arguments.Length == 0 || string.IsNullOrEmpty(arguments[0]) || !IsSafePrefix(arguments) || !IsBookmarkSafe(uri))
+        {
+            throw new ArgumentException("The launch identity or URI cannot be represented safely.");
+        }
+
+        var script = new StringBuilder("if [ \"$#\" -gt 0 ]; then item=$1; else item=");
+        AppendDecoded(script, uri);
+        _ = script.Append("; fi; exec");
+        foreach (var argument in arguments)
+        {
+            _ = script.Append(" \"");
+            AppendDecoded(script, argument);
+            _ = script.Append('"');
+        }
+
+        _ = script.Append(" \"$item\"");
+        return script.Length > maximumScriptLength
+            ? ForBookmark(fallbackProgram, prefix)
+            : Create(["/bin/sh", "-c", script.ToString()], "rpf-recent", GtkRecentLaunchSuffixMode.Literal);
+    }
+
     /// <summary>Selects an application name that GTK can preserve in the bookmark.</summary>
     /// <param name="application">The optional GTK application name.</param>
     /// <param name="program">The fallback program name.</param>
@@ -154,6 +194,24 @@ internal static class GtkRecentLaunchCommand
         }
 
         _ = result.Append('"');
+    }
+
+    /// <summary>Encodes UTF-8 as octal escapes interpreted only by the fixed shell script.</summary>
+    /// <param name="script">The script being constructed.</param>
+    /// <param name="value">The value to encode.</param>
+    private static void AppendDecoded(StringBuilder script, string value)
+    {
+        const int octalMask = 7;
+        _ = script.Append("$(printf '");
+        foreach (var item in Encoding.UTF8.GetBytes(value))
+        {
+            _ = script.Append('\\');
+            _ = script.Append((char)('0' + ((item >> 6) & octalMask)));
+            _ = script.Append((char)('0' + ((item >> 3) & octalMask)));
+            _ = script.Append((char)('0' + (item & octalMask)));
+        }
+
+        _ = script.Append("')");
     }
 
     /// <summary>Checks a complete prefix before deciding whether to use its fallback.</summary>

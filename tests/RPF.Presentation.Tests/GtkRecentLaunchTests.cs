@@ -156,8 +156,10 @@ public sealed partial class GtkRecentLaunchTests
         /// <param name="command">The exact application command to store in the bookmark.</param>
         /// <param name="uri">The item URI.</param>
         /// <param name="passFile">Whether to pass the item to GIO as a GFile.</param>
+        /// <param name="direct">Whether to execute GTK's expanded command directly through GLib.</param>
+        /// <param name="suppliedUri">An optional different item supplied to GIO.</param>
         /// <returns>The application command observed by GIO and the exact argument vector.</returns>
-        internal (string? CommandLine, string[] Arguments) Launch(string command, string uri, bool passFile = false)
+        internal (string? CommandLine, string[] Arguments) Launch(string command, string uri, bool passFile = false, bool direct = false, string? suppliedUri = null)
         {
             var filename = Path.Combine(_root, $"{Guid.NewGuid():N}.xbel");
             var bookmark = NativeMethods.NewBookmark();
@@ -179,11 +181,16 @@ public sealed partial class GtkRecentLaunchTests
                 ThrowIfNull(info, error, "look up recent item");
                 try
                 {
+                    if (direct)
+                    {
+                        return LaunchBookmarkCommand(info);
+                    }
+
                     var app = NativeMethods.CreateAppInfo(info, ApplicationName, out error);
                     ThrowIfNull(app, error, "create app info");
                     try
                     {
-                        return LaunchApplication(app, uri, passFile);
+                        return LaunchApplication(app, suppliedUri ?? uri, passFile);
                     }
                     finally
                     {
@@ -256,6 +263,27 @@ public sealed partial class GtkRecentLaunchTests
             throw new InvalidOperationException($"Could not {action}: {message}");
         }
 
+        /// <summary>Executes GTK's expanded application command using GLib's command-line parser.</summary>
+        /// <param name="info">The recent item.</param>
+        /// <returns>The expanded command and captured arguments.</returns>
+        private (string? CommandLine, string[] Arguments) LaunchBookmarkCommand(nint info)
+        {
+            if (NativeMethods.GetApplicationInfo(info, ApplicationName, out var command, 0, 0) == 0 || command == 0)
+            {
+                throw new InvalidOperationException("Could not retrieve the recent-item command.");
+            }
+
+            var text = Marshal.PtrToStringUTF8(command) ?? throw new InvalidOperationException("The recent-item command was null.");
+            File.Delete(_output);
+            ThrowIfFailed(NativeMethods.SpawnCommandLine(text, 0, 0, out var status, out var error), error, "spawn bookmark command");
+            if (status != 0)
+            {
+                throw new InvalidOperationException("The bookmark command failed.");
+            }
+
+            return (text, ReadArguments());
+        }
+
         /// <summary>Launches and captures the application.</summary>
         /// <param name="app">The native application descriptor.</param>
         /// <param name="uri">The recent item URI.</param>
@@ -313,6 +341,16 @@ public sealed partial class GtkRecentLaunchTests
     /// <summary>Native GTK and GIO functions used by the launch harness.</summary>
     private static partial class NativeMethods
     {
+        /// <summary>Reads GTK's expanded command for a recent item.</summary>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_recent_info_get_application_info", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial int GetApplicationInfo(nint info, string name, out nint command, nint count, nint time);
+
+        /// <summary>Executes a GLib-parsed command and waits for completion.</summary>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_spawn_command_line_sync", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial int SpawnCommandLine(string command, nint standardOutput, nint standardError, out int status, out nint error);
+
         /// <summary>Calls gtk_init_check.</summary>
         /// <param name="argc">The native argc argument.</param>
         /// <param name="argv">The native argv argument.</param>

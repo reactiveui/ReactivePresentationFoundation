@@ -45,6 +45,91 @@ public sealed partial class GtkRecentLaunchTests
         await Assert.That(withFile.Arguments[0]).IsEqualTo("/tmp/rpf space%u'\"$`日");
     }
 
+    /// <summary>Shows that GTK's direct command consumer does not perform GIO's second percent expansion.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ShellWrappedLiteralDirectCommandRetainsEscapedPercents()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable(NativeTestVariable) != "1")
+        {
+            Skip.Test(NativeTestSkip);
+            return;
+        }
+
+        if (NativeMethods.Init(0, 0) == 0)
+        {
+            throw new InvalidOperationException(DisplayFailure);
+        }
+
+        const string uri = "file:///tmp/rpf%20space%25u";
+        using var harness = new RecentLaunchHarness();
+        var command = GtkRecentLaunchCommand.Create(
+            ["/bin/sh", "-c", "exec \"$1\" \"$2\"", "rpf", harness.ScriptPath],
+            uri,
+            GtkRecentLaunchSuffixMode.Literal);
+        var result = harness.Launch(command, uri, direct: true);
+        await Assert.That(result.Arguments.Length).IsEqualTo(1);
+        await Assert.That(result.Arguments[0]).IsEqualTo("file:///tmp/rpf%%20space%%25u");
+    }
+
+    /// <summary>Preserves an escaped item and adversarial fixed arguments across GTK and GIO consumers.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EncodedItemCommandPreservesArgumentsAcrossConsumers()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable(NativeTestVariable) != "1")
+        {
+            Skip.Test(NativeTestSkip);
+            return;
+        }
+
+        if (NativeMethods.Init(0, 0) == 0)
+        {
+            throw new InvalidOperationException(DisplayFailure);
+        }
+
+        const string uri = "file:///tmp/rpf%20space%25u%27%22%24%60%E6%97%A5";
+        var sentinel = Path.Combine(Path.GetTempPath(), $"rpf-recent-injection-{Guid.NewGuid():N}");
+        var argument = $"literal %u ' \" \\ $(touch {sentinel}) 日";
+        using var harness = new RecentLaunchHarness(true);
+        var command = GtkRecentLaunchCommand.ForBookmarkItem(Fallback, [harness.ScriptPath, argument, string.Empty], uri);
+        var direct = harness.Launch(command, uri, direct: true);
+        var noFile = harness.Launch(command, uri);
+        var withFile = harness.Launch(command, uri, passFile: true);
+        var otherFile = harness.Launch(command, uri, passFile: true, suppliedUri: "file:///tmp/other%20folder");
+        const int expectedCount = 3;
+        foreach (var result in new[] { direct.Arguments, noFile.Arguments, withFile.Arguments, otherFile.Arguments })
+        {
+            await Assert.That(result.Length).IsEqualTo(expectedCount);
+            await Assert.That(result[0]).IsEqualTo(argument);
+            await Assert.That(result[1]).IsEqualTo(string.Empty);
+        }
+
+        await Assert.That(direct.Arguments[2]).IsEqualTo(uri);
+        await Assert.That(noFile.Arguments[2]).IsEqualTo(uri);
+        await Assert.That(withFile.Arguments[2]).IsEqualTo("/tmp/rpf space%u'\"$`日");
+        await Assert.That(otherFile.Arguments[2]).IsEqualTo("/tmp/other folder");
+        await Assert.That(File.Exists(sentinel)).IsFalse();
+        var fallback = GtkRecentLaunchCommand.ForBookmarkItem(harness.ScriptPath, ["/invalid", "bad\nargument"], uri);
+        var fallbackResult = harness.Launch(fallback, uri, direct: true);
+        await Assert.That(fallbackResult.Arguments.Length).IsEqualTo(1);
+        await Assert.That(fallbackResult.Arguments[0]).IsEqualTo(uri);
+    }
+
+    /// <summary>Retains ordinary commands and bounds per-item shell script size.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EncodedItemUsesLegacyCommandForPlainOrOversizedInputs()
+    {
+        string[] prefix = ["/app", "fixed"];
+        const int oversizedLength = 20_000;
+        string[] oversized = ["/app", new string('x', oversizedLength)];
+        await Assert.That(GtkRecentLaunchCommand.ForBookmarkItem(Fallback, prefix, "file:///tmp/plain"))
+            .IsEqualTo(GtkRecentLaunchCommand.ForBookmark(Fallback, prefix));
+        await Assert.That(GtkRecentLaunchCommand.ForBookmarkItem(Fallback, oversized, "file:///tmp/space%20name"))
+            .IsEqualTo(GtkRecentLaunchCommand.ForBookmark(Fallback, oversized));
+    }
+
     /// <summary>Preserves the selected expansion stage and quotes literal arguments.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

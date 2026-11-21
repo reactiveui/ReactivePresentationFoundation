@@ -552,18 +552,22 @@ In a Windows WPF 10.0.13 probe, selecting two alphabetically displayed folders i
 order, and clearing a single selection retained its name. The GTK X11 and headless Wayland native tests cover those corresponding cases;
 other sorting and selection transitions remain unverified.
 
-GTK recent-item activation remains incomplete for paths whose URIs contain escapes: the GTK bookmark placeholder can
-produce a corrupted argument when GIO parses the expanded command. A native Linux probe also shows that embedding the
-literal URI produces a second argument when a launcher supplies the file, so that alternative is not a general fix.
-Deferring the URI placeholder to GIO avoids that corruption when the launcher supplies a file, but produces no argument
-when it does not. The native test harness distinguishes an absent argument from an explicitly empty one.
+GTK recent-folder entries whose URIs contain escapes now receive per-item launch commands that encode the fixed
+arguments and URI as data for a fixed POSIX shell script. This avoids the separate GTK bookmark and GIO percent
+expansions that previously corrupted such URIs. The script uses a file supplied by GIO when present and otherwise the
+recorded URI. Ordinary unescaped URIs retain the prior command; scripts over 64 KiB fall back to that prior command
+and can still corrupt escaped URIs. The registered executable for encoded entries is `/bin/sh`, which may affect
+third-party consumers that inspect executable identity. The prefix's existing safety checks and fallback still apply.
 
-The GLib bookmark implementation expands `%f` to a filesystem path without quoting it before GIO parses the command,
-so substituting `%f` alone cannot safely handle arbitrary folder names. A focused Fedora 45 GTK/GIO test, run both
-managed and as a strict Native AOT executable, used a fixed shell wrapper and a literal escaped URI to deliver one
-correct item to a test executable with and without a supplied file. That candidate changes the registered executable
-to `/bin/sh` and has not established correct behavior for consumers that read the bookmark command directly; it is
-not used by the production recent-item registration.
+On Fedora 45, ten focused GTK/GIO cases passed in managed and strict source-linked Native AOT builds, including direct
+GTK command execution, GIO with and without a supplied file, an alternate supplied file, quoted and empty arguments,
+and shell metacharacters. The showcase's headless Wayland folder lab recorded distinct commands for two selected folders
+under a path containing spaces, Unicode and a percent sign. Four English and French accessibility acceptance and veto
+cases also recorded escaped entries with both bridges active. These showcase runs used source-built presentation
+assemblies, a test-only dependency adjustment and synthetic input; the accessibility probe kept the dispatcher alive
+for three seconds after selection. Without that wait, two earlier runs passed selection but no recent database existed
+when the probe exited. Immediate-shutdown persistence, real desktop activation, Windows runtime and visual parity remain
+unverified or incomplete. The Windows WPF showcase cross-built.
 
 `ArrayExtension` has an opt-in registered element-type factory for Native AOT. It retains the normal WPF conversion
 path by default; with the separate dynamic-code fallback switch disabled, each exact element type must be registered.
@@ -758,7 +762,7 @@ Cocoa processes at most 64 queued AppKit events per pump call so continuous nati
 
 Cocoa's per-window modifier tracking currently toggles the remembered key on each `flagsChanged` event. A transition delivered to a dialog or another window can leave that state stale; managed keyboard modifiers can also remain stale across deactivation. A fix needs ordered focus-boundary reconciliation for individual left and right keys and native macOS tests. Sampling current key state for each queued event can instead misclassify rapid transitions because the current state may already have advanced.
 
-GTK recent-folder registration starts at most one background process-identity read at a time while choosers open, retries an unsuccessful read on a later chooser, bounds the proc snapshot to 64 KiB, and recognizes conservative apphost, Native AOT and `dotnet` launch forms. A relative assembly operand with matching lexical suffix is replaced by the runtime-reported absolute entry path, relying on the expected host and unchanged process arguments; symlink identity cannot be established from that evidence alone. When available, the registered command quotes the executable and host arguments and excludes ordinary application arguments. A Native AOT executable launched with a clean relative entry matching the process path is recorded by its absolute process path; this relies on unchanged native and managed arguments and lexical matching, which cannot prove symlink identity; replay also changes the original argument zero to the absolute process path. Unknown hosts, ambiguous or changed arguments, unavailable proc data, or discovery still pending at the bounded acceptance deadline use a quoted program-name fallback; host switches with relative paths are not reconstructed. GTK bookmark attributes normalize tabs and line breaks, so unrepresentable command or application names are rejected before registration: an unsafe prepared prefix uses the fallback, and if the necessary fallback or application name is also unsafe no recent entry is written. Valid Unicode remains supported. The GTK bookmark and GIO stages treat percent signs separately, so the encoded launch command can expose doubled percent signs to direct bookmark-command consumers. A Linux Native AOT GTK/GIO test confirms that the production `%u` command corrupts a percent-encoded folder URI; the activation contract described below remains unresolved.
+GTK recent-folder registration starts at most one background process-identity read at a time while choosers open, retries an unsuccessful read on a later chooser, bounds the proc snapshot to 64 KiB, and recognizes conservative apphost, Native AOT and `dotnet` launch forms. A relative assembly operand with matching lexical suffix is replaced by the runtime-reported absolute entry path, relying on the expected host and unchanged process arguments; symlink identity cannot be established from that evidence alone. When available, the registered command preserves the executable and host arguments and excludes ordinary application arguments. A Native AOT executable launched with a clean relative entry matching the process path is recorded by its absolute process path; this relies on unchanged native and managed arguments and lexical matching, which cannot prove symlink identity; replay also changes the original argument zero to the absolute process path. Unknown hosts, ambiguous or changed arguments, unavailable proc data, or discovery still pending at the bounded acceptance deadline use a program-name fallback; host switches with relative paths are not reconstructed. GTK bookmark attributes normalize tabs and line breaks, so unrepresentable command or application names are rejected before registration: an unsafe prepared prefix uses the fallback, and if the necessary fallback or application name is also unsafe no recent entry is written. Valid Unicode remains supported. The earlier `%u` command corrupts percent-encoded folder URIs through GIO; it remains the fallback for oversized per-item scripts. Unescaped-item commands can still expose doubled percent signs in fixed arguments to direct bookmark-command consumers.
 
 Isolated Linux X11 chooser tests verify the recorded absolute assembly path after a working-directory change for both `dotnet` and `dotnet exec`, with the original relative operand checked from proc and test-runner arguments excluded. One earlier parallel Xvfb run terminated with a segmentation fault; isolated retries passed, and the cause of that crash is unconfirmed. Fedora's `xvfb-run -a` scans display locks nonatomically, so these checks are run sequentially; its atomic display mode failed to start in this WSL environment.
 

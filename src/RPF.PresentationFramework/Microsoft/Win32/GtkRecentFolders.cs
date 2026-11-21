@@ -98,22 +98,18 @@ internal static class GtkRecentFolders
                 return;
             }
 
-            var command = GtkRecentLaunchCommand.ForBookmark(program, prefix);
             nint mime = 0;
             nint appName = 0;
-            nint appExec = 0;
             try
             {
                 mime = Marshal.StringToCoTaskMemUTF8("inode/directory");
                 appName = Marshal.StringToCoTaskMemUTF8(application);
-                appExec = Marshal.StringToCoTaskMemUTF8(command);
-                RegisterFolders(dispatcher, manager, names, mime, appName, appExec);
+                RegisterFolders(dispatcher, manager, names, mime, appName, program, prefix);
             }
             finally
             {
                 Marshal.FreeCoTaskMem(mime);
                 Marshal.FreeCoTaskMem(appName);
-                Marshal.FreeCoTaskMem(appExec);
             }
         }
         catch (Exception exception) when (IsBestEffortFailure(exception))
@@ -128,8 +124,9 @@ internal static class GtkRecentFolders
     /// <param name="names">The selected paths.</param>
     /// <param name="mime">The borrowed MIME type.</param>
     /// <param name="appName">The borrowed application name.</param>
-    /// <param name="appExec">The borrowed application command line.</param>
-    private static unsafe void RegisterFolders(Dispatcher dispatcher, nint manager, string[] names, nint mime, nint appName, nint appExec)
+    /// <param name="program">The fallback program name.</param>
+    /// <param name="prefix">The prepared application launch arguments.</param>
+    private static unsafe void RegisterFolders(Dispatcher dispatcher, nint manager, string[] names, nint mime, nint appName, string program, string[]? prefix)
     {
         // GtkRecentData has six pointers followed by a gboolean. The final zeroed
         // pointer-sized slot supplies the boolean and native tail padding.
@@ -137,7 +134,6 @@ internal static class GtkRecentFolders
         data.Clear();
         data[2] = mime;
         data[3] = appName;
-        data[4] = appExec;
         fixed (nint* dataPointer = data)
         {
             var pump = new RecentChangePump(dispatcher, manager);
@@ -145,7 +141,7 @@ internal static class GtkRecentFolders
             {
                 foreach (var name in names)
                 {
-                    AddFolder(manager, name, (nint)dataPointer, pump);
+                    AddFolder(manager, name, (nint)dataPointer, pump, program, prefix);
                 }
             }
             finally
@@ -179,7 +175,9 @@ internal static class GtkRecentFolders
     /// <param name="name">The absolute folder path.</param>
     /// <param name="data">The recent item metadata.</param>
     /// <param name="pump">The pending write observer.</param>
-    private static void AddFolder(nint manager, string name, nint data, RecentChangePump pump)
+    /// <param name="program">The fallback program name.</param>
+    /// <param name="prefix">The prepared application launch arguments.</param>
+    private static unsafe void AddFolder(nint manager, string name, nint data, RecentChangePump pump, string program, string[]? prefix)
     {
         if (string.IsNullOrEmpty(name) || name.Contains('\0'))
         {
@@ -195,10 +193,22 @@ internal static class GtkRecentFolders
 
         try
         {
-            pump.BeforeAdd();
-            if (NativeMethods.AddRecentItemFull(manager, uri, data) != 0)
+            var value = Marshal.PtrToStringUTF8(uri) ?? throw new InvalidOperationException("The recent-item URI was null.");
+            var command = GtkRecentLaunchCommand.ForBookmarkItem(program, prefix, value);
+            var appExec = Marshal.StringToCoTaskMemUTF8(command);
+            try
             {
-                pump.ItemAdded();
+                ((nint*)data)[4] = appExec;
+                pump.BeforeAdd();
+                if (NativeMethods.AddRecentItemFull(manager, uri, data) != 0)
+                {
+                    pump.ItemAdded();
+                }
+            }
+            finally
+            {
+                ((nint*)data)[4] = 0;
+                Marshal.FreeCoTaskMem(appExec);
             }
         }
         finally
