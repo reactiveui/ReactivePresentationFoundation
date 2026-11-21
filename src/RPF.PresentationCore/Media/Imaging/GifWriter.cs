@@ -49,8 +49,9 @@ internal static class GifWriter
 
     /// <summary>Encodes frames as an animated GIF when more than one is given.</summary>
     /// <param name="frames">The frames.</param>
+    /// <param name="container">The container metadata block with comment and application extensions, or null.</param>
     /// <returns>The GIF file bytes.</returns>
-    internal static byte[] Encode(IReadOnlyList<EncoderFrame> frames)
+    internal static byte[] Encode(IReadOnlyList<EncoderFrame> frames, MetadataNode? container = null)
     {
         using MemoryStream output = new();
         var width = 0;
@@ -67,10 +68,12 @@ internal static class GifWriter
         output.WriteByte(ScreenPacked);
         output.WriteByte(0);
         output.WriteByte(0);
-        if (frames.Count > 1)
+        if (frames.Count > 1 && !GifMetadataWriter.HasLoopExtension(container))
         {
             WriteLoop(output);
         }
+
+        GifMetadataWriter.WriteContainerBlocks(output, container);
 
         foreach (var frame in frames)
         {
@@ -115,8 +118,9 @@ internal static class GifWriter
         output.WriteByte(Extension);
         output.WriteByte(GraphicControl);
         output.WriteByte(GraphicControlSize);
-        output.WriteByte(palette.TransparentIndex >= 0 ? TransparentFlag : (byte)0);
-        WriteUInt16(output, animated ? FrameDelay : 0);
+        var (delay, packed) = GifMetadataWriter.GetControl(frame, animated, FrameDelay);
+        output.WriteByte((byte)(packed | (palette.TransparentIndex >= 0 ? TransparentFlag : 0)));
+        WriteUInt16(output, delay);
         output.WriteByte((byte)Math.Max(palette.TransparentIndex, 0));
         output.WriteByte(0);
         output.WriteByte(ImageSeparator);

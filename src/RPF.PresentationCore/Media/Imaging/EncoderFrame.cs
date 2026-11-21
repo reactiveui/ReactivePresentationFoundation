@@ -38,6 +38,9 @@ internal sealed class EncoderFrame
     /// <summary>Gets the tightly packed BGRA pixels.</summary>
     internal byte[] Pixels { get; }
 
+    /// <summary>Gets or sets the metadata the encoder embeds with the frame, or null.</summary>
+    internal BitmapMetadata? Metadata { get; set; }
+
     /// <summary>Gets a value indicating whether every pixel is fully opaque.</summary>
     internal bool IsOpaque
     {

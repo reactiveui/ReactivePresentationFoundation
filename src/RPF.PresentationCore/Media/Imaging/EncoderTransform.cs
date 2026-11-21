@@ -41,7 +41,7 @@ internal sealed class EncoderTransform
 
         var pixels = BitmapPixelOperations.Permute(frame.Pixels, frame.Width, frame.Height, BitsPerPixel, swapsAxes, flipX, flipY);
         return swapsAxes
-            ? new EncoderFrame(frame.Height, frame.Width, (frame.DpiY, frame.DpiX), pixels)
-            : new EncoderFrame(frame.Width, frame.Height, (frame.DpiX, frame.DpiY), pixels);
+            ? new EncoderFrame(frame.Height, frame.Width, (frame.DpiY, frame.DpiX), pixels) { Metadata = frame.Metadata }
+            : new EncoderFrame(frame.Width, frame.Height, (frame.DpiX, frame.DpiY), pixels) { Metadata = frame.Metadata };
     }
 }

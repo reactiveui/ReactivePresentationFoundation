@@ -19,6 +19,7 @@ public sealed class PngBitmapEncoder : BitmapEncoder
     internal override byte[] Encode(IReadOnlyList<EncoderFrame> frames)
     {
         var frame = EncoderFrame.RequireSingle(frames);
-        return BgraPngEncoder.Encode(frame.Pixels, frame.Width, frame.Height, frame.DpiX, frame.DpiY);
+        var png = BgraPngEncoder.Encode(frame.Pixels, frame.Width, frame.Height, frame.DpiX, frame.DpiY);
+        return FrameMetadataParts.From(frame.Metadata) is { IsEmpty: false } parts ? PngMetadataWriter.Embed(png, parts) : png;
     }
 }

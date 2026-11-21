@@ -7,12 +7,18 @@ namespace System.Windows.Media.Imaging;
 
 /// <summary>Stores bitmap metadata using portable metadata query schemas.</summary>
 /// <remarks>
-/// The portable implementation currently supports GIF graphics-control and image-descriptor
-/// queries. Other metadata schemas and container policy mappings are not yet implemented.
+/// Constructed metadata supports GIF graphics-control and image-descriptor queries. Metadata read from
+/// decoded JPEG, TIFF, PNG and GIF files answers WIC query paths and the photo property policies read-only.
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1225", Justification = "WPF exposes BitmapMetadata as an inheritable class.")]
 public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
 {
+    /// <summary>The formats whose queries resolve over a block tree.</summary>
+    private static readonly string[] TreeFormats =
+    [
+        "jpg", "png", "tiff", "ifd", "exif", "gps", "xmp", "iptc", "app1", "irb", "8bimiptc", "tEXt", "xmpalt", "xmpbag", "xmpseq",
+    ];
+
     /// <summary>Stores the canonical container or schema name.</summary>
     private readonly string _format;
 
@@ -22,6 +28,12 @@ public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
     /// <summary>Stores query values independently from dependency properties.</summary>
     private MetadataNode _node = new();
 
+    /// <summary>Whether queries resolve over a decoded block tree with WIC query paths.</summary>
+    private bool _treeMode;
+
+    /// <summary>Whether the metadata comes from a decoder and rejects modification.</summary>
+    private bool _readOnly;
+
     /// <summary>Initializes a new instance of the <see cref="BitmapMetadata"/> class.</summary>
     /// <param name="containerFormat">The WIC short name of the metadata container or schema.</param>
     public BitmapMetadata(string containerFormat)
@@ -30,6 +42,22 @@ public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
         _format = CanonicalizeFormat(containerFormat);
         _location = IsContainer(_format) ? "/" : $"/{_format}";
         _node = _format == GraphicsControlSchema ? CreateGifSchema(_format) : new MetadataNode();
+        _treeMode = IsTreeFormat(_format);
+        _node.Format = _treeMode ? _format : null;
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="BitmapMetadata"/> class over a decoded block tree.</summary>
+    /// <param name="format">The WIC short name of the block.</param>
+    /// <param name="location">The location of the block.</param>
+    /// <param name="node">The block.</param>
+    /// <param name="readOnly">Whether the metadata rejects modification.</param>
+    internal BitmapMetadata(string format, string location, MetadataNode node, bool readOnly)
+    {
+        _format = format;
+        _location = location;
+        _node = node;
+        _treeMode = true;
+        _readOnly = readOnly;
     }
 
     /// <summary>Gets the canonical metadata format name.</summary>
@@ -58,7 +86,7 @@ public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
         get
         {
             ReadPreamble();
-            return false;
+            return _readOnly;
         }
     }
 
@@ -77,7 +105,7 @@ public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
     public new BitmapMetadata Clone() => (BitmapMetadata)base.Clone();
 
     /// <inheritdoc/>
-    protected override Freezable CreateInstanceCore() => new BitmapMetadata(_format);
+    protected override Freezable CreateInstanceCore() => _treeMode ? new BitmapMetadata(_format, _location, new MetadataNode(), false) : new BitmapMetadata(_format);
 
     /// <inheritdoc/>
     protected override void CloneCore(Freezable sourceFreezable)
@@ -114,7 +142,7 @@ public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
         var names = new List<string>(_node.Values.Count);
         foreach (var name in _node.Values.Keys)
         {
-            names.Add($"/{name}");
+            names.Add(MetadataQuery.EntryName(name));
         }
 
         return names.GetEnumerator();
@@ -159,27 +187,17 @@ public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
     /// <returns>Whether the format is a bitmap container.</returns>
     private static bool IsContainer(string format) => format is "jpg" or "png" or "tiff" or "gif" or "bmp" or "ico" or "webp" or "heif";
 
+    /// <summary>Identifies the formats whose queries resolve over a block tree.</summary>
+    /// <param name="format">The canonical short name.</param>
+    /// <returns>Whether the format is a tree format.</returns>
+    private static bool IsTreeFormat(string format) => Array.IndexOf(TreeFormats, format) >= 0;
+
     /// <summary>Copies all portable schema storage from a clone source.</summary>
     /// <param name="sourceFreezable">The source metadata.</param>
-    private void CopyMetadata(Freezable sourceFreezable) => _node = ((BitmapMetadata)sourceFreezable)._node.Copy();
-
-    /// <summary>Owns the metadata values for one schema.</summary>
-    private sealed class MetadataNode
+    private void CopyMetadata(Freezable sourceFreezable)
     {
-        /// <summary>Gets the ordered schema entries.</summary>
-        internal Dictionary<string, object> Values { get; } = [with(comparer: StringComparer.OrdinalIgnoreCase)];
-
-        /// <summary>Copies a schema and every nested schema without sharing mutable dictionaries.</summary>
-        /// <returns>The independent schema.</returns>
-        internal MetadataNode Copy()
-        {
-            var result = new MetadataNode();
-            foreach (var (name, value) in Values)
-            {
-                result.Values.Add(name, value is MetadataNode child ? child.Copy() : value);
-            }
-
-            return result;
-        }
+        var source = (BitmapMetadata)sourceFreezable;
+        _node = source._node.Copy();
+        _treeMode = source._treeMode;
     }
 }

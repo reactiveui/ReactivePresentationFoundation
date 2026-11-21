@@ -6,20 +6,20 @@ namespace System.Windows.Media.Imaging;
 /// <summary>Writes little-endian uncompressed TIFF files with one IFD per frame.</summary>
 internal static class TiffWriter
 {
-    /// <summary>The number of resolution rationals per frame.</summary>
-    private const int ResolutionCount = 2;
+    /// <summary>The XMP packet tag.</summary>
+    private const ushort XmpTag = 700;
+
+    /// <summary>The IPTC-NAA records tag.</summary>
+    private const ushort IptcTag = 33_723;
+
+    /// <summary>The BYTE field type.</summary>
+    private const ushort ByteType = 1;
+
+    /// <summary>The UNDEFINED field type.</summary>
+    private const ushort UndefinedType = 7;
 
     /// <summary>The size of the file header.</summary>
     private const int HeaderSize = 8;
-
-    /// <summary>The size of a directory entry.</summary>
-    private const int EntrySize = 12;
-
-    /// <summary>The size of a rational value.</summary>
-    private const int RationalSize = 8;
-
-    /// <summary>The size of the bits-per-sample array.</summary>
-    private const int BitsArraySize = 8;
 
     /// <summary>The TIFF magic number.</summary>
     private const ushort Magic = 42;
@@ -51,9 +51,6 @@ internal static class TiffWriter
     /// <summary>The samples per pixel without alpha.</summary>
     private const int RgbSamples = 3;
 
-    /// <summary>The number of directory entries without the extra samples tag.</summary>
-    private const int BaseEntries = 11;
-
     /// <summary>The offset of the green channel in a BGRA pixel.</summary>
     private const int GreenOffset = 1;
 
@@ -62,9 +59,6 @@ internal static class TiffWriter
 
     /// <summary>The offset of the alpha channel in a BGRA pixel.</summary>
     private const int AlphaOffset = 3;
-
-    /// <summary>The size of the entry count field.</summary>
-    private const int CountFieldSize = 2;
 
     /// <summary>The size of the next-directory offset field.</summary>
     private const int NextFieldSize = 4;
@@ -79,10 +73,13 @@ internal static class TiffWriter
         writer.Write((byte)'I');
         writer.Write((byte)'I');
         writer.Write(Magic);
-        writer.Write(HeaderSize + PixelBytes(frames[0]) + BitsArraySize + (RationalSize * ResolutionCount));
+        writer.Write(0);
+        var previousNext = HeaderSize - NextFieldSize;
         for (var i = 0; i < frames.Count; i++)
         {
-            WriteFrame(writer, frames[i], i == frames.Count - 1);
+            var (directory, nextField) = WriteFrame(writer, frames[i]);
+            Patch(writer, previousNext, directory);
+            previousNext = nextField;
         }
 
         writer.Flush();
@@ -97,32 +94,6 @@ internal static class TiffWriter
         var length = frame.Width * frame.Height * (frame.IsOpaque ? RgbSamples : EncoderFrame.BytesPerPixel);
         return length + (length & 1);
     }
-
-    /// <summary>Writes an entry whose value is stored inline.</summary>
-    /// <param name="writer">The destination.</param>
-    /// <param name="tag">The tag number.</param>
-    /// <param name="type">The field type.</param>
-    /// <param name="count">The value count.</param>
-    /// <param name="value">The inline value or offset.</param>
-    private static void WriteEntry(BinaryWriter writer, TiffTag tag, ushort type, int count, int value)
-    {
-        writer.Write((ushort)tag);
-        writer.Write(type);
-        writer.Write(count);
-        writer.Write(value);
-    }
-
-    /// <summary>Writes a one-element short entry.</summary>
-    /// <param name="writer">The destination.</param>
-    /// <param name="tag">The tag number.</param>
-    /// <param name="value">The value.</param>
-    private static void WriteShort(BinaryWriter writer, TiffTag tag, int value) => WriteEntry(writer, tag, ShortType, 1, value);
-
-    /// <summary>Writes a one-element long entry.</summary>
-    /// <param name="writer">The destination.</param>
-    /// <param name="tag">The tag number.</param>
-    /// <param name="value">The value.</param>
-    private static void WriteLong(BinaryWriter writer, TiffTag tag, int value) => WriteEntry(writer, tag, LongType, 1, value);
 
     /// <summary>Writes the interleaved RGB or RGBA samples, padded to a word boundary.</summary>
     /// <param name="writer">The destination.</param>
@@ -157,46 +128,102 @@ internal static class TiffWriter
         writer.Write(ResolutionScale);
     }
 
-    /// <summary>Writes a frame's pixels, auxiliary values and directory.</summary>
+    /// <summary>Overwrites a 32-bit offset that was written before its target was known.</summary>
+    /// <param name="writer">The destination.</param>
+    /// <param name="field">The position of the field.</param>
+    /// <param name="value">The offset.</param>
+    private static void Patch(BinaryWriter writer, int field, int value)
+    {
+        writer.Flush();
+        var end = writer.BaseStream.Position;
+        writer.BaseStream.Position = field;
+        writer.Write(value);
+        writer.Flush();
+        writer.BaseStream.Position = end;
+    }
+
+    /// <summary>Builds the directory entries of the structural tags.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="start">The offset of the samples.</param>
+    /// <param name="samples">The samples per pixel.</param>
+    /// <param name="resolutions">The offsets of the two resolution rationals.</param>
+    /// <returns>The entries.</returns>
+    private static List<TiffEntry> StructuralEntries(EncoderFrame frame, int start, int samples, (int X, int Y) resolutions)
+    {
+        var bitsAt = start + PixelBytes(frame);
+        List<TiffEntry> entries =
+        [
+            new((ushort)TiffTag.ImageWidth, LongType, 1, (uint)frame.Width),
+            new((ushort)TiffTag.ImageLength, LongType, 1, (uint)frame.Height),
+            new((ushort)TiffTag.BitsPerSampleTag, ShortType, (uint)samples, (uint)bitsAt),
+            new((ushort)TiffTag.Compression, ShortType, 1, 1),
+            new((ushort)TiffTag.Photometric, ShortType, 1, PhotometricRgb),
+            new((ushort)TiffTag.StripOffsets, LongType, 1, (uint)start),
+            new((ushort)TiffTag.SamplesPerPixel, ShortType, 1, (uint)samples),
+            new((ushort)TiffTag.RowsPerStrip, LongType, 1, (uint)frame.Height),
+            new((ushort)TiffTag.StripByteCounts, LongType, 1, (uint)PixelBytes(frame)),
+            new((ushort)TiffTag.XResolution, RationalType, 1, (uint)resolutions.X),
+            new((ushort)TiffTag.YResolution, RationalType, 1, (uint)resolutions.Y),
+            new((ushort)TiffTag.ResolutionUnit, ShortType, 1, InchUnit),
+        ];
+        if (samples > RgbSamples)
+        {
+            entries.Add(new((ushort)TiffTag.ExtraSamples, ShortType, 1, UnassociatedAlpha));
+        }
+
+        return entries;
+    }
+
+    /// <summary>Adds the XMP and IPTC packets as raw directory entries.</summary>
+    /// <param name="entries">The entries.</param>
+    /// <param name="output">The destination.</param>
+    /// <param name="parts">The metadata blocks, or null.</param>
+    private static void AddPackets(List<TiffEntry> entries, Stream output, FrameMetadataParts? parts)
+    {
+        if (parts?.Xmp is { Values.Count: > 0 } xmp)
+        {
+            var packet = XmpMetadataWriter.Write(xmp);
+            entries.Add(TiffIfdWriter.StoreValue(output, XmpTag, ByteType, (uint)packet.Length, packet));
+        }
+
+        if (parts?.Iptc is not { } iptc)
+        {
+            return;
+        }
+
+        var records = IptcMetadataWriter.Write(iptc);
+        if (records.Length == 0)
+        {
+            return;
+        }
+
+        entries.Add(TiffIfdWriter.StoreValue(output, IptcTag, UndefinedType, (uint)records.Length, records));
+    }
+
+    /// <summary>Writes a frame's pixels, auxiliary values, metadata values and directory.</summary>
     /// <param name="writer">The destination.</param>
     /// <param name="frame">The frame.</param>
-    /// <param name="last">Whether this is the last frame.</param>
-    private static void WriteFrame(BinaryWriter writer, EncoderFrame frame, bool last)
+    /// <returns>The offset of the directory and of its next-directory field.</returns>
+    private static (int Directory, int NextField) WriteFrame(BinaryWriter writer, EncoderFrame frame)
     {
         var samples = frame.IsOpaque ? RgbSamples : EncoderFrame.BytesPerPixel;
         var start = (int)writer.BaseStream.Position;
-        var pixelBytes = PixelBytes(frame);
-        var bitsAt = start + pixelBytes;
-        var horizontalResolution = bitsAt + BitsArraySize;
-        var verticalResolution = horizontalResolution + RationalSize;
-        var entries = samples > RgbSamples ? BaseEntries + 1 : BaseEntries;
-        var directoryAt = verticalResolution + RationalSize;
         WritePixels(writer, frame, samples);
         for (var i = 0; i < EncoderFrame.BytesPerPixel; i++)
         {
             writer.Write(BitsPerSample);
         }
 
+        var horizontalResolution = (int)writer.BaseStream.Position;
         WriteResolution(writer, frame.DpiX);
+        var verticalResolution = (int)writer.BaseStream.Position;
         WriteResolution(writer, frame.DpiY);
-        writer.Write((ushort)entries);
-        WriteLong(writer, TiffTag.ImageWidth, frame.Width);
-        WriteLong(writer, TiffTag.ImageLength, frame.Height);
-        WriteEntry(writer, TiffTag.BitsPerSampleTag, ShortType, samples, bitsAt);
-        WriteShort(writer, TiffTag.Compression, 1);
-        WriteShort(writer, TiffTag.Photometric, PhotometricRgb);
-        WriteLong(writer, TiffTag.StripOffsets, start);
-        WriteShort(writer, TiffTag.SamplesPerPixel, samples);
-        WriteLong(writer, TiffTag.RowsPerStrip, frame.Height);
-        WriteLong(writer, TiffTag.StripByteCounts, pixelBytes);
-        WriteEntry(writer, TiffTag.XResolution, RationalType, 1, horizontalResolution);
-        WriteEntry(writer, TiffTag.YResolution, RationalType, 1, verticalResolution);
-        WriteShort(writer, TiffTag.ResolutionUnit, InchUnit);
-        if (samples > RgbSamples)
-        {
-            WriteShort(writer, TiffTag.ExtraSamples, UnassociatedAlpha);
-        }
-
-        writer.Write(last ? 0 : directoryAt + CountFieldSize + (entries * EntrySize) + NextFieldSize);
+        var entries = StructuralEntries(frame, start, samples, (horizontalResolution, verticalResolution));
+        var parts = FrameMetadataParts.From(frame.Metadata);
+        AddPackets(entries, writer.BaseStream, parts);
+        writer.Flush();
+        var all = TiffIfdWriter.Prepare(parts?.Ifd ?? new MetadataNode(), writer.BaseStream, entries);
+        var directory = TiffIfdWriter.WriteDirectory(writer.BaseStream, all, 0, out var nextField);
+        return (directory, nextField);
     }
 }

@@ -10,7 +10,7 @@ namespace System.Windows.Media.Imaging;
 /// <remarks>
 /// PNG, BMP, GIF, TIFF and baseline JPEG are encoded natively. Windows Media Photo (JPEG XR) has no
 /// portable encoder, so <see cref="WmpBitmapEncoder"/> validates its input and then reports
-/// <see cref="NotSupportedException"/>. Frame-level metadata, thumbnails and color contexts are not embedded.
+/// <see cref="NotSupportedException"/>. Frame metadata of JPEG, TIFF, PNG and GIF frames is embedded (see docs/bitmap-metadata-queries.md); thumbnails and color contexts are not.
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1496", Justification = "WPF declares BitmapEncoder abstract.")]
 public abstract class BitmapEncoder : DispatcherObject
@@ -177,6 +177,9 @@ public abstract class BitmapEncoder : DispatcherObject
     }
 #nullable restore annotations
 
+    /// <summary>Gets the container metadata of the save in progress.</summary>
+    internal BitmapMetadata? ContainerMetadata { get; private set; }
+
     /// <summary>Creates an encoder for a container format.</summary>
     /// <param name="containerFormat">The container format GUID.</param>
     /// <returns>The encoder, or an encoder that cannot save when the container is not built in.</returns>
@@ -220,8 +223,12 @@ public abstract class BitmapEncoder : DispatcherObject
         List<EncoderFrame> pixels = [];
         foreach (var frame in source)
         {
-            pixels.Add(EncoderFrame.From(frame));
+            var encoderFrame = EncoderFrame.From(frame);
+            encoderFrame.Metadata = frame.Metadata as BitmapMetadata;
+            pixels.Add(encoderFrame);
         }
+
+        ContainerMetadata = Metadata;
 
         var bytes = Encode(pixels);
         stream.Write(bytes, 0, bytes.Length);

@@ -35,7 +35,10 @@ public abstract partial class BitmapDecoder
     {
         ArgumentNullException.ThrowIfNull(stream);
         var host = GetFrameDecoder();
-        return Open(ReadEncodedBytes(stream), expected, host, options, cacheOption, null, stream.CanWrite);
+        var start = stream.CanSeek ? stream.Position : 0;
+        var container = Open(ReadEncodedBytes(stream), expected, host, options, cacheOption, null, stream.CanWrite);
+        container.AttachSource(stream, start, cacheOption);
+        return container;
     }
 
     /// <summary>Reads and validates a container from a file or package URI for a format-specific decoder constructor.</summary>
@@ -169,6 +172,15 @@ public abstract partial class BitmapDecoder
         /// <summary>The cached global palette, when present.</summary>
         private BitmapPalette? _palette;
 
+        /// <summary>The cached container-level metadata, when present.</summary>
+        private BitmapMetadata? _metadata;
+
+        /// <summary>The writable, seekable stream the container was read from, kept for in-place metadata updates.</summary>
+        private Stream? _source;
+
+        /// <summary>The position of the container within the source stream.</summary>
+        private long _sourceStart;
+
         /// <summary>Gets the detected container format.</summary>
         internal BitmapContainerFormat Format { get; } = BitmapContainers.Detect(bytes);
 
@@ -214,6 +226,60 @@ public abstract partial class BitmapDecoder
             }
 
             return thumbnail;
+        }
+
+        /// <summary>Keeps the source stream for in-place metadata updates when it is writable and seekable and not closed after loading.</summary>
+        /// <param name="stream">The source stream.</param>
+        /// <param name="start">The position of the container within the stream.</param>
+        /// <param name="cacheOption">The cache option of the decoder.</param>
+        internal void AttachSource(Stream stream, long start, BitmapCacheOption cacheOption)
+        {
+            if (cacheOption == BitmapCacheOption.OnLoad || !stream.CanWrite || !stream.CanSeek)
+            {
+                return;
+            }
+
+            _source = stream;
+            _sourceStart = start;
+        }
+
+        /// <summary>Creates a writer that edits the metadata of one frame in the source stream.</summary>
+        /// <param name="owner">The decoder that owns the frames.</param>
+        /// <param name="frameIndex">The frame index.</param>
+        /// <returns>The writer.</returns>
+        internal InPlaceBitmapMetadataWriter CreateInPlaceWriter(BitmapDecoder owner, int frameIndex)
+        {
+            var stream = _source ?? throw new InvalidOperationException("The decoder holds no writable, seekable stream; BitmapCacheOption.OnLoad releases it.");
+            if (Format != BitmapContainerFormat.Jpeg)
+            {
+                throw new NotSupportedException("In-place metadata writing is implemented for JPEG images only.");
+            }
+
+            var frames = GetFrames(owner);
+            if (frameIndex >= frames.Count || frames[frameIndex].Metadata is not BitmapMetadata metadata)
+            {
+                throw new NotSupportedException("The frame has no metadata to update.");
+            }
+
+            var start = _sourceStart;
+            return new("jpg", metadata.RootNode.Copy(), root => InPlaceJpegUpdater.TrySave(stream, start, root));
+        }
+
+        /// <summary>Reads the container-level metadata of the file on first access.</summary>
+        /// <returns>The frozen metadata, or null when the format has no container-level metadata reader.</returns>
+        internal BitmapMetadata? GetContainerMetadata()
+        {
+            if (Format != BitmapContainerFormat.Gif)
+            {
+                return null;
+            }
+
+            if (_metadata is null && ImageMetadataReader.ReadGifContainer(bytes) is { } root)
+            {
+                _metadata = BitmapMetadata.CreateDecoded(root);
+            }
+
+            return _metadata;
         }
 
         /// <summary>Reads the GIF global color table without substituting a frame-local palette.</summary>
@@ -285,6 +351,7 @@ public abstract partial class BitmapDecoder
                 throw new FormatException("The bitmap container does not contain any frames.");
             }
 
+            var metadataRoots = ImageMetadataReader.ReadFrames(bytes, Format);
             var frames = new BitmapFrame[snapshots.Count];
             for (var i = 0; i < frames.Length; i++)
             {
@@ -294,7 +361,7 @@ public abstract partial class BitmapDecoder
                     throw new InvalidOperationException("The image frame decoder must return independently owned, frozen frame snapshots.");
                 }
 
-                var frame = BitmapFrame.CreateDecoded(snapshot, owner, i);
+                var frame = BitmapFrame.CreateDecoded(snapshot, owner, i, i < metadataRoots.Count ? BitmapMetadata.CreateDecoded(metadataRoots[i]) : null);
                 frame.Freeze();
                 frames[i] = frame;
             }

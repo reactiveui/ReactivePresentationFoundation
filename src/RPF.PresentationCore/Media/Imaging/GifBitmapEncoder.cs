@@ -13,5 +13,5 @@ public sealed class GifBitmapEncoder : BitmapEncoder
     }
 
     /// <inheritdoc/>
-    internal override byte[] Encode(IReadOnlyList<EncoderFrame> frames) => GifWriter.Encode(frames);
+    internal override byte[] Encode(IReadOnlyList<EncoderFrame> frames) => GifWriter.Encode(frames, FrameMetadataParts.From(ContainerMetadata)?.Root);
 }

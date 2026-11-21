@@ -4,7 +4,7 @@
 namespace System.Windows.Media.Imaging;
 
 /// <summary>Writes metadata back to the original bitmap container.</summary>
-/// <remarks>Creation requires a host implementation capable of committing metadata to the original container.</remarks>
+/// <remarks>Writers are created for JPEG images whose decoder was opened on a writable, seekable stream with a cache option other than OnLoad.</remarks>
 public sealed class InPlaceBitmapMetadataWriter : BitmapMetadata
 {
     /// <summary>The error reported for unsupported writer cloning.</summary>
@@ -21,6 +21,17 @@ public sealed class InPlaceBitmapMetadataWriter : BitmapMetadata
     {
         ArgumentNullException.ThrowIfNull(commit);
         _commit = commit;
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="InPlaceBitmapMetadataWriter"/> class over a copy of existing metadata.</summary>
+    /// <param name="format">The metadata format.</param>
+    /// <param name="node">The block tree to edit.</param>
+    /// <param name="commit">Writes the edited block tree to the original bitmap.</param>
+    internal InPlaceBitmapMetadataWriter(string format, MetadataNode node, Func<MetadataNode, bool> commit)
+        : base(format, "/", node, false)
+    {
+        ArgumentNullException.ThrowIfNull(commit);
+        _commit = () => commit(RootNode);
     }
 
     /// <summary>Commits pending metadata changes to the original bitmap.</summary>

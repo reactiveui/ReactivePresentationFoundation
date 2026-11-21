@@ -28,7 +28,7 @@ public partial class BitmapMetadata
     {
         ArgumentNullException.ThrowIfNull(query);
         ReadPreamble();
-        return TryResolveQuery(query, out var node, out var name) && node.Values.ContainsKey(name);
+        return _treeMode ? ContainsTreeQuery(query) : ContainsPortableQuery(query);
     }
 
     /// <summary>Retrieves a metadata value or a reader for a nested schema.</summary>
@@ -40,6 +40,11 @@ public partial class BitmapMetadata
     {
         ArgumentNullException.ThrowIfNull(query);
         ReadPreamble();
+        if (_treeMode)
+        {
+            return GetTreeQuery(query);
+        }
+
         if (IsEmptyPolicyQuery(query))
         {
             return null;
@@ -77,6 +82,13 @@ public partial class BitmapMetadata
     {
         WritePreamble();
         ArgumentNullException.ThrowIfNull(query);
+        VerifyWritable();
+        if (IsWritableTree)
+        {
+            RemoveTreeQuery(query);
+            return;
+        }
+
         ValidateQuery(query);
         if (!TryResolveQuery(query, out var node, out var name))
         {
@@ -102,31 +114,16 @@ public partial class BitmapMetadata
         WritePreamble();
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(value);
-        ValidateQuery(query);
-        var segments = query.Split('/');
-        var schemaName = _format == "gif" ? segments[1].ToLowerInvariant() : _format;
-        if (_format == "gif" && segments.Length == LeafQuerySegmentCount)
+        VerifyWritable();
+        if (IsWritableTree)
         {
-            throw new FileFormatException("A GIF metadata block cannot be replaced with this value.");
+            SetTreeQuery(query, value);
+        }
+        else
+        {
+            SetPortableQuery(query, value);
         }
 
-        var leaf = _format == "gif" && segments.Length == ContainerLeafQuerySegmentCount ? segments[2] : segments[1];
-        if (!IsGifSchemaName(schemaName))
-        {
-            throw new NotSupportedException("The metadata schema has no portable writer implementation.");
-        }
-
-        var node = _node;
-        if (_format == "gif")
-        {
-            ref var existing = ref CollectionsMarshal.GetValueRefOrAddDefault(_node.Values, schemaName, out _);
-            existing ??= schemaName == GraphicsControlSchema ? CreateGifSchema(schemaName) : new MetadataNode();
-            node = (MetadataNode)existing;
-        }
-
-        var canonicalLeaf = ValidateGifValue(schemaName, leaf, value);
-        EnsureDescriptorDefaults(schemaName, node);
-        node.Values[canonicalLeaf] = value;
         WritePostscript();
     }
 
@@ -227,6 +224,58 @@ public partial class BitmapMetadata
     /// <returns>Whether the policy is a supported empty camera property.</returns>
     private static bool IsCameraPolicy(string query) => query is
         "System.Photo.CameraManufacturer" or "System.Photo.CameraModel" or "System.Photo.DateTaken" or "System.SimpleRating";
+
+    /// <summary>Sets a field of the constructed GIF schemas.</summary>
+    /// <param name="query">The absolute metadata query.</param>
+    /// <param name="value">The exactly typed metadata value.</param>
+    private void SetPortableQuery(string query, object value)
+    {
+        ValidateQuery(query);
+        var segments = query.Split('/');
+        var schemaName = _format == "gif" ? segments[1].ToLowerInvariant() : _format;
+        if (_format == "gif" && segments.Length == LeafQuerySegmentCount)
+        {
+            throw new FileFormatException("A GIF metadata block cannot be replaced with this value.");
+        }
+
+        var leaf = _format == "gif" && segments.Length == ContainerLeafQuerySegmentCount ? segments[2] : segments[1];
+        if (_format == "gif" && segments.Length == ContainerLeafQuerySegmentCount && IsExtensionSchemaName(schemaName))
+        {
+            SetGifExtension(schemaName, leaf, value);
+            return;
+        }
+
+        if (!IsGifSchemaName(schemaName))
+        {
+            throw new NotSupportedException("The metadata schema has no portable writer implementation.");
+        }
+
+        StoreGifField(schemaName, leaf, value);
+    }
+
+    /// <summary>Stores a validated field of a constructed GIF schema.</summary>
+    /// <param name="schemaName">The canonical schema name.</param>
+    /// <param name="leaf">The field name as written.</param>
+    /// <param name="value">The exactly typed metadata value.</param>
+    private void StoreGifField(string schemaName, string leaf, object value)
+    {
+        var node = _node;
+        if (_format == "gif")
+        {
+            ref var existing = ref CollectionsMarshal.GetValueRefOrAddDefault(_node.Values, schemaName, out _);
+            existing ??= schemaName == GraphicsControlSchema ? CreateGifSchema(schemaName) : new MetadataNode();
+            node = (MetadataNode)existing;
+        }
+
+        var canonicalLeaf = ValidateGifValue(schemaName, leaf, value);
+        EnsureDescriptorDefaults(schemaName, node);
+        node.Values[canonicalLeaf] = value;
+    }
+
+    /// <summary>Determines whether a query resolves in the constructed GIF schemas.</summary>
+    /// <param name="query">The absolute metadata query.</param>
+    /// <returns>Whether the value exists.</returns>
+    private bool ContainsPortableQuery(string query) => TryResolveQuery(query, out var node, out var name) && node.Values.ContainsKey(name);
 
     /// <summary>Determines whether a node represents a supported GIF leaf schema.</summary>
     /// <param name="node">The resolved query node.</param>

@@ -61,6 +61,7 @@ public sealed class JpegBitmapEncoder : BitmapEncoder
     internal override byte[] Encode(IReadOnlyList<EncoderFrame> frames)
     {
         var frame = _transform.Apply(EncoderFrame.RequireSingle(frames));
-        return JpegEncoder.Encode(frame.Pixels, frame.Width, frame.Height, _qualityLevel, frame.DpiX, frame.DpiY);
+        var jpeg = JpegEncoder.Encode(frame.Pixels, frame.Width, frame.Height, _qualityLevel, frame.DpiX, frame.DpiY);
+        return FrameMetadataParts.From(frame.Metadata) is { IsEmpty: false } parts ? JpegMetadataWriter.Embed(jpeg, parts) : jpeg;
     }
 }

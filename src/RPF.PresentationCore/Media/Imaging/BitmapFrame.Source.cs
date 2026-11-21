@@ -35,6 +35,9 @@ public abstract partial class BitmapFrame
         /// <summary>The owning decoder for a decoded frame.</summary>
         private BitmapDecoder? _decoder;
 
+        /// <summary>The index of the frame within its decoder.</summary>
+        private int _frameIndex;
+
         /// <summary>Initializes a new instance of the <see cref="SourceBitmapFrame"/> class for cloning.</summary>
         internal SourceBitmapFrame()
         {
@@ -54,6 +57,7 @@ public abstract partial class BitmapFrame
             _metadata = metadata;
             _colorContexts = colorContexts;
             _decoder = decoder;
+            _frameIndex = frameIndex;
             InitializeFrom(source);
             _pixels = SourcePixelState.Create(source);
             _thumbnailState = decoder is null ? null : new(decoder, frameIndex, _pixels.Snapshot);
@@ -150,13 +154,7 @@ public abstract partial class BitmapFrame
         public override InPlaceBitmapMetadataWriter? CreateInPlaceBitmapMetadataWriter()
         {
             ReadPreamble();
-            if (_decoder is null)
-            {
-                return null;
-            }
-
-            _decoder.VerifyOriginalWritable();
-            throw new NotSupportedException("In-place frame metadata updates are not implemented by the portable image decoder.");
+            return _decoder?.CreateInPlaceWriter(_frameIndex);
         }
 
         /// <summary>Replaces pending pixels on the owning dispatcher before notifying observers.</summary>
@@ -244,6 +242,7 @@ public abstract partial class BitmapFrame
             _thumbnailState = source._thumbnailState;
             _colorContexts = source._colorContexts;
             _decoder = source._decoder;
+            _frameIndex = source._frameIndex;
             _metadata = _decoder is null ? source._metadata?.Clone() : source._metadata;
             if (_decoder is not LateBoundBitmapDecoder { IsDownloading: true } pending)
             {

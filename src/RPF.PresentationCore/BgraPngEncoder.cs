@@ -79,6 +79,23 @@ internal static class BgraPngEncoder
         return output.ToArray();
     }
 
+    /// <summary>Writes one length-prefixed PNG chunk with a CRC over its type and data.</summary>
+    /// <param name="output">The destination stream.</param>
+    /// <param name="type">The four-byte chunk type.</param>
+    /// <param name="data">The chunk data.</param>
+    internal static void WriteChunk(Stream output, ReadOnlySpan<byte> type, ReadOnlySpan<byte> data)
+    {
+        Span<byte> word = stackalloc byte[sizeof(uint)];
+        BinaryPrimitives.WriteUInt32BigEndian(word, (uint)data.Length);
+        output.Write(word);
+        output.Write(type);
+        output.Write(data);
+        uint crc = UpdateCrc(uint.MaxValue, type);
+        crc = UpdateCrc(crc, data) ^ uint.MaxValue;
+        BinaryPrimitives.WriteUInt32BigEndian(word, crc);
+        output.Write(word);
+    }
+
     /// <summary>Writes resolution if both values fit PNG's unsigned meter units.</summary>
     /// <param name="output">The PNG stream.</param>
     /// <param name="dpiX">The horizontal DPI.</param>
@@ -97,23 +114,6 @@ internal static class BgraPngEncoder
         BinaryPrimitives.WriteUInt32BigEndian(density[sizeof(uint)..], (uint)y);
         density[8] = 1;
         WriteChunk(output, "pHYs"u8, density);
-    }
-
-    /// <summary>Writes one length-prefixed PNG chunk with a CRC over its type and data.</summary>
-    /// <param name="output">The destination stream.</param>
-    /// <param name="type">The four-byte chunk type.</param>
-    /// <param name="data">The chunk data.</param>
-    private static void WriteChunk(Stream output, ReadOnlySpan<byte> type, ReadOnlySpan<byte> data)
-    {
-        Span<byte> word = stackalloc byte[sizeof(uint)];
-        BinaryPrimitives.WriteUInt32BigEndian(word, (uint)data.Length);
-        output.Write(word);
-        output.Write(type);
-        output.Write(data);
-        uint crc = UpdateCrc(uint.MaxValue, type);
-        crc = UpdateCrc(crc, data) ^ uint.MaxValue;
-        BinaryPrimitives.WriteUInt32BigEndian(word, crc);
-        output.Write(word);
     }
 
     /// <summary>Updates an IEEE CRC-32 using PNG's reflected bit ordering.</summary>

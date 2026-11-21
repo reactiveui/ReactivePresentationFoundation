@@ -1,0 +1,219 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
+using System.Text;
+
+namespace System.Windows.Media.Imaging;
+
+/// <summary>Embeds ancillary chunks for a PNG metadata root block into an encoded PNG file.</summary>
+internal static class PngMetadataWriter
+{
+    /// <summary>The size of the PNG signature.</summary>
+    private const int SignatureSize = 8;
+
+    /// <summary>The size of a chunk header and trailer around its data.</summary>
+    private const int ChunkOverhead = 12;
+
+    /// <summary>The size of the IHDR payload.</summary>
+    private const int HeaderPayload = 13;
+
+    /// <summary>The offset after the signature and the IHDR chunk.</summary>
+    private const int AfterHeader = SignatureSize + HeaderPayload + ChunkOverhead;
+
+    /// <summary>The largest code point of a Latin-1 character.</summary>
+    private const char LatinMax = 'ÿ';
+
+    /// <summary>The block of Latin-1 text chunks.</summary>
+    private const string TextBlock = "tEXt";
+
+    /// <summary>The block of UTF-8 text chunks.</summary>
+    private const string InternationalBlock = "iTXt";
+
+    /// <summary>The prefix of a string item key.</summary>
+    private const string StringKeyPrefix = "{str=";
+
+    /// <summary>The keyword of the XMP iTXt chunk.</summary>
+    private const string XmpKeyword = "XML:com.adobe.xmp";
+
+    /// <summary>The names of the chromaticity fields in chunk order.</summary>
+    private static readonly string[] ChromaticityFields = ["WhitePointX", "WhitePointY", "RedX", "RedY", "GreenX", "GreenY", "BlueX", "BlueY"];
+
+    /// <summary>Inserts ancillary chunks after the IHDR chunk.</summary>
+    /// <param name="png">The encoded file.</param>
+    /// <param name="parts">The blocks to embed.</param>
+    /// <returns>The file with metadata; the original when there is nothing to embed.</returns>
+    internal static byte[] Embed(byte[] png, FrameMetadataParts parts)
+    {
+        if (png.Length < AfterHeader)
+        {
+            return png;
+        }
+
+        using var chunks = new MemoryStream();
+        if (parts.Root is { } root)
+        {
+            WriteNumericChunks(chunks, root);
+            WriteTextChunks(chunks, root, TextBlock, false);
+            WriteTextChunks(chunks, root, InternationalBlock, true);
+        }
+
+        if (parts.Xmp is { Values.Count: > 0 } xmp)
+        {
+            BgraPngEncoder.WriteChunk(chunks, "iTXt"u8, InternationalPayload(XmpKeyword, XmpMetadataWriter.Write(xmp)));
+        }
+
+        if (chunks.Length == 0)
+        {
+            return png;
+        }
+
+        var result = new byte[png.Length + (int)chunks.Length];
+        png.AsSpan(0, AfterHeader).CopyTo(result);
+        chunks.ToArray().CopyTo(result, AfterHeader);
+        png.AsSpan(AfterHeader).CopyTo(result.AsSpan(AfterHeader + (int)chunks.Length));
+        return result;
+    }
+
+    /// <summary>Writes the gamma, chromaticity, rendering intent and time chunks.</summary>
+    /// <param name="chunks">The destination.</param>
+    /// <param name="root">The PNG root block.</param>
+    private static void WriteNumericChunks(Stream chunks, MetadataNode root)
+    {
+        if (GetBlock(root, "gAMA") is { } gamma && gamma.Values.GetValueOrDefault("ImageGamma") is uint value)
+        {
+            BgraPngEncoder.WriteChunk(chunks, "gAMA"u8, BigEndian(value));
+        }
+
+        if (GetBlock(root, "sRGB") is { } intent && intent.Values.GetValueOrDefault("RenderingIntent") is byte rendering)
+        {
+            BgraPngEncoder.WriteChunk(chunks, "sRGB"u8, [rendering]);
+        }
+
+        WriteChromaticities(chunks, GetBlock(root, "cHRM"));
+        WriteTime(chunks, GetBlock(root, "tIME"));
+    }
+
+    /// <summary>Writes the chromaticity chunk when all eight values are present.</summary>
+    /// <param name="chunks">The destination.</param>
+    /// <param name="block">The <c>cHRM</c> block, or null.</param>
+    private static void WriteChromaticities(Stream chunks, MetadataNode? block)
+    {
+        if (block is null)
+        {
+            return;
+        }
+
+        var payload = new List<byte>();
+        foreach (var field in ChromaticityFields)
+        {
+            if (block.Values.GetValueOrDefault(field) is not uint value)
+            {
+                return;
+            }
+
+            payload.AddRange(BigEndian(value));
+        }
+
+        BgraPngEncoder.WriteChunk(chunks, "cHRM"u8, [.. payload]);
+    }
+
+    /// <summary>Writes the time chunk when all six values are present.</summary>
+    /// <param name="chunks">The destination.</param>
+    /// <param name="block">The <c>tIME</c> block, or null.</param>
+    private static void WriteTime(Stream chunks, MetadataNode? block)
+    {
+        if (block?.Values.GetValueOrDefault("Year") is not ushort year)
+        {
+            return;
+        }
+
+        byte[] rest = [0, 0, 0, 0, 0];
+        string[] names = ["Month", "Day", "Hour", "Minute", "Second"];
+        for (var i = 0; i < names.Length; i++)
+        {
+            if (block.Values.GetValueOrDefault(names[i]) is not byte part)
+            {
+                return;
+            }
+
+            rest[i] = part;
+        }
+
+        var payload = new byte[sizeof(ushort) + rest.Length];
+        BinaryPrimitives.WriteUInt16BigEndian(payload, year);
+        rest.CopyTo(payload, sizeof(ushort));
+        BgraPngEncoder.WriteChunk(chunks, "tIME"u8, payload);
+    }
+
+    /// <summary>Writes the text chunks of a block.</summary>
+    /// <param name="chunks">The destination.</param>
+    /// <param name="root">The PNG root block.</param>
+    /// <param name="name">The block name.</param>
+    /// <param name="international">Whether the block holds UTF-8 text.</param>
+    private static void WriteTextChunks(Stream chunks, MetadataNode root, string name, bool international)
+    {
+        if (GetBlock(root, name) is not { } block)
+        {
+            return;
+        }
+
+        foreach (var (key, value) in block.Values)
+        {
+            if (!key.StartsWith(StringKeyPrefix, StringComparison.Ordinal) || value is not string text)
+            {
+                continue;
+            }
+
+            var keyword = key[StringKeyPrefix.Length..^1];
+            var latin = !international && keyword.Length > 0 && IsLatin(keyword) && IsLatin(text);
+            if (latin)
+            {
+                BgraPngEncoder.WriteChunk(chunks, "tEXt"u8, [.. Encoding.Latin1.GetBytes(keyword), 0x00, .. Encoding.Latin1.GetBytes(text)]);
+            }
+            else if (keyword.Length > 0)
+            {
+                BgraPngEncoder.WriteChunk(chunks, "iTXt"u8, InternationalPayload(keyword, Encoding.UTF8.GetBytes(text)));
+            }
+        }
+    }
+
+    /// <summary>Builds the payload of an uncompressed iTXt chunk without language tags.</summary>
+    /// <param name="keyword">The keyword.</param>
+    /// <param name="text">The UTF-8 text.</param>
+    /// <returns>The payload.</returns>
+    private static byte[] InternationalPayload(string keyword, byte[] text) =>
+        [.. Encoding.UTF8.GetBytes(keyword), 0x00, 0x00, 0x00, 0x00, 0x00, .. text];
+
+    /// <summary>Determines whether a string can be stored as Latin-1 text.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>Whether every character is in Latin-1 and none is a NUL.</returns>
+    private static bool IsLatin(string text)
+    {
+        foreach (var character in text)
+        {
+            if (character > LatinMax || character == '\0')
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Gets a nested block.</summary>
+    /// <param name="root">The root block.</param>
+    /// <param name="name">The block name.</param>
+    /// <returns>The block, or null.</returns>
+    private static MetadataNode? GetBlock(MetadataNode root, string name) => root.Values.GetValueOrDefault(name) as MetadataNode;
+
+    /// <summary>Encodes a big-endian 32-bit value.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The four bytes.</returns>
+    private static byte[] BigEndian(uint value)
+    {
+        var bytes = new byte[sizeof(uint)];
+        BinaryPrimitives.WriteUInt32BigEndian(bytes, value);
+        return bytes;
+    }
+}
