@@ -60,6 +60,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Grayscale TIFF with alpha", (_, _) => ShowGrayscaleTiff(alpha: true));
         AddAction(actions, "Inverted grayscale TIFF", (_, _) => ShowInvertedGrayscaleTiff());
         AddAction(actions, "Planar RGB TIFF", (_, _) => ShowPlanarTiff());
+        AddAction(actions, "Planar RGBA TIFF", (_, _) => ShowPlanarTiff(alpha: true));
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
@@ -302,10 +303,26 @@ public sealed class InspectionGalleryWindow : Window
         RefreshSize();
     }
 
-    private void ShowPlanarTiff()
+    private void ShowPlanarTiff(bool alpha = false)
     {
-        byte[] bytes = Convert.FromHexString(
-            "4D4D002A00000008000A" +
+        byte[] bytes = Convert.FromHexString(alpha
+            ? "4D4D002A00000008000B" +
+            "010000040000000100000002" +
+            "010100040000000100000002" +
+            "010200030000000400000092" +
+            "010300030000000100010000" +
+            "010600030000000100020000" +
+            "01110004000000080000009A" +
+            "011500030000000100040000" +
+            "011600040000000100000001" +
+            "0117000400000008000000BA" +
+            "011C00030000000100020000" +
+            "015200030000000100020000" +
+            "000000000008000800080008" +
+            "000000DA000000DC000000DE000000E0000000E2000000E4000000E6000000E8" +
+            "0000000200000002000000020000000200000002000000020000000200000002" +
+            "FF00004000FF00200000FF1080FF4000"
+            : "4D4D002A00000008000A" +
             "010000040000000100000002" +
             "010100040000000100000002" +
             "010200030000000300000086" +
@@ -325,7 +342,7 @@ public sealed class InspectionGalleryWindow : Window
         _monochrome.IsChecked = false;
         _crop.IsChecked = false;
         _image.Source = frame;
-        _description.Text = "Planar TIFF · separate RGB channels";
+        _description.Text = alpha ? "Planar TIFF · separate RGBA channels" : "Planar TIFF · separate RGB channels";
         RefreshSize();
     }
 

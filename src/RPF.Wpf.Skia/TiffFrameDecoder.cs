@@ -239,7 +239,7 @@ internal static class TiffFrameDecoder
         uint photometric = Scalar(data, directory, PhotometricTag, bigEndian, 0);
         uint planar = Scalar(data, directory, PlanarTag, bigEndian, 1);
         byte[] pixels = planar == SeparatePlanes
-            ? ExpandPlanarRgb(data, (int)width, (int)height, rowsPerStrip, offsets, lengths)
+            ? ExpandPlanarRgb(data, (int)width, (int)height, (int)samples, rowsPerStrip, offsets, lengths)
             : ExpandStrips(data, (int)width, (int)height, new((int)samples, photometric), rowsPerStrip, offsets, lengths);
         uint unit = Scalar(data, directory, ResolutionUnitTag, bigEndian, InchUnit);
         double dpiX = Resolution(data, directory, ResolutionXTag, bigEndian, unit);
@@ -286,7 +286,7 @@ internal static class TiffFrameDecoder
     private static bool HasSupportedPlanarConfiguration(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint samples)
     {
         uint planar = Scalar(data, directory, PlanarTag, bigEndian, 1);
-        return planar == 1 || (samples == RgbSamples && planar == SeparatePlanes);
+        return planar == 1 || (samples is RgbSamples or RgbaSamples && planar == SeparatePlanes);
     }
 
     /// <summary>Checks bit depth and unsigned sample representation.</summary>
@@ -360,15 +360,16 @@ internal static class TiffFrameDecoder
         return pixels;
     }
 
-    /// <summary>Expands uncompressed RGB strips arranged by plane and then by row.</summary>
+    /// <summary>Expands uncompressed RGB or straight-alpha RGBA strips arranged by plane and then by row.</summary>
     /// <param name="data">The encoded image.</param>
     /// <param name="width">The frame width.</param>
     /// <param name="height">The frame height.</param>
+    /// <param name="samples">The number of color and alpha planes.</param>
     /// <param name="rowsPerStrip">The declared rows per strip.</param>
     /// <param name="offsets">The strip offsets, ordered by plane.</param>
     /// <param name="lengths">The strip byte counts, ordered by plane.</param>
-    /// <returns>The tightly packed opaque BGRA pixels.</returns>
-    private static byte[] ExpandPlanarRgb(ReadOnlySpan<byte> data, int width, int height, uint rowsPerStrip, uint[] offsets, uint[] lengths)
+    /// <returns>The tightly packed straight BGRA pixels.</returns>
+    private static byte[] ExpandPlanarRgb(ReadOnlySpan<byte> data, int width, int height, int samples, uint rowsPerStrip, uint[] offsets, uint[] lengths)
     {
         if (rowsPerStrip == 0)
         {
@@ -377,19 +378,25 @@ internal static class TiffFrameDecoder
 
         int rows = (int)Math.Min(rowsPerStrip, (uint)height);
         int stripsPerPlane = (height + rows - 1) / rows;
-        if (offsets.Length != stripsPerPlane * RgbSamples || lengths.Length != offsets.Length)
+        if (offsets.Length != stripsPerPlane * samples || lengths.Length != offsets.Length)
         {
             throw new FormatException(InvalidData);
         }
 
-        for (int plane = 0; plane < RgbSamples; plane++)
+        for (int plane = 0; plane < samples; plane++)
         {
             ValidateStrips(data, width, height, 1, rows, offsets.AsSpan(plane * stripsPerPlane, stripsPerPlane), lengths.AsSpan(plane * stripsPerPlane, stripsPerPlane));
         }
 
         var pixels = new byte[checked(width * height * BytesPerPixel)];
-        for (int plane = 0; plane < RgbSamples; plane++)
+        for (int alpha = AlphaOffset; alpha < pixels.Length; alpha += BytesPerPixel)
         {
+            pixels[alpha] = byte.MaxValue;
+        }
+
+        for (int plane = 0; plane < samples; plane++)
+        {
+            int channel = plane == AlphaOffset ? AlphaOffset : RedOffset - plane;
             for (int strip = 0; strip < stripsPerPlane; strip++)
             {
                 int input = (int)offsets[(plane * stripsPerPlane) + strip];
@@ -397,8 +404,8 @@ internal static class TiffFrameDecoder
                 int output = checked(strip * rows * width * BytesPerPixel);
                 for (int index = 0; index < count; index++)
                 {
-                    pixels[output + (index * BytesPerPixel) + RedOffset - plane] = data[input + index];
-                    pixels[output + (index * BytesPerPixel) + AlphaOffset] = byte.MaxValue;
+                    int pixel = output + (index * BytesPerPixel);
+                    pixels[pixel + channel] = data[input + index];
                 }
             }
         }

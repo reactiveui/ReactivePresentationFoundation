@@ -2292,17 +2292,19 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-grayscale-tiff={ExerciseGrayscaleTiff(gallery, image, alpha: false)}");
         values.Add($"inspection-gallery-grayscale-alpha-tiff={ExerciseGrayscaleTiff(gallery, image, alpha: true)}");
         values.Add($"inspection-gallery-inverted-grayscale-tiff={ExerciseInvertedGrayscaleTiff(gallery, image)}");
-        values.Add($"inspection-gallery-planar-tiff={ExercisePlanarTiff(gallery, image)}");
+        values.Add($"inspection-gallery-planar-tiff={ExercisePlanarTiff(gallery, image, alpha: false)}");
+        values.Add($"inspection-gallery-planar-alpha-tiff={ExercisePlanarTiff(gallery, image, alpha: true)}");
     }
 
-    private static bool ExercisePlanarTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    private static bool ExercisePlanarTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, bool alpha)
     {
-        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Planar RGB TIFF");
+        string label = alpha ? "Planar RGBA TIFF" : "Planar RGB TIFF";
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == label);
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
         if (image.Source is not System.Windows.Media.Imaging.BitmapSource frame || frame.PixelWidth != 2 || frame.PixelHeight != 2) return false;
         byte[] pixels = new byte[16];
         new System.Windows.Media.Imaging.FormatConvertedBitmap(frame, System.Windows.Media.PixelFormats.Bgra32, null, 0).CopyPixels(pixels, 8, 0);
-        return pixels.SequenceEqual(Convert.FromHexString("0000FFFF00FF00FFFF0000FF102040FF")) &&
+        return pixels.SequenceEqual(Convert.FromHexString(alpha ? "0000FF8000FF00FFFF00004010204000" : "0000FFFF00FF00FFFF0000FF102040FF")) &&
             ProfileBrushRenders(new System.Windows.Media.ImageBrush(frame));
     }
 

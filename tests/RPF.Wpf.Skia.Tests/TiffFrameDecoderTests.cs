@@ -132,6 +132,25 @@ public sealed class TiffFrameDecoderTests
         "000000020000000200000002000000020000000200000002" +
         "FF00004000FF00200000FF10");
 
+    /// <summary>A big-endian straight-alpha RGBA fixture with two strips per plane.</summary>
+    private static readonly byte[] PlanarRgba = Convert.FromHexString(
+        "4D4D002A00000008000B" +
+        "010000040000000100000002" +
+        "010100040000000100000002" +
+        "010200030000000400000092" +
+        "010300030000000100010000" +
+        "010600030000000100020000" +
+        "01110004000000080000009A" +
+        "011500030000000100040000" +
+        "011600040000000100000001" +
+        "0117000400000008000000BA" +
+        "011C00030000000100020000" +
+        "015200030000000100020000" +
+        "000000000008000800080008" +
+        "000000DA000000DC000000DE000000E0000000E2000000E4000000E6000000E8" +
+        "0000000200000002000000020000000200000002000000020000000200000002" +
+        "FF00004000FF00200000FF1080FF4000");
+
     /// <summary>Encoder-produced RGB and RGBA frames decode to frozen independent snapshots.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -172,6 +191,27 @@ public sealed class TiffFrameDecoderTests
         await Assert.That(frames.Count).IsEqualTo(1);
         await AssertFrame(frames[0], OpaquePixels);
         await Assert.That(decoder.DecodeBgra32(PlanarRgb, out _, out _).SequenceEqual(OpaquePixels)).IsTrue();
+    }
+
+    /// <summary>Planar RGBA keeps each unassociated alpha sample with its color.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BigEndianPlanarRgbaStripsDecode()
+    {
+        var decoder = new SkiaImageDecoder();
+        var frames = decoder.DecodeFrames(PlanarRgba, BitmapCreateOptions.None);
+        await Assert.That(frames.Count).IsEqualTo(1);
+        await AssertFrame(frames[0], AlphaPixels);
+        await Assert.That(decoder.DecodeBgra32(PlanarRgba, out _, out _).SequenceEqual(AlphaPixels)).IsTrue();
+    }
+
+    /// <summary>A truncated planar alpha strip is rejected before any pixel read.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TruncatedPlanarAlphaStripIsRejected()
+    {
+        byte[] truncated = PlanarRgba[..^1];
+        await Assert.That(() => new SkiaImageDecoder().DecodeFrames(truncated, BitmapCreateOptions.None)).Throws<FormatException>();
     }
 
     /// <summary>A truncated planar strip is rejected before reading its pixels.</summary>
