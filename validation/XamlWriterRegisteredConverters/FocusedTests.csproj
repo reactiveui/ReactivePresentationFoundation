@@ -15,5 +15,6 @@
     <Compile Include="../../tests/RPF.Presentation.Tests/XamlWriterDictionaryKeyTypeTests.cs" Link="XamlWriterDictionaryKeyTypeTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/XamlWriterSaveApiTests.cs" Link="XamlWriterSaveApiTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/XamlWriterSaveResourceTests.cs" Link="XamlWriterSaveResourceTests.cs" />
+    <Compile Include="../../samples/OperationsDashboard/ValueSerialization/ArrayEnvelope.cs" Link="ArrayEnvelope.cs" />
   </ItemGroup>
 </Project>

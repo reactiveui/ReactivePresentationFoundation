@@ -10,6 +10,7 @@ using System.Windows.Markup.Primitives;
 namespace RPF.Presentation.Tests;
 
 /// <summary>Checks the writer's null-default lookup against AttributeCollection semantics.</summary>
+[NotInParallel]
 public sealed class XamlWriterNullDefaultAttributeTests
 {
     /// <summary>The non-null default used by the test.</summary>
@@ -106,6 +107,64 @@ public sealed class XamlWriterNullDefaultAttributeTests
         }
 
         await Assert.That(checkedCount).IsEqualTo(ArrayCaseCount);
+    }
+
+    /// <summary>The same writer decisions work with registered array types and dynamic fallback disabled.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RegisteredArrayExtensionMatchesArrayProperty()
+    {
+        const string SwitchName = "RPF.XamlArrayDynamicCodeFallbackEnabled";
+        var previous = !AppContext.TryGetSwitch(SwitchName, out var enabled) || enabled;
+        RPF.XamlArrayRegistration<string>.Register();
+        RPF.XamlArrayRegistration<int>.Register();
+        RPF.XamlArrayRegistration<uint>.Register();
+        RPF.XamlArrayRegistration<long>.Register();
+        RPF.XamlArrayRegistration<string[]>.Register();
+        RPF.XamlArrayRegistration<int[]>.Register();
+        try
+        {
+            AppContext.SetSwitch(SwitchName, false);
+            await ArrayExtensionMatchesArrayPropertyUsingClrAssignability();
+        }
+        finally
+        {
+            AppContext.SetSwitch(SwitchName, previous);
+        }
+    }
+
+    /// <summary>A missing extension type retains the original null failure in both discovery modes.</summary>
+    /// <param name="dynamicFallback">Whether dynamic array-type creation is enabled.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ArrayExtensionWithoutTypeRetainsNullFailure(bool dynamicFallback)
+    {
+        const string SwitchName = "RPF.XamlArrayDynamicCodeFallbackEnabled";
+        var previous = !AppContext.TryGetSwitch(SwitchName, out var enabled) || enabled;
+        MarkupProperty? property = null;
+        foreach (var item in MarkupWriter.GetMarkupObjectFor(new ArrayDefaults()).Properties)
+        {
+            if (item.Name == nameof(ArrayDefaults.Objects))
+            {
+                property = item;
+                break;
+            }
+        }
+
+        ArgumentNullException.ThrowIfNull(property);
+        var method = typeof(MarkupWriter).GetMethod("IsMatchingArray", BindingFlags.Static | BindingFlags.NonPublic)!;
+        try
+        {
+            AppContext.SetSwitch(SwitchName, dynamicFallback);
+            var exception = await Assert.That(() => method.Invoke(null, [property, new ArrayExtension()])).ThrowsExactly<TargetInvocationException>();
+            await Assert.That(exception!.InnerException).IsTypeOf<NullReferenceException>();
+        }
+        finally
+        {
+            AppContext.SetSwitch(SwitchName, previous);
+        }
     }
 
     /// <summary>Supplies arrays for checking collection-tag decisions.</summary>

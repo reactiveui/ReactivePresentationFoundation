@@ -53,6 +53,9 @@ internal sealed class ValueSerializationWindow : Window
         var collection = new Button { Content = "Serialize null-default collection", Margin = new Thickness(0, 8, 0, 0) };
         collection.Click += (_, _) => ShowNullDefaultCollection();
         panel.Children.Add(collection);
+        var array = new Button { Content = "Serialize array", Margin = new Thickness(0, 8, 0, 0) };
+        array.Click += (_, _) => ShowArraySerialization();
+        panel.Children.Add(array);
         var dictionary = new Button { Content = "Serialize typed dictionary", Margin = new Thickness(0, 8, 0, 0) };
         dictionary.Click += (_, _) => ShowTypedDictionary();
         panel.Children.Add(dictionary);
@@ -239,6 +242,20 @@ internal sealed class ValueSerializationWindow : Window
         {
             var value = new CollectionEnvelope { Items = new ArrayList { "alpha", "beta" } };
             _result.Text = $"Collection: {SerializeObject(value, XamlWriterMode.Value)}";
+        }
+        catch (Exception error)
+        {
+            _result.Text = $"Serialization failed: {error.Message}";
+        }
+    }
+
+    /// <summary>Shows how a populated array is represented in XAML.</summary>
+    private void ShowArraySerialization()
+    {
+        try
+        {
+            var value = new ArrayEnvelope { Items = ["alpha", "beta"] };
+            _result.Text = $"Array: {SerializeObject(value, XamlWriterMode.Value)}";
         }
         catch (Exception error)
         {

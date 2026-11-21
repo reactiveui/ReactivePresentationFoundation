@@ -152,7 +152,7 @@ public sealed partial class MarkupWriter
     /// <param name="extension">The markup extension.</param>
     /// <returns>True when the extension is an array that fits the property.</returns>
     private static bool IsMatchingArray(MarkupProperty property, MarkupExtension extension) =>
-        property.PropertyType.IsArray && extension is ArrayExtension arrayExtension && property.PropertyType.IsAssignableFrom(arrayExtension.Type.MakeArrayType());
+        property.PropertyType.IsArray && extension is ArrayExtension arrayExtension && property.PropertyType.IsAssignableFrom(RPF.XamlArrayRegistry.GetArrayType(arrayExtension.Type));
 
     /// <summary>Gets a value indicating whether a property is written as the content of its element.</summary>
     /// <param name="property">The property.</param>
