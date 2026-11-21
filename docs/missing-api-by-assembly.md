@@ -996,8 +996,10 @@ and other access failures and native Wayland and macOS panel behavior for this c
 Application-pack image and profile loading now uses the resource assembly shared with `Application.ResourceAssembly`.
 Its setter follows WPF's published entry-assembly and single-assignment rules. Ten focused Fedora 45 cases passed,
 including a simulated host-supplied assembly, unqualified resources and explicit component resources; the showcase
-image gallery also passed on headless Wayland. The Windows WPF oracle and showcase cross-built. A real host without an
-entry assembly, Windows runtime behavior and visual parity remain unverified.
+image gallery also passed on headless Wayland. A native Fedora 45 host with no managed entry assembly verified the
+public resource-assembly setter, unqualified image and profile lookup, and named-component lookup without an assigned
+resource assembly. The Windows WPF oracle and showcase cross-built; Windows runtime behavior and visual parity remain
+unverified. See [the hosted-resource validation](../validation/HostedResourceAssembly/README.md).
 
 Tested `FrameworkElement` size changes publish the retained clip before deferred, coalesced actual-size notifications. RPF uses weak dispatcher queue entries so abandoned detached elements can be collected; WPF retains a strong pending chain. Windows RPF execution and other layout notification cases remain unverified.
 
