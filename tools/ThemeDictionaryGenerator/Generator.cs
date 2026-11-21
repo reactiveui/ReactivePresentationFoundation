@@ -24,6 +24,8 @@ internal sealed class Options
 
     public bool TestMode { get; set; }
 
+    public bool InitializerOnly { get; set; }
+
     public string? ExternAlias { get; set; }
 
     public List<string> Uris { get; } = [];

@@ -12,11 +12,11 @@ It does not establish parity or AOT support for the rest of the printing, XPS, d
 The fixture defines `NATIVE_AOT_FIXTURE`.
 
 - `XpsTextMarkupTests` leaves out two tests (`SavedPackageLoadsAndItsFixedPageShowsTheText` and `LoadedGlyphRunsOfAHyperlinkHaveTheNavigateUri`) and their helpers. They load the saved package with `XpsDocument.GetFixedDocumentSequence`, which parses the package with the XAML loader and fails here with `Cannot create unknown type '{http://schemas.microsoft.com/xps/2005/06}FixedDocumentSequence'` because the runtime-registration generator is disabled. That is an open item of the XAML loader, not of the text writer.
-- `FixedTextStructureTests` gives the `DocumentViewer` a template built in code (a `ScrollViewer` named `PART_ContentHost`, registered with `FrameworkElementFactoryTypeRegistry`). Without a template the viewer builds no page structure, and the template normally comes from the Aero2 theme dictionary, which is loaded by the XAML loader. A publish that references the Aero2 theme assembly, with and without the generator, fails the same six structure tests, so the theme dictionary is not available in a Native AOT executable yet. The suite itself keeps using the theme template.
+- `FixedTextStructureTests` runs unchanged: the `DocumentViewer` gets its template from the Aero2 theme dictionary, which the fixture makes part of the executable with `RPF.Themes.Aero2Theme.Register()` (`ThemeSetup.cs`) and which is found without loading anything by name (see [Native AOT themes](../../docs/native-aot-themes.md)). Earlier the test gave the viewer a template built in code, because the theme dictionary could not be loaded in a Native AOT executable.
 
 ## Warnings
 
-The XAML schema registries and the collection-view registries that `PresentationFramework` loads report 36 trim and AOT analysis warnings (28 IL2026, 2 IL2055, 1 IL2072, 5 IL3050). None of them comes from the XPS writer, ReachFramework, the fixed-page structure code or the test code. The fixture therefore sets `IlcTreatWarningsAsErrors` and `ILLinkTreatWarningsAsErrors` to `false`; with them on, the publish fails with these warnings as errors. The 35 warnings (28 IL2026, 1 IL2055, 1 IL2072, 5 IL3050) are, by source line:
+The XAML schema registries and the collection-view registries that `PresentationFramework` loads report 38 trim and AOT analysis warnings (29 IL2026, 2 IL2055, 1 IL2072, 6 IL3050). None of them comes from the XPS writer, ReachFramework, the fixed-page structure code or the test code. The fixture therefore sets `IlcTreatWarningsAsErrors` and `ILLinkTreatWarningsAsErrors` to `false`; with them on, the publish fails with these warnings as errors. The 38 warnings are, by source line (the list below has 36; two more came with later changes: `src/RPF.WindowsBase/XamlWriterAttributeRegistry.cs` IL2026 and `src/RPF.System.Xaml/XamlArrayRegistry.cs` IL3050):
 
 - `src/RPF.System.Xaml/XamlSchemaMemberRegistry.cs`: 11 (IL2026)
 - `src/RPF.System.Xaml/XamlSchemaContext.Namespaces.cs`: 7 (4 IL3050, 2 IL2055, 1 IL2026)
@@ -31,7 +31,7 @@ The optional RPF runtime-registration generator is disabled, and the command lin
 
 ## Result
 
-On Linux x64, a publish using SDK `11.0.100` (the ILCompiler package is 10.0.15) produced a native ELF executable with the 36 warnings above, and all 17 test cases passed. Windows and macOS were not tested.
+On Linux x64, a publish using SDK `11.0.100` (the ILCompiler package is 10.0.15) produced a native ELF executable with the 38 warnings above, and all 17 test cases passed. Windows and macOS were not tested.
 
 From the repository root, using a working .NET 10 Native AOT toolchain:
 

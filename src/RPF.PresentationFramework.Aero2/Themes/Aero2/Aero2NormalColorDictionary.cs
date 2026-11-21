@@ -30,6 +30,7 @@ internal static class Aero2NormalColorDictionary
     static Aero2NormalColorDictionary()
     {
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Border));
+        RegisterBindingPaths();
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ContentPresenter));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Grid));
         RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ColumnDefinition));
@@ -149,5 +150,19 @@ internal static class Aero2NormalColorDictionary
         NavigationChromeStyles.AddTo(dictionary);
         dictionary.EndInit();
         return dictionary;
+    }
+
+    /// <summary>
+    /// Registers the types whose properties the string paths of the bindings of this dictionary read, and whose dependency property owners the path lookup asks. The scroll viewer of a grid view reads
+    /// TemplatedParent.View.Columns: the templated parent of the scroll viewer is the list view, whose view is the grid view.
+    /// </summary>
+    private static void RegisterBindingPaths()
+    {
+        RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(ScrollViewer));
+        RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(ScrollViewer));
+        RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(ListView));
+        RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(ListView));
+        RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(GridView));
+        RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(GridView));
     }
 }

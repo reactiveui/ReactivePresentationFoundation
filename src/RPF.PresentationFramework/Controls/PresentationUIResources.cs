@@ -94,18 +94,36 @@ internal static partial class PresentationUIResources
     /// <summary>Initializes static members of the <see cref="PresentationUIResources"/> class: registers the element types the templates create.</summary>
     static PresentationUIResources()
     {
-        Type[] types =
-        [
-            typeof(Border), typeof(DockPanel), typeof(Grid), typeof(StackPanel), typeof(RepeatButton), typeof(ToggleButton), typeof(RadioButton),
-            typeof(Viewbox), typeof(ShapePath), typeof(TextBlock), typeof(Slider), typeof(Track), typeof(TickBar), typeof(Rectangle),
-            typeof(Canvas), typeof(ContentPresenter), typeof(DocumentPageView), typeof(AdornerDecorator), typeof(Thumb), typeof(ColumnDefinition),
-            typeof(RowDefinition), typeof(ToolBarPanel), typeof(ScrollViewer), typeof(Button), typeof(Separator), typeof(ToolBar), typeof(Menu), typeof(MenuItem),
-            typeof(RichTextBox), typeof(InkCanvas),
-        ];
-        foreach (var type in types)
-        {
-            RPF.FrameworkElementFactoryTypeRegistry.Register(type);
-        }
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Border));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DockPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Grid));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(StackPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(RepeatButton));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ToggleButton));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(RadioButton));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Viewbox));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ShapePath));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(TextBlock));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Slider));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Track));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(TickBar));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Rectangle));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Canvas));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ContentPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DocumentPageView));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(AdornerDecorator));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Thumb));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ColumnDefinition));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(RowDefinition));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ToolBarPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ScrollViewer));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Button));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Separator));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ToolBar));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Menu));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(MenuItem));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(RichTextBox));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(InkCanvas));
     }
 
     /// <summary>Creates the generic dictionary of the PresentationUI assembly.</summary>

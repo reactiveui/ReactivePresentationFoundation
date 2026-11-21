@@ -48,7 +48,8 @@ public sealed class DatePickerTextBox : TextBox
         _watermark = GetTemplateChild(ElementContentName) as ContentControl;
 
         // The watermark is no public property, because its implementation may change when a watermark text box is added; the binding is made in code.
-        _ = _watermark?.SetBinding(ContentControl.ContentProperty, new Binding(nameof(Watermark)) { Source = this });
+        // It names the dependency property rather than a CLR property name, which a Native AOT executable could not look up.
+        _ = _watermark?.SetBinding(ContentControl.ContentProperty, new Binding { Path = new(WatermarkProperty), Source = this });
         RestrictWatermark();
     }
 

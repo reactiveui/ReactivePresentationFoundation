@@ -13,6 +13,7 @@ for (var i = 0; i < args.Length; i++)
         case "--resource": options.ResourceName = args[++i]; break;
         case "--source-label": options.SourceLabel = args[++i]; break;
         case "--test-mode": options.TestMode = true; break;
+        case "--initializer-only": options.InitializerOnly = true; break;
         case "--extern-alias": options.ExternAlias = args[++i]; break;
         case "--uri": options.Uris.Add(args[++i]); break;
         case "--skip-using": _ = options.SkipUsings.Add(args[++i]); break;
@@ -20,6 +21,12 @@ for (var i = 0; i < args.Length; i++)
         case "--theme-assembly": options.ThemeAssemblies.Add(args[++i]); break;
         default: Console.Error.WriteLine("unknown argument " + args[i]); return 2;
     }
+}
+
+if (options.InitializerOnly)
+{
+    Initializer.Write(options);
+    return 0;
 }
 
 var assemblies = new List<string> { "PresentationFramework", "PresentationCore", "WindowsBase", "System.Xaml", "PresentationUI" };

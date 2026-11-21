@@ -309,16 +309,6 @@ public sealed class FixedTextStructureTests
         return Clipboard.GetText();
     }
 
-#if NATIVE_AOT_FIXTURE
-    /// <summary>Creates the template of a viewer: a scroll viewer that shows the pages.</summary>
-    /// <returns>The template.</returns>
-    private static ControlTemplate ViewerTemplate()
-    {
-        FrameworkElementFactoryTypeRegistry.Register(typeof(ScrollViewer));
-        return new(typeof(DocumentViewer)) { VisualTree = new(typeof(ScrollViewer), "PART_ContentHost") };
-    }
-
-#endif
     /// <summary>Hosts a viewer of a one page document and lays it out.</summary>
     /// <param name="elements">The elements of the page in markup order.</param>
     /// <returns>The viewer.</returns>
@@ -332,12 +322,7 @@ public sealed class FixedTextStructureTests
 
         var document = new FixedDocument();
         _ = document.Pages.Add(new PageContent { Child = page });
-#if NATIVE_AOT_FIXTURE
-        // A Native AOT executable cannot load the XAML theme that gives the viewer its template, so the template is built in code.
-        var viewer = new DocumentViewer { Document = document, Template = ViewerTemplate() };
-#else
         var viewer = new DocumentViewer { Document = document };
-#endif
         var grid = new Grid { Width = ViewerWidth, Height = ViewerHeight };
         _ = grid.Children.Add(new AdornerDecorator { Child = viewer });
         for (var pass = 0; pass < LayoutPasses; pass++)

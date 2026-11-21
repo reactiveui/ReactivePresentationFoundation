@@ -19,4 +19,4 @@
 
 Verified on Linux. Not verified on Windows or macOS.
 
-The text writing tests also run in a [Native AOT fixture](../validation/XpsTextAot/README.md) (Linux x64, Windows and macOS were not tested). It publishes with 36 analysis warnings that come from the XAML schema registries and the collection-view registry, none from the XPS writer, and passes; the two tests that load the saved package through the XAML loader are not part of it.
+The text writing tests also run in a [Native AOT fixture](../validation/XpsTextAot/README.md) (Linux x64, Windows and macOS were not tested). It publishes with 38 analysis warnings that come from the XAML schema registries and the collection-view registry, none from the XPS writer, and passes; the two tests that load the saved package through the XAML loader are not part of it.

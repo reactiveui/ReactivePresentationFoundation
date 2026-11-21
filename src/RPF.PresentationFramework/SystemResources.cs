@@ -54,7 +54,8 @@ internal static partial class SystemResources
 
     /// <summary>
     /// Registers the factory of a theme or generic dictionary, which WPF would load from a BAML resource of an assembly.
-    /// The dictionary provider of a theme assembly calls it.
+    /// A theme assembly calls it from the static constructor of its dictionary class. The module initializer of the assembly runs that
+    /// constructor when the assembly is part of the application; otherwise this class runs it after loading the assembly by name.
     /// </summary>
     /// <param name="assemblyName">The simple name of the assembly that holds the dictionary, such as PresentationFramework.Aero2.</param>
     /// <param name="resourceName">The resource name of the dictionary, such as themes/aero2.normalcolor or themes/generic.</param>
@@ -254,15 +255,22 @@ internal static partial class SystemResources
     }
 
     /// <summary>
-    /// Loads an assembly that may hold dictionaries by name, as WPF loads a theme assembly, and runs the static constructors of the
-    /// providers its <see cref="ThemeDictionaryProviderAttribute"/> names, which register the dictionaries, as WPF runs the class
-    /// constructor of KnownTypeHelper. Each assembly is asked once.
+    /// Loads an assembly that may hold dictionaries by name, as WPF loads a theme assembly, where the runtime can load assemblies, and runs the
+    /// static constructors of the providers its <see cref="ThemeDictionaryProviderAttribute"/> names, which register the dictionaries, as WPF runs
+    /// the class constructor of KnownTypeHelper. Each assembly is asked once.
     /// </summary>
     /// <param name="assemblyName">The simple name of the assembly.</param>
     /// <param name="nearAssembly">The assembly whose version, culture and public key the assembly shares.</param>
     /// <returns>Whether the assembly was loaded and asked for its dictionaries by this call.</returns>
     private static bool LoadAssembly(string assemblyName, Assembly nearAssembly)
     {
+        // The lookup by name is the fallback for runtimes that can load assemblies. A Native AOT executable has no metadata for an assembly
+        // named by a computed string; the theme assemblies register their dictionaries from a module initializer, before this lookup is needed.
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            return false;
+        }
+
         if (!LoadedAssemblies.Add(assemblyName))
         {
             return false;

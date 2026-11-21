@@ -16,6 +16,7 @@
     <ProjectReference Include="../../src/RPF.ReachFramework.Full/RPF.ReachFramework.Full.csproj" AdditionalProperties="RPFEnableRuntimeRegistrationGenerator=false" />
     <ProjectReference Include="../../src/RPF.System.Printing.Full/RPF.System.Printing.Full.csproj" AdditionalProperties="RPFEnableRuntimeRegistrationGenerator=false" />
     <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" AdditionalProperties="RPFEnableRuntimeRegistrationGenerator=false" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" AdditionalProperties="RPFEnableRuntimeRegistrationGenerator=false" />
     <Compile Include="../../tests/RPF.Printing.Tests/XpsTextMarkupTests.cs" Link="Tests/XpsTextMarkupTests.cs" />
     <Compile Include="../../tests/RPF.Printing.Tests/XpsTextFixture.cs" Link="Tests/XpsTextFixture.cs" />
     <Compile Include="../../tests/RPF.Printing.Tests/XpsSavedPackage.cs" Link="Tests/XpsSavedPackage.cs" />

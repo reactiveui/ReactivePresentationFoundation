@@ -36,4 +36,4 @@ The showcase's **Fixed report** view demonstrates a two-page document and a two-
 
 Verified on Linux. Not verified on Windows or macOS.
 
-The reading order tests also run in the same [Native AOT fixture](../validation/XpsTextAot/README.md) on Linux x64 (Windows and macOS were not tested), with a `DocumentViewer` template built in code, because the theme template is loaded by the XAML loader, which is not yet available in a Native AOT executable.
+The reading order tests also run in the same [Native AOT fixture](../validation/XpsTextAot/README.md) on Linux x64 (Windows and macOS were not tested), with the `DocumentViewer` template of the Aero2 theme (see [Native AOT themes](native-aot-themes.md)).

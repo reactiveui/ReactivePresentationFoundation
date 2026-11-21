@@ -23,6 +23,11 @@ internal sealed partial class Generator
         var constants = table.Constants().ToList();
         var part = 1;
         files.Add(MainFile());
+        if (!_o.TestMode)
+        {
+            files.Add((Initializer.FileName(_o.ClassName), Initializer.Source(_o, $"// Adapted from dotnet/wpf v11.0.0, {_o.SourceLabel}.\n// Produced from that file by tools/ThemeDictionaryGenerator; run the tool again instead of editing this file.\n")));
+        }
+
         part++;
         foreach (var batch in Batch(constants, 150))
         {
