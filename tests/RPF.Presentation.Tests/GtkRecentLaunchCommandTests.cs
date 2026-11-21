@@ -121,8 +121,8 @@ public sealed partial class GtkRecentLaunchTests
     /// <param name="length">The number of characters.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments('x', 70_000)]
-    [Arguments('日', 22_000)]
+    [Arguments('x', 530_000)]
+    [Arguments('日', 180_000)]
     public async Task EncodedItemUsesLegacyCommandForPlainOrOversizedInputs(char character, int length)
     {
         string[] prefix = ["/app", "fixed"];
@@ -131,6 +131,65 @@ public sealed partial class GtkRecentLaunchTests
             .IsEqualTo(GtkRecentLaunchCommand.ForBookmark(Fallback, prefix));
         await Assert.That(GtkRecentLaunchCommand.ForBookmarkItem(Fallback, oversized, "file:///tmp/space%20name"))
             .IsEqualTo(GtkRecentLaunchCommand.ForBookmark(Fallback, oversized));
+    }
+
+    /// <summary>Reassembles oversized scripts without changing arguments or escaped folder URIs.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ChunkedItemPreservesArgumentsAcrossConsumers()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable(NativeTestVariable) != "1")
+        {
+            Skip.Test(NativeTestSkip);
+            return;
+        }
+
+        if (NativeMethods.Init(0, 0) == 0)
+        {
+            throw new InvalidOperationException(DisplayFailure);
+        }
+
+        const int Repetitions = 60_000;
+        const int ExpectedCount = 3;
+        const string Uri = "file:///tmp/chunked%20folder%25u";
+        string sentinel = Path.Combine(Path.GetTempPath(), $"rpf-chunked-injection-{Guid.NewGuid():N}");
+        string argument = $"{new string('%', Repetitions)} ' \\\" $(touch {sentinel}) 😀";
+        using var harness = new RecentLaunchHarness(true);
+        var command = GtkRecentLaunchCommand.ForBookmarkItem(Fallback, [harness.ScriptPath, argument, string.Empty], Uri);
+        var direct = harness.Launch(command, Uri, direct: true);
+        var gio = harness.Launch(command, Uri);
+        var withFile = harness.Launch(command, Uri, passFile: true);
+        var otherFile = harness.Launch(command, Uri, passFile: true, suppliedUri: "file:///tmp/other%20folder");
+        foreach (var result in new[] { direct.Arguments, gio.Arguments, withFile.Arguments, otherFile.Arguments })
+        {
+            await Assert.That(result.Length).IsEqualTo(ExpectedCount);
+            await Assert.That(result[0]).IsEqualTo(argument);
+            await Assert.That(result[1]).IsEqualTo(string.Empty);
+        }
+
+        await Assert.That(direct.Arguments[2]).IsEqualTo(Uri);
+        await Assert.That(gio.Arguments[2]).IsEqualTo(Uri);
+        await Assert.That(withFile.Arguments[2]).IsEqualTo("/tmp/chunked folder%u");
+        await Assert.That(otherFile.Arguments[2]).IsEqualTo("/tmp/other folder");
+        await Assert.That(File.Exists(sentinel)).IsFalse();
+    }
+
+    /// <summary>Accepts supplementary characters across possible script-chunk boundaries.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ChunkedItemKeepsSupplementaryCharactersTogether()
+    {
+        const int BaseLength = 73_728;
+        const int Variations = 256;
+        bool allChunked = true;
+        for (var index = 0; index < Variations; index++)
+        {
+            string argument = $"{new string('x', BaseLength + index)}😀";
+            string command = GtkRecentLaunchCommand.ForBookmarkItem(Fallback, ["/app", argument], "file:///tmp/space%20name");
+            allChunked &= command.StartsWith("\"/bin/sh\"", StringComparison.Ordinal);
+        }
+
+        await Assert.That(allChunked).IsTrue();
     }
 
     /// <summary>Preserves a long ordinary argument and an escaped folder URI through the native launchers.</summary>

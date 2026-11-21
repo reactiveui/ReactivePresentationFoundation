@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
 using System.Text;
 
 namespace Microsoft.Win32;
@@ -8,6 +9,9 @@ namespace Microsoft.Win32;
 /// <summary>Builds a GTK bookmark command for subsequent GIO desktop Exec parsing.</summary>
 internal static class GtkRecentLaunchCommand
 {
+    /// <summary>The shell argument marking the end of the generated script chunks.</summary>
+    private const string CommandMarker = "rpf-recent";
+
     /// <summary>Builds the GTK command, falling back when identity cannot be represented safely.</summary>
     /// <param name="fallbackProgram">GTK's application program name.</param>
     /// <param name="prefix">A prepared launch prefix, if available.</param>
@@ -22,11 +26,13 @@ internal static class GtkRecentLaunchCommand
     /// <returns>The command for this item.</returns>
     /// <remarks>
     /// Escaped URIs use a fixed shell script with safe literal and octal-encoded bytes, avoiding both stages'
-    /// percent expansion. A supplied file takes precedence. Oversized scripts retain the previous bookmark command.
+    /// percent expansion. A supplied file takes precedence. Large scripts are reassembled from bounded arguments;
+    /// exceptionally large scripts retain the previous bookmark command.
     /// </remarks>
     internal static string ForBookmarkItem(string fallbackProgram, string[]? prefix, string uri)
     {
         const int maximumScriptLength = 65_536;
+        const int maximumChunkedScriptLength = 512 * 1024;
         ArgumentNullException.ThrowIfNull(uri);
         if (!uri.Contains('%'))
         {
@@ -51,9 +57,15 @@ internal static class GtkRecentLaunchCommand
 
         _ = script.Append(" \"$item\"");
         var command = script.ToString();
-        return Encoding.UTF8.GetByteCount(command) > maximumScriptLength
-            ? ForBookmark(fallbackProgram, prefix)
-            : Create(["/bin/sh", "-c", command], "rpf-recent", GtkRecentLaunchSuffixMode.Literal);
+        int byteCount = Encoding.UTF8.GetByteCount(command);
+        if (byteCount > maximumChunkedScriptLength)
+        {
+            return ForBookmark(fallbackProgram, prefix);
+        }
+
+        return byteCount > maximumScriptLength
+            ? CreateChunked(command)
+            : Create(["/bin/sh", "-c", command], CommandMarker, GtkRecentLaunchSuffixMode.Literal);
     }
 
     /// <summary>Selects an application name that GTK can preserve in the bookmark.</summary>
@@ -135,6 +147,32 @@ internal static class GtkRecentLaunchCommand
         }
 
         return true;
+    }
+
+    /// <summary>Reassembles a generated script from arguments small enough for a Linux exec.</summary>
+    /// <remarks>The loader evaluates only the script generated above, whose input is escaped by <see cref="AppendDecoded"/>.</remarks>
+    /// <param name="script">The generated, escaped shell script.</param>
+    /// <returns>The command for GTK and GIO.</returns>
+    private static string CreateChunked(string script)
+    {
+        const int ChunkCharacters = 8192;
+        const string Loader = "n=$1; shift; script=; while [ \"$n\" -gt 0 ]; do script=$script$1; shift; n=$((n - 1)); done; shift; eval \"$script\"";
+        var chunks = new List<string>();
+        for (var offset = 0; offset < script.Length;)
+        {
+            var length = Math.Min(ChunkCharacters, script.Length - offset);
+            if (offset + length < script.Length && char.IsHighSurrogate(script[offset + length - 1]))
+            {
+                length--;
+            }
+
+            chunks.Add(script[offset..(offset + length)]);
+            offset += length;
+        }
+
+        var arguments = new List<string> { "/bin/sh", "-c", Loader, CommandMarker, chunks.Count.ToString(CultureInfo.InvariantCulture) };
+        arguments.AddRange(chunks);
+        return Create(arguments, CommandMarker, GtkRecentLaunchSuffixMode.Literal);
     }
 
     /// <summary>Appends the suffix at the requested expansion stage.</summary>

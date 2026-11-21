@@ -631,21 +631,29 @@ other sorting and selection transitions remain unverified.
 GTK recent-folder entries whose URIs contain escapes now receive per-item launch commands that encode the fixed
 arguments and URI as data for a fixed POSIX shell script. This avoids the separate GTK bookmark and GIO percent
 expansions that previously corrupted such URIs. The script uses a file supplied by GIO when present and otherwise the
-recorded URI. Ordinary unescaped URIs retain the prior command; scripts over 64 KiB fall back to that prior command
-and can still corrupt escaped URIs. The registered executable for encoded entries is `/bin/sh`, which may affect
-third-party consumers that inspect executable identity. The prefix's existing safety checks and fallback still apply.
+recorded URI. Ordinary unescaped URIs retain the prior command; scripts over 64 KiB are split into bounded shell arguments
+and reassembled at launch. Scripts over 512 KiB fall back to that prior command and can still corrupt escaped URIs; an
+operating system's aggregate argument and environment limit can also prevent a large launch. The registered executable
+for encoded entries is `/bin/sh`, which may affect third-party consumers that inspect executable identity. The prefix's
+existing safety checks and fallback still apply.
 Safe ASCII data now stays compact in the shell format string, so a 20,002-character fixed argument can retain an escaped
 folder URI without reaching that size fallback. Fedora 45 X11 and headless Wayland passed the direct GTK and GIO launch checks,
 including an argument beginning with `-n`. Four headless Wayland showcase accessibility acceptance and veto cases also
 passed with recent-item recording enabled; they used synthetic input and did not exercise a long launch argument. Larger
-scripts still use the earlier fallback. The Windows WPF showcase and probe cross-built; Windows runtime and visual
+scripts above 512 KiB still use the earlier fallback. The Windows WPF showcase and probe cross-built; Windows runtime and visual
 comparison remain unverified.
 
 The same launcher now keeps validated Unicode literal in the shell format and applies its limit to UTF-8 bytes. Thirteen
 focused GTK/GIO cases passed on Fedora 45 X11 and headless Wayland, including a 20,000-character Japanese argument with a
 supplementary character and an over-limit Unicode fallback. Four headless Wayland showcase acceptance and veto cases also
 passed with recent history enabled, using synthetic input; they did not exercise a long argument. Larger scripts still retain
-the earlier fallback behavior. Windows runtime and visual comparison remain unverified.
+the earlier fallback behavior above 512 KiB. Windows runtime and visual comparison remain unverified.
+
+Fifteen focused GTK/GIO cases passed on Fedora 45 X11 and headless Wayland, including a chunked command with a
+60,000-character argument and escaped metacharacters, supplied and recorded folder URIs, and supplementary characters
+at chunk boundaries. Four headless Wayland showcase accessibility acceptance and veto cases passed with recent history
+enabled, using synthetic input; they did not exercise the chunked path. The checked large command did not exceed the
+host's aggregate process argument limit; Windows runtime and visual comparison remain unverified.
 
 On Fedora 45, ten focused GTK/GIO cases passed in managed and strict source-linked Native AOT builds, including direct
 GTK command execution, GIO with and without a supplied file, an alternate supplied file, quoted and empty arguments,
