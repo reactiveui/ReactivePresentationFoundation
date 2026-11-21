@@ -69,7 +69,7 @@ internal static partial class Program
     /// <param name="args">The command-line arguments.</param>
     /// <returns>Whether the arguments can be processed.</returns>
     private static bool ValidArguments(string[] args) =>
-        (args.Length == 2 && args[0] == "--entry") || args.Length is >= MinimumArguments and <= MaximumArguments;
+        IsEntryRequest(args) || args.Length is >= MinimumArguments and <= MaximumArguments;
 
     /// <summary>Runs the requested tree or entry lookup.</summary>
     /// <param name="args">The command-line arguments.</param>
@@ -77,9 +77,9 @@ internal static partial class Program
     /// <returns>The process result, or null while the requested object is unavailable.</returns>
     private static int? ObserveRequest(string[] args, ref bool expanded)
     {
-        if (args.Length == 2 && args[0] == "--entry")
+        if (IsEntryRequest(args))
         {
-            return ObserveEntry(args[1]);
+            return args[0] == "--entry" ? ObserveEntry(args[1]) : ObserveRpfEntry(args[1]);
         }
 
         if (args.Length == 3 && args[0] == "--edit-entry")
@@ -102,6 +102,11 @@ internal static partial class Program
             ? ObserveMissingEntry(args[1], args[2])
             : ObserveDesktop(args, ref expanded);
     }
+
+    /// <summary>Checks for a GTK or RPF entry lookup.</summary>
+    /// <param name="args">The command-line arguments.</param>
+    /// <returns>Whether the arguments select an entry lookup.</returns>
+    private static bool IsEntryRequest(string[] args) => args.Length == 2 && args[0] is "--entry" or "--rpf-entry";
 
     /// <summary>Checks whether the client should verify an absent entry.</summary>
     /// <param name="args">The command-line arguments.</param>
@@ -155,6 +160,27 @@ internal static partial class Program
         {
             var action = EntryAction(replacement, activate);
             return Find(desktop, name, treeOnly: false, requiredChild: replacement, action, depth: 0) ? 0 : null;
+        }
+        finally
+        {
+            NativeMethods.Unref(desktop);
+        }
+    }
+
+    /// <summary>Finds a named entry exposed by the RPF bridge.</summary>
+    /// <param name="name">The expected accessible name.</param>
+    /// <returns>Zero if found, or null while the bridge is still loading.</returns>
+    private static int? ObserveRpfEntry(string name)
+    {
+        var desktop = NativeMethods.Desktop(0);
+        if (desktop == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            return Find(desktop, name, treeOnly: false, requiredChild: null, ProbeAction.FindEntry, depth: 0) ? 0 : null;
         }
         finally
         {
@@ -283,7 +309,7 @@ internal static partial class Program
             return false;
         }
 
-        var role = treeOnly || action is ProbeAction.FindText or ProbeAction.EditText or ProbeAction.EditAndActivate or ProbeAction.EditAndRetry
+        var role = treeOnly || action is ProbeAction.FindText or ProbeAction.FindEntry or ProbeAction.EditText or ProbeAction.EditAndActivate or ProbeAction.EditAndRetry
             ? ReadText(node, &NativeMethods.RoleName)
             : null;
         return MatchesRole(role, treeOnly, action) && MatchesContent(node, requiredChild, action, depth);
@@ -296,6 +322,7 @@ internal static partial class Program
     /// <returns>Whether the role satisfies the lookup.</returns>
     private static bool MatchesRole(string? role, bool treeOnly, ProbeAction action) =>
         (!treeOnly || role is "tree" or "tree table") &&
+        (action != ProbeAction.FindEntry || role == "entry") &&
         (action is not (ProbeAction.FindText or ProbeAction.EditText or ProbeAction.EditAndActivate or ProbeAction.EditAndRetry) || role == "text");
 
     /// <summary>Checks a descendant or performs the requested action on a matching object.</summary>

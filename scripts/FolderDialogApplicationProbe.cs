@@ -2,6 +2,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Globalization;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
@@ -24,6 +25,13 @@ internal static partial class FolderDialogApplicationProbe
     private static bool _contactsSeen;
     private static bool _invalidSubmitted;
     private static bool _invalidWarning;
+    private static Process? _accessibleClient;
+    private static bool _rpfAccessible;
+    private static bool _gtkAccessible;
+    private static string? _accessibleError;
+#if RPF_DASHBOARD_ATSPI
+    private static RPF.Linux.AtSpi.AtSpiBridge? _bridge;
+#endif
 
     [ModuleInitializer]
     internal static void Initialize()
@@ -34,7 +42,7 @@ internal static partial class FolderDialogApplicationProbe
         _startup.Start();
     }
 
-    private static void Start(object? sender, EventArgs e)
+    private static async void Start(object? sender, EventArgs e)
     {
         if (++_startupTicks > 200)
         {
@@ -52,6 +60,18 @@ internal static partial class FolderDialogApplicationProbe
             launcher.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, launcher));
             var lab = main.LiveViews.OfType<FolderDialogWindow>().Single();
             var controls = Descendants(lab).ToArray();
+            if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_CLIENT") is not null)
+            {
+#if RPF_DASHBOARD_ATSPI
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                _bridge = await RPF.Linux.AtSpi.AtSpiBridge.StartAsync(Application.Current, new RPF.Linux.AtSpi.AtSpiBridgeOptions { ApplicationName = "Nexus Operations" }, timeout.Token);
+                if (_bridge is null) throw new InvalidOperationException("The RPF accessibility bridge did not start.");
+#else
+                throw new InvalidOperationException("The RPF accessibility bridge is unavailable in this build.");
+#endif
+            }
+
+            await Task.CompletedTask;
             if (!controls.OfType<TextBlock>().Any(t => t.Text == "Selecting a folder does not grant permission to access its contents."))
                 throw new InvalidOperationException("The folder access guidance was not displayed.");
             if (!controls.OfType<TextBlock>().Any(t => t.Text == "To try folder validation, allow multiple folders and enter quoted folder names in the chooser, including a name that does not exist."))
@@ -220,7 +240,7 @@ internal static partial class FolderDialogApplicationProbe
                 nativeAttempt = lastAttemptText.Text == $"Last FolderOk: allowed{Environment.NewLine}{string.Join(Environment.NewLine, paths)}";
             }
             var lastAttempt = lastAttemptText.Text.Replace(Environment.NewLine, " | ", StringComparison.Ordinal);
-            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}cancelled-state={cancelledState}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}invalid-warning={_invalidWarning}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}native-last-attempt={nativeAttempt}{Environment.NewLine}veto-displayed={_vetoDisplayed}{Environment.NewLine}last-attempt={lastAttempt}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
+            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}cancelled-state={cancelledState}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}rpf-accessible={_rpfAccessible}{Environment.NewLine}gtk-accessible={_gtkAccessible}{Environment.NewLine}accessible-error={_accessibleError}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}invalid-warning={_invalidWarning}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}native-last-attempt={nativeAttempt}{Environment.NewLine}veto-displayed={_vetoDisplayed}{Environment.NewLine}last-attempt={lastAttempt}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
         }
         catch (Exception error)
         {
@@ -228,6 +248,14 @@ internal static partial class FolderDialogApplicationProbe
         }
         finally
         {
+            if (_accessibleClient is { } client)
+            {
+                if (!client.HasExited) client.Kill(entireProcessTree: true);
+                client.Dispose();
+            }
+#if RPF_DASHBOARD_ATSPI
+            _bridge?.Dispose();
+#endif
             Application.Current.Shutdown();
         }
     }
@@ -245,6 +273,7 @@ internal static partial class FolderDialogApplicationProbe
                     string.Equals(Marshal.PtrToStringUTF8(NativeMethods.GtkTitle(window)), "Choose a folder", StringComparison.Ordinal))
                 {
                     _gtkNativeSeen = true;
+                    if (!ObserveAccessibleBridges()) return;
                     if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_FRENCH") == "1" && CultureInfo.CurrentUICulture.Name != "fr-FR")
                         throw new InvalidOperationException("The folder chooser did not use the selected UI culture.");
                     var expected = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_CONTACTS");
@@ -262,6 +291,42 @@ internal static partial class FolderDialogApplicationProbe
         }
         finally { NativeMethods.FreeList(windows); }
     }
+
+    private static bool ObserveAccessibleBridges()
+    {
+        var clientPath = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_CLIENT");
+        if (clientPath is null || _accessibleError is not null || _gtkAccessible) return true;
+        if (_accessibleClient is null)
+        {
+            var start = new ProcessStartInfo("dotnet") { UseShellExecute = false };
+            start.ArgumentList.Add(clientPath);
+            start.ArgumentList.Add(_rpfAccessible ? "--entry" : "--rpf-entry");
+            start.ArgumentList.Add(_rpfAccessible ? AccessibleFolderName() : "Dialog title");
+            _accessibleClient = Process.Start(start) ?? throw new InvalidOperationException("Could not start the AT-SPI client.");
+            return false;
+        }
+
+        if (!_accessibleClient.HasExited) return false;
+        var exit = _accessibleClient.ExitCode;
+        _accessibleClient.Dispose();
+        _accessibleClient = null;
+        if (exit != 0)
+        {
+            _accessibleError = $"AT-SPI client exited with code {exit}.";
+            return true;
+        }
+
+        if (!_rpfAccessible) _rpfAccessible = true;
+        else _gtkAccessible = true;
+        return _gtkAccessible;
+    }
+
+    private static string AccessibleFolderName() => CultureInfo.CurrentUICulture.Name switch
+    {
+        "fr-FR" or "fr-CA" => "Nom du dossier :",
+        "ja-JP" => "フォルダー名(N):",
+        _ => "Folder name:",
+    };
 
     private static bool HasShortcut(nint chooser, string expected)
     {

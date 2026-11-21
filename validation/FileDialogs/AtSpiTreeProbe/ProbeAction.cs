@@ -10,6 +10,8 @@ internal enum ProbeAction
     None,
     /// <summary>Find a text entry with the requested name.</summary>
     FindText,
+    /// <summary>Find an AT-SPI entry exposed by RPF.</summary>
+    FindEntry,
     /// <summary>Set the contents of a named text entry.</summary>
     EditText,
     /// <summary>Edit and activate a named text entry.</summary>

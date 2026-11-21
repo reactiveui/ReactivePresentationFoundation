@@ -93,6 +93,12 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(contents).Contains("invalid-attempts-reset=True");
         await Assert.That(contents).Contains(CancelledWitness);
         await Assert.That(contents).Contains("cancelled-state=True");
+        if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_CLIENT") is not null)
+        {
+            await Assert.That(contents).Contains("rpf-accessible=True").Because(contents);
+            await Assert.That(contents).Contains("gtk-accessible=True").Because(contents);
+        }
+
         await Assert.That(contents).Contains("FolderOk attempts: 0");
         await Assert.That(!OperatingSystem.IsLinux() || contents.Contains("gtk-native-seen=True", StringComparison.Ordinal)).IsTrue();
     }
