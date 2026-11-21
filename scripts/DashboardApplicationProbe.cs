@@ -2172,11 +2172,7 @@ internal static class DashboardApplicationProbe
         var profileSource = image.Source as System.Windows.Media.Imaging.ColorConvertedBitmap;
         var profileFormat = profileSource?.Source as System.Windows.Media.Imaging.FormatConvertedBitmap;
         values.Add($"inspection-gallery-profile={profileFormat?.Source is System.Windows.Media.Imaging.BitmapFrame && profileSource?.PixelWidth == 320}");
-        var clrProfile = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (CLR XAML)");
-        clrProfile.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, clrProfile));
-        var clrSource = image.Source as System.Windows.Media.Imaging.ColorConvertedBitmap;
-        var clrFormat = clrSource?.Source as System.Windows.Media.Imaging.FormatConvertedBitmap;
-        values.Add($"inspection-gallery-profile-clr={clrFormat?.Source is System.Windows.Media.Imaging.BitmapFrame && clrSource?.PixelWidth == 320 && !ReferenceEquals(profileSource, clrSource)}");
+        values.Add($"inspection-gallery-profile-clr={ExerciseClrProfile(gallery, image, profileSource)}");
         values.Add($"inspection-gallery-profile-resource={ExerciseResourceProfile(gallery, image, profileSource)}");
         values.Add($"inspection-gallery-profile-static={ExerciseStaticProfile(gallery, image, profileSource)}");
         var decodedButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Decoded bitmap");
@@ -2548,7 +2544,18 @@ internal static class DashboardApplicationProbe
         var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (static)");
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
         var source = image.Source as System.Windows.Media.Imaging.ColorConvertedBitmap;
-        return source?.Source is System.Windows.Media.Imaging.FormatConvertedBitmap && source.PixelWidth == 320 && !ReferenceEquals(original, source);
+        return source?.Source is System.Windows.Media.Imaging.FormatConvertedBitmap && source.PixelWidth == 320 && !ReferenceEquals(original, source) &&
+            ProfileBrushRenders(new System.Windows.Media.ImageBrush(source));
+    }
+
+    private static bool ExerciseClrProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, System.Windows.Media.Imaging.ColorConvertedBitmap? original)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (CLR XAML)");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var source = image.Source as System.Windows.Media.Imaging.ColorConvertedBitmap;
+        var format = source?.Source as System.Windows.Media.Imaging.FormatConvertedBitmap;
+        return format?.Source is System.Windows.Media.Imaging.BitmapFrame && source?.PixelWidth == 320 && !ReferenceEquals(original, source) &&
+            ProfileBrushRenders(new System.Windows.Media.ImageBrush(source));
     }
 
     private static bool ExerciseResourceProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, System.Windows.Media.Imaging.ColorConvertedBitmap? original)

@@ -7,6 +7,13 @@ namespace RPF.Xaml.Compiler;
 /// <summary>Emits color-converted bitmap markup.</summary>
 internal sealed partial class AttributeEmitter
 {
+    /// <summary>Recognizes unqualified and owner-qualified source attributes on Image.</summary>
+    /// <param name="type">The target type.</param>
+    /// <param name="name">The attribute name.</param>
+    /// <returns>Whether the attribute targets Image.Source.</returns>
+    private static bool IsColorBitmapImageSource(string type, string name) =>
+        type == "global::System.Windows.Controls.Image" && name is SourcePropertyName or "Image.Source";
+
     /// <summary>Recognizes color-converted image markup in the presentation namespace.</summary>
     /// <param name="attribute">The source markup.</param>
     /// <param name="type">The target type.</param>
@@ -157,11 +164,16 @@ internal sealed partial class AttributeEmitter
     private void EmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template, string markup, ColorBitmapArgumentKind kind, (string? Lookup, bool? Defer) scope)
     {
         var name = attribute.Name.LocalName;
-        bool imageSource = type == "global::System.Windows.Controls.Image" && name == SourcePropertyName;
+        bool imageSource = IsColorBitmapImageSource(type, name);
         bool brushSource = type == "global::System.Windows.Media.ImageBrush" && name == "ImageSource";
         if (!imageSource && !brushSource)
         {
             throw _syntax.Error(attribute, "ColorConvertedBitmap markup is supported on Image.Source and ImageBrush.ImageSource.");
+        }
+
+        if (imageSource)
+        {
+            ValidateColorBitmapImageSource(attribute);
         }
 
         string pageUri = PageUriExpression(attribute);
@@ -180,7 +192,20 @@ internal sealed partial class AttributeEmitter
             CultureInfo.InvariantCulture,
             $"{services}.AddService(typeof({Context}), new global::System.Windows.Markup.ParserContext {{ BaseUri = {pageUri} }});");
         string value = $"(global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension({argument}).ProvideValue({services})";
-        _ = statements.AppendLine(Assignment(type, variable, name, value, template));
+        string property = imageSource ? SourcePropertyName : name;
+        _ = statements.AppendLine(Assignment(type, variable, property, value, template));
+    }
+
+    /// <summary>Rejects assigning the same Image.Source through both attribute spellings.</summary>
+    /// <param name="attribute">The converted source attribute.</param>
+    private void ValidateColorBitmapImageSource(XamlAttribute attribute)
+    {
+        if (attribute.Parent is not { } owner || owner.Attribute(SourcePropertyName) is null || owner.Attribute("Image.Source") is null)
+        {
+            return;
+        }
+
+        throw _syntax.Error(attribute, "Image.Source cannot be assigned twice.");
     }
 
     /// <summary>Resolves a nested static resource used as the extension's argument.</summary>

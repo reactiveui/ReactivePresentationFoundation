@@ -545,6 +545,7 @@ public sealed class ColorConvertedBitmapCompilerTests
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments("Source='first.bmp'", "<BitmapImage UriSource='second.bmp' />")]
+    [Arguments("Image.Source='{ColorConvertedBitmap first.bmp source.icc}'", "<BitmapImage UriSource='second.bmp' />")]
     [Arguments("", "<BitmapImage x:Key='Wrong' UriSource='image.bmp' />")]
     [Arguments("", "text<BitmapImage UriSource='image.bmp' />")]
     [Arguments("", "<BitmapImage UriSource='a.bmp' /><BitmapImage UriSource='b.bmp' />")]

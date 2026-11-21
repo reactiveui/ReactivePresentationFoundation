@@ -496,6 +496,12 @@ internal sealed partial class XamlEmitter
         };
     }
 
+    /// <summary>Checks both supported attribute spellings of an Image source.</summary>
+    /// <param name="image">The owning image.</param>
+    /// <returns>Whether the source has already been assigned.</returns>
+    private static bool HasImageSourceAttribute(XamlElement image) =>
+        image.Attribute("Source") is not null || image.Attribute("Image.Source") is not null;
+
     /// <summary>Builds a managed input hint without treating its category and phrase lists as visual children.</summary>
     /// <param name="element">The input scope object.</param>
     /// <returns>The generated scope variable.</returns>
@@ -682,7 +688,7 @@ internal sealed partial class XamlEmitter
         }
 
         if (!string.IsNullOrWhiteSpace(propertyElement.Value) || children[0].Attribute(XamlSyntax.Language + "Key") is not null ||
-            parent.Attribute("Source") is not null)
+            HasImageSourceAttribute(parent))
         {
             throw _syntax.Error(propertyElement, "Image.Source requires one unkeyed bitmap and cannot be assigned twice.");
         }

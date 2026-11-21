@@ -33,6 +33,11 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Compiled `ColorConvertedBitmap` markup on an `Image` accepts the owner-qualified `Image.Source` attribute as well as
+`Source`, and rejects duplicate source assignments. Fedora 45 passed 225 focused compiler cases and a headless Wayland
+showcase smoke test that rendered qualified literal and resource-backed images. The Windows WPF showcase and probe
+cross-built. Template forms have generated-code coverage; Windows runtime and visual parity remain unverified.
+
 The Fedora 45 headless gallery smoke now checks a target-update validation failure on an inline image-brush binding, including error content and clearing after a valid update. The showcase exposes the rejection and recovery through its validation action. The run used source-built assemblies, a test-only dependency adjustment and synthetic input; the Windows WPF showcase and probe cross-built. Other validation failure cases, Windows runtime and visual parity remain unverified.
 
 Fedora 45 passed 181 focused compiler cases, including ordered validation-rule construction for keyed, inline and template image-brush binding objects. The headless Wayland gallery smoke checked target-update rule invocation and rendering for those forms using source-built assemblies, a test-only dependency adjustment and synthetic input. The Windows WPF showcase and probe cross-built. Validation failures, other rules and binding options, Windows runtime and visual parity remain unverified.
