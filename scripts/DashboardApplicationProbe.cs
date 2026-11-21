@@ -2335,7 +2335,22 @@ internal static class DashboardApplicationProbe
         image.Source = replacement;
         bool overridden = ReferenceEquals(image.Source, replacement);
         image.ClearValue(System.Windows.Controls.Image.SourceProperty);
-        return overridden && ReferenceEquals(image.Source, source);
+        return overridden && ReferenceEquals(image.Source, source) && TemplateImageResourcesHavePrecedence(owner);
+    }
+
+    private static bool TemplateImageResourcesHavePrecedence(System.Windows.Controls.Button owner)
+    {
+        var staticImage = owner.Template?.FindName("TemplateStaticImage", owner) as System.Windows.Controls.Image;
+        var dynamicImage = owner.Template?.FindName("TemplateDynamicImage", owner) as System.Windows.Controls.Image;
+        if (staticImage?.Source is not System.Windows.Media.Imaging.BitmapImage fixedSource || fixedSource.PixelWidth != 320 ||
+            dynamicImage?.Source is not System.Windows.Media.Imaging.BitmapImage initial || !ReferenceEquals(initial, owner.Resources["TemplatePicture"])) return false;
+        owner.Resources["TemplatePicture"] = fixedSource;
+        bool updated = ReferenceEquals(dynamicImage.Source, fixedSource) && ReferenceEquals(staticImage.Source, fixedSource);
+        var local = new System.Windows.Media.Imaging.BitmapImage();
+        dynamicImage.Source = local;
+        bool overridden = ReferenceEquals(dynamicImage.Source, local);
+        dynamicImage.ClearValue(System.Windows.Controls.Image.SourceProperty);
+        return updated && overridden && ReferenceEquals(dynamicImage.Source, fixedSource);
     }
 
     private static bool BitmapRotationMatches(System.Windows.Media.ImageBrush? originalBrush, System.Windows.Media.Imaging.BitmapImage rotated)

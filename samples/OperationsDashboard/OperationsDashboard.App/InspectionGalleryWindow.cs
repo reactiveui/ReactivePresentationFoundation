@@ -209,6 +209,7 @@ public sealed class InspectionGalleryWindow : Window
 
     private void ShowTemplateProfileBrush()
     {
+        _templateSwatch.Resources["TemplatePicture"] = Profile.StaticBitmap;
         _templateSwatch.Template = Profile.BrushTemplate;
         _ = _templateSwatch.ApplyTemplate();
         _description.Text = "Color profile example · template image brush";

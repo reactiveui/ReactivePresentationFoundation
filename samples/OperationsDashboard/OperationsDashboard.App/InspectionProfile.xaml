@@ -55,6 +55,8 @@
                             <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" />
                         </Image.Source>
                     </Image>
+                    <Image x:Name="TemplateStaticImage" Source="{StaticResource NativeImage}" />
+                    <Image x:Name="TemplateDynamicImage" Source="{DynamicResource TemplatePicture}" />
                 </Grid>
             </Border>
         </ControlTemplate>
