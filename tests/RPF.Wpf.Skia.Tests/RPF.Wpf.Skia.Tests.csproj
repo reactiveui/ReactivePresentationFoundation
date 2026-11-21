@@ -6,6 +6,7 @@
     <Compile Include="../../validation/OpenTypeGeometryOracle/Genuine/FixtureFileLifetime.cs" Link="FontFixtures/FixtureFileLifetime.cs" />
     <ProjectReference Include="../../validation/BitmapComponentResources/BitmapComponentResources.csproj" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapComponentAssemblyContractTests.cs" Link="BitmapComponentAssemblyContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/ApplicationResourceAssemblyContractTests.cs" Link="ApplicationResourceAssemblyContractTests.cs" />
     <EmbeddedResource Include="../../validation/BitmapSourcePixelOracle/ApplicationBitmap.g.resources" LogicalName="RPF.Wpf.Skia.Tests.g.resources" />
     <None Include="../../validation/IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BmpNativePixelsContractTests.cs" Link="BmpNativePixelsContractTests.cs" />

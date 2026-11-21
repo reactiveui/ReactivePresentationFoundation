@@ -5,6 +5,7 @@
 // Licensed to the .NET Foundation under one or more agreements under the MIT license.
 #nullable disable annotations
 using System.IO.Packaging;
+using System.Reflection;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
@@ -17,6 +18,9 @@ public static class BaseUriHelper
     /// <summary>Identifies the base URI attached property.</summary>
     public static readonly DependencyProperty BaseUriProperty = DependencyProperty.RegisterAttached(nameof(BaseUri), typeof(Uri), typeof(BaseUriHelper), new(null));
 
+    /// <summary>The assembly that owns application resources, when explicitly supplied by the host.</summary>
+    private static Assembly _resourceAssembly;
+
     /// <summary>Gets the application package root.</summary>
     internal static Uri PackAppBaseUri { get; } = PackUriHelper.Create(new("application://"));
 
@@ -25,6 +29,13 @@ public static class BaseUriHelper
 
     /// <summary>Gets or sets the current application base URI.</summary>
     internal static Uri BaseUri { get; set; } = PackAppBaseUri;
+
+    /// <summary>Gets or sets the application resource assembly shared with the framework.</summary>
+    internal static Assembly ResourceAssembly
+    {
+        get => _resourceAssembly ??= Assembly.GetEntryAssembly();
+        set => _resourceAssembly = value;
+    }
 
     /// <summary>Gets the effective base URI for an element in a dependency-object tree.</summary>
     /// <param name="element">The element whose base URI is requested.</param>

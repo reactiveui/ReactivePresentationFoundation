@@ -993,6 +993,12 @@ and other access failures and native Wayland and macOS panel behavior for this c
 
 ### System.Windows
 
+Application-pack image and profile loading now uses the resource assembly shared with `Application.ResourceAssembly`.
+Its setter follows WPF's published entry-assembly and single-assignment rules. Ten focused Fedora 45 cases passed,
+including a simulated host-supplied assembly, unqualified resources and explicit component resources; the showcase
+image gallery also passed on headless Wayland. The Windows WPF oracle and showcase cross-built. A real host without an
+entry assembly, Windows runtime behavior and visual parity remain unverified.
+
 Tested `FrameworkElement` size changes publish the retained clip before deferred, coalesced actual-size notifications. RPF uses weak dispatcher queue entries so abandoned detached elements can be collected; WPF retains a strong pending chain. Windows RPF execution and other layout notification cases remain unverified.
 
 An internal BGRA bitmap profile-pair primitive batches Windows MSCMS conversion and preserves alpha. On the tested Windows x64 WPF 10.0.13 host it matches nine profile pairs over 4,913 RGB samples each; the result may depend on the Windows color-management configuration, so the stored grid references are opt-in with RPF_WPF_ICC_GRID_REFERENCE=1. The managed RGB matrix/TRC path works cross-platform but is approximate: one tested wide-gamut channel differs from WPF by 22 byte values. ColorConvertedBitmap uses this primitive for Bgra32 and Pbgra32 output and accepts raw snapshots or host-decoded 8-bit RGB and RGBA PNGs; other encoded source formats, destination formats, embedded-profile handling, bitmap profile metadata and full color-conversion parity remain incomplete.

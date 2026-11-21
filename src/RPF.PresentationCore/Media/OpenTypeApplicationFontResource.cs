@@ -7,6 +7,7 @@ using System.Globalization;
 using System.IO.Packaging;
 using System.Reflection;
 using System.Resources;
+using System.Windows.Navigation;
 using System.Windows.Resources;
 using ReflectionAssembly = System.Reflection.Assembly;
 
@@ -37,11 +38,15 @@ internal static class OpenTypeApplicationFontResource
     /// <returns>The caller-owned resource stream.</returns>
     private static Stream OpenCore(Uri sourceUri, bool font)
     {
-        var entryAssembly = ReflectionAssembly.GetEntryAssembly()
-            ?? throw new FileNotFoundException("The application resource assembly is unavailable.", sourceUri.AbsoluteUri);
-        var assembly = entryAssembly;
+        var applicationAssembly = BaseUriHelper.ResourceAssembly;
+        ReflectionAssembly? assembly = applicationAssembly;
         var resourceName = GetResourceName(sourceUri, ref assembly, font);
-        var contentPath = IsEntryAssembly(assembly, entryAssembly) ? FindContentFile(assembly, resourceName) : null;
+        if (assembly is null)
+        {
+            throw new FileNotFoundException("The application resource assembly is unavailable.", sourceUri.AbsoluteUri);
+        }
+
+        var contentPath = applicationAssembly is not null && IsApplicationAssembly(assembly, applicationAssembly) ? FindContentFile(assembly, resourceName) : null;
         if (contentPath is not null)
         {
             return File.OpenRead(Path.Combine(GetApplicationDirectory(assembly), contentPath));
@@ -66,10 +71,10 @@ internal static class OpenTypeApplicationFontResource
 
     /// <summary>Normalizes a supported application part name and resolves its assembly.</summary>
     /// <param name="sourceUri">The application package part URI.</param>
-    /// <param name="assembly">The entry assembly, replaced with the selected component assembly.</param>
+    /// <param name="assembly">The application assembly, replaced with the selected component assembly.</param>
     /// <param name="font">Whether font-specific URI restrictions apply.</param>
     /// <returns>The normalized resource name.</returns>
-    private static string GetResourceName(Uri sourceUri, ref ReflectionAssembly assembly, bool font)
+    private static string GetResourceName(Uri sourceUri, ref ReflectionAssembly? assembly, bool font)
     {
         var packageUri = PackUriHelper.GetPackageUri(sourceUri);
         if (!string.Equals(packageUri.GetComponents(UriComponents.AbsoluteUri, UriFormat.UriEscaped), "application:///", StringComparison.OrdinalIgnoreCase)
@@ -97,7 +102,7 @@ internal static class OpenTypeApplicationFontResource
     /// <param name="assembly">The selected assembly.</param>
     /// <param name="font">Whether font-specific URI restrictions apply.</param>
     /// <returns>The path within the component assembly.</returns>
-    private static string GetComponentPath(string path, ref ReflectionAssembly assembly, bool font)
+    private static string GetComponentPath(string path, ref ReflectionAssembly? assembly, bool font)
     {
         const string Suffix = ";component";
         int slash = path.IndexOf('/', 1);
@@ -111,7 +116,7 @@ internal static class OpenTypeApplicationFontResource
     }
 
     /// <summary>Finds a content file, which takes precedence over generated resources in WPF.</summary>
-    /// <param name="assembly">The entry assembly.</param>
+    /// <param name="assembly">The application assembly.</param>
     /// <param name="resourceName">The normalized resource path.</param>
     /// <returns>The matching content path, or null when the resource is not a content file.</returns>
     private static string? FindContentFile(ReflectionAssembly assembly, string resourceName)
@@ -127,22 +132,22 @@ internal static class OpenTypeApplicationFontResource
         return null;
     }
 
-    /// <summary>Recognizes the entry assembly when the same file was loaded in another context.</summary>
+    /// <summary>Recognizes the application assembly when the same file was loaded in another context.</summary>
     /// <param name="assembly">The component assembly.</param>
-    /// <param name="entryAssembly">The process entry assembly.</param>
-    /// <returns>Whether both refer to the entry assembly file and identity.</returns>
-    private static bool IsEntryAssembly(ReflectionAssembly assembly, ReflectionAssembly entryAssembly)
+    /// <param name="applicationAssembly">The application resource assembly.</param>
+    /// <returns>Whether both refer to the application assembly file and identity.</returns>
+    private static bool IsApplicationAssembly(ReflectionAssembly assembly, ReflectionAssembly applicationAssembly)
     {
-        if (ReferenceEquals(assembly, entryAssembly))
+        if (ReferenceEquals(assembly, applicationAssembly))
         {
             return true;
         }
 
         var location = GetAssemblyLocation(assembly);
-        var entryLocation = GetAssemblyLocation(entryAssembly);
+        var entryLocation = GetAssemblyLocation(applicationAssembly);
         var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         return location.Length != 0 && entryLocation.Length != 0 &&
-            string.Equals(assembly.FullName, entryAssembly.FullName, StringComparison.Ordinal) &&
+            string.Equals(assembly.FullName, applicationAssembly.FullName, StringComparison.Ordinal) &&
             string.Equals(location, entryLocation, comparison);
     }
 

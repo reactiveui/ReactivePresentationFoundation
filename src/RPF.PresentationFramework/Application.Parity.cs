@@ -29,6 +29,9 @@ public partial class Application
     /// <summary>The client used for remote streams.</summary>
     private static readonly HttpClient RemoteClient = new();
 
+    /// <summary>Synchronizes access to the process-wide resource assembly.</summary>
+    private static readonly Lock ResourceAssemblyGate = new();
+
     /// <summary>The assembly that owns the application resources.</summary>
     private static Assembly _resourceAssembly;
 
@@ -110,18 +113,33 @@ public partial class Application
     public event NavigationStoppedEventHandler NavigationStopped;
 
     /// <summary>Gets or sets the assembly that provides the application resources.</summary>
-    /// <exception cref="InvalidOperationException">A different assembly was already assigned.</exception>
+    /// <exception cref="InvalidOperationException">A different assembly was already selected, or the process has an entry assembly.</exception>
     public static Assembly ResourceAssembly
     {
-        get => _resourceAssembly ??= Assembly.GetEntryAssembly();
+        get
+        {
+            lock (ResourceAssemblyGate)
+            {
+                return _resourceAssembly ??= Assembly.GetEntryAssembly();
+            }
+        }
         set
         {
-            if (_resourceAssembly is not null && !ReferenceEquals(_resourceAssembly, value))
+            lock (ResourceAssemblyGate)
             {
-                throw new InvalidOperationException("The resource assembly can only be set once.");
-            }
+                if (ReferenceEquals(_resourceAssembly, value))
+                {
+                    return;
+                }
 
-            _resourceAssembly = value;
+                if (_resourceAssembly is not null || Assembly.GetEntryAssembly() is not null)
+                {
+                    throw new InvalidOperationException("The resource assembly can only be set when no entry assembly exists.");
+                }
+
+                _resourceAssembly = value;
+                BaseUriHelper.ResourceAssembly = value;
+            }
         }
     }
 
