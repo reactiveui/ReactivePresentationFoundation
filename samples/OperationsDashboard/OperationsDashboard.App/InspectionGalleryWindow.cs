@@ -72,6 +72,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "LZW RGBA TIFF", (_, _) => ShowLzwTiff(rgba: true));
         AddAction(actions, "Palette TIFF", (_, _) => ShowPaletteTiff());
         AddAction(actions, "Packed palette TIFF", (_, _) => ShowPaletteTiff(packed: true));
+        AddAction(actions, "Low-order palette TIFF", (_, _) => ShowLowOrderPaletteTiff());
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
@@ -540,6 +541,18 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = frame;
         _description.Text = packed ? "Palette TIFF · packed 4-bit indices" : "Palette TIFF · 256 indexed colors";
+        RefreshSize();
+    }
+
+    private void ShowLowOrderPaletteTiff()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "Assets", "palette4-low-raw.tiff");
+        using var stream = File.OpenRead(path);
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = frame;
+        _description.Text = "Palette TIFF · low-order-first packed indices";
         RefreshSize();
     }
 

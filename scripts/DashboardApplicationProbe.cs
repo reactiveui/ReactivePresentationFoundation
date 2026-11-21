@@ -2305,6 +2305,18 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-lzw-rgba-tiff={ExerciseLzwTiff(gallery, image, rgba: true)}");
         values.Add($"inspection-gallery-palette-tiff={ExercisePaletteTiff(gallery, image, packed: false)}");
         values.Add($"inspection-gallery-packed-palette-tiff={ExercisePaletteTiff(gallery, image, packed: true)}");
+        values.Add($"inspection-gallery-low-order-palette-tiff={ExerciseLowOrderPaletteTiff(gallery, image)}");
+    }
+
+    private static bool ExerciseLowOrderPaletteTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Low-order palette TIFF");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        if (image.Source is not System.Windows.Media.Imaging.BitmapSource frame || frame.PixelWidth != 17 || frame.PixelHeight != 19) return false;
+        byte[] pixels = new byte[17 * 19 * 4];
+        new System.Windows.Media.Imaging.FormatConvertedBitmap(frame, System.Windows.Media.PixelFormats.Bgra32, null, 0).CopyPixels(pixels, 17 * 4, 0);
+        return pixels.AsSpan(0, 12).SequenceEqual(Convert.FromHexString("55FF00FF44EE11FF77DD22FF")) &&
+            ProfileBrushRenders(new System.Windows.Media.ImageBrush(frame));
     }
 
     private static bool ExercisePaletteTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, bool packed)

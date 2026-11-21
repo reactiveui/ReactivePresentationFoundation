@@ -13,3 +13,5 @@ The showcase asset `samples/OperationsDashboard/OperationsDashboard.App/Assets/p
 `palette1-lzw.tiff`, `palette2-lzw.tiff`, and the showcase asset `samples/OperationsDashboard/OperationsDashboard.App/Assets/palette4-lzw.tiff` are libtiff LZW images of 17 × 19 pixels with 1-, 2-, and 4-bit indices respectively. For the 1- and 2-bit images, let `c = i & ((1 << bits) - 1)` for pixel index `i`; red is 255 when bit 0 is set, green is 255 when bit 1 is set, and blue is 255 when bit 0 is clear. For the 4-bit image, `c = i & 15`, and RGB are `17*c`, `17*(15-c)` and `17*(c ^ 5)`. Their decoded RGB bytes were checked against their PPM inputs with ImageMagick.
 
 `palette4-packbits.tiff` and `palette4-raw.tiff` use the same 4-bit PPM, with five rows per strip and respectively PackBits and no compression. Both were checked against the original RGB bytes.
+
+The `palette*-low-*` fixtures and showcase asset `palette4-low-raw.tiff` use the same source images with low-order-first TIFF fill order. The 4-bit examples use five rows per strip and raw, LZW, PackBits or Deflate compression. ImageMagick's libtiff decoder was used to verify each RGB output against its original PPM.

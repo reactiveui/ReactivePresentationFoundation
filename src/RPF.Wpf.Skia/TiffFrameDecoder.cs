@@ -64,6 +64,9 @@ internal static class TiffFrameDecoder
     /// <summary>The TIFF bit fill-order tag.</summary>
     private const ushort FillOrderTag = 266;
 
+    /// <summary>The TIFF low-order-first fill value.</summary>
+    private const uint LowOrderFirst = 2;
+
     /// <summary>The strip offsets tag.</summary>
     private const ushort StripOffsetsTag = 273;
 
@@ -290,8 +293,9 @@ internal static class TiffFrameDecoder
         uint compression = Scalar(data, directory, CompressionTag, bigEndian, 1);
         uint predictor = Scalar(data, directory, PredictorTag, bigEndian, 1);
         uint bits = Values(data, Required(directory, BitsTag), bigEndian)[0];
+        uint fillOrder = Scalar(data, directory, FillOrderTag, bigEndian, 1);
         byte[]? palette = ReadPalette(data, directory, bigEndian, photometric, bits);
-        PixelLayout layout = new((int)samples, photometric, compression, predictor == HorizontalPredictor, palette, (int)bits, planar);
+        PixelLayout layout = new((int)samples, photometric, compression, predictor == HorizontalPredictor, palette, (int)bits, planar, fillOrder);
         byte[] pixels = ExpandFrame(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths);
         uint unit = Scalar(data, directory, ResolutionUnitTag, bigEndian, InchUnit);
         double dpiX = Resolution(data, directory, ResolutionXTag, bigEndian, unit);
@@ -431,7 +435,7 @@ internal static class TiffFrameDecoder
         }
 
         return samples == 1 && bits is 1 or TwoBitIndex or FourBitIndex && Scalar(data, directory, PhotometricTag, bigEndian, 0) == PhotometricPalette &&
-            Scalar(data, directory, FillOrderTag, bigEndian, 1) == 1 && Scalar(data, directory, PredictorTag, bigEndian, 1) == 1;
+            Scalar(data, directory, FillOrderTag, bigEndian, 1) is 1 or LowOrderFirst && Scalar(data, directory, PredictorTag, bigEndian, 1) == 1;
     }
 
     /// <summary>Checks every unsigned value against an expected value.</summary>
@@ -815,9 +819,15 @@ internal static class TiffFrameDecoder
     /// <returns>The decoded samples.</returns>
     private static ReadOnlySpan<byte> ReadPlanarStrip(ReadOnlySpan<byte> data, int offset, int length, int count, int width, PixelLayout layout)
     {
+        ReadOnlySpan<byte> input = data.Slice(offset, layout.Compressed ? length : count);
+        if (layout.ReversePackedBits)
+        {
+            input = ReverseBits(input);
+        }
+
         if (layout.Compressed)
         {
-            byte[] expanded = DecodeCompressed(data.Slice(offset, length), count, layout.Compression);
+            byte[] expanded = DecodeCompressed(input, count, layout.Compression);
             if (layout.Predicted)
             {
                 UndoHorizontalPredictor(expanded, width, 1);
@@ -826,7 +836,7 @@ internal static class TiffFrameDecoder
             return expanded;
         }
 
-        ReadOnlySpan<byte> source = data.Slice(offset, count);
+        ReadOnlySpan<byte> source = input;
         if (!layout.Predicted)
         {
             return source;
@@ -835,6 +845,27 @@ internal static class TiffFrameDecoder
         byte[] decoded = source.ToArray();
         UndoHorizontalPredictor(decoded, width, 1);
         return decoded;
+    }
+
+    /// <summary>Reverses the bit order in each encoded strip byte.</summary>
+    /// <param name="source">The low-order-first bytes.</param>
+    /// <returns>The high-order-first bytes.</returns>
+    private static byte[] ReverseBits(ReadOnlySpan<byte> source)
+    {
+        const int PairMask = 0x55;
+        const int NibbleMask = 0x33;
+        const int HalfByteMask = 0x0F;
+        const int HalfByteBits = 4;
+        var result = new byte[source.Length];
+        for (int index = 0; index < source.Length; index++)
+        {
+            int value = source[index];
+            value = ((value & PairMask) << 1) | ((value >> 1) & PairMask);
+            value = ((value & NibbleMask) << 2) | ((value >> 2) & NibbleMask);
+            result[index] = (byte)(((value & HalfByteMask) << HalfByteBits) | (value >> HalfByteBits));
+        }
+
+        return result;
     }
 
     /// <summary>Validates one plane of compressed or uncompressed strips.</summary>
@@ -1113,9 +1144,13 @@ internal static class TiffFrameDecoder
     /// <param name="Palette">The optional packed BGRA color map.</param>
     /// <param name="Bits">The bits per sample.</param>
     /// <param name="Planar">The TIFF planar configuration.</param>
-    private sealed record PixelLayout(int Samples, uint Photometric, uint Compression, bool Predicted, byte[]? Palette, int Bits, uint Planar)
+    /// <param name="FillOrder">The TIFF bit fill order.</param>
+    private sealed record PixelLayout(int Samples, uint Photometric, uint Compression, bool Predicted, byte[]? Palette, int Bits, uint Planar, uint FillOrder)
     {
         /// <summary>Gets a value indicating whether the strips are compressed.</summary>
         internal bool Compressed => Compression != 1;
+
+        /// <summary>Gets a value indicating whether packed strip bytes require bit reversal.</summary>
+        internal bool ReversePackedBits => Palette is not null && Bits < BitsPerByte && FillOrder == LowOrderFirst;
     }
 }

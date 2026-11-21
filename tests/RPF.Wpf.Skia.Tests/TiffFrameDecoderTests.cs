@@ -460,17 +460,17 @@ public sealed class TiffFrameDecoderTests
         await Assert.That(() => decoder.DecodeFrames(badOffset, BitmapCreateOptions.None)).Throws<FormatException>();
     }
 
-    /// <summary>Packed low-order-first indices are rejected until supported.</summary>
+    /// <summary>Unknown packed fill-order values are rejected.</summary>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
-    public async Task PackedPaletteUnsupportedFillOrderIsRejected()
+    public async Task PackedPaletteUnknownFillOrderIsRejected()
     {
-        const ushort LowOrderFirst = 2;
+        const ushort UnknownFillOrder = 3;
         byte[] encoded = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "palette4-lzw.tiff"));
         int directory = DirectoryOffset(encoded);
         int count = BinaryPrimitives.ReadUInt16LittleEndian(encoded.AsSpan(directory));
         int fillOrder = FindEntry(encoded, directory, count, FillOrderTag);
-        BinaryPrimitives.WriteUInt16LittleEndian(encoded.AsSpan(fillOrder + ValueOffset), LowOrderFirst);
+        BinaryPrimitives.WriteUInt16LittleEndian(encoded.AsSpan(fillOrder + ValueOffset), UnknownFillOrder);
         await Assert.That(() => new SkiaImageDecoder().DecodeFrames(encoded, BitmapCreateOptions.None)).Throws<NotSupportedException>();
     }
 

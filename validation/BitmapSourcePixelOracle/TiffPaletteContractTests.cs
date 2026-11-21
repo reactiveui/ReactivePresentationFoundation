@@ -60,6 +60,12 @@ public sealed class TiffPaletteContractTests
     [Arguments(4, "lzw")]
     [Arguments(4, "packbits")]
     [Arguments(4, "raw")]
+    [Arguments(1, "low-lzw")]
+    [Arguments(2, "low-lzw")]
+    [Arguments(4, "low-lzw")]
+    [Arguments(4, "low-packbits")]
+    [Arguments(4, "low-deflate")]
+    [Arguments(4, "low-raw")]
     public async Task PackedPalettePixelsDecode(int bits, string compression)
     {
         const int Width = 17;
