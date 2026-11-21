@@ -298,6 +298,8 @@ internal static partial class FolderDialogApplicationProbe
                         if (cancel == 0) throw new InvalidOperationException("The GTK Cancel button was not found.");
                         NativeMethods.GrabFocus(cancel);
                     }
+                    if (accessibleRoot is not null && _accessibleClientMode == "--edit-activate-retry")
+                        SignalAccessibleRetry(window, accessibleRoot);
                     if (!ObserveAccessibleBridges()) return;
                     if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_FRENCH") == "1" && CultureInfo.CurrentUICulture.Name != "fr-FR")
                         throw new InvalidOperationException("The folder chooser did not use the selected UI culture.");
@@ -337,6 +339,16 @@ internal static partial class FolderDialogApplicationProbe
         finally { NativeMethods.Free(current); }
     }
 
+    private static void SignalAccessibleRetry(nint window, string root)
+    {
+        if (_vetoDisplayed || window != _observedWindow || Application.Current.MainWindow is not MainWindow main) return;
+        var texts = main.LiveViews.OfType<FolderDialogWindow>().SelectMany(Descendants).OfType<TextBlock>().Select(t => t.Text).ToArray();
+        var expected = $"Last FolderOk: vetoed{Environment.NewLine}{Path.Combine(root, "a 日本語 100%")}";
+        if (!texts.Contains("FolderOk attempts: 1") || !texts.Contains(expected)) return;
+        _vetoDisplayed = true;
+        File.WriteAllText(Path.Combine(root, ".rpf-accessibility-retry"), string.Empty);
+    }
+
     private static bool ObserveAccessibleBridges()
     {
         var clientPath = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_CLIENT");
@@ -347,10 +359,13 @@ internal static partial class FolderDialogApplicationProbe
         {
             var start = new ProcessStartInfo("dotnet") { UseShellExecute = false };
             start.ArgumentList.Add(clientPath);
-            _accessibleClientMode = !_rpfAccessible ? "--rpf-entry" : _gtkAccessible ? "--edit-activate-entry" : "--entry";
+            var retry = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
+            _accessibleClientMode = !_rpfAccessible ? "--rpf-entry" : !_gtkAccessible ? "--entry" : retry ? "--edit-activate-retry" : "--edit-activate-entry";
             start.ArgumentList.Add(_accessibleClientMode);
             start.ArgumentList.Add(_rpfAccessible ? AccessibleFolderName() : "Dialog title");
             if (_gtkAccessible) start.ArgumentList.Add("a 日本語 100%");
+            if (_accessibleClientMode == "--edit-activate-retry")
+                start.ArgumentList.Add(Path.Combine(Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_SELECT_ROOT")!, ".rpf-accessibility-retry"));
             _accessibleClient = Process.Start(start) ?? throw new InvalidOperationException("Could not start the AT-SPI client.");
             return false;
         }
@@ -367,7 +382,7 @@ internal static partial class FolderDialogApplicationProbe
 
         if (!_rpfAccessible) _rpfAccessible = true;
         else if (!_gtkAccessible) _gtkAccessible = true;
-        else _accessibleActivated = _accessibleClientMode == "--edit-activate-entry";
+        else _accessibleActivated = _accessibleClientMode is "--edit-activate-entry" or "--edit-activate-retry";
         return _gtkAccessible && !activate;
     }
 
@@ -377,7 +392,7 @@ internal static partial class FolderDialogApplicationProbe
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         await client.WaitForExitAsync(timeout.Token);
         if (client.ExitCode != 0) _accessibleError = $"AT-SPI activation exited with code {client.ExitCode}.";
-        else _accessibleActivated = _accessibleClientMode == "--edit-activate-entry";
+        else _accessibleActivated = _accessibleClientMode is "--edit-activate-entry" or "--edit-activate-retry";
         client.Dispose();
         _accessibleClient = null;
     }

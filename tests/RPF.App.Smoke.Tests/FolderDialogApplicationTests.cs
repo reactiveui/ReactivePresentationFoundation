@@ -111,12 +111,15 @@ public sealed class FolderDialogApplicationTests
 
     /// <summary>Accepts a Unicode folder through AT-SPI while both bridges are active.</summary>
     /// <param name="french">Whether to use the French chooser label.</param>
+    /// <param name="veto">Whether to reject the first attempt and retry.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task FolderLabAcceptsAccessibleEntryWithBothBridges(bool french, CancellationToken cancellationToken)
+    [Arguments(false, false)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(true, true)]
+    public async Task FolderLabAcceptsAccessibleEntryWithBothBridges(bool french, bool veto, CancellationToken cancellationToken)
     {
         var application = Environment.GetEnvironmentVariable(ApplicationVariable);
         if (!OperatingSystem.IsLinux() || application is null || Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_CLIENT") is null)
@@ -129,7 +132,7 @@ public sealed class FolderDialogApplicationTests
         try
         {
             var selected = root.CreateSubdirectory("a 日本語 100%").FullName;
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, (root.FullName, french)));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, vetoOnce: veto, fixtures: (null, (root.FullName, french)));
             await Assert.That(contents).Contains("rpf-accessible=True").Because(contents);
             await Assert.That(contents).Contains("gtk-accessible=True").Because(contents);
             await Assert.That(contents).Contains("accessible-activated=True").Because(contents);
@@ -138,7 +141,12 @@ public sealed class FolderDialogApplicationTests
             await Assert.That(contents).Contains("probe-cancelled=False").Because(contents);
             await Assert.That(contents).Contains("native-last-attempt=True").Because(contents);
             await Assert.That(contents).Contains(NativeSafeNamesWitness).Because(contents);
-            await Assert.That(contents).Contains(SingleAttemptWitness).Because(contents);
+            await Assert.That(contents).Contains(veto ? "FolderOk attempts: 2" : SingleAttemptWitness).Because(contents);
+            if (veto)
+            {
+                await Assert.That(contents).Contains("veto-displayed=True").Because(contents);
+            }
+
             await Assert.That(contents).Contains($"{ResultMarker}{Environment.NewLine}{selected}").Because(contents);
         }
         finally

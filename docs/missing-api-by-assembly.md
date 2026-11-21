@@ -33,6 +33,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+The Fedora 45 showcase's real-registry accessibility check now covers a veto and retry through the same GTK entry while both RPF and GTK bridges are active. English and French passed under headless Wayland, with source-built framework assemblies and a test-only dependency adjustment. Windows runtime, physical input and visual parity remain unverified.
+
 At `a9df9004`, the Fedora 45 folder-dialog response suite passed on isolated X11 and a nested Weston Wayland seat. It exercises Select, Return in the folder-name entry, the native location entry, stock and file-activated responses, and cancellation with recent-history and veto options. The keyboard input was synthetic. Windows runtime and visual parity remain unverified; `OpenFolderDialog` remains incomplete.
 
 At `93babf3a`, the Fedora 45 showcase's native GTK folder-dialog cancellation and veto/retry smokes passed under headless Wayland with a freshly built platform assembly and previously source-built showcase and presentation binaries. The generated dependency manifest included a test-only PresentationUI entry. These tests do not exercise the Cocoa lookup race, Windows execution, or visual parity; the `OpenFolderDialog` entry remains incomplete.
