@@ -8,49 +8,51 @@ using System.Text;
 
 namespace System.Windows.Media.TextFormatting;
 
-/// <summary>Shapes text with the character map and advance widths of the font file the typeface resolves to, one glyph for each code point.</summary>
+/// <summary>
+/// Shapes text with the character map and advance widths of the font file the typeface resolves to, one glyph for each code point.
+/// A character the typeface lacks takes the installed face that the Global User Interface composite font gives it and starts a run of that face.
+/// </summary>
 internal sealed class FaceRunShaper : IRunShaper
 {
     /// <summary>The shared instance.</summary>
     internal static readonly FaceRunShaper Instance = new();
 
+    /// <summary>The application switch that turns the composite font fallback of this shaper off when it is set to false.</summary>
+    private const string FallbackSwitchName = "RPF.TextFormatterFontFallbackEnabled";
+
     /// <summary>Caches the advance widths of each face.</summary>
     private static readonly ConditionalWeakTable<GlyphTypeface, FaceAdvanceCache> Caches = [];
+
+    /// <summary>Gets a value indicating whether characters the typeface lacks take composite font fallback faces; the application switch turns it off.</summary>
+    private static bool IsFallbackEnabled => !AppContext.TryGetSwitch(FallbackSwitchName, out var enabled) || enabled;
 
     /// <inheritdoc/>
     public bool TryShape(string text, TextRunProperties properties, bool rightToLeft, in LineUnits units, List<ShapedRunData> output)
     {
-        if (!TextFaceResolver.TryResolve(properties.Typeface, out var face))
+        if (!TextFaceResolver.TryResolve(properties.Typeface, out var primary))
         {
             return false;
         }
 
-        var cache = Caches.GetValue(face, static key => new(key));
-        var starts = new List<int>(text.Length);
-        var widths = new List<int>(text.Length);
-        var glyphs = new List<ushort>(text.Length);
-        var advances = new List<double>(text.Length);
-        var glyphClusters = new List<int>(text.Length);
-        var position = 0;
+        var first = output.Count;
+        var segment = new Segment(primary);
         foreach (var rune in text.EnumerateRunes())
         {
-            var attaches = starts.Count > 0 && IsCombining(rune);
-            var glyph = cache.GetGlyph(rune.Value);
-            var ideal = attaches ? 0 : units.ToIdealAdvance(cache.GetAdvance(glyph) * properties.FontRenderingEmSize);
-            if (!attaches)
+            var attaches = segment.ClusterCount > 0 && IsCombining(rune);
+            var face = attaches ? segment.Face : ChooseFace(primary, segment.Face, properties, rune);
+            if (!ReferenceEquals(face, segment.Face))
             {
-                starts.Add(position);
-                widths.Add(0);
+                segment.AddTo(output, rightToLeft, false);
+                segment = new(face);
             }
 
-            widths[^1] += ideal;
-            glyphs.Add(glyph);
-            advances.Add(ideal / LineUnits.IdealPerDip);
-            glyphClusters.Add(starts.Count - 1);
-            position += rune.Utf16SequenceLength;
+            var cache = Caches.GetValue(face, static key => new(key));
+            var glyph = cache.GetGlyph(rune.Value);
+            var ideal = attaches ? 0 : units.ToIdealAdvance(cache.GetAdvance(glyph) * properties.FontRenderingEmSize);
+            segment.Add(rune, glyph, ideal, attaches);
         }
 
-        output.Add(new(face, text.Length, rightToLeft, [.. starts], [.. widths], new GlyphData([.. glyphs], [.. advances], [.. glyphClusters])));
+        segment.AddTo(output, rightToLeft, output.Count == first);
         return true;
     }
 
@@ -59,4 +61,92 @@ internal sealed class FaceRunShaper : IRunShaper
     /// <returns>Whether it is a combining mark, joiner or variation selector.</returns>
     private static bool IsCombining(Rune rune) => Rune.GetUnicodeCategory(rune) is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark
         or UnicodeCategory.SpacingCombiningMark || rune.Value is 0x200D or 0x200C;
+
+    /// <summary>Chooses the face of a character: the typeface when it has a glyph for it, else the face the composite font fallback gives, else the typeface.</summary>
+    /// <param name="primary">The face of the typeface.</param>
+    /// <param name="current">The face of the run being shaped.</param>
+    /// <param name="properties">The properties of the text.</param>
+    /// <param name="rune">The character.</param>
+    /// <returns>The face that shows the character.</returns>
+    private static GlyphTypeface ChooseFace(GlyphTypeface primary, GlyphTypeface current, TextRunProperties properties, Rune rune)
+    {
+        if (Caches.GetValue(primary, static key => new(key)).HasGlyph(rune.Value) || !IsFallbackEnabled)
+        {
+            return primary;
+        }
+
+        if (Rune.IsControl(rune) || Rune.GetUnicodeCategory(rune) == UnicodeCategory.Format)
+        {
+            return current;
+        }
+
+        var typeface = properties.Typeface;
+        var language = properties.CultureInfo is { IetfLanguageTag: { Length: > 0 } tag } ? tag : null;
+        return SystemFontCatalog.Instance.TryResolveFallbackFace(SystemCompositeFont.All[0], rune.Value, language, typeface.Style, typeface.Weight, typeface.Stretch, out var fallback)
+            ? fallback
+            : primary;
+    }
+
+    /// <summary>The clusters and glyphs of the characters shaped with one face.</summary>
+    /// <param name="face">The face of the characters.</param>
+    private sealed class Segment(GlyphTypeface face)
+    {
+        /// <summary>The first character of each cluster, relative to the start of the segment.</summary>
+        private readonly List<int> _starts = [];
+
+        /// <summary>The advance of each cluster in ideal units.</summary>
+        private readonly List<int> _widths = [];
+
+        /// <summary>The glyph indices.</summary>
+        private readonly List<ushort> _glyphs = [];
+
+        /// <summary>The glyph advances in device-independent units.</summary>
+        private readonly List<double> _advances = [];
+
+        /// <summary>The cluster of each glyph.</summary>
+        private readonly List<int> _glyphClusters = [];
+
+        /// <summary>The number of characters added so far.</summary>
+        private int _length;
+
+        /// <summary>Gets the face of the segment.</summary>
+        internal GlyphTypeface Face => face;
+
+        /// <summary>Gets the number of clusters.</summary>
+        internal int ClusterCount => _starts.Count;
+
+        /// <summary>Adds a character.</summary>
+        /// <param name="rune">The character.</param>
+        /// <param name="glyph">The glyph that shows it.</param>
+        /// <param name="ideal">The advance in ideal units.</param>
+        /// <param name="attaches">Whether the character joins the cluster before it.</param>
+        internal void Add(Rune rune, ushort glyph, int ideal, bool attaches)
+        {
+            if (!attaches)
+            {
+                _starts.Add(_length);
+                _widths.Add(0);
+            }
+
+            _widths[^1] += ideal;
+            _glyphs.Add(glyph);
+            _advances.Add(ideal / LineUnits.IdealPerDip);
+            _glyphClusters.Add(_starts.Count - 1);
+            _length += rune.Utf16SequenceLength;
+        }
+
+        /// <summary>Adds the shaped run of the segment to a list, unless the segment is empty and another run was added.</summary>
+        /// <param name="output">The shaped runs.</param>
+        /// <param name="rightToLeft">Whether the text is right to left.</param>
+        /// <param name="always">Whether to add the run even when the segment has no characters.</param>
+        internal void AddTo(List<ShapedRunData> output, bool rightToLeft, bool always)
+        {
+            if (_length == 0 && !always)
+            {
+                return;
+            }
+
+            output.Add(new(face, _length, rightToLeft, [.. _starts], [.. _widths], new GlyphData([.. _glyphs], [.. _advances], [.. _glyphClusters])));
+        }
+    }
 }

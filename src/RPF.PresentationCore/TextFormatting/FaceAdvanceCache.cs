@@ -24,6 +24,11 @@ internal sealed class FaceAdvanceCache
         _advanceWidths = face.AdvanceWidths;
     }
 
+    /// <summary>Determines whether the face has a glyph for a code point.</summary>
+    /// <param name="codePoint">The code point.</param>
+    /// <returns>Whether the character map contains the code point.</returns>
+    internal bool HasGlyph(int codePoint) => _characterMap.ContainsKey(codePoint);
+
     /// <summary>Gets the glyph that shows a code point.</summary>
     /// <param name="codePoint">The code point.</param>
     /// <returns>The glyph index, or the missing glyph.</returns>

@@ -461,7 +461,39 @@ internal sealed partial class OpenTypeCffFont
             }
         }
 
+        if (IsRoundedReciprocal(values, unitsPerEm))
+        {
+            return 1;
+        }
+
         throw new NotSupportedException("The CFF font matrix is outside the supported uniform scale profile.");
+    }
+
+    /// <summary>Checks whether a matrix is the diagonal reciprocal of the units per em written as a decimal with a limited number of significant digits.</summary>
+    /// <param name="values">The six matrix operands.</param>
+    /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
+    /// <returns>Whether the diagonal operands are equal, the others zero, and the diagonal is exactly the reciprocal rounded to four to nine significant digits.</returns>
+    private static bool IsRoundedReciprocal(ReadOnlySpan<double> values, ushort unitsPerEm)
+    {
+        const int minimumDigits = 4;
+        const int maximumDigits = 9;
+        var diagonal = values[0];
+        if (!values.SequenceEqual([diagonal, 0, 0, diagonal, 0, 0]))
+        {
+            return false;
+        }
+
+        var reciprocal = 1D / unitsPerEm;
+        for (var digits = minimumDigits; digits <= maximumDigits; digits++)
+        {
+            var rounded = double.Parse(reciprocal.ToString($"G{digits}", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            if (BitConverter.DoubleToInt64Bits(diagonal) == BitConverter.DoubleToInt64Bits(rounded))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Checks optional mapping offsets, which do not affect OpenType glyph IDs.</summary>

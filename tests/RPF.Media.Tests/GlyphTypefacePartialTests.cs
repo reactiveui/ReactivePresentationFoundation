@@ -11,6 +11,9 @@ namespace RPF.Media.Tests;
 /// <summary>Checks the explicitly incomplete boundaries of glyph typeface support.</summary>
 public sealed class GlyphTypefacePartialTests
 {
+    /// <summary>A simulation value outside the four WPF combinations.</summary>
+    private const int UndefinedSimulation = 4;
+
     /// <summary>CFF bearing lookup fails explicitly while other supported font metrics remain available.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -58,26 +61,26 @@ public sealed class GlyphTypefacePartialTests
         }
     }
 
-    /// <summary>Unimplemented style simulations fail clearly instead of returning unmodified metrics.</summary>
-    /// <param name="style">A valid WPF simulation that is not yet implemented.</param>
+    /// <summary>The bold simulations are accepted by the constructor and by initialization, as in WPF, and an undefined value is rejected.</summary>
+    /// <param name="style">A valid WPF simulation.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(StyleSimulations.BoldSimulation)]
     [Arguments(StyleSimulations.BoldItalicSimulation)]
-    public async Task StyleSimulationsAreExplicitlyUnsupported(StyleSimulations style)
+    public async Task BoldStyleSimulationsAreAccepted(StyleSimulations style)
     {
         var fixture = new GlyphTypefaceContractTests.FontFixture();
-        await Assert.That(() => new GlyphTypeface(fixture.Uri, style)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(new GlyphTypeface(fixture.Uri, style).StyleSimulations).IsEqualTo(style);
 
         var face = new GlyphTypeface();
         var initialization = (ISupportInitialize)face;
         initialization.BeginInit();
         face.FontUri = fixture.Uri;
         face.StyleSimulations = style;
-        await Assert.That(initialization.EndInit).ThrowsExactly<NotSupportedException>();
-        face.StyleSimulations = StyleSimulations.None;
         initialization.EndInit();
         await Assert.That(face.GlyphCount).IsEqualTo(ControlledTrueTypeFont.GlyphCount);
+        await Assert.That(face.StyleSimulations).IsEqualTo(style);
+        await Assert.That(() => new GlyphTypeface(fixture.Uri, (StyleSimulations)UndefinedSimulation)).ThrowsExactly<InvalidEnumArgumentException>();
     }
 
     /// <summary>A zero face fragment preserves the original URI while opening the standalone face.</summary>

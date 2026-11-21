@@ -21,6 +21,9 @@ internal sealed class XpsGlyphTextMeasurer(GlyphTypeface face, string? fontFile)
     /// <summary>Gets or sets the family name the runs name, or null for none.</summary>
     internal string? Family { get; set; }
 
+    /// <summary>Gets or sets the face of the font file the runs name when it is a collection.</summary>
+    internal int FaceIndex { get; set; }
+
     /// <inheritdoc/>
     public ShapedText? ShapeGlyphs(string text, double fontSize, Typeface? typeface, TextShapingOptions options)
     {
@@ -59,7 +62,10 @@ internal sealed class XpsGlyphTextMeasurer(GlyphTypeface face, string? fontFile)
             glyphs,
             widths,
             null,
-            clusters);
+            clusters)
+        {
+            FaceIndex = FaceIndex,
+        };
         return new(typeface is null ? fontSize * PlainBaselineFactor : fontSize * BaselineFactor, [run]);
     }
 
