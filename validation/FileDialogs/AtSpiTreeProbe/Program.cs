@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.IO;
 using System.Runtime.InteropServices;
 
 namespace RPF.Validation.AtSpiTreeProbe;
@@ -28,6 +29,9 @@ internal static partial class Program
 
     /// <summary>The exit code when the expected accessible object is absent.</summary>
     private const int ExpectedObjectMissing = 3;
+
+    /// <summary>The test-only signal that permits a vetoed activation to be retried.</summary>
+    private static string? _retryMarker;
 
     /// <summary>Runs the independent client.</summary>
     /// <param name="args">Tree names or an entry lookup or edit request.</param>
@@ -88,10 +92,21 @@ internal static partial class Program
             return ObserveEntry(args[1], args[2], activate: true);
         }
 
-        return args.Length == 3 && args[0] == "--entry-missing"
+        if (args.Length == 4 && args[0] == "--edit-activate-retry")
+        {
+            _retryMarker = args[3];
+            return ObserveEntry(args[1], args[2], activate: true);
+        }
+
+        return IsMissingEntryRequest(args)
             ? ObserveMissingEntry(args[1], args[2])
             : ObserveDesktop(args, ref expanded);
     }
+
+    /// <summary>Checks whether the client should verify an absent entry.</summary>
+    /// <param name="args">The command-line arguments.</param>
+    /// <returns>Whether the request checks a missing entry.</returns>
+    private static bool IsMissingEntryRequest(string[] args) => args.Length == 3 && args[0] == "--entry-missing";
 
     /// <summary>Rejects an absent entry only after confirming that the expected real entry is visible.</summary>
     /// <param name="missing">A name that must not exist.</param>
@@ -152,7 +167,7 @@ internal static partial class Program
     {
         if (activate)
         {
-            return ProbeAction.EditAndActivate;
+            return _retryMarker is null ? ProbeAction.EditAndActivate : ProbeAction.EditAndRetry;
         }
 
         return replacement is null ? ProbeAction.FindText : ProbeAction.EditText;
@@ -254,7 +269,9 @@ internal static partial class Program
             return false;
         }
 
-        var role = treeOnly || action is ProbeAction.FindText or ProbeAction.EditText or ProbeAction.EditAndActivate ? ReadText(node, &NativeMethods.RoleName) : null;
+        var role = treeOnly || action is ProbeAction.FindText or ProbeAction.EditText or ProbeAction.EditAndActivate or ProbeAction.EditAndRetry
+            ? ReadText(node, &NativeMethods.RoleName)
+            : null;
         return MatchesRole(role, treeOnly, action) && MatchesContent(node, requiredChild, action, depth);
     }
 
@@ -264,7 +281,8 @@ internal static partial class Program
     /// <param name="action">The requested probe action.</param>
     /// <returns>Whether the role satisfies the lookup.</returns>
     private static bool MatchesRole(string? role, bool treeOnly, ProbeAction action) =>
-        (!treeOnly || role is "tree" or "tree table") && (action is not (ProbeAction.FindText or ProbeAction.EditText or ProbeAction.EditAndActivate) || role == "text");
+        (!treeOnly || role is "tree" or "tree table") &&
+        (action is not (ProbeAction.FindText or ProbeAction.EditText or ProbeAction.EditAndActivate or ProbeAction.EditAndRetry) || role == "text");
 
     /// <summary>Checks a descendant or performs the requested action on a matching object.</summary>
     /// <param name="node">The matching accessible object.</param>
@@ -274,10 +292,9 @@ internal static partial class Program
     /// <returns>Whether the requested operation succeeded.</returns>
     private static bool MatchesContent(nint node, string? requiredChild, ProbeAction action, int depth)
     {
-        if (action is ProbeAction.EditText or ProbeAction.EditAndActivate)
+        if (action is ProbeAction.EditText or ProbeAction.EditAndActivate or ProbeAction.EditAndRetry)
         {
-            return requiredChild is not null && EditText(node, requiredChild) &&
-                (action == ProbeAction.EditText || InvokeAction(node, "activate"));
+            return EditEntry(node, requiredChild, action);
         }
 
         return requiredChild is null
@@ -288,6 +305,53 @@ internal static partial class Program
                 _ => true,
             }
             : Find(node, requiredChild, treeOnly: false, requiredChild: null, action, depth + 1);
+    }
+
+    /// <summary>Edits and optionally activates or retries an entry.</summary>
+    /// <param name="node">The accessible entry.</param>
+    /// <param name="text">The replacement text.</param>
+    /// <param name="action">The requested operation.</param>
+    /// <returns>Whether the operation succeeded.</returns>
+    private static bool EditEntry(nint node, string? text, ProbeAction action)
+    {
+        if (text is null || !EditText(node, text))
+        {
+            return false;
+        }
+
+        if (action == ProbeAction.EditText)
+        {
+            return true;
+        }
+
+        if (!InvokeAction(node, "activate"))
+        {
+            return false;
+        }
+
+        return action == ProbeAction.EditAndActivate || RetryActivation(node);
+    }
+
+    /// <summary>Waits for the test to observe a completed veto, then activates the same entry.</summary>
+    /// <param name="node">The accessible entry retained by the client.</param>
+    /// <returns>Whether the retry action was accepted.</returns>
+    private static bool RetryActivation(nint node)
+    {
+        const int retryAttempts = 200;
+        const int retryDelayMilliseconds = 50;
+        for (var attempt = 0; attempt < retryAttempts; attempt++)
+        {
+            if (File.Exists(_retryMarker))
+            {
+                return InvokeAction(node, "activate")
+                    ? true
+                    : throw new InvalidOperationException("AT-SPI retry activation failed.");
+            }
+
+            Thread.Sleep(retryDelayMilliseconds);
+        }
+
+        throw new TimeoutException("The chooser did not signal a completed veto.");
     }
 
     /// <summary>Replaces an accessible text entry's contents through AT-SPI.</summary>

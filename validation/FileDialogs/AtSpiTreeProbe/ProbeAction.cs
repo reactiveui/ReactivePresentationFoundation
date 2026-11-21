@@ -14,6 +14,8 @@ internal enum ProbeAction
     EditText,
     /// <summary>Edit and activate a named text entry.</summary>
     EditAndActivate,
+    /// <summary>Edit, activate and retry a named text entry after a test signal.</summary>
+    EditAndRetry,
     /// <summary>Expand the row.</summary>
     Expand,
     /// <summary>Select the row.</summary>
