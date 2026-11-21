@@ -6,6 +6,49 @@ namespace RPF.Presentation.Tests;
 /// <summary>Preserves excluded admission policies and actual shutdown/foreign-notification behavior.</summary>
 public sealed partial class NonvisualOneWayBindingTests
 {
+    /// <summary>Self resolves to the Freezable and follows changes until the binding is cleared.</summary>
+    /// <param name="mode">The source transfer mode.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(BindingMode.OneWay)]
+    [Arguments(BindingMode.OneTime)]
+    public async Task FreezableRelativeSelfTracksItsOwnProperty(BindingMode mode)
+    {
+        var target = new FrozenSource();
+        var expression = BindingOperations.SetBinding(target, ValueProperty, new Binding(nameof(FrozenSource.Number)) { RelativeSource = RelativeSource.Self, Mode = mode });
+        var initial = target.GetValue(ValueProperty);
+        target.Number = ChangedValue;
+        var changed = target.GetValue(ValueProperty);
+        BindingOperations.ClearBinding(target, ValueProperty);
+        target.Number = LaterValue;
+        await Assert.That(initial).IsEqualTo(InitialValue);
+        await Assert.That(changed).IsEqualTo(mode == BindingMode.OneWay ? ChangedValue : InitialValue);
+        await Assert.That(target.GetValue(ValueProperty)).IsEqualTo(0);
+        await Assert.That(BindingOperations.GetBindingExpression(target, ValueProperty)).IsNull();
+        await Assert.That(((Binding)expression.ParentBindingBase).RelativeSource).IsSameReferenceAs(RelativeSource.Self);
+    }
+
+    /// <summary>Explicit two-way updates write back to the same Freezable.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FreezableRelativeSelfWritesBack()
+    {
+        var target = new FrozenSource();
+        var expression = BindingOperations.SetBinding(target, ValueProperty, new Binding(nameof(FrozenSource.Number))
+        {
+            RelativeSource = RelativeSource.Self,
+            Mode = BindingMode.TwoWay,
+            UpdateSourceTrigger = UpdateSourceTrigger.Explicit,
+        });
+        target.SetCurrentValue(ValueProperty, ChangedValue);
+        var before = target.Number;
+        expression.UpdateSource();
+        var after = target.Number;
+        BindingOperations.ClearBinding(target, ValueProperty);
+        await Assert.That(before).IsEqualTo(InitialValue);
+        await Assert.That(after).IsEqualTo(ChangedValue);
+    }
+
     /// <summary>Contextual selectors still reject before touching the new producer or retiring an installed live owner.</summary>
     /// <param name="relative">Selects the relative test case.</param>
     /// <returns>The asynchronous assertions.</returns>

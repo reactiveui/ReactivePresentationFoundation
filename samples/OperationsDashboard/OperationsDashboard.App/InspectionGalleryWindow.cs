@@ -22,6 +22,7 @@ public sealed class InspectionGalleryWindow : Window
     private bool _frameSizing = true;
     private bool _boundNative;
     private bool _rejectBoundImage;
+    private bool _selfNative;
     private InspectionProfile? _profile;
 
     private InspectionProfile Profile => _profile ??= new InspectionProfile();
@@ -56,6 +57,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Bound image (brush)", (_, _) => ShowBoundImageBrush());
         AddAction(actions, "Bound resource (brush)", (_, _) => ShowBoundImageBrush(resource: true));
         AddAction(actions, "Validate bound image", (_, _) => ShowBoundValidation());
+        AddAction(actions, "Self-bound image", (_, _) => ShowSelfBoundImage());
         AddAction(actions, "Color profile (template)", (_, _) => ShowTemplateProfileBrush());
         AddAction(actions, "Fit frame", (_, _) => SetStretch(Stretch.Uniform));
         AddAction(actions, "Fill frame", (_, _) => SetStretch(Stretch.UniformToFill));
@@ -228,6 +230,15 @@ public sealed class InspectionGalleryWindow : Window
         _description.Text = System.Windows.Controls.Validation.GetHasError(Profile.BoundImageBrush)
             ? "Bound image brush · image exceeds preview size"
             : "Bound image brush · validation passed";
+    }
+
+    private void ShowSelfBoundImage()
+    {
+        _selfNative = !_selfNative;
+        Profile.SetSelfBoundImage(_selfNative);
+        _image.Source = Profile.SelfBoundImage;
+        _description.Text = _selfNative ? "Self-bound Freezable · full-size image" : "Self-bound Freezable · decoded image";
+        RefreshSize();
     }
 
     private void ShowTemplateProfileBrush()

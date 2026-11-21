@@ -222,16 +222,18 @@ public static partial class BindingOperations
     }
 
     /// <summary>Validates the nonvisual binding shape independently of source and mode admission.</summary>
+    /// <param name="owner">The target object.</param>
     /// <param name="binding">The requested definition.</param>
     /// <returns>The admitted single-source binding.</returns>
-    private static Binding GetNonvisualBinding(BindingBase binding)
+    private static Binding GetNonvisualBinding(DependencyObject owner, BindingBase binding)
     {
-        if (binding is Binding single && string.IsNullOrEmpty(single.ElementName) && single.RelativeSource is null)
+        if (binding is Binding single && string.IsNullOrEmpty(single.ElementName) &&
+            (single.RelativeSource is null || (owner is Freezable && single.RelativeSource.Mode == RelativeSourceMode.Self)))
         {
             return single;
         }
 
-        throw new NotSupportedException("Nonvisual binding targets currently support single-source bindings without ElementName or RelativeSource.");
+        throw new NotSupportedException("Nonvisual binding targets currently support single-source bindings without ElementName; RelativeSource.Self is supported on Freezable targets.");
     }
 
     /// <summary>Attaches one admitted nonvisual binding.</summary>
@@ -247,7 +249,7 @@ public static partial class BindingOperations
             return compiled;
         }
 
-        var single = GetNonvisualBinding(binding);
+        var single = GetNonvisualBinding(owner, binding);
         var mode = GetNonvisualMode(owner, dp, single);
         ValidateNonvisualSource(owner, single, mode);
         var path = single.Path?.Path ?? string.Empty;

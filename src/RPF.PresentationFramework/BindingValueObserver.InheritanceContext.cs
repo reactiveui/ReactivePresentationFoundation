@@ -10,6 +10,11 @@ internal sealed partial class BindingValueObserver
     /// <returns>The current root source.</returns>
     private object? ResolveNonvisualSource()
     {
+        if (_binding.RelativeSource?.Mode == RelativeSourceMode.Self)
+        {
+            return _target;
+        }
+
         if (!_usesNonvisualContext)
         {
             return _nonvisualSource;

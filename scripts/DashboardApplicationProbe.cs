@@ -2262,6 +2262,12 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-bound-brush={ExerciseBoundBrush(gallery, swatch, resource: false)}");
         values.Add($"inspection-gallery-bound-resource-brush={ExerciseBoundBrush(gallery, swatch, resource: true)}");
         values.Add($"inspection-gallery-bound-validation={ExerciseBoundValidation(gallery, swatch)}");
+        var selfButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Self-bound image");
+        selfButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, selfButton));
+        var selfNative = image.Source as System.Windows.Media.Imaging.BitmapSource;
+        selfButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, selfButton));
+        var selfPreview = image.Source as System.Windows.Media.Imaging.BitmapSource;
+        values.Add($"inspection-gallery-self-bound={selfNative?.PixelWidth == 320 && selfPreview?.PixelWidth == 80 && ProfileBrushRenders(new System.Windows.Media.ImageBrush(selfPreview))}");
         var templateButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (template)");
         templateButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateButton));
         var templateSwatch = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => Equals(button.Tag, "GalleryTemplateSwatch"));

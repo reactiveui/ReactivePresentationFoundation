@@ -13,12 +13,16 @@ public partial class InspectionProfile : UserControl
     public static readonly DependencyProperty PictureProperty = DependencyProperty.Register(nameof(Picture), typeof(ImageSource), typeof(InspectionProfile));
 
     private readonly ImageSource _initialBoundImage;
+    private readonly InspectionSelfImage _selfImage = new();
 
     /// <summary>Initializes the profile image.</summary>
     public InspectionProfile()
     {
         InitializeComponent();
         _initialBoundImage = (ImageSource)Resources["SharedImage"];
+        System.Windows.Data.BindingOperations.SetBinding(_selfImage, InspectionSelfImage.OutputProperty,
+            new System.Windows.Data.Binding(nameof(InspectionSelfImage.Input)) { RelativeSource = System.Windows.Data.RelativeSource.Self });
+        _selfImage.Input = _initialBoundImage;
         Picture = _initialBoundImage;
         DataContext = this;
         BoundBrushHost.DataContext = this;
@@ -30,6 +34,13 @@ public partial class InspectionProfile : UserControl
     /// <summary>Selects the initial or full-size image for the bound brush.</summary>
     /// <param name="native">Whether to select the full-size image.</param>
     public void SetBoundImage(bool native) => Picture = native ? (ImageSource)Resources["NativeImage"] : _initialBoundImage;
+
+    /// <summary>Gets the image projected by a Freezable's self binding.</summary>
+    public ImageSource SelfBoundImage => _selfImage.Output ?? throw new InvalidOperationException("The self-bound image is unavailable.");
+
+    /// <summary>Changes the source property of the self-bound Freezable.</summary>
+    /// <param name="native">Whether to select the full-size image.</param>
+    public void SetSelfBoundImage(bool native) => _selfImage.Input = native ? (ImageSource)Resources["NativeImage"] : _initialBoundImage;
 
     /// <summary>Enables or clears the image-size validation example.</summary>
     /// <param name="reject">Whether to reject the full-size image.</param>
@@ -119,6 +130,25 @@ public partial class InspectionProfile : UserControl
 
     /// <summary>Gets the template containing inline image brushes.</summary>
     public ControlTemplate BrushTemplate => (ControlTemplate)Resources["TemplateBrush"];
+}
+
+/// <summary>Holds an image and projects it through a binding to itself.</summary>
+public sealed class InspectionSelfImage : Freezable
+{
+    /// <summary>Identifies the source image.</summary>
+    public static readonly DependencyProperty InputProperty = DependencyProperty.Register(nameof(Input), typeof(ImageSource), typeof(InspectionSelfImage));
+
+    /// <summary>Identifies the projected image.</summary>
+    public static readonly DependencyProperty OutputProperty = DependencyProperty.Register(nameof(Output), typeof(ImageSource), typeof(InspectionSelfImage));
+
+    /// <summary>Gets or sets the source image.</summary>
+    public ImageSource? Input { get => (ImageSource?)GetValue(InputProperty); set => SetValue(InputProperty, value); }
+
+    /// <summary>Gets the projected image.</summary>
+    public ImageSource? Output => (ImageSource?)GetValue(OutputProperty);
+
+    /// <inheritdoc/>
+    protected override Freezable CreateInstanceCore() => new InspectionSelfImage();
 }
 
 /// <summary>Passes images through while counting binding conversions for the gallery.</summary>

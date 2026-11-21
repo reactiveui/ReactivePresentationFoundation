@@ -1,5 +1,7 @@
 # Explicit-source OneWay bindings on nonvisual owners
 
+Subsequent work also supports `RelativeSource.Self` on mutable `Freezable` targets: the binding reads and observes the target itself, independently of its inheritance context. The inspection gallery demonstrates this with a self-bound image holder. Other contextual selectors on nonvisual targets remain outside this route; the original scope and measurements below describe the earlier explicit-source slice.
+
 `BindingOperations.SetBinding` now supports `BindingMode.OneWay` on ordinary `DependencyObject` and `FrameworkContentElement` targets when `Binding.Source` is non-null and explicit. This extends the existing nonvisual `OneTime` path. A `Run`, for example, can observe a model that implements `INotifyPropertyChanged`:
 
 ```csharp
