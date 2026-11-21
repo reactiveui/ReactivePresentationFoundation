@@ -1,5 +1,4 @@
 using System.Windows.Media.Imaging;
-using System.Windows.Markup;
 using OperationsDashboard.DataService;
 
 namespace OperationsDashboard.App;
@@ -98,19 +97,9 @@ public sealed class InspectionGalleryWindow : Window
     {
         _monochrome.IsChecked = false;
         _crop.IsChecked = false;
-        var directory = Path.Combine(AppContext.BaseDirectory, "Assets");
-        var baseUri = new Uri(directory + Path.DirectorySeparatorChar);
-        var extension = new ColorConvertedBitmapExtension("profile-gradient.bmp sRGB-v2-nano.icc AdobeCompat-v2.icc");
-        _image.Source = (BitmapSource)extension.ProvideValue(new ImageUriServices(baseUri));
+        _image.Source = new InspectionProfile().Image;
         _description.Text = "Color profile example · sRGB to Adobe-compatible RGB";
         RefreshSize();
-    }
-
-    private sealed class ImageUriServices(Uri baseUri) : IServiceProvider, IUriContext
-    {
-        public Uri BaseUri { get; set; } = baseUri;
-
-        public object? GetService(Type serviceType) => serviceType == typeof(IUriContext) ? this : null;
     }
 
     private void RefreshSize()

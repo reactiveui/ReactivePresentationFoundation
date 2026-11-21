@@ -1,0 +1,17 @@
+using System.Windows.Resources;
+
+[assembly: AssemblyAssociatedContentFile("Assets/profile-gradient.bmp")]
+[assembly: AssemblyAssociatedContentFile("Assets/sRGB-v2-nano.icc")]
+[assembly: AssemblyAssociatedContentFile("Assets/AdobeCompat-v2.icc")]
+
+namespace OperationsDashboard.App;
+
+/// <summary>Loads the gallery's color-profile image from compiled XAML.</summary>
+public partial class InspectionProfile : UserControl
+{
+    /// <summary>Initializes the profile image.</summary>
+    public InspectionProfile() => InitializeComponent();
+
+    /// <summary>Gets the converted image for the gallery.</summary>
+    public ImageSource Image => ProfileImage.Source ?? throw new InvalidOperationException("The converted profile image is unavailable.");
+}

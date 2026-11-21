@@ -47,7 +47,8 @@ internal static class Compiler
                 syntax,
                 page.LogicalPath,
                 pageNames: page.Root.Name.LocalName is not (ApplicationElement or DictionaryElement),
-                classFields: page.Root.Name.LocalName != DictionaryElement);
+                classFields: page.Root.Name.LocalName != DictionaryElement,
+                pageAssembly: assemblyName);
             if (page.Root.Name.LocalName == DictionaryElement)
             {
                 var method = $"Create{resourceIndex.ToString(CultureInfo.InvariantCulture)}";
@@ -69,7 +70,7 @@ internal static class Compiler
                     continue;
                 }
 
-                emitter = new(syntax, page.LogicalPath);
+                emitter = new(syntax, page.LogicalPath, pageNames: false, classFields: true, pageAssembly: assemblyName);
             }
 
             var className = GetClassName(page.Root, syntax);

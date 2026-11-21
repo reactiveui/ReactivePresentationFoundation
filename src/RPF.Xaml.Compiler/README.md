@@ -8,6 +8,8 @@ Portable compilation runs on .NET 10, independently of the application's target 
 
 The compiler is independently implemented in C#. Its package metadata uses the canonical RPF icon and repository MIT LICENSE.
 
+`Image.Source` supports the space-delimited `{ColorConvertedBitmap image source-profile destination-profile}` form. Generated code supplies an application-package URI based on the compiled page's logical path and assembly, so relative image and profile paths use the page's resource context. This support is limited to the unqualified attribute form; other targets and markup forms remain unsupported. The gallery demonstrates it with application content files.
+
 Command attributes on supported controls, `CommandBinding` and `KeyBinding` accept unqualified command names and namespace-qualified owner/member names, as well as `x:Static`. Generated code calls the additive `RPF.CompiledCommandResolver`, which uses `CommandConverter` and registers the resolved owner's public static metadata for registered-only lookup. Key bindings are populated through their properties, allowing empty or omitted commands and unmodified keys. Unknown owner types must be resolvable at build time; exception wrapping has not been established as equivalent to WPF.
 
 See [generated Resources population](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/xaml-resources-initialization.md) for dictionary capture, initialization and live template lookup behavior.

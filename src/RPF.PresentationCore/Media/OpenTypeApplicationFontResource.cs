@@ -41,7 +41,7 @@ internal static class OpenTypeApplicationFontResource
             ?? throw new FileNotFoundException("The application resource assembly is unavailable.", sourceUri.AbsoluteUri);
         var assembly = entryAssembly;
         var resourceName = GetResourceName(sourceUri, ref assembly, font);
-        var contentPath = ReferenceEquals(assembly, entryAssembly) ? FindContentFile(assembly, resourceName) : null;
+        var contentPath = IsEntryAssembly(assembly, entryAssembly) ? FindContentFile(assembly, resourceName) : null;
         if (contentPath is not null)
         {
             return File.OpenRead(Path.Combine(GetApplicationDirectory(assembly), contentPath));
@@ -127,18 +127,42 @@ internal static class OpenTypeApplicationFontResource
         return null;
     }
 
+    /// <summary>Recognizes the entry assembly when the same file was loaded in another context.</summary>
+    /// <param name="assembly">The component assembly.</param>
+    /// <param name="entryAssembly">The process entry assembly.</param>
+    /// <returns>Whether both refer to the entry assembly file and identity.</returns>
+    private static bool IsEntryAssembly(ReflectionAssembly assembly, ReflectionAssembly entryAssembly)
+    {
+        if (ReferenceEquals(assembly, entryAssembly))
+        {
+            return true;
+        }
+
+        var location = GetAssemblyLocation(assembly);
+        var entryLocation = GetAssemblyLocation(entryAssembly);
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        return location.Length != 0 && entryLocation.Length != 0 &&
+            string.Equals(assembly.FullName, entryAssembly.FullName, StringComparison.Ordinal) &&
+            string.Equals(location, entryLocation, comparison);
+    }
+
     /// <summary>Finds the directory containing the entry assembly or single-file executable.</summary>
     /// <param name="assembly">The entry assembly.</param>
     /// <returns>The application directory.</returns>
+    private static string GetApplicationDirectory(ReflectionAssembly assembly)
+    {
+        var location = GetAssemblyLocation(assembly);
+        return string.IsNullOrEmpty(location) ? AppContext.BaseDirectory : Path.GetDirectoryName(location) ?? AppContext.BaseDirectory;
+    }
+
+    /// <summary>Gets an assembly's physical path, if the deployment has one.</summary>
+    /// <param name="assembly">The assembly to inspect.</param>
+    /// <returns>The path, or an empty string in a single-file deployment.</returns>
     [UnconditionalSuppressMessage(
         "SingleFile",
         "IL3000",
         Justification = "WPF resolves content beside the entry assembly; single-file builds use the application base directory when Location is empty.")]
-    private static string GetApplicationDirectory(ReflectionAssembly assembly)
-    {
-        var location = assembly.Location;
-        return string.IsNullOrEmpty(location) ? AppContext.BaseDirectory : Path.GetDirectoryName(location) ?? AppContext.BaseDirectory;
-    }
+    private static string GetAssemblyLocation(ReflectionAssembly assembly) => assembly.Location;
 
     /// <summary>Attempts to open a named stream from one generated resource set.</summary>
     /// <param name="assembly">The entry assembly.</param>

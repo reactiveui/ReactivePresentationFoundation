@@ -90,11 +90,12 @@ internal sealed partial class XamlEmitter
     /// <param name="logicalPage">The optional published logical content path.</param>
     /// <param name="pageNames">Whether this emission has an ordinary generated page name scope.</param>
     /// <param name="classFields">Whether generated statements belong to an instance with named fields.</param>
-    internal XamlEmitter(XamlSyntax syntax, string? logicalPage, bool pageNames, bool classFields)
+    /// <param name="pageAssembly">The assembly containing the page, when known.</param>
+    internal XamlEmitter(XamlSyntax syntax, string? logicalPage, bool pageNames, bool classFields, string? pageAssembly = null)
     {
         _syntax = syntax;
         _logicalPage = logicalPage;
-        _attributes = new(syntax, Statements, Fields, DeferredStatements, classFields);
+        _attributes = new(syntax, Statements, Fields, DeferredStatements, classFields) { LogicalPage = logicalPage, PageAssembly = pageAssembly };
         if (!pageNames)
         {
             return;

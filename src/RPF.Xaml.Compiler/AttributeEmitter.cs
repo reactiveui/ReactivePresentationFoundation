@@ -22,6 +22,9 @@ internal sealed class AttributeEmitter
     /// <summary>The binding markup prefix.</summary>
     private const string BindingPrefix = "{Binding";
 
+    /// <summary>The color-converted bitmap markup prefix.</summary>
+    private const string ColorBitmapPrefix = "{ColorConvertedBitmap";
+
     /// <summary>The prefix identifying ToolTipService attached properties.</summary>
     private const string ToolTipServicePrefix = "ToolTipService.";
 
@@ -238,6 +241,9 @@ internal sealed class AttributeEmitter
     /// <summary>The binding markup parser.</summary>
     private readonly BindingMarkupParser _bindings;
 
+    /// <summary>The next color-conversion service identifier.</summary>
+    private int _nextColorBitmap;
+
     /// <summary>Initializes a new instance of the <see cref="AttributeEmitter"/> class.</summary>
     /// <param name="syntax">The source page diagnostics.</param>
     /// <param name="statements">The initialization statement buffer.</param>
@@ -270,6 +276,12 @@ internal sealed class AttributeEmitter
 
     /// <summary>Gets or sets the dictionary captured by a resource template factory.</summary>
     internal string? ResourceLookup { get; set; }
+
+    /// <summary>Gets or sets the compiled page's application part path.</summary>
+    internal string? LogicalPage { get; set; }
+
+    /// <summary>Gets or sets the assembly containing the compiled page.</summary>
+    internal string? PageAssembly { get; set; }
 
     /// <summary>Gets whether this emission owns generated named fields.</summary>
     internal bool GeneratesClassFields { get; }
@@ -775,6 +787,12 @@ internal sealed class AttributeEmitter
     /// <returns>Whether markup was emitted.</returns>
     private bool EmitMarkup(XamlAttribute attribute, string type, string variable, bool template)
     {
+        if (attribute.Value.StartsWith(ColorBitmapPrefix, StringComparison.Ordinal))
+        {
+            EmitColorBitmap(attribute, type, variable, template);
+            return true;
+        }
+
         if (StaticMemberMarkup.TryParse(attribute, _syntax, out var staticMember))
         {
             _ = _statements.AppendLine(Assignment(type, variable, attribute.Name.LocalName, staticMember, template));
@@ -801,6 +819,44 @@ internal sealed class AttributeEmitter
 
         EmitResource(attribute, type, variable, template);
         return true;
+    }
+
+    /// <summary>Emits the supported color-converted image markup with its page URI context.</summary>
+    /// <param name="attribute">The source markup.</param>
+    /// <param name="type">The target type.</param>
+    /// <param name="variable">The target variable.</param>
+    /// <param name="template">Whether this is template content.</param>
+    private void EmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template)
+    {
+        if (type != "global::System.Windows.Controls.Image" || attribute.Name.LocalName != SourcePropertyName)
+        {
+            throw _syntax.Error(attribute, "ColorConvertedBitmap markup is supported on Image.Source.");
+        }
+
+        string text = attribute.Value;
+        if (!text.EndsWith('}') || text.Length <= ColorBitmapPrefix.Length || text[ColorBitmapPrefix.Length] != ' ')
+        {
+            throw _syntax.Error(attribute, "ColorConvertedBitmap markup requires a space-delimited argument and closing brace.");
+        }
+
+        if (LogicalPage is null)
+        {
+            throw _syntax.Error(attribute, "ColorConvertedBitmap markup requires a logical page path.");
+        }
+
+        string part = PageAssembly is null ? $"/{LogicalPage}" : $"/{PageAssembly};component/{LogicalPage}";
+        string services = $"rpfColorServices{_nextColorBitmap.ToString(CultureInfo.InvariantCulture)}";
+        _nextColorBitmap++;
+        const string Context = "global::System.Windows.Markup.IUriContext";
+        _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"var {services} = new global::System.ComponentModel.Design.ServiceContainer();");
+        string pageUri = "global::System.IO.Packaging.PackUriHelper.Create(new global::System.Uri(\"application:///\"), " +
+            $"new global::System.Uri({XamlSyntax.Quote(part)}, global::System.UriKind.Relative))";
+        _ = _statements.AppendLine(
+            CultureInfo.InvariantCulture,
+            $"{services}.AddService(typeof({Context}), new global::System.Windows.Markup.ParserContext {{ BaseUri = {pageUri} }});");
+        string markup = XamlSyntax.Quote(text[(ColorBitmapPrefix.Length + 1)..^1]);
+        string value = $"(global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension({markup}).ProvideValue({services})";
+        _ = _statements.AppendLine(Assignment(type, variable, SourcePropertyName, value, template));
     }
 
     /// <summary>Emits attached Canvas offsets and DockPanel docking values.</summary>
