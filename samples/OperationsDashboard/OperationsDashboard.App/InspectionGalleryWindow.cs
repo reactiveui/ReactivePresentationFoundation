@@ -65,6 +65,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "PackBits TIFF", (_, _) => ShowPackBitsTiff());
         AddAction(actions, "PackBits RGBA TIFF", (_, _) => ShowPackBitsAlphaTiff());
         AddAction(actions, "PackBits planar TIFF", (_, _) => ShowPackBitsPlanarTiff());
+        AddAction(actions, "Predicted TIFF", (_, _) => ShowPredictedTiff());
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
@@ -451,6 +452,34 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = frame;
         _description.Text = "PackBits TIFF · planar RGB strips";
+        RefreshSize();
+    }
+
+    private void ShowPredictedTiff()
+    {
+        byte[] bytes = Convert.FromHexString(
+            "4D4D002A00000008000B" +
+            "010000040000000100000002" +
+            "010100040000000100000002" +
+            "010200030000000300000092" +
+            "010300030000000180050000" +
+            "010600030000000100020000" +
+            "011100040000000600000098" +
+            "011500030000000100030000" +
+            "011600040000000100000001" +
+            "0117000400000006000000B0" +
+            "011C00030000000100020000" +
+            "013D00030000000100020000" +
+            "00000000000800080008" +
+            "000000C8000000CB000000CE000000D1000000D4000000D7" +
+            "000000030000000300000003000000030000000300000003" +
+            "01FF010100400100FF01002001000001FF11");
+        using var stream = new MemoryStream(bytes);
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = frame;
+        _description.Text = "TIFF predictor · horizontal differences";
         RefreshSize();
     }
 

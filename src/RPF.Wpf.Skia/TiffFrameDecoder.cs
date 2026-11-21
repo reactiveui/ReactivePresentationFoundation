@@ -93,6 +93,12 @@ internal static class TiffFrameDecoder
     /// <summary>The resolution unit tag.</summary>
     private const ushort ResolutionUnitTag = 296;
 
+    /// <summary>The TIFF predictor tag.</summary>
+    private const ushort PredictorTag = 317;
+
+    /// <summary>The horizontal differencing predictor.</summary>
+    private const uint HorizontalPredictor = 2;
+
     /// <summary>The extra samples tag.</summary>
     private const ushort ExtraSamplesTag = 338;
 
@@ -245,7 +251,8 @@ internal static class TiffFrameDecoder
         uint photometric = Scalar(data, directory, PhotometricTag, bigEndian, 0);
         uint planar = Scalar(data, directory, PlanarTag, bigEndian, 1);
         uint compression = Scalar(data, directory, CompressionTag, bigEndian, 1);
-        PixelLayout layout = new((int)samples, photometric, compression == PackBits);
+        uint predictor = Scalar(data, directory, PredictorTag, bigEndian, 1);
+        PixelLayout layout = new((int)samples, photometric, compression == PackBits, predictor == HorizontalPredictor);
         byte[] pixels = (compression, planar) switch
         {
             (_, SeparatePlanes) => ExpandPlanar(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
@@ -266,7 +273,8 @@ internal static class TiffFrameDecoder
     /// <param name="samples">The number of samples per pixel.</param>
     private static void ValidateLayout(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint samples)
     {
-        if (HasSupportedLayout(data, directory, bigEndian, samples) && HasSupportedBits(data, directory, bigEndian, samples))
+        if (HasSupportedLayout(data, directory, bigEndian, samples) && HasSupportedBits(data, directory, bigEndian, samples) &&
+            Scalar(data, directory, PredictorTag, bigEndian, 1) is 1 or HorizontalPredictor)
         {
             return;
         }
@@ -363,17 +371,24 @@ internal static class TiffFrameDecoder
         }
 
         ValidateStrips(data, width, height, layout.Samples, rows, offsets, lengths);
+        ValidatePredictorSize(width, rows, layout.Samples, layout.Predicted);
         var pixels = new byte[checked(width * height * BytesPerPixel)];
         int output = 0;
         for (int strip = 0; strip < stripCount; strip++)
         {
             int count = checked(width * Math.Min(rows, height - (strip * rows)) * layout.Samples);
             int input = (int)offsets[strip];
-            int end = input + count;
-            while (input < end)
+            ReadOnlySpan<byte> source = data.Slice(input, count);
+            if (layout.Predicted)
             {
-                CopyPixel(data[input..], pixels.AsSpan(output), layout);
-                input += layout.Samples;
+                byte[] decoded = source.ToArray();
+                UndoHorizontalPredictor(decoded, width, layout.Samples);
+                source = decoded;
+            }
+
+            for (int index = 0; index < count; index += layout.Samples)
+            {
+                CopyPixel(source[index..], pixels.AsSpan(output), layout);
                 output += BytesPerPixel;
             }
         }
@@ -420,6 +435,11 @@ internal static class TiffFrameDecoder
         {
             int count = checked(width * Math.Min(rows, height - (strip * rows)) * layout.Samples);
             byte[] decoded = DecodePackBits(data.Slice((int)offsets[strip], (int)lengths[strip]), count);
+            if (layout.Predicted)
+            {
+                UndoHorizontalPredictor(decoded, width, layout.Samples);
+            }
+
             for (int input = 0; input < decoded.Length; input += layout.Samples)
             {
                 CopyPixel(decoded.AsSpan(input), pixels.AsSpan(output), layout);
@@ -502,7 +522,7 @@ internal static class TiffFrameDecoder
 
         for (int plane = 0; plane < layout.Samples; plane++)
         {
-            ValidatePlanarStrips(data, width, height, rows, offsets.AsSpan(plane * stripsPerPlane, stripsPerPlane), lengths.AsSpan(plane * stripsPerPlane, stripsPerPlane), layout.Compressed);
+            ValidatePlanarStrips(data, width, height, rows, offsets.AsSpan(plane * stripsPerPlane, stripsPerPlane), lengths.AsSpan(plane * stripsPerPlane, stripsPerPlane), layout);
         }
 
         var pixels = new byte[checked(width * height * BytesPerPixel)];
@@ -517,9 +537,7 @@ internal static class TiffFrameDecoder
             {
                 int input = (int)offsets[(plane * stripsPerPlane) + strip];
                 int count = checked(width * Math.Min(rows, height - (strip * rows)));
-                ReadOnlySpan<byte> source = layout.Compressed
-                    ? DecodePackBits(data.Slice(input, (int)lengths[(plane * stripsPerPlane) + strip]), count)
-                    : data.Slice(input, count);
+                ReadOnlySpan<byte> source = ReadPlanarStrip(data, input, (int)lengths[(plane * stripsPerPlane) + strip], count, width, layout);
                 int output = checked(strip * rows * width * BytesPerPixel);
                 for (int index = 0; index < count; index++)
                 {
@@ -532,6 +550,38 @@ internal static class TiffFrameDecoder
         return pixels;
     }
 
+    /// <summary>Reads and optionally reconstructs one planar strip.</summary>
+    /// <param name="data">The encoded image.</param>
+    /// <param name="offset">The strip offset.</param>
+    /// <param name="length">The encoded strip length.</param>
+    /// <param name="count">The expected decoded sample count.</param>
+    /// <param name="width">The row width in pixels.</param>
+    /// <param name="layout">The image layout.</param>
+    /// <returns>The decoded samples.</returns>
+    private static ReadOnlySpan<byte> ReadPlanarStrip(ReadOnlySpan<byte> data, int offset, int length, int count, int width, PixelLayout layout)
+    {
+        if (layout.Compressed)
+        {
+            byte[] expanded = DecodePackBits(data.Slice(offset, length), count);
+            if (layout.Predicted)
+            {
+                UndoHorizontalPredictor(expanded, width, 1);
+            }
+
+            return expanded;
+        }
+
+        ReadOnlySpan<byte> source = data.Slice(offset, count);
+        if (!layout.Predicted)
+        {
+            return source;
+        }
+
+        byte[] decoded = source.ToArray();
+        UndoHorizontalPredictor(decoded, width, 1);
+        return decoded;
+    }
+
     /// <summary>Validates one plane of compressed or uncompressed strips.</summary>
     /// <param name="data">The encoded image.</param>
     /// <param name="width">The frame width.</param>
@@ -539,12 +589,13 @@ internal static class TiffFrameDecoder
     /// <param name="rows">The rows per strip.</param>
     /// <param name="offsets">The plane's strip offsets.</param>
     /// <param name="lengths">The plane's strip lengths.</param>
-    /// <param name="compressed">Whether the strips use PackBits.</param>
-    private static void ValidatePlanarStrips(ReadOnlySpan<byte> data, int width, int height, int rows, ReadOnlySpan<uint> offsets, ReadOnlySpan<uint> lengths, bool compressed)
+    /// <param name="layout">The image layout.</param>
+    private static void ValidatePlanarStrips(ReadOnlySpan<byte> data, int width, int height, int rows, ReadOnlySpan<uint> offsets, ReadOnlySpan<uint> lengths, PixelLayout layout)
     {
-        if (!compressed)
+        if (!layout.Compressed)
         {
             ValidateStrips(data, width, height, 1, rows, offsets, lengths);
+            ValidatePredictorSize(width, rows, 1, layout.Predicted);
             return;
         }
 
@@ -554,6 +605,37 @@ internal static class TiffFrameDecoder
             if (checked(width * Math.Min(rows, height - (strip * rows))) > MaximumExpandedStrip)
             {
                 throw new FormatException(InvalidData);
+            }
+        }
+    }
+
+    /// <summary>Limits temporary buffers for horizontally predicted uncompressed strips.</summary>
+    /// <param name="width">The frame width.</param>
+    /// <param name="rows">The maximum number of rows in a strip.</param>
+    /// <param name="samples">The number of bytes per pixel in the strip.</param>
+    /// <param name="predicted">Whether horizontal differencing is enabled.</param>
+    private static void ValidatePredictorSize(int width, int rows, int samples, bool predicted)
+    {
+        if (!predicted || checked(width * rows * samples) <= MaximumExpandedStrip)
+        {
+            return;
+        }
+
+        throw new FormatException(InvalidData);
+    }
+
+    /// <summary>Reconstructs each row's 8-bit samples from horizontal differences.</summary>
+    /// <param name="data">The decoded strip to update.</param>
+    /// <param name="width">The row width in pixels.</param>
+    /// <param name="samples">The number of samples per pixel in this strip.</param>
+    private static void UndoHorizontalPredictor(Span<byte> data, int width, int samples)
+    {
+        int rowBytes = checked(width * samples);
+        for (int row = 0; row < data.Length; row += rowBytes)
+        {
+            for (int index = row + samples; index < row + rowBytes; index++)
+            {
+                data[index] = unchecked((byte)(data[index] + data[index - samples]));
             }
         }
     }
@@ -760,5 +842,6 @@ internal static class TiffFrameDecoder
     /// <param name="Samples">The number of samples per pixel.</param>
     /// <param name="Photometric">The TIFF photometric interpretation.</param>
     /// <param name="Compressed">Whether the strips use PackBits.</param>
-    private readonly record struct PixelLayout(int Samples, uint Photometric, bool Compressed);
+    /// <param name="Predicted">Whether the samples use horizontal differencing.</param>
+    private readonly record struct PixelLayout(int Samples, uint Photometric, bool Compressed, bool Predicted);
 }

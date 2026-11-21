@@ -28,6 +28,12 @@ public sealed class TiffFrameDecoderTests
     /// <summary>The photometric interpretation tag.</summary>
     private const ushort PhotometricTag = 262;
 
+    /// <summary>The horizontal predictor tag.</summary>
+    private const ushort PredictorTag = 317;
+
+    /// <summary>The PackBits compression identifier.</summary>
+    private const ushort PackBitsCompression = 32_773;
+
     /// <summary>The extra samples tag.</summary>
     private const ushort ExtraSamplesTag = 338;
 
@@ -36,6 +42,9 @@ public sealed class TiffFrameDecoderTests
 
     /// <summary>The TIFF strip offsets tag.</summary>
     private const ushort StripOffsetsTag = 273;
+
+    /// <summary>The TIFF strip byte counts tag.</summary>
+    private const ushort StripLengthsTag = 279;
 
     /// <summary>The TIFF horizontal resolution tag.</summary>
     private const ushort ResolutionXTag = 282;
@@ -97,6 +106,55 @@ public sealed class TiffFrameDecoderTests
         "160104000100000002000000" +
         "170104000100000006000000" +
         "00000000FF00800140FF");
+
+    /// <summary>An 8-bit grayscale TIFF with horizontal differences in each row.</summary>
+    private static readonly byte[] PredictedGray = Convert.FromHexString(
+        "49492A00080000000A00" +
+        "000104000100000002000000" +
+        "010104000100000002000000" +
+        "020103000100000008000000" +
+        "030103000100000001000000" +
+        "060103000100000001000000" +
+        "110104000100000086000000" +
+        "150103000100000001000000" +
+        "160104000100000002000000" +
+        "170104000100000004000000" +
+        "3D0103000100000002000000" +
+        "000000000A0A1E0A");
+
+    /// <summary>An 8-bit RGB TIFF with per-channel horizontal differences.</summary>
+    private static readonly byte[] PredictedRgb = Convert.FromHexString(
+        "49492A00080000000A00" +
+        "000104000100000002000000" +
+        "010104000100000002000000" +
+        "020103000100000008000000" +
+        "030103000100000001000000" +
+        "060103000100000002000000" +
+        "110104000100000086000000" +
+        "150103000100000003000000" +
+        "160104000100000002000000" +
+        "17010400010000000C000000" +
+        "3D0103000100000002000000" +
+        "00000000FF000001FF000000FF402011");
+
+    /// <summary>A PackBits planar RGB TIFF with horizontal differences.</summary>
+    private static readonly byte[] PredictedPlanarRgb = Convert.FromHexString(
+        "4D4D002A00000008000B" +
+        "010000040000000100000002" +
+        "010100040000000100000002" +
+        "010200030000000300000092" +
+        "010300030000000180050000" +
+        "010600030000000100020000" +
+        "011100040000000600000098" +
+        "011500030000000100030000" +
+        "011600040000000100000001" +
+        "0117000400000006000000B0" +
+        "011C00030000000100020000" +
+        "013D00030000000100020000" +
+        "00000000000800080008" +
+        "000000C8000000CB000000CE000000D1000000D4000000D7" +
+        "000000030000000300000003000000030000000300000003" +
+        "01FF010100400100FF01002001000001FF11");
 
     /// <summary>An RGB TIFF using a PackBits literal run for each row.</summary>
     private static readonly byte[] PackBitsRgb = Convert.FromHexString(
@@ -462,6 +520,59 @@ public sealed class TiffFrameDecoderTests
     {
         var decoder = new SkiaImageDecoder();
         await AssertFrame(decoder.DecodeFrames(PackBitsRgb, BitmapCreateOptions.None)[0], OpaquePixels);
+    }
+
+    /// <summary>Horizontal differencing restarts for each row in uncompressed and PackBits strips.</summary>
+    /// <param name="compressed">Whether to compress the strip with PackBits.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GrayscaleHorizontalPredictorDecodes(bool compressed)
+    {
+        const int ExpandedLength = 4;
+        const int EncodedLength = 6;
+        byte[] bytes = (byte[])PredictedGray.Clone();
+        if (compressed)
+        {
+            int directory = DirectoryOffset(bytes);
+            int count = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(directory));
+            int compression = FindEntry(bytes, directory, count, CompressionTag);
+            int lengths = FindEntry(bytes, directory, count, StripLengthsTag);
+            BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(compression + ValueOffset), PackBitsCompression);
+            BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(lengths + ValueOffset), EncodedLength);
+            Array.Resize(ref bytes, bytes.Length - ExpandedLength + EncodedLength);
+            Convert.FromHexString("010A0A011E0A").CopyTo(bytes, bytes.Length - EncodedLength);
+        }
+
+        byte[] expected = Convert.FromHexString("0A0A0AFF141414FF1E1E1EFF282828FF");
+        await AssertFrame(new SkiaImageDecoder().DecodeFrames(bytes, BitmapCreateOptions.None)[0], expected);
+    }
+
+    /// <summary>Horizontal differences are reconstructed independently for each compressed plane.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public Task PlanarPackBitsHorizontalPredictorDecodes() =>
+        AssertFrame(new SkiaImageDecoder().DecodeFrames(PredictedPlanarRgb, BitmapCreateOptions.None)[0], OpaquePixels);
+
+    /// <summary>Chunky RGB differences use the preceding sample of the same channel.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public Task RgbHorizontalPredictorDecodes() =>
+        AssertFrame(new SkiaImageDecoder().DecodeFrames(PredictedRgb, BitmapCreateOptions.None)[0], OpaquePixels);
+
+    /// <summary>Unsupported predictor values are rejected instead of being ignored.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnknownPredictorIsRejected()
+    {
+        const ushort UnsupportedPredictor = 3;
+        byte[] bytes = (byte[])PredictedGray.Clone();
+        int directory = DirectoryOffset(bytes);
+        int count = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(directory));
+        int predictor = FindEntry(bytes, directory, count, PredictorTag);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(predictor + ValueOffset), UnsupportedPredictor);
+        await Assert.That(() => new SkiaImageDecoder().DecodeFrames(bytes, BitmapCreateOptions.None)).Throws<NotSupportedException>();
     }
 
     /// <summary>Truncated input and runs exceeding the expected output are rejected.</summary>
