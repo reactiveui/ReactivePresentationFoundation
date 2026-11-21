@@ -91,7 +91,7 @@ public partial class DataGrid
         }
 
         return underlying.IsEnum
-            ? new DataGridComboBoxColumn { SelectedItemBinding = binding, ItemsSource = Enum.GetValues(underlying) }
+            ? new DataGridComboBoxColumn { SelectedItemBinding = binding, ItemsSource = RPF.DataGridEnumValuesRegistry.GetValues(underlying) }
             : new DataGridTextColumn { Binding = binding };
     }
 

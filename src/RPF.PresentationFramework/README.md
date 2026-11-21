@@ -14,6 +14,8 @@ Add `<PackageReference Include="RPF.PresentationFramework" Version="YOUR_ARTIFAC
 
 The assembly is `PresentationFramework.dll`. Portable controls, binding and templates implement a defined subset. Validate external controls and review unsupported-feature diagnostics before deployment.
 
+Auto-generated DataGrid enum columns use the runtime enum values on platforms with dynamic code. For Native AOT, or when `RPF.DataGridEnumDynamicCodeFallbackEnabled` is set to `false`, register each exact enum used by those columns before they are generated with `RPF.DataGridEnumValuesRegistration<MyEnum>.Register()`. The registration creates a fresh typed enum array in runtime order. Missing registrations fail explicitly. This covers enum-value creation only; it does not establish Native AOT support for the full DataGrid or application.
+
 ## Consumer documentation
 
 - [Text change event data and current control payloads](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/text-change-events.md)

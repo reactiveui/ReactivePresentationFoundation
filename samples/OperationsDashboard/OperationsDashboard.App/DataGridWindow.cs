@@ -1,0 +1,83 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace OperationsDashboard.App;
+
+/// <summary>Shows auto-generated text, Boolean and enum columns.</summary>
+internal sealed class DataGridWindow : Window
+{
+    private readonly DataGrid _grid;
+    private readonly TextBlock _status = new() { Margin = new Thickness(0, 12, 0, 0) };
+
+    /// <summary>Creates the data-grid workspace.</summary>
+    internal DataGridWindow()
+    {
+        Title = "Data grid";
+        Width = 700;
+        Height = 410;
+        Background = Brushes.White;
+        Foreground = Brushes.Black;
+        var panel = new StackPanel { Margin = new Thickness(20) };
+        panel.Children.Add(new TextBlock { Text = "Data grid", FontSize = 24 });
+        panel.Children.Add(new TextBlock { Text = "Select an asset or edit its name, status and online flag.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) });
+        _grid = new DataGrid { AutoGenerateColumns = true, CanUserAddRows = false, Height = 230 };
+        _grid.SelectionChanged += (_, _) => UpdateStatus();
+        _grid.ItemsSource = new[]
+        {
+            new GridAsset { Name = "North pump", State = GridAssetState.Running, Online = true },
+            new GridAsset { Name = "South pump", State = GridAssetState.Standby, Online = false },
+        };
+        panel.Children.Add(_grid);
+        var select = new Button { Content = "Select first asset", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0), Padding = new Thickness(12, 4, 12, 4) };
+        select.Click += (_, _) => _grid.SelectedIndex = 0;
+        panel.Children.Add(select);
+        panel.Children.Add(_status);
+        Content = panel;
+        UpdateStatus();
+    }
+
+    /// <summary>Gets the grid used by the showcase probe.</summary>
+    internal DataGrid Grid => _grid;
+
+    /// <summary>Gets the latest selection message.</summary>
+    internal string Status => _status.Text;
+
+    /// <summary>Displays the selected asset.</summary>
+    private void UpdateStatus() => _status.Text = _grid.SelectedItem is GridAsset asset ? $"Selected: {asset.Name}" : "No asset selected.";
+}
+
+/// <summary>Identifies an asset's operating state.</summary>
+public enum GridAssetState
+{
+    /// <summary>The asset is running.</summary>
+    Running,
+    /// <summary>The asset is standing by.</summary>
+    Standby,
+}
+
+/// <summary>A row in the data-grid workspace.</summary>
+public sealed class GridAsset
+{
+    /// <summary>Gets or sets the asset name.</summary>
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the operating state.</summary>
+    public GridAssetState State { get; set; }
+
+    /// <summary>Gets or sets whether the asset is online.</summary>
+    public bool Online { get; set; }
+}
+
+public sealed partial class MainWindow
+{
+    /// <summary>Opens the data-grid workspace.</summary>
+    /// <param name="sender">The launcher button.</param>
+    /// <param name="e">The routed click event.</param>
+    private void OpenDataGrid(object sender, RoutedEventArgs e)
+    {
+        var window = new DataGridWindow { Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+}

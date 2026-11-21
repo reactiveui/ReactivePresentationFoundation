@@ -102,6 +102,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesValueSerialization(CancellationToken cancellationToken) =>
         RunDashboard("value-serialization", cancellationToken);
 
+    /// <summary>Checks auto-generated data-grid columns and selection.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesDataGrid(CancellationToken cancellationToken) =>
+        RunDashboard("data-grid", cancellationToken);
+
     /// <summary>Checks merged migration resources and the bound click counter.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

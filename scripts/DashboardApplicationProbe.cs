@@ -603,9 +603,10 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("style-setter-card" or "content-alignment" or "linux-dbus" or "accessibility" or "accessibility-cancel" or "accessibility-watch" or "math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
+        if (phase is not ("data-grid" or "style-setter-card" or "content-alignment" or "linux-dbus" or "accessibility" or "accessibility-cancel" or "accessibility-watch" or "math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
         var values = new List<string>();
-        if (phase == "parent-change-lifecycle") await RunParentChangeLifecycleAsync(window, values);
+        if (phase == "data-grid") await RunDataGridAsync(window, values);
+        else if (phase == "parent-change-lifecycle") await RunParentChangeLifecycleAsync(window, values);
         else if (phase == "value-serialization") RunValueSerialization(window, values);
         else if (phase == "reactive-frame") RunReactiveFrame(window, values);
         else if (phase == "migration-resources") RunMigrationResources(window, values);
@@ -641,6 +642,27 @@ internal static class DashboardApplicationProbe
         window.Close();
         System.IO.File.WriteAllLines(path, values);
         return true;
+    }
+
+    private static async Task RunDataGridAsync(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Data grid"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var view = window.LiveViews.OfType<DataGridWindow>().Single();
+        await Task.Delay(100);
+        view.UpdateLayout();
+        var columns = view.Grid.Columns;
+        var combo = columns.OfType<DataGridComboBoxColumn>().SingleOrDefault();
+        var generated = columns.Count == 3 && columns.OfType<DataGridTextColumn>().Count() == 1 &&
+            columns.OfType<DataGridCheckBoxColumn>().Count() == 1 && combo?.ItemsSource is GridAssetState[] choices &&
+            choices.SequenceEqual(Enum.GetValues<GridAssetState>());
+        var select = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Select first asset"));
+        select.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, select));
+        values.Add($"data-grid-open={ReferenceEquals(view.Owner, window)}");
+        values.Add($"data-grid-contrast={HasReadableText(view, "Data grid")}");
+        values.Add($"data-grid-scenario={generated && view.Status == "Selected: North pump"}");
+        view.Close();
+        values.Add($"data-grid-close={!window.LiveViews.Contains(view)}");
     }
 
     private static async Task RunStyleSetterCardAsync(MainWindow window, List<string> values)
