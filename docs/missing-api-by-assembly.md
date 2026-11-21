@@ -558,6 +558,13 @@ literal URI produces a second argument when a launcher supplies the file, so tha
 Deferring the URI placeholder to GIO avoids that corruption when the launcher supplies a file, but produces no argument
 when it does not. The native test harness distinguishes an absent argument from an explicitly empty one.
 
+The GLib bookmark implementation expands `%f` to a filesystem path without quoting it before GIO parses the command,
+so substituting `%f` alone cannot safely handle arbitrary folder names. A focused Fedora 45 GTK/GIO test, run both
+managed and as a strict Native AOT executable, used a fixed shell wrapper and a literal escaped URI to deliver one
+correct item to a test executable with and without a supplied file. That candidate changes the registered executable
+to `/bin/sh` and has not established correct behavior for consumers that read the bookmark command directly; it is
+not used by the production recent-item registration.
+
 `ArrayExtension` has an opt-in registered element-type factory for Native AOT. It retains the normal WPF conversion
 path by default; with the separate dynamic-code fallback switch disabled, each exact element type must be registered.
 The generator discovers selected direct C# constructors and type assignments; indirect values and runtime XAML still need

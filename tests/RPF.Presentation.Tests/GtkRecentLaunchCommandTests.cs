@@ -12,6 +12,39 @@ public sealed partial class GtkRecentLaunchTests
     /// <summary>The legacy program-name fallback.</summary>
     private const string Fallback = "fallback";
 
+    /// <summary>The isolated display initialization failure.</summary>
+    private const string DisplayFailure = "GTK could not initialize the isolated display.";
+
+    /// <summary>Checks shell forwarding of an escaped item to one executable through both GIO launch modes.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ShellWrappedLiteralPreservesEscapedItemThroughGio()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable(NativeTestVariable) != "1")
+        {
+            Skip.Test(NativeTestSkip);
+            return;
+        }
+
+        if (NativeMethods.Init(0, 0) == 0)
+        {
+            throw new InvalidOperationException(DisplayFailure);
+        }
+
+        const string uri = "file:///tmp/rpf%20space%25u%27%22%24%60%E6%97%A5";
+        using var harness = new RecentLaunchHarness(true);
+        var command = GtkRecentLaunchCommand.Create(
+            ["/bin/sh", "-c", "if [ \"$#\" -gt 2 ]; then exec \"$1\" \"$3\"; else exec \"$1\" \"$2\"; fi", "rpf", harness.ScriptPath],
+            uri,
+            GtkRecentLaunchSuffixMode.Literal);
+        var noFile = harness.Launch(command, uri);
+        var withFile = harness.Launch(command, uri, passFile: true);
+        await Assert.That(noFile.Arguments.Length).IsEqualTo(1);
+        await Assert.That(noFile.Arguments[0]).IsEqualTo(uri);
+        await Assert.That(withFile.Arguments.Length).IsEqualTo(1);
+        await Assert.That(withFile.Arguments[0]).IsEqualTo("/tmp/rpf space%u'\"$`日");
+    }
+
     /// <summary>Preserves the selected expansion stage and quotes literal arguments.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -68,7 +101,7 @@ public sealed partial class GtkRecentLaunchTests
 
         if (NativeMethods.Init(0, 0) == 0)
         {
-            throw new InvalidOperationException("GTK could not initialize the isolated display.");
+            throw new InvalidOperationException(DisplayFailure);
         }
 
         const string uri = "file:///tmp/rpf%20space%25u";
@@ -95,7 +128,7 @@ public sealed partial class GtkRecentLaunchTests
 
         if (NativeMethods.Init(0, 0) == 0)
         {
-            throw new InvalidOperationException("GTK could not initialize the isolated display.");
+            throw new InvalidOperationException(DisplayFailure);
         }
 
         const string uri = "file:///tmp/rpf%20space%25u";
