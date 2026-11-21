@@ -8,6 +8,7 @@
     <EmbeddedResource Include="../../validation/BitmapSourcePixelOracle/ApplicationBitmap.g.resources" LogicalName="RPF.Wpf.Skia.Tests.g.resources" />
     <None Include="../../validation/IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BmpNativePixelsContractTests.cs" Link="BmpNativePixelsContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/TiffGrayscaleContractTests.cs" Link="TiffGrayscaleContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/EncodedAutomaticPaletteContractTests.cs" Link="EncodedAutomaticPaletteContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/GrayKeyPngContractTests.cs" Link="GrayKeyPngContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/WideAlphaPngSourceContractTests.cs" Link="WideAlphaPngSourceContractTests.cs" />
