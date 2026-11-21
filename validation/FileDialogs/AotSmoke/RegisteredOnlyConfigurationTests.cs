@@ -22,6 +22,7 @@ public sealed class RegisteredOnlyConfigurationTests
             "RPF.XamlCollectionSchemaReflectionFallbackEnabled",
             "RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled",
             "RPF.XamlDictionaryEntryReflectionFallbackEnabled",
+            "RPF.XamlPrivateAccessReflectionFallbackEnabled",
             "RPF.XamlSchemaMemberReflectionFallbackEnabled",
             "RPF.XamlSchemaDynamicCodeFallbackEnabled",
             "RPF.XamlSchemaReflectionFallbackEnabled",
@@ -37,6 +38,7 @@ public sealed class RegisteredOnlyConfigurationTests
         await Assert.That(AppContext.TryGetSwitch("System.ComponentModel.TypeDescriptor.RequireRegisteredTypes", out var strict) && strict).IsTrue();
 #else
         await Assert.That(AppContext.TryGetSwitch("RPF.XamlSchemaMemberReflectionFallbackEnabled", out _)).IsFalse();
+        await Assert.That(AppContext.TryGetSwitch("RPF.XamlPrivateAccessReflectionFallbackEnabled", out _)).IsFalse();
 #endif
     }
 }
