@@ -20,6 +20,9 @@ public sealed class InspectionGalleryWindow : Window
     private int _zoom = 1;
     private int _inlineBrushIndex;
     private bool _frameSizing = true;
+    private InspectionProfile? _profile;
+
+    private InspectionProfile Profile => _profile ??= new InspectionProfile();
 
     /// <summary>Initializes an offline inspection gallery.</summary>
     public InspectionGalleryWindow()
@@ -38,6 +41,8 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile example", (_, _) => ShowProfileExample());
         AddAction(actions, "Color profile (CLR XAML)", (_, _) => ShowProfileExample(useClr: true));
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
+        AddAction(actions, "Resource bitmap", (_, _) => ShowResourceBitmap(dynamicResource: false));
+        AddAction(actions, "Dynamic bitmap", (_, _) => ShowResourceBitmap(dynamicResource: true));
         AddAction(actions, "Color profile (brush)", (_, _) => ShowProfileBrush());
         AddAction(actions, "Original image (brush)", (_, _) => ShowProfileBrush(original: true));
         AddAction(actions, "Shared image (brush)", (_, _) => ShowSharedImageBrush());
@@ -115,7 +120,7 @@ public sealed class InspectionGalleryWindow : Window
     {
         _monochrome.IsChecked = false;
         _crop.IsChecked = false;
-        var profile = new InspectionProfile();
+        var profile = Profile;
         _image.Source = useClr ? profile.ClrImage : profile.Image;
         _description.Text = useClr ? "Color profile example · CLR namespace" : "Color profile example · sRGB to Adobe-compatible RGB";
         RefreshSize();
@@ -123,7 +128,7 @@ public sealed class InspectionGalleryWindow : Window
 
     private void ShowProfileBrush(bool original = false)
     {
-        var profile = new InspectionProfile();
+        var profile = Profile;
         _profileSwatch.Background = original ? profile.OriginalBrush : profile.Brush;
         _description.Text = original ? "Original image · image brush" : "Color profile example · image brush";
     }
@@ -132,44 +137,55 @@ public sealed class InspectionGalleryWindow : Window
     {
         _monochrome.IsChecked = false;
         _crop.IsChecked = false;
-        _image.Source = new InspectionProfile().InlineBitmap;
+        _image.Source = Profile.InlineBitmap;
         _description.Text = "Image source · decoded at 80 pixels wide";
+        RefreshSize();
+    }
+
+    private void ShowResourceBitmap(bool dynamicResource)
+    {
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        var profile = Profile;
+        if (dynamicResource) profile.UseNativeSharedImage();
+        _image.Source = dynamicResource ? profile.DynamicBitmap : profile.StaticBitmap;
+        _description.Text = dynamicResource ? "Image source · dynamic resource replaced" : "Image source · shared static resource";
         RefreshSize();
     }
 
     private void ShowTiledProfileBrush()
     {
-        _profileSwatch.Background = new InspectionProfile().TiledBrush;
+        _profileSwatch.Background = Profile.TiledBrush;
         _description.Text = "Color profile example · tiled image brush";
     }
 
     private void ShowSharedImageBrush()
     {
-        _profileSwatch.Background = new InspectionProfile().SharedImageBrush;
+        _profileSwatch.Background = Profile.SharedImageBrush;
         _description.Text = "Shared image resource · decoded at 80 × 45 pixels";
     }
 
     private void ShowNativeImageBrush()
     {
-        _profileSwatch.Background = new InspectionProfile().NativeImageBrush;
+        _profileSwatch.Background = Profile.NativeImageBrush;
         _description.Text = "Shared image resource · preserve native pixel format";
     }
 
     private void ShowNestedImageBrush()
     {
-        _profileSwatch.Background = new InspectionProfile().NestedImageBrush;
+        _profileSwatch.Background = Profile.NestedImageBrush;
         _description.Text = "Nested bitmap · 80 pixels wide, rotated 180°";
     }
 
     private void ShowCroppedImageBrush()
     {
-        _profileSwatch.Background = new InspectionProfile().CroppedImageBrush;
+        _profileSwatch.Background = Profile.CroppedImageBrush;
         _description.Text = "Nested bitmap · center crop decoded at 80 pixels wide";
     }
 
     private void ShowInlineProfileBrush()
     {
-        var profile = new InspectionProfile();
+        var profile = Profile;
         var (brush, description) = _inlineBrushIndex switch
         {
             0 => (profile.InlineBrush, "border background"),
@@ -193,7 +209,7 @@ public sealed class InspectionGalleryWindow : Window
 
     private void ShowTemplateProfileBrush()
     {
-        _templateSwatch.Template = new InspectionProfile().BrushTemplate;
+        _templateSwatch.Template = Profile.BrushTemplate;
         _ = _templateSwatch.ApplyTemplate();
         _description.Text = "Color profile example · template image brush";
     }

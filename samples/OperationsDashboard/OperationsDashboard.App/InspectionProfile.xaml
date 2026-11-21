@@ -65,6 +65,8 @@
         </Panel.Background>
         <Image x:Name="ProfileImage" Source="{p:ColorConvertedBitmapExtension Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
         <Image x:Name="ClrProfileImage" Source="{w:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+        <Image x:Name="StaticBitmapHost" Source="{StaticResource SharedImage}" />
+        <Image x:Name="DynamicBitmapHost" Source="{DynamicResource SharedImage}" />
         <Image x:Name="InlineBitmapHost">
             <Image.Source>
                 <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" />

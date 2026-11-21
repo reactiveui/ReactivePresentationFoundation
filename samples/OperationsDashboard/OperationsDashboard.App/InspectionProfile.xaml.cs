@@ -21,6 +21,15 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the decoded bitmap from an Image.Source property element.</summary>
     public ImageSource InlineBitmap => InlineBitmapHost.Source ?? throw new InvalidOperationException("The inline bitmap is unavailable.");
 
+    /// <summary>Gets the bitmap from a static resource reference.</summary>
+    public ImageSource StaticBitmap => StaticBitmapHost.Source ?? throw new InvalidOperationException("The static bitmap is unavailable.");
+
+    /// <summary>Gets the bitmap from a dynamic resource reference.</summary>
+    public ImageSource DynamicBitmap => DynamicBitmapHost.Source ?? throw new InvalidOperationException("The dynamic bitmap is unavailable.");
+
+    /// <summary>Replaces the shared image resource with the full-size bitmap.</summary>
+    public void UseNativeSharedImage() => Resources["SharedImage"] = Resources["NativeImage"];
+
     /// <summary>Gets the compiled image-brush resource.</summary>
     public ImageBrush Brush => (ImageBrush)Resources["ProfileBrush"];
 

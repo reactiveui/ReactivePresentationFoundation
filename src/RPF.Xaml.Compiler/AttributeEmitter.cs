@@ -1312,6 +1312,11 @@ internal sealed class AttributeEmitter
     {
         var name = attribute.Name.LocalName;
         var element = attribute.Parent?.Name;
+        if (name == SourcePropertyName && element is { NamespaceName: PresentationNamespace, LocalName: "Image" })
+        {
+            return "global::System.Windows.Media.ImageSource";
+        }
+
         if (name == SourcePropertyName && element is { NamespaceName: PresentationNamespace, LocalName: "MediaElement" or "WebBrowser" })
         {
             return "global::System.Uri";

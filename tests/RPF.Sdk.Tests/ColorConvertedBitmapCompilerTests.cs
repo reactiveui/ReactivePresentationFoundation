@@ -156,6 +156,32 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(source).Contains($"\"{uri}\")");
     }
 
+    /// <summary>Compiles static or dynamic resources for an Image.Source.</summary>
+    /// <param name="dynamicResource">Whether to use a dynamic resource.</param>
+    /// <param name="template">Whether the image belongs to a template.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task ImageSourceCompilesResource(bool dynamicResource, bool template)
+    {
+        string markup = dynamicResource ? "{DynamicResource Picture}" : "{StaticResource Picture}";
+        var element = XamlDocument.Parse($$"""
+            <Image xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Source="{{markup}}" />
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, template);
+        string source = emitter.Statements.ToString() + emitter.DeferredStatements;
+        string dynamicExpected = template
+            ? "SetTemplateResourceReference(global::System.Windows.Controls.Image.SourceProperty"
+            : "SetResourceReference(global::System.Windows.Controls.Image.SourceProperty";
+        string expected = dynamicResource ? dynamicExpected : "(global::System.Windows.Media.ImageSource)";
+        await Assert.That(source).Contains(expected);
+        await Assert.That(source).Contains("\"Picture\"");
+    }
+
     /// <summary>Compiles a bitmap in an Image.Source property element.</summary>
     /// <param name="template">Whether the image belongs to a template.</param>
     /// <returns>The assertion task.</returns>
