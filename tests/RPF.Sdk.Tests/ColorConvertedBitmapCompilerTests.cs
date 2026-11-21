@@ -164,9 +164,12 @@ public sealed class ColorConvertedBitmapCompilerTests
         var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
         _ = emitter.Emit(element, null, false);
         string source = emitter.Statements.ToString();
-        await Assert.That(source).Contains("new global::System.Windows.Media.Imaging.BitmapImage(new global::System.Uri(");
+        await Assert.That(source).Contains("new global::System.Windows.Media.Imaging.BitmapImage()");
+        await Assert.That(source).Contains(".BeginInit();");
+        await Assert.That(source).Contains(".EndInit();");
+        await Assert.That(source).Contains("global::System.Windows.Markup.IUriContext");
         await Assert.That(source).Contains(BrushComponentUri);
-        await Assert.That(source).Contains("\"../image.bmp\")");
+        await Assert.That(source).Contains("new global::System.Uri(\"../image.bmp\", global::System.UriKind.RelativeOrAbsolute)");
         await Assert.That(source).Contains(".ImageSource = (global::System.Windows.Media.ImageSource)");
         await Assert.That(source).Contains("[\"Picture\"]");
     }

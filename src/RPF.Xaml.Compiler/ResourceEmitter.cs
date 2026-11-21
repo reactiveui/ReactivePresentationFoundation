@@ -662,7 +662,13 @@ internal sealed class ResourceEmitter
             throw _syntax.Error(source, "BitmapImage.UriSource requires an image URI.");
         }
 
-        return $"new global::System.Windows.Media.Imaging.BitmapImage(new global::System.Uri({_emitter.ResourcePageUri(source)}, {XamlSyntax.Quote(source.Value)}))";
+        var variable = _emitter.NextVariable();
+        Append($"var {variable} = new global::System.Windows.Media.Imaging.BitmapImage();");
+        Append($"{variable}.BeginInit();");
+        Append($"((global::System.Windows.Markup.IUriContext){variable}).BaseUri = {_emitter.ResourcePageUri(source)};");
+        Append($"{variable}.UriSource = new global::System.Uri({XamlSyntax.Quote(source.Value)}, global::System.UriKind.RelativeOrAbsolute);");
+        Append($"{variable}.EndInit();");
+        return variable;
     }
 
     /// <summary>Compiles the supported image-brush layout values.</summary>
