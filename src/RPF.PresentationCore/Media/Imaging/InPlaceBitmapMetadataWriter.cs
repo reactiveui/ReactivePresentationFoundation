@@ -4,7 +4,7 @@
 namespace System.Windows.Media.Imaging;
 
 /// <summary>Writes metadata back to the original bitmap container.</summary>
-/// <remarks>Writers are created for JPEG images whose decoder was opened on a writable, seekable stream with a cache option other than OnLoad.</remarks>
+/// <remarks>Writers are created for JPEG, PNG, TIFF and GIF images whose decoder was opened on a writable, seekable stream with a cache option other than OnLoad.</remarks>
 public sealed class InPlaceBitmapMetadataWriter : BitmapMetadata
 {
     /// <summary>The error reported for unsupported writer cloning.</summary>

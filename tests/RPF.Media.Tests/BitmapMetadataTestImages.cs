@@ -46,15 +46,20 @@ internal static class BitmapMetadataTestImages
     /// <summary>Runs an action while a host that decodes every container to blank frames is registered.</summary>
     /// <param name="frameCount">The number of frames the host reports.</param>
     /// <param name="action">The action.</param>
-    internal static void WithHost(int frameCount, Action action)
+    internal static void WithHost(int frameCount, Action action) => WithHost(new BlankHost(frameCount), action);
+
+    /// <summary>Runs an action while the given frame decoder host is registered.</summary>
+    /// <param name="host">The host.</param>
+    /// <param name="action">The action.</param>
+    internal static void WithHost(IImageFrameDecoder host, Action action)
     {
 #if NATIVE_AOT_FIXTURE
         // A Native AOT executable cannot reach the private decoder field by reflection; the fixture process uses this host only.
-        ImageServices.Decoder = new BlankHost(frameCount);
+        ImageServices.Decoder = host;
         action();
 #else
         var previous = DecoderField.GetValue(null);
-        ImageServices.Decoder = new BlankHost(frameCount);
+        ImageServices.Decoder = host;
         try
         {
             action();
