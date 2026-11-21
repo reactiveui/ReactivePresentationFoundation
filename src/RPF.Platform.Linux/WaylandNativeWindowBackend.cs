@@ -337,6 +337,8 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend,
         TiltX = packet.TiltX,
         TiltY = packet.TiltY,
         PenFlags = packet.PenFlags,
+        ContactWidth = packet.ContactWidth,
+        ContactHeight = packet.ContactHeight,
     };
 
     /// <summary>Gets the compositor connection, opening it on first use.</summary>

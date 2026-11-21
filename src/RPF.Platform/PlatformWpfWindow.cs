@@ -706,6 +706,8 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
             TiltX = input.TiltX,
             TiltY = input.TiltY,
             PenFlags = input.PenFlags,
+            ContactWidth = input.ContactWidth,
+            ContactHeight = input.ContactHeight,
         };
 
     /// <summary>Shows a prepared native window after applying its latest constraints.</summary>

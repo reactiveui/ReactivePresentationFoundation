@@ -21,7 +21,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 {
     /// <summary>Creates top level resource 271 of the dictionary (line 10050 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create560()
+    private Style Create561()
     {
         var style1 = new Style(typeof(ToggleButton));
         var dataTrigger2 = new DataTrigger { Binding = ThemeBuildSupport.HighContrastBinding(), Value = true };
@@ -51,19 +51,19 @@ internal sealed partial class RoyaleNormalColorDictionary
         canvas5.AppendChild(path7);
         var path8 = new FrameworkElementFactory(typeof(ShapePath));
         path8.SetValue(Shape.FillProperty, ThemeBuildSupport.BrushOf(TextWhite));
-        Create561(path8);
+        Create562(path8);
         canvas5.AppendChild(path8);
-        Create562(canvas5);
+        Create563(canvas5);
         border4.AppendChild(canvas5);
         var controlTemplate3 = new ControlTemplate(typeof(ToggleButton)) { VisualTree = border4 };
-        Create563(controlTemplate3);
+        Create564(controlTemplate3);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate3));
         return style1;
     }
 
     /// <summary>Adds more to an object of an earlier method (line 10089 of the XAML).</summary>
     /// <param name="controlTemplate3">The object to add to.</param>
-    private void Create563(ControlTemplate controlTemplate3)
+    private void Create564(ControlTemplate controlTemplate3)
     {
         var trigger9 = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
         trigger9.Setters.Add(new Setter(Border.BackgroundProperty, (Brush)_resources[Text669]!, TextBd));
@@ -78,7 +78,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 272 of the dictionary (line 10111 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create564()
+    private Style Create565()
     {
         var style1 = new Style(typeof(ToggleButton));
         var dataTrigger2 = new DataTrigger { Binding = ThemeBuildSupport.HighContrastBinding(), Value = true };
@@ -108,19 +108,19 @@ internal sealed partial class RoyaleNormalColorDictionary
         canvas5.AppendChild(path7);
         var path8 = new FrameworkElementFactory(typeof(ShapePath));
         path8.SetValue(Shape.FillProperty, ThemeBuildSupport.BrushOf(TextWhite));
-        Create565(path8);
+        Create566(path8);
         canvas5.AppendChild(path8);
-        Create566(canvas5);
+        Create567(canvas5);
         border4.AppendChild(canvas5);
         var controlTemplate3 = new ControlTemplate(typeof(ToggleButton)) { VisualTree = border4 };
-        Create563(controlTemplate3);
+        Create564(controlTemplate3);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate3));
         return style1;
     }
 
     /// <summary>Creates top level resource 273 of the dictionary (line 10173 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create568()
+    private Style Create569()
     {
         var style1 = new Style(typeof(ToolBar));
         var dataTrigger2 = new DataTrigger { Binding = ThemeBuildSupport.HighContrastBinding(), Value = true };
@@ -150,20 +150,20 @@ internal sealed partial class RoyaleNormalColorDictionary
         popup7.SetResourceReference(Popup.PopupAnimationProperty, SystemParameters.ComboBoxPopupAnimationKey);
         var systemDropShadowChrome8 = new FrameworkElementFactory(typeof(SystemDropShadowChrome), TextShdw);
         systemDropShadowChrome8.SetValue(SystemDropShadowChrome.ColorProperty, ThemeBuildSupport.ColorOf(TextTransparent));
-        Create569(systemDropShadowChrome8);
+        Create570(systemDropShadowChrome8);
         popup7.AppendChild(systemDropShadowChrome8);
         grid5.AppendChild(popup7);
         grid4.AppendChild(grid5);
-        Create570(grid4);
+        Create571(grid4);
         var controlTemplate3 = new ControlTemplate(typeof(ToolBar)) { VisualTree = grid4 };
-        Create571(controlTemplate3);
+        Create572(controlTemplate3);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate3));
         return style1;
     }
 
     /// <summary>Adds more to an object of an earlier method (line 10206 of the XAML).</summary>
     /// <param name="systemDropShadowChrome8">The object to add to.</param>
-    private void Create569(FrameworkElementFactory systemDropShadowChrome8)
+    private void Create570(FrameworkElementFactory systemDropShadowChrome8)
     {
         var border9 = new FrameworkElementFactory(typeof(Border), "ToolBarSubMenuBorder");
         border9.SetValue(Border.BackgroundProperty, (Brush)_resources[Text680]!);
@@ -184,7 +184,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 10223 of the XAML).</summary>
     /// <param name="grid4">The object to add to.</param>
-    private void Create570(FrameworkElementFactory grid4)
+    private void Create571(FrameworkElementFactory grid4)
     {
         var border9 = new FrameworkElementFactory(typeof(Border), "MainPanelBorder");
         border9.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
@@ -219,7 +219,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 10250 of the XAML).</summary>
     /// <param name="controlTemplate3">The object to add to.</param>
-    private void Create571(ControlTemplate controlTemplate3)
+    private void Create572(ControlTemplate controlTemplate3)
     {
         var trigger9 = new Trigger { Property = ToolBar.IsOverflowOpenProperty, Value = true };
         trigger9.Setters.Add(new Setter(UIElement.IsEnabledProperty, false, TextToolBarThumb));
@@ -249,14 +249,14 @@ internal sealed partial class RoyaleNormalColorDictionary
         trigger13.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Stretch, TextOverflowGrid));
         trigger13.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Bottom, TextOverflowGrid));
         trigger13.Setters.Add(new Setter(Popup.PlacementProperty, PlacementMode.Right, TextOverflowPopup));
-        Create572(trigger13);
+        Create573(trigger13);
         controlTemplate3.Triggers.Add(trigger13);
-        Create573(controlTemplate3);
+        Create574(controlTemplate3);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 10322 of the XAML).</summary>
     /// <param name="trigger13">The object to add to.</param>
-    private void Create572(Trigger trigger13)
+    private void Create573(Trigger trigger13)
     {
         trigger13.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf("0,0,0,11"), "MainPanelBorder"));
         trigger13.Setters.Add(new Setter(Control.BackgroundProperty, (Brush)_resources[Text695]!));
@@ -264,7 +264,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 274 of the dictionary (line 10339 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create574()
+    private Style Create575()
     {
         var style1 = new Style(typeof(ToolBarTray));
         style1.Setters.Add(new Setter(ToolBarTray.BackgroundProperty, (Brush)_resources[Text686]!));
@@ -275,7 +275,7 @@ internal sealed partial class RoyaleNormalColorDictionary
     }
 
     /// <summary>Adds the top level resources 1 to 24 to the dictionary.</summary>
-    private void Build575()
+    private void Build576()
     {
         _resources.Add(Text0, Create1());
         _resources.Add(Text32, Create2());
@@ -304,7 +304,7 @@ internal sealed partial class RoyaleNormalColorDictionary
     }
 
     /// <summary>Adds the top level resources 25 to 48 to the dictionary.</summary>
-    private void Build576()
+    private void Build577()
     {
         _resources.Add(typeof(TextBlock), Create72());
         _resources.Add(typeof(Bold), Create73());
@@ -333,7 +333,7 @@ internal sealed partial class RoyaleNormalColorDictionary
     }
 
     /// <summary>Adds the top level resources 49 to 72 to the dictionary.</summary>
-    private void Build577()
+    private void Build578()
     {
         _resources.Add(typeof(DataGridCellsPresenter), Create111());
         _resources.Add(DataGrid.FocusBorderBrushKey, Create112());
@@ -362,7 +362,7 @@ internal sealed partial class RoyaleNormalColorDictionary
     }
 
     /// <summary>Adds the top level resources 73 to 96 to the dictionary.</summary>
-    private void Build578()
+    private void Build579()
     {
         _resources.Add(typeof(GroupBox), Create183());
         _resources.Add(typeof(GroupItem), Create187());
@@ -391,7 +391,7 @@ internal sealed partial class RoyaleNormalColorDictionary
     }
 
     /// <summary>Adds the top level resources 97 to 120 to the dictionary.</summary>
-    private void Build579()
+    private void Build580()
     {
         _resources.Add(new ComponentResourceKey(typeof(FrameworkElement), TextMenuScrollViewer), Create223());
         _resources.Add(MenuItem.SeparatorStyleKey, Create226());
@@ -420,7 +420,7 @@ internal sealed partial class RoyaleNormalColorDictionary
     }
 
     /// <summary>Adds the top level resources 121 to 144 to the dictionary.</summary>
-    private void Build580()
+    private void Build581()
     {
         _resources.Add(Text399, Create271());
         _resources.Add(typeof(NavigationWindow), Create277());
@@ -449,7 +449,7 @@ internal sealed partial class RoyaleNormalColorDictionary
     }
 
     /// <summary>Adds the top level resources 145 to 168 to the dictionary.</summary>
-    private void Build581()
+    private void Build582()
     {
         _resources.Add(Text462, Create309());
         _resources.Add(Text464, Create310());
@@ -478,7 +478,7 @@ internal sealed partial class RoyaleNormalColorDictionary
     }
 
     /// <summary>Adds the top level resources 169 to 192 to the dictionary.</summary>
-    private void Build582()
+    private void Build583()
     {
         _resources.Add(Text517, Create338());
         _resources.Add(Text518, Create341());
@@ -507,7 +507,7 @@ internal sealed partial class RoyaleNormalColorDictionary
     }
 
     /// <summary>Adds the top level resources 193 to 216 to the dictionary.</summary>
-    private void Build583()
+    private void Build584()
     {
         _resources.Add(Text552, Create382());
         _resources.Add(Text555, Create383());
@@ -536,7 +536,7 @@ internal sealed partial class RoyaleNormalColorDictionary
     }
 
     /// <summary>Adds the top level resources 217 to 240 to the dictionary.</summary>
-    private void Build584()
+    private void Build585()
     {
         _resources.Add(Text602, Create422());
         _resources.Add(Text608, Create424());
@@ -559,52 +559,52 @@ internal sealed partial class RoyaleNormalColorDictionary
         _resources.Add(Text649, Create468());
         _resources.Add(Text651, Create469());
         _resources.Add(typeof(ComboBox), Create474());
-        _resources.Add(Text656, Create481());
-        _resources.Add(typeof(Frame), Create488());
-        _resources.Add(Text661, Create489());
+        _resources.Add(Text656, Create482());
+        _resources.Add(typeof(Frame), Create489());
+        _resources.Add(Text661, Create490());
     }
 
     /// <summary>Adds the top level resources 241 to 264 to the dictionary.</summary>
-    private void Build585()
+    private void Build586()
     {
-        _resources.Add(Text663, Create490());
-        _resources.Add(Text665, Create491());
-        _resources.Add(Text667, Create492());
-        _resources.Add(Text669, Create493());
-        _resources.Add(Text671, Create489());
-        _resources.Add(Text672, Create495());
-        _resources.Add(Text674, Create496());
-        _resources.Add(Text676, Create497());
-        _resources.Add(Text678, Create498());
-        _resources.Add(Text680, Create499());
-        _resources.Add(Text682, Create495());
-        _resources.Add(Text683, Create501());
-        _resources.Add(Text686, Create502());
-        _resources.Add(Text690, Create503());
-        _resources.Add(Text695, Create504());
-        _resources.Add(Text696, Create505());
-        _resources.Add(Text698, Create506());
-        _resources.Add(Text702, Create507());
-        _resources.Add(Text703, Create508());
-        _resources.Add(Text705, Create509());
-        _resources.Add(ToolBar.SeparatorStyleKey, Create510());
-        _resources.Add(ToolBar.ButtonStyleKey, Create511());
-        _resources.Add(ToolBar.ToggleButtonStyleKey, Create514());
-        _resources.Add(ToolBar.CheckBoxStyleKey, Create517());
+        _resources.Add(Text663, Create491());
+        _resources.Add(Text665, Create492());
+        _resources.Add(Text667, Create493());
+        _resources.Add(Text669, Create494());
+        _resources.Add(Text671, Create490());
+        _resources.Add(Text672, Create496());
+        _resources.Add(Text674, Create497());
+        _resources.Add(Text676, Create498());
+        _resources.Add(Text678, Create499());
+        _resources.Add(Text680, Create500());
+        _resources.Add(Text682, Create496());
+        _resources.Add(Text683, Create502());
+        _resources.Add(Text686, Create503());
+        _resources.Add(Text690, Create504());
+        _resources.Add(Text695, Create505());
+        _resources.Add(Text696, Create506());
+        _resources.Add(Text698, Create507());
+        _resources.Add(Text702, Create508());
+        _resources.Add(Text703, Create509());
+        _resources.Add(Text705, Create510());
+        _resources.Add(ToolBar.SeparatorStyleKey, Create511());
+        _resources.Add(ToolBar.ButtonStyleKey, Create512());
+        _resources.Add(ToolBar.ToggleButtonStyleKey, Create515());
+        _resources.Add(ToolBar.CheckBoxStyleKey, Create518());
     }
 
     /// <summary>Adds the top level resources 265 to 274 to the dictionary.</summary>
-    private void Build586()
+    private void Build587()
     {
-        _resources.Add(ToolBar.RadioButtonStyleKey, Create518());
-        _resources.Add(Text708, Create519());
-        _resources.Add(ToolBar.ComboBoxStyleKey, Create521());
-        _resources.Add(ToolBar.TextBoxStyleKey, Create530());
-        _resources.Add(ToolBar.MenuStyleKey, Create532());
-        _resources.Add(Text722, Create558());
-        _resources.Add(Text726, Create560());
-        _resources.Add(Text733, Create564());
-        _resources.Add(typeof(ToolBar), Create568());
-        _resources.Add(typeof(ToolBarTray), Create574());
+        _resources.Add(ToolBar.RadioButtonStyleKey, Create519());
+        _resources.Add(Text708, Create520());
+        _resources.Add(ToolBar.ComboBoxStyleKey, Create522());
+        _resources.Add(ToolBar.TextBoxStyleKey, Create531());
+        _resources.Add(ToolBar.MenuStyleKey, Create533());
+        _resources.Add(Text722, Create559());
+        _resources.Add(Text726, Create561());
+        _resources.Add(Text733, Create565());
+        _resources.Add(typeof(ToolBar), Create569());
+        _resources.Add(typeof(ToolBarTray), Create575());
     }
 }

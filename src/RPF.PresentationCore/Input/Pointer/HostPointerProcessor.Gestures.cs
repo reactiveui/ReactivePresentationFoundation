@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace RPF.Presentation.Input;
@@ -31,6 +32,7 @@ public sealed partial class HostPointerProcessor
         contact.DownPosition = report.Position;
         contact.Dragged = false;
         contact.Held = false;
+        contact.HoldCancelledMouse = false;
         contact.BarrelAtDown = (report.PenState & HostPenState.Barrel) != 0;
     }
 
@@ -40,6 +42,23 @@ public sealed partial class HostPointerProcessor
     {
         contact.Dragged = false;
         contact.Held = false;
+        contact.HoldCancelledMouse = false;
+    }
+
+    /// <summary>Reads whether press and hold is on for the element under a contact; as WPF reads it for the tablet platform, the nearest element that sets it decides.</summary>
+    /// <param name="target">The element a stylus is over, or null.</param>
+    /// <returns>Whether a held contact becomes a hold and a right click.</returns>
+    private static bool IsPressAndHoldEnabled(IInputElement? target)
+    {
+        for (var current = target as DependencyObject; current is not null; current = current is ContentElement content ? MouseGeometry.ContentHost(content) : VisualTreeHelper.GetParent(current))
+        {
+            if (current.ReadValueSource(Stylus.IsPressAndHoldEnabledProperty, out _) != BaseValueSourceInternal.Default)
+            {
+                return Stylus.GetIsPressAndHoldEnabled(current);
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Raises a system gesture on the target of a stylus.</summary>
@@ -58,7 +77,7 @@ public sealed partial class HostPointerProcessor
     /// <summary>Raises the drag gesture when a contact that is down moved far enough.</summary>
     /// <param name="contact">The contact.</param>
     /// <param name="report">The report of the motion.</param>
-    private static void MoveGesture(PointerContact contact, in HostPointerReport report)
+    private void MoveGesture(PointerContact contact, in HostPointerReport report)
     {
         if (!contact.Stylus.IsDown || contact.Dragged)
         {
@@ -72,25 +91,29 @@ public sealed partial class HostPointerProcessor
             return;
         }
 
-        if (contact.Held)
+        var wasHeld = contact.Held;
+        if (wasHeld)
         {
             contact.Held = false;
             RaiseGesture(contact, SystemGesture.HoldLeave, report.Timestamp);
         }
 
         contact.Dragged = true;
-        RaiseGesture(contact, contact.BarrelAtDown ? SystemGesture.RightDrag : SystemGesture.Drag, report.Timestamp);
+        RaiseGesture(contact, contact.BarrelAtDown || wasHeld ? SystemGesture.RightDrag : SystemGesture.Drag, report.Timestamp);
+        _ = PromoteHeldRightButton(contact, contact.DownPosition);
     }
 
     /// <summary>Raises the tap gesture for a press that ended quickly and without moving, and the end of a hold.</summary>
     /// <param name="contact">The contact.</param>
     /// <param name="report">The report of the release.</param>
-    private static void EndGesture(PointerContact contact, in HostPointerReport report)
+    private void EndGesture(PointerContact contact, in HostPointerReport report)
     {
         if (contact.Held)
         {
             contact.Held = false;
             RaiseGesture(contact, SystemGesture.HoldLeave, report.Timestamp);
+            RaiseGesture(contact, SystemGesture.RightTap, report.Timestamp);
+            PromoteHeldRightClick(contact, report.Position);
             return;
         }
 
@@ -105,15 +128,60 @@ public sealed partial class HostPointerProcessor
     /// <summary>Raises the hold gesture for a contact that stayed down and still for long enough.</summary>
     /// <param name="contact">The contact.</param>
     /// <param name="timestamp">The current time in milliseconds.</param>
-    private static void DetectHold(PointerContact contact, int timestamp)
+    private void DetectHold(PointerContact contact, int timestamp)
     {
-        if (!contact.Stylus.IsDown || contact.Dragged || contact.Held || unchecked(timestamp - contact.DownTime) < HoldTime)
+        if (!contact.Stylus.IsDown || contact.Dragged || contact.Held || unchecked(timestamp - contact.DownTime) < HoldTime || !IsPressAndHoldEnabled(contact.Stylus.Target))
         {
             return;
         }
 
         contact.Held = true;
         RaiseGesture(contact, SystemGesture.HoldEnter, timestamp);
+        CancelLeftPress(contact);
+    }
+
+    /// <summary>Cancels the left mouse press that was promoted for a contact that became a hold, so the release does not click.</summary>
+    /// <param name="contact">The contact.</param>
+    private void CancelLeftPress(PointerContact contact)
+    {
+        if (!contact.MouseDown || contact.PromotedButton != MouseButton.Left)
+        {
+            return;
+        }
+
+        PromoteCancel(contact);
+        contact.HoldCancelledMouse = true;
+    }
+
+    /// <summary>Promotes the release of a hold to a click of the right mouse button when the hold cancelled the left press.</summary>
+    /// <param name="contact">The contact.</param>
+    /// <param name="position">The position of the release relative to the root element.</param>
+    private void PromoteHeldRightClick(PointerContact contact, Point position)
+    {
+        if (!PromoteHeldRightButton(contact, position))
+        {
+            return;
+        }
+
+        PromoteUp(contact, position);
+    }
+
+    /// <summary>Presses the right mouse button for a hold that cancelled the left press.</summary>
+    /// <param name="contact">The contact.</param>
+    /// <param name="position">The position relative to the root element.</param>
+    /// <returns>Whether the right button was pressed.</returns>
+    private bool PromoteHeldRightButton(PointerContact contact, Point position)
+    {
+        if (!contact.HoldCancelledMouse)
+        {
+            return false;
+        }
+
+        contact.HoldCancelledMouse = false;
+        contact.MouseDown = true;
+        contact.PromotedButton = MouseButton.Right;
+        Promote(contact, Promotion.Down, position);
+        return true;
     }
 
     /// <summary>Starts the timer that detects holds, which runs while a contact is down.</summary>

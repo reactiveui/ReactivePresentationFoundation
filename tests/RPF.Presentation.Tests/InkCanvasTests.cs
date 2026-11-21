@@ -195,16 +195,16 @@ public sealed class InkCanvasTests
         await Assert.That(() => canvas.DefaultDrawingAttributes = null!).Throws<ArgumentException>();
     }
 
-    /// <summary>Verifies the gesture recognizer state is exposed.</summary>
+    /// <summary>Verifies that without a gesture recognizer, as on every platform of RPF, the canvas reports it and the gesture members throw as WPF does.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
-    public async Task EnabledGesturesRoundTrip()
+    public async Task EnabledGesturesNeedARecognizer()
     {
         var canvas = new InkCanvas();
 
-        canvas.SetEnabledGestures([ApplicationGesture.Tap]);
-
-        await Assert.That(canvas.GetEnabledGestures().Count).IsEqualTo(1);
+        await Assert.That(canvas.IsGestureRecognizerAvailable).IsFalse();
+        await Assert.That(() => canvas.SetEnabledGestures([ApplicationGesture.Tap])).Throws<InvalidOperationException>();
+        await Assert.That(() => canvas.GetEnabledGestures()).Throws<InvalidOperationException>();
     }
 
     /// <summary>Creates a diagonal stroke.</summary>

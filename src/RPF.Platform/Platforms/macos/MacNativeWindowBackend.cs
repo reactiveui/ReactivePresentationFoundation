@@ -335,5 +335,7 @@ internal sealed partial class MacNativeWindowBackend : INativeWindowBackend, IIn
         TiltX = packet.TiltX,
         TiltY = packet.TiltY,
         PenFlags = packet.PenFlags,
+        ContactWidth = packet.ContactWidth,
+        ContactHeight = packet.ContactHeight,
     };
 }

@@ -561,7 +561,7 @@ internal sealed partial class ClassicDictionary
         var controlTemplate2 = new ControlTemplate(typeof(ComboBox)) { VisualTree = border3 };
         Create88(controlTemplate2);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
-        Create89(style1);
+        Create90(style1);
         return style1;
     }
 
@@ -607,42 +607,57 @@ internal sealed partial class ClassicDictionary
     /// <param name="controlTemplate2">The object to add to.</param>
     private void Create88(ControlTemplate controlTemplate2)
     {
-        var trigger7 = new Trigger { Property = ItemsControl.HasItemsProperty, Value = false };
-        trigger7.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, Double95, TextDropDownBorder));
-        controlTemplate2.Triggers.Add(trigger7);
-        var trigger8 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
-        trigger8.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
-        trigger8.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(SystemColors.ControlBrushKey)));
+        var multiTrigger7 = new MultiTrigger();
+        multiTrigger7.Conditions.Add(new Condition { Property = ComboBox.IsSelectionBoxHighlightedProperty, Value = true });
+        multiTrigger7.Conditions.Add(new Condition { Property = ComboBox.IsDropDownOpenProperty, Value = false });
+        multiTrigger7.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.HighlightTextBrushKey)));
+        controlTemplate2.Triggers.Add(multiTrigger7);
+        var trigger8 = new Trigger { Property = ComboBox.IsSelectionBoxHighlightedProperty, Value = true };
+        trigger8.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(SystemColors.HighlightBrushKey), "SelectedItemBorder"));
         controlTemplate2.Triggers.Add(trigger8);
-        var multiTrigger9 = new MultiTrigger();
-        multiTrigger9.Conditions.Add(new Condition { Property = ItemsControl.IsGroupingProperty, Value = true });
-        multiTrigger9.Conditions.Add(new Condition { Property = VirtualizingPanel.IsVirtualizingWhenGroupingProperty, Value = false });
-        multiTrigger9.Setters.Add(new Setter(ScrollViewer.CanContentScrollProperty, false));
-        controlTemplate2.Triggers.Add(multiTrigger9);
-        var trigger10 = new Trigger { Property = Popup.HasDropShadowProperty, Value = true, SourceName = TextPART_Popup };
-        trigger10.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0055), TextShdw));
-        trigger10.Setters.Add(new Setter(SystemDropShadowChrome.ColorProperty, ThemeBuildSupport.ColorOf(Text71000000), TextShdw));
+        var trigger9 = new Trigger { Property = ItemsControl.HasItemsProperty, Value = false };
+        trigger9.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, Double95, TextDropDownBorder));
+        controlTemplate2.Triggers.Add(trigger9);
+        var trigger10 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+        trigger10.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
+        trigger10.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(SystemColors.ControlBrushKey)));
         controlTemplate2.Triggers.Add(trigger10);
-        var trigger11 = new Trigger { Property = ScrollViewer.CanContentScrollProperty, Value = false, SourceName = TextDropDownScrollViewer };
-        trigger11.Setters.Add(
+        var multiTrigger11 = new MultiTrigger();
+        multiTrigger11.Conditions.Add(new Condition { Property = ItemsControl.IsGroupingProperty, Value = true });
+        multiTrigger11.Conditions.Add(new Condition { Property = VirtualizingPanel.IsVirtualizingWhenGroupingProperty, Value = false });
+        multiTrigger11.Setters.Add(new Setter(ScrollViewer.CanContentScrollProperty, false));
+        controlTemplate2.Triggers.Add(multiTrigger11);
+        var trigger12 = new Trigger { Property = Popup.HasDropShadowProperty, Value = true, SourceName = TextPART_Popup };
+        trigger12.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0055), TextShdw));
+        trigger12.Setters.Add(new Setter(SystemDropShadowChrome.ColorProperty, ThemeBuildSupport.ColorOf(Text71000000), TextShdw));
+        controlTemplate2.Triggers.Add(trigger12);
+        var trigger13 = new Trigger { Property = ScrollViewer.CanContentScrollProperty, Value = false, SourceName = TextDropDownScrollViewer };
+        trigger13.Setters.Add(
             new Setter(Canvas.TopProperty, new Binding { Path = new(ScrollViewer.VerticalOffsetProperty), ElementName = TextDropDownScrollViewer }, TextOpaqueRect));
-        trigger11.Setters.Add(
+        trigger13.Setters.Add(
             new Setter(Canvas.LeftProperty, new Binding { Path = new(ScrollViewer.HorizontalOffsetProperty), ElementName = TextDropDownScrollViewer }, TextOpaqueRect));
-        controlTemplate2.Triggers.Add(trigger11);
-        var multiDataTrigger12 = new MultiDataTrigger();
-        multiDataTrigger12.Conditions.Add(new Condition { Binding = ThemeBuildSupport.HighContrastBinding(), Value = true });
-        multiDataTrigger12.Conditions.Add(new Condition { Binding = new Binding { Path = new(UIElement.IsEnabledProperty), RelativeSource = RelativeSource.Self }, Value = false });
-        multiDataTrigger12.Setters.Add(new Setter(ClassicBorderDecorator.BorderBrushProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey), TextBorder));
-        controlTemplate2.Triggers.Add(multiDataTrigger12);
-        var multiDataTrigger13 = new MultiDataTrigger();
-        multiDataTrigger13.Conditions.Add(new Condition { Binding = ThemeBuildSupport.HighContrastBinding(), Value = true });
-        multiDataTrigger13.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, (Style)_resources[Text113]!));
-        controlTemplate2.Triggers.Add(multiDataTrigger13);
+        controlTemplate2.Triggers.Add(trigger13);
+        Create89(controlTemplate2);
+    }
+
+    /// <summary>Adds more to an object of an earlier method (line 1660 of the XAML).</summary>
+    /// <param name="controlTemplate2">The object to add to.</param>
+    private void Create89(ControlTemplate controlTemplate2)
+    {
+        var multiDataTrigger14 = new MultiDataTrigger();
+        multiDataTrigger14.Conditions.Add(new Condition { Binding = ThemeBuildSupport.HighContrastBinding(), Value = true });
+        multiDataTrigger14.Conditions.Add(new Condition { Binding = new Binding { Path = new(UIElement.IsEnabledProperty), RelativeSource = RelativeSource.Self }, Value = false });
+        multiDataTrigger14.Setters.Add(new Setter(ClassicBorderDecorator.BorderBrushProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey), TextBorder));
+        controlTemplate2.Triggers.Add(multiDataTrigger14);
+        var multiDataTrigger15 = new MultiDataTrigger();
+        multiDataTrigger15.Conditions.Add(new Condition { Binding = ThemeBuildSupport.HighContrastBinding(), Value = true });
+        multiDataTrigger15.Setters.Add(new Setter(FrameworkElement.FocusVisualStyleProperty, (Style)_resources[Text113]!));
+        controlTemplate2.Triggers.Add(multiDataTrigger15);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 1680 of the XAML).</summary>
     /// <param name="style1">The object to add to.</param>
-    private void Create89(Style style1)
+    private void Create90(Style style1)
     {
         var trigger7 = new Trigger { Property = ComboBox.IsEditableProperty, Value = true };
         trigger7.Setters.Add(new Setter(Control.IsTabStopProperty, false));
@@ -653,7 +668,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 28 of the dictionary (line 1711 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create91()
+    private Style Create92()
     {
         var style1 = new Style(typeof(ComboBoxItem));
         style1.Setters.Add(
@@ -683,17 +698,17 @@ internal sealed partial class ClassicDictionary
         var contentPresenter4 = new FrameworkElementFactory(typeof(ContentPresenter));
         contentPresenter4.SetValue(FrameworkElement.HorizontalAlignmentProperty, new TemplateBindingExtension(Control.HorizontalContentAlignmentProperty));
         contentPresenter4.SetValue(FrameworkElement.VerticalAlignmentProperty, new TemplateBindingExtension(Control.VerticalContentAlignmentProperty));
-        Create92(contentPresenter4);
+        Create93(contentPresenter4);
         border3.AppendChild(contentPresenter4);
         var controlTemplate2 = new ControlTemplate(typeof(ComboBoxItem)) { VisualTree = border3 };
-        Create93(controlTemplate2);
+        Create94(controlTemplate2);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
         return style1;
     }
 
     /// <summary>Adds more to an object of an earlier method (line 1735 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private void Create93(ControlTemplate controlTemplate2)
+    private void Create94(ControlTemplate controlTemplate2)
     {
         var trigger5 = new Trigger { Property = ComboBoxItem.IsHighlightedProperty, Value = true };
         trigger5.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(SystemColors.HighlightBrushKey), TextBd));
@@ -710,7 +725,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 58 of the dictionary (line 2388 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create141()
+    private Style Create142()
     {
         var style1 = new Style(typeof(DataGridCell));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, ThemeBuildSupport.BrushOf(TextTransparent2)));
@@ -741,13 +756,13 @@ internal sealed partial class ClassicDictionary
         var trigger7 = new Trigger { Property = UIElement.IsKeyboardFocusWithinProperty, Value = true };
         trigger7.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension(DataGrid.FocusBorderBrushKey)));
         style1.Triggers.Add(trigger7);
-        Create142(style1);
+        Create143(style1);
         return style1;
     }
 
     /// <summary>Adds more to an object of an earlier method (line 2425 of the XAML).</summary>
     /// <param name="style1">The object to add to.</param>
-    private void Create142(Style style1)
+    private void Create143(Style style1)
     {
         var multiTrigger8 = new MultiTrigger();
         multiTrigger8.Conditions.Add(new Condition { Property = DataGridCell.IsSelectedProperty, Value = true });
@@ -767,7 +782,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 60 of the dictionary (line 2467 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create144()
+    private Style Create145()
     {
         var style1 = new Style(typeof(DataGridColumnHeader));
         style1.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center));
@@ -805,7 +820,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 61 of the dictionary (line 2501 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create145()
+    private Style Create146()
     {
         var style1 = new Style(typeof(DataGridRowHeader));
         var grid3 = new FrameworkElementFactory(typeof(Grid));
@@ -837,11 +852,11 @@ internal sealed partial class ClassicDictionary
                 RelativeSource = new(RelativeSourceMode.FindAncestor) { AncestorType = typeof(DataGridRow) },
                 Converter = (IValueConverter)_resources[Text149]!
             });
-        Create146(control7);
+        Create147(control7);
         stackPanel5.AppendChild(control7);
         dataGridHeaderBorder4.AppendChild(stackPanel5);
         grid3.AppendChild(dataGridHeaderBorder4);
-        Create147(grid3);
+        Create148(grid3);
         var controlTemplate2 = new ControlTemplate(typeof(DataGridRowHeader)) { VisualTree = grid3 };
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
         return style1;
@@ -849,7 +864,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 2525 of the XAML).</summary>
     /// <param name="grid3">The object to add to.</param>
-    private void Create147(FrameworkElementFactory grid3)
+    private void Create148(FrameworkElementFactory grid3)
     {
         var thumb8 = new FrameworkElementFactory(typeof(Thumb), "PART_TopHeaderGripper");
         thumb8.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Top);
@@ -863,7 +878,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 69 of the dictionary (line 3124 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create190()
+    private Style Create191()
     {
         var style1 = new Style(typeof(Expander));
         style1.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.WindowTextBrushKey)));
@@ -893,19 +908,19 @@ internal sealed partial class ClassicDictionary
         toggleButton5.SetValue(ContentControl.ContentTemplateProperty, new TemplateBindingExtension(HeaderedContentControl.HeaderTemplateProperty));
         toggleButton5.SetValue(ContentControl.ContentTemplateSelectorProperty, new TemplateBindingExtension(HeaderedContentControl.HeaderTemplateSelectorProperty));
         toggleButton5.SetValue(Control.ForegroundProperty, new TemplateBindingExtension(Control.ForegroundProperty));
-        Create191(toggleButton5);
+        Create192(toggleButton5);
         dockPanel4.AppendChild(toggleButton5);
-        Create192(dockPanel4);
+        Create193(dockPanel4);
         border3.AppendChild(dockPanel4);
         var controlTemplate2 = new ControlTemplate(typeof(Expander)) { VisualTree = border3 };
-        Create193(controlTemplate2);
+        Create194(controlTemplate2);
         style1.Setters.Add(new Setter(Control.TemplateProperty, controlTemplate2));
         return style1;
     }
 
     /// <summary>Adds more to an object of an earlier method (line 3177 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private void Create193(ControlTemplate controlTemplate2)
+    private void Create194(ControlTemplate controlTemplate2)
     {
         var trigger6 = new Trigger { Property = Expander.IsExpandedProperty, Value = true };
         trigger6.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, TextExpandSite));
@@ -932,7 +947,7 @@ internal sealed partial class ClassicDictionary
 
     /// <summary>Creates top level resource 74 of the dictionary (line 3300 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private Style Create198()
+    private Style Create199()
     {
         var style1 = new Style(typeof(GridSplitter));
         style1.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(SystemColors.ControlBrushKey)));

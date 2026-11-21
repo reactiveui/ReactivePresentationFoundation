@@ -292,7 +292,8 @@ public sealed class StylusPipelineTests
             "root:PreviewStylusSystemGesture:HoldEnter,child:PreviewStylusSystemGesture:HoldEnter,"
             + "child:StylusSystemGesture:HoldEnter,root:StylusSystemGesture:HoldEnter");
         await Assert.That(result.upLog).Contains("child:StylusSystemGesture:HoldLeave");
-        await Assert.That(result.upLog).DoesNotContain("Tap");
+        await Assert.That(result.upLog).DoesNotContain(":Tap");
+        await Assert.That(result.upLog).Contains("child:StylusSystemGesture:RightTap");
     }
 
     /// <summary>A press that moves beyond the drag distance raises the drag gesture once and no tap.</summary>

@@ -340,36 +340,51 @@ internal sealed partial class RoyaleNormalColorDictionary
     /// <param name="controlTemplate2">The object to add to.</param>
     private static void Create479(ControlTemplate controlTemplate2)
     {
-        var trigger9 = new Trigger { Property = Popup.HasDropShadowProperty, Value = true, SourceName = TextPART_Popup };
-        trigger9.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0055), TextShdw));
-        trigger9.Setters.Add(new Setter(SystemDropShadowChrome.ColorProperty, ThemeBuildSupport.ColorOf(Text71000000), TextShdw));
-        controlTemplate2.Triggers.Add(trigger9);
-        var trigger10 = new Trigger { Property = ItemsControl.HasItemsProperty, Value = false };
-        trigger10.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, Double95, TextDropDownBorder));
+        var multiTrigger9 = new MultiTrigger();
+        multiTrigger9.Conditions.Add(new Condition { Property = ComboBox.IsSelectionBoxHighlightedProperty, Value = true });
+        multiTrigger9.Conditions.Add(new Condition { Property = ComboBox.IsDropDownOpenProperty, Value = false });
+        multiTrigger9.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.HighlightTextBrushKey)));
+        controlTemplate2.Triggers.Add(multiTrigger9);
+        var trigger10 = new Trigger { Property = ComboBox.IsSelectionBoxHighlightedProperty, Value = true };
+        trigger10.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(SystemColors.HighlightBrushKey), "SelectedItemBorder"));
         controlTemplate2.Triggers.Add(trigger10);
-        var trigger11 = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
-        trigger11.Setters.Add(new Setter(Border.BorderBrushProperty, ThemeBuildSupport.BrushOf(Text335EA8), TextBd));
+        var trigger11 = new Trigger { Property = Popup.HasDropShadowProperty, Value = true, SourceName = TextPART_Popup };
+        trigger11.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0055), TextShdw));
+        trigger11.Setters.Add(new Setter(SystemDropShadowChrome.ColorProperty, ThemeBuildSupport.ColorOf(Text71000000), TextShdw));
         controlTemplate2.Triggers.Add(trigger11);
-        var trigger12 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
-        trigger12.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
-        trigger12.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(SystemColors.ControlBrushKey), TextBd));
+        var trigger12 = new Trigger { Property = ItemsControl.HasItemsProperty, Value = false };
+        trigger12.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, Double95, TextDropDownBorder));
         controlTemplate2.Triggers.Add(trigger12);
-        var multiTrigger13 = new MultiTrigger();
-        multiTrigger13.Conditions.Add(new Condition { Property = ItemsControl.IsGroupingProperty, Value = true });
-        multiTrigger13.Conditions.Add(new Condition { Property = VirtualizingPanel.IsVirtualizingWhenGroupingProperty, Value = false });
-        multiTrigger13.Setters.Add(new Setter(ScrollViewer.CanContentScrollProperty, false));
-        controlTemplate2.Triggers.Add(multiTrigger13);
-        var trigger14 = new Trigger { Property = ScrollViewer.CanContentScrollProperty, Value = false, SourceName = TextDropDownScrollViewer };
-        trigger14.Setters.Add(
-            new Setter(Canvas.TopProperty, new Binding { Path = new(ScrollViewer.VerticalOffsetProperty), ElementName = TextDropDownScrollViewer }, TextOpaqueRect));
-        trigger14.Setters.Add(
-            new Setter(Canvas.LeftProperty, new Binding { Path = new(ScrollViewer.HorizontalOffsetProperty), ElementName = TextDropDownScrollViewer }, TextOpaqueRect));
+        var trigger13 = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
+        trigger13.Setters.Add(new Setter(Border.BorderBrushProperty, ThemeBuildSupport.BrushOf(Text335EA8), TextBd));
+        controlTemplate2.Triggers.Add(trigger13);
+        var trigger14 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+        trigger14.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
+        trigger14.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(SystemColors.ControlBrushKey), TextBd));
         controlTemplate2.Triggers.Add(trigger14);
+        var multiTrigger15 = new MultiTrigger();
+        multiTrigger15.Conditions.Add(new Condition { Property = ItemsControl.IsGroupingProperty, Value = true });
+        multiTrigger15.Conditions.Add(new Condition { Property = VirtualizingPanel.IsVirtualizingWhenGroupingProperty, Value = false });
+        multiTrigger15.Setters.Add(new Setter(ScrollViewer.CanContentScrollProperty, false));
+        controlTemplate2.Triggers.Add(multiTrigger15);
+        var trigger16 = new Trigger { Property = ScrollViewer.CanContentScrollProperty, Value = false, SourceName = TextDropDownScrollViewer };
+        Create480(trigger16);
+        controlTemplate2.Triggers.Add(trigger16);
+    }
+
+    /// <summary>Adds more to an object of an earlier method (line 8554 of the XAML).</summary>
+    /// <param name="trigger16">The object to add to.</param>
+    private static void Create480(Trigger trigger16)
+    {
+        trigger16.Setters.Add(
+            new Setter(Canvas.TopProperty, new Binding { Path = new(ScrollViewer.VerticalOffsetProperty), ElementName = TextDropDownScrollViewer }, TextOpaqueRect));
+        trigger16.Setters.Add(
+            new Setter(Canvas.LeftProperty, new Binding { Path = new(ScrollViewer.HorizontalOffsetProperty), ElementName = TextDropDownScrollViewer }, TextOpaqueRect));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 8655 of the XAML).</summary>
     /// <param name="path10">The object to add to.</param>
-    private static void Create484(FrameworkElementFactory path10)
+    private static void Create485(FrameworkElementFactory path10)
     {
         var scaleTransform17 = new ScaleTransform { ScaleX = Double0_667, ScaleY = Double0_667 };
         ThemeBuildSupport.Freeze(scaleTransform17);
@@ -378,7 +393,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 8677 of the XAML).</summary>
     /// <param name="dockPanel3">The object to add to.</param>
-    private static void Create486(FrameworkElementFactory dockPanel3)
+    private static void Create487(FrameworkElementFactory dockPanel3)
     {
         var contentPresenter10 = new FrameworkElementFactory(typeof(ContentPresenter), "PART_FrameCP");
         dockPanel3.AppendChild(contentPresenter10);
@@ -386,7 +401,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 8681 of the XAML).</summary>
     /// <param name="controlTemplate1">The object to add to.</param>
-    private static void Create487(ControlTemplate controlTemplate1)
+    private static void Create488(ControlTemplate controlTemplate1)
     {
         var multiTrigger10 = new MultiTrigger();
         multiTrigger10.Conditions.Add(new Condition { Property = Frame.CanGoForwardProperty, Value = false });
@@ -397,7 +412,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 240 of the dictionary (line 8733 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create489()
+    private static SolidColorBrush Create490()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#316AC5") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -406,7 +421,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 241 of the dictionary (line 8735 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create490()
+    private static SolidColorBrush Create491()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#ECE9D8") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -415,7 +430,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 242 of the dictionary (line 8737 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create491()
+    private static SolidColorBrush Create492()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#B4B1A3") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -424,7 +439,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 243 of the dictionary (line 8739 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create492()
+    private static SolidColorBrush Create493()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#C5C2B8") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -433,7 +448,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 244 of the dictionary (line 8741 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create493()
+    private static SolidColorBrush Create494()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#C1D2EE") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -442,7 +457,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 246 of the dictionary (line 8745 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create495()
+    private static SolidColorBrush Create496()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#E1E6E8") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -451,7 +466,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 247 of the dictionary (line 8747 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create496()
+    private static SolidColorBrush Create497()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#98B5E2") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -460,7 +475,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 248 of the dictionary (line 8749 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create497()
+    private static SolidColorBrush Create498()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#4B4B6F") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -469,7 +484,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 249 of the dictionary (line 8751 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create498()
+    private static SolidColorBrush Create499()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#8A867A") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -478,7 +493,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 250 of the dictionary (line 8753 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create499()
+    private static SolidColorBrush Create500()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#FCFCF9") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -487,7 +502,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 252 of the dictionary (line 8757 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static LinearGradientBrush Create501()
+    private static LinearGradientBrush Create502()
     {
         var gradientStop2 = new GradientStop { Color = ThemeBuildSupport.ColorOf("#FBFBF9"), Offset = 0.0 };
         ThemeBuildSupport.Freeze(gradientStop2);
@@ -502,7 +517,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 253 of the dictionary (line 8767 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static LinearGradientBrush Create502()
+    private static LinearGradientBrush Create503()
     {
         var gradientStop2 = new GradientStop { Color = ThemeBuildSupport.ColorOf("#EBE9ED"), Offset = 0.0 };
         ThemeBuildSupport.Freeze(gradientStop2);
@@ -522,7 +537,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 254 of the dictionary (line 8778 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static LinearGradientBrush Create503()
+    private static LinearGradientBrush Create504()
     {
         var gradientStop2 = new GradientStop { Color = ThemeBuildSupport.ColorOf("#FAF9F5"), Offset = 0.0 };
         ThemeBuildSupport.Freeze(gradientStop2);
@@ -543,7 +558,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 255 of the dictionary (line 8792 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static LinearGradientBrush Create504()
+    private static LinearGradientBrush Create505()
     {
         var gradientStop2 = new GradientStop { Color = ThemeBuildSupport.ColorOf("#FAF9F5"), Offset = 0.0 };
         ThemeBuildSupport.Freeze(gradientStop2);
@@ -564,7 +579,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 256 of the dictionary (line 8806 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static SolidColorBrush Create505()
+    private static SolidColorBrush Create506()
     {
         var solidColorBrush1 = new SolidColorBrush { Color = ThemeBuildSupport.ColorOf("#C1BEB3") };
         ThemeBuildSupport.Freeze(solidColorBrush1);
@@ -573,7 +588,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 257 of the dictionary (line 8808 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static LinearGradientBrush Create506()
+    private static LinearGradientBrush Create507()
     {
         var gradientStop2 = new GradientStop { Color = ThemeBuildSupport.ColorOf("#EFEEEB"), Offset = 0.0 };
         ThemeBuildSupport.Freeze(gradientStop2);
@@ -591,7 +606,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 258 of the dictionary (line 8820 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static LinearGradientBrush Create507()
+    private static LinearGradientBrush Create508()
     {
         var gradientStop2 = new GradientStop { Color = ThemeBuildSupport.ColorOf("#EFEEEB"), Offset = 0.0 };
         ThemeBuildSupport.Freeze(gradientStop2);
@@ -609,14 +624,14 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Creates top level resource 259 of the dictionary (line 8836 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Geometry Create508()
+    private static Geometry Create509()
     {
         return ThemeBuildSupport.GeometryOf("M 0,2.5 L 2.5,5 L 7,0.5");
     }
 
     /// <summary>Creates top level resource 260 of the dictionary (line 8838 of the XAML).</summary>
     /// <returns>The created object.</returns>
-    private static Style Create509()
+    private static Style Create510()
     {
         var style1 = new Style(typeof(Border));
         var dataTrigger2 = new DataTrigger { Binding = ThemeBuildSupport.HighContrastBinding(), Value = true };
@@ -629,21 +644,21 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 9175 of the XAML).</summary>
     /// <param name="border7">The object to add to.</param>
-    private static void Create522(FrameworkElementFactory border7)
+    private static void Create523(FrameworkElementFactory border7)
     {
         border7.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9229 of the XAML).</summary>
     /// <param name="itemsPresenter15">The object to add to.</param>
-    private static void Create526(FrameworkElementFactory itemsPresenter15)
+    private static void Create527(FrameworkElementFactory itemsPresenter15)
     {
         itemsPresenter15.SetValue(KeyboardNavigation.DirectionalNavigationProperty, KeyboardNavigationMode.Contained);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9304 of the XAML).</summary>
     /// <param name="trigger13">The object to add to.</param>
-    private static void Create528(Trigger trigger13)
+    private static void Create529(Trigger trigger13)
     {
         trigger13.Setters.Add(new Setter(FrameworkElement.MarginProperty, ThemeBuildSupport.ThicknessOf(Text0055), TextShdw));
         trigger13.Setters.Add(new Setter(UIElement.SnapsToDevicePixelsProperty, true, TextShdw));
@@ -652,7 +667,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 9314 of the XAML).</summary>
     /// <param name="controlTemplate2">The object to add to.</param>
-    private static void Create529(ControlTemplate controlTemplate2)
+    private static void Create530(ControlTemplate controlTemplate2)
     {
         var trigger14 = new Trigger { Property = ItemsControl.HasItemsProperty, Value = false };
         trigger14.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, Double95, TextDropDownBorder));
@@ -682,21 +697,21 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 9556 of the XAML).</summary>
     /// <param name="textBlock13">The object to add to.</param>
-    private static void Create537(FrameworkElementFactory textBlock13)
+    private static void Create538(FrameworkElementFactory textBlock13)
     {
         textBlock13.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Right);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9632 of the XAML).</summary>
     /// <param name="contentPresenter10">The object to add to.</param>
-    private static void Create540(FrameworkElementFactory contentPresenter10)
+    private static void Create541(FrameworkElementFactory contentPresenter10)
     {
         contentPresenter10.SetValue(UIElement.SnapsToDevicePixelsProperty, new TemplateBindingExtension(UIElement.SnapsToDevicePixelsProperty));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9660 of the XAML).</summary>
     /// <param name="columnDefinition18">The object to add to.</param>
-    private static void Create542(FrameworkElementFactory columnDefinition18)
+    private static void Create543(FrameworkElementFactory columnDefinition18)
     {
         columnDefinition18.SetValue(ColumnDefinition.MinWidthProperty, Double24);
         columnDefinition18.SetValue(ColumnDefinition.WidthProperty, ThemeBuildSupport.GridLengthOf(TextAuto));
@@ -705,7 +720,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 9751 of the XAML).</summary>
     /// <param name="trigger18">The object to add to.</param>
-    private static void Create546(Trigger trigger18)
+    private static void Create547(Trigger trigger18)
     {
         trigger18.Setters.Add(
             new Setter(Canvas.LeftProperty, new Binding { Path = new(ScrollViewer.HorizontalOffsetProperty), ElementName = TextSubMenuScrollViewer }, TextOpaqueRect));
@@ -713,49 +728,49 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 9790 of the XAML).</summary>
     /// <param name="contentPresenter17">The object to add to.</param>
-    private static void Create548(FrameworkElementFactory contentPresenter17)
+    private static void Create549(FrameworkElementFactory contentPresenter17)
     {
         contentPresenter17.SetValue(UIElement.SnapsToDevicePixelsProperty, new TemplateBindingExtension(UIElement.SnapsToDevicePixelsProperty));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9880 of the XAML).</summary>
     /// <param name="contentPresenter29">The object to add to.</param>
-    private static void Create552(FrameworkElementFactory contentPresenter29)
+    private static void Create553(FrameworkElementFactory contentPresenter29)
     {
         contentPresenter29.SetValue(UIElement.SnapsToDevicePixelsProperty, new TemplateBindingExtension(UIElement.SnapsToDevicePixelsProperty));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9907 of the XAML).</summary>
     /// <param name="columnDefinition36">The object to add to.</param>
-    private static void Create554(FrameworkElementFactory columnDefinition36)
+    private static void Create555(FrameworkElementFactory columnDefinition36)
     {
         columnDefinition36.SetValue(DefinitionBase.SharedSizeGroupProperty, TextMenuItemIconColumnGroup);
     }
 
     /// <summary>Adds more to an object of an earlier method (line 9910 of the XAML).</summary>
     /// <param name="columnDefinition37">The object to add to.</param>
-    private static void Create555(FrameworkElementFactory columnDefinition37)
+    private static void Create556(FrameworkElementFactory columnDefinition37)
     {
         columnDefinition37.SetValue(ColumnDefinition.WidthProperty, ThemeBuildSupport.GridLengthOf(Text33));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 10042 of the XAML).</summary>
     /// <param name="trigger9">The object to add to.</param>
-    private static void Create559(Trigger trigger9)
+    private static void Create560(Trigger trigger9)
     {
         trigger9.Setters.Add(new Setter(FrameworkElement.CursorProperty, Cursors.SizeAll));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 10082 of the XAML).</summary>
     /// <param name="path8">The object to add to.</param>
-    private static void Create561(FrameworkElementFactory path8)
+    private static void Create562(FrameworkElementFactory path8)
     {
         path8.SetValue(ShapePath.DataProperty, ThemeBuildSupport.GeometryOf("M 0.5 4 L 6.5 4 L 3.5 7 Z"));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 10084 of the XAML).</summary>
     /// <param name="canvas5">The object to add to.</param>
-    private static void Create562(FrameworkElementFactory canvas5)
+    private static void Create563(FrameworkElementFactory canvas5)
     {
         var path9 = new FrameworkElementFactory(typeof(ShapePath));
         path9.SetValue(Shape.FillProperty, new TemplateBindingExtension(Control.ForegroundProperty));
@@ -765,14 +780,14 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 10143 of the XAML).</summary>
     /// <param name="path8">The object to add to.</param>
-    private static void Create565(FrameworkElementFactory path8)
+    private static void Create566(FrameworkElementFactory path8)
     {
         path8.SetValue(ShapePath.DataProperty, ThemeBuildSupport.GeometryOf("M 3.5 0.5 L 7 3.5 L 4 6.5 Z"));
     }
 
     /// <summary>Adds more to an object of an earlier method (line 10145 of the XAML).</summary>
     /// <param name="canvas5">The object to add to.</param>
-    private static void Create566(FrameworkElementFactory canvas5)
+    private static void Create567(FrameworkElementFactory canvas5)
     {
         var path9 = new FrameworkElementFactory(typeof(ShapePath));
         path9.SetValue(Shape.FillProperty, new TemplateBindingExtension(Control.ForegroundProperty));
@@ -782,7 +797,7 @@ internal sealed partial class RoyaleNormalColorDictionary
 
     /// <summary>Adds more to an object of an earlier method (line 10328 of the XAML).</summary>
     /// <param name="controlTemplate3">The object to add to.</param>
-    private static void Create573(ControlTemplate controlTemplate3)
+    private static void Create574(ControlTemplate controlTemplate3)
     {
         var trigger14 = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         trigger14.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));

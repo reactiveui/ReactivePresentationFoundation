@@ -38,4 +38,7 @@ internal sealed class InkCanvasPointerSession
 
     /// <summary>Gets the selection handle being dragged.</summary>
     internal InkCanvasSelectionHitResult Handle { get; init; }
+
+    /// <summary>Gets or sets the incremental hit tester of the eraser while an erasing interaction is going on.</summary>
+    internal System.Windows.Ink.IncrementalStrokeHitTester? Eraser { get; set; }
 }

@@ -52,16 +52,40 @@ public partial class InkCanvas
         }
     }
 
-    /// <summary>Abandons the current interaction.</summary>
-    internal void CancelSession()
+    /// <summary>
+    /// Applies a change of the active editing mode to the interaction that is going on, as WPF does in the middle of a stroke. Ink goes on as ink when the new mode
+    /// collects ink as well; otherwise it is discarded, and an eraser or a lasso that follows starts with the next point. An eraser keeps what it erased. A lasso is
+    /// discarded. The points of ink or of an eraser that became a selection are the first points of the lasso. A moved or resized selection is applied.
+    /// </summary>
+    /// <param name="newMode">The new active editing mode.</param>
+    internal void SwitchSessionTo(InkCanvasEditingMode newMode)
     {
-        if (_session is null)
+        var session = _session;
+        if (session is null)
         {
             return;
         }
 
-        _session = null;
-        RefreshOverlay();
+        if (session.Kind == InkCanvasPointerKind.Ink && IsInkMode(newMode))
+        {
+            return;
+        }
+
+        if (session.Kind is InkCanvasPointerKind.Move or InkCanvasPointerKind.Resize)
+        {
+            CommitSession(true);
+            return;
+        }
+
+        var carried = newMode == InkCanvasEditingMode.Select && session.Kind is InkCanvasPointerKind.Ink or InkCanvasPointerKind.Erase ? session.StylusPoints : null;
+        var fromStylus = session.FromStylus;
+        CommitSession(false);
+        if (carried is not { Count: > 0 })
+        {
+            return;
+        }
+
+        StartLasso(carried, fromStylus);
     }
 
     /// <summary>Applies the editing mode of the coordinator as the active editing mode and raises the change event when it differs.</summary>
@@ -130,6 +154,7 @@ public partial class InkCanvas
             return;
         }
 
+        EndErasing(session);
         _session = null;
         if (commit)
         {
@@ -222,7 +247,7 @@ public partial class InkCanvas
             InkCanvasEditingMode.Ink or InkCanvasEditingMode.GestureOnly or InkCanvasEditingMode.InkAndGesture =>
                 new InkCanvasPointerSession(InkCanvasPointerKind.Ink, point) { FromStylus = fromStylus, StylusPoints = new(description) { first } },
             InkCanvasEditingMode.EraseByPoint or InkCanvasEditingMode.EraseByStroke =>
-                new InkCanvasPointerSession(InkCanvasPointerKind.Erase, point) { FromStylus = fromStylus },
+                new InkCanvasPointerSession(InkCanvasPointerKind.Erase, point) { FromStylus = fromStylus, StylusPoints = new(description) { first } },
             InkCanvasEditingMode.Select => CreateSelectSession(point),
             _ => null,
         };
@@ -234,11 +259,26 @@ public partial class InkCanvas
 
         if (_session.Kind == InkCanvasPointerKind.Erase)
         {
-            EraseAlong([point]);
+            StartErasing(_session, point);
         }
 
         RefreshOverlay();
         return true;
+    }
+
+    /// <summary>Starts a lasso with points that were collected before the editing mode became the select mode.</summary>
+    /// <param name="points">The points that were collected.</param>
+    /// <param name="fromStylus">Whether the points come from a stylus; otherwise they come from the mouse.</param>
+    private void StartLasso(StylusPointCollection points, bool fromStylus)
+    {
+        var lasso = new InkCanvasPointerSession(InkCanvasPointerKind.Lasso, new(points[0].X, points[0].Y)) { FromStylus = fromStylus };
+        for (var index = 1; index < points.Count; index++)
+        {
+            lasso.Points.Add(new(points[index].X, points[index].Y));
+        }
+
+        _session = lasso;
+        RefreshOverlay();
     }
 
     /// <summary>Creates the interaction for a press in the select mode.</summary>
@@ -271,10 +311,10 @@ public partial class InkCanvas
         var point = new Point(stylusPoint.X, stylusPoint.Y);
         if (session.Kind == InkCanvasPointerKind.Erase)
         {
-            var previous = session.Current;
             session.Points.Clear();
             session.Points.Add(point);
-            EraseAlong([previous, point]);
+            session.StylusPoints?.Add(stylusPoint);
+            session.Eraser?.AddPoint(point);
         }
         else
         {
@@ -328,41 +368,57 @@ public partial class InkCanvas
         ChangeSelection(strokes, elements);
     }
 
-    /// <summary>Erases the strokes touched by the eraser along a path, and raises the erasing and erased events for each stroke.</summary>
-    /// <param name="path">The eraser path.</param>
-    private void EraseAlong(List<Point> path)
+    /// <summary>Starts the incremental hit test of an eraser, which reports the strokes that each new segment of its path passes over.</summary>
+    /// <param name="session">The erasing interaction.</param>
+    /// <param name="point">The first point of the eraser.</param>
+    private void StartErasing(InkCanvasPointerSession session, Point point)
     {
-        foreach (var stroke in Strokes.HitTest(path, EraserShape))
-        {
-            var args = new InkCanvasStrokeErasingEventArgs(stroke);
-            OnStrokeErasing(args);
-            if (args.Cancel)
-            {
-                continue;
-            }
-
-            if (Strokes.Contains(stroke))
-            {
-                EraseStroke(stroke, path);
-            }
-
-            OnStrokeErased(new(StrokeErasedEvent, this));
-        }
+        var tester = Strokes.GetIncrementalStrokeHitTester(EraserShape);
+        tester.StrokeHit += OnEraserStrokeHit;
+        session.Eraser = tester;
+        tester.AddPoint(point);
     }
 
-    /// <summary>Removes a stroke, or the parts of it that the eraser passed over.</summary>
-    /// <param name="stroke">The stroke that was hit.</param>
-    /// <param name="path">The eraser path.</param>
-    private void EraseStroke(Stroke stroke, List<Point> path)
+    /// <summary>Ends the incremental hit test of the eraser of an interaction.</summary>
+    /// <param name="session">The interaction.</param>
+    private void EndErasing(InkCanvasPointerSession? session)
     {
-        var remaining = ActiveEditingMode == InkCanvasEditingMode.EraseByStroke ? new StrokeCollection() : stroke.GetEraseResult(path, EraserShape);
-        if (remaining.Count > 0)
+        if (session?.Eraser is not { } tester)
         {
-            Strokes.Replace(stroke, remaining);
             return;
         }
 
-        _ = Strokes.Remove(stroke);
+        tester.StrokeHit -= OnEraserStrokeHit;
+        tester.EndHitTesting();
+        session.Eraser = null;
+    }
+
+    /// <summary>Erases a stroke that the eraser passed over, or the part of it that the eraser passed over, and raises the erasing and erased events.</summary>
+    /// <param name="sender">The incremental hit tester.</param>
+    /// <param name="e">The stroke that was hit.</param>
+    private void OnEraserStrokeHit(object sender, StrokeHitEventArgs e)
+    {
+        var args = new InkCanvasStrokeErasingEventArgs(e.HitStroke);
+        OnStrokeErasing(args);
+        if (args.Cancel)
+        {
+            return;
+        }
+
+        if (Strokes.Contains(e.HitStroke))
+        {
+            var remaining = ActiveEditingMode == InkCanvasEditingMode.EraseByPoint ? e.GetPointEraseResults() : [];
+            if (remaining.Count > 0)
+            {
+                Strokes.Replace(e.HitStroke, remaining);
+            }
+            else
+            {
+                _ = Strokes.Remove(e.HitStroke);
+            }
+        }
+
+        OnStrokeErased(new(StrokeErasedEvent, this));
     }
 
     /// <summary>Raises the gesture event for a stroke when it is recognized as a gesture.</summary>

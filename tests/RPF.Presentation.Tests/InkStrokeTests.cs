@@ -262,10 +262,10 @@ public sealed class InkStrokeTests
         await Assert.That(descriptor).IsNotNull();
     }
 
-    /// <summary>The stroke hit tester reports a stroke once when an eraser passes over it.</summary>
+    /// <summary>The stroke hit tester tests the segments that were added, so a stroke is reported each time a new segment passes over it and not for segments elsewhere.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task StrokeHitTesterReportsEachStrokeOnce()
+    public async Task StrokeHitTesterReportsEachSegmentThatPassesOverAStroke()
     {
         var collection = new StrokeCollection { CreateLine() };
         var tester = collection.GetIncrementalStrokeHitTester(new EllipseStylusShape(EraserSize, EraserSize));
@@ -275,8 +275,13 @@ public sealed class InkStrokeTests
         Point[] first = [new(SegmentLength / 2, 0)];
         Point[] second = [new((SegmentLength / 2) + 1, 0)];
         tester.AddPoints(first);
+        var afterFirst = hits;
         tester.AddPoints(second);
-        await Assert.That(hits).IsEqualTo(ExpectedHits);
+        await Assert.That(afterFirst).IsEqualTo(ExpectedHits);
+        await Assert.That(hits).IsEqualTo(ExpectedHits + 1);
+        tester.AddPoint(new Point(SegmentLength * 3, SegmentLength * 3));
+        tester.AddPoint(new Point((SegmentLength * 3) + 1, SegmentLength * 3));
+        await Assert.That(hits).IsEqualTo(ExpectedHits + 2);
 
         tester.EndHitTesting();
         await Assert.That(tester.IsValid).IsFalse();
@@ -305,17 +310,18 @@ public sealed class InkStrokeTests
         tester.EndHitTesting();
     }
 
-    /// <summary>The gesture recognizer has no recognizer available, recognizes nothing, and refuses use after disposal.</summary>
+    /// <summary>The gesture recognizer has no recognizer available, so recognizing throws as WPF does without one, and it refuses use after disposal.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task GestureRecognizerRecognizesNothing()
+    public async Task GestureRecognizerNeedsARecognizer()
     {
         var recognizer = new GestureRecognizer();
         await Assert.That(recognizer.IsRecognizerAvailable).IsFalse();
-        await Assert.That(recognizer.Recognize(new StrokeCollection()).Count).IsEqualTo(0);
+        await Assert.That(() => recognizer.Recognize(new StrokeCollection())).Throws<InvalidOperationException>();
 
         recognizer.Dispose();
         await Assert.That(() => recognizer.Recognize(new StrokeCollection())).Throws<ObjectDisposedException>();
+        await Assert.That(() => recognizer.IsRecognizerAvailable).Throws<ObjectDisposedException>();
     }
 
     /// <summary>Creates a stroke along a horizontal segment.</summary>

@@ -19,6 +19,9 @@ internal sealed record PropertyRef(Type Owner, string Name, Type ValueType, bool
 /// <summary>Resolves XAML names against the reference assemblies of WPF without running any of their code.</summary>
 internal sealed class TypeModel : IDisposable
 {
+    /// <summary>The dependency properties that WPF keeps in a private field and that RPF keeps in an internal field of the same name, so that the generated theme dictionaries can use them.</summary>
+    private static readonly HashSet<string> InternalDependencyProperties = new(StringComparer.Ordinal) { "System.Windows.Controls.ComboBox.IsSelectionBoxHighlighted" };
+
     private static readonly string[] PresentationNamespaces =
     [
         "System.Windows", "System.Windows.Controls", "System.Windows.Controls.Primitives", "System.Windows.Data", "System.Windows.Documents",
@@ -248,6 +251,12 @@ internal sealed class TypeModel : IDisposable
                 declaring = t;
                 break;
             }
+        }
+
+        // A reference assembly has no private members, but RPF backs these properties of WPF with an internal field that the theme assemblies can read.
+        if (declaring is null && InternalDependencyProperties.Contains(owner.FullName + "." + name))
+        {
+            declaring = owner;
         }
 
         var clr = FindClrProperty(owner, name);

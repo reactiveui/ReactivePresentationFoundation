@@ -36,7 +36,11 @@ public class ComboBoxItem : ListBoxItem
 
     /// <summary>Updates highlighting during an owning selection transaction.</summary>
     /// <param name="highlighted">Whether this item is highlighted.</param>
-    internal void SetHighlighted(bool highlighted) => IsHighlighted = highlighted;
+    internal void SetHighlighted(bool highlighted)
+    {
+        IsHighlighted = highlighted;
+        ComboBoxOwner?.CoerceValue(ComboBox.IsSelectionBoxHighlightedProperty);
+    }
 
     /// <inheritdoc/>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)

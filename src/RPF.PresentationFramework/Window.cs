@@ -81,6 +81,7 @@ public partial class Window : ContentControl
         Input.KeyboardNavigation.TabNavigationProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(Input.KeyboardNavigationMode.Cycle));
         Input.KeyboardNavigation.ControlTabNavigationProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(Input.KeyboardNavigationMode.Cycle));
         Input.KeyboardNavigation.DirectionalNavigationProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(Input.KeyboardNavigationMode.Cycle));
+        RegisterPanningFeedbackHandlers();
     }
 
     /// <summary>Initializes a new instance of the <see cref="Window"/> class.</summary>

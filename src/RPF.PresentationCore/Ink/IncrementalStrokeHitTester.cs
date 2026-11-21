@@ -7,7 +7,7 @@ namespace System.Windows.Ink;
 
 #nullable disable annotations
 
-/// <summary>Reports each stroke that an eraser passes over, as the eraser's path is added.</summary>
+/// <summary>Reports each stroke that an eraser passes over, as the segments of the eraser's path are added. Only the segments added since the previous call are tested.</summary>
 public class IncrementalStrokeHitTester : IncrementalHitTester
 {
     /// <summary>Stores the strokes that the eraser tests.</summary>
@@ -16,11 +16,8 @@ public class IncrementalStrokeHitTester : IncrementalHitTester
     /// <summary>Stores the shape of the eraser.</summary>
     private readonly StylusShape _eraserShape;
 
-    /// <summary>Stores the path the eraser has followed so far.</summary>
-    private readonly List<Point> _path = [];
-
-    /// <summary>Stores the strokes that have already been reported.</summary>
-    private readonly StrokeCollection _reported = new();
+    /// <summary>Stores the last point of the path of the eraser, which the next segment starts at.</summary>
+    private Point? _last;
 
     /// <summary>Stores the subscribers to the stroke hit event.</summary>
     private StrokeHitEventHandler _strokeHit;
@@ -34,7 +31,7 @@ public class IncrementalStrokeHitTester : IncrementalHitTester
         _eraserShape = eraserShape;
     }
 
-    /// <summary>Occurs when the eraser passes over a stroke for the first time.</summary>
+    /// <summary>Occurs when a segment of the path of the eraser passes over a stroke.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "The canonical WPF contract requires the StrokeHitEventHandler delegate identity.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "The canonical WPF contract requires the StrokeHitEventHandler delegate identity.")]
     public event StrokeHitEventHandler StrokeHit
@@ -47,13 +44,26 @@ public class IncrementalStrokeHitTester : IncrementalHitTester
     /// <param name="points">The points to add.</param>
     protected override void AddPointsCore(IEnumerable<Point> points)
     {
-        _path.AddRange(points);
-        foreach (var stroke in _strokes)
+        List<Point> segment = [];
+        if (_last is { } previous)
         {
-            if (_reported.IndexOf(stroke) < 0 && stroke.HitTest(_path, _eraserShape))
+            segment.Add(previous);
+        }
+
+        segment.AddRange(points);
+        if (segment.Count == 0)
+        {
+            return;
+        }
+
+        _last = segment[^1];
+        var snapshot = new Stroke[_strokes.Count];
+        _strokes.CopyTo(snapshot, 0);
+        foreach (var stroke in snapshot)
+        {
+            if (_strokes.Contains(stroke) && stroke.HitTest(segment, _eraserShape))
             {
-                _reported.Add(stroke);
-                OnStrokeHit(new(stroke, _path, _eraserShape));
+                OnStrokeHit(new(stroke, segment, _eraserShape));
             }
         }
     }
