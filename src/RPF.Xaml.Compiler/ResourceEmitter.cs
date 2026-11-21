@@ -37,6 +37,9 @@ internal sealed class ResourceEmitter
     /// <summary>The image brush source property name.</summary>
     private const string ImageSourcePropertyName = "ImageSource";
 
+    /// <summary>The bitmap rotation property name.</summary>
+    private const string RotationPropertyName = "Rotation";
+
     /// <summary>Resource declarations with compiler-owned construction semantics.</summary>
     private static readonly HashSet<string> BuiltInResources =
     [
@@ -685,7 +688,7 @@ internal sealed class ResourceEmitter
     /// <returns>The bitmap expression.</returns>
     private string EmitBitmapImage(XamlElement element)
     {
-        ValidateAttributes(element, ["UriSource", "DecodePixelWidth", "DecodePixelHeight"]);
+        ValidateAttributes(element, ["UriSource", "DecodePixelWidth", "DecodePixelHeight", RotationPropertyName]);
         if (element.HasElements || !string.IsNullOrWhiteSpace(element.Value))
         {
             throw _syntax.Error(element, "BitmapImage does not support child content.");
@@ -704,6 +707,12 @@ internal sealed class ResourceEmitter
         Append($"{variable}.UriSource = new global::System.Uri({XamlSyntax.Quote(source.Value)}, global::System.UriKind.RelativeOrAbsolute);");
         EmitBitmapDecodeSize(element, variable, "DecodePixelWidth");
         EmitBitmapDecodeSize(element, variable, "DecodePixelHeight");
+        if (element.Attribute(RotationPropertyName) is { } rotation)
+        {
+            string value = ImageBrushEnum(rotation, RotationPropertyName, ["Rotate0", "Rotate90", "Rotate180", "Rotate270"], "global::System.Windows.Media.Imaging");
+            Append($"{variable}.Rotation = {value};");
+        }
+
         Append($"{variable}.EndInit();");
         return variable;
     }
@@ -754,21 +763,22 @@ internal sealed class ResourceEmitter
     /// <param name="attribute">The source value.</param>
     /// <param name="type">The enum type name.</param>
     /// <param name="values">The names in numeric order.</param>
+    /// <param name="typeNamespace">The qualified namespace containing the enum.</param>
     /// <returns>The qualified enum expression.</returns>
-    private string ImageBrushEnum(XamlAttribute attribute, string type, string[] values)
+    private string ImageBrushEnum(XamlAttribute attribute, string type, string[] values, string typeNamespace = "global::System.Windows.Media")
     {
         string text = attribute.Value.Trim();
         foreach (string value in values)
         {
             if (string.Equals(value, text, StringComparison.OrdinalIgnoreCase))
             {
-                return $"global::System.Windows.Media.{type}.{value}";
+                return $"{typeNamespace}.{type}.{value}";
             }
         }
 
         if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) && number >= 0 && number < values.Length)
         {
-            return $"global::System.Windows.Media.{type}.{values[number]}";
+            return $"{typeNamespace}.{type}.{values[number]}";
         }
 
         throw _syntax.Error(attribute, $"Unsupported {type} value.");

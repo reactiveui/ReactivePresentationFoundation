@@ -2200,7 +2200,8 @@ internal static class DashboardApplicationProbe
         var nestedButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Nested image (brush)");
         nestedButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, nestedButton));
         var nestedBrush = swatch.Background as System.Windows.Media.ImageBrush;
-        values.Add($"inspection-gallery-nested-brush={nestedBrush?.ImageSource is System.Windows.Media.Imaging.BitmapImage nested && nested.PixelWidth == 80 && nested.PixelHeight == 45 && ProfileBrushRenders(nestedBrush)}");
+        values.Add($"inspection-gallery-nested-brush={nestedBrush?.ImageSource is System.Windows.Media.Imaging.BitmapImage nested && nested.PixelWidth == 80 && nested.PixelHeight == 45 &&
+            nested.Rotation == System.Windows.Media.Imaging.Rotation.Rotate180 && ProfileBrushRenders(nestedBrush) && BitmapRotationMatches(sharedBrush, nested)}");
         var tiledButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (tiled)");
         tiledButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, tiledButton));
         var tiledBrush = swatch.Background as System.Windows.Media.ImageBrush;
@@ -2297,6 +2298,24 @@ internal static class DashboardApplicationProbe
         text.ClearValue(System.Windows.Controls.TextBlock.BackgroundProperty);
         text.ClearValue(System.Windows.Controls.TextBlock.ForegroundProperty);
         return overridden && ReferenceEquals(text.Background, background) && ReferenceEquals(text.Foreground, foreground);
+    }
+
+    private static bool BitmapRotationMatches(System.Windows.Media.ImageBrush? originalBrush, System.Windows.Media.Imaging.BitmapImage rotated)
+    {
+        if (originalBrush?.ImageSource is not System.Windows.Media.Imaging.BitmapSource original) return false;
+        const int width = 80;
+        const int height = 45;
+        var originalPixels = new byte[width * height * 4];
+        var rotatedPixels = new byte[width * height * 4];
+        new System.Windows.Media.Imaging.FormatConvertedBitmap(original, System.Windows.Media.PixelFormats.Bgra32, null, 0)
+            .CopyPixels(originalPixels, width * 4, 0);
+        new System.Windows.Media.Imaging.FormatConvertedBitmap(rotated, System.Windows.Media.PixelFormats.Bgra32, null, 0)
+            .CopyPixels(rotatedPixels, width * 4, 0);
+        int actual = ((10 * width) + 40) * 4;
+        int expected = (((height - 11) * width) + 39) * 4;
+        int difference = 0;
+        for (int channel = 0; channel < 3; channel++) difference += Math.Abs(rotatedPixels[actual + channel] - originalPixels[expected + channel]);
+        return rotatedPixels[actual + 3] == 255 && difference < 30;
     }
 
     private static bool ProfileBrushRenders(System.Windows.Media.ImageBrush? brush, bool tiled = false)

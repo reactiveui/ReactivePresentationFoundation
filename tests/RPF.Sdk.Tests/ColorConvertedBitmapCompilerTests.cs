@@ -21,6 +21,12 @@ public sealed class ColorConvertedBitmapCompilerTests
     /// <summary>The emitted image-brush construction.</summary>
     private const string ImageBrushConstruction = "new global::System.Windows.Media.ImageBrush()";
 
+    /// <summary>The bitmap initialization start call.</summary>
+    private const string BeginBitmapInit = ".BeginInit();";
+
+    /// <summary>The bitmap initialization end call.</summary>
+    private const string EndBitmapInit = ".EndInit();";
+
     /// <summary>Uses the logical page and component assembly for relative profile resources.</summary>
     /// <param name="template">Whether to emit a template value.</param>
     /// <returns>The assertion task.</returns>
@@ -165,8 +171,8 @@ public sealed class ColorConvertedBitmapCompilerTests
         _ = emitter.Emit(element, null, false);
         string source = emitter.Statements.ToString();
         await Assert.That(source).Contains("new global::System.Windows.Media.Imaging.BitmapImage()");
-        await Assert.That(source).Contains(".BeginInit();");
-        await Assert.That(source).Contains(".EndInit();");
+        await Assert.That(source).Contains(BeginBitmapInit);
+        await Assert.That(source).Contains(EndBitmapInit);
         await Assert.That(source).Contains("global::System.Windows.Markup.IUriContext");
         await Assert.That(source).Contains(BrushComponentUri);
         await Assert.That(source).Contains("new global::System.Uri(\"../image.bmp\", global::System.UriKind.RelativeOrAbsolute)");
@@ -215,8 +221,52 @@ public sealed class ColorConvertedBitmapCompilerTests
         _ = emitter.Emit(element, null, false);
         string source = emitter.Statements.ToString();
         int assignment = source.IndexOf($".{property} = {expected};", StringComparison.Ordinal);
-        await Assert.That(assignment).IsGreaterThan(source.IndexOf(".BeginInit();", StringComparison.Ordinal));
-        await Assert.That(assignment).IsLessThan(source.IndexOf(".EndInit();", StringComparison.Ordinal));
+        await Assert.That(assignment).IsGreaterThan(source.IndexOf(BeginBitmapInit, StringComparison.Ordinal));
+        await Assert.That(assignment).IsLessThan(source.IndexOf(EndBitmapInit, StringComparison.Ordinal));
+    }
+
+    /// <summary>Compiles supported rotation names and numeric values.</summary>
+    /// <param name="value">The source literal.</param>
+    /// <param name="expected">The expected enum member.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("Rotate0", "Rotate0")]
+    [Arguments("rotate90", "Rotate90")]
+    [Arguments("2", "Rotate180")]
+    [Arguments("Rotate270", "Rotate270")]
+    public async Task BitmapResourceCompilesRotation(string value, string expected)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><BitmapImage x:Key="Picture" UriSource="image.bmp" Rotation="{{value}}" /></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
+        _ = emitter.Emit(element, null, false);
+        string source = emitter.Statements.ToString();
+        int assignment = source.IndexOf($".Rotation = global::System.Windows.Media.Imaging.Rotation.{expected};", StringComparison.Ordinal);
+        await Assert.That(assignment).IsGreaterThan(source.IndexOf(BeginBitmapInit, StringComparison.Ordinal));
+        await Assert.That(assignment).IsLessThan(source.IndexOf(EndBitmapInit, StringComparison.Ordinal));
+    }
+
+    /// <summary>Rejects invalid rotation values during compilation.</summary>
+    /// <param name="value">The invalid literal.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("4")]
+    [Arguments("Rotate45")]
+    [Arguments("{Binding Angle}")]
+    public async Task BitmapResourceRejectsRotation(string value)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><BitmapImage x:Key="Picture" UriSource="image.bmp" Rotation="{{value}}" /></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
     }
 
     /// <summary>Compiles a bitmap nested in an image-brush property element.</summary>

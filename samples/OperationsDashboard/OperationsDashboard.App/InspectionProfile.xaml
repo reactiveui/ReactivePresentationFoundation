@@ -8,7 +8,7 @@
         <ImageBrush x:Key="SharedImageBrush" ImageSource="{StaticResource SharedImage}" />
         <ImageBrush x:Key="NestedImageBrush">
             <ImageBrush.ImageSource>
-                <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" />
+                <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" Rotation="Rotate180" />
             </ImageBrush.ImageSource>
         </ImageBrush>
         <ImageBrush x:Key="ProfileBrush" ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />

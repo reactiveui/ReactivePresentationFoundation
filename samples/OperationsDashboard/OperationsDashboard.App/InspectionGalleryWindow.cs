@@ -140,7 +140,7 @@ public sealed class InspectionGalleryWindow : Window
     private void ShowNestedImageBrush()
     {
         _profileSwatch.Background = new InspectionProfile().NestedImageBrush;
-        _description.Text = "Nested bitmap · decoded at 80 pixels wide";
+        _description.Text = "Nested bitmap · 80 pixels wide, rotated 180°";
     }
 
     private void ShowInlineProfileBrush()
