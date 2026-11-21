@@ -78,6 +78,12 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the compiled image-brush resource.</summary>
     public ImageBrush Brush => (ImageBrush)Resources["ProfileBrush"];
 
+    /// <summary>Gets the brush whose arguments come from its own or an enclosing resource scope.</summary>
+    /// <param name="local">Whether to select the locally shadowed arguments.</param>
+    /// <returns>The scoped image brush.</returns>
+    public ImageBrush ScopedBrush(bool local) => (ImageBrush)((local ? LocalScopeBrushHost.Background : ParentScopeBrushHost.Background)
+        ?? throw new InvalidOperationException("The scoped image brush is unavailable."));
+
     /// <summary>Gets the image-brush resource loaded from a relative URI.</summary>
     public ImageBrush OriginalBrush => (ImageBrush)Resources["OriginalBrush"];
 

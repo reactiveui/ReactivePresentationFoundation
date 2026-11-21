@@ -338,12 +338,34 @@ public sealed class ColorConvertedBitmapCompilerTests
         string lookup = template ? "scope[\"ProfileArguments\"]" : ProfileArgumentLookup;
         if (resource)
         {
-            lookup = "[\"ProfileArguments\"]";
+            lookup = "TryGetValue(\"ProfileArguments\"";
         }
 
         await Assert.That(source).Contains(lookup);
         await Assert.That(source).Contains("new global::System.Windows.ColorConvertedBitmapExtension(");
         await Assert.That(source).Contains(".ImageSource =");
+    }
+
+    /// <summary>Keyed brush arguments check the local dictionary before enclosing scopes.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task KeyedBrushColorBitmapSearchesEnclosingResourceScopes()
+    {
+        var element = XamlDocument.Parse("""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><x:String x:Key="ProfileArguments">image.bmp source.icc</x:String></Grid.Resources>
+                <Grid><Grid.Resources><ImageBrush x:Key="Brush"
+                    ImageSource="{ColorConvertedBitmap {StaticResource ProfileArguments}}" /></Grid.Resources></Grid>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, false);
+        string source = emitter.Statements.ToString();
+        int local = source.IndexOf(".TryGetValue(\"ProfileArguments\"", StringComparison.Ordinal);
+        int parent = source.IndexOf(ProfileArgumentLookup, StringComparison.Ordinal);
+        await Assert.That(local).IsGreaterThan(-1);
+        await Assert.That(parent).IsGreaterThan(local);
     }
 
     /// <summary>Named and Type keys use the ordinary static-resource key resolver.</summary>

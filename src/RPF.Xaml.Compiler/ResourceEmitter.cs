@@ -683,10 +683,31 @@ internal sealed class ResourceEmitter
         {
             Append($"{variable}.ImageSource = (global::System.Windows.Media.ImageSource){Reference(element, attribute.Value, dictionary)};");
         }
-        else if (!_emitter.EmitColorBitmapBrush(attribute, variable, ImageBrushBindingLookup(dictionary), _inlineOwner is not null && !_inlineTemplate))
+        else if (!_emitter.EmitColorBitmapBrush(attribute, variable, ImageBrushColorBitmapLookup(element, dictionary), _inlineOwner is not null && !_inlineTemplate))
         {
             EmitImageBrushUri(attribute, variable);
         }
+    }
+
+    /// <summary>Finds a keyed brush argument in its dictionary or enclosing lexical resource scopes.</summary>
+    /// <param name="element">The brush declaration.</param>
+    /// <param name="dictionary">The containing resource dictionary.</param>
+    /// <returns>The resource lookup with a key placeholder.</returns>
+    private string ImageBrushColorBitmapLookup(XamlElement element, string dictionary)
+    {
+        if (_inlineOwner is not null)
+        {
+            return ImageBrushBindingLookup(dictionary);
+        }
+
+        string? parentLookup = _emitter.SceneLookup(element, "{0}");
+        if (parentLookup is null)
+        {
+            return $"{dictionary}[{{0}}]";
+        }
+
+        string value = _emitter.NextVariable();
+        return $"{dictionary}.TryGetValue({{0}}, out var {value}) ? {value} : ({parentLookup})";
     }
 
     /// <summary>Installs an image-source binding on a brush.</summary>

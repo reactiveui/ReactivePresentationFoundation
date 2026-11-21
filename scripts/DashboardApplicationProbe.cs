@@ -2190,6 +2190,7 @@ internal static class DashboardApplicationProbe
         var brushSource = brush?.ImageSource as System.Windows.Media.Imaging.ColorConvertedBitmap;
         values.Add($"inspection-gallery-profile-brush={brushSource?.Source is System.Windows.Media.Imaging.FormatConvertedBitmap && brushSource.PixelWidth == 320}");
         values.Add($"inspection-gallery-profile-brush-rendered={ProfileBrushRenders(brush)}");
+        values.Add($"inspection-gallery-scoped-brush={ExerciseScopedProfileBrush(gallery, swatch)}");
         var originalBrushButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Original image (brush)");
         originalBrushButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, originalBrushButton));
         var originalBrush = swatch.Background as System.Windows.Media.ImageBrush;
@@ -2276,6 +2277,20 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor} crop:{cropMatches}");
         gallery.Close();
         values.Add($"inspection-gallery-close={!window.LiveViews.Contains(gallery)}");
+    }
+
+    private static bool ExerciseScopedProfileBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (scopes)");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var local = swatch.Background as System.Windows.Media.ImageBrush;
+        var localSource = local?.ImageSource as System.Windows.Media.Imaging.ColorConvertedBitmap;
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var parent = swatch.Background as System.Windows.Media.ImageBrush;
+        var parentSource = parent?.ImageSource as System.Windows.Media.Imaging.ColorConvertedBitmap;
+        return localSource?.SourceColorContext?.ProfileUri.OriginalString.Contains("AdobeCompat-v2.icc", StringComparison.Ordinal) == true &&
+            parentSource?.SourceColorContext?.ProfileUri.OriginalString.Contains("sRGB-v2-nano.icc", StringComparison.Ordinal) == true &&
+            ProfileBrushRenders(local) && ProfileBrushRenders(parent);
     }
 
     private static bool ExerciseResourceProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, System.Windows.Media.Imaging.ColorConvertedBitmap? original)
