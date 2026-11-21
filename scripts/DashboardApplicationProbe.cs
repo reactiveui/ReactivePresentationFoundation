@@ -663,7 +663,41 @@ internal static class DashboardApplicationProbe
         var selected = view.Grid.SelectedItem as GridAsset;
         var selectionShown = view.Status == "Selected: North pump";
         if (selected is not null) selected.Name = "North pump renamed";
-        values.Add($"data-grid-scenario={generated && selectionShown && view.Status == "Selected: North pump renamed"}");
+        var nameChanged = view.Status == "Selected: North pump renamed";
+        var textColumn = columns.OfType<DataGridTextColumn>().SingleOrDefault();
+        var edited = false;
+        var began = false;
+        var editorFound = false;
+        var committed = false;
+        var contextFollowsRow = false;
+        var editorDetail = "none";
+        if (selected is not null && textColumn is not null)
+        {
+            if (view.Grid.ItemContainerGenerator.ContainerFromItem(selected) is DataGridRow row &&
+                textColumn.GetCellContent(selected) is TextBlock display)
+            {
+                var alternate = new GridAsset { Name = "Alternate asset" };
+                var initialText = display.Text == selected.Name;
+                row.DataContext = alternate;
+                contextFollowsRow = initialText && ReferenceEquals(display.DataContext, alternate) && display.Text == alternate.Name;
+                row.DataContext = selected;
+            }
+
+            view.Grid.CurrentCell = new DataGridCellInfo(selected, textColumn);
+            began = view.Grid.BeginEdit();
+            if (began && textColumn.GetCellContent(selected) is TextBox editor)
+            {
+                editorFound = true;
+                var expression = System.Windows.Data.BindingOperations.GetBindingExpression(editor, TextBox.TextProperty);
+                editorDetail = $"context:{ReferenceEquals(editor.DataContext, selected)},text:{editor.Text},binding:{expression?.Status},mode:{(textColumn.Binding as System.Windows.Data.Binding)?.Mode}";
+                editor.SetCurrentValue(TextBox.TextProperty, "North pump edited");
+                committed = view.Grid.CommitEdit();
+                edited = committed && selected.Name == "North pump edited" && view.Status == "Selected: North pump edited";
+            }
+        }
+
+        values.Add($"data-grid-edit-detail=context:{contextFollowsRow},begin:{began},editor:{editorFound},commit:{committed},{editorDetail},name:{selected?.Name},status:{view.Status}");
+        values.Add($"data-grid-scenario={generated && selectionShown && nameChanged && contextFollowsRow && edited}");
         view.Close();
         values.Add($"data-grid-close={!window.LiveViews.Contains(view)}");
     }

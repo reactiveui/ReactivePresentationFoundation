@@ -83,6 +83,13 @@ public class DataGridCell : ContentControl
     internal void PrepareCell(DataGridColumn column, object? item)
     {
         RowItem = item;
+
+        // The cells presenter generates from columns; discard only its generated context.
+        if (ReferenceEquals(ReadLocalValue(DataContextProperty), column))
+        {
+            ClearValue(DataContextProperty);
+        }
+
         Column = column;
         SetValue(IsReadOnlyPropertyKey, column.IsReadOnly || (column.Owner?.IsReadOnly ?? false));
         RefreshContent();

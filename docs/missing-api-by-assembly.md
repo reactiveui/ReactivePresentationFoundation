@@ -33,6 +33,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Generated DataGrid cells now inherit their row's data context instead of retaining the column as their item context. A Fedora 45 headless Wayland showcase smoke checks displayed values, a changed row context and a text-editor commit using source-built assemblies and a test-only dependency adjustment; the edit failed against the preceding framework. Ten existing focused DataGrid cases also passed. Windows runtime, physical editing and visual comparison remain unverified.
+
 The showcase DataGrid's selection message now follows a selected asset's name changes. Its Fedora 45 headless Wayland smoke verifies a programmatic rename using source-built framework assemblies and a test-only dependency adjustment; the Windows WPF showcase cross-builds. Physical editing, Windows runtime and visual parity remain unverified.
 
 DataGrid auto-generated enum columns can use explicitly registered typed values when dynamic code is unavailable or the fallback is disabled; the managed default retains `Enum.GetValues(Type)`. Fedora 45 passed the strict Native AOT registry fixture with both switch settings, ten managed DataGrid cases and the showcase workspace on headless Wayland. A registered-only strict folder-dialog publish based on `46a0df0f` with this change overlaid still failed with 625 analysis-error lines but did not report the previous enum-column diagnostic. The Windows WPF showcase cross-built; Windows runtime, physical editing, visual parity and full application Native AOT support remain unverified.
