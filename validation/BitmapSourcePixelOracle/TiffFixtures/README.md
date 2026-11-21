@@ -15,3 +15,5 @@ The showcase asset `samples/OperationsDashboard/OperationsDashboard.App/Assets/p
 `palette4-packbits.tiff` and `palette4-raw.tiff` use the same 4-bit PPM, with five rows per strip and respectively PackBits and no compression. Both were checked against the original RGB bytes.
 
 The `palette*-low-*` fixtures and showcase asset `palette4-low-raw.tiff` use the same source images with low-order-first TIFF fill order. The 4-bit examples use five rows per strip and raw, LZW, PackBits or Deflate compression. ImageMagick's libtiff decoder was used to verify each RGB output against its original PPM.
+
+The `gray8-low-*` fixtures and showcase asset `gray8-low-lzw.tiff` use the grayscale PGM described above with low-order-first fill, eight rows per strip, and raw, PackBits, Deflate or LZW compression. `rgb8-low-lzw.tiff` uses the RGB PPM above with low-order-first fill, eight rows per strip and predictor 2. ImageMagick's libtiff decoder reproduced the original source bytes for each fixture.

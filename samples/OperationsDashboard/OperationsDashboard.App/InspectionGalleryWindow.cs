@@ -73,6 +73,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Palette TIFF", (_, _) => ShowPaletteTiff());
         AddAction(actions, "Packed palette TIFF", (_, _) => ShowPaletteTiff(packed: true));
         AddAction(actions, "Low-order palette TIFF", (_, _) => ShowLowOrderPaletteTiff());
+        AddAction(actions, "Low-order grayscale TIFF", (_, _) => ShowLowOrderGrayscaleTiff());
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
@@ -553,6 +554,18 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = frame;
         _description.Text = "Palette TIFF · low-order-first packed indices";
+        RefreshSize();
+    }
+
+    private void ShowLowOrderGrayscaleTiff()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "Assets", "gray8-low-lzw.tiff");
+        using var stream = File.OpenRead(path);
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = frame;
+        _description.Text = "Grayscale TIFF · low-order-first LZW strips";
         RefreshSize();
     }
 

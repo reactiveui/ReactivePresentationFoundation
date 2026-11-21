@@ -683,7 +683,7 @@ public sealed partial class DashboardApplicationTests
                 "profile-brush", "profile-brush-rendered", "scoped-brush", "deferred-decoder", "png-metadata", "jpeg-metadata", "tiff-metadata", "gif-metadata",
                 "grayscale-tiff", "grayscale-alpha-tiff", "inverted-grayscale-tiff", "planar-tiff", "planar-alpha-tiff", "planar-gray-tiff", "packbits-tiff",
                 "packbits-alpha-tiff", "packbits-planar-tiff", "predicted-tiff", "deflate-tiff", "legacy-deflate-tiff", "lzw-tiff", "lzw-rgba-tiff", "palette-tiff",
-                "packed-palette-tiff", "low-order-palette-tiff", "embedded-profile",
+                "packed-palette-tiff", "low-order-palette-tiff", "low-order-grayscale-tiff", "embedded-profile",
                 "original-brush", "shared-brush", "native-brush", "nested-brush", "cropped-brush", "tiled-brush", "inline-brush", "inline-panel", "inline-control", "inline-control-border",
                 "inline-canvas", "inline-checkbox", "inline-checkbox-border", "inline-text-foreground", "inline-text-pixels",
                 "inline-control-foreground", "inline-text-background", "bound-brush", "bound-resource-brush", "bound-validation", "self-bound", "template-brush"],

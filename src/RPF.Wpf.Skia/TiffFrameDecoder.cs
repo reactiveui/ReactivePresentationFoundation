@@ -312,7 +312,8 @@ internal static class TiffFrameDecoder
     private static void ValidateLayout(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint samples)
     {
         if (HasSupportedLayout(data, directory, bigEndian, samples) && HasSupportedBits(data, directory, bigEndian, samples) &&
-            Scalar(data, directory, PredictorTag, bigEndian, 1) is 1 or HorizontalPredictor)
+            Scalar(data, directory, PredictorTag, bigEndian, 1) is 1 or HorizontalPredictor &&
+            Scalar(data, directory, FillOrderTag, bigEndian, 1) is 1 or LowOrderFirst)
         {
             return;
         }
@@ -435,7 +436,7 @@ internal static class TiffFrameDecoder
         }
 
         return samples == 1 && bits is 1 or TwoBitIndex or FourBitIndex && Scalar(data, directory, PhotometricTag, bigEndian, 0) == PhotometricPalette &&
-            Scalar(data, directory, FillOrderTag, bigEndian, 1) is 1 or LowOrderFirst && Scalar(data, directory, PredictorTag, bigEndian, 1) == 1;
+            Scalar(data, directory, PredictorTag, bigEndian, 1) == 1;
     }
 
     /// <summary>Checks every unsigned value against an expected value.</summary>
@@ -558,20 +559,14 @@ internal static class TiffFrameDecoder
         }
 
         ValidateStrips(data, width, height, layout.Samples, rows, offsets, lengths);
-        ValidatePredictorSize(width, rows, layout.Samples, layout.Predicted);
+        ValidatePredictorSize(width, rows, layout.Samples, layout.Predicted || layout.ReverseFillBits);
         var pixels = new byte[checked(width * height * BytesPerPixel)];
         int output = 0;
         for (int strip = 0; strip < stripCount; strip++)
         {
             int count = checked(width * Math.Min(rows, height - (strip * rows)) * layout.Samples);
             int input = (int)offsets[strip];
-            ReadOnlySpan<byte> source = data.Slice(input, count);
-            if (layout.Predicted)
-            {
-                byte[] decoded = source.ToArray();
-                UndoHorizontalPredictor(decoded, width, layout.Samples);
-                source = decoded;
-            }
+            ReadOnlySpan<byte> source = ReadChunkyStrip(data.Slice(input, count), width, layout);
 
             for (int index = 0; index < count; index += layout.Samples)
             {
@@ -581,6 +576,27 @@ internal static class TiffFrameDecoder
         }
 
         return pixels;
+    }
+
+    /// <summary>Restores the fill order and horizontal prediction of an uncompressed chunky strip.</summary>
+    /// <param name="source">The encoded strip.</param>
+    /// <param name="width">The row width.</param>
+    /// <param name="layout">The image layout.</param>
+    /// <returns>The decoded samples.</returns>
+    private static ReadOnlySpan<byte> ReadChunkyStrip(ReadOnlySpan<byte> source, int width, PixelLayout layout)
+    {
+        if (!layout.Predicted && !layout.ReverseFillBits)
+        {
+            return source;
+        }
+
+        byte[] decoded = layout.ReverseFillBits ? ReverseBits(source) : source.ToArray();
+        if (layout.Predicted)
+        {
+            UndoHorizontalPredictor(decoded, width, layout.Samples);
+        }
+
+        return decoded;
     }
 
     /// <summary>Expands bounded compressed chunky strips to straight BGRA.</summary>
@@ -621,7 +637,13 @@ internal static class TiffFrameDecoder
         for (int strip = 0; strip < stripCount; strip++)
         {
             int count = checked(width * Math.Min(rows, height - (strip * rows)) * layout.Samples);
-            byte[] decoded = DecodeCompressed(data.Slice((int)offsets[strip], (int)lengths[strip]), count, layout.Compression);
+            ReadOnlySpan<byte> source = data.Slice((int)offsets[strip], (int)lengths[strip]);
+            if (layout.ReverseFillBits)
+            {
+                source = ReverseBits(source);
+            }
+
+            byte[] decoded = DecodeCompressed(source, count, layout.Compression);
             if (layout.Predicted)
             {
                 UndoHorizontalPredictor(decoded, width, layout.Samples);
@@ -820,7 +842,7 @@ internal static class TiffFrameDecoder
     private static ReadOnlySpan<byte> ReadPlanarStrip(ReadOnlySpan<byte> data, int offset, int length, int count, int width, PixelLayout layout)
     {
         ReadOnlySpan<byte> input = data.Slice(offset, layout.Compressed ? length : count);
-        if (layout.ReversePackedBits)
+        if (layout.ReverseFillBits)
         {
             input = ReverseBits(input);
         }
@@ -1150,7 +1172,7 @@ internal static class TiffFrameDecoder
         /// <summary>Gets a value indicating whether the strips are compressed.</summary>
         internal bool Compressed => Compression != 1;
 
-        /// <summary>Gets a value indicating whether packed strip bytes require bit reversal.</summary>
-        internal bool ReversePackedBits => Palette is not null && Bits < BitsPerByte && FillOrder == LowOrderFirst;
+        /// <summary>Gets a value indicating whether strip bytes require bit reversal.</summary>
+        internal bool ReverseFillBits => FillOrder == LowOrderFirst;
     }
 }
