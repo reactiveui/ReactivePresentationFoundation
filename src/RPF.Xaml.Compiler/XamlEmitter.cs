@@ -428,8 +428,26 @@ internal sealed partial class XamlEmitter
         "Border.Background" or "Border.BorderBrush" => "Border",
         "Grid.Background" => "Grid",
         "StackPanel.Background" => "StackPanel",
+        "Canvas.Background" => "Canvas",
+        "DockPanel.Background" => "DockPanel",
+        "WrapPanel.Background" => "WrapPanel",
+        "UniformGrid.Background" => "UniformGrid",
         "Panel.Background" => "Panel",
         "Button.Background" or "Button.BorderBrush" => "Button",
+        _ => InlineImageBrushControlOwner(name),
+    };
+
+    /// <summary>Identifies additional supported control brush owners.</summary>
+    /// <param name="name">The owner-qualified property name.</param>
+    /// <returns>The owner name, or null when unsupported.</returns>
+    private static string? InlineImageBrushControlOwner(string name) => name switch
+    {
+        "CheckBox.Background" or "CheckBox.BorderBrush" => "CheckBox",
+        "TextBox.Background" or "TextBox.BorderBrush" => "TextBox",
+        "ComboBox.Background" or "ComboBox.BorderBrush" => "ComboBox",
+        "Slider.Background" or "Slider.BorderBrush" => "Slider",
+        "ProgressBar.Background" or "ProgressBar.BorderBrush" => "ProgressBar",
+        "Label.Background" or "Label.BorderBrush" => "Label",
         "Control.Background" or "Control.BorderBrush" => "Control",
         _ => null,
     };
@@ -645,8 +663,9 @@ internal sealed partial class XamlEmitter
 
         var child = _syntax.SingleChild(propertyElement, "An inline brush property requires exactly one ImageBrush.");
         var brush = new ResourceEmitter(_syntax, this).EmitValue(child, $"{variable}.Resources");
+        string ownerType = owner == "UniformGrid" ? "global::System.Windows.Controls.Primitives.UniformGrid" : $"global::System.Windows.Controls.{owner}";
         string assignment = template
-            ? $"{variable}.SetTemplateValue(global::System.Windows.Controls.{owner}.{property}Property, {brush});"
+            ? $"{variable}.SetTemplateValue({ownerType}.{property}Property, {brush});"
             : $"{variable}.{property} = {brush};";
         _ = Statements.AppendLine(assignment);
         return true;

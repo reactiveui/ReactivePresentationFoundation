@@ -199,10 +199,32 @@ public sealed class ColorConvertedBitmapCompilerTests
     [Arguments("Grid", "Background", true)]
     [Arguments("StackPanel", "Background", false)]
     [Arguments("StackPanel", "Background", true)]
+    [Arguments("Canvas", "Background", false)]
+    [Arguments("Canvas", "Background", true)]
+    [Arguments("DockPanel", "Background", false)]
+    [Arguments("DockPanel", "Background", true)]
+    [Arguments("WrapPanel", "Background", false)]
+    [Arguments("WrapPanel", "Background", true)]
+    [Arguments("UniformGrid", "Background", false)]
+    [Arguments("UniformGrid", "Background", true)]
     [Arguments("Button", "Background", false)]
     [Arguments("Button", "Background", true)]
     [Arguments("Button", "BorderBrush", false)]
     [Arguments("Button", "BorderBrush", true)]
+    [Arguments("CheckBox", "Background", false)]
+    [Arguments("CheckBox", "Background", true)]
+    [Arguments("CheckBox", "BorderBrush", false)]
+    [Arguments("CheckBox", "BorderBrush", true)]
+    [Arguments("TextBox", "Background", false)]
+    [Arguments("TextBox", "BorderBrush", true)]
+    [Arguments("ComboBox", "Background", false)]
+    [Arguments("ComboBox", "BorderBrush", true)]
+    [Arguments("Slider", "Background", false)]
+    [Arguments("Slider", "BorderBrush", true)]
+    [Arguments("ProgressBar", "Background", false)]
+    [Arguments("ProgressBar", "BorderBrush", true)]
+    [Arguments("Label", "Background", false)]
+    [Arguments("Label", "BorderBrush", true)]
     public async Task InlinePanelAndControlBrushUsesPropertyPrecedence(string owner, string property, bool template)
     {
         var element = XamlDocument.Parse($$"""
@@ -216,8 +238,9 @@ public sealed class ColorConvertedBitmapCompilerTests
         _ = emitter.Emit(element, null, template);
         string source = emitter.Statements.ToString();
         await Assert.That(source).Contains(ImageBrushConstruction);
+        string ownerType = owner == "UniformGrid" ? "global::System.Windows.Controls.Primitives.UniformGrid" : $"global::System.Windows.Controls.{owner}";
         await Assert.That(source).Contains(template
-            ? $".SetTemplateValue(global::System.Windows.Controls.{owner}.{property}Property,"
+            ? $".SetTemplateValue({ownerType}.{property}Property,"
             : $".{property} =");
     }
 
