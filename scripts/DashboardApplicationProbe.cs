@@ -817,6 +817,14 @@ internal static class DashboardApplicationProbe
             }
         }
 
+        var convertFlag = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Convert optional flag"));
+        convertFlag.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, convertFlag));
+        var flagTrue = view.OptionalFlagStatus == "Optional flag: true";
+        convertFlag.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, convertFlag));
+        var flagFalse = view.OptionalFlagStatus == "Optional flag: false";
+        convertFlag.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, convertFlag));
+        var flagNull = view.OptionalFlagStatus == "Optional flag: unset";
+        values.Add($"data-grid-nullable={flagTrue && flagFalse && flagNull}");
         values.Add($"data-grid-boolean={booleanEdited}");
         values.Add($"data-grid-enum={enumEdited}");
         values.Add($"data-grid-value={valueEdited}");

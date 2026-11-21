@@ -668,7 +668,7 @@ public sealed partial class DashboardApplicationTests
         string[] standard = ["open", "contrast", "scenario", "close"];
         return phase switch
         {
-            "data-grid" => [.. standard, "boolean", "enum", "style", "value", "cancel", "group-commit"],
+            "data-grid" => [.. standard, "boolean", "enum", "style", "value", "cancel", "group-commit", "nullable"],
             "value-serialization" => [.. standard, "resource", "binding", "multi-binding", "priority-binding", "template-binding", "property-provider",
                 "type-attributes", "null-default-collection", "array", "typed-dictionary", "factory",
                 .. (OperatingSystem.IsLinux() ? new[] { "compiled-binding" } : Array.Empty<string>())],

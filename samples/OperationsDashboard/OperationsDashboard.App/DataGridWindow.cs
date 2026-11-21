@@ -10,6 +10,7 @@ internal sealed class DataGridWindow : Window
 {
     private readonly DataGrid _grid;
     private readonly TextBlock _status = new() { Margin = new Thickness(0, 12, 0, 0) };
+    private readonly TextBlock _optionalFlagStatus = new() { Text = "Optional flag: unset", Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
 
     /// <summary>Creates the data-grid workspace.</summary>
     internal DataGridWindow()
@@ -119,6 +120,18 @@ internal sealed class DataGridWindow : Window
         var commitRow = new Button { Content = "Commit row", Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(12, 4, 12, 4) };
         commitRow.Click += (_, _) => _ = _grid.CommitEdit();
         rowActions.Children.Add(commitRow);
+        var convertFlag = new Button { Content = "Convert optional flag", Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(12, 4, 12, 4) };
+        var converter = new NullableBoolConverter();
+        string[] flagInputs = ["true", "false", string.Empty];
+        var nextFlag = 0;
+        convertFlag.Click += (_, _) =>
+        {
+            var value = converter.ConvertFromInvariantString(flagInputs[nextFlag]);
+            nextFlag = (nextFlag + 1) % flagInputs.Length;
+            _optionalFlagStatus.Text = value switch { true => "Optional flag: true", false => "Optional flag: false", _ => "Optional flag: unset" };
+        };
+        rowActions.Children.Add(convertFlag);
+        rowActions.Children.Add(_optionalFlagStatus);
         panel.Children.Add(rowActions);
         panel.Children.Add(_status);
         Content = panel;
@@ -130,6 +143,9 @@ internal sealed class DataGridWindow : Window
 
     /// <summary>Gets the latest selection message.</summary>
     internal string Status => _status.Text;
+
+    /// <summary>Gets the latest nullable Boolean conversion result.</summary>
+    internal string OptionalFlagStatus => _optionalFlagStatus.Text;
 
     /// <summary>Displays the selected asset.</summary>
     private void UpdateStatus() => _status.Text = _grid.SelectedItem is GridAsset asset ? $"Selected: {asset.Name}" : "No asset selected.";

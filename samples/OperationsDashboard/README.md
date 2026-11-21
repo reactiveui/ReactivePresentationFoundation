@@ -190,6 +190,8 @@ The main dashboard uses nested StackPanels; the interaction lab uses explicit gr
 
 The **Data grid** workspace includes **Edit online as row** and **Commit row** actions. Select an asset, begin the grouped edit, change its online checkbox, and commit to see a pending value survive the replacement of the editing cell.
 
+**Convert optional flag** demonstrates `NullableBoolConverter` by cycling through the text values `true`, `false` and an empty value, displaying the resulting Boolean or unset state. A Fedora 45 headless Wayland showcase test exercised all three conversions using source-built assemblies and a test-only dependency adjustment; the Windows WPF showcase cross-built. Windows runtime and visual comparison remain unverified.
+
 The dashboard smoke probe opens the workspace, invokes the scenario, checks its full PASS receipt and verifies that closing the workspace removes it from the dashboard's tracked windows. The binding workspace and the other dashboard scenarios run in separate application processes, each with its own 30-second bound. Previously, all scenarios shared one deadline, which Windows portable runs sometimes exceeded. The Skia backend now reuses a bounded set of native shapers for process-lifetime font faces, reducing repeated shaping setup without approximating text widths. See the [wrapped text benchmark](../../benchmarks/RPF.TextLayout.Benchmarks/README.md) for measurements and their scope. The focused tests passed in native Windows WPF, Windows portable RPF and a Fedora 45 WSL graphical session. The Fedora run used Windows-built output with its runtime selection adjusted for the installed .NET 11 release candidate. This check does not establish physical keyboard input or complete validation parity.
 
 ## MultiBinding
