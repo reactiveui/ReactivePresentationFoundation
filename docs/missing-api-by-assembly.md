@@ -45,7 +45,7 @@ The Fedora 45 headless Wayland showcase checks the GTK folder-name label's mnemo
 
 The focused native GTK fixture also checks the folder-name label, mnemonic association and focus after programmatic activation in English, French-Canadian fallback and Japanese. All six combinations passed on Fedora 45 under isolated X11 and headless Wayland. This does not exercise physical keyboard input, the AppKit panel, Windows execution or visual parity.
 
-The same Fedora X11 fixture now moves focus away from the folder-name entry and sends its Alt mnemonic through XTest; English, French-Canadian fallback and Japanese all returned focus to the entry. This is synthetic X11 input; physical keyboards, Wayland key delivery, AppKit and Windows remain unverified by this check.
+The same Fedora fixture moves focus away from the folder-name entry and sends its Alt mnemonic through XTest; English, French-Canadian fallback and Japanese all returned focus to the entry on X11 and through a private nested Weston Wayland seat. The Wayland cases inject synthetic input through the Weston X11 host, rather than using a physical keyboard. AppKit and Windows remain unverified by this check.
 
 The Cocoa folder-name accessory label now uses shared translations and reserves additional label width. Fedora 45 tests cover supported cultures and fallback; all 19 focused cases passed against both source-linked resources and freshly built presentation and platform assemblies, and 439 strict Native AOT folder-fixture cases passed with nine skips. AppKit compilation, label sizing and native macOS behavior remain unverified, as do Windows runtime and visual comparison.
 

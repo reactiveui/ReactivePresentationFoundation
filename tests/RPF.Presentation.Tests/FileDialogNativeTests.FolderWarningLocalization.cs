@@ -202,6 +202,9 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Whether to send an XTest chord.</summary>
         private readonly bool _testKey = Environment.GetEnvironmentVariable("RPF_DIALOG_MNEMONIC_XTEST") == "1";
 
+        /// <summary>Whether keys are sent through a nested Weston host.</summary>
+        private readonly bool _nested = Environment.GetEnvironmentVariable("RPF_NESTED_WESTON_PID") is not null;
+
         /// <summary>Whether the chord was submitted.</summary>
         private bool _keySubmitted;
 
@@ -222,18 +225,37 @@ public sealed partial class FileDialogNativeTests
         {
             if (!Matches)
             {
-                var label = FindGtkLabel(window, name);
-                Matches = label != 0 && NativeMethods.GtkMnemonicWidget(label) == entry && NativeMethods.GtkMnemonicKey(label) == key;
-                Focused = Matches && NativeMethods.GtkActivateMnemonic(label, 0) != 0 && NativeMethods.GtkWindowFocus(window) == entry;
-                if (_testKey && Focused)
+                Inspect(window, entry);
+            }
+
+            if (_testKey && !_keySubmitted)
+            {
+                if (!Focused || !IsInputWindowActive(window))
                 {
-                    _keySubmitted = BeginKey(window);
                     return false;
                 }
+
+                _keySubmitted = BeginKey(window);
+                return false;
             }
 
             KeyVerified = !_testKey || (_keySubmitted && NativeMethods.GtkWindowFocus(window) == entry);
             return KeyVerified;
+        }
+
+        /// <summary>Checks the Wayland window is active before sending nested Weston input.</summary>
+        /// <param name="window">The chooser.</param>
+        /// <returns>Whether the input target is ready.</returns>
+        private bool IsInputWindowActive(nint window) => !_nested || NativeMethods.NestedWindowIsActive(window) != 0;
+
+        /// <summary>Checks the label and its programmatic focus behavior.</summary>
+        /// <param name="window">The chooser.</param>
+        /// <param name="entry">The expected focus target.</param>
+        private void Inspect(nint window, nint entry)
+        {
+            var label = FindGtkLabel(window, name);
+            Matches = label != 0 && NativeMethods.GtkMnemonicWidget(label) == entry && NativeMethods.GtkMnemonicKey(label) == key;
+            Focused = Matches && NativeMethods.GtkActivateMnemonic(label, 0) != 0 && NativeMethods.GtkWindowFocus(window) == entry;
         }
 
         /// <summary>Focuses Cancel before sending the mnemonic chord.</summary>
