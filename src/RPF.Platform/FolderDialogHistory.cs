@@ -120,14 +120,14 @@ internal sealed class FolderDialogHistory
         }
 
         var candidate = resolve(FolderDialogNameSyntax.InitialName(initial));
-        if (candidate is not null)
-        {
-            return candidate;
-        }
-
         if (IsCancelled(cancelled))
         {
             return null;
+        }
+
+        if (candidate is not null)
+        {
+            return candidate;
         }
 
         var remembered = ReadRemembered(client, cancelled);
@@ -138,7 +138,7 @@ internal sealed class FolderDialogHistory
         }
 
         candidate = resolve(remembered);
-        return candidate ?? (IsCancelled(cancelled) ? null : defaultDirectory);
+        return IsCancelled(cancelled) ? null : candidate ?? defaultDirectory;
     }
 
     /// <summary>Checks whether a sample was isolated from other history operations.</summary>

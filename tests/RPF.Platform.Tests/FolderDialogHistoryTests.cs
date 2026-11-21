@@ -91,6 +91,44 @@ public sealed class FolderDialogHistoryTests
         await Assert.That(calls.SequenceEqual([DefaultHint])).IsTrue();
     }
 
+    /// <summary>Cancellation during an initial or remembered lookup discards its result.</summary>
+    /// <param name="cancelDuringInitial">Whether cancellation occurs during the initial lookup.</param>
+    /// <param name="found">Whether the cancelled lookup finds its directory.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(true, true)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(false, false)]
+    public async Task CancellationDuringCandidateLookupDiscardsResult(bool cancelDuringInitial, bool found)
+    {
+        var history = new FolderDialogHistory();
+        var client = Guid.NewGuid();
+        history.Remember(client, RememberedHint);
+        var cancelled = false;
+        var calls = new List<string?>();
+        var result = history.ChooseInitial(
+            client,
+            InitialHint,
+            DefaultHint,
+            path =>
+            {
+                calls.Add(path);
+                if (path == (cancelDuringInitial ? InitialHint : RememberedHint))
+                {
+                    cancelled = true;
+                    return found ? path : null;
+                }
+
+                return path == DefaultHint ? path : null;
+            },
+            () => cancelled);
+
+        string?[] expected = cancelDuringInitial ? [DefaultHint, InitialHint] : [DefaultHint, InitialHint, RememberedHint];
+        await Assert.That(result).IsNull();
+        await Assert.That(calls.SequenceEqual(expected)).IsTrue();
+    }
+
     /// <summary>Only null denotes an unresolved candidate; an empty resolved result remains selectable.</summary>
     /// <param name="emptyInitial">Whether the initial resolver returns an empty result.</param>
     /// <returns>The assertions.</returns>

@@ -65,6 +65,8 @@ failure ordering and cancellation. It does not exercise native AppKit or prove f
 
 The same strict Linux Native AOT fixture passed all 12 GTK root-probe tests and the Cocoa preflight known-folder cancellation test after adding cancellation checks to startup path resolution. Native Cocoa execution remains unverified.
 
+The shared Cocoa startup-history helper now discards successful or unsuccessful initial and remembered directory lookups when cancellation occurs during the lookup. On Fedora 45, 26 managed history cases passed, the portable platform assembly built with zero warnings or errors, and the complete source-linked strict Native AOT fixture passed 413 cases with nine platform-specific or opt-in skips. The two successful-lookup cancellation cases failed against the previous helper. The enclosing preflight already prevented delivery after cancellation, and a running filesystem call still cannot be interrupted. Native AppKit and Windows runtime behavior remain unverified.
+
 ```sh
 dotnet publish validation/FolderLinkAot/FolderLinkAot.csproj -c Release -r linux-x64 --self-contained true
 ./validation/FolderLinkAot/bin/Release/net10.0/linux-x64/publish/FolderLinkAot
