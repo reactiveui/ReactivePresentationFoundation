@@ -70,6 +70,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Legacy Deflate TIFF", (_, _) => ShowDeflateTiff(legacy: true));
         AddAction(actions, "LZW TIFF", (_, _) => ShowLzwTiff());
         AddAction(actions, "LZW RGBA TIFF", (_, _) => ShowLzwTiff(rgba: true));
+        AddAction(actions, "Palette TIFF", (_, _) => ShowPaletteTiff());
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
@@ -526,6 +527,18 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = frame;
         _description.Text = rgba ? "LZW TIFF · multi-strip RGBA" : "LZW TIFF · independently encoded grayscale";
+        RefreshSize();
+    }
+
+    private void ShowPaletteTiff()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "Assets", "palette-lzw.tiff");
+        using var stream = File.OpenRead(path);
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = frame;
+        _description.Text = "Palette TIFF · 256 indexed colors";
         RefreshSize();
     }
 

@@ -34,6 +34,9 @@ public sealed class TiffFrameDecoderTests
     /// <summary>The horizontal predictor tag.</summary>
     private const ushort PredictorTag = 317;
 
+    /// <summary>The TIFF color-map tag.</summary>
+    private const ushort ColorMapTag = 320;
+
     /// <summary>The PackBits compression identifier.</summary>
     private const ushort PackBitsCompression = 32_773;
 
@@ -433,6 +436,25 @@ public sealed class TiffFrameDecoderTests
         byte[] encoded = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "lzw-reference.tiff"));
         encoded[FirstStripByte] = 0;
         await Assert.That(() => new SkiaImageDecoder().DecodeFrames(encoded, BitmapCreateOptions.None)).Throws<FormatException>();
+    }
+
+    /// <summary>Incomplete or out-of-range TIFF color maps are rejected.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InvalidPaletteIsRejected()
+    {
+        const int CountOffset = 4;
+        byte[] encoded = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "palette-lzw.tiff"));
+        int directory = DirectoryOffset(encoded);
+        int count = BinaryPrimitives.ReadUInt16LittleEndian(encoded.AsSpan(directory));
+        int colorMap = FindEntry(encoded, directory, count, ColorMapTag);
+        byte[] shortMap = (byte[])encoded.Clone();
+        BinaryPrimitives.WriteUInt32LittleEndian(shortMap.AsSpan(colorMap + CountOffset), 1);
+        var decoder = new SkiaImageDecoder();
+        await Assert.That(() => decoder.DecodeFrames(shortMap, BitmapCreateOptions.None)).Throws<FormatException>();
+        byte[] badOffset = (byte[])encoded.Clone();
+        BinaryPrimitives.WriteUInt32LittleEndian(badOffset.AsSpan(colorMap + ValueOffset), uint.MaxValue);
+        await Assert.That(() => decoder.DecodeFrames(badOffset, BitmapCreateOptions.None)).Throws<FormatException>();
     }
 
     /// <summary>The LZW next-code case and a dictionary reset preserve output order.</summary>

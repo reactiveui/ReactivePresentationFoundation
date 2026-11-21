@@ -106,6 +106,9 @@ internal static class TiffFrameDecoder
     /// <summary>The TIFF predictor tag.</summary>
     private const ushort PredictorTag = 317;
 
+    /// <summary>The TIFF palette color-map tag.</summary>
+    private const ushort ColorMapTag = 320;
+
     /// <summary>The horizontal differencing predictor.</summary>
     private const uint HorizontalPredictor = 2;
 
@@ -117,6 +120,21 @@ internal static class TiffFrameDecoder
 
     /// <summary>The RGB photometric interpretation.</summary>
     private const uint PhotometricRgb = 2;
+
+    /// <summary>The indexed color photometric interpretation.</summary>
+    private const uint PhotometricPalette = 3;
+
+    /// <summary>The number of colors in an 8-bit palette.</summary>
+    private const int PaletteSize = 256;
+
+    /// <summary>The number of separate color components in a palette.</summary>
+    private const int PaletteComponents = 3;
+
+    /// <summary>The blue plane index in a TIFF color map.</summary>
+    private const int BluePlane = 2;
+
+    /// <summary>The shift from a TIFF 16-bit color-map value to eight bits.</summary>
+    private const int ColorMapShift = 8;
 
     /// <summary>The grayscale photometric interpretation with zero as black.</summary>
     private const uint BlackIsZero = 1;
@@ -262,7 +280,8 @@ internal static class TiffFrameDecoder
         uint planar = Scalar(data, directory, PlanarTag, bigEndian, 1);
         uint compression = Scalar(data, directory, CompressionTag, bigEndian, 1);
         uint predictor = Scalar(data, directory, PredictorTag, bigEndian, 1);
-        PixelLayout layout = new((int)samples, photometric, compression, predictor == HorizontalPredictor);
+        byte[]? palette = ReadPalette(data, directory, bigEndian, photometric);
+        PixelLayout layout = new((int)samples, photometric, compression, predictor == HorizontalPredictor, palette);
         byte[] pixels = (compression, planar) switch
         {
             (_, SeparatePlanes) => ExpandPlanar(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
@@ -300,11 +319,60 @@ internal static class TiffFrameDecoder
     /// <returns>Whether the layout is supported.</returns>
     private static bool HasSupportedLayout(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint samples) =>
         HasSupportedCompression(data, directory, bigEndian) &&
-        (samples is 1 or GrayAlphaSamples
-            ? Scalar(data, directory, PhotometricTag, bigEndian, 0) <= BlackIsZero
-            : samples is RgbSamples or RgbaSamples && Scalar(data, directory, PhotometricTag, bigEndian, 0) == PhotometricRgb) &&
+        HasSupportedColorModel(data, directory, bigEndian, samples) &&
         HasSupportedPlanarConfiguration(data, directory, bigEndian) &&
         (samples is not (GrayAlphaSamples or RgbaSamples) || Scalar(data, directory, ExtraSamplesTag, bigEndian, 0) == StraightAlpha);
+
+    /// <summary>Checks the color model and sample count.</summary>
+    /// <param name="data">The encoded image.</param>
+    /// <param name="directory">The frame directory.</param>
+    /// <param name="bigEndian">Whether values are big-endian.</param>
+    /// <param name="samples">The sample count.</param>
+    /// <returns>Whether the model is supported.</returns>
+    private static bool HasSupportedColorModel(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint samples)
+    {
+        uint photometric = Scalar(data, directory, PhotometricTag, bigEndian, 0);
+        return samples switch
+        {
+            1 => photometric is <= BlackIsZero or PhotometricPalette,
+            GrayAlphaSamples => photometric <= BlackIsZero,
+            RgbSamples or RgbaSamples => photometric == PhotometricRgb,
+            _ => false,
+        };
+    }
+
+    /// <summary>Reads an 8-bit TIFF color map into opaque BGRA entries.</summary>
+    /// <param name="data">The encoded image.</param>
+    /// <param name="directory">The frame directory.</param>
+    /// <param name="bigEndian">Whether values are big-endian.</param>
+    /// <param name="photometric">The frame's photometric interpretation.</param>
+    /// <returns>The packed palette, or null for non-indexed images.</returns>
+    private static byte[]? ReadPalette(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint photometric)
+    {
+        if (photometric != PhotometricPalette)
+        {
+            return null;
+        }
+
+        Entry entry = Required(directory, ColorMapTag);
+        if (entry.Type != ShortType || entry.Count != PaletteSize * PaletteComponents)
+        {
+            throw new FormatException(InvalidData);
+        }
+
+        uint[] values = Values(data, entry, bigEndian);
+        var palette = new byte[PaletteSize * BytesPerPixel];
+        for (int index = 0; index < PaletteSize; index++)
+        {
+            int offset = index * BytesPerPixel;
+            palette[offset] = (byte)(values[(PaletteSize * BluePlane) + index] >> ColorMapShift);
+            palette[offset + 1] = (byte)(values[PaletteSize + index] >> ColorMapShift);
+            palette[offset + RedOffset] = (byte)(values[index] >> ColorMapShift);
+            palette[offset + AlphaOffset] = byte.MaxValue;
+        }
+
+        return palette;
+    }
 
     /// <summary>Checks the supported compression values.</summary>
     /// <param name="data">The encoded image.</param>
@@ -729,6 +797,12 @@ internal static class TiffFrameDecoder
     /// <param name="layout">The sample count and photometric interpretation.</param>
     private static void CopyPlanarSample(Span<byte> pixel, byte sample, int plane, PixelLayout layout)
     {
+        if (layout.Palette is not null)
+        {
+            layout.Palette.AsSpan(sample * BytesPerPixel, BytesPerPixel).CopyTo(pixel);
+            return;
+        }
+
         if (layout.Samples is 1 or GrayAlphaSamples)
         {
             if (plane == 0)
@@ -756,6 +830,12 @@ internal static class TiffFrameDecoder
     /// <param name="layout">The source layout.</param>
     private static void CopyPixel(ReadOnlySpan<byte> source, Span<byte> destination, PixelLayout layout)
     {
+        if (layout.Palette is not null)
+        {
+            layout.Palette.AsSpan(source[0] * BytesPerPixel, BytesPerPixel).CopyTo(destination);
+            return;
+        }
+
         if (layout.Samples is 1 or GrayAlphaSamples)
         {
             byte gray = layout.Photometric == 0 ? (byte)(byte.MaxValue - source[0]) : source[0];
@@ -925,7 +1005,8 @@ internal static class TiffFrameDecoder
     /// <param name="Photometric">The TIFF photometric interpretation.</param>
     /// <param name="Compression">The TIFF compression value.</param>
     /// <param name="Predicted">Whether the samples use horizontal differencing.</param>
-    private readonly record struct PixelLayout(int Samples, uint Photometric, uint Compression, bool Predicted)
+    /// <param name="Palette">The optional packed BGRA color map.</param>
+    private readonly record struct PixelLayout(int Samples, uint Photometric, uint Compression, bool Predicted, byte[]? Palette)
     {
         /// <summary>Gets a value indicating whether the strips are compressed.</summary>
         internal bool Compressed => Compression != 1;

@@ -13,6 +13,7 @@
     <Compile Include="../../validation/BitmapSourcePixelOracle/TiffPackBitsContractTests.cs" Link="TiffPackBitsContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/TiffDeflateContractTests.cs" Link="TiffDeflateContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/TiffLzwContractTests.cs" Link="TiffLzwContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/TiffPaletteContractTests.cs" Link="TiffPaletteContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/EncodedAutomaticPaletteContractTests.cs" Link="EncodedAutomaticPaletteContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/GrayKeyPngContractTests.cs" Link="GrayKeyPngContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/WideAlphaPngSourceContractTests.cs" Link="WideAlphaPngSourceContractTests.cs" />
@@ -31,6 +32,8 @@
     <None Include="../../validation/BitmapSourcePixelOracle/GifFixtures/random16.gif" Link="random16.gif" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/lzw-reference.tiff" Link="lzw-reference.tiff" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/lzw-rgba.tiff" Link="lzw-rgba.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/palette-lzw.tiff" Link="palette-lzw.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../validation/BitmapSourcePixelOracle/TiffFixtures/palette-lzw-big.tiff" Link="palette-lzw-big.tiff" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../validation/BitmapSourcePixelOracle/TiffFixtures/lzw-rgb-predictor.tiff" Link="lzw-rgb-predictor.tiff" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../validation/BitmapSourcePixelOracle/JpegFixtures/*.jpg" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/HttpColorContextContractTests.cs" Link="HttpColorContextContractTests.cs" />
