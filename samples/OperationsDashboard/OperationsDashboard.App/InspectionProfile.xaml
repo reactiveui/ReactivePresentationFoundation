@@ -10,7 +10,7 @@
         <sys:String x:Key="{x:Type local:InspectionImageRule}">Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc</sys:String>
         <local:InspectionImageConverter x:Key="ImageConverter" />
         <BitmapImage x:Key="SharedImage" UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" DecodePixelHeight="45" />
-        <ImageBrush x:Key="SharedImageBrush" ImageSource="{StaticResource SharedImage}" />
+        <ImageBrush x:Key="SharedImageBrush" ImageBrush.ImageSource="{StaticResource SharedImage}" />
         <ImageBrush x:Key="BoundResourceBrush">
             <ImageBrush.ImageSource><Binding Path="Picture" Converter="{StaticResource ImageConverter}">
                 <Binding.ValidationRules><local:InspectionImageRule ValidatesOnTargetUpdated="True" /></Binding.ValidationRules>
@@ -28,14 +28,14 @@
                 <BitmapImage UriSource="Assets/profile-gradient.bmp" SourceRect="80,45,160,90" DecodePixelWidth="80" />
             </ImageBrush.ImageSource>
         </ImageBrush>
-        <ImageBrush x:Key="ProfileBrush" ImageSource="{p:ColorConvertedBitmap {StaticResource ResourceKey=ProfileArguments}}" />
-        <ImageBrush x:Key="OriginalBrush" ImageSource="Assets/profile-gradient.bmp" />
+        <ImageBrush x:Key="ProfileBrush" ImageBrush.ImageSource="{p:ColorConvertedBitmap {StaticResource ResourceKey=ProfileArguments}}" />
+        <ImageBrush x:Key="OriginalBrush" ImageBrush.ImageSource="Assets/profile-gradient.bmp" />
         <ImageBrush x:Key="TiledBrush" ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}"
                     TileMode="Tile" Viewport="0,0,0.5,0.5" ViewportUnits="RelativeToBoundingBox" Stretch="Fill" />
         <ControlTemplate x:Key="TemplateBrush" TargetType="Button">
             <Border x:Name="TemplateBrushSurface" BorderThickness="2">
                 <Border.Background>
-                    <ImageBrush ImageSource="{p:ColorConvertedBitmap {x:Static local:InspectionImageValues.Arguments}}" />
+                    <ImageBrush ImageBrush.ImageSource="{p:ColorConvertedBitmap {x:Static local:InspectionImageValues.Arguments}}" />
                 </Border.Background>
                 <Border.BorderBrush>
                     <ImageBrush ImageSource="Assets/profile-gradient.bmp" />
@@ -124,7 +124,7 @@
         </TextBlock>
         <Border x:Name="InlineBrushHost">
             <Border.Background>
-                <ImageBrush ImageSource="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
+                <ImageBrush ImageBrush.ImageSource="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
             </Border.Background>
         </Border>
         <Border x:Name="BoundBrushHost">
@@ -133,6 +133,9 @@
                     <Binding.ValidationRules><local:InspectionImageRule ValidatesOnTargetUpdated="True" /></Binding.ValidationRules>
                 </Binding></ImageBrush.ImageSource></ImageBrush>
             </Border.Background>
+        </Border>
+        <Border x:Name="QualifiedBoundBrushHost">
+            <Border.Background><ImageBrush ImageBrush.ImageSource="{Binding Picture}" /></Border.Background>
         </Border>
         <Border x:Name="BoundResourceBrushHost" Background="{StaticResource BoundResourceBrush}" />
         <Button x:Name="InlineControlHost">

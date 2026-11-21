@@ -14,6 +14,13 @@ internal sealed partial class AttributeEmitter
     private static bool IsColorBitmapImageSource(string type, string name) =>
         type == "global::System.Windows.Controls.Image" && name is SourcePropertyName or "Image.Source";
 
+    /// <summary>Recognizes unqualified and owner-qualified source attributes on ImageBrush.</summary>
+    /// <param name="type">The target type.</param>
+    /// <param name="name">The attribute name.</param>
+    /// <returns>Whether the attribute targets ImageBrush.ImageSource.</returns>
+    private static bool IsColorBitmapBrushSource(string type, string name) =>
+        type == "global::System.Windows.Media.ImageBrush" && name is "ImageSource" or "ImageBrush.ImageSource";
+
     /// <summary>Recognizes color-converted image markup in the presentation namespace.</summary>
     /// <param name="attribute">The source markup.</param>
     /// <param name="type">The target type.</param>
@@ -165,7 +172,7 @@ internal sealed partial class AttributeEmitter
     {
         var name = attribute.Name.LocalName;
         bool imageSource = IsColorBitmapImageSource(type, name);
-        bool brushSource = type == "global::System.Windows.Media.ImageBrush" && name == "ImageSource";
+        bool brushSource = IsColorBitmapBrushSource(type, name);
         if (!imageSource && !brushSource)
         {
             throw _syntax.Error(attribute, "ColorConvertedBitmap markup is supported on Image.Source and ImageBrush.ImageSource.");
@@ -192,7 +199,7 @@ internal sealed partial class AttributeEmitter
             CultureInfo.InvariantCulture,
             $"{services}.AddService(typeof({Context}), new global::System.Windows.Markup.ParserContext {{ BaseUri = {pageUri} }});");
         string value = $"(global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension({argument}).ProvideValue({services})";
-        string property = imageSource ? SourcePropertyName : name;
+        string property = imageSource ? SourcePropertyName : "ImageSource";
         _ = statements.AppendLine(Assignment(type, variable, property, value, template));
     }
 

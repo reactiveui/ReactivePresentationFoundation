@@ -112,6 +112,9 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the inline brush whose image source is bound.</summary>
     public ImageBrush BoundImageBrush => (ImageBrush)(BoundBrushHost.Background ?? throw new InvalidOperationException("The bound brush is unavailable."));
 
+    /// <summary>Gets the inline brush with an owner-qualified image-source binding.</summary>
+    public ImageBrush QualifiedBoundImageBrush => (ImageBrush)(QualifiedBoundBrushHost.Background ?? throw new InvalidOperationException("The qualified bound brush is unavailable."));
+
     /// <summary>Gets the bound image brush declared as a resource.</summary>
     public ImageBrush BoundResourceBrush => (ImageBrush)(BoundResourceBrushHost.Background ?? throw new InvalidOperationException("The bound resource brush is unavailable."));
 

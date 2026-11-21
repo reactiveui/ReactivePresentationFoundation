@@ -92,6 +92,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (inline)", (_, _) => ShowInlineProfileBrush());
         AddAction(actions, "Bound image (brush)", (_, _) => ShowBoundImageBrush());
         AddAction(actions, "Bound resource (brush)", (_, _) => ShowBoundImageBrush(resource: true));
+        AddAction(actions, "Bound qualified (brush)", (_, _) => ShowQualifiedBoundImageBrush());
         AddAction(actions, "Validate bound image", (_, _) => ShowBoundValidation());
         AddAction(actions, "Self-bound image", (_, _) => ShowSelfBoundImage());
         AddAction(actions, "Color profile (template)", (_, _) => ShowTemplateProfileBrush());
@@ -787,6 +788,14 @@ public sealed class InspectionGalleryWindow : Window
         Profile.SetBoundImage(_boundNative);
         _profileSwatch.Background = resource ? Profile.BoundResourceBrush : Profile.BoundImageBrush;
         _description.Text = _boundNative ? "Bound image brush · full-size image" : "Bound image brush · decoded image";
+    }
+
+    private void ShowQualifiedBoundImageBrush()
+    {
+        _boundNative = !_boundNative;
+        Profile.SetBoundImage(_boundNative);
+        _profileSwatch.Background = Profile.QualifiedBoundImageBrush;
+        _description.Text = _boundNative ? "Qualified bound image brush · full-size image" : "Qualified bound image brush · decoded image";
     }
 
     private void ShowBoundValidation()

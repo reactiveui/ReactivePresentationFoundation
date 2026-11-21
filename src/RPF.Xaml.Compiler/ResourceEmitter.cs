@@ -37,6 +37,9 @@ internal sealed class ResourceEmitter
     /// <summary>The image brush source property name.</summary>
     private const string ImageSourcePropertyName = "ImageSource";
 
+    /// <summary>The owner-qualified image source property name.</summary>
+    private const string QualifiedImageSourcePropertyName = "ImageBrush.ImageSource";
+
     /// <summary>The bitmap rotation property name.</summary>
     private const string RotationPropertyName = "Rotation";
 
@@ -255,6 +258,12 @@ internal sealed class ResourceEmitter
     /// <param name="name">The declaration name.</param>
     /// <returns>Whether the name has dedicated construction semantics.</returns>
     private static bool IsBuiltInResource(string name) => BuiltInResources.Contains(name);
+
+    /// <summary>Checks either attribute spelling of an image brush source.</summary>
+    /// <param name="element">The image brush.</param>
+    /// <returns>Whether the source has an attribute value.</returns>
+    private static bool HasImageBrushSourceAttribute(XamlElement element) =>
+        element.Attribute(ImageSourcePropertyName) is not null || element.Attribute(QualifiedImageSourcePropertyName) is not null;
 
     /// <summary>Checks whether a declaration belongs to a nested template or resource scope.</summary>
     /// <param name="element">The descendant declaration.</param>
@@ -631,7 +640,7 @@ internal sealed class ResourceEmitter
     /// <returns>The constructed brush variable.</returns>
     private string EmitImageBrush(XamlElement element, string dictionary)
     {
-        ValidateAttributes(element, [ImageSourcePropertyName, OpacityName, "Stretch", "TileMode", "Viewport", "ViewportUnits", "Viewbox", "ViewboxUnits", "AlignmentX", "AlignmentY"]);
+        ValidateImageBrushAttributes(element);
         if (!string.IsNullOrWhiteSpace(element.Value))
         {
             throw _syntax.Error(element, "ImageBrush does not support child content.");
@@ -646,7 +655,7 @@ internal sealed class ResourceEmitter
                 continue;
             }
 
-            if (attribute.Name.LocalName == ImageSourcePropertyName)
+            if (attribute.Name.LocalName is ImageSourcePropertyName or QualifiedImageSourcePropertyName)
             {
                 EmitImageBrushSourceAttribute(element, attribute, variable, dictionary);
                 continue;
@@ -661,6 +670,20 @@ internal sealed class ResourceEmitter
         }
 
         return variable;
+    }
+
+    /// <summary>Validates supported image brush attributes and rejects duplicate source spellings.</summary>
+    /// <param name="element">The brush declaration.</param>
+    private void ValidateImageBrushAttributes(XamlElement element)
+    {
+        ValidateAttributes(element, [ImageSourcePropertyName, QualifiedImageSourcePropertyName, OpacityName, "Stretch", "TileMode", "Viewport", "ViewportUnits",
+            "Viewbox", "ViewboxUnits", "AlignmentX", "AlignmentY"]);
+        if (element.Attribute(ImageSourcePropertyName) is null || element.Attribute(QualifiedImageSourcePropertyName) is null)
+        {
+            return;
+        }
+
+        throw _syntax.Error(element, "ImageBrush.ImageSource cannot be assigned twice.");
     }
 
     /// <summary>Emits a supported image brush source attribute.</summary>
@@ -773,7 +796,7 @@ internal sealed class ResourceEmitter
     private void EmitImageBrushSourceElement(XamlElement element, string variable, string dictionary)
     {
         const string diagnostic = "ImageBrush does not support child content.";
-        if (element.Attribute(ImageSourcePropertyName) is not null)
+        if (HasImageBrushSourceAttribute(element))
         {
             throw _syntax.Error(element, "ImageBrush.ImageSource cannot be assigned twice.");
         }

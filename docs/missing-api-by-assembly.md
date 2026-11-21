@@ -33,6 +33,12 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+The portable compiler accepts the owner-qualified `ImageBrush.ImageSource` attribute for the supported URI,
+`StaticResource`, `Binding` and `ColorConvertedBitmap` forms, and rejects duplicate source assignments. Fedora 45
+passed 242 focused compiler cases and a headless Wayland gallery smoke that checked qualified brush rendering and
+binding updates with source-built assemblies, a test-only dependency adjustment and synthetic input. The Windows WPF
+showcase and probe cross-built. Windows runtime, macOS and visual parity remain unverified.
+
 Compiled `ColorConvertedBitmap` markup on an `Image` accepts the owner-qualified `Image.Source` attribute as well as
 `Source`, and rejects duplicate source assignments. Fedora 45 passed 225 focused compiler cases and a headless Wayland
 showcase smoke test that rendered qualified literal and resource-backed images. The Windows WPF showcase and probe
