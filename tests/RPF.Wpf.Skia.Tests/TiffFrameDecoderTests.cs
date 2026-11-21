@@ -31,6 +31,9 @@ public sealed class TiffFrameDecoderTests
     /// <summary>The photometric interpretation tag.</summary>
     private const ushort PhotometricTag = 262;
 
+    /// <summary>The TIFF fill-order tag.</summary>
+    private const ushort FillOrderTag = 266;
+
     /// <summary>The horizontal predictor tag.</summary>
     private const ushort PredictorTag = 317;
 
@@ -455,6 +458,20 @@ public sealed class TiffFrameDecoderTests
         byte[] badOffset = (byte[])encoded.Clone();
         BinaryPrimitives.WriteUInt32LittleEndian(badOffset.AsSpan(colorMap + ValueOffset), uint.MaxValue);
         await Assert.That(() => decoder.DecodeFrames(badOffset, BitmapCreateOptions.None)).Throws<FormatException>();
+    }
+
+    /// <summary>Packed low-order-first indices are rejected until supported.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task PackedPaletteUnsupportedFillOrderIsRejected()
+    {
+        const ushort LowOrderFirst = 2;
+        byte[] encoded = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "palette4-lzw.tiff"));
+        int directory = DirectoryOffset(encoded);
+        int count = BinaryPrimitives.ReadUInt16LittleEndian(encoded.AsSpan(directory));
+        int fillOrder = FindEntry(encoded, directory, count, FillOrderTag);
+        BinaryPrimitives.WriteUInt16LittleEndian(encoded.AsSpan(fillOrder + ValueOffset), LowOrderFirst);
+        await Assert.That(() => new SkiaImageDecoder().DecodeFrames(encoded, BitmapCreateOptions.None)).Throws<NotSupportedException>();
     }
 
     /// <summary>The LZW next-code case and a dictionary reset preserve output order.</summary>

@@ -34,6 +34,9 @@
     <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/lzw-rgba.tiff" Link="lzw-rgba.tiff" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/palette-lzw.tiff" Link="palette-lzw.tiff" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../validation/BitmapSourcePixelOracle/TiffFixtures/palette-lzw-big.tiff" Link="palette-lzw-big.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../validation/BitmapSourcePixelOracle/TiffFixtures/palette1-lzw.tiff;../../validation/BitmapSourcePixelOracle/TiffFixtures/palette2-lzw.tiff" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../validation/BitmapSourcePixelOracle/TiffFixtures/palette4-packbits.tiff;../../validation/BitmapSourcePixelOracle/TiffFixtures/palette4-raw.tiff" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/palette4-lzw.tiff" Link="palette4-lzw.tiff" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../validation/BitmapSourcePixelOracle/TiffFixtures/lzw-rgb-predictor.tiff" Link="lzw-rgb-predictor.tiff" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../validation/BitmapSourcePixelOracle/JpegFixtures/*.jpg" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/HttpColorContextContractTests.cs" Link="HttpColorContextContractTests.cs" />

@@ -61,6 +61,9 @@ internal static class TiffFrameDecoder
     /// <summary>The photometric interpretation tag.</summary>
     private const ushort PhotometricTag = 262;
 
+    /// <summary>The TIFF bit fill-order tag.</summary>
+    private const ushort FillOrderTag = 266;
+
     /// <summary>The strip offsets tag.</summary>
     private const ushort StripOffsetsTag = 273;
 
@@ -124,9 +127,6 @@ internal static class TiffFrameDecoder
     /// <summary>The indexed color photometric interpretation.</summary>
     private const uint PhotometricPalette = 3;
 
-    /// <summary>The number of colors in an 8-bit palette.</summary>
-    private const int PaletteSize = 256;
-
     /// <summary>The number of separate color components in a palette.</summary>
     private const int PaletteComponents = 3;
 
@@ -153,6 +153,15 @@ internal static class TiffFrameDecoder
 
     /// <summary>The supported bits per sample.</summary>
     private const uint SampleBits = 8;
+
+    /// <summary>The number of bits in a byte.</summary>
+    private const int BitsPerByte = 8;
+
+    /// <summary>A two-bit palette index.</summary>
+    private const uint TwoBitIndex = 2;
+
+    /// <summary>A four-bit palette index.</summary>
+    private const uint FourBitIndex = 4;
 
     /// <summary>The resolution unit for inches.</summary>
     private const uint InchUnit = 2;
@@ -182,7 +191,7 @@ internal static class TiffFrameDecoder
     private const string InvalidData = "The TIFF data is malformed or exceeds the decoding limits.";
 
     /// <summary>The unsupported-layout diagnostic.</summary>
-    private const string UnsupportedData = "Only supported 8-bit grayscale or RGB TIFF strip layouts and compression are supported.";
+    private const string UnsupportedData = "The TIFF strip layout or compression is not supported.";
 
     /// <summary>Checks for a classic TIFF header in either byte order.</summary>
     /// <param name="data">The encoded image.</param>
@@ -280,14 +289,10 @@ internal static class TiffFrameDecoder
         uint planar = Scalar(data, directory, PlanarTag, bigEndian, 1);
         uint compression = Scalar(data, directory, CompressionTag, bigEndian, 1);
         uint predictor = Scalar(data, directory, PredictorTag, bigEndian, 1);
-        byte[]? palette = ReadPalette(data, directory, bigEndian, photometric);
-        PixelLayout layout = new((int)samples, photometric, compression, predictor == HorizontalPredictor, palette);
-        byte[] pixels = (compression, planar) switch
-        {
-            (_, SeparatePlanes) => ExpandPlanar(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
-            (PackBits or Deflate or LegacyDeflate or Lzw, _) => ExpandCompressed(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
-            _ => ExpandStrips(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
-        };
+        uint bits = Values(data, Required(directory, BitsTag), bigEndian)[0];
+        byte[]? palette = ReadPalette(data, directory, bigEndian, photometric, bits);
+        PixelLayout layout = new((int)samples, photometric, compression, predictor == HorizontalPredictor, palette, (int)bits, planar);
+        byte[] pixels = ExpandFrame(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths);
         uint unit = Scalar(data, directory, ResolutionUnitTag, bigEndian, InchUnit);
         double dpiX = Resolution(data, directory, ResolutionXTag, bigEndian, unit);
         double dpiY = Resolution(data, directory, ResolutionYTag, bigEndian, unit);
@@ -341,13 +346,14 @@ internal static class TiffFrameDecoder
         };
     }
 
-    /// <summary>Reads an 8-bit TIFF color map into opaque BGRA entries.</summary>
+    /// <summary>Reads a TIFF color map into opaque BGRA entries.</summary>
     /// <param name="data">The encoded image.</param>
     /// <param name="directory">The frame directory.</param>
     /// <param name="bigEndian">Whether values are big-endian.</param>
     /// <param name="photometric">The frame's photometric interpretation.</param>
+    /// <param name="bits">The palette index width.</param>
     /// <returns>The packed palette, or null for non-indexed images.</returns>
-    private static byte[]? ReadPalette(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint photometric)
+    private static byte[]? ReadPalette(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint photometric, uint bits)
     {
         if (photometric != PhotometricPalette)
         {
@@ -355,18 +361,19 @@ internal static class TiffFrameDecoder
         }
 
         Entry entry = Required(directory, ColorMapTag);
-        if (entry.Type != ShortType || entry.Count != PaletteSize * PaletteComponents)
+        int paletteSize = 1 << (int)bits;
+        if (entry.Type != ShortType || entry.Count != paletteSize * PaletteComponents)
         {
             throw new FormatException(InvalidData);
         }
 
         uint[] values = Values(data, entry, bigEndian);
-        var palette = new byte[PaletteSize * BytesPerPixel];
-        for (int index = 0; index < PaletteSize; index++)
+        var palette = new byte[paletteSize * BytesPerPixel];
+        for (int index = 0; index < paletteSize; index++)
         {
             int offset = index * BytesPerPixel;
-            palette[offset] = (byte)(values[(PaletteSize * BluePlane) + index] >> ColorMapShift);
-            palette[offset + 1] = (byte)(values[PaletteSize + index] >> ColorMapShift);
+            palette[offset] = (byte)(values[(paletteSize * BluePlane) + index] >> ColorMapShift);
+            palette[offset + 1] = (byte)(values[paletteSize + index] >> ColorMapShift);
             palette[offset + RedOffset] = (byte)(values[index] >> ColorMapShift);
             palette[offset + AlphaOffset] = byte.MaxValue;
         }
@@ -405,7 +412,26 @@ internal static class TiffFrameDecoder
     private static bool HasSupportedBits(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint samples)
     {
         uint[] bits = Values(data, Required(directory, BitsTag), bigEndian);
-        return (bits.Length == 1 || bits.Length == samples) && AllEqual(bits, SampleBits) && HasUnsignedSamples(data, directory, bigEndian, samples);
+        return (bits.Length == 1 || bits.Length == samples) && AllEqual(bits, bits[0]) &&
+            HasSupportedBitDepth(data, directory, bigEndian, samples, bits[0]) && HasUnsignedSamples(data, directory, bigEndian, samples);
+    }
+
+    /// <summary>Checks the bit width and packed-index options.</summary>
+    /// <param name="data">The encoded image.</param>
+    /// <param name="directory">The frame directory.</param>
+    /// <param name="bigEndian">Whether the values are big-endian.</param>
+    /// <param name="samples">The number of samples per pixel.</param>
+    /// <param name="bits">The bits per sample.</param>
+    /// <returns>Whether the bit width is supported.</returns>
+    private static bool HasSupportedBitDepth(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint samples, uint bits)
+    {
+        if (bits == SampleBits)
+        {
+            return true;
+        }
+
+        return samples == 1 && bits is 1 or TwoBitIndex or FourBitIndex && Scalar(data, directory, PhotometricTag, bigEndian, 0) == PhotometricPalette &&
+            Scalar(data, directory, FillOrderTag, bigEndian, 1) == 1 && Scalar(data, directory, PredictorTag, bigEndian, 1) == 1;
     }
 
     /// <summary>Checks every unsigned value against an expected value.</summary>
@@ -423,6 +449,85 @@ internal static class TiffFrameDecoder
         }
 
         return true;
+    }
+
+    /// <summary>Selects the strip expansion for the validated frame.</summary>
+    /// <param name="data">The encoded image.</param>
+    /// <param name="width">The frame width.</param>
+    /// <param name="height">The frame height.</param>
+    /// <param name="layout">The frame layout.</param>
+    /// <param name="rowsPerStrip">The declared rows per strip.</param>
+    /// <param name="offsets">The strip offsets.</param>
+    /// <param name="lengths">The strip byte counts.</param>
+    /// <returns>The tightly packed BGRA pixels.</returns>
+    private static byte[] ExpandFrame(ReadOnlySpan<byte> data, int width, int height, PixelLayout layout, uint rowsPerStrip, uint[] offsets, uint[] lengths)
+    {
+        return layout.Palette is not null && layout.Bits < BitsPerByte
+            ? ExpandPackedPalette(data, width, height, layout, rowsPerStrip, offsets, lengths)
+            : (layout.Compression, layout.Planar) switch
+        {
+            (_, SeparatePlanes) => ExpandPlanar(data, width, height, layout, rowsPerStrip, offsets, lengths),
+            (PackBits or Deflate or LegacyDeflate or Lzw, _) => ExpandCompressed(data, width, height, layout, rowsPerStrip, offsets, lengths),
+            _ => ExpandStrips(data, width, height, layout, rowsPerStrip, offsets, lengths),
+        };
+    }
+
+    /// <summary>Expands packed palette indices, respecting row padding.</summary>
+    /// <param name="data">The encoded image.</param>
+    /// <param name="width">The frame width.</param>
+    /// <param name="height">The frame height.</param>
+    /// <param name="layout">The frame layout.</param>
+    /// <param name="rowsPerStrip">The declared rows per strip.</param>
+    /// <param name="offsets">The strip offsets.</param>
+    /// <param name="lengths">The strip byte counts.</param>
+    /// <returns>The tightly packed BGRA pixels.</returns>
+    private static byte[] ExpandPackedPalette(ReadOnlySpan<byte> data, int width, int height, PixelLayout layout, uint rowsPerStrip, uint[] offsets, uint[] lengths)
+    {
+        if (rowsPerStrip == 0)
+        {
+            throw new FormatException(InvalidData);
+        }
+
+        int rows = (int)Math.Min(rowsPerStrip, (uint)height);
+        int stripCount = (height + rows - 1) / rows;
+        if (offsets.Length != stripCount || lengths.Length != stripCount)
+        {
+            throw new FormatException(InvalidData);
+        }
+
+        int rowBytes = checked(((width * layout.Bits) + BitsPerByte - 1) / BitsPerByte);
+        ValidatePlanarStrips(data, rowBytes, height, rows, offsets, lengths, layout);
+        var pixels = new byte[checked(width * height * BytesPerPixel)];
+        for (int strip = 0; strip < stripCount; strip++)
+        {
+            int stripRows = Math.Min(rows, height - (strip * rows));
+            int count = checked(rowBytes * stripRows);
+            ReadOnlySpan<byte> source = ReadPlanarStrip(data, (int)offsets[strip], (int)lengths[strip], count, rowBytes, layout);
+            ExpandPackedRows(source, pixels.AsSpan(strip * rows * width * BytesPerPixel), width, stripRows, layout);
+        }
+
+        return pixels;
+    }
+
+    /// <summary>Expands the rows of one packed palette strip.</summary>
+    /// <param name="source">The unpacked strip bytes.</param>
+    /// <param name="destination">The BGRA destination.</param>
+    /// <param name="width">The row width.</param>
+    /// <param name="rows">The row count.</param>
+    /// <param name="layout">The frame layout.</param>
+    private static void ExpandPackedRows(ReadOnlySpan<byte> source, Span<byte> destination, int width, int rows, PixelLayout layout)
+    {
+        int rowBytes = ((width * layout.Bits) + BitsPerByte - 1) / BitsPerByte;
+        int mask = (1 << layout.Bits) - 1;
+        for (int row = 0; row < rows; row++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                int bit = x * layout.Bits;
+                int index = (source[(row * rowBytes) + (bit / BitsPerByte)] >> (BitsPerByte - layout.Bits - (bit % BitsPerByte))) & mask;
+                layout.Palette!.AsSpan(index * BytesPerPixel, BytesPerPixel).CopyTo(destination[(((row * width) + x) * BytesPerPixel)..]);
+            }
+        }
     }
 
     /// <summary>Expands validated strips while preserving straight alpha.</summary>
@@ -1006,7 +1111,9 @@ internal static class TiffFrameDecoder
     /// <param name="Compression">The TIFF compression value.</param>
     /// <param name="Predicted">Whether the samples use horizontal differencing.</param>
     /// <param name="Palette">The optional packed BGRA color map.</param>
-    private readonly record struct PixelLayout(int Samples, uint Photometric, uint Compression, bool Predicted, byte[]? Palette)
+    /// <param name="Bits">The bits per sample.</param>
+    /// <param name="Planar">The TIFF planar configuration.</param>
+    private sealed record PixelLayout(int Samples, uint Photometric, uint Compression, bool Predicted, byte[]? Palette, int Bits, uint Planar)
     {
         /// <summary>Gets a value indicating whether the strips are compressed.</summary>
         internal bool Compressed => Compression != 1;

@@ -77,6 +77,7 @@
     <None Update="Assets/lzw-reference.tiff" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Assets/lzw-rgba.tiff" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Assets/palette-lzw.tiff" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Assets/palette4-lzw.tiff" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Assets/Lato-Regular.ttf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Assets/Lato-OFL.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../../validation/IccMatrixProfile/Genuine/sRGB-v2-nano.icc" Link="Assets/sRGB-v2-nano.icc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

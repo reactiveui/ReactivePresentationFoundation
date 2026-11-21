@@ -2303,17 +2303,21 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-legacy-deflate-tiff={ExerciseDeflateTiff(gallery, image, legacy: true)}");
         values.Add($"inspection-gallery-lzw-tiff={ExerciseLzwTiff(gallery, image, rgba: false)}");
         values.Add($"inspection-gallery-lzw-rgba-tiff={ExerciseLzwTiff(gallery, image, rgba: true)}");
-        values.Add($"inspection-gallery-palette-tiff={ExercisePaletteTiff(gallery, image)}");
+        values.Add($"inspection-gallery-palette-tiff={ExercisePaletteTiff(gallery, image, packed: false)}");
+        values.Add($"inspection-gallery-packed-palette-tiff={ExercisePaletteTiff(gallery, image, packed: true)}");
     }
 
-    private static bool ExercisePaletteTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    private static bool ExercisePaletteTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, bool packed)
     {
-        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Palette TIFF");
+        string label = packed ? "Packed palette TIFF" : "Palette TIFF";
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == label);
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
-        if (image.Source is not System.Windows.Media.Imaging.BitmapSource frame || frame.PixelWidth != 64 || frame.PixelHeight != 32) return false;
-        byte[] pixels = new byte[64 * 32 * 4];
-        new System.Windows.Media.Imaging.FormatConvertedBitmap(frame, System.Windows.Media.PixelFormats.Bgra32, null, 0).CopyPixels(pixels, 64 * 4, 0);
-        return pixels.AsSpan(0, 12).SequenceEqual(Convert.FromHexString("000000FF1F4901FF3E9202FF")) &&
+        int width = packed ? 17 : 64;
+        int height = packed ? 19 : 32;
+        if (image.Source is not System.Windows.Media.Imaging.BitmapSource frame || frame.PixelWidth != width || frame.PixelHeight != height) return false;
+        byte[] pixels = new byte[width * height * 4];
+        new System.Windows.Media.Imaging.FormatConvertedBitmap(frame, System.Windows.Media.PixelFormats.Bgra32, null, 0).CopyPixels(pixels, width * 4, 0);
+        return pixels.AsSpan(0, 12).SequenceEqual(Convert.FromHexString(packed ? "55FF00FF44EE11FF77DD22FF" : "000000FF1F4901FF3E9202FF")) &&
             ProfileBrushRenders(new System.Windows.Media.ImageBrush(frame));
     }
 
