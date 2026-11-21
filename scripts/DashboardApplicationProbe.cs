@@ -2277,9 +2277,24 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-template-brush={TemplateBrushHasPrecedence(templateSwatch)}");
         values.Add($"inspection-gallery-deferred-decoder={ExerciseDeferredDecoder(gallery, image, original)}");
         values.Add($"inspection-gallery-png-metadata={ExercisePngMetadataEdit(gallery, image, original)}");
+        values.Add($"inspection-gallery-embedded-profile={ExerciseEmbeddedProfile(gallery, image)}");
         values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor} crop:{cropMatches}");
         gallery.Close();
         values.Add($"inspection-gallery-close={!window.LiveViews.Contains(gallery)}");
+    }
+
+    private static bool ExerciseEmbeddedProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Embedded color profile");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        if (image.Source is not System.Windows.Media.Imaging.BitmapFrame frame || frame.ColorContexts is not { Count: 1 } contexts ||
+            contexts[0].ProfileUri is not null || frame.PixelWidth != 320 || frame.PixelHeight != 180) return false;
+        using var profile = contexts[0].OpenProfileStream();
+        using var copy = new System.IO.MemoryStream();
+        profile.CopyTo(copy);
+        byte[] expected = System.IO.File.ReadAllBytes(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "sRGB-v2-nano.icc"));
+        return copy.ToArray().SequenceEqual(expected) && ProfileBrushRenders(new System.Windows.Media.ImageBrush(frame)) &&
+            Descendants(gallery).OfType<System.Windows.Controls.TextBlock>().Any(text => text.Text == $"Embedded profile · 1 context, {expected.Length} bytes");
     }
 
     private static bool ExercisePngMetadataEdit(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, System.Windows.Media.Imaging.BitmapSource expected)

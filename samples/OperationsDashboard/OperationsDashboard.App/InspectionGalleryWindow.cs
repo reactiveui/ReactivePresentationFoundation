@@ -52,6 +52,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
         AddAction(actions, "Deferred PNG", (_, _) => ShowDeferredPng());
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
+        AddAction(actions, "Embedded color profile", (_, _) => ShowEmbeddedProfile());
         AddAction(actions, "Resource bitmap", (_, _) => ShowResourceBitmap(dynamicResource: false));
         AddAction(actions, "Dynamic bitmap", (_, _) => ShowResourceBitmap(dynamicResource: true));
         AddAction(actions, "Color profile (brush)", (_, _) => ShowProfileBrush());
@@ -258,6 +259,30 @@ public sealed class InspectionGalleryWindow : Window
         _description.Text = (updated.Metadata as BitmapMetadata)?.GetQuery(PngTitleQuery) is "Checked"
             ? "PNG metadata · Pending → Checked in place"
             : "PNG metadata · saved title could not be read";
+        RefreshSize();
+    }
+
+    private void ShowEmbeddedProfile()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "Assets", "embedded-profile.png");
+        using var stream = File.OpenRead(path);
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad).Frames[0];
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = frame;
+        var contexts = frame.ColorContexts;
+        if (contexts is { Count: > 0 })
+        {
+            using var profile = contexts[0].OpenProfileStream();
+            using var copy = new MemoryStream();
+            profile.CopyTo(copy);
+            _description.Text = $"Embedded profile · {contexts.Count} context, {copy.Length} bytes";
+        }
+        else
+        {
+            _description.Text = "Embedded profile · no color context found";
+        }
+
         RefreshSize();
     }
 

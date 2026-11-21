@@ -32,3 +32,5 @@ WPF reads a stream that is read-only and at most 1 MiB, or not seekable, into me
 | TIFF | tag 34675 of the directory of the frame |
 
 A profile whose ICC header is invalid is omitted. The contexts of embedded profiles have a null `ProfileUri`, as in WPF. `BitmapDecoder.ColorContexts` is unchanged.
+
+The inspection gallery loads `Assets/embedded-profile.png` with `IgnoreColorProfile` and reports its embedded context. The image was generated from the gallery's `profile-gradient.bmp` with the CC0 `sRGB-v2-nano.icc` fixture described in [CmmDifferential.md](../validation/IccMatrixProfile/CmmDifferential.md). The Fedora 45 gallery smoke test compares the extracted profile bytes with that fixture and checks the rendered frame; the Windows WPF showcase cross-builds, but has not been run on Windows.

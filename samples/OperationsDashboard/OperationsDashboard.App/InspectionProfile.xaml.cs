@@ -2,6 +2,7 @@ using System.Windows.Resources;
 
 [assembly: AssemblyAssociatedContentFile("Assets/profile-gradient.bmp")]
 [assembly: AssemblyAssociatedContentFile("Assets/profile,gradient.bmp")]
+[assembly: AssemblyAssociatedContentFile("Assets/embedded-profile.png")]
 [assembly: AssemblyAssociatedContentFile("Assets/sRGB-v2-nano.icc")]
 [assembly: AssemblyAssociatedContentFile("Assets/AdobeCompat-v2.icc")]
 
