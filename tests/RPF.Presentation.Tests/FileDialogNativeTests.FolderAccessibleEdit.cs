@@ -92,6 +92,10 @@ public sealed partial class FileDialogNativeTests
     /// <param name="client">The activation client, if used.</param>
     /// <param name="activate">Whether external activation was requested.</param>
     /// <returns>The assertion task.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Reliability",
+        "SST2499",
+        Justification = "The client exits on its own within the wait; a client killed by a signal reports a nonzero code and fails the same assertion.")]
     private static async Task AssertAccessibleActivation(Process? client, bool activate)
     {
         if (!activate)
