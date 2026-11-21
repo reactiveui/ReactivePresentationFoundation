@@ -28,6 +28,9 @@ public sealed class TiffFrameDecoderTests
     /// <summary>The photometric interpretation tag.</summary>
     private const ushort PhotometricTag = 262;
 
+    /// <summary>The extra samples tag.</summary>
+    private const ushort ExtraSamplesTag = 338;
+
     /// <summary>The TIFF image width tag.</summary>
     private const ushort WidthTag = 256;
 
@@ -80,6 +83,21 @@ public sealed class TiffFrameDecoderTests
         "160104000100000002000000" +
         "170104000100000004000000" +
         "00000000004080FF");
+
+    /// <summary>An 8-bit grayscale TIFF with unassociated alpha.</summary>
+    private static readonly byte[] GrayAlphaTiff = Convert.FromHexString(
+        "49492A00080000000A00" +
+        "000104000100000002000000" +
+        "010104000100000002000000" +
+        "020103000200000008000800" +
+        "030103000100000001000000" +
+        "060103000100000001000000" +
+        "110104000100000086000000" +
+        "150103000100000002000000" +
+        "160104000100000002000000" +
+        "170104000100000008000000" +
+        "520103000100000002000000" +
+        "00000000008040FF8080FF40");
 
     /// <summary>A big-endian RGB fixture with one strip per row.</summary>
     private static readonly byte[] BigEndianStrips = Convert.FromHexString(
@@ -151,6 +169,44 @@ public sealed class TiffFrameDecoderTests
         await Assert.That(frames.Count).IsEqualTo(1);
         await AssertFrame(frames[0], expected);
         await Assert.That(decoder.DecodeBgra32(bytes, out _, out _).SequenceEqual(expected)).IsTrue();
+    }
+
+    /// <summary>Grayscale samples retain straight alpha for both grayscale interpretations.</summary>
+    /// <param name="whiteIsZero">Whether zero represents white.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task GrayscaleAlphaSamplesDecode(bool whiteIsZero)
+    {
+        byte[] bytes = (byte[])GrayAlphaTiff.Clone();
+        if (whiteIsZero)
+        {
+            int directory = DirectoryOffset(bytes);
+            int count = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(directory));
+            int photometric = FindEntry(bytes, directory, count, PhotometricTag);
+            BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(photometric + ValueOffset), 0);
+        }
+
+        byte[] expected = Convert.FromHexString(whiteIsZero
+            ? "FFFFFF80BFBFBFFF7F7F7F8000000040"
+            : "00000080404040FF80808080FFFFFF40");
+        var decoder = new SkiaImageDecoder();
+        await AssertFrame(decoder.DecodeFrames(bytes, BitmapCreateOptions.None)[0], expected);
+        await Assert.That(decoder.DecodeBgra32(bytes, out _, out _).SequenceEqual(expected)).IsTrue();
+    }
+
+    /// <summary>Associated grayscale alpha is not silently treated as straight alpha.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AssociatedGrayscaleAlphaIsRejected()
+    {
+        byte[] bytes = (byte[])GrayAlphaTiff.Clone();
+        int directory = DirectoryOffset(bytes);
+        int count = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(directory));
+        int alpha = FindEntry(bytes, directory, count, ExtraSamplesTag);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(alpha + ValueOffset), 1);
+        await Assert.That(() => new SkiaImageDecoder().DecodeFrames(bytes, BitmapCreateOptions.None)).Throws<NotSupportedException>();
     }
 
     /// <summary>Centimetre resolution is converted to DPI without scaling a missing or invalid default.</summary>

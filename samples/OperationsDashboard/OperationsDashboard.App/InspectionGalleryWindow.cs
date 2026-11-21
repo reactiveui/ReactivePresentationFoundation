@@ -57,6 +57,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
         AddAction(actions, "Deferred PNG", (_, _) => ShowDeferredPng());
         AddAction(actions, "Grayscale TIFF", (_, _) => ShowGrayscaleTiff());
+        AddAction(actions, "Grayscale TIFF with alpha", (_, _) => ShowGrayscaleTiff(alpha: true));
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
@@ -235,10 +236,22 @@ public sealed class InspectionGalleryWindow : Window
     private BitmapSource CreateGalleryBitmap() => BitmapSource.Create(
         InspectionGallery.Width, InspectionGallery.Height, 96, 96, PixelFormats.Bgra32, null, _gallery.CreatePixels(), InspectionGallery.Width * 4);
 
-    private void ShowGrayscaleTiff()
+    private void ShowGrayscaleTiff(bool alpha = false)
     {
-        byte[] bytes = Convert.FromHexString(
-            "49492A00080000000900" +
+        byte[] bytes = Convert.FromHexString(alpha
+            ? "49492A00080000000A00" +
+            "000104000100000002000000" +
+            "010104000100000002000000" +
+            "020103000200000008000800" +
+            "030103000100000001000000" +
+            "060103000100000001000000" +
+            "110104000100000086000000" +
+            "150103000100000002000000" +
+            "160104000100000002000000" +
+            "170104000100000008000000" +
+            "520103000100000002000000" +
+            "00000000008040FF8080FF40"
+            : "49492A00080000000900" +
             "000104000100000002000000" +
             "010104000100000002000000" +
             "020103000100000008000000" +
@@ -254,7 +267,7 @@ public sealed class InspectionGalleryWindow : Window
         _monochrome.IsChecked = false;
         _crop.IsChecked = false;
         _image.Source = frame;
-        _description.Text = "Grayscale TIFF · four intensity levels";
+        _description.Text = alpha ? "Grayscale TIFF · straight alpha" : "Grayscale TIFF · four intensity levels";
         RefreshSize();
     }
 

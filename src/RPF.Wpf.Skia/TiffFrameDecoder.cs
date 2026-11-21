@@ -6,7 +6,7 @@ using System.Windows.Media.Imaging;
 
 namespace RPF.Wpf.Skia;
 
-/// <summary>Decodes bounded, uncompressed TIFF grayscale, RGB and straight-alpha RGBA strips.</summary>
+/// <summary>Decodes bounded, uncompressed TIFF grayscale and RGB strips with optional straight alpha.</summary>
 internal static class TiffFrameDecoder
 {
     /// <summary>The size of a classic TIFF header.</summary>
@@ -99,6 +99,9 @@ internal static class TiffFrameDecoder
     /// <summary>The number of RGB samples.</summary>
     private const int RgbSamples = 3;
 
+    /// <summary>The number of grayscale and alpha samples.</summary>
+    private const int GrayAlphaSamples = 2;
+
     /// <summary>The number of RGBA samples.</summary>
     private const int RgbaSamples = 4;
 
@@ -136,7 +139,7 @@ internal static class TiffFrameDecoder
     private const string InvalidData = "The TIFF data is malformed or exceeds the decoding limits.";
 
     /// <summary>The unsupported-layout diagnostic.</summary>
-    private const string UnsupportedData = "Only uncompressed, chunky 8-bit grayscale, RGB or straight-alpha RGBA TIFF images are supported.";
+    private const string UnsupportedData = "Only uncompressed, chunky 8-bit grayscale or RGB TIFF images with optional straight alpha are supported.";
 
     /// <summary>Checks for a classic TIFF header in either byte order.</summary>
     /// <param name="data">The encoded image.</param>
@@ -262,11 +265,11 @@ internal static class TiffFrameDecoder
     /// <returns>Whether the layout is supported.</returns>
     private static bool HasSupportedLayout(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint samples) =>
         Scalar(data, directory, CompressionTag, bigEndian, 1) == 1 &&
-        (samples == 1
+        (samples is 1 or GrayAlphaSamples
             ? Scalar(data, directory, PhotometricTag, bigEndian, 0) <= BlackIsZero
             : samples is RgbSamples or RgbaSamples && Scalar(data, directory, PhotometricTag, bigEndian, 0) == PhotometricRgb) &&
         Scalar(data, directory, PlanarTag, bigEndian, 1) == 1 &&
-        (samples != RgbaSamples || Scalar(data, directory, ExtraSamplesTag, bigEndian, 0) == StraightAlpha);
+        (samples is not (GrayAlphaSamples or RgbaSamples) || Scalar(data, directory, ExtraSamplesTag, bigEndian, 0) == StraightAlpha);
 
     /// <summary>Checks bit depth and unsigned sample representation.</summary>
     /// <param name="data">The encoded image.</param>
@@ -345,13 +348,13 @@ internal static class TiffFrameDecoder
     /// <param name="layout">The source layout.</param>
     private static void CopyPixel(ReadOnlySpan<byte> source, Span<byte> destination, PixelLayout layout)
     {
-        if (layout.Samples == 1)
+        if (layout.Samples is 1 or GrayAlphaSamples)
         {
             byte gray = layout.Photometric == 0 ? (byte)(byte.MaxValue - source[0]) : source[0];
             destination[0] = gray;
             destination[1] = gray;
             destination[RedOffset] = gray;
-            destination[AlphaOffset] = byte.MaxValue;
+            destination[AlphaOffset] = layout.Samples == GrayAlphaSamples ? source[1] : byte.MaxValue;
             return;
         }
 

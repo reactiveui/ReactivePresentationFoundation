@@ -2289,17 +2289,19 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-jpeg-metadata={ExerciseExifMetadataEdit(gallery, image, tiff: false)}");
         values.Add($"inspection-gallery-tiff-metadata={ExerciseExifMetadataEdit(gallery, image, tiff: true)}");
         values.Add($"inspection-gallery-gif-metadata={ExerciseGifMetadataEdit(gallery, image)}");
-        values.Add($"inspection-gallery-grayscale-tiff={ExerciseGrayscaleTiff(gallery, image)}");
+        values.Add($"inspection-gallery-grayscale-tiff={ExerciseGrayscaleTiff(gallery, image, alpha: false)}");
+        values.Add($"inspection-gallery-grayscale-alpha-tiff={ExerciseGrayscaleTiff(gallery, image, alpha: true)}");
     }
 
-    private static bool ExerciseGrayscaleTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    private static bool ExerciseGrayscaleTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, bool alpha)
     {
-        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Grayscale TIFF");
+        string label = alpha ? "Grayscale TIFF with alpha" : "Grayscale TIFF";
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == label);
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
         if (image.Source is not System.Windows.Media.Imaging.BitmapSource frame || frame.PixelWidth != 2 || frame.PixelHeight != 2) return false;
         byte[] pixels = new byte[16];
         new System.Windows.Media.Imaging.FormatConvertedBitmap(frame, System.Windows.Media.PixelFormats.Bgra32, null, 0).CopyPixels(pixels, 8, 0);
-        return pixels.SequenceEqual(Convert.FromHexString("000000FF404040FF808080FFFFFFFFFF")) &&
+        return pixels.SequenceEqual(Convert.FromHexString(alpha ? "00000080404040FF80808080FFFFFF40" : "000000FF404040FF808080FFFFFFFFFF")) &&
             ProfileBrushRenders(new System.Windows.Media.ImageBrush(frame));
     }
 

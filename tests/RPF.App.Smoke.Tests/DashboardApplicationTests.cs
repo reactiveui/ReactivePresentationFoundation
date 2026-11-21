@@ -681,7 +681,7 @@ public sealed partial class DashboardApplicationTests
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop", "sizing", "profile", "profile-clr", "profile-resource", "profile-static", "decoded-bitmap", "resource-bitmap",
                 "profile-brush", "profile-brush-rendered", "scoped-brush", "deferred-decoder", "png-metadata", "jpeg-metadata", "tiff-metadata", "gif-metadata",
-                "grayscale-tiff", "embedded-profile",
+                "grayscale-tiff", "grayscale-alpha-tiff", "embedded-profile",
                 "original-brush", "shared-brush", "native-brush", "nested-brush", "cropped-brush", "tiled-brush", "inline-brush", "inline-panel", "inline-control", "inline-control-border",
                 "inline-canvas", "inline-checkbox", "inline-checkbox-border", "inline-text-foreground", "inline-text-pixels",
                 "inline-control-foreground", "inline-text-background", "bound-brush", "bound-resource-brush", "bound-validation", "self-bound", "template-brush"],
