@@ -2304,6 +2304,7 @@ internal static class DashboardApplicationProbe
         compare.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, compare));
         var comparison = view.ResultText.Split('\n');
         values.Add($"value-serialization-resource={comparison.Length == 2 && comparison[0].Contains("{DynamicResource sampleWidth}", StringComparison.Ordinal) && comparison[1].Contains("Width=\"42\"", StringComparison.Ordinal)}");
+        values.Add($"value-serialization-resource-detail={view.ResultText.Replace('\n', '|')}");
         var binding = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Compare binding serialization"));
         binding.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, binding));
         var bindingComparison = view.ResultText.Split('\n');
@@ -2335,6 +2336,9 @@ internal static class DashboardApplicationProbe
         var dictionary = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Serialize typed dictionary"));
         dictionary.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, dictionary));
         values.Add($"value-serialization-typed-dictionary={view.ResultText.StartsWith("Dictionary:", StringComparison.Ordinal) && view.ResultText.Contains("Key=", StringComparison.Ordinal) && view.ResultText.Contains("north", StringComparison.Ordinal) && view.ResultText.Contains("south", StringComparison.Ordinal)}");
+        var factory = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Create with XAML factory"));
+        factory.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, factory));
+        values.Add($"value-serialization-factory={view.ResultText == "Factory result: showcase value"}");
 #if RPF_PORTABLE
         var compiledBinding = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Compare compiled-binding serialization"));
         compiledBinding.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, compiledBinding));

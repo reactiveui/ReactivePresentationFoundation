@@ -44,6 +44,47 @@ public sealed class SchemaMemberTests
         await Assert.That(XamlSchemaMemberRegistry.CreateInstance(typeof(int?), null)).IsNull();
     }
 
+    /// <summary>Factory lookup preserves overloads, visibility and missing-registration errors.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RegisteredFactoryMethodsPreserveReflectionBehavior()
+    {
+        XamlSchemaMemberRegistry.Register(typeof(FactoryOwner));
+        const BindingFlags publicFlags = BindingFlags.Public | BindingFlags.Static;
+        const BindingFlags allFlags = publicFlags | BindingFlags.NonPublic;
+        const int publicCount = 2;
+        const int allCount = 3;
+        var parameterless = XamlSchemaMemberRegistry.GetParameterlessMethod(typeof(FactoryOwner), nameof(FactoryOwner.Create), publicFlags);
+        await Assert.That(parameterless!.Invoke(null, null)).IsEqualTo(Environment.NewLine);
+        await Assert.That(XamlSchemaMemberRegistry.GetNamedMethods(typeof(FactoryOwner), nameof(FactoryOwner.Create), publicFlags).Length).IsEqualTo(publicCount);
+        await Assert.That(XamlSchemaMemberRegistry.GetNamedMethods(typeof(FactoryOwner), nameof(FactoryOwner.Create), allFlags).Length).IsEqualTo(allCount);
+        var expected = typeof(FactoryOwner).GetMember(nameof(FactoryOwner.Create), MemberTypes.Method, allFlags);
+        var actual = XamlSchemaMemberRegistry.GetNamedMethods(typeof(FactoryOwner), nameof(FactoryOwner.Create), allFlags);
+        await Assert.That(actual.SequenceEqual(expected)).IsTrue();
+        const BindingFlags ignoringCase = allFlags | BindingFlags.IgnoreCase;
+        var expectedCase = typeof(FactoryOwner).GetMember("create", MemberTypes.Method, ignoringCase);
+        var actualCase = XamlSchemaMemberRegistry.GetNamedMethods(typeof(FactoryOwner), "create", ignoringCase);
+        await Assert.That(actualCase.SequenceEqual(expectedCase)).IsTrue();
+        await Assert.That(static () => XamlSchemaMemberRegistry.GetNamedMethods(typeof(FactoryOwner), null!, BindingFlags.Public | BindingFlags.Static)).Throws<ArgumentNullException>();
+        await Assert.That(XamlSchemaMemberRegistry.GetParameterlessMethod(typeof(FactoryOwner), "AbsentFactory", publicFlags)).IsNull();
+        await Assert.That(static () => XamlSchemaMemberRegistry.GetNamedMethods(typeof(Unregistered), "AbsentFactory", BindingFlags.Public | BindingFlags.Static)).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>Inherited and hidden static overloads retain the reflection candidate order.</summary>
+    /// <param name="flatten">Whether inherited public static members are included.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RegisteredFactoriesMatchInheritedReflection(bool flatten)
+    {
+        XamlSchemaMemberRegistry.Register(typeof(DerivedFactory));
+        var flags = BindingFlags.Public | BindingFlags.Static | (flatten ? BindingFlags.FlattenHierarchy : BindingFlags.Default);
+        var expected = typeof(DerivedFactory).GetMember(nameof(DerivedFactory.Create), MemberTypes.Method, flags);
+        var actual = XamlSchemaMemberRegistry.GetNamedMethods(typeof(DerivedFactory), nameof(DerivedFactory.Create), flags);
+        await Assert.That(actual.SequenceEqual(expected)).IsTrue();
+    }
+
     /// <summary>Direct schema, reader and writer roots receive generated registrations.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -56,6 +97,45 @@ public sealed class SchemaMemberTests
         await Assert.That(XamlSchemaMemberRegistry.GetProperties(typeof(SchemaOwner), flags).Length).IsEqualTo(1);
         await Assert.That(XamlSchemaMemberRegistry.GetProperties(typeof(ReaderOwner), flags).Length).IsEqualTo(1);
         await Assert.That(XamlSchemaMemberRegistry.GetProperties(settings.RootObjectInstance!.GetType(), flags).Length).IsEqualTo(1);
+    }
+
+    /// <summary>Provides factory overloads for registered lookup.</summary>
+    public static class FactoryOwner
+    {
+        /// <summary>Creates a value without arguments.</summary>
+        /// <returns>The marker.</returns>
+        public static string Create() => Environment.NewLine;
+
+        /// <summary>Creates a value with one argument.</summary>
+        /// <param name="value">The marker.</param>
+        /// <returns>The supplied value.</returns>
+        public static string Create(string value) => value;
+
+        /// <summary>Creates a value through an internal overload.</summary>
+        /// <param name="value">The marker.</param>
+        /// <returns>The formatted value.</returns>
+        internal static string Create(int value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>A base type with a static factory.</summary>
+    public class BaseFactory
+    {
+        /// <summary>Gets or sets an instance value.</summary>
+        public int Value { get; set; }
+
+        /// <summary>Returns the supplied text.</summary>
+        /// <param name="value">The supplied text.</param>
+        /// <returns>The text.</returns>
+        public static string Create(string value) => value;
+    }
+
+    /// <summary>A derived type with another static factory.</summary>
+    public sealed class DerivedFactory : BaseFactory
+    {
+        /// <summary>Formats the supplied number.</summary>
+        /// <param name="value">The supplied number.</param>
+        /// <returns>The formatted number.</returns>
+        public static string Create(int value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
     /// <summary>A directly requested schema type.</summary>

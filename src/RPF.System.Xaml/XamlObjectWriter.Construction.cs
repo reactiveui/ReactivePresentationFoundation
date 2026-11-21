@@ -422,12 +422,12 @@ public partial class XamlObjectWriter
         MethodInfo factory = null;
         if (arguments is null || arguments.Length == 0)
         {
-            factory = type.GetMethod(methodName, flags, null, Type.EmptyTypes, null);
+            factory = RPF.XamlSchemaMemberRegistry.GetParameterlessMethod(type, methodName, flags);
         }
 
         if (factory is null)
         {
-            var members = type.GetMember(methodName, MemberTypes.Method, flags);
+            var members = RPF.XamlSchemaMemberRegistry.GetNamedMethods(type, methodName, flags);
             if (members is not MethodBase[] methods)
             {
                 methods = new MethodBase[members.Length];

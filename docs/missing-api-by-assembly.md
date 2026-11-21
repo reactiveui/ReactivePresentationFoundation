@@ -33,6 +33,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+The XAML object writer can use registered schema-member metadata for factory-method lookup when its reflection fallback is disabled. The default reflection path is unchanged. Fedora 45 passed a strict 13-case Native AOT registry fixture, 20 managed schema integration cases and the showcase's factory example on headless Wayland with source-built assemblies. A registered-only strict folder-dialog publish based on `7f630693` with this change overlaid still failed with 623 analysis-error lines but did not report the previous factory lookup diagnostics. The Windows WPF showcase cross-built; Windows runtime and full dialog Native AOT support remain unverified.
+
 The separate folder-dialog AT-SPI test client now retries read-only entry discovery after the known retired-object traversal error, without repeating an edit or activation after an error. Six focused policy cases and the four English and French showcase acceptance and veto cases passed on Fedora 45. The error is simulated in the focused tests; Windows runtime and visual parity remain unverified.
 
 The Fedora 45 showcase's real-registry accessibility check now covers a veto and retry through the same GTK entry while both RPF and GTK bridges are active. English and French passed under headless Wayland, with source-built framework assemblies and a test-only dependency adjustment. Windows runtime, physical input and visual parity remain unverified.

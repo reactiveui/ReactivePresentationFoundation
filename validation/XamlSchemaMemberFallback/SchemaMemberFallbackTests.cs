@@ -35,6 +35,18 @@ public sealed class SchemaMemberFallbackTests
         await Assert.That(XamlSchemaMemberRegistry.CreateInstance(typeof(Owner), []) is Owner).IsTrue();
     }
 
+    /// <summary>Unregistered factory methods retain the normal reflection lookup.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnregisteredFactoryMethodsRemainDiscoverable()
+    {
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.Static;
+        const int overloadCount = 2;
+        var factory = XamlSchemaMemberRegistry.GetParameterlessMethod(typeof(FactoryOwner), nameof(FactoryOwner.Create), flags);
+        await Assert.That(factory!.Invoke(null, null)).IsEqualTo(Environment.NewLine);
+        await Assert.That(XamlSchemaMemberRegistry.GetNamedMethods(typeof(FactoryOwner), nameof(FactoryOwner.Create), flags).Length).IsEqualTo(overloadCount);
+    }
+
     /// <summary>Declares assignment handlers without registry registration.</summary>
     public static class HandlerOwner
     {
@@ -47,6 +59,19 @@ public sealed class SchemaMemberFallbackTests
         /// <param name="sender">The assignment target.</param>
         /// <param name="args">The assignment arguments.</param>
         internal static void Handle(object sender, XamlSetTypeConverterEventArgs args) => args.Handled = sender is not null;
+    }
+
+    /// <summary>An unregistered factory owner.</summary>
+    public static class FactoryOwner
+    {
+        /// <summary>Creates the default value.</summary>
+        /// <returns>The marker.</returns>
+        public static string Create() => Environment.NewLine;
+
+        /// <summary>Returns the supplied value.</summary>
+        /// <param name="value">The marker.</param>
+        /// <returns>The supplied value.</returns>
+        public static string Create(string value) => value;
     }
 
     /// <summary>An unregistered owner.</summary>

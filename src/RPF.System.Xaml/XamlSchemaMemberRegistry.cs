@@ -126,6 +126,37 @@ public static class XamlSchemaMemberRegistry
         ? GetMethodsWithReflection(type, flags)
         : GetRegisteredType(type).GetMethods(flags);
 
+    /// <summary>Finds a parameterless method using the writer's original reflection overload.</summary>
+    /// <param name="type">The inspected factory owner.</param>
+    /// <param name="name">The factory method name.</param>
+    /// <param name="flags">The writer's binding flags.</param>
+    /// <returns>The matching method, if any.</returns>
+    internal static MethodInfo? GetParameterlessMethod(Type type, string name, BindingFlags flags) => ReflectionFallbackEnabled
+        ? GetParameterlessMethodWithReflection(type, name, flags)
+        : GetRegisteredType(type).GetMethod(name, flags, null, Type.EmptyTypes, null);
+
+    /// <summary>Enumerates named methods using the writer's original reflection overload.</summary>
+    /// <param name="type">The inspected factory owner.</param>
+    /// <param name="name">The factory method name.</param>
+    /// <param name="flags">The writer's binding flags.</param>
+    /// <returns>The matching members in reflection order.</returns>
+    internal static MemberInfo[] GetNamedMethods(Type type, string name, BindingFlags flags) => ReflectionFallbackEnabled
+        ? GetNamedMethodsWithReflection(type, name, flags)
+        : GetRegisteredNamedMethods(type, name, flags);
+
+    /// <summary>Filters preserved methods without retaining unrelated fields or nested types.</summary>
+    /// <param name="type">The registered factory owner.</param>
+    /// <param name="name">The factory method name.</param>
+    /// <param name="flags">The binding flags.</param>
+    /// <returns>The matching methods in reflection order.</returns>
+    private static MemberInfo[] GetRegisteredNamedMethods(Type type, string name, BindingFlags flags)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var comparison = (flags & BindingFlags.IgnoreCase) == 0 ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+        var methods = Array.FindAll(GetRegisteredType(type).GetMethods(flags), method => string.Equals(method.Name, name, comparison));
+        return Array.ConvertAll(methods, static method => (MemberInfo)method);
+    }
+
     /// <summary>Retrieves preserved handler metadata for an exact registered type.</summary>
     /// <param name="type">The handler owner type.</param>
     /// <returns>The first registered handler type.</returns>
@@ -206,6 +237,24 @@ public static class XamlSchemaMemberRegistry
     /// <returns>The matching methods.</returns>
     [RequiresUnreferencedCode("Schema member discovery requires preserved methods.")]
     private static MethodInfo[] GetMethodsWithReflection(Type type, BindingFlags flags) => type.GetMethods(flags);
+
+    /// <summary>Uses unrestricted parameterless method lookup.</summary>
+    /// <param name="type">The inspected factory owner.</param>
+    /// <param name="name">The factory method name.</param>
+    /// <param name="flags">The binding flags.</param>
+    /// <returns>The matching method, if any.</returns>
+    [RequiresUnreferencedCode("Factory method discovery requires preserved methods.")]
+    private static MethodInfo? GetParameterlessMethodWithReflection(Type type, string name, BindingFlags flags) =>
+        type.GetMethod(name, flags, null, Type.EmptyTypes, null);
+
+    /// <summary>Uses unrestricted named method enumeration.</summary>
+    /// <param name="type">The inspected factory owner.</param>
+    /// <param name="name">The factory method name.</param>
+    /// <param name="flags">The binding flags.</param>
+    /// <returns>The matching members.</returns>
+    [RequiresUnreferencedCode("Factory method discovery requires preserved methods.")]
+    private static MemberInfo[] GetNamedMethodsWithReflection(Type type, string name, BindingFlags flags) =>
+        type.GetMember(name, MemberTypes.Method, flags);
 
     /// <summary>Stores handler metadata with weak-key lifetime.</summary>
     /// <param name="type">The exact registered handler owner.</param>

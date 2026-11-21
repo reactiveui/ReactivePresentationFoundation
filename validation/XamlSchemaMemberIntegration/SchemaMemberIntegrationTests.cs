@@ -62,6 +62,33 @@ public sealed class SchemaMemberIntegrationTests
         await Assert.That(((WriterOwner)writer.Result).Text).IsEqualTo("created");
     }
 
+    /// <summary>The object writer resolves parameterless and overloaded registered factory methods.</summary>
+    /// <param name="argument">Whether to supply the factory argument.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task WriterInvokesRegisteredFactory(bool argument)
+    {
+        RPF.XamlSchemaMemberRegistry.Register(typeof(FactoryOwner));
+        var schema = new XamlSchemaContext();
+        var type = schema.GetXamlType(typeof(FactoryOwner));
+        using var writer = new XamlObjectWriter(schema);
+        writer.WriteStartObject(type);
+        writer.WriteStartMember(XamlLanguage.FactoryMethod);
+        writer.WriteValue(nameof(FactoryOwner.Create));
+        writer.WriteEndMember();
+        if (argument)
+        {
+            writer.WriteStartMember(XamlLanguage.Arguments);
+            writer.WriteValue("factory-value");
+            writer.WriteEndMember();
+        }
+
+        writer.WriteEndObject();
+        await Assert.That(((FactoryOwner)writer.Result).Text).IsEqualTo(argument ? "factory-value" : "empty");
+    }
+
     /// <summary>The XML writer maps positional arguments through registered constructor metadata.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -166,6 +193,22 @@ public sealed class SchemaMemberIntegrationTests
         }
 
         return false;
+    }
+
+    /// <summary>A root created by overloaded factory methods.</summary>
+    public sealed class FactoryOwner
+    {
+        /// <summary>Gets or sets the factory result.</summary>
+        public string Text { get; set; } = string.Empty;
+
+        /// <summary>Creates a root without arguments.</summary>
+        /// <returns>The new root.</returns>
+        public static FactoryOwner Create() => new() { Text = "empty" };
+
+        /// <summary>Creates a root from an argument.</summary>
+        /// <param name="text">The text to retain.</param>
+        /// <returns>A root containing the argument.</returns>
+        public static FactoryOwner Create(string text) => new() { Text = text };
     }
 
     /// <summary>A deliberately unregistered schema type.</summary>

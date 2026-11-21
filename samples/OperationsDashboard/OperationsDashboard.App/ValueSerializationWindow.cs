@@ -68,6 +68,9 @@ internal sealed class ValueSerializationWindow : Window
         var dictionary = new Button { Content = "Serialize typed dictionary", Margin = new Thickness(0, 8, 0, 0) };
         dictionary.Click += (_, _) => ShowTypedDictionary();
         panel.Children.Add(dictionary);
+        var factory = new Button { Content = "Create with XAML factory", Margin = new Thickness(0, 8, 0, 0) };
+        factory.Click += (_, _) => ShowFactoryCreation();
+        panel.Children.Add(factory);
 #if RPF_PORTABLE
         var compiledBinding = new Button { Content = "Compare compiled-binding serialization", Margin = new Thickness(0, 8, 0, 0) };
         compiledBinding.Click += (_, _) => CompareCompiledBindingSerialization();
@@ -334,6 +337,30 @@ internal sealed class ValueSerializationWindow : Window
         catch (Exception error)
         {
             _result.Text = $"Serialization failed: {error.Message}";
+        }
+    }
+
+    /// <summary>Creates an object using an overloaded XAML factory method.</summary>
+    private void ShowFactoryCreation()
+    {
+        try
+        {
+            var schema = new System.Xaml.XamlSchemaContext();
+            var type = schema.GetXamlType(typeof(FactoryCreationExample));
+            using var writer = new System.Xaml.XamlObjectWriter(schema);
+            writer.WriteStartObject(type);
+            writer.WriteStartMember(System.Xaml.XamlLanguage.FactoryMethod);
+            writer.WriteValue(nameof(FactoryCreationExample.Create));
+            writer.WriteEndMember();
+            writer.WriteStartMember(System.Xaml.XamlLanguage.Arguments);
+            writer.WriteValue("showcase value");
+            writer.WriteEndMember();
+            writer.WriteEndObject();
+            _result.Text = $"Factory result: {((FactoryCreationExample)writer.Result).Text}";
+        }
+        catch (Exception error)
+        {
+            _result.Text = $"Factory creation failed: {error.Message}";
         }
     }
 
