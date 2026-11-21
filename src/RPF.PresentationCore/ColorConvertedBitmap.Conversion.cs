@@ -68,7 +68,6 @@ public sealed partial class ColorConvertedBitmap
     /// <returns>The converted bitmap snapshot.</returns>
     private static BitmapSource ConvertSnapshot(BitmapSource source, ColorContext sourceContext, ColorContext destinationContext, PixelFormat format)
     {
-        const int Channels = 4;
         if (format == PixelFormats.Default)
         {
             throw new NotSupportedException(UnsupportedPixelFormatMessage);
@@ -83,19 +82,14 @@ public sealed partial class ColorConvertedBitmap
         ValidateGraySourceProfile(sourceFormat, sourceProfile);
         ValidateCmykLutProfiles(sourceFormat, sourceProfile, destinationProfile);
 
-        if (format != PixelFormats.Bgra32 && format != PixelFormats.Pbgra32)
+        ValidateProfileSpaces(sourceFormat, sourceProfile, format, destinationProfile);
+        if (!IccPixelLayout.TryGet(format, out IccPixelLayout layout))
         {
             throw new NotSupportedException(UnsupportedPixelFormatMessage);
         }
 
-        byte[] pixels = GetStraightPixels(source, width, height);
-        byte[] converted = IccBitmapColorTransform.Convert(sourceProfile, destinationProfile, pixels, width, height);
-        if (format == PixelFormats.Pbgra32)
-        {
-            Premultiply(converted);
-        }
-
-        return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, null, converted, checked(width * Channels));
+        byte[] converted = ConvertPixels(source, sourceProfile, destinationProfile, format, layout);
+        return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, null, converted, checked(width * layout.BytesPerPixel));
     }
 
     /// <summary>Gets the source channel model when it can be identified without decoding.</summary>
