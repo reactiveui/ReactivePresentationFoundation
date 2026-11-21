@@ -160,9 +160,9 @@ public partial class DataGrid : MultiSelector
         _headers?.RefreshHeaders();
         for (var i = 0; i < Items.Count; i++)
         {
-            if (RowAt(i)?.TryGetCell(column)?.Content is FrameworkElement element)
+            if (RowAt(i)?.TryGetCell(column) is { } cell)
             {
-                column.InvokeRefreshCellContent(element, propertyName);
+                column.InvokeRefreshCellContent(cell, propertyName);
             }
         }
     }

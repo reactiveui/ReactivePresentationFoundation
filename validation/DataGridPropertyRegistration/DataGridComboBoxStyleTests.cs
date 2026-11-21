@@ -31,4 +31,28 @@ public sealed class DataGridComboBoxStyleTests
         await Assert.That(column.ElementStyle).IsSameReferenceAs(style);
         await Assert.That(column.EditingElementStyle).IsSameReferenceAs(style);
     }
+
+    /// <summary>A null column style does not assign a local style to either generated element.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NullStylesAreNotReplacedWithDefaults()
+    {
+        var column = new ExposedColumn { ElementStyle = null, EditingElementStyle = null };
+        var display = column.CreateDisplay();
+        var editor = column.CreateEditor();
+        await Assert.That(display.ReadLocalValue(FrameworkElement.StyleProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);
+        await Assert.That(editor.ReadLocalValue(FrameworkElement.StyleProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);
+    }
+
+    /// <summary>Exposes the generated elements for a style contract check.</summary>
+    private sealed class ExposedColumn : DataGridComboBoxColumn
+    {
+        /// <summary>Creates the display element.</summary>
+        /// <returns>The generated element.</returns>
+        internal FrameworkElement CreateDisplay() => GenerateElement(new(), new());
+
+        /// <summary>Creates the editing element.</summary>
+        /// <returns>The generated element.</returns>
+        internal FrameworkElement CreateEditor() => GenerateEditingElement(new(), new());
+    }
 }

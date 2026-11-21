@@ -250,9 +250,17 @@ public abstract class DataGridColumn : DependencyObject
     internal void InvokeCancelCellEdit(FrameworkElement editingElement, object? uneditedValue) => CancelCellEdit(editingElement, uneditedValue);
 
     /// <summary>Refreshes the content of a cell after a property changed.</summary>
-    /// <param name="element">The cell content.</param>
+    /// <param name="cell">The cell containing the visual.</param>
     /// <param name="propertyName">The name of the changed property.</param>
-    internal void InvokeRefreshCellContent(FrameworkElement element, string propertyName) => RefreshCellContent(element, propertyName);
+    internal virtual void InvokeRefreshCellContent(DataGridCell cell, string propertyName)
+    {
+        if (cell.Content is not FrameworkElement element)
+        {
+            return;
+        }
+
+        RefreshCellContent(element, propertyName);
+    }
 
     /// <summary>Records the desired width of a measured cell or header.</summary>
     /// <param name="desiredWidth">The desired width.</param>

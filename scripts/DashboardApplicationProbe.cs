@@ -701,6 +701,7 @@ internal static class DashboardApplicationProbe
         var checkColumn = columns.OfType<DataGridCheckBoxColumn>().SingleOrDefault();
         var booleanEdited = false;
         var enumEdited = false;
+        var stylesChanged = false;
         if (selected is not null && checkColumn is not null && combo is not null)
         {
             var booleanShown = checkColumn.GetCellContent(selected) is CheckBox { IsChecked: true };
@@ -718,16 +719,51 @@ internal static class DashboardApplicationProbe
             selected.State = GridAssetState.Standby;
             var enumUpdates = combo.GetCellContent(selected) is TextBlock { Text: "Standby" } or ComboBox { SelectedItem: GridAssetState.Standby };
             selected.State = GridAssetState.Running;
+            var toggleStyle = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Toggle status style"));
+            var beforeToggle = combo.GetCellContent(selected);
+            toggleStyle.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, toggleStyle));
+            var afterToggle = combo.GetCellContent(selected);
+            var toggleApplied = afterToggle is ComboBox && !ReferenceEquals(beforeToggle, afterToggle) && ReferenceEquals(afterToggle.Style, combo.ElementStyle);
+            toggleStyle.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, toggleStyle));
+            var toggleRestored = ReferenceEquals(combo.ElementStyle, DataGridComboBoxColumn.DefaultElementStyle);
+            var originalDisplay = combo.GetCellContent(selected);
+            var customStyle = new Style(typeof(ComboBox));
+            combo.EditingElementStyle = customStyle;
+            var displayUnchanged = ReferenceEquals(originalDisplay, combo.GetCellContent(selected));
+            combo.EditingElementStyle = DataGridComboBoxColumn.DefaultEditingElementStyle;
+            combo.ElementStyle = customStyle;
+            var customDisplay = combo.GetCellContent(selected);
+            var customApplied = customDisplay is ComboBox && !ReferenceEquals(originalDisplay, customDisplay) && ReferenceEquals(customDisplay.Style, customStyle);
+            combo.ElementStyle = null;
+            var unstyledDisplay = combo.GetCellContent(selected);
+            var cleared = unstyledDisplay is ComboBox && !ReferenceEquals(customDisplay, unstyledDisplay) && unstyledDisplay.Style is null;
+            combo.ElementStyle = DataGridComboBoxColumn.DefaultElementStyle;
             view.Grid.CurrentCell = new DataGridCellInfo(selected, combo);
             if (view.Grid.BeginEdit() && combo.GetCellContent(selected) is ComboBox enumEditor)
             {
-                enumEditor.SetCurrentValue(System.Windows.Controls.Primitives.Selector.SelectedItemProperty, GridAssetState.Standby);
-                enumEdited = view.Grid.CommitEdit() && enumStyle && enumShown && enumUpdates && selected.State == GridAssetState.Standby;
+                combo.ElementStyle = customStyle;
+                var editorUnchanged = ReferenceEquals(enumEditor, combo.GetCellContent(selected));
+                combo.ElementStyle = DataGridComboBoxColumn.DefaultElementStyle;
+                var customEditingStyle = new Style(typeof(ComboBox));
+                combo.EditingElementStyle = customEditingStyle;
+                var customEditor = combo.GetCellContent(selected) as ComboBox;
+                var editorStyled = customEditor is not null && !ReferenceEquals(enumEditor, customEditor) && ReferenceEquals(customEditor.Style, customEditingStyle);
+                combo.EditingElementStyle = null;
+                var unstyledEditor = combo.GetCellContent(selected) as ComboBox;
+                var editorCleared = unstyledEditor is not null && !ReferenceEquals(customEditor, unstyledEditor) && unstyledEditor.Style is null;
+                combo.EditingElementStyle = DataGridComboBoxColumn.DefaultEditingElementStyle;
+                stylesChanged = toggleApplied && toggleRestored && displayUnchanged && editorUnchanged && customApplied && cleared && editorStyled && editorCleared;
+                if (combo.GetCellContent(selected) is ComboBox finalEditor)
+                {
+                    finalEditor.SetCurrentValue(System.Windows.Controls.Primitives.Selector.SelectedItemProperty, GridAssetState.Standby);
+                    enumEdited = view.Grid.CommitEdit() && enumStyle && enumShown && enumUpdates && selected.State == GridAssetState.Standby;
+                }
             }
         }
 
         values.Add($"data-grid-boolean={booleanEdited}");
         values.Add($"data-grid-enum={enumEdited}");
+        values.Add($"data-grid-style={stylesChanged}");
         view.Close();
         values.Add($"data-grid-close={!window.LiveViews.Contains(view)}");
     }

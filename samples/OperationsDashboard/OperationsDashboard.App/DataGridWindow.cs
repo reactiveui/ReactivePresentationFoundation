@@ -36,9 +36,26 @@ internal sealed class DataGridWindow : Window
 
         _grid.ItemsSource = assets;
         panel.Children.Add(_grid);
-        var select = new Button { Content = "Select first asset", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0), Padding = new Thickness(12, 4, 12, 4) };
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
+        var select = new Button { Content = "Select first asset", Padding = new Thickness(12, 4, 12, 4) };
         select.Click += (_, _) => _grid.SelectedIndex = 0;
-        panel.Children.Add(select);
+        actions.Children.Add(select);
+        var accent = new Style(typeof(ComboBox), DataGridComboBoxColumn.DefaultElementStyle);
+        accent.Setters.Add(new Setter(Control.ForegroundProperty, Brushes.DarkBlue));
+        var toggleStyle = new Button { Content = "Toggle status style", Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(12, 4, 12, 4) };
+        toggleStyle.Click += (_, _) =>
+        {
+            foreach (var column in _grid.Columns)
+            {
+                if (column is DataGridComboBoxColumn status)
+                {
+                    status.ElementStyle = ReferenceEquals(status.ElementStyle, accent) ? DataGridComboBoxColumn.DefaultElementStyle : accent;
+                    break;
+                }
+            }
+        };
+        actions.Children.Add(toggleStyle);
+        panel.Children.Add(actions);
         panel.Children.Add(_status);
         Content = panel;
         UpdateStatus();

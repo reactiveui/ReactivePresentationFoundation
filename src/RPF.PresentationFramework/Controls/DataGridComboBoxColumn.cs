@@ -122,10 +122,26 @@ public class DataGridComboBoxColumn : DataGridColumn
     }
 
     /// <inheritdoc/>
+    internal override void InvokeRefreshCellContent(DataGridCell cell, string propertyName)
+    {
+        if (propertyName is nameof(ElementStyle) or nameof(EditingElementStyle))
+        {
+            if ((propertyName == nameof(ElementStyle)) != cell.IsEditing)
+            {
+                cell.RefreshContent();
+            }
+
+            return;
+        }
+
+        base.InvokeRefreshCellContent(cell, propertyName);
+    }
+
+    /// <inheritdoc/>
     protected override FrameworkElement GenerateElement(DataGridCell cell, object dataItem)
     {
         var comboBox = new TextBlockComboBox();
-        ApplyCellStyle(comboBox, ElementStyle, DefaultElementStyle);
+        ApplyCellStyle(comboBox, ElementStyle);
         ApplyComboBoxProperties(comboBox);
         return comboBox;
     }
@@ -134,7 +150,7 @@ public class DataGridComboBoxColumn : DataGridColumn
     protected override FrameworkElement GenerateEditingElement(DataGridCell cell, object dataItem)
     {
         var comboBox = new ComboBox();
-        ApplyCellStyle(comboBox, EditingElementStyle, DefaultEditingElementStyle);
+        ApplyCellStyle(comboBox, EditingElementStyle);
         ApplyComboBoxProperties(comboBox);
         return comboBox;
     }
@@ -213,8 +229,15 @@ public class DataGridComboBoxColumn : DataGridColumn
     /// <summary>Applies a style to a generated element.</summary>
     /// <param name="element">The element.</param>
     /// <param name="style">The column style, or null.</param>
-    /// <param name="defaultStyle">The style used when <paramref name="style"/> is null.</param>
-    private static void ApplyCellStyle(FrameworkElement element, Style? style, Style defaultStyle) => element.Style = style ?? defaultStyle;
+    private static void ApplyCellStyle(FrameworkElement element, Style? style)
+    {
+        if (style is null)
+        {
+            return;
+        }
+
+        element.Style = style;
+    }
 
     /// <summary>Copies the column settings to a combo box.</summary>
     /// <param name="comboBox">The combo box.</param>
