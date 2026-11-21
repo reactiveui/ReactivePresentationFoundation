@@ -156,8 +156,11 @@ internal sealed partial class XamlEmitter
     /// <summary>Emits color-converted image markup for an ImageBrush resource.</summary>
     /// <param name="attribute">The image-source attribute.</param>
     /// <param name="variable">The brush variable.</param>
+    /// <param name="resourceLookup">The resource lookup with a key placeholder.</param>
+    /// <param name="deferResource">Whether to defer the lookup until the owner is attached.</param>
     /// <returns>Whether the extension was recognized.</returns>
-    internal bool EmitColorBitmapBrush(XamlAttribute attribute, string variable) => _attributes.EmitColorBitmapBrush(attribute, variable);
+    internal bool EmitColorBitmapBrush(XamlAttribute attribute, string variable, string resourceLookup, bool deferResource) =>
+        _attributes.EmitColorBitmapBrush(attribute, variable, resourceLookup, deferResource);
 
     /// <summary>Builds the compiled page URI for a resource attribute.</summary>
     /// <param name="attribute">The resource attribute.</param>

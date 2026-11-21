@@ -683,7 +683,7 @@ internal sealed class ResourceEmitter
         {
             Append($"{variable}.ImageSource = (global::System.Windows.Media.ImageSource){Reference(element, attribute.Value, dictionary)};");
         }
-        else if (!_emitter.EmitColorBitmapBrush(attribute, variable))
+        else if (!_emitter.EmitColorBitmapBrush(attribute, variable, ImageBrushBindingLookup(dictionary), _inlineOwner is not null && !_inlineTemplate))
         {
             EmitImageBrushUri(attribute, variable);
         }

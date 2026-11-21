@@ -366,9 +366,11 @@ internal sealed class AttributeEmitter
     /// <summary>Emits a color-converted bitmap for an ImageBrush resource.</summary>
     /// <param name="attribute">The image-source attribute.</param>
     /// <param name="variable">The target brush variable.</param>
+    /// <param name="resourceLookup">The containing resource lookup with a key placeholder.</param>
+    /// <param name="deferResource">Whether resource lookup must wait for the owner to be attached.</param>
     /// <returns>Whether the extension was recognized.</returns>
-    internal bool EmitColorBitmapBrush(XamlAttribute attribute, string variable) =>
-        TryEmitColorBitmap(attribute, "global::System.Windows.Media.ImageBrush", variable, false);
+    internal bool EmitColorBitmapBrush(XamlAttribute attribute, string variable, string resourceLookup, bool deferResource) =>
+        TryEmitColorBitmap(attribute, "global::System.Windows.Media.ImageBrush", variable, false, resourceLookup, deferResource);
 
     /// <summary>Builds the application package URI for an attribute's compiled page.</summary>
     /// <param name="attribute">The source attribute for diagnostics.</param>
@@ -877,8 +879,10 @@ internal sealed class AttributeEmitter
     /// <param name="type">The target type.</param>
     /// <param name="variable">The target variable.</param>
     /// <param name="template">Whether this is template content.</param>
+    /// <param name="resourceLookup">The optional resource lookup with a key placeholder.</param>
+    /// <param name="deferResource">Whether lookup must wait for an owner to be attached.</param>
     /// <returns>Whether the extension was emitted.</returns>
-    private bool TryEmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template)
+    private bool TryEmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template, string? resourceLookup = null, bool? deferResource = null)
     {
         if (!TryReadColorBitmapName(attribute.Value, out var parts, out int end))
         {
@@ -886,7 +890,7 @@ internal sealed class AttributeEmitter
         }
 
         string markup = ColorBitmapMarkup(attribute, parts, end, out bool resource);
-        EmitColorBitmap(attribute, type, variable, template, markup, resource);
+        EmitColorBitmap(attribute, type, variable, template, markup, resource, (resourceLookup, deferResource));
         return true;
     }
 
@@ -1004,7 +1008,8 @@ internal sealed class AttributeEmitter
     /// <param name="template">Whether this is template content.</param>
     /// <param name="markup">The extension's positional argument.</param>
     /// <param name="resource">Whether the argument is a nested static resource.</param>
-    private void EmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template, string markup, bool resource)
+    /// <param name="scope">The optional resource lookup and its deferred-attachment policy.</param>
+    private void EmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template, string markup, bool resource, (string? Lookup, bool? Defer) scope)
     {
         var name = attribute.Name.LocalName;
         bool imageSource = type == "global::System.Windows.Controls.Image" && name == SourcePropertyName;
@@ -1014,17 +1019,12 @@ internal sealed class AttributeEmitter
             throw _syntax.Error(attribute, "ColorConvertedBitmap markup is supported on Image.Source and ImageBrush.ImageSource.");
         }
 
-        if (resource && !imageSource)
-        {
-            throw _syntax.Error(attribute, "Nested ColorConvertedBitmap resources are currently supported on Image.Source.");
-        }
-
         string pageUri = PageUriExpression(attribute);
         string services = $"rpfColorServices{_nextColorBitmap.ToString(CultureInfo.InvariantCulture)}";
         _nextColorBitmap++;
         const string Context = "global::System.Windows.Markup.IUriContext";
-        var statements = resource && !template ? _deferredStatements : _statements;
-        string argument = resource ? ColorBitmapResource(attribute, markup, variable) : XamlSyntax.Quote(markup);
+        var statements = resource && (scope.Defer ?? !template) ? _deferredStatements : _statements;
+        string argument = resource ? ColorBitmapResource(attribute, markup, variable, scope.Lookup) : XamlSyntax.Quote(markup);
         _ = statements.AppendLine(CultureInfo.InvariantCulture, $"var {services} = new global::System.ComponentModel.Design.ServiceContainer();");
         _ = statements.AppendLine(
             CultureInfo.InvariantCulture,
@@ -1037,8 +1037,9 @@ internal sealed class AttributeEmitter
     /// <param name="attribute">The source attribute for diagnostics.</param>
     /// <param name="markup">The nested markup.</param>
     /// <param name="variable">The target image.</param>
+    /// <param name="resourceLookup">The optional resource lookup with a key placeholder.</param>
     /// <returns>The expression retrieving the resource value.</returns>
-    private string ColorBitmapResource(XamlAttribute attribute, string markup, string variable)
+    private string ColorBitmapResource(XamlAttribute attribute, string markup, string variable, string? resourceLookup)
     {
         if (!markup.EndsWith('}'))
         {
@@ -1052,6 +1053,11 @@ internal sealed class AttributeEmitter
         }
 
         string quoted = XamlSyntax.Quote(key);
+        if (resourceLookup is not null)
+        {
+            return resourceLookup.Replace("{0}", quoted, StringComparison.Ordinal);
+        }
+
         return ResourceLookup is { } dictionary ? $"{dictionary}[{quoted}]" : $"{variable}.FindResource({quoted})";
     }
 
