@@ -30,6 +30,9 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the image brush containing a nested bitmap declaration.</summary>
     public ImageBrush NestedImageBrush => (ImageBrush)Resources["NestedImageBrush"];
 
+    /// <summary>Gets the image brush with a cropped bitmap source.</summary>
+    public ImageBrush CroppedImageBrush => (ImageBrush)Resources["CroppedImageBrush"];
+
     /// <summary>Gets the tiled color-converted image-brush resource.</summary>
     public ImageBrush TiledBrush => (ImageBrush)Resources["TiledBrush"];
 

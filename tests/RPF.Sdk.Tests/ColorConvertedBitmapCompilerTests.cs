@@ -225,6 +225,43 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(assignment).IsLessThan(source.IndexOf(EndBitmapInit, StringComparison.Ordinal));
     }
 
+    /// <summary>Compiles a literal bitmap crop rectangle.</summary>
+    /// <param name="value">The source rectangle literal.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("80,45,160,90")]
+    [Arguments("Empty")]
+    public async Task BitmapResourceCompilesSourceRectangle(string value)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><BitmapImage x:Key="Picture" UriSource="image.bmp" SourceRect="{{value}}" /></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
+        _ = emitter.Emit(element, null, false);
+        string source = emitter.Statements.ToString();
+        int assignment = source.IndexOf($".SourceRect = global::System.Windows.Int32Rect.Parse(\"{value}\");", StringComparison.Ordinal);
+        await Assert.That(assignment).IsGreaterThan(source.IndexOf(BeginBitmapInit, StringComparison.Ordinal));
+        await Assert.That(assignment).IsLessThan(source.IndexOf(EndBitmapInit, StringComparison.Ordinal));
+    }
+
+    /// <summary>Rejects dynamic crop rectangles in the compiled resource subset.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task BitmapResourceRejectsDynamicSourceRectangle()
+    {
+        var element = XamlDocument.Parse("""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><BitmapImage x:Key="Picture" UriSource="image.bmp" SourceRect="{Binding Crop}" /></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+    }
+
     /// <summary>Compiles supported rotation names and numeric values.</summary>
     /// <param name="value">The source literal.</param>
     /// <param name="expected">The expected enum member.</param>

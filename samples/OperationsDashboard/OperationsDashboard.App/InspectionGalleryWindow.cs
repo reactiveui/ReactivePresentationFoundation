@@ -41,6 +41,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Original image (brush)", (_, _) => ShowProfileBrush(original: true));
         AddAction(actions, "Shared image (brush)", (_, _) => ShowSharedImageBrush());
         AddAction(actions, "Nested image (brush)", (_, _) => ShowNestedImageBrush());
+        AddAction(actions, "Cropped image (brush)", (_, _) => ShowCroppedImageBrush());
         AddAction(actions, "Color profile (tiled)", (_, _) => ShowTiledProfileBrush());
         AddAction(actions, "Color profile (inline)", (_, _) => ShowInlineProfileBrush());
         AddAction(actions, "Color profile (template)", (_, _) => ShowTemplateProfileBrush());
@@ -141,6 +142,12 @@ public sealed class InspectionGalleryWindow : Window
     {
         _profileSwatch.Background = new InspectionProfile().NestedImageBrush;
         _description.Text = "Nested bitmap · 80 pixels wide, rotated 180°";
+    }
+
+    private void ShowCroppedImageBrush()
+    {
+        _profileSwatch.Background = new InspectionProfile().CroppedImageBrush;
+        _description.Text = "Nested bitmap · center crop decoded at 80 pixels wide";
     }
 
     private void ShowInlineProfileBrush()

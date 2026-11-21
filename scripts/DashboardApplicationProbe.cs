@@ -2202,6 +2202,11 @@ internal static class DashboardApplicationProbe
         var nestedBrush = swatch.Background as System.Windows.Media.ImageBrush;
         values.Add($"inspection-gallery-nested-brush={nestedBrush?.ImageSource is System.Windows.Media.Imaging.BitmapImage nested && nested.PixelWidth == 80 && nested.PixelHeight == 45 &&
             nested.Rotation == System.Windows.Media.Imaging.Rotation.Rotate180 && ProfileBrushRenders(nestedBrush) && BitmapRotationMatches(sharedBrush, nested)}");
+        var croppedButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Cropped image (brush)");
+        croppedButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, croppedButton));
+        var croppedBrush = swatch.Background as System.Windows.Media.ImageBrush;
+        values.Add($"inspection-gallery-cropped-brush={croppedBrush?.ImageSource is System.Windows.Media.Imaging.BitmapImage croppedSource && croppedSource.PixelWidth == 80 && croppedSource.PixelHeight == 45 &&
+            croppedSource.SourceRect == new System.Windows.Int32Rect(80, 45, 160, 90) && ProfileBrushRenders(croppedBrush) && BitmapCropMatches(sharedBrush, croppedSource)}");
         var tiledButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (tiled)");
         tiledButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, tiledButton));
         var tiledBrush = swatch.Background as System.Windows.Media.ImageBrush;
@@ -2316,6 +2321,24 @@ internal static class DashboardApplicationProbe
         int difference = 0;
         for (int channel = 0; channel < 3; channel++) difference += Math.Abs(rotatedPixels[actual + channel] - originalPixels[expected + channel]);
         return rotatedPixels[actual + 3] == 255 && difference < 30;
+    }
+
+    private static bool BitmapCropMatches(System.Windows.Media.ImageBrush? originalBrush, System.Windows.Media.Imaging.BitmapImage cropped)
+    {
+        if (originalBrush?.ImageSource is not System.Windows.Media.Imaging.BitmapSource original) return false;
+        const int width = 80;
+        const int height = 45;
+        var originalPixels = new byte[width * height * 4];
+        var croppedPixels = new byte[width * height * 4];
+        new System.Windows.Media.Imaging.FormatConvertedBitmap(original, System.Windows.Media.PixelFormats.Bgra32, null, 0)
+            .CopyPixels(originalPixels, width * 4, 0);
+        new System.Windows.Media.Imaging.FormatConvertedBitmap(cropped, System.Windows.Media.PixelFormats.Bgra32, null, 0)
+            .CopyPixels(croppedPixels, width * 4, 0);
+        int actual = ((10 * width) + 20) * 4;
+        int expected = ((16 * width) + 30) * 4;
+        int difference = 0;
+        for (int channel = 0; channel < 3; channel++) difference += Math.Abs(croppedPixels[actual + channel] - originalPixels[expected + channel]);
+        return croppedPixels[actual + 3] == 255 && difference < 30;
     }
 
     private static bool ProfileBrushRenders(System.Windows.Media.ImageBrush? brush, bool tiled = false)

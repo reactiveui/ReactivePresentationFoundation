@@ -688,7 +688,7 @@ internal sealed class ResourceEmitter
     /// <returns>The bitmap expression.</returns>
     private string EmitBitmapImage(XamlElement element)
     {
-        ValidateAttributes(element, ["UriSource", "DecodePixelWidth", "DecodePixelHeight", RotationPropertyName]);
+        ValidateAttributes(element, ["UriSource", "DecodePixelWidth", "DecodePixelHeight", RotationPropertyName, "SourceRect"]);
         if (element.HasElements || !string.IsNullOrWhiteSpace(element.Value))
         {
             throw _syntax.Error(element, "BitmapImage does not support child content.");
@@ -707,6 +707,16 @@ internal sealed class ResourceEmitter
         Append($"{variable}.UriSource = new global::System.Uri({XamlSyntax.Quote(source.Value)}, global::System.UriKind.RelativeOrAbsolute);");
         EmitBitmapDecodeSize(element, variable, "DecodePixelWidth");
         EmitBitmapDecodeSize(element, variable, "DecodePixelHeight");
+        if (element.Attribute("SourceRect") is { } sourceRect)
+        {
+            if (sourceRect.Value.StartsWith('{'))
+            {
+                throw _syntax.Error(sourceRect, "BitmapImage.SourceRect requires a rectangle literal.");
+            }
+
+            Append($"{variable}.SourceRect = global::System.Windows.Int32Rect.Parse({XamlSyntax.Quote(sourceRect.Value)});");
+        }
+
         if (element.Attribute(RotationPropertyName) is { } rotation)
         {
             string value = ImageBrushEnum(rotation, RotationPropertyName, ["Rotate0", "Rotate90", "Rotate180", "Rotate270"], "global::System.Windows.Media.Imaging");
