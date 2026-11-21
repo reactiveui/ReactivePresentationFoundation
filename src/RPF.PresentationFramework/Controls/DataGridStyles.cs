@@ -26,10 +26,10 @@ internal static class DataGridStyles
     internal static Style CheckBoxEditing { get; } = CreateCheckBox(isEditing: true);
 
     /// <summary>Gets the style of a combo box element.</summary>
-    internal static Style ComboBoxElement { get; } = CreateTextBlockFor(typeof(TextBlock));
+    internal static Style ComboBoxElement { get; } = CreateComboBox();
 
     /// <summary>Gets the style of a combo box editing element.</summary>
-    internal static Style ComboBoxEditing { get; } = CreateComboBox();
+    internal static Style ComboBoxEditing => ComboBoxElement;
 
     /// <summary>Copies a column property to an element when the column sets it locally.</summary>
     /// <param name="column">The column.</param>
@@ -96,7 +96,7 @@ internal static class DataGridStyles
     private static Style CreateComboBox()
     {
         var style = new Style(typeof(ComboBox));
-        style.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0)));
+        style.Setters.Add(new Setter(Primitives.Selector.IsSynchronizedWithCurrentItemProperty, false));
         style.Seal();
         return style;
     }

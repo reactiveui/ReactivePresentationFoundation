@@ -33,6 +33,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+DataGrid combo-box display cells now use a bound, theme-keyed ComboBox, and their shared default styles target ComboBox with currency synchronization disabled, following the [WPF 11 implementation](https://github.com/dotnet/wpf/blob/v11.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/DataGridComboBoxColumn.cs). Eleven focused DataGrid cases and a Fedora 45 headless Wayland showcase check passed; the latter verifies a row state notification updates the display and a subsequent edit commits, and failed against the earlier framework. The showcase check uses source-built assemblies and a test-only dependency adjustment. Windows runtime, physical input, visual comparison and broader DataGrid parity remain unverified.
+
 The Fedora 45 headless Wayland showcase smoke also checks the initial Boolean and enum cell values and commits programmatic edits through their generated editors, using source-built assemblies and a test-only dependency adjustment. The instrumented WPF showcase cross-builds; physical input, Windows runtime, visual parity and broader DataGrid behavior remain unverified.
 
 Generated DataGrid cells now inherit their row's data context instead of retaining the column as their item context. A Fedora 45 headless Wayland showcase smoke checks displayed values, a changed row context and a text-editor commit using source-built assemblies and a test-only dependency adjustment; the edit failed against the preceding framework. Ten existing focused DataGrid cases also passed. Windows runtime, physical editing and visual comparison remain unverified.

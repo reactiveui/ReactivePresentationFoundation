@@ -9,16 +9,17 @@ using System.Windows.Data;
 namespace System.Windows.Controls;
 
 /// <summary>Represents a <see cref="DataGrid"/> column that hosts <see cref="ComboBox"/> controls in its cells.</summary>
-/// <remarks>
-/// A cell that is not being edited displays the text of the selected item as a <see cref="TextBlock"/>; the text is read once when the cell is generated or refreshed.
-/// </remarks>
 public class DataGridComboBoxColumn : DataGridColumn
 {
     /// <summary>Identifies the <see cref="ElementStyle"/> dependency property.</summary>
-    public static readonly DependencyProperty ElementStyleProperty = DataGridBoundColumn.ElementStyleProperty.AddOwner(typeof(DataGridComboBoxColumn));
+    public static readonly DependencyProperty ElementStyleProperty = DataGridBoundColumn.ElementStyleProperty.AddOwner(
+        typeof(DataGridComboBoxColumn),
+        new FrameworkPropertyMetadata(DefaultElementStyle));
 
     /// <summary>Identifies the <see cref="EditingElementStyle"/> dependency property.</summary>
-    public static readonly DependencyProperty EditingElementStyleProperty = DataGridBoundColumn.EditingElementStyleProperty.AddOwner(typeof(DataGridComboBoxColumn));
+    public static readonly DependencyProperty EditingElementStyleProperty = DataGridBoundColumn.EditingElementStyleProperty.AddOwner(
+        typeof(DataGridComboBoxColumn),
+        new FrameworkPropertyMetadata(DefaultEditingElementStyle));
 
     /// <summary>Identifies the <see cref="ItemsSource"/> dependency property.</summary>
     public static readonly DependencyProperty ItemsSourceProperty = ItemsControl.ItemsSourceProperty.AddOwner(typeof(DataGridComboBoxColumn));
@@ -123,9 +124,10 @@ public class DataGridComboBoxColumn : DataGridColumn
     /// <inheritdoc/>
     protected override FrameworkElement GenerateElement(DataGridCell cell, object dataItem)
     {
-        var textBlock = new TextBlock { Text = ResolveDisplayText(dataItem) };
-        ApplyCellStyle(textBlock, ElementStyle, DefaultElementStyle);
-        return textBlock;
+        var comboBox = new TextBlockComboBox();
+        ApplyCellStyle(comboBox, ElementStyle, DefaultElementStyle);
+        ApplyComboBoxProperties(comboBox);
+        return comboBox;
     }
 
     /// <inheritdoc/>
@@ -214,21 +216,6 @@ public class DataGridComboBoxColumn : DataGridColumn
     /// <param name="defaultStyle">The style used when <paramref name="style"/> is null.</param>
     private static void ApplyCellStyle(FrameworkElement element, Style? style, Style defaultStyle) => element.Style = style ?? defaultStyle;
 
-    /// <summary>Reads the display text of a member of an item.</summary>
-    /// <param name="item">The item.</param>
-    /// <param name="path">The member path, or empty for the item itself.</param>
-    /// <returns>The text.</returns>
-    private static string ReadMember(object? item, string path)
-    {
-        if (item is null)
-        {
-            return string.Empty;
-        }
-
-        var value = string.IsNullOrEmpty(path) ? item : DataGridBindingProbe.Read(new Binding(path), item);
-        return value?.ToString() ?? string.Empty;
-    }
-
     /// <summary>Copies the column settings to a combo box.</summary>
     /// <param name="comboBox">The combo box.</param>
     private void ApplyComboBoxProperties(ComboBox comboBox)
@@ -241,52 +228,14 @@ public class DataGridComboBoxColumn : DataGridColumn
         DataGridBoundColumn.ApplyBinding(_textBinding, comboBox, ComboBox.TextProperty);
     }
 
-    /// <summary>Computes the text shown for the item of a row.</summary>
-    /// <param name="dataItem">The row item.</param>
-    /// <returns>The display text.</returns>
-    private string ResolveDisplayText(object dataItem)
+    /// <summary>Uses the theme's text-like template for a non-editing combo box.</summary>
+    private sealed class TextBlockComboBox : ComboBox
     {
-        if (_textBinding is not null)
+        /// <summary>Assigns the WPF theme key and excludes the display element from tab navigation.</summary>
+        static TextBlockComboBox()
         {
-            return DataGridBindingProbe.Read(_textBinding, dataItem)?.ToString() ?? string.Empty;
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(TextBlockComboBox), new FrameworkPropertyMetadata(TextBlockComboBoxStyleKey));
+            System.Windows.Input.KeyboardNavigation.IsTabStopProperty.OverrideMetadata(typeof(TextBlockComboBox), new FrameworkPropertyMetadata(false));
         }
-
-        var display = DisplayMemberPath;
-        if (_selectedItemBinding is not null)
-        {
-            return ReadMember(DataGridBindingProbe.Read(_selectedItemBinding, dataItem), display);
-        }
-
-        if (_selectedValueBinding is null)
-        {
-            return string.Empty;
-        }
-
-        var value = DataGridBindingProbe.Read(_selectedValueBinding, dataItem);
-        return ResolveTextForValue(value, display);
-    }
-
-    /// <summary>Finds the text of the item whose value matches.</summary>
-    /// <param name="value">The selected value.</param>
-    /// <param name="display">The display member path.</param>
-    /// <returns>The display text.</returns>
-    private string ResolveTextForValue(object? value, string display)
-    {
-        var valuePath = SelectedValuePath;
-        if (ItemsSource is null)
-        {
-            return value?.ToString() ?? string.Empty;
-        }
-
-        foreach (var item in ItemsSource)
-        {
-            var candidate = string.IsNullOrEmpty(valuePath) ? item : DataGridBindingProbe.Read(new Binding(valuePath), item);
-            if (Equals(candidate, value))
-            {
-                return ReadMember(item, display);
-            }
-        }
-
-        return string.Empty;
     }
 }

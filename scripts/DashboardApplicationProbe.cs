@@ -711,12 +711,18 @@ internal static class DashboardApplicationProbe
                 booleanEdited = view.Grid.CommitEdit() && booleanShown && !selected.Online;
             }
 
-            var enumShown = combo.GetCellContent(selected) is TextBlock { Text: "Running" } or ComboBox { SelectedItem: GridAssetState.Running };
+            var enumStyle = ReferenceEquals(combo.ElementStyle, DataGridComboBoxColumn.DefaultElementStyle) &&
+                ReferenceEquals(DataGridComboBoxColumn.DefaultElementStyle, DataGridComboBoxColumn.DefaultEditingElementStyle) &&
+                DataGridComboBoxColumn.DefaultElementStyle.TargetType == typeof(ComboBox);
+            var enumShown = combo.GetCellContent(selected) is ComboBox { SelectedItem: GridAssetState.Running };
+            selected.State = GridAssetState.Standby;
+            var enumUpdates = combo.GetCellContent(selected) is TextBlock { Text: "Standby" } or ComboBox { SelectedItem: GridAssetState.Standby };
+            selected.State = GridAssetState.Running;
             view.Grid.CurrentCell = new DataGridCellInfo(selected, combo);
             if (view.Grid.BeginEdit() && combo.GetCellContent(selected) is ComboBox enumEditor)
             {
                 enumEditor.SetCurrentValue(System.Windows.Controls.Primitives.Selector.SelectedItemProperty, GridAssetState.Standby);
-                enumEdited = view.Grid.CommitEdit() && enumShown && selected.State == GridAssetState.Standby;
+                enumEdited = view.Grid.CommitEdit() && enumStyle && enumShown && enumUpdates && selected.State == GridAssetState.Standby;
             }
         }
 

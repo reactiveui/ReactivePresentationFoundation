@@ -67,6 +67,7 @@ public enum GridAssetState
 public sealed class GridAsset : INotifyPropertyChanged
 {
     private string _name = string.Empty;
+    private GridAssetState _state;
 
     /// <inheritdoc/>
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -88,7 +89,20 @@ public sealed class GridAsset : INotifyPropertyChanged
     }
 
     /// <summary>Gets or sets the operating state.</summary>
-    public GridAssetState State { get; set; }
+    public GridAssetState State
+    {
+        get => _state;
+        set
+        {
+            if (_state == value)
+            {
+                return;
+            }
+
+            _state = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(State)));
+        }
+    }
 
     /// <summary>Gets or sets whether the asset is online.</summary>
     public bool Online { get; set; }
