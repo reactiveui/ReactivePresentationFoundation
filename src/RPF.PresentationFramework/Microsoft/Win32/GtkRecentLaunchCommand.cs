@@ -50,9 +50,10 @@ internal static class GtkRecentLaunchCommand
         }
 
         _ = script.Append(" \"$item\"");
-        return script.Length > maximumScriptLength
+        var command = script.ToString();
+        return Encoding.UTF8.GetByteCount(command) > maximumScriptLength
             ? ForBookmark(fallbackProgram, prefix)
-            : Create(["/bin/sh", "-c", script.ToString()], "rpf-recent", GtkRecentLaunchSuffixMode.Literal);
+            : Create(["/bin/sh", "-c", command], "rpf-recent", GtkRecentLaunchSuffixMode.Literal);
     }
 
     /// <summary>Selects an application name that GTK can preserve in the bookmark.</summary>
@@ -202,9 +203,17 @@ internal static class GtkRecentLaunchCommand
     private static void AppendDecoded(StringBuilder script, string value)
     {
         const int octalMask = 7;
+        const char FirstNonAscii = '\u0080';
         _ = script.Append("$(printf '");
-        foreach (var item in Encoding.UTF8.GetBytes(value))
+        foreach (var character in value)
         {
+            if (character >= FirstNonAscii)
+            {
+                _ = script.Append(character);
+                continue;
+            }
+
+            var item = (byte)character;
             if (IsSafeFormatByte(item))
             {
                 _ = script.Append((char)item);

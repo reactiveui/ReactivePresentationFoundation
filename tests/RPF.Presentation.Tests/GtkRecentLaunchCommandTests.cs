@@ -117,13 +117,16 @@ public sealed partial class GtkRecentLaunchTests
     }
 
     /// <summary>Retains ordinary commands and bounds per-item shell script size.</summary>
+    /// <param name="character">The character used to build an oversized argument.</param>
+    /// <param name="length">The number of characters.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task EncodedItemUsesLegacyCommandForPlainOrOversizedInputs()
+    [Arguments('x', 70_000)]
+    [Arguments('日', 22_000)]
+    public async Task EncodedItemUsesLegacyCommandForPlainOrOversizedInputs(char character, int length)
     {
         string[] prefix = ["/app", "fixed"];
-        const int oversizedLength = 70_000;
-        string[] oversized = ["/app", new string('x', oversizedLength)];
+        string[] oversized = ["/app", new string(character, length)];
         await Assert.That(GtkRecentLaunchCommand.ForBookmarkItem(Fallback, prefix, "file:///tmp/plain"))
             .IsEqualTo(GtkRecentLaunchCommand.ForBookmark(Fallback, prefix));
         await Assert.That(GtkRecentLaunchCommand.ForBookmarkItem(Fallback, oversized, "file:///tmp/space%20name"))
@@ -131,9 +134,12 @@ public sealed partial class GtkRecentLaunchTests
     }
 
     /// <summary>Preserves a long ordinary argument and an escaped folder URI through the native launchers.</summary>
+    /// <param name="character">The character used to build the argument.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task EncodedItemPreservesLongArgumentsAcrossConsumers()
+    [Arguments('x')]
+    [Arguments('日')]
+    public async Task EncodedItemPreservesLongArgumentsAcrossConsumers(char character)
     {
         if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable(NativeTestVariable) != "1")
         {
@@ -149,7 +155,7 @@ public sealed partial class GtkRecentLaunchTests
         const int ArgumentLength = 20_000;
         const int ExpectedCount = 2;
         const string Uri = "file:///tmp/long%20folder%25u";
-        string argument = $"-n{new string('x', ArgumentLength)}";
+        string argument = $"-n{new string(character, ArgumentLength)}😀";
         using var harness = new RecentLaunchHarness(true);
         var command = GtkRecentLaunchCommand.ForBookmarkItem(Fallback, [harness.ScriptPath, argument], Uri);
         var direct = harness.Launch(command, Uri, direct: true);

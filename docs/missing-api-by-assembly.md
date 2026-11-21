@@ -641,6 +641,12 @@ passed with recent-item recording enabled; they used synthetic input and did not
 scripts still use the earlier fallback. The Windows WPF showcase and probe cross-built; Windows runtime and visual
 comparison remain unverified.
 
+The same launcher now keeps validated Unicode literal in the shell format and applies its limit to UTF-8 bytes. Thirteen
+focused GTK/GIO cases passed on Fedora 45 X11 and headless Wayland, including a 20,000-character Japanese argument with a
+supplementary character and an over-limit Unicode fallback. Four headless Wayland showcase acceptance and veto cases also
+passed with recent history enabled, using synthetic input; they did not exercise a long argument. Larger scripts still retain
+the earlier fallback behavior. Windows runtime and visual comparison remain unverified.
+
 On Fedora 45, ten focused GTK/GIO cases passed in managed and strict source-linked Native AOT builds, including direct
 GTK command execution, GIO with and without a supplied file, an alternate supplied file, quoted and empty arguments,
 and shell metacharacters. The showcase's headless Wayland folder lab recorded distinct commands for two selected folders
