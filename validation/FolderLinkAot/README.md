@@ -77,6 +77,8 @@ The linked Cocoa alert-text helper reads the shared dialog resources using the c
 
 The shared Cocoa text helper now also resolves the folder-name label in each supported culture, including parent and neutral fallback. On Fedora 45, all 19 focused managed cases passed against both source-linked resources and freshly built platform and presentation assemblies; 439 strict Linux Native AOT fixture cases passed, with nine platform-specific or opt-in skips. The AppKit accessory and its resized label have not been compiled or run here; macOS resource deployment and visual sizing remain unverified.
 
+The same helper resolves the Cocoa custom-places heading in the supported cultures and fallback cases. On Fedora 45, all 35 focused managed cases passed against source-linked resources and freshly built platform and presentation assemblies; 455 strict Linux Native AOT fixture cases passed, with nine platform-specific or opt-in skips. The AppKit menu and macOS resource deployment have not been compiled or run here.
+
 ```sh
 dotnet publish validation/FolderLinkAot/FolderLinkAot.csproj -c Release -r linux-x64 --self-contained true
 ./validation/FolderLinkAot/bin/Release/net10.0/linux-x64/publish/FolderLinkAot

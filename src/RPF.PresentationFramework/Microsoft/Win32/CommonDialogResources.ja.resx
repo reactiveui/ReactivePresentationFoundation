@@ -32,4 +32,5 @@
   <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>フォルダーを開けないか、フォルダーが存在しません。</value></data>
   <data name="GtkFolderNameLabel" xml:space="preserve"><value>フォルダー名(_N):</value></data>
   <data name="CocoaFolderNameLabel" xml:space="preserve"><value>フォルダー名:</value></data>
+  <data name="CocoaFolderPlacesLabel" xml:space="preserve"><value>場所</value></data>
 </root>

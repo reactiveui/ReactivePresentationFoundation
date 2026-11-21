@@ -45,6 +45,8 @@ The Fedora 45 headless Wayland showcase now checks the GTK folder-name label's m
 
 The Cocoa folder-name accessory label now uses shared translations and reserves additional label width. Fedora 45 tests cover supported cultures and fallback; all 19 focused cases passed against both source-linked resources and freshly built presentation and platform assemblies, and 439 strict Native AOT folder-fixture cases passed with nine skips. AppKit compilation, label sizing and native macOS behavior remain unverified, as do Windows runtime and visual comparison.
 
+The Cocoa custom-places menu heading also uses the selected UI culture. On Fedora 45, 35 focused managed resource cases passed against both source-linked resources and freshly built platform and presentation assemblies, and 455 strict Native AOT folder-fixture cases passed with nine platform-specific or opt-in skips. Native AppKit compilation, menu layout and behavior remain unverified, as do Windows runtime and visual comparison.
+
 Missing types: 12. Missing members (including on missing types): 46.
 
 The GTK invalid-folder warning follows the current UI culture with neutral fallback and 13 supplemental translations. Fedora 45 real-chooser checks submitted a missing folder, inspected the warning and returned to the chooser in English, French, French-Canadian fallback and Japanese on X11 and headless Wayland. The showcase folder lab's French invalid-selection smoke passed on headless Wayland, and all 80 common-dialog resource cases passed under strict Native AOT. The warning is RPF-authored; translation review, WPF Shell wording, Windows runtime and visual comparison remain unverified.

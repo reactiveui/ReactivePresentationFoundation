@@ -32,4 +32,5 @@ Dosya adının doğruluğunu denetleyin.</value></data>
   <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>Klasör açılamıyor veya mevcut değil.</value></data>
   <data name="GtkFolderNameLabel" xml:space="preserve"><value>Klasör _adı:</value></data>
   <data name="CocoaFolderNameLabel" xml:space="preserve"><value>Klasör adı:</value></data>
+  <data name="CocoaFolderPlacesLabel" xml:space="preserve"><value>Konumlar</value></data>
 </root>

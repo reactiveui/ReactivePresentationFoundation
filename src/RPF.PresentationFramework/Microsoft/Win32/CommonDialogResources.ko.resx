@@ -32,4 +32,5 @@
   <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>폴더를 열 수 없거나 폴더가 존재하지 않습니다.</value></data>
   <data name="GtkFolderNameLabel" xml:space="preserve"><value>폴더 이름(_N):</value></data>
   <data name="CocoaFolderNameLabel" xml:space="preserve"><value>폴더 이름:</value></data>
+  <data name="CocoaFolderPlacesLabel" xml:space="preserve"><value>위치</value></data>
 </root>

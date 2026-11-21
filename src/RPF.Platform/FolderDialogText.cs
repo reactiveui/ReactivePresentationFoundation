@@ -20,6 +20,11 @@ internal static class FolderDialogText
     /// <returns>The localized label.</returns>
     internal static string NameLabel(Assembly presentationAssembly) => Get(presentationAssembly, "CocoaFolderNameLabel");
 
+    /// <summary>Gets the custom-places heading in the current user-interface culture.</summary>
+    /// <param name="presentationAssembly">The assembly containing the common-dialog resources.</param>
+    /// <returns>The localized heading.</returns>
+    internal static string PlacesLabel(Assembly presentationAssembly) => Get(presentationAssembly, "CocoaFolderPlacesLabel");
+
     /// <summary>Gets one shared text resource.</summary>
     /// <param name="presentationAssembly">The assembly containing the common-dialog resources.</param>
     /// <param name="key">The resource identifier.</param>

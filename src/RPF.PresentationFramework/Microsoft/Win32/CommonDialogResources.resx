@@ -32,4 +32,5 @@ Verify that the file name is correct.</value></data>
   <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>Folder cannot be opened or does not exist.</value></data>
   <data name="GtkFolderNameLabel" xml:space="preserve"><value>Folder _name:</value></data>
   <data name="CocoaFolderNameLabel" xml:space="preserve"><value>Folder name:</value></data>
+  <data name="CocoaFolderPlacesLabel" xml:space="preserve"><value>Places</value></data>
 </root>

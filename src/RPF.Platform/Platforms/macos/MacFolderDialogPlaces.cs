@@ -5,6 +5,7 @@
 using AppKit;
 using CoreGraphics;
 using Foundation;
+using Microsoft.Win32;
 
 namespace RPF.Platform.MacOS;
 
@@ -37,7 +38,7 @@ internal sealed class MacFolderDialogPlaces : IDisposable
         _panel = panel;
         _paths = paths;
         _menu = new(new CGRect(0, 0, MenuWidth, MenuHeight), true);
-        _menu.AddItem("Places");
+        _menu.AddItem(FolderDialogText.PlacesLabel(typeof(OpenFolderDialog).Assembly));
         _menu.AddItems(paths);
         _menu.Activated += Navigate;
     }

@@ -32,4 +32,5 @@
   <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>無法開啟資料夾，或資料夾不存在。</value></data>
   <data name="GtkFolderNameLabel" xml:space="preserve"><value>資料夾名稱(_N):</value></data>
   <data name="CocoaFolderNameLabel" xml:space="preserve"><value>資料夾名稱:</value></data>
+  <data name="CocoaFolderPlacesLabel" xml:space="preserve"><value>位置</value></data>
 </root>

@@ -65,4 +65,39 @@ public sealed class FolderDialogTextTests
             CultureInfo.CurrentUICulture = previous;
         }
     }
+
+    /// <summary>The Cocoa custom-places heading follows UI culture and fallback.</summary>
+    /// <param name="culture">The requested UI culture.</param>
+    /// <param name="expected">The translated heading.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments("en-US", "Places")]
+    [Arguments("nl-NL", "Places")]
+    [Arguments("cs-CZ", "Místa")]
+    [Arguments("de-DE", "Orte")]
+    [Arguments("es-ES", "Lugares")]
+    [Arguments("fr-FR", "Emplacements")]
+    [Arguments("fr-CA", "Emplacements")]
+    [Arguments("it-IT", "Posizioni")]
+    [Arguments("ja-JP", "場所")]
+    [Arguments("ko-KR", "위치")]
+    [Arguments("pl-PL", "Miejsca")]
+    [Arguments("pt-BR", "Locais")]
+    [Arguments("ru-RU", "Места")]
+    [Arguments("tr-TR", "Konumlar")]
+    [Arguments("zh-CN", "位置")]
+    [Arguments("zh-TW", "位置")]
+    public async Task PlacesLabelUsesDialogResourceCulture(string culture, string expected)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            await Assert.That(FolderDialogText.PlacesLabel(typeof(FileDialogCustomPlace).Assembly)).IsEqualTo(expected);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
 }

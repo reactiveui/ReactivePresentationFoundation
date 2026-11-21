@@ -32,4 +32,5 @@ Ověřte, zda je správný název souboru.</value></data>
   <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>Složku nelze otevřít nebo neexistuje.</value></data>
   <data name="GtkFolderNameLabel" xml:space="preserve"><value>_Název složky:</value></data>
   <data name="CocoaFolderNameLabel" xml:space="preserve"><value>Název složky:</value></data>
+  <data name="CocoaFolderPlacesLabel" xml:space="preserve"><value>Místa</value></data>
 </root>
