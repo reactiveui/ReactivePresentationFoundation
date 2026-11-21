@@ -6,7 +6,9 @@
     <UserControl.Resources>
         <BitmapImage x:Key="SharedImage" UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" DecodePixelHeight="45" />
         <ImageBrush x:Key="SharedImageBrush" ImageSource="{StaticResource SharedImage}" />
-        <ImageBrush x:Key="BoundResourceBrush" ImageSource="{Binding Picture}" />
+        <ImageBrush x:Key="BoundResourceBrush">
+            <ImageBrush.ImageSource><Binding Path="Picture" /></ImageBrush.ImageSource>
+        </ImageBrush>
         <BitmapImage x:Key="NativeImage" UriSource="Assets/profile-gradient.bmp" CacheOption="OnLoad" CreateOptions="PreservePixelFormat" />
         <ImageBrush x:Key="NativeImageBrush" ImageSource="{StaticResource NativeImage}" />
         <ImageBrush x:Key="NestedImageBrush">
@@ -64,7 +66,7 @@
                     <Image x:Name="TemplateDynamicImage" Source="{DynamicResource TemplatePicture}" />
                     <Border x:Name="TemplateBoundBrush">
                         <Border.Background>
-                            <ImageBrush ImageSource="{Binding Picture}" />
+                            <ImageBrush><ImageBrush.ImageSource><Binding Path="Picture" /></ImageBrush.ImageSource></ImageBrush>
                         </Border.Background>
                     </Border>
                 </Grid>
@@ -103,7 +105,7 @@
         </Border>
         <Border x:Name="BoundBrushHost">
             <Border.Background>
-                <ImageBrush ImageSource="{Binding Picture}" />
+                <ImageBrush><ImageBrush.ImageSource><Binding Path="Picture" /></ImageBrush.ImageSource></ImageBrush>
             </Border.Background>
         </Border>
         <Border x:Name="BoundResourceBrushHost" Background="{StaticResource BoundResourceBrush}" />

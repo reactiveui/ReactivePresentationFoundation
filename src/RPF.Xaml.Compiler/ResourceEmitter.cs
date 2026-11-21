@@ -657,7 +657,7 @@ internal sealed class ResourceEmitter
 
         if (element.HasElements)
         {
-            EmitImageBrushSourceElement(element, variable);
+            EmitImageBrushSourceElement(element, variable, dictionary);
         }
 
         return variable;
@@ -695,13 +695,28 @@ internal sealed class ResourceEmitter
     /// <param name="resourceDictionary">The containing dictionary.</param>
     private void EmitImageBrushBinding(XamlAttribute attribute, string variable, string resourceDictionary)
     {
-        string lookup = $"{resourceDictionary}[{{0}}]";
-        if (_inlineOwner is not null)
+        string binding = new BindingMarkupParser(_syntax).Parse(attribute, ImageBrushBindingLookup(resourceDictionary));
+        InstallImageBrushBinding(variable, binding);
+    }
+
+    /// <summary>Returns a resource lookup for image brush binding options.</summary>
+    /// <param name="resourceDictionary">The containing dictionary.</param>
+    /// <returns>A lookup with a resource key placeholder.</returns>
+    private string ImageBrushBindingLookup(string resourceDictionary)
+    {
+        if (_inlineOwner is null)
         {
-            lookup = _emitter.ResourceLookup is { } dictionary ? $"{dictionary}[{{0}}]" : $"{_inlineOwner}.FindResource({{0}})";
+            return $"{resourceDictionary}[{{0}}]";
         }
 
-        string binding = new BindingMarkupParser(_syntax).Parse(attribute, lookup);
+        return _emitter.ResourceLookup is { } dictionary ? $"{dictionary}[{{0}}]" : $"{_inlineOwner}.FindResource({{0}})";
+    }
+
+    /// <summary>Installs an image brush binding at the appropriate initialization stage.</summary>
+    /// <param name="variable">The brush variable.</param>
+    /// <param name="binding">The generated binding expression.</param>
+    private void InstallImageBrushBinding(string variable, string binding)
+    {
         string assignment = $"global::System.Windows.Data.BindingOperations.SetBinding({variable}, global::System.Windows.Media.ImageBrush.ImageSourceProperty, {binding});";
         if (_inlineOwner is null || _inlineTemplate)
         {
@@ -730,10 +745,11 @@ internal sealed class ResourceEmitter
         _ = _emitter.DeferredStatements.AppendLine(assignment);
     }
 
-    /// <summary>Compiles a nested BitmapImage source on an image brush.</summary>
+    /// <summary>Compiles a nested source on an image brush.</summary>
     /// <param name="element">The brush declaration.</param>
     /// <param name="variable">The brush variable.</param>
-    private void EmitImageBrushSourceElement(XamlElement element, string variable)
+    /// <param name="dictionary">The containing resource dictionary.</param>
+    private void EmitImageBrushSourceElement(XamlElement element, string variable, string dictionary)
     {
         const string diagnostic = "ImageBrush does not support child content.";
         if (element.Attribute(ImageSourcePropertyName) is not null)
@@ -748,13 +764,42 @@ internal sealed class ResourceEmitter
         }
 
         _syntax.RejectAttributes(property, diagnostic);
-        var bitmap = _syntax.SingleChild(property, diagnostic);
-        if (bitmap.Name != XamlName.Get("BitmapImage", XamlTypes.PresentationNamespace) || bitmap.Attribute(XamlSyntax.Language + "Key") is not null)
+        var child = _syntax.SingleChild(property, diagnostic);
+        if (child.Attribute(XamlSyntax.Language + "Key") is not null)
         {
-            throw _syntax.Error(bitmap, diagnostic);
+            throw _syntax.Error(child, diagnostic);
         }
 
-        Append($"{variable}.ImageSource = {EmitBitmapImage(bitmap)};");
+        if (child.Name == XamlName.Get("BitmapImage", XamlTypes.PresentationNamespace))
+        {
+            Append($"{variable}.ImageSource = {EmitBitmapImage(child)};");
+        }
+        else if (child.Name == XamlName.Get("Binding", XamlTypes.PresentationNamespace))
+        {
+            EmitImageBrushBindingObject(child, variable, dictionary);
+        }
+        else
+        {
+            throw _syntax.Error(child, diagnostic);
+        }
+    }
+
+    /// <summary>Compiles an image brush binding object and its validation rules.</summary>
+    /// <param name="element">The binding declaration.</param>
+    /// <param name="variable">The brush variable.</param>
+    /// <param name="dictionary">The containing dictionary.</param>
+    private void EmitImageBrushBindingObject(XamlElement element, string variable, string dictionary)
+    {
+        int start = _emitter.Statements.Length;
+        string binding = new BindingElementEmitter(_syntax, _emitter).EmitObject(element, ImageBrushBindingLookup(dictionary), allowKey: false, _inlineTemplate);
+        if (_inlineOwner is not null && !_inlineTemplate)
+        {
+            string construction = _emitter.Statements.ToString(start, _emitter.Statements.Length - start);
+            _emitter.Statements.Length = start;
+            _ = _emitter.DeferredStatements.Append(construction);
+        }
+
+        InstallImageBrushBinding(variable, binding);
     }
 
     /// <summary>Compiles a URI-based bitmap resource with the page's resource context.</summary>

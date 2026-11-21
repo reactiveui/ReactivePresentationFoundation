@@ -427,6 +427,31 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
     }
 
+    /// <summary>Compiles a nested binding object on an image brush.</summary>
+    /// <param name="resource">Whether the brush is a keyed resource.</param>
+    /// <param name="template">Whether the inline owner belongs to a template.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(true, false)]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    public async Task ImageBrushCompilesBindingObject(bool resource, bool template)
+    {
+        string opening = resource ? "<Grid.Resources><ImageBrush x:Key='Brush'>" : "<Border.Background><ImageBrush>";
+        string closing = resource ? "</ImageBrush></Grid.Resources>" : "</ImageBrush></Border.Background>";
+        string root = resource ? "Grid" : "Border";
+        var element = XamlDocument.Parse($$"""
+            <{{root}} xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                {{opening}}<ImageBrush.ImageSource><Binding Path="Picture" /></ImageBrush.ImageSource>{{closing}}
+            </{{root}}>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, template);
+        string source = resource || template ? emitter.Statements.ToString() : emitter.DeferredStatements.ToString();
+        await AssertImageBrushBinding(source);
+    }
+
     /// <summary>Compiles a binding on a keyed brush image source.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -441,9 +466,7 @@ public sealed class ColorConvertedBitmapCompilerTests
         var emitter = new XamlEmitter(new(BrushPage), BrushPage);
         _ = emitter.Emit(element, null, false);
         string source = emitter.Statements.ToString();
-        await Assert.That(source).Contains("global::System.Windows.Data.BindingOperations.SetBinding(");
-        await Assert.That(source).Contains("global::System.Windows.Media.ImageBrush.ImageSourceProperty");
-        await Assert.That(source).Contains("new global::System.Windows.Data.Binding(\"Picture\")");
+        await AssertImageBrushBinding(source);
         await Assert.That(source).Contains("[\"Brush\"] =");
     }
 
@@ -463,9 +486,7 @@ public sealed class ColorConvertedBitmapCompilerTests
         var emitter = new XamlEmitter(new(BrushPage), BrushPage);
         _ = emitter.Emit(element, null, template);
         string source = template ? emitter.Statements.ToString() : emitter.DeferredStatements.ToString();
-        await Assert.That(source).Contains("global::System.Windows.Data.BindingOperations.SetBinding(");
-        await Assert.That(source).Contains("global::System.Windows.Media.ImageBrush.ImageSourceProperty");
-        await Assert.That(source).Contains("new global::System.Windows.Data.Binding(\"Picture\")");
+        await AssertImageBrushBinding(source);
     }
 
     /// <summary>Resolves inline brush sources from the owning visual's resources.</summary>
@@ -843,5 +864,15 @@ public sealed class ColorConvertedBitmapCompilerTests
         var exception = await Assert.That(() => emitter.Emit(XamlDocument.Parse(markup), null, false)).Throws<InvalidDataException>();
         ArgumentNullException.ThrowIfNull(exception);
         await Assert.That(exception.Message).Contains("Invalid.xaml(");
+    }
+
+    /// <summary>Checks the emitted image brush binding target and path.</summary>
+    /// <param name="source">The generated source.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task AssertImageBrushBinding(string source)
+    {
+        await Assert.That(source).Contains("global::System.Windows.Data.BindingOperations.SetBinding(");
+        await Assert.That(source).Contains("global::System.Windows.Media.ImageBrush.ImageSourceProperty");
+        await Assert.That(source).Contains("new global::System.Windows.Data.Binding(\"Picture\")");
     }
 }
