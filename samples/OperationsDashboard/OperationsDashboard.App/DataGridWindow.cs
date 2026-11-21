@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace OperationsDashboard.App;
 
 /// <summary>Shows auto-generated text, Boolean and enum columns.</summary>
@@ -22,11 +24,17 @@ internal sealed class DataGridWindow : Window
         panel.Children.Add(new TextBlock { Text = "Select an asset or edit its name, status and online flag.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) });
         _grid = new DataGrid { AutoGenerateColumns = true, CanUserAddRows = false, Height = 230 };
         _grid.SelectionChanged += (_, _) => UpdateStatus();
-        _grid.ItemsSource = new[]
+        var assets = new[]
         {
             new GridAsset { Name = "North pump", State = GridAssetState.Running, Online = true },
             new GridAsset { Name = "South pump", State = GridAssetState.Standby, Online = false },
         };
+        foreach (var asset in assets)
+        {
+            asset.PropertyChanged += (_, _) => UpdateStatus();
+        }
+
+        _grid.ItemsSource = assets;
         panel.Children.Add(_grid);
         var select = new Button { Content = "Select first asset", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0), Padding = new Thickness(12, 4, 12, 4) };
         select.Click += (_, _) => _grid.SelectedIndex = 0;
@@ -56,10 +64,28 @@ public enum GridAssetState
 }
 
 /// <summary>A row in the data-grid workspace.</summary>
-public sealed class GridAsset
+public sealed class GridAsset : INotifyPropertyChanged
 {
+    private string _name = string.Empty;
+
+    /// <inheritdoc/>
+    public event PropertyChangedEventHandler? PropertyChanged;
+
     /// <summary>Gets or sets the asset name.</summary>
-    public string Name { get; set; } = string.Empty;
+    public string Name
+    {
+        get => _name;
+        set
+        {
+            if (_name == value)
+            {
+                return;
+            }
+
+            _name = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+        }
+    }
 
     /// <summary>Gets or sets the operating state.</summary>
     public GridAssetState State { get; set; }

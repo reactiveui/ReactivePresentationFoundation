@@ -660,7 +660,10 @@ internal static class DashboardApplicationProbe
         select.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, select));
         values.Add($"data-grid-open={ReferenceEquals(view.Owner, window)}");
         values.Add($"data-grid-contrast={HasReadableText(view, "Data grid")}");
-        values.Add($"data-grid-scenario={generated && view.Status == "Selected: North pump"}");
+        var selected = view.Grid.SelectedItem as GridAsset;
+        var selectionShown = view.Status == "Selected: North pump";
+        if (selected is not null) selected.Name = "North pump renamed";
+        values.Add($"data-grid-scenario={generated && selectionShown && view.Status == "Selected: North pump renamed"}");
         view.Close();
         values.Add($"data-grid-close={!window.LiveViews.Contains(view)}");
     }

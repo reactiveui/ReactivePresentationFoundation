@@ -180,7 +180,7 @@ Interactive use materializes up to six fleet rows. `DashboardViewModel(sensorCou
 
 ## Current limits
 
-The **Data grid** workspace displays two asset rows with auto-generated text, enum and Boolean columns and a selection action. A Fedora 45 headless Wayland smoke verifies the generated column types, enum values and selection using source-built framework assemblies and a test-only dependency adjustment. The WPF showcase cross-builds; physical editing, Windows runtime, visual comparison and full DataGrid parity remain unverified.
+The **Data grid** workspace displays two asset rows with auto-generated text, enum and Boolean columns and a selection action. Its selection message follows changes to the selected asset's name. A Fedora 45 headless Wayland smoke verifies the generated column types, enum values, selection and a programmatic name change using source-built framework assemblies and a test-only dependency adjustment. The WPF showcase cross-builds; physical editing, Windows runtime, visual comparison and full DataGrid parity remain unverified.
 
 The main dashboard uses nested StackPanels; the interaction lab uses explicit grid columns for its resizable panes. Fleet rows are materialized ItemsControl children in a scrolling viewport; the fleet window has a 600-pixel minimum height to keep that viewport usable. Full DataGrid, virtualization, chart and docking parity are not claimed. The history uses a bounded text list rather than a chart. Large row stress cases are workloads for measurement, not a production navigation design. Native screenshots and portable screenshots must be inspected separately: software rendering comparison does not measure desktop presentation latency.
 
