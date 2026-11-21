@@ -7,6 +7,7 @@ namespace OperationsDashboard.App;
 public sealed class InspectionGalleryWindow : Window
 {
     private const string PngTitleQuery = "/tEXt/{str=Title}";
+    private const string JpegMakerQuery = "/app1/ifd/{ushort=271}";
     private readonly InspectionGallery _gallery = new();
     private readonly Image _image = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _imageFrame = new() { ClipToBounds = true };
@@ -52,6 +53,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
         AddAction(actions, "Deferred PNG", (_, _) => ShowDeferredPng());
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
+        AddAction(actions, "Edit JPEG metadata", (_, _) => ShowJpegMetadataEdit());
         AddAction(actions, "Embedded color profile", (_, _) => ShowEmbeddedProfile());
         AddAction(actions, "Resource bitmap", (_, _) => ShowResourceBitmap(dynamicResource: false));
         AddAction(actions, "Dynamic bitmap", (_, _) => ShowResourceBitmap(dynamicResource: true));
@@ -260,6 +262,52 @@ public sealed class InspectionGalleryWindow : Window
             ? "PNG metadata · Pending → Checked in place"
             : "PNG metadata · saved title could not be read";
         RefreshSize();
+    }
+
+    private void ShowJpegMetadataEdit()
+    {
+        var metadata = new BitmapMetadata("jpg");
+        metadata.SetQuery(JpegMakerQuery, "Contoso");
+        var encoder = new JpegBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(CreateGalleryBitmap(), null, metadata, null));
+        using var stream = new MemoryStream();
+        encoder.Save(stream);
+        long length = stream.Length;
+        stream.Position = 0;
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnDemand);
+        var original = decoder.Frames[0];
+        byte[] originalPixels = ReadBgraPixels(original);
+        var writer = original.CreateInPlaceBitmapMetadataWriter();
+        if (writer is null)
+        {
+            _description.Text = "JPEG metadata · in-place editing unavailable";
+            return;
+        }
+
+        writer.SetQuery(JpegMakerQuery, "Nexus01");
+        if (!writer.TrySave() || stream.Length != length)
+        {
+            _description.Text = "JPEG metadata · in-place save did not succeed";
+            return;
+        }
+
+        stream.Position = 0;
+        var updated = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = updated;
+        _description.Text = (updated.Metadata as BitmapMetadata)?.GetQuery(JpegMakerQuery) is "Nexus01" && originalPixels.SequenceEqual(ReadBgraPixels(updated))
+            ? "JPEG metadata · Contoso → Nexus01 in place"
+            : "JPEG metadata · saved image could not be verified";
+        RefreshSize();
+    }
+
+    private static byte[] ReadBgraPixels(BitmapSource source)
+    {
+        int stride = checked(source.PixelWidth * 4);
+        var pixels = new byte[checked(stride * source.PixelHeight)];
+        new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0).CopyPixels(pixels, stride, 0);
+        return pixels;
     }
 
     private void ShowEmbeddedProfile()
