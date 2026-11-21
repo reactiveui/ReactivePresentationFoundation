@@ -33,6 +33,7 @@
     <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFileDialogEventTests.cs" Link="WindowsFileDialogEventTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFileDialogInteractiveTests.cs" Link="WindowsFileDialogInteractiveTests.cs" />
     <Compile Include="../../FileDialogCallbackOracle/FileDialogVetoCancellationTests.cs" Link="FileDialogVetoCancellationTests.cs" />
+    <Compile Include="../AtSpiTreeProbe/MissingNameSearch.cs" Link="MissingNameSearch.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFileDialogPromptTests.cs" Link="WindowsFileDialogPromptTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFolderDialogEventContractTests.cs" Link="WindowsFolderDialogEventContractTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFolderDialogCallbackTransactionTests.cs" Link="WindowsFolderDialogCallbackTransactionTests.cs" />

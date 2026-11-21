@@ -127,7 +127,10 @@ internal static partial class Program
                 return null;
             }
 
-            return Find(desktop, missing, treeOnly: false, requiredChild: null, ProbeAction.FindText, depth: 0) ? 1 : ExpectedObjectMissing;
+            return MissingNameSearch.Run(
+                () => Find(desktop, missing, treeOnly: false, requiredChild: null, ProbeAction.FindText, depth: 0),
+                () => RefreshAccessibleCache(desktop),
+                Attempts) ? 1 : ExpectedObjectMissing;
         }
         finally
         {
@@ -197,12 +200,23 @@ internal static partial class Program
                 return null;
             }
 
-            return args.Length == MinimumArguments || Find(desktop, args[3], treeOnly: false, requiredChild: null, ProbeAction.None, depth: 0) ? 0 : 1;
+            return args.Length == MinimumArguments || MissingNameSearch.Run(
+                () => Find(desktop, args[3], treeOnly: false, requiredChild: null, ProbeAction.None, depth: 0),
+                () => RefreshAccessibleCache(desktop),
+                Attempts) ? 0 : 1;
         }
         finally
         {
             NativeMethods.Unref(desktop);
         }
+    }
+
+    /// <summary>Discards cached hierarchy data before a read-only retry.</summary>
+    /// <param name="desktop">The borrowed accessible desktop.</param>
+    private static void RefreshAccessibleCache(nint desktop)
+    {
+        NativeMethods.ClearCache(desktop);
+        Thread.Sleep(RetryMilliseconds);
     }
 
     /// <summary>Searches the accessible hierarchy for a named object.</summary>
@@ -527,6 +541,12 @@ internal static partial class Program
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libatspi.so.0", EntryPoint = "atspi_get_desktop")]
         internal static partial nint Desktop(int index);
+
+        /// <summary>Clears cached properties throughout the desktop hierarchy.</summary>
+        /// <param name="node">The accessible root.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libatspi.so.0", EntryPoint = "atspi_accessible_clear_cache")]
+        internal static partial void ClearCache(nint node);
 
         /// <summary>Gets an accessible name.</summary>
         /// <param name="node">The accessible object.</param>
