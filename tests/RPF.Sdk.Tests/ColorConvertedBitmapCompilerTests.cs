@@ -27,12 +27,49 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(source).Contains(template ? ".SetTemplateValue(global::System.Windows.Controls.Image.SourceProperty" : ".Source =");
     }
 
+    /// <summary>Resolves the short and full extension names in the presentation namespace.</summary>
+    /// <param name="name">The extension token.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("ColorConvertedBitmap")]
+    [Arguments("ColorConvertedBitmapExtension")]
+    [Arguments("p:ColorConvertedBitmap")]
+    [Arguments("p:ColorConvertedBitmapExtension")]
+    public async Task PresentationNamespaceAliasesCompile(string name)
+    {
+        string markup = $"{{{name} image.bmp source.icc}}";
+        var element = XamlDocument.Parse($$"""
+            <Image xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:p="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   Source="{{markup}}" />
+            """);
+        var emitter = new XamlEmitter(new("Alias.xaml"), "Alias.xaml");
+        _ = emitter.Emit(element, null, false);
+        await Assert.That(emitter.Statements.ToString()).Contains("ColorConvertedBitmapExtension(\"image.bmp source.icc\")");
+    }
+
+    /// <summary>Preserves the empty argument for the extension's normal missing-image diagnostic.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task EmptyMarkupUsesTheExtensionDiagnostic()
+    {
+        var element = XamlDocument.Parse("""
+            <Image xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Source="{ColorConvertedBitmap}" />
+            """);
+        var emitter = new XamlEmitter(new("Empty.xaml"), "Empty.xaml");
+        _ = emitter.Emit(element, null, false);
+        await Assert.That(emitter.Statements.ToString()).Contains("ColorConvertedBitmapExtension(\"\")");
+    }
+
     /// <summary>Reports unsupported targets and malformed syntax at the source location.</summary>
     /// <param name="markup">The source XAML.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments("<Button xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Content='{ColorConvertedBitmap image profile}' />")]
     [Arguments("<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Source='{ColorConvertedBitmap image profile' />")]
+    [Arguments("<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Source='{missing:ColorConvertedBitmap image profile}' />")]
+    [Arguments("<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:p='urn:other' Source='{p:ColorConvertedBitmap image profile}' />")]
+    [Arguments("<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Source='{ColorConvertedBitmap}}' />")]
     public async Task UnsupportedMarkupHasSourceDiagnostic(string markup)
     {
         var emitter = new XamlEmitter(new("Invalid.xaml"), "Invalid.xaml");

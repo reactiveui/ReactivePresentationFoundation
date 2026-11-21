@@ -22,8 +22,8 @@ internal sealed class AttributeEmitter
     /// <summary>The binding markup prefix.</summary>
     private const string BindingPrefix = "{Binding";
 
-    /// <summary>The color-converted bitmap markup prefix.</summary>
-    private const string ColorBitmapPrefix = "{ColorConvertedBitmap";
+    /// <summary>The color-converted bitmap extension's short name.</summary>
+    private const string ColorBitmapName = "ColorConvertedBitmap";
 
     /// <summary>The prefix identifying ToolTipService attached properties.</summary>
     private const string ToolTipServicePrefix = "ToolTipService.";
@@ -359,6 +359,28 @@ internal sealed class AttributeEmitter
     /// <returns>Whether compiled markup was handled.</returns>
     internal bool EmitCompiledBinding(XamlAttribute attribute, string variable, bool template, string? resourceLookup = null) =>
         TryEmitCompiledBinding(attribute, variable, template, resourceLookup);
+
+    /// <summary>Reads a possible color bitmap extension token.</summary>
+    /// <param name="text">The source attribute value.</param>
+    /// <param name="parts">The optional prefix and extension name.</param>
+    /// <param name="end">The character following the extension name, or minus one.</param>
+    /// <returns>Whether the token names the extension.</returns>
+    private static bool TryReadColorBitmapName(string text, out string[] parts, out int end)
+    {
+        parts = [];
+        end = -1;
+        if (!text.StartsWith('{'))
+        {
+            return false;
+        }
+
+        end = text.IndexOfAny([' ', '\t', '\r', '\n', '}'], 1);
+        int tokenEnd = end < 0 ? text.Length : end;
+        string token = text[1..tokenEnd];
+        parts = token.Split(':');
+        string name = parts[^1];
+        return name is ColorBitmapName or "ColorConvertedBitmapExtension";
+    }
 
     /// <summary>Builds a template or local property assignment.</summary>
     /// <param name="type">The dependency-property owner type.</param>
@@ -787,9 +809,8 @@ internal sealed class AttributeEmitter
     /// <returns>Whether markup was emitted.</returns>
     private bool EmitMarkup(XamlAttribute attribute, string type, string variable, bool template)
     {
-        if (attribute.Value.StartsWith(ColorBitmapPrefix, StringComparison.Ordinal))
+        if (TryEmitColorBitmap(attribute, type, variable, template))
         {
-            EmitColorBitmap(attribute, type, variable, template);
             return true;
         }
 
@@ -821,22 +842,67 @@ internal sealed class AttributeEmitter
         return true;
     }
 
+    /// <summary>Recognizes color-converted image markup in the presentation namespace.</summary>
+    /// <param name="attribute">The source markup.</param>
+    /// <param name="type">The target type.</param>
+    /// <param name="variable">The target variable.</param>
+    /// <param name="template">Whether this is template content.</param>
+    /// <returns>Whether the extension was emitted.</returns>
+    private bool TryEmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template)
+    {
+        if (!TryReadColorBitmapName(attribute.Value, out var parts, out int end))
+        {
+            return false;
+        }
+
+        string markup = ColorBitmapMarkup(attribute, parts, end);
+        EmitColorBitmap(attribute, type, variable, template, markup);
+        return true;
+    }
+
+    /// <summary>Validates the extension namespace and extracts its positional text.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="parts">The extension token parts.</param>
+    /// <param name="end">The character following the extension name.</param>
+    /// <returns>The positional argument.</returns>
+    private string ColorBitmapMarkup(XamlAttribute attribute, string[] parts, int end)
+    {
+        string text = attribute.Value;
+        ValidateColorBitmapNamespace(attribute, parts);
+        if (end < 0 || !text.EndsWith('}') || (text[end] == '}' && end != text.Length - 1))
+        {
+            throw _syntax.Error(attribute, "ColorConvertedBitmap markup requires a closing brace.");
+        }
+
+        return text[end] == '}' ? string.Empty : text[(end + 1)..^1];
+    }
+
+    /// <summary>Checks that an extension token resolves to the presentation namespace.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="parts">The extension token parts.</param>
+    private void ValidateColorBitmapNamespace(XamlAttribute attribute, string[] parts)
+    {
+        var element = attribute.Parent ?? throw _syntax.Error(attribute, "ColorConvertedBitmap requires an owning element.");
+        var extensionNamespace = parts.Length == 1 ? element.GetDefaultNamespace() : element.GetNamespaceOfPrefix(parts[0]);
+        if (parts.Length <= 2 && (parts.Length != 2 || parts[0].Length != 0) && extensionNamespace?.NamespaceName == PresentationNamespace)
+        {
+            return;
+        }
+
+        throw _syntax.Error(attribute, "ColorConvertedBitmap must use the presentation namespace.");
+    }
+
     /// <summary>Emits the supported color-converted image markup with its page URI context.</summary>
     /// <param name="attribute">The source markup.</param>
     /// <param name="type">The target type.</param>
     /// <param name="variable">The target variable.</param>
     /// <param name="template">Whether this is template content.</param>
-    private void EmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template)
+    /// <param name="markup">The extension's positional argument.</param>
+    private void EmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template, string markup)
     {
         if (type != "global::System.Windows.Controls.Image" || attribute.Name.LocalName != SourcePropertyName)
         {
             throw _syntax.Error(attribute, "ColorConvertedBitmap markup is supported on Image.Source.");
-        }
-
-        string text = attribute.Value;
-        if (!text.EndsWith('}') || text.Length <= ColorBitmapPrefix.Length || text[ColorBitmapPrefix.Length] != ' ')
-        {
-            throw _syntax.Error(attribute, "ColorConvertedBitmap markup requires a space-delimited argument and closing brace.");
         }
 
         if (LogicalPage is null)
@@ -854,8 +920,7 @@ internal sealed class AttributeEmitter
         _ = _statements.AppendLine(
             CultureInfo.InvariantCulture,
             $"{services}.AddService(typeof({Context}), new global::System.Windows.Markup.ParserContext {{ BaseUri = {pageUri} }});");
-        string markup = XamlSyntax.Quote(text[(ColorBitmapPrefix.Length + 1)..^1]);
-        string value = $"(global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension({markup}).ProvideValue({services})";
+        string value = $"(global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension({XamlSyntax.Quote(markup)}).ProvideValue({services})";
         _ = _statements.AppendLine(Assignment(type, variable, SourcePropertyName, value, template));
     }
 
