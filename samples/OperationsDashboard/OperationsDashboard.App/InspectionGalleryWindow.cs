@@ -9,6 +9,9 @@ public sealed class InspectionGalleryWindow : Window
     private const string PngTitleQuery = "/tEXt/{str=Title}";
     private const string JpegMakerQuery = "/app1/ifd/{ushort=271}";
     private const string TiffMakerQuery = "/ifd/{ushort=271}";
+    private const string GifDelayQuery = "/grctlext/Delay";
+    private const ushort InitialGifDelay = 10;
+    private const ushort UpdatedGifDelay = 20;
     private readonly InspectionGallery _gallery = new();
     private readonly Image _image = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _imageFrame = new() { ClipToBounds = true };
@@ -56,6 +59,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
+        AddAction(actions, "Edit GIF timing", (_, _) => ShowGifMetadataEdit());
         AddAction(actions, "Embedded color profile", (_, _) => ShowEmbeddedProfile());
         AddAction(actions, "Resource bitmap", (_, _) => ShowResourceBitmap(dynamicResource: false));
         AddAction(actions, "Dynamic bitmap", (_, _) => ShowResourceBitmap(dynamicResource: true));
@@ -312,6 +316,45 @@ public sealed class InspectionGalleryWindow : Window
         var pixels = new byte[checked(stride * source.PixelHeight)];
         new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0).CopyPixels(pixels, stride, 0);
         return pixels;
+    }
+
+    private void ShowGifMetadataEdit()
+    {
+        var metadata = new BitmapMetadata("gif");
+        metadata.SetQuery(GifDelayQuery, InitialGifDelay);
+        var encoder = new GifBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(CreateGalleryBitmap(), null, metadata, null));
+        using var stream = new MemoryStream();
+        encoder.Save(stream);
+        long length = stream.Length;
+        stream.Position = 0;
+        var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnDemand);
+        var original = decoder.Frames[0];
+        byte[] originalPixels = ReadBgraPixels(original);
+        var writer = original.CreateInPlaceBitmapMetadataWriter();
+        if (writer is null)
+        {
+            _description.Text = "GIF timing · in-place editing unavailable";
+            return;
+        }
+
+        writer.SetQuery(GifDelayQuery, UpdatedGifDelay);
+        if (!writer.TrySave() || stream.Length != length)
+        {
+            _description.Text = "GIF timing · in-place save did not succeed";
+            return;
+        }
+
+        stream.Position = 0;
+        var updated = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = updated;
+        _description.Text = (updated.Metadata as BitmapMetadata)?.GetQuery(GifDelayQuery) is ushort delay && delay == UpdatedGifDelay &&
+            originalPixels.SequenceEqual(ReadBgraPixels(updated))
+            ? "GIF timing · 100 ms → 200 ms in place"
+            : "GIF timing · saved image could not be verified";
+        RefreshSize();
     }
 
     private void ShowEmbeddedProfile()
