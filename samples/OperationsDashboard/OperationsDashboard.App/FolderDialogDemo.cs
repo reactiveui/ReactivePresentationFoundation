@@ -62,10 +62,10 @@ internal static class FolderDialogDemo
         ? $"Selected folders:{Environment.NewLine}{string.Join(Environment.NewLine, dialog.FolderNames)}"
         : "Selection cancelled.";
 
-    /// <summary>Shows the first path and the safe names for an accepted selection.</summary>
+    /// <summary>Shows accepted safe names or the retained state after cancellation.</summary>
     /// <param name="result">The dialog result.</param>
     /// <param name="dialog">The dialog containing the selected folders.</param>
-    /// <returns>The accepted selection details, or an empty string after cancellation.</returns>
+    /// <returns>The selection details, with cancellation clearly identified.</returns>
     internal static string DescribeNames(bool? result, OpenFolderDialog dialog) => result == true
         ? string.Join(
             Environment.NewLine,
@@ -73,5 +73,9 @@ internal static class FolderDialogDemo
             $"First safe name: {dialog.SafeFolderName}",
             "Safe names:",
             string.Join(Environment.NewLine, dialog.SafeFolderNames))
-        : string.Empty;
+        : string.Join(
+            Environment.NewLine,
+            $"Folder name after cancellation: {dialog.FolderName}",
+            $"Stored folder count: {dialog.FolderNames.Length}",
+            $"Safe name after cancellation: {dialog.SafeFolderName}");
 }

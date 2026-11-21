@@ -70,8 +70,9 @@ internal static partial class FolderDialogApplicationProbe
             if (!controls.OfType<TextBlock>().Any(t => t.Text == namesText))
                 throw new InvalidOperationException("Accepted safe names were not displayed.");
             lab.DisplayResult(false, selectedDialog);
-            if (controls.OfType<TextBlock>().Any(t => t.Text == namesText))
-                throw new InvalidOperationException("Cancellation retained the previous safe names.");
+            var retainedText = $"Folder name after cancellation: {selectedPath}{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: child";
+            if (!controls.OfType<TextBlock>().Any(t => t.Text == retainedText))
+                throw new InvalidOperationException("Cancellation did not display the retained folder state.");
             var choose = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Choose folder"));
             var reset = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Reset dialog options"));
             var recent = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Add to recent"));
@@ -163,6 +164,8 @@ internal static partial class FolderDialogApplicationProbe
             var multiRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT");
             var deniedRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_DENIED_ROOT");
             var invalidRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_INVALID_ROOT");
+            if (multiRoot is null && deniedRoot is null && invalidRoot is null)
+                fields[4].Text = "previous-folder";
             if (multiRoot is not null)
             {
                 controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Allow multiple folders")).IsChecked = true;
@@ -198,6 +201,8 @@ internal static partial class FolderDialogApplicationProbe
                 .SingleOrDefault(t => t == "Selection cancelled." || t.StartsWith("Selected folders:", StringComparison.Ordinal));
             var displayedNames = controls.OfType<TextBlock>().Select(t => t.Text).SingleOrDefault(t => t.StartsWith("First folder:", StringComparison.Ordinal));
             var attempts = controls.OfType<TextBlock>().Select(t => t.Text).Single(t => t.StartsWith("FolderOk attempts:", StringComparison.Ordinal));
+            var cancelledState = result == "Selection cancelled." && controls.OfType<TextBlock>().Any(t => t.Text ==
+                $"Folder name after cancellation: previous-folder{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: previous-folder");
             var nativeNames = false;
             var nativeAttempt = false;
             if (result is not null && result.StartsWith("Selected folders:", StringComparison.Ordinal))
@@ -208,7 +213,7 @@ internal static partial class FolderDialogApplicationProbe
                 nativeAttempt = lastAttemptText.Text == $"Last FolderOk: allowed{Environment.NewLine}{string.Join(Environment.NewLine, paths)}";
             }
             var lastAttempt = lastAttemptText.Text.Replace(Environment.NewLine, " | ", StringComparison.Ordinal);
-            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}invalid-warning={_invalidWarning}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}native-last-attempt={nativeAttempt}{Environment.NewLine}veto-displayed={_vetoDisplayed}{Environment.NewLine}last-attempt={lastAttempt}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
+            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}cancelled-state={cancelledState}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}invalid-warning={_invalidWarning}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}native-last-attempt={nativeAttempt}{Environment.NewLine}veto-displayed={_vetoDisplayed}{Environment.NewLine}last-attempt={lastAttempt}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
         }
         catch (Exception error)
         {

@@ -1,7 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.IO;
 using System.Reflection;
+using Microsoft.Win32;
 using OperationsDashboard.App;
 
 namespace RPF.Presentation.Tests;
@@ -49,6 +51,21 @@ public sealed class FolderDialogDemoTests
 
         await Assert.That(dialog.CustomPlaces.Count).IsEqualTo(1);
         await Assert.That(dialog.CustomPlaces[0].Path).IsEqualTo(" ");
+    }
+
+    /// <summary>Distinguishes the retained name from an accepted selection after cancellation.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CancellationDisplaysRetainedFolderState()
+    {
+        var name = Path.Combine("parent", "child");
+        var dialog = new OpenFolderDialog { FolderName = name };
+        var expected = $"Folder name after cancellation: {name}{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: child";
+        await Assert.That(FolderDialogDemo.Describe(false, dialog)).IsEqualTo("Selection cancelled.");
+        await Assert.That(FolderDialogDemo.DescribeNames(false, dialog)).IsEqualTo(expected);
+        dialog.FolderName = null;
+        expected = $"Folder name after cancellation: {Environment.NewLine}Stored folder count: 0{Environment.NewLine}Safe name after cancellation: ";
+        await Assert.That(FolderDialogDemo.DescribeNames(null, dialog)).IsEqualTo(expected);
     }
 
     /// <summary>A known-folder identifier can be added alongside a literal custom path.</summary>
