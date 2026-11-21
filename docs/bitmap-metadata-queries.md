@@ -98,3 +98,5 @@ Creation throws `InvalidOperationException` when the stream is read-only, not se
 ## Codec information and stream lifetime
 
 `BitmapDecoder.CodecInfo` and `BitmapEncoder.CodecInfo` already return the built-in codec values (`BuiltInBitmapCodecInfo`, covered by `BitmapCodecInfoContractTests`); this work did not change them. Decoders always read the stream to the end at creation, so every cache option tolerates a closed stream; WPF fails for `Default` and `OnDemand` once the stream is closed, and that behavior is not implemented. `BitmapDecoder.Create` does not throw `NotSupportedException` for data it cannot identify because the host decoder may support more formats (for example WebP).
+
+The metadata read, query, policy, write and in-place tests also run in a [Native AOT fixture](../validation/BitmapMetadataAot/README.md), including the XMP `XmlReader` and `XmlWriter` paths. It publishes without trim or AOT warnings and passes on Linux x64 (Windows and macOS were not tested).

@@ -199,6 +199,7 @@ public sealed class XpsTextMarkupTests
         await Assert.That(string.Concat(glyphs.ConvertAll(static element => XpsSavedPackage.Attribute(element, UnicodeStringAttribute)))).IsEqualTo(Text);
     }
 
+#if !NATIVE_AOT_FIXTURE
     /// <summary>Verifies the saved package loads and its fixed page shows the text.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
@@ -224,6 +225,7 @@ public sealed class XpsTextMarkupTests
             File.Delete(path);
         }
     }
+#endif
 
     /// <summary>Verifies a right-to-left run is written with its bidirectional level, from its right edge, with its glyphs in reading order.</summary>
     /// <returns>The asynchronous test result.</returns>
@@ -337,6 +339,7 @@ public sealed class XpsTextMarkupTests
         await Assert.That(string.Concat(glyphs.ConvertAll(static element => XpsSavedPackage.Attribute(element, UnicodeStringAttribute)))).IsEqualTo($"AB {LinkText} EF");
     }
 
+#if !NATIVE_AOT_FIXTURE
     /// <summary>Verifies a saved flow document page loads with the target of its link on the glyph runs of the link and on no other.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
@@ -364,6 +367,7 @@ public sealed class XpsTextMarkupTests
             File.Delete(path);
         }
     }
+#endif
 
     /// <summary>Creates a flow document with a paragraph that holds a link between two runs.</summary>
     /// <param name="target">The target of the link.</param>
@@ -387,6 +391,7 @@ public sealed class XpsTextMarkupTests
         return paragraph;
     }
 
+#if !NATIVE_AOT_FIXTURE
     /// <summary>Collects the text of the glyph runs below an element of a loaded page, separately for those that have a target and those that have none.</summary>
     /// <param name="element">The element.</param>
     /// <param name="target">The target that the linked runs must have.</param>
@@ -426,6 +431,7 @@ public sealed class XpsTextMarkupTests
             }
         }
     }
+#endif
 
     /// <summary>Finds an installed typeface of normal weight and style.</summary>
     /// <returns>The typeface, or null when none is installed.</returns>
