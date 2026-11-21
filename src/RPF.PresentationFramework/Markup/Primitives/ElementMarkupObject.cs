@@ -39,7 +39,7 @@ internal sealed partial class ElementMarkupObject : MarkupObject
     public override object Instance => _instance;
 
     /// <inheritdoc/>
-    public override AttributeCollection Attributes => TypeDescriptor.GetAttributes(ObjectType);
+    public override AttributeCollection Attributes => RPF.XamlWriterAttributeRegistry.GetAttributesForType(ObjectType);
 
     /// <summary>Gets the context that serializers of this object use.</summary>
     internal IValueSerializerContext Context => _context ??= new ElementObjectContext(this, null);

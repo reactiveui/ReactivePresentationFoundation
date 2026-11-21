@@ -14,6 +14,8 @@ The **Value serialization** workspace round-trips a timestamp through direct and
 
 The workspace also serializes a string array and displays the resulting XAML. The array example passed the Fedora 45 headless Wayland smoke with source-built presentation assemblies and a test-only PresentationUI dependency entry. The Windows WPF showcase cross-built; Windows execution and visual comparison remain unverified.
 
+The type-attribute comparison displays an object's description before and during a temporary type-provider override. It passed the Fedora 45 headless Wayland smoke with source-built presentation assemblies and a test-only PresentationUI dependency entry. The Windows WPF showcase cross-built; Windows execution and visual comparison remain unverified.
+
 The **Migration resources** workspace combines a bound click counter with a merged dictionary containing brushes, an implicit text style and keyed styles. Its dictionary is scoped to the workspace so its implicit style does not affect other dashboard windows.
 
 The **Reusable control compatibility** workspace hosts a separately compiled control library. It exercises public dependency properties, isolated namescopes and resources, two-way editing, bubbling routed events and live reparenting; its status reports the combined result after each action.

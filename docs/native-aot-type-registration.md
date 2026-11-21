@@ -161,6 +161,16 @@ are not valid array elements even on the ordinary path. Focused source-project f
 registrations under strict Linux Native AOT; they do not establish full application, arbitrary runtime XAML or packaged
 standalone System.Xaml Native AOT support.
 
+The XAML writer's type-attribute lookup has a separate opt-in registered path. Its default remains ordinary
+`TypeDescriptor.GetAttributes`, even when `RPF.ReflectionFallbackEnabled` is false. Set
+`RPF.XamlWriterAttributeReflectionFallbackEnabled` to `false` at publish time with `Trim="true"` to use current
+registered type providers instead; register each type whose attributes the writer inspects with
+`RPF.RuntimeTypeRegistration<T>.RegisterConverter()` or `TypeDescriptor.RegisterType<T>()`. A provider installed after
+registration can override attributes and be removed. On the tested runtime, a provider installed before registration
+can leave existing metadata unregistered, and the registered-only lookup then throws even after registration. The
+ordinary default lookup still observes that provider. The [focused fixture](../validation/XamlWriterAttributesAot/README.md)
+checks this limitation; it does not establish full writer or application Native AOT support.
+
 The generator cannot name private nested types, file-local types, or open generic types from assembly-level code.
 Informational diagnostic `RPFAOT001` identifies these types. Register the accessible closed form explicitly from code
 that can name it before lookup. For owner initialization, types from a library compiled without the generator also need

@@ -26,7 +26,7 @@ internal sealed class FrameworkElementFactoryMarkupObject : MarkupObject
     }
 
     /// <inheritdoc/>
-    public override AttributeCollection Attributes => TypeDescriptor.GetAttributes(ObjectType);
+    public override AttributeCollection Attributes => RPF.XamlWriterAttributeRegistry.GetAttributesForType(ObjectType);
 
     /// <inheritdoc/>
     public override Type ObjectType => _factory.Type ?? typeof(string);

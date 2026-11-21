@@ -435,7 +435,7 @@ public static partial class RuntimeTypeRegistry
     /// <summary>Restores an RPF-registered type's current provider without requiring RPF registration for other types.</summary>
     /// <param name="type">The type whose current provider is about to supply a converter.</param>
     /// <returns>Whether WindowsBase owns this type's registration.</returns>
-    private static bool EnsureRegisteredConverterProvider(Type type)
+    internal static bool EnsureRegisteredConverterProvider(Type type)
     {
         _ = ConversionTypes.TryGetValue(type, out var registration);
         registration?.EnsureProviderRegistered();

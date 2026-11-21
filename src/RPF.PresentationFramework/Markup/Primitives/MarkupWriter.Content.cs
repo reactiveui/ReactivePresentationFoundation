@@ -20,7 +20,7 @@ public sealed partial class MarkupWriter
     private static List<Type> GetWrapperTypes(Type type)
     {
         var wrapperTypes = new List<Type>();
-        var attributes = TypeDescriptor.GetAttributes(type);
+        var attributes = RPF.XamlWriterAttributeRegistry.GetAttributesForType(type);
         if (attributes[typeof(ContentWrapperAttribute)] is null)
         {
             return wrapperTypes;

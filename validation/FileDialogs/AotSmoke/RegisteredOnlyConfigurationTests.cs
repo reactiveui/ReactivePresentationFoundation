@@ -17,6 +17,7 @@ public sealed class RegisteredOnlyConfigurationTests
             "RPF.ReflectionFallbackEnabled",
             "RPF.CollectionViewReflectionFallbackEnabled",
             "RPF.XamlArrayDynamicCodeFallbackEnabled",
+            "RPF.XamlWriterAttributeReflectionFallbackEnabled",
             "RPF.XamlCollectionMethodReflectionFallbackEnabled",
             "RPF.XamlCollectionSchemaReflectionFallbackEnabled",
             "RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled",

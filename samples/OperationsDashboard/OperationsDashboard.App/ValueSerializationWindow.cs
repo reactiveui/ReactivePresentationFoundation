@@ -1,4 +1,5 @@
 using System.Windows.Markup;
+using System.Windows.Markup.Primitives;
 using System.Globalization;
 using System.IO;
 using System.Xml;
@@ -50,6 +51,9 @@ internal sealed class ValueSerializationWindow : Window
         var provider = new Button { Content = "Compare property provider", Margin = new Thickness(0, 8, 0, 0) };
         provider.Click += (_, _) => ComparePropertyProvider();
         panel.Children.Add(provider);
+        var typeAttributes = new Button { Content = "Compare type attributes", Margin = new Thickness(0, 8, 0, 0) };
+        typeAttributes.Click += (_, _) => CompareTypeAttributes();
+        panel.Children.Add(typeAttributes);
         var collection = new Button { Content = "Serialize null-default collection", Margin = new Thickness(0, 8, 0, 0) };
         collection.Click += (_, _) => ShowNullDefaultCollection();
         panel.Children.Add(collection);
@@ -248,6 +252,35 @@ internal sealed class ValueSerializationWindow : Window
             _result.Text = $"Serialization failed: {error.Message}";
         }
     }
+
+    /// <summary>Shows how a temporary type provider changes markup attributes.</summary>
+    private void CompareTypeAttributes()
+    {
+        try
+        {
+            var value = new TypeAttributeEnvelope();
+            var before = GetDescription(value);
+            var provider = TypeDescriptor.AddAttributes(typeof(TypeAttributeEnvelope), new DescriptionAttribute("Temporary"));
+            try
+            {
+                _result.Text = $"Before: {before}\nWith provider: {GetDescription(value)}";
+            }
+            finally
+            {
+                TypeDescriptor.RemoveProvider(provider, typeof(TypeAttributeEnvelope));
+            }
+        }
+        catch (Exception error)
+        {
+            _result.Text = $"Attribute lookup failed: {error.Message}";
+        }
+    }
+
+    /// <summary>Reads the current type-level description from a markup object.</summary>
+    /// <param name="value">The described value.</param>
+    /// <returns>The current description.</returns>
+    private static string? GetDescription(TypeAttributeEnvelope value) =>
+        (MarkupWriter.GetMarkupObjectFor(value).Attributes[typeof(DescriptionAttribute)] as DescriptionAttribute)?.Description;
 
     /// <summary>Shows how a populated array is represented in XAML.</summary>
     private void ShowArraySerialization()
