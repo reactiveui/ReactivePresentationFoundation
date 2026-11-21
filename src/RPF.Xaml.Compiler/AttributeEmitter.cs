@@ -904,7 +904,48 @@ internal sealed class AttributeEmitter
             throw _syntax.Error(attribute, "ColorConvertedBitmap markup requires a closing brace.");
         }
 
-        return text[end] == '}' ? string.Empty : text[(end + 1)..^1];
+        string argument = text[end] == '}' ? string.Empty : text[(end + 1)..^1];
+        return UnquoteColorBitmapArgument(attribute, argument);
+    }
+
+    /// <summary>Decodes a quoted positional argument as WPF markup-extension syntax does.</summary>
+    /// <param name="attribute">The source attribute for diagnostics.</param>
+    /// <param name="argument">The extension argument text.</param>
+    /// <returns>The argument with quotation delimiters and escapes removed.</returns>
+    private string UnquoteColorBitmapArgument(XamlAttribute attribute, string argument)
+    {
+        string trimmed = argument.TrimStart();
+        if (trimmed.Length == 0 || trimmed[0] is not ('\'' or '"'))
+        {
+            return argument;
+        }
+
+        char quote = trimmed[0];
+        var result = new StringBuilder();
+        for (int index = 1; index < trimmed.Length; index++)
+        {
+            char current = trimmed[index];
+            if (current == '\\' && index + 1 < trimmed.Length)
+            {
+                index++;
+                _ = result.Append(trimmed[index]);
+            }
+            else if (current == quote)
+            {
+                if (!string.IsNullOrWhiteSpace(trimmed[(index + 1)..]))
+                {
+                    throw _syntax.Error(attribute, "ColorConvertedBitmap requires one positional argument.");
+                }
+
+                return result.ToString();
+            }
+            else
+            {
+                _ = result.Append(current);
+            }
+        }
+
+        throw _syntax.Error(attribute, "ColorConvertedBitmap contains an unterminated quoted argument.");
     }
 
     /// <summary>Checks that an extension token resolves to the presentation namespace.</summary>

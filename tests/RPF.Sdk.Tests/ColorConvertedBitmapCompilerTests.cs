@@ -119,6 +119,54 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(emitter.Statements.ToString()).Contains("ColorConvertedBitmapExtension(\"\")");
     }
 
+    /// <summary>Quoted positional text reaches the extension without its markup delimiters.</summary>
+    /// <param name="quote">The XML-safe markup quote.</param>
+    /// <param name="template">Whether the value is assigned inside a template.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("'", false)]
+    [Arguments("'", true)]
+    [Arguments("&quot;", false)]
+    [Arguments("&quot;", true)]
+    public async Task QuotedImageArgumentsRetainTheirText(string quote, bool template)
+    {
+        var element = XamlDocument.Parse($"<Image xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" Source=\"{{ColorConvertedBitmap {quote} image.bmp source.icc {quote}}}\" />");
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, template);
+        string source = emitter.Statements.ToString();
+        await Assert.That(source).Contains("ColorConvertedBitmapExtension(\" image.bmp source.icc \")");
+        await Assert.That(source).Contains(template ? ".SetTemplateValue(global::System.Windows.Controls.Image.SourceProperty" : ".Source =");
+    }
+
+    /// <summary>Incomplete or multiple quoted arguments do not silently become image paths.</summary>
+    /// <param name="argument">The invalid positional text.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("'image profile")]
+    [Arguments("'image profile' extra")]
+    public async Task InvalidQuotedImageArgumentsAreRejected(string argument)
+    {
+        var element = XamlDocument.Parse($"<Image xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" Source=\"{{ColorConvertedBitmap {argument}}}\" />");
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+    }
+
+    /// <summary>Quoted brush markup decodes a markup escape before passing the argument to the extension.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task QuotedBrushArgumentDecodesEscapes()
+    {
+        var element = XamlDocument.Parse("""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><ImageBrush x:Key="Preview" ImageSource="{ColorConvertedBitmap 'image\,one.bmp source.icc'}" /></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, false);
+        await Assert.That(emitter.Statements.ToString()).Contains("ColorConvertedBitmapExtension(\"image,one.bmp source.icc\")");
+    }
+
     /// <summary>Emits a keyed image brush with a converted image and opacity.</summary>
     /// <param name="name">The extension token.</param>
     /// <returns>The assertion task.</returns>
