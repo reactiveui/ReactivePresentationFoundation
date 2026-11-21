@@ -15,7 +15,7 @@ public sealed class InspectionGalleryWindow : Window
     private readonly InspectionGallery _gallery = new();
     private readonly Image _image = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _imageFrame = new() { ClipToBounds = true };
-    private readonly ScrollViewer _scroll = new();
+    private readonly ScrollViewer _scroll = new() { Tag = "GalleryImageViewport" };
     private readonly TextBlock _description = new() { Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 8) };
     private readonly TextBlock _status = new() { Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 0) };
     private readonly CheckBox _monochrome = new() { Content = "Grayscale", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 6, 6), Tag = "GalleryGrayscale" };
@@ -59,6 +59,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Grayscale TIFF", (_, _) => ShowGrayscaleTiff());
         AddAction(actions, "Grayscale TIFF with alpha", (_, _) => ShowGrayscaleTiff(alpha: true));
         AddAction(actions, "Inverted grayscale TIFF", (_, _) => ShowInvertedGrayscaleTiff());
+        AddAction(actions, "Planar RGB TIFF", (_, _) => ShowPlanarTiff());
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
@@ -93,7 +94,13 @@ public sealed class InspectionGalleryWindow : Window
         actions.Children.Add(_profileSwatch);
         actions.Children.Add(_templateSwatch);
         actions.Children.Add(_profileText);
-        header.Children.Add(actions);
+        header.Children.Add(new ScrollViewer
+        {
+            Content = actions,
+            MaxHeight = 180,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        });
         header.Children.Add(new TextBlock { Text = "Synthetic inspection data · no camera, network or files required. Scroll to inspect enlarged imagery.", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 8) });
         DockPanel.SetDock(header, Dock.Top);
         panel.Children.Add(header);
@@ -292,6 +299,33 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = frame;
         _description.Text = "Grayscale TIFF · white is zero";
+        RefreshSize();
+    }
+
+    private void ShowPlanarTiff()
+    {
+        byte[] bytes = Convert.FromHexString(
+            "4D4D002A00000008000A" +
+            "010000040000000100000002" +
+            "010100040000000100000002" +
+            "010200030000000300000086" +
+            "010300030000000100010000" +
+            "010600030000000100020000" +
+            "01110004000000060000008C" +
+            "011500030000000100030000" +
+            "011600040000000100000001" +
+            "0117000400000006000000A4" +
+            "011C00030000000100020000" +
+            "00000000000800080008" +
+            "000000BC000000BE000000C0000000C2000000C4000000C6" +
+            "000000020000000200000002000000020000000200000002" +
+            "FF00004000FF00200000FF10");
+        using var stream = new MemoryStream(bytes);
+        var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = frame;
+        _description.Text = "Planar TIFF · separate RGB channels";
         RefreshSize();
     }
 

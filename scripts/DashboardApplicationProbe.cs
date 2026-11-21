@@ -2292,6 +2292,18 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-grayscale-tiff={ExerciseGrayscaleTiff(gallery, image, alpha: false)}");
         values.Add($"inspection-gallery-grayscale-alpha-tiff={ExerciseGrayscaleTiff(gallery, image, alpha: true)}");
         values.Add($"inspection-gallery-inverted-grayscale-tiff={ExerciseInvertedGrayscaleTiff(gallery, image)}");
+        values.Add($"inspection-gallery-planar-tiff={ExercisePlanarTiff(gallery, image)}");
+    }
+
+    private static bool ExercisePlanarTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Planar RGB TIFF");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        if (image.Source is not System.Windows.Media.Imaging.BitmapSource frame || frame.PixelWidth != 2 || frame.PixelHeight != 2) return false;
+        byte[] pixels = new byte[16];
+        new System.Windows.Media.Imaging.FormatConvertedBitmap(frame, System.Windows.Media.PixelFormats.Bgra32, null, 0).CopyPixels(pixels, 8, 0);
+        return pixels.SequenceEqual(Convert.FromHexString("0000FFFF00FF00FFFF0000FF102040FF")) &&
+            ProfileBrushRenders(new System.Windows.Media.ImageBrush(frame));
     }
 
     private static bool ExerciseInvertedGrayscaleTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
@@ -2665,7 +2677,7 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> ExerciseGallerySizingAsync(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, System.Windows.Controls.CheckBox crop)
     {
         var buttons = Descendants(gallery).OfType<System.Windows.Controls.Button>().ToArray();
-        var scroll = Descendants(gallery).OfType<System.Windows.Controls.ScrollViewer>().Single();
+        var scroll = Descendants(gallery).OfType<System.Windows.Controls.ScrollViewer>().Single(item => Equals(item.Tag, "GalleryImageViewport"));
         var frame = (System.Windows.Controls.Border)((System.Windows.Controls.Border)scroll.Content).Child;
         bool HasStatus(string suffix) => Descendants(gallery).OfType<System.Windows.Controls.TextBlock>().Any(text => text.Text.StartsWith("Image ", StringComparison.Ordinal) && text.Text.EndsWith(suffix, StringComparison.Ordinal));
         void Click(string caption)

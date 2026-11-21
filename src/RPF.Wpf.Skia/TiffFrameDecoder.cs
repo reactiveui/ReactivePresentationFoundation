@@ -6,7 +6,7 @@ using System.Windows.Media.Imaging;
 
 namespace RPF.Wpf.Skia;
 
-/// <summary>Decodes bounded, uncompressed TIFF grayscale and RGB strips with optional straight alpha.</summary>
+/// <summary>Decodes bounded, uncompressed TIFF grayscale and RGB strips, including planar RGB and optional straight alpha.</summary>
 internal static class TiffFrameDecoder
 {
     /// <summary>The size of a classic TIFF header.</summary>
@@ -81,6 +81,9 @@ internal static class TiffFrameDecoder
     /// <summary>The planar configuration tag.</summary>
     private const ushort PlanarTag = 284;
 
+    /// <summary>The separate-plane configuration value.</summary>
+    private const uint SeparatePlanes = 2;
+
     /// <summary>The resolution unit tag.</summary>
     private const ushort ResolutionUnitTag = 296;
 
@@ -139,7 +142,7 @@ internal static class TiffFrameDecoder
     private const string InvalidData = "The TIFF data is malformed or exceeds the decoding limits.";
 
     /// <summary>The unsupported-layout diagnostic.</summary>
-    private const string UnsupportedData = "Only uncompressed, chunky 8-bit grayscale or RGB TIFF images with optional straight alpha are supported.";
+    private const string UnsupportedData = "Only uncompressed 8-bit grayscale or RGB TIFF images in supported strip layouts are supported.";
 
     /// <summary>Checks for a classic TIFF header in either byte order.</summary>
     /// <param name="data">The encoded image.</param>
@@ -234,7 +237,10 @@ internal static class TiffFrameDecoder
         uint[] lengths = Values(data, Required(directory, StripLengthsTag), bigEndian);
         uint rowsPerStrip = Scalar(data, directory, RowsTag, bigEndian, uint.MaxValue);
         uint photometric = Scalar(data, directory, PhotometricTag, bigEndian, 0);
-        byte[] pixels = ExpandStrips(data, (int)width, (int)height, new((int)samples, photometric), rowsPerStrip, offsets, lengths);
+        uint planar = Scalar(data, directory, PlanarTag, bigEndian, 1);
+        byte[] pixels = planar == SeparatePlanes
+            ? ExpandPlanarRgb(data, (int)width, (int)height, rowsPerStrip, offsets, lengths)
+            : ExpandStrips(data, (int)width, (int)height, new((int)samples, photometric), rowsPerStrip, offsets, lengths);
         uint unit = Scalar(data, directory, ResolutionUnitTag, bigEndian, InchUnit);
         double dpiX = Resolution(data, directory, ResolutionXTag, bigEndian, unit);
         double dpiY = Resolution(data, directory, ResolutionYTag, bigEndian, unit);
@@ -268,8 +274,20 @@ internal static class TiffFrameDecoder
         (samples is 1 or GrayAlphaSamples
             ? Scalar(data, directory, PhotometricTag, bigEndian, 0) <= BlackIsZero
             : samples is RgbSamples or RgbaSamples && Scalar(data, directory, PhotometricTag, bigEndian, 0) == PhotometricRgb) &&
-        Scalar(data, directory, PlanarTag, bigEndian, 1) == 1 &&
+        HasSupportedPlanarConfiguration(data, directory, bigEndian, samples) &&
         (samples is not (GrayAlphaSamples or RgbaSamples) || Scalar(data, directory, ExtraSamplesTag, bigEndian, 0) == StraightAlpha);
+
+    /// <summary>Checks whether the planar configuration is supported for the sample count.</summary>
+    /// <param name="data">The encoded image.</param>
+    /// <param name="directory">The frame directory.</param>
+    /// <param name="bigEndian">Whether the values are big-endian.</param>
+    /// <param name="samples">The number of samples per pixel.</param>
+    /// <returns>Whether the configuration is supported.</returns>
+    private static bool HasSupportedPlanarConfiguration(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint samples)
+    {
+        uint planar = Scalar(data, directory, PlanarTag, bigEndian, 1);
+        return planar == 1 || (samples == RgbSamples && planar == SeparatePlanes);
+    }
 
     /// <summary>Checks bit depth and unsigned sample representation.</summary>
     /// <param name="data">The encoded image.</param>
@@ -342,6 +360,52 @@ internal static class TiffFrameDecoder
         return pixels;
     }
 
+    /// <summary>Expands uncompressed RGB strips arranged by plane and then by row.</summary>
+    /// <param name="data">The encoded image.</param>
+    /// <param name="width">The frame width.</param>
+    /// <param name="height">The frame height.</param>
+    /// <param name="rowsPerStrip">The declared rows per strip.</param>
+    /// <param name="offsets">The strip offsets, ordered by plane.</param>
+    /// <param name="lengths">The strip byte counts, ordered by plane.</param>
+    /// <returns>The tightly packed opaque BGRA pixels.</returns>
+    private static byte[] ExpandPlanarRgb(ReadOnlySpan<byte> data, int width, int height, uint rowsPerStrip, uint[] offsets, uint[] lengths)
+    {
+        if (rowsPerStrip == 0)
+        {
+            throw new FormatException(InvalidData);
+        }
+
+        int rows = (int)Math.Min(rowsPerStrip, (uint)height);
+        int stripsPerPlane = (height + rows - 1) / rows;
+        if (offsets.Length != stripsPerPlane * RgbSamples || lengths.Length != offsets.Length)
+        {
+            throw new FormatException(InvalidData);
+        }
+
+        for (int plane = 0; plane < RgbSamples; plane++)
+        {
+            ValidateStrips(data, width, height, 1, rows, offsets.AsSpan(plane * stripsPerPlane, stripsPerPlane), lengths.AsSpan(plane * stripsPerPlane, stripsPerPlane));
+        }
+
+        var pixels = new byte[checked(width * height * BytesPerPixel)];
+        for (int plane = 0; plane < RgbSamples; plane++)
+        {
+            for (int strip = 0; strip < stripsPerPlane; strip++)
+            {
+                int input = (int)offsets[(plane * stripsPerPlane) + strip];
+                int count = checked(width * Math.Min(rows, height - (strip * rows)));
+                int output = checked(strip * rows * width * BytesPerPixel);
+                for (int index = 0; index < count; index++)
+                {
+                    pixels[output + (index * BytesPerPixel) + RedOffset - plane] = data[input + index];
+                    pixels[output + (index * BytesPerPixel) + AlphaOffset] = byte.MaxValue;
+                }
+            }
+        }
+
+        return pixels;
+    }
+
     /// <summary>Expands one sample group to straight BGRA.</summary>
     /// <param name="source">The source samples.</param>
     /// <param name="destination">The BGRA destination.</param>
@@ -372,7 +436,7 @@ internal static class TiffFrameDecoder
     /// <param name="rows">The rows per strip.</param>
     /// <param name="offsets">The strip offsets.</param>
     /// <param name="lengths">The strip byte counts.</param>
-    private static void ValidateStrips(ReadOnlySpan<byte> data, int width, int height, int samples, int rows, uint[] offsets, uint[] lengths)
+    private static void ValidateStrips(ReadOnlySpan<byte> data, int width, int height, int samples, int rows, ReadOnlySpan<uint> offsets, ReadOnlySpan<uint> lengths)
     {
         for (int strip = 0; strip < offsets.Length; strip++)
         {

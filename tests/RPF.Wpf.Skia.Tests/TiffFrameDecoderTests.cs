@@ -114,6 +114,24 @@ public sealed class TiffFrameDecoderTests
         "011C00030000000100010000" +
         "000000000008000800080000009C000000A20000000600000006FF000000FF000000FF402010");
 
+    /// <summary>A big-endian RGB fixture with two strips per color plane.</summary>
+    private static readonly byte[] PlanarRgb = Convert.FromHexString(
+        "4D4D002A00000008000A" +
+        "010000040000000100000002" +
+        "010100040000000100000002" +
+        "010200030000000300000086" +
+        "010300030000000100010000" +
+        "010600030000000100020000" +
+        "01110004000000060000008C" +
+        "011500030000000100030000" +
+        "011600040000000100000001" +
+        "0117000400000006000000A4" +
+        "011C00030000000100020000" +
+        "00000000000800080008" +
+        "000000BC000000BE000000C0000000C2000000C4000000C6" +
+        "000000020000000200000002000000020000000200000002" +
+        "FF00004000FF00200000FF10");
+
     /// <summary>Encoder-produced RGB and RGBA frames decode to frozen independent snapshots.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -142,6 +160,27 @@ public sealed class TiffFrameDecoderTests
         var frames = new SkiaImageDecoder().DecodeFrames(BigEndianStrips, BitmapCreateOptions.None);
         await Assert.That(frames.Count).IsEqualTo(1);
         await AssertFrame(frames[0], OpaquePixels);
+    }
+
+    /// <summary>Planar RGB is decoded by plane and strip, preserving raster order.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BigEndianPlanarRgbStripsDecode()
+    {
+        var decoder = new SkiaImageDecoder();
+        var frames = decoder.DecodeFrames(PlanarRgb, BitmapCreateOptions.None);
+        await Assert.That(frames.Count).IsEqualTo(1);
+        await AssertFrame(frames[0], OpaquePixels);
+        await Assert.That(decoder.DecodeBgra32(PlanarRgb, out _, out _).SequenceEqual(OpaquePixels)).IsTrue();
+    }
+
+    /// <summary>A truncated planar strip is rejected before reading its pixels.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TruncatedPlanarStripIsRejected()
+    {
+        byte[] truncated = PlanarRgb[..^1];
+        await Assert.That(() => new SkiaImageDecoder().DecodeFrames(truncated, BitmapCreateOptions.None)).Throws<FormatException>();
     }
 
     /// <summary>Both grayscale interpretations preserve the expected sample brightness.</summary>
