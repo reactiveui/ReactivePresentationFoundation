@@ -225,6 +225,53 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(assignment).IsLessThan(source.IndexOf(EndBitmapInit, StringComparison.Ordinal));
     }
 
+    /// <summary>Compiles bitmap cache and creation option literals.</summary>
+    /// <param name="property">The bitmap option property.</param>
+    /// <param name="value">The source value.</param>
+    /// <param name="expected">A generated option expression.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("CacheOption", "OnDemand", "BitmapCacheOption.OnDemand")]
+    [Arguments("CacheOption", "1", "BitmapCacheOption.OnLoad")]
+    [Arguments("CreateOptions", "PreservePixelFormat", "BitmapCreateOptions.PreservePixelFormat")]
+    [Arguments("CreateOptions", "DelayCreation, IgnoreImageCache", "BitmapCreateOptions.DelayCreation | global::System.Windows.Media.Imaging.BitmapCreateOptions.IgnoreImageCache")]
+    [Arguments("CreateOptions", "5", "(global::System.Windows.Media.Imaging.BitmapCreateOptions)5")]
+    public async Task BitmapResourceCompilesOptions(string property, string value, string expected)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><BitmapImage x:Key="Picture" UriSource="image.bmp" {{property}}="{{value}}" /></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
+        _ = emitter.Emit(element, null, false);
+        string source = emitter.Statements.ToString();
+        int assignment = source.IndexOf(expected, StringComparison.Ordinal);
+        await Assert.That(assignment).IsGreaterThan(source.IndexOf(BeginBitmapInit, StringComparison.Ordinal));
+        await Assert.That(assignment).IsLessThan(source.IndexOf(EndBitmapInit, StringComparison.Ordinal));
+    }
+
+    /// <summary>Rejects invalid bitmap option literals.</summary>
+    /// <param name="property">The bitmap option property.</param>
+    /// <param name="value">The invalid value.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("CacheOption", "Unknown")]
+    [Arguments("CreateOptions", "DelayCreation, Unknown")]
+    [Arguments("CreateOptions", "{Binding Options}")]
+    public async Task BitmapResourceRejectsOptions(string property, string value)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><BitmapImage x:Key="Picture" UriSource="image.bmp" {{property}}="{{value}}" /></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+    }
+
     /// <summary>Compiles a literal bitmap crop rectangle.</summary>
     /// <param name="value">The source rectangle literal.</param>
     /// <returns>The assertion task.</returns>

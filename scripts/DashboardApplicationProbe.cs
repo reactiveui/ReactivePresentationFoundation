@@ -2197,6 +2197,12 @@ internal static class DashboardApplicationProbe
             bitmap.DecodePixelWidth == 80 && bitmap.DecodePixelHeight == 45 &&
             bitmap.UriSource is { IsAbsoluteUri: false, OriginalString: "Assets/profile-gradient.bmp" } &&
             ReferenceEquals(resourceProfile.SharedImageBrush.ImageSource, resourceProfile.Resources["SharedImage"]) && ProfileBrushRenders(sharedBrush)}");
+        var nativeButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Native image (brush)");
+        nativeButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, nativeButton));
+        var nativeBrush = swatch.Background as System.Windows.Media.ImageBrush;
+        values.Add($"inspection-gallery-native-brush={nativeBrush?.ImageSource is System.Windows.Media.Imaging.BitmapImage native && native.PixelWidth == 320 &&
+            native.CacheOption == System.Windows.Media.Imaging.BitmapCacheOption.OnLoad && native.CreateOptions == System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat &&
+            native.Format == System.Windows.Media.PixelFormats.Bgr24 && ProfileBrushRenders(nativeBrush)}");
         var nestedButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Nested image (brush)");
         nestedButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, nestedButton));
         var nestedBrush = swatch.Background as System.Windows.Media.ImageBrush;

@@ -688,7 +688,7 @@ internal sealed class ResourceEmitter
     /// <returns>The bitmap expression.</returns>
     private string EmitBitmapImage(XamlElement element)
     {
-        ValidateAttributes(element, ["UriSource", "DecodePixelWidth", "DecodePixelHeight", RotationPropertyName, "SourceRect"]);
+        ValidateAttributes(element, ["UriSource", "DecodePixelWidth", "DecodePixelHeight", RotationPropertyName, "SourceRect", "CacheOption", "CreateOptions"]);
         if (element.HasElements || !string.IsNullOrWhiteSpace(element.Value))
         {
             throw _syntax.Error(element, "BitmapImage does not support child content.");
@@ -705,6 +705,7 @@ internal sealed class ResourceEmitter
         Append($"{variable}.BeginInit();");
         Append($"((global::System.Windows.Markup.IUriContext){variable}).BaseUri = {_emitter.ResourcePageUri(source)};");
         Append($"{variable}.UriSource = new global::System.Uri({XamlSyntax.Quote(source.Value)}, global::System.UriKind.RelativeOrAbsolute);");
+        EmitBitmapOptions(element, variable);
         EmitBitmapDecodeSize(element, variable, "DecodePixelWidth");
         EmitBitmapDecodeSize(element, variable, "DecodePixelHeight");
         if (element.Attribute("SourceRect") is { } sourceRect)
@@ -725,6 +726,52 @@ internal sealed class ResourceEmitter
 
         Append($"{variable}.EndInit();");
         return variable;
+    }
+
+    /// <summary>Emits the supported bitmap cache and creation options.</summary>
+    /// <param name="element">The bitmap declaration.</param>
+    /// <param name="variable">The bitmap variable.</param>
+    private void EmitBitmapOptions(XamlElement element, string variable)
+    {
+        const string imaging = "global::System.Windows.Media.Imaging";
+        if (element.Attribute("CacheOption") is { } cache)
+        {
+            string value = string.Equals(cache.Value.Trim(), "OnDemand", StringComparison.OrdinalIgnoreCase)
+                ? $"{imaging}.BitmapCacheOption.OnDemand"
+                : ImageBrushEnum(cache, "BitmapCacheOption", ["Default", "OnLoad", "None"], imaging);
+            Append($"{variable}.CacheOption = {value};");
+        }
+
+        if (element.Attribute("CreateOptions") is { } options)
+        {
+            string value = BitmapCreateOptions(options);
+            Append($"{variable}.CreateOptions = {value};");
+        }
+    }
+
+    /// <summary>Compiles named or numeric bitmap creation flags.</summary>
+    /// <param name="attribute">The option literal.</param>
+    /// <returns>The qualified flags expression.</returns>
+    private string BitmapCreateOptions(XamlAttribute attribute)
+    {
+        const string type = "global::System.Windows.Media.Imaging.BitmapCreateOptions";
+        string value = attribute.Value.Trim();
+        if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number))
+        {
+            return $"({type}){number.ToString(CultureInfo.InvariantCulture)}";
+        }
+
+        string[] names = ["None", "PreservePixelFormat", "DelayCreation", "IgnoreColorProfile", "IgnoreImageCache"];
+        var result = new List<string>();
+        foreach (string part in value.Split(','))
+        {
+            string name = Array.Find(names, candidate => string.Equals(candidate, part.Trim(), StringComparison.OrdinalIgnoreCase))
+                ?? throw _syntax.Error(attribute, "Unsupported BitmapCreateOptions value.");
+
+            result.Add($"{type}.{name}");
+        }
+
+        return string.Join(" | ", result);
     }
 
     /// <summary>Emits a literal decode dimension before bitmap initialization ends.</summary>

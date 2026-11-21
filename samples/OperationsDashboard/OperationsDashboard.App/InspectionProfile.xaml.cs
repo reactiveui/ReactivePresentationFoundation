@@ -27,6 +27,9 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the image brush using a shared bitmap resource.</summary>
     public ImageBrush SharedImageBrush => (ImageBrush)Resources["SharedImageBrush"];
 
+    /// <summary>Gets the image brush preserving its bitmap's native pixel format.</summary>
+    public ImageBrush NativeImageBrush => (ImageBrush)Resources["NativeImageBrush"];
+
     /// <summary>Gets the image brush containing a nested bitmap declaration.</summary>
     public ImageBrush NestedImageBrush => (ImageBrush)Resources["NestedImageBrush"];
 
