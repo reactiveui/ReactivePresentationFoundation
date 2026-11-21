@@ -36,6 +36,7 @@ public sealed partial class FileDialogNativeTests
         var escapedName = ExerciseTypedFolderName(string.Empty, directory, "\"quote\\\"and\\\\slash\"", enter: false);
         _ = Directory.CreateDirectory(Path.Combine(directory, MultiNameText));
         var collision = ExerciseFolderMultiName(directory, selectAll: false, invalid: false, cancel: false);
+        var escaped = VerifyEscapedFolderMultiNames(root);
 
         await Assert.That(selected.Text).IsEqualTo(MultiNameText);
         await Assert.That(selected.Result).IsTrue();
@@ -71,6 +72,45 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(escapedName.Name).IsEqualTo(quotedPath);
         await Assert.That(collision.Result).IsTrue();
         await Assert.That(collision.Names.SequenceEqual(expected)).IsTrue();
+        await escaped;
+    }
+
+    /// <summary>Checks selected and typed Unix folder names containing quotes, backslashes and whitespace.</summary>
+    /// <param name="root">The temporary test root.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    private static async Task VerifyEscapedFolderMultiNames(string root)
+    {
+        var escapedDirectory = Directory.CreateDirectory(Path.Combine(root, "multi-name-escaped")).FullName;
+        var escapedFirst = Directory.CreateDirectory(Path.Combine(escapedDirectory, "quote\"and\\slash")).FullName;
+        var escapedSecond = Directory.CreateDirectory(Path.Combine(escapedDirectory, " spaced é ")).FullName;
+        const string EscapedText = "\"quote\\\"and\\\\slash\" \" spaced é \"";
+        const string EscapedTextReversed = "\" spaced é \" \"quote\\\"and\\\\slash\"";
+        var escapedSelection = ExerciseFolderMultiName(escapedDirectory, selectAll: true, invalid: false, cancel: false);
+        var escapedList = ExerciseFolderMultiName(escapedDirectory, selectAll: false, invalid: false, cancel: false, enteredText: EscapedText);
+        await Assert.That(escapedSelection.Text is EscapedText or EscapedTextReversed).IsTrue();
+        await Assert.That(escapedSelection.Result).IsTrue();
+        await Assert.That(escapedSelection.Names.Order(StringComparer.Ordinal).SequenceEqual(new[] { escapedFirst, escapedSecond }.Order(StringComparer.Ordinal))).IsTrue();
+        await Assert.That(escapedSelection.EventNames.Order(StringComparer.Ordinal).SequenceEqual(new[] { escapedFirst, escapedSecond }.Order(StringComparer.Ordinal))).IsTrue();
+        await Assert.That(escapedSelection.EventCount).IsEqualTo(1);
+        await Assert.That(escapedList.Result).IsTrue();
+        await Assert.That(escapedList.Names.SequenceEqual([escapedFirst, escapedSecond])).IsTrue();
+        await Assert.That(escapedList.EventNames.SequenceEqual([escapedFirst, escapedSecond])).IsTrue();
+        await Assert.That(escapedList.EventCount).IsEqualTo(1);
+    }
+
+    /// <summary>Runs only the escaped-name scenario with its own temporary directory.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    private static async Task VerifyFocusedEscapedFolderNames()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-escaped-folder-names-");
+        try
+        {
+            await VerifyEscapedFolderMultiNames(root.FullName);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
     }
 
     /// <summary>Drives a multiple folder selection or a manually typed quoted list.</summary>
@@ -79,13 +119,15 @@ public sealed partial class FileDialogNativeTests
     /// <param name="invalid">Whether the typed list contains a missing folder.</param>
     /// <param name="cancel">Whether to cancel after typing.</param>
     /// <param name="reverseSelection">Whether to select the displayed rows in reverse order.</param>
+    /// <param name="enteredText">An optional typed list replacing the standard test names.</param>
     /// <returns>The observed entry, result, and callback state.</returns>
     private static (bool? Result, string? Text, string[] Names, string[] EventNames, int EventCount, bool MessageShown) ExerciseFolderMultiName(
         string directory,
         bool selectAll,
         bool invalid,
         bool cancel,
-        bool reverseSelection = false)
+        bool reverseSelection = false,
+        string? enteredText = null)
     {
         var dialog = new OpenFolderDialog { InitialDirectory = directory, Multiselect = true, AddToRecent = false };
         var eventNames = Array.Empty<string>();
@@ -130,7 +172,7 @@ public sealed partial class FileDialogNativeTests
             }
             else
             {
-                _ = Call("SetEntryText", entry, invalid ? "\"child\" \"missing folder\"" : MultiNameText);
+                _ = Call("SetEntryText", entry, invalid ? "\"child\" \"missing folder\"" : enteredText ?? MultiNameText);
             }
 
             text = EntryText(entry);

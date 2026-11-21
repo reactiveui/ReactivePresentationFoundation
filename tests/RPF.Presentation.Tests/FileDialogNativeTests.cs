@@ -330,6 +330,11 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteRootProbeOrFolderSelection()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_ESCAPED_NAMES_FOCUSED_TESTS") == "1")
+        {
+            return VerifyFocusedEscapedFolderNames();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FILE_CALLBACK_FOCUSED_TESTS") == "1")
         {
             VerifyFocusedFileCallbackFailures();
