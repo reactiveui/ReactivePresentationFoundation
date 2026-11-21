@@ -37,7 +37,13 @@ internal static class FolderDialogSelection
 
             var name = names[index];
             UnixFileSystemPath.Validate(name);
-            if (Directory.Exists(name))
+            var exists = Directory.Exists(name);
+            if (isCancelled())
+            {
+                throw new OperationCanceledException();
+            }
+
+            if (exists)
             {
                 names[index] = UnixFileSystemPath.ResolveDirectoryLinkCancellable(name, isCancelled);
             }

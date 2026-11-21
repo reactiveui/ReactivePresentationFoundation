@@ -166,6 +166,54 @@ public sealed class GtkFolderAcceptanceProbeTests
         }
     }
 
+    /// <summary>Cancellation during a final link lookup discards both results and errors.</summary>
+    /// <param name="scenario">The kind of lookup being cancelled.</param>
+    /// <param name="cancelAt">The cancellation sample immediately after the lookup.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("directory", 2)]
+    [Arguments("missing-target", 3)]
+    [Arguments("resolved-target", 6)]
+    public async Task LinkResolutionChecksCancellationAfterFinalLookup(string scenario, int cancelAt)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("The test uses Unix symbolic-link resolution.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-accept-final-link-");
+        try
+        {
+            var target = Path.Combine(root.FullName, "folder-target");
+            if (scenario != "missing-target")
+            {
+                _ = Directory.CreateDirectory(target);
+            }
+
+            var path = target;
+            if (scenario != "directory")
+            {
+                path = Path.Combine(root.FullName, "link");
+                _ = Directory.CreateSymbolicLink(path, target);
+            }
+
+            var checks = 0;
+            bool IsCancelled()
+            {
+                checks++;
+                return checks == cancelAt;
+            }
+
+            await Assert.That(() => UnixFileSystemPath.ResolveDirectoryLinkCancellable(path, IsCancelled)).Throws<OperationCanceledException>();
+            await Assert.That(checks).IsEqualTo(cancelAt);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Paths are checked in order and links are resolved only when requested.</summary>
     /// <param name="dereference">Whether the resolver is enabled.</param>
     /// <returns>The assertion task.</returns>

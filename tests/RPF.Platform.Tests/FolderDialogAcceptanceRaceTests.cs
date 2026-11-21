@@ -241,7 +241,7 @@ public sealed class FolderDialogAcceptanceRaceTests
             var valid = true;
             string[] names = [];
             await Assert.That(SpinWait.SpinUntil(() => probe.TryTake(out valid, out names), Timeout)).IsTrue();
-            await Assert.That(checks).IsEqualTo(BeforeRealPath);
+            await Assert.That(checks).IsEqualTo(BeforeRealPath + 1);
             await Assert.That(observedError).IsEqualTo(expectedError);
             await Assert.That(valid).IsFalse();
             await Assert.That(names.Length).IsEqualTo(0);

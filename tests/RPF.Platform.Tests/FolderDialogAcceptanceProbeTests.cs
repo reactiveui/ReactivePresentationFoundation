@@ -330,6 +330,35 @@ public sealed class FolderDialogAcceptanceProbeTests
         await Assert.That(static () => FolderDialogSelection.ResolveLinksCancellable([Folder], true, static () => true)).Throws<OperationCanceledException>();
     }
 
+    /// <summary>Cancellation after the last existence check discards found and missing selections.</summary>
+    /// <param name="exists">Whether the selected directory exists.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CancellationAfterFinalSelectionExistenceCheck(bool exists)
+    {
+        const int CancelAfterExistence = 2;
+        var root = Directory.CreateTempSubdirectory("rpf-cocoa-final-cancel-");
+        try
+        {
+            var path = exists ? root.FullName : Path.Combine(root.FullName, "absent-folder");
+            var checks = 0;
+            bool IsCancelled()
+            {
+                checks++;
+                return checks == CancelAfterExistence;
+            }
+
+            await Assert.That(() => FolderDialogSelection.ResolveLinksCancellable([path], true, IsCancelled)).Throws<OperationCanceledException>();
+            await Assert.That(checks).IsEqualTo(CancelAfterExistence);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Abandoned validation stops between selected paths.</summary>
     /// <returns>The assertions.</returns>
     [Test]

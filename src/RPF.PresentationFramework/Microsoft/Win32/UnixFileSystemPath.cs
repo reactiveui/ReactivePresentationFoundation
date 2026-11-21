@@ -164,19 +164,27 @@ internal static partial class UnixFileSystemPath
     {
         var lookup = TrimDirectorySeparators(path);
         ThrowIfCancelled(isCancelled);
-        if (new DirectoryInfo(lookup).LinkTarget is null)
+        var linkTarget = new DirectoryInfo(lookup).LinkTarget;
+        ThrowIfCancelled(isCancelled);
+        if (linkTarget is null)
         {
             return path;
         }
 
-        ThrowIfCancelled(isCancelled);
         if (OperatingSystem.IsWindows())
         {
-            return Directory.ResolveLinkTarget(lookup, returnFinalTarget: true)?.FullName ?? path;
+            var target = Directory.ResolveLinkTarget(lookup, returnFinalTarget: true);
+            ThrowIfCancelled(isCancelled);
+            return target?.FullName ?? path;
         }
 
-        var actual = ResolveCanonicalPath(lookup, out var error)
-            ?? throw new IOException("The selected directory link could not be resolved.", new Win32Exception(error));
+        var actual = ResolveCanonicalPath(lookup, out var error);
+        ThrowIfCancelled(isCancelled);
+        if (actual is null)
+        {
+            throw new IOException("The selected directory link could not be resolved.", new Win32Exception(error));
+        }
+
         return PreserveEquivalentSpelling(lookup, actual, isCancelled);
     }
 
@@ -249,12 +257,14 @@ internal static partial class UnixFileSystemPath
             ThrowIfCancelled(isCancelled);
             var candidate = Directory.ResolveLinkTarget(path, returnFinalTarget: true)?.FullName;
             ThrowIfCancelled(isCancelled);
-            return candidate is not null && string.Equals(ResolveCanonicalPath(candidate, out _), actual, StringComparison.Ordinal)
-                ? candidate
-                : actual;
+            var candidateActual = candidate is null ? null : ResolveCanonicalPath(candidate, out _);
+            ThrowIfCancelled(isCancelled);
+            return candidate is not null && string.Equals(candidateActual, actual, StringComparison.Ordinal) ? candidate : actual;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            ThrowIfCancelled(isCancelled);
+
             // The optional lexical candidate can traverse an unrelated, invalid path.
             return actual;
         }
