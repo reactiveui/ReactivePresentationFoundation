@@ -221,6 +221,55 @@ public sealed class ColorConvertedBitmapCompilerTests
             : $".{property} =");
     }
 
+    /// <summary>Compiles a base-class brush property on a supported derived element.</summary>
+    /// <param name="elementName">The derived element type.</param>
+    /// <param name="owner">The declared property owner.</param>
+    /// <param name="property">The brush property.</param>
+    /// <param name="template">Whether the element belongs to a template.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("Grid", "Panel", "Background", false)]
+    [Arguments("Grid", "Panel", "Background", true)]
+    [Arguments("StackPanel", "Panel", "Background", false)]
+    [Arguments("StackPanel", "Panel", "Background", true)]
+    [Arguments("Button", "Control", "Background", false)]
+    [Arguments("Button", "Control", "Background", true)]
+    [Arguments("Button", "Control", "BorderBrush", false)]
+    [Arguments("Button", "Control", "BorderBrush", true)]
+    public async Task InlineBaseOwnerBrushUsesPropertyPrecedence(string elementName, string owner, string property, bool template)
+    {
+        var element = XamlDocument.Parse($$"""
+            <{{elementName}} xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+                <{{owner}}.{{property}}><ImageBrush ImageSource="image.bmp" /></{{owner}}.{{property}}>
+            </{{elementName}}>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
+        _ = emitter.Emit(element, null, template);
+        string source = emitter.Statements.ToString();
+        await Assert.That(source).Contains(ImageBrushConstruction);
+        await Assert.That(source).Contains(template
+            ? $".SetTemplateValue(global::System.Windows.Controls.{owner}.{property}Property,"
+            : $".{property} =");
+    }
+
+    /// <summary>Rejects a base property declared on an unrelated element.</summary>
+    /// <param name="elementName">The unrelated element type.</param>
+    /// <param name="owner">The declared property owner.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("Button", "Panel")]
+    [Arguments("Grid", "Control")]
+    public async Task InlineBaseOwnerRejectsUnrelatedElement(string elementName, string owner)
+    {
+        var element = XamlDocument.Parse($$"""
+            <{{elementName}} xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+                <{{owner}}.Background><ImageBrush ImageSource="image.bmp" /></{{owner}}.Background>
+            </{{elementName}}>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+    }
+
     /// <summary>Emits the supported tile layout properties with their typed values.</summary>
     /// <param name="property">The brush property name.</param>
     /// <param name="value">The XAML literal.</param>

@@ -428,9 +428,30 @@ internal sealed partial class XamlEmitter
         "Border.Background" or "Border.BorderBrush" => "Border",
         "Grid.Background" => "Grid",
         "StackPanel.Background" => "StackPanel",
+        "Panel.Background" => "Panel",
         "Button.Background" or "Button.BorderBrush" => "Button",
+        "Control.Background" or "Control.BorderBrush" => "Control",
         _ => null,
     };
+
+    /// <summary>Checks whether the property owner is the element or a supported base class.</summary>
+    /// <param name="owner">The declaring property owner.</param>
+    /// <param name="parent">The containing element.</param>
+    /// <returns>Whether the property may be assigned to the element.</returns>
+    private static bool IsInlineImageBrushParent(string owner, XamlElement? parent)
+    {
+        if (parent is null || parent.Name.NamespaceName != XamlTypes.PresentationNamespace)
+        {
+            return false;
+        }
+
+        return owner switch
+        {
+            "Panel" => parent.Name.LocalName is "Grid" or "StackPanel",
+            "Control" => parent.Name.LocalName == "Button",
+            _ => parent.Name.LocalName == owner,
+        };
+    }
 
     /// <summary>Builds a managed input hint without treating its category and phrase lists as visual children.</summary>
     /// <param name="element">The input scope object.</param>
@@ -606,7 +627,7 @@ internal sealed partial class XamlEmitter
     {
         string? owner = InlineImageBrushOwner(propertyElement.Name.LocalName);
         if (propertyElement.Name.NamespaceName != XamlTypes.PresentationNamespace ||
-            owner is null || propertyElement.Parent?.Name != XamlName.Get(owner, XamlTypes.PresentationNamespace))
+            owner is null || !IsInlineImageBrushParent(owner, propertyElement.Parent))
         {
             return false;
         }

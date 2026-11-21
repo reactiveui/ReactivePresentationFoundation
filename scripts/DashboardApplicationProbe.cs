@@ -2229,7 +2229,28 @@ internal static class DashboardApplicationProbe
         var overridden = ReferenceEquals(border.Background, System.Windows.Media.Brushes.Red) && ReferenceEquals(border.BorderBrush, System.Windows.Media.Brushes.Blue);
         border.ClearValue(System.Windows.Controls.Border.BackgroundProperty);
         border.ClearValue(System.Windows.Controls.Border.BorderBrushProperty);
-        return overridden && ReferenceEquals(border.Background, background) && ReferenceEquals(border.BorderBrush, outline);
+        return overridden && ReferenceEquals(border.Background, background) && ReferenceEquals(border.BorderBrush, outline) &&
+            TemplateBaseBrushesHavePrecedence(button);
+    }
+
+    private static bool TemplateBaseBrushesHavePrecedence(System.Windows.Controls.Button owner)
+    {
+        var panel = owner.Template?.FindName("TemplatePanel", owner) as System.Windows.Controls.Grid;
+        var control = owner.Template?.FindName("TemplateControl", owner) as System.Windows.Controls.Button;
+        if (panel?.Background is not System.Windows.Media.ImageBrush panelBrush || control?.Background is not System.Windows.Media.ImageBrush controlBrush ||
+            control.BorderBrush is not System.Windows.Media.ImageBrush borderBrush ||
+            panelBrush.ImageSource is not System.Windows.Media.Imaging.ColorConvertedBitmap ||
+            controlBrush.ImageSource is not System.Windows.Media.Imaging.ColorConvertedBitmap ||
+            borderBrush.ImageSource is not System.Windows.Media.Imaging.BitmapFrame) return false;
+        panel.Background = System.Windows.Media.Brushes.Green;
+        control.Background = System.Windows.Media.Brushes.Red;
+        control.BorderBrush = System.Windows.Media.Brushes.Blue;
+        var overridden = ReferenceEquals(panel.Background, System.Windows.Media.Brushes.Green) &&
+            ReferenceEquals(control.Background, System.Windows.Media.Brushes.Red) && ReferenceEquals(control.BorderBrush, System.Windows.Media.Brushes.Blue);
+        panel.ClearValue(System.Windows.Controls.Panel.BackgroundProperty);
+        control.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
+        control.ClearValue(System.Windows.Controls.Control.BorderBrushProperty);
+        return overridden && ReferenceEquals(panel.Background, panelBrush) && ReferenceEquals(control.Background, controlBrush) && ReferenceEquals(control.BorderBrush, borderBrush);
     }
 
     private static bool ProfileBrushRenders(System.Windows.Media.ImageBrush? brush, bool tiled = false)
