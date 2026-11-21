@@ -2217,6 +2217,13 @@ internal static class DashboardApplicationProbe
         inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
         var inlineCheckBoxBorder = swatch.Background as System.Windows.Media.ImageBrush;
         values.Add($"inspection-gallery-inline-checkbox-border={inlineCheckBoxBorder?.ImageSource is System.Windows.Media.Imaging.BitmapFrame && ProfileBrushRenders(inlineCheckBoxBorder)}");
+        var profileText = Descendants(gallery).OfType<System.Windows.Controls.TextBlock>().Single(text => Equals(text.Tag, "GalleryProfileText"));
+        inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
+        var inlineText = profileText.Foreground as System.Windows.Media.ImageBrush;
+        values.Add($"inspection-gallery-inline-text-foreground={inlineText?.ImageSource is System.Windows.Media.Imaging.ColorConvertedBitmap && ProfileBrushRenders(inlineText)}");
+        inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
+        var inlineForeground = profileText.Foreground as System.Windows.Media.ImageBrush;
+        values.Add($"inspection-gallery-inline-control-foreground={inlineForeground?.ImageSource is System.Windows.Media.Imaging.BitmapFrame && ProfileBrushRenders(inlineForeground)}");
         var templateButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (template)");
         templateButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateButton));
         var templateSwatch = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => Equals(button.Tag, "GalleryTemplateSwatch"));

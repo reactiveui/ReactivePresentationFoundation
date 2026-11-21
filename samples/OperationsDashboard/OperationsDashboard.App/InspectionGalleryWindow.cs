@@ -16,6 +16,7 @@ public sealed class InspectionGalleryWindow : Window
     private readonly CheckBox _crop = new() { Content = "Center crop", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 6, 6), Tag = "GalleryCrop" };
     private readonly Border _profileSwatch = new() { Width = 80, Height = 32, BorderBrush = Brushes.Black, BorderThickness = new Thickness(1), Tag = "GalleryProfileSwatch" };
     private readonly Button _templateSwatch = new() { Width = 80, Height = 32, Tag = "GalleryTemplateSwatch" };
+    private readonly TextBlock _profileText = new() { Text = "Profile", FontSize = 22, Foreground = Brushes.Black, Tag = "GalleryProfileText" };
     private int _zoom = 1;
     private int _inlineBrushIndex;
     private bool _frameSizing = true;
@@ -53,6 +54,7 @@ public sealed class InspectionGalleryWindow : Window
         actions.Children.Add(_crop);
         actions.Children.Add(_profileSwatch);
         actions.Children.Add(_templateSwatch);
+        actions.Children.Add(_profileText);
         header.Children.Add(actions);
         header.Children.Add(new TextBlock { Text = "Synthetic inspection data · no camera, network or files required. Scroll to inspect enlarged imagery.", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 8) });
         DockPanel.SetDock(header, Dock.Top);
@@ -138,10 +140,13 @@ public sealed class InspectionGalleryWindow : Window
             3 => (profile.InlineControlBorderBrush, "button border"),
             4 => (profile.InlineCanvasBrush, "canvas background"),
             5 => (profile.InlineCheckBoxBrush, "check box background"),
-            _ => (profile.InlineCheckBoxBorderBrush, "check box border"),
+            6 => (profile.InlineCheckBoxBorderBrush, "check box border"),
+            7 => (profile.InlineTextBrush, "text foreground"),
+            _ => (profile.InlineControlForegroundBrush, "control foreground"),
         };
-        _inlineBrushIndex = (_inlineBrushIndex + 1) % 7;
+        _inlineBrushIndex = (_inlineBrushIndex + 1) % 9;
         _profileSwatch.Background = brush;
+        _profileText.Foreground = brush;
         _description.Text = $"Color profile example · inline {description}";
     }
 

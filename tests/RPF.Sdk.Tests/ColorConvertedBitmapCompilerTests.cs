@@ -244,6 +244,30 @@ public sealed class ColorConvertedBitmapCompilerTests
             : $".{property} =");
     }
 
+    /// <summary>Compiles image brushes as text and control foregrounds.</summary>
+    /// <param name="owner">The qualified property owner.</param>
+    /// <param name="template">Whether to use template value storage.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("TextBlock", false)]
+    [Arguments("TextBlock", true)]
+    [Arguments("Button", false)]
+    [Arguments("Button", true)]
+    [Arguments("CheckBox", false)]
+    [Arguments("CheckBox", true)]
+    [Arguments("TextBox", false)]
+    [Arguments("TextBox", true)]
+    [Arguments("ComboBox", false)]
+    [Arguments("ComboBox", true)]
+    [Arguments("Slider", false)]
+    [Arguments("Slider", true)]
+    [Arguments("ProgressBar", false)]
+    [Arguments("ProgressBar", true)]
+    [Arguments("Label", false)]
+    [Arguments("Label", true)]
+    public Task InlineForegroundUsesPropertyPrecedence(string owner, bool template) =>
+        InlinePanelAndControlBrushUsesPropertyPrecedence(owner, "Foreground", template);
+
     /// <summary>Compiles a base-class brush property on a supported derived element.</summary>
     /// <param name="elementName">The derived element type.</param>
     /// <param name="owner">The declared property owner.</param>
@@ -281,6 +305,10 @@ public sealed class ColorConvertedBitmapCompilerTests
     [Arguments("ProgressBar", "Control", "Background", true)]
     [Arguments("Label", "Control", "BorderBrush", false)]
     [Arguments("Label", "Control", "BorderBrush", true)]
+    [Arguments("Button", "Control", "Foreground", false)]
+    [Arguments("Button", "Control", "Foreground", true)]
+    [Arguments("CheckBox", "Control", "Foreground", false)]
+    [Arguments("CheckBox", "Control", "Foreground", true)]
     public async Task InlineBaseOwnerBrushUsesPropertyPrecedence(string elementName, string owner, string property, bool template)
     {
         var element = XamlDocument.Parse($$"""

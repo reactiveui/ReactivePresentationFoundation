@@ -449,8 +449,29 @@ internal sealed partial class XamlEmitter
         "ProgressBar.Background" or "ProgressBar.BorderBrush" => "ProgressBar",
         "Label.Background" or "Label.BorderBrush" => "Label",
         "Control.Background" or "Control.BorderBrush" => "Control",
-        _ => null,
+        _ => InlineImageBrushForegroundOwner(name),
     };
+
+    /// <summary>Identifies supported text and control foreground owners.</summary>
+    /// <param name="name">The owner-qualified property name.</param>
+    /// <returns>The owner name, or null when unsupported.</returns>
+    private static string? InlineImageBrushForegroundOwner(string name)
+    {
+        const string suffix = ".Foreground";
+        if (!name.EndsWith(suffix, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        string owner = name[..^suffix.Length];
+        return owner is "TextBlock" or "Control" || IsInlineImageBrushControl(owner) ? owner : null;
+    }
+
+    /// <summary>Checks whether a control supports the inline image-brush forms.</summary>
+    /// <param name="name">The presentation element name.</param>
+    /// <returns>Whether the element is a supported control.</returns>
+    private static bool IsInlineImageBrushControl(string name) =>
+        name is "Button" or "CheckBox" or "TextBox" or "ComboBox" or "Slider" or "ProgressBar" or "Label";
 
     /// <summary>Checks whether the property owner is the element or a supported base class.</summary>
     /// <param name="owner">The declaring property owner.</param>
@@ -466,7 +487,7 @@ internal sealed partial class XamlEmitter
         return owner switch
         {
             "Panel" => PanelTypes.Contains(parent.Name.LocalName),
-            "Control" => parent.Name.LocalName is "Button" or "CheckBox" or "TextBox" or "ComboBox" or "Slider" or "ProgressBar" or "Label",
+            "Control" => IsInlineImageBrushControl(parent.Name.LocalName),
             _ => parent.Name.LocalName == owner,
         };
     }

@@ -16,6 +16,8 @@ An `ImageBrush` with the same supported attributes can also appear inline in `Bo
 
 The derived-owner spellings `Canvas.Background`, `DockPanel.Background`, `WrapPanel.Background`, `UniformGrid.Background`, and the `Background` and `BorderBrush` properties qualified by CheckBox, TextBox, ComboBox, Slider, ProgressBar or Label are supported as well. The showcase renders the Canvas and CheckBox forms; the other newly added owners and template forms have compiler coverage only.
 
+Inline image brushes also support `TextBlock.Foreground` and `Foreground` qualified by Control or the supported Button, CheckBox, TextBox, ComboBox, Slider, ProgressBar and Label owners. The inspection gallery assigns TextBlock and Control forms to a visible text foreground and a swatch. The Fedora smoke checks the assigned brush types and swatch pixels; text glyph rendering and other owners and template instances have not been visually verified.
+
 Command attributes on supported controls, `CommandBinding` and `KeyBinding` accept unqualified command names and namespace-qualified owner/member names, as well as `x:Static`. Generated code calls the additive `RPF.CompiledCommandResolver`, which uses `CommandConverter` and registers the resolved owner's public static metadata for registered-only lookup. Key bindings are populated through their properties, allowing empty or omitted commands and unmodified keys. Unknown owner types must be resolvable at build time; exception wrapping has not been established as equivalent to WPF.
 
 See [generated Resources population](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/xaml-resources-initialization.md) for dictionary capture, initialization and live template lookup behavior.

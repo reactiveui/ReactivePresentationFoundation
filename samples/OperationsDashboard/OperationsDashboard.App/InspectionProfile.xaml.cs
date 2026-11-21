@@ -39,6 +39,12 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the inline control border brush.</summary>
     public ImageBrush InlineControlBorderBrush => (ImageBrush)(InlineControlHost.BorderBrush ?? throw new InvalidOperationException("The inline control border brush is unavailable."));
 
+    /// <summary>Gets the inline text foreground brush.</summary>
+    public ImageBrush InlineTextBrush => (ImageBrush)InlineTextHost.Foreground;
+
+    /// <summary>Gets the inline control foreground brush.</summary>
+    public ImageBrush InlineControlForegroundBrush => (ImageBrush)InlineControlHost.Foreground;
+
     /// <summary>Gets the inline canvas background brush.</summary>
     public ImageBrush InlineCanvasBrush => (ImageBrush)(InlineCanvasHost.Background ?? throw new InvalidOperationException("The inline canvas brush is unavailable."));
 
