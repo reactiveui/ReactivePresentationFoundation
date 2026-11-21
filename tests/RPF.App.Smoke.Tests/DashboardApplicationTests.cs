@@ -633,6 +633,7 @@ public sealed partial class DashboardApplicationTests
             {
                 await Assert.That(contents).Contains("collection-item-contrast=True").Because(diagnostics);
                 await Assert.That(contents).Contains("collection-view-currency-actions=True").Because(diagnostics);
+                await Assert.That(contents).Contains("collection-view-custom-filter=True").Because(diagnostics);
                 await Assert.That(contents).Contains("currency[True] first=True,cancel=True,next=True,before=True,after=True,empty=True,restore=True").Because(diagnostics);
             }
 

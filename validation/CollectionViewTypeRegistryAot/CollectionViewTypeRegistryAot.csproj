@@ -12,6 +12,7 @@
   <ItemGroup>
     <RuntimeHostConfigurationOption Include="RPF.CollectionViewReflectionFallbackEnabled" Value="false" Trim="true" />
     <Compile Include="../../src/RPF.PresentationFramework/CollectionViewTypeRegistry.cs" Link="CollectionViewTypeRegistry.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/BindingListFilterRegistry.cs" Link="BindingListFilterRegistry.cs" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="TUnit.Core" />

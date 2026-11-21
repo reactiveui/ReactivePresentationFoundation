@@ -484,6 +484,13 @@ internal static class DashboardApplicationProbe
         var collectionWindow = window.LiveViews.OfType<CollectionViewWorkspaceSample.MainWindow>().Single();
         values.Add($"collection-view-open={ReferenceEquals(collectionWindow.Owner, window)}");
         values.Add($"collection-view-contrast={HasReadableText(collectionWindow, "Run full collection-view scenario")}");
+        var dataFilter = Descendants(collectionWindow).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Toggle active data rows"));
+        var dataStatus = (TextBlock)collectionWindow.FindName("DataFilterStatus");
+        var allRows = dataStatus.Text == "Data rows: 3";
+        dataFilter.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, dataFilter));
+        var activeRows = dataStatus.Text == "Data rows: 2";
+        dataFilter.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, dataFilter));
+        values.Add($"collection-view-custom-filter={allRows && activeRows && dataStatus.Text == "Data rows: 3"}");
         values.Add($"collection-item-contrast={HasReadableCollectionItem(collectionWindow)}");
         await collectionWindow.RunFullScenarioAsync();
         var status = (System.Windows.Controls.TextBlock)collectionWindow.FindName("FullScenarioStatus");

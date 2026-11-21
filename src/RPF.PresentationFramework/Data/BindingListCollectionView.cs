@@ -620,7 +620,7 @@ public sealed class BindingListCollectionView : CollectionView, IComparer, IEdit
             return;
         }
 
-        _listView.Filter = _customFilter;
+        RPF.BindingListFilterRegistry.ApplyFilter(_listView, _customFilter);
         _filterApplied = true;
     }
 

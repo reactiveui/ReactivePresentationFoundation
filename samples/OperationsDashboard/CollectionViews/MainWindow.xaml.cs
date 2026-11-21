@@ -2,7 +2,9 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Data;
 using System.Windows;
+using System.Windows.Data;
 
 namespace CollectionViewWorkspaceSample;
 
@@ -12,10 +14,23 @@ public partial class MainWindow : Window
     /// <summary>Prevents overlapping scenario runs.</summary>
     private bool _running;
 
+    /// <summary>A binding-list view over rows with a string filter.</summary>
+    private readonly BindingListCollectionView _dataView;
+
+    /// <summary>Whether the active-row filter is selected.</summary>
+    private bool _filterActive;
+
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
     public MainWindow()
     {
         InitializeComponent();
+        var table = new DataTable();
+        _ = table.Columns.Add("Name", typeof(string));
+        _ = table.Columns.Add("Active", typeof(bool));
+        _ = table.Rows.Add("North", true);
+        _ = table.Rows.Add("South", false);
+        _ = table.Rows.Add("West", true);
+        _dataView = new BindingListCollectionView(table.DefaultView);
         PrimaryWorkspace.Configure("Primary collection workspace");
         SecondaryWorkspace.Configure("Secondary collection workspace");
         PrimaryBoundSourceWorkspace.Configure("Primary declarative source workspace");
@@ -88,6 +103,16 @@ public partial class MainWindow : Window
         }
 
         return false;
+    }
+
+    /// <summary>Toggles a custom filter supplied to an underlying binding-list view.</summary>
+    /// <param name="sender">The button.</param>
+    /// <param name="args">The routed event.</param>
+    private void OnToggleDataFilter(object sender, RoutedEventArgs args)
+    {
+        _filterActive = !_filterActive;
+        _dataView.CustomFilter = _filterActive ? "Active = true" : null!;
+        DataFilterStatus.Text = $"Data rows: {_dataView.Count}";
     }
 
     /// <summary>Runs requested deterministic automation once the visual tree is ready.</summary>

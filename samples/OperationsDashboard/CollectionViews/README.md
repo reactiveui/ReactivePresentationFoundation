@@ -1,5 +1,7 @@
 # Collection view workspace
 
+**Toggle active data rows** applies and clears a `BindingListCollectionView.CustomFilter` on a data view, changing its displayed row count from three to two and back. The showcase smoke test exercises both transitions on Fedora 45 headless Wayland using source-built assemblies and a test-only dependency adjustment; the Windows WPF showcase cross-builds. Windows runtime, physical input and visual comparison remain unverified.
+
 This dashboard workspace exercises a portable WPF collection-view slice with shared source for Windows WPF and RPF. The current Linux window host uses Wayland.
 
 Two reusable `CollectionWorkspace` instances each compose a `CollectionListView` and `CurrentItemView`. Within a workspace, a `ListBox`, `ComboBox`, and detail panel share one explicit `CollectionViewSource` view while a second list shows the raw source's stable default view. The scenario covers filtering, multiple ordered sort descriptions, currency navigation, nested detail bindings, selector synchronization, deferred refresh, live add/move/replace/remove notifications, explicit refresh after item edits, default-view identity, explicit-view independence, binding retention, and instance isolation.

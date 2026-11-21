@@ -16,6 +16,10 @@
                  TextWrapping="Wrap" Foreground="#4A5568" Margin="0,4,0,10" />
       <Button Content="Run full collection-view scenario" Click="OnRunFullScenario" Padding="12,6" Margin="0,0,0,8" />
       <TextBlock x:Name="FullScenarioStatus" Text="Full scenario not run." TextWrapping="Wrap" Foreground="#1A365D" Margin="0,0,0,10" />
+      <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+        <Button Content="Toggle active data rows" Click="OnToggleDataFilter" Padding="8,4" />
+        <TextBlock x:Name="DataFilterStatus" Text="Data rows: 3" Margin="8,0,0,0" VerticalAlignment="Center" />
+      </StackPanel>
       <local:CollectionWorkspace x:Name="PrimaryWorkspace" />
       <local:CollectionWorkspace x:Name="SecondaryWorkspace" />
       <local:BoundSourceWorkspace x:Name="PrimaryBoundSourceWorkspace" />
