@@ -2181,18 +2181,7 @@ internal static class DashboardApplicationProbe
         decodedButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, decodedButton));
         var decodedBitmap = image.Source as System.Windows.Media.Imaging.BitmapImage;
         values.Add($"inspection-gallery-decoded-bitmap={decodedBitmap?.PixelWidth == 80 && decodedBitmap.PixelHeight == 45 && ProfileBrushRenders(new System.Windows.Media.ImageBrush(decodedBitmap))}");
-        var resourceButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Resource bitmap");
-        resourceButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, resourceButton));
-        var staticBitmap = image.Source as System.Windows.Media.Imaging.BitmapImage;
-        var dynamicButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Dynamic bitmap");
-        dynamicButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, dynamicButton));
-        var dynamicBitmap = image.Source as System.Windows.Media.Imaging.BitmapImage;
-        var imageResources = new InspectionProfile();
-        var originalResource = imageResources.StaticBitmap;
-        bool initiallyShared = ReferenceEquals(originalResource, imageResources.DynamicBitmap);
-        imageResources.UseNativeSharedImage();
-        values.Add($"inspection-gallery-resource-bitmap={staticBitmap?.PixelWidth == 80 && dynamicBitmap?.PixelWidth == 320 && initiallyShared &&
-            ReferenceEquals(imageResources.StaticBitmap, originalResource) && ReferenceEquals(imageResources.DynamicBitmap, imageResources.Resources["NativeImage"])}");
+        values.Add($"inspection-gallery-resource-bitmap={ExerciseImageResources(gallery, image)}");
         var brushButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (brush)");
         brushButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, brushButton));
         var swatch = Descendants(gallery).OfType<System.Windows.Controls.Border>().Single(border => Equals(border.Tag, "GalleryProfileSwatch"));
@@ -2270,6 +2259,7 @@ internal static class DashboardApplicationProbe
         var inlineTextBackground = profileText.Background as System.Windows.Media.ImageBrush;
         values.Add($"inspection-gallery-inline-text-background={inlineTextBackground?.ImageSource is System.Windows.Media.Imaging.BitmapImage nestedBackground &&
             nestedBackground.PixelWidth == 80 && ProfileBrushRenders(inlineTextBackground)}");
+        values.Add($"inspection-gallery-bound-brush={ExerciseBoundBrush(gallery, swatch)}");
         var templateButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (template)");
         templateButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateButton));
         var templateSwatch = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => Equals(button.Tag, "GalleryTemplateSwatch"));
@@ -2277,6 +2267,34 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor} crop:{cropMatches}");
         gallery.Close();
         values.Add($"inspection-gallery-close={!window.LiveViews.Contains(gallery)}");
+    }
+
+    private static bool ExerciseImageResources(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    {
+        var resourceButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Resource bitmap");
+        resourceButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, resourceButton));
+        var staticBitmap = image.Source as System.Windows.Media.Imaging.BitmapImage;
+        var dynamicButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Dynamic bitmap");
+        dynamicButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, dynamicButton));
+        var dynamicBitmap = image.Source as System.Windows.Media.Imaging.BitmapImage;
+        var imageResources = new InspectionProfile();
+        var originalResource = imageResources.StaticBitmap;
+        bool initiallyShared = ReferenceEquals(originalResource, imageResources.DynamicBitmap);
+        imageResources.UseNativeSharedImage();
+        return staticBitmap?.PixelWidth == 80 && dynamicBitmap?.PixelWidth == 320 && initiallyShared &&
+            ReferenceEquals(imageResources.StaticBitmap, originalResource) && ReferenceEquals(imageResources.DynamicBitmap, imageResources.Resources["NativeImage"]);
+    }
+
+    private static bool ExerciseBoundBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Bound image (brush)");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var brush = swatch.Background as System.Windows.Media.ImageBrush;
+        var native = brush?.ImageSource as System.Windows.Media.Imaging.BitmapImage;
+        bool first = native?.PixelWidth == 320 && ProfileBrushRenders(brush);
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var decoded = (swatch.Background as System.Windows.Media.ImageBrush)?.ImageSource as System.Windows.Media.Imaging.BitmapImage;
+        return first && ReferenceEquals(brush, swatch.Background) && decoded?.PixelWidth == 80 && !ReferenceEquals(native, decoded);
     }
 
     private static bool TemplateBrushHasPrecedence(System.Windows.Controls.Button button)

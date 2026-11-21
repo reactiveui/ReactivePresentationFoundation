@@ -95,6 +95,11 @@
                 <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
             </Border.Background>
         </Border>
+        <Border x:Name="BoundBrushHost">
+            <Border.Background>
+                <ImageBrush ImageSource="{Binding Picture}" />
+            </Border.Background>
+        </Border>
         <Button x:Name="InlineControlHost">
             <Control.Foreground>
                 <ImageBrush ImageSource="Assets/profile-gradient.bmp" />

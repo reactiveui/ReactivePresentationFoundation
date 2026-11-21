@@ -9,8 +9,26 @@ namespace OperationsDashboard.App;
 /// <summary>Loads the gallery's color-profile image from compiled XAML.</summary>
 public partial class InspectionProfile : UserControl
 {
+    /// <summary>Identifies the image used by the bound brush example.</summary>
+    public static readonly DependencyProperty PictureProperty = DependencyProperty.Register(nameof(Picture), typeof(ImageSource), typeof(InspectionProfile));
+
+    private readonly ImageSource _initialBoundImage;
+
     /// <summary>Initializes the profile image.</summary>
-    public InspectionProfile() => InitializeComponent();
+    public InspectionProfile()
+    {
+        InitializeComponent();
+        _initialBoundImage = (ImageSource)Resources["SharedImage"];
+        Picture = _initialBoundImage;
+        BoundBrushHost.DataContext = this;
+    }
+
+    /// <summary>Gets or sets the current image for the bound brush.</summary>
+    public ImageSource Picture { get => (ImageSource)GetValue(PictureProperty); set => SetValue(PictureProperty, value); }
+
+    /// <summary>Selects the initial or full-size image for the bound brush.</summary>
+    /// <param name="native">Whether to select the full-size image.</param>
+    public void SetBoundImage(bool native) => Picture = native ? (ImageSource)Resources["NativeImage"] : _initialBoundImage;
 
     /// <summary>Gets the converted image for the gallery.</summary>
     public ImageSource Image => ProfileImage.Source ?? throw new InvalidOperationException("The converted profile image is unavailable.");
@@ -53,6 +71,9 @@ public partial class InspectionProfile : UserControl
 
     /// <summary>Gets the inline color-converted image brush.</summary>
     public ImageBrush InlineBrush => (ImageBrush)(InlineBrushHost.Background ?? throw new InvalidOperationException("The inline profile brush is unavailable."));
+
+    /// <summary>Gets the inline brush whose image source is bound.</summary>
+    public ImageBrush BoundImageBrush => (ImageBrush)(BoundBrushHost.Background ?? throw new InvalidOperationException("The bound brush is unavailable."));
 
     /// <summary>Gets the inline panel background brush.</summary>
     public ImageBrush InlinePanelBrush => (ImageBrush)(InlinePanelHost.Background ?? throw new InvalidOperationException("The inline panel brush is unavailable."));

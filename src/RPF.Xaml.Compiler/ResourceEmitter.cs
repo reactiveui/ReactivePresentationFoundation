@@ -674,6 +674,10 @@ internal sealed class ResourceEmitter
         {
             EmitInlineImageBrushReference(element, attribute.Value, variable);
         }
+        else if (attribute.Value.StartsWith("{Binding", StringComparison.Ordinal) && _inlineOwner is not null)
+        {
+            EmitInlineImageBrushBinding(attribute, variable);
+        }
         else if (attribute.Value.StartsWith(StaticPrefix, StringComparison.Ordinal) && element.Attribute(XamlSyntax.Language + "Key") is not null)
         {
             Append($"{variable}.ImageSource = (global::System.Windows.Media.ImageSource){Reference(element, attribute.Value, dictionary)};");
@@ -682,6 +686,23 @@ internal sealed class ResourceEmitter
         {
             EmitImageBrushUri(attribute, variable);
         }
+    }
+
+    /// <summary>Installs an image-source binding on an inline brush.</summary>
+    /// <param name="attribute">The binding markup.</param>
+    /// <param name="variable">The brush variable.</param>
+    private void EmitInlineImageBrushBinding(XamlAttribute attribute, string variable)
+    {
+        string lookup = _emitter.ResourceLookup is { } dictionary ? $"{dictionary}[{{0}}]" : $"{_inlineOwner}.FindResource({{0}})";
+        string binding = new BindingMarkupParser(_syntax).Parse(attribute, lookup);
+        string assignment = $"global::System.Windows.Data.BindingOperations.SetBinding({variable}, global::System.Windows.Media.ImageBrush.ImageSourceProperty, {binding});";
+        if (_inlineTemplate)
+        {
+            Append(assignment);
+            return;
+        }
+
+        _ = _emitter.DeferredStatements.AppendLine(assignment);
     }
 
     /// <summary>Resolves an inline brush image from the visual's resource scope.</summary>

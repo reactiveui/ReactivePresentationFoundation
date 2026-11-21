@@ -20,6 +20,7 @@ public sealed class InspectionGalleryWindow : Window
     private int _zoom = 1;
     private int _inlineBrushIndex;
     private bool _frameSizing = true;
+    private bool _boundNative;
     private InspectionProfile? _profile;
 
     private InspectionProfile Profile => _profile ??= new InspectionProfile();
@@ -51,6 +52,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Cropped image (brush)", (_, _) => ShowCroppedImageBrush());
         AddAction(actions, "Color profile (tiled)", (_, _) => ShowTiledProfileBrush());
         AddAction(actions, "Color profile (inline)", (_, _) => ShowInlineProfileBrush());
+        AddAction(actions, "Bound image (brush)", (_, _) => ShowBoundImageBrush());
         AddAction(actions, "Color profile (template)", (_, _) => ShowTemplateProfileBrush());
         AddAction(actions, "Fit frame", (_, _) => SetStretch(Stretch.Uniform));
         AddAction(actions, "Fill frame", (_, _) => SetStretch(Stretch.UniformToFill));
@@ -205,6 +207,14 @@ public sealed class InspectionGalleryWindow : Window
         _profileText.Foreground = textBackground ? Brushes.Black : brush;
         _profileText.Background = textBackground ? brush : Brushes.Transparent;
         _description.Text = $"Color profile example · inline {description}";
+    }
+
+    private void ShowBoundImageBrush()
+    {
+        _boundNative = !_boundNative;
+        Profile.SetBoundImage(_boundNative);
+        _profileSwatch.Background = Profile.BoundImageBrush;
+        _description.Text = _boundNative ? "Bound image brush · full-size image" : "Bound image brush · decoded image";
     }
 
     private void ShowTemplateProfileBrush()
