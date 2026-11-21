@@ -41,6 +41,7 @@ internal sealed class ResourceEmitter
         "String",
         ColorName,
         "SolidColorBrush",
+        "ImageBrush",
         "LinearGradientBrush",
         DoubleAnimationName,
         "Style",
@@ -172,6 +173,7 @@ internal sealed class ResourceEmitter
                 "MultiBinding" => _emitter.EmitMultiBindingResource(element, dictionary),
                 "PriorityBinding" => _emitter.EmitPriorityBindingResource(element, dictionary),
                 "SolidColorBrush" => EmitBrush(element, dictionary),
+                "ImageBrush" => EmitImageBrush(element),
                 "LinearGradientBrush" => EmitLinearGradientBrush(element, dictionary),
                 DoubleAnimationName => EmitDoubleAnimation(element),
                 ColorName => EmitColor(element),
@@ -598,6 +600,39 @@ internal sealed class ResourceEmitter
 
         var expression = $"new global::System.Windows.Media.SolidColorBrush(global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(Required(element, ColorName))}))";
         return element.Attribute(OpacityName) is { } opacity ? expression + $" {{ Opacity = {_values.Parse(opacity)} }}" : expression;
+    }
+
+    /// <summary>Compiles an image brush with a color-converted image source.</summary>
+    /// <param name="element">The brush declaration.</param>
+    /// <returns>The constructed brush variable.</returns>
+    private string EmitImageBrush(XamlElement element)
+    {
+        ValidateAttributes(element, ["ImageSource", OpacityName]);
+        if (element.HasElements || !string.IsNullOrWhiteSpace(element.Value))
+        {
+            throw _syntax.Error(element, "ImageBrush does not support child content.");
+        }
+
+        var variable = _emitter.NextVariable();
+        Append($"var {variable} = new global::System.Windows.Media.ImageBrush();");
+        foreach (var attribute in element.Attributes())
+        {
+            if (attribute.Name.Namespace == XamlSyntax.Language)
+            {
+                continue;
+            }
+
+            if (attribute.Name.LocalName == OpacityName)
+            {
+                Append($"{variable}.Opacity = {_values.Parse(attribute)};");
+            }
+            else if (!_emitter.EmitColorBitmapBrush(attribute, variable))
+            {
+                throw _syntax.Error(attribute, "ImageBrush.ImageSource currently requires ColorConvertedBitmap markup.");
+            }
+        }
+
+        return variable;
     }
 
     /// <summary>Compiles a keyed Color value without changing it into a brush.</summary>

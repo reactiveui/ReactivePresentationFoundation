@@ -6,6 +6,9 @@ namespace RPF.Sdk.Tests;
 /// <summary>Checks compiled color-converted image markup and its page URI context.</summary>
 public sealed class ColorConvertedBitmapCompilerTests
 {
+    /// <summary>The diagnostic and logical path for image brush fixtures.</summary>
+    private const string BrushPage = "Brush.xaml";
+
     /// <summary>Uses the logical page and component assembly for relative profile resources.</summary>
     /// <param name="template">Whether to emit a template value.</param>
     /// <returns>The assertion task.</returns>
@@ -78,6 +81,71 @@ public sealed class ColorConvertedBitmapCompilerTests
         var emitter = new XamlEmitter(new("Empty.xaml"), "Empty.xaml");
         _ = emitter.Emit(element, null, false);
         await Assert.That(emitter.Statements.ToString()).Contains("ColorConvertedBitmapExtension(\"\")");
+    }
+
+    /// <summary>Emits a keyed image brush with a converted image and opacity.</summary>
+    /// <param name="name">The extension token.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("ColorConvertedBitmap")]
+    [Arguments("p:ColorConvertedBitmapExtension")]
+    public async Task ImageBrushResourceUsesConvertedSource(string name)
+    {
+        string markup = $"{{{name} image.bmp source.icc}}";
+        var element = XamlDocument.Parse($$"""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:p="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+                <Grid.Resources>
+                    <ImageBrush x:Key="Preview" ImageSource="{{markup}}" Opacity="0.5" />
+                </Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), "Views/Brush.xaml", false, true, "Sample");
+        _ = emitter.Emit(element, null, false);
+        string source = emitter.Statements.ToString();
+        await Assert.That(source).Contains("new global::System.Windows.Media.ImageBrush()");
+        await Assert.That(source).Contains(".ImageSource = (global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension");
+        await Assert.That(source).Contains(".Opacity = 0.5d;");
+        await Assert.That(source).Contains("/Sample;component/Views/Brush.xaml");
+        await Assert.That(source).Contains("[\"Preview\"] =");
+    }
+
+    /// <summary>Rejects image brush sources outside the implemented resource subset.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ImageBrushUnsupportedSourceHasDiagnostic()
+    {
+        var element = XamlDocument.Parse("""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><ImageBrush x:Key="Preview" ImageSource="image.bmp" /></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        var error = await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+        ArgumentNullException.ThrowIfNull(error);
+        await Assert.That(error.Message).Contains("ImageBrush.ImageSource currently requires ColorConvertedBitmap markup.");
+    }
+
+    /// <summary>Rejects child content instead of silently discarding it.</summary>
+    /// <param name="content">The unsupported brush child content.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("unexpected")]
+    [Arguments("<ImageBrush.ImageSource />")]
+    public async Task ImageBrushChildContentHasDiagnostic(string content)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><ImageBrush x:Key="Preview">{{content}}</ImageBrush></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        var error = await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+        ArgumentNullException.ThrowIfNull(error);
+        await Assert.That(error.Message).Contains("ImageBrush does not support child content.");
     }
 
     /// <summary>Reports unsupported targets and malformed syntax at the source location.</summary>

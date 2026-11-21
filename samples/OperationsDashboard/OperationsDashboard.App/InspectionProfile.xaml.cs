@@ -17,4 +17,7 @@ public partial class InspectionProfile : UserControl
 
     /// <summary>Gets the image loaded through the CLR namespace form.</summary>
     public ImageSource ClrImage => ClrProfileImage.Source ?? throw new InvalidOperationException("The CLR namespace profile image is unavailable.");
+
+    /// <summary>Gets the compiled image-brush resource.</summary>
+    public ImageBrush Brush => (ImageBrush)Resources["ProfileBrush"];
 }

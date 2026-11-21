@@ -2177,9 +2177,45 @@ internal static class DashboardApplicationProbe
         var clrSource = image.Source as System.Windows.Media.Imaging.ColorConvertedBitmap;
         var clrFormat = clrSource?.Source as System.Windows.Media.Imaging.FormatConvertedBitmap;
         values.Add($"inspection-gallery-profile-clr={clrFormat?.Source is System.Windows.Media.Imaging.BitmapFrame && clrSource?.PixelWidth == 320 && !ReferenceEquals(profileSource, clrSource)}");
+        var brushButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (brush)");
+        brushButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, brushButton));
+        var swatch = Descendants(gallery).OfType<System.Windows.Controls.Border>().Single(border => Equals(border.Tag, "GalleryProfileSwatch"));
+        var brush = swatch.Background as System.Windows.Media.ImageBrush;
+        var brushSource = brush?.ImageSource as System.Windows.Media.Imaging.ColorConvertedBitmap;
+        values.Add($"inspection-gallery-profile-brush={brushSource?.Source is System.Windows.Media.Imaging.FormatConvertedBitmap && brushSource.PixelWidth == 320}");
+        values.Add($"inspection-gallery-profile-brush-rendered={ProfileBrushRenders(brush)}");
         values.Add($"inspection-gallery-detail=converted:{converted} restored:{restoredColor} crop:{cropMatches}");
         gallery.Close();
         values.Add($"inspection-gallery-close={!window.LiveViews.Contains(gallery)}");
+    }
+
+    private static bool ProfileBrushRenders(System.Windows.Media.ImageBrush? brush)
+    {
+        if (brush is null) return false;
+        const int width = 80;
+        const int height = 32;
+        var target = new System.Windows.Controls.Border { Background = brush };
+        target.Measure(new System.Windows.Size(width, height));
+        target.Arrange(new System.Windows.Rect(0, 0, width, height));
+        target.UpdateLayout();
+#if RPF_PORTABLE
+        using var image = new SkiaSharp.SKBitmap(width, height);
+        using var canvas = new SkiaSharp.SKCanvas(image);
+        canvas.Clear(SkiaSharp.SKColors.Transparent);
+        new RPF.Wpf.Skia.SkiaVisualRenderer().Render(target, canvas);
+        var top = image.GetPixel(width / 2, 4);
+        var bottom = image.GetPixel(width / 2, height - 5);
+        return top.Alpha > 0 && bottom.Alpha > 0 && top != bottom;
+#else
+        var image = new System.Windows.Media.Imaging.RenderTargetBitmap(width, height, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        image.Render(target);
+        var pixels = new byte[width * height * 4];
+        image.CopyPixels(pixels, width * 4, 0);
+        int top = ((4 * width) + (width / 2)) * 4;
+        int bottom = (((height - 5) * width) + (width / 2)) * 4;
+        return pixels[top + 3] > 0 && pixels[bottom + 3] > 0 &&
+            !pixels.AsSpan(top, 4).SequenceEqual(pixels.AsSpan(bottom, 4));
+#endif
     }
 
     private static async Task<bool> ExerciseGallerySizingAsync(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, System.Windows.Controls.CheckBox crop)

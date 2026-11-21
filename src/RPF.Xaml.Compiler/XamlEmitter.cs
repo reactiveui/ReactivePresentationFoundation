@@ -153,6 +153,12 @@ internal sealed partial class XamlEmitter
     /// <returns>The qualified type.</returns>
     internal static string ResolveType(XamlElement element, string value) => XamlTypes.ResolveType(element, value);
 
+    /// <summary>Emits color-converted image markup for an ImageBrush resource.</summary>
+    /// <param name="attribute">The image-source attribute.</param>
+    /// <param name="variable">The brush variable.</param>
+    /// <returns>Whether the extension was recognized.</returns>
+    internal bool EmitColorBitmapBrush(XamlAttribute attribute, string variable) => _attributes.EmitColorBitmapBrush(attribute, variable);
+
     /// <summary>Emits an element and its children, returning its C# variable.</summary>
     /// <param name="element">The visual element to emit.</param>
     /// <param name="existing">An existing instance name, or null to create an instance.</param>

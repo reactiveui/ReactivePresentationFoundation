@@ -14,6 +14,7 @@ public sealed class InspectionGalleryWindow : Window
     private readonly TextBlock _status = new() { Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 0) };
     private readonly CheckBox _monochrome = new() { Content = "Grayscale", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 6, 6), Tag = "GalleryGrayscale" };
     private readonly CheckBox _crop = new() { Content = "Center crop", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 6, 6), Tag = "GalleryCrop" };
+    private readonly Border _profileSwatch = new() { Width = 80, Height = 32, BorderBrush = Brushes.Black, BorderThickness = new Thickness(1), Tag = "GalleryProfileSwatch" };
     private int _zoom = 1;
     private bool _frameSizing = true;
 
@@ -33,6 +34,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Next image", (_, _) => Move(1));
         AddAction(actions, "Color profile example", (_, _) => ShowProfileExample());
         AddAction(actions, "Color profile (CLR XAML)", (_, _) => ShowProfileExample(useClr: true));
+        AddAction(actions, "Color profile (brush)", (_, _) => ShowProfileBrush());
         AddAction(actions, "Fit frame", (_, _) => SetStretch(Stretch.Uniform));
         AddAction(actions, "Fill frame", (_, _) => SetStretch(Stretch.UniformToFill));
         AddAction(actions, "Actual pixels", (_, _) => SetStretch(Stretch.None));
@@ -43,6 +45,7 @@ public sealed class InspectionGalleryWindow : Window
         _crop.Checked += (_, _) => RefreshImage();
         _crop.Unchecked += (_, _) => RefreshImage();
         actions.Children.Add(_crop);
+        actions.Children.Add(_profileSwatch);
         header.Children.Add(actions);
         header.Children.Add(new TextBlock { Text = "Synthetic inspection data · no camera, network or files required. Scroll to inspect enlarged imagery.", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 8) });
         DockPanel.SetDock(header, Dock.Top);
@@ -102,6 +105,12 @@ public sealed class InspectionGalleryWindow : Window
         _image.Source = useClr ? profile.ClrImage : profile.Image;
         _description.Text = useClr ? "Color profile example · CLR namespace" : "Color profile example · sRGB to Adobe-compatible RGB";
         RefreshSize();
+    }
+
+    private void ShowProfileBrush()
+    {
+        _profileSwatch.Background = new InspectionProfile().Brush;
+        _description.Text = "Color profile example · image brush";
     }
 
     private void RefreshSize()

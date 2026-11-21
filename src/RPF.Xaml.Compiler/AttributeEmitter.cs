@@ -363,6 +363,13 @@ internal sealed class AttributeEmitter
     internal bool EmitCompiledBinding(XamlAttribute attribute, string variable, bool template, string? resourceLookup = null) =>
         TryEmitCompiledBinding(attribute, variable, template, resourceLookup);
 
+    /// <summary>Emits a color-converted bitmap for an ImageBrush resource.</summary>
+    /// <param name="attribute">The image-source attribute.</param>
+    /// <param name="variable">The target brush variable.</param>
+    /// <returns>Whether the extension was recognized.</returns>
+    internal bool EmitColorBitmapBrush(XamlAttribute attribute, string variable) =>
+        TryEmitColorBitmap(attribute, "global::System.Windows.Media.ImageBrush", variable, false);
+
     /// <summary>Reads a possible color bitmap extension token.</summary>
     /// <param name="text">The source attribute value.</param>
     /// <param name="parts">The optional prefix and extension name.</param>
@@ -908,9 +915,12 @@ internal sealed class AttributeEmitter
     /// <param name="markup">The extension's positional argument.</param>
     private void EmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template, string markup)
     {
-        if (type != "global::System.Windows.Controls.Image" || attribute.Name.LocalName != SourcePropertyName)
+        var name = attribute.Name.LocalName;
+        bool imageSource = type == "global::System.Windows.Controls.Image" && name == SourcePropertyName;
+        bool brushSource = type == "global::System.Windows.Media.ImageBrush" && name == "ImageSource";
+        if (!imageSource && !brushSource)
         {
-            throw _syntax.Error(attribute, "ColorConvertedBitmap markup is supported on Image.Source.");
+            throw _syntax.Error(attribute, "ColorConvertedBitmap markup is supported on Image.Source and ImageBrush.ImageSource.");
         }
 
         if (LogicalPage is null)
@@ -929,7 +939,7 @@ internal sealed class AttributeEmitter
             CultureInfo.InvariantCulture,
             $"{services}.AddService(typeof({Context}), new global::System.Windows.Markup.ParserContext {{ BaseUri = {pageUri} }});");
         string value = $"(global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension({XamlSyntax.Quote(markup)}).ProvideValue({services})";
-        _ = _statements.AppendLine(Assignment(type, variable, SourcePropertyName, value, template));
+        _ = _statements.AppendLine(Assignment(type, variable, name, value, template));
     }
 
     /// <summary>Emits attached Canvas offsets and DockPanel docking values.</summary>
