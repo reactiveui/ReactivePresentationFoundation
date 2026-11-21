@@ -1,0 +1,104 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
+using System.IO;
+
+namespace System.Windows.Media.TextFormatting;
+
+/// <summary>Finds the font file of a typeface or of a family name.</summary>
+internal static class TextFaceResolver
+{
+    /// <summary>Caches opened faces by file.</summary>
+    private static readonly ConcurrentDictionary<(string Path, StyleSimulations Simulations), GlyphTypeface?> Opened = [];
+
+    /// <summary>Resolves the face of a typeface from the font file its family names.</summary>
+    /// <param name="typeface">The typeface.</param>
+    /// <param name="face">Receives the face.</param>
+    /// <returns>Whether the family names a font file that matches the typeface.</returns>
+    internal static bool TryResolveFile(Typeface typeface, [NotNullWhen(true)] out GlyphTypeface? face)
+    {
+        try
+        {
+            if (typeface.TryGetGlyphTypeface(out var physical))
+            {
+                face = physical;
+                return true;
+            }
+        }
+        catch (NotSupportedException)
+        {
+            // The family names no exactly matching face.
+        }
+
+        face = null;
+        return false;
+    }
+
+    /// <summary>Resolves the face of a typeface, first from the typeface itself and then from the installed fonts.</summary>
+    /// <param name="typeface">The typeface.</param>
+    /// <param name="face">Receives the face.</param>
+    /// <returns>Whether a face was found.</returns>
+    internal static bool TryResolve(Typeface typeface, [NotNullWhen(true)] out GlyphTypeface? face)
+    {
+        if (TryResolveFile(typeface, out face))
+        {
+            return true;
+        }
+
+        var source = typeface.FontFamily.Source;
+        var family = source?.Split(',')[0].Trim();
+        face = null;
+        return family is { Length: > 0 }
+            && SystemFontCatalog.Instance.TryFindFile(family, typeface.Weight, typeface.Style, out var path)
+            && TryOpen(path, StyleSimulations.None, out face);
+    }
+
+    /// <summary>Resolves the face a shaped run names.</summary>
+    /// <param name="path">The font file, or null.</param>
+    /// <param name="family">The family name, or null.</param>
+    /// <param name="weight">The weight.</param>
+    /// <param name="style">The style.</param>
+    /// <param name="simulations">The simulations.</param>
+    /// <param name="face">Receives the face.</param>
+    /// <returns>Whether a face was found.</returns>
+    internal static bool TryResolve(string? path, string? family, FontWeight weight, FontStyle style, StyleSimulations simulations, [NotNullWhen(true)] out GlyphTypeface? face)
+    {
+        if (path is null && family is not null && SystemFontCatalog.Instance.TryFindFile(family, weight, style, out var found))
+        {
+            path = found;
+        }
+
+        face = null;
+        return path is not null && TryOpen(path, simulations, out face);
+    }
+
+    /// <summary>Opens a font file once.</summary>
+    /// <param name="path">The font file.</param>
+    /// <param name="simulations">The simulations.</param>
+    /// <param name="face">Receives the face.</param>
+    /// <returns>Whether the file opened.</returns>
+    private static bool TryOpen(string path, StyleSimulations simulations, [NotNullWhen(true)] out GlyphTypeface? face)
+    {
+        face = Opened.GetOrAdd((path, simulations), static key => Open(key.Path, key.Simulations));
+        return face is not null;
+    }
+
+    /// <summary>Opens a font file.</summary>
+    /// <param name="path">The font file.</param>
+    /// <param name="simulations">The simulations.</param>
+    /// <returns>The face, or null when the file cannot be read.</returns>
+    private static GlyphTypeface? Open(string path, StyleSimulations simulations)
+    {
+        try
+        {
+            return new(new Uri(path, UriKind.Absolute), simulations);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidDataException or ArgumentException or FormatException or UriFormatException)
+        {
+            return null;
+        }
+    }
+}

@@ -4,11 +4,11 @@
 
 namespace System.Windows.Media.TextFormatting;
 
-/// <summary>Caches terminal runs in reference-coalesced intervals without allocating per character.</summary>
-internal sealed class TerminalTextRunCacheStorage : ITextRunCacheStorage
+/// <summary>Caches fetched runs in reference-coalesced intervals without allocating per character.</summary>
+internal sealed class TextRunSpanCache : ITextRunCacheStorage
 {
     /// <summary>The ordered, disjoint retained intervals.</summary>
-    private readonly List<(int Start, int End, TextEndOfLine Run)> _spans = [];
+    private readonly List<(int Start, int End, TextRun Run)> _spans = [];
 
     /// <inheritdoc/>
     public void Change(int textSourceCharacterIndex, int addition, int removal)
@@ -30,7 +30,7 @@ internal sealed class TerminalTextRunCacheStorage : ITextRunCacheStorage
     /// <summary>Gets the retained run and remaining interval length at a source position.</summary>
     /// <param name="index">The requested source position.</param>
     /// <returns>The run and remaining length, or an empty result.</returns>
-    internal (TextEndOfLine? Run, int Length) Get(int index)
+    internal (TextRun? Run, int Length) Get(int index)
     {
         var position = Find(index);
         return position < _spans.Count && _spans[position].Start <= index
@@ -40,8 +40,8 @@ internal sealed class TerminalTextRunCacheStorage : ITextRunCacheStorage
 
     /// <summary>Retains a validated run, clearing the tail of the last overlapped interval.</summary>
     /// <param name="index">The source position.</param>
-    /// <param name="run">The validated terminator.</param>
-    internal void Set(int index, TextEndOfLine run)
+    /// <param name="run">The fetched run.</param>
+    internal void Set(int index, TextRun run)
     {
         var end = index + run.Length;
         var first = Find(index);
@@ -66,8 +66,8 @@ internal sealed class TerminalTextRunCacheStorage : ITextRunCacheStorage
     /// <param name="first">The insertion position.</param>
     /// <param name="index">The interval start.</param>
     /// <param name="end">The interval end.</param>
-    /// <param name="run">The retained terminal.</param>
-    private void InsertCoalesced(int first, int index, int end, TextEndOfLine run)
+    /// <param name="run">The retained run.</param>
+    private void InsertCoalesced(int first, int index, int end, TextRun run)
     {
         if (first > 0 && _spans[first - 1].End == index && ReferenceEquals(_spans[first - 1].Run, run))
         {

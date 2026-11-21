@@ -16,6 +16,12 @@ internal abstract class CharacterBuffer
     /// <summary>Gets the number of characters in the store.</summary>
     public abstract int Count { get; }
 
+    /// <summary>Gets a read-only view of a range of the store.</summary>
+    /// <param name="offset">The first character.</param>
+    /// <param name="length">The number of characters.</param>
+    /// <returns>The characters.</returns>
+    internal abstract ReadOnlySpan<char> GetSpan(int offset, int length);
+
     /// <summary>Retains a managed character array.</summary>
     internal sealed class CharArrayCharacterBuffer : CharacterBuffer
     {
@@ -32,6 +38,9 @@ internal abstract class CharacterBuffer
 
         /// <inheritdoc/>
         public override int Count => _characterArray.Length;
+
+        /// <inheritdoc/>
+        internal override ReadOnlySpan<char> GetSpan(int offset, int length) => new(_characterArray, offset, length);
     }
 
     /// <summary>Retains a managed character string.</summary>
@@ -50,6 +59,9 @@ internal abstract class CharacterBuffer
 
         /// <inheritdoc/>
         public override int Count => _string.Length;
+
+        /// <inheritdoc/>
+        internal override ReadOnlySpan<char> GetSpan(int offset, int length) => _string.AsSpan(offset, length);
     }
 
     /// <summary>Retains a borrowed pointer to unmanaged characters.</summary>
@@ -79,5 +91,8 @@ internal abstract class CharacterBuffer
 
         /// <inheritdoc/>
         public override int Count => _length;
+
+        /// <inheritdoc/>
+        internal override ReadOnlySpan<char> GetSpan(int offset, int length) => new(_unsafeString + offset, length);
     }
 }

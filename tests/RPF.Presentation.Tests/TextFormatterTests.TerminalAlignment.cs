@@ -100,7 +100,7 @@ public sealed partial class TextFormatterTests
         await Assert.That(group.Bounds.IsEmpty).IsTrue();
     }
 
-    /// <summary>Checks unsupported enum values and justification fail before source access.</summary>
+    /// <summary>Checks unsupported enum values fail before source access and justification is formatted.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task TerminalAlignmentRetainsUnsupportedLayoutBoundary()
@@ -109,8 +109,9 @@ public sealed partial class TextFormatterTests
         var source = new TerminalSource();
         var justified = new ParagraphProperties { Run = TerminalParagraph().Run, Alignment = TextAlignment.Justify };
         var invalidWrapping = new ParagraphProperties { Run = TerminalParagraph().Run, Wrapping = (TextWrapping)(-1) };
-        await Assert.That(() => formatter.FormatLine(source, TerminalIndex, ParagraphWidth, justified, null)).Throws<NotSupportedException>();
         await Assert.That(() => formatter.FormatLine(source, TerminalIndex, ParagraphWidth, invalidWrapping, null)).Throws<NotSupportedException>();
         await Assert.That(source.RequestCount).IsEqualTo(0);
+        using var line = formatter.FormatLine(source, TerminalIndex, ParagraphWidth, justified, null);
+        await Assert.That(line.Length).IsEqualTo(1);
     }
 }

@@ -105,7 +105,7 @@ public sealed partial class TextFormatterTests
         await Assert.That(source.RequestCount).IsEqualTo(0);
     }
 
-    /// <summary>Checks that accepted metrics do not broaden the supported source and layout scope.</summary>
+    /// <summary>Checks that source and index boundaries still throw and that an indented empty line is formatted.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task DisplayTerminalRetainsSourceAndLayoutBoundaries()
@@ -115,9 +115,10 @@ public sealed partial class TextFormatterTests
         await Assert.That(() => formatter.FormatLine(new TerminalSource(length: UnsupportedTerminalLength), TerminalIndex, ParagraphWidth, TerminalParagraph(), null)).Throws<NotSupportedException>();
         var source = new TerminalSource();
         await Assert.That(() => formatter.FormatLine(source, -1, ParagraphWidth, TerminalParagraph(), null)).Throws<NotSupportedException>();
-        var paragraph = new ParagraphProperties { Run = TerminalParagraph().Run, Indentation = 1 };
-        await Assert.That(() => formatter.FormatLine(source, TerminalIndex, ParagraphWidth, paragraph, null)).Throws<NotSupportedException>();
         await Assert.That(source.RequestCount).IsEqualTo(0);
+        var paragraph = new ParagraphProperties { Run = TerminalParagraph().Run, Indentation = 1 };
+        using var indented = formatter.FormatLine(source, TerminalIndex, ParagraphWidth, paragraph, null);
+        await Assert.That(indented.Length).IsEqualTo(1);
     }
 
     /// <summary>Checks that rejected mutations preserve explicit metrics and Display eligibility.</summary>

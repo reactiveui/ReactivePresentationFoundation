@@ -6,7 +6,7 @@ using System.Windows.Media.TextFormatting;
 namespace RPF.Media.Tests;
 
 /// <summary>Checks reference-based interval caching and overlap replacement.</summary>
-public sealed class TerminalTextRunCacheStorageTests
+public sealed class TextRunSpanCacheTests
 {
     /// <summary>Checks that replacing an overlapping interval discards its full tail.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -17,16 +17,16 @@ public sealed class TerminalTextRunCacheStorageTests
         const int OriginalLength = 5;
         const int ReplacementStart = 4;
         const int ReplacementEnd = 9;
-        var storage = new TerminalTextRunCacheStorage();
+        var storage = new TextRunSpanCache();
         var original = new TextEndOfParagraph(OriginalLength);
         var replacement = new TextEndOfLine(OriginalLength);
         storage.Set(OriginalStart, original);
         storage.Set(ReplacementStart, replacement);
-        await Assert.That(storage.Get(OriginalStart)).IsEqualTo(((TextEndOfLine?)replacement, ReplacementEnd - OriginalStart));
+        await Assert.That(storage.Get(OriginalStart)).IsEqualTo(((TextRun?)replacement, ReplacementEnd - OriginalStart));
         await Assert.That(storage.Get(ReplacementEnd).Run).IsNull();
         storage.Set(OriginalStart, original);
-        await Assert.That(storage.Get(ReplacementStart)).IsEqualTo(((TextEndOfLine?)replacement, OriginalStart - ReplacementStart));
-        await Assert.That(storage.Get(OriginalStart)).IsEqualTo(((TextEndOfLine?)original, OriginalLength));
+        await Assert.That(storage.Get(ReplacementStart)).IsEqualTo(((TextRun?)replacement, OriginalStart - ReplacementStart));
+        await Assert.That(storage.Get(OriginalStart)).IsEqualTo(((TextRun?)original, OriginalLength));
     }
 
     /// <summary>Checks endpoint boundaries, gaps and reference-only coalescing.</summary>
@@ -41,7 +41,7 @@ public sealed class TerminalTextRunCacheStorageTests
         const int Second = 4;
         const int Length = 2;
         const int Later = 10;
-        var storage = new TerminalTextRunCacheStorage();
+        var storage = new TextRunSpanCache();
         var first = new TextEndOfParagraph(Length);
         var second = shared ? first : new TextEndOfParagraph(Length);
         storage.Set(Second, second);
@@ -64,10 +64,10 @@ public sealed class TerminalTextRunCacheStorageTests
     [Test]
     public async Task LargeRunUsesIntervalAndChangeClearsContainingSpan()
     {
-        var storage = new TerminalTextRunCacheStorage();
+        var storage = new TextRunSpanCache();
         var run = new TextEndOfParagraph(int.MaxValue);
         storage.Set(0, run);
-        await Assert.That(storage.Get(1)).IsEqualTo(((TextEndOfLine?)run, int.MaxValue - 1));
+        await Assert.That(storage.Get(1)).IsEqualTo(((TextRun?)run, int.MaxValue - 1));
         await Assert.That(storage.Get(int.MaxValue).Run).IsNull();
         storage.Change(int.MaxValue - 1, 0, 0);
         await Assert.That(storage.Get(0).Run).IsNull();

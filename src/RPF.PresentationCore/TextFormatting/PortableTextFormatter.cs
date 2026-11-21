@@ -6,7 +6,7 @@ namespace System.Windows.Media.TextFormatting;
 
 /// <summary>Provides the portable formatter entry points while layout support is incomplete.</summary>
 /// <param name="formattingMode">The requested metric mode.</param>
-internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) : TextFormatter
+internal sealed partial class PortableTextFormatter(TextFormattingMode formattingMode) : TextFormatter
 {
     /// <summary>The number of ideal units per device-independent pixel.</summary>
     private const double IdealUnitsPerDip = 300;
@@ -26,26 +26,21 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
     {
         ValidateArguments(textSource, paragraphWidth, paragraphProperties, textRunCache);
         var properties = paragraphProperties.DefaultTextRunProperties;
-        if (firstCharIndex < 0 || previousLineBreak is not null
-            || !HasDefaultTerminalLineLayout(paragraphProperties)
-            || !IsPositiveFinite(properties.FontRenderingEmSize) || !IsPositiveFinite(textSource.PixelsPerDip))
+        if (firstCharIndex < 0 || !IsPositiveFinite(properties.FontRenderingEmSize) || !IsPositiveFinite(textSource.PixelsPerDip))
         {
-            throw new NotSupportedException("Portable terminal lines require left-to-right flow, left/right/center alignment, no indentation and positive finite metrics.");
+            throw new NotSupportedException("Portable lines require a non-negative source index and positive finite metrics.");
         }
 
-        var family = properties.Typeface.FontFamily;
-        double baselineRatio = 0;
-        double spacingRatio = 0;
-        if (formattingMode == TextFormattingMode.Display && !family.TryGetExplicitCompositeMetrics(out baselineRatio, out spacingRatio))
+        var terminalLayout = previousLineBreak is null && HasDefaultTerminalLineLayout(paragraphProperties);
+        if (terminalLayout && !CanMeasureDisplayMetrics(properties))
         {
-            throw new NotSupportedException("Portable Display line formatting requires explicitly assigned nonzero anonymous composite family metrics.");
+            throw new NotSupportedException("Portable Display line formatting requires explicitly assigned nonzero anonymous composite family metrics or a resolvable font file.");
         }
 
-        var (run, length) = FetchTerminal(textSource, firstCharIndex, textRunCache);
-        run.Properties?.PixelsPerDip = textSource.PixelsPerDip;
-        var (height, baseline) = GetTerminalMetrics(family, properties.FontRenderingEmSize, textSource.PixelsPerDip, baselineRatio, spacingRatio);
-        var layout = GetTerminalLayout(paragraphWidth, paragraphProperties.TextAlignment, textSource.PixelsPerDip);
-        return new TerminalTextLine(firstCharIndex, run, length, textSource.PixelsPerDip, height, baseline, layout);
+        var terminal = terminalLayout ? TryFetchTerminal(textSource, firstCharIndex, textRunCache, true) : default;
+        return terminal.Run is { } run
+            ? FormatTerminalLine(textSource, firstCharIndex, paragraphWidth, paragraphProperties, run, terminal.Length)
+            : FormatTextLine(textSource, firstCharIndex, paragraphWidth, paragraphProperties, previousLineBreak, textRunCache);
     }
 
     /// <inheritdoc/>
@@ -74,40 +69,57 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
             throw new NotSupportedException("Portable terminal paragraph measurement requires left-to-right flow, left/right/center alignment, supported wrapping and positive finite metrics.");
         }
 
-        var (run, _) = FetchTerminal(textSource, firstCharIndex, textRunCache);
+        if (TryFetchTerminal(textSource, firstCharIndex, textRunCache, false) is not ({ } run, _))
+        {
+            throw new NotSupportedException("Portable TextFormatter supports only line or paragraph terminators whose end source index fits in Int32.");
+        }
+
         run.Properties?.PixelsPerDip = textSource.PixelsPerDip;
         return new(0, 0);
     }
 
-    /// <summary>Retrieves only the terminators supported by portable paragraph measurement.</summary>
+    /// <summary>Retrieves the run at an index and reports it when it is a terminator the terminal path supports.</summary>
     /// <param name="textSource">The requested source.</param>
     /// <param name="index">The source position.</param>
     /// <param name="textRunCache">The client-owned cache.</param>
-    /// <returns>The accepted terminator.</returns>
-    private static (TextEndOfLine Run, int Length) FetchTerminal(TextSource textSource, int index, TextRunCache textRunCache)
+    /// <param name="retainOthers">Whether a run that is not a terminator stays in the cache.</param>
+    /// <returns>The terminator and the remaining length of its retained span, or nothing when the run is not a terminator.</returns>
+    private static (TextEndOfLine? Run, int Length) TryFetchTerminal(TextSource textSource, int index, TextRunCache textRunCache, bool retainOthers)
     {
-        var storage = textRunCache.Storage as TerminalTextRunCacheStorage;
-        if (storage is null)
+        var storage = GetStorage(textRunCache);
+        var (run, length) = storage.Get(index);
+        if (run is null)
+        {
+            run = textSource.GetTextRun(index);
+            if (run is not null && run.Length > int.MaxValue - index)
+            {
+                throw new NotSupportedException("Portable TextFormatter supports only line or paragraph terminators whose end source index fits in Int32.");
+            }
+
+            if (run is null || (run is not TextEndOfLine && !retainOthers))
+            {
+                return default;
+            }
+
+            storage.Set(index, run);
+            length = storage.Get(index).Length;
+        }
+
+        return run is TextEndOfLine terminal ? (terminal, length) : default;
+    }
+
+    /// <summary>Gets the run store of a cache, creating it when the cache holds none.</summary>
+    /// <param name="textRunCache">The client-owned cache.</param>
+    /// <returns>The run store.</returns>
+    private static TextRunSpanCache GetStorage(TextRunCache textRunCache)
+    {
+        if (textRunCache.Storage is not TextRunSpanCache storage)
         {
             storage = new();
             textRunCache.Storage = storage;
         }
 
-        var (run, length) = storage.Get(index);
-        if (run is null)
-        {
-            var fetchedRun = textSource.GetTextRun(index);
-            if (fetchedRun is not TextEndOfLine terminal || terminal.Length > int.MaxValue - index)
-            {
-                throw new NotSupportedException("Portable TextFormatter supports only line or paragraph terminators whose end source index fits in Int32.");
-            }
-
-            run = terminal;
-            storage.Set(index, run);
-            length = storage.Get(index).Length;
-        }
-
-        return (run, length);
+        return storage;
     }
 
     /// <summary>Checks the layout covered by terminal-only paragraph measurement.</summary>
@@ -169,6 +181,40 @@ internal sealed class PortableTextFormatter(TextFormattingMode formattingMode) :
         ArgumentOutOfRangeException.ThrowIfGreaterThan(paragraphProperties.LineHeight, MaximumWidth, "paragraphProperties.LineHeight");
         ArgumentOutOfRangeException.ThrowIfNegative(paragraphProperties.DefaultIncrementalTab, "paragraphProperties.DefaultIncrementalTab");
         ArgumentOutOfRangeException.ThrowIfGreaterThan(paragraphProperties.DefaultIncrementalTab, MaximumWidth, "paragraphProperties.DefaultIncrementalTab");
+    }
+
+    /// <summary>Determines whether the formatter can derive Display line metrics for a font.</summary>
+    /// <param name="properties">The default run properties.</param>
+    /// <returns>Whether the mode is Ideal, the family carries explicit metrics, or a font file resolves.</returns>
+    private bool CanMeasureDisplayMetrics(TextRunProperties properties) =>
+        formattingMode != TextFormattingMode.Display
+        || properties.Typeface.FontFamily.TryGetExplicitCompositeMetrics(out _, out _)
+        || TextFaceResolver.TryResolveFile(properties.Typeface, out _)
+        || (TextServices.Measurer is not null && TextFaceResolver.TryResolve(properties.Typeface, out _));
+
+    /// <summary>Formats a line that consists of a single terminator.</summary>
+    /// <param name="textSource">The text source.</param>
+    /// <param name="firstCharIndex">The source index.</param>
+    /// <param name="paragraphWidth">The paragraph width.</param>
+    /// <param name="paragraphProperties">The paragraph properties.</param>
+    /// <param name="run">The terminator.</param>
+    /// <param name="length">The remaining length of the retained span.</param>
+    /// <returns>The terminal line.</returns>
+    private TerminalTextLine FormatTerminalLine(TextSource textSource, int firstCharIndex, double paragraphWidth, TextParagraphProperties paragraphProperties, TextEndOfLine run, int length)
+    {
+        var properties = paragraphProperties.DefaultTextRunProperties;
+        var family = properties.Typeface.FontFamily;
+        double baselineRatio = 0;
+        double spacingRatio = 0;
+        if (formattingMode == TextFormattingMode.Display && !family.TryGetExplicitCompositeMetrics(out baselineRatio, out spacingRatio))
+        {
+            throw new NotSupportedException("Portable Display line formatting requires explicitly assigned nonzero anonymous composite family metrics.");
+        }
+
+        run.Properties?.PixelsPerDip = textSource.PixelsPerDip;
+        var (height, baseline) = GetTerminalMetrics(family, properties.FontRenderingEmSize, textSource.PixelsPerDip, baselineRatio, spacingRatio);
+        var layout = GetTerminalLayout(paragraphWidth, paragraphProperties.TextAlignment, textSource.PixelsPerDip);
+        return new(firstCharIndex, run, length, textSource.PixelsPerDip, height, baseline, layout);
     }
 
     /// <summary>Quantizes alignment in ideal units before converting the drawing width and offset independently.</summary>

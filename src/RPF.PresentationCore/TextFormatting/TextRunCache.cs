@@ -6,10 +6,10 @@ namespace System.Windows.Media.TextFormatting;
 
 /// <summary>Manages cached text runs supplied to a text formatter.</summary>
 /// <remarks>
-/// The portable formatter caches positive-length line and paragraph terminators for terminal-only
-/// measurement and line formatting. Adjacent runs sharing the same instance coalesce into one span;
-/// formatting from inside a retained span uses its remaining length. Runs whose end source index
-/// exceeds <see cref="int.MaxValue"/> are unsupported.
+/// The portable formatter caches every fetched run (characters, terminators, modifiers, hidden and
+/// embedded runs) for line formatting, and line or paragraph terminators for paragraph measurement.
+/// Adjacent runs sharing the same instance coalesce into one span; formatting from inside a retained
+/// span uses its remaining length. Runs whose end source index exceeds <see cref="int.MaxValue"/> are unsupported.
 /// </remarks>
 public sealed class TextRunCache
 {
