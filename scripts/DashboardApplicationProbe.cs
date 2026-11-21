@@ -2193,7 +2193,8 @@ internal static class DashboardApplicationProbe
         sharedButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, sharedButton));
         var sharedBrush = swatch.Background as System.Windows.Media.ImageBrush;
         var resourceProfile = new InspectionProfile();
-        values.Add($"inspection-gallery-shared-brush={sharedBrush?.ImageSource is System.Windows.Media.Imaging.BitmapImage bitmap && bitmap.PixelWidth == 320 &&
+        values.Add($"inspection-gallery-shared-brush={sharedBrush?.ImageSource is System.Windows.Media.Imaging.BitmapImage bitmap && bitmap.PixelWidth == 80 && bitmap.PixelHeight == 45 &&
+            bitmap.DecodePixelWidth == 80 && bitmap.DecodePixelHeight == 45 &&
             bitmap.UriSource is { IsAbsoluteUri: false, OriginalString: "Assets/profile-gradient.bmp" } &&
             ReferenceEquals(resourceProfile.SharedImageBrush.ImageSource, resourceProfile.Resources["SharedImage"]) && ProfileBrushRenders(sharedBrush)}");
         var tiledButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (tiled)");

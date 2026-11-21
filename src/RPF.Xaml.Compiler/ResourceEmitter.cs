@@ -650,7 +650,7 @@ internal sealed class ResourceEmitter
     /// <returns>The bitmap expression.</returns>
     private string EmitBitmapImage(XamlElement element)
     {
-        ValidateAttributes(element, ["UriSource"]);
+        ValidateAttributes(element, ["UriSource", "DecodePixelWidth", "DecodePixelHeight"]);
         if (element.HasElements || !string.IsNullOrWhiteSpace(element.Value))
         {
             throw _syntax.Error(element, "BitmapImage does not support child content.");
@@ -667,8 +667,29 @@ internal sealed class ResourceEmitter
         Append($"{variable}.BeginInit();");
         Append($"((global::System.Windows.Markup.IUriContext){variable}).BaseUri = {_emitter.ResourcePageUri(source)};");
         Append($"{variable}.UriSource = new global::System.Uri({XamlSyntax.Quote(source.Value)}, global::System.UriKind.RelativeOrAbsolute);");
+        EmitBitmapDecodeSize(element, variable, "DecodePixelWidth");
+        EmitBitmapDecodeSize(element, variable, "DecodePixelHeight");
         Append($"{variable}.EndInit();");
         return variable;
+    }
+
+    /// <summary>Emits a literal decode dimension before bitmap initialization ends.</summary>
+    /// <param name="element">The bitmap declaration.</param>
+    /// <param name="variable">The bitmap variable.</param>
+    /// <param name="name">The dimension property.</param>
+    private void EmitBitmapDecodeSize(XamlElement element, string variable, string name)
+    {
+        if (element.Attribute(name) is not { } attribute)
+        {
+            return;
+        }
+
+        if (!int.TryParse(attribute.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int size))
+        {
+            throw _syntax.Error(attribute, "BitmapImage decode dimensions require integer literals.");
+        }
+
+        Append($"{variable}.{name} = {size.ToString(CultureInfo.InvariantCulture)};");
     }
 
     /// <summary>Compiles the supported image-brush layout values.</summary>

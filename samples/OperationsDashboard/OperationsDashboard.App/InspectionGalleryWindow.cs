@@ -133,7 +133,7 @@ public sealed class InspectionGalleryWindow : Window
     private void ShowSharedImageBrush()
     {
         _profileSwatch.Background = new InspectionProfile().SharedImageBrush;
-        _description.Text = "Shared image resource · image brush";
+        _description.Text = "Shared image resource · decoded at 80 × 45 pixels";
     }
 
     private void ShowInlineProfileBrush()

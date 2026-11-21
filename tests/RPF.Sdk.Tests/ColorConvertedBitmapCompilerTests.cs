@@ -180,7 +180,8 @@ public sealed class ColorConvertedBitmapCompilerTests
     [Test]
     [Arguments("")]
     [Arguments("UriSource='{Binding Image}'")]
-    [Arguments("UriSource='image.bmp' DecodePixelWidth='40'")]
+    [Arguments("UriSource='image.bmp' DecodePixelWidth='{Binding Width}'")]
+    [Arguments("UriSource='image.bmp' DecodePixelHeight='not-a-number'")]
     public async Task BitmapResourceRejectsUnsupportedForms(string content)
     {
         var element = XamlDocument.Parse($$"""
@@ -191,6 +192,31 @@ public sealed class ColorConvertedBitmapCompilerTests
             """);
         var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
         await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+    }
+
+    /// <summary>Compiles decode dimensions during bitmap initialization.</summary>
+    /// <param name="property">The decode size property.</param>
+    /// <param name="value">The integer literal.</param>
+    /// <param name="expected">The normalized emitted integer.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("DecodePixelWidth", "80", "80")]
+    [Arguments("DecodePixelHeight", " +45 ", "45")]
+    [Arguments("DecodePixelWidth", "-1", "-1")]
+    public async Task BitmapResourceCompilesDecodeDimensions(string property, string value, string expected)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <Grid.Resources><BitmapImage x:Key="Picture" UriSource="image.bmp" {{property}}="{{value}}" /></Grid.Resources>
+            </Grid>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
+        _ = emitter.Emit(element, null, false);
+        string source = emitter.Statements.ToString();
+        int assignment = source.IndexOf($".{property} = {expected};", StringComparison.Ordinal);
+        await Assert.That(assignment).IsGreaterThan(source.IndexOf(".BeginInit();", StringComparison.Ordinal));
+        await Assert.That(assignment).IsLessThan(source.IndexOf(".EndInit();", StringComparison.Ordinal));
     }
 
     /// <summary>Assigns an inline image brush with the appropriate template precedence.</summary>
