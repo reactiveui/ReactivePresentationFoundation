@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Buffers.Binary;
+using System.IO.Compression;
 using System.Windows.Media.Imaging;
 
 namespace RPF.Wpf.Skia;
@@ -86,6 +87,9 @@ internal static class TiffFrameDecoder
 
     /// <summary>The PackBits compression identifier.</summary>
     private const uint PackBits = 32_773;
+
+    /// <summary>The Adobe Deflate compression identifier.</summary>
+    private const uint Deflate = 8;
 
     /// <summary>The maximum expanded size of one compressed strip.</summary>
     private const int MaximumExpandedStrip = 32 * 1024 * 1024;
@@ -252,11 +256,11 @@ internal static class TiffFrameDecoder
         uint planar = Scalar(data, directory, PlanarTag, bigEndian, 1);
         uint compression = Scalar(data, directory, CompressionTag, bigEndian, 1);
         uint predictor = Scalar(data, directory, PredictorTag, bigEndian, 1);
-        PixelLayout layout = new((int)samples, photometric, compression == PackBits, predictor == HorizontalPredictor);
+        PixelLayout layout = new((int)samples, photometric, compression, predictor == HorizontalPredictor);
         byte[] pixels = (compression, planar) switch
         {
             (_, SeparatePlanes) => ExpandPlanar(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
-            (PackBits, _) => ExpandPackBits(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
+            (PackBits or Deflate, _) => ExpandCompressed(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
             _ => ExpandStrips(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
         };
         uint unit = Scalar(data, directory, ResolutionUnitTag, bigEndian, InchUnit);
@@ -304,7 +308,7 @@ internal static class TiffFrameDecoder
     private static bool HasSupportedCompression(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian)
     {
         uint compression = Scalar(data, directory, CompressionTag, bigEndian, 1);
-        return compression is 1 or PackBits;
+        return compression is 1 or PackBits or Deflate;
     }
 
     /// <summary>Checks whether the planar configuration is supported for the sample count.</summary>
@@ -396,7 +400,7 @@ internal static class TiffFrameDecoder
         return pixels;
     }
 
-    /// <summary>Expands bounded chunky PackBits strips to straight BGRA.</summary>
+    /// <summary>Expands bounded compressed chunky strips to straight BGRA.</summary>
     /// <param name="data">The encoded image.</param>
     /// <param name="width">The frame width.</param>
     /// <param name="height">The frame height.</param>
@@ -405,7 +409,7 @@ internal static class TiffFrameDecoder
     /// <param name="offsets">The strip offsets.</param>
     /// <param name="lengths">The encoded strip lengths.</param>
     /// <returns>The tightly packed BGRA pixels.</returns>
-    private static byte[] ExpandPackBits(ReadOnlySpan<byte> data, int width, int height, PixelLayout layout, uint rowsPerStrip, uint[] offsets, uint[] lengths)
+    private static byte[] ExpandCompressed(ReadOnlySpan<byte> data, int width, int height, PixelLayout layout, uint rowsPerStrip, uint[] offsets, uint[] lengths)
     {
         if (rowsPerStrip == 0)
         {
@@ -434,7 +438,7 @@ internal static class TiffFrameDecoder
         for (int strip = 0; strip < stripCount; strip++)
         {
             int count = checked(width * Math.Min(rows, height - (strip * rows)) * layout.Samples);
-            byte[] decoded = DecodePackBits(data.Slice((int)offsets[strip], (int)lengths[strip]), count);
+            byte[] decoded = DecodeCompressed(data.Slice((int)offsets[strip], (int)lengths[strip]), count, layout.Compression);
             if (layout.Predicted)
             {
                 UndoHorizontalPredictor(decoded, width, layout.Samples);
@@ -448,6 +452,75 @@ internal static class TiffFrameDecoder
         }
 
         return pixels;
+    }
+
+    /// <summary>Expands one bounded compressed strip.</summary>
+    /// <param name="source">The encoded strip.</param>
+    /// <param name="length">The expected decoded length.</param>
+    /// <param name="compression">The TIFF compression value.</param>
+    /// <returns>The decoded bytes.</returns>
+    private static byte[] DecodeCompressed(ReadOnlySpan<byte> source, int length, uint compression) => compression == PackBits
+        ? DecodePackBits(source, length)
+        : DecodeDeflate(source, length);
+
+    /// <summary>Expands a zlib-wrapped Deflate strip to its exact expected length.</summary>
+    /// <param name="source">The encoded strip.</param>
+    /// <param name="length">The expected decoded length.</param>
+    /// <returns>The decoded bytes.</returns>
+    private static byte[] DecodeDeflate(ReadOnlySpan<byte> source, int length)
+    {
+        using var input = new MemoryStream(source.ToArray(), writable: false);
+        using var decoder = new ZLibStream(input, CompressionMode.Decompress);
+        var output = new byte[length];
+        try
+        {
+            decoder.ReadExactly(output);
+            if (decoder.ReadByte() != -1)
+            {
+                throw new FormatException(InvalidData);
+            }
+        }
+        catch (IOException exception)
+        {
+            throw new FormatException(InvalidData, exception);
+        }
+        catch (InvalidDataException exception)
+        {
+            throw new FormatException(InvalidData, exception);
+        }
+
+        if (source.Length < HeaderSize || BinaryPrimitives.ReadUInt32BigEndian(source[^LongSize..]) != Adler32(output))
+        {
+            throw new FormatException(InvalidData);
+        }
+
+        return output;
+    }
+
+    /// <summary>Calculates the zlib Adler-32 trailer over expanded bytes.</summary>
+    /// <param name="data">The expanded strip.</param>
+    /// <returns>The checksum.</returns>
+    private static uint Adler32(ReadOnlySpan<byte> data)
+    {
+        const uint Modulus = 65_521;
+        const int BlockSize = 5_552;
+        uint first = 1;
+        uint second = 0;
+        while (!data.IsEmpty)
+        {
+            int count = Math.Min(data.Length, BlockSize);
+            foreach (byte value in data[..count])
+            {
+                first += value;
+                second += first;
+            }
+
+            first %= Modulus;
+            second %= Modulus;
+            data = data[count..];
+        }
+
+        return (second << 16) | first;
     }
 
     /// <summary>Decodes PackBits literal and repeated-byte runs into a fixed-size strip.</summary>
@@ -497,7 +570,7 @@ internal static class TiffFrameDecoder
         return output;
     }
 
-    /// <summary>Expands uncompressed or PackBits strips arranged by plane and then by row.</summary>
+    /// <summary>Expands supported strips arranged by plane and then by row.</summary>
     /// <param name="data">The encoded image.</param>
     /// <param name="width">The frame width.</param>
     /// <param name="height">The frame height.</param>
@@ -562,7 +635,7 @@ internal static class TiffFrameDecoder
     {
         if (layout.Compressed)
         {
-            byte[] expanded = DecodePackBits(data.Slice(offset, length), count);
+            byte[] expanded = DecodeCompressed(data.Slice(offset, length), count, layout.Compression);
             if (layout.Predicted)
             {
                 UndoHorizontalPredictor(expanded, width, 1);
@@ -841,7 +914,11 @@ internal static class TiffFrameDecoder
     /// <summary>The pixel sample count and photometric interpretation.</summary>
     /// <param name="Samples">The number of samples per pixel.</param>
     /// <param name="Photometric">The TIFF photometric interpretation.</param>
-    /// <param name="Compressed">Whether the strips use PackBits.</param>
+    /// <param name="Compression">The TIFF compression value.</param>
     /// <param name="Predicted">Whether the samples use horizontal differencing.</param>
-    private readonly record struct PixelLayout(int Samples, uint Photometric, bool Compressed, bool Predicted);
+    private readonly record struct PixelLayout(int Samples, uint Photometric, uint Compression, bool Predicted)
+    {
+        /// <summary>Gets a value indicating whether the strips are compressed.</summary>
+        internal bool Compressed => Compression != 1;
+    }
 }

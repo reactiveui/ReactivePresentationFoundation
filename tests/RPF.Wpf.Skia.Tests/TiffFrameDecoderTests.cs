@@ -13,6 +13,9 @@ public sealed class TiffFrameDecoderTests
     /// <summary>The fixture width and height.</summary>
     private const int Side = 2;
 
+    /// <summary>The opaque four-level grayscale fixture in BGRA order.</summary>
+    private const string OpaqueGrayHex = "000000FF404040FF808080FFFFFFFFFF";
+
     /// <summary>The number of frames in the round-trip fixture.</summary>
     private const int TwoFrames = 2;
 
@@ -33,6 +36,9 @@ public sealed class TiffFrameDecoderTests
 
     /// <summary>The PackBits compression identifier.</summary>
     private const ushort PackBitsCompression = 32_773;
+
+    /// <summary>The Adobe Deflate compression identifier.</summary>
+    private const ushort DeflateCompression = 8;
 
     /// <summary>The extra samples tag.</summary>
     private const ushort ExtraSamplesTag = 338;
@@ -106,6 +112,37 @@ public sealed class TiffFrameDecoderTests
         "160104000100000002000000" +
         "170104000100000006000000" +
         "00000000FF00800140FF");
+
+    /// <summary>A grayscale TIFF with a zlib-wrapped Deflate strip.</summary>
+    private static readonly byte[] DeflateGray = Convert.FromHexString(
+        "49492A00080000000900" +
+        "000104000100000002000000" +
+        "010104000100000002000000" +
+        "020103000100000008000000" +
+        "030103000100000008000000" +
+        "060103000100000001000000" +
+        "11010400010000007A000000" +
+        "150103000100000001000000" +
+        "160104000100000002000000" +
+        "17010400010000000C000000" +
+        "00000000789C637068F80F0002C301C0");
+
+    /// <summary>A big-endian planar RGB TIFF with zlib-wrapped strips.</summary>
+    private static readonly byte[] DeflatePlanarRgb = Convert.FromHexString(
+        "4D4D002A00000008000A" +
+        "010000040000000100000002" +
+        "010100040000000100000002" +
+        "010200030000000300000086" +
+        "010300030000000100080000" +
+        "010600030000000100020000" +
+        "01110004000000030000008C" +
+        "011500030000000100030000" +
+        "011600040000000100000002" +
+        "011700040000000300000098" +
+        "011C00030000000100020000" +
+        "00000000000800080008" +
+        "000000A4000000B0000000BC0000000C0000000C0000000C" +
+        "789CFBCFC0E0000004400140789C63F8CFA0000003210120789C6360F82F000002120110");
 
     /// <summary>An 8-bit grayscale TIFF with horizontal differences in each row.</summary>
     private static readonly byte[] PredictedGray = Convert.FromHexString(
@@ -443,7 +480,7 @@ public sealed class TiffFrameDecoderTests
     [Test]
     public async Task BigEndianPlanarGrayscaleIsOpaque()
     {
-        byte[] expected = Convert.FromHexString("000000FF404040FF808080FFFFFFFFFF");
+        byte[] expected = Convert.FromHexString(OpaqueGrayHex);
         var decoder = new SkiaImageDecoder();
         await AssertFrame(decoder.DecodeFrames(PlanarGray, BitmapCreateOptions.None)[0], expected);
     }
@@ -494,7 +531,7 @@ public sealed class TiffFrameDecoderTests
 
         byte[] expected = Convert.FromHexString(whiteIsZero
             ? "FFFFFFFFBFBFBFFF7F7F7FFF000000FF"
-            : "000000FF404040FF808080FFFFFFFFFF");
+            : OpaqueGrayHex);
         var decoder = new SkiaImageDecoder();
         var frames = decoder.DecodeFrames(bytes, BitmapCreateOptions.None);
         await Assert.That(frames.Count).IsEqualTo(1);
@@ -511,6 +548,71 @@ public sealed class TiffFrameDecoderTests
         var decoder = new SkiaImageDecoder();
         await AssertFrame(decoder.DecodeFrames(PackBitsGray, BitmapCreateOptions.None)[0], expected);
         await Assert.That(decoder.DecodeBgra32(PackBitsGray, out _, out _).SequenceEqual(expected)).IsTrue();
+    }
+
+    /// <summary>A zlib-wrapped Deflate strip decodes to grayscale pixels.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DeflateGrayscaleDecodes()
+    {
+        byte[] expected = Convert.FromHexString(OpaqueGrayHex);
+        var decoder = new SkiaImageDecoder();
+        await AssertFrame(decoder.DecodeFrames(DeflateGray, BitmapCreateOptions.None)[0], expected);
+        await Assert.That(decoder.DecodeBgra32(DeflateGray, out _, out _).SequenceEqual(expected)).IsTrue();
+    }
+
+    /// <summary>Deflate-compressed color planes are expanded independently.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public Task DeflatePlanarRgbDecodes() =>
+        AssertFrame(new SkiaImageDecoder().DecodeFrames(DeflatePlanarRgb, BitmapCreateOptions.None)[0], OpaquePixels);
+
+    /// <summary>Malformed, truncated and oversized Deflate output is rejected.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InvalidDeflateIsRejected()
+    {
+        const int StripOffset = 122;
+        const int OversizedEncodedLength = 13;
+        byte[] malformed = (byte[])DeflateGray.Clone();
+        malformed[StripOffset] = 0;
+        var decoder = new SkiaImageDecoder();
+        await Assert.That(() => decoder.DecodeFrames(malformed, BitmapCreateOptions.None)).Throws<FormatException>();
+        byte[] truncated = DeflateGray[..^1];
+        await Assert.That(() => decoder.DecodeFrames(truncated, BitmapCreateOptions.None)).Throws<FormatException>();
+        int truncatedDirectory = DirectoryOffset(truncated);
+        int truncatedCount = BinaryPrimitives.ReadUInt16LittleEndian(truncated.AsSpan(truncatedDirectory));
+        int truncatedLengths = FindEntry(truncated, truncatedDirectory, truncatedCount, StripLengthsTag);
+        BinaryPrimitives.WriteUInt32LittleEndian(truncated.AsSpan(truncatedLengths + ValueOffset), (uint)(truncated.Length - StripOffset));
+        await Assert.That(() => decoder.DecodeFrames(truncated, BitmapCreateOptions.None)).Throws<FormatException>();
+        byte[] oversized = (byte[])DeflateGray.Clone();
+        int directory = DirectoryOffset(oversized);
+        int count = BinaryPrimitives.ReadUInt16LittleEndian(oversized.AsSpan(directory));
+        int lengths = FindEntry(oversized, directory, count, StripLengthsTag);
+        BinaryPrimitives.WriteUInt32LittleEndian(oversized.AsSpan(lengths + ValueOffset), OversizedEncodedLength);
+        Array.Resize(ref oversized, StripOffset + OversizedEncodedLength);
+        Convert.FromHexString("789C637068F8CF0000048301C0").CopyTo(oversized, StripOffset);
+        await Assert.That(() => decoder.DecodeFrames(oversized, BitmapCreateOptions.None)).Throws<FormatException>();
+    }
+
+    /// <summary>Deflate data is expanded before horizontal differencing is undone.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DeflateHorizontalPredictorDecodes()
+    {
+        const int ExpandedLength = 4;
+        const int EncodedLength = 12;
+        byte[] bytes = (byte[])PredictedGray.Clone();
+        int directory = DirectoryOffset(bytes);
+        int count = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(directory));
+        int compression = FindEntry(bytes, directory, count, CompressionTag);
+        int lengths = FindEntry(bytes, directory, count, StripLengthsTag);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(compression + ValueOffset), DeflateCompression);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(lengths + ValueOffset), EncodedLength);
+        Array.Resize(ref bytes, bytes.Length - ExpandedLength + EncodedLength);
+        Convert.FromHexString("789CE3E292E302000090003D").CopyTo(bytes, bytes.Length - EncodedLength);
+        byte[] expected = Convert.FromHexString("0A0A0AFF141414FF1E1E1EFF282828FF");
+        await AssertFrame(new SkiaImageDecoder().DecodeFrames(bytes, BitmapCreateOptions.None)[0], expected);
     }
 
     /// <summary>PackBits literal runs preserve RGB channel order.</summary>
