@@ -129,6 +129,42 @@ public sealed class GtkFolderAcceptanceProbeTests
         await Assert.That(checks).IsEqualTo(secondCheck);
     }
 
+    /// <summary>Abandonment during either native parent lookup discards both found and missing results.</summary>
+    /// <param name="cancelLookup">The native lookup that observes cancellation.</param>
+    /// <param name="found">Whether that lookup reports a path.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(1, false)]
+    [Arguments(1, true)]
+    [Arguments(2, false)]
+    [Arguments(2, true)]
+    public async Task ParentTraversalDiscardsResultsAfterCancellation(int cancelLookup, bool found)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Unix parent traversal requires a Unix filesystem.");
+            return;
+        }
+
+        var cancelled = false;
+        var lookups = 0;
+        string? Resolve(string path)
+        {
+            lookups++;
+            if (lookups == cancelLookup)
+            {
+                cancelled = true;
+                return found ? path : null;
+            }
+
+            return path;
+        }
+
+        await Assert.That(() => UnixFileSystemPath.ResolveEntryCore("../child", Path.GetTempPath(), () => cancelled, Resolve))
+            .Throws<OperationCanceledException>();
+        await Assert.That(lookups).IsEqualTo(cancelLookup);
+    }
+
     /// <summary>Cancellation between link-resolution stages prevents further filesystem work.</summary>
     /// <param name="cancelAt">The stage at which the operation is abandoned.</param>
     /// <returns>The assertion task.</returns>

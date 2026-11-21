@@ -113,7 +113,16 @@ internal static partial class UnixFileSystemPath
     /// <param name="currentFolder">The chooser's current folder, if known.</param>
     /// <param name="isCancelled">Reports whether the owning operation has ended.</param>
     /// <returns>The resolved path, or null when its base or parent is unavailable.</returns>
-    internal static string? ResolveEntryCancellable(string name, string? currentFolder, Func<bool> isCancelled)
+    internal static string? ResolveEntryCancellable(string name, string? currentFolder, Func<bool> isCancelled) =>
+        ResolveEntryCore(name, currentFolder, isCancelled, static path => ResolveCanonicalPath(path, out _));
+
+    /// <summary>Resolves a typed path with an injectable native parent lookup.</summary>
+    /// <param name="name">The entered path.</param>
+    /// <param name="currentFolder">The chooser's current folder, if known.</param>
+    /// <param name="isCancelled">Reports whether the owning operation has ended.</param>
+    /// <param name="resolveCanonical">The native canonical-path lookup.</param>
+    /// <returns>The resolved path, or null when its base or parent is unavailable.</returns>
+    internal static string? ResolveEntryCore(string name, string? currentFolder, Func<bool> isCancelled, Func<string, string?> resolveCanonical)
     {
         var absolute = Path.IsPathFullyQualified(name);
         if (!absolute && string.IsNullOrEmpty(currentFolder))
@@ -137,7 +146,8 @@ internal static partial class UnixFileSystemPath
         // Resolve only through the last parent: a later final link must remain selectable.
         var prefix = raw[..lastParentEnd];
         ThrowIfCancelled(isCancelled);
-        var actual = ResolveCanonicalPath(prefix, out _);
+        var actual = resolveCanonical(prefix);
+        ThrowIfCancelled(isCancelled);
         if (actual is null)
         {
             return null;
@@ -145,7 +155,9 @@ internal static partial class UnixFileSystemPath
 
         var lexicalPrefix = Path.GetFullPath(prefix);
         ThrowIfCancelled(isCancelled);
-        return string.Equals(ResolveCanonicalPath(lexicalPrefix, out _), actual, StringComparison.Ordinal)
+        var lexicalActual = resolveCanonical(lexicalPrefix);
+        ThrowIfCancelled(isCancelled);
+        return string.Equals(lexicalActual, actual, StringComparison.Ordinal)
             ? lexical
             : Path.GetFullPath(actual + raw[lastParentEnd..]);
     }
