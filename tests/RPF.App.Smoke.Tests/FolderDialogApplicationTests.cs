@@ -23,6 +23,12 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The probe's selected-folder result marker.</summary>
     private const string ResultMarker = "result=Selected folders:";
 
+    /// <summary>The probe's safe native names witness.</summary>
+    private const string NativeSafeNamesWitness = "native-safe-names=True";
+
+    /// <summary>The probe's single folder callback witness.</summary>
+    private const string SingleAttemptWitness = "FolderOk attempts: 1";
+
     /// <summary>The first test folder name.</summary>
     private const string FirstFolder = "First";
 
@@ -61,7 +67,7 @@ public sealed class FolderDialogApplicationTests
         try
         {
             _ = root.CreateSubdirectory("child");
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, invalid: (root.FullName, french));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: ((root.FullName, french), null));
             await Assert.That(contents).Contains("invalid-warning=True");
             await Assert.That(contents).Contains(CancelledWitness);
             await Assert.That(contents).Contains("FolderOk attempts: 0");
@@ -103,6 +109,44 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(!OperatingSystem.IsLinux() || contents.Contains("gtk-native-seen=True", StringComparison.Ordinal)).IsTrue();
     }
 
+    /// <summary>Accepts a Unicode folder through AT-SPI while both bridges are active.</summary>
+    /// <param name="french">Whether to use the French chooser label.</param>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FolderLabAcceptsAccessibleEntryWithBothBridges(bool french, CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(ApplicationVariable);
+        if (!OperatingSystem.IsLinux() || application is null || Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_CLIENT") is null)
+        {
+            Skip.Test("Run the instrumented Linux folder lab with an AT-SPI client and accessibility bus.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-folder-accessible-lab-");
+        try
+        {
+            var selected = root.CreateSubdirectory("a 日本語 100%").FullName;
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, (root.FullName, french)));
+            await Assert.That(contents).Contains("rpf-accessible=True").Because(contents);
+            await Assert.That(contents).Contains("gtk-accessible=True").Because(contents);
+            await Assert.That(contents).Contains("accessible-activated=True").Because(contents);
+            await Assert.That(contents).Contains("responses=1@").Because(contents);
+            await Assert.That(contents).Contains("focus=-6,default=1").Because(contents);
+            await Assert.That(contents).Contains("probe-cancelled=False").Because(contents);
+            await Assert.That(contents).Contains("native-last-attempt=True").Because(contents);
+            await Assert.That(contents).Contains(NativeSafeNamesWitness).Because(contents);
+            await Assert.That(contents).Contains(SingleAttemptWitness).Because(contents);
+            await Assert.That(contents).Contains($"{ResultMarker}{Environment.NewLine}{selected}").Because(contents);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>The folder lab accepts an existing unreadable folder through GTK.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -137,7 +181,7 @@ public sealed class FolderDialogApplicationTests
             await Assert.That(contents).Contains("denied-alert=False");
             await Assert.That(contents).Contains($"Selected folders:{Environment.NewLine}{folder.FullName}");
             await Assert.That(contents).Contains("gtk-native-seen=True");
-            await Assert.That(contents).Contains("FolderOk attempts: 1");
+            await Assert.That(contents).Contains(SingleAttemptWitness);
         }
         finally
         {
@@ -195,8 +239,8 @@ public sealed class FolderDialogApplicationTests
         var contents = await RunFolderLabAsync(application, root, cancellationToken);
         await Assert.That(contents).Contains(LauncherWitness);
         await Assert.That(contents).Contains(AcceptedWitness);
-        await Assert.That(contents).Contains("native-safe-names=True");
-        await Assert.That(contents).Contains("FolderOk attempts: 1");
+        await Assert.That(contents).Contains(NativeSafeNamesWitness);
+        await Assert.That(contents).Contains(SingleAttemptWitness);
         var marker = $"{ResultMarker}{Environment.NewLine}";
         await Assert.That(contents).Contains(marker);
         var selected = contents[(contents.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]
@@ -225,7 +269,7 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(contents).Contains("veto-displayed=True");
         await Assert.That(contents).Contains("last-attempt=Last FolderOk: allowed");
         await Assert.That(contents).Contains("native-last-attempt=True");
-        await Assert.That(contents).Contains("native-safe-names=True");
+        await Assert.That(contents).Contains(NativeSafeNamesWitness);
         var marker = $"{ResultMarker}{Environment.NewLine}";
         await Assert.That(contents).Contains(marker);
         var selected = contents[(contents.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]
@@ -291,7 +335,7 @@ public sealed class FolderDialogApplicationTests
     /// <param name="deniedRoot">The optional inaccessible-folder fixture root.</param>
     /// <param name="vetoOnce">Whether the lab vetoes the first selection.</param>
     /// <param name="profileRoot">An optional private profile with a Contacts directory.</param>
-    /// <param name="invalid">The optional invalid-folder fixture root and language.</param>
+    /// <param name="fixtures">The optional invalid-folder and accessible-selection fixtures.</param>
     /// <returns>The probe's report.</returns>
     private static async Task<string> RunFolderLabAsync(
         string application,
@@ -300,7 +344,7 @@ public sealed class FolderDialogApplicationTests
         string? deniedRoot = null,
         bool vetoOnce = false,
         string? profileRoot = null,
-        (string Root, bool French)? invalid = null)
+        ((string Root, bool French)? Invalid, (string Root, bool French)? Accessible) fixtures = default)
     {
         const int TimeoutSeconds = 90;
         var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT") ?? Path.GetTempPath();
@@ -314,25 +358,10 @@ public sealed class FolderDialogApplicationTests
         process.StartInfo.Environment["RPF_FOLDER_LAB_REPORT"] = report;
         ConfigureProbeEnvironment(process.StartInfo, profileRoot, vetoOnce);
 
-        ConfigureInvalidProbe(process.StartInfo, invalid);
+        ConfigureInvalidProbe(process.StartInfo, fixtures.Invalid);
+        ConfigureAccessibleProbe(process.StartInfo, fixtures.Accessible);
 
-        if (deniedRoot is null)
-        {
-            _ = process.StartInfo.Environment.Remove(DeniedRootVariable);
-        }
-        else
-        {
-            process.StartInfo.Environment[DeniedRootVariable] = deniedRoot;
-        }
-
-        if (multiRoot is not null)
-        {
-            process.StartInfo.Environment[MultiRootVariable] = multiRoot;
-        }
-        else
-        {
-            _ = process.StartInfo.Environment.Remove(MultiRootVariable);
-        }
+        ConfigureFolderRoots(process.StartInfo, deniedRoot, multiRoot);
 
         _ = process.Start();
         var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);
@@ -356,6 +385,46 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         return await File.ReadAllTextAsync(report, cancellationToken);
+    }
+
+    /// <summary>Configures the optional folder fixture roots.</summary>
+    /// <param name="startInfo">The application process configuration.</param>
+    /// <param name="deniedRoot">The optional inaccessible-folder fixture root.</param>
+    /// <param name="multiRoot">The optional multiple-selection directory.</param>
+    private static void ConfigureFolderRoots(ProcessStartInfo startInfo, string? deniedRoot, string? multiRoot)
+    {
+        if (deniedRoot is null)
+        {
+            _ = startInfo.Environment.Remove(DeniedRootVariable);
+        }
+        else
+        {
+            startInfo.Environment[DeniedRootVariable] = deniedRoot;
+        }
+
+        if (multiRoot is not null)
+        {
+            startInfo.Environment[MultiRootVariable] = multiRoot;
+        }
+        else
+        {
+            _ = startInfo.Environment.Remove(MultiRootVariable);
+        }
+    }
+
+    /// <summary>Configures the optional AT-SPI selection scenario.</summary>
+    /// <param name="startInfo">The application process configuration.</param>
+    /// <param name="accessible">The optional fixture root and language.</param>
+    private static void ConfigureAccessibleProbe(ProcessStartInfo startInfo, (string Root, bool French)? accessible)
+    {
+        if (accessible is not { } fixture)
+        {
+            _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_ATSPI_SELECT_ROOT");
+            return;
+        }
+
+        startInfo.Environment["RPF_FOLDER_LAB_ATSPI_SELECT_ROOT"] = fixture.Root;
+        startInfo.Environment["RPF_FOLDER_LAB_FRENCH"] = fixture.French ? "1" : "0";
     }
 
     /// <summary>Configures an optional localized invalid-folder fixture.</summary>

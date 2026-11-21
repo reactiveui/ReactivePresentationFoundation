@@ -23,6 +23,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>The chooser that owns the entry.</summary>
     private readonly nint _chooser;
 
+    /// <summary>The dialog receiving an explicit entry activation.</summary>
+    private readonly nint _dialog;
+
     /// <summary>Whether the chooser accepts multiple folders.</summary>
     private readonly bool _multiselect;
 
@@ -35,6 +38,9 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Keeps the entry callback alive.</summary>
     private readonly SignalHandler _entryChanged;
 
+    /// <summary>Keeps the entry activation callback alive.</summary>
+    private readonly SignalHandler _entryActivated;
+
     /// <summary>Keeps the folder navigation callback alive.</summary>
     private readonly SignalHandler _folderChanged;
 
@@ -43,6 +49,9 @@ internal sealed class GtkFolderNameEntry
 
     /// <summary>The entry callback connection.</summary>
     private readonly nuint _entrySignal;
+
+    /// <summary>The entry activation callback connection.</summary>
+    private readonly nuint _activationSignal;
 
     /// <summary>The folder navigation callback connection.</summary>
     private readonly nuint _folderSignal;
@@ -109,12 +118,14 @@ internal sealed class GtkFolderNameEntry
 
     /// <summary>Initializes a new instance of the <see cref="GtkFolderNameEntry"/> class.</summary>
     /// <param name="chooser">The native chooser.</param>
+    /// <param name="dialog">The dialog that owns the chooser.</param>
     /// <param name="name">The initial folder-name hint.</param>
     /// <param name="multiselect">Whether the chooser accepts multiple folders.</param>
     /// <param name="rootTree">The optional navigation tree widget.</param>
-    internal GtkFolderNameEntry(nint chooser, string name, bool multiselect, nint rootTree = 0)
+    internal GtkFolderNameEntry(nint chooser, nint dialog, string name, bool multiselect, nint rootTree = 0)
     {
         _chooser = chooser;
+        _dialog = dialog;
         _multiselect = multiselect;
         _initialName = name;
         var box = NativeMethods.CreateBox(0, EntrySpacing);
@@ -129,7 +140,6 @@ internal sealed class GtkFolderNameEntry
             NativeMethods.SetAccessibleName(accessible, labelText);
         }
 
-        NativeMethods.SetEntryActivatesDefault(_entry, 1);
         NativeMethods.PackBox(box, label, 0, 0, 0);
         NativeMethods.PackBox(box, _entry, 1, 1, 0);
         _content = NativeMethods.CreateBox(1, EntrySpacing);
@@ -144,9 +154,11 @@ internal sealed class GtkFolderNameEntry
         _useEntry = name.Length != 0;
         _selectionChanged = OnSelectionChanged;
         _entryChanged = OnEntryChanged;
+        _entryActivated = OnEntryActivated;
         _folderChanged = OnFolderChanged;
         _selectionSignal = NativeMethods.Connect(chooser, "selection-changed", Marshal.GetFunctionPointerForDelegate(_selectionChanged), 0, 0, 0);
         _entrySignal = NativeMethods.Connect(_entry, "changed", Marshal.GetFunctionPointerForDelegate(_entryChanged), 0, 0, 0);
+        _activationSignal = NativeMethods.Connect(_entry, "activate", Marshal.GetFunctionPointerForDelegate(_entryActivated), 0, 0, 0);
         _folderSignal = NativeMethods.Connect(chooser, "current-folder-changed", Marshal.GetFunctionPointerForDelegate(_folderChanged), 0, 0, 0);
     }
 
@@ -291,10 +303,12 @@ internal sealed class GtkFolderNameEntry
     {
         NativeMethods.Disconnect(chooser, _selectionSignal);
         NativeMethods.Disconnect(_entry, _entrySignal);
+        NativeMethods.Disconnect(_entry, _activationSignal);
         NativeMethods.Disconnect(chooser, _folderSignal);
         ReleaseInitialFolderFile();
         GC.KeepAlive(_selectionChanged);
         GC.KeepAlive(_entryChanged);
+        GC.KeepAlive(_entryActivated);
         GC.KeepAlive(_folderChanged);
     }
 
@@ -1030,6 +1044,22 @@ internal sealed class GtkFolderNameEntry
         finally
         {
             UnsafeNativeMethods.Unref(buffer);
+        }
+    }
+
+    /// <summary>Submits the folder entry regardless of the currently focused widget.</summary>
+    /// <param name="entry">The native entry.</param>
+    /// <param name="data">The unused callback data.</param>
+    private void OnEntryActivated(nint entry, nint data)
+    {
+        try
+        {
+            const int folderAccept = 1;
+            NativeMethods.Respond(_dialog, folderAccept);
+        }
+        catch (Exception exception)
+        {
+            _failure ??= ExceptionDispatchInfo.Capture(exception);
         }
     }
 

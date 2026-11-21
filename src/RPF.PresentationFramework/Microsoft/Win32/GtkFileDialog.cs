@@ -985,7 +985,7 @@ internal sealed partial class GtkFileDialog : IDisposable
             initialDirectoryResolver,
             readHistory,
             currentDirectoryError);
-        _folderNameEntry = new(_chooser, name, dialog.Multiselect);
+        _folderNameEntry = new(_chooser, _dialog, name, dialog.Multiselect);
     }
 
     /// <summary>Selects an existing initial, remembered or default folder hint.</summary>

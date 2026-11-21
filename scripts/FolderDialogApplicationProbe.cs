@@ -26,8 +26,14 @@ internal static partial class FolderDialogApplicationProbe
     private static bool _invalidSubmitted;
     private static bool _invalidWarning;
     private static Process? _accessibleClient;
+    private static string? _accessibleClientMode;
+    private static readonly ResponseHandler _responseHandler = RecordResponse;
+    private static nint _observedWindow;
+    private static string _responses = string.Empty;
+    private static bool _probeCancelled;
     private static bool _rpfAccessible;
     private static bool _gtkAccessible;
+    private static bool _accessibleActivated;
     private static string? _accessibleError;
 #if RPF_DASHBOARD_ATSPI
     private static RPF.Linux.AtSpi.AtSpiBridge? _bridge;
@@ -191,6 +197,7 @@ internal static partial class FolderDialogApplicationProbe
             var multiRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT");
             var deniedRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_DENIED_ROOT");
             var invalidRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_INVALID_ROOT");
+            var accessibleRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_SELECT_ROOT");
             if (multiRoot is null && deniedRoot is null && invalidRoot is null)
                 fields[4].Text = "previous-folder";
             if (multiRoot is not null)
@@ -208,6 +215,10 @@ internal static partial class FolderDialogApplicationProbe
                 fields[1].Text = invalidRoot;
                 multiple.IsChecked = true;
             }
+            if (accessibleRoot is not null)
+            {
+                fields[1].Text = accessibleRoot;
+            }
             var apartment = OperatingSystem.IsWindows() ? Thread.CurrentThread.GetApartmentState().ToString() : "not-windows";
             var handle = new System.Windows.Interop.WindowInteropHelper(lab).Handle;
             var diagnostics = $"launcher=True{Environment.NewLine}automation-names=True{Environment.NewLine}safe-names=True{Environment.NewLine}reset=True{Environment.NewLine}invalid-attempts-reset=True{Environment.NewLine}apartment={apartment}{Environment.NewLine}owner-hwnd={handle}{Environment.NewLine}chooser-starting=True{Environment.NewLine}";
@@ -222,6 +233,7 @@ internal static partial class FolderDialogApplicationProbe
 
             choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
             _cancel?.Stop();
+            await CompleteAccessibleActivationAsync(accessibleRoot);
             if (CultureInfo.CurrentUICulture != previousCulture) throw new InvalidOperationException("The dialog UI culture was not restored after the chooser closed.");
             if (invalidRoot is not null && !_invalidWarning) throw new InvalidOperationException("The localized invalid-folder warning was not shown.");
             var result = Descendants(lab).OfType<TextBlock>().Select(t => t.Text)
@@ -240,7 +252,7 @@ internal static partial class FolderDialogApplicationProbe
                 nativeAttempt = lastAttemptText.Text == $"Last FolderOk: allowed{Environment.NewLine}{string.Join(Environment.NewLine, paths)}";
             }
             var lastAttempt = lastAttemptText.Text.Replace(Environment.NewLine, " | ", StringComparison.Ordinal);
-            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}cancelled-state={cancelledState}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}rpf-accessible={_rpfAccessible}{Environment.NewLine}gtk-accessible={_gtkAccessible}{Environment.NewLine}accessible-error={_accessibleError}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}invalid-warning={_invalidWarning}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}native-last-attempt={nativeAttempt}{Environment.NewLine}veto-displayed={_vetoDisplayed}{Environment.NewLine}last-attempt={lastAttempt}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
+            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}cancelled-state={cancelledState}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}responses={_responses}{Environment.NewLine}probe-cancelled={_probeCancelled}{Environment.NewLine}ticks={_ticks}{Environment.NewLine}rpf-accessible={_rpfAccessible}{Environment.NewLine}gtk-accessible={_gtkAccessible}{Environment.NewLine}accessible-activated={_accessibleActivated}{Environment.NewLine}accessible-mode={_accessibleClientMode}{Environment.NewLine}accessible-error={_accessibleError}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}invalid-warning={_invalidWarning}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}native-last-attempt={nativeAttempt}{Environment.NewLine}veto-displayed={_vetoDisplayed}{Environment.NewLine}last-attempt={lastAttempt}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
         }
         catch (Exception error)
         {
@@ -273,6 +285,19 @@ internal static partial class FolderDialogApplicationProbe
                     string.Equals(Marshal.PtrToStringUTF8(NativeMethods.GtkTitle(window)), "Choose a folder", StringComparison.Ordinal))
                 {
                     _gtkNativeSeen = true;
+                    if (_observedWindow == 0)
+                    {
+                        _observedWindow = window;
+                        _ = NativeMethods.Connect(window, "response", Marshal.GetFunctionPointerForDelegate(_responseHandler), 0, 0, 0);
+                    }
+                    var accessibleRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_SELECT_ROOT");
+                    if (accessibleRoot is not null && !_gtkAccessible && !ChooserHasFolder(window, accessibleRoot)) return;
+                    if (accessibleRoot is not null && _gtkAccessible && _accessibleClient is null && !_accessibleActivated)
+                    {
+                        var cancel = NativeMethods.WidgetForResponse(window, -6);
+                        if (cancel == 0) throw new InvalidOperationException("The GTK Cancel button was not found.");
+                        NativeMethods.GrabFocus(cancel);
+                    }
                     if (!ObserveAccessibleBridges()) return;
                     if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_FRENCH") == "1" && CultureInfo.CurrentUICulture.Name != "fr-FR")
                         throw new InvalidOperationException("The folder chooser did not use the selected UI culture.");
@@ -284,6 +309,7 @@ internal static partial class FolderDialogApplicationProbe
                         _contactsSeen = true;
                     }
                     _cancel!.Stop();
+                    _probeCancelled = true;
                     NativeMethods.GtkRespond(window, -6);
                     return;
                 }
@@ -292,16 +318,39 @@ internal static partial class FolderDialogApplicationProbe
         finally { NativeMethods.FreeList(windows); }
     }
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void ResponseHandler(nint dialog, int response, nint data);
+
+    private static void RecordResponse(nint dialog, int response, nint data)
+    {
+        var focus = NativeMethods.GtkFocus(dialog);
+        var defaultWidget = NativeMethods.GtkDefault(dialog);
+        _responses += $"{response}@{_ticks}(focus={NativeMethods.ResponseForWidget(dialog, focus)},default={NativeMethods.ResponseForWidget(dialog, defaultWidget)}),";
+    }
+
+    private static bool ChooserHasFolder(nint window, string folder)
+    {
+        var chooser = FindChooser(window);
+        if (chooser == 0 || _ticks < 10) return false;
+        var current = NativeMethods.CurrentFolder(chooser);
+        try { return Marshal.PtrToStringUTF8(current) == folder; }
+        finally { NativeMethods.Free(current); }
+    }
+
     private static bool ObserveAccessibleBridges()
     {
         var clientPath = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_CLIENT");
-        if (clientPath is null || _accessibleError is not null || _gtkAccessible) return true;
+        var activate = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_SELECT_ROOT") is not null;
+        if (clientPath is null || _accessibleError is not null || (_gtkAccessible && !activate)) return true;
+        if (_accessibleActivated) return false;
         if (_accessibleClient is null)
         {
             var start = new ProcessStartInfo("dotnet") { UseShellExecute = false };
             start.ArgumentList.Add(clientPath);
-            start.ArgumentList.Add(_rpfAccessible ? "--entry" : "--rpf-entry");
+            _accessibleClientMode = !_rpfAccessible ? "--rpf-entry" : _gtkAccessible ? "--edit-activate-entry" : "--entry";
+            start.ArgumentList.Add(_accessibleClientMode);
             start.ArgumentList.Add(_rpfAccessible ? AccessibleFolderName() : "Dialog title");
+            if (_gtkAccessible) start.ArgumentList.Add("a 日本語 100%");
             _accessibleClient = Process.Start(start) ?? throw new InvalidOperationException("Could not start the AT-SPI client.");
             return false;
         }
@@ -317,8 +366,20 @@ internal static partial class FolderDialogApplicationProbe
         }
 
         if (!_rpfAccessible) _rpfAccessible = true;
-        else _gtkAccessible = true;
-        return _gtkAccessible;
+        else if (!_gtkAccessible) _gtkAccessible = true;
+        else _accessibleActivated = _accessibleClientMode == "--edit-activate-entry";
+        return _gtkAccessible && !activate;
+    }
+
+    private static async Task CompleteAccessibleActivationAsync(string? accessibleRoot)
+    {
+        if (accessibleRoot is null || _accessibleClient is not { } client) return;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await client.WaitForExitAsync(timeout.Token);
+        if (client.ExitCode != 0) _accessibleError = $"AT-SPI activation exited with code {client.ExitCode}.";
+        else _accessibleActivated = _accessibleClientMode == "--edit-activate-entry";
+        client.Dispose();
+        _accessibleClient = null;
     }
 
     private static string AccessibleFolderName() => CultureInfo.CurrentUICulture.Name switch
@@ -582,6 +643,21 @@ internal static partial class FolderDialogApplicationProbe
 
     private static partial class NativeMethods
     {
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_dialog_get_widget_for_response")]
+        internal static partial nint WidgetForResponse(nint dialog, int response);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_grab_focus")]
+        internal static partial void GrabFocus(nint widget);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_window_get_default_widget")]
+        internal static partial nint GtkDefault(nint window);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_dialog_get_response_for_widget")]
+        internal static partial int ResponseForWidget(nint dialog, nint widget);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgobject-2.0.so.0", EntryPoint = "g_signal_connect_data", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial nuint Connect(nint instance, string signal, nint handler, nint data, nint destroy, int flags);
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_entry_get_type")]
         internal static partial nuint EntryType();
