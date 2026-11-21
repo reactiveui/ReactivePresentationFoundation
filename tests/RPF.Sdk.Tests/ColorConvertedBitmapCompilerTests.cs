@@ -15,6 +15,9 @@ public sealed class ColorConvertedBitmapCompilerTests
     /// <summary>The brush fixture assembly name.</summary>
     private const string BrushAssembly = "Sample";
 
+    /// <summary>The emitted image-brush construction.</summary>
+    private const string ImageBrushConstruction = "new global::System.Windows.Media.ImageBrush()";
+
     /// <summary>Uses the logical page and component assembly for relative profile resources.</summary>
     /// <param name="template">Whether to emit a template value.</param>
     /// <returns>The assertion task.</returns>
@@ -110,7 +113,7 @@ public sealed class ColorConvertedBitmapCompilerTests
         var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
         _ = emitter.Emit(element, null, false);
         string source = emitter.Statements.ToString();
-        await Assert.That(source).Contains("new global::System.Windows.Media.ImageBrush()");
+        await Assert.That(source).Contains(ImageBrushConstruction);
         await Assert.That(source).Contains(".ImageSource = (global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension");
         await Assert.That(source).Contains(".Opacity = 0.5d;");
         await Assert.That(source).Contains("/Sample;component/Views/Brush.xaml");
@@ -162,7 +165,7 @@ public sealed class ColorConvertedBitmapCompilerTests
         var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
         _ = emitter.Emit(element, null, template);
         string source = emitter.Statements.ToString();
-        await Assert.That(source).Contains("new global::System.Windows.Media.ImageBrush()");
+        await Assert.That(source).Contains(ImageBrushConstruction);
         await Assert.That(source).Contains(".ImageSource = (global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension");
         await Assert.That(source).Contains(".TileMode = global::System.Windows.Media.TileMode.Tile;");
         await Assert.That(source).Contains(template
@@ -183,7 +186,39 @@ public sealed class ColorConvertedBitmapCompilerTests
         var emitter = new XamlEmitter(new(BrushPage), BrushPage);
         var error = await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
         ArgumentNullException.ThrowIfNull(error);
-        await Assert.That(error.Message).Contains("A Border brush property cannot contain text.");
+        await Assert.That(error.Message).Contains("An inline brush property cannot contain text.");
+    }
+
+    /// <summary>Assigns inline brushes to supported panels and controls.</summary>
+    /// <param name="owner">The property owner.</param>
+    /// <param name="property">The brush property.</param>
+    /// <param name="template">Whether to use template value storage.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("Grid", "Background", false)]
+    [Arguments("Grid", "Background", true)]
+    [Arguments("StackPanel", "Background", false)]
+    [Arguments("StackPanel", "Background", true)]
+    [Arguments("Button", "Background", false)]
+    [Arguments("Button", "Background", true)]
+    [Arguments("Button", "BorderBrush", false)]
+    [Arguments("Button", "BorderBrush", true)]
+    public async Task InlinePanelAndControlBrushUsesPropertyPrecedence(string owner, string property, bool template)
+    {
+        var element = XamlDocument.Parse($$"""
+            <{{owner}} xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+                <{{owner}}.{{property}}>
+                    <ImageBrush ImageSource="{ColorConvertedBitmap image.bmp source.icc}" />
+                </{{owner}}.{{property}}>
+            </{{owner}}>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), LinkedBrushPage, false, true, BrushAssembly);
+        _ = emitter.Emit(element, null, template);
+        string source = emitter.Statements.ToString();
+        await Assert.That(source).Contains(ImageBrushConstruction);
+        await Assert.That(source).Contains(template
+            ? $".SetTemplateValue(global::System.Windows.Controls.{owner}.{property}Property,"
+            : $".{property} =");
     }
 
     /// <summary>Emits the supported tile layout properties with their typed values.</summary>

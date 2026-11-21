@@ -17,6 +17,7 @@ public sealed class InspectionGalleryWindow : Window
     private readonly Border _profileSwatch = new() { Width = 80, Height = 32, BorderBrush = Brushes.Black, BorderThickness = new Thickness(1), Tag = "GalleryProfileSwatch" };
     private readonly Button _templateSwatch = new() { Width = 80, Height = 32, Tag = "GalleryTemplateSwatch" };
     private int _zoom = 1;
+    private int _inlineBrushIndex;
     private bool _frameSizing = true;
 
     /// <summary>Initializes an offline inspection gallery.</summary>
@@ -128,8 +129,17 @@ public sealed class InspectionGalleryWindow : Window
 
     private void ShowInlineProfileBrush()
     {
-        _profileSwatch.Background = new InspectionProfile().InlineBrush;
-        _description.Text = "Color profile example · inline image brush";
+        var profile = new InspectionProfile();
+        var (brush, description) = _inlineBrushIndex switch
+        {
+            0 => (profile.InlineBrush, "border background"),
+            1 => (profile.InlinePanelBrush, "grid background"),
+            2 => (profile.InlineControlBrush, "button background"),
+            _ => (profile.InlineControlBorderBrush, "button border"),
+        };
+        _inlineBrushIndex = (_inlineBrushIndex + 1) % 4;
+        _profileSwatch.Background = brush;
+        _description.Text = $"Color profile example · inline {description}";
     }
 
     private void ShowTemplateProfileBrush()

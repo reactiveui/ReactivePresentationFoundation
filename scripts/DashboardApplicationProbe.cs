@@ -2199,6 +2199,15 @@ internal static class DashboardApplicationProbe
         var inlineBrush = swatch.Background as System.Windows.Media.ImageBrush;
         var inlineSource = inlineBrush?.ImageSource as System.Windows.Media.Imaging.ColorConvertedBitmap;
         values.Add($"inspection-gallery-inline-brush={inlineSource?.PixelWidth == 320 && ProfileBrushRenders(inlineBrush)}");
+        inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
+        var inlinePanel = swatch.Background as System.Windows.Media.ImageBrush;
+        values.Add($"inspection-gallery-inline-panel={inlinePanel?.ImageSource is System.Windows.Media.Imaging.ColorConvertedBitmap && ProfileBrushRenders(inlinePanel)}");
+        inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
+        var inlineControl = swatch.Background as System.Windows.Media.ImageBrush;
+        values.Add($"inspection-gallery-inline-control={inlineControl?.ImageSource is System.Windows.Media.Imaging.ColorConvertedBitmap && ProfileBrushRenders(inlineControl)}");
+        inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
+        var inlineControlBorder = swatch.Background as System.Windows.Media.ImageBrush;
+        values.Add($"inspection-gallery-inline-control-border={inlineControlBorder?.ImageSource is System.Windows.Media.Imaging.BitmapFrame && ProfileBrushRenders(inlineControlBorder)}");
         var templateButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (template)");
         templateButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateButton));
         var templateSwatch = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => Equals(button.Tag, "GalleryTemplateSwatch"));

@@ -19,7 +19,10 @@
             </Border>
         </ControlTemplate>
     </UserControl.Resources>
-    <Grid>
+    <Grid x:Name="InlinePanelHost">
+        <Grid.Background>
+            <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+        </Grid.Background>
         <Image x:Name="ProfileImage" Source="{p:ColorConvertedBitmapExtension Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
         <Image x:Name="ClrProfileImage" Source="{w:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
         <Border x:Name="InlineBrushHost">
@@ -27,5 +30,13 @@
                 <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
             </Border.Background>
         </Border>
+        <Button x:Name="InlineControlHost">
+            <Button.Background>
+                <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+            </Button.Background>
+            <Button.BorderBrush>
+                <ImageBrush ImageSource="Assets/profile-gradient.bmp" />
+            </Button.BorderBrush>
+        </Button>
     </Grid>
 </UserControl>

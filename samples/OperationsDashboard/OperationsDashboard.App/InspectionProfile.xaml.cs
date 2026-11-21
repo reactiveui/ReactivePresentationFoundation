@@ -30,6 +30,15 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the inline color-converted image brush.</summary>
     public ImageBrush InlineBrush => (ImageBrush)(InlineBrushHost.Background ?? throw new InvalidOperationException("The inline profile brush is unavailable."));
 
+    /// <summary>Gets the inline panel background brush.</summary>
+    public ImageBrush InlinePanelBrush => (ImageBrush)(InlinePanelHost.Background ?? throw new InvalidOperationException("The inline panel brush is unavailable."));
+
+    /// <summary>Gets the inline control background brush.</summary>
+    public ImageBrush InlineControlBrush => (ImageBrush)(InlineControlHost.Background ?? throw new InvalidOperationException("The inline control brush is unavailable."));
+
+    /// <summary>Gets the inline control border brush.</summary>
+    public ImageBrush InlineControlBorderBrush => (ImageBrush)(InlineControlHost.BorderBrush ?? throw new InvalidOperationException("The inline control border brush is unavailable."));
+
     /// <summary>Gets the template containing inline image brushes.</summary>
     public ControlTemplate BrushTemplate => (ControlTemplate)Resources["TemplateBrush"];
 }

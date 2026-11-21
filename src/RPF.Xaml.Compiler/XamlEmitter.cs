@@ -420,6 +420,18 @@ internal sealed partial class XamlEmitter
         };
     }
 
+    /// <summary>Identifies the supported inline image-brush owners.</summary>
+    /// <param name="name">The owner-qualified property name.</param>
+    /// <returns>The owner name, or null when unsupported.</returns>
+    private static string? InlineImageBrushOwner(string name) => name switch
+    {
+        "Border.Background" or "Border.BorderBrush" => "Border",
+        "Grid.Background" => "Grid",
+        "StackPanel.Background" => "StackPanel",
+        "Button.Background" or "Button.BorderBrush" => "Button",
+        _ => null,
+    };
+
     /// <summary>Builds a managed input hint without treating its category and phrase lists as visual children.</summary>
     /// <param name="element">The input scope object.</param>
     /// <returns>The generated scope variable.</returns>
@@ -582,19 +594,19 @@ internal sealed partial class XamlEmitter
     /// <param name="template">Whether the owner belongs to a template.</param>
     /// <returns>Whether the property was handled.</returns>
     private bool EmitSpecialObjectProperty(XamlElement propertyElement, string variable, string property, bool template) =>
-        EmitInlineBorderImageBrush(propertyElement, variable, property, template) || EmitCompiledObjectProperty(propertyElement, variable, template);
+        EmitInlineImageBrush(propertyElement, variable, property, template) || EmitCompiledObjectProperty(propertyElement, variable, template);
 
-    /// <summary>Emits an inline ImageBrush assigned to a Border brush property.</summary>
+    /// <summary>Emits an inline ImageBrush assigned to a supported brush property.</summary>
     /// <param name="propertyElement">The property declaration.</param>
-    /// <param name="variable">The border variable.</param>
+    /// <param name="variable">The owner variable.</param>
     /// <param name="property">The unqualified property name.</param>
-    /// <param name="template">Whether the border is part of a template.</param>
+    /// <param name="template">Whether the owner is part of a template.</param>
     /// <returns>Whether the property was handled.</returns>
-    private bool EmitInlineBorderImageBrush(XamlElement propertyElement, string variable, string property, bool template)
+    private bool EmitInlineImageBrush(XamlElement propertyElement, string variable, string property, bool template)
     {
+        string? owner = InlineImageBrushOwner(propertyElement.Name.LocalName);
         if (propertyElement.Name.NamespaceName != XamlTypes.PresentationNamespace ||
-            propertyElement.Name.LocalName is not ("Border.Background" or "Border.BorderBrush") ||
-            propertyElement.Parent?.Name != XamlName.Get("Border", XamlTypes.PresentationNamespace))
+            owner is null || propertyElement.Parent?.Name != XamlName.Get(owner, XamlTypes.PresentationNamespace))
         {
             return false;
         }
@@ -607,13 +619,13 @@ internal sealed partial class XamlEmitter
 
         if (!string.IsNullOrWhiteSpace(propertyElement.Value))
         {
-            throw _syntax.Error(propertyElement, "A Border brush property cannot contain text.");
+            throw _syntax.Error(propertyElement, "An inline brush property cannot contain text.");
         }
 
-        var child = _syntax.SingleChild(propertyElement, "A Border brush property requires exactly one ImageBrush.");
+        var child = _syntax.SingleChild(propertyElement, "An inline brush property requires exactly one ImageBrush.");
         var brush = new ResourceEmitter(_syntax, this).EmitValue(child, $"{variable}.Resources");
         string assignment = template
-            ? $"{variable}.SetTemplateValue(global::System.Windows.Controls.Border.{property}Property, {brush});"
+            ? $"{variable}.SetTemplateValue(global::System.Windows.Controls.{owner}.{property}Property, {brush});"
             : $"{variable}.{property} = {brush};";
         _ = Statements.AppendLine(assignment);
         return true;
