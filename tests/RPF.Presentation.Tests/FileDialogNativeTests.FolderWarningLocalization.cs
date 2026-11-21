@@ -15,12 +15,7 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The assertion task.</returns>
     private static async Task VerifyGtkFolderWarning(string culture)
     {
-        var expected = culture switch
-        {
-            "fr-FR" or "fr-CA" => "Le dossier ne peut pas être ouvert ou n'existe pas.",
-            "ja-JP" => "フォルダーを開けないか、フォルダーが存在しません。",
-            _ => "Folder cannot be opened or does not exist.",
-        };
+        var (expected, expectedName, expectedMnemonic) = LocalizedFolderText(culture);
         var root = Directory.CreateTempSubdirectory("rpf-warning-localization-");
         try
         {
@@ -30,6 +25,8 @@ public sealed partial class FileDialogNativeTests
             var shown = false;
             var translated = false;
             var stayedOpen = false;
+            var mnemonicMatches = false;
+            var mnemonicFocused = false;
             var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
             {
                 if (message)
@@ -53,6 +50,9 @@ public sealed partial class FileDialogNativeTests
                     return;
                 }
 
+                var label = FindGtkLabel(window, expectedName);
+                mnemonicMatches = label != 0 && NativeMethods.GtkMnemonicWidget(label) == entry && NativeMethods.GtkMnemonicKey(label) == expectedMnemonic;
+                mnemonicFocused = mnemonicMatches && NativeMethods.GtkActivateMnemonic(label, 0) != 0 && NativeMethods.GtkWindowFocus(window) == entry;
                 _ = Call("SetEntryText", entry, "\"child\" \"missing folder\"");
                 submitted = true;
                 ClickFolderSelect(window);
@@ -60,6 +60,8 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(submitted).IsTrue();
             await Assert.That(shown).IsTrue();
             await Assert.That(translated).IsTrue();
+            await Assert.That(mnemonicMatches).IsTrue();
+            await Assert.That(mnemonicFocused).IsTrue();
             await Assert.That(stayedOpen).IsTrue();
             await Assert.That(result).IsFalse();
             await Assert.That(dialog.FolderNames.Length).IsEqualTo(0);
@@ -70,20 +72,36 @@ public sealed partial class FileDialogNativeTests
         }
     }
 
+    /// <summary>Gets the expected warning and label for the tested culture.</summary>
+    /// <param name="culture">The selected UI culture.</param>
+    /// <returns>The warning, label and mnemonic key.</returns>
+    private static (string Warning, string Name, char Mnemonic) LocalizedFolderText(string culture) => culture switch
+    {
+        "fr-FR" or "fr-CA" => ("Le dossier ne peut pas être ouvert ou n'existe pas.", "Nom du dossier :", 'd'),
+        "ja-JP" => ("フォルダーを開けないか、フォルダーが存在しません。", "フォルダー名(N):", 'n'),
+        _ => ("Folder cannot be opened or does not exist.", "Folder name:", 'n'),
+    };
+
     /// <summary>Finds an exact GTK label within a native widget hierarchy.</summary>
     /// <param name="widget">The widget to search.</param>
     /// <param name="expected">The expected label text.</param>
     /// <returns>Whether the label exists.</returns>
-    private static bool HasGtkLabel(nint widget, string expected)
+    private static bool HasGtkLabel(nint widget, string expected) => FindGtkLabel(widget, expected) != 0;
+
+    /// <summary>Finds a GTK label by its displayed text.</summary>
+    /// <param name="widget">The widget to search.</param>
+    /// <param name="expected">The expected text.</param>
+    /// <returns>The borrowed label, or zero when absent.</returns>
+    private static nint FindGtkLabel(nint widget, string expected)
     {
         if (NativeMethods.IsInstance(widget, NativeMethods.GtkLabelType()) != 0 && Marshal.PtrToStringUTF8(NativeMethods.GtkLabelText(widget)) == expected)
         {
-            return true;
+            return widget;
         }
 
         if (NativeMethods.IsInstance(widget, NativeMethods.ContainerType()) == 0)
         {
-            return false;
+            return 0;
         }
 
         var children = NativeMethods.ContainerChildren(widget);
@@ -91,13 +109,14 @@ public sealed partial class FileDialogNativeTests
         {
             for (var node = children; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
             {
-                if (HasGtkLabel(Marshal.ReadIntPtr(node), expected))
+                var found = FindGtkLabel(Marshal.ReadIntPtr(node), expected);
+                if (found != 0)
                 {
-                    return true;
+                    return found;
                 }
             }
 
-            return false;
+            return 0;
         }
         finally
         {
@@ -120,5 +139,34 @@ public sealed partial class FileDialogNativeTests
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_label_get_text")]
         internal static partial nint GtkLabelText(nint label);
+
+        /// <summary>Gets the widget associated with a GTK label mnemonic.</summary>
+        /// <param name="label">The GTK label.</param>
+        /// <returns>The borrowed target widget.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_label_get_mnemonic_widget")]
+        internal static partial nint GtkMnemonicWidget(nint label);
+
+        /// <summary>Gets the label's mnemonic key value.</summary>
+        /// <param name="label">The GTK label.</param>
+        /// <returns>The key value.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_label_get_mnemonic_keyval")]
+        internal static partial uint GtkMnemonicKey(nint label);
+
+        /// <summary>Activates the label mnemonic.</summary>
+        /// <param name="widget">The GTK label.</param>
+        /// <param name="groupCycling">Whether activation cycles a mnemonic group.</param>
+        /// <returns>Whether activation succeeded.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_mnemonic_activate")]
+        internal static partial int GtkActivateMnemonic(nint widget, int groupCycling);
+
+        /// <summary>Gets the focused child of a GTK window.</summary>
+        /// <param name="window">The GTK window.</param>
+        /// <returns>The borrowed focused widget.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_window_get_focus")]
+        internal static partial nint GtkWindowFocus(nint window);
     }
 }
