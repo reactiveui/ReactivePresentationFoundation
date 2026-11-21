@@ -67,6 +67,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "PackBits planar TIFF", (_, _) => ShowPackBitsPlanarTiff());
         AddAction(actions, "Predicted TIFF", (_, _) => ShowPredictedTiff());
         AddAction(actions, "Deflate TIFF", (_, _) => ShowDeflateTiff());
+        AddAction(actions, "Legacy Deflate TIFF", (_, _) => ShowDeflateTiff(legacy: true));
         AddAction(actions, "Edit PNG metadata", (_, _) => ShowPngMetadataEdit());
         AddAction(actions, "Edit JPEG metadata", (_, _) => ShowExifMetadataEdit(tiff: false));
         AddAction(actions, "Edit TIFF metadata", (_, _) => ShowExifMetadataEdit(tiff: true));
@@ -484,8 +485,10 @@ public sealed class InspectionGalleryWindow : Window
         RefreshSize();
     }
 
-    private void ShowDeflateTiff()
+    private void ShowDeflateTiff(bool legacy = false)
     {
+        const int CompressionValueOffset = 54;
+        const ushort LegacyDeflate = 32_946;
         byte[] bytes = Convert.FromHexString(
             "49492A00080000000900" +
             "000104000100000002000000" +
@@ -498,12 +501,17 @@ public sealed class InspectionGalleryWindow : Window
             "160104000100000002000000" +
             "17010400010000000C000000" +
             "00000000789C637068F80F0002C301C0");
+        if (legacy)
+        {
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(CompressionValueOffset), LegacyDeflate);
+        }
+
         using var stream = new MemoryStream(bytes);
         var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
         _monochrome.IsChecked = false;
         _crop.IsChecked = false;
         _image.Source = frame;
-        _description.Text = "Deflate TIFF · compressed grayscale";
+        _description.Text = legacy ? "Legacy Deflate TIFF · compressed grayscale" : "Deflate TIFF · compressed grayscale";
         RefreshSize();
     }
 

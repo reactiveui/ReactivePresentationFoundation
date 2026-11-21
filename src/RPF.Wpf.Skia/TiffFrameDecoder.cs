@@ -91,6 +91,9 @@ internal static class TiffFrameDecoder
     /// <summary>The Adobe Deflate compression identifier.</summary>
     private const uint Deflate = 8;
 
+    /// <summary>The legacy Deflate compression identifier.</summary>
+    private const uint LegacyDeflate = 32_946;
+
     /// <summary>The maximum expanded size of one compressed strip.</summary>
     private const int MaximumExpandedStrip = 32 * 1024 * 1024;
 
@@ -260,7 +263,7 @@ internal static class TiffFrameDecoder
         byte[] pixels = (compression, planar) switch
         {
             (_, SeparatePlanes) => ExpandPlanar(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
-            (PackBits or Deflate, _) => ExpandCompressed(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
+            (PackBits or Deflate or LegacyDeflate, _) => ExpandCompressed(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
             _ => ExpandStrips(data, (int)width, (int)height, layout, rowsPerStrip, offsets, lengths),
         };
         uint unit = Scalar(data, directory, ResolutionUnitTag, bigEndian, InchUnit);
@@ -308,7 +311,7 @@ internal static class TiffFrameDecoder
     private static bool HasSupportedCompression(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian)
     {
         uint compression = Scalar(data, directory, CompressionTag, bigEndian, 1);
-        return compression is 1 or PackBits or Deflate;
+        return compression is 1 or PackBits or Deflate or LegacyDeflate;
     }
 
     /// <summary>Checks whether the planar configuration is supported for the sample count.</summary>

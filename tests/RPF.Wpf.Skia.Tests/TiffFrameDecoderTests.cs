@@ -567,6 +567,18 @@ public sealed class TiffFrameDecoderTests
     public Task DeflatePlanarRgbDecodes() =>
         AssertFrame(new SkiaImageDecoder().DecodeFrames(DeflatePlanarRgb, BitmapCreateOptions.None)[0], OpaquePixels);
 
+    /// <summary>Legacy Deflate uses the same zlib-wrapped planar strip layout.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public Task LegacyDeflatePlanarRgbDecodes()
+    {
+        const int CompressionValueOffset = 54;
+        const ushort LegacyDeflate = 32_946;
+        byte[] encoded = (byte[])DeflatePlanarRgb.Clone();
+        BinaryPrimitives.WriteUInt16BigEndian(encoded.AsSpan(CompressionValueOffset), LegacyDeflate);
+        return AssertFrame(new SkiaImageDecoder().DecodeFrames(encoded, BitmapCreateOptions.None)[0], OpaquePixels);
+    }
+
     /// <summary>Malformed, truncated and oversized Deflate output is rejected.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

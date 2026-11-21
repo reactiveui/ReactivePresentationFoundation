@@ -2299,12 +2299,14 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-packbits-alpha-tiff={ExercisePackBitsAlphaTiff(gallery, image)}");
         values.Add($"inspection-gallery-packbits-planar-tiff={ExercisePackBitsPlanarTiff(gallery, image)}");
         values.Add($"inspection-gallery-predicted-tiff={ExercisePredictedTiff(gallery, image)}");
-        values.Add($"inspection-gallery-deflate-tiff={ExerciseDeflateTiff(gallery, image)}");
+        values.Add($"inspection-gallery-deflate-tiff={ExerciseDeflateTiff(gallery, image, legacy: false)}");
+        values.Add($"inspection-gallery-legacy-deflate-tiff={ExerciseDeflateTiff(gallery, image, legacy: true)}");
     }
 
-    private static bool ExerciseDeflateTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    private static bool ExerciseDeflateTiff(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, bool legacy)
     {
-        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Deflate TIFF");
+        string label = legacy ? "Legacy Deflate TIFF" : "Deflate TIFF";
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == label);
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
         if (image.Source is not System.Windows.Media.Imaging.BitmapSource frame || frame.PixelWidth != 2 || frame.PixelHeight != 2) return false;
         byte[] pixels = new byte[16];
