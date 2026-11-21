@@ -33,6 +33,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+The Fedora 45 headless Wayland showcase smoke also checks the initial Boolean and enum cell values and commits programmatic edits through their generated editors, using source-built assemblies and a test-only dependency adjustment. The instrumented WPF showcase cross-builds; physical input, Windows runtime, visual parity and broader DataGrid behavior remain unverified.
+
 Generated DataGrid cells now inherit their row's data context instead of retaining the column as their item context. A Fedora 45 headless Wayland showcase smoke checks displayed values, a changed row context and a text-editor commit using source-built assemblies and a test-only dependency adjustment; the edit failed against the preceding framework. Ten existing focused DataGrid cases also passed. Windows runtime, physical editing and visual comparison remain unverified.
 
 The showcase DataGrid's selection message now follows a selected asset's name changes. Its Fedora 45 headless Wayland smoke verifies a programmatic rename using source-built framework assemblies and a test-only dependency adjustment; the Windows WPF showcase cross-builds. Physical editing, Windows runtime and visual parity remain unverified.

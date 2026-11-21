@@ -698,6 +698,30 @@ internal static class DashboardApplicationProbe
 
         values.Add($"data-grid-edit-detail=context:{contextFollowsRow},begin:{began},editor:{editorFound},commit:{committed},{editorDetail},name:{selected?.Name},status:{view.Status}");
         values.Add($"data-grid-scenario={generated && selectionShown && nameChanged && contextFollowsRow && edited}");
+        var checkColumn = columns.OfType<DataGridCheckBoxColumn>().SingleOrDefault();
+        var booleanEdited = false;
+        var enumEdited = false;
+        if (selected is not null && checkColumn is not null && combo is not null)
+        {
+            var booleanShown = checkColumn.GetCellContent(selected) is CheckBox { IsChecked: true };
+            view.Grid.CurrentCell = new DataGridCellInfo(selected, checkColumn);
+            if (view.Grid.BeginEdit() && checkColumn.GetCellContent(selected) is CheckBox checkEditor)
+            {
+                checkEditor.SetCurrentValue(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, false);
+                booleanEdited = view.Grid.CommitEdit() && booleanShown && !selected.Online;
+            }
+
+            var enumShown = combo.GetCellContent(selected) is TextBlock { Text: "Running" } or ComboBox { SelectedItem: GridAssetState.Running };
+            view.Grid.CurrentCell = new DataGridCellInfo(selected, combo);
+            if (view.Grid.BeginEdit() && combo.GetCellContent(selected) is ComboBox enumEditor)
+            {
+                enumEditor.SetCurrentValue(System.Windows.Controls.Primitives.Selector.SelectedItemProperty, GridAssetState.Standby);
+                enumEdited = view.Grid.CommitEdit() && enumShown && selected.State == GridAssetState.Standby;
+            }
+        }
+
+        values.Add($"data-grid-boolean={booleanEdited}");
+        values.Add($"data-grid-enum={enumEdited}");
         view.Close();
         values.Add($"data-grid-close={!window.LiveViews.Contains(view)}");
     }

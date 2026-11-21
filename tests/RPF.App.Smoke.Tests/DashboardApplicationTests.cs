@@ -102,7 +102,7 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesValueSerialization(CancellationToken cancellationToken) =>
         RunDashboard("value-serialization", cancellationToken);
 
-    /// <summary>Checks auto-generated data-grid columns, row context, selection and text editing.</summary>
+    /// <summary>Checks auto-generated data-grid columns, row context, selection and editing.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
@@ -668,6 +668,7 @@ public sealed partial class DashboardApplicationTests
         string[] standard = ["open", "contrast", "scenario", "close"];
         return phase switch
         {
+            "data-grid" => [.. standard, "boolean", "enum"],
             "value-serialization" => [.. standard, "resource", "binding", "multi-binding", "priority-binding", "template-binding", "property-provider",
                 "type-attributes", "null-default-collection", "array", "typed-dictionary", "factory",
                 .. (OperatingSystem.IsLinux() ? new[] { "compiled-binding" } : Array.Empty<string>())],
