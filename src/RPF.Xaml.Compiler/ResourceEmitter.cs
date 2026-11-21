@@ -69,14 +69,24 @@ internal sealed class ResourceEmitter
     /// <summary>The scalar parser.</summary>
     private readonly AttributeValues _values;
 
+    /// <summary>The visual owning an inline brush, when present.</summary>
+    private readonly string? _inlineOwner;
+
+    /// <summary>Whether the inline brush belongs to a template.</summary>
+    private readonly bool _inlineTemplate;
+
     /// <summary>Initializes a new instance of the <see cref="ResourceEmitter"/> class.</summary>
     /// <param name="syntax">The diagnostic context.</param>
     /// <param name="emitter">The shared visual emitter.</param>
-    internal ResourceEmitter(XamlSyntax syntax, XamlEmitter emitter)
+    /// <param name="inlineOwner">The visual owning an inline brush, if applicable.</param>
+    /// <param name="inlineTemplate">Whether the inline brush belongs to a template.</param>
+    internal ResourceEmitter(XamlSyntax syntax, XamlEmitter emitter, string? inlineOwner = null, bool inlineTemplate = false)
     {
         _syntax = syntax;
         _emitter = emitter;
         _values = new(syntax);
+        _inlineOwner = inlineOwner;
+        _inlineTemplate = inlineTemplate;
     }
 
     /// <summary>Finds actual population operations while leaving all validation to the ordinary emission path.</summary>
@@ -556,15 +566,20 @@ internal sealed class ResourceEmitter
     /// <param name="value">The value input.</param>
     /// <param name="dictionary">The dictionary input.</param>
     /// <returns>The computed result.</returns>
-    private string Reference(XamlElement element, string value, string dictionary)
+    private string Reference(XamlElement element, string value, string dictionary) => $"{dictionary}[{ReferenceKey(element, value)}]";
+
+    /// <summary>Validates and parses a static resource key.</summary>
+    /// <param name="element">The source element.</param>
+    /// <param name="value">The resource markup.</param>
+    /// <returns>The generated key expression.</returns>
+    private string ReferenceKey(XamlElement element, string value)
     {
-        const string Prefix = StaticPrefix;
-        if (!value.StartsWith(Prefix, StringComparison.Ordinal) || !value.EndsWith('}'))
+        if (!value.StartsWith(StaticPrefix, StringComparison.Ordinal) || !value.EndsWith('}'))
         {
             throw _syntax.Error(element, "Expected a StaticResource reference.");
         }
 
-        return $"{dictionary}[{Key(element, value[Prefix.Length..^1].Trim())}]";
+        return Key(element, value[StaticPrefix.Length..^1].Trim());
     }
 
     /// <summary>Requires an attribute.</summary>
@@ -633,15 +648,7 @@ internal sealed class ResourceEmitter
 
             if (attribute.Name.LocalName == ImageSourcePropertyName)
             {
-                if (attribute.Value.StartsWith(StaticPrefix, StringComparison.Ordinal) && element.Attribute(XamlSyntax.Language + "Key") is not null)
-                {
-                    Append($"{variable}.ImageSource = (global::System.Windows.Media.ImageSource){Reference(element, attribute.Value, dictionary)};");
-                }
-                else if (!_emitter.EmitColorBitmapBrush(attribute, variable))
-                {
-                    EmitImageBrushUri(attribute, variable);
-                }
-
+                EmitImageBrushSourceAttribute(element, attribute, variable, dictionary);
                 continue;
             }
 
@@ -654,6 +661,45 @@ internal sealed class ResourceEmitter
         }
 
         return variable;
+    }
+
+    /// <summary>Emits a supported image brush source attribute.</summary>
+    /// <param name="element">The brush declaration.</param>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="variable">The brush variable.</param>
+    /// <param name="dictionary">The containing dictionary.</param>
+    private void EmitImageBrushSourceAttribute(XamlElement element, XamlAttribute attribute, string variable, string dictionary)
+    {
+        if (attribute.Value.StartsWith(StaticPrefix, StringComparison.Ordinal) && _inlineOwner is not null)
+        {
+            EmitInlineImageBrushReference(element, attribute.Value, variable);
+        }
+        else if (attribute.Value.StartsWith(StaticPrefix, StringComparison.Ordinal) && element.Attribute(XamlSyntax.Language + "Key") is not null)
+        {
+            Append($"{variable}.ImageSource = (global::System.Windows.Media.ImageSource){Reference(element, attribute.Value, dictionary)};");
+        }
+        else if (!_emitter.EmitColorBitmapBrush(attribute, variable))
+        {
+            EmitImageBrushUri(attribute, variable);
+        }
+    }
+
+    /// <summary>Resolves an inline brush image from the visual's resource scope.</summary>
+    /// <param name="element">The brush declaration.</param>
+    /// <param name="value">The static resource markup.</param>
+    /// <param name="variable">The brush variable.</param>
+    private void EmitInlineImageBrushReference(XamlElement element, string value, string variable)
+    {
+        string key = ReferenceKey(element, value);
+        string lookup = _emitter.ResourceLookup is { } dictionary ? $"{dictionary}[{key}]" : $"{_inlineOwner}.FindResource({key})";
+        string assignment = $"{variable}.ImageSource = (global::System.Windows.Media.ImageSource){lookup};";
+        if (_inlineTemplate)
+        {
+            Append(assignment);
+            return;
+        }
+
+        _ = _emitter.DeferredStatements.AppendLine(assignment);
     }
 
     /// <summary>Compiles a nested BitmapImage source on an image brush.</summary>

@@ -20,6 +20,8 @@ Keyed `ImageBrush` resources support that same color-converted form, a nonempty 
 
 An `ImageBrush.ImageSource` property element may contain a single `BitmapImage` with the same supported URI and decode dimensions, both in keyed brushes and supported inline brush properties. The Fedora gallery exercises keyed and inline nested bitmaps and verifies local override restoration in a template. Other nested source types and bitmap properties remain unsupported or unverified.
 
+Inline image brushes also accept a `StaticResource` image source. Ordinary visual lookup is deferred until the object tree is assembled; template brushes use the captured template dictionary when available. The Fedora gallery checks shared bitmap identity and template brush restoration. Other resource scopes, lookup timing, Windows runtime and visual comparison remain unverified.
+
 An `Image.Source` property element may also contain a single unkeyed `BitmapImage` with the supported initialization options. The Fedora gallery shows the decoded image and checks local override and restoration of its template form. Other nested image source types, Windows runtime and visual comparison remain unverified.
 
 `Image.Source` also accepts static image resource references. The Fedora gallery checks that a static reference retains the original bitmap while a dynamic reference follows a replacement in the containing resource dictionary. It also exercises static and dynamic image sources in a control template, including a dynamic update and local override restoration. Windows runtime and other resource-scope behaviors remain unverified.

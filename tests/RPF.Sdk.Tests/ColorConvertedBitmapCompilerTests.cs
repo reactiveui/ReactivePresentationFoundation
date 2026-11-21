@@ -427,6 +427,26 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
     }
 
+    /// <summary>Resolves inline brush sources from the owning visual's resources.</summary>
+    /// <param name="template">Whether the owner belongs to a template.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task InlineImageBrushResolvesStaticImage(bool template)
+    {
+        var element = XamlDocument.Parse("""
+            <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+                <Border.Background><ImageBrush ImageSource="{StaticResource Picture}" /></Border.Background>
+            </Border>
+            """);
+        var emitter = new XamlEmitter(new(BrushPage), BrushPage);
+        _ = emitter.Emit(element, null, template);
+        string source = template ? emitter.Statements.ToString() : emitter.DeferredStatements.ToString();
+        await Assert.That(source).Contains(".ImageSource = (global::System.Windows.Media.ImageSource)");
+        await Assert.That(source).Contains(".FindResource(\"Picture\")");
+    }
+
     /// <summary>Compiles a bitmap nested in an image-brush property element.</summary>
     /// <param name="resource">Whether the brush is a keyed resource.</param>
     /// <param name="template">Whether the parent belongs to a template.</param>

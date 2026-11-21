@@ -2247,7 +2247,8 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-inline-control={inlineControl?.ImageSource is System.Windows.Media.Imaging.ColorConvertedBitmap && ProfileBrushRenders(inlineControl)}");
         inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
         var inlineControlBorder = swatch.Background as System.Windows.Media.ImageBrush;
-        values.Add($"inspection-gallery-inline-control-border={inlineControlBorder?.ImageSource is System.Windows.Media.Imaging.BitmapFrame && ProfileBrushRenders(inlineControlBorder)}");
+        values.Add($"inspection-gallery-inline-control-border={inlineControlBorder?.ImageSource is System.Windows.Media.Imaging.BitmapImage && ProfileBrushRenders(inlineControlBorder) &&
+            ReferenceEquals(resourceProfile.InlineControlBorderBrush.ImageSource, resourceProfile.Resources["NativeImage"])}");
         inlineButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, inlineButton));
         var inlineCanvas = swatch.Background as System.Windows.Media.ImageBrush;
         values.Add($"inspection-gallery-inline-canvas={inlineCanvas?.ImageSource is System.Windows.Media.Imaging.ColorConvertedBitmap && ProfileBrushRenders(inlineCanvas)}");
@@ -2298,11 +2299,12 @@ internal static class DashboardApplicationProbe
     {
         var panel = owner.Template?.FindName("TemplatePanel", owner) as System.Windows.Controls.Grid;
         var control = owner.Template?.FindName("TemplateControl", owner) as System.Windows.Controls.Button;
+        var staticImage = owner.Template?.FindName("TemplateStaticImage", owner) as System.Windows.Controls.Image;
         if (panel?.Background is not System.Windows.Media.ImageBrush panelBrush || control?.Background is not System.Windows.Media.ImageBrush controlBrush ||
             control.BorderBrush is not System.Windows.Media.ImageBrush borderBrush ||
             panelBrush.ImageSource is not System.Windows.Media.Imaging.ColorConvertedBitmap ||
             controlBrush.ImageSource is not System.Windows.Media.Imaging.ColorConvertedBitmap ||
-            borderBrush.ImageSource is not System.Windows.Media.Imaging.BitmapFrame) return false;
+            borderBrush.ImageSource is not System.Windows.Media.Imaging.BitmapImage || !ReferenceEquals(borderBrush.ImageSource, staticImage?.Source)) return false;
         panel.Background = System.Windows.Media.Brushes.Green;
         control.Background = System.Windows.Media.Brushes.Red;
         control.BorderBrush = System.Windows.Media.Brushes.Blue;

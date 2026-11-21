@@ -39,7 +39,7 @@
                             <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
                         </Control.Background>
                         <Control.BorderBrush>
-                            <ImageBrush ImageSource="Assets/profile-gradient.bmp" />
+                            <ImageBrush ImageSource="{StaticResource NativeImage}" />
                         </Control.BorderBrush>
                     </Button>
                     <TextBlock x:Name="TemplateText" Text="Profile">
@@ -103,7 +103,7 @@
                 <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
             </Control.Background>
             <Control.BorderBrush>
-                <ImageBrush ImageSource="Assets/profile-gradient.bmp" />
+                <ImageBrush ImageSource="{StaticResource NativeImage}" />
             </Control.BorderBrush>
         </Button>
         <Canvas x:Name="InlineCanvasHost">

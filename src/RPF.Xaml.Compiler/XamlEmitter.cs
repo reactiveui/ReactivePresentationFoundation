@@ -719,7 +719,7 @@ internal sealed partial class XamlEmitter
         }
 
         var child = _syntax.SingleChild(propertyElement, "An inline brush property requires exactly one ImageBrush.");
-        var brush = new ResourceEmitter(_syntax, this).EmitValue(child, $"{variable}.Resources");
+        var brush = new ResourceEmitter(_syntax, this, variable, template).EmitValue(child, $"{variable}.Resources");
         string ownerType = owner == "UniformGrid" ? "global::System.Windows.Controls.Primitives.UniformGrid" : $"global::System.Windows.Controls.{owner}";
         string assignment = template
             ? $"{variable}.SetTemplateValue({ownerType}.{property}Property, {brush});"
