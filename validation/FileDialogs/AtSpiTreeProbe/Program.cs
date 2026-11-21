@@ -83,6 +83,11 @@ internal static partial class Program
             return ObserveEntry(args[1], args[2]);
         }
 
+        if (args.Length == 3 && args[0] == "--edit-activate-entry")
+        {
+            return ObserveEntry(args[1], args[2], activate: true);
+        }
+
         return args.Length == 3 && args[0] == "--entry-missing"
             ? ObserveMissingEntry(args[1], args[2])
             : ObserveDesktop(args, ref expanded);
@@ -118,8 +123,9 @@ internal static partial class Program
     /// <summary>Finds the named text entry through the accessibility bus.</summary>
     /// <param name="name">The expected accessible name.</param>
     /// <param name="replacement">The optional new text.</param>
+    /// <param name="activate">Whether to invoke the entry's activation action.</param>
     /// <returns>Zero if found, or null while the bridge is still loading.</returns>
-    private static int? ObserveEntry(string name, string? replacement = null)
+    private static int? ObserveEntry(string name, string? replacement = null, bool activate = false)
     {
         var desktop = NativeMethods.Desktop(0);
         if (desktop == 0)
@@ -129,13 +135,27 @@ internal static partial class Program
 
         try
         {
-            var action = replacement is null ? ProbeAction.FindText : ProbeAction.EditText;
+            var action = EntryAction(replacement, activate);
             return Find(desktop, name, treeOnly: false, requiredChild: replacement, action, depth: 0) ? 0 : null;
         }
         finally
         {
             NativeMethods.Unref(desktop);
         }
+    }
+
+    /// <summary>Selects the requested entry operation.</summary>
+    /// <param name="replacement">The optional new text.</param>
+    /// <param name="activate">Whether to activate the entry.</param>
+    /// <returns>The probe action.</returns>
+    private static ProbeAction EntryAction(string? replacement, bool activate)
+    {
+        if (activate)
+        {
+            return ProbeAction.EditAndActivate;
+        }
+
+        return replacement is null ? ProbeAction.FindText : ProbeAction.EditText;
     }
 
     /// <summary>Expands the expected root and checks for its accessible child.</summary>
@@ -234,7 +254,7 @@ internal static partial class Program
             return false;
         }
 
-        var role = treeOnly || action is ProbeAction.FindText or ProbeAction.EditText ? ReadText(node, &NativeMethods.RoleName) : null;
+        var role = treeOnly || action is ProbeAction.FindText or ProbeAction.EditText or ProbeAction.EditAndActivate ? ReadText(node, &NativeMethods.RoleName) : null;
         return MatchesRole(role, treeOnly, action) && MatchesContent(node, requiredChild, action, depth);
     }
 
@@ -244,7 +264,7 @@ internal static partial class Program
     /// <param name="action">The requested probe action.</param>
     /// <returns>Whether the role satisfies the lookup.</returns>
     private static bool MatchesRole(string? role, bool treeOnly, ProbeAction action) =>
-        (!treeOnly || role is "tree" or "tree table") && (action is not (ProbeAction.FindText or ProbeAction.EditText) || role == "text");
+        (!treeOnly || role is "tree" or "tree table") && (action is not (ProbeAction.FindText or ProbeAction.EditText or ProbeAction.EditAndActivate) || role == "text");
 
     /// <summary>Checks a descendant or performs the requested action on a matching object.</summary>
     /// <param name="node">The matching accessible object.</param>
@@ -254,13 +274,19 @@ internal static partial class Program
     /// <returns>Whether the requested operation succeeded.</returns>
     private static bool MatchesContent(nint node, string? requiredChild, ProbeAction action, int depth)
     {
-        if (action == ProbeAction.EditText)
+        if (action is ProbeAction.EditText or ProbeAction.EditAndActivate)
         {
-            return requiredChild is not null && EditText(node, requiredChild);
+            return requiredChild is not null && EditText(node, requiredChild) &&
+                (action == ProbeAction.EditText || InvokeAction(node, "activate"));
         }
 
         return requiredChild is null
-            ? action switch { ProbeAction.Expand => Expand(node), ProbeAction.Select => Select(node), _ => true }
+            ? action switch
+            {
+                ProbeAction.Expand => InvokeAction(node, "expand or contract"),
+                ProbeAction.Select => Select(node),
+                _ => true,
+            }
             : Find(node, requiredChild, treeOnly: false, requiredChild: null, action, depth + 1);
     }
 
@@ -334,10 +360,11 @@ internal static partial class Program
         }
     }
 
-    /// <summary>Invokes GTK's expand action on an accessible tree row.</summary>
-    /// <param name="node">The borrowed accessible row.</param>
-    /// <returns>Whether expansion was requested.</returns>
-    private static unsafe bool Expand(nint node)
+    /// <summary>Invokes a named action on an accessible object.</summary>
+    /// <param name="node">The borrowed accessible object.</param>
+    /// <param name="expected">The action name.</param>
+    /// <returns>Whether the action was requested.</returns>
+    private static unsafe bool InvokeAction(nint node, string expected)
     {
         var action = NativeMethods.ActionInterface(node);
         if (action == 0)
@@ -357,7 +384,7 @@ internal static partial class Program
                 try
                 {
                     ThrowIfError(error);
-                    if (Marshal.PtrToStringUTF8(name) != "expand or contract")
+                    if (Marshal.PtrToStringUTF8(name) != expected)
                     {
                         continue;
                     }
@@ -409,8 +436,10 @@ internal static partial class Program
             return;
         }
 
+        const int messageOffset = sizeof(uint) + sizeof(int);
+        var message = Marshal.PtrToStringUTF8(Marshal.ReadIntPtr(error, messageOffset));
         NativeMethods.FreeError(error);
-        throw new InvalidOperationException("An AT-SPI query failed.");
+        throw new InvalidOperationException($"An AT-SPI query failed: {message}");
     }
 
     /// <summary>Declares the AT-SPI and GLib client ABI.</summary>

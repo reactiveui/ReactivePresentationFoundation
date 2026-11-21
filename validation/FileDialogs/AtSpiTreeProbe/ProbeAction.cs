@@ -12,6 +12,8 @@ internal enum ProbeAction
     FindText,
     /// <summary>Set the contents of a named text entry.</summary>
     EditText,
+    /// <summary>Edit and activate a named text entry.</summary>
+    EditAndActivate,
     /// <summary>Expand the row.</summary>
     Expand,
     /// <summary>Select the row.</summary>
