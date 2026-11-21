@@ -139,24 +139,21 @@ internal sealed class LineFetcher
         return segment;
     }
 
-    /// <summary>Adds a piece of text.</summary>
+    /// <summary>Adds one piece of text that has one set of text effects.</summary>
     /// <param name="pieces">Receives the piece.</param>
     /// <param name="bidi">Receives the bidirectional text.</param>
     /// <param name="run">The run.</param>
     /// <param name="index">The text source index.</param>
     /// <param name="text">The characters.</param>
     /// <param name="properties">The effective properties.</param>
-    private static void AddText(List<LineSegment> pieces, StringBuilder bidi, TextRun run, int index, ReadOnlySpan<char> text, TextRunProperties properties)
+    /// <param name="effects">The text effects that apply, or null.</param>
+    private static void AddPiece(List<LineSegment> pieces, StringBuilder bidi, TextRun run, int index, ReadOnlySpan<char> text, TextRunProperties properties, TextEffect[]? effects)
     {
-        if (text.IsEmpty)
-        {
-            return;
-        }
-
         var segment = new LineSegment(LineSegmentKind.Text, run, index, text.Length, properties)
         {
             Text = new(text),
             BidiStart = bidi.Length,
+            Effects = effects,
         };
         _ = bidi.Append(text);
         pieces.Add(segment);
@@ -177,6 +174,33 @@ internal sealed class LineFetcher
         return total;
     }
 
+    /// <summary>Adds a piece of text, split where the text effects of the run start or end.</summary>
+    /// <param name="pieces">Receives the pieces.</param>
+    /// <param name="bidi">Receives the bidirectional text.</param>
+    /// <param name="run">The run.</param>
+    /// <param name="index">The text source index.</param>
+    /// <param name="text">The characters.</param>
+    /// <param name="properties">The effective properties.</param>
+    private void AddText(List<LineSegment> pieces, StringBuilder bidi, TextRun run, int index, ReadOnlySpan<char> text, TextRunProperties properties)
+    {
+        if (text.IsEmpty)
+        {
+            return;
+        }
+
+        if (properties.TextEffects is not { Count: > 0 } effects)
+        {
+            AddPiece(pieces, bidi, run, index, text, properties, null);
+            return;
+        }
+
+        var offset = index - _context.Source.GetTextEffectCharacterIndexFromTextSourceCharacterIndex(index);
+        foreach (var (start, length, active) in TextEffectRanges.Split(effects, (long)index - offset, text.Length))
+        {
+            AddPiece(pieces, bidi, run, index + start, text.Slice(start, length), properties, active);
+        }
+    }
+
     /// <summary>Fetches the run at an index, from the store when it is cached.</summary>
     /// <param name="index">The text source index.</param>
     /// <returns>The run and the offset of the index inside it.</returns>
@@ -185,6 +209,7 @@ internal sealed class LineFetcher
         var (cached, remaining) = _context.Cache.Get(index);
         if (cached is not null)
         {
+            cached.Properties?.PixelsPerDip = _context.Source.PixelsPerDip;
             var length = cached.Length;
             return (cached, (length - (remaining % length)) % length);
         }
@@ -201,6 +226,7 @@ internal sealed class LineFetcher
             throw new ArgumentException("The text source returned a run with an invalid length.", nameof(index));
         }
 
+        run.Properties?.PixelsPerDip = _context.Source.PixelsPerDip;
         _context.Cache.Set(index, run);
         return (run, 0);
     }

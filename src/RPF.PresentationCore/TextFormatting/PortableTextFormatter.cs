@@ -37,7 +37,7 @@ internal sealed partial class PortableTextFormatter(TextFormattingMode formattin
             throw new NotSupportedException("Portable Display line formatting requires explicitly assigned nonzero anonymous composite family metrics or a resolvable font file.");
         }
 
-        var terminal = terminalLayout ? TryFetchTerminal(textSource, firstCharIndex, textRunCache, true) : default;
+        var terminal = terminalLayout ? TryFetchTerminal(textSource, firstCharIndex, textRunCache) : default;
         return terminal.Run is { } run
             ? FormatTerminalLine(textSource, firstCharIndex, paragraphWidth, paragraphProperties, run, terminal.Length)
             : FormatTextLine(textSource, firstCharIndex, paragraphWidth, paragraphProperties, previousLineBreak, textRunCache);
@@ -56,35 +56,31 @@ internal sealed partial class PortableTextFormatter(TextFormattingMode formattin
             throw new NotSupportedException("Negative paragraph source indices can cause unrecoverable native WPF failures and are not supported.");
         }
 
-        if (paragraphProperties.Indent != 0 || paragraphProperties.ParagraphIndent != 0
-            || paragraphProperties.TextMarkerProperties is not null)
+        if (!IsPositiveFinite(paragraphProperties.DefaultTextRunProperties.FontRenderingEmSize) || !IsPositiveFinite(textSource.PixelsPerDip))
         {
-            throw new NotSupportedException("Portable TextFormatter paragraph indentation and markers are not implemented.");
+            throw new NotSupportedException("Portable paragraph measurement requires positive finite metrics.");
         }
 
-        if (!HasSupportedTerminalParagraphLayout(paragraphProperties)
-            || !IsPositiveFinite(paragraphProperties.DefaultTextRunProperties.FontRenderingEmSize)
-            || !IsPositiveFinite(textSource.PixelsPerDip))
+        if (GetUnsupportedReason(paragraphProperties) is { } reason)
         {
-            throw new NotSupportedException("Portable terminal paragraph measurement requires left-to-right flow, left/right/center alignment, supported wrapping and positive finite metrics.");
+            throw new NotSupportedException(reason);
         }
 
-        if (TryFetchTerminal(textSource, firstCharIndex, textRunCache, false) is not ({ } run, _))
+        var units = new LineUnits(formattingMode, textSource.PixelsPerDip);
+        var context = new LineContext(textSource, paragraphProperties, GetStorage(textRunCache), units, firstCharIndex, 0)
         {
-            throw new NotSupportedException("Portable TextFormatter supports only line or paragraph terminators whose end source index fits in Int32.");
-        }
-
-        run.Properties?.PixelsPerDip = textSource.PixelsPerDip;
-        return new(0, 0);
+            Marker = LineMarkers.Create(paragraphProperties, units),
+        };
+        var (min, max) = LineMinMax.Measure(context);
+        return new(units.ToReal(min), units.ToReal(max));
     }
 
     /// <summary>Retrieves the run at an index and reports it when it is a terminator the terminal path supports.</summary>
     /// <param name="textSource">The requested source.</param>
     /// <param name="index">The source position.</param>
     /// <param name="textRunCache">The client-owned cache.</param>
-    /// <param name="retainOthers">Whether a run that is not a terminator stays in the cache.</param>
     /// <returns>The terminator and the remaining length of its retained span, or nothing when the run is not a terminator.</returns>
-    private static (TextEndOfLine? Run, int Length) TryFetchTerminal(TextSource textSource, int index, TextRunCache textRunCache, bool retainOthers)
+    private static (TextEndOfLine? Run, int Length) TryFetchTerminal(TextSource textSource, int index, TextRunCache textRunCache)
     {
         var storage = GetStorage(textRunCache);
         var (run, length) = storage.Get(index);
@@ -96,7 +92,7 @@ internal sealed partial class PortableTextFormatter(TextFormattingMode formattin
                 throw new NotSupportedException("Portable TextFormatter supports only line or paragraph terminators whose end source index fits in Int32.");
             }
 
-            if (run is null || (run is not TextEndOfLine && !retainOthers))
+            if (run is null)
             {
                 return default;
             }
@@ -121,14 +117,6 @@ internal sealed partial class PortableTextFormatter(TextFormattingMode formattin
 
         return storage;
     }
-
-    /// <summary>Checks the layout covered by terminal-only paragraph measurement.</summary>
-    /// <param name="properties">The paragraph settings.</param>
-    /// <returns>Whether the requested layout is supported.</returns>
-    private static bool HasSupportedTerminalParagraphLayout(TextParagraphProperties properties) =>
-        properties.FlowDirection == FlowDirection.LeftToRight
-        && HasSupportedTerminalAlignmentAndWrapping(properties)
-        && properties.LineHeight == 0;
 
     /// <summary>Checks the alignment and wrapping supported by terminal-only line formatting.</summary>
     /// <param name="properties">The paragraph settings.</param>

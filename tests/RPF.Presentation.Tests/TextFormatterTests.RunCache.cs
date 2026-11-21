@@ -132,11 +132,11 @@ public sealed partial class TextFormatterTests
     [Test]
     public async Task RejectedRunsAndSourceExceptionsAreNotCached()
     {
-        var source = new CallbackSource(static () => new TextHidden(1));
+        var source = new CallbackSource(static () => new TextEndOfParagraph(UnsupportedTerminalLength));
         var paragraph = new ParagraphProperties();
         var cache = new TextRunCache();
         using var formatter = TextFormatter.Create();
-        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, 0, paragraph, cache)).Throws<NotSupportedException>();
+        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, 1, paragraph, cache)).Throws<NotSupportedException>();
         source.Fetch = static () => throw new InvalidOperationException();
         await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, 0, paragraph, cache)).Throws<InvalidOperationException>();
         source.Fetch = static () => new TextEndOfParagraph(UnsupportedTerminalLength);
@@ -156,7 +156,7 @@ public sealed partial class TextFormatterTests
         var cache = new TextRunCache();
         using var formatter = TextFormatter.Create();
         _ = formatter.FormatMinMaxParagraphWidth(source, 0, new ParagraphProperties(), cache);
-        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, 0, new ParagraphProperties { Indentation = 1 }, cache)).Throws<NotSupportedException>();
+        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, 0, new ParagraphProperties { Alignment = (TextAlignment)(-1) }, cache)).Throws<NotSupportedException>();
         source.PixelsPerDip = 0;
         await Assert.That(() => formatter.FormatMinMaxParagraphWidth(source, 0, new ParagraphProperties(), cache)).Throws<NotSupportedException>();
         await Assert.That(source.Calls).IsEqualTo(1);

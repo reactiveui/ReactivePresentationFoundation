@@ -34,13 +34,37 @@ internal sealed class LineContext(TextSource source, TextParagraphProperties par
     /// <summary>Gets a value indicating whether the paragraph flows from right to left.</summary>
     internal bool IsRightToLeft => paragraph.FlowDirection == FlowDirection.RightToLeft;
 
-    /// <summary>Gets the indentation of the first line in ideal units, which applies only to the first line of a paragraph.</summary>
-    internal int TextIndent => paragraph.FirstLineInParagraph ? LineUnits.ToIdeal(paragraph.Indent) : 0;
+    /// <summary>Gets the distance from the start of the line to the main text in ideal units: the indent applied to every line, or where the marker leaves room for the text.</summary>
+    internal int TextIndent => Marker?.TextStart ?? LineUnits.ToIdeal(paragraph.Indent);
 
     /// <summary>Gets the indentation of the whole paragraph in ideal units.</summary>
     internal int ParagraphIndent => LineUnits.ToIdeal(paragraph.ParagraphIndent);
 
+    /// <summary>Gets a value indicating whether the line wraps although the paragraph asks otherwise, as a collapsed line does.</summary>
+    internal bool ForceWrap { get; init; }
+
+    /// <summary>Gets a value indicating whether the line breaks between any two clusters instead of at word boundaries.</summary>
+    internal bool BreakAlways { get; init; }
+
+    /// <summary>Gets the width in ideal units that replaces the paragraph width when breaking the line, or null.</summary>
+    internal int? FormatWidth { get; init; }
+
+    /// <summary>Gets the formatted marker of the line, or null.</summary>
+    internal MarkerPlacement? Marker { get; init; }
+
+    /// <summary>Gets the shaped collapsing symbol that follows the content of the line, or null.</summary>
+    internal List<LineSegment>? CollapsingSymbol { get; init; }
+
+    /// <summary>Gets the wrapping that applies to the line.</summary>
+    internal TextWrapping Wrapping => ForceWrap ? TextWrapping.Wrap : paragraph.TextWrapping;
+
     /// <summary>Gets the width available to text in ideal units, or <see cref="int.MaxValue"/> when the line does not wrap.</summary>
-    internal int AvailableWidth =>
-        paragraph.TextWrapping == TextWrapping.NoWrap || paragraphWidth <= 0 ? int.MaxValue : Math.Max(0, paragraphWidth - ParagraphIndent - TextIndent);
+    internal int AvailableWidth
+    {
+        get
+        {
+            var width = FormatWidth ?? paragraphWidth;
+            return Wrapping == TextWrapping.NoWrap || width <= 0 ? int.MaxValue : Math.Max(0, width - ParagraphIndent - TextIndent);
+        }
+    }
 }

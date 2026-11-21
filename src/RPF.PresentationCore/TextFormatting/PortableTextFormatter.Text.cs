@@ -16,16 +16,37 @@ internal sealed partial class PortableTextFormatter
     /// <summary>The factor by which the fetch budget grows when a line needs more content.</summary>
     private const int BudgetGrowth = 4;
 
+    /// <summary>Fetches, shapes, breaks and builds the layout of one line.</summary>
+    /// <param name="context">The line context.</param>
+    /// <param name="previousLineBreak">The break of the previous line, or null.</param>
+    /// <returns>The layout.</returns>
+    internal static LineLayout BuildLayout(LineContext context, TextLineBreak? previousLineBreak)
+    {
+        var width = (context.FormatWidth ?? context.ParagraphWidth) / LineUnits.IdealPerDip;
+        var budget = context.AvailableWidth == int.MaxValue ? int.MaxValue : BaseFetchBudget + (int)Math.Min((double)int.MaxValue / BudgetGrowth, FetchBudgetPerUnit * width);
+        while (true)
+        {
+            var fetcher = new LineFetcher(context, previousLineBreak);
+            var pieces = fetcher.Fetch(budget);
+            var segments = LinePreparer.Prepare(context, pieces, fetcher.BidiText);
+            var result = new LineBreaker(context, segments).Break();
+            if (!fetcher.IsTruncated || !result.ReachedEnd || budget == int.MaxValue)
+            {
+                var layout = LineBuilder.Build(context, result, fetcher.GetInitialScopes());
+                layout.Context = context;
+                layout.PreviousBreak = previousLineBreak;
+                return layout;
+            }
+
+            budget = budget > int.MaxValue / BudgetGrowth ? int.MaxValue : budget * BudgetGrowth;
+        }
+    }
+
     /// <summary>Describes why the line formatter does not support paragraph settings.</summary>
     /// <param name="paragraphProperties">The paragraph properties.</param>
     /// <returns>The reason, or null when the settings are supported.</returns>
     private static string? GetUnsupportedReason(TextParagraphProperties paragraphProperties)
     {
-        if (paragraphProperties.TextMarkerProperties is not null && paragraphProperties.FirstLineInParagraph)
-        {
-            return "The portable TextFormatter does not format text markers.";
-        }
-
         var defined = Enum.IsDefined(paragraphProperties.TextAlignment) && Enum.IsDefined(paragraphProperties.TextWrapping) && Enum.IsDefined(paragraphProperties.FlowDirection);
         return defined ? null : "The portable TextFormatter requires defined alignment, wrapping and flow direction values.";
     }
@@ -58,20 +79,11 @@ internal sealed partial class PortableTextFormatter
             GetStorage(textRunCache),
             units,
             firstCharIndex,
-            paragraphWidth > 0 ? LineUnits.ToIdealFloor(paragraphWidth) : 0);
-        var budget = context.AvailableWidth == int.MaxValue ? int.MaxValue : BaseFetchBudget + (int)Math.Min((double)int.MaxValue / BudgetGrowth, FetchBudgetPerUnit * paragraphWidth);
-        while (true)
+            paragraphWidth > 0 ? LineUnits.ToIdealFloor(paragraphWidth) : 0)
         {
-            var fetcher = new LineFetcher(context, previousLineBreak);
-            var pieces = fetcher.Fetch(budget);
-            var segments = LinePreparer.Prepare(context, pieces, fetcher.BidiText);
-            var result = new LineBreaker(context, segments).Break();
-            if (!fetcher.IsTruncated || !result.ReachedEnd || budget == int.MaxValue)
-            {
-                return new(LineBuilder.Build(context, result, fetcher.GetInitialScopes()));
-            }
-
-            budget = budget > int.MaxValue / BudgetGrowth ? int.MaxValue : budget * BudgetGrowth;
-        }
+            Marker = LineMarkers.Create(paragraphProperties, units),
+        };
+        var layout = BuildLayout(context, previousLineBreak);
+        return new(layout);
     }
 }

@@ -22,18 +22,14 @@ internal static partial class LineBuilder
         var paragraphLevel = context.IsRightToLeft ? Bidi.RightToLeftLevel : Bidi.LeftToRightLevel;
         AssignMarkerLevels(segments, paragraphLevel);
         var trailing = MeasureTrailing(segments);
-        var contentWidth = 0;
-        foreach (var segment in segments)
-        {
-            contentWidth += segment.Width;
-        }
-
-        contentWidth -= trailing.Width;
+        var contentWidth = SumWidths(segments) - trailing.Width;
+        var symbolWidth = SumWidths(context.CollapsingSymbol);
         if (context.Paragraph.TextAlignment == TextAlignment.Justify && !result.IsTerminated && context.AvailableWidth != int.MaxValue)
         {
             contentWidth += Justify(segments, trailing, context.AvailableWidth - contentWidth);
         }
 
+        contentWidth += symbolWidth;
         SplitTrailing(segments, ref trailing, paragraphLevel);
         var layout = new LineLayout
         {
@@ -49,6 +45,9 @@ internal static partial class LineBuilder
             TrailingLength = trailing.Length,
             TrailingSegment = trailing.Segment,
             PixelsPerDip = context.Source.PixelsPerDip,
+            Marker = context.Marker,
+            Symbol = context.CollapsingSymbol,
+            SymbolWidth = symbolWidth,
         };
         foreach (var segment in segments)
         {
@@ -58,10 +57,24 @@ internal static partial class LineBuilder
         layout.NewlineLength = segments.Count > 0 && segments[^1].Kind == LineSegmentKind.EndOfLine ? segments[^1].Length : 0;
         layout.ContentStart = GetContentStart(context, contentWidth);
         ComputeMetrics(context, layout);
-        layout.HasOverflowed = context.ParagraphWidth > 0
+        layout.HasOverflowed = context.CollapsingSymbol is null && context.ParagraphWidth > 0
             && context.Units.ToReal(contentWidth + layout.TextStart) > context.Units.ToReal(context.ParagraphWidth);
         layout.Break = GetBreak(segments, initialScopes, result.IsTerminated);
         return layout;
+    }
+
+    /// <summary>Adds up the advances of segments.</summary>
+    /// <param name="segments">The segments, or null.</param>
+    /// <returns>The total advance in ideal units.</returns>
+    internal static int SumWidths(List<LineSegment>? segments)
+    {
+        var total = 0;
+        foreach (var segment in segments ?? [])
+        {
+            total += segment.Width;
+        }
+
+        return total;
     }
 
     /// <summary>Gives zero width segments the level of the content before them so they do not split a reordered run.</summary>
@@ -95,13 +108,7 @@ internal static partial class LineBuilder
     {
         var width = context.ParagraphWidth;
         var indent = context.TextIndent;
-        var alignment = context.Paragraph.TextAlignment;
-        if (context.IsRightToLeft && alignment is TextAlignment.Left or TextAlignment.Right)
-        {
-            alignment = alignment == TextAlignment.Left ? TextAlignment.Right : TextAlignment.Left;
-        }
-
-        return alignment switch
+        return context.Paragraph.TextAlignment switch
         {
             TextAlignment.Right => width - contentWidth,
             TextAlignment.Center => (int)Math.Round((width + indent - contentWidth) * CenterFraction),

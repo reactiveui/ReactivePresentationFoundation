@@ -10,7 +10,7 @@ internal static partial class LineBuilder
     /// <summary>Finds the white space at the end of a line.</summary>
     /// <param name="segments">The segments of the line.</param>
     /// <returns>Where the trailing white space starts, its length and its width.</returns>
-    private static TrailingInfo MeasureTrailing(List<LineSegment> segments)
+    internal static TrailingInfo MeasureTrailing(List<LineSegment> segments)
     {
         var info = new TrailingInfo(segments.Count, 0, 0, 0);
         var pending = 0;

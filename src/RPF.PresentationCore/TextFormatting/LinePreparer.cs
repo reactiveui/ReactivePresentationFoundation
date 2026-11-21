@@ -40,6 +40,7 @@ internal static class LinePreparer
     /// <param name="paragraphLevel">The paragraph level.</param>
     private static void AddShaped(LineContext context, List<LineSegment> segments, LineSegment piece, byte[] levels, byte paragraphLevel)
     {
+        var shapeText = DigitSubstitution.Apply(piece.Text, piece.Properties!);
         var start = 0;
         while (start < piece.Text.Length)
         {
@@ -50,7 +51,7 @@ internal static class LinePreparer
                 end++;
             }
 
-            ShapePart(context, segments, piece, start, end - start, level);
+            ShapePart(context, segments, (piece, shapeText), start, end - start, level);
             start = end;
         }
     }
@@ -58,15 +59,17 @@ internal static class LinePreparer
     /// <summary>Shapes a part of a text piece that has one level.</summary>
     /// <param name="context">The line context.</param>
     /// <param name="segments">Receives the segments.</param>
-    /// <param name="piece">The text piece.</param>
+    /// <param name="source">The text piece and the text that is shaped for it, which differs from its characters only in substituted digits.</param>
     /// <param name="start">The first character of the part.</param>
     /// <param name="length">The number of characters of the part.</param>
     /// <param name="level">The embedding level.</param>
-    private static void ShapePart(LineContext context, List<LineSegment> segments, LineSegment piece, int start, int length, byte level)
+    private static void ShapePart(LineContext context, List<LineSegment> segments, (LineSegment Piece, string ShapeText) source, int start, int length, byte level)
     {
-        var text = start == 0 && length == piece.Text.Length ? piece.Text : piece.Text.Substring(start, length);
+        var piece = source.Piece;
+        var whole = start == 0 && length == piece.Text.Length;
+        var text = whole ? piece.Text : piece.Text.Substring(start, length);
         var properties = piece.Properties!;
-        var shaped = LineShaping.Shape(text, properties, Bidi.IsRightToLeft(level), context.Units);
+        var shaped = LineShaping.Shape(whole ? source.ShapeText : source.ShapeText.Substring(start, length), properties, Bidi.IsRightToLeft(level), context.Units);
         var offset = 0;
         foreach (var run in shaped)
         {
@@ -74,6 +77,7 @@ internal static class LinePreparer
             {
                 Text = shaped.Count == 1 ? text : text.Substring(offset, run.Length),
                 Shaped = run,
+                Effects = piece.Effects,
                 Level = level,
                 Width = run.GetTotalWidth(),
             };
