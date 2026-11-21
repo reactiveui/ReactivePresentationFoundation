@@ -2526,6 +2526,11 @@ internal static class DashboardApplicationProbe
         var typeAttributes = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Compare type attributes"));
         typeAttributes.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, typeAttributes));
         values.Add($"value-serialization-type-attributes={view.ResultText == "Before: Original\nWith provider: Temporary"}");
+#if RPF_PORTABLE
+        var reader = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Read registered serializer attributes"));
+        reader.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, reader));
+        values.Add($"value-serialization-attribute-reader={view.ResultText == "Registered reader: 12.5\nDirect: 12.5\nWithout serializer attribute: none"}");
+#endif
         var collection = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Serialize null-default collection"));
         collection.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, collection));
         values.Add($"value-serialization-null-default-collection={view.ResultText.StartsWith("Collection:", StringComparison.Ordinal) && view.ResultText.Contains("ArrayList", StringComparison.Ordinal) && view.ResultText.Contains("alpha", StringComparison.Ordinal) && view.ResultText.Contains("beta", StringComparison.Ordinal)}");

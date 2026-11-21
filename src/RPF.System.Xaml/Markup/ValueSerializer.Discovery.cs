@@ -140,9 +140,16 @@ internal static partial class ValueSerializerRuntime
     /// <summary>Reads current type metadata through the selected discovery path.</summary>
     /// <param name="type">The value type.</param>
     /// <returns>The current provider's attributes.</returns>
-    private static AttributeCollection GetAttributes(Type type) => XamlValueSerializerRegistry.ReflectionFallbackEnabled
+    private static AttributeCollection GetAttributes(Type type) => XamlValueSerializerRegistry.TryGetValueAttributes(type, out var attributes)
+        ? attributes
+        : GetAttributesWithoutReader(type);
+
+    /// <summary>Reads descriptor attributes when no explicit reader is registered.</summary>
+    /// <param name="type">The value type.</param>
+    /// <returns>The current provider's attributes.</returns>
+    private static AttributeCollection GetAttributesWithoutReader(Type type) => XamlValueSerializerRegistry.ReflectionFallbackEnabled
         ? GetAttributesWithReflection(type)
-        : TypeDescriptor.GetAttributes(XamlValueSerializerRegistry.GetValueType(type));
+        : XamlValueSerializerRegistry.GetValueAttributes(type);
 
     /// <summary>Reads type attributes using unrestricted reflection discovery.</summary>
     /// <param name="type">The value type.</param>

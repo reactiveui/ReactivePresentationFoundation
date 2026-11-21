@@ -58,6 +58,9 @@ internal sealed class ValueSerializationWindow : Window
         var namedConverter = new Button { Content = "Inspect named converter metadata", Margin = new Thickness(0, 8, 0, 0) };
         namedConverter.Click += (_, _) => ShowNamedConverter();
         panel.Children.Add(namedConverter);
+        var attributeReader = new Button { Content = "Read registered serializer attributes", Margin = new Thickness(0, 8, 0, 0) };
+        attributeReader.Click += (_, _) => ShowRegisteredAttributeReader();
+        panel.Children.Add(attributeReader);
 #endif
         var collection = new Button { Content = "Serialize null-default collection", Margin = new Thickness(0, 8, 0, 0) };
         collection.Click += (_, _) => ShowNullDefaultCollection();
@@ -307,6 +310,49 @@ internal sealed class ValueSerializationWindow : Window
         {
             _result.Text = $"Converter metadata lookup failed: {error.Message}";
         }
+    }
+
+    /// <summary>Shows live serializer selection through a registered attribute reader.</summary>
+    private void ShowRegisteredAttributeReader()
+    {
+        var type = typeof(ReaderDistance);
+        try
+        {
+            RPF.XamlValueSerializerRegistry.RegisterSerializerType(typeof(ReaderDistanceSerializer));
+            RPF.XamlValueSerializerRegistry.RegisterValueTypeAttributeReader(
+                type, static () => new AttributeCollection(new ValueSerializerAttribute(typeof(ReaderDistanceSerializer))));
+            var serializer = ValueSerializer.GetSerializerFor(type);
+            var sample = new ReaderDistance(12.5);
+            var text = serializer?.CanConvertToString(sample, null) == true ? serializer.ConvertToString(sample, null) : "unsupported";
+            var direct = new ReaderDistanceSerializer().ConvertToString(sample, null);
+            RPF.XamlValueSerializerRegistry.RegisterValueTypeAttributeReader(type, static () => AttributeCollection.Empty);
+            var removed = ValueSerializer.GetSerializerFor(type) is null;
+            _result.Text = $"Registered reader: {text}\nDirect: {direct}\nWithout serializer attribute: {(removed ? "none" : "unexpected")}";
+        }
+        catch (Exception error)
+        {
+            _result.Text = $"Registered serializer lookup failed: {error.Message}";
+        }
+        finally
+        {
+            _ = RPF.XamlValueSerializerRegistry.UnregisterValueTypeAttributeReader(type);
+        }
+    }
+
+    /// <summary>A value used only by the registered-reader example.</summary>
+    /// <param name="Meters">The sample distance.</param>
+    private sealed record ReaderDistance(double Meters);
+
+    /// <summary>Serializes the registered-reader example's distance.</summary>
+    public sealed class ReaderDistanceSerializer : ValueSerializer
+    {
+        /// <inheritdoc/>
+        public override bool CanConvertToString(object? value, IValueSerializerContext? context) => value is ReaderDistance;
+
+        /// <inheritdoc/>
+        public override string ConvertToString(object? value, IValueSerializerContext? context) => value is ReaderDistance distance
+            ? distance.Meters.ToString("R", CultureInfo.InvariantCulture)
+            : throw GetConvertToException(value, typeof(string));
     }
 #endif
 
