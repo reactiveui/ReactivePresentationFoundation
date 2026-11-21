@@ -71,6 +71,8 @@ The shared GTK and Cocoa link resolver now samples cancellation after link metad
 
 Detached Cocoa name-state validation also checks cancellation after observing each native selection's directory existence, before recording that selection or returning an invalid result. On Fedora 45, all 16 managed acceptance-probe cases and 420 strict Native AOT fixture cases passed, with nine platform-specific or opt-in skips. These tests do not exercise AppKit; a filesystem call already in progress cannot be interrupted. Windows and native Cocoa execution remain unverified.
 
+At `93babf3a`, the Fedora 45 platform assembly rebuilt with zero warnings or errors. The instrumented showcase's native GTK cancellation and veto/retry tests both passed under headless Weston Wayland with that assembly and previously source-built showcase and presentation binaries. The generated showcase dependency manifest included a test-only PresentationUI entry. These smokes did not reproduce the Cocoa selection lookup race or compare appearance with Windows.
+
 ```sh
 dotnet publish validation/FolderLinkAot/FolderLinkAot.csproj -c Release -r linux-x64 --self-contained true
 ./validation/FolderLinkAot/bin/Release/net10.0/linux-x64/publish/FolderLinkAot
