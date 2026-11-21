@@ -4,9 +4,11 @@
 using System.Buffers.Binary;
 using System.IO;
 using System.Net;
+using System.Net.Security;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Windows.Media;
 
@@ -32,6 +34,33 @@ public sealed class HttpColorContextContractTests
         byte[] profile = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, ProfileName));
         await using var server = new ProfileServer(profile);
         const int RedirectRequestCount = 2;
+        Uri uri = server.UriFor(redirect ? "redirect" : ProfilePath);
+        var context = new ColorContext(uri);
+        await Assert.That(context.ProfileUri).IsSameReferenceAs(uri);
+        await Assert.That((await ReadProfileAsync(context)).SequenceEqual(profile)).IsTrue();
+        await Assert.That((await ReadProfileAsync(context)).SequenceEqual(profile)).IsTrue();
+        await Assert.That(server.RequestCount).IsEqualTo(redirect ? RedirectRequestCount : 1);
+    }
+
+    /// <summary>Checks HTTPS profile snapshots and redirects using a separately trusted local certificate.</summary>
+    /// <param name="redirect">Whether to redirect before returning the profile.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task HttpsProfileIsSnapshotAndOriginalUriIsPreserved(bool redirect)
+    {
+        const int RedirectRequestCount = 2;
+        string? certificatePath = Environment.GetEnvironmentVariable("RPF_HTTPS_TEST_CERTIFICATE");
+        if (string.IsNullOrEmpty(certificatePath))
+        {
+            Skip.Test("An isolated, trusted HTTPS test certificate is required.");
+            return;
+        }
+
+        using var certificate = X509CertificateLoader.LoadPkcs12FromFile(certificatePath, string.Empty, X509KeyStorageFlags.EphemeralKeySet);
+        byte[] profile = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, ProfileName));
+        await using var server = new ProfileServer(profile, certificate: certificate);
         Uri uri = server.UriFor(redirect ? "redirect" : ProfilePath);
         var context = new ColorContext(uri);
         await Assert.That(context.ProfileUri).IsSameReferenceAs(uri);
@@ -222,6 +251,9 @@ public sealed class HttpColorContextContractTests
         /// <summary>Optional notification after a client is accepted.</summary>
         private readonly Action? _clientAccepted;
 
+        /// <summary>The optional TLS server certificate.</summary>
+        private readonly X509Certificate2? _certificate;
+
         /// <summary>The number of received requests.</summary>
         private int _requestCount;
 
@@ -229,11 +261,13 @@ public sealed class HttpColorContextContractTests
         /// <param name="profile">The response body for a successful profile request.</param>
         /// <param name="beforeAccept">Optional synchronization before entering the accept call.</param>
         /// <param name="clientAccepted">Optional notification after accepting a client.</param>
-        internal ProfileServer(byte[] profile, Func<Task>? beforeAccept = null, Action? clientAccepted = null)
+        /// <param name="certificate">The server certificate, or null for HTTP.</param>
+        internal ProfileServer(byte[] profile, Func<Task>? beforeAccept = null, Action? clientAccepted = null, X509Certificate2? certificate = null)
         {
             _profile = profile;
             _beforeAccept = beforeAccept;
             _clientAccepted = clientAccepted;
+            _certificate = certificate;
             _listener = new(IPAddress.Loopback, 0);
             _listener.Start();
             _serverTask = Task.Run(ServeAsync);
@@ -245,7 +279,7 @@ public sealed class HttpColorContextContractTests
         /// <summary>Builds a URI for this listener.</summary>
         /// <param name="path">The request path.</param>
         /// <returns>The loopback URI.</returns>
-        internal Uri UriFor(string path) => new($"http://127.0.0.1:{((IPEndPoint)_listener.LocalEndpoint).Port}/{path}");
+        internal Uri UriFor(string path) => new($"{(_certificate is null ? "http" : "https")}://127.0.0.1:{((IPEndPoint)_listener.LocalEndpoint).Port}/{path}");
 
         /// <inheritdoc/>
         async ValueTask IAsyncDisposable.DisposeAsync()
@@ -299,7 +333,14 @@ public sealed class HttpColorContextContractTests
         private async Task RespondAsync(TcpClient client, CancellationToken cancellationToken)
         {
             const int MaximumHeaderBytes = 16_384;
-            await using NetworkStream stream = client.GetStream();
+            await using NetworkStream network = client.GetStream();
+            await using var tls = _certificate is null ? null : new SslStream(network, leaveInnerStreamOpen: true);
+            if (tls is not null)
+            {
+                await tls.AuthenticateAsServerAsync(new SslServerAuthenticationOptions { ServerCertificate = _certificate }, cancellationToken);
+            }
+
+            Stream stream = tls ?? (Stream)network;
             await using var request = new MemoryStream();
             byte[] buffer = new byte[1024];
             string header = string.Empty;

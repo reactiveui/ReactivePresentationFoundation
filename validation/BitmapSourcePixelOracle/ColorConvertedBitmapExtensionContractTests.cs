@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using System.IO.Packaging;
+using System.Security.Cryptography.X509Certificates;
 using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Media;
@@ -318,15 +319,28 @@ public sealed class ColorConvertedBitmapExtensionContractTests
         }
     }
 
-    /// <summary>Loads HTTP profiles while keeping the image source local.</summary>
+    /// <summary>Loads HTTP or HTTPS profiles while keeping the image source local.</summary>
+    /// <param name="https">Whether the test server uses TLS.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task HttpProfilesProduceConvertedBitmap()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task HttpProfilesProduceConvertedBitmap(bool https)
     {
         const int Stride = 8;
         const int ProfileRequests = 2;
+        string? certificatePath = Environment.GetEnvironmentVariable("RPF_HTTPS_TEST_CERTIFICATE");
+        if (https && string.IsNullOrEmpty(certificatePath))
+        {
+            Skip.Test("An isolated, trusted HTTPS test certificate is required.");
+            return;
+        }
+
+        using var certificate = https
+            ? X509CertificateLoader.LoadPkcs12FromFile(certificatePath!, string.Empty, X509KeyStorageFlags.EphemeralKeySet)
+            : null;
         byte[] profile = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, SrgbName));
-        await using var server = new HttpColorContextContractTests.ProfileServer(profile);
+        await using var server = new HttpColorContextContractTests.ProfileServer(profile, certificate: certificate);
         string imagePath = Path.Combine(Path.GetTempPath(), $"rpf-http-color-{Guid.NewGuid():N}.bmp");
         await File.WriteAllBytesAsync(imagePath, Convert.FromBase64String(Bmp));
         try
@@ -340,6 +354,8 @@ public sealed class ColorConvertedBitmapExtensionContractTests
             var bitmap = (ColorConvertedBitmap)extension.ProvideValue(service);
             byte[] pixels = new byte[Stride];
             bitmap.Source.CopyPixels(pixels, Stride, 0);
+            await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(RedPixels);
+            bitmap.CopyPixels(pixels, Stride, 0);
             await Assert.That(Convert.ToHexString(pixels)).IsEqualTo(RedPixels);
             await Assert.That(bitmap.SourceColorContext.ProfileUri).IsEqualTo(profileUri);
             await Assert.That(server.RequestCount).IsEqualTo(ProfileRequests);
