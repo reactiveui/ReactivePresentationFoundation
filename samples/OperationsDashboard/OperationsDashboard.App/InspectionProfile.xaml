@@ -61,6 +61,11 @@
                     </Image>
                     <Image x:Name="TemplateStaticImage" Source="{StaticResource NativeImage}" />
                     <Image x:Name="TemplateDynamicImage" Source="{DynamicResource TemplatePicture}" />
+                    <Border x:Name="TemplateBoundBrush">
+                        <Border.Background>
+                            <ImageBrush ImageSource="{Binding Picture}" />
+                        </Border.Background>
+                    </Border>
                 </Grid>
             </Border>
         </ControlTemplate>

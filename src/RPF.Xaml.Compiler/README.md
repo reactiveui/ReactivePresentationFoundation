@@ -22,7 +22,7 @@ An `ImageBrush.ImageSource` property element may contain a single `BitmapImage` 
 
 Inline image brushes also accept a `StaticResource` image source. Ordinary visual lookup is deferred until the object tree is assembled; template brushes use the captured template dictionary when available. The Fedora gallery checks shared bitmap identity and template brush restoration. Other resource scopes, lookup timing, Windows runtime and visual comparison remain unverified.
 
-An inline image brush can use `Binding` for `ImageSource`; ordinary bindings are installed after the visual tree is assembled. The Fedora gallery checks an inherited data context, source-property changes and rendering while retaining the same brush. Template bindings have compiler coverage only; keyed brushes, other binding configurations, Windows runtime and visual comparison remain unverified or unsupported.
+An inline image brush can use `Binding` for `ImageSource`; ordinary bindings are installed after the visual tree is assembled. The Fedora gallery checks an inherited data context, source-property changes and rendering while retaining the same brush, including inside a control template. Keyed brushes, other binding configurations, Windows runtime and visual comparison remain unverified or unsupported.
 
 An `Image.Source` property element may also contain a single unkeyed `BitmapImage` with the supported initialization options. The Fedora gallery shows the decoded image and checks local override and restoration of its template form. Other nested image source types, Windows runtime and visual comparison remain unverified.
 

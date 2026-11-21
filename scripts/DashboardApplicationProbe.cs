@@ -2371,7 +2371,19 @@ internal static class DashboardApplicationProbe
         dynamicImage.Source = local;
         bool overridden = ReferenceEquals(dynamicImage.Source, local);
         dynamicImage.ClearValue(System.Windows.Controls.Image.SourceProperty);
-        return updated && overridden && ReferenceEquals(dynamicImage.Source, fixedSource);
+        return updated && overridden && ReferenceEquals(dynamicImage.Source, fixedSource) && TemplateBoundBrushFollowsContext(owner);
+    }
+
+    private static bool TemplateBoundBrushFollowsContext(System.Windows.Controls.Button owner)
+    {
+        var border = owner.Template?.FindName("TemplateBoundBrush", owner) as System.Windows.Controls.Border;
+        if (owner.DataContext is not InspectionProfile profile || border?.Background is not System.Windows.Media.ImageBrush brush ||
+            !ReferenceEquals(brush.ImageSource, profile.Picture)) return false;
+        profile.SetBoundImage(native: true);
+        var full = brush.ImageSource;
+        bool updated = ReferenceEquals(full, profile.Picture);
+        profile.SetBoundImage(native: false);
+        return updated && ReferenceEquals(brush.ImageSource, profile.Picture) && !ReferenceEquals(full, brush.ImageSource) && ProfileBrushRenders(brush);
     }
 
     private static bool BitmapRotationMatches(System.Windows.Media.ImageBrush? originalBrush, System.Windows.Media.Imaging.BitmapImage rotated)
