@@ -1,0 +1,164 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Documents;
+
+/// <content>Gives lists, tables and block containers a place in the text segments of the document and in its copies.</content>
+public partial class FlowDocument
+{
+    /// <summary>The box model, flow and pagination properties of blocks that a copy keeps.</summary>
+    private static readonly DependencyProperty[] BlockProperties =
+    [
+        Block.MarginProperty,
+        Block.PaddingProperty,
+        Block.BorderThicknessProperty,
+        Block.BorderBrushProperty,
+        Block.LineHeightProperty,
+        Block.LineStackingStrategyProperty,
+        Block.FlowDirectionProperty,
+        Block.BreakPageBeforeProperty,
+        Block.BreakColumnBeforeProperty,
+        Block.ClearFloatersProperty,
+        Block.IsHyphenationEnabledProperty,
+        Paragraph.TextIndentProperty,
+        Paragraph.KeepTogetherProperty,
+        Paragraph.KeepWithNextProperty,
+        Paragraph.MinWidowLinesProperty,
+        Paragraph.MinOrphanLinesProperty,
+        List.MarkerStyleProperty,
+        List.MarkerOffsetProperty,
+        List.StartIndexProperty,
+        Table.CellSpacingProperty,
+    ];
+
+    /// <summary>The properties of table cells that a copy keeps.</summary>
+    private static readonly DependencyProperty[] TableCellProperties =
+    [
+        TableCell.PaddingProperty,
+        TableCell.BorderThicknessProperty,
+        TableCell.BorderBrushProperty,
+        TableCell.ColumnSpanProperty,
+        TableCell.RowSpanProperty,
+        TableCell.LineHeightProperty,
+        TableCell.LineStackingStrategyProperty,
+        TableCell.FlowDirectionProperty,
+        TableCell.TextAlignmentProperty,
+    ];
+
+    /// <summary>Adds the text of the paragraphs of a list or a table.</summary>
+    /// <param name="block">The block.</param>
+    /// <param name="segments">Receives the segments.</param>
+    /// <param name="offset">The offset of the next segment.</param>
+    private static void AppendContainerBlocks(Block block, List<DocumentSegment> segments, ref int offset)
+    {
+        if (block is not Table table)
+        {
+            return;
+        }
+
+        foreach (var group in table.RowGroups)
+        {
+            foreach (var row in group.Rows)
+            {
+                foreach (var cell in row.Cells)
+                {
+                    AppendBlocks(cell.Blocks, segments, ref offset);
+                }
+            }
+        }
+    }
+
+    /// <summary>Copies the box model and pagination properties of a block that were set on it.</summary>
+    /// <param name="source">The block.</param>
+    /// <param name="target">Its copy.</param>
+    private static void CopyBlockProperties(Block source, Block target) => CopyLocalValues(source, target, BlockProperties);
+
+    /// <summary>Copies the properties of an element that were set on it.</summary>
+    /// <param name="source">The element.</param>
+    /// <param name="target">Its copy.</param>
+    /// <param name="properties">The properties to copy.</param>
+    private static void CopyLocalValues(DependencyObject source, DependencyObject target, DependencyProperty[] properties)
+    {
+        foreach (var property in properties)
+        {
+            CopyLocalValue(source, target, property);
+        }
+    }
+
+    /// <summary>Copies one property of an element if it was set on it.</summary>
+    /// <param name="source">The element.</param>
+    /// <param name="target">Its copy.</param>
+    /// <param name="property">The property.</param>
+    private static void CopyLocalValue(DependencyObject source, DependencyObject target, DependencyProperty property)
+    {
+        if (!source.HasLocalValue(property))
+        {
+            return;
+        }
+
+        target.SetValue(property, source.GetValue(property));
+    }
+
+    /// <summary>Copies a list, a table or a block container.</summary>
+    /// <param name="block">The block.</param>
+    /// <param name="cloneEmbedded">The optional embedded-object snapshot strategy.</param>
+    /// <returns>The copy, or null when the block is of another type.</returns>
+    private static Block? CloneContainerBlock(Block block, Func<InlineUIContainer, InlineUIContainer>? cloneEmbedded) => block switch
+    {
+        List list => CloneList(list, cloneEmbedded),
+        Table table => CloneTable(table, cloneEmbedded),
+        BlockUIContainer container => new BlockUIContainer(container.Child),
+        _ => null,
+    };
+
+    /// <summary>Copies a table with its columns, row groups, rows and cells.</summary>
+    /// <param name="table">The table.</param>
+    /// <param name="cloneEmbedded">The optional embedded-object snapshot strategy.</param>
+    /// <returns>The copy.</returns>
+    private static Table CloneTable(Table table, Func<InlineUIContainer, InlineUIContainer>? cloneEmbedded)
+    {
+        var copy = new Table();
+        foreach (var column in table.Columns)
+        {
+            copy.Columns.Add(new TableColumn { Width = column.Width, Background = column.Background });
+        }
+
+        foreach (var group in table.RowGroups)
+        {
+            var groupCopy = new TableRowGroup();
+            group.CopyLocalFormattingTo(groupCopy);
+            foreach (var row in group.Rows)
+            {
+                var rowCopy = new TableRow();
+                row.CopyLocalFormattingTo(rowCopy);
+                foreach (var cell in row.Cells)
+                {
+                    rowCopy.Cells.Add(CloneCell(cell, cloneEmbedded));
+                }
+
+                groupCopy.Rows.Add(rowCopy);
+            }
+
+            copy.RowGroups.Add(groupCopy);
+        }
+
+        return copy;
+    }
+
+    /// <summary>Copies a table cell with its blocks.</summary>
+    /// <param name="cell">The cell.</param>
+    /// <param name="cloneEmbedded">The optional embedded-object snapshot strategy.</param>
+    /// <returns>The copy.</returns>
+    private static TableCell CloneCell(TableCell cell, Func<InlineUIContainer, InlineUIContainer>? cloneEmbedded)
+    {
+        var copy = new TableCell();
+        cell.CopyLocalFormattingTo(copy);
+        CopyLocalValues(cell, copy, TableCellProperties);
+        foreach (var child in cell.Blocks)
+        {
+            copy.Blocks.Add(CloneBlock(child, cloneEmbedded));
+        }
+
+        return copy;
+    }
+}

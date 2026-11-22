@@ -26,6 +26,28 @@ public partial class RichTextBox
     /// <summary>Identifies the newest document layout invocation.</summary>
     private ulong _richLayoutInvocation;
 
+    /// <summary>Records the measured size of the user interface elements that block containers hold.</summary>
+    /// <param name="box">The block box.</param>
+    /// <param name="states">The recorded sizes.</param>
+    private static void AddBlockMeasureStates(Documents.FlowBlockBox? box, ref List<RichInlineMeasureState>? states)
+    {
+        if (box is null)
+        {
+            return;
+        }
+
+        if (box.Child is { } child)
+        {
+            states ??= [];
+            states.Add(new(child, BitConverter.DoubleToInt64Bits(child.DesiredSize.Width), BitConverter.DoubleToInt64Bits(child.DesiredSize.Height)));
+        }
+
+        foreach (var inner in box.Children)
+        {
+            AddBlockMeasureStates(inner, ref states);
+        }
+    }
+
     /// <summary>Provides BuildLayout.</summary>
     /// <param name = "width">The width value.</param>
     /// <returns>The operation result.</returns>
@@ -50,7 +72,7 @@ public partial class RichTextBox
 
             var invocation = ++_richLayoutInvocation;
             bool IsCurrent() => invocation == _richLayoutInvocation && IsRichSourceCurrent(document, key.Generation, measurer);
-            var layout = new RichLayoutBuilder(document, width, measurer, IsCurrent).Build();
+            var layout = new FlowBlockLayoutBuilder(document, width, measurer, IsCurrent).Build();
             if (layout is null || !IsCurrent())
             {
                 continue;
@@ -71,6 +93,7 @@ public partial class RichTextBox
                 }
             }
 
+            AddBlockMeasureStates(layout.Root, ref inlineStates);
             _cachedLayoutDocument = document;
             _cachedLayoutMeasurer = measurer;
             _cachedLayoutKey = key;
@@ -158,12 +181,6 @@ public partial class RichTextBox
         /// <summary>Checks authority after callbacks.</summary>
         private readonly Func<bool> _isCurrent;
 
-        /// <summary>Stores the measuring service captured for this layout.</summary>
-        private readonly ITextMeasurer? _measurer;
-
-        /// <summary>Stores the initial document generation.</summary>
-        private readonly long _generation;
-
         /// <summary>Stores glyphs.</summary>
         private readonly List<RichGlyph> _glyphs = [];
 
@@ -179,17 +196,8 @@ public partial class RichTextBox
         /// <summary>Stores the active paragraph identity.</summary>
         private Documents.Paragraph? _paragraph;
 
-        /// <summary>Stores the open list and list-item boxes around the active paragraph.</summary>
-        private List<Documents.TextElement> _listPath = [];
-
-        /// <summary>Stores the active line's left edge, including any first-line indentation.</summary>
+        /// <summary>Stores the first-line indentation or zero for continuation lines.</summary>
         private double _lineStart;
-
-        /// <summary>Stores the list ancestors' left inset for every line of the paragraph.</summary>
-        private double _paragraphInset;
-
-        /// <summary>Stores the right edge available to the active paragraph.</summary>
-        private double _lineLimit;
 
         /// <summary>Stores y.</summary>
         private double _y;
@@ -212,109 +220,89 @@ public partial class RichTextBox
         /// <summary>Stores alignment.</summary>
         private TextAlignment _alignment;
 
+        /// <summary>Stores the height of an empty line.</summary>
+        private double _baseLineHeight;
+
+        /// <summary>Stores whether lines have exactly the base height.</summary>
+        private bool _exactLineHeight;
+
         /// <summary>Initializes a new instance of the <see cref = "RichLayoutBuilder"/> class.</summary>
         /// <param name = "document">The document value.</param>
         /// <param name = "width">The width value.</param>
-        /// <param name="measurer">The captured measuring service.</param>
         /// <param name="isCurrent">The publication authority check.</param>
-        internal RichLayoutBuilder(Documents.FlowDocument document, double width, ITextMeasurer? measurer, Func<bool> isCurrent)
+        /// <param name="firstLine">The identity of the first visual line.</param>
+        internal RichLayoutBuilder(Documents.FlowDocument document, double width, Func<bool> isCurrent, int firstLine)
         {
             _document = document;
-            _generation = document.LayoutGeneration;
-            _measurer = measurer;
             _isCurrent = isCurrent;
             _width = width;
-            _lineLimit = width;
-            _lineHeight = document.FontSize * RichLineHeightRatio;
+            _baseLineHeight = document.FontSize * RichLineHeightRatio;
+            _lineHeight = _baseLineHeight;
+            _lineOrdinal = firstLine;
         }
 
-        /// <summary>Provides Build.</summary>
-        /// <returns>The operation result.</returns>
-        internal RichLayout? Build()
+        /// <summary>Gets the laid out glyphs of the text that was built.</summary>
+        internal List<RichGlyph> Glyphs => _glyphs;
+
+        /// <summary>Gets the laid out chunks of the text that was built.</summary>
+        internal List<RichChunk> Chunks => _chunks;
+
+        /// <summary>Gets the height of the lines that were built.</summary>
+        internal double ContentHeight => _glyphs.Count > _glyphLineStart ? _y + _lineHeight : _y;
+
+        /// <summary>Gets the horizontal position of the end of the text on its last line.</summary>
+        internal double EndX => _x + GetLineShift();
+
+        /// <summary>Gets the top of the last line.</summary>
+        internal double EndY => _y;
+
+        /// <summary>Gets the height of the last line.</summary>
+        internal double EndLineHeight => _lineHeight;
+
+        /// <summary>Gets the width of the widest line.</summary>
+        internal double MaxWidth => Math.Max(_maximum, _x);
+
+        /// <summary>Gets the identity of the visual line after the lines that were built.</summary>
+        internal int NextLineOrdinal => _glyphs.Count > _glyphLineStart ? _lineOrdinal + 1 : _lineOrdinal;
+
+        /// <summary>Lays out the segments of one or more paragraphs.</summary>
+        /// <param name="segments">The text segments of the document.</param>
+        /// <param name="from">The index of the first segment to lay out.</param>
+        /// <param name="to">The index after the last segment to lay out.</param>
+        /// <param name="lineHeight">The explicit line height, or NaN for the height of the font.</param>
+        /// <param name="exactLineHeight">Whether every line has exactly the explicit line height.</param>
+        /// <param name="alignment">The alignment of the lines, relative to the left.</param>
+        /// <returns>Whether the source of the layout is still current.</returns>
+        internal bool BuildRange(List<Documents.FlowDocument.DocumentSegment> segments, int from, int to, double lineHeight, bool exactLineHeight, TextAlignment alignment)
         {
-            var segments = _document.GetSegments();
-            for (var index = 0; index < segments.Count; index++)
+            if (!double.IsNaN(lineHeight))
+            {
+                _baseLineHeight = lineHeight;
+                _lineHeight = lineHeight;
+            }
+
+            _exactLineHeight = exactLineHeight && !double.IsNaN(lineHeight);
+            for (var index = from; index < to; index++)
             {
                 var segment = segments[index];
                 if (!ReferenceEquals(_paragraph, segment.Paragraph))
                 {
                     _paragraph = segment.Paragraph;
-                    MoveToListPath(_paragraph);
-                    var insets = GetListInsets(_paragraph);
-                    _paragraphInset = insets.Left;
-                    _lineLimit = Math.Max(0, _width - insets.Right);
-                    _lineStart = _paragraphInset + _paragraph.TextIndent;
+                    _lineStart = _paragraph.TextIndent;
                     _x = _lineStart;
                 }
 
-                _alignment = segment.Paragraph.TextAlignment;
+                _alignment = alignment;
                 AppendSegment(segment, index == segments.Count - 1 && segment.IsParagraphBreak);
                 if (!_isCurrent())
                 {
-                    return null;
+                    return false;
                 }
             }
 
             AlignLine(false);
-            return new(_glyphs, _chunks, new(_x + GetLineShift(), _y), _lineHeight, GetTrailingListInset(), Math.Max(_maximum, _x), _document, _generation, _measurer);
+            return true;
         }
-
-        /// <summary>Gets the vertical border and padding of a list box.</summary>
-        /// <param name="element">The list or list item.</param>
-        /// <returns>The explicit top and bottom insets.</returns>
-        private static (double Top, double Bottom) VerticalInsets(Documents.TextElement element) => element switch
-        {
-            Documents.List list => VerticalInsets(list.BorderThickness, list.Padding),
-            Documents.ListItem item => VerticalInsets(item.BorderThickness, item.Padding),
-            _ => default,
-        };
-
-        /// <summary>Adds explicit vertical border and padding values.</summary>
-        /// <param name="border">The border thickness.</param>
-        /// <param name="padding">The inner padding.</param>
-        /// <returns>The top and bottom insets.</returns>
-        private static (double Top, double Bottom) VerticalInsets(Thickness border, Thickness padding) =>
-            (border.Top + (double.IsNaN(padding.Top) ? 0 : padding.Top), border.Bottom + (double.IsNaN(padding.Bottom) ? 0 : padding.Bottom));
-
-        /// <summary>Gets explicit horizontal box insets from containing lists and list items.</summary>
-        /// <param name="paragraph">The paragraph being laid out.</param>
-        /// <returns>The combined left and right insets in device-independent units.</returns>
-        private static (double Left, double Right) GetListInsets(Documents.Paragraph paragraph)
-        {
-            if (paragraph.FlowDirection != FlowDirection.LeftToRight)
-            {
-                return default;
-            }
-
-            var left = 0.0;
-            var right = 0.0;
-            for (var parent = paragraph.Parent; parent is Documents.TextElement element; parent = element.Parent)
-            {
-                if (element is Documents.List list)
-                {
-                    var inset = BoxInsets(list.Margin, list.BorderThickness, list.Padding);
-                    left += inset.Left;
-                    right += inset.Right;
-                }
-                else if (element is Documents.ListItem item)
-                {
-                    var inset = BoxInsets(item.Margin, item.BorderThickness, item.Padding);
-                    left += inset.Left;
-                    right += inset.Right;
-                }
-            }
-
-            return (left, right);
-        }
-
-        /// <summary>Adds finite horizontal margin, border and padding values.</summary>
-        /// <param name="margin">The outer margin.</param>
-        /// <param name="border">The border thickness.</param>
-        /// <param name="padding">The inner padding.</param>
-        /// <returns>The combined explicit insets.</returns>
-        private static (double Left, double Right) BoxInsets(Thickness margin, Thickness border, Thickness padding) =>
-            ((double.IsNaN(margin.Left) ? 0 : margin.Left) + border.Left + (double.IsNaN(padding.Left) ? 0 : padding.Left),
-             (double.IsNaN(margin.Right) ? 0 : margin.Right) + border.Right + (double.IsNaN(padding.Right) ? 0 : padding.Right));
 
         /// <summary>Finds the first text element after a word.</summary>
         /// <param name="text">The text.</param>
@@ -363,52 +351,6 @@ public partial class RichTextBox
             }
 
             edges.Add(offset);
-        }
-
-        /// <summary>Enters and leaves list boxes before laying out a new paragraph.</summary>
-        /// <param name="paragraph">The next paragraph.</param>
-        private void MoveToListPath(Documents.Paragraph paragraph)
-        {
-            List<Documents.TextElement> next = [];
-            for (var parent = paragraph.Parent; parent is Documents.TextElement element; parent = element.Parent)
-            {
-                if (element is Documents.List or Documents.ListItem)
-                {
-                    next.Add(element);
-                }
-            }
-
-            next.Reverse();
-            var common = 0;
-            while (common < _listPath.Count && common < next.Count && ReferenceEquals(_listPath[common], next[common]))
-            {
-                common++;
-            }
-
-            for (var index = _listPath.Count - 1; index >= common; index--)
-            {
-                _y += VerticalInsets(_listPath[index]).Bottom;
-            }
-
-            for (var index = common; index < next.Count; index++)
-            {
-                _y += VerticalInsets(next[index]).Top;
-            }
-
-            _listPath = next;
-        }
-
-        /// <summary>Gets the bottom inset after the final paragraph without moving its caret.</summary>
-        /// <returns>The remaining explicit bottom inset.</returns>
-        private double GetTrailingListInset()
-        {
-            var inset = 0.0;
-            foreach (var element in _listPath)
-            {
-                inset += VerticalInsets(element).Bottom;
-            }
-
-            return inset;
         }
 
         /// <summary>Provides AlignLine.</summary>
@@ -465,7 +407,7 @@ public partial class RichTextBox
             {
                 var end = index < boundaries.Length ? boundaries[index] : text.Length;
                 var fragment = text[boundaries[first]..end];
-                var exceedsWidth = index > first + 1 && TextServices.MeasureFormatted(fragment, element.FontSize, face).Width > _lineLimit - _lineStart;
+                var exceedsWidth = index > first + 1 && TextServices.MeasureFormatted(fragment, element.FontSize, face).Width > _width - _lineStart;
                 if (!_isCurrent())
                 {
                     return;
@@ -618,24 +560,28 @@ public partial class RichTextBox
         /// <param name="effects">The active effects covering the token.</param>
         private void AppendToken(string text, int start, Documents.TextElement element, Typeface face, bool canSplit, int symbolStart, TextEffectSnapshot[] effects)
         {
-            var size = MeasureGlyph(text, element, face, Math.Max(0, _lineLimit - _paragraphInset));
+            var size = MeasureGlyph(text, element, face, _width);
             if (!_isCurrent())
             {
                 return;
             }
 
-            if (_glyphs.Count > _glyphLineStart && _x + size.Width > _lineLimit && !string.IsNullOrWhiteSpace(text))
+            if (_glyphs.Count > _glyphLineStart && _x + size.Width > _width && !string.IsNullOrWhiteSpace(text))
             {
                 FinishLine(true);
             }
 
-            if (canSplit && size.Width > _lineLimit - _lineStart && text.Length > 1)
+            if (canSplit && size.Width > _width - _lineStart && text.Length > 1)
             {
                 AppendLongToken(text, start, element, face, symbolStart, effects);
                 return;
             }
 
-            _lineHeight = Math.Max(_lineHeight, size.Height);
+            if (!_exactLineHeight)
+            {
+                _lineHeight = Math.Max(_lineHeight, size.Height);
+            }
+
             if (element is Documents.InlineUIContainer)
             {
                 _glyphs.Add(new(start, text.Length, text, _x, _y, size.Width, _lineHeight, element, face, _lineOrdinal, false));
@@ -696,9 +642,9 @@ public partial class RichTextBox
             AlignLine(justify);
             _maximum = Math.Max(_maximum, _x);
             _y += _lineHeight;
-            _x = _paragraphInset;
-            _lineStart = _paragraphInset;
-            _lineHeight = _document.FontSize * RichLineHeightRatio;
+            _x = 0;
+            _lineStart = 0;
+            _lineHeight = _baseLineHeight;
             _glyphLineStart = _glyphs.Count;
             _chunkLineStart = _chunks.Count;
             _lineOrdinal++;
@@ -709,7 +655,7 @@ public partial class RichTextBox
         /// <returns>The operation result.</returns>
         private double GetJustificationSpacing(bool justify)
         {
-            if (!justify || _alignment != TextAlignment.Justify || !double.IsFinite(_lineLimit))
+            if (!justify || _alignment != TextAlignment.Justify || !double.IsFinite(_width))
             {
                 return 0;
             }
@@ -724,17 +670,17 @@ public partial class RichTextBox
                 }
             }
 
-            return spaces == 0 ? 0 : Math.Max(0, _lineLimit - _x) / spaces;
+            return spaces == 0 ? 0 : Math.Max(0, _width - _x) / spaces;
         }
 
         /// <summary>Computes the current line's alignment offset.</summary>
         /// <returns>The horizontal alignment offset.</returns>
         private double GetLineShift()
         {
-            return !double.IsFinite(_lineLimit) ? 0 : _alignment switch
+            return !double.IsFinite(_width) ? 0 : _alignment switch
             {
-                TextAlignment.Center => Math.Max(0, _lineLimit - _x) * HalfLine,
-                TextAlignment.Right => Math.Max(0, _lineLimit - _x),
+                TextAlignment.Center => Math.Max(0, _width - _x) * HalfLine,
+                TextAlignment.Right => Math.Max(0, _width - _x),
                 _ => 0,
             };
         }
@@ -829,7 +775,6 @@ public partial class RichTextBox
     /// <param name = "Chunks">The Chunks value.</param>
     /// <param name = "End">The End value.</param>
     /// <param name = "EndHeight">The EndHeight value.</param>
-    /// <param name="TrailingInset">The explicit bottom inset after the final line.</param>
     /// <param name = "Width">The Width value.</param>
     /// <param name="Document">The captured source document.</param>
     /// <param name="Generation">The captured source generation.</param>
@@ -839,13 +784,18 @@ public partial class RichTextBox
         List<RichChunk> Chunks,
         Point End,
         double EndHeight,
-        double TrailingInset,
         double Width,
         Documents.FlowDocument Document,
         long Generation,
         ITextMeasurer? Measurer)
     {
-        /// <summary>Gets the document height including the final list-box inset.</summary>
-        internal double ExtentHeight => End.Y + EndHeight + TrailingInset;
+        /// <summary>Gets the block tree of the document.</summary>
+        internal Documents.FlowBlockBox? Root { get; init; }
+
+        /// <summary>Gets the height of the document including its last margin, or zero to use the end of the text.</summary>
+        internal double ContentHeight { get; init; }
+
+        /// <summary>Gets the height of the document.</summary>
+        internal double Height => Math.Max(ContentHeight, End.Y + EndHeight);
     }
 }

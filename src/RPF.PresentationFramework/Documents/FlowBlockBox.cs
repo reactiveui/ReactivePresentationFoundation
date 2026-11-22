@@ -1,0 +1,105 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Documents;
+
+/// <summary>One laid out block of a flow document: its border box, its box model and its child blocks.</summary>
+internal sealed class FlowBlockBox
+{
+    /// <summary>Initializes a new instance of the <see cref="FlowBlockBox"/> class.</summary>
+    /// <param name="kind">What the box shows.</param>
+    /// <param name="source">The element the box was made for, or null for the document.</param>
+    internal FlowBlockBox(FlowBlockKind kind, DependencyObject? source)
+    {
+        Kind = kind;
+        Source = source;
+    }
+
+    /// <summary>Gets what the box shows.</summary>
+    internal FlowBlockKind Kind { get; }
+
+    /// <summary>Gets the element the box was made for, or null for the document.</summary>
+    internal DependencyObject? Source { get; }
+
+    /// <summary>Gets or sets the border box in document coordinates: the margin box without its margin.</summary>
+    internal Rect Bounds { get; set; }
+
+    /// <summary>Gets or sets the resolved margin.</summary>
+    internal Thickness Margin { get; set; }
+
+    /// <summary>Gets or sets the resolved border thickness.</summary>
+    internal Thickness Border { get; set; }
+
+    /// <summary>Gets or sets the resolved padding.</summary>
+    internal Thickness Padding { get; set; }
+
+    /// <summary>Gets or sets the brush that fills the border box, or null.</summary>
+    internal Brush? Background { get; set; }
+
+    /// <summary>Gets or sets the brush of the border, or null.</summary>
+    internal Brush? BorderBrush { get; set; }
+
+    /// <summary>Gets or sets the first UTF-16 offset of the text of the box.</summary>
+    internal int TextStart { get; set; }
+
+    /// <summary>Gets or sets the UTF-16 offset after the text of the box.</summary>
+    internal int TextEnd { get; set; }
+
+    /// <summary>Gets or sets the number of lines of a paragraph.</summary>
+    internal int LineCount { get; set; }
+
+    /// <summary>Gets or sets the user interface element a block container holds.</summary>
+    internal UIElement? Child { get; set; }
+
+    /// <summary>Gets or sets the marker of a list item, or null.</summary>
+    internal FlowListMarker? Marker { get; set; }
+
+    /// <summary>Gets or sets the place of a table cell in its table, or null for other boxes.</summary>
+    internal FlowTableSpan? Span { get; set; }
+
+    /// <summary>Gets the child boxes in document order.</summary>
+    internal List<FlowBlockBox> Children { get; } = [];
+
+    /// <summary>Gets the content box: the border box without its border and padding.</summary>
+    internal Rect ContentBounds
+    {
+        get
+        {
+            var left = Border.Left + Padding.Left;
+            var top = Border.Top + Padding.Top;
+            return new(
+                Bounds.X + left,
+                Bounds.Y + top,
+                Math.Max(0, Bounds.Width - left - Border.Right - Padding.Right),
+                Math.Max(0, Bounds.Height - top - Border.Bottom - Padding.Bottom));
+        }
+    }
+
+    /// <summary>Gets the margin box: the border box with its margin.</summary>
+    internal Rect MarginBounds => new(
+        Bounds.X - Margin.Left,
+        Bounds.Y - Margin.Top,
+        Bounds.Width + Margin.Left + Margin.Right,
+        Bounds.Height + Margin.Top + Margin.Bottom);
+
+    /// <summary>Finds the box that was made for an element.</summary>
+    /// <param name="source">The element.</param>
+    /// <returns>The box, or null when the element has none.</returns>
+    internal FlowBlockBox? Find(DependencyObject source)
+    {
+        if (ReferenceEquals(Source, source))
+        {
+            return this;
+        }
+
+        foreach (var child in Children)
+        {
+            if (child.Find(source) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+}

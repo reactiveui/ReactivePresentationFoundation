@@ -150,7 +150,7 @@ public partial class RichTextBox
         var layout = ResolveScrollLayout(LayoutSize);
         var x = point.X + _horizontalOffset;
         var y = point.Y + _verticalOffset;
-        return y >= layout.End.Y + layout.EndHeight ? Text.Length : FindClosestOffset(layout.Glyphs, x, y);
+        return y >= layout.Height ? Text.Length : FindClosestOffset(layout.Glyphs, x, y);
     }
 
     /// <summary>Draws decorations belonging to a text cluster.</summary>
@@ -207,7 +207,7 @@ public partial class RichTextBox
     /// <returns>The logical insertion offset.</returns>
     private static int FindClosestOffset(List<RichGlyph> glyphs, double x, double y)
     {
-        var line = FindLineOrdinal(glyphs, y);
+        var line = FindLineOrdinal(glyphs, x, y);
         var nearest = double.PositiveInfinity;
         var offset = 0;
         foreach (var glyph in glyphs)
@@ -245,18 +245,22 @@ public partial class RichTextBox
 
     /// <summary>Finds the visual line nearest a point.</summary>
     /// <param name = "glyphs">The shaped glyphs.</param>
+    /// <param name = "x">The horizontal position, which decides between lines at the same height such as the cells of a table row.</param>
     /// <param name = "y">The vertical position.</param>
     /// <returns>The visual line identity.</returns>
-    private static int FindLineOrdinal(List<RichGlyph> glyphs, double y)
+    private static int FindLineOrdinal(List<RichGlyph> glyphs, double x, double y)
     {
         var line = 0;
         var nearest = double.PositiveInfinity;
+        var nearestAcross = double.PositiveInfinity;
         foreach (var glyph in glyphs)
         {
             var distance = Math.Max(0, Math.Max(glyph.Y - y, y - glyph.Y - glyph.Height));
-            if (distance < nearest)
+            var across = Math.Max(0, Math.Max(glyph.X - x, x - glyph.X - glyph.Width));
+            if (distance < nearest || (distance <= nearest && across < nearestAcross))
             {
                 nearest = distance;
+                nearestAcross = across;
                 line = glyph.LineOrdinal;
             }
         }
@@ -364,7 +368,7 @@ public partial class RichTextBox
         foreach (var glyph in glyphs)
         {
             var rectangle = GlyphRect(glyph);
-            if (glyph.Element.RenderingBackground is { } background)
+            if (GetInlineBackground(glyph.Element) is { } background)
             {
                 drawingContext.DrawRectangle(background, null, rectangle);
                 if (!isCurrent())
@@ -462,7 +466,7 @@ public partial class RichTextBox
     /// <summary>Gets the maximum offset for the document and viewport.</summary>
     /// <param name = "layout">The current document layout.</param>
     /// <returns>The maximum vertical offset.</returns>
-    private double MaximumVerticalOffset(RichLayout layout) => Math.Max(0, layout.ExtentHeight - _richViewport.Height);
+    private double MaximumVerticalOffset(RichLayout layout) => Math.Max(0, layout.Height - _richViewport.Height);
 
     /// <summary>Attaches current inline visuals and removes obsolete ones.</summary>
     private void SynchronizeInlineChildren()
@@ -483,6 +487,7 @@ public partial class RichTextBox
             }
         }
 
+        AttachBlockContainers(Document.Blocks, current);
         for (var index = _inlineChildren.Count - 1; index >= 0; index--)
         {
             if (!current.Contains(_inlineChildren[index]))

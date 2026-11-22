@@ -1,0 +1,312 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Documents;
+
+namespace System.Windows.Controls;
+
+/// <content>Lays out the block tree of the document: boxes with margin collapsing around the line layout of the paragraphs.</content>
+public partial class RichTextBox
+{
+    /// <summary>Lays the blocks of a document out one below the other and each paragraph with the line layout.</summary>
+    private sealed partial class FlowBlockLayoutBuilder
+    {
+        /// <summary>The width a table gets when the document is measured without a width limit.</summary>
+        private const double UnboundedTableWidth = 816;
+
+        /// <summary>The document.</summary>
+        private readonly FlowDocument _document;
+
+        /// <summary>The width available to the blocks.</summary>
+        private readonly double _width;
+
+        /// <summary>The measuring service the layout is made with.</summary>
+        private readonly ITextMeasurer? _measurer;
+
+        /// <summary>Checks whether the source of the layout is still current.</summary>
+        private readonly Func<bool> _isCurrent;
+
+        /// <summary>The generation of the document the layout is made for.</summary>
+        private readonly long _generation;
+
+        /// <summary>The text segments of the document in order.</summary>
+        private readonly List<FlowDocument.DocumentSegment> _segments;
+
+        /// <summary>The glyphs of all paragraphs.</summary>
+        private readonly List<RichGlyph> _glyphs = [];
+
+        /// <summary>The drawn text of all paragraphs and markers.</summary>
+        private readonly List<RichChunk> _chunks = [];
+
+        /// <summary>The index of the first segment that no block has taken yet.</summary>
+        private int _segmentIndex;
+
+        /// <summary>The identity of the next visual line.</summary>
+        private int _lineOrdinal;
+
+        /// <summary>The width of the widest content.</summary>
+        private double _extentWidth;
+
+        /// <summary>The end of the text of the document.</summary>
+        private Point _end;
+
+        /// <summary>The line height at the end of the text.</summary>
+        private double _endHeight;
+
+        /// <summary>Whether the source of the layout changed while it was made.</summary>
+        private bool _cancelled;
+
+        /// <summary>Whether no block has taken its place yet.</summary>
+        private bool _atTop = true;
+
+        /// <summary>Initializes a new instance of the <see cref="FlowBlockLayoutBuilder"/> class.</summary>
+        /// <param name="document">The document.</param>
+        /// <param name="width">The available width.</param>
+        /// <param name="measurer">The captured measuring service.</param>
+        /// <param name="isCurrent">The publication authority check.</param>
+        internal FlowBlockLayoutBuilder(FlowDocument document, double width, ITextMeasurer? measurer, Func<bool> isCurrent)
+        {
+            _document = document;
+            _width = width;
+            _measurer = measurer;
+            _isCurrent = isCurrent;
+            _generation = document.LayoutGeneration;
+            _segments = document.GetSegments();
+            _endHeight = document.FontSize * FlowBlockMetrics.LineHeightRatio;
+        }
+
+        /// <summary>Lays the document out.</summary>
+        /// <returns>The layout, or null when its source changed meanwhile.</returns>
+        internal RichLayout? Build()
+        {
+            var root = new FlowBlockBox(FlowBlockKind.Document, null);
+            var y = 0.0;
+            var pending = 0.0;
+            LayoutBlocks(_document.Blocks, root, 0, _width, ref y, ref pending);
+            if (_cancelled || !_isCurrent())
+            {
+                return null;
+            }
+
+            root.Bounds = new(0, 0, _extentWidth, y);
+            return new(_glyphs, _chunks, _end, _endHeight, _extentWidth, _document, _generation, _measurer)
+            {
+                Root = root,
+                ContentHeight = Math.Max(y, _end.Y + _endHeight),
+            };
+        }
+
+        /// <summary>Creates the box of an element with its resolved box model in physical sides.</summary>
+        /// <param name="element">The element.</param>
+        /// <param name="kind">What the box shows.</param>
+        /// <returns>The box.</returns>
+        private static FlowBlockBox CreateBox(TextElement element, FlowBlockKind kind)
+        {
+            var lineHeight = FlowBlockMetrics.GetLineHeight(element);
+            var margin = FlowBlockMetrics.GetMargin(element, lineHeight);
+            var border = FlowBlockMetrics.GetBorder(element);
+            var padding = FlowBlockMetrics.GetPadding(element, lineHeight);
+            return new(kind, element)
+            {
+                Margin = IsParentRightToLeft(element) ? FlowBlockMetrics.Mirror(margin) : margin,
+                Border = IsRightToLeft(element) ? FlowBlockMetrics.Mirror(border) : border,
+                Padding = IsRightToLeft(element) ? FlowBlockMetrics.Mirror(padding) : padding,
+                Background = element.Background,
+                BorderBrush = FlowBlockMetrics.GetBorderBrush(element),
+            };
+        }
+
+        /// <summary>Gets the kind of box of an element.</summary>
+        /// <param name="element">The element.</param>
+        /// <returns>The kind.</returns>
+        private static FlowBlockKind ResolveKind(TextElement element) => element switch
+        {
+            Paragraph => FlowBlockKind.Paragraph,
+            List => FlowBlockKind.List,
+            ListItem => FlowBlockKind.ListItem,
+            Table => FlowBlockKind.Table,
+            _ => FlowBlockKind.Section,
+        };
+
+        /// <summary>Checks whether content flows from right to left.</summary>
+        /// <param name="element">The element.</param>
+        /// <returns>Whether the flow direction is right to left.</returns>
+        private static bool IsRightToLeft(TextElement element) => FlowBlockMetrics.GetFlowDirection(element) == FlowDirection.RightToLeft;
+
+        /// <summary>Checks whether the content that holds an element flows from right to left, which decides on which side its margin is.</summary>
+        /// <param name="element">The element.</param>
+        /// <returns>Whether the flow direction of the parent is right to left.</returns>
+        private static bool IsParentRightToLeft(TextElement element) => element.Parent is TextElement parent && IsRightToLeft(parent);
+
+        /// <summary>Takes the margin that waits for the next block, except at the top of the document, where the space is suppressed (fSuppressTopSpace).</summary>
+        /// <param name="pending">The pending margin.</param>
+        /// <returns>The space to leave above the next block.</returns>
+        private double TakePending(double pending)
+        {
+            var space = _atTop ? 0 : pending;
+            _atTop = false;
+            return space;
+        }
+
+        /// <summary>Lays out blocks one below the other.</summary>
+        /// <param name="blocks">The blocks.</param>
+        /// <param name="parent">The box that receives the boxes of the blocks.</param>
+        /// <param name="x">The left edge of the area of the blocks.</param>
+        /// <param name="width">The width of the area of the blocks.</param>
+        /// <param name="y">The bottom of the content so far, which receives the bottom of the laid out blocks.</param>
+        /// <param name="pending">The bottom margin that has not been added yet, which collapses with the top margin of the next block.</param>
+        private void LayoutBlocks(IEnumerable<Block> blocks, FlowBlockBox parent, double x, double width, ref double y, ref double pending)
+        {
+            foreach (var block in blocks)
+            {
+                if (_cancelled)
+                {
+                    return;
+                }
+
+                LayoutBlock(block, parent, x, width, ref y, ref pending);
+            }
+        }
+
+        /// <summary>Lays out one block.</summary>
+        /// <param name="block">The block.</param>
+        /// <param name="parent">The box that receives the box of the block.</param>
+        /// <param name="x">The left edge of the area of the block.</param>
+        /// <param name="width">The width of the area of the block.</param>
+        /// <param name="y">The bottom of the content so far.</param>
+        /// <param name="pending">The pending bottom margin.</param>
+        private void LayoutBlock(Block block, FlowBlockBox parent, double x, double width, ref double y, ref double pending)
+        {
+            if (block is Paragraph paragraph)
+            {
+                LayoutParagraph(paragraph, parent, x, width, ref y, ref pending);
+                return;
+            }
+
+            if (block is Table table)
+            {
+                LayoutTable(table, parent, x, width, ref y, ref pending);
+                return;
+            }
+
+            if (block is BlockUIContainer container)
+            {
+                LayoutUIContainer(container, parent, x, width, ref y, ref pending);
+                return;
+            }
+
+            LayoutContainer(block, parent, x, width, ref y, ref pending);
+        }
+
+        /// <summary>Lays out a block that holds other blocks or list items: a section, a list or a list item.</summary>
+        /// <param name="element">The container.</param>
+        /// <param name="parent">The box that receives the box of the container.</param>
+        /// <param name="x">The left edge of the area of the container.</param>
+        /// <param name="width">The width of the area of the container.</param>
+        /// <param name="y">The bottom of the content so far.</param>
+        /// <param name="pending">The pending bottom margin.</param>
+        private void LayoutContainer(TextElement element, FlowBlockBox parent, double x, double width, ref double y, ref double pending)
+        {
+            var box = CreateBox(element, ResolveKind(element));
+            var margin = box.Margin;
+            var border = box.Border;
+            var padding = box.Padding;
+            var left = x + margin.Left;
+            var boxWidth = Math.Max(0, width - margin.Left - margin.Right);
+            var insetLeft = border.Left + padding.Left;
+            var contentWidth = Math.Max(0, boxWidth - insetLeft - border.Right - padding.Right);
+            var topOpen = border.Top == 0 && padding.Top == 0;
+            var bottomOpen = border.Bottom == 0 && padding.Bottom == 0;
+            pending = Math.Max(pending, margin.Top);
+            var top = y + pending;
+            if (!topOpen)
+            {
+                top = y + TakePending(pending);
+                y = top + border.Top + padding.Top;
+                pending = 0;
+            }
+
+            var textStart = NextOffset();
+            LayoutChildren(element, box, left + insetLeft, contentWidth, ref y, ref pending);
+            if (bottomOpen)
+            {
+                pending = Math.Max(pending, margin.Bottom);
+            }
+            else
+            {
+                y += pending + padding.Bottom + border.Bottom;
+                pending = margin.Bottom;
+            }
+
+            if (topOpen && box.Children.Count > 0)
+            {
+                top = box.Children[0].Bounds.Y;
+            }
+
+            box.Bounds = new(left, top, boxWidth, Math.Max(0, y - top));
+            box.TextStart = textStart;
+            box.TextEnd = NextOffset();
+            parent.Children.Add(box);
+        }
+
+        /// <summary>Lays out the children of a container.</summary>
+        /// <param name="element">The container.</param>
+        /// <param name="box">The box of the container.</param>
+        /// <param name="x">The left edge of the content.</param>
+        /// <param name="width">The width of the content.</param>
+        /// <param name="y">The bottom of the content so far.</param>
+        /// <param name="pending">The pending bottom margin.</param>
+        private void LayoutChildren(TextElement element, FlowBlockBox box, double x, double width, ref double y, ref double pending)
+        {
+            if (element is Section section)
+            {
+                LayoutBlocks(section.Blocks, box, x, width, ref y, ref pending);
+            }
+            else if (element is ListItem item)
+            {
+                LayoutBlocks(item.Blocks, box, x, width, ref y, ref pending);
+            }
+            else if (element is List list)
+            {
+                LayoutListItems(list, box, x, width, ref y, ref pending);
+            }
+        }
+
+        /// <summary>Lays out a block that holds a user interface element.</summary>
+        /// <param name="container">The block.</param>
+        /// <param name="parent">The box that receives the box of the block.</param>
+        /// <param name="x">The left edge of the area of the block.</param>
+        /// <param name="width">The width of the area of the block.</param>
+        /// <param name="y">The bottom of the content so far.</param>
+        /// <param name="pending">The pending bottom margin.</param>
+        private void LayoutUIContainer(BlockUIContainer container, FlowBlockBox parent, double x, double width, ref double y, ref double pending)
+        {
+            var box = CreateBox(container, FlowBlockKind.UIContainer);
+            box.Child = container.Child;
+            var margin = box.Margin;
+            var inset = box.Border.Left + box.Padding.Left + box.Border.Right + box.Padding.Right;
+            var left = x + margin.Left;
+            var boxWidth = Math.Max(0, width - margin.Left - margin.Right);
+            pending = Math.Max(pending, margin.Top);
+            y += TakePending(pending);
+            FlushMarker(left, y);
+            pending = 0;
+            var top = y;
+            var size = default(Size);
+            if (container.Child is { } child)
+            {
+                child.Measure(new(Math.Max(0, boxWidth - inset), double.PositiveInfinity));
+                size = child.DesiredSize;
+            }
+
+            var outerWidth = double.IsFinite(boxWidth) ? boxWidth : size.Width + inset;
+            y += box.Border.Top + box.Padding.Top + size.Height + box.Padding.Bottom + box.Border.Bottom;
+            box.Bounds = new(left, top, outerWidth, y - top);
+            pending = margin.Bottom;
+            _extentWidth = Math.Max(_extentWidth, left + inset + size.Width);
+            box.TextStart = NextOffset();
+            box.TextEnd = box.TextStart;
+            parent.Children.Add(box);
+        }
+    }
+}

@@ -617,17 +617,13 @@ public partial class FlowDocument : TextElement
 
             clone = copy;
         }
-        else if (block is List list)
-        {
-            clone = CloneList(list, cloneEmbedded);
-            CopyLocalProperties(list, clone, [Block.MarginProperty, Block.BorderThicknessProperty, Block.BorderBrushProperty, Block.PaddingProperty]);
-        }
         else
         {
-            throw new NotSupportedException("The block type is not supported.");
+            clone = CloneContainerBlock(block, cloneEmbedded) ?? throw new NotSupportedException("The block type is not supported.");
         }
 
         block.CopyLocalFormattingTo(clone);
+        CopyBlockProperties(block, clone);
         if (block.HasLocalValue(Block.TextAlignmentProperty))
         {
             clone.TextAlignment = block.TextAlignment;
@@ -704,6 +700,10 @@ public partial class FlowDocument : TextElement
                 {
                     AppendBlocks(item.Blocks, segments, ref offset);
                 }
+            }
+            else
+            {
+                AppendContainerBlocks(block, segments, ref offset);
             }
         }
     }

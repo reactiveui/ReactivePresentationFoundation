@@ -92,10 +92,10 @@ public sealed class FlowListContentTests
         const int wrappedOffset = 6;
         var first = new Run("aa aa aa aa");
         var nestedText = new Run("nested");
-        var nested = new List(new ListItem(new Paragraph(nestedText))) { MarkerStyle = TextMarkerStyle.None };
+        var nested = new List(new ListItem(new Paragraph(nestedText))) { MarkerStyle = TextMarkerStyle.None, Padding = new(0) };
         var item = new ListItem(new Paragraph(first));
         item.Blocks.Add(nested);
-        var list = new List(item) { MarkerStyle = TextMarkerStyle.None };
+        var list = new List(item) { MarkerStyle = TextMarkerStyle.None, Padding = new(0) };
         var document = new FlowDocument(list) { FontSize = fontSize };
         var editor = new RichTextBox(document) { Width = width, Height = height };
         editor.Measure(new(width, height));
@@ -144,9 +144,9 @@ public sealed class FlowListContentTests
         var nestedText = new Run("nested");
         var item = new ListItem(new Paragraph(wrapping));
         item.Blocks.Add(new Paragraph(aligned) { TextAlignment = TextAlignment.Right });
-        var nested = new List(new ListItem(new Paragraph(nestedText) { TextAlignment = TextAlignment.Right })) { MarkerStyle = TextMarkerStyle.None };
+        var nested = new List(new ListItem(new Paragraph(nestedText) { TextAlignment = TextAlignment.Right })) { MarkerStyle = TextMarkerStyle.None, Padding = new(0) };
         item.Blocks.Add(nested);
-        var list = new List(item) { MarkerStyle = TextMarkerStyle.None };
+        var list = new List(item) { MarkerStyle = TextMarkerStyle.None, Padding = new(0) };
         var document = new FlowDocument(list) { FontSize = fontSize };
         var editor = new RichTextBox(document) { Width = width, Height = height };
         editor.Measure(new(width, height));

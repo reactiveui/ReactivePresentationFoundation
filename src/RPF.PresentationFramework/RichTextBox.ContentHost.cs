@@ -41,7 +41,7 @@ public partial class RichTextBox
         InvalidateRichLayout();
         SynchronizeInlineChildren();
         var layout = ResolveScrollLayout(availableSize, false);
-        var extent = new Size(layout.Width, layout.ExtentHeight);
+        var extent = new Size(layout.Width, layout.Height);
         var viewport = new Size(double.IsFinite(availableSize.Width) ? availableSize.Width : extent.Width, double.IsFinite(availableSize.Height) ? availableSize.Height : extent.Height);
         _view?.UpdateMetrics(extent, viewport);
         return new(Math.Min(availableSize.Width, extent.Width), Math.Min(availableSize.Height, extent.Height));
@@ -53,7 +53,7 @@ public partial class RichTextBox
     internal Size ArrangeView(Size finalSize)
     {
         var layout = ResolveScrollLayout(finalSize);
-        _view?.UpdateMetrics(new(layout.Width, layout.ExtentHeight), finalSize);
+        _view?.UpdateMetrics(new(layout.Width, layout.Height), finalSize);
         ArrangeInlineChildren(layout);
         return finalSize;
     }
@@ -251,6 +251,8 @@ public partial class RichTextBox
                 child.Arrange(GlyphRect(glyph));
             }
         }
+
+        ArrangeBlockContainers(layout.Root);
     }
 
     /// <summary>Draws the text, the selection, the embedded visuals and the carets of the document, clipped to the viewport.</summary>
@@ -278,8 +280,8 @@ public partial class RichTextBox
                 return null;
             }
 
-            if (!DrawGlyphBackgrounds(drawingContext, layout.Glyphs, IsCurrent) || !DrawTextChunks(drawingContext, layout.Chunks, IsCurrent)
-                || !DrawEmbeddedVisuals(drawingContext, layout.Glyphs, IsCurrent))
+            if (!DrawBlockBoxes(drawingContext, layout.Root, IsCurrent) || !DrawGlyphBackgrounds(drawingContext, layout.Glyphs, IsCurrent) || !DrawTextChunks(drawingContext, layout.Chunks, IsCurrent)
+                || !DrawEmbeddedVisuals(drawingContext, layout.Glyphs, IsCurrent) || !DrawBlockContainers(drawingContext, layout.Root, IsCurrent))
             {
                 return null;
             }

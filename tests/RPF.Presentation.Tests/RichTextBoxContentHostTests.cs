@@ -450,7 +450,7 @@ public sealed class RichTextBoxContentHostTests
         box.Document.Blocks.Clear();
         foreach (var line in text.Split("\r\n"))
         {
-            box.Document.Blocks.Add(new Paragraph(new Run(line)));
+            box.Document.Blocks.Add(new Paragraph(new Run(line)) { Margin = default });
         }
 
         return box;
