@@ -98,6 +98,9 @@ internal sealed class HunspellAffixData
     /// <summary>Gets the input conversions in file order.</summary>
     internal List<(string Pattern, string Replacement)> InputConversions { get; } = [];
 
+    /// <summary>Gets the suggestion output conversions in file order.</summary>
+    internal List<(string Pattern, string Replacement)> OutputConversions { get; } = [];
+
     /// <summary>Gets the flag of words that are wrong, even when they were derived from correct ones.</summary>
     internal int ForbiddenFlag => _optionFlags[(int)FlagOption.Forbidden];
 
@@ -128,40 +131,12 @@ internal sealed class HunspellAffixData
     /// <summary>Converts input once, choosing the longest pattern at each position.</summary>
     /// <param name="word">The original input.</param>
     /// <returns>The converted input.</returns>
-    internal string ConvertInput(string word)
-    {
-        if (InputConversions.Count == 0 || word.Length == 0)
-        {
-            return word;
-        }
+    internal string ConvertInput(string word) => ConvertText(word, InputConversions);
 
-        var result = new StringBuilder(word.Length);
-        for (var index = 0; index < word.Length;)
-        {
-            var length = 0;
-            string? replacement = null;
-            foreach (var rule in InputConversions)
-            {
-                if (rule.Pattern.Length >= length && word.AsSpan(index).StartsWith(rule.Pattern, StringComparison.Ordinal))
-                {
-                    length = rule.Pattern.Length;
-                    replacement = rule.Replacement;
-                }
-            }
-
-            if (length == 0)
-            {
-                _ = result.Append(word[index]);
-                index++;
-                continue;
-            }
-
-            _ = result.Append(replacement);
-            index += length;
-        }
-
-        return result.ToString();
-    }
+    /// <summary>Converts a suggestion after it has been selected and capitalized.</summary>
+    /// <param name="word">The suggestion.</param>
+    /// <returns>The converted suggestion.</returns>
+    internal string ConvertOutput(string word) => ConvertText(word, OutputConversions);
 
     /// <summary>Reads the flags of a word of the word list.</summary>
     /// <param name="text">The flags as they are written.</param>
@@ -255,6 +230,45 @@ internal sealed class HunspellAffixData
         }
 
         MaxSuffixLength = Math.Max(MaxSuffixLength, rule.Add.Length);
+    }
+
+    /// <summary>Converts text once using the longest matching rule at each position.</summary>
+    /// <param name="word">The original text.</param>
+    /// <param name="rules">The conversion rules.</param>
+    /// <returns>The converted text.</returns>
+    private static string ConvertText(string word, List<(string Pattern, string Replacement)> rules)
+    {
+        if (rules.Count == 0 || word.Length == 0)
+        {
+            return word;
+        }
+
+        var result = new StringBuilder(word.Length);
+        for (var index = 0; index < word.Length;)
+        {
+            var length = 0;
+            string? replacement = null;
+            foreach (var rule in rules)
+            {
+                if (rule.Pattern.Length >= length && word.AsSpan(index).StartsWith(rule.Pattern, StringComparison.Ordinal))
+                {
+                    length = rule.Pattern.Length;
+                    replacement = rule.Replacement;
+                }
+            }
+
+            if (length == 0)
+            {
+                _ = result.Append(word[index]);
+                index++;
+                continue;
+            }
+
+            _ = result.Append(replacement);
+            index += length;
+        }
+
+        return result.ToString();
     }
 
     /// <summary>Creates the flags of the options, none of which is set.</summary>

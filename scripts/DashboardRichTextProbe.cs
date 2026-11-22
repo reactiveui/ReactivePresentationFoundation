@@ -151,6 +151,7 @@ internal static class DashboardRichTextProbe
         values.Add($"spell-check-direction={rightToLeft && plain.FlowDirection == System.Windows.FlowDirection.LeftToRight}");
         string? plainSuggestion = FirstPlainSuggestion(plain);
         string? richSuggestion = FirstRichSuggestion(rich);
+        values.Add($"spell-check-output={(!OperatingSystem.IsLinux() || (plainSuggestion == "doggy" && richSuggestion == "doggy"))}");
         Click(example, "Check spelling");
         values.Add($"spell-check-suggestions={!string.IsNullOrEmpty(plainSuggestion) && !string.IsNullOrEmpty(richSuggestion) && example.Status == $"Plain: First suggestion: {plainSuggestion} · Rich: First suggestion: {richSuggestion}"}");
         Click(example, "Correct first");

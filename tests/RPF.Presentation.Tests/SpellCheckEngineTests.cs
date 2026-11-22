@@ -13,6 +13,9 @@ public sealed class SpellCheckEngineTests
     /// <summary>The most suggestions the engine gives.</summary>
     private const int MostSuggestions = 10;
 
+    /// <summary>The number of distinct suggestions converted to the same output in the conversion test.</summary>
+    private const int DuplicateSuggestions = 2;
+
     /// <summary>A word of the custom dictionaries.</summary>
     private const string Word = "foobar";
 
@@ -78,6 +81,54 @@ public sealed class SpellCheckEngineTests
         SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "1\nyy\n");
 
         await Assert.That(SpellCheckTestDictionaries.ErrorsOf(SpellCheckTestDictionaries.CreateBox("ab"))).IsEmpty();
+    }
+
+    /// <summary>Output conversion applies to each suggestion without altering dictionary lookup or removing duplicates.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OutputConversionsApplyAfterSuggestionsAreSelected()
+    {
+        const string affix = """
+            SET UTF-8
+            TRY abcdefghijklmnopqrstuvwxyz
+            OCONV 2
+            OCONV a x
+            OCONV u x
+            """;
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "2\ncat\ncut\n");
+        var errors = SpellCheckTestDictionaries.ErrorsOf(SpellCheckTestDictionaries.CreateBox("cbt cat cut cxt"));
+        var suggestions = Suggestions("cbt", 0);
+
+        await Assert.That(errors).IsEquivalentTo(["cbt", "cxt"]);
+        await Assert.That(suggestions.Length).IsEqualTo(DuplicateSuggestions);
+        await Assert.That(suggestions[0]).IsEqualTo("cxt");
+        await Assert.That(suggestions[1]).IsEqualTo("cxt");
+    }
+
+    /// <summary>The longest output pattern is applied without converting the replacement again.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OutputConversionsUseLongestPatternOnce()
+    {
+        const string affix = """
+            SET UTF-8
+            TRY abcdefghijklmnopqrstuvwxyz
+            OCONV 2
+            OCONV a x
+            OCONV ab y
+            """;
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "1\nabed\n");
+
+        await Assert.That(Suggestions("abee", 0)).Contains("yed");
+        const string noRecursion = """
+            SET UTF-8
+            TRY abcdefghijklmnopqrstuvwxyz
+            OCONV 2
+            OCONV f ph
+            OCONV p q
+            """;
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, noRecursion, "1\nfoo\n");
+        await Assert.That(Suggestions("foa", 0)).Contains("phoo");
     }
 
     /// <summary>A suffix rule applies to the stems that carry its flag and meet its condition, and removes the characters it strips.</summary>

@@ -8,7 +8,8 @@ The showcase's **Rich report editor → Spelling example** opens plain and rich 
 It exposes the first suggestion, correction, ignore, reset, direction and **Try photo** actions, and leaves the editors available for typing and
 the default context menu. Suggestions depend on the platform dictionary; a language without one reports no errors.
 The Fedora 45 headless smoke uses an isolated Hunspell dictionary and checks both editors' detection,
-suggestions, correction, ignore, reset and input conversion of `photo` to the dictionary entry `foto`. The WPF showcase cross-built; Windows runtime and visual comparison have not
+suggestions, correction, ignore, reset, input conversion of `photo` to `foto`, and output conversion of the `dog`
+suggestion to `doggy`. The WPF showcase cross-built; Windows runtime and visual comparison have not
 been verified for this example.
 
 ## What is checked
@@ -68,10 +69,17 @@ strip and add texts, the cross product, and one level of continuation flags on s
 use the last duplicate pattern, and do not recursively convert replacements or suggestion candidates. These cases were
 also checked against Hunspell 1.7.2; malformed tables and broader dictionary compatibility remain unverified.
 
+`OCONV` applies output conversions after suggestions are selected and capitalized. The tested cases cover overlapping
+patterns, non-recursive replacements, and distinct suggestions that convert to the same output; those duplicate outputs
+are retained as in the tested Hunspell 1.7.2 cases. Both conversion types currently treat underscores as spaces rather
+than recognizing leading or trailing underscore context markers. RPF chooses the longest matching pattern, which differs
+from Hunspell 1.7.2 for some overlapping tables with three or more patterns; for example, with `a→x`, `ab→y`, `f→z`,
+native Hunspell leaves `ac` unchanged while RPF converts it to `xc`. Malformed tables and other dictionaries remain unverified.
+
 Capitalisation follows Hunspell: a capitalised or all-capitals form of a lower-case entry is correct; the reverse is not (`Paris` does not make `paris`
 correct; `NASA` does not make `Nasa` correct); a `KEEPCASE` word is only correct as it is written.
 
-Not supported: `MAP`, `OCONV`, `BREAK`, `COMPOUNDRULE`, `CIRCUMFIX`, `COMPOUNDBEGIN`/`MIDDLE`/`END`, `CHECKCOMPOUND*`, `NGRAM`/`PHONE`
+Not supported: `MAP`, `BREAK`, `COMPOUNDRULE`, `CIRCUMFIX`, `COMPOUNDBEGIN`/`MIDDLE`/`END`, `CHECKCOMPOUND*`, `NGRAM`/`PHONE`
 suggestions, and affix rules on the second level of prefixes. Homonym entries of the word list (the same word on several lines with different flags)
 are merged.
 

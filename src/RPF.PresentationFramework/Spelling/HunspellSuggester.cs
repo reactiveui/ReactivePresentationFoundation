@@ -169,7 +169,7 @@ internal sealed class HunspellSuggester
         var result = new List<string>(Math.Min(maxCount, _found.Count));
         for (var index = 0; index < _found.Count && result.Count < maxCount; index++)
         {
-            result.Add(_found[index].Text);
+            result.Add(_affixes.ConvertOutput(_found[index].Text));
         }
 
         return result;
