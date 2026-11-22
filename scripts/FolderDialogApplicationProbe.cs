@@ -22,6 +22,7 @@ internal static partial class FolderDialogApplicationProbe
     private static bool _deniedAlert;
     private static bool _vetoSubmitted;
     private static bool _vetoDisplayed;
+    private static bool _reopeningAccepted;
     private static bool _contactsSeen;
     private static bool _invalidSubmitted;
     private static bool _invalidWarning;
@@ -309,9 +310,17 @@ internal static partial class FolderDialogApplicationProbe
             throw new InvalidOperationException("The initial multiple selection was not retained for reopening.");
         _ticks = 0;
         _observedWindow = 0;
-        _cancel!.Start();
-        reopen.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reopen));
-        _cancel.Stop();
+        _reopeningAccepted = true;
+        try
+        {
+            _cancel!.Start();
+            reopen.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reopen));
+        }
+        finally
+        {
+            _cancel!.Stop();
+            _reopeningAccepted = false;
+        }
         if (!ReferenceEquals(original, lab.LastDialog) || !original.FolderNames.Order(StringComparer.Ordinal).SequenceEqual(paths.Order(StringComparer.Ordinal)) ||
             !controls.OfType<TextBlock>().Any(t => t.Text == "FolderOk attempts: 1") ||
             !controls.OfType<TextBlock>().Any(t => t.Text == FolderDialogDemo.Describe(true, original)))
@@ -619,7 +628,7 @@ internal static partial class FolderDialogApplicationProbe
                 if (NativeMethods.GtkVisible(window) == 0 || Marshal.PtrToStringUTF8(NativeMethods.GtkTitle(window)) != "Choose a folder") continue;
                 var chooser = FindChooser(window);
                 if (chooser == 0) continue;
-                var veto = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
+                var veto = !_reopeningAccepted && Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
                 if (veto && _vetoSubmitted && !(Application.Current.MainWindow is MainWindow main && main.LiveViews
                     .OfType<FolderDialogWindow>().SelectMany(Descendants).OfType<TextBlock>().Any(t => t.Text == "FolderOk attempts: 1"))) continue;
                 if (veto && _vetoSubmitted)
