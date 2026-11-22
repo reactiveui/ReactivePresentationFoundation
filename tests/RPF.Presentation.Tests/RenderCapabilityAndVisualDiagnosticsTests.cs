@@ -6,7 +6,7 @@ using System.Windows.Media;
 
 namespace RPF.Presentation.Tests;
 
-/// <summary>Verifies that the render capability reports software rendering only, and that visual tree changes are raised only while notifications are enabled.</summary>
+/// <summary>Verifies the render capability answers for software rendering and pixel shaders, and that visual tree changes are raised only while notifications are enabled.</summary>
 [NotInParallel]
 public sealed class RenderCapabilityAndVisualDiagnosticsTests
 {
@@ -16,17 +16,36 @@ public sealed class RenderCapabilityAndVisualDiagnosticsTests
     /// <summary>The shader minor version the checks request.</summary>
     private const short ShaderMinorVersion = 0;
 
-    /// <summary>The render capability reports software rendering and no pixel shader support.</summary>
+    /// <summary>The shader major version of the most capable model.</summary>
+    private const short ModelThree = 3;
+
+    /// <summary>The minor version four.</summary>
+    private const short MinorFour = 4;
+
+    /// <summary>The minor version one.</summary>
+    private const short MinorOne = 1;
+
+    /// <summary>The shader major version that the machine does not run.</summary>
+    private const short ModelOne = 1;
+
+    /// <summary>The number of instruction slots the shader machine reports.</summary>
+    private const int InstructionSlots = 65_535;
+
+    /// <summary>The render capability reports software rendering and support for the pixel shader versions the machine runs.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RenderCapabilityReportsSoftwareRenderingOnly()
+    public async Task RenderCapabilityReportsSoftwareRenderingAndShaders()
     {
         await Assert.That(RenderCapability.Tier).IsEqualTo(0);
         await Assert.That(RenderCapability.MaxHardwareTextureSize).IsEqualTo(default(Size));
-        await Assert.That(RenderCapability.IsShaderEffectSoftwareRenderingSupported).IsFalse();
-        await Assert.That(RenderCapability.IsPixelShaderVersionSupported(ShaderMajorVersion, ShaderMinorVersion)).IsFalse();
-        await Assert.That(RenderCapability.IsPixelShaderVersionSupportedInSoftware(ShaderMajorVersion, ShaderMinorVersion)).IsFalse();
-        await Assert.That(RenderCapability.MaxPixelShaderInstructionSlots(ShaderMajorVersion, ShaderMinorVersion)).IsEqualTo(0);
+        await Assert.That(RenderCapability.IsShaderEffectSoftwareRenderingSupported).IsTrue();
+        await Assert.That(RenderCapability.IsPixelShaderVersionSupported(ShaderMajorVersion, ShaderMinorVersion)).IsTrue();
+        await Assert.That(RenderCapability.IsPixelShaderVersionSupported(ModelThree, 0)).IsTrue();
+        await Assert.That(RenderCapability.IsPixelShaderVersionSupportedInSoftware(ModelThree, 0)).IsTrue();
+        await Assert.That(RenderCapability.IsPixelShaderVersionSupported(ModelOne, MinorFour)).IsFalse();
+        await Assert.That(RenderCapability.IsPixelShaderVersionSupportedInSoftware(ModelThree, MinorOne)).IsFalse();
+        await Assert.That(RenderCapability.MaxPixelShaderInstructionSlots(ShaderMajorVersion, ShaderMinorVersion)).IsEqualTo(InstructionSlots);
+        await Assert.That(RenderCapability.MaxPixelShaderInstructionSlots(ModelOne, MinorFour)).IsEqualTo(0);
     }
 
     /// <summary>The tier change event can be subscribed to and unsubscribed from, and it is never raised because the tier is fixed.</summary>

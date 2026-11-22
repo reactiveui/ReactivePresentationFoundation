@@ -214,6 +214,11 @@ public sealed partial class SkiaVisualRenderer
     private void RenderEffectedContent(Visual visual, SKCanvas canvas, IReadOnlyList<DrawCommand>? prepared = null)
     {
         var effect = VisualTreeHelper.GetEffect(visual);
+        if (effect is ShaderEffect && TryRenderShaderEffect(visual, canvas, effect, prepared))
+        {
+            return;
+        }
+
         var paint = effect is null ? null : SkiaEffectPaints.GetLayerPaint(effect, canvas.TotalMatrix);
         if (paint is null)
         {

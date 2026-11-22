@@ -9,7 +9,7 @@ The effect therefore applies to the whole subtree of the element before its opac
 
 - `BlurEffect`: Gaussian blur with sigma `Radius / 3` (a `Radius` of 0 or less draws the content unchanged). `KernelType.Box` is a separable box blur whose half width is `Radius` device pixels.
 - `DropShadowEffect`: the alpha of the content, blurred with sigma `BlurRadius / 3`, tinted with `Color` (its alpha times `Opacity`), offset by `ShadowDepth` along `Direction` (degrees counter-clockwise from +X), drawn under the content.
-- `ShaderEffect` (any custom pixel shader): the compiled HLSL bytecode cannot run on Linux or macOS, so the content is drawn unmodified. It does not throw.
+- `ShaderEffect` (any custom pixel shader): the content is rendered to a surface and the compiled Direct3D 9 pixel shader (ps_2_0, ps_2_x or ps_3_0) runs over it in the managed shader machine, see [shader-effects.md](shader-effects.md). A shader that is not valid, that requires hardware rendering or that is missing leaves the content unmodified. It does not throw.
 - Effects are applied in the element's local space and then transformed, so a rotated element rotates its shadow.
 - Hit testing and `VisualTreeHelper.GetDescendantBounds` are not inflated. `SkiaEffectPaints.GetRenderBounds` returns the inflated bounds with WPF's formula from `BlurEffect.GetRenderBounds` and `DropShadowEffect.GetRenderBounds`.
 - Effect paints are cached per effect instance and rebuilt only when an effect property or the device scale (box blur only) changes.

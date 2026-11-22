@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using System.Windows.Media.Effects;
+using RPF.Presentation;
 
 namespace RPF.Wpf.Skia;
 
@@ -60,6 +61,11 @@ internal static class SkiaEffectPaints
         if (contentBounds.IsEmpty)
         {
             return contentBounds;
+        }
+
+        if (effect is ShaderEffect)
+        {
+            return ShaderEffectExecutor.TryCreate(effect)?.GetRenderBounds(contentBounds) ?? contentBounds;
         }
 
         if (effect is BlurEffect blur)

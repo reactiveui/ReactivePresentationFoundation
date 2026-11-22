@@ -5,16 +5,16 @@ namespace System.Windows.Media.Effects;
 
 #nullable disable annotations
 
-/// <summary>Applies a pixel shader to the content that an effect is applied to. Pixel shaders are not executed on this platform, so a shader changes nothing it renders.</summary>
+/// <summary>Applies a pixel shader to the content that an effect is applied to. The shader runs in software on every platform: see docs/shader-effects.md.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1496", Justification = "WPF exposes an abstract shader effect base whose contract is supplied by the framework.")]
-public abstract class ShaderEffect : Effect
+public abstract partial class ShaderEffect : Effect
 {
     /// <summary>Identifies the PixelShader dependency property.</summary>
     protected static readonly DependencyProperty PixelShaderProperty = DependencyProperty.Register(
         nameof(PixelShader),
         typeof(PixelShader),
         typeof(ShaderEffect),
-        new(null));
+        new(null, OnPixelShaderChanged));
 
     /// <summary>The register index that a derivative register holds when none is used.</summary>
     private const int NoRegisterIndex = -1;
@@ -47,6 +47,7 @@ public abstract class ShaderEffect : Effect
         {
             WritePreamble();
             _ddxUvDdyUvRegisterIndex = value;
+            WritePostscript();
         }
     }
 
@@ -58,6 +59,7 @@ public abstract class ShaderEffect : Effect
         {
             WritePreamble();
             _paddingBottom = ValidPadding(value);
+            WritePostscript();
         }
     }
 
@@ -69,6 +71,7 @@ public abstract class ShaderEffect : Effect
         {
             WritePreamble();
             _paddingLeft = ValidPadding(value);
+            WritePostscript();
         }
     }
 
@@ -80,6 +83,7 @@ public abstract class ShaderEffect : Effect
         {
             WritePreamble();
             _paddingRight = ValidPadding(value);
+            WritePostscript();
         }
     }
 
@@ -91,6 +95,7 @@ public abstract class ShaderEffect : Effect
         {
             WritePreamble();
             _paddingTop = ValidPadding(value);
+            WritePostscript();
         }
     }
 
@@ -122,11 +127,8 @@ public abstract class ShaderEffect : Effect
     /// <summary>Gets a callback that runs when a pixel shader constant changes.</summary>
     /// <param name="floatRegisterIndex">The float register the constant is stored in.</param>
     /// <returns>The property changed callback.</returns>
-    protected static PropertyChangedCallback PixelShaderConstantCallback(int floatRegisterIndex)
-    {
-        _ = floatRegisterIndex;
-        return static (d, e) => ((ShaderEffect)d).UpdateShaderValue(e.Property);
-    }
+    protected static PropertyChangedCallback PixelShaderConstantCallback(int floatRegisterIndex) =>
+        (d, e) => (d as ShaderEffect)?.UpdateShaderConstant(e.Property, e.NewValue, floatRegisterIndex);
 
     /// <summary>Gets a callback that runs when a pixel shader sampler input changes, using the default sampling mode.</summary>
     /// <param name="samplerRegisterIndex">The sampler register the input is stored in.</param>
@@ -138,12 +140,8 @@ public abstract class ShaderEffect : Effect
     /// <param name="samplerRegisterIndex">The sampler register the input is stored in.</param>
     /// <param name="samplingMode">The sampling mode of the input.</param>
     /// <returns>The property changed callback.</returns>
-    protected static PropertyChangedCallback PixelShaderSamplerCallback(int samplerRegisterIndex, SamplingMode samplingMode)
-    {
-        _ = samplerRegisterIndex;
-        _ = samplingMode;
-        return static (d, e) => ((ShaderEffect)d).UpdateShaderValue(e.Property);
-    }
+    protected static PropertyChangedCallback PixelShaderSamplerCallback(int samplerRegisterIndex, SamplingMode samplingMode) =>
+        (d, e) => (d as ShaderEffect)?.UpdateShaderSampler(e, samplerRegisterIndex, samplingMode);
 
     /// <summary>Registers a sampler input property that uses the default sampling mode.</summary>
     /// <param name="dpName">The name of the property.</param>
@@ -205,9 +203,20 @@ public abstract class ShaderEffect : Effect
         CopyFields((ShaderEffect)sourceFreezable);
     }
 
-    /// <summary>Updates the pixel shader with a changed value. Pixel shaders are not executed on this platform, so there is nothing to update.</summary>
+    /// <summary>Updates the pixel shader with a changed value, by running the change callback of the property again with the current value.</summary>
     /// <param name="dp">The property whose value changed.</param>
-    protected void UpdateShaderValue(DependencyProperty dp) => _ = dp;
+    protected void UpdateShaderValue(DependencyProperty dp)
+    {
+        if (dp is null)
+        {
+            return;
+        }
+
+        WritePreamble();
+        var value = GetValue(dp);
+        dp.GetMetadata(this)?.PropertyChangedCallback?.Invoke(this, new(dp, value, value));
+        WritePostscript();
+    }
 
     /// <summary>Checks that a padding is not negative. NaN is accepted, as it is in WPF.</summary>
     /// <param name="value">The padding to check.</param>
@@ -216,7 +225,7 @@ public abstract class ShaderEffect : Effect
     {
         if (value < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(value), value, "The padding must not be negative.");
+            throw new ArgumentOutOfRangeException(nameof(value), value, "Padding must be non-negative.");
         }
 
         return value;
@@ -232,6 +241,22 @@ public abstract class ShaderEffect : Effect
         || value is VisualBrush
         || value is ImageBrush;
 
+    /// <summary>Tracks the shader of an effect so that a switch to shader model two is checked against the registers in use.</summary>
+    /// <param name="d">The effect.</param>
+    /// <param name="e">The change.</param>
+    private static void OnPixelShaderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var effect = (ShaderEffect)d;
+        if (e.OldValue is PixelShader oldShader)
+        {
+            oldShader.ShaderBytecodeChanged -= effect.OnPixelShaderBytecodeChanged;
+        }
+
+        var newShader = e.NewValue as PixelShader;
+        newShader?.ShaderBytecodeChanged += effect.OnPixelShaderBytecodeChanged;
+        effect.OnPixelShaderBytecodeChanged(newShader, EventArgs.Empty);
+    }
+
     /// <summary>Copies the fields of another effect into this one.</summary>
     /// <param name="source">The effect to copy from.</param>
     private void CopyFields(ShaderEffect source)
@@ -241,6 +266,7 @@ public abstract class ShaderEffect : Effect
         _paddingLeft = source._paddingLeft;
         _paddingRight = source._paddingRight;
         _paddingTop = source._paddingTop;
+        CopyRegisters(source);
     }
 }
 
