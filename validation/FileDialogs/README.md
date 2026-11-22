@@ -32,6 +32,10 @@ Set `RPF_FOLDER_ESCAPED_NAMES_FOCUSED_TESTS=1` with `RPF_FILE_DIALOG_NATIVE_TEST
 
 `RPF_FOLDER_ESCAPED_MOUSE_FOCUSED_TESTS=1` instead selects the same kinds of names by clicking the first row and Ctrl-clicking the second with XTest. It verifies the displayed escaped names, both selected paths and the `FolderOk` callback. This passed on Fedora 45 under isolated X11 and through a private nested Weston Wayland seat; the Wayland input is injected into Weston's X11 host. Acceptance remains programmatic, and physical hardware input, Windows Shell behavior and visual parity remain unverified.
 
+The shared-history child process writes test reports to a temporary directory instead of beside the test assembly.
+On Fedora 45, the default native scenario passed under X11 and nested Weston Wayland with the assembly directory
+unwritable by the test user. Windows runtime and visual comparison remain unverified.
+
 This fixture covers the canonical WPF `CommonDialog`, `CommonItemDialog`, `FileDialog`, `OpenFileDialog` and `SaveFileDialog` contracts and native GTK 3 operation. Implementation and validation code use C# only. See [behavior and limitations](../../docs/file-dialogs.md).
 
 `FocusedTests` links the file-dialog tests from `RPF.Presentation.Tests` and references the source framework. Native tests require `RPF_FILE_DIALOG_NATIVE_TESTS=1`; otherwise the native test is explicitly skipped. Build for net10.0 or net11.0 with the repository SDK, matching the framework's current targets. Run each executable with its corresponding runtime. The net10.0 fixture additionally runs the genuine reference caller.

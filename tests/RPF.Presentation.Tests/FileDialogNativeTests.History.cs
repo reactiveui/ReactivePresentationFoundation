@@ -123,19 +123,30 @@ public sealed partial class FileDialogNativeTests
         start.ArgumentList.Add("strict");
         start.Environment["RPF_HISTORY_TEST_CLIENT"] = client.ToString("D");
         start.Environment["RPF_HISTORY_TEST_DIRECTORY"] = directory;
-        using var process = Process.Start(start) ?? throw new InvalidOperationException("The history writer could not start.");
-        if (!process.WaitForExit(HistoryWriterTimeoutMilliseconds))
+        var results = Directory.CreateTempSubdirectory("rpf-history-results-");
+        try
         {
-            process.Kill();
-            return false;
-        }
+            start.ArgumentList.Add("--results-directory");
+            start.ArgumentList.Add(results.FullName);
+            using var process = Process.Start(start) ?? throw new InvalidOperationException("The history writer could not start.");
+            if (!process.WaitForExit(HistoryWriterTimeoutMilliseconds))
+            {
+                process.Kill();
+                process.WaitForExit();
+                return false;
+            }
 
 #if NET11_0_OR_GREATER
-        var status = process.WaitForExitStatus();
-        return !status.Canceled && status.Signal is null && status.ExitCode == 0;
+            var status = process.WaitForExitStatus();
+            return !status.Canceled && status.Signal is null && status.ExitCode == 0;
 #else
-        return process.ExitCode == 0;
+            return process.ExitCode == 0;
 #endif
+        }
+        finally
+        {
+            results.Delete(recursive: true);
+        }
     }
 
     /// <summary>Checks shared history, veto behavior, refresh and explicit initial precedence.</summary>
