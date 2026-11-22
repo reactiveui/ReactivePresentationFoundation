@@ -164,6 +164,9 @@ public partial class InspectionProfile : UserControl
 
     /// <summary>Gets the template containing inline image brushes.</summary>
     public ControlTemplate BrushTemplate => (ControlTemplate)Resources["TemplateBrush"];
+
+    /// <summary>Gets the template containing a dynamic-resource image brush.</summary>
+    public ControlTemplate DynamicBrushTemplate => (ControlTemplate)Resources["DynamicBrushTemplate"];
 }
 
 /// <summary>Supplies the gallery's static color-conversion arguments.</summary>

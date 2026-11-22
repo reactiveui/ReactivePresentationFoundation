@@ -28,6 +28,7 @@ public sealed class InspectionGalleryWindow : Window
     private bool _frameSizing = true;
     private bool _boundNative;
     private bool _dynamicBrushNative;
+    private bool _dynamicTemplateNative;
     private bool _rejectBoundImage;
     private bool _selfNative;
     private bool _localProfileScope;
@@ -99,6 +100,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Validate bound image", (_, _) => ShowBoundValidation());
         AddAction(actions, "Self-bound image", (_, _) => ShowSelfBoundImage());
         AddAction(actions, "Color profile (template)", (_, _) => ShowTemplateProfileBrush());
+        AddAction(actions, "Dynamic image (template)", (_, _) => ShowDynamicTemplateBrush());
         AddAction(actions, "Fit frame", (_, _) => SetStretch(Stretch.Uniform));
         AddAction(actions, "Fill frame", (_, _) => SetStretch(Stretch.UniformToFill));
         AddAction(actions, "Actual pixels", (_, _) => SetStretch(Stretch.None));
@@ -835,6 +837,19 @@ public sealed class InspectionGalleryWindow : Window
         _templateSwatch.Template = Profile.BrushTemplate;
         _ = _templateSwatch.ApplyTemplate();
         _description.Text = "Color profile example · template image brush";
+    }
+
+    private void ShowDynamicTemplateBrush()
+    {
+        _dynamicTemplateNative = !_dynamicTemplateNative;
+        _templateSwatch.Resources["TemplateBrushPicture"] = Profile.DynamicBrushImage(_dynamicTemplateNative);
+        if (!ReferenceEquals(_templateSwatch.Template, Profile.DynamicBrushTemplate))
+        {
+            _templateSwatch.Template = Profile.DynamicBrushTemplate;
+            _ = _templateSwatch.ApplyTemplate();
+        }
+
+        _description.Text = _dynamicTemplateNative ? "Dynamic template brush · full-size image" : "Dynamic template brush · decoded image";
     }
 
     private void RefreshSize()

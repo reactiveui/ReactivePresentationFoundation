@@ -2274,6 +2274,7 @@ internal static class DashboardApplicationProbe
         templateButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateButton));
         var templateSwatch = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => Equals(button.Tag, "GalleryTemplateSwatch"));
         values.Add($"inspection-gallery-template-brush={TemplateBrushHasPrecedence(templateSwatch)}");
+        values.Add($"inspection-gallery-dynamic-template-brush={ExerciseDynamicTemplateBrush(gallery, templateSwatch)}");
         values.Add($"inspection-gallery-deferred-decoder={ExerciseDeferredDecoder(gallery, image, original)}");
         values.Add($"inspection-gallery-png-metadata={ExercisePngMetadataEdit(gallery, image, original)}");
         AddMetadataResults(gallery, image, values);
@@ -2643,6 +2644,22 @@ internal static class DashboardApplicationProbe
             System.Windows.Controls.Validation.GetErrors(brush).Any(error => Equals(error.ErrorContent, "Image exceeds the preview size."));
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
         return rejected && ReferenceEquals(brush, swatch.Background) && brush is not null && !System.Windows.Controls.Validation.GetHasError(brush);
+    }
+
+    private static bool ExerciseDynamicTemplateBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Button owner)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Dynamic image (template)");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var border = owner.Template?.FindName("DynamicTemplateSurface", owner) as System.Windows.Controls.Border;
+        if (border?.Background is not System.Windows.Media.ImageBrush brush || brush.ImageSource is not System.Windows.Media.Imaging.BitmapImage native ||
+            native.PixelWidth != 320 || !ProfileVisualRenders(border)) return false;
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var decoded = brush.ImageSource as System.Windows.Media.Imaging.BitmapImage;
+        bool updated = ReferenceEquals(border.Background, brush) && decoded?.PixelWidth == 80 && !ReferenceEquals(native, decoded) && ProfileVisualRenders(border);
+        border.Background = System.Windows.Media.Brushes.Red;
+        bool overridden = ReferenceEquals(border.Background, System.Windows.Media.Brushes.Red);
+        border.ClearValue(System.Windows.Controls.Border.BackgroundProperty);
+        return updated && overridden && ReferenceEquals(border.Background, brush) && ReferenceEquals(brush.ImageSource, decoded);
     }
 
     private static bool TemplateBrushHasPrecedence(System.Windows.Controls.Button button)

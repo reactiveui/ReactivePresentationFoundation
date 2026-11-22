@@ -30,7 +30,7 @@ Inline and keyed image brushes can use `Binding` for `ImageSource`; ordinary inl
 
 For these supported image-brush source forms, the attribute can also be written `ImageBrush.ImageSource`. Duplicate assignments using both attribute spellings or an attribute and property element are rejected. The showcase includes a qualified bound brush alongside qualified URI, shared-resource and color-converted brushes.
 
-An image brush source also accepts `DynamicResource` with a string or `x:Type` key, using either attribute spelling. The gallery swaps a resource used by an inline or keyed brush and renders the same brush after each change. Template emission has compiler coverage only; other resource scopes, Windows runtime and visual comparison remain unverified.
+An image brush source also accepts `DynamicResource` with a string or `x:Type` key, using either attribute spelling. The gallery swaps a resource used by inline, keyed and template brushes and renders the same brush after each change. The template example also checks local override and restoration. Other resource scopes, Windows runtime and visual comparison remain unverified.
 
 The same image-source binding can be written as a `Binding` child of `ImageBrush.ImageSource`. The Fedora gallery exercises keyed, inline and template examples with a shared converter resource and target-update validation rules, checking source updates and rendering. Its inline example also reports a rejected image and clears the error after a valid update. Other binding options and validation behavior, Windows runtime and visual comparison remain unverified.
 

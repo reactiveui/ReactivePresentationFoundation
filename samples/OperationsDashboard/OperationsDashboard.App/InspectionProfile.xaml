@@ -34,6 +34,11 @@
         <ImageBrush x:Key="OriginalBrush" ImageBrush.ImageSource="Assets/profile-gradient.bmp" />
         <ImageBrush x:Key="TiledBrush" ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}"
                     TileMode="Tile" Viewport="0,0,0.5,0.5" ViewportUnits="RelativeToBoundingBox" Stretch="Fill" />
+        <ControlTemplate x:Key="DynamicBrushTemplate" TargetType="Button">
+            <Border x:Name="DynamicTemplateSurface">
+                <Border.Background><ImageBrush ImageBrush.ImageSource="{DynamicResource TemplateBrushPicture}" /></Border.Background>
+            </Border>
+        </ControlTemplate>
         <ControlTemplate x:Key="TemplateBrush" TargetType="Button">
             <Border x:Name="TemplateBrushSurface" BorderThickness="2">
                 <Border.Background>
