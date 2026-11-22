@@ -168,6 +168,9 @@
         <Border x:Name="StaticOpacityBrushHost">
             <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp" Opacity="{StaticResource ResourceKey=StaticBrushOpacity}" /></Border.Background>
         </Border>
+        <Border x:Name="BoundOpacityBrushHost">
+            <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp" Opacity="{Binding BrushOpacityValue}" /></Border.Background>
+        </Border>
         <Border x:Name="BoundResourceBrushHost" Background="{StaticResource BoundResourceBrush}" />
         <Button x:Name="InlineControlHost">
             <Control.Foreground>

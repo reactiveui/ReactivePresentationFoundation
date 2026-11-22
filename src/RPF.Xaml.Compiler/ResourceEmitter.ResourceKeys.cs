@@ -157,6 +157,13 @@ internal sealed partial class ResourceEmitter
             return true;
         }
 
+        if (attribute.Value.StartsWith("{Binding", StringComparison.Ordinal) &&
+            (_inlineOwner is not null || element.Attribute(XamlSyntax.Language + "Key") is not null))
+        {
+            EmitImageBrushBinding(attribute, variable, dictionary, opacity: true);
+            return true;
+        }
+
         if (!attribute.Value.StartsWith(StaticPrefix, StringComparison.Ordinal))
         {
             return false;

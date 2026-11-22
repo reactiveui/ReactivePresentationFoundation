@@ -14,6 +14,9 @@ public partial class InspectionProfile : UserControl
     /// <summary>Identifies the image used by the bound brush example.</summary>
     public static readonly DependencyProperty PictureProperty = DependencyProperty.Register(nameof(Picture), typeof(ImageSource), typeof(InspectionProfile));
 
+    /// <summary>Identifies the opacity used by the bound brush example.</summary>
+    public static readonly DependencyProperty BrushOpacityValueProperty = DependencyProperty.Register(nameof(BrushOpacityValue), typeof(double), typeof(InspectionProfile));
+
     private readonly ImageSource _initialBoundImage;
     private readonly ImageBrush _dynamicImageBrush;
     private readonly ImageBrush _dynamicResourceBrush;
@@ -35,12 +38,16 @@ public partial class InspectionProfile : UserControl
             new System.Windows.Data.Binding(nameof(InspectionSelfImage.Input)) { RelativeSource = System.Windows.Data.RelativeSource.Self });
         _selfImage.Input = _initialBoundImage;
         Picture = _initialBoundImage;
+        BrushOpacityValue = 1.0;
         DataContext = this;
         BoundBrushHost.DataContext = this;
     }
 
     /// <summary>Gets or sets the current image for the bound brush.</summary>
     public ImageSource Picture { get => (ImageSource)GetValue(PictureProperty); set => SetValue(PictureProperty, value); }
+
+    /// <summary>Gets or sets the opacity for the bound brush.</summary>
+    public double BrushOpacityValue { get => (double)GetValue(BrushOpacityValueProperty); set => SetValue(BrushOpacityValueProperty, value); }
 
     /// <summary>Selects the initial or full-size image for the bound brush.</summary>
     /// <param name="native">Whether to select the full-size image.</param>
@@ -152,6 +159,9 @@ public partial class InspectionProfile : UserControl
 
     /// <summary>Gets the inline brush with static opacity.</summary>
     public ImageBrush InlineStaticOpacityBrush => (ImageBrush)(StaticOpacityBrushHost.Background ?? throw new InvalidOperationException("The static opacity brush is unavailable."));
+
+    /// <summary>Gets the image brush with bound opacity.</summary>
+    public ImageBrush BoundOpacityBrush => (ImageBrush)(BoundOpacityBrushHost.Background ?? throw new InvalidOperationException("The bound opacity brush is unavailable."));
 
     /// <summary>Gets the bound image brush declared as a resource.</summary>
     public ImageBrush BoundResourceBrush => (ImageBrush)(BoundResourceBrushHost.Background ?? throw new InvalidOperationException("The bound resource brush is unavailable."));

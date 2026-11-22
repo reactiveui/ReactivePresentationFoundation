@@ -42,6 +42,8 @@ Image-brush `Opacity` also accepts a `DynamicResource` with a string or `x:Type`
 
 `Opacity` also accepts a `StaticResource` with positional or named string and `x:Type` keys. Keyed brushes check their dictionary and enclosing lexical scopes; ordinary inline lookup is deferred until the visual tree is assembled. The gallery renders keyed and inline brushes and verifies that replacing the source resource does not update their opacity. Template and type-key forms have compiler coverage only.
 
+Image-brush `Opacity` accepts the supported `Binding` markup as well. Ordinary inline bindings are installed after the visual tree is assembled. The gallery updates an inline brush's source property and checks the binding and rendered alpha. Keyed and template forms have compiler coverage only; other binding options, Windows runtime and visual comparison remain unverified.
+
 Resource dictionaries can declare a `Double` using WPF's `clr-namespace:System;assembly=mscorlib` mapping. The portable compiler validates the numeric text and emits invariant-culture parsing. The gallery uses such a resource for its dynamic opacity example; numeric edge cases have generated-code coverage only.
 
 The same image-source binding can be written as a `Binding` child of `ImageBrush.ImageSource`. The Fedora gallery exercises keyed, inline and template examples with a shared converter resource and target-update validation rules, checking source updates and rendering. Its inline example also reports a rejected image and clears the error after a valid update. Other binding options and validation behavior, Windows runtime and visual comparison remain unverified.

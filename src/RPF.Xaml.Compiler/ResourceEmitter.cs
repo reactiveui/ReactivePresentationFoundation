@@ -747,14 +747,15 @@ internal sealed partial class ResourceEmitter
         return $"{dictionary}.TryGetValue({{0}}, out var {value}) ? {value} : ({parentLookup})";
     }
 
-    /// <summary>Installs an image-source binding on a brush.</summary>
+    /// <summary>Installs a supported binding on a brush.</summary>
     /// <param name="attribute">The binding markup.</param>
     /// <param name="variable">The brush variable.</param>
     /// <param name="resourceDictionary">The containing dictionary.</param>
-    private void EmitImageBrushBinding(XamlAttribute attribute, string variable, string resourceDictionary)
+    /// <param name="opacity">Whether the binding targets opacity.</param>
+    private void EmitImageBrushBinding(XamlAttribute attribute, string variable, string resourceDictionary, bool opacity = false)
     {
         string binding = new BindingMarkupParser(_syntax).Parse(attribute, ImageBrushBindingLookup(resourceDictionary));
-        InstallImageBrushBinding(variable, binding);
+        InstallImageBrushBinding(variable, binding, opacity);
     }
 
     /// <summary>Returns a resource lookup for image brush binding options.</summary>
@@ -773,9 +774,11 @@ internal sealed partial class ResourceEmitter
     /// <summary>Installs an image brush binding at the appropriate initialization stage.</summary>
     /// <param name="variable">The brush variable.</param>
     /// <param name="binding">The generated binding expression.</param>
-    private void InstallImageBrushBinding(string variable, string binding)
+    /// <param name="opacity">Whether the binding targets opacity.</param>
+    private void InstallImageBrushBinding(string variable, string binding, bool opacity = false)
     {
-        string assignment = $"global::System.Windows.Data.BindingOperations.SetBinding({variable}, global::System.Windows.Media.ImageBrush.ImageSourceProperty, {binding});";
+        string property = opacity ? "global::System.Windows.Media.Brush.OpacityProperty" : "global::System.Windows.Media.ImageBrush.ImageSourceProperty";
+        string assignment = $"global::System.Windows.Data.BindingOperations.SetBinding({variable}, {property}, {binding});";
         if (_inlineOwner is null || _inlineTemplate)
         {
             Append(assignment);

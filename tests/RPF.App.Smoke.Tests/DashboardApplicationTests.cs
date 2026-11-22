@@ -688,7 +688,7 @@ public sealed partial class DashboardApplicationTests
                 "original-brush", "shared-brush", "native-brush", "nested-brush", "cropped-brush", "tiled-brush", "inline-brush", "inline-panel", "inline-control", "inline-control-border",
                 "inline-canvas", "inline-checkbox", "inline-checkbox-border", "inline-text-foreground", "inline-text-pixels",
                 "inline-control-foreground", "inline-text-background", "bound-brush", "bound-resource-brush", "qualified-bound-brush", "dynamic-brush", "dynamic-resource-brush",
-                "dynamic-opacity-brush", "static-opacity-brush", "bound-validation", "self-bound", "template-brush", "dynamic-template-brush"],
+                "dynamic-opacity-brush", "static-opacity-brush", "bound-opacity-brush", "bound-validation", "self-bound", "template-brush", "dynamic-template-brush"],
             "relative-bindings" => [.. standard, "limitation"],
             "parent-change-lifecycle" => [.. standard, "cancel"],
             "reusable-control-compatibility" => [.. standard, "card"],
