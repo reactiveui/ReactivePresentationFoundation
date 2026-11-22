@@ -108,9 +108,37 @@ public sealed class FlowListTests
         var item = new ListItem();
         await Assert.That(item.TextAlignment).IsEqualTo(TextAlignment.Left);
         await Assert.That(item.FlowDirection).IsEqualTo(FlowDirection.LeftToRight);
-        await Assert.That(item.LineStackingStrategy).IsEqualTo(LineStackingStrategy.BlockLineHeight);
+        await Assert.That(item.LineStackingStrategy).IsEqualTo(LineStackingStrategy.MaxHeight);
         await Assert.That(item.Margin).IsEqualTo(default(Thickness));
         await Assert.That(item.Blocks.Count).IsEqualTo(0);
+    }
+
+    /// <summary>List item layout properties share Block identities and inherited values.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ListItemSharesBlockLayoutProperties()
+    {
+        const double lineHeight = 24;
+        var paragraph = new Paragraph(new Run("inherited"));
+        var item = new ListItem(paragraph);
+        var list = new List(item) { FlowDirection = FlowDirection.RightToLeft };
+        _ = new FlowDocument(list);
+        Block.SetTextAlignment(item, TextAlignment.Center);
+        Block.SetLineHeight(item, lineHeight);
+        await Assert.That(ListItem.MarginProperty).IsSameReferenceAs(Block.MarginProperty);
+        await Assert.That(ListItem.PaddingProperty).IsSameReferenceAs(Block.PaddingProperty);
+        await Assert.That(ListItem.BorderBrushProperty).IsSameReferenceAs(Block.BorderBrushProperty);
+        await Assert.That(ListItem.BorderThicknessProperty).IsSameReferenceAs(Block.BorderThicknessProperty);
+        await Assert.That(ListItem.FlowDirectionProperty).IsSameReferenceAs(Block.FlowDirectionProperty);
+        await Assert.That(ListItem.LineHeightProperty).IsSameReferenceAs(Block.LineHeightProperty);
+        await Assert.That(ListItem.LineStackingStrategyProperty).IsSameReferenceAs(Block.LineStackingStrategyProperty);
+        await Assert.That(ListItem.TextAlignmentProperty).IsSameReferenceAs(Block.TextAlignmentProperty);
+        await Assert.That(item.TextAlignment).IsEqualTo(TextAlignment.Center);
+        await Assert.That(paragraph.TextAlignment).IsEqualTo(TextAlignment.Center);
+        await Assert.That(item.FlowDirection).IsEqualTo(FlowDirection.RightToLeft);
+        await Assert.That(Block.GetLineHeight(paragraph)).IsEqualTo(lineHeight);
+        await Assert.That(() => item.Padding = new(-1)).Throws<ArgumentException>();
+        await Assert.That(() => item.LineHeight = 0).Throws<ArgumentException>();
     }
 
     /// <summary>A list item created with a paragraph holds it as a block, and reports that it should be serialized.</summary>

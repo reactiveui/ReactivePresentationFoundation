@@ -126,11 +126,28 @@ public sealed class RichTextWindow : Window
                 feedback.Text = "Enter a positive start number.";
             }
         };
+        var align = new Button { Content = "Toggle first item alignment", Foreground = Brushes.Black, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4) };
+        align.Click += (_, _) =>
+        {
+            if (FindList(editor.Document.Blocks)?.ListItems.FirstListItem is { } first)
+            {
+                foreach (var block in first.Blocks)
+                {
+                    if (block is Paragraph paragraph)
+                    {
+                        paragraph.ClearValue(Block.TextAlignmentProperty);
+                    }
+                }
+
+                Block.SetTextAlignment(first, first.TextAlignment == TextAlignment.Left ? TextAlignment.Center : TextAlignment.Left);
+            }
+        };
         var controls = new WrapPanel();
         controls.Children.Add(roundTrip);
         controls.Children.Add(number);
         controls.Children.Add(apply);
         controls.Children.Add(feedback);
+        controls.Children.Add(align);
         var content = new DockPanel { Margin = new Thickness(18) };
         DockPanel.SetDock(controls, Dock.Top);
         content.Children.Add(controls);

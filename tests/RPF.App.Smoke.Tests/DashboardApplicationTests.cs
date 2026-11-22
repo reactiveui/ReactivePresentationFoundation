@@ -676,7 +676,7 @@ public sealed partial class DashboardApplicationTests
         string[] standard = ["open", "contrast", "scenario", "close"];
         return phase switch
         {
-            "rich-list" => ["content", "roundtrip", "validation"],
+            "rich-list" => ["content", "roundtrip", "validation", "inherited-alignment"],
             "data-grid" => [.. standard, "boolean", "enum", "style", "value", "cancel", "group-commit", "nullable"],
             "value-serialization" => [.. standard, "resource", "binding", "multi-binding", "priority-binding", "template-binding", "property-provider",
                 "type-attributes", "null-default-collection", "array", "typed-dictionary", "factory",
@@ -785,7 +785,7 @@ public sealed partial class DashboardApplicationTests
             "catalog-radio=True", "catalog-collapse=True", "catalog-header=True", "catalog-headered-template=True", "catalog-scroll=True",
             "catalog-listbox-selection=True", "catalog-multilist-selection=True", "catalog-listbox-live-items=True", "catalog-tabs-selection=True", "catalog-separator=True",
             "rich-layout=True", "rich-scroll-overflow=True", "rich-image=True", "rich-hyperlink=True", "rich-ribbon=True",
-            "rich-list-content=True", "rich-list-roundtrip=True", "rich-list-validation=True",
+            "rich-list-content=True", "rich-list-roundtrip=True", "rich-list-validation=True", "rich-list-inherited-alignment=True",
             "rich-ribbon-contrast=True", "rich-ribbon-controls-contrast=True", "rich-future-input=True", "rich-caret-format=True",
             "rich-hyperlink-foreground=True", "rich-hyperlink-decoration=True",
             "rich-transfer-label-contrast=True", "rich-format-contrast=True", "rich-save-contrast=True", "rich-load-contrast=True",

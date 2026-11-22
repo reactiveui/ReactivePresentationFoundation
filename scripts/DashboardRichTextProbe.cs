@@ -141,6 +141,17 @@ internal static class DashboardRichTextProbe
         var listEditor = listWindow is null ? null : Descendants(listWindow).OfType<System.Windows.Controls.RichTextBox>().SingleOrDefault();
         var listText = listEditor is null ? string.Empty : new System.Windows.Documents.TextRange(listEditor.Document.ContentStart, listEditor.Document.ContentEnd).Text;
         values.Add($"rich-list-content={listText.Contains("Inspect cooling loop", StringComparison.Ordinal) && listText.Contains("Record pressure reading", StringComparison.Ordinal) && listText.Contains("Confirm access is clear", StringComparison.Ordinal)}");
+        var firstItem = listEditor is null ? null : FindList(listEditor.Document.Blocks)?.ListItems.FirstListItem;
+        var paragraph = firstItem?.Blocks.OfType<System.Windows.Documents.Paragraph>().FirstOrDefault();
+        var beforeAlignment = paragraph?.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward) ?? System.Windows.Rect.Empty;
+        if (listWindow is not null)
+        {
+            Click(listWindow, "Toggle first item alignment");
+            listWindow.UpdateLayout();
+        }
+
+        var afterAlignment = paragraph?.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward) ?? System.Windows.Rect.Empty;
+        values.Add($"rich-list-inherited-alignment={paragraph?.TextAlignment == System.Windows.TextAlignment.Center && !beforeAlignment.IsEmpty && !afterAlignment.IsEmpty && afterAlignment.X > beforeAlignment.X}");
         if (listWindow is not null)
         {
             Click(listWindow, "Save and reload XAML");
@@ -164,6 +175,17 @@ internal static class DashboardRichTextProbe
 
         values.Add($"rich-list-validation={validation}");
         listWindow?.Close();
+    }
+
+    private static System.Windows.Documents.List? FindList(System.Windows.Documents.BlockCollection blocks)
+    {
+        foreach (var block in blocks)
+        {
+            if (block is System.Windows.Documents.List list) return list;
+            if (block is System.Windows.Documents.Section section && FindList(section.Blocks) is { } nested) return nested;
+        }
+
+        return null;
     }
 
     private static bool HasBlackForeground(System.Windows.FrameworkElement? element)

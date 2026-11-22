@@ -14,60 +14,36 @@ namespace System.Windows.Documents;
 public class ListItem : TextElement
 {
     /// <summary>Identifies the BorderBrush dependency property.</summary>
-    public static readonly DependencyProperty BorderBrushProperty = DependencyProperty.Register(
-        nameof(BorderBrush),
-        typeof(Brush),
+    public static readonly DependencyProperty BorderBrushProperty = Block.BorderBrushProperty.AddOwner(
         typeof(ListItem),
-        new(null));
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Identifies the BorderThickness dependency property.</summary>
-    public static readonly DependencyProperty BorderThicknessProperty = DependencyProperty.Register(
-        nameof(BorderThickness),
-        typeof(Thickness),
+    public static readonly DependencyProperty BorderThicknessProperty = Block.BorderThicknessProperty.AddOwner(
         typeof(ListItem),
-        new(default(Thickness)));
+        new FrameworkPropertyMetadata(default(Thickness), FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Identifies the FlowDirection dependency property.</summary>
-    public static readonly DependencyProperty FlowDirectionProperty = DependencyProperty.Register(
-        nameof(FlowDirection),
-        typeof(FlowDirection),
-        typeof(ListItem),
-        new(FlowDirection.LeftToRight));
+    public static readonly DependencyProperty FlowDirectionProperty = Block.FlowDirectionProperty.AddOwner(typeof(ListItem));
 
     /// <summary>Identifies the LineHeight dependency property.</summary>
-    public static readonly DependencyProperty LineHeightProperty = DependencyProperty.Register(
-        nameof(LineHeight),
-        typeof(double),
-        typeof(ListItem),
-        new(double.NaN));
+    public static readonly DependencyProperty LineHeightProperty = Block.LineHeightProperty.AddOwner(typeof(ListItem));
 
     /// <summary>Identifies the LineStackingStrategy dependency property.</summary>
-    public static readonly DependencyProperty LineStackingStrategyProperty = DependencyProperty.Register(
-        nameof(LineStackingStrategy),
-        typeof(LineStackingStrategy),
-        typeof(ListItem),
-        new(LineStackingStrategy.BlockLineHeight));
+    public static readonly DependencyProperty LineStackingStrategyProperty = Block.LineStackingStrategyProperty.AddOwner(typeof(ListItem));
 
     /// <summary>Identifies the Margin dependency property.</summary>
-    public static readonly DependencyProperty MarginProperty = DependencyProperty.Register(
-        nameof(Margin),
-        typeof(Thickness),
+    public static readonly DependencyProperty MarginProperty = Block.MarginProperty.AddOwner(
         typeof(ListItem),
-        new(default(Thickness)));
+        new FrameworkPropertyMetadata(default(Thickness), FrameworkPropertyMetadataOptions.AffectsMeasure));
 
     /// <summary>Identifies the Padding dependency property.</summary>
-    public static readonly DependencyProperty PaddingProperty = DependencyProperty.Register(
-        nameof(Padding),
-        typeof(Thickness),
+    public static readonly DependencyProperty PaddingProperty = Block.PaddingProperty.AddOwner(
         typeof(ListItem),
-        new(default(Thickness)));
+        new FrameworkPropertyMetadata(default(Thickness), FrameworkPropertyMetadataOptions.AffectsMeasure));
 
     /// <summary>Identifies the TextAlignment dependency property.</summary>
-    public static readonly DependencyProperty TextAlignmentProperty = DependencyProperty.Register(
-        nameof(TextAlignment),
-        typeof(TextAlignment),
-        typeof(ListItem),
-        new(TextAlignment.Left));
+    public static readonly DependencyProperty TextAlignmentProperty = Block.TextAlignmentProperty.AddOwner(typeof(ListItem));
 
     /// <summary>Stores the blocks of the list item.</summary>
     private BlockCollection _blocks;
