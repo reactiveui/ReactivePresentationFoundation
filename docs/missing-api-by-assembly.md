@@ -33,6 +33,10 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+The folder-dialog showcase can set `CustomPlaces` to null and restore an empty collection on reset. Fedora 45 managed
+tests and GTK X11/Wayland showcase checks cover opening, cancellation, reopening and reset. The WPF showcase cross-built;
+Windows runtime and visual comparison remain unverified, and `OpenFolderDialog` remains incomplete.
+
 GTK validates GLib's Downloads and home path bytes before conversion, avoiding a shortcut to a replacement-character
 filename when XDG supplies invalid UTF-8. Fedora 45 managed and focused Native AOT tests and X11/Wayland showcase
 collision checks passed. Windows runtime and native Cocoa behavior remain unverified; `OpenFolderDialog` remains incomplete.

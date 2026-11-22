@@ -96,6 +96,26 @@ public sealed class FolderDialogDemoTests
         await Assert.That(dialog.CustomPlaces[4].KnownFolder).IsEqualTo(identifier);
     }
 
+    /// <summary>A null collection ignores configured places and reset creates an empty collection.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NullCustomPlacesAreRestoredByReset()
+    {
+        var empty = string.Empty;
+        var options = new FolderDialogOptions(empty, empty, empty, empty, empty, Place, null, false, true, true, false, true, false)
+        {
+            KnownFolder = Guid.NewGuid(),
+            AdditionalCustomPlaces = "another",
+            UseNullCustomPlaces = true,
+        };
+        var dialog = FolderDialogDemo.Create(options);
+
+        await Assert.That(dialog.CustomPlaces).IsNull();
+        dialog.Reset();
+        await Assert.That(dialog.CustomPlaces).IsNotNull();
+        await Assert.That(dialog.CustomPlaces).IsEmpty();
+    }
+
     /// <summary>The opt-in veto rejects a tentative choice and preserves the prior name.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

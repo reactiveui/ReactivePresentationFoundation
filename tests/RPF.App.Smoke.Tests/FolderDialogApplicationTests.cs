@@ -153,6 +153,26 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(!OperatingSystem.IsLinux() || contents.Contains(NativeChooserWitness, StringComparison.Ordinal)).IsTrue();
     }
 
+    /// <summary>The showcase opens and resets a dialog whose custom-place collection is null.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task FolderLabOpensWithNullCustomPlaces(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(ApplicationVariable);
+        if (!OperatingSystem.IsLinux() || application is null)
+        {
+            Skip.Test(LinuxProbeRequired);
+            return;
+        }
+
+        var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, false, null, null, "null-places"));
+        await Assert.That(contents).Contains("null-places=True").Because(contents);
+        await Assert.That(contents).Contains(CancelledWitness);
+        await Assert.That(contents).Contains("reopened=True");
+        await Assert.That(contents).Contains("reset-last=True");
+    }
+
     /// <summary>Checks that configured literal places reach the native chooser in order.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -721,6 +741,7 @@ public sealed class FolderDialogApplicationTests
         process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_FOLDER_LAB_REPORT"] = report;
         process.StartInfo.Environment["RPF_FOLDER_LAB_IMPLICIT_OWNER"] = fixtures.ImplicitOwner ? "1" : "0";
+        process.StartInfo.Environment["RPF_FOLDER_LAB_NULL_PLACES"] = fixtures.Shortcut == "null-places" ? "1" : "0";
         ConfigureFollowLinks(process.StartInfo, fixtures.FollowLinks);
         if (fixtures.CustomPlacesRoot is null)
         {

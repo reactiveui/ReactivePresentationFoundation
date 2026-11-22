@@ -122,8 +122,11 @@ internal static partial class FolderDialogApplicationProbe
             var hidden = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Show hidden items"));
             var validate = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Validate names"));
             var implicitOwner = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Use the active window as owner"));
+            var nullPlaces = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Ignore places (null collection)"));
             if (implicitOwner.IsChecked == true || UIElementAutomationPeer.CreatePeerForElement(implicitOwner)!.GetName() != "Use the active window as owner")
                 throw new InvalidOperationException("The implicit-owner option is not accessible or defaults to enabled.");
+            if (nullPlaces.IsChecked == true || UIElementAutomationPeer.CreatePeerForElement(nullPlaces)!.GetName() != "Ignore places (null collection)")
+                throw new InvalidOperationException("The null custom-place option is not accessible or defaults to enabled.");
             var fields = controls.OfType<TextBox>().ToArray();
             var presets = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Choose a known folder"));
             var languages = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Current language"));
@@ -183,6 +186,8 @@ internal static partial class FolderDialogApplicationProbe
             reject.IsChecked = false;
             rejectFirst.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
             recent.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_RECENT") == "1";
+            nullPlaces.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_NULL_PLACES") == "1";
+            if (nullPlaces.IsChecked == true) fields[8].Text = "invalid known-folder GUID";
             implicitOwner.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_IMPLICIT_OWNER") == "1";
             var followLinks = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_FOLLOW_LINKS");
             if (followLinks is not null) links.IsChecked = followLinks == "1";
@@ -242,9 +247,10 @@ internal static partial class FolderDialogApplicationProbe
             var attempts = controls.OfType<TextBlock>().Select(t => t.Text).Single(t => t.StartsWith("FolderOk attempts:", StringComparison.Ordinal));
             var cancelledState = result == "Selection cancelled." && controls.OfType<TextBlock>().Any(t => t.Text ==
                 $"Folder name after cancellation: previous-folder{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: previous-folder");
+            var observedNullPlaces = nullPlaces.IsChecked == true && lab.LastDialog is { CustomPlaces: null };
             diagnostics += VerifyReopen(lab, reopen, controls, cancelledState);
             diagnostics += VerifyAcceptedReopen(lab, reopen, controls, result);
-            diagnostics += $"custom-places={_customPlacesSeen}{Environment.NewLine}implicit-owner={implicitOwner.IsChecked == true}{Environment.NewLine}videos-shortcut={_videosSeen}{Environment.NewLine}profile-shortcut={_profileSeen}{Environment.NewLine}downloads-shortcut={_downloadsSeen}{Environment.NewLine}downloads-omitted={_downloadsOmitted}{Environment.NewLine}";
+            diagnostics += $"custom-places={_customPlacesSeen}{Environment.NewLine}null-places={observedNullPlaces}{Environment.NewLine}implicit-owner={implicitOwner.IsChecked == true}{Environment.NewLine}videos-shortcut={_videosSeen}{Environment.NewLine}profile-shortcut={_profileSeen}{Environment.NewLine}downloads-shortcut={_downloadsSeen}{Environment.NewLine}downloads-omitted={_downloadsOmitted}{Environment.NewLine}";
             var nativeNames = false;
             var nativeAttempt = false;
             if (result is not null && result.StartsWith("Selected folders:", StringComparison.Ordinal))
@@ -350,6 +356,9 @@ internal static partial class FolderDialogApplicationProbe
         var tag = original.Tag;
         var reset = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Reset dialog options"));
         reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reset));
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_NULL_PLACES") == "1" &&
+            (original.CustomPlaces is null || controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Ignore places (null collection)")).IsChecked != false))
+            throw new InvalidOperationException("Reset did not restore the custom-place collection and option.");
         if (!ReferenceEquals(original, lab.LastDialog) || !reopen.IsEnabled || original.FolderNames.Length != 0 ||
             !Equals(original.Tag, tag) || original.Title != string.Empty ||
             !controls.OfType<TextBlock>().Any(t => t.Text == $"Dialog description: {original}"))

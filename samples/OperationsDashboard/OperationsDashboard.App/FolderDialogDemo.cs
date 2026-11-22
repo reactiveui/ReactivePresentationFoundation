@@ -28,16 +28,23 @@ internal static class FolderDialogDemo
             ShowHiddenItems = options.ShowHiddenItems,
             ValidateNames = options.ValidateNames,
         };
-        if (!string.IsNullOrEmpty(options.CustomPlace))
+        if (options.UseNullCustomPlaces)
         {
-            dialog.CustomPlaces.Add(new(options.CustomPlace));
+            dialog.CustomPlaces = null!;
         }
-
-        AddCustomPlaces(dialog, options.AdditionalCustomPlaces);
-
-        if (options.KnownFolder is { } knownFolder)
+        else
         {
-            dialog.CustomPlaces.Add(new(knownFolder));
+            if (!string.IsNullOrEmpty(options.CustomPlace))
+            {
+                dialog.CustomPlaces.Add(new(options.CustomPlace));
+            }
+
+            AddCustomPlaces(dialog, options.AdditionalCustomPlaces);
+
+            if (options.KnownFolder is { } knownFolder)
+            {
+                dialog.CustomPlaces.Add(new(knownFolder));
+            }
         }
 
         if (options.RejectSelection)
