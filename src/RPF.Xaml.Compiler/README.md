@@ -48,6 +48,8 @@ The same opacity binding may be a `Binding` object inside `ImageBrush.Opacity` o
 
 Those opacity property elements also accept numeric text or a `Double` object from the WPF `mscorlib` CLR namespace. The gallery renders a keyed literal and an inline numeric object and checks their alpha; template forms have compiler coverage only. Numeric edge cases, Windows runtime and visual comparison remain unverified.
 
+`ImageBrush.Opacity` and `Brush.Opacity` may also contain `StaticResourceExtension` or `DynamicResourceExtension` objects with supported resource keys. The gallery checks that a keyed static value remains fixed and an inline dynamic value follows resource changes, including rendered alpha. Other scopes and template forms have compiler coverage only.
+
 Resource dictionaries can declare a `Double` using WPF's `clr-namespace:System;assembly=mscorlib` mapping. The portable compiler validates the numeric text and emits invariant-culture parsing. The gallery uses such a resource for its dynamic opacity example; numeric edge cases have generated-code coverage only.
 
 The same image-source binding can be written as a `Binding` child of `ImageBrush.ImageSource`. The Fedora gallery exercises keyed, inline and template examples with a shared converter resource and target-update validation rules, checking source updates and rendering. Its inline example also reports a rejected image and clears the error after a valid update. Other binding options and validation behavior, Windows runtime and visual comparison remain unverified.

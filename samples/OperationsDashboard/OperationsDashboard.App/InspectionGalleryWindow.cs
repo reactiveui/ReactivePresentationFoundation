@@ -29,6 +29,7 @@ public sealed class InspectionGalleryWindow : Window
     private bool _boundNative;
     private bool _dynamicBrushNative;
     private bool _dynamicOpacityDim;
+    private bool _dynamicOpacityObjectDim;
     private bool _staticOpacityResource;
     private bool _literalOpacityResource;
     private bool _boundOpacityDim;
@@ -96,7 +97,9 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Dynamic image (brush)", (_, _) => ShowDynamicImageBrush());
         AddAction(actions, "Dynamic resource (brush)", (_, _) => ShowDynamicImageBrush(resource: true));
         AddAction(actions, "Dynamic opacity (brush)", (_, _) => ShowDynamicOpacityBrush());
+        AddAction(actions, "Dynamic opacity (object)", (_, _) => ShowDynamicOpacityObjectBrush());
         AddAction(actions, "Static opacity (brush)", (_, _) => ShowStaticOpacityBrush());
+        AddAction(actions, "Static opacity (object)", (_, _) => ShowStaticOpacityObjectBrush());
         AddAction(actions, "Literal opacity (brush)", (_, _) => ShowLiteralOpacityBrush());
         AddAction(actions, "Bound opacity (brush)", (_, _) => ShowBoundOpacityBrush());
         AddAction(actions, "Bound opacity (object)", (_, _) => ShowBoundOpacityBrush(objectBinding: true));
@@ -778,6 +781,20 @@ public sealed class InspectionGalleryWindow : Window
         _profileSwatch.Resources["BrushOpacity"] = _dynamicOpacityDim ? Profile.Resources["DimBrushOpacity"] : 1.0;
         _profileSwatch.Background = Profile.DynamicOpacityBrush;
         _description.Text = _dynamicOpacityDim ? "Image brush · 35% opacity" : "Image brush · 100% opacity";
+    }
+
+    private void ShowDynamicOpacityObjectBrush()
+    {
+        _dynamicOpacityObjectDim = !_dynamicOpacityObjectDim;
+        _profileSwatch.Resources["BrushOpacity"] = _dynamicOpacityObjectDim ? Profile.Resources["DimBrushOpacity"] : 1.0;
+        _profileSwatch.Background = Profile.DynamicOpacityObjectBrush;
+        _description.Text = _dynamicOpacityObjectDim ? "Image brush · dynamic opacity object, 35%" : "Image brush · dynamic opacity object, 100%";
+    }
+
+    private void ShowStaticOpacityObjectBrush()
+    {
+        _profileSwatch.Background = Profile.StaticOpacityObjectBrush;
+        _description.Text = "Image brush · static opacity object";
     }
 
     private void ShowStaticOpacityBrush()

@@ -2265,8 +2265,10 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-qualified-bound-brush={ExerciseQualifiedBoundBrush(gallery, swatch)}");
         values.Add($"inspection-gallery-dynamic-brush={ExerciseDynamicBrush(gallery, swatch, resource: false)}");
         values.Add($"inspection-gallery-dynamic-resource-brush={ExerciseDynamicBrush(gallery, swatch, resource: true)}");
-        values.Add($"inspection-gallery-dynamic-opacity-brush={ExerciseDynamicOpacityBrush(gallery, swatch)}");
+        values.Add($"inspection-gallery-dynamic-opacity-brush={ExerciseDynamicOpacityBrush(gallery, swatch, objectForm: false)}");
+        values.Add($"inspection-gallery-dynamic-opacity-object={ExerciseDynamicOpacityBrush(gallery, swatch, objectForm: true)}");
         values.Add($"inspection-gallery-static-opacity-brush={ExerciseStaticOpacityBrush(gallery, swatch)}");
+        values.Add($"inspection-gallery-static-opacity-object={ExerciseStaticOpacityObject(gallery, swatch)}");
         values.Add($"inspection-gallery-literal-opacity-brush={ExerciseLiteralOpacityBrush(gallery, swatch)}");
         values.Add($"inspection-gallery-bound-opacity-brush={ExerciseBoundOpacityBrush(gallery, swatch, objectBinding: false)}");
         values.Add($"inspection-gallery-bound-opacity-object={ExerciseBoundOpacityBrush(gallery, swatch, objectBinding: true)}");
@@ -2665,9 +2667,10 @@ internal static class DashboardApplicationProbe
             ProfileVisualRenders(swatch);
     }
 
-    private static bool ExerciseDynamicOpacityBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch)
+    private static bool ExerciseDynamicOpacityBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch, bool objectForm)
     {
-        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Dynamic opacity (brush)");
+        string caption = objectForm ? "Dynamic opacity (object)" : "Dynamic opacity (brush)";
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == caption);
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
         var brush = swatch.Background as System.Windows.Media.ImageBrush;
         if (brush is null || Math.Abs(brush.Opacity - 0.35) > 0.001) return false;
@@ -2689,6 +2692,17 @@ internal static class DashboardApplicationProbe
         profile.Resources["StaticBrushOpacity"] = 0.8;
         return first && inline is not null && Math.Abs(inline.Opacity - 0.5) < 0.001 && SampleBorderAlpha(swatch) is > 110 and < 145 &&
             Math.Abs(profile.StaticOpacityBrush.Opacity - 0.5) < 0.001 && Math.Abs(profile.InlineStaticOpacityBrush.Opacity - 0.5) < 0.001;
+    }
+
+    private static bool ExerciseStaticOpacityObject(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Static opacity (object)");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var brush = swatch.Background as System.Windows.Media.ImageBrush;
+        var profile = new InspectionProfile();
+        profile.Resources["StaticBrushOpacity"] = 0.8;
+        return brush is not null && Math.Abs(brush.Opacity - 0.5) < 0.001 && SampleBorderAlpha(swatch) is > 110 and < 145 &&
+            Math.Abs(profile.StaticOpacityObjectBrush.Opacity - 0.5) < 0.001;
     }
 
     private static bool ExerciseLiteralOpacityBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch)

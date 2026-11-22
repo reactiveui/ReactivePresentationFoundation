@@ -67,7 +67,7 @@ internal sealed partial class ResourceEmitter
     /// <param name="dictionary">The resource dictionary.</param>
     private void EmitImageBrushOpacityElement(XamlElement property, string variable, string dictionary)
     {
-        const string diagnostic = "ImageBrush.Opacity requires a numeric literal, Double or Binding object.";
+        const string diagnostic = "ImageBrush.Opacity requires a numeric literal, Double, Binding or resource object.";
         _syntax.RejectAttributes(property, diagnostic);
         if (!property.HasElements)
         {
@@ -98,6 +98,44 @@ internal sealed partial class ResourceEmitter
             return;
         }
 
+        if (TryEmitOpacityResourceObject(binding, variable, dictionary))
+        {
+            return;
+        }
+
         throw _syntax.Error(binding, diagnostic);
+    }
+
+    /// <summary>Compiles a static or dynamic opacity resource object.</summary>
+    /// <param name="element">The resource extension.</param>
+    /// <param name="variable">The brush variable.</param>
+    /// <param name="dictionary">The containing dictionary.</param>
+    /// <returns>Whether the declaration was handled.</returns>
+    private bool TryEmitOpacityResourceObject(XamlElement element, string variable, string dictionary)
+    {
+        bool isDynamic = element.Name == XamlName.Get("DynamicResourceExtension", XamlTypes.PresentationNamespace);
+        if (!isDynamic && element.Name != XamlName.Get("StaticResourceExtension", XamlTypes.PresentationNamespace))
+        {
+            return false;
+        }
+
+        ValidateAttributes(element, ["ResourceKey"]);
+        if (element.HasElements || !string.IsNullOrWhiteSpace(element.Value))
+        {
+            throw _syntax.Error(element, "Opacity resource objects do not support child content.");
+        }
+
+        var attribute = element.Attribute("ResourceKey") ?? throw _syntax.Error(element, "Opacity resource objects require ResourceKey.");
+        string key = ObjectResourceKey(element, attribute);
+        if (isDynamic)
+        {
+            EmitDynamicImageBrushOpacity(variable, key);
+        }
+        else
+        {
+            EmitStaticImageBrushOpacity(element, key, variable, dictionary);
+        }
+
+        return true;
     }
 }

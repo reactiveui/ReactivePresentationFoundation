@@ -9,6 +9,9 @@
         <sys:Double x:Key="DimBrushOpacity">0.35</sys:Double>
         <sys:Double x:Key="StaticBrushOpacity">0.5</sys:Double>
         <ImageBrush x:Key="StaticOpacityBrush" ImageSource="Assets/profile-gradient.bmp" Opacity="{StaticResource StaticBrushOpacity}" />
+        <ImageBrush x:Key="StaticOpacityObjectBrush" ImageSource="Assets/profile-gradient.bmp">
+            <ImageBrush.Opacity><StaticResourceExtension ResourceKey="StaticBrushOpacity" /></ImageBrush.Opacity>
+        </ImageBrush>
         <ImageBrush x:Key="LiteralOpacityBrush" ImageSource="Assets/profile-gradient.bmp">
             <ImageBrush.Opacity>0.5</ImageBrush.Opacity>
         </ImageBrush>
@@ -167,6 +170,11 @@
         </Border>
         <Border x:Name="DynamicOpacityBrushHost">
             <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp" Opacity="{DynamicResource BrushOpacity}" /></Border.Background>
+        </Border>
+        <Border x:Name="DynamicOpacityObjectHost">
+            <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp">
+                <Brush.Opacity><DynamicResourceExtension ResourceKey="BrushOpacity" /></Brush.Opacity>
+            </ImageBrush></Border.Background>
         </Border>
         <Border x:Name="StaticOpacityBrushHost">
             <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp" Opacity="{StaticResource ResourceKey=StaticBrushOpacity}" /></Border.Background>

@@ -33,6 +33,12 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Compiled image-brush opacity property elements accept `StaticResourceExtension` and `DynamicResourceExtension` objects.
+Fedora 45 passed 352 focused compiler cases and a headless Wayland gallery smoke that checked static retention, dynamic
+updates and rendered alpha using source-built assemblies, a test-only dependency adjustment and synthetic input. The
+Windows WPF showcase and probe cross-built. Other scope and template arrangements have generated-code coverage; Windows
+runtime, macOS and visual parity remain unverified.
+
 Compiled image brushes accept numeric text or a WPF `mscorlib` `Double` object inside `ImageBrush.Opacity` or
 `Brush.Opacity`. Fedora 45 passed 340 focused compiler cases and a headless Wayland gallery smoke that rendered keyed and
 inline examples and checked alpha, using source-built assemblies, a test-only dependency adjustment and synthetic input.

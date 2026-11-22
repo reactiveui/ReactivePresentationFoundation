@@ -21,6 +21,7 @@ public partial class InspectionProfile : UserControl
     private readonly ImageBrush _dynamicImageBrush;
     private readonly ImageBrush _dynamicResourceBrush;
     private readonly ImageBrush _dynamicOpacityBrush;
+    private readonly ImageBrush _dynamicOpacityObjectBrush;
     private readonly InspectionSelfImage _selfImage = new();
 
     /// <summary>Initializes the profile image.</summary>
@@ -30,8 +31,10 @@ public partial class InspectionProfile : UserControl
         _dynamicImageBrush = (ImageBrush)(DynamicBrushHost.Background ?? throw new InvalidOperationException("The dynamic brush is unavailable."));
         _dynamicResourceBrush = (ImageBrush)Resources["DynamicResourceBrush"];
         _dynamicOpacityBrush = (ImageBrush)(DynamicOpacityBrushHost.Background ?? throw new InvalidOperationException("The dynamic opacity brush is unavailable."));
+        _dynamicOpacityObjectBrush = (ImageBrush)(DynamicOpacityObjectHost.Background ?? throw new InvalidOperationException("The dynamic opacity object brush is unavailable."));
         DynamicBrushHost.Background = null;
         DynamicOpacityBrushHost.Background = null;
+        DynamicOpacityObjectHost.Background = null;
         Resources.Remove("DynamicResourceBrush");
         _initialBoundImage = (ImageSource)Resources["SharedImage"];
         System.Windows.Data.BindingOperations.SetBinding(_selfImage, InspectionSelfImage.OutputProperty,
@@ -154,8 +157,14 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the image brush with dynamically resolved opacity.</summary>
     public ImageBrush DynamicOpacityBrush => _dynamicOpacityBrush;
 
+    /// <summary>Gets the image brush with a dynamic opacity resource object.</summary>
+    public ImageBrush DynamicOpacityObjectBrush => _dynamicOpacityObjectBrush;
+
     /// <summary>Gets the keyed brush with static opacity.</summary>
     public ImageBrush StaticOpacityBrush => (ImageBrush)Resources["StaticOpacityBrush"];
+
+    /// <summary>Gets the keyed brush with a static opacity resource object.</summary>
+    public ImageBrush StaticOpacityObjectBrush => (ImageBrush)Resources["StaticOpacityObjectBrush"];
 
     /// <summary>Gets the inline brush with static opacity.</summary>
     public ImageBrush InlineStaticOpacityBrush => (ImageBrush)(StaticOpacityBrushHost.Background ?? throw new InvalidOperationException("The static opacity brush is unavailable."));

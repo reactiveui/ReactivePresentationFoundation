@@ -134,6 +134,14 @@ internal sealed partial class ResourceEmitter
     private void EmitDynamicImageBrushOpacity(XamlElement element, XamlAttribute attribute, string variable)
     {
         string key = DynamicSetterKey(element, attribute);
+        EmitDynamicImageBrushOpacity(variable, key);
+    }
+
+    /// <summary>Installs a dynamic opacity resource using a compiled key.</summary>
+    /// <param name="variable">The brush variable.</param>
+    /// <param name="key">The generated key expression.</param>
+    private void EmitDynamicImageBrushOpacity(string variable, string key)
+    {
         Append($"{variable}.SetValue(global::System.Windows.Media.Brush.OpacityProperty, " +
             $"new global::System.Windows.DynamicResourceExtension({key}).ProvideValue(null!));");
     }
@@ -181,6 +189,16 @@ internal sealed partial class ResourceEmitter
     private void EmitStaticImageBrushOpacity(XamlElement element, XamlAttribute attribute, string variable, string dictionary)
     {
         string key = ResourceMarkupKey(element, attribute, StaticPrefix);
+        EmitStaticImageBrushOpacity(element, key, variable, dictionary);
+    }
+
+    /// <summary>Resolves static opacity with a compiled key.</summary>
+    /// <param name="element">The brush or resource declaration.</param>
+    /// <param name="key">The generated key expression.</param>
+    /// <param name="variable">The brush variable.</param>
+    /// <param name="dictionary">The containing dictionary.</param>
+    private void EmitStaticImageBrushOpacity(XamlElement element, string key, string variable, string dictionary)
+    {
         string lookup = ImageBrushColorBitmapLookup(element, dictionary).Replace("{0}", key, StringComparison.Ordinal);
         string assignment = $"{variable}.Opacity = (double)({lookup});";
         if (_inlineOwner is not null && !_inlineTemplate)
