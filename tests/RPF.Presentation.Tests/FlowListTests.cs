@@ -141,7 +141,7 @@ public sealed class FlowListTests
         await Assert.That(() => item.LineHeight = 0).Throws<ArgumentException>();
     }
 
-    /// <summary>A list item created with a paragraph holds it as a block, and reports that it should be serialized.</summary>
+    /// <summary>Serialization decisions depend on the manager, not whether blocks exist.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ListItemCreatedWithAParagraphHoldsItAsABlock()
@@ -151,7 +151,15 @@ public sealed class FlowListTests
 
         var item = new ListItem(new Paragraph());
         await Assert.That(item.Blocks.Count).IsEqualTo(1);
-        await Assert.That(item.ShouldSerializeBlocks(null!)).IsTrue();
+        await Assert.That(item.ShouldSerializeBlocks(null!)).IsFalse();
+        var manager = new System.Windows.Markup.XamlDesignerSerializationManager(null!);
+        await Assert.That(empty.ShouldSerializeBlocks(manager)).IsTrue();
+        await Assert.That(item.ShouldSerializeBlocks(manager)).IsTrue();
+        var results = WriterSerializationDecisions(empty, item);
+        await Assert.That(results.Empty).IsFalse();
+        await Assert.That(results.Populated).IsFalse();
+        var attribute = typeof(ListItem).GetMethod(nameof(ListItem.ShouldSerializeBlocks))!.GetCustomAttribute<EditorBrowsableAttribute>();
+        await Assert.That(attribute!.State).IsEqualTo(EditorBrowsableState.Never);
     }
 
     /// <summary>A block container holds the element it was created with, and an empty one holds none.</summary>
@@ -164,5 +172,17 @@ public sealed class FlowListTests
         var child = new Border();
         var container = new BlockUIContainer(child);
         await Assert.That(container.Child).IsSameReferenceAs(child);
+    }
+
+    /// <summary>Checks the XML-writer serialization mode for list items.</summary>
+    /// <param name="empty">The empty item.</param>
+    /// <param name="item">The populated item.</param>
+    /// <returns>The two serialization decisions.</returns>
+    private static (bool Empty, bool Populated) WriterSerializationDecisions(ListItem empty, ListItem item)
+    {
+        using var text = new StringWriter();
+        using var writer = System.Xml.XmlWriter.Create(text);
+        var manager = new System.Windows.Markup.XamlDesignerSerializationManager(writer);
+        return (empty.ShouldSerializeBlocks(manager), item.ShouldSerializeBlocks(manager));
     }
 }

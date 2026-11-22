@@ -138,12 +138,9 @@ public class ListItem : TextElement
 
     /// <summary>Reports whether the blocks of the list item should be serialized.</summary>
     /// <param name="manager">The serialization manager.</param>
-    /// <returns>Whether the list item has blocks.</returns>
-    public bool ShouldSerializeBlocks(XamlDesignerSerializationManager manager)
-    {
-        _ = manager;
-        return Blocks.Count > 0;
-    }
+    /// <returns>Whether the manager has no XML writer.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ShouldSerializeBlocks(XamlDesignerSerializationManager manager) => manager is not null && manager.XmlWriter is null;
 
     /// <summary>Finds the list item at an offset from this one in the same list.</summary>
     /// <param name="offset">The offset, where a negative value looks backwards.</param>

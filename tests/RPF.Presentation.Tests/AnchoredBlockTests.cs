@@ -56,4 +56,32 @@ public sealed class AnchoredBlockTests
         await Assert.That(figure.Width).IsEqualTo(width);
         await Assert.That(figure.Blocks.Count).IsEqualTo(1);
     }
+
+    /// <summary>Figure and floater serialization decisions follow the manager's writer mode.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BlockSerializationDependsOnManager()
+    {
+        AnchoredBlock[] blocks = [new Figure(), new Figure(new Paragraph()), new Floater(), new Floater(new Paragraph())];
+        var manager = new System.Windows.Markup.XamlDesignerSerializationManager(null!);
+        foreach (var block in blocks)
+        {
+            await Assert.That(block.ShouldSerializeBlocks(null!)).IsFalse();
+            await Assert.That(block.ShouldSerializeBlocks(manager)).IsTrue();
+            await Assert.That(WriterSerializationDecision(block)).IsFalse();
+        }
+
+        var attribute = typeof(AnchoredBlock).GetMethod(nameof(AnchoredBlock.ShouldSerializeBlocks))!.GetCustomAttribute<EditorBrowsableAttribute>();
+        await Assert.That(attribute!.State).IsEqualTo(EditorBrowsableState.Never);
+    }
+
+    /// <summary>Checks serialization with an XML-backed manager.</summary>
+    /// <param name="block">The anchored block.</param>
+    /// <returns>The serialization decision.</returns>
+    private static bool WriterSerializationDecision(AnchoredBlock block)
+    {
+        using var text = new StringWriter();
+        using var writer = System.Xml.XmlWriter.Create(text);
+        return block.ShouldSerializeBlocks(new(writer));
+    }
 }

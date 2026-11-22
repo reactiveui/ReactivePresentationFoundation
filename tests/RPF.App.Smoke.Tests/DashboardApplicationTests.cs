@@ -679,7 +679,7 @@ public sealed partial class DashboardApplicationTests
             "rich-list" => ["content", "roundtrip", "validation", "inherited-alignment", "alignment-roundtrip"],
             "data-grid" => [.. standard, "boolean", "enum", "style", "value", "cancel", "group-commit", "nullable"],
             "value-serialization" => [.. standard, "resource", "binding", "multi-binding", "priority-binding", "template-binding", "property-provider",
-                "type-attributes", "null-default-collection", "array", "typed-dictionary", "factory",
+                "type-attributes", "null-default-collection", "array", "typed-dictionary", "factory", "blocks",
                 .. (OperatingSystem.IsLinux() ? new[] { "compiled-binding", "attribute-reader" } : Array.Empty<string>())],
             "runtime-xaml" => [standard[0], "repeat", "event", "reload", standard[3]],
             "routed-commands" => [.. standard, "slider", "literal-key", "unassigned-key", "suppressed-key", "cleared-during-match", "live-binding", "carried-context"],

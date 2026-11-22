@@ -141,12 +141,9 @@ public abstract class AnchoredBlock : Inline
 
     /// <summary>Reports whether the blocks of the anchored block should be serialized.</summary>
     /// <param name="manager">The serialization manager.</param>
-    /// <returns>Whether the anchored block has blocks.</returns>
-    public bool ShouldSerializeBlocks(XamlDesignerSerializationManager manager)
-    {
-        _ = manager;
-        return Blocks.Count > 0;
-    }
+    /// <returns>Whether the manager has no XML writer.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ShouldSerializeBlocks(XamlDesignerSerializationManager manager) => manager is not null && manager.XmlWriter is null;
 }
 
 #nullable restore annotations

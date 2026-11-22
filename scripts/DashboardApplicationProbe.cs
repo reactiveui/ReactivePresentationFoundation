@@ -3348,6 +3348,9 @@ internal static class DashboardApplicationProbe
         var factory = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Create with XAML factory"));
         factory.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, factory));
         values.Add($"value-serialization-factory={view.ResultText == "Factory result: showcase value"}");
+        var blocks = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Inspect block serialization"));
+        blocks.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, blocks));
+        values.Add($"value-serialization-blocks={view.ResultText == "List, no writer: True / True\nList, XML writer: False / False\nFigure, no writer: True\nFigure, XML writer: False"}");
 #if RPF_PORTABLE
         var compiledBinding = Descendants(view).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Compare compiled-binding serialization"));
         compiledBinding.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, compiledBinding));

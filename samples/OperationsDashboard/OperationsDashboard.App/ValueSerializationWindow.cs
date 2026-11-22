@@ -75,6 +75,9 @@ internal sealed class ValueSerializationWindow : Window
         var factory = new Button { Content = "Create with XAML factory", Margin = new Thickness(0, 8, 0, 0) };
         factory.Click += (_, _) => ShowFactoryCreation();
         panel.Children.Add(factory);
+        var blocks = new Button { Content = "Inspect block serialization", Margin = new Thickness(0, 8, 0, 0) };
+        blocks.Click += (_, _) => ShowBlockSerialization();
+        panel.Children.Add(blocks);
 #if RPF_PORTABLE
         var compiledBinding = new Button { Content = "Compare compiled-binding serialization", Margin = new Thickness(0, 8, 0, 0) };
         compiledBinding.Click += (_, _) => CompareCompiledBindingSerialization();
@@ -388,6 +391,20 @@ internal sealed class ValueSerializationWindow : Window
     }
 
     /// <summary>Creates an object using an overloaded XAML factory method.</summary>
+    private void ShowBlockSerialization()
+    {
+        var empty = new ListItem();
+        var populated = new ListItem(new Paragraph());
+        var figure = new Figure(new Paragraph());
+        var withoutWriter = new XamlDesignerSerializationManager(null!);
+        using var text = new StringWriter();
+        using var writer = XmlWriter.Create(text);
+        var withWriter = new XamlDesignerSerializationManager(writer);
+        _result.Text = $"List, no writer: {empty.ShouldSerializeBlocks(withoutWriter)} / {populated.ShouldSerializeBlocks(withoutWriter)}\n" +
+            $"List, XML writer: {empty.ShouldSerializeBlocks(withWriter)} / {populated.ShouldSerializeBlocks(withWriter)}\n" +
+            $"Figure, no writer: {figure.ShouldSerializeBlocks(withoutWriter)}\nFigure, XML writer: {figure.ShouldSerializeBlocks(withWriter)}";
+    }
+
     private void ShowFactoryCreation()
     {
         try
