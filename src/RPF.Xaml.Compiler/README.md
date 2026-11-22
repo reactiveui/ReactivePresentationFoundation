@@ -34,6 +34,8 @@ An image brush source also accepts `DynamicResource` with a string or `x:Type` k
 
 The same dynamic source may be written as a `DynamicResourceExtension` object inside `ImageBrush.ImageSource`, with a literal or `x:Type` `ResourceKey`. Literal key whitespace and the `{}` markup escape are preserved. The gallery uses this object form for keyed, inline and template brushes.
 
+`StaticResourceExtension` objects are also supported inside `ImageBrush.ImageSource`, using the same key forms and lookup timing as supported static-resource attributes. The gallery checks keyed, inline and template brushes, including retention of the original image after a resource replacement.
+
 The same image-source binding can be written as a `Binding` child of `ImageBrush.ImageSource`. The Fedora gallery exercises keyed, inline and template examples with a shared converter resource and target-update validation rules, checking source updates and rendering. Its inline example also reports a rejected image and clears the error after a valid update. Other binding options and validation behavior, Windows runtime and visual comparison remain unverified.
 
 An `Image.Source` property element may also contain a single unkeyed `BitmapImage` with the supported initialization options. The Fedora gallery shows the decoded image and checks local override and restoration of its template form. Other nested image source types, Windows runtime and visual comparison remain unverified.

@@ -2580,10 +2580,12 @@ internal static class DashboardApplicationProbe
         var dynamicBitmap = image.Source as System.Windows.Media.Imaging.BitmapImage;
         var imageResources = new InspectionProfile();
         var originalResource = imageResources.StaticBitmap;
+        var staticBrush = imageResources.SharedImageBrush;
         bool initiallyShared = ReferenceEquals(originalResource, imageResources.DynamicBitmap);
         imageResources.UseNativeSharedImage();
         return staticBitmap?.PixelWidth == 80 && dynamicBitmap?.PixelWidth == 320 && initiallyShared &&
-            ReferenceEquals(imageResources.StaticBitmap, originalResource) && ReferenceEquals(imageResources.DynamicBitmap, imageResources.Resources["NativeImage"]);
+            ReferenceEquals(imageResources.StaticBitmap, originalResource) && ReferenceEquals(staticBrush.ImageSource, originalResource) &&
+            ReferenceEquals(imageResources.DynamicBitmap, imageResources.Resources["NativeImage"]);
     }
 
     private static bool ExerciseBoundBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch, bool resource)

@@ -45,4 +45,27 @@ internal sealed partial class ResourceEmitter
 
         return value.StartsWith('{') ? ResourceKeyExpression(element, attribute, value) : XamlSyntax.Quote(value);
     }
+
+    /// <summary>Compiles a static resource object used as an image-brush source.</summary>
+    /// <param name="element">The extension declaration.</param>
+    /// <param name="variable">The brush variable.</param>
+    /// <param name="dictionary">The containing resource dictionary.</param>
+    private void EmitStaticImageBrushSourceElement(XamlElement element, string variable, string dictionary)
+    {
+        ValidateAttributes(element, ["ResourceKey"]);
+        if (element.HasElements || !string.IsNullOrWhiteSpace(element.Value))
+        {
+            throw _syntax.Error(element, "StaticResourceExtension does not support child content.");
+        }
+
+        var attribute = element.Attribute("ResourceKey") ?? throw _syntax.Error(element, "StaticResourceExtension requires ResourceKey.");
+        string key = ObjectResourceKey(element, attribute);
+        if (_inlineOwner is not null)
+        {
+            EmitInlineImageBrushKey(key, variable);
+            return;
+        }
+
+        Append($"{variable}.ImageSource = (global::System.Windows.Media.ImageSource){dictionary}[{key}];");
+    }
 }

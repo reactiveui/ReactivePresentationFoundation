@@ -14,7 +14,9 @@
         <ImageBrush x:Key="DynamicResourceBrush">
             <ImageBrush.ImageSource><DynamicResourceExtension ResourceKey="BrushPicture" /></ImageBrush.ImageSource>
         </ImageBrush>
-        <ImageBrush x:Key="SharedImageBrush" ImageBrush.ImageSource="{StaticResource SharedImage}" />
+        <ImageBrush x:Key="SharedImageBrush">
+            <ImageBrush.ImageSource><StaticResourceExtension ResourceKey="SharedImage" /></ImageBrush.ImageSource>
+        </ImageBrush>
         <ImageBrush x:Key="BoundResourceBrush">
             <ImageBrush.ImageSource><Binding Path="Picture" Converter="{StaticResource ImageConverter}">
                 <Binding.ValidationRules><local:InspectionImageRule ValidatesOnTargetUpdated="True" /></Binding.ValidationRules>
@@ -58,7 +60,7 @@
                             <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
                         </Control.Background>
                         <Control.BorderBrush>
-                            <ImageBrush ImageSource="{StaticResource NativeImage}" />
+                            <ImageBrush><ImageBrush.ImageSource><StaticResourceExtension ResourceKey="NativeImage" /></ImageBrush.ImageSource></ImageBrush>
                         </Control.BorderBrush>
                     </Button>
                     <TextBlock x:Name="TemplateText" Text="Profile">
@@ -158,7 +160,7 @@
                 <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
             </Control.Background>
             <Control.BorderBrush>
-                <ImageBrush ImageSource="{StaticResource NativeImage}" />
+                <ImageBrush><ImageBrush.ImageSource><StaticResourceExtension ResourceKey="NativeImage" /></ImageBrush.ImageSource></ImageBrush>
             </Control.BorderBrush>
         </Button>
         <Canvas x:Name="InlineCanvasHost">

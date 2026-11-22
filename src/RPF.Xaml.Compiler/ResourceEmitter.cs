@@ -782,6 +782,14 @@ internal sealed partial class ResourceEmitter
     private void EmitInlineImageBrushReference(XamlElement element, string value, string variable)
     {
         string key = ReferenceKey(element, value);
+        EmitInlineImageBrushKey(key, variable);
+    }
+
+    /// <summary>Resolves a compiled key in the inline owner's scope.</summary>
+    /// <param name="key">The generated key expression.</param>
+    /// <param name="variable">The brush variable.</param>
+    private void EmitInlineImageBrushKey(string key, string variable)
+    {
         string lookup = _emitter.ResourceLookup is { } dictionary ? $"{dictionary}[{key}]" : $"{_inlineOwner}.FindResource({key})";
         string assignment = $"{variable}.ImageSource = (global::System.Windows.Media.ImageSource){lookup};";
         if (_inlineTemplate)
@@ -829,6 +837,10 @@ internal sealed partial class ResourceEmitter
         else if (child.Name == XamlName.Get("DynamicResourceExtension", XamlTypes.PresentationNamespace))
         {
             EmitDynamicImageBrushSourceElement(child, variable);
+        }
+        else if (child.Name == XamlName.Get("StaticResourceExtension", XamlTypes.PresentationNamespace))
+        {
+            EmitStaticImageBrushSourceElement(child, variable, dictionary);
         }
         else
         {
