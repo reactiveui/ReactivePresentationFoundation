@@ -360,6 +360,7 @@ public partial class RichTextBox
     /// <returns>Whether the captured source remains current.</returns>
     private bool DrawGlyphBackgrounds(DrawingContext drawingContext, List<RichGlyph> glyphs, Func<bool> isCurrent)
     {
+        var highlights = ResolveHighlights();
         foreach (var glyph in glyphs)
         {
             var rectangle = GlyphRect(glyph);
@@ -370,6 +371,11 @@ public partial class RichTextBox
                 {
                     return false;
                 }
+            }
+
+            if (!DrawHighlight(drawingContext, highlights, glyph, rectangle, isCurrent))
+            {
+                return false;
             }
 
             if (IsSelected(glyph))

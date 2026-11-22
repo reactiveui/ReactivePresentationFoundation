@@ -231,6 +231,22 @@ public sealed class TextAnchor
         return false;
     }
 
+    /// <summary>Determines whether an offset of the text container is in one of the segments, including their edges.</summary>
+    /// <param name="offset">The UTF-16 offset in the text container.</param>
+    /// <returns>True when the offset is in the anchor.</returns>
+    internal bool ContainsOffset(int offset)
+    {
+        foreach (var segment in _segments)
+        {
+            if (segment.Start.Utf16Offset <= offset && offset <= segment.End.Utf16Offset)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Adds a segment, which is normalized to insertion positions.</summary>
     /// <param name="start">The start of the segment.</param>
     /// <param name="end">The end of the segment.</param>

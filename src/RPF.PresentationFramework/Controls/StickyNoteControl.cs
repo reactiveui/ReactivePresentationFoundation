@@ -7,15 +7,16 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Xml;
+using MS.Internal.Annotations.Component;
 
 namespace System.Windows.Controls;
 
 /// <summary>A control that displays and edits the text or ink of a sticky note annotation.</summary>
 /// <remarks>
-/// Annotations are not supported, so the control works standalone: <see cref="AnchorInfo"/> is <see langword="null"/>
-/// and the delete command is never enabled. The template and the style come from PresentationUI.
+/// The annotation service creates one for each text or ink sticky note annotation and hosts it in the adorner layer of the viewer. It shows the text or the ink that the annotation
+/// holds and saves what the user changes. The template and the style come from PresentationUI.
 /// </remarks>
-public sealed class StickyNoteControl : Control
+public sealed partial class StickyNoteControl : Control, IAnnotationComponent
 {
     /// <summary>Identifies the <see cref="Author"/> dependency property.</summary>
     public static readonly DependencyProperty AuthorProperty;
@@ -79,7 +80,8 @@ public sealed class StickyNoteControl : Control
         typeof(StickyNoteControl),
         new FrameworkPropertyMetadata(
             new System.Windows.Ink.DrawingAttributes().Width,
-            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender,
+            OnPenWidthChanged));
 
     /// <summary>Identifies the <see cref="StickyNoteType"/> dependency property.</summary>
     public static readonly DependencyProperty StickyNoteTypeProperty;
@@ -136,6 +138,14 @@ public sealed class StickyNoteControl : Control
             typeof(StickyNoteControl),
             new(InkCommand, OnCommandExecuted, OnQueryCommandEnabled));
         IsTabStopProperty.OverrideMetadata(typeof(StickyNoteControl), new FrameworkPropertyMetadata(false));
+        KeyboardNavigation.TabNavigationProperty.OverrideMetadata(typeof(StickyNoteControl), new FrameworkPropertyMetadata(KeyboardNavigationMode.Local));
+        ForegroundProperty.OverrideMetadata(typeof(StickyNoteControl), new FrameworkPropertyMetadata(OnFontPropertyChanged));
+        FontFamilyProperty.OverrideMetadata(typeof(StickyNoteControl), new FrameworkPropertyMetadata(OnFontPropertyChanged));
+        FontSizeProperty.OverrideMetadata(typeof(StickyNoteControl), new FrameworkPropertyMetadata(OnFontPropertyChanged));
+        FontStretchProperty.OverrideMetadata(typeof(StickyNoteControl), new FrameworkPropertyMetadata(OnFontPropertyChanged));
+        FontStyleProperty.OverrideMetadata(typeof(StickyNoteControl), new FrameworkPropertyMetadata(OnFontPropertyChanged));
+        FontWeightProperty.OverrideMetadata(typeof(StickyNoteControl), new FrameworkPropertyMetadata(OnFontPropertyChanged));
+        RegisterInputHandlers();
     }
 
     /// <summary>Initializes a new instance of the <see cref="StickyNoteControl"/> class.</summary>
@@ -182,10 +192,7 @@ public sealed class StickyNoteControl : Control
     public StickyNoteType StickyNoteType => (StickyNoteType)GetValue(StickyNoteTypeProperty)!;
 
     /// <summary>Gets the anchor of the note, or <see langword="null"/> when the note is not attached to an annotation.</summary>
-    public IAnchorInfo? AnchorInfo => AttachedAnchor;
-
-    /// <summary>Gets or sets the anchor the note is attached to.</summary>
-    internal IAnchorInfo? AttachedAnchor { get; set; }
+    public IAnchorInfo? AnchorInfo => _attachedAnnotation;
 
     /// <summary>Gets a value indicating whether the current template has been applied.</summary>
     internal bool TemplateApplied { get; private set; }
@@ -195,6 +202,7 @@ public sealed class StickyNoteControl : Control
     {
         base.OnApplyTemplate();
         TemplateApplied = true;
+        ConnectTemplateParts();
     }
 
     /// <summary>Resets template related state when the template changes.</summary>
@@ -204,48 +212,50 @@ public sealed class StickyNoteControl : Control
     {
         base.OnTemplateChanged(oldTemplate, newTemplate);
         TemplateApplied = false;
+        ClearCachedControls();
     }
 
-    /// <summary>Tracks whether the note is active.</summary>
+    /// <summary>Tells the anchor that the note has or has lost the focus, and gives the ink the editing mode that the focus allows.</summary>
     /// <param name="e">The event data.</param>
     protected override void OnIsKeyboardFocusWithinChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnIsKeyboardFocusWithinChanged(e);
-        SetValue(IsActiveProperty, IsKeyboardFocusWithin);
+
+        // The focus that moved to a context menu of the note is still the focus of the note.
+        if (Keyboard.FocusedElement is ContextMenu { PlacementTarget: { } target } && target.IsDescendantOf(this))
+        {
+            return;
+        }
+
+        UpdateInkCanvasEditingMode();
+
+        // An attached note is active while its anchor is, which the anchor tracks: the note has the focus or the selection overlaps the anchor.
+        if (_anchor is null)
+        {
+            SetValue(IsActiveProperty, IsKeyboardFocusWithin);
+            return;
+        }
+
+        _anchor.SetFocused(IsKeyboardFocusWithin);
     }
 
-    /// <summary>Ensures the template is applied when the note receives the focus.</summary>
+    /// <summary>Brings an expanded note to the front when it gets the focus, and moves the focus to its text or ink.</summary>
     /// <param name="e">The event data.</param>
     protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
         _ = ApplyTemplate();
-    }
-
-    /// <summary>Re-queries the commands when the note is expanded or collapsed.</summary>
-    /// <param name="d">The note.</param>
-    /// <param name="e">The change data.</param>
-    private static void OnIsExpandedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-        CommandManager.InvalidateRequerySuggested();
-
-    /// <summary>Handles a command; without annotation support there is nothing to execute.</summary>
-    /// <param name="sender">The note.</param>
-    /// <param name="e">The event data.</param>
-    private static void OnCommandExecuted(object sender, ExecutedRoutedEventArgs e) => e.Handled = true;
-
-    /// <summary>Determines whether a command is enabled.</summary>
-    /// <param name="sender">The note.</param>
-    /// <param name="e">The event data.</param>
-    private static void OnQueryCommandEnabled(object sender, CanExecuteRoutedEventArgs e)
-    {
-        if (sender is not StickyNoteControl note)
+        if (!IsExpanded)
         {
             return;
         }
 
-        e.CanExecute = e.Command == DeleteNoteCommand
-            ? note.AnchorInfo is not null
-            : note.IsExpanded && note.StickyNoteType == StickyNoteType.Ink;
-        e.Handled = true;
+        BringToFront();
+        if (!ReferenceEquals(e.NewFocus, this) || _content?.InnerControl is not { IsKeyboardFocused: false } inner)
+        {
+            return;
+        }
+
+        _ = inner.Focus();
     }
 }

@@ -95,6 +95,8 @@ internal sealed class FlowDocumentPaginator : DynamicDocumentPaginator
         var start = _starts[pageNumber];
         var end = pageNumber + 1 < _starts.Count ? _starts[pageNumber + 1] : _textLength;
         var host = CreateHost(_document.ExtractRange(start, end - start));
+        host.HighlightContainer = _document.TextContainer;
+        host.HighlightOffset = -start;
         var padding = ResolvePadding();
         var content = new Size(Math.Max(0, _pageSize.Width - padding.Left - padding.Right), Math.Max(0, _pageSize.Height - padding.Top - padding.Bottom));
         host.Measure(content);

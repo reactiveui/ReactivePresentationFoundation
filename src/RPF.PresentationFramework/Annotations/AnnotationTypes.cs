@@ -2,8 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/Annotations/Component/HighlightComponent.cs.
-using System.Windows.Annotations;
 using System.Xml;
+using MS.Internal.Annotations.Component;
 
 namespace MS.Internal.Annotations;
 
@@ -11,17 +11,17 @@ namespace MS.Internal.Annotations;
 internal static class AnnotationTypes
 {
     /// <summary>The name of the cargo resource that holds the colours of a highlight.</summary>
-    internal const string HighlightResourceName = "Highlight";
+    internal const string HighlightResourceName = HighlightComponent.HighlightResourceName;
 
     /// <summary>The name of the element of the cargo that holds the colours.</summary>
-    internal const string ColorsContentName = "Colors";
+    internal const string ColorsContentName = HighlightComponent.ColorsContentName;
 
     /// <summary>The name of the attribute that holds the colour of a highlight.</summary>
-    internal const string BackgroundAttributeName = "Background";
+    internal const string BackgroundAttributeName = HighlightComponent.BackgroundAttributeName;
 
     /// <summary>The name of the attribute that holds the colour of a highlight that has focus.</summary>
-    internal const string ActiveBackgroundAttributeName = "ActiveBackground";
+    internal const string ActiveBackgroundAttributeName = HighlightComponent.ActiveBackgroundAttributeName;
 
-    /// <summary>The type of the annotations that highlight text.</summary>
-    internal static readonly XmlQualifiedName HighlightTypeName = new("Highlight", AnnotationXml.BaseNamespace);
+    /// <summary>Gets the type of the annotations that highlight text.</summary>
+    internal static XmlQualifiedName HighlightTypeName => HighlightComponent.TypeName;
 }
