@@ -101,6 +101,8 @@ internal static partial class FolderDialogApplicationProbe
             if (!controls.OfType<TextBlock>().Any(t => t.Text == retainedText))
                 throw new InvalidOperationException("Cancellation did not display the retained folder state.");
             var choose = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Choose folder"));
+            var reopen = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Reopen last dialog"));
+            if (reopen.IsEnabled) throw new InvalidOperationException("Reopen was enabled before a dialog was shown.");
             var reset = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Reset dialog options"));
             var recent = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Add to recent"));
             var reject = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Reject selection in FolderOk"));
@@ -244,6 +246,7 @@ internal static partial class FolderDialogApplicationProbe
             var attempts = controls.OfType<TextBlock>().Select(t => t.Text).Single(t => t.StartsWith("FolderOk attempts:", StringComparison.Ordinal));
             var cancelledState = result == "Selection cancelled." && controls.OfType<TextBlock>().Any(t => t.Text ==
                 $"Folder name after cancellation: previous-folder{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: previous-folder");
+            diagnostics += VerifyReopen(lab, reopen, controls, cancelledState);
             var nativeNames = false;
             var nativeAttempt = false;
             if (result is not null && result.StartsWith("Selected folders:", StringComparison.Ordinal))
@@ -272,6 +275,26 @@ internal static partial class FolderDialogApplicationProbe
 #endif
             Application.Current.Shutdown();
         }
+    }
+
+    private static string VerifyReopen(FolderDialogWindow lab, ButtonBase reopen, DependencyObject[] controls, bool cancelledState)
+    {
+        if (!OperatingSystem.IsLinux() || !cancelledState ||
+            new[] { "RPF_FOLDER_LAB_MULTI_ROOT", "RPF_FOLDER_LAB_DENIED_ROOT", "RPF_FOLDER_LAB_INVALID_ROOT", "RPF_FOLDER_LAB_ATSPI_SELECT_ROOT", "RPF_FOLDER_LAB_ATSPI_CLIENT" }
+                .Any(name => Environment.GetEnvironmentVariable(name) is not null))
+            return string.Empty;
+
+        var original = lab.LastDialog ?? throw new InvalidOperationException("The last dialog was not retained.");
+        if (!reopen.IsEnabled) throw new InvalidOperationException("Reopen was not enabled after showing a dialog.");
+        _ticks = 0;
+        _observedWindow = 0;
+        _cancel!.Start();
+        reopen.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reopen));
+        _cancel.Stop();
+        if (!ReferenceEquals(original, lab.LastDialog) || original.FolderName != "previous-folder" ||
+            !controls.OfType<TextBlock>().Any(t => t.Text == "FolderOk attempts: 0"))
+            throw new InvalidOperationException("Reopening did not retain the dialog instance and cancelled state.");
+        return $"reopened=True{Environment.NewLine}";
     }
 
     private static void CancelGtk(object? sender, EventArgs e)

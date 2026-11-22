@@ -12,6 +12,9 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The dashboard application path variable.</summary>
     private const string ApplicationVariable = "RPF_FOLDER_LAB_APP";
 
+    /// <summary>The optional accessibility client path.</summary>
+    private const string AccessibilityClientVariable = "RPF_FOLDER_LAB_ATSPI_CLIENT";
+
     /// <summary>The probe's launcher witness.</summary>
     private const string LauncherWitness = "launcher=True";
 
@@ -100,7 +103,12 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(contents).Contains("invalid-attempts-reset=True");
         await Assert.That(contents).Contains(CancelledWitness);
         await Assert.That(contents).Contains("cancelled-state=True");
-        if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_CLIENT") is not null)
+        if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable(AccessibilityClientVariable) is null)
+        {
+            await Assert.That(contents).Contains("reopened=True");
+        }
+
+        if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable(AccessibilityClientVariable) is not null)
         {
             await Assert.That(contents).Contains("rpf-accessible=True").Because(contents);
             await Assert.That(contents).Contains("gtk-accessible=True").Because(contents);
@@ -123,7 +131,7 @@ public sealed class FolderDialogApplicationTests
     public async Task FolderLabAcceptsAccessibleEntryWithBothBridges(bool french, bool veto, CancellationToken cancellationToken)
     {
         var application = Environment.GetEnvironmentVariable(ApplicationVariable);
-        if (!OperatingSystem.IsLinux() || application is null || Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_CLIENT") is null)
+        if (!OperatingSystem.IsLinux() || application is null || Environment.GetEnvironmentVariable(AccessibilityClientVariable) is null)
         {
             Skip.Test("Run the instrumented Linux folder lab with an AT-SPI client and accessibility bus.");
             return;

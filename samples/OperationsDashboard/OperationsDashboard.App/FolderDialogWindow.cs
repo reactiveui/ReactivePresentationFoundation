@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Globalization;
 using System.Windows.Automation;
 using Microsoft.Win32;
@@ -25,10 +26,15 @@ public sealed class FolderDialogWindow : Window
     private readonly CheckBox _validate = new() { Content = "Validate names", IsChecked = true };
     private readonly CheckBox _reject = new() { Content = "Reject selection in FolderOk" };
     private readonly CheckBox _rejectFirst = new() { Content = "Reject first selection only" };
+    private readonly Button _reopen = new() { Content = "Reopen last dialog", Padding = new Thickness(8), Margin = new Thickness(8, 0, 0, 0), IsEnabled = false };
     private readonly TextBlock _result = new() { Text = "No folder selected.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private readonly TextBlock _names = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private readonly TextBlock _attempts = new() { Text = "FolderOk attempts: 0", Foreground = Brushes.Black };
     private readonly TextBlock _lastAttempt = new() { Text = "No FolderOk selection yet.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
+    private OpenFolderDialog? _lastDialog;
+
+    /// <summary>Gets the instance available for another presentation.</summary>
+    internal OpenFolderDialog? LastDialog => _lastDialog;
 
     /// <summary>Initializes the folder chooser laboratory.</summary>
     public FolderDialogWindow()
@@ -74,10 +80,13 @@ public sealed class FolderDialogWindow : Window
         var choose = new Button { Content = "Choose folder", Padding = new Thickness(8), HorizontalAlignment = HorizontalAlignment.Left };
         choose.Click += Choose;
         actions.Children.Add(choose);
+        _reopen.Click += Reopen;
+        actions.Children.Add(_reopen);
         var reset = new Button { Content = "Reset dialog options", Padding = new Thickness(8), Margin = new Thickness(8, 0, 0, 0) };
         reset.Click += ResetOptions;
         actions.Children.Add(reset);
         panel.Children.Add(actions);
+        panel.Children.Add(new TextBlock { Text = "Reopen uses the last dialog's retained options and selection.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
         panel.Children.Add(_result);
         panel.Children.Add(_names);
         panel.Children.Add(_attempts);
@@ -135,29 +144,50 @@ public sealed class FolderDialogWindow : Window
     {
         _attempts.Text = "FolderOk attempts: 0";
         _lastAttempt.Text = "No FolderOk selection yet.";
-        if (CreateDialog() is { } dialog)
+        if (CreateDialog() is not { } dialog)
         {
-            var attempts = 0;
-            dialog.FolderOk += (_, args) =>
-            {
-                _attempts.Text = $"FolderOk attempts: {++attempts}";
-                _lastAttempt.Text = $"Last FolderOk: {(args.Cancel ? "vetoed" : "allowed")}{Environment.NewLine}{string.Join(Environment.NewLine, dialog.FolderNames)}";
-            };
-            var previousCulture = CultureInfo.CurrentUICulture;
-            try
-            {
-                var culture = _dialogCulture.SelectedIndex switch { 1 => "en-US", 2 => "fr-FR", 3 => "fr-CA", 4 => "ja-JP", _ => null };
-                if (culture is not null)
-                {
-                    CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
-                }
+            return;
+        }
 
-                DisplayResult(dialog.ShowDialog(this), dialog);
-            }
-            finally
+        _lastDialog = dialog;
+        _reopen.IsEnabled = true;
+        PresentFolderDialog(dialog);
+    }
+
+    private void Reopen(object sender, RoutedEventArgs e)
+    {
+        if (_lastDialog is { } dialog)
+        {
+            PresentFolderDialog(dialog);
+        }
+    }
+
+    private void PresentFolderDialog(OpenFolderDialog dialog)
+    {
+        _attempts.Text = "FolderOk attempts: 0";
+        _lastAttempt.Text = "No FolderOk selection yet.";
+        var attempts = 0;
+        CancelEventHandler observe = (_, args) =>
+        {
+            _attempts.Text = $"FolderOk attempts: {++attempts}";
+            _lastAttempt.Text = $"Last FolderOk: {(args.Cancel ? "vetoed" : "allowed")}{Environment.NewLine}{string.Join(Environment.NewLine, dialog.FolderNames)}";
+        };
+        dialog.FolderOk += observe;
+        var previousCulture = CultureInfo.CurrentUICulture;
+        try
+        {
+            var culture = _dialogCulture.SelectedIndex switch { 1 => "en-US", 2 => "fr-FR", 3 => "fr-CA", 4 => "ja-JP", _ => null };
+            if (culture is not null)
             {
-                CultureInfo.CurrentUICulture = previousCulture;
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
             }
+
+            DisplayResult(dialog.ShowDialog(this), dialog);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previousCulture;
+            dialog.FolderOk -= observe;
         }
     }
 
@@ -178,6 +208,8 @@ public sealed class FolderDialogWindow : Window
         }
 
         dialog.Reset();
+        _lastDialog = null;
+        _reopen.IsEnabled = false;
         _title.Text = dialog.Title;
         _initial.Text = dialog.InitialDirectory;
         _fallback.Text = dialog.DefaultDirectory;
