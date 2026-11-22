@@ -661,7 +661,7 @@ internal sealed partial class ResourceEmitter
 
         if (element.HasElements)
         {
-            EmitImageBrushSourceElement(element, variable, dictionary);
+            EmitImageBrushPropertyElements(element, variable, dictionary);
         }
 
         return variable;
@@ -814,24 +814,13 @@ internal sealed partial class ResourceEmitter
         _ = _emitter.DeferredStatements.AppendLine(assignment);
     }
 
-    /// <summary>Compiles a nested source on an image brush.</summary>
-    /// <param name="element">The brush declaration.</param>
+    /// <summary>Compiles an image brush's nested source property.</summary>
+    /// <param name="property">The source property element.</param>
     /// <param name="variable">The brush variable.</param>
     /// <param name="dictionary">The containing resource dictionary.</param>
-    private void EmitImageBrushSourceElement(XamlElement element, string variable, string dictionary)
+    private void EmitImageBrushSourceElement(XamlElement property, string variable, string dictionary)
     {
         const string diagnostic = "ImageBrush does not support child content.";
-        if (HasImageBrushSourceAttribute(element))
-        {
-            throw _syntax.Error(element, "ImageBrush.ImageSource cannot be assigned twice.");
-        }
-
-        var property = _syntax.SingleChild(element, diagnostic);
-        if (property.Name != XamlName.Get("ImageBrush.ImageSource", XamlTypes.PresentationNamespace))
-        {
-            throw _syntax.Error(property, diagnostic);
-        }
-
         _syntax.RejectAttributes(property, diagnostic);
         var child = _syntax.SingleChild(property, diagnostic);
         if (child.Attribute(XamlSyntax.Language + "Key") is not null)
@@ -880,7 +869,8 @@ internal sealed partial class ResourceEmitter
     /// <param name="element">The binding declaration.</param>
     /// <param name="variable">The brush variable.</param>
     /// <param name="dictionary">The containing dictionary.</param>
-    private void EmitImageBrushBindingObject(XamlElement element, string variable, string dictionary)
+    /// <param name="opacity">Whether the binding targets opacity.</param>
+    private void EmitImageBrushBindingObject(XamlElement element, string variable, string dictionary, bool opacity = false)
     {
         int start = _emitter.Statements.Length;
         string binding = new BindingElementEmitter(_syntax, _emitter).EmitObject(element, ImageBrushBindingLookup(dictionary), allowKey: false, _inlineTemplate);
@@ -891,7 +881,7 @@ internal sealed partial class ResourceEmitter
             _ = _emitter.DeferredStatements.Append(construction);
         }
 
-        InstallImageBrushBinding(variable, binding);
+        InstallImageBrushBinding(variable, binding, opacity);
     }
 
     /// <summary>Compiles a URI-based bitmap resource with the page's resource context.</summary>

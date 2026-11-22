@@ -2267,7 +2267,8 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-dynamic-resource-brush={ExerciseDynamicBrush(gallery, swatch, resource: true)}");
         values.Add($"inspection-gallery-dynamic-opacity-brush={ExerciseDynamicOpacityBrush(gallery, swatch)}");
         values.Add($"inspection-gallery-static-opacity-brush={ExerciseStaticOpacityBrush(gallery, swatch)}");
-        values.Add($"inspection-gallery-bound-opacity-brush={ExerciseBoundOpacityBrush(gallery, swatch)}");
+        values.Add($"inspection-gallery-bound-opacity-brush={ExerciseBoundOpacityBrush(gallery, swatch, objectBinding: false)}");
+        values.Add($"inspection-gallery-bound-opacity-object={ExerciseBoundOpacityBrush(gallery, swatch, objectBinding: true)}");
         values.Add($"inspection-gallery-bound-validation={ExerciseBoundValidation(gallery, swatch)}");
         var selfButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Self-bound image");
         selfButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, selfButton));
@@ -2689,9 +2690,10 @@ internal static class DashboardApplicationProbe
             Math.Abs(profile.StaticOpacityBrush.Opacity - 0.5) < 0.001 && Math.Abs(profile.InlineStaticOpacityBrush.Opacity - 0.5) < 0.001;
     }
 
-    private static bool ExerciseBoundOpacityBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch)
+    private static bool ExerciseBoundOpacityBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch, bool objectBinding)
     {
-        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Bound opacity (brush)");
+        string caption = objectBinding ? "Bound opacity (object)" : "Bound opacity (brush)";
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == caption);
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
         var brush = swatch.Background as System.Windows.Media.ImageBrush;
         if (brush is null || Math.Abs(brush.Opacity - 0.35) > 0.001) return false;

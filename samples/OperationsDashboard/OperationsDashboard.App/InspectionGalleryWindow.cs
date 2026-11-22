@@ -97,6 +97,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Dynamic opacity (brush)", (_, _) => ShowDynamicOpacityBrush());
         AddAction(actions, "Static opacity (brush)", (_, _) => ShowStaticOpacityBrush());
         AddAction(actions, "Bound opacity (brush)", (_, _) => ShowBoundOpacityBrush());
+        AddAction(actions, "Bound opacity (object)", (_, _) => ShowBoundOpacityBrush(objectBinding: true));
         AddAction(actions, "Native image (brush)", (_, _) => ShowNativeImageBrush());
         AddAction(actions, "Named resource (brush)", (_, _) => ShowNamedStaticBrush());
         AddAction(actions, "Nested image (brush)", (_, _) => ShowNestedImageBrush());
@@ -784,11 +785,11 @@ public sealed class InspectionGalleryWindow : Window
         _description.Text = _staticOpacityResource ? "Image brush · keyed static opacity" : "Image brush · inline static opacity";
     }
 
-    private void ShowBoundOpacityBrush()
+    private void ShowBoundOpacityBrush(bool objectBinding = false)
     {
         _boundOpacityDim = !_boundOpacityDim;
         Profile.BrushOpacityValue = _boundOpacityDim ? 0.35 : 1.0;
-        _profileSwatch.Background = Profile.BoundOpacityBrush;
+        _profileSwatch.Background = objectBinding ? Profile.ObjectBoundOpacityBrush : Profile.BoundOpacityBrush;
         _description.Text = _boundOpacityDim ? "Bound image brush · 35% opacity" : "Bound image brush · 100% opacity";
     }
 

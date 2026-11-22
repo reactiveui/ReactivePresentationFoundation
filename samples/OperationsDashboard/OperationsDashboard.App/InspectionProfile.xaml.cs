@@ -163,6 +163,9 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the image brush with bound opacity.</summary>
     public ImageBrush BoundOpacityBrush => (ImageBrush)(BoundOpacityBrushHost.Background ?? throw new InvalidOperationException("The bound opacity brush is unavailable."));
 
+    /// <summary>Gets the image brush with an opacity binding object.</summary>
+    public ImageBrush ObjectBoundOpacityBrush => (ImageBrush)(ObjectBoundOpacityBrushHost.Background ?? throw new InvalidOperationException("The object-bound opacity brush is unavailable."));
+
     /// <summary>Gets the bound image brush declared as a resource.</summary>
     public ImageBrush BoundResourceBrush => (ImageBrush)(BoundResourceBrushHost.Background ?? throw new InvalidOperationException("The bound resource brush is unavailable."));
 

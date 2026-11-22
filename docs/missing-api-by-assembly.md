@@ -33,6 +33,12 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Compiled image brushes accept a `Binding` object in `ImageBrush.Opacity` or `Brush.Opacity`, including alongside a nested
+image source, and reject duplicate assignments. Fedora 45 passed 328 focused compiler cases; a headless Wayland gallery
+smoke checked an inline binding's updates and rendered alpha using source-built assemblies, a test-only dependency
+adjustment and synthetic input. The Windows WPF showcase and probe cross-built. Keyed and template forms have generated-code
+coverage; Windows runtime, macOS and visual parity remain unverified.
+
 Compiled image brushes accept `Binding` markup on `Opacity`. Fedora 45 passed 315 focused compiler cases and a headless
 Wayland gallery smoke that updated an inline bound brush and checked rendered alpha, using source-built assemblies, a
 test-only dependency adjustment and synthetic input. Keyed and template forms have generated-code coverage. The Windows
