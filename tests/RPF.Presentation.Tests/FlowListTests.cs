@@ -21,6 +21,43 @@ public sealed class FlowListTests
         await Assert.That(list.ListItems.Count).IsEqualTo(0);
     }
 
+    /// <summary>List marker properties use WPF's accepted ranges and layout metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MarkerPropertiesValidateWpfValues()
+    {
+        const double maximumOffset = 1_000_000;
+        const double beyondMaximum = maximumOffset + 1;
+        var list = new List();
+        foreach (var style in Enum.GetValues<TextMarkerStyle>())
+        {
+            await Assert.That(List.MarkerStyleProperty.IsValidValue(style)).IsTrue();
+        }
+
+        await Assert.That(List.MarkerStyleProperty.IsValidValue((TextMarkerStyle)(-1))).IsFalse();
+        await Assert.That(List.StartIndexProperty.IsValidValue(0)).IsFalse();
+        await Assert.That(List.StartIndexProperty.IsValidValue(int.MaxValue)).IsTrue();
+        await Assert.That(List.MarkerOffsetProperty.IsValidValue(double.NaN)).IsTrue();
+        await Assert.That(List.MarkerOffsetProperty.IsValidValue(-maximumOffset)).IsTrue();
+        await Assert.That(List.MarkerOffsetProperty.IsValidValue(maximumOffset)).IsTrue();
+        await Assert.That(List.MarkerOffsetProperty.IsValidValue(-beyondMaximum)).IsFalse();
+        await Assert.That(List.MarkerOffsetProperty.IsValidValue(beyondMaximum)).IsFalse();
+        await Assert.That(List.MarkerOffsetProperty.IsValidValue(double.PositiveInfinity)).IsFalse();
+        await Assert.That(List.MarkerOffsetProperty.IsValidValue(double.NegativeInfinity)).IsFalse();
+        await Assert.That(() => list.StartIndex = 0).Throws<ArgumentException>();
+        await Assert.That(() => list.MarkerStyle = (TextMarkerStyle)(-1)).Throws<ArgumentException>();
+        await Assert.That(() => list.MarkerOffset = beyondMaximum).Throws<ArgumentException>();
+        await Assert.That(list.StartIndex).IsEqualTo(1);
+        await Assert.That(list.MarkerStyle).IsEqualTo(TextMarkerStyle.Disc);
+        await Assert.That(double.IsNaN(list.MarkerOffset)).IsTrue();
+        foreach (var property in new[] { List.MarkerStyleProperty, List.MarkerOffsetProperty, List.StartIndexProperty })
+        {
+            var metadata = (FrameworkPropertyMetadata)property.GetMetadata(typeof(List));
+            await Assert.That(metadata.AffectsMeasure).IsTrue();
+            await Assert.That(metadata.AffectsRender).IsTrue();
+        }
+    }
+
     /// <summary>A list created with an item holds that item, and the item reports its list.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

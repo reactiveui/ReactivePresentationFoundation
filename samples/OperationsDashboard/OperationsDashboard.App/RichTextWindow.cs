@@ -104,9 +104,36 @@ public sealed class RichTextWindow : Window
             snapshot.Position = 0;
             range.Load(snapshot, DataFormats.Xaml);
         };
+        var number = new TextBox { Name = "ListStartNumber", Text = "1", Width = 55, Margin = new Thickness(4), Foreground = Brushes.Black, Background = Brushes.White };
+        var feedback = new TextBlock { Name = "ListStartFeedback", Text = "Start number: 1", Foreground = Brushes.Black, Margin = new Thickness(4), VerticalAlignment = VerticalAlignment.Center };
+        var apply = new Button { Content = "Set start number", Foreground = Brushes.Black, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4) };
+        apply.Click += (_, _) =>
+        {
+            var list = FindList(editor.Document.Blocks);
+            if (list is null || !int.TryParse(number.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var index))
+            {
+                feedback.Text = "Enter a positive start number.";
+                return;
+            }
+
+            try
+            {
+                list.StartIndex = index;
+                feedback.Text = $"Start number: {list.StartIndex}";
+            }
+            catch (ArgumentException)
+            {
+                feedback.Text = "Enter a positive start number.";
+            }
+        };
+        var controls = new WrapPanel();
+        controls.Children.Add(roundTrip);
+        controls.Children.Add(number);
+        controls.Children.Add(apply);
+        controls.Children.Add(feedback);
         var content = new DockPanel { Margin = new Thickness(18) };
-        DockPanel.SetDock(roundTrip, Dock.Top);
-        content.Children.Add(roundTrip);
+        DockPanel.SetDock(controls, Dock.Top);
+        content.Children.Add(controls);
         content.Children.Add(editor);
         _listExample = new Window
         {
@@ -118,6 +145,24 @@ public sealed class RichTextWindow : Window
         };
         _listExample.Closed += (_, _) => _listExample = null;
         _listExample.Show();
+    }
+
+    private static System.Windows.Documents.List? FindList(BlockCollection blocks)
+    {
+        foreach (var block in blocks)
+        {
+            if (block is System.Windows.Documents.List list)
+            {
+                return list;
+            }
+
+            if (block is Section section && FindList(section.Blocks) is { } nested)
+            {
+                return nested;
+            }
+        }
+
+        return null;
     }
 
     private void EditRequested(object? sender, RichTextRibbonEventArgs e)

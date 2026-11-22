@@ -148,6 +148,21 @@ internal static class DashboardRichTextProbe
 
         var reloaded = listEditor is null ? string.Empty : new System.Windows.Documents.TextRange(listEditor.Document.ContentStart, listEditor.Document.ContentEnd).Text;
         values.Add($"rich-list-roundtrip={listText.Length > 0 && reloaded == listText}");
+        System.Windows.FrameworkElement[] controls = listWindow is null ? [] : Descendants(listWindow).OfType<System.Windows.FrameworkElement>().ToArray();
+        var number = controls.OfType<System.Windows.Controls.TextBox>().SingleOrDefault(item => item.Name == "ListStartNumber");
+        var feedback = controls.OfType<System.Windows.Controls.TextBlock>().SingleOrDefault(item => item.Name == "ListStartFeedback");
+        var validation = false;
+        if (number is not null && feedback is not null && listWindow is not null)
+        {
+            number.Text = "3";
+            Click(listWindow, "Set start number");
+            var accepted = feedback.Text == "Start number: 3";
+            number.Text = "0";
+            Click(listWindow, "Set start number");
+            validation = accepted && feedback.Text == "Enter a positive start number.";
+        }
+
+        values.Add($"rich-list-validation={validation}");
         listWindow?.Close();
     }
 

@@ -18,24 +18,31 @@ public class List : Block
         nameof(MarkerOffset),
         typeof(double),
         typeof(List),
-        new(double.NaN));
+        new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
+        static value => value is double offset && (double.IsNaN(offset) || (offset >= -MaximumMarkerOffset && offset <= MaximumMarkerOffset)));
 
     /// <summary>Identifies the MarkerStyle dependency property.</summary>
     public static readonly DependencyProperty MarkerStyleProperty = DependencyProperty.Register(
         nameof(MarkerStyle),
         typeof(TextMarkerStyle),
         typeof(List),
-        new(TextMarkerStyle.Disc));
+        new FrameworkPropertyMetadata(TextMarkerStyle.Disc, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
+        static value => value is TextMarkerStyle.None or TextMarkerStyle.Disc or TextMarkerStyle.Circle or TextMarkerStyle.Square or TextMarkerStyle.Box
+            or TextMarkerStyle.LowerRoman or TextMarkerStyle.UpperRoman or TextMarkerStyle.LowerLatin or TextMarkerStyle.UpperLatin or TextMarkerStyle.Decimal);
 
     /// <summary>Identifies the StartIndex dependency property.</summary>
     public static readonly DependencyProperty StartIndexProperty = DependencyProperty.Register(
         nameof(StartIndex),
         typeof(int),
         typeof(List),
-        new(DefaultStartIndex));
+        new FrameworkPropertyMetadata(DefaultStartIndex, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
+        static value => value is int index && index > 0);
 
     /// <summary>The number of the first list item when none is set.</summary>
     private const int DefaultStartIndex = 1;
+
+    /// <summary>The WPF limit for either sign of a marker offset.</summary>
+    private const double MaximumMarkerOffset = 1_000_000;
 
     /// <summary>Stores the list items owned by this list.</summary>
     private ListItemCollection _listItems;
