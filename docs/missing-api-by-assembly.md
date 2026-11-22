@@ -33,6 +33,11 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+The folder-dialog showcase displays the dialog's `ToString()` description after selection, cancellation and reset.
+The instrumented Fedora 45 headless Wayland smoke checked programmatic result display and a native cancellation/reset;
+the WPF showcase cross-built, while
+Windows runtime and visual comparison remain unverified.
+
 The folder-dialog showcase can reopen the same dialog instance, retaining its selection and options. Fedora 45
 headless Wayland smokes checked reopening after cancellation and accepting the same multiple selection twice, displaying
 one `FolderOk` attempt on the second presentation, including after a first-presentation veto and retry. Reset now

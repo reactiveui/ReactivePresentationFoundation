@@ -94,10 +94,14 @@ internal static partial class FolderDialogApplicationProbe
             var selectedPath = Path.Combine("parent", "child");
             var selectedDialog = new Microsoft.Win32.OpenFolderDialog { FolderName = selectedPath };
             lab.DisplayResult(true, selectedDialog);
+            if (!controls.OfType<TextBlock>().Any(t => t.Text == $"Dialog description: {selectedDialog}"))
+                throw new InvalidOperationException("The dialog description was not displayed.");
             var namesText = $"First folder: {selectedPath}{Environment.NewLine}First safe name: child{Environment.NewLine}Safe names:{Environment.NewLine}child";
             if (!controls.OfType<TextBlock>().Any(t => t.Text == namesText))
                 throw new InvalidOperationException("Accepted safe names were not displayed.");
             lab.DisplayResult(false, selectedDialog);
+            if (!controls.OfType<TextBlock>().Any(t => t.Text == $"Dialog description: {selectedDialog}"))
+                throw new InvalidOperationException("Cancellation did not display the dialog description.");
             var retainedText = $"Folder name after cancellation: {selectedPath}{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: child";
             if (!controls.OfType<TextBlock>().Any(t => t.Text == retainedText))
                 throw new InvalidOperationException("Cancellation did not display the retained folder state.");
@@ -300,7 +304,8 @@ internal static partial class FolderDialogApplicationProbe
         var reset = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Reset dialog options"));
         reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reset));
         if (!ReferenceEquals(original, lab.LastDialog) || !reopen.IsEnabled || original.FolderNames.Length != 0 ||
-            !Equals(original.Tag, tag) || original.Title != string.Empty)
+            !Equals(original.Tag, tag) || original.Title != string.Empty ||
+            !controls.OfType<TextBlock>().Any(t => t.Text == $"Dialog description: {original}"))
             throw new InvalidOperationException("Reset did not reset the retained dialog while preserving its tag.");
         original.Title = "Choose a folder";
         _ticks = 0;

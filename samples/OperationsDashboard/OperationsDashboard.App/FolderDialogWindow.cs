@@ -29,6 +29,7 @@ public sealed class FolderDialogWindow : Window
     private readonly Button _reopen = new() { Content = "Reopen last dialog", Padding = new Thickness(8), Margin = new Thickness(8, 0, 0, 0), IsEnabled = false };
     private readonly TextBlock _result = new() { Text = "No folder selected.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private readonly TextBlock _names = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
+    private readonly TextBlock _description = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private readonly TextBlock _attempts = new() { Text = "FolderOk attempts: 0", Foreground = Brushes.Black };
     private readonly TextBlock _lastAttempt = new() { Text = "No FolderOk selection yet.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private OpenFolderDialog? _lastDialog;
@@ -91,6 +92,7 @@ public sealed class FolderDialogWindow : Window
         panel.Children.Add(new TextBlock { Text = "Reopen uses the last dialog's retained options and selection. Reset also resets that dialog.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
         panel.Children.Add(_result);
         panel.Children.Add(_names);
+        panel.Children.Add(_description);
         panel.Children.Add(_attempts);
         panel.Children.Add(_lastAttempt);
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
@@ -202,6 +204,7 @@ public sealed class FolderDialogWindow : Window
     {
         _result.Text = FolderDialogDemo.Describe(result, dialog);
         _names.Text = FolderDialogDemo.DescribeNames(result, dialog);
+        _description.Text = $"Dialog description: {dialog}";
     }
 
     private void ResetOptions(object sender, RoutedEventArgs e)
@@ -235,6 +238,7 @@ public sealed class FolderDialogWindow : Window
         _validate.IsChecked = dialog.ValidateNames;
         _result.Text = "Dialog options reset. Tag and the FolderOk rejection setting are retained.";
         _names.Text = string.Empty;
+        _description.Text = $"Dialog description: {dialog}";
         _attempts.Text = "FolderOk attempts: 0";
         _lastAttempt.Text = "No FolderOk selection yet.";
     }
