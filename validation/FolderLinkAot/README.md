@@ -3,6 +3,8 @@
 On Fedora 45 at `a284adfe`, a fresh strict Native AOT publish of this source-linked fixture passed 462 tests with
 16 platform-specific or opt-in skips. A separate isolated X11 run with `RPF_GTK_RECENT_LAUNCH_TESTS=1` passed all
 15 GTK recent-launch cases. These runs do not verify the complete folder dialog, Windows, native macOS, or visual parity.
+At `dc214a3a`, the three descriptor-zero tests also passed in separate Native AOT processes, as did the GTK
+recent-history changed-signal test on an isolated X11 display.
 
 The linked Cocoa selection checks accept existing unreadable typed or native selections, including symbolic links and multi-selection, and a target that becomes unreadable during link resolution. The GTK acceptance, Cocoa permission, acceptance-race and acceptance-probe suites passed 83 cases as an unprivileged user in a strict Fedora 45 Native AOT publish. This verifies source-linked managed logic on Linux, not native AppKit execution or full folder-dialog AOT support.
 
