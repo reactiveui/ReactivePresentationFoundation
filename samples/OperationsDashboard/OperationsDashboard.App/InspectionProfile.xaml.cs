@@ -17,6 +17,7 @@ public partial class InspectionProfile : UserControl
     private readonly ImageSource _initialBoundImage;
     private readonly ImageBrush _dynamicImageBrush;
     private readonly ImageBrush _dynamicResourceBrush;
+    private readonly ImageBrush _dynamicOpacityBrush;
     private readonly InspectionSelfImage _selfImage = new();
 
     /// <summary>Initializes the profile image.</summary>
@@ -25,7 +26,9 @@ public partial class InspectionProfile : UserControl
         InitializeComponent();
         _dynamicImageBrush = (ImageBrush)(DynamicBrushHost.Background ?? throw new InvalidOperationException("The dynamic brush is unavailable."));
         _dynamicResourceBrush = (ImageBrush)Resources["DynamicResourceBrush"];
+        _dynamicOpacityBrush = (ImageBrush)(DynamicOpacityBrushHost.Background ?? throw new InvalidOperationException("The dynamic opacity brush is unavailable."));
         DynamicBrushHost.Background = null;
+        DynamicOpacityBrushHost.Background = null;
         Resources.Remove("DynamicResourceBrush");
         _initialBoundImage = (ImageSource)Resources["SharedImage"];
         System.Windows.Data.BindingOperations.SetBinding(_selfImage, InspectionSelfImage.OutputProperty,
@@ -140,6 +143,9 @@ public partial class InspectionProfile : UserControl
 
     /// <summary>Gets the keyed image brush with a dynamic resource.</summary>
     public ImageBrush DynamicResourceBrush => _dynamicResourceBrush;
+
+    /// <summary>Gets the image brush with dynamically resolved opacity.</summary>
+    public ImageBrush DynamicOpacityBrush => _dynamicOpacityBrush;
 
     /// <summary>Gets the bound image brush declared as a resource.</summary>
     public ImageBrush BoundResourceBrush => (ImageBrush)(BoundResourceBrushHost.Background ?? throw new InvalidOperationException("The bound resource brush is unavailable."));

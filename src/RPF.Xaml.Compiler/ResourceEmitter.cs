@@ -646,6 +646,12 @@ internal sealed partial class ResourceEmitter
                 continue;
             }
 
+            if (attribute.Name.LocalName == OpacityName && attribute.Value.StartsWith(DynamicPrefix, StringComparison.Ordinal))
+            {
+                EmitDynamicImageBrushOpacity(element, attribute, variable);
+                continue;
+            }
+
             Append($"{variable}.{attribute.Name.LocalName} = {ImageBrushValue(attribute)};");
         }
 

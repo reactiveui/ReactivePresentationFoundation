@@ -126,4 +126,15 @@ internal sealed partial class ResourceEmitter
         string lookup = ImageBrushColorBitmapLookup(element, dictionary).Replace("{0}", key, StringComparison.Ordinal);
         Append($"{variable}.ImageSource = (global::System.Windows.Media.ImageSource)({lookup});");
     }
+
+    /// <summary>Installs a dynamic resource expression on image-brush opacity.</summary>
+    /// <param name="element">The brush declaration.</param>
+    /// <param name="attribute">The resource markup.</param>
+    /// <param name="variable">The brush variable.</param>
+    private void EmitDynamicImageBrushOpacity(XamlElement element, XamlAttribute attribute, string variable)
+    {
+        string key = DynamicSetterKey(element, attribute);
+        Append($"{variable}.SetValue(global::System.Windows.Media.Brush.OpacityProperty, " +
+            $"new global::System.Windows.DynamicResourceExtension({key}).ProvideValue(null!));");
+    }
 }

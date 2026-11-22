@@ -159,6 +159,9 @@
         <Border x:Name="DynamicBrushHost">
             <Border.Background><ImageBrush><ImageBrush.ImageSource><DynamicResourceExtension ResourceKey="BrushPicture" /></ImageBrush.ImageSource></ImageBrush></Border.Background>
         </Border>
+        <Border x:Name="DynamicOpacityBrushHost">
+            <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp" Opacity="{DynamicResource BrushOpacity}" /></Border.Background>
+        </Border>
         <Border x:Name="BoundResourceBrushHost" Background="{StaticResource BoundResourceBrush}" />
         <Button x:Name="InlineControlHost">
             <Control.Foreground>
