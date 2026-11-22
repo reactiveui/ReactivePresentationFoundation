@@ -170,19 +170,7 @@ internal sealed partial class AttributeEmitter
     /// <param name="scope">The optional resource lookup and its deferred-attachment policy.</param>
     private void EmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template, string markup, ColorBitmapArgumentKind kind, (string? Lookup, bool? Defer) scope)
     {
-        var name = attribute.Name.LocalName;
-        bool imageSource = IsColorBitmapImageSource(type, name);
-        bool brushSource = IsColorBitmapBrushSource(type, name);
-        if (!imageSource && !brushSource)
-        {
-            throw _syntax.Error(attribute, "ColorConvertedBitmap markup is supported on Image.Source and ImageBrush.ImageSource.");
-        }
-
-        if (imageSource)
-        {
-            ValidateColorBitmapImageSource(attribute);
-        }
-
+        string property = ColorBitmapTargetProperty(attribute, type);
         string pageUri = PageUriExpression(attribute);
         string services = $"rpfColorServices{_nextColorBitmap.ToString(CultureInfo.InvariantCulture)}";
         _nextColorBitmap++;
@@ -199,8 +187,33 @@ internal sealed partial class AttributeEmitter
             CultureInfo.InvariantCulture,
             $"{services}.AddService(typeof({Context}), new global::System.Windows.Markup.ParserContext {{ BaseUri = {pageUri} }});");
         string value = $"(global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension({argument}).ProvideValue({services})";
-        string property = imageSource ? SourcePropertyName : "ImageSource";
         _ = statements.AppendLine(Assignment(type, variable, property, value, template));
+    }
+
+    /// <summary>Validates and normalizes the supported target property.</summary>
+    /// <param name="attribute">The target attribute.</param>
+    /// <param name="type">The target type.</param>
+    /// <returns>The property name used by generated code.</returns>
+    private string ColorBitmapTargetProperty(XamlAttribute attribute, string type)
+    {
+        string name = attribute.Name.LocalName;
+        if (IsColorBitmapImageSource(type, name))
+        {
+            ValidateColorBitmapImageSource(attribute);
+            return SourcePropertyName;
+        }
+
+        if (IsColorBitmapBrushSource(type, name))
+        {
+            return "ImageSource";
+        }
+
+        if (type == "global::System.Windows.Controls.Button" && name == "Content")
+        {
+            return "Content";
+        }
+
+        throw _syntax.Error(attribute, "ColorConvertedBitmap markup is supported on Image.Source, ImageBrush.ImageSource and Button.Content.");
     }
 
     /// <summary>Rejects assigning the same Image.Source through both attribute spellings.</summary>

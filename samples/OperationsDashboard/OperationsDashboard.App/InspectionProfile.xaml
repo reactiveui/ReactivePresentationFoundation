@@ -110,6 +110,7 @@
         <Image x:Name="ClrProfileImage" Image.Source="{w:ColorConvertedBitmap 'Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc'}" />
         <Image x:Name="ResourceProfileImage" Image.Source="{p:ColorConvertedBitmap {StaticResource ResourceKey={x:Type local:InspectionImageRule}}}" />
         <Image x:Name="StaticProfileImage" Source="{p:ColorConvertedBitmap {x:Static local:InspectionImageValues.Arguments}}" />
+        <Button x:Name="ContentProfileHost" Content="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
         <Grid>
             <Grid.Resources>
                 <ImageBrush x:Key="ParentScopeBrush" ImageSource="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />

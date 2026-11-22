@@ -1240,7 +1240,7 @@ public sealed class ColorConvertedBitmapCompilerTests
     /// <param name="markup">The source XAML.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments("<Button xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Content='{ColorConvertedBitmap image profile}' />")]
+    [Arguments("<TextBlock xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Text='{ColorConvertedBitmap image profile}' />")]
     [Arguments("<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Source='{ColorConvertedBitmap image profile' />")]
     [Arguments("<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Source='{missing:ColorConvertedBitmap image profile}' />")]
     [Arguments("<Image xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:p='urn:other' Source='{p:ColorConvertedBitmap image profile}' />")]

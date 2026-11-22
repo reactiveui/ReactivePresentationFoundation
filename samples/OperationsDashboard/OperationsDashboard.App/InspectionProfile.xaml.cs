@@ -86,6 +86,9 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the image whose color-conversion arguments come from a static member.</summary>
     public ImageSource StaticImage => StaticProfileImage.Source ?? throw new InvalidOperationException("The static profile image is unavailable.");
 
+    /// <summary>Gets the converted image stored as button content.</summary>
+    public ImageSource ContentImage => (ImageSource)ContentProfileHost.Content;
+
     /// <summary>Gets the decoded bitmap from an Image.Source property element.</summary>
     public ImageSource InlineBitmap => InlineBitmapHost.Source ?? throw new InvalidOperationException("The inline bitmap is unavailable.");
 

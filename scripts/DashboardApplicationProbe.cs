@@ -2176,6 +2176,7 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-profile-clr={ExerciseClrProfile(gallery, image, profileSource)}");
         values.Add($"inspection-gallery-profile-resource={ExerciseResourceProfile(gallery, image, profileSource)}");
         values.Add($"inspection-gallery-profile-static={ExerciseStaticProfile(gallery, image, profileSource)}");
+        values.Add($"inspection-gallery-profile-content={ExerciseContentProfile(gallery, image)}");
         var decodedButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Decoded bitmap");
         decodedButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, decodedButton));
         var decodedBitmap = image.Source as System.Windows.Media.Imaging.BitmapImage;
@@ -2572,6 +2573,13 @@ internal static class DashboardApplicationProbe
         var profile = new InspectionProfile();
         return brush?.ImageSource is System.Windows.Media.Imaging.BitmapImage bitmap && bitmap.PixelWidth == 320 && ProfileBrushRenders(brush) &&
             ReferenceEquals(profile.NamedStaticBrush.ImageSource, profile.Resources["NativeImage"]);
+    }
+
+    private static bool ExerciseContentProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (content)");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        return image.Source is System.Windows.Media.Imaging.ColorConvertedBitmap profile && profile.PixelWidth == 320 && ProfileBrushRenders(new System.Windows.Media.ImageBrush(profile));
     }
 
     private static bool ExerciseStaticProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, System.Windows.Media.Imaging.ColorConvertedBitmap? original)

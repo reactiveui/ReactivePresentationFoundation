@@ -62,6 +62,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (CLR XAML)", (_, _) => ShowProfileExample(useClr: true));
         AddAction(actions, "Color profile (resource)", (_, _) => ShowResourceProfileExample());
         AddAction(actions, "Color profile (static)", (_, _) => ShowStaticProfileExample());
+        AddAction(actions, "Color profile (content)", (_, _) => ShowContentProfileExample());
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
         AddAction(actions, "Deferred PNG", (_, _) => ShowDeferredPng());
         AddAction(actions, "Grayscale TIFF", (_, _) => ShowGrayscaleTiff());
@@ -233,6 +234,15 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = Profile.StaticImage;
         _description.Text = "Color profile example · static arguments";
+        RefreshSize();
+    }
+
+    private void ShowContentProfileExample()
+    {
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = Profile.ContentImage;
+        _description.Text = "Color profile example · button content";
         RefreshSize();
     }
 

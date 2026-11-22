@@ -33,6 +33,12 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Compiled `ColorConvertedBitmap` markup now supports `Button.Content` with literal, static-member and static-resource
+arguments. Fedora 45 passed 299 selected compiler cases and a headless gallery smoke that displayed and rendered a
+literal content image using source-built assemblies, a test-only dependency adjustment and synthetic input. Resource and
+template forms have generated-code coverage. The Microsoft WPF showcase cross-built; Windows runtime, visual parity,
+and other object-valued targets remain unverified or incomplete.
+
 Compiled image-brush opacity property elements accept `StaticResourceExtension` and `DynamicResourceExtension` objects.
 Fedora 45 passed 352 focused compiler cases and a headless Wayland gallery smoke that checked static retention, dynamic
 updates and rendered alpha using source-built assemblies, a test-only dependency adjustment and synthetic input. The
