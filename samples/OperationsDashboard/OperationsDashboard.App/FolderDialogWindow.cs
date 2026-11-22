@@ -27,6 +27,7 @@ public sealed class FolderDialogWindow : Window
     private readonly CheckBox _validate = new() { Content = "Validate names", IsChecked = true };
     private readonly CheckBox _reject = new() { Content = "Reject selection in FolderOk" };
     private readonly CheckBox _rejectFirst = new() { Content = "Reject first selection only" };
+    private readonly CheckBox _implicitOwner = new() { Content = "Use the active window as owner" };
     private readonly Button _reopen = new() { Content = "Reopen last dialog", Padding = new Thickness(8), Margin = new Thickness(8, 0, 0, 0), IsEnabled = false };
     private readonly TextBlock _result = new() { Text = "No folder selected.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private readonly TextBlock _names = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
@@ -71,7 +72,7 @@ public sealed class FolderDialogWindow : Window
         AddField(panel, "Known-folder GUID (optional)", _knownFolder);
         AddField(panel, "Additional custom places (one per line)", _additionalPlaces);
         var options = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
-        foreach (var option in new[] { _multiple, _recent, _links, _hidden, _validate, _reject, _rejectFirst })
+        foreach (var option in new[] { _multiple, _recent, _links, _hidden, _validate, _reject, _rejectFirst, _implicitOwner })
         {
             option.Foreground = Brushes.Black;
             option.Margin = new Thickness(0, 0, 12, 6);
@@ -190,7 +191,7 @@ public sealed class FolderDialogWindow : Window
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
             }
 
-            DisplayResult(dialog.ShowDialog(this), dialog);
+            DisplayResult(_implicitOwner.IsChecked == true ? dialog.ShowDialog() : dialog.ShowDialog(this), dialog);
         }
         finally
         {

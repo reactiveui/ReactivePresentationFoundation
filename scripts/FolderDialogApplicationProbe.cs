@@ -117,6 +117,9 @@ internal static partial class FolderDialogApplicationProbe
             var links = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Follow links"));
             var hidden = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Show hidden items"));
             var validate = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Validate names"));
+            var implicitOwner = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Use the active window as owner"));
+            if (implicitOwner.IsChecked == true || UIElementAutomationPeer.CreatePeerForElement(implicitOwner)!.GetName() != "Use the active window as owner")
+                throw new InvalidOperationException("The implicit-owner option is not accessible or defaults to enabled.");
             var fields = controls.OfType<TextBox>().ToArray();
             var presets = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Choose a known folder"));
             var languages = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Current language"));
@@ -203,6 +206,7 @@ internal static partial class FolderDialogApplicationProbe
             reject.IsChecked = false;
             rejectFirst.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
             recent.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_RECENT") == "1";
+            implicitOwner.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_IMPLICIT_OWNER") == "1";
             var multiRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT");
             var deniedRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_DENIED_ROOT");
             var invalidRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_INVALID_ROOT");
@@ -261,7 +265,7 @@ internal static partial class FolderDialogApplicationProbe
                 $"Folder name after cancellation: previous-folder{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: previous-folder");
             diagnostics += VerifyReopen(lab, reopen, controls, cancelledState);
             diagnostics += VerifyAcceptedReopen(lab, reopen, controls, result);
-            diagnostics += $"custom-places={_customPlacesSeen}{Environment.NewLine}";
+            diagnostics += $"custom-places={_customPlacesSeen}{Environment.NewLine}implicit-owner={implicitOwner.IsChecked == true}{Environment.NewLine}";
             var nativeNames = false;
             var nativeAttempt = false;
             if (result is not null && result.StartsWith("Selected folders:", StringComparison.Ordinal))

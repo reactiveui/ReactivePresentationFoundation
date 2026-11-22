@@ -1,5 +1,7 @@
 # File and folder dialogs
 
+The showcase folder chooser can use either its explicit window owner or the parameterless `ShowDialog()` overload, which resolves an owner from the active window. Fedora 45 application smoke tests open and cancel both variants with GTK on X11 and Wayland. The Windows-targeted showcase compiles; Windows runtime ownership and visual behavior remain unverified.
+
 GTK's invalid-folder warning follows the current UI culture, with neutral fallback and 13 supplemental translations. Tests on Fedora 45 exercised an invalid multi-folder entry and returned to the chooser in English, French, French-Canadian fallback and Japanese on X11 and headless Wayland. The warning is RPF-authored; its translations and correspondence to Windows Shell wording remain unreviewed.
 
 The RPF-created GTK Cancel, Select/Open/Save, Yes/No and OK buttons use the current UI culture, with translations for the 13 existing satellite cultures and a neutral fallback. Fedora 45 tests checked actual chooser and prompt labels in English, French, French-Canadian fallback and Japanese on X11 and headless Wayland, including Yes and No response routing. The translations are supplemental and have not been reviewed against Windows Shell wording. Other native chooser text may follow different localization rules.

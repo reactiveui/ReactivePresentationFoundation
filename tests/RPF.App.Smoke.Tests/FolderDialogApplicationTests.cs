@@ -74,7 +74,7 @@ public sealed class FolderDialogApplicationTests
         try
         {
             _ = root.CreateSubdirectory("child");
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: ((root.FullName, french), null, null));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: ((root.FullName, french), null, null, false));
             await Assert.That(contents).Contains("invalid-warning=True");
             await Assert.That(contents).Contains(CancelledWitness);
             await Assert.That(contents).Contains("FolderOk attempts: 0");
@@ -86,10 +86,13 @@ public sealed class FolderDialogApplicationTests
     }
 
     /// <summary>Opens the lab and checks the result after cancelling its native chooser.</summary>
+    /// <param name="implicitOwner">Whether to use the parameterless dialog overload.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    public async Task FolderLabReportsNativeCancellation(CancellationToken cancellationToken)
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FolderLabReportsNativeCancellation(bool implicitOwner, CancellationToken cancellationToken)
     {
         var application = Environment.GetEnvironmentVariable(ApplicationVariable);
         if (application is null)
@@ -98,7 +101,8 @@ public sealed class FolderDialogApplicationTests
             return;
         }
 
-        var contents = await RunFolderLabAsync(application, null, cancellationToken);
+        var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, implicitOwner));
+        await Assert.That(contents).Contains($"implicit-owner={implicitOwner}");
         await Assert.That(contents).Contains(LauncherWitness);
         await Assert.That(contents).Contains("automation-names=True");
         await Assert.That(contents).Contains("safe-names=True");
@@ -141,7 +145,7 @@ public sealed class FolderDialogApplicationTests
             _ = root.CreateSubdirectory("First");
             _ = root.CreateSubdirectory("Second 日本語");
             _ = root.CreateSubdirectory("Third");
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, root.FullName));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, root.FullName, false));
             await Assert.That(contents).Contains("custom-places=True").Because(contents);
             await Assert.That(contents).Contains(CancelledWitness);
         }
@@ -174,7 +178,7 @@ public sealed class FolderDialogApplicationTests
         try
         {
             var selected = root.CreateSubdirectory("a 日本語 100%").FullName;
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, vetoOnce: veto, fixtures: (null, (root.FullName, french), null));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, vetoOnce: veto, fixtures: (null, (root.FullName, french), null, false));
             await Assert.That(contents).Contains("rpf-accessible=True").Because(contents);
             await Assert.That(contents).Contains("gtk-accessible=True").Because(contents);
             await Assert.That(contents).Contains("accessible-activated=True").Because(contents);
@@ -506,7 +510,7 @@ public sealed class FolderDialogApplicationTests
     /// <param name="deniedRoot">The optional inaccessible-folder fixture root.</param>
     /// <param name="vetoOnce">Whether the lab vetoes the first selection.</param>
     /// <param name="profileRoot">An optional private profile with a Contacts directory.</param>
-    /// <param name="fixtures">The optional invalid-folder, accessible-selection and custom-place fixtures.</param>
+    /// <param name="fixtures">The optional invalid-folder, accessible-selection, custom-place and implicit-owner settings.</param>
     /// <returns>The probe's report.</returns>
     private static async Task<string> RunFolderLabAsync(
         string application,
@@ -515,7 +519,7 @@ public sealed class FolderDialogApplicationTests
         string? deniedRoot = null,
         bool vetoOnce = false,
         string? profileRoot = null,
-        ((string Root, bool French)? Invalid, (string Root, bool French)? Accessible, string? CustomPlacesRoot) fixtures = default)
+        ((string Root, bool French)? Invalid, (string Root, bool French)? Accessible, string? CustomPlacesRoot, bool ImplicitOwner) fixtures = default)
     {
         const int TimeoutSeconds = 90;
         var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT") ?? Path.GetTempPath();
@@ -527,6 +531,7 @@ public sealed class FolderDialogApplicationTests
         };
         process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_FOLDER_LAB_REPORT"] = report;
+        process.StartInfo.Environment["RPF_FOLDER_LAB_IMPLICIT_OWNER"] = fixtures.ImplicitOwner ? "1" : "0";
         if (fixtures.CustomPlacesRoot is null)
         {
             _ = process.StartInfo.Environment.Remove(CustomPlacesVariable);
