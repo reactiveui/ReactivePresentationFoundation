@@ -33,6 +33,10 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+On Fedora 45, the folder chooser can be cancelled with Escape or Return on the focused Cancel button while initial
+directory resolution is blocked, without raising FolderOk. These focused tests used synthetic input on isolated X11
+and nested Weston Wayland; Windows runtime and visual parity remain unverified.
+
 Fedora 45 folder-dialog tests confirmed that a queued Escape cancels before a just-published acceptance on isolated X11
 and three nested Weston Wayland runs. The Wayland fixture witnessed the key press on the chooser's connection before
 releasing validation. This uses synthetic input; physical keyboard behavior, Windows runtime and visual comparison

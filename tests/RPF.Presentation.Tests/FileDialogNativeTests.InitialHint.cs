@@ -59,7 +59,8 @@ public sealed partial class FileDialogNativeTests
             if (Environment.GetEnvironmentVariable("GDK_BACKEND") == "x11" ||
                 Environment.GetEnvironmentVariable("RPF_NESTED_WESTON_PID") is not null)
             {
-                await VerifyInitialHintEscape(root.FullName);
+                await VerifyInitialHintCancellationKey(root.FullName, cancelWithReturn: false);
+                await VerifyInitialHintCancellationKey(root.FullName, cancelWithReturn: true);
             }
         }
         finally

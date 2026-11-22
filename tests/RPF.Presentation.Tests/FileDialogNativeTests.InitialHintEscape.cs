@@ -10,16 +10,19 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
 public sealed partial class FileDialogNativeTests
 {
-    /// <summary>Checks that Escape cancels the visible chooser while its initial resolver is blocked.</summary>
+    /// <summary>Checks keyboard cancellation while the initial resolver is blocked.</summary>
     /// <param name="root">The initial directory.</param>
+    /// <param name="cancelWithReturn">Whether Return activates the focused Cancel button.</param>
     /// <returns>The assertion task.</returns>
-    private static async Task VerifyInitialHintEscape(string root)
+    private static async Task VerifyInitialHintCancellationKey(string root, bool cancelWithReturn)
     {
         var gate = new InitialHintGate(Environment.CurrentManagedThreadId);
         var model = new OpenFolderDialog { InitialDirectory = root, AddToRecent = false };
+        var folderOkCount = 0;
+        model.FolderOk += (_, _) => folderOkCount++;
         Func<string, string?> resolver = gate.Resolve;
         using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null, resolver, null], null)!;
-        var observation = new InitialHintEscapeObservation(gate);
+        var observation = new InitialHintEscapeObservation(gate, cancelWithReturn);
         try
         {
             var accepted = Drive(() => (bool)InvokeBackend(backend, "Show")!, observation.Step);
@@ -27,6 +30,7 @@ public sealed partial class FileDialogNativeTests
             gate.Release();
             var workerFinished = gate.WaitForFinish();
             await Assert.That(accepted).IsFalse();
+            await Assert.That(folderOkCount).IsEqualTo(0);
             await Assert.That(observation.Injected).IsTrue();
             await Assert.That(returnedWhileBlocked).IsTrue();
             await Assert.That(workerFinished).IsTrue();
@@ -276,14 +280,15 @@ public sealed partial class FileDialogNativeTests
         internal static partial int EscapeFlush(nint display);
     }
 
-    /// <summary>Injects one Escape key into an isolated chooser.</summary>
+    /// <summary>Injects a cancellation key into an isolated chooser.</summary>
     /// <param name="gate">The blocked initial-directory resolver.</param>
-    private sealed class InitialHintEscapeObservation(InitialHintGate gate)
+    /// <param name="cancelWithReturn">Whether to activate the Cancel button with Return.</param>
+    private sealed class InitialHintEscapeObservation(InitialHintGate gate, bool cancelWithReturn)
     {
         /// <summary>Gets whether both key events were sent.</summary>
         internal bool Injected { get; private set; }
 
-        /// <summary>Waits for the blocked chooser before sending Escape.</summary>
+        /// <summary>Waits for the blocked chooser before sending the key.</summary>
         /// <param name="window">The GTK chooser.</param>
         /// <param name="message">Whether the window is a message.</param>
         /// <param name="tick">The dispatcher tick.</param>
@@ -294,7 +299,12 @@ public sealed partial class FileDialogNativeTests
                 return;
             }
 
-            Injected = SendEscape(window);
+            if (cancelWithReturn)
+            {
+                NativeMethods.EscapeGrabFocus(NativeMethods.ResponseWidget(window, Cancel));
+            }
+
+            Injected = cancelWithReturn ? SendReturn(window) : SendEscape(window);
         }
     }
 }
