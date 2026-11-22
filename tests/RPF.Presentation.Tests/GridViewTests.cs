@@ -110,14 +110,22 @@ public sealed class GridViewTests
     [Test]
     public async Task AutoColumnFitsContent()
     {
-        var view = new GridView();
-        view.Columns.Add(new GridViewColumn { Header = "Header", DisplayMemberBinding = new Binding(Member) });
-        var listView = new ListView { View = view };
-        _ = listView.Items.Add("one");
+        var width = await PopupTests.OnUiThread(static factory =>
+        {
+            GC.KeepAlive(factory);
+            var view = new GridView();
+            view.Columns.Add(new GridViewColumn { Header = "Header", DisplayMemberBinding = new Binding(Member) });
+            var listView = new ListView { View = view };
+            _ = listView.Items.Add("one");
+            var window = new Window { Content = listView };
+            window.Show();
+            listView.UpdateLayout();
+            var actual = view.Columns[0].ActualWidth;
+            window.Close();
+            return actual;
+        });
 
-        Layout(listView);
-
-        await Assert.That(view.Columns[0].ActualWidth).IsGreaterThan(0);
+        await Assert.That(width).IsGreaterThan(0);
     }
 
     /// <summary>The peers report their automation identity.</summary>

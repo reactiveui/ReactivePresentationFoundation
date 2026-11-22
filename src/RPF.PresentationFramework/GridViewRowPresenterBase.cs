@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/Primitives/GridViewRowPresenterBase.cs.
 using System.Collections;
 using System.Collections.Specialized;
 
@@ -19,6 +20,9 @@ public abstract class GridViewRowPresenterBase : FrameworkElement, IWeakEventLis
             FrameworkPropertyMetadataOptions.AffectsMeasure,
             static (d, e) => ((GridViewRowPresenterBase)d).OnColumnsChanged((GridViewColumnCollection?)e.OldValue, (GridViewColumnCollection?)e.NewValue)));
 
+    /// <summary>Stores the minimum width of the padding header, and the width that a row adds after its last cell.</summary>
+    internal const double PaddingHeaderMinWidth = 2.0;
+
     /// <summary>Stores the generated children.</summary>
     private UIElementCollection? _children;
 
@@ -32,6 +36,9 @@ public abstract class GridViewRowPresenterBase : FrameworkElement, IWeakEventLis
     /// <summary>Gets or sets a value indicating whether the children must be rebuilt before the next measure.</summary>
     internal bool NeedUpdateVisualTree { get; set; } = true;
 
+    /// <summary>Gets the widths that the columns had when this presenter last measured them, indexed by the order in which the columns were added.</summary>
+    internal List<double>? DesiredWidthList { get; private set; }
+
     /// <inheritdoc/>
     protected internal override IEnumerator LogicalChildren => _children is { Count: > 0 } ? _children.GetEnumerator() : Panel.EmptyLogicalChildren;
 
@@ -42,19 +49,10 @@ public abstract class GridViewRowPresenterBase : FrameworkElement, IWeakEventLis
     public override string ToString() => $"{GetType()} Items.Count:{Columns?.Count ?? 0}";
 
     /// <inheritdoc/>
-    bool IWeakEventListener.ReceiveWeakEvent(Type managerType, object sender, EventArgs e)
-    {
-        if (e is not NotifyCollectionChangedEventArgs args)
-        {
-            return false;
-        }
+    bool IWeakEventListener.ReceiveWeakEvent(Type managerType, object sender, EventArgs e) => false;
 
-        OnColumnCollectionChanged(args);
-        return true;
-    }
-
-    /// <summary>Rebuilds the generated children from the columns.</summary>
-    internal abstract void RebuildChildren();
+    /// <summary>Builds or updates the generated children when the columns changed since the last build.</summary>
+    internal abstract void OnPreApplyTemplate();
 
     /// <summary>Responds to a property change of a column.</summary>
     /// <param name="column">The column that changed.</param>
@@ -63,22 +61,83 @@ public abstract class GridViewRowPresenterBase : FrameworkElement, IWeakEventLis
 
     /// <summary>Responds to a structural change of the column collection.</summary>
     /// <param name="e">The change data.</param>
-    internal virtual void OnColumnCollectionChanged(NotifyCollectionChangedEventArgs e)
+    internal virtual void OnColumnCollectionChanged(GridViewColumnCollectionChangedEventArgs e)
     {
-        NeedUpdateVisualTree = true;
-        InvalidateMeasure();
-    }
-
-    /// <summary>Rebuilds the generated children when the columns changed since the last build.</summary>
-    internal void EnsureVisualTree()
-    {
-        if (!NeedUpdateVisualTree)
+        if (DesiredWidthList is null)
         {
             return;
         }
 
-        NeedUpdateVisualTree = false;
-        RebuildChildren();
+        if (e.Action == NotifyCollectionChangedAction.Reset)
+        {
+            DesiredWidthList = null;
+            return;
+        }
+
+        if (e.Action is not (NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace) || DesiredWidthList.Count <= e.ActualIndex)
+        {
+            return;
+        }
+
+        DesiredWidthList.RemoveAt(e.ActualIndex);
+    }
+
+    /// <summary>Makes sure there is a slot in the desired width list for every column.</summary>
+    internal void EnsureDesiredWidthList()
+    {
+        if (Columns is not { } columns)
+        {
+            return;
+        }
+
+        var count = columns.Count;
+        DesiredWidthList ??= [];
+        var missing = count - DesiredWidthList.Count;
+        for (var i = 0; i < missing; i++)
+        {
+            DesiredWidthList.Add(double.NaN);
+        }
+    }
+
+    /// <summary>Moves the automatic columns on to the next measure state after a layout pass and records the widths they have now.</summary>
+    /// <param name="settledState">The state that the columns take.</param>
+    /// <param name="onlyFromInit">True to move only the columns that have not been measured at all.</param>
+    /// <returns>True when the width of a column differs from the one recorded, so that the presenter must measure again.</returns>
+    internal bool SettleWidths(ColumnMeasureState settledState, bool onlyFromInit)
+    {
+        if (Columns is not { } columns)
+        {
+            return false;
+        }
+
+        var changed = false;
+        foreach (var column in columns)
+        {
+            if (column.State == ColumnMeasureState.SpecificWidth)
+            {
+                continue;
+            }
+
+            if (!onlyFromInit || column.State == ColumnMeasureState.Init)
+            {
+                column.State = settledState;
+            }
+
+            if (DesiredWidthList is null || column.ActualIndex >= DesiredWidthList.Count)
+            {
+                return true;
+            }
+
+            if (Math.Abs(column.DesiredWidth - DesiredWidthList[column.ActualIndex]) <= double.Epsilon)
+            {
+                continue;
+            }
+
+            DesiredWidthList[column.ActualIndex] = column.DesiredWidth;
+            changed = true;
+        }
+
+        return changed;
     }
 
     /// <inheritdoc/>
@@ -96,26 +155,47 @@ public abstract class GridViewRowPresenterBase : FrameworkElement, IWeakEventLis
     {
         if (oldColumns is not null)
         {
-            ((INotifyCollectionChanged)oldColumns).CollectionChanged -= OnCollectionChanged;
-            oldColumns.ColumnPropertyChanged -= OnColumnChanged;
+            InternalCollectionChangedEventManager.RemoveHandler(oldColumns, ColumnCollectionChanged);
+            if (!oldColumns.InViewMode && ReferenceEquals(oldColumns.Owner, GetStableAncestor()))
+            {
+                oldColumns.Owner = null;
+            }
         }
 
         if (newColumns is not null)
         {
-            ((INotifyCollectionChanged)newColumns).CollectionChanged += OnCollectionChanged;
-            newColumns.ColumnPropertyChanged += OnColumnChanged;
+            InternalCollectionChangedEventManager.AddHandler(newColumns, ColumnCollectionChanged);
+            if (!newColumns.InViewMode && newColumns.Owner is null)
+            {
+                newColumns.Owner = GetStableAncestor();
+            }
         }
 
         NeedUpdateVisualTree = true;
+        InvalidateMeasure();
     }
 
-    /// <summary>Forwards a collection change.</summary>
-    /// <param name="sender">The collection.</param>
-    /// <param name="e">The change data.</param>
-    private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => OnColumnCollectionChanged(e);
+    /// <summary>Gets the element that supplies the inheritance context of columns that no grid view owns: the items control or this presenter.</summary>
+    /// <returns>The element.</returns>
+    private FrameworkElement GetStableAncestor() =>
+        TemplatedParent is { } parent && ItemsControl.ItemsControlFromItemContainer(parent) is { } itemsControl ? itemsControl : this;
 
-    /// <summary>Forwards a column change.</summary>
+    /// <summary>Forwards a change of the column collection or of one of its columns, when the generated children are ready.</summary>
     /// <param name="sender">The collection.</param>
-    /// <param name="e">The change data.</param>
-    private void OnColumnChanged(object? sender, GridViewColumnPropertyChangedEventArgs e) => OnColumnPropertyChanged(e.Column, e.PropertyName);
+    /// <param name="arg">The change data.</param>
+    private void ColumnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs arg)
+    {
+        if (arg is not GridViewColumnCollectionChangedEventArgs e || NeedUpdateVisualTree)
+        {
+            return;
+        }
+
+        if (e.Column is not null)
+        {
+            OnColumnPropertyChanged(e.Column, e.PropertyName);
+            return;
+        }
+
+        OnColumnCollectionChanged(e);
+    }
 }

@@ -54,7 +54,7 @@ public class GridViewColumnHeaderAutomationPeer : FrameworkElementAutomationPeer
         ArgumentOutOfRangeException.ThrowIfNegative(width);
         ArgumentOutOfRangeException.ThrowIfNegative(height);
         var header = (GridViewColumnHeader)Owner;
-        header.UpdateColumnHeaderWidth(width);
+        header.Column?.Width = width;
         header.Height = height;
     }
 

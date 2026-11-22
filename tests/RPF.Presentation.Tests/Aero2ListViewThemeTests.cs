@@ -27,6 +27,9 @@ public sealed class Aero2ListViewThemeTests
     /// <summary>The number of columns of the probes.</summary>
     private const int ColumnCount = 2;
 
+    /// <summary>The number of headers that come with the headers of the columns: the padding header and the floating header.</summary>
+    private const int FloatingAndPadding = 2;
+
     /// <summary>The number of items of the probes.</summary>
     private const int ItemCount = 3;
 
@@ -123,7 +126,7 @@ public sealed class Aero2ListViewThemeTests
         await Assert.That(presenter.ColumnHeaderStringFormat).IsEqualTo("{0}!");
         var headers = new List<GridViewColumnHeader>();
         CollectAll(presenter, headers);
-        await Assert.That(headers.Count).IsEqualTo(ColumnCount + 1);
+        await Assert.That(headers.Count).IsEqualTo(ColumnCount + FloatingAndPadding);
         await Assert.That(headers[0].ToolTip).IsEqualTo("tip");
     }
 
@@ -153,9 +156,9 @@ public sealed class Aero2ListViewThemeTests
         var presenter = FindFirst<GridViewHeaderRowPresenter>(listView)!;
         var headers = new List<GridViewColumnHeader>();
         CollectAll(presenter, headers);
-        var normal = headers[0];
-        var padding = headers[ColumnCount];
-        await Assert.That(headers.Count).IsEqualTo(ColumnCount + 1);
+        var normal = FirstNormalHeader(presenter);
+        var padding = headers.Find(static header => header.Role == GridViewColumnHeaderRole.Padding)!;
+        await Assert.That(headers.Count).IsEqualTo(ColumnCount + FloatingAndPadding);
         await Assert.That(normal.Role).IsEqualTo(GridViewColumnHeaderRole.Normal);
         await Assert.That(padding.Role).IsEqualTo(GridViewColumnHeaderRole.Padding);
         await Assert.That(Aero2ButtonThemeTests.Part<Thumb>(normal, GripperName)).IsNotNull();
@@ -175,7 +178,7 @@ public sealed class Aero2ListViewThemeTests
     {
         var listView = CreateListView();
         var presenter = FindFirst<GridViewHeaderRowPresenter>(listView)!;
-        var header = FindFirst<GridViewColumnHeader>(presenter)!;
+        var header = FirstNormalHeader(presenter);
         var gripper = Aero2ButtonThemeTests.Part<Thumb>(header, GripperName);
         var column = header.Column!;
         gripper.RaiseEvent(new DragStartedEventArgs(0, 0) { RoutedEvent = Thumb.DragStartedEvent });
@@ -193,7 +196,7 @@ public sealed class Aero2ListViewThemeTests
     public async Task HeaderStatesSetTheBrushes()
     {
         var listView = CreateListView();
-        var header = FindFirst<GridViewColumnHeader>(FindFirst<GridViewHeaderRowPresenter>(listView)!)!;
+        var header = FirstNormalHeader(FindFirst<GridViewHeaderRowPresenter>(listView)!);
         var border = Aero2ButtonThemeTests.Part<Border>(header, HeaderBorderName);
         var highlight = Aero2ButtonThemeTests.Part<System.Windows.Shapes.Rectangle>(header, "UpperHighlight");
         var normal = (border.Background, highlight.Visibility);
@@ -266,6 +269,16 @@ public sealed class Aero2ListViewThemeTests
         await Assert.That(own.Commands.Count).IsEqualTo(0);
         await Assert.That(itemOwn.Commands.Count).IsEqualTo(0);
         await Assert.That(selected.Pen).IsEqualTo(InactiveBorder);
+    }
+
+    /// <summary>Finds the header of the first column in the children of a header row presenter, which come after the padding header.</summary>
+    /// <param name="presenter">The presenter.</param>
+    /// <returns>The header whose role is normal and whose column is the first of the grid view.</returns>
+    private static GridViewColumnHeader FirstNormalHeader(GridViewHeaderRowPresenter presenter)
+    {
+        var headers = new List<GridViewColumnHeader>();
+        CollectAll(presenter, headers);
+        return headers.Find(static header => header is { Role: GridViewColumnHeaderRole.Normal, Column: { } column } && column.Header is "Name")!;
     }
 
     /// <summary>Converts a thickness from its XAML notation.</summary>

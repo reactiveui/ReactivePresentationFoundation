@@ -17,6 +17,12 @@ public class GridViewAutomationPeer : IViewAutomationPeer, ITableProvider
     /// <summary>Stores the list view that shows the view.</summary>
     private readonly ListView _listView;
 
+    /// <summary>Stores the number of items when the row count was last reported.</summary>
+    private int _oldItemsCount;
+
+    /// <summary>Stores the number of columns when the column count was last reported.</summary>
+    private int _oldColumnsCount;
+
     /// <summary>Initializes a new instance of the <see cref="GridViewAutomationPeer"/> class.</summary>
     /// <param name="owner">The grid view.</param>
     /// <param name="listview">The list view that shows the grid view.</param>
@@ -24,6 +30,8 @@ public class GridViewAutomationPeer : IViewAutomationPeer, ITableProvider
     {
         _owner = owner ?? throw new ArgumentNullException(nameof(owner));
         _listView = listview ?? throw new ArgumentNullException(nameof(listview));
+        _oldColumnsCount = owner.Columns.Count;
+        _oldItemsCount = listview.Items.Count;
         ((INotifyCollectionChanged)owner.Columns).CollectionChanged += OnColumnCollectionChanged;
     }
 
@@ -96,7 +104,7 @@ public class GridViewAutomationPeer : IViewAutomationPeer, ITableProvider
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, grid.RowCount);
         ArgumentOutOfRangeException.ThrowIfNegative(column);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, grid.ColumnCount);
-        if (_listView.ItemContainerGenerator.ContainerFromIndex(row) is not ListViewItem item
+        if (FindContainer(row) is not { } item
             || UIElementAutomationPeer.FromElement(_listView) is not ListViewAutomationPeer listPeer
             || UIElementAutomationPeer.FromElement(item) is not { } itemPeer)
         {
@@ -131,10 +139,36 @@ public class GridViewAutomationPeer : IViewAutomationPeer, ITableProvider
     /// <inheritdoc/>
     void IViewAutomationPeer.ItemsChanged(NotifyCollectionChangedEventArgs e)
     {
+        if (UIElementAutomationPeer.FromElement(_listView) is { } peer && _oldItemsCount != _listView.Items.Count)
+        {
+            peer.RaisePropertyChangedEvent(GridPatternIdentifiers.RowCountProperty, _oldItemsCount, _listView.Items.Count);
+        }
+
+        _oldItemsCount = _listView.Items.Count;
     }
 
     /// <inheritdoc/>
     void IViewAutomationPeer.ViewDetached() => ((INotifyCollectionChanged)_owner.Columns).CollectionChanged -= OnColumnCollectionChanged;
+
+    /// <summary>Gets the item container of a row, scrolling the row into view when it has no container yet.</summary>
+    /// <param name="row">The index of the row.</param>
+    /// <returns>The container, or null.</returns>
+    private ListViewItem? FindContainer(int row)
+    {
+        if (_listView.ItemContainerGenerator.ContainerFromIndex(row) is ListViewItem container)
+        {
+            return container;
+        }
+
+        if (_listView.ItemsHostPanel is not VirtualizingPanel panel)
+        {
+            return null;
+        }
+
+        panel.BringIndexIntoViewPublic(row);
+        _listView.UpdateLayout();
+        return _listView.ItemContainerGenerator.ContainerFromIndex(row) as ListViewItem;
+    }
 
     /// <summary>Invalidates the row peers.</summary>
     /// <param name="sender">The column collection.</param>
@@ -145,6 +179,13 @@ public class GridViewAutomationPeer : IViewAutomationPeer, ITableProvider
         {
             return;
         }
+
+        if (_oldColumnsCount != _owner.Columns.Count)
+        {
+            listPeer.RaisePropertyChangedEvent(GridPatternIdentifiers.ColumnCountProperty, _oldColumnsCount, _owner.Columns.Count);
+        }
+
+        _oldColumnsCount = _owner.Columns.Count;
 
         foreach (var child in listPeer.GetChildren())
         {

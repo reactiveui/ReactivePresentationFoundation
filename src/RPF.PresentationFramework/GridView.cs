@@ -87,7 +87,7 @@ public class GridView : ViewBase, IAddChild
 
     /// <summary>Gets the collection of columns of the view.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    public GridViewColumnCollection Columns => _columns ??= new() { Owner = this };
+    public GridViewColumnCollection Columns => _columns ??= new() { InViewMode = true, Owner = this };
 
     /// <summary>Gets or sets the style applied to the column headers.</summary>
     public Style? ColumnHeaderContainerStyle { get => (Style?)GetValue(ColumnHeaderContainerStyleProperty); set => SetValue(ColumnHeaderContainerStyleProperty, value); }

@@ -14,7 +14,9 @@ namespace System.Windows.Controls;
 /// <remarks>
 /// The template of a normal header has the thumb <c>PART_HeaderGripper</c>, which resizes the column; a double click on it returns the column to
 /// automatic width. The template of a floating header has the canvas <c>PART_FloatingHeaderCanvas</c>, which shows the header that is dragged.
-/// Dragging a header to reorder columns, which creates the floating header, is not implemented.
+/// The <see cref="GridViewHeaderRowPresenter"/> creates the floating header while a header is dragged to another position.
+/// The style, the template, the template selector, the string format, the context menu and the tool tip of a header that the presenter generated come from the column
+/// or from the grid view; on a header that the application supplied they apply unless the application set the property itself.
 /// </remarks>
 [TemplatePart(Name = HeaderGripperTemplateName, Type = typeof(Thumb))]
 [TemplatePart(Name = FloatingHeaderCanvasTemplateName, Type = typeof(Canvas))]
@@ -46,9 +48,6 @@ public class GridViewColumnHeader : ButtonBase
     /// <summary>The name of the canvas of the template of a floating header.</summary>
     private const string FloatingHeaderCanvasTemplateName = "PART_FloatingHeaderCanvas";
 
-    /// <summary>The click count of a double click.</summary>
-    private const int DoubleClickCount = 2;
-
     /// <summary>Stores the thumb of the template that resizes the column.</summary>
     private Thumb? _headerGripper;
 
@@ -58,6 +57,12 @@ public class GridViewColumnHeader : ButtonBase
     /// <summary>Stores the width of the column when a resize began.</summary>
     private double _originalWidth = double.NaN;
 
+    /// <summary>Stores which properties the application set and which the presenter is setting.</summary>
+    private Flags _flags;
+
+    /// <summary>Stores whether the release of the pointer ends the suppression of the click event.</summary>
+    private bool _releaseEndsSuppression;
+
     /// <summary>Initializes static members of the <see cref="GridViewColumnHeader"/> class.</summary>
     static GridViewColumnHeader()
     {
@@ -65,6 +70,61 @@ public class GridViewColumnHeader : ButtonBase
         ColumnProperty = ColumnPropertyKey.DependencyProperty;
         RoleProperty = RolePropertyKey.DependencyProperty;
         FocusableProperty.OverrideMetadata(typeof(GridViewColumnHeader), new FrameworkPropertyMetadata(false));
+        StyleProperty.OverrideMetadata(typeof(GridViewColumnHeader), new FrameworkPropertyMetadata(null, OnPresenterPropertyChanged));
+        ContentTemplateProperty.OverrideMetadata(typeof(GridViewColumnHeader), new FrameworkPropertyMetadata(null, OnPresenterPropertyChanged));
+        ContentTemplateSelectorProperty.OverrideMetadata(typeof(GridViewColumnHeader), new FrameworkPropertyMetadata(null, OnPresenterPropertyChanged));
+        ContextMenuProperty.OverrideMetadata(typeof(GridViewColumnHeader), new FrameworkPropertyMetadata(null, OnPresenterPropertyChanged));
+        ToolTipProperty.OverrideMetadata(typeof(GridViewColumnHeader), new FrameworkPropertyMetadata(null, OnPresenterPropertyChanged));
+    }
+
+    /// <summary>Records which properties of the header the application set, and which the presenter is setting.</summary>
+    [Flags]
+    private enum Flags
+    {
+        /// <summary>No flag.</summary>
+        None = 0,
+
+        /// <summary>The application set the style.</summary>
+        StyleSetByUser = 0x1,
+
+        /// <summary>The presenter is setting the style.</summary>
+        IgnoreStyle = 0x2,
+
+        /// <summary>The application set the content template.</summary>
+        ContentTemplateSetByUser = 0x4,
+
+        /// <summary>The presenter is setting the content template.</summary>
+        IgnoreContentTemplate = 0x8,
+
+        /// <summary>The application set the content template selector.</summary>
+        ContentTemplateSelectorSetByUser = 0x10,
+
+        /// <summary>The presenter is setting the content template selector.</summary>
+        IgnoreContentTemplateSelector = 0x20,
+
+        /// <summary>The application set the context menu.</summary>
+        ContextMenuSetByUser = 0x40,
+
+        /// <summary>The presenter is setting the context menu.</summary>
+        IgnoreContextMenu = 0x80,
+
+        /// <summary>The application set the tool tip.</summary>
+        ToolTipSetByUser = 0x100,
+
+        /// <summary>The presenter is setting the tool tip.</summary>
+        IgnoreToolTip = 0x200,
+
+        /// <summary>The click event is suppressed.</summary>
+        SuppressClickEvent = 0x400,
+
+        /// <summary>The presenter generated the header.</summary>
+        IsInternalGenerated = 0x800,
+
+        /// <summary>The application set the content string format.</summary>
+        ContentStringFormatSetByUser = 0x2000,
+
+        /// <summary>The presenter is setting the content string format.</summary>
+        IgnoreContentStringFormat = 0x4000,
     }
 
     /// <summary>Gets the column that the header describes.</summary>
@@ -80,10 +140,18 @@ public class GridViewColumnHeader : ButtonBase
     internal GridViewColumnHeader? FloatSourceHeader { get; set; }
 
     /// <summary>Gets or sets a value indicating whether the presenter generated this header.</summary>
-    internal bool IsInternalGenerated { get; set; }
+    internal bool IsInternalGenerated
+    {
+        get => GetFlag(Flags.IsInternalGenerated);
+        set => SetFlag(Flags.IsInternalGenerated, value);
+    }
 
     /// <summary>Gets or sets a value indicating whether the click event is suppressed.</summary>
-    internal bool SuppressClickEvent { get; set; }
+    internal bool SuppressClickEvent
+    {
+        get => GetFlag(Flags.SuppressClickEvent);
+        set => SetFlag(Flags.SuppressClickEvent, value);
+    }
 
     /// <summary>Gets the resize gripper of the template, or null for a header whose template has none.</summary>
     internal Thumb? Gripper => _headerGripper;
@@ -125,18 +193,36 @@ public class GridViewColumnHeader : ButtonBase
     /// <summary>Removes the picture of the dragged header from the canvas of a floating header.</summary>
     internal void ResetFloatingHeaderCanvasBackground() => _floatingHeaderCanvas?.Background = null;
 
-    /// <summary>Copies a value that the presenter controls onto the header.</summary>
+    /// <summary>Lets the click event be raised again when the pointer is released, after a drag that moved the column.</summary>
+    internal void EndClickSuppressionAtRelease() => _releaseEndsSuppression = true;
+
+    /// <summary>Copies a value that the presenter controls onto the header, unless the application set the property on a header that it supplied.</summary>
     /// <param name="dp">The property to set.</param>
-    /// <param name="value">The value, or <see cref="DependencyProperty.UnsetValue"/> to clear the local value.</param>
+    /// <param name="value">The value, or null to clear the local value.</param>
     internal void UpdateProperty(DependencyProperty dp, object? value)
     {
-        if (!ReferenceEquals(value, DependencyProperty.UnsetValue))
+        var ignoreFlag = Flags.None;
+        if (!IsInternalGenerated)
         {
-            SetValue(dp, value);
-            return;
+            PropertyToFlags(dp, out var flag, out ignoreFlag);
+            if (GetFlag(flag))
+            {
+                return;
+            }
+
+            SetFlag(ignoreFlag, true);
         }
 
-        ClearValue(dp);
+        if (value is not null)
+        {
+            SetValue(dp, value);
+        }
+        else
+        {
+            ClearValue(dp);
+        }
+
+        SetFlag(ignoreFlag, false);
     }
 
     /// <summary>Sets the width of the column, or the width of the header when it has no column.</summary>
@@ -175,11 +261,22 @@ public class GridViewColumnHeader : ButtonBase
     }
 
     /// <inheritdoc/>
-    protected internal override bool ShouldSerializeProperty(DependencyProperty dp) => !IsInternalGenerated && base.ShouldSerializeProperty(dp);
+    protected internal override bool ShouldSerializeProperty(DependencyProperty dp)
+    {
+        if (IsInternalGenerated)
+        {
+            return false;
+        }
+
+        PropertyToFlags(dp, out var flag, out _);
+        return (flag == Flags.None || GetFlag(flag)) && base.ShouldSerializeProperty(dp);
+    }
 
     /// <inheritdoc/>
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
+        SuppressClickEvent = false;
+        _releaseEndsSuppression = false;
         base.OnMouseLeftButtonDown(e);
         e.Handled = false;
         _ = ClickMode == ClickMode.Hover && e.ButtonState == MouseButtonState.Pressed && CaptureMouse();
@@ -208,15 +305,13 @@ public class GridViewColumnHeader : ButtonBase
     /// <inheritdoc/>
     protected override void OnMouseEnter(MouseEventArgs e)
     {
-        base.OnMouseEnter(e);
-        e.Handled = ClickMode == ClickMode.Hover;
+        e.Handled |= HandleIsMouseOverChanged();
     }
 
     /// <inheritdoc/>
     protected override void OnMouseLeave(MouseEventArgs e)
     {
-        base.OnMouseLeave(e);
-        e.Handled = ClickMode == ClickMode.Hover;
+        e.Handled |= HandleIsMouseOverChanged();
     }
 
     /// <inheritdoc/>
@@ -224,6 +319,19 @@ public class GridViewColumnHeader : ButtonBase
     {
         base.OnLostKeyboardFocus(e);
         ReleaseHoverCapture();
+    }
+
+    /// <inheritdoc/>
+    protected override void OnPointerReleased(Point position)
+    {
+        base.OnPointerReleased(position);
+        if (!_releaseEndsSuppression)
+        {
+            return;
+        }
+
+        _releaseEndsSuppression = false;
+        SuppressClickEvent = false;
     }
 
     /// <inheritdoc/>
@@ -239,10 +347,100 @@ public class GridViewColumnHeader : ButtonBase
         }
 
         base.OnClick();
+        (Parent as GridViewHeaderRowPresenter)?.MakeParentItemsControlGotFocus();
     }
 
     /// <inheritdoc/>
     protected override AutomationPeer? OnCreateAutomationPeer() => new GridViewColumnHeaderAutomationPeer(this);
+
+    /// <summary>Finds which flags describe a property that the presenter controls.</summary>
+    /// <param name="dp">The property.</param>
+    /// <param name="flag">The flag that tells that the application set the property.</param>
+    /// <param name="ignoreFlag">The flag that tells that the presenter is setting the property.</param>
+    private static void PropertyToFlags(DependencyProperty dp, out Flags flag, out Flags ignoreFlag)
+    {
+        if (dp == StyleProperty)
+        {
+            flag = Flags.StyleSetByUser;
+            ignoreFlag = Flags.IgnoreStyle;
+        }
+        else if (dp == ContentTemplateProperty)
+        {
+            flag = Flags.ContentTemplateSetByUser;
+            ignoreFlag = Flags.IgnoreContentTemplate;
+        }
+        else if (dp == ContentTemplateSelectorProperty)
+        {
+            flag = Flags.ContentTemplateSelectorSetByUser;
+            ignoreFlag = Flags.IgnoreContentTemplateSelector;
+        }
+        else if (dp == ContentStringFormatProperty)
+        {
+            flag = Flags.ContentStringFormatSetByUser;
+            ignoreFlag = Flags.IgnoreContentStringFormat;
+        }
+        else if (dp == ContextMenuProperty)
+        {
+            flag = Flags.ContextMenuSetByUser;
+            ignoreFlag = Flags.IgnoreContextMenu;
+        }
+        else if (dp == ToolTipProperty)
+        {
+            flag = Flags.ToolTipSetByUser;
+            ignoreFlag = Flags.IgnoreToolTip;
+        }
+        else
+        {
+            flag = Flags.None;
+            ignoreFlag = Flags.None;
+        }
+    }
+
+    /// <summary>Remembers that the application set or cleared a property of a header that it supplied, and lets the presenter fill the property again after a clear.</summary>
+    /// <param name="d">The header.</param>
+    /// <param name="e">The change data.</param>
+    private static void OnPresenterPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var header = (GridViewColumnHeader)d;
+        if (header.IsInternalGenerated)
+        {
+            return;
+        }
+
+        PropertyToFlags(e.Property, out var flag, out var ignoreFlag);
+        if (header.GetFlag(ignoreFlag))
+        {
+            return;
+        }
+
+        if (!ReferenceEquals(header.ReadLocalValue(e.Property), DependencyProperty.UnsetValue))
+        {
+            header.SetFlag(flag, true);
+            return;
+        }
+
+        header.SetFlag(flag, false);
+        (header.Parent as GridViewHeaderRowPresenter)?.UpdateHeaderProperty(header, e.Property);
+    }
+
+    /// <summary>Gets a flag.</summary>
+    /// <param name="flag">The flag.</param>
+    /// <returns>True when the flag is set.</returns>
+    private bool GetFlag(Flags flag) => (_flags & flag) == flag;
+
+    /// <summary>Sets or clears a flag.</summary>
+    /// <param name="flag">The flag.</param>
+    /// <param name="set">True to set the flag.</param>
+    private void SetFlag(Flags flag, bool set)
+    {
+        if (set)
+        {
+            _flags |= flag;
+            return;
+        }
+
+        _flags &= ~flag;
+    }
 
     /// <summary>Releases the capture taken by a hover-mode press.</summary>
     private void ReleaseHoverCapture()
@@ -253,6 +451,26 @@ public class GridViewColumnHeader : ButtonBase
         }
 
         ReleaseMouseCapture();
+    }
+
+    /// <summary>Presses the header while the pointer is over it in hover mode, or releases it again.</summary>
+    /// <returns>True when the click mode is hover and the event is handled.</returns>
+    private bool HandleIsMouseOverChanged()
+    {
+        if (ClickMode != ClickMode.Hover)
+        {
+            return false;
+        }
+
+        if (IsMouseOver && _headerGripper?.IsMouseOver != true)
+        {
+            IsPressed = true;
+            OnClick();
+            return true;
+        }
+
+        IsPressed = false;
+        return true;
     }
 
     /// <summary>Clips the right half of the gripper of the header, or shows all of it again.</summary>
@@ -280,7 +498,9 @@ public class GridViewColumnHeader : ButtonBase
         gripper.DragStarted += OnColumnHeaderGripperDragStarted;
         gripper.DragDelta += OnColumnHeaderResize;
         gripper.DragCompleted += OnColumnHeaderGripperDragCompleted;
-        gripper.MouseLeftButtonDown += OnGripperMouseLeftButtonDown;
+        gripper.MouseDoubleClick += OnGripperDoubleClicked;
+        gripper.MouseEnter += OnGripperMouseEnterLeave;
+        gripper.MouseLeave += OnGripperMouseEnterLeave;
         gripper.Cursor = Cursors.SizeWE;
     }
 
@@ -295,7 +515,9 @@ public class GridViewColumnHeader : ButtonBase
         gripper.DragStarted -= OnColumnHeaderGripperDragStarted;
         gripper.DragDelta -= OnColumnHeaderResize;
         gripper.DragCompleted -= OnColumnHeaderGripperDragCompleted;
-        gripper.MouseLeftButtonDown -= OnGripperMouseLeftButtonDown;
+        gripper.MouseDoubleClick -= OnGripperDoubleClicked;
+        gripper.MouseEnter -= OnGripperMouseEnterLeave;
+        gripper.MouseLeave -= OnGripperMouseEnterLeave;
         _headerGripper = null;
     }
 
@@ -304,6 +526,7 @@ public class GridViewColumnHeader : ButtonBase
     /// <param name="e">The event data.</param>
     private void OnColumnHeaderGripperDragStarted(object sender, DragStartedEventArgs e)
     {
+        (Parent as GridViewHeaderRowPresenter)?.MakeParentItemsControlGotFocus();
         _originalWidth = ColumnActualWidth;
         e.Handled = true;
     }
@@ -331,20 +554,29 @@ public class GridViewColumnHeader : ButtonBase
         e.Handled = true;
     }
 
-    /// <summary>Returns the column to automatic width after a double click.</summary>
+    /// <summary>Sizes the column to its content after a double click on the gripper.</summary>
     /// <param name="sender">The gripper.</param>
     /// <param name="e">The event data.</param>
-    private void OnGripperMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void OnGripperDoubleClicked(object sender, MouseButtonEventArgs e)
     {
-        if (e.ClickCount < DoubleClickCount || Column is not { } column)
+        if (Column is not { } column)
         {
             return;
         }
 
+        if (double.IsNaN(column.Width))
+        {
+            column.Width = column.ActualWidth;
+        }
+
         column.Width = double.NaN;
-        column.ResetPrivateData();
         e.Handled = true;
     }
+
+    /// <summary>Presses or releases the header in hover mode when the pointer enters or leaves the gripper.</summary>
+    /// <param name="sender">The gripper.</param>
+    /// <param name="e">The event data.</param>
+    private void OnGripperMouseEnterLeave(object sender, MouseEventArgs e) => HandleIsMouseOverChanged();
 
     /// <summary>Gives the gripper the cursor that tells whether the column can be dragged wider again.</summary>
     private void UpdateGripperCursor()

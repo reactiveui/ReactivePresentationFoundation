@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/GridViewColumn.cs.
 using System.ComponentModel;
 using System.Windows.Data;
 using System.Windows.Markup;
@@ -9,7 +10,8 @@ namespace System.Windows.Controls;
 
 /// <summary>Represents a column that displays data in a <see cref="GridView"/>.</summary>
 /// <remarks>
-/// RPF sizes an auto-width column to the widest header or cell it has measured; the width never shrinks while the column stays in use.
+/// A column whose width is <see cref="double.NaN"/> measures its header and cells and takes the widest; once the header and the rows have been measured the width stays
+/// until the width is set again, as in WPF.
 /// </remarks>
 [ContentProperty(nameof(Header))]
 [StyleTypedProperty(Property = nameof(HeaderContainerStyle), StyleTargetType = typeof(GridViewColumnHeader))]
@@ -48,7 +50,7 @@ public class GridViewColumn : DependencyObject, INotifyPropertyChanged
         nameof(HeaderStringFormat),
         typeof(string),
         typeof(GridViewColumn),
-        new FrameworkPropertyMetadata(null, static (d, e) => ((GridViewColumn)d).OnHeaderStringFormatChanged((string?)e.OldValue, (string?)e.NewValue)));
+        new FrameworkPropertyMetadata(null, static (d, e) => ((GridViewColumn)d).OnHeaderStringFormatPropertyChanged((string?)e.OldValue, (string?)e.NewValue)));
 
     /// <summary>Identifies the <see cref="CellTemplate"/> dependency property.</summary>
     public static readonly DependencyProperty CellTemplateProperty = DependencyProperty.Register(
@@ -69,17 +71,24 @@ public class GridViewColumn : DependencyObject, INotifyPropertyChanged
         typeof(GridViewColumn),
         new(double.NaN, static (d, _) => ((GridViewColumn)d).OnWidthChanged()));
 
-    /// <summary>Stores the largest measured width of the column's content.</summary>
-    private double _desiredWidth;
-
     /// <summary>Stores the owner that supplies the inheritance context.</summary>
     private DependencyObject? _inheritanceContext;
+
+    /// <summary>Stores how far the width of the column has been determined.</summary>
+    private ColumnMeasureState _state;
+
+    /// <summary>Stores the largest measured width of the column content.</summary>
+    private double _desiredWidth;
 
     /// <summary>Stores the subscribers of the property change notification.</summary>
     private PropertyChangedEventHandler? _propertyChanged;
 
     /// <summary>Initializes a new instance of the <see cref="GridViewColumn"/> class.</summary>
-    public GridViewColumn() => ResetPrivateData();
+    public GridViewColumn()
+    {
+        ResetPrivateData();
+        _state = double.IsNaN(Width) ? ColumnMeasureState.Init : ColumnMeasureState.SpecificWidth;
+    }
 
     /// <inheritdoc/>
     event PropertyChangedEventHandler? INotifyPropertyChanged.PropertyChanged
@@ -150,11 +159,26 @@ public class GridViewColumn : DependencyObject, INotifyPropertyChanged
     /// <inheritdoc/>
     internal override DependencyObject? InheritanceContext => _inheritanceContext;
 
+    /// <summary>Gets or sets how far the width of the column has been determined.</summary>
+    internal ColumnMeasureState State
+    {
+        get => _state;
+        set
+        {
+            if (_state == value && value != ColumnMeasureState.SpecificWidth)
+            {
+                return;
+            }
+
+            ApplyState(value);
+        }
+    }
+
+    /// <summary>Gets or sets the index of the column in the order in which the columns were added to the collection, or -1 while it is in no collection.</summary>
+    internal int ActualIndex { get; set; } = -1;
+
     /// <summary>Gets the largest width measured for the column content.</summary>
     internal double DesiredWidth => _desiredWidth;
-
-    /// <summary>Gets or sets a value indicating whether the column owns a collection.</summary>
-    internal bool IsInCollection { get; set; }
 
     /// <inheritdoc/>
     public override string ToString() => $"{GetType()}: {Header}";
@@ -191,7 +215,6 @@ public class GridViewColumn : DependencyObject, INotifyPropertyChanged
         if (width > _desiredWidth)
         {
             _desiredWidth = width;
-            UpdateActualWidth();
         }
 
         return _desiredWidth;
@@ -200,8 +223,9 @@ public class GridViewColumn : DependencyObject, INotifyPropertyChanged
     /// <summary>Discards measured widths.</summary>
     internal void ResetPrivateData()
     {
+        ActualIndex = -1;
         _desiredWidth = 0;
-        UpdateActualWidth();
+        _state = double.IsNaN(Width) ? ColumnMeasureState.Init : ColumnMeasureState.SpecificWidth;
     }
 
     /// <summary>Raises the property change notification.</summary>
@@ -215,6 +239,15 @@ public class GridViewColumn : DependencyObject, INotifyPropertyChanged
     {
     }
 
+    /// <summary>Tells the subclasses and the presenters of the headers that the string format of the header changed.</summary>
+    /// <param name="oldHeaderStringFormat">The previous format.</param>
+    /// <param name="newHeaderStringFormat">The new format.</param>
+    private void OnHeaderStringFormatPropertyChanged(string? oldHeaderStringFormat, string? newHeaderStringFormat)
+    {
+        OnHeaderStringFormatChanged(oldHeaderStringFormat, newHeaderStringFormat);
+        RaisePropertyChanged(nameof(HeaderStringFormat));
+    }
+
     /// <summary>Raises <see cref="OnPropertyChanged(PropertyChangedEventArgs)"/> for a property name.</summary>
     /// <param name="name">The property name.</param>
     private void RaisePropertyChanged(string name) => OnPropertyChanged(new(name));
@@ -222,14 +255,29 @@ public class GridViewColumn : DependencyObject, INotifyPropertyChanged
     /// <summary>Applies a changed requested width.</summary>
     private void OnWidthChanged()
     {
-        UpdateActualWidth();
+        State = double.IsNaN(Width) ? ColumnMeasureState.Init : ColumnMeasureState.SpecificWidth;
         RaisePropertyChanged(nameof(Width));
     }
 
-    /// <summary>Recomputes the actual width from the requested and measured widths.</summary>
+    /// <summary>Takes a new measure state, which discards the measured width when the state returns to the start, and brings the actual width up to date otherwise.</summary>
+    /// <param name="value">The state.</param>
+    private void ApplyState(ColumnMeasureState value)
+    {
+        var changed = _state != value;
+        _state = value;
+        if (changed && value == ColumnMeasureState.Init)
+        {
+            _desiredWidth = 0;
+            return;
+        }
+
+        UpdateActualWidth();
+    }
+
+    /// <summary>Recomputes the actual width from the requested width or the measured widths.</summary>
     private void UpdateActualWidth()
     {
         var width = Width;
-        ActualWidth = double.IsNaN(width) ? _desiredWidth : width;
+        ActualWidth = _state == ColumnMeasureState.SpecificWidth ? width : _desiredWidth;
     }
 }
