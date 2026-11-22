@@ -99,6 +99,12 @@ public partial class InspectionProfile : UserControl
     public ImageBrush ScopedBrush(bool local) => (ImageBrush)((local ? LocalScopeBrushHost.Background : ParentScopeBrushHost.Background)
         ?? throw new InvalidOperationException("The scoped image brush is unavailable."));
 
+    /// <summary>Gets an image brush using a local or enclosing bitmap resource.</summary>
+    /// <param name="local">Whether to select the locally shadowed bitmap.</param>
+    /// <returns>The scoped image brush.</returns>
+    public ImageBrush ScopedImageBrush(bool local) => (ImageBrush)((local ? LocalScopedImageHost.Background : ParentScopedImageHost.Background)
+        ?? throw new InvalidOperationException("The scoped bitmap brush is unavailable."));
+
     /// <summary>Gets the image-brush resource loaded from a relative URI.</summary>
     public ImageBrush OriginalBrush => (ImageBrush)Resources["OriginalBrush"];
 

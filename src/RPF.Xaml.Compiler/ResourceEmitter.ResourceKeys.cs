@@ -66,6 +66,17 @@ internal sealed partial class ResourceEmitter
             return;
         }
 
-        Append($"{variable}.ImageSource = (global::System.Windows.Media.ImageSource){dictionary}[{key}];");
+        EmitKeyedImageBrushReference(element, key, variable, dictionary);
+    }
+
+    /// <summary>Resolves a keyed brush source in its dictionary and enclosing lexical scopes.</summary>
+    /// <param name="element">The resource declaration.</param>
+    /// <param name="key">The generated key expression.</param>
+    /// <param name="variable">The brush variable.</param>
+    /// <param name="dictionary">The containing dictionary.</param>
+    private void EmitKeyedImageBrushReference(XamlElement element, string key, string variable, string dictionary)
+    {
+        string lookup = ImageBrushColorBitmapLookup(element, dictionary).Replace("{0}", key, StringComparison.Ordinal);
+        Append($"{variable}.ImageSource = (global::System.Windows.Media.ImageSource)({lookup});");
     }
 }

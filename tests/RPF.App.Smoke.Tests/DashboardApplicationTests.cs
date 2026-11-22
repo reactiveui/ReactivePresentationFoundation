@@ -680,7 +680,7 @@ public sealed partial class DashboardApplicationTests
             "browser-laboratory" => [.. standard, "stream", "preset-routes", "media-fixture"],
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop", "sizing", "profile", "profile-clr", "profile-resource", "profile-static", "decoded-bitmap", "resource-bitmap",
-                "profile-brush", "profile-brush-rendered", "scoped-brush", "deferred-decoder", "png-metadata", "jpeg-metadata", "tiff-metadata", "gif-metadata",
+                "profile-brush", "profile-brush-rendered", "scoped-brush", "scoped-image-brush", "deferred-decoder", "png-metadata", "jpeg-metadata", "tiff-metadata", "gif-metadata",
                 "grayscale-tiff", "grayscale-alpha-tiff", "inverted-grayscale-tiff", "planar-tiff", "planar-alpha-tiff", "planar-gray-tiff", "packbits-tiff",
                 "packbits-alpha-tiff", "packbits-planar-tiff", "predicted-tiff", "deflate-tiff", "legacy-deflate-tiff", "lzw-tiff", "lzw-rgba-tiff", "palette-tiff",
                 "packed-palette-tiff", "low-order-palette-tiff", "low-order-grayscale-tiff", "embedded-profile",

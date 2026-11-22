@@ -32,6 +32,7 @@ public sealed class InspectionGalleryWindow : Window
     private bool _rejectBoundImage;
     private bool _selfNative;
     private bool _localProfileScope;
+    private bool _localImageScope;
     private InspectionProfile? _profile;
     private BitmapDecoder? _deferredDecoder;
     private MemoryStream? _deferredStream;
@@ -85,6 +86,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Dynamic bitmap", (_, _) => ShowResourceBitmap(dynamicResource: true));
         AddAction(actions, "Color profile (brush)", (_, _) => ShowProfileBrush());
         AddAction(actions, "Color profile (scopes)", (_, _) => ShowScopedProfileBrush());
+        AddAction(actions, "Image brush (scopes)", (_, _) => ShowScopedImageBrush());
         AddAction(actions, "Original image (brush)", (_, _) => ShowProfileBrush(original: true));
         AddAction(actions, "Shared image (brush)", (_, _) => ShowSharedImageBrush());
         AddAction(actions, "Dynamic image (brush)", (_, _) => ShowDynamicImageBrush());
@@ -194,6 +196,13 @@ public sealed class InspectionGalleryWindow : Window
         _localProfileScope = !_localProfileScope;
         _profileSwatch.Background = Profile.ScopedBrush(_localProfileScope);
         _description.Text = _localProfileScope ? "Color profile · local resource" : "Color profile · enclosing resource";
+    }
+
+    private void ShowScopedImageBrush()
+    {
+        _localImageScope = !_localImageScope;
+        _profileSwatch.Background = Profile.ScopedImageBrush(_localImageScope);
+        _description.Text = _localImageScope ? "Image brush · local resource" : "Image brush · enclosing resource";
     }
 
     private void ShowResourceProfileExample()

@@ -585,7 +585,7 @@ public sealed class ColorConvertedBitmapCompilerTests
         await Assert.That(source).Contains(BrushComponentUri);
         await Assert.That(source).Contains("new global::System.Uri(\"../image.bmp\", global::System.UriKind.RelativeOrAbsolute)");
         await Assert.That(source).Contains(".ImageSource = (global::System.Windows.Media.ImageSource)");
-        await Assert.That(source).Contains("[\"Picture\"]");
+        await Assert.That(source).Contains("TryGetValue(\"Picture\"");
     }
 
     /// <summary>Rejects unsupported bitmap resource initialization forms.</summary>

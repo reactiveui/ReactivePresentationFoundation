@@ -708,7 +708,7 @@ internal sealed partial class ResourceEmitter
         }
         else if (attribute.Value.StartsWith(StaticPrefix, StringComparison.Ordinal) && element.Attribute(XamlSyntax.Language + "Key") is not null)
         {
-            Append($"{variable}.ImageSource = (global::System.Windows.Media.ImageSource){Reference(element, attribute.Value, dictionary)};");
+            EmitKeyedImageBrushReference(element, ReferenceKey(element, attribute.Value), variable, dictionary);
         }
         else if (!_emitter.EmitColorBitmapBrush(attribute, variable, ImageBrushColorBitmapLookup(element, dictionary), _inlineOwner is not null && !_inlineTemplate))
         {

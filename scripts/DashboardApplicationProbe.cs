@@ -2188,6 +2188,7 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-profile-brush={brushSource?.Source is System.Windows.Media.Imaging.FormatConvertedBitmap && brushSource.PixelWidth == 320}");
         values.Add($"inspection-gallery-profile-brush-rendered={ProfileBrushRenders(brush)}");
         values.Add($"inspection-gallery-scoped-brush={ExerciseScopedProfileBrush(gallery, swatch)}");
+        values.Add($"inspection-gallery-scoped-image-brush={ExerciseScopedImageBrush(gallery, swatch)}");
         var originalBrushButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Original image (brush)");
         originalBrushButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, originalBrushButton));
         var originalBrush = swatch.Background as System.Windows.Media.ImageBrush;
@@ -2541,6 +2542,17 @@ internal static class DashboardApplicationProbe
         return localSource?.SourceColorContext?.ProfileUri.OriginalString.Contains("AdobeCompat-v2.icc", StringComparison.Ordinal) == true &&
             parentSource?.SourceColorContext?.ProfileUri.OriginalString.Contains("sRGB-v2-nano.icc", StringComparison.Ordinal) == true &&
             ProfileBrushRenders(local) && ProfileBrushRenders(parent);
+    }
+
+    private static bool ExerciseScopedImageBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Image brush (scopes)");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var local = swatch.Background as System.Windows.Media.ImageBrush;
+        bool localRenders = local?.ImageSource is System.Windows.Media.Imaging.BitmapImage bitmap && bitmap.PixelWidth == 160 && ProfileBrushRenders(local);
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var parent = swatch.Background as System.Windows.Media.ImageBrush;
+        return localRenders && parent?.ImageSource is System.Windows.Media.Imaging.BitmapImage image && image.PixelWidth == 80 && ProfileBrushRenders(parent);
     }
 
     private static bool ExerciseStaticProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, System.Windows.Media.Imaging.ColorConvertedBitmap? original)
