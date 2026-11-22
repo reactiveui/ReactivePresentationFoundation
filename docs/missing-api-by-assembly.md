@@ -33,6 +33,10 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+GTK custom places now map the Windows Downloads known-folder GUID to the configured XDG Downloads directory, and the
+showcase includes a Downloads preset. Fedora 45 managed and focused Native AOT resolver tests and GTK X11/Wayland showcase
+smokes passed. Windows runtime is unverified, Cocoa does not yet map the GUID, and `OpenFolderDialog` remains incomplete.
+
 The Windows user-profile known-folder GUID now maps to the platform profile directory in GTK and Cocoa custom places;
 the showcase includes a corresponding preset. Fedora 45 resolver tests and GTK X11/Wayland showcase smokes passed,
 including Contacts and Videos regression checks. Windows runtime and native Cocoa behavior remain unverified.

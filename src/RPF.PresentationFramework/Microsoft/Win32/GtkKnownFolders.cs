@@ -2,12 +2,16 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.IO;
+using System.Runtime.InteropServices;
 
 namespace Microsoft.Win32;
 
 /// <summary>Maps known-folder shortcut descriptors through the platform's configured special folders.</summary>
-internal static class GtkKnownFolders
+internal static partial class GtkKnownFolders
 {
+    /// <summary>The Windows Downloads known-folder identifier.</summary>
+    private static readonly Guid Downloads = new("374DE290-123F-4565-9164-39C4925E467B");
+
     /// <summary>The corresponding managed special folders.</summary>
     private static readonly Dictionary<Guid, Environment.SpecialFolder> Folders = new()
     {
@@ -47,9 +51,16 @@ internal static class GtkKnownFolders
     /// <param name="knownFolder">The captured known-folder identifier.</param>
     /// <param name="path">The captured literal path.</param>
     /// <param name="getFolder">The platform special-folder lookup.</param>
+    /// <param name="getDownloads">An optional XDG Downloads lookup.</param>
     /// <returns>The configured path or the captured literal path.</returns>
-    internal static string? ResolveCore(Guid knownFolder, string? path, Func<Environment.SpecialFolder, string> getFolder)
+    internal static string? ResolveCore(Guid knownFolder, string? path, Func<Environment.SpecialFolder, string> getFolder, Func<string?>? getDownloads = null)
     {
+        if (knownFolder == Downloads)
+        {
+            var downloads = (getDownloads ?? GetDownloads)();
+            return downloads is not null && Path.IsPathFullyQualified(downloads) ? downloads : null;
+        }
+
         if (!Folders.TryGetValue(knownFolder, out var folder))
         {
             return path;
@@ -68,4 +79,24 @@ internal static class GtkKnownFolders
     /// <param name="folder">The special folder.</param>
     /// <returns>The configured path, if available.</returns>
     private static string GetFolder(Environment.SpecialFolder folder) => Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
+
+    /// <summary>Reads the configured XDG Downloads directory without creating it.</summary>
+    /// <returns>The configured directory, or null.</returns>
+    private static string? GetDownloads()
+    {
+        const int DownloadDirectory = 2;
+        var path = NativeMethods.GetUserSpecialDirectory(DownloadDirectory);
+        return path == 0 ? null : Marshal.PtrToStringUTF8(path);
+    }
+
+    /// <summary>Native GLib user-directory lookup.</summary>
+    private static partial class NativeMethods
+    {
+        /// <summary>Gets a borrowed GLib user-directory path.</summary>
+        /// <param name="directory">The GLib user-directory identifier.</param>
+        /// <returns>The borrowed UTF-8 path, or zero when not configured.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_get_user_special_dir")]
+        internal static partial nint GetUserSpecialDirectory(int directory);
+    }
 }

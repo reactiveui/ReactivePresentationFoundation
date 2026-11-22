@@ -132,6 +132,7 @@ public sealed class FolderDialogWindow : Window
             ("Common program files", FileDialogCustomPlaces.ProgramFilesCommon),
             ("Videos", new FileDialogCustomPlace(new Guid("18989B1D-99B5-455B-841C-AB7C74E4DDFC"))),
             ("User profile", new FileDialogCustomPlace(new Guid("5E6C858F-0E22-4760-9AFE-EA3317B67173"))),
+            ("Downloads", new FileDialogCustomPlace(new Guid("374DE290-123F-4565-9164-39C4925E467B"))),
         };
         foreach (var (name, _) in choices)
         {
