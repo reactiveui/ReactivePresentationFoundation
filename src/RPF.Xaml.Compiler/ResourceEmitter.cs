@@ -699,7 +699,7 @@ internal sealed partial class ResourceEmitter
     {
         if (attribute.Value.StartsWith(StaticPrefix, StringComparison.Ordinal) && _inlineOwner is not null)
         {
-            EmitInlineImageBrushReference(element, attribute.Value, variable);
+            EmitInlineImageBrushReference(element, attribute, variable);
         }
         else if (attribute.Value.StartsWith("{Binding", StringComparison.Ordinal) &&
             (_inlineOwner is not null || element.Attribute(XamlSyntax.Language + "Key") is not null))
@@ -708,7 +708,7 @@ internal sealed partial class ResourceEmitter
         }
         else if (attribute.Value.StartsWith(StaticPrefix, StringComparison.Ordinal) && element.Attribute(XamlSyntax.Language + "Key") is not null)
         {
-            EmitKeyedImageBrushReference(element, ReferenceKey(element, attribute.Value), variable, dictionary);
+            EmitKeyedImageBrushReference(element, ResourceMarkupKey(element, attribute, StaticPrefix), variable, dictionary);
         }
         else if (!_emitter.EmitColorBitmapBrush(attribute, variable, ImageBrushColorBitmapLookup(element, dictionary), _inlineOwner is not null && !_inlineTemplate))
         {
@@ -777,11 +777,11 @@ internal sealed partial class ResourceEmitter
 
     /// <summary>Resolves an inline brush image from the visual's resource scope.</summary>
     /// <param name="element">The brush declaration.</param>
-    /// <param name="value">The static resource markup.</param>
+    /// <param name="attribute">The static resource markup.</param>
     /// <param name="variable">The brush variable.</param>
-    private void EmitInlineImageBrushReference(XamlElement element, string value, string variable)
+    private void EmitInlineImageBrushReference(XamlElement element, XamlAttribute attribute, string variable)
     {
-        string key = ReferenceKey(element, value);
+        string key = ResourceMarkupKey(element, attribute, StaticPrefix);
         EmitInlineImageBrushKey(key, variable);
     }
 
@@ -1221,47 +1221,7 @@ internal sealed partial class ResourceEmitter
     /// <param name="setter">The namespace context.</param>
     /// <param name="attribute">The markup-bearing attribute.</param>
     /// <returns>The string or Type key expression.</returns>
-    private string DynamicSetterKey(XamlElement setter, XamlAttribute attribute)
-    {
-        if (!attribute.Value.EndsWith('}'))
-        {
-            throw _syntax.Error(attribute, "Resource markup requires a closing brace.");
-        }
-
-        var key = attribute.Value[DynamicPrefix.Length..^1].Trim();
-        const string KeyProperty = "ResourceKey";
-        if (key.StartsWith(KeyProperty, StringComparison.Ordinal) &&
-            key[KeyProperty.Length..].TrimStart().StartsWith('='))
-        {
-            key = key[(key.IndexOf('=') + 1)..].Trim();
-        }
-
-        return ResourceKeyExpression(setter, attribute, key);
-    }
-
-    /// <summary>Compiles a string or type resource key.</summary>
-    /// <param name="setter">The namespace context.</param>
-    /// <param name="attribute">The source attribute for diagnostics.</param>
-    /// <param name="key">The key text.</param>
-    /// <returns>The generated key expression.</returns>
-    private string ResourceKeyExpression(XamlElement setter, XamlAttribute attribute, string key)
-    {
-        const string TypePrefix = "{x:Type ";
-        if (key.StartsWith(TypePrefix, StringComparison.Ordinal) && key.EndsWith('}'))
-        {
-            var type = key[TypePrefix.Length..^1].Trim();
-            if (IsResourceKeyType(setter, type))
-            {
-                return $"typeof({XamlTypes.ResolveType(setter, type)})";
-            }
-
-            throw _syntax.Error(attribute, "Resource markup requires a valid x:Type key.");
-        }
-
-        return key.Length != 0 && !key.Contains('{') && !key.Contains('}')
-            ? XamlSyntax.Quote(key)
-            : throw _syntax.Error(attribute, "Resource markup requires a string key or x:Type key.");
-    }
+    private string DynamicSetterKey(XamlElement setter, XamlAttribute attribute) => ResourceMarkupKey(setter, attribute, DynamicPrefix);
 
     /// <summary>Parses a string-key resource markup extension.</summary>
     /// <param name="attribute">The markup-bearing attribute.</param>

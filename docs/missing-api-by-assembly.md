@@ -33,6 +33,12 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Compiled image-brush static-resource attributes accept named `ResourceKey=...` arguments with string or `x:Type` keys.
+Fedora 45 passed 285 focused compiler cases; template and type-key forms have generated-code coverage. The headless
+Wayland gallery smoke rendered keyed, enclosing-scope and inline named-key brushes, using source-built assemblies, a
+test-only dependency adjustment and synthetic input. The Windows WPF showcase and probe cross-built. Windows runtime,
+macOS and visual parity remain unverified.
+
 Keyed image brushes resolve static image sources in their own dictionary before enclosing lexical element scopes, for
 both attribute and `StaticResourceExtension` object forms. Fedora 45 passed 276 focused compiler cases and a headless
 Wayland gallery smoke that rendered enclosing and locally shadowed images, using source-built assemblies, a test-only

@@ -126,6 +126,9 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the inline color-converted image brush.</summary>
     public ImageBrush InlineBrush => (ImageBrush)(InlineBrushHost.Background ?? throw new InvalidOperationException("The inline profile brush is unavailable."));
 
+    /// <summary>Gets the inline brush with a named static-resource key.</summary>
+    public ImageBrush NamedStaticBrush => (ImageBrush)(NamedStaticBrushHost.Background ?? throw new InvalidOperationException("The named static brush is unavailable."));
+
     /// <summary>Gets the inline brush whose image source is bound.</summary>
     public ImageBrush BoundImageBrush => (ImageBrush)(BoundBrushHost.Background ?? throw new InvalidOperationException("The bound brush is unavailable."));
 

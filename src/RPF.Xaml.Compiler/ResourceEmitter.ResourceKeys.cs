@@ -30,6 +30,53 @@ internal sealed partial class ResourceEmitter
         return true;
     }
 
+    /// <summary>Compiles a resource markup key with optional named-argument syntax.</summary>
+    /// <param name="setter">The namespace context.</param>
+    /// <param name="attribute">The markup-bearing attribute.</param>
+    /// <param name="prefix">The resource extension prefix.</param>
+    /// <returns>The string or type key expression.</returns>
+    private string ResourceMarkupKey(XamlElement setter, XamlAttribute attribute, string prefix)
+    {
+        if (!attribute.Value.EndsWith('}'))
+        {
+            throw _syntax.Error(attribute, "Resource markup requires a closing brace.");
+        }
+
+        var key = attribute.Value[prefix.Length..^1].Trim();
+        const string KeyProperty = "ResourceKey";
+        if (key.StartsWith(KeyProperty, StringComparison.Ordinal) &&
+            key[KeyProperty.Length..].TrimStart().StartsWith('='))
+        {
+            key = key[(key.IndexOf('=') + 1)..].Trim();
+        }
+
+        return ResourceKeyExpression(setter, attribute, key);
+    }
+
+    /// <summary>Compiles a string or type resource key.</summary>
+    /// <param name="setter">The namespace context.</param>
+    /// <param name="attribute">The source attribute for diagnostics.</param>
+    /// <param name="key">The key text.</param>
+    /// <returns>The generated key expression.</returns>
+    private string ResourceKeyExpression(XamlElement setter, XamlAttribute attribute, string key)
+    {
+        const string TypePrefix = "{x:Type ";
+        if (key.StartsWith(TypePrefix, StringComparison.Ordinal) && key.EndsWith('}'))
+        {
+            var type = key[TypePrefix.Length..^1].Trim();
+            if (IsResourceKeyType(setter, type))
+            {
+                return $"typeof({XamlTypes.ResolveType(setter, type)})";
+            }
+
+            throw _syntax.Error(attribute, "Resource markup requires a valid x:Type key.");
+        }
+
+        return key.Length != 0 && !key.Contains('{') && !key.Contains('}')
+            ? XamlSyntax.Quote(key)
+            : throw _syntax.Error(attribute, "Resource markup requires a string key or x:Type key.");
+    }
+
     /// <summary>Compiles an extension object's resource key without trimming literal text.</summary>
     /// <param name="element">The namespace context.</param>
     /// <param name="attribute">The key attribute.</param>

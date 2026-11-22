@@ -2189,6 +2189,7 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-profile-brush-rendered={ProfileBrushRenders(brush)}");
         values.Add($"inspection-gallery-scoped-brush={ExerciseScopedProfileBrush(gallery, swatch)}");
         values.Add($"inspection-gallery-scoped-image-brush={ExerciseScopedImageBrush(gallery, swatch)}");
+        values.Add($"inspection-gallery-named-static-brush={ExerciseNamedStaticBrush(gallery, swatch)}");
         var originalBrushButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Original image (brush)");
         originalBrushButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, originalBrushButton));
         var originalBrush = swatch.Background as System.Windows.Media.ImageBrush;
@@ -2553,6 +2554,16 @@ internal static class DashboardApplicationProbe
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
         var parent = swatch.Background as System.Windows.Media.ImageBrush;
         return localRenders && parent?.ImageSource is System.Windows.Media.Imaging.BitmapImage image && image.PixelWidth == 80 && ProfileBrushRenders(parent);
+    }
+
+    private static bool ExerciseNamedStaticBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Named resource (brush)");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var brush = swatch.Background as System.Windows.Media.ImageBrush;
+        var profile = new InspectionProfile();
+        return brush?.ImageSource is System.Windows.Media.Imaging.BitmapImage bitmap && bitmap.PixelWidth == 320 && ProfileBrushRenders(brush) &&
+            ReferenceEquals(profile.NamedStaticBrush.ImageSource, profile.Resources["NativeImage"]);
     }
 
     private static bool ExerciseStaticProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, System.Windows.Media.Imaging.ColorConvertedBitmap? original)

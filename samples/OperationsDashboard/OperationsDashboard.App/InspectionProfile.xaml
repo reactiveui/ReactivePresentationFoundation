@@ -23,7 +23,7 @@
             </Binding></ImageBrush.ImageSource>
         </ImageBrush>
         <BitmapImage x:Key="NativeImage" UriSource="Assets/profile-gradient.bmp" CacheOption="OnLoad" CreateOptions="PreservePixelFormat" />
-        <ImageBrush x:Key="NativeImageBrush" ImageSource="{StaticResource NativeImage}" />
+        <ImageBrush x:Key="NativeImageBrush" ImageSource="{StaticResource ResourceKey=NativeImage}" />
         <ImageBrush x:Key="NestedImageBrush">
             <ImageBrush.ImageSource>
                 <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" Rotation="Rotate180" />
@@ -104,7 +104,7 @@
         <Grid>
             <Grid.Resources>
                 <ImageBrush x:Key="ParentScopeBrush" ImageSource="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
-                <ImageBrush x:Key="ParentScopedImageBrush" ImageSource="{StaticResource SharedImage}" />
+                <ImageBrush x:Key="ParentScopedImageBrush" ImageSource="{StaticResource ResourceKey=SharedImage}" />
             </Grid.Resources>
             <Border x:Name="ParentScopeBrushHost" Background="{StaticResource ParentScopeBrush}" />
             <Border x:Name="ParentScopedImageHost" Background="{StaticResource ParentScopedImageBrush}" />
@@ -142,6 +142,9 @@
             <Border.Background>
                 <ImageBrush ImageBrush.ImageSource="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
             </Border.Background>
+        </Border>
+        <Border x:Name="NamedStaticBrushHost">
+            <Border.Background><ImageBrush ImageBrush.ImageSource="{StaticResource ResourceKey=NativeImage}" /></Border.Background>
         </Border>
         <Border x:Name="BoundBrushHost">
             <Border.Background>

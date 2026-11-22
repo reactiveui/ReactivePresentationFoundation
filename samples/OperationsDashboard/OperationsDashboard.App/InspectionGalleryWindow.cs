@@ -92,6 +92,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Dynamic image (brush)", (_, _) => ShowDynamicImageBrush());
         AddAction(actions, "Dynamic resource (brush)", (_, _) => ShowDynamicImageBrush(resource: true));
         AddAction(actions, "Native image (brush)", (_, _) => ShowNativeImageBrush());
+        AddAction(actions, "Named resource (brush)", (_, _) => ShowNamedStaticBrush());
         AddAction(actions, "Nested image (brush)", (_, _) => ShowNestedImageBrush());
         AddAction(actions, "Cropped image (brush)", (_, _) => ShowCroppedImageBrush());
         AddAction(actions, "Color profile (tiled)", (_, _) => ShowTiledProfileBrush());
@@ -766,6 +767,12 @@ public sealed class InspectionGalleryWindow : Window
     {
         _profileSwatch.Background = Profile.NativeImageBrush;
         _description.Text = "Shared image resource · preserve native pixel format";
+    }
+
+    private void ShowNamedStaticBrush()
+    {
+        _profileSwatch.Background = Profile.NamedStaticBrush;
+        _description.Text = "Image brush · named static resource key";
     }
 
     private void ShowNestedImageBrush()
