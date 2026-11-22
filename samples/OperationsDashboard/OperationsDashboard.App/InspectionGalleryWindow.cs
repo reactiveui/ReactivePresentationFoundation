@@ -64,6 +64,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (static)", (_, _) => ShowStaticProfileExample());
         AddAction(actions, "Color profile (content)", (_, _) => ShowContentProfileExample());
         AddAction(actions, "Color profile (checkbox)", (_, _) => ShowContentProfileExample(checkbox: true));
+        AddAction(actions, "Color profile (header)", (_, _) => ShowHeaderProfileExample());
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
         AddAction(actions, "Deferred PNG", (_, _) => ShowDeferredPng());
         AddAction(actions, "Grayscale TIFF", (_, _) => ShowGrayscaleTiff());
@@ -244,6 +245,15 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = checkbox ? Profile.CheckBoxContentImage : Profile.ContentImage;
         _description.Text = checkbox ? "Color profile example · checkbox content" : "Color profile example · button content";
+        RefreshSize();
+    }
+
+    private void ShowHeaderProfileExample()
+    {
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = Profile.HeaderImage;
+        _description.Text = "Color profile example · group header";
         RefreshSize();
     }
 

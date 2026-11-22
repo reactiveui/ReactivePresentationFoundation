@@ -2579,7 +2579,15 @@ internal static class DashboardApplicationProbe
     [
         $"inspection-gallery-profile-content={ExerciseContentProfile(gallery, image, checkbox: false)}",
         $"inspection-gallery-profile-checkbox={ExerciseContentProfile(gallery, image, checkbox: true)}",
+        $"inspection-gallery-profile-header={ExerciseHeaderProfile(gallery, image)}",
     ];
+
+    private static bool ExerciseHeaderProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (header)");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        return image.Source is System.Windows.Media.Imaging.ColorConvertedBitmap profile && profile.PixelWidth == 320 && ProfileBrushRenders(new System.Windows.Media.ImageBrush(profile));
+    }
 
     private static bool ExerciseContentProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, bool checkbox)
     {

@@ -92,6 +92,9 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the converted image stored as checkbox content.</summary>
     public ImageSource CheckBoxContentImage => (ImageSource)CheckBoxProfileHost.Content;
 
+    /// <summary>Gets the converted image stored as a group header.</summary>
+    public ImageSource HeaderImage => HeaderProfileHost.Header as ImageSource ?? throw new InvalidOperationException("The header profile image is unavailable.");
+
     /// <summary>Gets the decoded bitmap from an Image.Source property element.</summary>
     public ImageSource InlineBitmap => InlineBitmapHost.Source ?? throw new InvalidOperationException("The inline bitmap is unavailable.");
 

@@ -30,6 +30,17 @@ internal sealed partial class AttributeEmitter
         "global::System.Windows.Controls.Primitives.RepeatButton",
     ];
 
+    /// <summary>Framework header owners and the declaring base of their Header property.</summary>
+    private static readonly Dictionary<string, string> ColorBitmapHeaderOwners = new(StringComparer.Ordinal)
+    {
+        ["global::System.Windows.Controls.HeaderedContentControl"] = "HeaderedContentControl",
+        ["global::System.Windows.Controls.GroupBox"] = "HeaderedContentControl",
+        ["global::System.Windows.Controls.Expander"] = "HeaderedContentControl",
+        ["global::System.Windows.Controls.TabItem"] = "HeaderedContentControl",
+        ["global::System.Windows.Controls.HeaderedItemsControl"] = "HeaderedItemsControl",
+        ["global::System.Windows.Controls.MenuItem"] = "HeaderedItemsControl",
+    };
+
     /// <summary>Recognizes supported unqualified and owner-qualified content attributes.</summary>
     /// <param name="type">The resolved framework control type.</param>
     /// <param name="name">The attribute's local name.</param>
@@ -59,6 +70,21 @@ internal sealed partial class AttributeEmitter
     /// <returns>Whether the attribute targets ImageBrush.ImageSource.</returns>
     private static bool IsColorBitmapBrushSource(string type, string name) =>
         type == "global::System.Windows.Media.ImageBrush" && name is "ImageSource" or "ImageBrush.ImageSource";
+
+    /// <summary>Recognizes supported direct or inherited Header attribute names.</summary>
+    /// <param name="type">The resolved control type.</param>
+    /// <param name="name">The attribute name.</param>
+    /// <returns>Whether the attribute targets the control's header.</returns>
+    private static bool IsColorBitmapHeaderProperty(string type, string name)
+    {
+        if (!ColorBitmapHeaderOwners.TryGetValue(type, out string? baseOwner))
+        {
+            return false;
+        }
+
+        string owner = type[(type.LastIndexOf('.') + 1)..];
+        return name == "Header" || name == $"{owner}.Header" || name == $"{baseOwner}.Header";
+    }
 
     /// <summary>Recognizes color-converted image markup in the presentation namespace.</summary>
     /// <param name="attribute">The source markup.</param>
@@ -252,7 +278,40 @@ internal sealed partial class AttributeEmitter
             return "Content";
         }
 
-        throw _syntax.Error(attribute, "ColorConvertedBitmap markup requires a supported image source or content property.");
+        if (IsColorBitmapHeaderProperty(type, name))
+        {
+            ValidateColorBitmapHeader(attribute, type);
+            return "Header";
+        }
+
+        throw _syntax.Error(attribute, "ColorConvertedBitmap markup requires a supported image source, content or header property.");
+    }
+
+    /// <summary>Rejects repeated assignments to the same header.</summary>
+    /// <param name="attribute">The converted header attribute.</param>
+    /// <param name="type">The resolved control type.</param>
+    private void ValidateColorBitmapHeader(XamlAttribute attribute, string type)
+    {
+        if (attribute.Parent is not { } parent)
+        {
+            return;
+        }
+
+        foreach (var other in parent.Attributes())
+        {
+            if (!ReferenceEquals(attribute, other) && other.Name.Namespace == XamlNamespace.None && IsColorBitmapHeaderProperty(type, other.Name.LocalName))
+            {
+                throw _syntax.Error(other, "A Header property accepts only one value.");
+            }
+        }
+
+        foreach (var child in parent.Elements())
+        {
+            if (child.Name.Namespace == parent.Name.Namespace && IsColorBitmapHeaderProperty(type, child.Name.LocalName))
+            {
+                throw _syntax.Error(child, "A Header property accepts only one value.");
+            }
+        }
     }
 
     /// <summary>Rejects assigning the same Image.Source through both attribute spellings.</summary>
