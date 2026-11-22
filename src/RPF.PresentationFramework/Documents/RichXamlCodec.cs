@@ -252,6 +252,10 @@ internal static class RichXamlCodec
 
             block = section;
         }
+        else if (node.Name.LocalName == nameof(List))
+        {
+            block = ReadList(node, imageReader, depth);
+        }
         else
         {
             throw new NotSupportedException($"XAML block '{node.Name.LocalName}' is not supported.");
@@ -264,6 +268,53 @@ internal static class RichXamlCodec
         }
 
         return block;
+    }
+
+    /// <summary>Reads a list and its recursively nested item blocks.</summary>
+    /// <param name="node">The list element.</param>
+    /// <param name="imageReader">The optional package image reader.</param>
+    /// <param name="depth">The current nesting depth.</param>
+    /// <returns>The parsed list.</returns>
+    private static List ReadList(XElement node, Func<string, BitmapSource>? imageReader, int depth)
+    {
+        var list = new List();
+        if (node.Attribute(nameof(List.MarkerStyle)) is { } style)
+        {
+            list.MarkerStyle = Enum.Parse<TextMarkerStyle>(style.Value, true);
+        }
+
+        if (node.Attribute(nameof(List.MarkerOffset)) is { } offset)
+        {
+            list.MarkerOffset = offset.Value.Equals("Auto", StringComparison.OrdinalIgnoreCase)
+                ? double.NaN
+                : double.Parse(offset.Value, CultureInfo.InvariantCulture);
+        }
+
+        if (node.Attribute(nameof(List.StartIndex)) is { } start)
+        {
+            list.StartIndex = int.Parse(start.Value, CultureInfo.InvariantCulture);
+        }
+
+        var itemDepth = depth + 1;
+        foreach (var child in node.Elements())
+        {
+            CheckElement(child, itemDepth);
+            if (child.Name.LocalName != nameof(ListItem))
+            {
+                throw new NotSupportedException($"XAML list child '{child.Name.LocalName}' is not supported.");
+            }
+
+            var item = new ListItem();
+            ReadFormatting(child, item);
+            foreach (var block in child.Elements())
+            {
+                item.Blocks.Add(ReadBlock(block, imageReader, itemDepth + 1));
+            }
+
+            list.ListItems.Add(item);
+        }
+
+        return list;
     }
 
     /// <summary>Reads supported solid foreground and background colors.</summary>

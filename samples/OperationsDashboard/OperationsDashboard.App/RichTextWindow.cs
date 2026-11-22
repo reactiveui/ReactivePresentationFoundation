@@ -79,13 +79,21 @@ public sealed class RichTextWindow : Window
             return;
         }
 
-        var document = new FlowDocument(new Paragraph(new Run("Shift inspection checklist"))) { FontSize = 16 };
-        var first = new ListItem(new Paragraph(new Run("Inspect cooling loop")));
-        first.Blocks.Add(new System.Windows.Documents.List(new ListItem(new Paragraph(new Run("Record pressure reading")))) { MarkerStyle = TextMarkerStyle.None });
-        var list = new System.Windows.Documents.List(first) { MarkerStyle = TextMarkerStyle.None };
-        list.ListItems.Add(new ListItem(new Paragraph(new Run("Confirm access is clear"))));
-        document.Blocks.Add(list);
-        document.Blocks.Add(new Paragraph(new Run("Complete the handover after inspection.")));
+        const string markup = """
+            <Section xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+              <Paragraph>Shift inspection checklist</Paragraph>
+              <List MarkerStyle="None">
+                <ListItem><Paragraph>Inspect cooling loop</Paragraph>
+                  <List MarkerStyle="None"><ListItem><Paragraph>Record pressure reading</Paragraph></ListItem></List>
+                </ListItem>
+                <ListItem><Paragraph>Confirm access is clear</Paragraph></ListItem>
+              </List>
+              <Paragraph>Complete the handover after inspection.</Paragraph>
+            </Section>
+            """;
+        var document = new FlowDocument(new Paragraph()) { FontSize = 16 };
+        using var input = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(markup));
+        new TextRange(document.ContentStart, document.ContentEnd).Load(input, DataFormats.Xaml);
         _listExample = new Window
         {
             Title = "Nexus Operations · inspection checklist",
