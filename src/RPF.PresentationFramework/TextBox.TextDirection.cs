@@ -310,6 +310,7 @@ public partial class TextBox
             }
         }
 
+        DrawPlacedSpellingErrors(drawingContext, runs, originX, y);
         DrawImeUnderline(drawingContext, visualLine, Text.AsSpan(visualLine.Start, visualLine.Length), originX + runs[0].X, y);
         if (!IsKeyboardFocused || !IsCaretOnLine(lineIndex))
         {

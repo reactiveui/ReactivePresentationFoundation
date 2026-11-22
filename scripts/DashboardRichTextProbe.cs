@@ -145,6 +145,10 @@ internal static class DashboardRichTextProbe
         values.Add($"spell-check-open={ReferenceEquals(example.Owner, window)}");
         values.Add($"spell-check-enabled={System.Windows.Controls.SpellCheck.GetIsEnabled(plain) && System.Windows.Controls.SpellCheck.GetIsEnabled(rich)}");
         values.Add($"spell-check-errors={HasSpellingErrors(plain, rich)}");
+        Click(example, "Switch plain direction");
+        bool rightToLeft = plain.FlowDirection == System.Windows.FlowDirection.RightToLeft && HasSpellingErrors(plain, rich);
+        Click(example, "Switch plain direction");
+        values.Add($"spell-check-direction={rightToLeft && plain.FlowDirection == System.Windows.FlowDirection.LeftToRight}");
         string? plainSuggestion = FirstPlainSuggestion(plain);
         string? richSuggestion = FirstRichSuggestion(rich);
         Click(example, "Check spelling");

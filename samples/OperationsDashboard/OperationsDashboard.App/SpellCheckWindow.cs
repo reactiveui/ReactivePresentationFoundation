@@ -41,6 +41,7 @@ public sealed class SpellCheckWindow : Window
         AddAction(actions, "Correct first", CorrectFirst);
         AddAction(actions, "Ignore first", IgnoreFirst);
         AddAction(actions, "Reset spelling", ResetSpelling);
+        AddAction(actions, "Switch plain direction", SwitchPlainDirection);
         panel.Children.Add(actions);
         panel.Children.Add(_status);
         Content = panel;
@@ -86,6 +87,9 @@ public sealed class SpellCheckWindow : Window
     }
 
     private void CheckSpelling(object? sender, RoutedEventArgs e) => _status.Text = $"Plain: {Describe(FirstPlainError())} · Rich: {Describe(FirstRichError())}";
+
+    private void SwitchPlainDirection(object? sender, RoutedEventArgs e) => _plain.FlowDirection =
+        _plain.FlowDirection == FlowDirection.LeftToRight ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
 
     private void CorrectFirst(object? sender, RoutedEventArgs e)
     {

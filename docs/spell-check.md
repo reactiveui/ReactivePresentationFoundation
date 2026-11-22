@@ -107,7 +107,7 @@ capital forms).
 ## Deviations and limits
 
 - The engine is Hunspell based, not the Windows service, so suggestions and some verdicts differ from WPF on Windows.
-- Squiggles are drawn for text boxes that draw lines through the normal path; lines that are placed bidirectionally (right-to-left runs) get no squiggle yet.
+- TextBox squiggles use positioned runs for bidirectional and justified lines. Fedora 45 geometry tests cover a right-to-left paragraph, mixed-direction text, a right-to-left word and a wrapped justified line; broader text shaping and Windows comparison remain unverified.
 - The squiggle is a red zig-zag of two device-independent units; WPF's exact pattern is not matched.
 - The language of a `.lex` file is matched by primary language only.
 - A platform speller (the Windows `ISpellChecker`, `NSSpellChecker` on macOS) can be put behind the internal `ISpellingEngine` interface; no interop is written yet.

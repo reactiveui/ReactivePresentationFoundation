@@ -39,6 +39,15 @@ public sealed class TextBoxSpellCheckTests
     /// <summary>The number of the middle character of a word of three.</summary>
     private const int MiddleCharacter = 1;
 
+    /// <summary>The fixed advance used by the placed-line spelling test.</summary>
+    private const double PlacedAdvance = 10;
+
+    /// <summary>The width used to wrap the justified spelling example.</summary>
+    private const double JustifiedWidth = 90;
+
+    /// <summary>The tolerance for comparing positions.</summary>
+    private const double PositionTolerance = 0.001;
+
     /// <summary>Stores the menu that opened last on this thread.</summary>
     [ThreadStatic]
     private static ContextMenu? _lastOpened;
@@ -264,6 +273,56 @@ public sealed class TextBoxSpellCheckTests
         await Assert.That(result.checkedInBackground).IsEqualTo(TwoErrors);
         await Assert.That(result.afterCorrect).IsEqualTo(1);
         await Assert.That(result.afterDisable).IsEqualTo(0);
+    }
+
+    /// <summary>Placed text draws the mark under the misspelled run in both paragraph directions.</summary>
+    /// <param name="direction">The paragraph direction.</param>
+    /// <param name="text">The text, including a misspelled word.</param>
+    /// <param name="justify">Whether to wrap and justify the first line.</param>
+    /// <param name="length">The length of the misspelled word.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(FlowDirection.RightToLeft, "the dgo cat", false, 3)]
+    [Arguments(FlowDirection.LeftToRight, "the dgo א", false, 3)]
+    [Arguments(FlowDirection.LeftToRight, "the אב", false, 2)]
+    [Arguments(FlowDirection.LeftToRight, "the dgo cat", true, 3)]
+    public async Task PlacedLinesDrawSpellingMarksAtTheWord(FlowDirection direction, string text, bool justify, int length)
+    {
+        var result = await PopupTests.OnUiThread(ignored =>
+        {
+            TextServices.Measurer = new FixedAdvanceTextMeasurer();
+            var box = SpellCheckTestDictionaries.CreateBox(text);
+            box.FlowDirection = direction;
+            box.FontSize = PlacedAdvance;
+            box.BorderThickness = default;
+            box.Padding = default;
+            box.TextAlignment = justify ? TextAlignment.Justify : TextAlignment.Left;
+            box.TextWrapping = justify ? TextWrapping.Wrap : TextWrapping.NoWrap;
+            var width = justify ? JustifiedWidth : Extent;
+            box.Measure(new(width, Extent));
+            box.Arrange(new(0, 0, width, Extent));
+            _ = box.GetSpellingError(SecondWord);
+            using var drawing = new DrawingRecorder();
+            box.RenderDrawing(drawing);
+            var marks = new List<Rect>();
+            foreach (var command in drawing.Commands)
+            {
+                if (command is GeometryDrawCommand { Pen.Brush: SolidColorBrush { Color.R: byte.MaxValue, Color.G: 0, Color.B: 0 } } geometry)
+                {
+                    marks.Add(geometry.Geometry.Bounds);
+                }
+            }
+
+            var first = box.GetRectFromCharacterIndex(SecondWord).X;
+            var middle = box.GetRectFromCharacterIndex(SecondWord + 1).X;
+            return (marks, first, middle);
+        });
+
+        await Assert.That(result.marks.Count).IsEqualTo(1);
+        await Assert.That(result.marks[0].Width).IsEqualTo(length * PlacedAdvance);
+        await Assert.That(result.middle).IsGreaterThan(result.marks[0].Left);
+        await Assert.That(result.middle).IsLessThan(result.marks[0].Right);
+        await Assert.That(Math.Min(Math.Abs(result.first - result.marks[0].Left), Math.Abs(result.first - result.marks[0].Right))).IsLessThan(PositionTolerance);
     }
 
     /// <summary>The spelling commands correct and ignore the error at the caret, and are only available there.</summary>

@@ -89,6 +89,36 @@ public partial class TextBox
         }
     }
 
+    /// <summary>Draws spelling marks over the visual segments of a bidirectional or justified line.</summary>
+    /// <param name="drawingContext">The drawing context.</param>
+    /// <param name="runs">The positioned runs in logical order.</param>
+    /// <param name="originX">The horizontal text origin.</param>
+    /// <param name="y">The top of the line.</param>
+    private void DrawPlacedSpellingErrors(DrawingContext drawingContext, List<TextBoxRun> runs, double originX, double y)
+    {
+        if (SpellSession is not { } session)
+        {
+            return;
+        }
+
+        foreach (var error in session.CurrentErrors)
+        {
+            foreach (var run in runs)
+            {
+                var start = Math.Max(error.Start, run.Start);
+                var end = Math.Min(error.End, run.End);
+                if (end <= start)
+                {
+                    continue;
+                }
+
+                var first = GetRunCaretX(runs, start);
+                var last = end == run.End ? GetRunTrailingX(run) : GetRunCaretX(runs, end);
+                SpellingSquiggle.Draw(drawingContext, originX + Math.Min(first, last), originX + Math.Max(first, last), y + LineHeight - SquiggleInset);
+            }
+        }
+    }
+
     /// <summary>Checks that a character index lies within the text.</summary>
     /// <param name="charIndex">The index to check.</param>
     private void ValidateSpellingIndex(int charIndex)
