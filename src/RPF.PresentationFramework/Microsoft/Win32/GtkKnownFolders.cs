@@ -68,7 +68,7 @@ internal static partial class GtkKnownFolders
     /// <returns>The configured path or the captured literal path.</returns>
     internal static string? Resolve(Guid knownFolder, string? path) => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
         ? ResolveCore(knownFolder, path, GetFolder, static () => null)
-        : ResolveCore(knownFolder, path, GetFolder, GetDownloads, GetHome, GetXdgDirectory);
+        : ResolveCore(knownFolder, path, GetFolder, GetDownloads, GetHome, GetXdgDirectory, GetXdgEnvironment);
 
     /// <summary>Resolves known folders using a supplied platform-directory lookup.</summary>
     /// <param name="knownFolder">The captured known-folder identifier.</param>
@@ -77,6 +77,7 @@ internal static partial class GtkKnownFolders
     /// <param name="getDownloads">An optional XDG Downloads lookup.</param>
     /// <param name="getHome">An optional XDG home-directory lookup.</param>
     /// <param name="getXdgDirectory">An optional XDG user-directory lookup.</param>
+    /// <param name="getXdgEnvironment">An optional XDG environment-override lookup.</param>
     /// <returns>The configured path or the captured literal path.</returns>
     internal static string? ResolveCore(
         Guid knownFolder,
@@ -84,7 +85,8 @@ internal static partial class GtkKnownFolders
         Func<Environment.SpecialFolder, string> getFolder,
         Func<string?>? getDownloads = null,
         Func<string?>? getHome = null,
-        Func<int, (bool Configured, string? Path)>? getXdgDirectory = null)
+        Func<int, (bool Configured, string? Path)>? getXdgDirectory = null,
+        Func<int, (bool IsAbsolute, string? Path)>? getXdgEnvironment = null)
     {
         if (knownFolder == Downloads)
         {
@@ -102,7 +104,7 @@ internal static partial class GtkKnownFolders
             return profilePath;
         }
 
-        return TryResolveXdg(folder, getXdgDirectory, getHome ?? (() => getFolder(Environment.SpecialFolder.UserProfile)), out var xdgPath)
+        return TryResolveXdg(folder, getXdgDirectory, getXdgEnvironment, getHome ?? (() => getFolder(Environment.SpecialFolder.UserProfile)), out var xdgPath)
             ? xdgPath
             : ResolveManagedFallback(knownFolder, folder, getXdgDirectory, getHome, getFolder);
     }
@@ -112,6 +114,12 @@ internal static partial class GtkKnownFolders
     /// <returns>The decoded path, or null if it is absent or invalid.</returns>
     internal static string? ReadUtf8(nint path) =>
         path == 0 || NativeMethods.ValidateUtf8(path, -1, 0) == 0 ? null : Marshal.PtrToStringUTF8(path);
+
+    /// <summary>Reads an absolute XDG environment override without replacing invalid bytes.</summary>
+    /// <param name="value">The borrowed NUL-terminated native value.</param>
+    /// <returns>Whether the override is absolute and its valid UTF-8 path, if any.</returns>
+    internal static (bool IsAbsolute, string? Path) ReadXdgEnvironmentValue(nint value) =>
+        value == 0 || Marshal.ReadByte(value) != (byte)'/' ? (false, null) : (true, ReadUtf8(value));
 
     /// <summary>Gets a configured special folder without creating it.</summary>
     /// <param name="folder">The special folder.</param>
@@ -251,10 +259,16 @@ internal static partial class GtkKnownFolders
     /// <summary>Resolves a configured XDG folder without falling back for invalid values.</summary>
     /// <param name="folder">The managed folder.</param>
     /// <param name="getDirectory">The optional XDG lookup.</param>
+    /// <param name="getEnvironment">The optional environment-override lookup.</param>
     /// <param name="getHome">The XDG home-directory lookup.</param>
     /// <param name="path">The usable configured path, if any.</param>
     /// <returns>Whether XDG supplied a value.</returns>
-    private static bool TryResolveXdg(Environment.SpecialFolder folder, Func<int, (bool Configured, string? Path)>? getDirectory, Func<string?> getHome, out string? path)
+    private static bool TryResolveXdg(
+        Environment.SpecialFolder folder,
+        Func<int, (bool Configured, string? Path)>? getDirectory,
+        Func<int, (bool IsAbsolute, string? Path)>? getEnvironment,
+        Func<string?> getHome,
+        out string? path)
     {
         path = null;
         if (getDirectory is null || XdgDirectory(folder) is not { } directory)
@@ -263,12 +277,19 @@ internal static partial class GtkKnownFolders
         }
 
         var configured = getDirectory(directory);
-        if (!configured.Configured)
+        if (configured.Configured)
+        {
+            path = ResolveXdgDirectory(configured.Path, getHome);
+            return true;
+        }
+
+        var environment = getEnvironment?.Invoke(directory) ?? default;
+        if (!environment.IsAbsolute)
         {
             return false;
         }
 
-        path = ResolveXdgDirectory(configured.Path, getHome);
+        path = environment.Path;
         return true;
     }
 
@@ -293,6 +314,24 @@ internal static partial class GtkKnownFolders
     {
         var path = NativeMethods.GetUserSpecialDirectory(directory);
         return (path != 0, ReadUtf8(path));
+    }
+
+    /// <summary>Reads a supported XDG environment override without lossy conversion.</summary>
+    /// <param name="directory">The GLib user-directory identifier.</param>
+    /// <returns>Whether an absolute override exists and its valid UTF-8 path, if any.</returns>
+    private static (bool IsAbsolute, string? Path) GetXdgEnvironment(int directory)
+    {
+        var name = directory switch
+        {
+            XdgDesktop => "XDG_DESKTOP_DIR",
+            XdgDocuments => "XDG_DOCUMENTS_DIR",
+            XdgMusic => "XDG_MUSIC_DIR",
+            XdgPictures => "XDG_PICTURES_DIR",
+            XdgTemplates => "XDG_TEMPLATES_DIR",
+            XdgVideos => "XDG_VIDEOS_DIR",
+            _ => null,
+        };
+        return name is null ? (false, null) : ReadXdgEnvironmentValue(NativeMethods.GetEnvironment(name));
     }
 
     /// <summary>Reads the configured XDG Downloads directory without creating it.</summary>
@@ -333,5 +372,12 @@ internal static partial class GtkKnownFolders
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_utf8_validate")]
         internal static partial int ValidateUtf8(nint value, nint length, nint end);
+
+        /// <summary>Reads a borrowed native environment value.</summary>
+        /// <param name="name">The environment variable name.</param>
+        /// <returns>The borrowed value, or zero when absent.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_getenv", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial nint GetEnvironment(string name);
     }
 }

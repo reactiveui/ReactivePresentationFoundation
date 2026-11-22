@@ -94,4 +94,86 @@ public sealed class XdgKnownFolderTests
         managedHome = string.Empty;
         await Assert.That(Resolve(static () => null)).IsNull();
     }
+
+    /// <summary>Absolute overrides are validated before managed fallback; relative overrides are ignored.</summary>
+    /// <param name="identifier">The Windows known-folder identifier.</param>
+    /// <param name="expectedDirectory">The corresponding GLib user-directory identifier.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("B4BFCC3A-DB2C-424C-B029-7FE99A87C641", 0)]
+    [Arguments("FDD39AD0-238F-46AF-ADB4-6C85480369C7", 1)]
+    [Arguments("4BD8D571-6D19-48D3-BE97-422220080E43", 3)]
+    [Arguments("33E28130-4E1E-4676-835A-98395C3BC3BB", 4)]
+    [Arguments("A63293E8-664E-48DB-A079-DF759E0509F7", 6)]
+    [Arguments("18989B1D-99B5-455B-841C-AB7C74E4DDFC", 7)]
+    public async Task EnvironmentOverridesAreValidated(string identifier, int expectedDirectory)
+    {
+        var id = new Guid(identifier);
+        var home = Path.Combine(Path.GetTempPath(), "rpf-xdg-env-home");
+        var fallback = Path.Combine(home, "Fallback");
+        var independent = Path.Combine(Path.GetTempPath(), "rpf-xdg-env-independent");
+        var requested = -1;
+        var environmentCalls = 0;
+        (bool Configured, string? Path) setting = (false, null);
+        (bool IsAbsolute, string? Path) environment = (true, null);
+        (bool IsAbsolute, string? Path) GetEnvironment(int directory)
+        {
+            requested = directory;
+            environmentCalls++;
+            return environment;
+        }
+
+        string? Resolve() => GtkKnownFolders.ResolveCore(
+            id,
+            null,
+            _ => fallback,
+            getHome: () => home,
+            getXdgDirectory: _ => setting,
+            getXdgEnvironment: GetEnvironment);
+
+        await Assert.That(Resolve()).IsNull();
+        await Assert.That(requested).IsEqualTo(expectedDirectory);
+        environment = (true, independent);
+        await Assert.That(Resolve()).IsEqualTo(independent);
+        environment = (false, null);
+        await Assert.That(Resolve()).IsEqualTo(fallback);
+        var before = environmentCalls;
+        setting = (true, fallback);
+        await Assert.That(Resolve()).IsEqualTo(fallback);
+        await Assert.That(environmentCalls).IsEqualTo(before);
+    }
+
+    /// <summary>Absolute native environment bytes must be valid UTF-8, while relative values are ignored.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NativeEnvironmentValuesRejectInvalidAbsoluteBytes()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Skip.Test("GLib path validation requires Linux.");
+            return;
+        }
+
+        var missing = GtkKnownFolders.ReadXdgEnvironmentValue(0);
+        await Assert.That(missing.IsAbsolute).IsFalse();
+        var invalid = ReadEnvironment([0x2f, 0xff, 0]);
+        await Assert.That(invalid.IsAbsolute).IsTrue();
+        await Assert.That(invalid.Path).IsNull();
+        var relative = ReadEnvironment([0x61, 0xff, 0]);
+        await Assert.That(relative.IsAbsolute).IsFalse();
+        var valid = ReadEnvironment([0x2f, 0xc3, 0xa9, 0]);
+        await Assert.That(valid.IsAbsolute).IsTrue();
+        await Assert.That(valid.Path).IsEqualTo("/é");
+    }
+
+    /// <summary>Pins a NUL-terminated native environment value.</summary>
+    /// <param name="bytes">The bytes to inspect.</param>
+    /// <returns>The parsed override.</returns>
+    private static unsafe (bool IsAbsolute, string? Path) ReadEnvironment(byte[] bytes)
+    {
+        fixed (byte* address = bytes)
+        {
+            return GtkKnownFolders.ReadXdgEnvironmentValue((nint)address);
+        }
+    }
 }
