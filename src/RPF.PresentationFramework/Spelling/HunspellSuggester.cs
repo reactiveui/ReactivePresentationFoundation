@@ -107,6 +107,9 @@ internal sealed class HunspellSuggester
     /// <summary>The number of lookups that are left.</summary>
     private int _lookups = LookupBudget;
 
+    /// <summary>The number of related-character lookups that are left.</summary>
+    private int _mapLookups = LookupBudget;
+
     /// <summary>Initializes a new instance of the <see cref="HunspellSuggester"/> class.</summary>
     /// <param name="dictionary">The dictionary to take words from.</param>
     /// <param name="affixes">The settings and rules of the dictionary.</param>
@@ -302,7 +305,7 @@ internal sealed class HunspellSuggester
         var pending = new Stack<MapState>();
         pending.Push(new(0, string.Empty, false));
         var remaining = MapStateBudget;
-        while (pending.Count > 0 && remaining > 0 && _lookups > 0)
+        while (pending.Count > 0 && remaining > 0 && _mapLookups > 0)
         {
             remaining--;
             var state = pending.Pop();
@@ -310,7 +313,7 @@ internal sealed class HunspellSuggester
             {
                 if (state.Changed)
                 {
-                    Offer(state.Text, MapRank);
+                    OfferRelated(state.Text);
                 }
 
                 continue;
@@ -482,6 +485,27 @@ internal sealed class HunspellSuggester
             return;
         }
 
+        OfferChecked(candidate, rank);
+    }
+
+    /// <summary>Checks a related-character candidate against its independent budget.</summary>
+    /// <param name="candidate">The candidate to check.</param>
+    private void OfferRelated(string candidate)
+    {
+        if (candidate.Length == 0 || _mapLookups <= 0)
+        {
+            return;
+        }
+
+        _mapLookups--;
+        OfferChecked(candidate, MapRank);
+    }
+
+    /// <summary>Offers a candidate after its lookup has been budgeted.</summary>
+    /// <param name="candidate">The candidate to check.</param>
+    /// <param name="rank">The rank of the candidate.</param>
+    private void OfferChecked(string candidate, int rank)
+    {
         if (_dictionary.IsCorrectConverted(candidate))
         {
             Record(candidate, rank);

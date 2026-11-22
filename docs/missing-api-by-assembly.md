@@ -33,6 +33,11 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Related-character suggestion search now has its own lookup budget, preserving ordinary correction lookups without
+reducing the existing related-character search budget. Fedora 45 passed 71 spelling cases and a headless showcase smoke;
+the previously missed affixed correction and a deeper related-character case were compared with Hunspell 1.7.2. The WPF
+showcase cross-built; Windows runtime, visual comparison and broader dictionary behavior remain unverified.
+
 The managed Hunspell reader supports bounded `MAP` related-character suggestions, including repeated substitutions
 and parenthesized sequence alternatives. Fedora 45 passed 69 spelling cases and a headless showcase smoke; selected
 cases matched Hunspell 1.7.2. Search is limited to 6,000 states and 256 UTF-16 units, and complex tables and ranking

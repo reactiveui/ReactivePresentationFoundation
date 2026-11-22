@@ -75,6 +75,42 @@ public sealed class SpellCheckEngineTests
         await Assert.That(Suggestions("ooo", 0)).DoesNotContain("ööö");
     }
 
+    /// <summary>A large related-character table does not prevent an ordinary affixed-word correction.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RelatedCharacterSearchLeavesBudgetForOrdinaryCorrections()
+    {
+        const char firstRelated = '\u00c0';
+        const char lastRelated = '\u013f';
+        var affix = new StringBuilder("SET UTF-8\nTRY abcdefghijklmnopqrstuvwxyz\nSFX X Y 1\nSFX X 0 z .\nMAP 1\nMAP a");
+        for (var value = (int)firstRelated; value <= lastRelated; value++)
+        {
+            _ = affix.Append((char)value);
+        }
+
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix.ToString(), "1\naaaaa/X\n");
+
+        await Assert.That(Suggestions("aaaaaa", 0)).Contains("aaaaaz");
+    }
+
+    /// <summary>Ordinary-correction capacity does not shorten the related-character search budget.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RelatedCharacterSearchRetainsItsOwnBudget()
+    {
+        const char firstRelated = '\u00c0';
+        const char lastRelated = '\u00d2';
+        var affix = new StringBuilder("SET UTF-8\nTRY abcdefghijklmnopqrstuvwxyz\nMAP 1\nMAP a");
+        for (var value = (int)firstRelated; value <= lastRelated; value++)
+        {
+            _ = affix.Append((char)value);
+        }
+
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix.ToString(), "1\naaaaaÂÏÒ\n");
+
+        await Assert.That(Suggestions("aaaaaaaa", 0)).Contains("aaaaaÂÏÒ");
+    }
+
     /// <summary>Hunspell input conversion uses the longest match without converting its own output or suggestion candidates again.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

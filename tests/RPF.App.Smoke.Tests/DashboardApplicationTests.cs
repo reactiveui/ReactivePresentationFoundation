@@ -702,7 +702,7 @@ public sealed partial class DashboardApplicationTests
         return phase switch
         {
             "rich-list" => ["content", "roundtrip", "validation", "inherited-alignment", "alignment-roundtrip", "inset", "right-inset", "vertical-inset"],
-            "spell-check" => [standard[0], "enabled", "errors", "direction", "output", "suggestions", "correct", "ignore", "reset", "photo", "overlap", "utf8", "related", standard[3]],
+            "spell-check" => [standard[0], "enabled", "errors", "direction", "output", "suggestions", "correct", "ignore", "reset", "photo", "overlap", "utf8", "related", "budget", standard[3]],
             "data-grid" => [.. standard, "boolean", "enum", "style", "value", "cancel", "group-commit", "nullable"],
             "value-serialization" => [.. standard, "resource", "binding", "multi-binding", "priority-binding", "template-binding", "property-provider",
                 "type-attributes", "null-default-collection", "array", "typed-dictionary", "factory", "blocks",

@@ -182,6 +182,16 @@ internal static class DashboardRichTextProbe
         values.Add($"spell-check-utf8={!OperatingSystem.IsLinux() || (FirstPlainSuggestion(plain) == "qc" && FirstRichSuggestion(rich) == "qc")}");
         Click(example, "Try similar letters");
         values.Add($"spell-check-related={plain.Text == "ooo" && (!OperatingSystem.IsLinux() || (FirstPlainSuggestion(plain) == "ööö" && FirstRichSuggestion(rich) == "ööö"))}");
+        bool budget = true;
+        if (OperatingSystem.IsLinux())
+        {
+            plain.Text = "aaaaaa";
+            rich.Document = new System.Windows.Documents.FlowDocument(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("aaaaaa")));
+            var position = rich.GetNextSpellingErrorPosition(rich.Document.ContentStart, System.Windows.Documents.LogicalDirection.Forward);
+            budget = ContainsSuggestion(plain.GetSpellingError(0), "xxxxxz") && position is not null && ContainsSuggestion(rich.GetSpellingError(position), "xxxxxz");
+        }
+
+        values.Add($"spell-check-budget={budget}");
         example.Close();
         values.Add($"spell-check-close={window.SpellingExampleWindow is null}");
         window.Close();
@@ -190,6 +200,8 @@ internal static class DashboardRichTextProbe
     private static bool HasSpellingErrors(System.Windows.Controls.TextBox plain, System.Windows.Controls.RichTextBox rich) =>
         plain.GetNextSpellingErrorCharacterIndex(0, System.Windows.Documents.LogicalDirection.Forward) >= 0 &&
         rich.GetNextSpellingErrorPosition(rich.Document.ContentStart, System.Windows.Documents.LogicalDirection.Forward) is not null;
+
+    private static bool ContainsSuggestion(System.Windows.Controls.SpellingError? error, string suggestion) => error?.Suggestions.Contains(suggestion) == true;
 
     private static string? FirstPlainSuggestion(System.Windows.Controls.TextBox plain)
     {

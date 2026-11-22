@@ -9,8 +9,8 @@ It exposes the first suggestion, correction, ignore, reset, direction, **Try pho
 the default context menu. Suggestions depend on the platform dictionary; a language without one reports no errors.
 The Fedora 45 headless smoke uses an isolated Hunspell dictionary and checks both editors' detection,
 suggestions, correction, ignore, reset, start-of-word input conversion of `photo` to `foto`, whole-word output
-conversion of the `dog` suggestion to `doggy`, an overlapping-pattern lookup, a supplementary-character suggestion and
-a related-letter suggestion.
+conversion of the `dog` suggestion to `doggy`, an overlapping-pattern lookup, a supplementary-character suggestion,
+a related-letter suggestion and an ordinary correction with a large related-character group.
 The WPF showcase cross-built; Windows runtime and visual comparison have not been verified for this example.
 
 ## What is checked
@@ -85,7 +85,8 @@ correct; `NASA` does not make `Nasa` correct); a `KEEPCASE` word is only correct
 
 `MAP` related-letter groups support tested single-character and parenthesized multi-character alternatives, including
 substitutions at several positions. Search is bounded to 6,000 states and input and candidate lengths of 256 UTF-16
-units; complex tables, ranking and malformed-table behavior remain incomplete or unverified.
+units. Its lookup budget is separate from the ordinary suggestion stages, so a large related-character group does not
+exhaust their lookups; complex tables, ranking and malformed-table behavior remain incomplete or unverified.
 
 Not supported: `BREAK`, `COMPOUNDRULE`, `CIRCUMFIX`, `COMPOUNDBEGIN`/`MIDDLE`/`END`, `CHECKCOMPOUND*`, `NGRAM`/`PHONE`
 suggestions, and affix rules on the second level of prefixes. Homonym entries of the word list (the same word on several lines with different flags)
@@ -94,8 +95,8 @@ are merged.
 ## Suggestions
 
 Suggestions are ranked: capitalisation variants, `MAP` related letters, `REP` replacements, two letters swapped, a letter replaced (keys next to it first, then `TRY` order), a
-letter removed, a letter added, the word split into two words, and then words of the list within two edits. The work for one word is capped (6,000
-lookups, 400,000 words compared) and at most ten suggestions are returned. The suggestions take the capitalisation of the misspelled word.
+letter removed, a letter added, the word split into two words, and then words of the list within two edits. The work for one word is capped (up to 6,000
+related-character lookups, 6,000 other lookups, and 400,000 words compared) and at most ten suggestions are returned. The suggestions take the capitalisation of the misspelled word.
 
 ## Custom dictionaries
 
