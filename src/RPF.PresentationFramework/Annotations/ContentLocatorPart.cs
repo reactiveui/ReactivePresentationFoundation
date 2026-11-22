@@ -3,12 +3,20 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Xml;
+using MS.Internal.Annotations;
+using MS.Internal.Annotations.Anchoring;
 
 namespace System.Windows.Annotations;
 
 /// <summary>Holds one part of a content locator: its type and the name-value pairs that describe it.</summary>
-public sealed class ContentLocatorPart : INotifyPropertyChanged
+public sealed class ContentLocatorPart : INotifyPropertyChanged, IOwnedObject
 {
+    /// <summary>The name-value pairs that describe the part.</summary>
+    private readonly ObservableDictionary _nameValues = new();
+
+    /// <summary>Whether a collection owns the object.</summary>
+    private readonly OwnedState _ownedState = new();
+
     /// <summary>The handlers of the property changed event.</summary>
     private PropertyChangedEventHandler? _propertyChanged;
 
@@ -17,7 +25,11 @@ public sealed class ContentLocatorPart : INotifyPropertyChanged
     public ContentLocatorPart(XmlQualifiedName partType)
     {
         ArgumentNullException.ThrowIfNull(partType);
+        ArgumentException.ThrowIfNullOrEmpty(partType.Name);
+        ArgumentException.ThrowIfNullOrEmpty(partType.Namespace);
+
         PartType = partType;
+        _nameValues.PropertyChanged += OnPropertyChanged;
     }
 
     /// <summary>Raised when a property of the part changes.</summary>
@@ -28,40 +40,49 @@ public sealed class ContentLocatorPart : INotifyPropertyChanged
     }
 
     /// <summary>Gets the name-value pairs that describe the part.</summary>
-    public IDictionary<string, string> NameValuePairs { get; } = new Dictionary<string, string>();
+    public IDictionary<string, string> NameValuePairs => _nameValues;
 
     /// <summary>Gets the type of the part.</summary>
     public XmlQualifiedName PartType { get; }
 
-    /// <summary>Creates a deep copy of the part, including its name-value pairs.</summary>
+    /// <summary>Gets or sets a value indicating whether a collection owns the part.</summary>
+    bool IOwnedObject.Owned
+    {
+        get => _ownedState.Owned;
+        set => _ownedState.Owned = value;
+    }
+
+    /// <summary>Creates a deep copy of the part.</summary>
     /// <returns>The copy, which is a <see cref="ContentLocatorPart"/>.</returns>
     public object Clone()
     {
-        var copy = new ContentLocatorPart(PartType);
-        foreach (var pair in NameValuePairs)
+        ContentLocatorPart newPart = new(PartType);
+        foreach (var pair in _nameValues)
         {
-            copy.NameValuePairs.Add(pair.Key, pair.Value);
+            newPart.NameValuePairs.Add(pair.Key, pair.Value);
         }
 
-        return copy;
+        return newPart;
     }
 
     /// <summary>Determines whether another object is a part of the same type with the same name-value pairs.</summary>
-    /// <param name="obj">The object to compare.</param>
+    /// <param name="obj">The object to compare with.</param>
     /// <returns>True when the parts are equal.</returns>
     public override bool Equals(object? obj)
     {
-        if (obj is not ContentLocatorPart other ||
-            !PartType.Equals(other.PartType) ||
-            NameValuePairs.Count != other.NameValuePairs.Count)
+        if (ReferenceEquals(obj, this))
+        {
+            return true;
+        }
+
+        if (obj is not ContentLocatorPart part || !PartType.Equals(part.PartType) || part.NameValuePairs.Count != _nameValues.Count)
         {
             return false;
         }
 
-        foreach (var pair in NameValuePairs)
+        foreach (var pair in _nameValues)
         {
-            if (!other.NameValuePairs.TryGetValue(pair.Key, out var value) ||
-                !string.Equals(value, pair.Value, StringComparison.Ordinal))
+            if (!part._nameValues.TryGetValue(pair.Key, out var otherValue) || pair.Value != otherValue)
             {
                 return false;
             }
@@ -70,7 +91,60 @@ public sealed class ContentLocatorPart : INotifyPropertyChanged
         return true;
     }
 
-    /// <summary>Gets a hash code for the part, based on its type.</summary>
+    /// <summary>Gets a hash code of the part type, which equal parts share.</summary>
     /// <returns>The hash code.</returns>
     public override int GetHashCode() => PartType.GetHashCode();
+
+    /// <summary>Determines whether a part satisfies this part as a query: equal, or when this part includes overlaps, overlapping its range.</summary>
+    /// <param name="part">The part of a stored locator.</param>
+    /// <returns>True when the part matches.</returns>
+    internal bool Matches(ContentLocatorPart? part)
+    {
+        if (!IncludesOverlaps())
+        {
+            return Equals(part);
+        }
+
+        if (ReferenceEquals(part, this))
+        {
+            return true;
+        }
+
+        if (part is null || !PartType.Equals(part.PartType))
+        {
+            return false;
+        }
+
+        return OverlapsRangeOf(part);
+    }
+
+    /// <summary>Determines whether the character range of a part is the character range of this part or overlaps it.</summary>
+    /// <param name="part">The part of a stored locator.</param>
+    /// <returns>True when the ranges overlap.</returns>
+    private bool OverlapsRangeOf(ContentLocatorPart part)
+    {
+        TextSelectionProcessor.GetMaxMinLocatorPartValues(this, out var desiredStartOffset, out var desiredEndOffset);
+        TextSelectionProcessor.GetMaxMinLocatorPartValues(part, out var startOffset, out var endOffset);
+        if (desiredStartOffset == startOffset && desiredEndOffset == endOffset)
+        {
+            return true;
+        }
+
+        if (desiredStartOffset == int.MinValue)
+        {
+            return false;
+        }
+
+        return (startOffset >= desiredStartOffset && startOffset <= desiredEndOffset) || (startOffset < desiredStartOffset && endOffset >= desiredStartOffset);
+    }
+
+    /// <summary>Determines whether the part asks to match every part that overlaps its range.</summary>
+    /// <returns>True when the overlap flag is set.</returns>
+    private bool IncludesOverlaps() =>
+        _nameValues.TryGetValue(TextSelectionProcessor.IncludeOverlaps, out var overlapsString) && bool.TryParse(overlapsString, out var overlaps) && overlaps;
+
+    /// <summary>Reports a change of the name-value pairs.</summary>
+    /// <param name="sender">The dictionary.</param>
+    /// <param name="e">The change.</param>
+    private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e) => _propertyChanged?.Invoke(this, new(nameof(NameValuePairs)));
 }

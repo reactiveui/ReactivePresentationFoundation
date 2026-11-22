@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
+using System.Windows.Markup;
 using System.Xml;
 
 namespace System.Windows.Annotations.Storage;
@@ -335,6 +336,30 @@ public sealed class XmlStreamStore : AnnotationStore
         return false;
     }
 
+    /// <summary>Declares the namespaces that a known namespace is compatible with.</summary>
+    /// <param name="reader">The reader.</param>
+    /// <param name="knownNamespaces">The known namespaces and the old namespaces that they replace.</param>
+    private static void DeclareCompatibility(XmlCompatibilityReader reader, IDictionary<Uri, IList<Uri>>? knownNamespaces)
+    {
+        if (knownNamespaces is null)
+        {
+            return;
+        }
+
+        foreach (var item in knownNamespaces)
+        {
+            if (item.Value is null)
+            {
+                continue;
+            }
+
+            foreach (var name in item.Value)
+            {
+                reader.DeclareNamespaceCompatibility(item.Key.ToString(), name.ToString());
+            }
+        }
+    }
+
     /// <summary>Determines whether any locator of a group starts with a locator.</summary>
     /// <param name="group">The group.</param>
     /// <param name="locator">The locator to look for.</param>
@@ -451,7 +476,8 @@ public sealed class XmlStreamStore : AnnotationStore
     }
 
     /// <summary>Loads the annotations from the stream, ignoring elements in unknown namespaces.</summary>
-    private void Load()
+    /// <param name="knownNamespaces">The known namespaces and the old namespaces that they replace, or null.</param>
+    private void Load(IDictionary<Uri, IList<Uri>>? knownNamespaces)
     {
         if (_stream!.Length == 0)
         {
@@ -460,7 +486,10 @@ public sealed class XmlStreamStore : AnnotationStore
 
         _stream.Position = 0;
         var document = new XmlDocument();
-        document.Load(_stream);
+        using var baseReader = XmlReader.Create(_stream, new() { DtdProcessing = DtdProcessing.Prohibit, CloseInput = false });
+        using var reader = new XmlCompatibilityReader(baseReader, IsXmlNamespaceSupported, _knownNamespaces);
+        DeclareCompatibility(reader, knownNamespaces);
+        document.Load(reader);
         foreach (XmlNode node in document.DocumentElement?.ChildNodes ?? throw new XmlException("The stream has no root element."))
         {
             if (node is not XmlElement element)
@@ -470,34 +499,39 @@ public sealed class XmlStreamStore : AnnotationStore
 
             if (element.NamespaceURI == AnnotationXml.CoreNamespace && element.LocalName == AnnotationXml.AnnotationElement)
             {
-                using var reader = new XmlNodeReader(element);
-                var annotation = AnnotationXml.ReadElement<Annotation>(reader);
+                using var nodeReader = new XmlNodeReader(element);
+                var annotation = AnnotationXml.ReadElement<Annotation>(nodeReader);
                 Attach(annotation);
                 _annotations.Add(annotation);
-            }
-            else if (!_knownNamespaces.Contains(element.NamespaceURI))
-            {
-                Ignore(element.NamespaceURI);
             }
         }
     }
 
-    /// <summary>Records an ignored namespace once.</summary>
-    /// <param name="name">The namespace.</param>
-    private void Ignore(string name)
+    /// <summary>Records a namespace that the store does not know as ignored, and reports that it is not supported.</summary>
+    /// <param name="xmlNamespace">The namespace.</param>
+    /// <param name="newXmlNamespace">The replacement namespace, which is never given.</param>
+    /// <returns>False.</returns>
+    private bool IsXmlNamespaceSupported(string xmlNamespace, out string newXmlNamespace)
     {
-        if (name.Length == 0)
+        newXmlNamespace = null!;
+        if (string.IsNullOrEmpty(xmlNamespace))
         {
-            return;
+            return false;
         }
 
-        var uri = new Uri(name, UriKind.RelativeOrAbsolute);
-        if (_ignoredNamespaces.Contains(uri))
+        if (!Uri.IsWellFormedUriString(xmlNamespace, UriKind.RelativeOrAbsolute))
         {
-            return;
+            throw new ArgumentException($"The namespace '{xmlNamespace}' is not a valid URI.", nameof(xmlNamespace));
         }
 
-        _ignoredNamespaces.Add(uri);
+        Uri namespaceUri = new(xmlNamespace, UriKind.RelativeOrAbsolute);
+        if (_ignoredNamespaces.Contains(namespaceUri))
+        {
+            return false;
+        }
+
+        _ignoredNamespaces.Add(namespaceUri);
+        return false;
     }
 
     /// <summary>Sets the stream of the store and loads it.</summary>
@@ -509,7 +543,7 @@ public sealed class XmlStreamStore : AnnotationStore
         _stream = stream;
         try
         {
-            Load();
+            Load(knownNamespaces);
         }
         catch
         {

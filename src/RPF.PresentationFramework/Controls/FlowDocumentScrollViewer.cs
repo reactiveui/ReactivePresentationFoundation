@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections;
+using System.Windows.Annotations;
 using System.Windows.Automation.Peers;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -163,6 +164,7 @@ public partial class FlowDocumentScrollViewer : Control
     /// <summary>Initializes a new instance of the <see cref="FlowDocumentScrollViewer"/> class.</summary>
     public FlowDocumentScrollViewer()
     {
+        SetValue(AnnotationService.DataIdProperty, AnnotationService.FlowDocumentDataId);
         AddChildVisual(_host);
         _hostIsVisualChild = true;
         _host.VerticalScrollBarVisibility = VerticalScrollBarVisibility;

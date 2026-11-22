@@ -4,11 +4,13 @@
 
 using System.Collections;
 using System.Collections.ObjectModel;
+using System.Windows.Annotations;
 using System.Windows.Automation.Peers;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
+using MS.Internal.Annotations.Anchoring;
 
 namespace System.Windows.Controls.Primitives;
 
@@ -484,9 +486,25 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
             (newDocument as FlowDocument)?.SetDpi(new(1, 1));
         }
 
+        SetupAnnotationContent(newDocument);
+
         (UIElementAutomationPeer.FromElement(this) as DocumentViewerBaseAutomationPeer)?.InvalidatePeer();
         OnDocumentChanged();
         CommandManager.InvalidateRequerySuggested();
+    }
+
+    /// <summary>Tells the annotation service how to reach the viewer from the document, and which processor describes its content.</summary>
+    /// <param name="document">The document, or null.</param>
+    private void SetupAnnotationContent(IDocumentPaginatorSource? document)
+    {
+        if (document is FlowDocument flowDocument)
+        {
+            flowDocument.SetValue(PathNode.HiddenParentProperty, this);
+            AnnotationService.SetDataId(this, AnnotationService.FlowDocumentDataId);
+            return;
+        }
+
+        ClearValue(AnnotationService.DataIdProperty);
     }
 
     /// <summary>Rebuilds the page views from <see cref="GetPageViewsCollection"/>.</summary>

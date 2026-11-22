@@ -1,17 +1,19 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Annotations/AnnotationService.cs.
 using System.Windows.Annotations.Storage;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
+using MS.Internal.Annotations;
+using MS.Internal.Annotations.Anchoring;
 
 namespace System.Windows.Annotations;
 
 /// <summary>Enables annotations on a document viewer and keeps the connection to an annotation store.</summary>
-/// <remarks>The service tracks its viewer and store and enables the annotation commands, but annotations are not rendered on the viewer yet.</remarks>
-public sealed class AnnotationService : DispatcherObject
+public sealed partial class AnnotationService : DispatcherObject
 {
     /// <summary>The command that creates a highlight over the selection.</summary>
     public static readonly RoutedUICommand CreateHighlightCommand = new("Create Highlight", "CreateHighlight", typeof(AnnotationService));
@@ -31,15 +33,33 @@ public sealed class AnnotationService : DispatcherObject
     /// <summary>The command that deletes all annotations over the selection.</summary>
     public static readonly RoutedUICommand DeleteAnnotationsCommand = new("Delete Annotations", "DeleteAnnotations", typeof(AnnotationService));
 
-    /// <summary>The attached property that holds the service enabled on an element.</summary>
-    private static readonly DependencyProperty ServiceProperty = DependencyProperty.RegisterAttached(
+    /// <summary>The data id that the flow document viewers give themselves, which locators use to find the viewer.</summary>
+    internal const string FlowDocumentDataId = "FlowDocument";
+
+    /// <summary>Identifies the attached property that holds the service enabled on an element, which the elements below it inherit.</summary>
+    internal static readonly DependencyProperty ServiceProperty = DependencyProperty.RegisterAttached(
         "Service",
         typeof(AnnotationService),
         typeof(AnnotationService),
-        new(null));
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.OverridesInheritanceBehavior));
 
-    /// <summary>The viewer the service annotates.</summary>
-    private readonly FrameworkElement _root;
+    /// <summary>Identifies the attached property that names the processor of the subtree of an element.</summary>
+    internal static readonly DependencyProperty SubTreeProcessorIdProperty = LocatorManager.SubTreeProcessorIdProperty.AddOwner(typeof(AnnotationService));
+
+    /// <summary>Identifies the attached property that holds the data id of an element.</summary>
+    internal static readonly DependencyProperty DataIdProperty = DataIdProcessor.DataIdProperty.AddOwner(typeof(AnnotationService));
+
+    /// <summary>Identifies the attached property that holds the attached annotations of an element.</summary>
+    private static readonly DependencyProperty AttachedAnnotationsProperty = DependencyProperty.RegisterAttached(
+        "AttachedAnnotations",
+        typeof(List<IAttachedAnnotation>),
+        typeof(AnnotationService));
+
+    /// <summary>The attached annotations of the service.</summary>
+    private readonly AnnotationMap _annotationMap = new();
+
+    /// <summary>The element the service annotates.</summary>
+    private readonly DependencyObject _root;
 
     /// <summary>The store the service is connected to while enabled.</summary>
     private AnnotationStore? _store;
@@ -50,41 +70,60 @@ public sealed class AnnotationService : DispatcherObject
     /// <summary>Initializes static members of the <see cref="AnnotationService"/> class.</summary>
     static AnnotationService()
     {
-        foreach (var viewerType in new[] { typeof(DocumentViewerBase), typeof(FlowDocumentReader), typeof(FlowDocumentScrollViewer) })
-        {
-            AnnotationHelper.RegisterCommands(viewerType);
-        }
+        AnnotationHelper.RegisterCommands(typeof(DocumentViewerBase));
+        AnnotationHelper.RegisterCommands(typeof(FlowDocumentScrollViewer));
+        AnnotationHelper.RegisterCommands(typeof(FlowDocumentReader));
     }
 
     /// <summary>Initializes a new instance of the <see cref="AnnotationService"/> class for a document viewer.</summary>
     /// <param name="viewer">The viewer.</param>
     public AnnotationService(DocumentViewerBase viewer)
+        : this((DependencyObject)viewer)
     {
-        ArgumentNullException.ThrowIfNull(viewer);
-        _root = viewer;
     }
 
     /// <summary>Initializes a new instance of the <see cref="AnnotationService"/> class for a flow document scroll viewer.</summary>
     /// <param name="viewer">The viewer.</param>
     public AnnotationService(FlowDocumentScrollViewer viewer)
+        : this((DependencyObject)viewer)
     {
-        ArgumentNullException.ThrowIfNull(viewer);
-        _root = viewer;
     }
 
     /// <summary>Initializes a new instance of the <see cref="AnnotationService"/> class for a flow document reader.</summary>
     /// <param name="viewer">The viewer.</param>
     public AnnotationService(FlowDocumentReader viewer)
+        : this((DependencyObject)viewer)
     {
-        ArgumentNullException.ThrowIfNull(viewer);
-        _root = viewer;
     }
+
+    /// <summary>Initializes a new instance of the <see cref="AnnotationService"/> class for an element.</summary>
+    /// <param name="root">The element, which must be a framework element or a framework content element.</param>
+    internal AnnotationService(DependencyObject root)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        if (root is not (FrameworkElement or FrameworkContentElement))
+        {
+            throw new ArgumentException("The parameter must be a logical node.", nameof(root));
+        }
+
+        _root = root;
+        LocatorManager = LocatorManager.Create();
+    }
+
+    /// <summary>Occurs when the set of attached annotations changes, which a component layer listens to.</summary>
+    internal event EventHandler<AttachedAnnotationChangedEventArgs>? AttachedAnnotationChanged;
 
     /// <summary>Gets a value indicating whether the service is enabled.</summary>
     public bool IsEnabled => _isEnabled;
 
     /// <summary>Gets the store the service uses, or null when it is not enabled.</summary>
     public AnnotationStore? Store => _store;
+
+    /// <summary>Gets the manager that generates and resolves locators for the service.</summary>
+    internal LocatorManager LocatorManager { get; }
+
+    /// <summary>Gets the element the service annotates.</summary>
+    internal DependencyObject Root => _root;
 
     /// <summary>Gets the service enabled for a document viewer.</summary>
     /// <param name="viewer">The viewer.</param>
@@ -124,10 +163,13 @@ public sealed class AnnotationService : DispatcherObject
             throw new InvalidOperationException("The annotation service is already enabled.");
         }
 
-        VerifyServiceConfiguration();
+        VerifyServiceConfiguration(_root);
         _isEnabled = true;
-        _store = annotationStore;
         _root.SetValue(ServiceProperty, this);
+        _store = annotationStore;
+        BeginAsyncLoad();
+        annotationStore.StoreContentChanged += OnStoreContentChanged;
+        annotationStore.AnchorChanged += OnAnchorChanged;
     }
 
     /// <summary>Disables annotations on the viewer.</summary>
@@ -139,47 +181,107 @@ public sealed class AnnotationService : DispatcherObject
             throw new InvalidOperationException("The annotation service is not enabled.");
         }
 
-        _isEnabled = false;
-        _root.ClearValue(ServiceProperty);
+        CancelAsyncLoad();
+        try
+        {
+            _store!.StoreContentChanged -= OnStoreContentChanged;
+            _store.AnchorChanged -= OnAnchorChanged;
+        }
+        finally
+        {
+            StopTrackingContent();
+            UnloadAnnotations();
+            _isEnabled = false;
+            _root.ClearValue(ServiceProperty);
+        }
     }
 
-    /// <summary>Gets the service enabled for an element, for the annotation commands.</summary>
-    /// <param name="element">The element.</param>
+    /// <summary>Gets the service enabled for an element or one of its ancestors.</summary>
+    /// <param name="d">The element.</param>
     /// <returns>The service, or null when none is enabled.</returns>
-    internal static AnnotationService? GetServiceCore(DependencyObject element) => element.GetValue(ServiceProperty) as AnnotationService;
-
-    /// <summary>Determines whether a service is enabled on a descendant of an element.</summary>
-    /// <param name="element">The element whose logical descendants are searched.</param>
-    /// <returns>True when a descendant has a service.</returns>
-    private static bool HasServiceBelow(DependencyObject element)
+    internal static AnnotationService? GetServiceCore(DependencyObject d)
     {
-        foreach (var child in LogicalTreeHelper.GetChildren(element))
-        {
-            if (child is DependencyObject node && (node.GetValue(ServiceProperty) is not null || HasServiceBelow(node)))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        ArgumentNullException.ThrowIfNull(d);
+        return d.GetValue(ServiceProperty) as AnnotationService;
     }
 
-    /// <summary>Checks that no service is enabled above or below the viewer.</summary>
-    private void VerifyServiceConfiguration()
+    /// <summary>Sets the processor of the subtree of an element.</summary>
+    /// <param name="d">The element.</param>
+    /// <param name="id">The id of the processor.</param>
+    internal static void SetSubTreeProcessorId(DependencyObject d, string id)
     {
-        for (DependencyObject? parent = LogicalTreeHelper.GetParent(_root); parent is not null; parent = LogicalTreeHelper.GetParent(parent))
+        ArgumentNullException.ThrowIfNull(d);
+        ArgumentNullException.ThrowIfNull(id);
+        d.SetValue(SubTreeProcessorIdProperty, id);
+    }
+
+    /// <summary>Gets the processor of the subtree of an element.</summary>
+    /// <param name="d">The element.</param>
+    /// <returns>The id of the processor.</returns>
+    internal static string? GetSubTreeProcessorId(DependencyObject d)
+    {
+        ArgumentNullException.ThrowIfNull(d);
+        return d.GetValue(SubTreeProcessorIdProperty) as string;
+    }
+
+    /// <summary>Sets the data id of an element.</summary>
+    /// <param name="d">The element.</param>
+    /// <param name="id">The data id.</param>
+    internal static void SetDataId(DependencyObject d, string id)
+    {
+        ArgumentNullException.ThrowIfNull(d);
+        ArgumentNullException.ThrowIfNull(id);
+        d.SetValue(DataIdProperty, id);
+    }
+
+    /// <summary>Gets the data id of an element.</summary>
+    /// <param name="d">The element.</param>
+    /// <returns>The data id, or null.</returns>
+    internal static string? GetDataId(DependencyObject d)
+    {
+        ArgumentNullException.ThrowIfNull(d);
+        return d.GetValue(DataIdProperty) as string;
+    }
+
+    /// <summary>Gets the attached annotations of the service.</summary>
+    /// <returns>The attached annotations.</returns>
+    internal IList<IAttachedAnnotation> GetAttachedAnnotations()
+    {
+        VerifyAccess();
+        VerifyEnabled();
+        return _annotationMap.GetAllAttachedAnnotations();
+    }
+
+    /// <summary>Checks that no service is enabled on an element or below it.</summary>
+    /// <param name="root">The element.</param>
+    private static void VerifyServiceConfiguration(DependencyObject root)
+    {
+        if (GetServiceCore(root) is not null)
         {
-            if (parent.GetValue(ServiceProperty) is not null)
-            {
-                throw new InvalidOperationException("Another annotation service is enabled above this viewer.");
-            }
+            throw new InvalidOperationException("An annotation service is already enabled on this viewer or one of its ancestors.");
         }
 
-        if (!HasServiceBelow(_root))
+        AnnotationTreeWalker.Walk<object?>(root, false, VerifyNoServiceOnNode, null, null);
+    }
+
+    /// <summary>Throws when an element has a service of its own.</summary>
+    /// <param name="node">The element.</param>
+    /// <param name="data">The data of the walk, which is none.</param>
+    /// <param name="visitedViaVisualTree">Whether the element was reached through the visual tree.</param>
+    /// <returns>True, to visit the children.</returns>
+    private static bool VerifyNoServiceOnNode(DependencyObject node, object? data, bool visitedViaVisualTree)
+    {
+        return node.ReadLocalValue(ServiceProperty) is not AnnotationService ? true : throw new InvalidOperationException("An annotation service is already enabled below this viewer.");
+    }
+
+    /// <summary>Checks that the service is enabled.</summary>
+    private void VerifyEnabled()
+    {
+        if (_isEnabled)
         {
             return;
         }
 
-        throw new InvalidOperationException("Another annotation service is enabled below this viewer.");
+        throw new InvalidOperationException("The annotation service is not enabled.");
     }
 }

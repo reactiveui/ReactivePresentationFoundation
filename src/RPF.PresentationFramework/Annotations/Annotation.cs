@@ -2,36 +2,59 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Xml;
 using System.Xml.Schema;
 using System.Xml.Serialization;
+using MS.Internal.Annotations;
 
 namespace System.Windows.Annotations;
 
 /// <summary>Holds the anchors, authors and cargo of one annotation.</summary>
 public sealed class Annotation : IXmlSerializable
 {
-    /// <summary>The anchors of the annotation, created on first use so that it does not capture the annotation during construction.</summary>
-    private ObservedCollection<AnnotationResource>? _anchors;
+    /// <summary>The anchors of the annotation.</summary>
+    private readonly AnnotationResourceCollection _anchors = new();
 
-    /// <summary>The authors of the annotation, created on first use.</summary>
-    private ObservedCollection<string>? _authors;
+    /// <summary>The authors of the annotation.</summary>
+    private readonly ObservableCollection<string> _authors = [];
 
-    /// <summary>The cargo of the annotation, created on first use.</summary>
-    private ObservedCollection<AnnotationResource>? _cargos;
+    /// <summary>The cargo of the annotation.</summary>
+    private readonly AnnotationResourceCollection _cargos = new();
 
-    /// <summary>Initializes a new instance of the <see cref="Annotation"/> class with no annotation type.</summary>
+    /// <summary>The annotation type, which a default constructed annotation has until it is read from XML.</summary>
+    private XmlQualifiedName? _typeName;
+
+    /// <summary>The identifier of the annotation.</summary>
+    private Guid _id;
+
+    /// <summary>The time the annotation was created.</summary>
+    private DateTime _created;
+
+    /// <summary>The time the annotation was last modified.</summary>
+    private DateTime _modified;
+
+    /// <summary>Initializes a new instance of the <see cref="Annotation"/> class with no identity, which is only valid until it is read from XML.</summary>
     public Annotation()
-        : this(XmlQualifiedName.Empty)
     {
+        _id = Guid.Empty;
+        _created = DateTime.MinValue;
+        _modified = DateTime.MinValue;
+        Init();
     }
 
     /// <summary>Initializes a new instance of the <see cref="Annotation"/> class with a new identifier and the current time.</summary>
     /// <param name="annotationType">The annotation type.</param>
     public Annotation(XmlQualifiedName annotationType)
-        : this(annotationType, Guid.NewGuid(), TimeProvider.System.GetUtcNow().UtcDateTime, TimeProvider.System.GetUtcNow().UtcDateTime)
     {
+        CheckType(annotationType);
+        _id = Guid.NewGuid();
+        _typeName = annotationType;
+        _created = TimeProvider.System.GetLocalNow().DateTime;
+        _modified = _created;
+        Init();
     }
 
     /// <summary>Initializes a new instance of the <see cref="Annotation"/> class with the given identity and times.</summary>
@@ -42,11 +65,22 @@ public sealed class Annotation : IXmlSerializable
     [SuppressMessage("Usage", "SST2016", Justification = "WPF 10.0.13 uses DateTime here, so the public contract keeps it.")]
     public Annotation(XmlQualifiedName annotationType, Guid id, DateTime creationTime, DateTime lastModificationTime)
     {
-        ArgumentNullException.ThrowIfNull(annotationType);
-        AnnotationType = annotationType;
-        Id = id;
-        CreationTime = creationTime;
-        LastModificationTime = lastModificationTime;
+        CheckType(annotationType);
+        if (id == Guid.Empty)
+        {
+            throw new ArgumentException("The identifier must not be empty.", nameof(id));
+        }
+
+        if (lastModificationTime.CompareTo(creationTime) < 0)
+        {
+            throw new ArgumentException("The modification time is earlier than the creation time.", nameof(lastModificationTime));
+        }
+
+        _id = id;
+        _typeName = annotationType;
+        _created = creationTime;
+        _modified = lastModificationTime;
+        Init();
     }
 
     /// <summary>Raised when an anchor is added, removed or replaced.</summary>
@@ -65,27 +99,27 @@ public sealed class Annotation : IXmlSerializable
     public event AnnotationResourceChangedEventHandler? CargoChanged;
 
     /// <summary>Gets the anchors of the annotation.</summary>
-    public Collection<AnnotationResource> Anchors => _anchors ??= new(OnAnchorChanged);
+    public Collection<AnnotationResource> Anchors => _anchors;
 
     /// <summary>Gets the annotation type.</summary>
-    public XmlQualifiedName AnnotationType { get; private set; }
+    public XmlQualifiedName AnnotationType => _typeName!;
 
     /// <summary>Gets the authors of the annotation.</summary>
-    public Collection<string> Authors => _authors ??= new(OnAuthorChanged);
+    public Collection<string> Authors => _authors;
 
     /// <summary>Gets the cargo of the annotation.</summary>
-    public Collection<AnnotationResource> Cargos => _cargos ??= new(OnCargoChanged);
+    public Collection<AnnotationResource> Cargos => _cargos;
 
     /// <summary>Gets the time the annotation was created.</summary>
     [SuppressMessage("Usage", "SST2016", Justification = "WPF 10.0.13 uses DateTime here, so the public contract keeps it.")]
-    public DateTime CreationTime { get; private set; }
+    public DateTime CreationTime => _created;
 
     /// <summary>Gets the identifier of the annotation.</summary>
-    public Guid Id { get; private set; }
+    public Guid Id => _id;
 
     /// <summary>Gets the time the annotation was last modified.</summary>
     [SuppressMessage("Usage", "SST2016", Justification = "WPF 10.0.13 uses DateTime here, so the public contract keeps it.")]
-    public DateTime LastModificationTime { get; private set; }
+    public DateTime LastModificationTime => _modified;
 
     /// <summary>Gets the XML schema of the annotation, which is not defined.</summary>
     /// <returns>Null.</returns>
@@ -114,14 +148,19 @@ public sealed class Annotation : IXmlSerializable
     public void WriteXml(XmlWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
+        if (_typeName is null)
+        {
+            throw new InvalidOperationException("The annotation has no type and cannot be serialized.");
+        }
+
         AnnotationXml.DeclareNamespaces(writer, true);
-        writer.WriteAttributeString(AnnotationXml.IdAttribute, XmlConvert.ToString(Id));
-        writer.WriteAttributeString(AnnotationXml.CreationTimeAttribute, XmlConvert.ToString(CreationTime, XmlDateTimeSerializationMode.RoundtripKind));
-        writer.WriteAttributeString(AnnotationXml.LastModificationTimeAttribute, XmlConvert.ToString(LastModificationTime, XmlDateTimeSerializationMode.RoundtripKind));
+        writer.WriteAttributeString(AnnotationXml.IdAttribute, XmlConvert.ToString(_id));
+        writer.WriteAttributeString(AnnotationXml.CreationTimeAttribute, XmlConvert.ToString(_created, XmlDateTimeSerializationMode.RoundtripKind));
+        writer.WriteAttributeString(AnnotationXml.LastModificationTimeAttribute, XmlConvert.ToString(_modified, XmlDateTimeSerializationMode.RoundtripKind));
         writer.WriteStartAttribute(AnnotationXml.TypeAttribute);
-        writer.WriteQualifiedName(AnnotationType.Name, AnnotationType.Namespace);
+        writer.WriteQualifiedName(_typeName.Name, _typeName.Namespace);
         writer.WriteEndAttribute();
-        if (_authors?.Count > 0)
+        if (_authors.Count > 0)
         {
             writer.WriteStartElement(AnnotationXml.AuthorsElement, AnnotationXml.CoreNamespace);
             foreach (var author in _authors)
@@ -142,10 +181,10 @@ public sealed class Annotation : IXmlSerializable
     /// <summary>Writes a collection of resources as a core-namespace element.</summary>
     /// <param name="writer">The writer.</param>
     /// <param name="elementName">The collection element name.</param>
-    /// <param name="resources">The resources, which may be null.</param>
-    private static void WriteResources(XmlWriter writer, string elementName, Collection<AnnotationResource>? resources)
+    /// <param name="resources">The resources.</param>
+    private static void WriteResources(XmlWriter writer, string elementName, Collection<AnnotationResource> resources)
     {
-        if (resources is null || resources.Count == 0)
+        if (resources.Count == 0)
         {
             return;
         }
@@ -160,6 +199,15 @@ public sealed class Annotation : IXmlSerializable
         }
 
         writer.WriteEndElement();
+    }
+
+    /// <summary>Checks that an annotation type has a name and a namespace.</summary>
+    /// <param name="annotationType">The annotation type.</param>
+    private static void CheckType(XmlQualifiedName annotationType)
+    {
+        ArgumentNullException.ThrowIfNull(annotationType);
+        ArgumentException.ThrowIfNullOrEmpty(annotationType.Name);
+        ArgumentException.ThrowIfNullOrEmpty(annotationType.Namespace);
     }
 
     /// <summary>Parses the value of the type attribute into a qualified name.</summary>
@@ -288,27 +336,122 @@ public sealed class Annotation : IXmlSerializable
             throw new XmlException($"A required attribute is missing on element '{AnnotationXml.AnnotationElement}'.");
         }
 
-        Id = id;
-        CreationTime = created;
-        LastModificationTime = modified;
-        AnnotationType = type;
+        _id = id;
+        _created = created;
+        _modified = modified;
+        _typeName = type;
     }
 
-    /// <summary>Raises the anchor changed event.</summary>
-    /// <param name="action">The change.</param>
-    /// <param name="resource">The anchor.</param>
-    private void OnAnchorChanged(AnnotationAction action, AnnotationResource resource) =>
-        AnchorChanged?.Invoke(this, new(this, action, resource));
+    /// <summary>Reports each resource of a collection change to the handlers.</summary>
+    /// <param name="e">The collection change.</param>
+    /// <param name="handlers">The handlers to notify.</param>
+    private void OnResourcesChanged(NotifyCollectionChangedEventArgs e, AnnotationResourceChangedEventHandler? handlers)
+    {
+        if (e.Action == NotifyCollectionChangedAction.Replace && e.OldItems is not null)
+        {
+            foreach (AnnotationResource resource in e.OldItems)
+            {
+                FireResourceEvent(resource, AnnotationAction.Removed, handlers);
+            }
+        }
 
-    /// <summary>Raises the author changed event.</summary>
-    /// <param name="action">The change.</param>
+        var items = e.Action switch
+        {
+            NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Replace => e.NewItems,
+            NotifyCollectionChangedAction.Remove => e.OldItems,
+            _ => null,
+        };
+        if (items is null)
+        {
+            return;
+        }
+
+        var action = e.Action == NotifyCollectionChangedAction.Remove ? AnnotationAction.Removed : AnnotationAction.Added;
+        foreach (AnnotationResource resource in items)
+        {
+            FireResourceEvent(resource, action, handlers);
+        }
+    }
+
+    /// <summary>Reports a change of an anchor resource itself.</summary>
+    /// <param name="sender">The resource.</param>
+    /// <param name="e">The change.</param>
+    private void OnAnchorChanged(object? sender, PropertyChangedEventArgs e) =>
+        FireResourceEvent((AnnotationResource)sender!, AnnotationAction.Modified, AnchorChanged);
+
+    /// <summary>Reports a change of a cargo resource itself.</summary>
+    /// <param name="sender">The resource.</param>
+    /// <param name="e">The change.</param>
+    private void OnCargoChanged(object? sender, PropertyChangedEventArgs e) =>
+        FireResourceEvent((AnnotationResource)sender!, AnnotationAction.Modified, CargoChanged);
+
+    /// <summary>Reports a change of the authors.</summary>
+    /// <param name="sender">The authors.</param>
+    /// <param name="e">The collection change.</param>
+    private void OnAuthorsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action == NotifyCollectionChangedAction.Replace && e.OldItems is not null)
+        {
+            foreach (var author in e.OldItems)
+            {
+                FireAuthorEvent(author, AnnotationAction.Removed);
+            }
+        }
+
+        var items = e.Action switch
+        {
+            NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Replace => e.NewItems,
+            NotifyCollectionChangedAction.Remove => e.OldItems,
+            _ => null,
+        };
+        if (items is null)
+        {
+            return;
+        }
+
+        var action = e.Action == NotifyCollectionChangedAction.Remove ? AnnotationAction.Removed : AnnotationAction.Added;
+        foreach (var author in items)
+        {
+            FireAuthorEvent(author, action);
+        }
+    }
+
+    /// <summary>Updates the modification time and raises the author changed event.</summary>
     /// <param name="author">The author.</param>
-    private void OnAuthorChanged(AnnotationAction action, string author) =>
-        AuthorChanged?.Invoke(this, new(this, action, author));
-
-    /// <summary>Raises the cargo changed event.</summary>
     /// <param name="action">The change.</param>
-    /// <param name="resource">The cargo.</param>
-    private void OnCargoChanged(AnnotationAction action, AnnotationResource resource) =>
-        CargoChanged?.Invoke(this, new(this, action, resource));
+    private void FireAuthorEvent(object author, AnnotationAction action)
+    {
+        _modified = TimeProvider.System.GetLocalNow().DateTime;
+        AuthorChanged?.Invoke(this, new(this, action, author));
+    }
+
+    /// <summary>Updates the modification time and raises a resource changed event.</summary>
+    /// <param name="resource">The resource.</param>
+    /// <param name="action">The change.</param>
+    /// <param name="handlers">The handlers to notify.</param>
+    private void FireResourceEvent(AnnotationResource resource, AnnotationAction action, AnnotationResourceChangedEventHandler? handlers)
+    {
+        _modified = TimeProvider.System.GetLocalNow().DateTime;
+        handlers?.Invoke(this, new(this, action, resource));
+    }
+
+    /// <summary>Connects the collections to the change events.</summary>
+    private void Init()
+    {
+        _cargos.ItemChanged += OnCargoChanged;
+        _cargos.CollectionChanged += OnCargosChanged;
+        _anchors.ItemChanged += OnAnchorChanged;
+        _anchors.CollectionChanged += OnAnchorsChanged;
+        _authors.CollectionChanged += OnAuthorsChanged;
+    }
+
+    /// <summary>Reports a change of the cargos.</summary>
+    /// <param name="sender">The cargos.</param>
+    /// <param name="e">The collection change.</param>
+    private void OnCargosChanged(object? sender, NotifyCollectionChangedEventArgs e) => OnResourcesChanged(e, CargoChanged);
+
+    /// <summary>Reports a change of the anchors.</summary>
+    /// <param name="sender">The anchors.</param>
+    /// <param name="e">The collection change.</param>
+    private void OnAnchorsChanged(object? sender, NotifyCollectionChangedEventArgs e) => OnResourcesChanged(e, AnchorChanged);
 }

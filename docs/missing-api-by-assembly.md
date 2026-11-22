@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 12 | 46 |
+| PresentationFramework | 23 | 46 |
 | PresentationCore | 21 | 90 |
 | WindowsBase | 2 | 0 |
 | System.Xaml | 0 | 0 |
@@ -235,7 +235,7 @@ The Cocoa folder-name accessory label now uses shared translations and reserves 
 
 The Cocoa custom-places menu heading also uses the selected UI culture. On Fedora 45, 35 focused managed resource cases passed against both source-linked resources and freshly built platform and presentation assemblies, and 455 strict Native AOT folder-fixture cases passed with nine platform-specific or opt-in skips. Native AppKit compilation, menu layout and behavior remain unverified, as do Windows runtime and visual comparison.
 
-Missing types: 12. Missing members (including on missing types): 46.
+Missing types: 23. Missing members (including on missing types): 46.
 
 The GTK invalid-folder warning follows the current UI culture with neutral fallback and 13 supplemental translations. Fedora 45 real-chooser checks submitted a missing folder, inspected the warning and returned to the chooser in English, French, French-Canadian fallback and Japanese on X11 and headless Wayland. The showcase folder lab's French invalid-selection smoke passed on headless Wayland, and all 80 common-dialog resource cases passed under strict Native AOT. The warning is RPF-authored; translation review, WPF Shell wording, Windows runtime and visual comparison remain unverified.
 
@@ -1081,8 +1081,18 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 - `System.Windows.ColorConvertedBitmapExtension` (class) - 3 members (partial: space-delimited markup, URI-context validation, local-file loading, the FormatConvertedBitmap intermediate and Bgra32 profile conversion work through direct use and runtime XAML. Registered package image and profile parts support absolute and relative pack URIs through direct use and runtime XAML, with XPS origin containment for bitmap URIs including external files. Entry-assembly content and generated resources and referenced-assembly generated resources resolve through tested `;component` paths, including version qualifiers and weak-name tokens; strong-name, resource-manager cache collisions and additional URI forms remain incomplete or unverified. File and registered package profiles now match tested WPF empty, malformed, truncated and trailing-byte behavior; application content and resources use the same reader. ColorContext checks that the ICC tag table fits within the declared profile length, while preserving WPF acceptance of the tested invalid tag payload ranges; broader profile validation remains incomplete or unverified. HTTP color-profile loading supports synchronous snapshots, redirects and tested error and ICC-length behavior; HTTP images load asynchronously and update the tested conversion chain. Trusted loopback HTTPS profile snapshots, redirects and the extension conversion chain pass on Fedora 45. A trusted loopback HTTPS image also completes the extension conversion chain; BitmapImage HTTPS downloads and redirects pass alongside the HTTP cases in nine focused Fedora 45 tests. The Windows WPF oracle cross-builds but has not run on Windows; other TLS configurations, broader streaming and failure behavior remain unverified. The WPF FileFormatException fallback handles structurally identified four-channel CMYK lut16 profiles; other profile mismatches, compiled XAML and strict Native AOT remain incomplete or unverified. Color conversion now covers RGB lookup table and matrix profiles through the Bgra32 intermediate; GRAY and CMYK source or destination profiles raise the FileFormatException fallback, which returns the intermediate bitmap, for every such profile rather than only structurally identified CMYK lut16 profiles. The remaining limitations are those of ColorConvertedBitmap.)
 
 ### System.Windows.Annotations
+- `System.Windows.Annotations.AnnotationDocumentPaginator` (class) - 0 members (partial: declared without annotation drawing)
+- `System.Windows.Annotations.AnnotationHelper` (class) - 0 members (partial: highlights, sticky notes, clearing and trimming highlights, deleting notes and `GetAnchorInfo` work for flow documents; fixed documents and `DocumentViewer` are not supported)
+- `System.Windows.Annotations.AnnotationResource` (class) - 0 members (partial: as `Annotation`)
+- `System.Windows.Annotations.AnnotationService` (class) - 0 members (partial: enabling, the one-service-per-subtree rule, loading and following the store, the attached annotation events and the six commands work for flow documents in `FlowDocumentScrollViewer`, `FlowDocumentPageViewer` and `FlowDocumentReader`; annotations are not drawn, a viewer counts as showing all its text, and fixed documents are not anchored)
+- `System.Windows.Annotations.Annotation` (class) - 0 members (partial: the data model matches WPF (identifier and type rules, change events with the modified action, ownership of resources, modification time) and round-trips the XML format of WPF; the XML is read into objects instead of the XPath document that WPF keeps, and elements of ignored namespaces are not written back)
+- `System.Windows.Annotations.ContentLocatorGroup` (class) - 0 members (partial: as `ContentLocator`)
+- `System.Windows.Annotations.ContentLocatorPart` (class) - 0 members (partial: as `ContentLocator`; `GetHashCode` is the hash of the part type)
+- `System.Windows.Annotations.ContentLocator` (class) - 0 members (partial: `StartsWith` matches overlapping character ranges as WPF does; locator groups merge as in WPF)
+- `System.Windows.Annotations.TextAnchor` (class) - 0 members (partial: holds the text segments of an anchor and trims and merges them as in WPF)
 
 ### System.Windows.Annotations.Storage
+- `System.Windows.Annotations.Storage.XmlStreamStore` (class) - 0 members (partial: the stream is read through XmlCompatibilityReader with the known, compatible and ignored namespaces of WPF; annotations are kept as objects and written on Flush)
 
 ### System.Windows.Automation.Peers
 
@@ -1091,6 +1101,7 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 ### System.Windows.Controls
 - `System.Windows.Controls.InkCanvas` (class) - 1 members (partial: class defaults, selection validation, clipboard (ink serialized format and XAML copy and paste, text paste), edit commands and shortcuts, typed routed event arguments and gesture flow follow WPF 11.0.0. Stylus, touch and mouse input follow WPF through an editing coordinator: pen pressure, the inverted tip with EditingModeInverted and EraserShape, stylus capture, the DynamicRenderer as a stylus plug-in with wet ink, and the pen, eraser and selection cursors; a change of the editing mode in the middle of a stroke takes the stroke over as WPF does (ink goes on, ink and eraser points become the lasso, an eraser keeps what it erased); erasing uses an incremental stroke hit test, so StrokeErasing and StrokeErased come per stroke and segment as in WPF; the gesture recognizer reports no recognizer on every platform and its members throw as in WPF without the Windows recognizer; verified on Linux only. Deviations: the DynamicRenderer draws on the application thread; the selection lasso is hit tested when it ends and not incrementally; the pen and eraser cursors are rasterized by RPF and need a backend that accepts 32 bit cursor files; XAML copy stops at elements XamlWriter.Save cannot write; the visual tree is not the template tree of WPF; there is no gesture recognizer, so GestureOnly and InkAndGesture never raise Gesture)
 - `System.Windows.Controls.PrintDialog` (class) - 0 members (partial: the default print queue and print ticket, the printable area, `PrintVisual` and `PrintDocument` work as in WPF against the print system; `ShowDialog` shows a dialog that RPF builds from its own controls, the same on every platform, where WPF shows the print dialog of Windows: the user picks a printer, the pages and the copies, and Print, Apply and Cancel end it as in WPF, but the settings of a printer driver cannot be opened from it; printing needs the complete System.Printing assembly, and the printers of a CUPS server on Linux and macOS are reached, untested against a real server; the printers of Windows are reached through the Windows spooler, which compiles but has not been run on Windows)
+- `System.Windows.Controls.StickyNoteControl` (class) - 0 members (partial: declared without the behaviour of the sticky note component)
 
 ### System.Windows.Controls.Primitives
 

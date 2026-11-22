@@ -2,17 +2,25 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Xml;
 using System.Xml.Schema;
 using System.Xml.Serialization;
+using MS.Internal.Annotations;
 
 namespace System.Windows.Annotations;
 
 /// <summary>Locates a range of content as an ordered list of content locator parts.</summary>
 public sealed class ContentLocator : ContentLocatorBase, IXmlSerializable
 {
+    /// <summary>The parts that locate the content.</summary>
+    private readonly AnnotationObservableCollection<ContentLocatorPart> _parts = new();
+
+    /// <summary>Initializes a new instance of the <see cref="ContentLocator"/> class.</summary>
+    public ContentLocator() => _parts.CollectionChanged += OnCollectionChanged;
+
     /// <summary>Gets the parts that locate the content, in order.</summary>
-    public Collection<ContentLocatorPart> Parts { get; } = new();
+    public Collection<ContentLocatorPart> Parts => _parts;
 
     /// <summary>Creates a deep copy of the locator, including its parts.</summary>
     /// <returns>The copy, which is a <see cref="ContentLocator"/>.</returns>
@@ -21,7 +29,7 @@ public sealed class ContentLocator : ContentLocatorBase, IXmlSerializable
         var copy = new ContentLocator();
         foreach (var part in Parts)
         {
-            copy.Parts.Add((ContentLocatorPart)part.Clone());
+            copy.Parts.Add(part is null ? null! : (ContentLocatorPart)part.Clone());
         }
 
         return copy;
@@ -44,7 +52,8 @@ public sealed class ContentLocator : ContentLocatorBase, IXmlSerializable
 
         for (var index = 0; index < locator.Parts.Count; index++)
         {
-            if (!Parts[index].Equals(locator.Parts[index]))
+            var left = locator.Parts[index];
+            if (left is null ? Parts[index] is not null : !left.Matches(Parts[index]))
             {
                 return false;
             }
@@ -101,6 +110,80 @@ public sealed class ContentLocator : ContentLocatorBase, IXmlSerializable
             }
 
             writer.WriteEndElement();
+        }
+    }
+
+    /// <summary>Appends this locator with each additional part, cloning the locator for all parts after the first.</summary>
+    /// <param name="additionalLocatorParts">The parts, which may be null or empty.</param>
+    /// <returns>This locator followed by one locator for each further part.</returns>
+    internal IList<ContentLocatorBase> DotProduct(IList<ContentLocatorPart>? additionalLocatorParts)
+    {
+        if (additionalLocatorParts is null || additionalLocatorParts.Count == 0)
+        {
+            return [this];
+        }
+
+        List<ContentLocatorBase> results = [with(additionalLocatorParts.Count)];
+        for (var i = 1; i < additionalLocatorParts.Count; i++)
+        {
+            var clone = (ContentLocator)Clone();
+            clone.Parts.Add(additionalLocatorParts[i]);
+            results.Add(clone);
+        }
+
+        Parts.Add(additionalLocatorParts[0]);
+        results.Insert(0, this);
+        return results;
+    }
+
+    /// <summary>Merges another locator or group onto the end of this locator.</summary>
+    /// <param name="other">The locator or group to append, or null.</param>
+    /// <returns>This locator, or a group when <paramref name="other"/> is a group.</returns>
+    internal override ContentLocatorBase Merge(ContentLocatorBase? other)
+    {
+        if (other is null)
+        {
+            return this;
+        }
+
+        if (other is not ContentLocatorGroup locatorGroup)
+        {
+            Append((ContentLocator)other);
+            return this;
+        }
+
+        ContentLocatorGroup newGroup = new();
+        ContentLocator? first = null;
+        foreach (var loc in locatorGroup.Locators)
+        {
+            if (first is null)
+            {
+                first = loc;
+                continue;
+            }
+
+            var clone = (ContentLocator)Clone();
+            clone.Append(loc);
+            newGroup.Locators.Add(clone);
+        }
+
+        if (first is null)
+        {
+            return this;
+        }
+
+        Append(first);
+        newGroup.Locators.Add(this);
+        return newGroup;
+    }
+
+    /// <summary>Appends clones of the parts of another locator.</summary>
+    /// <param name="other">The other locator.</param>
+    internal void Append(ContentLocator other)
+    {
+        foreach (var part in other.Parts)
+        {
+            Parts.Add((ContentLocatorPart)part.Clone());
         }
     }
 
@@ -174,4 +257,9 @@ public sealed class ContentLocator : ContentLocatorBase, IXmlSerializable
 
         _ = reader.Read();
     }
+
+    /// <summary>Reports a change of the parts.</summary>
+    /// <param name="sender">The parts.</param>
+    /// <param name="e">The collection change.</param>
+    private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => FireLocatorChanged(nameof(Parts));
 }

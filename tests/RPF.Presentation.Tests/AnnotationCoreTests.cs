@@ -19,23 +19,20 @@ public sealed class AnnotationCoreTests
     /// <summary>The namespace of the locator part types used by the locator tests.</summary>
     private const string LocatorNamespace = "urn:locators";
 
-    /// <summary>The number of authors the clear test adds.</summary>
-    private const int ClearedAuthorCount = 2;
-
     /// <summary>The name-value pair key used by the locator tests.</summary>
     private const string Key = "offset";
 
     /// <summary>The name-value pair value used by the locator tests.</summary>
     private const string Value = "12";
 
-    /// <summary>A new annotation has an identifier, no type-specific state beyond the empty type, and empty collections.</summary>
+    /// <summary>A default annotation has no identifier, as in WPF, and empty collections.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
     public async Task NewAnnotationHasIdentityAndEmptyCollections()
     {
         Annotation annotation = new();
 
-        await Assert.That(annotation.Id).IsNotEqualTo(Guid.Empty);
+        await Assert.That(annotation.Id).IsEqualTo(Guid.Empty);
         await Assert.That(annotation.Anchors.Count).IsEqualTo(0);
         await Assert.That(annotation.Authors.Count).IsEqualTo(0);
         await Assert.That(annotation.Cargos.Count).IsEqualTo(0);
@@ -135,10 +132,10 @@ public sealed class AnnotationCoreTests
         await Assert.That(cargoChanges).IsEqualTo(1);
     }
 
-    /// <summary>Clearing the authors reports each removed author.</summary>
+    /// <summary>Clearing the authors reports nothing, as in WPF: its authors collection raises a reset, which the annotation ignores.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
-    public async Task ClearingAuthorsReportsEachRemovedAuthor()
+    public async Task ClearingAuthorsRaisesNoAuthorEvent()
     {
         Annotation annotation = new();
         annotation.Authors.Add("first");
@@ -148,9 +145,8 @@ public sealed class AnnotationCoreTests
 
         annotation.Authors.Clear();
 
-        await Assert.That(reports.Count).IsEqualTo(ClearedAuthorCount);
-        await Assert.That(reports[0].Action).IsEqualTo(AnnotationAction.Removed);
-        await Assert.That(reports[1].Action).IsEqualTo(AnnotationAction.Removed);
+        await Assert.That(reports.Count).IsEqualTo(0);
+        await Assert.That(annotation.Authors.Count).IsEqualTo(0);
     }
 
     /// <summary>Changing the name of a resource raises the property changed event.</summary>
