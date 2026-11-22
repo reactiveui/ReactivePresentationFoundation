@@ -10,6 +10,9 @@ namespace RPF.Platform;
 /// <summary>Resolves filesystem-backed shortcuts for native folder dialogs.</summary>
 internal static class FolderDialogPlaces
 {
+    /// <summary>The Windows Downloads known-folder identifier.</summary>
+    private static readonly Guid Downloads = new("374DE290-123F-4565-9164-39C4925E467B");
+
     /// <summary>Maps WPF known-folder identifiers to the platform's configured special folders.</summary>
     private static readonly Dictionary<Guid, Environment.SpecialFolder> KnownFolders = new()
     {
@@ -49,9 +52,7 @@ internal static class FolderDialogPlaces
     internal static string? Resolve(FolderDialogPlaceSnapshot place, string currentDirectory, ExceptionDispatchInfo? currentDirectoryError)
     {
         place.Error?.Throw();
-        var path = KnownFolders.TryGetValue(place.KnownFolder, out var folder)
-            ? GetKnownFolderPath(place.KnownFolder, folder, GetKnownFolder)
-            : place.Path;
+        var path = ResolvePlace(place.KnownFolder, place.Path, GetKnownFolder, MacDownloadsFolder.GetPath);
         return ResolvePath(path, currentDirectory, currentDirectoryError);
     }
 
@@ -68,9 +69,7 @@ internal static class FolderDialogPlaces
         var paths = new List<string>();
         foreach (var place in places)
         {
-            var path = KnownFolders.TryGetValue(place.KnownFolder, out var folder)
-                ? GetKnownFolderPath(place.KnownFolder, folder, GetKnownFolder)
-                : place.Path;
+            var path = ResolvePlace(place.KnownFolder, place.Path, GetKnownFolder, MacDownloadsFolder.GetPath);
             var resolved = ResolvePath(path, null, null);
             if (resolved is not null)
             {
@@ -88,6 +87,7 @@ internal static class FolderDialogPlaces
     /// <param name="isCancelled">Whether the operation was discarded.</param>
     /// <param name="getKnownFolder">An optional known-folder lookup for testing.</param>
     /// <param name="resolvePath">An optional filesystem resolver for testing.</param>
+    /// <param name="getDownloads">An optional Downloads-directory lookup for testing.</param>
     /// <returns>The existing absolute directory, or null.</returns>
     internal static string? ResolveCancellable(
         FolderDialogPlaceSnapshot place,
@@ -95,7 +95,8 @@ internal static class FolderDialogPlaces
         ExceptionDispatchInfo? currentDirectoryError,
         Func<bool> isCancelled,
         Func<Environment.SpecialFolder, string>? getKnownFolder = null,
-        Func<string?, string?, ExceptionDispatchInfo?, Func<bool>, string?>? resolvePath = null)
+        Func<string?, string?, ExceptionDispatchInfo?, Func<bool>, string?>? resolvePath = null,
+        Func<string?>? getDownloads = null)
     {
         if (isCancelled())
         {
@@ -103,9 +104,7 @@ internal static class FolderDialogPlaces
         }
 
         place.Error?.Throw();
-        var path = KnownFolders.TryGetValue(place.KnownFolder, out var folder)
-            ? GetKnownFolderPath(place.KnownFolder, folder, getKnownFolder ?? GetKnownFolder)
-            : place.Path;
+        var path = ResolvePlace(place.KnownFolder, place.Path, getKnownFolder ?? GetKnownFolder, getDownloads ?? MacDownloadsFolder.GetPath);
         return isCancelled() ? null : (resolvePath ?? ResolvePathCancellable)(path, currentDirectory, currentDirectoryError, isCancelled);
     }
 
@@ -132,6 +131,23 @@ internal static class FolderDialogPlaces
     /// <returns>The selected path, or null for the title or an invalid index.</returns>
     internal static string? Select(string[] paths, nint menuIndex) =>
         menuIndex > 0 && menuIndex <= paths.Length ? paths[(int)(menuIndex - 1)] : null;
+
+    /// <summary>Resolves a known-folder identifier or retains a literal path.</summary>
+    /// <param name="knownFolder">The known-folder identifier.</param>
+    /// <param name="path">The literal path.</param>
+    /// <param name="getKnownFolder">The platform special-folder lookup.</param>
+    /// <param name="getDownloads">The platform Downloads lookup.</param>
+    /// <returns>The configured path or null.</returns>
+    private static string? ResolvePlace(Guid knownFolder, string? path, Func<Environment.SpecialFolder, string> getKnownFolder, Func<string?> getDownloads)
+    {
+        if (knownFolder == Downloads)
+        {
+            var downloads = getDownloads();
+            return downloads is not null && Path.IsPathFullyQualified(downloads) ? downloads : null;
+        }
+
+        return KnownFolders.TryGetValue(knownFolder, out var folder) ? GetKnownFolderPath(knownFolder, folder, getKnownFolder) : path;
+    }
 
     /// <summary>Maps Contacts to the conventional profile subdirectory on Unix.</summary>
     /// <param name="knownFolder">The requested known-folder identifier.</param>

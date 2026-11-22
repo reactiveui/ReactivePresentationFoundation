@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using Microsoft.Win32;
+using RPF.Platform;
 
 namespace RPF.FolderLinkAot;
 
@@ -11,6 +12,9 @@ public sealed class DownloadsKnownFolderTests
 {
     /// <summary>The maximum time allowed for a shortcut worker.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
+    /// <summary>The Windows Downloads known-folder identifier.</summary>
+    private static readonly Guid DownloadsId = new("374DE290-123F-4565-9164-39C4925E467B");
 
     /// <summary>An absolute configured directory is installed only when it exists.</summary>
     /// <param name="exists">Whether the configured directory exists.</param>
@@ -29,7 +33,7 @@ public sealed class DownloadsKnownFolderTests
                 _ = Directory.CreateDirectory(downloads);
             }
 
-            var id = new Guid("374DE290-123F-4565-9164-39C4925E467B");
+            var id = DownloadsId;
             string? Resolve(Guid knownFolder, string? literal) =>
                 GtkKnownFolders.ResolveCore(knownFolder, literal, static _ => string.Empty, () => downloads);
             await Assert.That(Resolve(id, null)).IsEqualTo(downloads);
@@ -61,8 +65,70 @@ public sealed class DownloadsKnownFolderTests
     [Arguments("relative")]
     public async Task UnusableDownloadsDirectoryIsOmitted(string? configured)
     {
-        var id = new Guid("374DE290-123F-4565-9164-39C4925E467B");
+        var id = DownloadsId;
         var resolved = GtkKnownFolders.ResolveCore(id, null, static _ => string.Empty, () => configured);
         await Assert.That(resolved).IsNull();
+    }
+
+    /// <summary>The Cocoa resolver installs an existing configured directory only.</summary>
+    /// <param name="exists">Whether the configured directory exists.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CocoaUsesConfiguredExistingDirectory(bool exists)
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-cocoa-downloads-");
+        try
+        {
+            var downloads = Path.Combine(root.FullName, "Downloads");
+            if (exists)
+            {
+                _ = Directory.CreateDirectory(downloads);
+            }
+
+            var id = DownloadsId;
+            var snapshot = new FolderDialogPlaceSnapshot(id, null, null);
+            var result = FolderDialogPlaces.ResolveCancellable(snapshot, root.FullName, null, static () => false, getDownloads: () => downloads);
+            await Assert.That(result).IsEqualTo(exists ? downloads : null);
+            result = FolderDialogPlaces.ResolveCancellable(snapshot, root.FullName, null, static () => false, getDownloads: static () => "relative");
+            await Assert.That(result).IsNull();
+            result = FolderDialogPlaces.ResolveCancellable(snapshot, root.FullName, null, static () => false, getDownloads: static () => null);
+            await Assert.That(result).IsNull();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Cancellation during native lookup discards its result before filesystem work.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CocoaDiscardsResultAfterCancellation()
+    {
+        var id = DownloadsId;
+        var snapshot = new FolderDialogPlaceSnapshot(id, null, null);
+        var cancelled = false;
+        var resolved = false;
+        string? GetDownloads()
+        {
+            cancelled = true;
+            return Path.GetTempPath();
+        }
+
+        var result = FolderDialogPlaces.ResolveCancellable(
+            snapshot,
+            Path.GetTempPath(),
+            null,
+            () => cancelled,
+            resolvePath: (_, _, _, _) =>
+            {
+                resolved = true;
+                return Path.GetTempPath();
+            },
+            getDownloads: GetDownloads);
+        await Assert.That(result).IsNull();
+        await Assert.That(resolved).IsFalse();
     }
 }
