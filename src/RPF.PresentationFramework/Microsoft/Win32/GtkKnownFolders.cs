@@ -76,6 +76,12 @@ internal static partial class GtkKnownFolders
         return Path.IsPathFullyQualified(result) ? Path.Combine(result, "Contacts") : string.Empty;
     }
 
+    /// <summary>Decodes a borrowed GLib path only if it is valid UTF-8.</summary>
+    /// <param name="path">The borrowed NUL-terminated native path.</param>
+    /// <returns>The decoded path, or null if it is absent or invalid.</returns>
+    internal static string? ReadUtf8(nint path) =>
+        path == 0 || NativeMethods.ValidateUtf8(path, -1, 0) == 0 ? null : Marshal.PtrToStringUTF8(path);
+
     /// <summary>Gets a configured special folder without creating it.</summary>
     /// <param name="folder">The special folder.</param>
     /// <returns>The configured path, if available.</returns>
@@ -112,16 +118,14 @@ internal static partial class GtkKnownFolders
     private static string? GetDownloads()
     {
         const int DownloadDirectory = 2;
-        var path = NativeMethods.GetUserSpecialDirectory(DownloadDirectory);
-        return path == 0 ? null : Marshal.PtrToStringUTF8(path);
+        return ReadUtf8(NativeMethods.GetUserSpecialDirectory(DownloadDirectory));
     }
 
     /// <summary>Reads the GLib home directory used by XDG user-directory expansion.</summary>
     /// <returns>The GLib home path, or null.</returns>
     private static string? GetHome()
     {
-        var path = NativeMethods.GetHomeDirectory();
-        return path == 0 ? null : Marshal.PtrToStringUTF8(path);
+        return ReadUtf8(NativeMethods.GetHomeDirectory());
     }
 
     /// <summary>Native GLib user-directory lookup.</summary>
@@ -139,5 +143,14 @@ internal static partial class GtkKnownFolders
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_get_home_dir")]
         internal static partial nint GetHomeDirectory();
+
+        /// <summary>Validates a NUL-terminated UTF-8 string.</summary>
+        /// <param name="value">The borrowed byte string.</param>
+        /// <param name="length">The byte length, or negative one for NUL termination.</param>
+        /// <param name="end">An optional error-position output.</param>
+        /// <returns>Nonzero when the byte string is valid UTF-8.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_utf8_validate")]
+        internal static partial int ValidateUtf8(nint value, nint length, nint end);
     }
 }

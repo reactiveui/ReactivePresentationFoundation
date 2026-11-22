@@ -30,6 +30,12 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The XDG user-directory configuration file.</summary>
     private const string UserDirectoriesFile = "user-dirs.dirs";
 
+    /// <summary>The valid UTF-8 filename that an invalid byte would otherwise alias.</summary>
+    private const string ReplacementName = "bad\ufffdname";
+
+    /// <summary>The invalid native Downloads path scenario.</summary>
+    private const string InvalidDownloadsScenario = "downloads-invalid";
+
     /// <summary>The probe's launcher witness.</summary>
     private const string LauncherWitness = "launcher=True";
 
@@ -413,11 +419,14 @@ public sealed class FolderDialogApplicationTests
         }
     }
 
-    /// <summary>An XDG-disabled Downloads directory does not become a home shortcut.</summary>
+    /// <summary>A disabled or unrepresentable Downloads directory does not become a misleading shortcut.</summary>
+    /// <param name="invalidUtf8">Whether to use an invalid native filename.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    public async Task FolderLabOmitsDisabledDownloadsShortcut(CancellationToken cancellationToken)
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FolderLabOmitsDisabledDownloadsShortcut(bool invalidUtf8, CancellationToken cancellationToken)
     {
         var application = Environment.GetEnvironmentVariable(ApplicationVariable);
         if (!OperatingSystem.IsLinux() || application is null)
@@ -430,8 +439,19 @@ public sealed class FolderDialogApplicationTests
         try
         {
             var config = profile.CreateSubdirectory(ConfigDirectory);
-            await File.WriteAllTextAsync(Path.Combine(config.FullName, UserDirectoriesFile), "XDG_DOWNLOAD_DIR=\"$HOME/\"\n", cancellationToken);
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, false, null, profile.FullName, "downloads-disabled"));
+            if (invalidUtf8)
+            {
+                _ = profile.CreateSubdirectory(ReplacementName);
+                byte[] configBytes = [.. "XDG_DOWNLOAD_DIR=\"$HOME/bad"u8, 0xff, .. "name\"\n"u8];
+                await File.WriteAllBytesAsync(Path.Combine(config.FullName, UserDirectoriesFile), configBytes, cancellationToken);
+            }
+            else
+            {
+                await File.WriteAllTextAsync(Path.Combine(config.FullName, UserDirectoriesFile), "XDG_DOWNLOAD_DIR=\"$HOME/\"\n", cancellationToken);
+            }
+
+            var shortcut = invalidUtf8 ? InvalidDownloadsScenario : "downloads-disabled";
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, false, null, profile.FullName, shortcut));
             await Assert.That(contents).Contains("downloads-omitted=True").Because(contents);
             await Assert.That(contents).Contains(CancelledWitness);
         }
@@ -779,10 +799,10 @@ public sealed class FolderDialogApplicationTests
 
         startInfo.Environment["HOME"] = profile;
         startInfo.Environment["XDG_CONFIG_HOME"] = Path.Combine(profile, ConfigDirectory);
-        if (shortcut == "downloads-disabled")
+        if (shortcut is "downloads-disabled" or InvalidDownloadsScenario)
         {
             _ = startInfo.Environment.Remove(VideosVariable);
-            startInfo.Environment["RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS"] = profile;
+            startInfo.Environment["RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS"] = shortcut == InvalidDownloadsScenario ? Path.Combine(profile, ReplacementName) : profile;
         }
         else if (shortcut == "downloads")
         {

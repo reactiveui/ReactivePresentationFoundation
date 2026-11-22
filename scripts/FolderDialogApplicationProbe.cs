@@ -492,7 +492,7 @@ internal static partial class FolderDialogApplicationProbe
                         var chooser = FindChooser(window);
                         var accept = NativeMethods.WidgetForResponse(window, 1);
                         if (chooser == 0 || accept == 0 || NativeMethods.WidgetSensitive(accept) == 0) continue;
-                        if (HasShortcut(chooser, disabledDownloads)) throw new InvalidOperationException("Disabled Downloads was added as a home shortcut.");
+                        if (HasShortcut(chooser, disabledDownloads)) throw new InvalidOperationException("An unusable Downloads path was added as a shortcut.");
                         _downloadsOmitted = true;
                     }
                     var customRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT");

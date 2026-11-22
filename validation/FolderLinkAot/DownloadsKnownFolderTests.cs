@@ -90,6 +90,23 @@ public sealed class DownloadsKnownFolderTests
         await Assert.That(Resolve(child)).IsEqualTo(child);
     }
 
+    /// <summary>GLib paths cannot silently turn invalid bytes into another filename.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NativePathsRejectInvalidUtf8()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Skip.Test("GLib path validation requires Linux.");
+            return;
+        }
+
+        await Assert.That(GtkKnownFolders.ReadUtf8(0)).IsNull();
+        await Assert.That(Decode([0x2f, 0x61, 0xc3, 0xa9, 0])).IsEqualTo("/aé");
+        await Assert.That(Decode([0x2f, 0x61, 0xff, 0])).IsNull();
+        await Assert.That(Decode([0x2f, 0xe2, 0x82, 0])).IsNull();
+    }
+
     /// <summary>The Cocoa resolver installs an existing configured directory only.</summary>
     /// <param name="exists">Whether the configured directory exists.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -150,5 +167,16 @@ public sealed class DownloadsKnownFolderTests
             getDownloads: GetDownloads);
         await Assert.That(result).IsNull();
         await Assert.That(resolved).IsFalse();
+    }
+
+    /// <summary>Pins a NUL-terminated byte string for the native decoder.</summary>
+    /// <param name="bytes">The bytes to decode.</param>
+    /// <returns>The decoded path, or null.</returns>
+    private static unsafe string? Decode(byte[] bytes)
+    {
+        fixed (byte* address = bytes)
+        {
+            return GtkKnownFolders.ReadUtf8((nint)address);
+        }
     }
 }
