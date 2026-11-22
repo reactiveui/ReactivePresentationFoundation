@@ -83,6 +83,66 @@ public sealed class SpellCheckEngineTests
         await Assert.That(SpellCheckTestDictionaries.ErrorsOf(SpellCheckTestDictionaries.CreateBox("ab"))).IsEmpty();
     }
 
+    /// <summary>Input conversions select whole-word, end, start and unanchored variants at the appropriate boundaries.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InputConversionContextAndFallbackFollowHunspell()
+    {
+        const string affix = """
+            SET UTF-8
+            ICONV 5
+            ICONV ab xx
+            ICONV _ab ss
+            ICONV ab_ ee
+            ICONV _ab_ ww
+            ICONV _ab tt
+            """;
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "4\nww\nttcd\ncdee\ncdxxef\n");
+        await Assert.That(SpellCheckTestDictionaries.ErrorsOf(SpellCheckTestDictionaries.CreateBox("ab abcd cdab cdabef bad"))).IsEquivalentTo(["bad"]);
+
+        const string fallback = """
+            SET UTF-8
+            ICONV 3
+            ICONV ab xx
+            ICONV _ab ss
+            ICONV ab_ ee
+            """;
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, fallback, "1\nee\n");
+        await Assert.That(SpellCheckTestDictionaries.ErrorsOf(SpellCheckTestDictionaries.CreateBox("ab"))).IsEmpty();
+
+        const string longer = """
+            SET UTF-8
+            ICONV 2
+            ICONV ab qq
+            ICONV _abc zzz
+            """;
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, longer, "1\nxabcx\n");
+        await Assert.That(SpellCheckTestDictionaries.ErrorsOf(SpellCheckTestDictionaries.CreateBox("xabcx"))).IsEmpty();
+    }
+
+    /// <summary>Output conversion observes the same word-boundary contexts as input conversion.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OutputConversionUsesWordBoundaryContext()
+    {
+        const string affix = """
+            SET UTF-8
+            TRY abcdefghijklmnopqrstuvwxyz
+            OCONV 5
+            OCONV ab xx
+            OCONV _ab ss
+            OCONV ab_ ee
+            OCONV _ab_ ww
+            OCONV _ab tt
+            """;
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "4\nab\nabcd\ncdab\ncdabef\n");
+
+        await Assert.That(Suggestions("ac", 0)).Contains("ww");
+        await Assert.That(Suggestions("abce", 0)).Contains("ttcd");
+        await Assert.That(Suggestions("ceab", 0)).Contains("cdee");
+        await Assert.That(Suggestions("ceabef", 0)).Contains("cdxxef");
+    }
+
     /// <summary>Output conversion applies to each suggestion without altering dictionary lookup or removing duplicates.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

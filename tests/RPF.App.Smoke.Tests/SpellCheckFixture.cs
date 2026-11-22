@@ -39,7 +39,7 @@ internal sealed class SpellCheckFixture : IDisposable
 
         string directory = Directory.CreateTempSubdirectory("rpf-spelling-").FullName;
         string hunspell = Directory.CreateDirectory(Path.Combine(directory, "hunspell")).FullName;
-        File.WriteAllText(Path.Combine(hunspell, "en_US.aff"), "SET UTF-8\nTRY esianrtolcdugmphbyfvkwzxjq\nICONV 2\nICONV ph f\nICONV doggy dog\nOCONV 1\nOCONV dog doggy\n");
+        File.WriteAllText(Path.Combine(hunspell, "en_US.aff"), "SET UTF-8\nTRY esianrtolcdugmphbyfvkwzxjq\nICONV 2\nICONV _ph f\nICONV _doggy_ dog\nOCONV 1\nOCONV _dog_ doggy\n");
         File.WriteAllText(Path.Combine(hunspell, "en_US.dic"), "4\nthe\ndog\ncat\nfoto\n");
         process.StartInfo.Environment["XDG_DATA_DIRS"] = directory;
         return new(directory);

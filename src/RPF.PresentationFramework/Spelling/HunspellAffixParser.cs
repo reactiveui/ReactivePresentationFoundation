@@ -148,12 +148,7 @@ internal static class HunspellAffixParser
     {
         if (keyword is "ICONV" or "OCONV")
         {
-            if (fields.Length >= ReplacementFields)
-            {
-                var conversions = keyword == "ICONV" ? data.InputConversions : data.OutputConversions;
-                conversions.Add((value.Replace('_', ' '), fields[ReplacementFields - 1].Replace('_', ' ')));
-            }
-
+            AddConversion(data, fields, keyword, value);
             return;
         }
 
@@ -182,6 +177,40 @@ internal static class HunspellAffixParser
         }
 
         ApplyTextSetting(data, keyword, value);
+    }
+
+    /// <summary>Adds one input or output conversion with its word-boundary markers.</summary>
+    /// <param name="data">The dictionary settings.</param>
+    /// <param name="fields">The fields of the conversion line.</param>
+    /// <param name="keyword">The conversion kind.</param>
+    /// <param name="value">The pattern.</param>
+    private static void AddConversion(HunspellAffixData data, string[] fields, string keyword, string value)
+    {
+        if (fields.Length < ReplacementFields)
+        {
+            return;
+        }
+
+        var pattern = value.AsSpan();
+        var atStart = pattern[0] == '_';
+        if (atStart)
+        {
+            pattern = pattern[1..];
+        }
+
+        var atEnd = !pattern.IsEmpty && pattern[^1] == '_';
+        if (atEnd)
+        {
+            pattern = pattern[..^1];
+        }
+
+        if (pattern.IsEmpty)
+        {
+            return;
+        }
+
+        var conversions = keyword == "ICONV" ? data.InputConversions : data.OutputConversions;
+        conversions.Add((pattern.ToString().Replace('_', ' '), fields[ReplacementFields - 1].Replace('_', ' '), atStart, atEnd));
     }
 
     /// <summary>Applies a line that sets a text option.</summary>

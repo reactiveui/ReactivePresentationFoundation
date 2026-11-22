@@ -22,6 +22,9 @@ internal sealed class HunspellAffixData
     /// <summary>The number of characters of a flag in the long flag format.</summary>
     private const int LongFlagWidth = 2;
 
+    /// <summary>The precedence of an end-of-word conversion over a start-only conversion.</summary>
+    private const int EndContextRank = 2;
+
     /// <summary>The rules whose text is added at the start of a stem, by the text they add.</summary>
     private readonly Dictionary<string, List<AffixRule>> _prefixes = [with(StringComparer.Ordinal)];
 
@@ -96,10 +99,10 @@ internal sealed class HunspellAffixData
     internal List<(string Pattern, string Replacement)> Replacements { get; }
 
     /// <summary>Gets the input conversions in file order.</summary>
-    internal List<(string Pattern, string Replacement)> InputConversions { get; } = [];
+    internal List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> InputConversions { get; } = [];
 
     /// <summary>Gets the suggestion output conversions in file order.</summary>
-    internal List<(string Pattern, string Replacement)> OutputConversions { get; } = [];
+    internal List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> OutputConversions { get; } = [];
 
     /// <summary>Gets the flag of words that are wrong, even when they were derived from correct ones.</summary>
     internal int ForbiddenFlag => _optionFlags[(int)FlagOption.Forbidden];
@@ -236,7 +239,7 @@ internal sealed class HunspellAffixData
     /// <param name="word">The original text.</param>
     /// <param name="rules">The conversion rules.</param>
     /// <returns>The converted text.</returns>
-    private static string ConvertText(string word, List<(string Pattern, string Replacement)> rules)
+    private static string ConvertText(string word, List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> rules)
     {
         if (rules.Count == 0 || word.Length == 0)
         {
@@ -246,18 +249,8 @@ internal sealed class HunspellAffixData
         var result = new StringBuilder(word.Length);
         for (var index = 0; index < word.Length;)
         {
-            var length = 0;
-            string? replacement = null;
-            foreach (var rule in rules)
-            {
-                if (rule.Pattern.Length >= length && word.AsSpan(index).StartsWith(rule.Pattern, StringComparison.Ordinal))
-                {
-                    length = rule.Pattern.Length;
-                    replacement = rule.Replacement;
-                }
-            }
-
-            if (length == 0)
+            var replacement = FindConversion(word, index, rules, out var length);
+            if (replacement is null)
             {
                 _ = result.Append(word[index]);
                 index++;
@@ -270,6 +263,52 @@ internal sealed class HunspellAffixData
 
         return result.ToString();
     }
+
+    /// <summary>Finds the applicable variant of the longest matching pattern.</summary>
+    /// <param name="word">The original text.</param>
+    /// <param name="index">The current character index.</param>
+    /// <param name="rules">The conversion rules.</param>
+    /// <param name="length">The length of the longest matching pattern.</param>
+    /// <returns>The selected replacement, or null when no variant applies.</returns>
+    private static string? FindConversion(string word, int index, List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> rules, out int length)
+    {
+        length = 0;
+        var specificity = -1;
+        string? replacement = null;
+        foreach (var rule in rules)
+        {
+            if (rule.Pattern.Length < length || !word.AsSpan(index).StartsWith(rule.Pattern, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            if (rule.Pattern.Length > length)
+            {
+                length = rule.Pattern.Length;
+                replacement = null;
+                specificity = -1;
+            }
+
+            var rank = (rule.AtStart ? 1 : 0) + (rule.AtEnd ? EndContextRank : 0);
+            if (rank >= specificity && AppliesAtBoundary(rule.AtStart, rule.AtEnd, index, index + length, word.Length))
+            {
+                specificity = rank;
+                replacement = rule.Replacement;
+            }
+        }
+
+        return replacement;
+    }
+
+    /// <summary>Checks the word-boundary requirements of a conversion variant.</summary>
+    /// <param name="atStart">Whether the pattern requires the start.</param>
+    /// <param name="atEnd">Whether the pattern requires the end.</param>
+    /// <param name="start">The pattern start.</param>
+    /// <param name="end">The pattern end.</param>
+    /// <param name="wordLength">The length of the word.</param>
+    /// <returns>Whether the requirements are satisfied.</returns>
+    private static bool AppliesAtBoundary(bool atStart, bool atEnd, int start, int end, int wordLength) =>
+        (!atStart || start == 0) && (!atEnd || end == wordLength);
 
     /// <summary>Creates the flags of the options, none of which is set.</summary>
     /// <returns>The flags.</returns>

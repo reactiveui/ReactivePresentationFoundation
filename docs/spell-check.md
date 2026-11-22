@@ -8,8 +8,8 @@ The showcase's **Rich report editor → Spelling example** opens plain and rich 
 It exposes the first suggestion, correction, ignore, reset, direction and **Try photo** actions, and leaves the editors available for typing and
 the default context menu. Suggestions depend on the platform dictionary; a language without one reports no errors.
 The Fedora 45 headless smoke uses an isolated Hunspell dictionary and checks both editors' detection,
-suggestions, correction, ignore, reset, input conversion of `photo` to `foto`, and output conversion of the `dog`
-suggestion to `doggy`. The WPF showcase cross-built; Windows runtime and visual comparison have not
+suggestions, correction, ignore, reset, start-of-word input conversion of `photo` to `foto`, and whole-word output
+conversion of the `dog` suggestion to `doggy`. The WPF showcase cross-built; Windows runtime and visual comparison have not
 been verified for this example.
 
 ## What is checked
@@ -71,8 +71,10 @@ also checked against Hunspell 1.7.2; malformed tables and broader dictionary com
 
 `OCONV` applies output conversions after suggestions are selected and capitalized. The tested cases cover overlapping
 patterns, non-recursive replacements, and distinct suggestions that convert to the same output; those duplicate outputs
-are retained as in the tested Hunspell 1.7.2 cases. Both conversion types currently treat underscores as spaces rather
-than recognizing leading or trailing underscore context markers. RPF chooses the longest matching pattern, which differs
+are retained as in the tested Hunspell 1.7.2 cases. Both conversion types support leading and trailing underscore
+context markers; when multiple variants match, whole-word, end-of-word, start-of-word and unanchored forms take
+precedence in that order. A longer matched pattern without an applicable variant does not fall back to a shorter
+pattern. RPF chooses the longest matching pattern, which differs
 from Hunspell 1.7.2 for some overlapping tables with three or more patterns; for example, with `a→x`, `ab→y`, `f→z`,
 native Hunspell leaves `ac` unchanged while RPF converts it to `xc`. Malformed tables and other dictionaries remain unverified.
 
