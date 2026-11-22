@@ -2284,7 +2284,7 @@ internal static class DashboardApplicationProbe
         var templateButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (template)");
         templateButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, templateButton));
         var templateSwatch = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => Equals(button.Tag, "GalleryTemplateSwatch"));
-        values.Add($"inspection-gallery-template-brush={TemplateBrushHasPrecedence(templateSwatch)}");
+        values.AddRange(ExerciseTemplateProfiles(templateSwatch));
         values.Add($"inspection-gallery-dynamic-template-brush={ExerciseDynamicTemplateBrush(gallery, templateSwatch)}");
         values.Add($"inspection-gallery-deferred-decoder={ExerciseDeferredDecoder(gallery, image, original)}");
         values.Add($"inspection-gallery-png-metadata={ExercisePngMetadataEdit(gallery, image, original)}");
@@ -2810,6 +2810,29 @@ internal static class DashboardApplicationProbe
         border.ClearValue(System.Windows.Controls.Border.BackgroundProperty);
         return updated && overridden && ReferenceEquals(border.Background, brush) && ReferenceEquals(brush.ImageSource, decoded);
     }
+
+    private static string[] ExerciseTemplateProfiles(System.Windows.Controls.Button owner) =>
+    [
+        $"inspection-gallery-template-brush={TemplateBrushHasPrecedence(owner)}",
+        $"inspection-gallery-template-custom={TemplateCustomImagesHavePrecedence(owner)}",
+    ];
+
+    private static bool TemplateCustomImagesHavePrecedence(System.Windows.Controls.Button owner)
+    {
+        var literal = owner.Template?.FindName("TemplateCustomLiteral", owner) as InspectionImageReceiver;
+        var resource = owner.Template?.FindName("TemplateCustomResource", owner) as InspectionImageReceiver;
+        if (literal?.TemplatePicture is not System.Windows.Media.Imaging.ColorConvertedBitmap first ||
+            resource?.TemplatePicture is not System.Windows.Media.Imaging.ColorConvertedBitmap second || !IsTemplateProfileImage(first) || !IsTemplateProfileImage(second)) return false;
+        literal.TemplatePicture = null;
+        resource.TemplatePicture = null;
+        bool overridden = literal.TemplatePicture is null && resource.TemplatePicture is null;
+        literal.ClearValue(InspectionImageReceiver.TemplatePictureProperty);
+        resource.ClearValue(InspectionImageReceiver.TemplatePictureProperty);
+        return overridden && ReferenceEquals(literal.TemplatePicture, first) && ReferenceEquals(resource.TemplatePicture, second);
+    }
+
+    private static bool IsTemplateProfileImage(System.Windows.Media.Imaging.ColorConvertedBitmap image) =>
+        image.PixelWidth == 320 && ProfileBrushRenders(new System.Windows.Media.ImageBrush(image));
 
     private static bool TemplateBrushHasPrecedence(System.Windows.Controls.Button button)
     {

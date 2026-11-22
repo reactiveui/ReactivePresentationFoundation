@@ -91,6 +91,8 @@
                     </Image>
                     <Image x:Name="TemplateStaticImage" Source="{StaticResource NativeImage}" />
                     <Image x:Name="TemplateDynamicImage" Source="{DynamicResource TemplatePicture}" />
+                    <local:InspectionImageReceiver x:Name="TemplateCustomLiteral" TemplatePicture="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+                    <local:InspectionImageReceiver x:Name="TemplateCustomResource" TemplatePicture="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
                     <Border x:Name="TemplateBoundBrush">
                         <Border.Background>
                             <ImageBrush><ImageBrush.ImageSource><Binding Path="Picture" Converter="{StaticResource ImageConverter}">

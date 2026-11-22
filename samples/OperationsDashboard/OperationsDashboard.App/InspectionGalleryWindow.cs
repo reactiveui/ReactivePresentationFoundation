@@ -939,7 +939,12 @@ public sealed class InspectionGalleryWindow : Window
         _templateSwatch.Resources["TemplatePicture"] = Profile.StaticBitmap;
         _templateSwatch.Template = Profile.BrushTemplate;
         _ = _templateSwatch.ApplyTemplate();
-        _description.Text = "Color profile example · template image brush";
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        var receiver = _templateSwatch.Template.FindName("TemplateCustomResource", _templateSwatch) as InspectionImageReceiver;
+        _image.Source = receiver?.TemplatePicture ?? throw new InvalidOperationException("The template profile image is unavailable.");
+        _description.Text = "Color profile example · template image and brush";
+        RefreshSize();
     }
 
     private void ShowDynamicTemplateBrush()
