@@ -180,6 +180,8 @@ internal static class DashboardRichTextProbe
         }
 
         values.Add($"spell-check-utf8={!OperatingSystem.IsLinux() || (FirstPlainSuggestion(plain) == "qc" && FirstRichSuggestion(rich) == "qc")}");
+        Click(example, "Try similar letters");
+        values.Add($"spell-check-related={plain.Text == "ooo" && (!OperatingSystem.IsLinux() || (FirstPlainSuggestion(plain) == "ööö" && FirstRichSuggestion(rich) == "ööö"))}");
         example.Close();
         values.Add($"spell-check-close={window.SpellingExampleWindow is null}");
         window.Close();

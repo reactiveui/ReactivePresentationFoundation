@@ -110,6 +110,9 @@ internal sealed class HunspellAffixData
     /// <summary>Gets the replacement patterns of the suggestions.</summary>
     internal List<(string Pattern, string Replacement)> Replacements { get; }
 
+    /// <summary>Gets the groups of related letters or letter sequences.</summary>
+    internal List<string[]> RelatedMaps { get; } = [];
+
     /// <summary>Gets the input conversions in file order.</summary>
     internal List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> InputConversions { get; } = [];
 

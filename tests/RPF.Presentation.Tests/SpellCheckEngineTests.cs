@@ -40,6 +40,41 @@ public sealed class SpellCheckEngineTests
         await Assert.That(SpellCheckTestDictionaries.ErrorsOf(box)).IsEquivalentTo(["dgo", "and", "wrold"]);
     }
 
+    /// <summary>Related-character groups can repair multiple letters in the same candidate.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RelatedCharactersCanRepairSeveralPositions()
+    {
+        const string affix = "SET UTF-8\nTRY abcdefghijklmnopqrstuvwxyz\nMAP 1\nMAP oö\n";
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "1\nööö\n");
+
+        await Assert.That(Suggestions("ooo", 0)).Contains("ööö");
+    }
+
+    /// <summary>Parenthesized MAP members are treated as sequences and can map in either direction.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RelatedCharactersSupportSequences()
+    {
+        const string affix = "SET UTF-8\nTRY abcdefghijklmnopqrstuvwxyz\nMAP 1\nMAP (ss)ß\n";
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "1\nmaß\n");
+        await Assert.That(Suggestions("mass", 0)).Contains("maß");
+
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "1\nmass\n");
+        await Assert.That(Suggestions("maß", 0)).Contains("mass");
+    }
+
+    /// <summary>Related-character suggestions respect the dictionary's no-suggest flag.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RelatedCharactersRespectNoSuggest()
+    {
+        const string affix = "SET UTF-8\nNOSUGGEST Z\nMAP 1\nMAP oö\n";
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "1\nööö/Z\n");
+
+        await Assert.That(Suggestions("ooo", 0)).DoesNotContain("ööö");
+    }
+
     /// <summary>Hunspell input conversion uses the longest match without converting its own output or suggestion candidates again.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

@@ -5,11 +5,12 @@ suggestions and "Ignore All", as in WPF. WPF uses the spell checking service of 
 managed spell checker (no native code, Native AOT and trimming compatible) that reads Hunspell dictionaries.
 
 The showcase's **Rich report editor → Spelling example** opens plain and rich text editors with a misspelled sentence.
-It exposes the first suggestion, correction, ignore, reset, direction and **Try photo** actions, and leaves the editors available for typing and
+It exposes the first suggestion, correction, ignore, reset, direction, **Try photo** and **Try similar letters** actions, and leaves the editors available for typing and
 the default context menu. Suggestions depend on the platform dictionary; a language without one reports no errors.
 The Fedora 45 headless smoke uses an isolated Hunspell dictionary and checks both editors' detection,
 suggestions, correction, ignore, reset, start-of-word input conversion of `photo` to `foto`, whole-word output
-conversion of the `dog` suggestion to `doggy`, an overlapping-pattern lookup and a supplementary-character suggestion.
+conversion of the `dog` suggestion to `doggy`, an overlapping-pattern lookup, a supplementary-character suggestion and
+a related-letter suggestion.
 The WPF showcase cross-built; Windows runtime and visual comparison have not been verified for this example.
 
 ## What is checked
@@ -82,13 +83,17 @@ malformed text and other encoding-dependent cases remain unverified.
 Capitalisation follows Hunspell: a capitalised or all-capitals form of a lower-case entry is correct; the reverse is not (`Paris` does not make `paris`
 correct; `NASA` does not make `Nasa` correct); a `KEEPCASE` word is only correct as it is written.
 
-Not supported: `MAP`, `BREAK`, `COMPOUNDRULE`, `CIRCUMFIX`, `COMPOUNDBEGIN`/`MIDDLE`/`END`, `CHECKCOMPOUND*`, `NGRAM`/`PHONE`
+`MAP` related-letter groups support tested single-character and parenthesized multi-character alternatives, including
+substitutions at several positions. Search is bounded to 6,000 states and input and candidate lengths of 256 UTF-16
+units; complex tables, ranking and malformed-table behavior remain incomplete or unverified.
+
+Not supported: `BREAK`, `COMPOUNDRULE`, `CIRCUMFIX`, `COMPOUNDBEGIN`/`MIDDLE`/`END`, `CHECKCOMPOUND*`, `NGRAM`/`PHONE`
 suggestions, and affix rules on the second level of prefixes. Homonym entries of the word list (the same word on several lines with different flags)
 are merged.
 
 ## Suggestions
 
-Suggestions are ranked: capitalisation variants, `REP` replacements, two letters swapped, a letter replaced (keys next to it first, then `TRY` order), a
+Suggestions are ranked: capitalisation variants, `MAP` related letters, `REP` replacements, two letters swapped, a letter replaced (keys next to it first, then `TRY` order), a
 letter removed, a letter added, the word split into two words, and then words of the list within two edits. The work for one word is capped (6,000
 lookups, 400,000 words compared) and at most ten suggestions are returned. The suggestions take the capitalisation of the misspelled word.
 

@@ -17,6 +17,12 @@ internal sealed class HunspellSuggester
     /// <summary>The most words that are looked up for one misspelled word.</summary>
     private const int LookupBudget = 6_000;
 
+    /// <summary>The most related-character search states considered for one word.</summary>
+    private const int MapStateBudget = 6_000;
+
+    /// <summary>The longest input or generated candidate handled by related-character search.</summary>
+    private const int MaxMappedLength = 256;
+
     /// <summary>The most words of the list that are compared for one misspelled word.</summary>
     private const int ScanBudget = 400_000;
 
@@ -40,6 +46,9 @@ internal sealed class HunspellSuggester
 
     /// <summary>The rank of the variant in capitals, which comes last.</summary>
     private const int UpperRank = 2;
+
+    /// <summary>The rank of related-character suggestions.</summary>
+    private const int MapRank = 500;
 
     /// <summary>The rank of a replacement pattern.</summary>
     private const int ReplacementRank = 1000;
@@ -157,6 +166,7 @@ internal sealed class HunspellSuggester
     internal IReadOnlyList<string> Suggest(int maxCount)
     {
         AddCaseVariants();
+        AddRelatedCharacters();
         AddReplacements();
         AddEdits();
         AddSplits();
@@ -237,6 +247,28 @@ internal sealed class HunspellSuggester
         return found.ToString();
     }
 
+    /// <summary>Queues the alternatives to a matching member within one group.</summary>
+    /// <param name="state">The partial candidate.</param>
+    /// <param name="pending">The states still to visit.</param>
+    /// <param name="group">The related alternatives.</param>
+    /// <param name="member">The matching input member.</param>
+    private static void AddRelatedAlternatives(MapState state, Stack<MapState> pending, string[] group, string member)
+    {
+        for (var index = group.Length - 1; index >= 0 && pending.Count < MapStateBudget; index--)
+        {
+            var alternative = group[index];
+            if (state.Text.Length + alternative.Length > MaxMappedLength)
+            {
+                continue;
+            }
+
+            pending.Push(new(
+                state.Index + member.Length,
+                string.Concat(state.Text, alternative),
+                state.Changed || !string.Equals(member, alternative, StringComparison.Ordinal)));
+        }
+    }
+
     /// <summary>Takes one lookup from the budget.</summary>
     /// <returns>Whether there was a lookup left.</returns>
     private bool TryUseLookup()
@@ -257,6 +289,63 @@ internal sealed class HunspellSuggester
         Offer(SpellingCasing.ToLower(_word, culture), CaseRank);
         Offer(SpellingCasing.ToTitle(_word, culture), TitleRank);
         Offer(SpellingCasing.ToUpper(_word, culture), UpperRank);
+    }
+
+    /// <summary>Adds candidates formed from dictionary-defined related letters and sequences.</summary>
+    private void AddRelatedCharacters()
+    {
+        if (_affixes.RelatedMaps.Count == 0 || _base.Length > MaxMappedLength)
+        {
+            return;
+        }
+
+        var pending = new Stack<MapState>();
+        pending.Push(new(0, string.Empty, false));
+        var remaining = MapStateBudget;
+        while (pending.Count > 0 && remaining > 0 && _lookups > 0)
+        {
+            remaining--;
+            var state = pending.Pop();
+            if (state.Index == _base.Length)
+            {
+                if (state.Changed)
+                {
+                    Offer(state.Text, MapRank);
+                }
+
+                continue;
+            }
+
+            if (!ExpandRelated(state, pending))
+            {
+                var width = char.IsSurrogatePair(_base, state.Index) ? SwapSpan : 1;
+                pending.Push(new(state.Index + width, string.Concat(state.Text, _base.AsSpan(state.Index, width)), state.Changed));
+            }
+        }
+    }
+
+    /// <summary>Expands every matching group member at one input position.</summary>
+    /// <param name="state">The partial candidate.</param>
+    /// <param name="pending">The states still to visit.</param>
+    /// <returns>Whether any group member matched.</returns>
+    private bool ExpandRelated(MapState state, Stack<MapState> pending)
+    {
+        var matched = false;
+        foreach (var group in _affixes.RelatedMaps)
+        {
+            foreach (var member in group)
+            {
+                if (!_base.AsSpan(state.Index).StartsWith(member, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                matched = true;
+                AddRelatedAlternatives(state, pending, group, member);
+            }
+        }
+
+        return matched;
     }
 
     /// <summary>Adds the words that the replacement patterns of the affix file lead to.</summary>
@@ -421,6 +510,12 @@ internal sealed class HunspellSuggester
 
         _found.Add(new(adapted, rank));
     }
+
+    /// <summary>A partial related-character candidate.</summary>
+    /// <param name="Index">The next input position.</param>
+    /// <param name="Text">The candidate built so far.</param>
+    /// <param name="Changed">Whether a member has been replaced.</param>
+    private readonly record struct MapState(int Index, string Text, bool Changed);
 
     /// <summary>A suggestion with its rank.</summary>
     /// <param name="Text">The suggested word.</param>

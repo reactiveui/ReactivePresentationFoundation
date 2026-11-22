@@ -20,7 +20,7 @@ public sealed class SpellCheckWindow : Window
     {
         Title = "Nexus Operations · spelling example";
         Width = 760;
-        Height = 460;
+        Height = 500;
         Background = Brushes.WhiteSmoke;
         var language = XmlLanguage.GetLanguage("en-US");
         _plain.Language = language;
@@ -43,6 +43,7 @@ public sealed class SpellCheckWindow : Window
         AddAction(actions, "Reset spelling", ResetSpelling);
         AddAction(actions, "Switch plain direction", SwitchPlainDirection);
         AddAction(actions, "Try photo", TryPhoto);
+        AddAction(actions, "Try similar letters", TrySimilarLetters);
         panel.Children.Add(actions);
         panel.Children.Add(_status);
         Content = panel;
@@ -96,6 +97,13 @@ public sealed class SpellCheckWindow : Window
     {
         _plain.Text = "photo";
         _rich.Document = new FlowDocument(new Paragraph(new Run("photo")));
+        CheckSpelling(sender, e);
+    }
+
+    private void TrySimilarLetters(object? sender, RoutedEventArgs e)
+    {
+        _plain.Text = "ooo";
+        _rich.Document = new FlowDocument(new Paragraph(new Run("ooo")));
         CheckSpelling(sender, e);
     }
 

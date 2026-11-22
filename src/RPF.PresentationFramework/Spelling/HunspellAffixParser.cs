@@ -55,12 +55,19 @@ internal static class HunspellAffixParser
 
         var data = new HunspellAffixData { Encoding = encoding };
         var groups = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var mapHeaderRead = false;
         var text = encoding.GetString(bytes).TrimStart('\uFEFF');
         foreach (var rawLine in text.Split('\n'))
         {
             var fields = rawLine.Trim().Split(Separators, StringSplitOptions.RemoveEmptyEntries);
             if (fields.Length > 0 && fields[0][0] != '#')
             {
+                if (IsMapHeader(fields, mapHeaderRead))
+                {
+                    mapHeaderRead = true;
+                    continue;
+                }
+
                 ApplyLine(data, fields, groups);
             }
         }
@@ -68,6 +75,13 @@ internal static class HunspellAffixParser
         data.PrepareConversions();
         return data;
     }
+
+    /// <summary>Checks for the count line that starts a MAP table.</summary>
+    /// <param name="fields">The fields of the line.</param>
+    /// <param name="headerRead">Whether the table header has already been read.</param>
+    /// <returns>Whether the line is the MAP header.</returns>
+    private static bool IsMapHeader(string[] fields, bool headerRead) =>
+        !headerRead && fields.Length > 1 && fields[0] == "MAP" && int.TryParse(fields[1], out _);
 
     /// <summary>Finds the encoding a file asks for with its <c>SET</c> line.</summary>
     /// <param name="bytes">The content of the file.</param>
@@ -156,6 +170,12 @@ internal static class HunspellAffixParser
         if (keyword == "REP")
         {
             AddReplacement(data, fields);
+            return;
+        }
+
+        if (keyword == "MAP")
+        {
+            HunspellMapParser.Add(data.RelatedMaps, value);
             return;
         }
 
