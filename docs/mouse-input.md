@@ -14,7 +14,7 @@
 
 ## What does not work
 
-- The default menu has no spelling suggestions or reconversion items (WPF adds them for the spell checker and the input method).
+- The default menu has no reconversion items (WPF adds them for the input method). With `SpellCheck.IsEnabled`, a click on a misspelled word adds the suggestions and `Ignore All` above the clipboard items, as WPF does; see [spell checking](spell-check.md).
 - The default menu is placed at the mouse point with the standard popup placement; WPF places it relative to the control with offsets from the text layout. The selection highlight is not kept while the menu is open.
 - `RichTextBox` enables Paste when the clipboard has text; WPF also enables it for other formats it can paste.
 - Non-client double click messages are not handled (the left path does not handle them either); `WM_CONTEXTMENU` is not used, the menu comes from the right button release.

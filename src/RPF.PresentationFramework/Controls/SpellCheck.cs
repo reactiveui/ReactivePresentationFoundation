@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 // Portions adapted from .NET WPF, licensed to the .NET Foundation under the MIT license.
 using System.Collections;
-using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Controls.Primitives;
 
@@ -11,8 +10,8 @@ namespace System.Windows.Controls;
 
 /// <summary>Provides real-time spell checking functionality for text editing controls such as <see cref="TextBox"/> and <see cref="RichTextBox"/>.</summary>
 /// <remarks>
-/// RPF has no native spell-check engine, so the settings are stored and exposed, no word is ever reported as misspelled,
-/// and custom dictionaries are retained but never read.
+/// RPF checks spelling with a managed engine that reads Hunspell dictionaries (see docs/spell-check.md). A language that has no dictionary is not
+/// checked, as in WPF for a language that has no speller.
 /// </remarks>
 public sealed class SpellCheck
 {
@@ -21,14 +20,16 @@ public sealed class SpellCheck
         nameof(IsEnabled),
         typeof(bool),
         typeof(SpellCheck),
-        new(false));
+        new FrameworkPropertyMetadata(false, OnIsEnabledChanged));
 
     /// <summary>Identifies the SpellingReform attached property.</summary>
     public static readonly DependencyProperty SpellingReformProperty = DependencyProperty.RegisterAttached(
         nameof(SpellingReform),
         typeof(SpellingReform),
         typeof(SpellCheck),
-        new(CultureInfo.CurrentCulture.TwoLetterISOLanguageName == GermanLanguageCode ? SpellingReform.Postreform : SpellingReform.PreAndPostreform));
+        new FrameworkPropertyMetadata(
+            CultureInfo.CurrentCulture.TwoLetterISOLanguageName == GermanLanguageCode ? SpellingReform.Postreform : SpellingReform.PreAndPostreform,
+            OnSpellingReformChanged));
 
     /// <summary>Identifies the CustomDictionaries attached property.</summary>
     public static readonly DependencyProperty CustomDictionariesProperty;
@@ -117,8 +118,34 @@ public sealed class SpellCheck
             return existing;
         }
 
-        var created = new ObservableCollection<Uri>();
+        var created = new CustomDictionarySources(textBoxBase);
         textBoxBase.SetValue(CustomDictionariesPropertyKey, created);
         return created;
+    }
+
+    /// <summary>Starts or stops the spell checking of a control when its <see cref="IsEnabledProperty"/> changes.</summary>
+    /// <param name="d">The control.</param>
+    /// <param name="e">The property change.</param>
+    private static void OnIsEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not TextBoxBase textBoxBase)
+        {
+            return;
+        }
+
+        textBoxBase.SetSpellCheckEnabled((bool)e.NewValue!);
+    }
+
+    /// <summary>Tells the spell checking of a control that its <see cref="SpellingReformProperty"/> changed.</summary>
+    /// <param name="d">The control.</param>
+    /// <param name="e">The property change.</param>
+    private static void OnSpellingReformChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not TextBoxBase textBoxBase)
+        {
+            return;
+        }
+
+        textBoxBase.SetSpellCheckReform((SpellingReform)e.NewValue!);
     }
 }

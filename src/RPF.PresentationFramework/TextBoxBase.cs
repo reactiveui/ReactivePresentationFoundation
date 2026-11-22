@@ -78,6 +78,7 @@ public abstract partial class TextBoxBase : Control
     protected virtual void OnTextChanged(TextChangedEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
+        _spellSession?.NotifyTextChanged();
         e.RoutedEvent = TextChangedEvent;
         e.Source = this;
         RaiseEvent(e);

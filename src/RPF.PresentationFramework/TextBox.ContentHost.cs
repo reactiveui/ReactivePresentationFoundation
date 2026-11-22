@@ -127,6 +127,7 @@ public partial class TextBox
 
             drawingContext.DrawText(line.ToString(), Foreground, FontSize, new(x, y));
             DrawImeUnderline(drawingContext, visualLine, line, x, y);
+            DrawSpellingErrors(drawingContext, visualLine, line, x, y);
             DrawDropCaret(drawingContext, visualLine, line, x, y);
             if (IsKeyboardFocused && IsCaretOnLine(lineIndex))
             {

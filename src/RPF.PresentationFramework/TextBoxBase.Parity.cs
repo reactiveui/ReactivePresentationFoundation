@@ -110,6 +110,7 @@ public partial class TextBoxBase
         AllowDropProperty.OverrideMetadata(typeof(TextBoxBase), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.Inherits));
         TextCursorQuery.Register(typeof(TextBoxBase));
         RegisterClipboardCommands();
+        RegisterSpellingCommands();
     }
 
     /// <summary>Gets or sets whether return inserts a new line.</summary>
@@ -479,6 +480,7 @@ public partial class TextBoxBase
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        NotifySpellProperty(e.Property);
         if (e.Property != IsEnabledProperty && e.Property != IsMouseOverProperty && e.Property != IsReadOnlyProperty)
         {
             return;
