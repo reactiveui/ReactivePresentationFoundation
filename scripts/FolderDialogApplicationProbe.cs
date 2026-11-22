@@ -119,9 +119,10 @@ internal static partial class FolderDialogApplicationProbe
             var fields = controls.OfType<TextBox>().ToArray();
             var presets = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Choose a known folder"));
             var languages = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Current language"));
-            var expectedNames = new[] { "Dialog title", "Initial directory", "Default directory", "Root directory hint", "Initial folder name", "Custom place", "Client GUID (optional)", "Tag (retained on reset)", "Known-folder GUID (optional)" };
+            var expectedNames = new[] { "Dialog title", "Initial directory", "Default directory", "Root directory hint", "Initial folder name", "Custom place", "Client GUID (optional)", "Tag (retained on reset)", "Known-folder GUID (optional)", "Second custom place" };
             if (fields.Length != expectedNames.Length || fields.Where((field, index) => UIElementAutomationPeer.CreatePeerForElement(field)!.GetName() != expectedNames[index]).Any())
                 throw new InvalidOperationException("The folder fields do not expose their captions to automation.");
+            VerifyCustomPlaces(lab, fields);
             if (UIElementAutomationPeer.CreatePeerForElement(presets)!.GetName() != "Predefined known folder" ||
                 UIElementAutomationPeer.CreatePeerForElement(languages)!.GetName() != "Dialog UI language")
                 throw new InvalidOperationException("The folder selectors do not expose their captions to automation.");
@@ -191,7 +192,7 @@ internal static partial class FolderDialogApplicationProbe
             reject.IsChecked = true;
             rejectFirst.IsChecked = true;
             reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reset));
-            var resetPassed = fields.Take(7).All(field => field.Text == string.Empty) && fields[7].Text == "operator context" && fields[8].Text == string.Empty && presets.SelectedIndex == 0 && recent.IsChecked == true &&
+            var resetPassed = fields.Take(7).All(field => field.Text == string.Empty) && fields[7].Text == "operator context" && fields[8].Text == string.Empty && fields[9].Text == string.Empty && presets.SelectedIndex == 0 && recent.IsChecked == true &&
                 multiple.IsChecked == false && links.IsChecked == true && hidden.IsChecked == false &&
                 validate.IsChecked == true && reject.IsChecked == true && rejectFirst.IsChecked == true &&
                 controls.OfType<TextBlock>().Any(t => t.Text == "Dialog options reset. Tag and the FolderOk rejection setting are retained.");
@@ -281,6 +282,16 @@ internal static partial class FolderDialogApplicationProbe
 #endif
             Application.Current.Shutdown();
         }
+    }
+
+    private static void VerifyCustomPlaces(FolderDialogWindow lab, TextBox[] fields)
+    {
+        fields[5].Text = "first place";
+        fields[9].Text = "second place";
+        var dialog = lab.CreateDialog() ?? throw new InvalidOperationException("The custom-place options were rejected.");
+        if (dialog.CustomPlaces.Count != 2 || dialog.CustomPlaces[0].Path != fields[5].Text || dialog.CustomPlaces[1].Path != fields[9].Text)
+            throw new InvalidOperationException("The custom places were not retained in order.");
+        fields[5].Text = string.Empty;
     }
 
     private static string VerifyReopen(FolderDialogWindow lab, ButtonBase reopen, DependencyObject[] controls, bool cancelledState)

@@ -17,6 +17,7 @@ public sealed class FolderDialogWindow : Window
     private readonly TextBox _client = new();
     private readonly TextBox _tag = new();
     private readonly TextBox _knownFolder = new();
+    private readonly TextBox _secondPlace = new();
     private readonly ComboBox _knownFolderPresets = new();
     private readonly ComboBox _dialogCulture = new();
     private readonly CheckBox _multiple = new() { Content = "Allow multiple folders" };
@@ -68,6 +69,7 @@ public sealed class FolderDialogWindow : Window
         AddField(panel, "Tag (retained on reset)", _tag);
         AddKnownFolderPresets(panel);
         AddField(panel, "Known-folder GUID (optional)", _knownFolder);
+        AddField(panel, "Second custom place", _secondPlace);
         var options = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
         foreach (var option in new[] { _multiple, _recent, _links, _hidden, _validate, _reject, _rejectFirst })
         {
@@ -227,6 +229,7 @@ public sealed class FolderDialogWindow : Window
         _root.Text = dialog.RootDirectory;
         _name.Text = dialog.FolderName;
         _place.Text = string.Empty;
+        _secondPlace.Text = string.Empty;
         _client.Text = dialog.ClientGuid?.ToString() ?? string.Empty;
         _tag.Text = dialog.Tag as string ?? string.Empty;
         _knownFolder.Text = string.Empty;
@@ -243,7 +246,7 @@ public sealed class FolderDialogWindow : Window
         _lastAttempt.Text = "No FolderOk selection yet.";
     }
 
-    private OpenFolderDialog? CreateDialog(bool allowInvalidValues = false)
+    internal OpenFolderDialog? CreateDialog(bool allowInvalidValues = false)
     {
         Guid? client = null;
         if (!string.IsNullOrWhiteSpace(_client.Text))
@@ -277,7 +280,7 @@ public sealed class FolderDialogWindow : Window
 
         var options = new FolderDialogOptions(_title.Text, _initial.Text, _fallback.Text, _root.Text, _name.Text, _place.Text,
             client, _multiple.IsChecked == true, _recent.IsChecked == true, _links.IsChecked == true,
-            _hidden.IsChecked == true, _validate.IsChecked == true, _reject.IsChecked == true, knownFolder, _rejectFirst.IsChecked == true);
+            _hidden.IsChecked == true, _validate.IsChecked == true, _reject.IsChecked == true, knownFolder, _rejectFirst.IsChecked == true, _secondPlace.Text);
         var dialog = FolderDialogDemo.Create(options);
         dialog.Tag = _tag.Text;
         return dialog;

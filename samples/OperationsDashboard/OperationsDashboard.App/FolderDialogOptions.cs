@@ -19,6 +19,7 @@ namespace OperationsDashboard.App;
 /// <param name="RejectSelection">Whether to veto a selection.</param>
 /// <param name="KnownFolder">An optional known-folder shortcut identifier.</param>
 /// <param name="RejectFirstSelection">Whether to veto only the first selection.</param>
+/// <param name="AdditionalCustomPlace">An optional second literal custom place.</param>
 internal sealed record FolderDialogOptions(
     string Title,
     string InitialDirectory,
@@ -34,4 +35,5 @@ internal sealed record FolderDialogOptions(
     bool ValidateNames,
     bool RejectSelection,
     Guid? KnownFolder = null,
-    bool RejectFirstSelection = false);
+    bool RejectFirstSelection = false,
+    string? AdditionalCustomPlace = null);

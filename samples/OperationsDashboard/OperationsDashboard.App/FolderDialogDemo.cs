@@ -32,6 +32,11 @@ internal static class FolderDialogDemo
             dialog.CustomPlaces.Add(new(options.CustomPlace));
         }
 
+        if (!string.IsNullOrEmpty(options.AdditionalCustomPlace))
+        {
+            dialog.CustomPlaces.Add(new(options.AdditionalCustomPlace));
+        }
+
         if (options.KnownFolder is { } knownFolder)
         {
             dialog.CustomPlaces.Add(new(knownFolder));

@@ -68,19 +68,22 @@ public sealed class FolderDialogDemoTests
         await Assert.That(FolderDialogDemo.DescribeNames(null, dialog)).IsEqualTo(expected);
     }
 
-    /// <summary>A known-folder identifier can be added alongside a literal custom path.</summary>
+    /// <summary>Literal custom paths retain their order before a known-folder shortcut.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task AddsKnownFolderAlongsideCustomPath()
     {
-        const int expectedPlaceCount = 2;
+        const int expectedPlaceCount = 3;
+        const string secondPlace = "additional path";
         var identifier = Guid.NewGuid();
-        var options = new FolderDialogOptions(string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, Place, null, false, true, true, false, true, false, identifier);
+        var empty = string.Empty;
+        var options = new FolderDialogOptions(empty, empty, empty, empty, empty, Place, null, false, true, true, false, true, false, identifier, AdditionalCustomPlace: secondPlace);
         var dialog = FolderDialogDemo.Create(options);
 
         await Assert.That(dialog.CustomPlaces.Count).IsEqualTo(expectedPlaceCount);
         await Assert.That(dialog.CustomPlaces[0].Path).IsEqualTo(Place);
-        await Assert.That(dialog.CustomPlaces[1].KnownFolder).IsEqualTo(identifier);
+        await Assert.That(dialog.CustomPlaces[1].Path).IsEqualTo(secondPlace);
+        await Assert.That(dialog.CustomPlaces[2].KnownFolder).IsEqualTo(identifier);
     }
 
     /// <summary>The opt-in veto rejects a tentative choice and preserves the prior name.</summary>
