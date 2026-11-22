@@ -38,6 +38,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardDisplaysListContent(CancellationToken cancellationToken) =>
         RunDashboard("rich-list", cancellationToken);
 
+    /// <summary>Checks the plain and rich text spelling example.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesSpelling(CancellationToken cancellationToken) =>
+        RunDashboard("spell-check", cancellationToken);
+
     /// <summary>Checks the binding-validation workspace in a separate bounded application run.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -487,24 +494,8 @@ public sealed partial class DashboardApplicationTests
             ?? throw new InvalidOperationException("The dashboard output directory is required.");
         _ = Directory.CreateDirectory(directory);
         var report = Path.Combine(directory, $"dashboard-{Guid.NewGuid():N}.txt");
-        using var process = new Process
-        {
-            StartInfo = new("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true },
-        };
-        process.StartInfo.ArgumentList.Add(application);
-        process.StartInfo.Environment["RPF_SMOKE_REPORT"] = report;
-        _ = process.StartInfo.Environment.Remove("RPF_DASHBOARD_PROBE_PHASE");
-        _ = process.StartInfo.Environment.Remove("RPF_ROUTED_COMMAND_SCENARIO");
-        _ = process.StartInfo.Environment.Remove("RPF_ROUTED_COMMAND_RECEIPT_PATH");
-        _ = process.StartInfo.Environment.Remove("RPF_TRIGGER_PARITY_SCENARIO");
-        _ = process.StartInfo.Environment.Remove("RPF_SELECTOR_SCENARIO");
-        _ = process.StartInfo.Environment.Remove("RPF_SELECTOR_RECEIPT_PATH");
-        _ = process.StartInfo.Environment.Remove("RPF_TEMPLATE_SELECTOR_SCENARIO");
-        if (phase is not null)
-        {
-            process.StartInfo.Environment["RPF_DASHBOARD_PROBE_PHASE"] = phase;
-        }
-
+        using var process = CreateDashboardProcess(application, report, phase);
+        using var spellingDictionary = SpellCheckFixture.Install(process, phase);
         _ = process.Start();
         var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);
         var stderr = process.StandardError.ReadToEndAsync(cancellationToken);
@@ -535,6 +526,34 @@ public sealed partial class DashboardApplicationTests
         var contents = await File.ReadAllTextAsync(report, cancellationToken);
         await VerifyPhase(phase, contents, diagnostics);
         await VerifySupplementaryEvidence(phase, contents, report, diagnostics);
+    }
+
+    /// <summary>Creates a probe process with scenario variables isolated.</summary>
+    /// <param name="application">The dashboard assembly.</param>
+    /// <param name="report">The report path.</param>
+    /// <param name="phase">The optional scenario.</param>
+    /// <returns>The unstarted process.</returns>
+    private static Process CreateDashboardProcess(string application, string report, string? phase)
+    {
+        var process = new Process
+        {
+            StartInfo = new("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true },
+        };
+        process.StartInfo.ArgumentList.Add(application);
+        process.StartInfo.Environment["RPF_SMOKE_REPORT"] = report;
+        _ = process.StartInfo.Environment.Remove("RPF_DASHBOARD_PROBE_PHASE");
+        _ = process.StartInfo.Environment.Remove("RPF_ROUTED_COMMAND_SCENARIO");
+        _ = process.StartInfo.Environment.Remove("RPF_ROUTED_COMMAND_RECEIPT_PATH");
+        _ = process.StartInfo.Environment.Remove("RPF_TRIGGER_PARITY_SCENARIO");
+        _ = process.StartInfo.Environment.Remove("RPF_SELECTOR_SCENARIO");
+        _ = process.StartInfo.Environment.Remove("RPF_SELECTOR_RECEIPT_PATH");
+        _ = process.StartInfo.Environment.Remove("RPF_TEMPLATE_SELECTOR_SCENARIO");
+        if (phase is not null)
+        {
+            process.StartInfo.Environment["RPF_DASHBOARD_PROBE_PHASE"] = phase;
+        }
+
+        return process;
     }
 
     /// <summary>Checks aggregate diagnostics and the gallery or task board's behavioral and raster evidence.</summary>
@@ -683,6 +702,7 @@ public sealed partial class DashboardApplicationTests
         return phase switch
         {
             "rich-list" => ["content", "roundtrip", "validation", "inherited-alignment", "alignment-roundtrip", "inset", "right-inset", "vertical-inset"],
+            "spell-check" => [standard[0], "enabled", "errors", "suggestions", "correct", "ignore", "reset", standard[3]],
             "data-grid" => [.. standard, "boolean", "enum", "style", "value", "cancel", "group-commit", "nullable"],
             "value-serialization" => [.. standard, "resource", "binding", "multi-binding", "priority-binding", "template-binding", "property-provider",
                 "type-attributes", "null-default-collection", "array", "typed-dictionary", "factory", "blocks",

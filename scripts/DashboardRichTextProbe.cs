@@ -133,6 +133,56 @@ internal static class DashboardRichTextProbe
         window.Close();
     }
 
+    internal static void RunSpellingExample(MainWindow owner, List<string> values)
+    {
+        var window = new RichTextWindow { Owner = owner };
+        window.Show();
+        Click(window, "Spelling example");
+        var example = window.SpellingExampleWindow ?? throw new InvalidOperationException("The spelling example did not open.");
+        example.UpdateLayout();
+        var plain = example.PlainEditor;
+        var rich = example.RichEditor;
+        values.Add($"spell-check-open={ReferenceEquals(example.Owner, window)}");
+        values.Add($"spell-check-enabled={System.Windows.Controls.SpellCheck.GetIsEnabled(plain) && System.Windows.Controls.SpellCheck.GetIsEnabled(rich)}");
+        values.Add($"spell-check-errors={HasSpellingErrors(plain, rich)}");
+        string? plainSuggestion = FirstPlainSuggestion(plain);
+        string? richSuggestion = FirstRichSuggestion(rich);
+        Click(example, "Check spelling");
+        values.Add($"spell-check-suggestions={!string.IsNullOrEmpty(plainSuggestion) && !string.IsNullOrEmpty(richSuggestion) && example.Status == $"Plain: First suggestion: {plainSuggestion} · Rich: First suggestion: {richSuggestion}"}");
+        Click(example, "Correct first");
+        string richText = new System.Windows.Documents.TextRange(rich.Document.ContentStart, rich.Document.ContentEnd).Text;
+        values.Add($"spell-check-correct={plain.Text == $"the {plainSuggestion} cat" && richText.Contains($"the {richSuggestion} cat", StringComparison.Ordinal) && NoSpellingErrors(plain, rich)}");
+        Click(example, "Reset spelling");
+        bool restored = HasSpellingErrors(plain, rich);
+        Click(example, "Ignore first");
+        values.Add($"spell-check-ignore={restored && plain.Text == "the dgo cat" && NoSpellingErrors(plain, rich)}");
+        Click(example, "Reset spelling");
+        values.Add($"spell-check-reset={HasSpellingErrors(plain, rich)}");
+        example.Close();
+        values.Add($"spell-check-close={window.SpellingExampleWindow is null}");
+        window.Close();
+    }
+
+    private static bool HasSpellingErrors(System.Windows.Controls.TextBox plain, System.Windows.Controls.RichTextBox rich) =>
+        plain.GetNextSpellingErrorCharacterIndex(0, System.Windows.Documents.LogicalDirection.Forward) >= 0 &&
+        rich.GetNextSpellingErrorPosition(rich.Document.ContentStart, System.Windows.Documents.LogicalDirection.Forward) is not null;
+
+    private static string? FirstPlainSuggestion(System.Windows.Controls.TextBox plain)
+    {
+        int index = plain.GetNextSpellingErrorCharacterIndex(0, System.Windows.Documents.LogicalDirection.Forward);
+        return index < 0 ? null : plain.GetSpellingError(index)?.Suggestions.FirstOrDefault();
+    }
+
+    private static string? FirstRichSuggestion(System.Windows.Controls.RichTextBox rich)
+    {
+        var position = rich.GetNextSpellingErrorPosition(rich.Document.ContentStart, System.Windows.Documents.LogicalDirection.Forward);
+        return position is null ? null : rich.GetSpellingError(position)?.Suggestions.FirstOrDefault();
+    }
+
+    private static bool NoSpellingErrors(System.Windows.Controls.TextBox plain, System.Windows.Controls.RichTextBox rich) =>
+        plain.GetNextSpellingErrorCharacterIndex(0, System.Windows.Documents.LogicalDirection.Forward) < 0 &&
+        rich.GetNextSpellingErrorPosition(rich.Document.ContentStart, System.Windows.Documents.LogicalDirection.Forward) is null;
+
     private static void CheckListExample(RichTextWindow window, List<string> values)
     {
         Click(window, "List example");

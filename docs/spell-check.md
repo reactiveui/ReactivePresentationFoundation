@@ -4,6 +4,13 @@
 suggestions and "Ignore All", as in WPF. WPF uses the spell checking service of Windows. RPF has no such service on Linux and macOS, so it ships a
 managed spell checker (no native code, Native AOT and trimming compatible) that reads Hunspell dictionaries.
 
+The showcase's **Rich report editor → Spelling example** opens plain and rich text editors with a misspelled sentence.
+It exposes the first suggestion, correction, ignore and reset actions, and leaves the editors available for typing and
+the default context menu. Suggestions depend on the platform dictionary; a language without one reports no errors.
+The Fedora 45 headless smoke uses an isolated three-word Hunspell dictionary and checks both editors' detection,
+suggestions, correction, ignore and reset. The WPF showcase cross-built; Windows runtime and visual comparison have not
+been verified for this example.
+
 ## What is checked
 
 - A word is a run of letters, digits and combining marks. An apostrophe (`'` or `’`) and the `WORDCHARS` of the dictionary join the letters on both

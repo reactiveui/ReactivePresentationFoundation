@@ -33,6 +33,10 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+The rich-report showcase includes a spelling example for plain and rich text, with suggestion, correction, ignore and
+reset actions. A Fedora 45 headless smoke using an isolated Hunspell dictionary checks both editors; the WPF showcase
+cross-built. Windows runtime and visual comparison remain unverified.
+
 Application image and profile resource names may contain literal or percent-escaped semicolons without being mistaken
 for component assembly qualifiers. Fedora 45 passed 16 resource-path cases, seven component-resource cases and 23
 color-extension cases; one HTTPS case was skipped because its isolated trusted certificate was not supplied. A headless

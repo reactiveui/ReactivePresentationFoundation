@@ -610,9 +610,10 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("rich-list" or "data-grid" or "style-setter-card" or "content-alignment" or "linux-dbus" or "accessibility" or "accessibility-cancel" or "accessibility-watch" or "math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
+        if (phase is not ("rich-list" or "spell-check" or "data-grid" or "style-setter-card" or "content-alignment" or "linux-dbus" or "accessibility" or "accessibility-cancel" or "accessibility-watch" or "math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
         var values = new List<string>();
         if (phase == "rich-list") DashboardRichTextProbe.RunListExample(window, values);
+        else if (phase == "spell-check") DashboardRichTextProbe.RunSpellingExample(window, values);
         else if (phase == "data-grid") await RunDataGridAsync(window, values);
         else if (phase == "parent-change-lifecycle") await RunParentChangeLifecycleAsync(window, values);
         else if (phase == "value-serialization") RunValueSerialization(window, values);

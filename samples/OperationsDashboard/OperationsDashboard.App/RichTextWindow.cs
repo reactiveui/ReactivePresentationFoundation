@@ -9,6 +9,7 @@ public sealed class RichTextWindow : Window
     private byte[]? _saved;
     private string? _savedFormat;
     private Window? _listExample;
+    private SpellCheckWindow? _spellingExample;
 
     /// <summary>Gets the editor used by the report window.</summary>
     public RichTextBox ReportEditor => _editor;
@@ -17,6 +18,8 @@ public sealed class RichTextWindow : Window
     public RichTextRibbon Ribbon { get; } = new();
 
     internal Window? ListExampleWindow => _listExample;
+
+    internal SpellCheckWindow? SpellingExampleWindow => _spellingExample;
 
     /// <summary>Initializes the large editor and reusable ribbon.</summary>
     public RichTextWindow()
@@ -45,6 +48,7 @@ public sealed class RichTextWindow : Window
         TransferButton(transfer, "Load snapshot", LoadSnapshot, ribbon.TextTemplate);
         TransferButton(transfer, "Inspect all formats", InspectFormats, ribbon.TextTemplate);
         TransferButton(transfer, "List example", ShowListExample, ribbon.TextTemplate);
+        TransferButton(transfer, "Spelling example", ShowSpellingExample, ribbon.TextTemplate);
         Grid.SetRow(transfer, 1);
         layout.Children.Add(transfer);
         Grid.SetRow(_editor, 2);
@@ -64,11 +68,25 @@ public sealed class RichTextWindow : Window
             "Load snapshot" => "RichTextLoad",
             "Inspect all formats" => "RichTextInspect",
             "List example" => "RichTextListExample",
+            "Spelling example" => "RichTextSpellingExample",
             _ => throw new ArgumentOutOfRangeException(nameof(text)),
         };
         var button = new Button { Name = name, Content = text, ContentTemplate = template, Foreground = Brushes.Black, Margin = new Thickness(4), Padding = new Thickness(8, 4, 8, 4), Focusable = false };
         button.Click += handler;
         group.Children.Add(button);
+    }
+
+    private void ShowSpellingExample(object? sender, RoutedEventArgs e)
+    {
+        if (_spellingExample is not null)
+        {
+            _spellingExample.Activate();
+            return;
+        }
+
+        _spellingExample = new SpellCheckWindow { Owner = this };
+        _spellingExample.Closed += (_, _) => _spellingExample = null;
+        _spellingExample.Show();
     }
 
     private void ShowListExample(object? sender, RoutedEventArgs e)
