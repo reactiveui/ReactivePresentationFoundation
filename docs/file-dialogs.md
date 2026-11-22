@@ -1,5 +1,7 @@
 # File and folder dialogs
 
+The Windows user-profile known-folder GUID can be supplied as a custom place on GTK and Cocoa. Both Unix paths map it to the platform's user profile and omit it if the directory is unavailable. The showcase includes a user-profile preset. Fedora 45 resolver tests covered present and missing directories; showcase tests found the profile shortcut on GTK X11 and Wayland and rechecked the Contacts and Videos presets. The WPF showcase cross-built; Windows runtime and native Cocoa behavior remain unverified.
+
 The Windows Videos known-folder GUID can be used as a custom place on GTK and Cocoa. Both Unix paths map it to the platform's `MyVideos` directory and omit it if the directory is unavailable. The showcase includes a Videos preset. Fedora 45 resolver tests covered present and missing directories, and showcase tests found a configured XDG Videos shortcut on GTK X11 and Wayland. The WPF showcase cross-built; Windows runtime and native Cocoa behavior remain unverified.
 
 The showcase folder chooser can use either its explicit window owner or the parameterless `ShowDialog()` overload, which resolves an owner from the active window. Fedora 45 application smoke tests open and cancel both variants with GTK on X11 and Wayland. The Windows-targeted showcase compiles; Windows runtime ownership and visual behavior remain unverified.
