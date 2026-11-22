@@ -83,6 +83,42 @@ public sealed class SpellCheckEngineTests
         await Assert.That(SpellCheckTestDictionaries.ErrorsOf(SpellCheckTestDictionaries.CreateBox("ab"))).IsEmpty();
     }
 
+    /// <summary>The input conversion search follows the native ordered-prefix lookup for overlapping patterns.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InputConversionUsesNativeOverlappingSearch()
+    {
+        const string affix = """
+            SET UTF-8
+            ICONV 3
+            ICONV a x
+            ICONV ab y
+            ICONV f z
+            """;
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "2\nac\ny\n");
+
+        await Assert.That(SpellCheckTestDictionaries.ErrorsOf(SpellCheckTestDictionaries.CreateBox("ac xc ab"))).IsEquivalentTo(["xc"]);
+    }
+
+    /// <summary>The output conversion search follows the native ordered-prefix lookup for overlapping patterns.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OutputConversionUsesNativeOverlappingSearch()
+    {
+        const string affix = """
+            SET UTF-8
+            TRY abcdefghijklmnopqrstuvwxyz
+            OCONV 3
+            OCONV a x
+            OCONV ab y
+            OCONV f z
+            """;
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "2\ncat\nabed\n");
+
+        await Assert.That(Suggestions("cbt", 0)).Contains("cat");
+        await Assert.That(Suggestions("abee", 0)).Contains("yed");
+    }
+
     /// <summary>Input conversions select whole-word, end, start and unanchored variants at the appropriate boundaries.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

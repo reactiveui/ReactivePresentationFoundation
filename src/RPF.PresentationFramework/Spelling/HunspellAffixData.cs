@@ -37,6 +37,12 @@ internal sealed class HunspellAffixData
     /// <summary>The way the flags of the word list are written.</summary>
     private FlagFormat _format;
 
+    /// <summary>The distinct input patterns, in search order.</summary>
+    private string[] _inputPatterns = [];
+
+    /// <summary>The distinct output patterns, in search order.</summary>
+    private string[] _outputPatterns = [];
+
     /// <summary>Initializes a new instance of the <see cref="HunspellAffixData"/> class.</summary>
     internal HunspellAffixData()
     {
@@ -131,15 +137,22 @@ internal sealed class HunspellAffixData
     /// <summary>Gets the longest text a suffix rule adds.</summary>
     internal int MaxSuffixLength { get; private set; }
 
-    /// <summary>Converts input once, choosing the longest pattern at each position.</summary>
+    /// <summary>Converts input once using the dictionary's pattern search.</summary>
     /// <param name="word">The original input.</param>
     /// <returns>The converted input.</returns>
-    internal string ConvertInput(string word) => ConvertText(word, InputConversions);
+    internal string ConvertInput(string word) => ConvertText(word, InputConversions, _inputPatterns);
 
     /// <summary>Converts a suggestion after it has been selected and capitalized.</summary>
     /// <param name="word">The suggestion.</param>
     /// <returns>The converted suggestion.</returns>
-    internal string ConvertOutput(string word) => ConvertText(word, OutputConversions);
+    internal string ConvertOutput(string word) => ConvertText(word, OutputConversions, _outputPatterns);
+
+    /// <summary>Prepares the pattern indexes once the affix file has been read.</summary>
+    internal void PrepareConversions()
+    {
+        _inputPatterns = IndexPatterns(InputConversions);
+        _outputPatterns = IndexPatterns(OutputConversions);
+    }
 
     /// <summary>Reads the flags of a word of the word list.</summary>
     /// <param name="text">The flags as they are written.</param>
@@ -235,11 +248,12 @@ internal sealed class HunspellAffixData
         MaxSuffixLength = Math.Max(MaxSuffixLength, rule.Add.Length);
     }
 
-    /// <summary>Converts text once using the longest matching rule at each position.</summary>
+    /// <summary>Converts text once using the indexed rules at each position.</summary>
     /// <param name="word">The original text.</param>
     /// <param name="rules">The conversion rules.</param>
+    /// <param name="patterns">The sorted distinct patterns.</param>
     /// <returns>The converted text.</returns>
-    private static string ConvertText(string word, List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> rules)
+    private static string ConvertText(string word, List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> rules, string[] patterns)
     {
         if (rules.Count == 0 || word.Length == 0)
         {
@@ -249,7 +263,7 @@ internal sealed class HunspellAffixData
         var result = new StringBuilder(word.Length);
         for (var index = 0; index < word.Length;)
         {
-            var replacement = FindConversion(word, index, rules, out var length);
+            var replacement = FindConversion(word, index, rules, patterns, out var length);
             if (replacement is null)
             {
                 _ = result.Append(word[index]);
@@ -264,29 +278,29 @@ internal sealed class HunspellAffixData
         return result.ToString();
     }
 
-    /// <summary>Finds the applicable variant of the longest matching pattern.</summary>
+    /// <summary>Finds the applicable variant of the selected pattern.</summary>
     /// <param name="word">The original text.</param>
     /// <param name="index">The current character index.</param>
     /// <param name="rules">The conversion rules.</param>
-    /// <param name="length">The length of the longest matching pattern.</param>
+    /// <param name="patterns">The sorted distinct patterns.</param>
+    /// <param name="length">The length of the selected pattern.</param>
     /// <returns>The selected replacement, or null when no variant applies.</returns>
-    private static string? FindConversion(string word, int index, List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> rules, out int length)
+    private static string? FindConversion(string word, int index, List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> rules, string[] patterns, out int length)
     {
-        length = 0;
+        var pattern = FindPattern(word.AsSpan(index), patterns);
+        length = pattern?.Length ?? 0;
+        if (pattern is null)
+        {
+            return null;
+        }
+
         var specificity = -1;
         string? replacement = null;
         foreach (var rule in rules)
         {
-            if (rule.Pattern.Length < length || !word.AsSpan(index).StartsWith(rule.Pattern, StringComparison.Ordinal))
+            if (!string.Equals(rule.Pattern, pattern, StringComparison.Ordinal))
             {
                 continue;
-            }
-
-            if (rule.Pattern.Length > length)
-            {
-                length = rule.Pattern.Length;
-                replacement = null;
-                specificity = -1;
             }
 
             var rank = (rule.AtStart ? 1 : 0) + (rule.AtEnd ? EndContextRank : 0);
@@ -298,6 +312,55 @@ internal sealed class HunspellAffixData
         }
 
         return replacement;
+    }
+
+    /// <summary>Builds an ordinal-sorted set of conversion patterns.</summary>
+    /// <param name="rules">The conversion rules.</param>
+    /// <returns>The sorted patterns without duplicates.</returns>
+    private static string[] IndexPatterns(List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> rules)
+    {
+        var unique = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var rule in rules)
+        {
+            _ = unique.Add(rule.Pattern);
+        }
+
+        var patterns = new string[unique.Count];
+        unique.CopyTo(patterns);
+        Array.Sort(patterns, StringComparer.Ordinal);
+        return patterns;
+    }
+
+    /// <summary>Searches like Hunspell's ordered prefix lookup, retaining the last matching midpoint.</summary>
+    /// <param name="word">The remaining text.</param>
+    /// <param name="patterns">The sorted distinct patterns.</param>
+    /// <returns>The selected pattern, or null if none was found.</returns>
+    private static string? FindPattern(ReadOnlySpan<char> word, string[] patterns)
+    {
+        var low = 0;
+        var high = patterns.Length - 1;
+        string? found = null;
+        while (low <= high)
+        {
+            var middle = (low + high) >>> 1;
+            var pattern = patterns[middle];
+            var comparison = word.StartsWith(pattern, StringComparison.Ordinal) ? 0 : word.CompareTo(pattern, StringComparison.Ordinal);
+            if (comparison < 0)
+            {
+                high = middle - 1;
+            }
+            else
+            {
+                if (comparison == 0)
+                {
+                    found = pattern;
+                }
+
+                low = middle + 1;
+            }
+        }
+
+        return found;
     }
 
     /// <summary>Checks the word-boundary requirements of a conversion variant.</summary>

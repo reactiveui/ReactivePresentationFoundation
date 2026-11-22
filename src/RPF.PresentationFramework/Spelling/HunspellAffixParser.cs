@@ -65,6 +65,7 @@ internal static class HunspellAffixParser
             }
         }
 
+        data.PrepareConversions();
         return data;
     }
 

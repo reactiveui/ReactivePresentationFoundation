@@ -8,8 +8,8 @@ The showcase's **Rich report editor → Spelling example** opens plain and rich 
 It exposes the first suggestion, correction, ignore, reset, direction and **Try photo** actions, and leaves the editors available for typing and
 the default context menu. Suggestions depend on the platform dictionary; a language without one reports no errors.
 The Fedora 45 headless smoke uses an isolated Hunspell dictionary and checks both editors' detection,
-suggestions, correction, ignore, reset, start-of-word input conversion of `photo` to `foto`, and whole-word output
-conversion of the `dog` suggestion to `doggy`. The WPF showcase cross-built; Windows runtime and visual comparison have not
+suggestions, correction, ignore, reset, start-of-word input conversion of `photo` to `foto`, whole-word output
+conversion of the `dog` suggestion to `doggy`, and an overlapping-pattern lookup. The WPF showcase cross-built; Windows runtime and visual comparison have not
 been verified for this example.
 
 ## What is checked
@@ -65,18 +65,18 @@ strip and add texts, the cross product, and one level of continuation flags on s
 `ONLYINCOMPOUND`; `NOSUGGEST`; `COMPOUNDFLAG` with `COMPOUNDMIN` (up to four parts, no affixes on the parts); `WORDCHARS`; `TRY`; `KEY`; `REP`
 (with `^` and `$` anchors and `_` for a space); `LANG` for the casing rules of Turkic languages.
 
-`ICONV` applies input conversions before lookup and suggestion generation. The tested rules choose the longest match,
-use the last duplicate pattern, and do not recursively convert replacements or suggestion candidates. These cases were
-also checked against Hunspell 1.7.2; malformed tables and broader dictionary compatibility remain unverified.
+`ICONV` applies input conversions before lookup and suggestion generation. The tested rules use the last duplicate
+pattern and do not recursively convert replacements or suggestion candidates. Selected ASCII cases were checked
+against Hunspell 1.7.2; malformed tables and broader dictionary compatibility remain unverified.
 
 `OCONV` applies output conversions after suggestions are selected and capitalized. The tested cases cover overlapping
 patterns, non-recursive replacements, and distinct suggestions that convert to the same output; those duplicate outputs
 are retained as in the tested Hunspell 1.7.2 cases. Both conversion types support leading and trailing underscore
 context markers; when multiple variants match, whole-word, end-of-word, start-of-word and unanchored forms take
-precedence in that order. A longer matched pattern without an applicable variant does not fall back to a shorter
-pattern. RPF chooses the longest matching pattern, which differs
-from Hunspell 1.7.2 for some overlapping tables with three or more patterns; for example, with `a→x`, `ab→y`, `f→z`,
-native Hunspell leaves `ac` unchanged while RPF converts it to `xc`. Malformed tables and other dictionaries remain unverified.
+precedence in that order. A selected pattern without an applicable variant does not fall back to a shorter pattern.
+The ordered prefix search follows tested Hunspell 1.7.2 behavior, which can leave a shorter matching pattern unused:
+with `a→x`, `ab→y`, `f→z`, both leave `ac` unchanged. RPF sorts decoded patterns by UTF-16 ordinal order; native
+Hunspell sorts encoded bytes. Those orders can differ for supplementary characters, and encoding-dependent cases remain unverified.
 
 Capitalisation follows Hunspell: a capitalised or all-capitals form of a lower-case entry is correct; the reverse is not (`Paris` does not make `paris`
 correct; `NASA` does not make `Nasa` correct); a `KEEPCASE` word is only correct as it is written.

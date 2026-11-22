@@ -166,6 +166,13 @@ internal static class DashboardRichTextProbe
         Click(example, "Try photo");
         string photoRichText = new System.Windows.Documents.TextRange(rich.Document.ContentStart, rich.Document.ContentEnd).Text;
         values.Add($"spell-check-photo={plain.Text == "photo" && photoRichText.Contains("photo", StringComparison.Ordinal) && NoSpellingErrors(plain, rich)}");
+        if (OperatingSystem.IsLinux())
+        {
+            plain.Text = "ac";
+            rich.Document = new System.Windows.Documents.FlowDocument(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("ac")));
+        }
+
+        values.Add($"spell-check-overlap={!OperatingSystem.IsLinux() || NoSpellingErrors(plain, rich)}");
         example.Close();
         values.Add($"spell-check-close={window.SpellingExampleWindow is null}");
         window.Close();
