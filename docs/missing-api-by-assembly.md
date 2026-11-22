@@ -33,12 +33,13 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
-Compiled `ColorConvertedBitmap` markup supports unqualified `Content` on the framework content controls recognized by
-the compiler, with literal, static-member and static-resource arguments. Fedora 45 passed 315 selected compiler cases and
-a headless gallery smoke that displayed and rendered a literal button-content image and a resource-argument checkbox
-image using source-built assemblies, a test-only dependency adjustment and synthetic input. Other owners and template
-forms have generated-code coverage. The Microsoft WPF showcase cross-built; Windows runtime, visual parity, custom
-content owners and owner-qualified content attributes remain unverified or incomplete.
+Compiled `ColorConvertedBitmap` markup supports `Content` on the framework content controls recognized by the compiler,
+including their own owner-qualified attributes and `ContentControl.Content` on derived content controls. Literal,
+static-member and static-resource arguments are supported; duplicate content assignments are rejected. Fedora 45 passed
+352 selected compiler cases and a headless gallery smoke that displayed and rendered a same-owner button image and a
+base-owner checkbox image using source-built assemblies, a test-only dependency adjustment and synthetic input. Other
+owners and template forms have generated-code coverage. The Microsoft WPF showcase cross-built; Windows runtime,
+visual parity, custom content owners and other owner-qualified forms remain unverified or incomplete.
 
 Compiled image-brush opacity property elements accept `StaticResourceExtension` and `DynamicResourceExtension` objects.
 Fedora 45 passed 352 focused compiler cases and a headless Wayland gallery smoke that checked static retention, dynamic

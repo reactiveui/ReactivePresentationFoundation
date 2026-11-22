@@ -6,6 +6,9 @@ namespace RPF.Xaml.Compiler;
 /// <summary>Validates bounded Content owners and emits ordinary statically checked assignments.</summary>
 internal sealed partial class XamlEmitter
 {
+    /// <summary>The diagnostic for repeated content values.</summary>
+    private const string MultipleContentValues = "A Content property accepts only one value.";
+
     /// <summary>Recognizes only the two actual canonical interface contracts admitted in this slice.</summary>
     /// <param name="element">The source object.</param>
     /// <returns>Whether its exact framework type has the proven markup interface.</returns>
@@ -63,7 +66,7 @@ internal sealed partial class XamlEmitter
             return;
         }
 
-        var count = element.Attribute("Content") is null ? 0 : 1;
+        var count = CountContentAttributes(element);
         foreach (var node in element.Nodes())
         {
             if (IsContentAssignment(node))
@@ -71,10 +74,33 @@ internal sealed partial class XamlEmitter
                 count++;
                 if (count > 1)
                 {
-                    throw _syntax.Error(node, "A Content property accepts only one value.");
+                    throw _syntax.Error(node, MultipleContentValues);
                 }
             }
         }
+    }
+
+    /// <summary>Counts supported content attributes and rejects repeated attributes.</summary>
+    /// <param name="element">The content owner.</param>
+    /// <returns>The count of content attributes.</returns>
+    private int CountContentAttributes(XamlElement element)
+    {
+        var count = 0;
+        string type = Resolve(element);
+        foreach (var attribute in element.Attributes())
+        {
+            if (attribute.Name.Namespace == XamlNamespace.None &&
+                (attribute.Name.LocalName == "Content" || AttributeEmitter.IsColorBitmapContentProperty(type, attribute.Name.LocalName)))
+            {
+                count++;
+                if (count > 1)
+                {
+                    throw _syntax.Error(attribute, MultipleContentValues);
+                }
+            }
+        }
+
+        return count;
     }
 
     /// <summary>Emits one explicit Content value after namespace-aware static owner selection.</summary>
@@ -138,7 +164,7 @@ internal sealed partial class XamlEmitter
             {
                 if (content is not null)
                 {
-                    throw _syntax.Error(element, "A Content property accepts only one value.");
+                    throw _syntax.Error(element, MultipleContentValues);
                 }
 
                 content = element;

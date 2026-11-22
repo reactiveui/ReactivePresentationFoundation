@@ -30,6 +30,22 @@ internal sealed partial class AttributeEmitter
         "global::System.Windows.Controls.Primitives.RepeatButton",
     ];
 
+    /// <summary>Recognizes supported unqualified and owner-qualified content attributes.</summary>
+    /// <param name="type">The resolved framework control type.</param>
+    /// <param name="name">The attribute's local name.</param>
+    /// <returns>Whether the attribute names that control's Content property.</returns>
+    internal static bool IsColorBitmapContentProperty(string type, string name)
+    {
+        if (!ColorBitmapContentOwners.Contains(type))
+        {
+            return false;
+        }
+
+        string owner = type[(type.LastIndexOf('.') + 1)..];
+        return name == "Content" || name == $"{owner}.Content" ||
+            (name == "ContentControl.Content" && owner != "ContentPresenter");
+    }
+
     /// <summary>Recognizes unqualified and owner-qualified source attributes on Image.</summary>
     /// <param name="type">The target type.</param>
     /// <param name="name">The attribute name.</param>
@@ -231,7 +247,7 @@ internal sealed partial class AttributeEmitter
             return "ImageSource";
         }
 
-        if (name == "Content" && ColorBitmapContentOwners.Contains(type))
+        if (IsColorBitmapContentProperty(type, name))
         {
             return "Content";
         }
