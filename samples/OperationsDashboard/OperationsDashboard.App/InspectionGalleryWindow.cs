@@ -66,6 +66,8 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (checkbox)", (_, _) => ShowContentProfileExample(checkbox: true));
         AddAction(actions, "Color profile (header)", (_, _) => ShowHeaderProfileExample());
         AddAction(actions, "Color profile (custom)", (_, _) => ShowCustomProfileExample());
+        AddAction(actions, "Color profile (bitmap property)", (_, _) => ShowTypedProfileExample(converted: false));
+        AddAction(actions, "Color profile (converted property)", (_, _) => ShowTypedProfileExample(converted: true));
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
         AddAction(actions, "Deferred PNG", (_, _) => ShowDeferredPng());
         AddAction(actions, "Grayscale TIFF", (_, _) => ShowGrayscaleTiff());
@@ -264,6 +266,15 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = Profile.CustomImage;
         _description.Text = "Color profile example · custom property";
+        RefreshSize();
+    }
+
+    private void ShowTypedProfileExample(bool converted)
+    {
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = Profile.TypedCustomImage(converted);
+        _description.Text = converted ? "Color profile example · converted bitmap property" : "Color profile example · bitmap property";
         RefreshSize();
     }
 

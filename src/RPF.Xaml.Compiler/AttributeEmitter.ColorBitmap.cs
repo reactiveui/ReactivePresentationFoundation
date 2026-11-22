@@ -68,15 +68,29 @@ internal sealed partial class AttributeEmitter
         ? $"{variable}.SetTemplateValue({type}.@{property}Property, {value});"
         : $"{variable}.@{property} = {value};";
 
-    /// <summary>Checks a writable property that accepts an ImageSource expression.</summary>
+    /// <summary>Gets the value cast needed by a supported writable custom property.</summary>
     /// <param name="semantics">The application's symbol context.</param>
     /// <param name="receiver">The target element type.</param>
     /// <param name="name">The property name.</param>
-    /// <returns>Whether the property can receive the generated value.</returns>
-    private static bool IsWritableColorBitmapProperty(CompiledBindingSemantics semantics, Microsoft.CodeAnalysis.INamedTypeSymbol receiver, string name) =>
-        semantics.Member(receiver, name) is Microsoft.CodeAnalysis.IPropertySymbol { IsIndexer: false, SetMethod: { IsInitOnly: false } setter } property &&
-        semantics.Accessible(setter) && (property.Type.SpecialType == Microsoft.CodeAnalysis.SpecialType.System_Object ||
-            property.Type.WithNullableAnnotation(Microsoft.CodeAnalysis.NullableAnnotation.NotAnnotated).ToDisplayString() == "System.Windows.Media.ImageSource");
+    /// <returns>An empty string or a qualified cast type; null means the property is unsupported.</returns>
+    private static string? ColorBitmapPropertyCast(CompiledBindingSemantics semantics, Microsoft.CodeAnalysis.INamedTypeSymbol receiver, string name)
+    {
+        if (semantics.Member(receiver, name) is not Microsoft.CodeAnalysis.IPropertySymbol
+            { IsIndexer: false, SetMethod: { IsInitOnly: false } setter } property || !semantics.Accessible(setter))
+        {
+            return null;
+        }
+
+        return property.Type.SpecialType == Microsoft.CodeAnalysis.SpecialType.System_Object
+            ? string.Empty
+            : property.Type.WithNullableAnnotation(Microsoft.CodeAnalysis.NullableAnnotation.NotAnnotated).ToDisplayString() switch
+            {
+                "System.Windows.Media.ImageSource" => string.Empty,
+                "System.Windows.Media.Imaging.BitmapSource" => "global::System.Windows.Media.Imaging.BitmapSource",
+                "System.Windows.Media.Imaging.ColorConvertedBitmap" => "global::System.Windows.Media.Imaging.ColorConvertedBitmap",
+                _ => null,
+            };
+    }
 
     /// <summary>Recognizes unqualified and owner-qualified source attributes on Image.</summary>
     /// <param name="type">The target type.</param>
@@ -256,7 +270,7 @@ internal sealed partial class AttributeEmitter
     /// <param name="scope">The optional resource lookup and its deferred-attachment policy.</param>
     private void EmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template, string markup, ColorBitmapArgumentKind kind, (string? Lookup, bool? Defer) scope)
     {
-        bool customTarget = IsCustomColorBitmapTarget(attribute, type, template);
+        bool customTarget = IsCustomColorBitmapTarget(attribute, type, template, out string? customCast);
         string property = customTarget ? attribute.Name.LocalName : ColorBitmapTargetProperty(attribute, type);
         string pageUri = PageUriExpression(attribute);
         string services = $"rpfColorServices{_nextColorBitmap.ToString(CultureInfo.InvariantCulture)}";
@@ -274,6 +288,11 @@ internal sealed partial class AttributeEmitter
             CultureInfo.InvariantCulture,
             $"{services}.AddService(typeof({Context}), new global::System.Windows.Markup.ParserContext {{ BaseUri = {pageUri} }});");
         string value = $"(global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension({argument}).ProvideValue({services})";
+        if (!string.IsNullOrEmpty(customCast))
+        {
+            value = $"({customCast})({value})";
+        }
+
         string assignment = customTarget ? CustomColorBitmapAssignment(type, variable, property, value, template) : Assignment(type, variable, property, value, template);
         _ = statements.AppendLine(assignment);
     }
@@ -282,16 +301,19 @@ internal sealed partial class AttributeEmitter
     /// <param name="attribute">The source attribute.</param>
     /// <param name="type">The resolved element type.</param>
     /// <param name="template">Whether the element is in template content.</param>
+    /// <param name="cast">The cast required for the property type.</param>
     /// <returns>Whether a supported custom property was found.</returns>
-    private bool IsCustomColorBitmapTarget(XamlAttribute attribute, string type, bool template)
+    private bool IsCustomColorBitmapTarget(XamlAttribute attribute, string type, bool template, out string? cast)
     {
+        cast = null;
         if (attribute.Parent is not { } owner || !XamlTypes.IsCustomClrElement(owner) || attribute.Name.LocalName.Contains('.', StringComparison.Ordinal) ||
             _syntax.Semantics is not { } semantics || semantics.FindType(type) is not { } receiver || !CompiledBindingSemantics.IsFrameworkElement(receiver))
         {
             return false;
         }
 
-        if (!IsWritableColorBitmapProperty(semantics, receiver, attribute.Name.LocalName))
+        cast = ColorBitmapPropertyCast(semantics, receiver, attribute.Name.LocalName);
+        if (cast is null)
         {
             return false;
         }

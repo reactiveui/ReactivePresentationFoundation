@@ -98,6 +98,12 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the converted image held by an application-defined property.</summary>
     public ImageSource CustomImage => CustomProfileHost.Picture ?? throw new InvalidOperationException("The custom profile image is unavailable.");
 
+    /// <summary>Gets an image from a bitmap-typed application property.</summary>
+    /// <param name="converted">Whether to use the specific converted bitmap property.</param>
+    /// <returns>The image held by the selected property.</returns>
+    public ImageSource TypedCustomImage(bool converted) => (converted ? TypedProfileHost.ConvertedPicture : TypedProfileHost.BitmapPicture)
+        ?? throw new InvalidOperationException("The typed custom profile image is unavailable.");
+
     /// <summary>Gets the decoded bitmap from an Image.Source property element.</summary>
     public ImageSource InlineBitmap => InlineBitmapHost.Source ?? throw new InvalidOperationException("The inline bitmap is unavailable.");
 

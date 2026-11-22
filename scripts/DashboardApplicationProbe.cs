@@ -2581,7 +2581,17 @@ internal static class DashboardApplicationProbe
         $"inspection-gallery-profile-checkbox={ExerciseContentProfile(gallery, image, checkbox: true)}",
         $"inspection-gallery-profile-header={ExerciseHeaderProfile(gallery, image)}",
         $"inspection-gallery-profile-custom={ExerciseCustomProfile(gallery, image)}",
+        $"inspection-gallery-profile-bitmap-property={ExerciseTypedProfile(gallery, image, converted: false)}",
+        $"inspection-gallery-profile-converted-property={ExerciseTypedProfile(gallery, image, converted: true)}",
     ];
+
+    private static bool ExerciseTypedProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, bool converted)
+    {
+        string label = converted ? "Color profile (converted property)" : "Color profile (bitmap property)";
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == label);
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        return image.Source is System.Windows.Media.Imaging.ColorConvertedBitmap profile && profile.PixelWidth == 320 && ProfileBrushRenders(new System.Windows.Media.ImageBrush(profile));
+    }
 
     private static bool ExerciseCustomProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
     {

@@ -4,6 +4,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace OperationsDashboard.App;
 
@@ -16,6 +17,12 @@ public sealed class InspectionImageReceiver : Border
 
     /// <summary>Gets or sets the image to inspect.</summary>
     public ImageSource? Picture { get; set; }
+
+    /// <summary>Gets or sets an image through its bitmap base type.</summary>
+    public BitmapSource? BitmapPicture { get; set; }
+
+    /// <summary>Gets or sets an image through its converted bitmap type.</summary>
+    public ColorConvertedBitmap? ConvertedPicture { get; set; }
 
     /// <summary>Gets or sets the image supplied by a template.</summary>
     public ImageSource? TemplatePicture { get => (ImageSource?)GetValue(TemplatePictureProperty); set => SetValue(TemplatePictureProperty, value); }

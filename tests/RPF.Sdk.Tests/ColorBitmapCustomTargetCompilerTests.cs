@@ -19,12 +19,20 @@ public sealed class ColorBitmapCustomTargetCompilerTests
             public class DependencyProperty { }
         }
         namespace System.Windows.Media { public class ImageSource { } }
+        namespace System.Windows.Media.Imaging
+        {
+            public class BitmapSource : System.Windows.Media.ImageSource { }
+            public class ColorConvertedBitmap : BitmapSource { }
+        }
         namespace Fixture
         {
             public class ImageHost : System.Windows.FrameworkElement
             {
                 public static readonly System.Windows.DependencyProperty PictureProperty = new();
+                public static readonly System.Windows.DependencyProperty ConvertedProperty = new();
                 public System.Windows.Media.ImageSource? Picture { get; set; }
+                public System.Windows.Media.Imaging.BitmapSource? Bitmap { get; set; }
+                public System.Windows.Media.Imaging.ColorConvertedBitmap? Converted { get; set; }
                 public object Value { get; set; }
                 public string Text { get; set; }
                 public object Restricted { get; private set; }
@@ -43,6 +51,9 @@ public sealed class ColorBitmapCustomTargetCompilerTests
     [Arguments("Picture", false, ".@Picture =")]
     [Arguments("Value", false, ".@Value =")]
     [Arguments("Picture", true, ".SetTemplateValue(global::Fixture.ImageHost.@PictureProperty")]
+    [Arguments("Bitmap", false, "(global::System.Windows.Media.Imaging.BitmapSource)")]
+    [Arguments("Converted", false, "(global::System.Windows.Media.Imaging.ColorConvertedBitmap)")]
+    [Arguments("Converted", true, ".SetTemplateValue(global::Fixture.ImageHost.@ConvertedProperty")]
     public async Task CustomImageTargetCompiles(string property, bool template, string expected)
     {
         var emitter = Emitter();
@@ -50,6 +61,12 @@ public sealed class ColorBitmapCustomTargetCompilerTests
         string source = emitter.Statements.ToString();
         await Assert.That(source).Contains(expected);
         await Assert.That(source).Contains("new global::System.Windows.ColorConvertedBitmapExtension(");
+        if (property != "Converted")
+        {
+            return;
+        }
+
+        await Assert.That(source).Contains("(global::System.Windows.Media.Imaging.ColorConvertedBitmap)");
     }
 
     /// <summary>Rejects unsafe or unproven custom properties.</summary>
