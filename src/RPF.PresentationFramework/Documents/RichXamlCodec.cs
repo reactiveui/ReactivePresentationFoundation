@@ -301,6 +301,11 @@ internal static class RichXamlCodec
             list.StartIndex = int.Parse(start.Value, CultureInfo.InvariantCulture);
         }
 
+        if (node.Attribute(nameof(Block.Padding)) is { } padding)
+        {
+            list.Padding = (Thickness)new ThicknessConverter().ConvertFromInvariantString(padding.Value)!;
+        }
+
         var itemDepth = depth + 1;
         foreach (var child in node.Elements())
         {
@@ -763,6 +768,11 @@ internal static class RichXamlCodec
     /// <param name="list">The list being written.</param>
     private static void WriteListProperties(XElement node, List list)
     {
+        if (list.HasLocalValue(Block.PaddingProperty))
+        {
+            node.SetAttributeValue(nameof(Block.Padding), list.Padding.ToString());
+        }
+
         if (list.HasLocalValue(List.MarkerStyleProperty))
         {
             node.SetAttributeValue(nameof(List.MarkerStyle), list.MarkerStyle);

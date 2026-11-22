@@ -179,8 +179,11 @@ public partial class RichTextBox
         /// <summary>Stores the active paragraph identity.</summary>
         private Documents.Paragraph? _paragraph;
 
-        /// <summary>Stores the first-line indentation or zero for continuation lines.</summary>
+        /// <summary>Stores the active line's left edge, including any first-line indentation.</summary>
         private double _lineStart;
+
+        /// <summary>Stores the list ancestors' left inset for every line of the paragraph.</summary>
+        private double _paragraphInset;
 
         /// <summary>Stores y.</summary>
         private double _y;
@@ -229,7 +232,8 @@ public partial class RichTextBox
                 if (!ReferenceEquals(_paragraph, segment.Paragraph))
                 {
                     _paragraph = segment.Paragraph;
-                    _lineStart = _paragraph.TextIndent;
+                    _paragraphInset = GetListInset(_paragraph);
+                    _lineStart = _paragraphInset + _paragraph.TextIndent;
                     _x = _lineStart;
                 }
 
@@ -244,6 +248,40 @@ public partial class RichTextBox
             AlignLine(false);
             return new(_glyphs, _chunks, new(_x + GetLineShift(), _y), _lineHeight, Math.Max(_maximum, _x), _document, _generation, _measurer);
         }
+
+        /// <summary>Gets explicit left box insets from containing lists and list items.</summary>
+        /// <param name="paragraph">The paragraph being laid out.</param>
+        /// <returns>The combined left inset in device-independent units.</returns>
+        private static double GetListInset(Documents.Paragraph paragraph)
+        {
+            if (paragraph.FlowDirection != FlowDirection.LeftToRight)
+            {
+                return 0;
+            }
+
+            var inset = 0.0;
+            for (var parent = paragraph.Parent; parent is Documents.TextElement element; parent = element.Parent)
+            {
+                if (element is Documents.List list)
+                {
+                    inset += LeftInset(list.Margin, list.BorderThickness, list.Padding);
+                }
+                else if (element is Documents.ListItem item)
+                {
+                    inset += LeftInset(item.Margin, item.BorderThickness, item.Padding);
+                }
+            }
+
+            return inset;
+        }
+
+        /// <summary>Adds finite left margin, border and padding values.</summary>
+        /// <param name="margin">The outer margin.</param>
+        /// <param name="border">The border thickness.</param>
+        /// <param name="padding">The inner padding.</param>
+        /// <returns>The combined explicit inset.</returns>
+        private static double LeftInset(Thickness margin, Thickness border, Thickness padding) =>
+            (double.IsNaN(margin.Left) ? 0 : margin.Left) + border.Left + (double.IsNaN(padding.Left) ? 0 : padding.Left);
 
         /// <summary>Finds the first text element after a word.</summary>
         /// <param name="text">The text.</param>
@@ -579,8 +617,8 @@ public partial class RichTextBox
             AlignLine(justify);
             _maximum = Math.Max(_maximum, _x);
             _y += _lineHeight;
-            _x = 0;
-            _lineStart = 0;
+            _x = _paragraphInset;
+            _lineStart = _paragraphInset;
             _lineHeight = _document.FontSize * RichLineHeightRatio;
             _glyphLineStart = _glyphs.Count;
             _chunkLineStart = _chunks.Count;

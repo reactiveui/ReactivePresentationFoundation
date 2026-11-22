@@ -82,7 +82,7 @@ public sealed class RichTextWindow : Window
         const string markup = """
             <Section xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <Paragraph>Shift inspection checklist</Paragraph>
-              <List MarkerStyle="None">
+              <List MarkerStyle="None" Padding="0">
                 <ListItem><Paragraph>Inspect cooling loop</Paragraph>
                   <List MarkerStyle="None"><ListItem><Paragraph>Record pressure reading</Paragraph></ListItem></List>
                 </ListItem>
@@ -134,12 +134,21 @@ public sealed class RichTextWindow : Window
                 Block.SetTextAlignment(first, first.TextAlignment == TextAlignment.Left ? TextAlignment.Center : TextAlignment.Left);
             }
         };
+        var inset = new Button { Content = "Toggle list inset", Foreground = Brushes.Black, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4) };
+        inset.Click += (_, _) =>
+        {
+            if (FindList(editor.Document.Blocks) is { } list)
+            {
+                list.Padding = list.Padding.Left == 24 ? new Thickness(0) : new Thickness(24, 0, 0, 0);
+            }
+        };
         var controls = new WrapPanel();
         controls.Children.Add(roundTrip);
         controls.Children.Add(number);
         controls.Children.Add(apply);
         controls.Children.Add(feedback);
         controls.Children.Add(align);
+        controls.Children.Add(inset);
         var content = new DockPanel { Margin = new Thickness(18) };
         DockPanel.SetDock(controls, Dock.Top);
         content.Children.Add(controls);

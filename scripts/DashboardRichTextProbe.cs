@@ -183,6 +183,25 @@ internal static class DashboardRichTextProbe
         }
 
         values.Add($"rich-list-validation={validation}");
+        listWindow?.UpdateLayout();
+        var beforeInset = restoredParagraph?.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward) ?? System.Windows.Rect.Empty;
+        if (listWindow is not null)
+        {
+            Click(listWindow, "Toggle list inset");
+            listWindow.UpdateLayout();
+        }
+
+        var afterInset = restoredParagraph?.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward) ?? System.Windows.Rect.Empty;
+        if (listWindow is not null)
+        {
+            Click(listWindow, "Save and reload XAML");
+            listWindow.UpdateLayout();
+        }
+
+        var savedItem = listEditor is null ? null : FindList(listEditor.Document.Blocks)?.ListItems.FirstListItem;
+        var savedParagraph = savedItem?.Blocks.OfType<System.Windows.Documents.Paragraph>().FirstOrDefault();
+        var savedInset = savedParagraph?.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward) ?? System.Windows.Rect.Empty;
+        values.Add($"rich-list-inset={!beforeInset.IsEmpty && !afterInset.IsEmpty && !savedInset.IsEmpty && afterInset.X > beforeInset.X && Math.Abs(savedInset.X - afterInset.X) < 1}");
         listWindow?.Close();
     }
 

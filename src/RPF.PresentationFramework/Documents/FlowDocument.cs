@@ -620,6 +620,7 @@ public partial class FlowDocument : TextElement
         else if (block is List list)
         {
             clone = CloneList(list, cloneEmbedded);
+            CopyLocalProperties(list, clone, [Block.MarginProperty, Block.BorderThicknessProperty, Block.BorderBrushProperty, Block.PaddingProperty]);
         }
         else
         {

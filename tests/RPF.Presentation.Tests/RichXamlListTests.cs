@@ -72,7 +72,7 @@ public sealed class RichXamlListTests
         var item = new ListItem(new Paragraph(new Run("First"))) { TextAlignment = TextAlignment.Center };
         item.Blocks.Add(new Paragraph(new Run("Override")) { TextAlignment = TextAlignment.Left });
         item.Blocks.Add(new List(new ListItem(new Paragraph(new Run("Nested")))) { MarkerStyle = TextMarkerStyle.None, MarkerOffset = double.NaN });
-        var list = new List(item) { MarkerStyle = TextMarkerStyle.Decimal, MarkerOffset = markerOffset, StartIndex = startIndex };
+        var list = new List(item) { MarkerStyle = TextMarkerStyle.Decimal, MarkerOffset = markerOffset, StartIndex = startIndex, Padding = new(markerOffset, 0, 0, 0) };
         var source = new FlowDocument(new Section(list));
         await using var stream = new MemoryStream();
         new TextRange(source.ContentStart, source.ContentEnd).Save(stream, format);
@@ -88,6 +88,7 @@ public sealed class RichXamlListTests
         await Assert.That(restored.MarkerStyle).IsEqualTo(TextMarkerStyle.Decimal);
         await Assert.That(restored.MarkerOffset).IsEqualTo(markerOffset);
         await Assert.That(restored.StartIndex).IsEqualTo(startIndex);
+        await Assert.That(restored.Padding).IsEqualTo(new(markerOffset, 0, 0, 0));
         await Assert.That(restoredItem.TextAlignment).IsEqualTo(TextAlignment.Center);
         await Assert.That(restoredParagraph.TextAlignment).IsEqualTo(TextAlignment.Center);
         await Assert.That(restoredParagraph.ReadLocalValue(Block.TextAlignmentProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);

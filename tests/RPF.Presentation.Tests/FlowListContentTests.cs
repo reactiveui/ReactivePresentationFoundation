@@ -72,6 +72,56 @@ public sealed class FlowListContentTests
         await Assert.That(range.Text).DoesNotContain(original);
     }
 
+    /// <summary>Explicit list and item insets apply to nested and wrapped content.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ListInsetsApplyToWrappedAndNestedLines()
+    {
+        const double width = 100;
+        const double height = 300;
+        const double fontSize = 10;
+        const double outerMargin = 3;
+        const double outerBorder = 2;
+        const double outerPadding = 12;
+        const double itemMargin = 4;
+        const double itemBorder = 1;
+        const double itemPadding = 7;
+        const double outerInset = outerMargin + outerBorder + outerPadding;
+        const double itemInset = itemMargin + itemBorder + itemPadding;
+        const double nestedInset = 6;
+        const int wrappedOffset = 6;
+        var first = new Run("aa aa aa aa");
+        var nestedText = new Run("nested");
+        var nested = new List(new ListItem(new Paragraph(nestedText))) { MarkerStyle = TextMarkerStyle.None };
+        var item = new ListItem(new Paragraph(first));
+        item.Blocks.Add(nested);
+        var list = new List(item) { MarkerStyle = TextMarkerStyle.None };
+        var document = new FlowDocument(list) { FontSize = fontSize };
+        var editor = new RichTextBox(document) { Width = width, Height = height };
+        editor.Measure(new(width, height));
+        editor.Arrange(new(0, 0, width, height));
+        editor.UpdateLayout();
+        var before = first.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        list.Margin = new(outerMargin, 0, 0, 0);
+        list.BorderThickness = new(outerBorder, 0, 0, 0);
+        list.Padding = new(outerPadding, 0, 0, 0);
+        item.Margin = new(itemMargin, 0, 0, 0);
+        item.BorderThickness = new(itemBorder, 0, 0, 0);
+        item.Padding = new(itemPadding, 0, 0, 0);
+        nested.Padding = new(nestedInset, 0, 0, 0);
+        editor.Measure(new(width, height));
+        editor.Arrange(new(0, 0, width, height));
+        editor.UpdateLayout();
+        var after = first.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        var wrapped = first.ContentStart.GetPositionAtOffset(wrappedOffset)!.GetCharacterRect(LogicalDirection.Forward);
+        var nestedRect = nestedText.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        await Assert.That(before.IsEmpty).IsFalse();
+        await Assert.That(after.X - before.X).IsEqualTo(outerInset + itemInset);
+        await Assert.That(wrapped.Y).IsGreaterThan(after.Y);
+        await Assert.That(wrapped.X).IsEqualTo(after.X);
+        await Assert.That(nestedRect.X - after.X).IsEqualTo(nestedInset);
+    }
+
     /// <summary>Undo retains list structure and explicit marker and item properties.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -82,7 +132,7 @@ public sealed class FlowListContentTests
         const double padding = 7;
         var run = new Run(initialText);
         var item = new ListItem(new Paragraph(run)) { Padding = new(padding) };
-        var list = new List(item) { MarkerStyle = TextMarkerStyle.Decimal, StartIndex = startIndex };
+        var list = new List(item) { MarkerStyle = TextMarkerStyle.Decimal, StartIndex = startIndex, Padding = new(padding) };
         var document = new FlowDocument(list);
         var editor = new RichTextBox(document);
         run.Text = "revised";
@@ -90,6 +140,7 @@ public sealed class FlowListContentTests
         var restored = (List)document.Blocks.FirstBlock;
         await Assert.That(restored.MarkerStyle).IsEqualTo(TextMarkerStyle.Decimal);
         await Assert.That(restored.StartIndex).IsEqualTo(startIndex);
+        await Assert.That(restored.Padding).IsEqualTo(new(padding));
         await Assert.That(restored.ListItems.FirstListItem.Padding).IsEqualTo(new(padding));
         await Assert.That(new TextRange(document.ContentStart, document.ContentEnd).Text).Contains(initialText);
     }
