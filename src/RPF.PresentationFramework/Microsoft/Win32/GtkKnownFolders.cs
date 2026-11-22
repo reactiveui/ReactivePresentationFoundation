@@ -9,6 +9,27 @@ namespace Microsoft.Win32;
 /// <summary>Maps known-folder shortcut descriptors through the platform's configured special folders.</summary>
 internal static partial class GtkKnownFolders
 {
+    /// <summary>GLib's desktop user-directory identifier.</summary>
+    private const int XdgDesktop = 0;
+
+    /// <summary>GLib's documents user-directory identifier.</summary>
+    private const int XdgDocuments = 1;
+
+    /// <summary>GLib's Downloads user-directory identifier.</summary>
+    private const int XdgDownloads = 2;
+
+    /// <summary>GLib's music user-directory identifier.</summary>
+    private const int XdgMusic = 3;
+
+    /// <summary>GLib's pictures user-directory identifier.</summary>
+    private const int XdgPictures = 4;
+
+    /// <summary>GLib's templates user-directory identifier.</summary>
+    private const int XdgTemplates = 6;
+
+    /// <summary>GLib's videos user-directory identifier.</summary>
+    private const int XdgVideos = 7;
+
     /// <summary>The Windows Downloads known-folder identifier.</summary>
     private static readonly Guid Downloads = new("374DE290-123F-4565-9164-39C4925E467B");
 
@@ -45,7 +66,9 @@ internal static partial class GtkKnownFolders
     /// <param name="knownFolder">The captured known-folder identifier.</param>
     /// <param name="path">The captured literal path.</param>
     /// <returns>The configured path or the captured literal path.</returns>
-    internal static string? Resolve(Guid knownFolder, string? path) => ResolveCore(knownFolder, path, GetFolder, GetDownloads, GetHome);
+    internal static string? Resolve(Guid knownFolder, string? path) => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
+        ? ResolveCore(knownFolder, path, GetFolder, static () => null)
+        : ResolveCore(knownFolder, path, GetFolder, GetDownloads, GetHome, GetXdgDirectory);
 
     /// <summary>Resolves known folders using a supplied platform-directory lookup.</summary>
     /// <param name="knownFolder">The captured known-folder identifier.</param>
@@ -53,18 +76,30 @@ internal static partial class GtkKnownFolders
     /// <param name="getFolder">The platform special-folder lookup.</param>
     /// <param name="getDownloads">An optional XDG Downloads lookup.</param>
     /// <param name="getHome">An optional XDG home-directory lookup.</param>
+    /// <param name="getXdgDirectory">An optional XDG user-directory lookup.</param>
     /// <returns>The configured path or the captured literal path.</returns>
-    internal static string? ResolveCore(Guid knownFolder, string? path, Func<Environment.SpecialFolder, string> getFolder, Func<string?>? getDownloads = null, Func<string?>? getHome = null)
+    internal static string? ResolveCore(
+        Guid knownFolder,
+        string? path,
+        Func<Environment.SpecialFolder, string> getFolder,
+        Func<string?>? getDownloads = null,
+        Func<string?>? getHome = null,
+        Func<int, (bool Configured, string? Path)>? getXdgDirectory = null)
     {
         if (knownFolder == Downloads)
         {
             var downloads = (getDownloads ?? GetDownloads)();
-            return ResolveDownloads(downloads, getHome ?? (() => getFolder(Environment.SpecialFolder.UserProfile)));
+            return ResolveXdgDirectory(downloads, getHome ?? (() => getFolder(Environment.SpecialFolder.UserProfile)));
         }
 
         if (!Folders.TryGetValue(knownFolder, out var folder))
         {
             return path;
+        }
+
+        if (TryResolveXdg(folder, getXdgDirectory, getHome ?? (() => getFolder(Environment.SpecialFolder.UserProfile)), out var xdgPath))
+        {
+            return xdgPath;
         }
 
         var result = getFolder(folder);
@@ -88,24 +123,24 @@ internal static partial class GtkKnownFolders
     private static string GetFolder(Environment.SpecialFolder folder) => Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
 
     /// <summary>Omits the XDG convention that disables a directory by assigning the home path.</summary>
-    /// <param name="downloads">The configured Downloads path.</param>
+    /// <param name="path">The configured user-directory path.</param>
     /// <param name="getHome">Reads the GLib home directory.</param>
     /// <returns>The configured path, or null when unusable or disabled.</returns>
-    private static string? ResolveDownloads(string? downloads, Func<string?> getHome)
+    private static string? ResolveXdgDirectory(string? path, Func<string?> getHome)
     {
-        if (downloads is null || !Path.IsPathFullyQualified(downloads))
+        if (path is null || !Path.IsPathFullyQualified(path))
         {
             return null;
         }
 
         try
         {
-            var fullDownloads = Path.TrimEndingDirectorySeparator(Path.GetFullPath(downloads));
+            var fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
             var home = getHome();
             return home is not null && Path.IsPathFullyQualified(home) &&
-                string.Equals(fullDownloads, Path.TrimEndingDirectorySeparator(Path.GetFullPath(home)), StringComparison.Ordinal)
+                string.Equals(fullPath, Path.TrimEndingDirectorySeparator(Path.GetFullPath(home)), StringComparison.Ordinal)
                 ? null
-                : downloads;
+                : path;
         }
         catch (Exception exception) when (exception is ArgumentException or PathTooLongException or NotSupportedException)
         {
@@ -113,12 +148,58 @@ internal static partial class GtkKnownFolders
         }
     }
 
+    /// <summary>Resolves a configured XDG folder without falling back for invalid values.</summary>
+    /// <param name="folder">The managed folder.</param>
+    /// <param name="getDirectory">The optional XDG lookup.</param>
+    /// <param name="getHome">The XDG home-directory lookup.</param>
+    /// <param name="path">The usable configured path, if any.</param>
+    /// <returns>Whether XDG supplied a value.</returns>
+    private static bool TryResolveXdg(Environment.SpecialFolder folder, Func<int, (bool Configured, string? Path)>? getDirectory, Func<string?> getHome, out string? path)
+    {
+        path = null;
+        if (getDirectory is null || XdgDirectory(folder) is not { } directory)
+        {
+            return false;
+        }
+
+        var configured = getDirectory(directory);
+        if (!configured.Configured)
+        {
+            return false;
+        }
+
+        path = ResolveXdgDirectory(configured.Path, getHome);
+        return true;
+    }
+
+    /// <summary>Maps managed special folders to their GLib user-directory identifiers.</summary>
+    /// <param name="folder">The managed folder.</param>
+    /// <returns>The GLib identifier, or null for a non-XDG folder.</returns>
+    private static int? XdgDirectory(Environment.SpecialFolder folder) => folder switch
+    {
+        Environment.SpecialFolder.DesktopDirectory => XdgDesktop,
+        Environment.SpecialFolder.MyDocuments => XdgDocuments,
+        Environment.SpecialFolder.MyMusic => XdgMusic,
+        Environment.SpecialFolder.MyPictures => XdgPictures,
+        Environment.SpecialFolder.Templates => XdgTemplates,
+        Environment.SpecialFolder.MyVideos => XdgVideos,
+        _ => null,
+    };
+
+    /// <summary>Reads a configured GLib user directory without replacing invalid bytes.</summary>
+    /// <param name="directory">The GLib user-directory identifier.</param>
+    /// <returns>Whether a value exists and its valid UTF-8 path, if any.</returns>
+    private static (bool Configured, string? Path) GetXdgDirectory(int directory)
+    {
+        var path = NativeMethods.GetUserSpecialDirectory(directory);
+        return (path != 0, ReadUtf8(path));
+    }
+
     /// <summary>Reads the configured XDG Downloads directory without creating it.</summary>
     /// <returns>The configured directory, or null.</returns>
     private static string? GetDownloads()
     {
-        const int DownloadDirectory = 2;
-        return ReadUtf8(NativeMethods.GetUserSpecialDirectory(DownloadDirectory));
+        return ReadUtf8(NativeMethods.GetUserSpecialDirectory(XdgDownloads));
     }
 
     /// <summary>Reads the GLib home directory used by XDG user-directory expansion.</summary>

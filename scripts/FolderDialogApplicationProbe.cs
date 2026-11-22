@@ -25,6 +25,7 @@ internal static partial class FolderDialogApplicationProbe
     private static bool _reopeningAccepted;
     private static bool _contactsSeen;
     private static bool _videosSeen;
+    private static bool _videosOmitted;
     private static bool _profileSeen;
     private static bool _downloadsSeen;
     private static bool _downloadsOmitted;
@@ -250,7 +251,7 @@ internal static partial class FolderDialogApplicationProbe
             var observedNullPlaces = nullPlaces.IsChecked == true && lab.LastDialog is { CustomPlaces: null };
             diagnostics += VerifyReopen(lab, reopen, controls, cancelledState);
             diagnostics += VerifyAcceptedReopen(lab, reopen, controls, result);
-            diagnostics += $"custom-places={_customPlacesSeen}{Environment.NewLine}null-places={observedNullPlaces}{Environment.NewLine}implicit-owner={implicitOwner.IsChecked == true}{Environment.NewLine}videos-shortcut={_videosSeen}{Environment.NewLine}profile-shortcut={_profileSeen}{Environment.NewLine}downloads-shortcut={_downloadsSeen}{Environment.NewLine}downloads-omitted={_downloadsOmitted}{Environment.NewLine}";
+            diagnostics += $"custom-places={_customPlacesSeen}{Environment.NewLine}null-places={observedNullPlaces}{Environment.NewLine}implicit-owner={implicitOwner.IsChecked == true}{Environment.NewLine}videos-shortcut={_videosSeen}{Environment.NewLine}videos-omitted={_videosOmitted}{Environment.NewLine}profile-shortcut={_profileSeen}{Environment.NewLine}downloads-shortcut={_downloadsSeen}{Environment.NewLine}downloads-omitted={_downloadsOmitted}{Environment.NewLine}";
             var nativeNames = false;
             var nativeAttempt = false;
             if (result is not null && result.StartsWith("Selected folders:", StringComparison.Ordinal))
@@ -286,7 +287,8 @@ internal static partial class FolderDialogApplicationProbe
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_DOWNLOADS") is not null ||
             Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS") is not null) return presets.Items.Count - 1;
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_PROFILE") is not null) return presets.Items.Count - 2;
-        if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_VIDEOS") is not null) return presets.Items.Count - 3;
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_VIDEOS") is not null ||
+            Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_DISABLED_VIDEOS") is not null) return presets.Items.Count - 3;
         return Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_CONTACTS") is null ? 1 : 7;
     }
 
@@ -339,7 +341,7 @@ internal static partial class FolderDialogApplicationProbe
     private static string VerifyReopen(FolderDialogWindow lab, ButtonBase reopen, DependencyObject[] controls, bool cancelledState)
     {
         if (!OperatingSystem.IsLinux() || !cancelledState ||
-            new[] { "RPF_FOLDER_LAB_MULTI_ROOT", "RPF_FOLDER_LAB_DENIED_ROOT", "RPF_FOLDER_LAB_INVALID_ROOT", "RPF_FOLDER_LAB_ATSPI_SELECT_ROOT", "RPF_FOLDER_LAB_ATSPI_CLIENT", "RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT", "RPF_FOLDER_LAB_EXPECT_VIDEOS", "RPF_FOLDER_LAB_EXPECT_PROFILE", "RPF_FOLDER_LAB_EXPECT_CONTACTS", "RPF_FOLDER_LAB_EXPECT_DOWNLOADS", "RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS" }
+            new[] { "RPF_FOLDER_LAB_MULTI_ROOT", "RPF_FOLDER_LAB_DENIED_ROOT", "RPF_FOLDER_LAB_INVALID_ROOT", "RPF_FOLDER_LAB_ATSPI_SELECT_ROOT", "RPF_FOLDER_LAB_ATSPI_CLIENT", "RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT", "RPF_FOLDER_LAB_EXPECT_VIDEOS", "RPF_FOLDER_LAB_EXPECT_PROFILE", "RPF_FOLDER_LAB_EXPECT_CONTACTS", "RPF_FOLDER_LAB_EXPECT_DOWNLOADS", "RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS", "RPF_FOLDER_LAB_EXPECT_DISABLED_VIDEOS" }
                 .Any(name => Environment.GetEnvironmentVariable(name) is not null))
             return string.Empty;
 
@@ -480,6 +482,16 @@ internal static partial class FolderDialogApplicationProbe
                         var chooser = FindChooser(window);
                         if (chooser == 0 || !HasShortcut(chooser, videos)) continue;
                         _videosSeen = true;
+                    }
+                    var disabledVideos = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_DISABLED_VIDEOS");
+                    if (disabledVideos is not null)
+                    {
+                        var chooser = FindChooser(window);
+                        var accept = NativeMethods.WidgetForResponse(window, 1);
+                        if (chooser == 0 || accept == 0 || NativeMethods.WidgetSensitive(accept) == 0) continue;
+                        if (HasShortcut(chooser, disabledVideos) || HasShortcut(chooser, Environment.GetEnvironmentVariable("HOME")!))
+                            throw new InvalidOperationException("A disabled Videos directory was added as a shortcut.");
+                        _videosOmitted = true;
                     }
                     var profile = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_PROFILE");
                     if (profile is not null)

@@ -1,0 +1,70 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using Microsoft.Win32;
+
+namespace RPF.FolderLinkAot;
+
+/// <summary>Checks XDG user-directory behavior for Windows known-folder identifiers.</summary>
+public sealed class XdgKnownFolderTests
+{
+    /// <summary>Configured paths take precedence; disabled, malformed and relative values are omitted.</summary>
+    /// <param name="identifier">The Windows known-folder identifier.</param>
+    /// <param name="expectedDirectory">The corresponding GLib user-directory identifier.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("B4BFCC3A-DB2C-424C-B029-7FE99A87C641", 0)]
+    [Arguments("FDD39AD0-238F-46AF-ADB4-6C85480369C7", 1)]
+    [Arguments("4BD8D571-6D19-48D3-BE97-422220080E43", 3)]
+    [Arguments("33E28130-4E1E-4676-835A-98395C3BC3BB", 4)]
+    [Arguments("A63293E8-664E-48DB-A079-DF759E0509F7", 6)]
+    [Arguments("18989B1D-99B5-455B-841C-AB7C74E4DDFC", 7)]
+    public async Task XdgSettingsControlKnownFolder(string identifier, int expectedDirectory)
+    {
+        var id = new Guid(identifier);
+        var home = Path.Combine(Path.GetTempPath(), "rpf-xdg-home");
+        var configured = Path.Combine(home, "Configured");
+        var fallback = Path.Combine(home, "Fallback");
+        var requested = -1;
+        (bool Configured, string? Path) setting = (true, configured);
+        (bool Configured, string? Path) GetDirectory(int directory)
+        {
+            requested = directory;
+            return setting;
+        }
+
+        string? Resolve() => GtkKnownFolders.ResolveCore(id, null, _ => fallback, getHome: () => home, getXdgDirectory: GetDirectory);
+        await Assert.That(Resolve()).IsEqualTo(configured);
+        await Assert.That(requested).IsEqualTo(expectedDirectory);
+        setting = (true, home + Path.DirectorySeparatorChar);
+        await Assert.That(Resolve()).IsNull();
+        setting = (true, null);
+        await Assert.That(Resolve()).IsNull();
+        setting = (true, "relative");
+        await Assert.That(Resolve()).IsNull();
+        setting = (false, null);
+        await Assert.That(Resolve()).IsEqualTo(fallback);
+    }
+
+    /// <summary>Profile and Contacts remain separate from the XDG directory rules.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ProfileAndContactsDoNotUseXdgDirectoryLookup()
+    {
+        var home = Path.Combine(Path.GetTempPath(), "rpf-xdg-home");
+        var profile = new Guid("5E6C858F-0E22-4760-9AFE-EA3317B67173");
+        var calls = 0;
+        (bool Configured, string? Path) GetDirectory(int directory)
+        {
+            calls += directory + 1;
+            return (true, home);
+        }
+
+        var resolved = GtkKnownFolders.ResolveCore(profile, null, _ => home, getHome: () => home, getXdgDirectory: GetDirectory);
+        await Assert.That(resolved).IsEqualTo(home);
+        resolved = GtkKnownFolders.ResolveCore(FileDialogCustomPlaces.Contacts.KnownFolder, null, _ => home, getHome: () => home, getXdgDirectory: GetDirectory);
+        await Assert.That(resolved).IsEqualTo(Path.Combine(home, "Contacts"));
+        await Assert.That(calls).IsEqualTo(0);
+    }
+}

@@ -384,6 +384,35 @@ public sealed class FolderDialogApplicationTests
         }
     }
 
+    /// <summary>An XDG-disabled Videos directory does not use the conventional fallback.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task FolderLabOmitsDisabledVideosShortcut(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(ApplicationVariable);
+        if (!OperatingSystem.IsLinux() || application is null)
+        {
+            Skip.Test(LinuxProbeRequired);
+            return;
+        }
+
+        var profile = Directory.CreateTempSubdirectory("rpf-folder-lab-disabled-videos-");
+        try
+        {
+            _ = profile.CreateSubdirectory("Videos");
+            var config = profile.CreateSubdirectory(ConfigDirectory);
+            await File.WriteAllTextAsync(Path.Combine(config.FullName, UserDirectoriesFile), "XDG_VIDEOS_DIR=\"$HOME/\"\n", cancellationToken);
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, false, null, profile.FullName, "videos-disabled"));
+            await Assert.That(contents).Contains("videos-omitted=True").Because(contents);
+            await Assert.That(contents).Contains(CancelledWitness);
+        }
+        finally
+        {
+            profile.Delete(recursive: true);
+        }
+    }
+
     /// <summary>The profile preset offers the configured user profile directory.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -812,6 +841,7 @@ public sealed class FolderDialogApplicationTests
     {
         _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_DOWNLOADS");
         _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS");
+        _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_DISABLED_VIDEOS");
         if (profile is null)
         {
             _ = startInfo.Environment.Remove(VideosVariable);
@@ -820,7 +850,12 @@ public sealed class FolderDialogApplicationTests
 
         startInfo.Environment["HOME"] = profile;
         startInfo.Environment["XDG_CONFIG_HOME"] = Path.Combine(profile, ConfigDirectory);
-        if (shortcut is "downloads-disabled" or InvalidDownloadsScenario)
+        if (shortcut == "videos-disabled")
+        {
+            _ = startInfo.Environment.Remove(VideosVariable);
+            startInfo.Environment["RPF_FOLDER_LAB_EXPECT_DISABLED_VIDEOS"] = Path.Combine(profile, "Videos");
+        }
+        else if (shortcut is "downloads-disabled" or InvalidDownloadsScenario)
         {
             _ = startInfo.Environment.Remove(VideosVariable);
             startInfo.Environment["RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS"] = shortcut == InvalidDownloadsScenario ? Path.Combine(profile, ReplacementName) : profile;
