@@ -36,6 +36,18 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The invalid native Downloads path scenario.</summary>
     private const string InvalidDownloadsScenario = "downloads-invalid";
 
+    /// <summary>The profile name that invalid native bytes would otherwise alias.</summary>
+    private const string ReplacementProfile = "bad\ufffdprofile";
+
+    /// <summary>The invalid native profile scenario.</summary>
+    private const string InvalidProfileScenario = "profile-invalid";
+
+    /// <summary>The invalid native Contacts scenario.</summary>
+    private const string InvalidContactsScenario = "contacts-invalid";
+
+    /// <summary>The conventional Contacts directory name.</summary>
+    private const string ContactsDirectory = "Contacts";
+
     /// <summary>The probe's launcher witness.</summary>
     private const string LauncherWitness = "launcher=True";
 
@@ -343,7 +355,7 @@ public sealed class FolderDialogApplicationTests
         var profile = Directory.CreateTempSubdirectory("rpf-folder-lab-profile-");
         try
         {
-            _ = Directory.CreateDirectory(Path.Combine(profile.FullName, "Contacts"));
+            _ = Directory.CreateDirectory(Path.Combine(profile.FullName, ContactsDirectory));
             var contents = await RunFolderLabAsync(application, null, cancellationToken, profileRoot: profile.FullName);
             await Assert.That(contents).Contains(LauncherWitness);
             await Assert.That(contents).Contains("contacts-shortcut=True");
@@ -436,6 +448,39 @@ public sealed class FolderDialogApplicationTests
         finally
         {
             profile.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Invalid native home bytes cannot select a replacement-character profile or Contacts folder.</summary>
+    /// <param name="contacts">Whether to exercise Contacts instead of the profile.</param>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FolderLabOmitsInvalidHomeShortcut(bool contacts, CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(ApplicationVariable);
+        if (!OperatingSystem.IsLinux() || application is null)
+        {
+            Skip.Test(LinuxProbeRequired);
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-folder-lab-invalid-home-");
+        try
+        {
+            _ = root.CreateSubdirectory(ConfigDirectory);
+            _ = root.CreateSubdirectory(Path.Combine(ReplacementProfile, ContactsDirectory));
+            var scenario = contacts ? InvalidContactsScenario : InvalidProfileScenario;
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, false, null, root.FullName, scenario));
+            await Assert.That(contents).Contains("invalid-home-omitted=True").Because(contents);
+            await Assert.That(contents).Contains(CancelledWitness);
+        }
+        finally
+        {
+            await DeleteInvalidNativeHomeAsync(root.FullName);
+            root.Delete(recursive: true);
         }
     }
 
@@ -767,6 +812,7 @@ public sealed class FolderDialogApplicationTests
         {
             StartInfo = new("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true },
         };
+        ConfigureInvalidNativeHome(process.StartInfo, fixtures.XdgProfile, fixtures.Shortcut);
         process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_FOLDER_LAB_REPORT"] = report;
         process.StartInfo.Environment["RPF_FOLDER_LAB_IMPLICIT_OWNER"] = fixtures.ImplicitOwner ? "1" : "0";
@@ -816,6 +862,39 @@ public sealed class FolderDialogApplicationTests
         return await File.ReadAllTextAsync(report, cancellationToken);
     }
 
+    /// <summary>Removes the raw-byte directory without decoding its name through .NET.</summary>
+    /// <param name="root">The private test root.</param>
+    /// <returns>The asynchronous cleanup task.</returns>
+    private static async Task DeleteInvalidNativeHomeAsync(string root)
+    {
+        var startInfo = new ProcessStartInfo("/bin/bash") { UseShellExecute = false };
+        startInfo.ArgumentList.Add("-c");
+        startInfo.ArgumentList.Add("rm -rf -- \"$1\"$'/bad\\xffprofile'");
+        startInfo.ArgumentList.Add("rpf-invalid-home-cleanup");
+        startInfo.ArgumentList.Add(root);
+        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Could not start native home cleanup.");
+        await process.WaitForExitAsync();
+        await Assert.That(process.ExitCode).IsEqualTo(0);
+    }
+
+    /// <summary>Starts the probe with an invalid byte in HOME when exercising native path decoding.</summary>
+    /// <param name="startInfo">The application process configuration.</param>
+    /// <param name="root">The private test root.</param>
+    /// <param name="shortcut">The optional shortcut scenario.</param>
+    private static void ConfigureInvalidNativeHome(ProcessStartInfo startInfo, string? root, string? shortcut)
+    {
+        if (shortcut is not (InvalidProfileScenario or InvalidContactsScenario))
+        {
+            return;
+        }
+
+        startInfo.FileName = "/bin/bash";
+        startInfo.ArgumentList.Add("-c");
+        startInfo.ArgumentList.Add("raw_home=\"$1\"$'/bad\\xffprofile'; mkdir -p -- \"$raw_home\" || exit 1; export HOME=\"$raw_home\"; shift; exec dotnet \"$@\"");
+        startInfo.ArgumentList.Add("rpf-invalid-home");
+        startInfo.ArgumentList.Add(root ?? throw new InvalidOperationException("A private root is required."));
+    }
+
     /// <summary>Configures the profile shortcut scenario.</summary>
     /// <param name="startInfo">The application process configuration.</param>
     /// <param name="profile">The private profile, if requested.</param>
@@ -842,6 +921,8 @@ public sealed class FolderDialogApplicationTests
         _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_DOWNLOADS");
         _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS");
         _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_DISABLED_VIDEOS");
+        _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_INVALID_PROFILE");
+        _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_INVALID_CONTACTS");
         if (profile is null)
         {
             _ = startInfo.Environment.Remove(VideosVariable);
@@ -850,6 +931,11 @@ public sealed class FolderDialogApplicationTests
 
         startInfo.Environment["HOME"] = profile;
         startInfo.Environment["XDG_CONFIG_HOME"] = Path.Combine(profile, ConfigDirectory);
+        if (ConfigureInvalidHomeProbe(startInfo, profile, shortcut))
+        {
+            return;
+        }
+
         if (shortcut == "videos-disabled")
         {
             _ = startInfo.Environment.Remove(VideosVariable);
@@ -869,6 +955,26 @@ public sealed class FolderDialogApplicationTests
         {
             startInfo.Environment[VideosVariable] = Path.Combine(profile, "My Videos");
         }
+    }
+
+    /// <summary>Configures the invalid native home collision fixture.</summary>
+    /// <param name="startInfo">The application process configuration.</param>
+    /// <param name="profile">The private test root.</param>
+    /// <param name="shortcut">The requested shortcut scenario.</param>
+    /// <returns>Whether this scenario was configured.</returns>
+    private static bool ConfigureInvalidHomeProbe(ProcessStartInfo startInfo, string profile, string? shortcut)
+    {
+        if (shortcut is not (InvalidProfileScenario or InvalidContactsScenario))
+        {
+            return false;
+        }
+
+        _ = startInfo.Environment.Remove(VideosVariable);
+        var alias = Path.Combine(profile, ReplacementProfile);
+        var variable = shortcut == InvalidProfileScenario ? "RPF_FOLDER_LAB_EXPECT_INVALID_PROFILE" : "RPF_FOLDER_LAB_EXPECT_INVALID_CONTACTS";
+        startInfo.Environment[variable] = shortcut == InvalidProfileScenario ? alias : Path.Combine(alias, ContactsDirectory);
+        startInfo.Environment["DOTNET_CLI_HOME"] = Path.Combine(profile, ConfigDirectory);
+        return true;
     }
 
     /// <summary>Configures the optional symbolic-link scenario.</summary>
@@ -954,7 +1060,7 @@ public sealed class FolderDialogApplicationTests
         else
         {
             startInfo.Environment["HOME"] = profileRoot;
-            startInfo.Environment[ContactsVariable] = Path.Combine(profileRoot, "Contacts");
+            startInfo.Environment[ContactsVariable] = Path.Combine(profileRoot, ContactsDirectory);
         }
 
         if (vetoOnce)

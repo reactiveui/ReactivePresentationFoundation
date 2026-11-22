@@ -97,6 +97,11 @@ internal static partial class GtkKnownFolders
             return path;
         }
 
+        if (TryResolveProfile(knownFolder, folder, getHome, out var profilePath))
+        {
+            return profilePath;
+        }
+
         if (TryResolveXdg(folder, getXdgDirectory, getHome ?? (() => getFolder(Environment.SpecialFolder.UserProfile)), out var xdgPath))
         {
             return xdgPath;
@@ -121,6 +126,30 @@ internal static partial class GtkKnownFolders
     /// <param name="folder">The special folder.</param>
     /// <returns>The configured path, if available.</returns>
     private static string GetFolder(Environment.SpecialFolder folder) => Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
+
+    /// <summary>Resolves profile-backed shortcuts from the validated GLib home path.</summary>
+    /// <param name="knownFolder">The Windows known-folder identifier.</param>
+    /// <param name="folder">The corresponding managed special folder.</param>
+    /// <param name="getHome">The optional GLib home lookup.</param>
+    /// <param name="path">The usable profile or Contacts path, if any.</param>
+    /// <returns>Whether the shortcut uses the supplied home lookup.</returns>
+    private static bool TryResolveProfile(Guid knownFolder, Environment.SpecialFolder folder, Func<string?>? getHome, out string? path)
+    {
+        path = null;
+        if (folder != Environment.SpecialFolder.UserProfile || getHome is null)
+        {
+            return false;
+        }
+
+        var home = getHome();
+        if (home is null || !Path.IsPathFullyQualified(home))
+        {
+            return true;
+        }
+
+        path = knownFolder == FileDialogCustomPlaces.Contacts.KnownFolder ? Path.Combine(home, "Contacts") : home;
+        return true;
+    }
 
     /// <summary>Omits the XDG convention that disables a directory by assigning the home path.</summary>
     /// <param name="path">The configured user-directory path.</param>

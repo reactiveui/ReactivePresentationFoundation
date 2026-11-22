@@ -63,4 +63,30 @@ public sealed class ProfileKnownFolderTests
             root.Delete(recursive: true);
         }
     }
+
+    /// <summary>An unusable native home does not fall back to a different managed path.</summary>
+    /// <param name="contacts">Whether to resolve Contacts instead of the profile.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task InvalidNativeHomeDoesNotUseManagedAlias(bool contacts)
+    {
+        var id = contacts ? FileDialogCustomPlaces.Contacts.KnownFolder : new Guid("5E6C858F-0E22-4760-9AFE-EA3317B67173");
+        var alias = Path.Combine(Path.GetTempPath(), "replacement-profile");
+        var fallbackCalls = 0;
+        string GetFolder(Environment.SpecialFolder folder)
+        {
+            fallbackCalls += (int)folder + 1;
+            return alias;
+        }
+
+        var result = GtkKnownFolders.ResolveCore(id, null, GetFolder, getHome: static () => null);
+        await Assert.That(result).IsNull();
+        result = GtkKnownFolders.ResolveCore(id, null, GetFolder, getHome: static () => "relative");
+        await Assert.That(result).IsNull();
+        result = GtkKnownFolders.ResolveCore(id, null, GetFolder, getHome: () => alias);
+        await Assert.That(result).IsEqualTo(contacts ? Path.Combine(alias, "Contacts") : alias);
+        await Assert.That(fallbackCalls).IsEqualTo(0);
+    }
 }
