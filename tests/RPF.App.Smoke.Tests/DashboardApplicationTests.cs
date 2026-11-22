@@ -25,6 +25,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardSharesLiveState(CancellationToken cancellationToken) =>
         RunDashboard(null, cancellationToken);
 
+    /// <summary>Checks that the report checklist displays nested list content.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardDisplaysListContent(CancellationToken cancellationToken) =>
+        RunDashboard("rich-list", cancellationToken);
+
     /// <summary>Checks the binding-validation workspace in a separate bounded application run.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -669,6 +676,7 @@ public sealed partial class DashboardApplicationTests
         string[] standard = ["open", "contrast", "scenario", "close"];
         return phase switch
         {
+            "rich-list" => ["content"],
             "data-grid" => [.. standard, "boolean", "enum", "style", "value", "cancel", "group-commit", "nullable"],
             "value-serialization" => [.. standard, "resource", "binding", "multi-binding", "priority-binding", "template-binding", "property-provider",
                 "type-attributes", "null-default-collection", "array", "typed-dictionary", "factory",
@@ -776,7 +784,7 @@ public sealed partial class DashboardApplicationTests
             "alarms=True", "acknowledge=True", "layout=True", "catalog-editor=True", "catalog-slider=True", "catalog-pause=True", "catalog-control=True",
             "catalog-radio=True", "catalog-collapse=True", "catalog-header=True", "catalog-headered-template=True", "catalog-scroll=True",
             "catalog-listbox-selection=True", "catalog-multilist-selection=True", "catalog-listbox-live-items=True", "catalog-tabs-selection=True", "catalog-separator=True",
-            "rich-layout=True", "rich-scroll-overflow=True", "rich-image=True", "rich-hyperlink=True", "rich-ribbon=True",
+            "rich-layout=True", "rich-scroll-overflow=True", "rich-image=True", "rich-hyperlink=True", "rich-ribbon=True", "rich-list-content=True",
             "rich-ribbon-contrast=True", "rich-ribbon-controls-contrast=True", "rich-future-input=True", "rich-caret-format=True",
             "rich-hyperlink-foreground=True", "rich-hyperlink-decoration=True",
             "rich-transfer-label-contrast=True", "rich-format-contrast=True", "rich-save-contrast=True", "rich-load-contrast=True",

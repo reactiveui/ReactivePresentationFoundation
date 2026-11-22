@@ -8,12 +8,15 @@ public sealed class RichTextWindow : Window
     private readonly ComboBox _format = new() { Name = "RichTextFormat", Foreground = Brushes.Black, Width = 150, Margin = new Thickness(4), ItemsSource = new[] { DataFormats.Text, DataFormats.UnicodeText, DataFormats.Rtf, DataFormats.Html, DataFormats.Xaml, DataFormats.XamlPackage }, SelectedIndex = 5 };
     private byte[]? _saved;
     private string? _savedFormat;
+    private Window? _listExample;
 
     /// <summary>Gets the editor used by the report window.</summary>
     public RichTextBox ReportEditor => _editor;
 
     /// <summary>Gets the report formatting ribbon.</summary>
     public RichTextRibbon Ribbon { get; } = new();
+
+    internal Window? ListExampleWindow => _listExample;
 
     /// <summary>Initializes the large editor and reusable ribbon.</summary>
     public RichTextWindow()
@@ -41,6 +44,7 @@ public sealed class RichTextWindow : Window
         TransferButton(transfer, "Save snapshot", SaveSnapshot, ribbon.TextTemplate);
         TransferButton(transfer, "Load snapshot", LoadSnapshot, ribbon.TextTemplate);
         TransferButton(transfer, "Inspect all formats", InspectFormats, ribbon.TextTemplate);
+        TransferButton(transfer, "List example", ShowListExample, ribbon.TextTemplate);
         Grid.SetRow(transfer, 1);
         layout.Children.Add(transfer);
         Grid.SetRow(_editor, 2);
@@ -59,11 +63,39 @@ public sealed class RichTextWindow : Window
             "Save snapshot" => "RichTextSave",
             "Load snapshot" => "RichTextLoad",
             "Inspect all formats" => "RichTextInspect",
+            "List example" => "RichTextListExample",
             _ => throw new ArgumentOutOfRangeException(nameof(text)),
         };
         var button = new Button { Name = name, Content = text, ContentTemplate = template, Foreground = Brushes.Black, Margin = new Thickness(4), Padding = new Thickness(8, 4, 8, 4), Focusable = false };
         button.Click += handler;
         group.Children.Add(button);
+    }
+
+    private void ShowListExample(object? sender, RoutedEventArgs e)
+    {
+        if (_listExample is not null)
+        {
+            _listExample.Activate();
+            return;
+        }
+
+        var document = new FlowDocument(new Paragraph(new Run("Shift inspection checklist"))) { FontSize = 16 };
+        var first = new ListItem(new Paragraph(new Run("Inspect cooling loop")));
+        first.Blocks.Add(new System.Windows.Documents.List(new ListItem(new Paragraph(new Run("Record pressure reading")))) { MarkerStyle = TextMarkerStyle.None });
+        var list = new System.Windows.Documents.List(first) { MarkerStyle = TextMarkerStyle.None };
+        list.ListItems.Add(new ListItem(new Paragraph(new Run("Confirm access is clear"))));
+        document.Blocks.Add(list);
+        document.Blocks.Add(new Paragraph(new Run("Complete the handover after inspection.")));
+        _listExample = new Window
+        {
+            Title = "Nexus Operations · inspection checklist",
+            Owner = this,
+            Width = 640,
+            Height = 400,
+            Content = new RichTextBox(document) { IsReadOnly = true, Background = Brushes.White, Foreground = Brushes.Black, Margin = new Thickness(18) },
+        };
+        _listExample.Closed += (_, _) => _listExample = null;
+        _listExample.Show();
     }
 
     private void EditRequested(object? sender, RichTextRibbonEventArgs e)

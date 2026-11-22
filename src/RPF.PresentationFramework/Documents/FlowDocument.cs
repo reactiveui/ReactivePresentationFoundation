@@ -595,6 +595,10 @@ public partial class FlowDocument : TextElement
 
             clone = copy;
         }
+        else if (block is List list)
+        {
+            clone = CloneList(list, cloneEmbedded);
+        }
         else
         {
             throw new NotSupportedException("The block type is not supported.");
@@ -607,6 +611,50 @@ public partial class FlowDocument : TextElement
         }
 
         return clone;
+    }
+
+    /// <summary>Clones the contents and list-specific properties of a list.</summary>
+    /// <param name="list">The original list.</param>
+    /// <param name="cloneEmbedded">The optional embedded-object snapshot strategy.</param>
+    /// <returns>The independent list.</returns>
+    private static List CloneList(List list, Func<InlineUIContainer, InlineUIContainer>? cloneEmbedded)
+    {
+        var copy = new List();
+        CopyLocalProperties(list, copy, [List.MarkerStyleProperty, List.MarkerOffsetProperty, List.StartIndexProperty]);
+        foreach (var item in list.ListItems)
+        {
+            var itemCopy = new ListItem();
+            item.CopyLocalFormattingTo(itemCopy);
+            CopyLocalProperties(
+                item,
+                itemCopy,
+                [ListItem.BorderBrushProperty, ListItem.BorderThicknessProperty, ListItem.FlowDirectionProperty,
+                 ListItem.LineHeightProperty, ListItem.LineStackingStrategyProperty, ListItem.MarginProperty,
+                 ListItem.PaddingProperty, ListItem.TextAlignmentProperty]);
+            foreach (var child in item.Blocks)
+            {
+                itemCopy.Blocks.Add(CloneBlock(child, cloneEmbedded));
+            }
+
+            copy.ListItems.Add(itemCopy);
+        }
+
+        return copy;
+    }
+
+    /// <summary>Copies explicit properties belonging to a list or list item.</summary>
+    /// <param name="source">The original element.</param>
+    /// <param name="target">The independent element.</param>
+    /// <param name="properties">The list-specific properties to copy.</param>
+    private static void CopyLocalProperties(TextElement source, TextElement target, DependencyProperty[] properties)
+    {
+        foreach (var property in properties)
+        {
+            if (source.HasLocalValue(property))
+            {
+                target.SetValue(property, source.GetValue(property));
+            }
+        }
     }
 
     /// <summary>Provides AppendBlocks.</summary>
@@ -626,6 +674,13 @@ public partial class FlowDocument : TextElement
             else if (block is Section section)
             {
                 AppendBlocks(section.Blocks, segments, ref offset);
+            }
+            else if (block is List list)
+            {
+                foreach (var item in list.ListItems)
+                {
+                    AppendBlocks(item.Blocks, segments, ref offset);
+                }
             }
         }
     }

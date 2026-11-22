@@ -39,6 +39,7 @@ internal static class DashboardRichTextProbe
         values.Add($"rich-inspect-contrast={HasBlackForeground(inspect)}");
         values.Add($"rich-status-contrast={HasBlackForeground(status)}");
         values.Add($"rich-layout={editor.ActualWidth > 600 && editor.ActualHeight > 200}");
+        CheckListExample(window, values);
         DashboardApplicationProbe.Mark("rich text: contrast checked");
         var inlines = editor.Document.Blocks.OfType<System.Windows.Documents.Paragraph>()
             .SelectMany(paragraph => Flatten(paragraph.Inlines)).ToArray();
@@ -121,6 +122,26 @@ internal static class DashboardRichTextProbe
         values.Add($"rich-clipboard={new System.Windows.Documents.TextRange(editor.Document.ContentStart, editor.Document.ContentEnd).Text.Contains("Future input", StringComparison.Ordinal)}");
         window.Close();
         DashboardApplicationProbe.Mark("rich text: closed");
+    }
+
+    internal static void RunListExample(MainWindow owner, List<string> values)
+    {
+        var window = new RichTextWindow { Owner = owner };
+        window.Show();
+        window.UpdateLayout();
+        CheckListExample(window, values);
+        window.Close();
+    }
+
+    private static void CheckListExample(RichTextWindow window, List<string> values)
+    {
+        Click(window, "List example");
+        var listWindow = window.ListExampleWindow;
+        listWindow?.UpdateLayout();
+        var listEditor = listWindow?.Content as System.Windows.Controls.RichTextBox;
+        var listText = listEditor is null ? string.Empty : new System.Windows.Documents.TextRange(listEditor.Document.ContentStart, listEditor.Document.ContentEnd).Text;
+        values.Add($"rich-list-content={listText.Contains("Inspect cooling loop", StringComparison.Ordinal) && listText.Contains("Record pressure reading", StringComparison.Ordinal) && listText.Contains("Confirm access is clear", StringComparison.Ordinal)}");
+        listWindow?.Close();
     }
 
     private static bool HasBlackForeground(System.Windows.FrameworkElement? element)

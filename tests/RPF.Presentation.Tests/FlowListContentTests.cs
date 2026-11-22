@@ -1,0 +1,96 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Documents;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Checks the text and layout of flow-document list content.</summary>
+[NotInParallel]
+public sealed class FlowListContentTests
+{
+    /// <summary>Captures the active text measurement service.</summary>
+    private ITextMeasurer? _previousMeasurer;
+
+    /// <summary>Installs deterministic text measurement.</summary>
+    [Before(Test)]
+    public void BeforeTest()
+    {
+        _previousMeasurer = TextServices.Measurer;
+        TextServices.Measurer = new BrowserTestTextMeasurer();
+    }
+
+    /// <summary>Restores the previous text measurement service.</summary>
+    [After(Test)]
+    public void AfterTest() => TextServices.Measurer = _previousMeasurer;
+
+    /// <summary>List item and nested list paragraphs participate in document order and layout.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ListParagraphsParticipateInTextAndLayout()
+    {
+        const double width = 400;
+        const double height = 300;
+        var first = new Run("first item");
+        var nested = new Run("nested item");
+        var last = new Run("last item");
+        var inner = new List(new ListItem(new Paragraph(nested))) { MarkerStyle = TextMarkerStyle.None };
+        var firstItem = new ListItem(new Paragraph(first));
+        firstItem.Blocks.Add(inner);
+        var outer = new List(firstItem) { MarkerStyle = TextMarkerStyle.None };
+        outer.ListItems.Add(new(new Paragraph(last)));
+        var document = new FlowDocument(new Paragraph(new Run("before")));
+        document.Blocks.Add(outer);
+        document.Blocks.Add(new Paragraph(new Run("after")));
+        var editor = new RichTextBox(document) { Width = width, Height = height };
+        editor.Measure(new(width, height));
+        editor.Arrange(new(0, 0, width, height));
+        editor.UpdateLayout();
+        var text = new TextRange(document.ContentStart, document.ContentEnd).Text;
+        var firstRect = first.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        var nestedRect = nested.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        var lastRect = last.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        await Assert.That(text).IsEqualTo("before\r\nfirst item\r\nnested item\r\nlast item\r\nafter\r\n");
+        await Assert.That(firstRect.IsEmpty).IsFalse();
+        await Assert.That(nestedRect.Y).IsGreaterThan(firstRect.Y);
+        await Assert.That(lastRect.Y).IsGreaterThan(nestedRect.Y);
+    }
+
+    /// <summary>Editing list text invalidates the flattened content snapshot.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ListTextChangesRefreshDocumentText()
+    {
+        const string original = "original";
+        var run = new Run(original);
+        var list = new List(new ListItem(new Paragraph(run))) { MarkerStyle = TextMarkerStyle.None };
+        var document = new FlowDocument(list);
+        var range = new TextRange(document.ContentStart, document.ContentEnd);
+        await Assert.That(range.Text).Contains(original);
+        run.Text = "changed";
+        await Assert.That(range.Text).Contains("changed");
+        await Assert.That(range.Text).DoesNotContain(original);
+    }
+
+    /// <summary>Undo retains list structure and explicit marker and item properties.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UndoRestoresListStructure()
+    {
+        const string initialText = "initial item";
+        const int startIndex = 4;
+        const double padding = 7;
+        var run = new Run(initialText);
+        var item = new ListItem(new Paragraph(run)) { Padding = new(padding) };
+        var list = new List(item) { MarkerStyle = TextMarkerStyle.Decimal, StartIndex = startIndex };
+        var document = new FlowDocument(list);
+        var editor = new RichTextBox(document);
+        run.Text = "revised";
+        _ = editor.Undo();
+        var restored = (List)document.Blocks.FirstBlock;
+        await Assert.That(restored.MarkerStyle).IsEqualTo(TextMarkerStyle.Decimal);
+        await Assert.That(restored.StartIndex).IsEqualTo(startIndex);
+        await Assert.That(restored.ListItems.FirstListItem.Padding).IsEqualTo(new(padding));
+        await Assert.That(new TextRange(document.ContentStart, document.ContentEnd).Text).Contains(initialText);
+    }
+}
