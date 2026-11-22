@@ -226,6 +226,28 @@ internal static class DashboardRichTextProbe
         var finalParagraph = finalItem?.Blocks.OfType<System.Windows.Documents.Paragraph>().FirstOrDefault();
         var finalInset = finalParagraph?.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward) ?? System.Windows.Rect.Empty;
         values.Add($"rich-list-right-inset={!beforeRightInset.IsEmpty && !afterRightInset.IsEmpty && !finalInset.IsEmpty && afterRightInset.X < beforeRightInset.X && Math.Abs(finalInset.X - afterRightInset.X) < 1}");
+        var beforeVertical = finalParagraph?.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward) ?? System.Windows.Rect.Empty;
+        var beforeEnd = listEditor?.Document.ContentEnd.GetCharacterRect(System.Windows.Documents.LogicalDirection.Backward) ?? System.Windows.Rect.Empty;
+        if (listWindow is not null)
+        {
+            Click(listWindow, "Toggle vertical inset");
+            listWindow.UpdateLayout();
+        }
+
+        var afterVertical = finalParagraph?.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward) ?? System.Windows.Rect.Empty;
+        var afterEnd = listEditor?.Document.ContentEnd.GetCharacterRect(System.Windows.Documents.LogicalDirection.Backward) ?? System.Windows.Rect.Empty;
+        if (listWindow is not null)
+        {
+            Click(listWindow, "Save and reload XAML");
+            listWindow.UpdateLayout();
+        }
+
+        var verticalItem = listEditor is null ? null : FindList(listEditor.Document.Blocks)?.ListItems.FirstListItem;
+        var verticalParagraph = verticalItem?.Blocks.OfType<System.Windows.Documents.Paragraph>().FirstOrDefault();
+        var savedVertical = verticalParagraph?.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward) ?? System.Windows.Rect.Empty;
+        var verticalMoved = !beforeVertical.IsEmpty && !afterVertical.IsEmpty && !beforeEnd.IsEmpty && !afterEnd.IsEmpty && !savedVertical.IsEmpty &&
+            afterVertical.Y > beforeVertical.Y && afterEnd.Y - beforeEnd.Y > afterVertical.Y - beforeVertical.Y && Math.Abs(savedVertical.Y - afterVertical.Y) < 1;
+        values.Add($"rich-list-vertical-inset={verticalMoved}");
         listWindow?.Close();
     }
 

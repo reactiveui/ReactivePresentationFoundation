@@ -152,6 +152,16 @@ public sealed class RichTextWindow : Window
                 list.Padding = new Thickness(padding.Left, padding.Top, padding.Right == 24 ? 0 : 24, padding.Bottom);
             }
         };
+        var verticalInset = new Button { Content = "Toggle vertical inset", Foreground = Brushes.Black, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4) };
+        verticalInset.Click += (_, _) =>
+        {
+            if (FindList(editor.Document.Blocks) is { } list)
+            {
+                var padding = list.Padding;
+                var value = padding.Top == 16 ? 0 : 16;
+                list.Padding = new Thickness(padding.Left, value, padding.Right, value);
+            }
+        };
         var controls = new WrapPanel();
         controls.Children.Add(roundTrip);
         controls.Children.Add(number);
@@ -160,6 +170,7 @@ public sealed class RichTextWindow : Window
         controls.Children.Add(align);
         controls.Children.Add(inset);
         controls.Children.Add(rightInset);
+        controls.Children.Add(verticalInset);
         var content = new DockPanel { Margin = new Thickness(18) };
         DockPanel.SetDock(controls, Dock.Top);
         content.Children.Add(controls);

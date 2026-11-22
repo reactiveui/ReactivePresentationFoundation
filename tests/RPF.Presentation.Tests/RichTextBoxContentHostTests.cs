@@ -308,6 +308,31 @@ public sealed class RichTextBoxContentHostTests
         await Assert.That(box.ViewportHeight).IsEqualTo(host.ViewportHeight);
     }
 
+    /// <summary>A final list's bottom padding increases the extent without moving the final caret.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FinalListPaddingContributesToExtent()
+    {
+        const double top = 4;
+        const double bottom = 7;
+        var run = new Run("list item");
+        var list = new List(new ListItem(new Paragraph(run))) { MarkerStyle = TextMarkerStyle.None };
+        var host = new ScrollViewer { Height = ShortHost, VerticalAlignment = VerticalAlignment.Top, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden };
+        var box = CreateBox(new FlowDocument(list), host);
+        box.Measure(new(Available, AvailableHeight));
+        box.Arrange(new(0, 0, Available, AvailableHeight));
+        box.UpdateLayout();
+        var extentBefore = host.ExtentHeight;
+        var caretBefore = run.ContentEnd.GetCharacterRect(LogicalDirection.Backward);
+        list.Padding = new(0, top, 0, bottom);
+        box.Measure(new(Available, AvailableHeight));
+        box.Arrange(new(0, 0, Available, AvailableHeight));
+        box.UpdateLayout();
+        var caretAfter = run.ContentEnd.GetCharacterRect(LogicalDirection.Backward);
+        await Assert.That(host.ExtentHeight - extentBefore).IsEqualTo(top + bottom);
+        await Assert.That(caretAfter.Y - caretBefore.Y).IsEqualTo(top);
+    }
+
     /// <summary>Scrolling the rich text box scrolls the scroll viewer of the host, and pointer input follows the scroll.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

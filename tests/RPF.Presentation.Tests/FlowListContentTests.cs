@@ -174,6 +174,65 @@ public sealed class FlowListContentTests
         await Assert.That(beforeNested.X - afterNested.X).IsEqualTo(rightInset + nestedInset);
     }
 
+    /// <summary>Explicit vertical padding and borders apply once at each list-box boundary.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task VerticalInsetsFollowNestedListBoundaries()
+    {
+        const double width = 400;
+        const double height = 400;
+        const double outerTop = 6;
+        const double outerBottom = 8;
+        const double firstTop = 4;
+        const double firstBottom = 6;
+        const double nestedTop = 3;
+        const double nestedBottom = 5;
+        const double secondTop = 5;
+        const double secondBottom = 7;
+        const double border = 1;
+        var first = new Run("first");
+        var nestedText = new Run("inner");
+        var second = new Run("second");
+        var after = new Run("after");
+        var nestedItem = new ListItem(new Paragraph(nestedText));
+        var nested = new List(nestedItem) { MarkerStyle = TextMarkerStyle.None };
+        var firstItem = new ListItem(new Paragraph(first));
+        firstItem.Blocks.Add(nested);
+        var secondItem = new ListItem(new Paragraph(second));
+        var list = new List(firstItem) { MarkerStyle = TextMarkerStyle.None };
+        list.ListItems.Add(secondItem);
+        var document = new FlowDocument(new Paragraph(new Run("before")));
+        document.Blocks.Add(list);
+        document.Blocks.Add(new Paragraph(after));
+        var editor = new RichTextBox(document) { Width = width, Height = height };
+        editor.Measure(new(width, height));
+        editor.Arrange(new(0, 0, width, height));
+        editor.UpdateLayout();
+        var firstBefore = first.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        var nestedBefore = nestedText.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        var secondBefore = second.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        var afterBefore = after.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        list.BorderThickness = new(0, border, 0, border);
+        list.Padding = new(0, outerTop - border, 0, outerBottom - border);
+        firstItem.BorderThickness = new(0, border, 0, border);
+        firstItem.Padding = new(0, firstTop - border, 0, firstBottom - border);
+        nested.BorderThickness = new(0, border, 0, border);
+        nested.Padding = new(0, nestedTop - border, 0, nestedBottom - border);
+        secondItem.BorderThickness = new(0, border, 0, border);
+        secondItem.Padding = new(0, secondTop - border, 0, secondBottom - border);
+        editor.Measure(new(width, height));
+        editor.Arrange(new(0, 0, width, height));
+        editor.UpdateLayout();
+        var firstAfter = first.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        var nestedAfter = nestedText.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        var secondAfter = second.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        var afterAfter = after.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        await Assert.That(firstAfter.Y - firstBefore.Y).IsEqualTo(outerTop + firstTop);
+        await Assert.That(nestedAfter.Y - nestedBefore.Y).IsEqualTo(outerTop + firstTop + nestedTop);
+        await Assert.That(secondAfter.Y - secondBefore.Y).IsEqualTo(outerTop + firstTop + nestedTop + nestedBottom + firstBottom + secondTop);
+        await Assert.That(afterAfter.Y - afterBefore.Y).IsEqualTo(outerTop + firstTop + nestedTop + nestedBottom + firstBottom + secondTop + secondBottom + outerBottom);
+    }
+
     /// <summary>Undo retains list structure and explicit marker and item properties.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

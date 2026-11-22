@@ -456,7 +456,7 @@ public partial class RichTextBox
     /// <summary>Gets the maximum offset for the document and viewport.</summary>
     /// <param name = "layout">The current document layout.</param>
     /// <returns>The maximum vertical offset.</returns>
-    private double MaximumVerticalOffset(RichLayout layout) => Math.Max(0, layout.End.Y + layout.EndHeight - _richViewport.Height);
+    private double MaximumVerticalOffset(RichLayout layout) => Math.Max(0, layout.ExtentHeight - _richViewport.Height);
 
     /// <summary>Attaches current inline visuals and removes obsolete ones.</summary>
     private void SynchronizeInlineChildren()

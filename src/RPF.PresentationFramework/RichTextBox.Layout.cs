@@ -179,6 +179,9 @@ public partial class RichTextBox
         /// <summary>Stores the active paragraph identity.</summary>
         private Documents.Paragraph? _paragraph;
 
+        /// <summary>Stores the open list and list-item boxes around the active paragraph.</summary>
+        private List<Documents.TextElement> _listPath = [];
+
         /// <summary>Stores the active line's left edge, including any first-line indentation.</summary>
         private double _lineStart;
 
@@ -236,6 +239,7 @@ public partial class RichTextBox
                 if (!ReferenceEquals(_paragraph, segment.Paragraph))
                 {
                     _paragraph = segment.Paragraph;
+                    MoveToListPath(_paragraph);
                     var insets = GetListInsets(_paragraph);
                     _paragraphInset = insets.Left;
                     _lineLimit = Math.Max(0, _width - insets.Right);
@@ -252,8 +256,25 @@ public partial class RichTextBox
             }
 
             AlignLine(false);
-            return new(_glyphs, _chunks, new(_x + GetLineShift(), _y), _lineHeight, Math.Max(_maximum, _x), _document, _generation, _measurer);
+            return new(_glyphs, _chunks, new(_x + GetLineShift(), _y), _lineHeight, GetTrailingListInset(), Math.Max(_maximum, _x), _document, _generation, _measurer);
         }
+
+        /// <summary>Gets the vertical border and padding of a list box.</summary>
+        /// <param name="element">The list or list item.</param>
+        /// <returns>The explicit top and bottom insets.</returns>
+        private static (double Top, double Bottom) VerticalInsets(Documents.TextElement element) => element switch
+        {
+            Documents.List list => VerticalInsets(list.BorderThickness, list.Padding),
+            Documents.ListItem item => VerticalInsets(item.BorderThickness, item.Padding),
+            _ => default,
+        };
+
+        /// <summary>Adds explicit vertical border and padding values.</summary>
+        /// <param name="border">The border thickness.</param>
+        /// <param name="padding">The inner padding.</param>
+        /// <returns>The top and bottom insets.</returns>
+        private static (double Top, double Bottom) VerticalInsets(Thickness border, Thickness padding) =>
+            (border.Top + (double.IsNaN(padding.Top) ? 0 : padding.Top), border.Bottom + (double.IsNaN(padding.Bottom) ? 0 : padding.Bottom));
 
         /// <summary>Gets explicit horizontal box insets from containing lists and list items.</summary>
         /// <param name="paragraph">The paragraph being laid out.</param>
@@ -342,6 +363,52 @@ public partial class RichTextBox
             }
 
             edges.Add(offset);
+        }
+
+        /// <summary>Enters and leaves list boxes before laying out a new paragraph.</summary>
+        /// <param name="paragraph">The next paragraph.</param>
+        private void MoveToListPath(Documents.Paragraph paragraph)
+        {
+            List<Documents.TextElement> next = [];
+            for (var parent = paragraph.Parent; parent is Documents.TextElement element; parent = element.Parent)
+            {
+                if (element is Documents.List or Documents.ListItem)
+                {
+                    next.Add(element);
+                }
+            }
+
+            next.Reverse();
+            var common = 0;
+            while (common < _listPath.Count && common < next.Count && ReferenceEquals(_listPath[common], next[common]))
+            {
+                common++;
+            }
+
+            for (var index = _listPath.Count - 1; index >= common; index--)
+            {
+                _y += VerticalInsets(_listPath[index]).Bottom;
+            }
+
+            for (var index = common; index < next.Count; index++)
+            {
+                _y += VerticalInsets(next[index]).Top;
+            }
+
+            _listPath = next;
+        }
+
+        /// <summary>Gets the bottom inset after the final paragraph without moving its caret.</summary>
+        /// <returns>The remaining explicit bottom inset.</returns>
+        private double GetTrailingListInset()
+        {
+            var inset = 0.0;
+            foreach (var element in _listPath)
+            {
+                inset += VerticalInsets(element).Bottom;
+            }
+
+            return inset;
         }
 
         /// <summary>Provides AlignLine.</summary>
@@ -762,6 +829,7 @@ public partial class RichTextBox
     /// <param name = "Chunks">The Chunks value.</param>
     /// <param name = "End">The End value.</param>
     /// <param name = "EndHeight">The EndHeight value.</param>
+    /// <param name="TrailingInset">The explicit bottom inset after the final line.</param>
     /// <param name = "Width">The Width value.</param>
     /// <param name="Document">The captured source document.</param>
     /// <param name="Generation">The captured source generation.</param>
@@ -771,8 +839,13 @@ public partial class RichTextBox
         List<RichChunk> Chunks,
         Point End,
         double EndHeight,
+        double TrailingInset,
         double Width,
         Documents.FlowDocument Document,
         long Generation,
-        ITextMeasurer? Measurer);
+        ITextMeasurer? Measurer)
+    {
+        /// <summary>Gets the document height including the final list-box inset.</summary>
+        internal double ExtentHeight => End.Y + EndHeight + TrailingInset;
+    }
 }

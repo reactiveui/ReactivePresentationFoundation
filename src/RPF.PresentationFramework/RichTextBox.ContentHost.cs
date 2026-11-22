@@ -41,7 +41,7 @@ public partial class RichTextBox
         InvalidateRichLayout();
         SynchronizeInlineChildren();
         var layout = ResolveScrollLayout(availableSize, false);
-        var extent = new Size(layout.Width, layout.End.Y + layout.EndHeight);
+        var extent = new Size(layout.Width, layout.ExtentHeight);
         var viewport = new Size(double.IsFinite(availableSize.Width) ? availableSize.Width : extent.Width, double.IsFinite(availableSize.Height) ? availableSize.Height : extent.Height);
         _view?.UpdateMetrics(extent, viewport);
         return new(Math.Min(availableSize.Width, extent.Width), Math.Min(availableSize.Height, extent.Height));
@@ -53,7 +53,7 @@ public partial class RichTextBox
     internal Size ArrangeView(Size finalSize)
     {
         var layout = ResolveScrollLayout(finalSize);
-        _view?.UpdateMetrics(new(layout.Width, layout.End.Y + layout.EndHeight), finalSize);
+        _view?.UpdateMetrics(new(layout.Width, layout.ExtentHeight), finalSize);
         ArrangeInlineChildren(layout);
         return finalSize;
     }
