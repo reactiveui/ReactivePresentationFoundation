@@ -45,20 +45,21 @@ internal static partial class GtkKnownFolders
     /// <param name="knownFolder">The captured known-folder identifier.</param>
     /// <param name="path">The captured literal path.</param>
     /// <returns>The configured path or the captured literal path.</returns>
-    internal static string? Resolve(Guid knownFolder, string? path) => ResolveCore(knownFolder, path, GetFolder);
+    internal static string? Resolve(Guid knownFolder, string? path) => ResolveCore(knownFolder, path, GetFolder, GetDownloads, GetHome);
 
     /// <summary>Resolves known folders using a supplied platform-directory lookup.</summary>
     /// <param name="knownFolder">The captured known-folder identifier.</param>
     /// <param name="path">The captured literal path.</param>
     /// <param name="getFolder">The platform special-folder lookup.</param>
     /// <param name="getDownloads">An optional XDG Downloads lookup.</param>
+    /// <param name="getHome">An optional XDG home-directory lookup.</param>
     /// <returns>The configured path or the captured literal path.</returns>
-    internal static string? ResolveCore(Guid knownFolder, string? path, Func<Environment.SpecialFolder, string> getFolder, Func<string?>? getDownloads = null)
+    internal static string? ResolveCore(Guid knownFolder, string? path, Func<Environment.SpecialFolder, string> getFolder, Func<string?>? getDownloads = null, Func<string?>? getHome = null)
     {
         if (knownFolder == Downloads)
         {
             var downloads = (getDownloads ?? GetDownloads)();
-            return downloads is not null && Path.IsPathFullyQualified(downloads) ? downloads : null;
+            return ResolveDownloads(downloads, getHome ?? (() => getFolder(Environment.SpecialFolder.UserProfile)));
         }
 
         if (!Folders.TryGetValue(knownFolder, out var folder))
@@ -80,12 +81,46 @@ internal static partial class GtkKnownFolders
     /// <returns>The configured path, if available.</returns>
     private static string GetFolder(Environment.SpecialFolder folder) => Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
 
+    /// <summary>Omits the XDG convention that disables a directory by assigning the home path.</summary>
+    /// <param name="downloads">The configured Downloads path.</param>
+    /// <param name="getHome">Reads the GLib home directory.</param>
+    /// <returns>The configured path, or null when unusable or disabled.</returns>
+    private static string? ResolveDownloads(string? downloads, Func<string?> getHome)
+    {
+        if (downloads is null || !Path.IsPathFullyQualified(downloads))
+        {
+            return null;
+        }
+
+        try
+        {
+            var fullDownloads = Path.TrimEndingDirectorySeparator(Path.GetFullPath(downloads));
+            var home = getHome();
+            return home is not null && Path.IsPathFullyQualified(home) &&
+                string.Equals(fullDownloads, Path.TrimEndingDirectorySeparator(Path.GetFullPath(home)), StringComparison.Ordinal)
+                ? null
+                : downloads;
+        }
+        catch (Exception exception) when (exception is ArgumentException or PathTooLongException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Reads the configured XDG Downloads directory without creating it.</summary>
     /// <returns>The configured directory, or null.</returns>
     private static string? GetDownloads()
     {
         const int DownloadDirectory = 2;
         var path = NativeMethods.GetUserSpecialDirectory(DownloadDirectory);
+        return path == 0 ? null : Marshal.PtrToStringUTF8(path);
+    }
+
+    /// <summary>Reads the GLib home directory used by XDG user-directory expansion.</summary>
+    /// <returns>The GLib home path, or null.</returns>
+    private static string? GetHome()
+    {
+        var path = NativeMethods.GetHomeDirectory();
         return path == 0 ? null : Marshal.PtrToStringUTF8(path);
     }
 
@@ -98,5 +133,11 @@ internal static partial class GtkKnownFolders
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_get_user_special_dir")]
         internal static partial nint GetUserSpecialDirectory(int directory);
+
+        /// <summary>Gets GLib's borrowed home-directory path.</summary>
+        /// <returns>The borrowed UTF-8 path.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_get_home_dir")]
+        internal static partial nint GetHomeDirectory();
     }
 }

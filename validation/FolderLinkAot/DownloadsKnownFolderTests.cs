@@ -70,6 +70,26 @@ public sealed class DownloadsKnownFolderTests
         await Assert.That(resolved).IsNull();
     }
 
+    /// <summary>XDG treats the home directory as a disabled Downloads directory.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task HomeDirectoryDisablesDownloadsShortcut()
+    {
+        var home = Path.Combine(Path.GetTempPath(), "rpf-download-home");
+        string? Resolve(string downloads) => GtkKnownFolders.ResolveCore(
+            DownloadsId,
+            null,
+            static _ => string.Empty,
+            () => downloads,
+            () => home + Path.DirectorySeparatorChar);
+
+        await Assert.That(Resolve(home)).IsNull();
+        await Assert.That(Resolve(Path.Combine(home, "."))).IsNull();
+        await Assert.That(Resolve(Path.Combine(home, "downloads", ".."))).IsNull();
+        var child = Path.Combine(home, "Downloads");
+        await Assert.That(Resolve(child)).IsEqualTo(child);
+    }
+
     /// <summary>The Cocoa resolver installs an existing configured directory only.</summary>
     /// <param name="exists">Whether the configured directory exists.</param>
     /// <returns>The asynchronous assertions.</returns>

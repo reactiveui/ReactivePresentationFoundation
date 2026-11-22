@@ -27,6 +27,7 @@ internal static partial class FolderDialogApplicationProbe
     private static bool _videosSeen;
     private static bool _profileSeen;
     private static bool _downloadsSeen;
+    private static bool _downloadsOmitted;
     private static bool _customPlacesSeen;
     private static bool _invalidSubmitted;
     private static bool _invalidWarning;
@@ -243,7 +244,7 @@ internal static partial class FolderDialogApplicationProbe
                 $"Folder name after cancellation: previous-folder{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: previous-folder");
             diagnostics += VerifyReopen(lab, reopen, controls, cancelledState);
             diagnostics += VerifyAcceptedReopen(lab, reopen, controls, result);
-            diagnostics += $"custom-places={_customPlacesSeen}{Environment.NewLine}implicit-owner={implicitOwner.IsChecked == true}{Environment.NewLine}videos-shortcut={_videosSeen}{Environment.NewLine}profile-shortcut={_profileSeen}{Environment.NewLine}downloads-shortcut={_downloadsSeen}{Environment.NewLine}";
+            diagnostics += $"custom-places={_customPlacesSeen}{Environment.NewLine}implicit-owner={implicitOwner.IsChecked == true}{Environment.NewLine}videos-shortcut={_videosSeen}{Environment.NewLine}profile-shortcut={_profileSeen}{Environment.NewLine}downloads-shortcut={_downloadsSeen}{Environment.NewLine}downloads-omitted={_downloadsOmitted}{Environment.NewLine}";
             var nativeNames = false;
             var nativeAttempt = false;
             if (result is not null && result.StartsWith("Selected folders:", StringComparison.Ordinal))
@@ -276,7 +277,8 @@ internal static partial class FolderDialogApplicationProbe
 
     private static int SelectPreset(ComboBox presets)
     {
-        if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_DOWNLOADS") is not null) return presets.Items.Count - 1;
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_DOWNLOADS") is not null ||
+            Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS") is not null) return presets.Items.Count - 1;
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_PROFILE") is not null) return presets.Items.Count - 2;
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_VIDEOS") is not null) return presets.Items.Count - 3;
         return Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_CONTACTS") is null ? 1 : 7;
@@ -331,7 +333,7 @@ internal static partial class FolderDialogApplicationProbe
     private static string VerifyReopen(FolderDialogWindow lab, ButtonBase reopen, DependencyObject[] controls, bool cancelledState)
     {
         if (!OperatingSystem.IsLinux() || !cancelledState ||
-            new[] { "RPF_FOLDER_LAB_MULTI_ROOT", "RPF_FOLDER_LAB_DENIED_ROOT", "RPF_FOLDER_LAB_INVALID_ROOT", "RPF_FOLDER_LAB_ATSPI_SELECT_ROOT", "RPF_FOLDER_LAB_ATSPI_CLIENT", "RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT", "RPF_FOLDER_LAB_EXPECT_VIDEOS", "RPF_FOLDER_LAB_EXPECT_PROFILE", "RPF_FOLDER_LAB_EXPECT_CONTACTS", "RPF_FOLDER_LAB_EXPECT_DOWNLOADS" }
+            new[] { "RPF_FOLDER_LAB_MULTI_ROOT", "RPF_FOLDER_LAB_DENIED_ROOT", "RPF_FOLDER_LAB_INVALID_ROOT", "RPF_FOLDER_LAB_ATSPI_SELECT_ROOT", "RPF_FOLDER_LAB_ATSPI_CLIENT", "RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT", "RPF_FOLDER_LAB_EXPECT_VIDEOS", "RPF_FOLDER_LAB_EXPECT_PROFILE", "RPF_FOLDER_LAB_EXPECT_CONTACTS", "RPF_FOLDER_LAB_EXPECT_DOWNLOADS", "RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS" }
                 .Any(name => Environment.GetEnvironmentVariable(name) is not null))
             return string.Empty;
 
@@ -483,6 +485,15 @@ internal static partial class FolderDialogApplicationProbe
                         var chooser = FindChooser(window);
                         if (chooser == 0 || !HasShortcut(chooser, downloads)) continue;
                         _downloadsSeen = true;
+                    }
+                    var disabledDownloads = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS");
+                    if (disabledDownloads is not null)
+                    {
+                        var chooser = FindChooser(window);
+                        var accept = NativeMethods.WidgetForResponse(window, 1);
+                        if (chooser == 0 || accept == 0 || NativeMethods.WidgetSensitive(accept) == 0) continue;
+                        if (HasShortcut(chooser, disabledDownloads)) throw new InvalidOperationException("Disabled Downloads was added as a home shortcut.");
+                        _downloadsOmitted = true;
                     }
                     var customRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT");
                     if (customRoot is not null)
@@ -866,6 +877,9 @@ internal static partial class FolderDialogApplicationProbe
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_dialog_get_widget_for_response")]
         internal static partial nint WidgetForResponse(nint dialog, int response);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_get_sensitive")]
+        internal static partial int WidgetSensitive(nint widget);
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_grab_focus")]
         internal static partial void GrabFocus(nint widget);

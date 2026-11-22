@@ -27,6 +27,9 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The private XDG configuration directory name.</summary>
     private const string ConfigDirectory = "config";
 
+    /// <summary>The XDG user-directory configuration file.</summary>
+    private const string UserDirectoriesFile = "user-dirs.dirs";
+
     /// <summary>The probe's launcher witness.</summary>
     private const string LauncherWitness = "launcher=True";
 
@@ -344,7 +347,7 @@ public sealed class FolderDialogApplicationTests
         {
             _ = profile.CreateSubdirectory("My Videos");
             var config = profile.CreateSubdirectory(ConfigDirectory);
-            await File.WriteAllTextAsync(Path.Combine(config.FullName, "user-dirs.dirs"), "XDG_VIDEOS_DIR=\"$HOME/My Videos\"\n", cancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(config.FullName, UserDirectoriesFile), "XDG_VIDEOS_DIR=\"$HOME/My Videos\"\n", cancellationToken);
             var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, false, null, profile.FullName, null));
             await Assert.That(contents).Contains("videos-shortcut=True").Because(contents);
             await Assert.That(contents).Contains(CancelledWitness);
@@ -399,9 +402,37 @@ public sealed class FolderDialogApplicationTests
         {
             _ = profile.CreateSubdirectory("My Downloads");
             var config = profile.CreateSubdirectory(ConfigDirectory);
-            await File.WriteAllTextAsync(Path.Combine(config.FullName, "user-dirs.dirs"), "XDG_DOWNLOAD_DIR=\"$HOME/My Downloads\"\n", cancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(config.FullName, UserDirectoriesFile), "XDG_DOWNLOAD_DIR=\"$HOME/My Downloads\"\n", cancellationToken);
             var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, false, null, profile.FullName, "downloads"));
             await Assert.That(contents).Contains("downloads-shortcut=True").Because(contents);
+            await Assert.That(contents).Contains(CancelledWitness);
+        }
+        finally
+        {
+            profile.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>An XDG-disabled Downloads directory does not become a home shortcut.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task FolderLabOmitsDisabledDownloadsShortcut(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(ApplicationVariable);
+        if (!OperatingSystem.IsLinux() || application is null)
+        {
+            Skip.Test(LinuxProbeRequired);
+            return;
+        }
+
+        var profile = Directory.CreateTempSubdirectory("rpf-folder-lab-disabled-downloads-");
+        try
+        {
+            var config = profile.CreateSubdirectory(ConfigDirectory);
+            await File.WriteAllTextAsync(Path.Combine(config.FullName, UserDirectoriesFile), "XDG_DOWNLOAD_DIR=\"$HOME/\"\n", cancellationToken);
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, false, null, profile.FullName, "downloads-disabled"));
+            await Assert.That(contents).Contains("downloads-omitted=True").Because(contents);
             await Assert.That(contents).Contains(CancelledWitness);
         }
         finally
@@ -739,6 +770,7 @@ public sealed class FolderDialogApplicationTests
     private static void ConfigureXdgProbe(ProcessStartInfo startInfo, string? profile, string? shortcut)
     {
         _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_DOWNLOADS");
+        _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS");
         if (profile is null)
         {
             _ = startInfo.Environment.Remove(VideosVariable);
@@ -747,7 +779,12 @@ public sealed class FolderDialogApplicationTests
 
         startInfo.Environment["HOME"] = profile;
         startInfo.Environment["XDG_CONFIG_HOME"] = Path.Combine(profile, ConfigDirectory);
-        if (shortcut == "downloads")
+        if (shortcut == "downloads-disabled")
+        {
+            _ = startInfo.Environment.Remove(VideosVariable);
+            startInfo.Environment["RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS"] = profile;
+        }
+        else if (shortcut == "downloads")
         {
             _ = startInfo.Environment.Remove(VideosVariable);
             startInfo.Environment["RPF_FOLDER_LAB_EXPECT_DOWNLOADS"] = Path.Combine(profile, "My Downloads");
