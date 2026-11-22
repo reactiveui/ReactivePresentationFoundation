@@ -159,6 +159,15 @@ internal static class DashboardRichTextProbe
 
         var reloaded = listEditor is null ? string.Empty : new System.Windows.Documents.TextRange(listEditor.Document.ContentStart, listEditor.Document.ContentEnd).Text;
         values.Add($"rich-list-roundtrip={listText.Length > 0 && reloaded == listText}");
+        var restoredItem = listEditor is null ? null : FindList(listEditor.Document.Blocks)?.ListItems.FirstListItem;
+        var restoredParagraph = restoredItem?.Blocks.OfType<System.Windows.Documents.Paragraph>().FirstOrDefault();
+        var restoredCentered = restoredItem?.TextAlignment == System.Windows.TextAlignment.Center && restoredParagraph?.TextAlignment == System.Windows.TextAlignment.Center;
+        if (listWindow is not null)
+        {
+            Click(listWindow, "Toggle first item alignment");
+        }
+
+        values.Add($"rich-list-alignment-roundtrip={restoredCentered && restoredItem?.TextAlignment == System.Windows.TextAlignment.Left && restoredParagraph?.TextAlignment == System.Windows.TextAlignment.Left}");
         System.Windows.FrameworkElement[] controls = listWindow is null ? [] : Descendants(listWindow).OfType<System.Windows.FrameworkElement>().ToArray();
         var number = controls.OfType<System.Windows.Controls.TextBox>().SingleOrDefault(item => item.Name == "ListStartNumber");
         var feedback = controls.OfType<System.Windows.Controls.TextBlock>().SingleOrDefault(item => item.Name == "ListStartFeedback");

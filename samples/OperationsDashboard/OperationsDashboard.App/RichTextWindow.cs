@@ -131,14 +131,6 @@ public sealed class RichTextWindow : Window
         {
             if (FindList(editor.Document.Blocks)?.ListItems.FirstListItem is { } first)
             {
-                foreach (var block in first.Blocks)
-                {
-                    if (block is Paragraph paragraph)
-                    {
-                        paragraph.ClearValue(Block.TextAlignmentProperty);
-                    }
-                }
-
                 Block.SetTextAlignment(first, first.TextAlignment == TextAlignment.Left ? TextAlignment.Center : TextAlignment.Left);
             }
         };

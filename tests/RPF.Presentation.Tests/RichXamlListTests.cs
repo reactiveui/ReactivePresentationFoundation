@@ -21,7 +21,7 @@ public sealed class RichXamlListTests
         const string markup = """
             <Section xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <List MarkerStyle="Decimal" MarkerOffset="12" StartIndex="4">
-                <ListItem><Paragraph>First</Paragraph>
+                <ListItem TextAlignment="Center"><Paragraph>First</Paragraph>
                   <List MarkerStyle="None" MarkerOffset="Auto"><ListItem><Paragraph>Nested</Paragraph></ListItem></List>
                 </ListItem>
                 <ListItem><Paragraph>Last</Paragraph></ListItem>
@@ -31,10 +31,14 @@ public sealed class RichXamlListTests
         var document = Load(markup);
         var list = (List)document.Blocks.FirstBlock;
         var nested = (List)list.ListItems.FirstListItem.Blocks.LastBlock;
+        var paragraph = (Paragraph)list.ListItems.FirstListItem.Blocks.FirstBlock;
         await Assert.That(list.MarkerStyle).IsEqualTo(TextMarkerStyle.Decimal);
         await Assert.That(list.MarkerOffset).IsEqualTo(markerOffset);
         await Assert.That(list.StartIndex).IsEqualTo(startIndex);
         await Assert.That(list.ListItems.Count).IsEqualTo(itemCount);
+        await Assert.That(list.ListItems.FirstListItem.TextAlignment).IsEqualTo(TextAlignment.Center);
+        await Assert.That(paragraph.TextAlignment).IsEqualTo(TextAlignment.Center);
+        await Assert.That(paragraph.ReadLocalValue(Block.TextAlignmentProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);
         await Assert.That(nested.MarkerStyle).IsEqualTo(TextMarkerStyle.None);
         await Assert.That(double.IsNaN(nested.MarkerOffset)).IsTrue();
         await Assert.That(new TextRange(document.ContentStart, document.ContentEnd).Text).IsEqualTo("First\r\nNested\r\nLast\r\n");
@@ -65,7 +69,8 @@ public sealed class RichXamlListTests
     {
         const int startIndex = 4;
         const double markerOffset = 12;
-        var item = new ListItem(new Paragraph(new Run("First")));
+        var item = new ListItem(new Paragraph(new Run("First"))) { TextAlignment = TextAlignment.Center };
+        item.Blocks.Add(new Paragraph(new Run("Override")) { TextAlignment = TextAlignment.Left });
         item.Blocks.Add(new List(new ListItem(new Paragraph(new Run("Nested")))) { MarkerStyle = TextMarkerStyle.None, MarkerOffset = double.NaN });
         var list = new List(item) { MarkerStyle = TextMarkerStyle.Decimal, MarkerOffset = markerOffset, StartIndex = startIndex };
         var source = new FlowDocument(new Section(list));
@@ -77,12 +82,21 @@ public sealed class RichXamlListTests
         var section = (Section)target.Blocks.FirstBlock;
         var restored = (List)section.Blocks.FirstBlock;
         var nested = (List)restored.ListItems.FirstListItem.Blocks.LastBlock;
+        var restoredItem = restored.ListItems.FirstListItem;
+        var restoredParagraph = (Paragraph)restoredItem.Blocks.FirstBlock;
+        var explicitParagraph = (Paragraph)restoredItem.Blocks[1];
         await Assert.That(restored.MarkerStyle).IsEqualTo(TextMarkerStyle.Decimal);
         await Assert.That(restored.MarkerOffset).IsEqualTo(markerOffset);
         await Assert.That(restored.StartIndex).IsEqualTo(startIndex);
+        await Assert.That(restoredItem.TextAlignment).IsEqualTo(TextAlignment.Center);
+        await Assert.That(restoredParagraph.TextAlignment).IsEqualTo(TextAlignment.Center);
+        await Assert.That(restoredParagraph.ReadLocalValue(Block.TextAlignmentProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);
+        restoredItem.TextAlignment = TextAlignment.Right;
+        await Assert.That(restoredParagraph.TextAlignment).IsEqualTo(TextAlignment.Right);
+        await Assert.That(explicitParagraph.TextAlignment).IsEqualTo(TextAlignment.Left);
         await Assert.That(nested.MarkerStyle).IsEqualTo(TextMarkerStyle.None);
         await Assert.That(double.IsNaN(nested.MarkerOffset)).IsTrue();
-        await Assert.That(new TextRange(target.ContentStart, target.ContentEnd).Text).IsEqualTo("First\r\nNested\r\n");
+        await Assert.That(new TextRange(target.ContentStart, target.ContentEnd).Text).IsEqualTo("First\r\nOverride\r\nNested\r\n");
     }
 
     /// <summary>Loads a complete XAML fragment into an empty document.</summary>

@@ -262,7 +262,13 @@ internal static class RichXamlCodec
         }
 
         ReadFormatting(node, block);
-        if (FindInheritedAttribute(node, nameof(TextAlignment))is { } alignment)
+        var alignment = node.Attribute(nameof(TextAlignment));
+        if (alignment is null && !IsXmlInsideListItem(node))
+        {
+            alignment = FindInheritedAttribute(node, nameof(TextAlignment));
+        }
+
+        if (alignment is not null)
         {
             block.TextAlignment = Enum.Parse<TextAlignment>(alignment.Value, true);
         }
@@ -306,6 +312,11 @@ internal static class RichXamlCodec
 
             var item = new ListItem();
             ReadFormatting(child, item);
+            if (child.Attribute(nameof(TextAlignment)) is { } alignment)
+            {
+                item.TextAlignment = Enum.Parse<TextAlignment>(alignment.Value, true);
+            }
+
             foreach (var block in child.Elements())
             {
                 item.Blocks.Add(ReadBlock(block, imageReader, itemDepth + 1));
@@ -315,6 +326,22 @@ internal static class RichXamlCodec
         }
 
         return list;
+    }
+
+    /// <summary>Checks whether an XML block belongs to a list item.</summary>
+    /// <param name="node">The block node.</param>
+    /// <returns>Whether a list item occurs among its ancestors.</returns>
+    private static bool IsXmlInsideListItem(XElement node)
+    {
+        for (var parent = node.Parent; parent is not null; parent = parent.Parent)
+        {
+            if (parent.Name.LocalName == nameof(ListItem))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Reads supported solid foreground and background colors.</summary>
@@ -670,10 +697,7 @@ internal static class RichXamlCodec
         };
         var node = new XElement(XName.Get(name, PresentationNamespace));
         WriteFormatting(node, element);
-        if (element is Block block)
-        {
-            node.SetAttributeValue(nameof(TextAlignment), block.TextAlignment);
-        }
+        WriteAlignment(node, element);
 
         if (element is List list)
         {
@@ -698,6 +722,40 @@ internal static class RichXamlCodec
         }
 
         return node;
+    }
+
+    /// <summary>Checks whether a text element belongs to a list item.</summary>
+    /// <param name="element">The text element.</param>
+    /// <returns>Whether a list item occurs among its ancestors.</returns>
+    private static bool IsTextInsideListItem(TextElement element)
+    {
+        for (var parent = element.Parent; parent is TextElement text; parent = text.Parent)
+        {
+            if (text is ListItem)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Writes alignment while retaining list-item inheritance.</summary>
+    /// <param name="node">The XML destination.</param>
+    /// <param name="element">The formatting source.</param>
+    private static void WriteAlignment(XElement node, TextElement element)
+    {
+        if (element is Block block && (block.HasLocalValue(Block.TextAlignmentProperty) || !IsTextInsideListItem(block)))
+        {
+            node.SetAttributeValue(nameof(TextAlignment), block.TextAlignment);
+        }
+
+        if (element is not ListItem item || !item.HasLocalValue(ListItem.TextAlignmentProperty))
+        {
+            return;
+        }
+
+        node.SetAttributeValue(nameof(TextAlignment), item.TextAlignment);
     }
 
     /// <summary>Writes explicitly set marker properties of a list.</summary>
