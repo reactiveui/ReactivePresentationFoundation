@@ -7,6 +7,29 @@ namespace RPF.Xaml.Compiler;
 /// <summary>Emits color-converted bitmap markup.</summary>
 internal sealed partial class AttributeEmitter
 {
+    /// <summary>Framework controls with supported object-valued content.</summary>
+    private static readonly HashSet<string> ColorBitmapContentOwners =
+    [
+        with(comparer: StringComparer.Ordinal),
+        "global::System.Windows.Window",
+        "global::System.Windows.Controls.Button",
+        "global::System.Windows.Controls.ContentControl",
+        "global::System.Windows.Controls.ContentPresenter",
+        "global::System.Windows.Controls.UserControl",
+        "global::System.Windows.Controls.Label",
+        "global::System.Windows.Controls.CheckBox",
+        "global::System.Windows.Controls.RadioButton",
+        "global::System.Windows.Controls.HeaderedContentControl",
+        "global::System.Windows.Controls.GroupBox",
+        "global::System.Windows.Controls.Expander",
+        "global::System.Windows.Controls.ScrollViewer",
+        "global::System.Windows.Controls.ListBoxItem",
+        "global::System.Windows.Controls.ComboBoxItem",
+        "global::System.Windows.Controls.TabItem",
+        "global::System.Windows.Controls.ToolTip",
+        "global::System.Windows.Controls.Primitives.RepeatButton",
+    ];
+
     /// <summary>Recognizes unqualified and owner-qualified source attributes on Image.</summary>
     /// <param name="type">The target type.</param>
     /// <param name="name">The attribute name.</param>
@@ -208,12 +231,12 @@ internal sealed partial class AttributeEmitter
             return "ImageSource";
         }
 
-        if (type == "global::System.Windows.Controls.Button" && name == "Content")
+        if (name == "Content" && ColorBitmapContentOwners.Contains(type))
         {
             return "Content";
         }
 
-        throw _syntax.Error(attribute, "ColorConvertedBitmap markup is supported on Image.Source, ImageBrush.ImageSource and Button.Content.");
+        throw _syntax.Error(attribute, "ColorConvertedBitmap markup requires a supported image source or content property.");
     }
 
     /// <summary>Rejects assigning the same Image.Source through both attribute spellings.</summary>

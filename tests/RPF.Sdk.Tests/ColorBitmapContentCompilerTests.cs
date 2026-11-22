@@ -6,6 +6,45 @@ namespace RPF.Sdk.Tests;
 /// <summary>Checks color-converted bitmap markup on object-valued content.</summary>
 public sealed class ColorBitmapContentCompilerTests
 {
+    /// <summary>Compiles converted bitmap content on supported framework owners and template instances.</summary>
+    /// <param name="owner">The XAML content control type.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("Window")]
+    [Arguments("ContentControl")]
+    [Arguments("ContentPresenter")]
+    [Arguments("UserControl")]
+    [Arguments("Label")]
+    [Arguments("CheckBox")]
+    [Arguments("RadioButton")]
+    [Arguments("HeaderedContentControl")]
+    [Arguments("GroupBox")]
+    [Arguments("Expander")]
+    [Arguments("ScrollViewer")]
+    [Arguments("ListBoxItem")]
+    [Arguments("ComboBoxItem")]
+    [Arguments("TabItem")]
+    [Arguments("ToolTip")]
+    [Arguments("RepeatButton")]
+    public async Task FrameworkContentOwnersAcceptColorConvertedBitmap(string owner)
+    {
+        foreach (bool template in new[] { false, true })
+        {
+            var element = XamlDocument.Parse($"<{owner} xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Content='{{ColorConvertedBitmap image.bmp source.icc}}' />");
+            var emitter = new XamlEmitter(new("Content.xaml"), "Content.xaml");
+            _ = emitter.Emit(element, null, template);
+            string source = emitter.Statements.ToString();
+            string type = owner switch
+            {
+                "Window" => "global::System.Windows.Window",
+                "RepeatButton" => "global::System.Windows.Controls.Primitives.RepeatButton",
+                _ => $"global::System.Windows.Controls.{owner}",
+            };
+            await Assert.That(source).Contains("new global::System.Windows.ColorConvertedBitmapExtension(");
+            await Assert.That(source).Contains(template ? $".SetTemplateValue({type}.ContentProperty" : ".Content =");
+        }
+    }
+
     /// <summary>Compiles the converted image as object-valued button content.</summary>
     /// <param name="template">Whether the button belongs to a template.</param>
     /// <param name="argument">The extension argument.</param>

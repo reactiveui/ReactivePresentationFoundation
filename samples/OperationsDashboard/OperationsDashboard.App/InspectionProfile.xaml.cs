@@ -89,6 +89,9 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the converted image stored as button content.</summary>
     public ImageSource ContentImage => (ImageSource)ContentProfileHost.Content;
 
+    /// <summary>Gets the converted image stored as checkbox content.</summary>
+    public ImageSource CheckBoxContentImage => (ImageSource)CheckBoxProfileHost.Content;
+
     /// <summary>Gets the decoded bitmap from an Image.Source property element.</summary>
     public ImageSource InlineBitmap => InlineBitmapHost.Source ?? throw new InvalidOperationException("The inline bitmap is unavailable.");
 

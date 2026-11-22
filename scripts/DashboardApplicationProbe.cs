@@ -2176,7 +2176,7 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-profile-clr={ExerciseClrProfile(gallery, image, profileSource)}");
         values.Add($"inspection-gallery-profile-resource={ExerciseResourceProfile(gallery, image, profileSource)}");
         values.Add($"inspection-gallery-profile-static={ExerciseStaticProfile(gallery, image, profileSource)}");
-        values.Add($"inspection-gallery-profile-content={ExerciseContentProfile(gallery, image)}");
+        values.AddRange(ExerciseContentProfiles(gallery, image));
         var decodedButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Decoded bitmap");
         decodedButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, decodedButton));
         var decodedBitmap = image.Source as System.Windows.Media.Imaging.BitmapImage;
@@ -2575,9 +2575,16 @@ internal static class DashboardApplicationProbe
             ReferenceEquals(profile.NamedStaticBrush.ImageSource, profile.Resources["NativeImage"]);
     }
 
-    private static bool ExerciseContentProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    private static string[] ExerciseContentProfiles(InspectionGalleryWindow gallery, System.Windows.Controls.Image image) =>
+    [
+        $"inspection-gallery-profile-content={ExerciseContentProfile(gallery, image, checkbox: false)}",
+        $"inspection-gallery-profile-checkbox={ExerciseContentProfile(gallery, image, checkbox: true)}",
+    ];
+
+    private static bool ExerciseContentProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, bool checkbox)
     {
-        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (content)");
+        string label = checkbox ? "Color profile (checkbox)" : "Color profile (content)";
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == label);
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
         return image.Source is System.Windows.Media.Imaging.ColorConvertedBitmap profile && profile.PixelWidth == 320 && ProfileBrushRenders(new System.Windows.Media.ImageBrush(profile));
     }
