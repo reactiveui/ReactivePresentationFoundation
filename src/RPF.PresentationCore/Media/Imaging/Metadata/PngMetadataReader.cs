@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Buffers.Binary;
+using System.Globalization;
 using System.Text;
 
 namespace System.Windows.Media.Imaging;
@@ -42,8 +43,8 @@ internal static class PngMetadataReader
     /// <summary>The name of the background color field.</summary>
     private const string BackgroundName = "BackgroundColor";
 
-    /// <summary>The keyword of an iTXt chunk that carries an XMP packet.</summary>
-    private const string XmpKeyword = "XML:com.adobe.xmp";
+    /// <summary>The name of the embedded profile block.</summary>
+    private const string ProfileBlock = "iCCP";
 
     /// <summary>The Latin-1 encoding of tEXt chunks.</summary>
     private static readonly Encoding Latin1 = Encoding.Latin1;
@@ -103,6 +104,10 @@ internal static class PngMetadataReader
         else if (type == InternationalBlock)
         {
             AddInternationalText(root, data);
+        }
+        else if (type == ProfileBlock)
+        {
+            AddProfile(root, data);
         }
         else if (type == "gAMA")
         {
@@ -166,52 +171,69 @@ internal static class PngMetadataReader
         block.AddItem(MetadataNode.StringKey(Latin1.GetString(data[..separator])), Latin1.GetString(data[(separator + 1)..]));
     }
 
-    /// <summary>Adds a UTF-8 text chunk, or parses an XMP packet.</summary>
+    /// <summary>Adds an international text chunk as a block of its own, or parses an XMP packet.</summary>
     /// <param name="root">The root block.</param>
     /// <param name="data">The chunk data.</param>
     private static void AddInternationalText(MetadataNode root, ReadOnlySpan<byte> data)
     {
-        const int FlagsSize = 2;
-        var separator = data.IndexOf((byte)0);
-        if (separator <= 0 || data.Length < separator + 1 + FlagsSize)
+        if (!PngTextChunks.TryReadInternational(data, out var block))
         {
             return;
         }
 
-        var keyword = Encoding.UTF8.GetString(data[..separator]);
-        var compressed = data[separator + 1];
-        var rest = data[(separator + 1 + FlagsSize)..];
-        var languageEnd = rest.IndexOf((byte)0);
-        if (compressed != 0 || languageEnd < 0)
+        if ((string)block.Values[PngTextChunks.KeywordField] == PngTextChunks.XmpKeyword)
+        {
+            AddXmpPacket(root, (string)block.Values[PngTextChunks.TextField]);
+            return;
+        }
+
+        if (CountBlocks(root, InternationalBlock) >= MaxTextEntries)
         {
             return;
         }
 
-        rest = rest[(languageEnd + 1)..];
-        var translatedEnd = rest.IndexOf((byte)0);
-        if (translatedEnd < 0)
+        root.AddBlock(InternationalBlock, block);
+    }
+
+    /// <summary>Parses an XMP packet and adds it as the <c>xmp</c> block unless the file already has one.</summary>
+    /// <param name="root">The root block.</param>
+    /// <param name="text">The packet text.</param>
+    private static void AddXmpPacket(MetadataNode root, string text)
+    {
+        if (root.Values.ContainsKey(XmpBlock) || XmpMetadataReader.Read(Encoding.UTF8.GetBytes(text)) is not { } xmp)
         {
             return;
         }
 
-        var text = rest[(translatedEnd + 1)..];
-        if (keyword == XmpKeyword)
-        {
-            if (!root.Values.ContainsKey(XmpBlock) && XmpMetadataReader.Read(text) is { } xmp)
-            {
-                root.AddBlock(XmpBlock, xmp);
-            }
+        root.AddBlock(XmpBlock, xmp);
+    }
 
-            return;
-        }
-
-        var block = GetBlock(root, InternationalBlock);
-        if (block.Values.Count >= MaxTextEntries)
+    /// <summary>Adds the embedded profile chunk.</summary>
+    /// <param name="root">The root block.</param>
+    /// <param name="data">The chunk data.</param>
+    private static void AddProfile(MetadataNode root, ReadOnlySpan<byte> data)
+    {
+        if (root.Values.ContainsKey(ProfileBlock) || PngTextChunks.ReadProfile(data) is not { } block)
         {
             return;
         }
 
-        block.AddItem(MetadataNode.StringKey(keyword), Encoding.UTF8.GetString(text));
+        root.AddBlock(ProfileBlock, block);
+    }
+
+    /// <summary>Counts the numbered blocks of one name.</summary>
+    /// <param name="root">The root block.</param>
+    /// <param name="name">The block name.</param>
+    /// <returns>The number of blocks.</returns>
+    private static int CountBlocks(MetadataNode root, string name)
+    {
+        var count = 0;
+        while (root.Values.ContainsKey(count == 0 ? name : string.Create(CultureInfo.InvariantCulture, $"{name}[{count}]")))
+        {
+            count++;
+        }
+
+        return count;
     }
 
     /// <summary>Adds the gamma chunk.</summary>
@@ -285,7 +307,7 @@ internal static class PngMetadataReader
         root.AddBlock("tIME", block);
     }
 
-    /// <summary>Adds the background color chunk: a palette index, a gray level, or packed 8-bit RGB.</summary>
+    /// <summary>Adds the background color chunk: a palette index as a byte, a gray level as a ushort, or red, green and blue as a ushort array.</summary>
     /// <param name="root">The root block.</param>
     /// <param name="data">The chunk data.</param>
     /// <param name="colorType">The color type of the image.</param>
@@ -302,10 +324,13 @@ internal static class PngMetadataReader
         }
         else if (colorType is RgbType or RgbaType && data.Length >= RgbSize)
         {
-            const int Shift = 8;
-            const int Step = 2;
-            var packed = ((uint)data[0] << (Shift * Step)) | ((uint)data[Step] << Shift) | data[Step * Step];
-            block.AddItem(BackgroundName, packed);
+            var channels = new ushort[RgbSize / sizeof(ushort)];
+            for (var i = 0; i < channels.Length; i++)
+            {
+                channels[i] = BinaryPrimitives.ReadUInt16BigEndian(data[(i * sizeof(ushort))..]);
+            }
+
+            block.AddItem(BackgroundName, channels);
         }
         else if (data.Length >= sizeof(ushort))
         {

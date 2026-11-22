@@ -21,6 +21,18 @@ internal static class PngMetadataWriter
     /// <summary>The offset after the signature and the IHDR chunk.</summary>
     private const int AfterHeader = SignatureSize + HeaderPayload + ChunkOverhead;
 
+    /// <summary>The size of a chunk header: length and type.</summary>
+    private const int ChunkHeaderSize = 8;
+
+    /// <summary>The offset of the color type in the data of the header chunk.</summary>
+    private const int HeaderColorTypeOffset = 9;
+
+    /// <summary>The offset of the color type in the file.</summary>
+    private const int ColorTypeOffset = SignatureSize + ChunkHeaderSize + HeaderColorTypeOffset;
+
+    /// <summary>The color type of palette images.</summary>
+    private const int PaletteType = 3;
+
     /// <summary>The largest code point of a Latin-1 character.</summary>
     private const char LatinMax = 'ÿ';
 
@@ -51,11 +63,14 @@ internal static class PngMetadataWriter
         }
 
         using var chunks = new MemoryStream();
+        using var late = new MemoryStream();
         if (parts.Root is { } root)
         {
             WriteNumericChunks(chunks, root);
-            WriteTextChunks(chunks, root, TextBlock, false);
-            WriteTextChunks(chunks, root, InternationalBlock, true);
+            WriteProfile(chunks, root);
+            WriteTextChunks(chunks, root);
+            WriteInternationalChunks(chunks, root);
+            WriteLateChunks(late, root, png[ColorTypeOffset]);
         }
 
         if (parts.Xmp is { Values.Count: > 0 } xmp)
@@ -63,16 +78,104 @@ internal static class PngMetadataWriter
             BgraPngEncoder.WriteChunk(chunks, "iTXt"u8, InternationalPayload(XmpKeyword, XmpMetadataWriter.Write(xmp)));
         }
 
-        if (chunks.Length == 0)
+        if (chunks.Length == 0 && late.Length == 0)
         {
             return png;
         }
 
-        var result = new byte[png.Length + (int)chunks.Length];
+        var lateOffset = late.Length == 0 ? AfterHeader : FindImageData(png);
+        var result = new byte[png.Length + (int)chunks.Length + (int)late.Length];
         png.AsSpan(0, AfterHeader).CopyTo(result);
         chunks.ToArray().CopyTo(result, AfterHeader);
-        png.AsSpan(AfterHeader).CopyTo(result.AsSpan(AfterHeader + (int)chunks.Length));
+        png.AsSpan(AfterHeader, lateOffset - AfterHeader).CopyTo(result.AsSpan(AfterHeader + (int)chunks.Length));
+        late.ToArray().CopyTo(result, lateOffset + (int)chunks.Length);
+        png.AsSpan(lateOffset).CopyTo(result.AsSpan(lateOffset + (int)chunks.Length + (int)late.Length));
         return result;
+    }
+
+    /// <summary>Finds the position of the first image data chunk, where chunks that must follow the palette are inserted.</summary>
+    /// <param name="png">The encoded file.</param>
+    /// <returns>The position of the first IDAT chunk, or the position after the header chunk when there is none.</returns>
+    private static int FindImageData(byte[] png)
+    {
+        for (var position = AfterHeader; position <= png.Length - ChunkOverhead; position += ChunkSize(png, position))
+        {
+            if (png.AsSpan(position + sizeof(uint), sizeof(uint)).SequenceEqual("IDAT"u8))
+            {
+                return position;
+            }
+        }
+
+        return AfterHeader;
+    }
+
+    /// <summary>Gets the size of the chunk at a position.</summary>
+    /// <param name="png">The encoded file.</param>
+    /// <param name="position">The position of the chunk.</param>
+    /// <returns>The size of the whole chunk, or the size of the file when the chunk does not fit.</returns>
+    private static int ChunkSize(byte[] png, int position)
+    {
+        var length = BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan(position));
+        return length > png.Length - position - ChunkOverhead ? png.Length : ChunkOverhead + (int)length;
+    }
+
+    /// <summary>Writes the embedded profile chunk.</summary>
+    /// <param name="chunks">The destination.</param>
+    /// <param name="root">The PNG root block.</param>
+    private static void WriteProfile(Stream chunks, MetadataNode root)
+    {
+        if (GetBlock(root, "iCCP") is not { } block || PngTextChunks.BuildProfile(block) is not { } data)
+        {
+            return;
+        }
+
+        BgraPngEncoder.WriteChunk(chunks, "iCCP"u8, data);
+    }
+
+    /// <summary>Writes the chunks that must follow the palette: the background color and the histogram.</summary>
+    /// <param name="chunks">The destination.</param>
+    /// <param name="root">The PNG root block.</param>
+    /// <param name="colorType">The color type of the image.</param>
+    private static void WriteLateChunks(Stream chunks, MetadataNode root, int colorType)
+    {
+        WriteFixedChunk(chunks, root, "bKGD", colorType);
+        if (colorType != PaletteType)
+        {
+            return;
+        }
+
+        WriteFixedChunk(chunks, root, "hIST", colorType);
+    }
+
+    /// <summary>Writes a fixed-layout chunk from its block when the block holds the values of the chunk.</summary>
+    /// <param name="chunks">The destination.</param>
+    /// <param name="root">The PNG root block.</param>
+    /// <param name="type">The chunk type.</param>
+    /// <param name="colorType">The color type of the image.</param>
+    private static void WriteFixedChunk(Stream chunks, MetadataNode root, string type, int colorType)
+    {
+        if (GetBlock(root, type) is not { } block || PngFixedChunks.Build(type, block, colorType) is not { } data)
+        {
+            return;
+        }
+
+        BgraPngEncoder.WriteChunk(chunks, Encoding.ASCII.GetBytes(type), data);
+    }
+
+    /// <summary>Writes the international text blocks, one chunk each.</summary>
+    /// <param name="chunks">The destination.</param>
+    /// <param name="root">The PNG root block.</param>
+    private static void WriteInternationalChunks(Stream chunks, MetadataNode root)
+    {
+        foreach (var (key, value) in root.Values)
+        {
+            if (value is not MetadataNode block || !key.StartsWith(InternationalBlock, StringComparison.OrdinalIgnoreCase) || PngTextChunks.BuildInternational(block) is not { } data)
+            {
+                continue;
+            }
+
+            BgraPngEncoder.WriteChunk(chunks, "iTXt"u8, data);
+        }
     }
 
     /// <summary>Writes the gamma, chromaticity, rendering intent and time chunks.</summary>
@@ -149,11 +252,9 @@ internal static class PngMetadataWriter
     /// <summary>Writes the text chunks of a block.</summary>
     /// <param name="chunks">The destination.</param>
     /// <param name="root">The PNG root block.</param>
-    /// <param name="name">The block name.</param>
-    /// <param name="international">Whether the block holds UTF-8 text.</param>
-    private static void WriteTextChunks(Stream chunks, MetadataNode root, string name, bool international)
+    private static void WriteTextChunks(Stream chunks, MetadataNode root)
     {
-        if (GetBlock(root, name) is not { } block)
+        if (GetBlock(root, TextBlock) is not { } block)
         {
             return;
         }
@@ -166,8 +267,7 @@ internal static class PngMetadataWriter
             }
 
             var keyword = key[StringKeyPrefix.Length..^1];
-            var latin = !international && keyword.Length > 0 && IsLatin(keyword) && IsLatin(text);
-            if (latin)
+            if (keyword.Length > 0 && IsLatin(keyword) && IsLatin(text))
             {
                 BgraPngEncoder.WriteChunk(chunks, "tEXt"u8, [.. Encoding.Latin1.GetBytes(keyword), 0x00, .. Encoding.Latin1.GetBytes(text)]);
             }

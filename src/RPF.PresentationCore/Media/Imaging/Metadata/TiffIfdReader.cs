@@ -87,6 +87,12 @@ internal static class TiffIfdReader
     /// <summary>The tag that points at the interoperability directory.</summary>
     private const ushort InteropPointerTag = 40_965;
 
+    /// <summary>The tag of the EXIF user comment.</summary>
+    private const ushort UserCommentTag = 37_510;
+
+    /// <summary>The size of the character code that starts a user comment.</summary>
+    private const int CharacterCodeSize = 8;
+
     /// <summary>The identifier type name of directory tags.</summary>
     private const string TagType = "ushort";
 
@@ -251,7 +257,7 @@ internal static class TiffIfdReader
             data = tiff.Slice((int)valueOffset, length);
         }
 
-        node.AddItem(MetadataNode.ItemKey(TagType, tag), DecodeValue(data, type, (int)count, bigEndian));
+        node.AddItem(MetadataNode.ItemKey(TagType, tag), DecodeField(data, tag, type, (int)count, bigEndian));
     }
 
     /// <summary>Reads a sub-directory pointer tag into a nested block.</summary>
@@ -303,6 +309,45 @@ internal static class TiffIfdReader
         }
 
         node.AddBlock(name, child);
+    }
+
+    /// <summary>Converts the bytes of a directory entry to the value WIC returns, which is text for the EXIF user comment.</summary>
+    /// <param name="data">The value bytes.</param>
+    /// <param name="tag">The tag.</param>
+    /// <param name="type">The field type.</param>
+    /// <param name="count">The element count.</param>
+    /// <param name="bigEndian">Whether multi-byte values are big-endian.</param>
+    /// <returns>The scalar, array, string or blob.</returns>
+    private static object DecodeField(ReadOnlySpan<byte> data, ushort tag, ushort type, int count, bool bigEndian) =>
+        tag == UserCommentTag && type == TypeUndefined && TryDecodeUserComment(data, bigEndian, out var comment) ? comment : DecodeValue(data, type, count, bigEndian);
+
+    /// <summary>Decodes an EXIF user comment, which WIC returns as text.</summary>
+    /// <param name="data">The value bytes: an eight-byte character code and the text.</param>
+    /// <param name="bigEndian">Whether multi-byte values are big-endian.</param>
+    /// <param name="comment">The text.</param>
+    /// <returns>Whether the character code is ASCII or Unicode.</returns>
+    private static bool TryDecodeUserComment(ReadOnlySpan<byte> data, bool bigEndian, out string comment)
+    {
+        comment = string.Empty;
+        if (data.Length < CharacterCodeSize)
+        {
+            return false;
+        }
+
+        var body = data[CharacterCodeSize..];
+        if (data.StartsWith("ASCII\0\0\0"u8))
+        {
+            comment = Encoding.ASCII.GetString(body).TrimEnd('\0');
+            return true;
+        }
+
+        if (!data.StartsWith("UNICODE\0"u8))
+        {
+            return false;
+        }
+
+        comment = (bigEndian ? Encoding.BigEndianUnicode : Encoding.Unicode).GetString(body).TrimEnd('\0');
+        return true;
     }
 
     /// <summary>Converts the raw bytes of a field to the value type WIC returns.</summary>

@@ -33,6 +33,9 @@ internal static class JpegMetadataReader
     /// <summary>The comment marker.</summary>
     private const byte Comment = 0xFE;
 
+    /// <summary>The marker of the quantization tables.</summary>
+    private const byte QuantizationTable = 0xDB;
+
     /// <summary>The first restart marker.</summary>
     private const byte FirstRestart = 0xD0;
 
@@ -54,12 +57,6 @@ internal static class JpegMetadataReader
     /// <summary>The maximum number of segments inspected.</summary>
     private const int MaxSegments = 4096;
 
-    /// <summary>The Photoshop image resource type of IPTC-NAA records.</summary>
-    private const ushort IptcResource = 0x0404;
-
-    /// <summary>The size of an image resource header after the pascal name.</summary>
-    private const int ResourceSizeField = 4;
-
     /// <summary>The WIC short name of the container.</summary>
     private const string ContainerName = "jpg";
 
@@ -78,17 +75,8 @@ internal static class JpegMetadataReader
     /// <summary>The name of the thumbnail directory block.</summary>
     private const string ThumbnailBlock = "thumb";
 
-    /// <summary>The name of the IPTC wrapper block.</summary>
-    private const string IptcWrapperBlock = "8bimiptc";
-
-    /// <summary>The name of the IPTC block.</summary>
-    private const string IptcBlock = "iptc";
-
     /// <summary>The name of the image resource block.</summary>
     private const string ResourceBlock = "irb";
-
-    /// <summary>The name of the JFIF block.</summary>
-    private const string JfifBlock = "app0";
 
     /// <summary>The name of the comment block.</summary>
     private const string CommentBlock = "com";
@@ -104,9 +92,6 @@ internal static class JpegMetadataReader
 
     /// <summary>Gets the signature of a Photoshop APP13 segment.</summary>
     private static ReadOnlySpan<byte> PhotoshopSignature => "Photoshop 3.0\0"u8;
-
-    /// <summary>Gets the signature of an image resource block.</summary>
-    private static ReadOnlySpan<byte> ResourceSignature => "8BIM"u8;
 
     /// <summary>Reads the metadata blocks of a JPEG file.</summary>
     /// <param name="jpeg">The encoded file.</param>
@@ -209,7 +194,7 @@ internal static class JpegMetadataReader
     {
         if (marker == App0)
         {
-            root.AddBlock(JfifBlock, new());
+            JpegExtraBlocks.AddJfif(root, payload);
         }
         else if (marker == App1)
         {
@@ -222,6 +207,10 @@ internal static class JpegMetadataReader
         else if (marker == Comment)
         {
             AddComment(root, payload);
+        }
+        else if (marker == QuantizationTable)
+        {
+            JpegExtraBlocks.AddQuantization(root, payload);
         }
     }
 
@@ -288,65 +277,7 @@ internal static class JpegMetadataReader
         }
 
         var app13 = new MetadataNode { Format = PhotoshopBlock };
-        var irb = new MetadataNode { Format = ResourceBlock };
-        var resources = payload[PhotoshopSignature.Length..];
-        var position = 0;
-        while (TryReadResource(resources, ref position, out var id, out var data))
-        {
-            if (id != IptcResource)
-            {
-                continue;
-            }
-
-            var iptc = IptcMetadataReader.Read(data);
-            if (iptc is null)
-            {
-                continue;
-            }
-
-            var wrapper = new MetadataNode { Format = IptcWrapperBlock };
-            wrapper.AddBlock(IptcBlock, iptc);
-            irb.AddBlock(IptcWrapperBlock, wrapper);
-        }
-
-        app13.AddBlock(ResourceBlock, irb);
+        app13.AddBlock(ResourceBlock, PhotoshopResources.ReadBlock(payload[PhotoshopSignature.Length..]));
         root.AddBlock(PhotoshopBlock, app13);
-    }
-
-    /// <summary>Reads one Photoshop image resource.</summary>
-    /// <param name="resources">The sequence of image resource blocks.</param>
-    /// <param name="position">The position; advanced past the resource.</param>
-    /// <param name="id">The resource identifier.</param>
-    /// <param name="data">The resource data.</param>
-    /// <returns>Whether a resource was read.</returns>
-    private static bool TryReadResource(ReadOnlySpan<byte> resources, ref int position, out ushort id, out ReadOnlySpan<byte> data)
-    {
-        id = 0;
-        data = default;
-        if (position > resources.Length - ResourceSignature.Length - LengthSize - 1 || !resources[position..].StartsWith(ResourceSignature))
-        {
-            return false;
-        }
-
-        var cursor = position + ResourceSignature.Length;
-        id = BinaryPrimitives.ReadUInt16BigEndian(resources[cursor..]);
-        cursor += LengthSize;
-        var nameLength = resources[cursor] + 1;
-        cursor += nameLength + (nameLength & 1);
-        if (cursor > resources.Length - ResourceSizeField)
-        {
-            return false;
-        }
-
-        var size = BinaryPrimitives.ReadUInt32BigEndian(resources[cursor..]);
-        cursor += ResourceSizeField;
-        if (size > resources.Length - cursor)
-        {
-            return false;
-        }
-
-        data = resources.Slice(cursor, (int)size);
-        position = cursor + (int)size + (int)(size & 1);
-        return true;
     }
 }

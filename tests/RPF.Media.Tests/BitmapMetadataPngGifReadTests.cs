@@ -50,9 +50,6 @@ public sealed class BitmapMetadataPngGifReadTests
     /// <summary>The number of bytes removed from the end of a GIF file to truncate it.</summary>
     private const int GifTruncation = 6;
 
-    /// <summary>The rating of the XMP fixture.</summary>
-    private const int FiveStars = 5;
-
     /// <summary>A delay of a quarter of a second in hundredths.</summary>
     private const ushort QuarterSecond = 25;
 
@@ -92,7 +89,7 @@ public sealed class BitmapMetadataPngGifReadTests
             "/sRGB/RenderingIntent => byte:1",
             "/tIME/Year => uint16:2021",
             "/tIME/Second => byte:9",
-            "/bKGD/BackgroundColor => uint32:1056816",
+            "/bKGD/BackgroundColor => uint16[]:4096,8192,12288",
             "/hIST/Frequencies => uint16[]:1,2,3",
             "/gAMA => metadata:gAMA@/gAMA");
         string[] names = [.. (IEnumerable<string>)metadata];
@@ -101,17 +98,14 @@ public sealed class BitmapMetadataPngGifReadTests
         await Assert.That(string.Join(",", names)).IsEqualTo("/gAMA,/cHRM,/sRGB,/tIME,/bKGD,/hIST");
     }
 
-    /// <summary>The text chunks are addressed by keyword and feed the policy properties.</summary>
+    /// <summary>The text chunks are addressed by keyword; the photo policies other than the capture date are not defined for PNG and read as absent.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task PngTextChunksAndPolicies()
+    public async Task PngTextChunksAreAddressedByKeyword()
     {
         var png = Png(
             ("tEXt", TextChunk(TitleKeyword, TitleText)),
             ("tEXt", TextChunk("Author", "Ida")),
-            ("tEXt", TextChunk("Comment", "clear night")),
-            ("tEXt", TextChunk("Copyright", "(c) Ida")),
-            ("tEXt", TextChunk("Software", "Paint")),
             ("iTXt", InternationalTextChunk("Description", "Ünïcode")),
             ("tEXt", [0x41, 0x42]));
         var metadata = FirstFrameMetadata(png);
@@ -119,21 +113,16 @@ public sealed class BitmapMetadataPngGifReadTests
             metadata,
             $"{TitleQuery} => string:{TitleText}",
             "/tEXt/{str=title} => string:Northern lights",
-            "/iTXt/{str=Description} => string:Ünïcode",
+            "/iTXt/Keyword => string:Description",
+            "/iTXt/TextEntry => string:Ünïcode",
             "/tEXt/{str=Missing} => null");
         await Assert.That(mismatches).IsEqualTo(string.Empty);
-        await Assert.That(metadata.Title).IsEqualTo(TitleText);
-        await Assert.That(string.Join("|", metadata.Author!)).IsEqualTo("Ida");
-        await Assert.That(metadata.Comment).IsEqualTo("clear night");
-        await Assert.That(metadata.Copyright).IsEqualTo("(c) Ida");
-        await Assert.That(metadata.ApplicationName).IsEqualTo("Paint");
-        await Assert.That(metadata.Keywords).IsNull();
-        await Assert.That(metadata.CameraModel).IsNull();
-        await Assert.That(metadata.Rating).IsEqualTo(0);
-        await Assert.That(() => metadata.Subject).ThrowsExactly<NotSupportedException>();
+        await Assert.That(metadata.Title).IsNull();
+        await Assert.That(metadata.Author).IsNull();
+        await Assert.That(metadata.ContainsQuery("System.Title")).IsFalse();
     }
 
-    /// <summary>An XMP packet in an iTXt chunk is exposed as <c>/xmp</c> and feeds the policies.</summary>
+    /// <summary>An XMP packet in an iTXt chunk is exposed as <c>/xmp</c> and not as a text block.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task PngXmpPacket()
@@ -142,12 +131,9 @@ public sealed class BitmapMetadataPngGifReadTests
             "<dc:title><rdf:Alt><rdf:li xml:lang='x-default'>Aurora</rdf:li></rdf:Alt></dc:title><xmp:Rating>5</xmp:Rating>" +
             "<tiff:Make>Contoso</tiff:Make><dc:subject><rdf:Bag><rdf:li>a</rdf:li><rdf:li>b</rdf:li></rdf:Bag></dc:subject>");
         var metadata = FirstFrameMetadata(Png(("iTXt", InternationalTextChunk("XML:com.adobe.xmp", packet))));
-        await Assert.That(Describe(metadata.GetQuery("/xmp/dc:title/x-default"))).IsEqualTo("string:Aurora");
-        await Assert.That(metadata.Title).IsEqualTo("Aurora");
-        await Assert.That(metadata.Rating).IsEqualTo(FiveStars);
-        await Assert.That(metadata.CameraManufacturer).IsEqualTo("Contoso");
-        await Assert.That(string.Join("|", metadata.Keywords!)).IsEqualTo("a|b");
-        await Assert.That(metadata.ContainsQuery("/iTXt/{str=XML:com.adobe.xmp}")).IsFalse();
+        var mismatches = Check(metadata, "/xmp/dc:title/x-default => string:Aurora", "/xmp/xmp:Rating => string:5", "/xmp/tiff:Make => string:Contoso", "/xmp/dc:subject/{ulong=1} => string:b");
+        await Assert.That(mismatches).IsEqualTo(string.Empty);
+        await Assert.That(metadata.ContainsQuery("/iTXt")).IsFalse();
     }
 
     /// <summary>PNG decoders have no container metadata, the frame is read-only, and a clone is mutable.</summary>

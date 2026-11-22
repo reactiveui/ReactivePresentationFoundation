@@ -52,6 +52,15 @@ internal static class InPlaceGifUpdater
     /// <summary>The size of a 16-bit field.</summary>
     private const int Word = 2;
 
+    /// <summary>The offset of the packed field of the logical screen descriptor.</summary>
+    private const int ScreenPackedOffset = 10;
+
+    /// <summary>The number of bits the color resolution is shifted in the packed field of the logical screen descriptor.</summary>
+    private const int ResolutionShift = 4;
+
+    /// <summary>The sort flag of the packed field of the logical screen descriptor.</summary>
+    private const int SortBit = 0x08;
+
     /// <summary>The name of the image descriptor block.</summary>
     private const string DescriptorName = "imgdesc";
 
@@ -115,7 +124,7 @@ internal static class InPlaceGifUpdater
     /// <param name="after">The edited container block.</param>
     /// <returns>Whether every change fits.</returns>
     private static bool PatchContainer(byte[] file, GifLayout layout, MetadataNode before, MetadataNode after) =>
-        PatchScreen(before, after) && PatchComment(file, layout, before, after) && PatchApplications(file, layout, before, after);
+        PatchScreen(file, before, after) && PatchComment(file, layout, before, after) && PatchApplications(file, layout, before, after);
 
     /// <summary>Rewrites the graphic control extension and the image position of a frame.</summary>
     /// <param name="file">The file bytes that are edited.</param>
@@ -212,12 +221,38 @@ internal static class InPlaceGifUpdater
         return true;
     }
 
-    /// <summary>Checks that the logical screen is unchanged; its fields cannot be written because the writable metadata has no logical screen schema.</summary>
+    /// <summary>Rewrites the color resolution, sort flag, background color index and pixel aspect ratio of the logical screen.</summary>
+    /// <param name="file">The file bytes that are edited.</param>
     /// <param name="before">The original container block.</param>
     /// <param name="after">The edited container block.</param>
-    /// <returns>Whether the logical screen is the same.</returns>
-    private static bool PatchScreen(MetadataNode before, MetadataNode after) =>
-        Block(before, ScreenName) is { } old && Block(after, ScreenName) is { } edited && MetadataEquality.NodesEqual(old, edited);
+    /// <returns>Whether the logical screen can be written: the signature, size and global color table fields must stay the same.</returns>
+    private static bool PatchScreen(byte[] file, MetadataNode before, MetadataNode after)
+    {
+        if (Block(before, ScreenName) is not { } old || Block(after, ScreenName) is not { } edited)
+        {
+            return false;
+        }
+
+        if (MetadataEquality.NodesEqual(old, edited))
+        {
+            return true;
+        }
+
+        if (!Unchanged(old, edited, "Signature", "Width", "Height", "GlobalColorTableFlag", "GlobalColorTableSize")
+            || !TryGet(edited, "ColorResolution", out byte resolution) || !TryGet(edited, "SortFlag", out bool sorted)
+            || !TryGet(edited, "BackgroundColorIndex", out byte background) || !TryGet(edited, "PixelAspectRatio", out byte aspect))
+        {
+            return false;
+        }
+
+        var packed = file[ScreenPackedOffset] & ~((ThreeBits << ResolutionShift) | SortBit);
+        packed |= (resolution & ThreeBits) << ResolutionShift;
+        packed |= sorted ? SortBit : 0;
+        file[ScreenPackedOffset] = (byte)packed;
+        file[ScreenPackedOffset + 1] = background;
+        file[ScreenPackedOffset + Word] = aspect;
+        return true;
+    }
 
     /// <summary>Rewrites or removes the first comment extension.</summary>
     /// <param name="file">The file bytes that are edited.</param>

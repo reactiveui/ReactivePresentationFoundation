@@ -70,6 +70,9 @@ internal static class TiffIfdWriter
     /// <summary>The prefix of a directory tag key.</summary>
     private const string TagPrefix = "{ushort=";
 
+    /// <summary>The tag of the EXIF user comment.</summary>
+    private const ushort UserCommentTag = 0x9286;
+
     /// <summary>The encoders of the stored value types.</summary>
     private static readonly Dictionary<Type, Func<object, (ushort Type, uint Count, byte[] Bytes)>> Encoders = new()
     {
@@ -96,6 +99,9 @@ internal static class TiffIfdWriter
         [typeof(double)] = static value => Numbers(TypeDouble, QuadWord, [ToBits(value)]),
         [typeof(double[])] = static value => Numbers(TypeDouble, QuadWord, ToBits((Array)value)),
     };
+
+    /// <summary>Gets the character code of a Unicode user comment.</summary>
+    private static ReadOnlySpan<byte> UnicodeCode => "UNICODE\0"u8;
 
     /// <summary>Writes a TIFF structure of one or two directories, as stored in a JPEG EXIF segment.</summary>
     /// <param name="ifd0">The primary directory.</param>
@@ -265,6 +271,13 @@ internal static class TiffIfdWriter
     /// <param name="value">The stored value.</param>
     private static void AddValue(List<TiffEntry> entries, Stream output, ushort tag, object value)
     {
+        if (tag == UserCommentTag && value is string comment)
+        {
+            var body = Encoding.Unicode.GetBytes(comment);
+            entries.Add(StoreValue(output, tag, TypeUndefined, (uint)(body.Length + UnicodeCode.Length), [.. UnicodeCode, .. body]));
+            return;
+        }
+
         if (!Encoders.TryGetValue(value.GetType(), out var encode))
         {
             return;

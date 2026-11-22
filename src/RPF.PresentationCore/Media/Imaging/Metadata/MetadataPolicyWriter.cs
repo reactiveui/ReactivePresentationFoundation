@@ -7,7 +7,7 @@ using System.Text;
 
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Writes the <c>System.*</c> photo property policies to the metadata paths of each container.</summary>
+/// <summary>Writes and removes the <c>System.*</c> photo property policies through the ordered path lists of each container.</summary>
 internal static class MetadataPolicyWriter
 {
     /// <summary>The EXIF date and time format.</summary>
@@ -16,92 +16,22 @@ internal static class MetadataPolicyWriter
     /// <summary>The XMP date and time format.</summary>
     private const string XmpDateFormat = "yyyy-MM-ddTHH:mm:ss";
 
+    /// <summary>The IPTC date format.</summary>
+    private const string IptcDateFormat = "yyyyMMdd";
+
+    /// <summary>The round-trip format of a PNG creation time, an RFC 1123 date in GMT.</summary>
+    private const string PngDateFormat = "R";
+
     /// <summary>The number of bits in a byte.</summary>
     private const int BitsPerByte = 8;
 
     /// <summary>The highest star rating.</summary>
     private const int MaxRating = 5;
 
-    /// <summary>The XMP block name.</summary>
-    private const string XmpBlock = "xmp";
+    /// <summary>The highest rating percentage.</summary>
+    private const int MaxPercent = 99;
 
-    /// <summary>The tag of the Windows XP title.</summary>
-    private const int XpTitle = 0x9C9B;
-
-    /// <summary>The tag of the Windows XP comment.</summary>
-    private const int XpComment = 0x9C9C;
-
-    /// <summary>The tag of the Windows XP author.</summary>
-    private const int XpAuthor = 0x9C9D;
-
-    /// <summary>The tag of the Windows XP keywords.</summary>
-    private const int XpKeywords = 0x9C9E;
-
-    /// <summary>The tag of the Windows XP subject.</summary>
-    private const int XpSubject = 0x9C9F;
-
-    /// <summary>The tag of the copyright notice.</summary>
-    private const int CopyrightTag = 0x8298;
-
-    /// <summary>The tag of the software name.</summary>
-    private const int SoftwareTag = 0x0131;
-
-    /// <summary>The tag of the camera manufacturer.</summary>
-    private const int MakeTag = 0x010F;
-
-    /// <summary>The tag of the camera model.</summary>
-    private const int ModelTag = 0x0110;
-
-    /// <summary>The tag of the original capture time.</summary>
-    private const int DateTimeOriginalTag = 0x9003;
-
-    /// <summary>The tag of the star rating.</summary>
-    private const int RatingTag = 0x4746;
-
-    /// <summary>The tag of the rating percentage.</summary>
-    private const int RatingPercentTag = 0x4749;
-
-    /// <summary>The Windows rating percentages of zero to five stars.</summary>
-    private static readonly byte[] StarPercentages = [0x00, 0x01, 0x19, 0x32, 0x4B, 0x63];
-
-    /// <summary>The tags of the EXIF text policies and whether the value is a list.</summary>
-    private static readonly Dictionary<string, (int Tag, bool IsUtf16, bool IsList)> ExifText = new(StringComparer.Ordinal)
-    {
-        [MetadataPolicy.Title] = (XpTitle, true, false),
-        [MetadataPolicy.Subject] = (XpSubject, true, false),
-        [MetadataPolicy.Comment] = (XpComment, true, false),
-        [MetadataPolicy.Author] = (XpAuthor, true, true),
-        [MetadataPolicy.Keywords] = (XpKeywords, true, true),
-        [MetadataPolicy.Copyright] = (CopyrightTag, false, false),
-        [MetadataPolicy.ApplicationName] = (SoftwareTag, false, false),
-        [MetadataPolicy.CameraManufacturer] = (MakeTag, false, false),
-        [MetadataPolicy.CameraModel] = (ModelTag, false, false),
-    };
-
-    /// <summary>The PNG text keyword and XMP fallback path of each text policy.</summary>
-    private static readonly Dictionary<string, (string Keyword, string XmpPath)> PngText = new(StringComparer.Ordinal)
-    {
-        [MetadataPolicy.Title] = ("Title", "/xmp/dc:title/x-default"),
-        [MetadataPolicy.Comment] = ("Comment", "/xmp/exif:UserComment"),
-        [MetadataPolicy.Copyright] = ("Copyright", "/xmp/dc:rights/x-default"),
-        [MetadataPolicy.ApplicationName] = ("Software", "/xmp/xmp:CreatorTool"),
-    };
-
-    /// <summary>The XMP property and array format of each PNG list policy.</summary>
-    private static readonly Dictionary<string, (string Property, string Format)> PngLists = new(StringComparer.Ordinal)
-    {
-        [MetadataPolicy.Author] = ("dc:creator", "xmpseq"),
-        [MetadataPolicy.Keywords] = ("dc:subject", "xmpbag"),
-    };
-
-    /// <summary>The XMP path of each single-valued PNG policy that has no text chunk.</summary>
-    private static readonly Dictionary<string, string> PngXmp = new(StringComparer.Ordinal)
-    {
-        [MetadataPolicy.CameraManufacturer] = "/xmp/tiff:Make",
-        [MetadataPolicy.CameraModel] = "/xmp/tiff:Model",
-    };
-
-    /// <summary>Writes a policy value.</summary>
+    /// <summary>Writes a policy value to every write path of the policy.</summary>
     /// <param name="root">The container block.</param>
     /// <param name="format">The container short name.</param>
     /// <param name="policy">The policy name.</param>
@@ -110,118 +40,118 @@ internal static class MetadataPolicyWriter
     /// <exception cref="ArgumentException">The value has the wrong type for the policy.</exception>
     internal static void Write(MetadataNode root, string format, string policy, object value)
     {
-        if (MetadataPolicy.GetSources(format, policy).Length == 0)
+        var paths = MetadataPolicyPaths.Get(format, policy, MetadataPolicyPaths.Write);
+        if (paths.Length == 0)
         {
             throw new NotSupportedException("The metadata policy is not supported for this container.");
         }
 
-        if (format == "png")
+        var converted = new object[paths.Length];
+        for (var i = 0; i < paths.Length; i++)
         {
-            WritePng(root, policy, value);
-            return;
+            converted[i] = ConvertValue(policy, paths[i], value);
         }
 
-        var ifd = format == "jpg" ? "/app1/ifd" : "/ifd";
-        if (ExifText.TryGetValue(policy, out var target))
+        for (var i = 0; i < paths.Length; i++)
         {
-            SetTag(root, format, ifd, target.Tag, EncodeText(value, target.IsUtf16, target.IsList));
-        }
-        else if (policy == MetadataPolicy.DateTaken)
-        {
-            SetTag(root, format, $"{ifd}/exif", DateTimeOriginalTag, ToDate(value, ExifDateFormat));
-        }
-        else
-        {
-            var rating = ToRating(value);
-            SetTag(root, format, ifd, RatingTag, (ushort)rating);
-            SetTag(root, format, ifd, RatingPercentTag, (ushort)StarPercentages[rating]);
+            MetadataWriter.Set(root, format, true, paths[i], converted[i]);
         }
     }
 
-    /// <summary>Writes a policy of a PNG container.</summary>
-    /// <param name="root">The container block.</param>
-    /// <param name="policy">The policy name.</param>
-    /// <param name="value">The value.</param>
-    private static void WritePng(MetadataNode root, string policy, object value)
-    {
-        if (PngLists.TryGetValue(policy, out var list))
-        {
-            SetXmpArray(root, list.Property, list.Format, ToList(value));
-        }
-        else if (PngXmp.TryGetValue(policy, out var path))
-        {
-            Set(root, path, ToText(value));
-        }
-        else if (policy == MetadataPolicy.DateTaken)
-        {
-            Set(root, "/xmp/exif:DateTimeOriginal", ToDate(value, XmpDateFormat));
-        }
-        else if (policy == MetadataPolicy.Rating)
-        {
-            Set(root, "/xmp/xmp:Rating", ToRating(value).ToString(CultureInfo.InvariantCulture));
-        }
-        else
-        {
-            WritePngText(root, PngText[policy], ToText(value));
-        }
-    }
-
-    /// <summary>Writes a text policy of a PNG container to a text chunk, or to XMP when the text is not Latin-1.</summary>
-    /// <param name="root">The container block.</param>
-    /// <param name="target">The keyword and the XMP fallback path.</param>
-    /// <param name="text">The text.</param>
-    private static void WritePngText(MetadataNode root, (string Keyword, string XmpPath) target, string text)
-    {
-        var path = IsLatin(text) ? $"/tEXt/{{str={target.Keyword}}}" : target.XmpPath;
-        Set(root, path, text);
-    }
-
-    /// <summary>Stores a list of strings as an XMP array.</summary>
-    /// <param name="root">The container block.</param>
-    /// <param name="property">The XMP property.</param>
-    /// <param name="format">The array format.</param>
-    /// <param name="items">The items.</param>
-    private static void SetXmpArray(MetadataNode root, string property, string format, string[] items)
-    {
-        var array = new MetadataNode { Format = format };
-        for (var i = 0; i < items.Length; i++)
-        {
-            array.Values.Add(MetadataNode.ItemKey("ulong", i), items[i]);
-        }
-
-        if (root.Values.GetValueOrDefault(XmpBlock) is not MetadataNode xmp)
-        {
-            xmp = new MetadataNode { Format = XmpBlock };
-            root.Values[XmpBlock] = xmp;
-        }
-
-        xmp.Values[property] = array;
-    }
-
-    /// <summary>Stores a value at a path of a PNG container block.</summary>
-    /// <param name="root">The container block.</param>
-    /// <param name="path">The path.</param>
-    /// <param name="value">The value.</param>
-    private static void Set(MetadataNode root, string path, object value) => MetadataWriter.Set(root, "png", true, path, value);
-
-    /// <summary>Stores a directory tag.</summary>
+    /// <summary>Removes a policy from every remove path of the policy.</summary>
     /// <param name="root">The container block.</param>
     /// <param name="format">The container short name.</param>
-    /// <param name="directory">The path of the directory.</param>
-    /// <param name="tag">The tag.</param>
-    /// <param name="value">The value.</param>
-    private static void SetTag(MetadataNode root, string format, string directory, int tag, object value) =>
-        MetadataWriter.Set(root, format, true, $"{directory}/{MetadataNode.ItemKey("ushort", tag)}", value);
-
-    /// <summary>Encodes a text policy value as the stored field value.</summary>
-    /// <param name="value">The policy value.</param>
-    /// <param name="utf16">Whether the field holds null-terminated UTF-16 bytes, as the Windows XP tags do.</param>
-    /// <param name="list">Whether the policy value is a list joined with semicolons.</param>
-    /// <returns>The stored value.</returns>
-    private static object EncodeText(object value, bool utf16, bool list)
+    /// <param name="policy">The policy name.</param>
+    /// <exception cref="NotSupportedException">The policy does not exist for the container.</exception>
+    internal static void Remove(MetadataNode root, string format, string policy)
     {
-        var text = list ? string.Join(';', ToList(value)) : ToText(value);
-        return utf16 ? Encoding.Unicode.GetBytes($"{text}\0") : text;
+        var paths = MetadataPolicyPaths.Get(format, policy, MetadataPolicyPaths.Remove);
+        if (paths.Length == 0)
+        {
+            throw new NotSupportedException("The metadata policy is not supported for this container.");
+        }
+
+        foreach (var path in paths)
+        {
+            MetadataWriter.Remove(root, path);
+        }
+    }
+
+    /// <summary>Converts a policy value to the value a path stores.</summary>
+    /// <param name="policy">The policy name.</param>
+    /// <param name="path">The path.</param>
+    /// <param name="value">The policy value.</param>
+    /// <returns>The stored value.</returns>
+    private static object ConvertValue(string policy, string path, object value) => policy switch
+    {
+        MetadataPolicy.Author or MetadataPolicy.Keywords => ConvertList(path, ToList(value)),
+        MetadataPolicy.DateTaken => ToDate(path, value),
+        MetadataPolicy.Rating => ConvertRating(path, ToRating(value, MaxRating)),
+        MetadataPolicy.RatingPercent => ConvertRating(path, ToRating(value, MaxPercent)),
+        _ => ConvertText(path, ToText(value)),
+    };
+
+    /// <summary>Converts text to the value a path stores.</summary>
+    /// <param name="path">The path.</param>
+    /// <param name="text">The text.</param>
+    /// <returns>UTF-16 bytes for the Windows XP tags, otherwise the text.</returns>
+    private static object ConvertText(string path, string text) => MetadataPolicyPaths.IsUtf16Tag(path) ? Encoding.Unicode.GetBytes($"{text}\0") : text;
+
+    /// <summary>Converts a list to the value a path stores.</summary>
+    /// <param name="path">The path.</param>
+    /// <param name="items">The items.</param>
+    /// <returns>An array for XMP arrays and IPTC items, UTF-16 bytes for the Windows XP tags, otherwise the items joined with semicolons.</returns>
+    private static object ConvertList(string path, string[] items)
+    {
+        if (MetadataPolicyPaths.IsListPath(path))
+        {
+            return items.Clone();
+        }
+
+        var joined = string.Join(';', items);
+        return MetadataPolicyPaths.IsUtf16Tag(path) ? Encoding.Unicode.GetBytes($"{joined}\0") : joined;
+    }
+
+    /// <summary>Converts a rating to the value a path stores.</summary>
+    /// <param name="path">The path.</param>
+    /// <param name="rating">The rating.</param>
+    /// <returns>A ushort for tags, otherwise the decimal text.</returns>
+    private static object ConvertRating(string path, int rating) =>
+        path.EndsWith('}') ? (ushort)rating : rating.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>Converts a file time to the text of its date a path stores.</summary>
+    /// <param name="path">The path.</param>
+    /// <param name="value">A <see cref="FILETIME"/>.</param>
+    /// <returns>The IPTC, XMP, PNG or EXIF date text.</returns>
+    private static string ToDate(string path, object value)
+    {
+        if (value is not FILETIME time)
+        {
+            throw new ArgumentException("The policy requires a FILETIME value.");
+        }
+
+        var ticks = ((long)time.dwHighDateTime << (sizeof(int) * BitsPerByte)) + (uint)time.dwLowDateTime;
+        var local = DateTime.FromFileTime(ticks);
+        var date = path.Contains("tEXt", StringComparison.Ordinal) ? local.ToUniversalTime() : local;
+        return date.ToString(DateFormat(path), CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Gets the date format a path stores.</summary>
+    /// <param name="path">The path.</param>
+    /// <returns>The format.</returns>
+    private static string DateFormat(string path)
+    {
+        if (path.Contains("tEXt", StringComparison.Ordinal))
+        {
+            return PngDateFormat;
+        }
+
+        if (path.Contains("iptc", StringComparison.Ordinal))
+        {
+            return IptcDateFormat;
+        }
+
+        return path.Contains("xmp", StringComparison.Ordinal) ? XmpDateFormat : ExifDateFormat;
     }
 
     /// <summary>Converts a policy value to text.</summary>
@@ -240,40 +170,15 @@ internal static class MetadataPolicyWriter
         _ => throw new ArgumentException("The policy requires a string array value."),
     };
 
-    /// <summary>Converts a policy value to a star rating.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The rating from zero to five.</returns>
-    private static int ToRating(object value) =>
-        value is ushort rating ? Math.Min((int)rating, MaxRating) : throw new ArgumentException("The policy requires a ushort value.");
-
-    /// <summary>Converts a file time to the text of its local date and time.</summary>
-    /// <param name="value">A <see cref="FILETIME"/>.</param>
-    /// <param name="format">The date format.</param>
-    /// <returns>The formatted local time.</returns>
-    private static string ToDate(object value, string format)
+    /// <summary>Converts a policy value to a rating.</summary>
+    /// <param name="value">A byte, ushort or uint.</param>
+    /// <param name="max">The highest rating.</param>
+    /// <returns>The rating from zero to the maximum.</returns>
+    private static int ToRating(object value, int max) => value switch
     {
-        if (value is not FILETIME time)
-        {
-            throw new ArgumentException("The policy requires a FILETIME value.");
-        }
-
-        var ticks = ((long)time.dwHighDateTime << (sizeof(int) * BitsPerByte)) + (uint)time.dwLowDateTime;
-        return DateTime.FromFileTime(ticks).ToString(format, CultureInfo.InvariantCulture);
-    }
-
-    /// <summary>Determines whether text can be stored in a Latin-1 PNG chunk.</summary>
-    /// <param name="text">The text.</param>
-    /// <returns>Whether every character is Latin-1 and not NUL.</returns>
-    private static bool IsLatin(string text)
-    {
-        foreach (var character in text)
-        {
-            if (character is > 'ÿ' or '\0')
-            {
-                return false;
-            }
-        }
-
-        return text.Length > 0;
-    }
+        byte small => Math.Min(small, max),
+        ushort medium => Math.Min(medium, max),
+        uint large => (int)Math.Min(large, (uint)max),
+        _ => throw new ArgumentException("The policy requires a byte, ushort or uint value."),
+    };
 }

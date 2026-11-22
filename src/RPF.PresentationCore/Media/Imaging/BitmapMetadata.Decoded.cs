@@ -59,16 +59,16 @@ public partial class BitmapMetadata
             throw new IOException("The query does not identify a recognized metadata schema.");
         }
 
-        return MetadataQuery.TryResolve(_node, segments, out var value) ? ToResult(value, segments) : null;
+        return MetadataQuery.TryResolve(_node, segments, out var value, out var path) ? ToResult(value, path) : null;
     }
 
     /// <summary>Converts a stored entry to the object a query returns.</summary>
     /// <param name="value">The stored entry.</param>
-    /// <param name="segments">The canonical segments of the query.</param>
+    /// <param name="path">The stored keys of the entry the query found.</param>
     /// <returns>A nested metadata object for a block, a copy of an array, or the value.</returns>
-    private object? ToResult(object? value, List<string> segments) => value switch
+    private object? ToResult(object? value, List<string> path) => value switch
     {
-        MetadataNode child => CreateNested(child, segments),
+        MetadataNode child => CreateNested(child, path),
         Array array => array.Clone(),
         _ => value,
     };
@@ -94,13 +94,13 @@ public partial class BitmapMetadata
 
     /// <summary>Creates the metadata object of a nested block that shares the block storage.</summary>
     /// <param name="child">The nested block.</param>
-    /// <param name="segments">The canonical segments of the query that found it.</param>
+    /// <param name="path">The stored keys of the block the query found.</param>
     /// <returns>The nested metadata, frozen when this object is frozen.</returns>
-    private BitmapMetadata CreateNested(MetadataNode child, List<string> segments)
+    private BitmapMetadata CreateNested(MetadataNode child, List<string> path)
     {
         var parent = _location.TrimEnd('/');
-        var location = $"{parent}/{string.Join('/', segments)}";
-        var name = segments[^1];
+        var location = $"{parent}/{string.Join('/', path)}";
+        var name = path[^1];
         var bracket = name.IndexOf('[');
         var result = new BitmapMetadata(child.Format ?? (bracket < 0 ? name : name[..bracket]), location, child, _readOnly);
         if (IsFrozen)
@@ -150,6 +150,17 @@ public partial class BitmapMetadata
     /// <param name="query">The query.</param>
     private void RemoveTreeQuery(string query)
     {
+        if (MetadataPolicy.IsPolicy(query))
+        {
+            if (!IsContainer(_format))
+            {
+                throw new NotSupportedException("Policies apply to containers only.");
+            }
+
+            MetadataPolicyWriter.Remove(_node, _format, query);
+            return;
+        }
+
         if (!query.StartsWith('/'))
         {
             throw new NotSupportedException(RelativeQueryError);

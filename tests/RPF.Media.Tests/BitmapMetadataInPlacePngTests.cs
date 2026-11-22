@@ -17,7 +17,7 @@ public sealed class BitmapMetadataInPlacePngTests
     private const string AuthorQuery = "/tEXt/{str=Author}";
 
     /// <summary>The query of the international description.</summary>
-    private const string DescriptionQuery = "/iTXt/{str=Description}";
+    private const string DescriptionQuery = "/iTXt/TextEntry";
 
     /// <summary>The query of the XMP title.</summary>
     private const string XmpTitleQuery = "/xmp/dc:title/x-default";
@@ -40,8 +40,8 @@ public sealed class BitmapMetadataInPlacePngTests
     /// <summary>The gamma written by the tests.</summary>
     private const uint NewGamma = 100_000;
 
-    /// <summary>The background color written by the tests.</summary>
-    private const uint NewBackground = 0x00AABBCC;
+    /// <summary>The background color written by the tests, as it is displayed.</summary>
+    private const string NewBackground = "uint16[]:170,187,204";
 
     /// <summary>The bytes that precede the image in the offset test.</summary>
     private static readonly byte[] Prefix = [0x01, 0x02, 0x03];
@@ -65,7 +65,7 @@ public sealed class BitmapMetadataInPlacePngTests
             $"{AuthorQuery} => string:Ann",
             $"{DescriptionQuery} => string:Intl text here",
             $"{GammaQuery} => uint32:45455",
-            $"{BackgroundQuery} => uint32:1056816");
+            $"{BackgroundQuery} => uint16[]:4096,8192,12288");
         await Assert.That(saved).IsTrue();
         await Assert.That(stream.Length).IsEqualTo(length);
         await Assert.That(mismatches).IsEqualTo(string.Empty);
@@ -135,12 +135,12 @@ public sealed class BitmapMetadataInPlacePngTests
         var saved = SaveFrame(stream, OneFrame, 0, static writer =>
         {
             writer.SetQuery(GammaQuery, NewGamma);
-            writer.SetQuery(BackgroundQuery, NewBackground);
+            BitmapMetadataTestValues.Fill(writer, $"{BackgroundQuery} <= {NewBackground}");
         });
         var mismatches = Check(
             Reread(stream, OneFrame, 0),
             $"{GammaQuery} => uint32:{NewGamma}",
-            $"{BackgroundQuery} => uint32:{NewBackground}");
+            $"{BackgroundQuery} => {NewBackground}");
         await Assert.That(saved).IsTrue();
         await Assert.That(mismatches).IsEqualTo(string.Empty);
         await Assert.That(VerifyPng(stream.ToArray())).IsEqualTo(string.Empty);

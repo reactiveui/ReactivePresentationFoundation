@@ -95,7 +95,7 @@ public partial class BitmapMetadata
     /// <summary>Gets or sets the image rating.</summary>
     public int Rating
     {
-        get => GetQuery("System.SimpleRating") is ushort rating ? rating : 0;
+        get => GetQuery("System.SimpleRating") is uint rating ? (int)rating : 0;
         set => SetQuery("System.SimpleRating", Convert.ToUInt16(value, CultureInfo.InvariantCulture));
     }
 

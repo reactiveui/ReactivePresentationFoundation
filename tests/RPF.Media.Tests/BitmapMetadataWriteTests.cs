@@ -38,8 +38,8 @@ public sealed class BitmapMetadataWriteTests
     /// <summary>The size of a metadata value that cannot fit a JPEG segment.</summary>
     private const int OversizedValue = 70_000;
 
-    /// <summary>The blocks of a JPEG file that carries no frame metadata: only the JFIF header the encoder writes.</summary>
-    private const string JfifOnly = "/app0";
+    /// <summary>The blocks of a JPEG file that carries no frame metadata: the JFIF header and the quantization tables the encoder writes.</summary>
+    private const string JfifOnly = "/app0,/luminance,/chrominance";
 
     /// <summary>The local date and time assigned by the policy tests.</summary>
     private const string CaptureDate = "2021-05-06T07:08:09";
@@ -169,7 +169,17 @@ public sealed class BitmapMetadataWriteTests
         string[] rows =
         [
             "/tEXt/{str=Title} <= string:Northern lights",
-            "/iTXt/{str=Description} <= string:Ünïcode ✓",
+            "/iTXt/Keyword <= string:Description",
+            "/iTXt/TextEntry <= string:Ünïcode ✓",
+            "/iTXt/LanguageTag <= string:en",
+            "/iTXt/TranslatedKeyword <= string:Beschreibung",
+            "/iTXt/CompressionFlag <= byte:0",
+            "/[1]iTXt/Keyword <= string:Zipped",
+            "/[1]iTXt/TextEntry <= string:zipped zipped zipped zipped",
+            "/[1]iTXt/CompressionFlag <= byte:1",
+            "/iCCP/ProfileName <= string:test profile",
+            "/iCCP/ProfileData <= byte[]:1,2,3,4,5,6,7,8",
+            "/bKGD/BackgroundColor <= uint16[]:16,32,48",
             "/gAMA/ImageGamma <= uint32:45455",
             "/sRGB/RenderingIntent <= byte:1",
             "/cHRM/WhitePointX <= uint32:31270",
@@ -223,7 +233,7 @@ public sealed class BitmapMetadataWriteTests
     {
         var decoded = FirstFrameMetadata(Encode(new JpegBitmapEncoder(), FillPolicies(new("jpg"))));
         await AssertPolicies(decoded);
-        await Assert.That(Check(decoded, "/app1/ifd/{ushort=18249} => uint16:75", "/app1/ifd/{ushort=271} => string:Contoso")).IsEqualTo(string.Empty);
+        await Assert.That(Check(decoded, "/app1/ifd/{ushort=18246} => uint16:4", "/app1/ifd/{ushort=271} => string:Contoso")).IsEqualTo(string.Empty);
     }
 
     /// <summary>The TIFF policy setters write through the primary directory.</summary>
@@ -236,32 +246,17 @@ public sealed class BitmapMetadataWriteTests
         await Assert.That(Check(decoded, "/ifd/{ushort=271} => string:Contoso")).IsEqualTo(string.Empty);
     }
 
-    /// <summary>The PNG policy setters write text chunks, or XMP for lists, camera data, dates and non-Latin-1 text.</summary>
+    /// <summary>The PNG capture date policy writes the Creation Time text chunk; the other photo policies are not defined for PNG.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task PngPolicySettersRoundTrip()
+    public async Task PngCaptureDatePolicyRoundTrips()
     {
-        var metadata = new BitmapMetadata("png") { Title = "Dune", Author = new(["Ann", "Bob"]), Copyright = "Здравствуйте" };
-        metadata.ApplicationName = EditorName;
-        metadata.Comment = "note";
-        metadata.Keywords = new(["sand", "worm"]);
-        metadata.CameraManufacturer = CompanyName;
-        metadata.CameraModel = "C-1";
-        metadata.DateTaken = CaptureDate;
-        metadata.Rating = FourStars;
+        var metadata = new BitmapMetadata("png") { DateTaken = CaptureDate };
         var decoded = FirstFrameMetadata(Encode(new PngBitmapEncoder(), metadata));
-        await Assert.That(decoded.Title).IsEqualTo("Dune");
-        await Assert.That(string.Join("|", decoded.Author!)).IsEqualTo("Ann|Bob");
-        await Assert.That(decoded.Copyright).IsEqualTo("Здравствуйте");
-        await Assert.That(decoded.ApplicationName).IsEqualTo(EditorName);
-        await Assert.That(decoded.Comment).IsEqualTo("note");
-        await Assert.That(string.Join("|", decoded.Keywords!)).IsEqualTo("sand|worm");
-        await Assert.That(decoded.CameraManufacturer).IsEqualTo(CompanyName);
-        await Assert.That(decoded.CameraModel).IsEqualTo("C-1");
-        await Assert.That(decoded.Rating).IsEqualTo(FourStars);
         await Assert.That(decoded.DateTaken).IsEqualTo(DateTime.Parse(CaptureDate, CultureInfo.InvariantCulture).ToString(CultureInfo.CurrentCulture));
-        await Assert.That(Check(decoded, "/tEXt/{str=Title} => string:Dune", "/tEXt/{str=Software} => string:Editor", "/xmp/dc:rights/x-default => string:Здравствуйте")).IsEqualTo(string.Empty);
-        await Assert.That(() => metadata.Subject = "x").ThrowsExactly<NotSupportedException>();
+        await Assert.That(decoded.ContainsQuery("/tEXt/Creation Time")).IsTrue();
+        await Assert.That(() => metadata.Title = "Dune").ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => metadata.Rating = FourStars).ThrowsExactly<NotSupportedException>();
     }
 
     /// <summary>Decoded metadata cloned into another frame (the WPF transcoding pattern) is accepted by every encoder.</summary>
@@ -294,8 +289,8 @@ public sealed class BitmapMetadataWriteTests
         await Assert.That(jpegMismatches).IsEqualTo(string.Empty);
         await Assert.That(Check(toTiff, "/ifd/{ushort=271} => string:Contoso", "/ifd/xmp/dc:title/x-default => string:Sunset", "/ifd/iptc/{ushort=5} => string:Harbour")).IsEqualTo(string.Empty);
         await Assert.That(Check(toPng, "/xmp/dc:title/x-default => string:Sunset")).IsEqualTo(string.Empty);
-        await Assert.That(toJpeg.Title).IsEqualTo("Sunset");
-        await Assert.That(toTiff.Title).IsEqualTo("Sunset");
+        await Assert.That(toJpeg.Title).IsEqualTo("Dune");
+        await Assert.That(toTiff.Title).IsEqualTo("Dune");
     }
 
     /// <summary>Query writes validate the path and the value type, and nested views write through to the parent.</summary>

@@ -44,9 +44,6 @@ internal static class GifWriter
     /// <summary>The smallest LZW code size GIF allows.</summary>
     private const int MinimumCodeSize = 2;
 
-    /// <summary>The screen descriptor packed field with maximum color resolution and no global table.</summary>
-    private const byte ScreenPacked = 0x70;
-
     /// <summary>Encodes frames as an animated GIF when more than one is given.</summary>
     /// <param name="frames">The frames.</param>
     /// <param name="container">The container metadata block with comment and application extensions, or null.</param>
@@ -65,9 +62,10 @@ internal static class GifWriter
         output.Write("GIF89a"u8);
         WriteUInt16(output, width);
         WriteUInt16(output, height);
-        output.WriteByte(ScreenPacked);
-        output.WriteByte(0);
-        output.WriteByte(0);
+        var (screenPacked, background, aspect) = GifMetadataWriter.GetScreen(container);
+        output.WriteByte(screenPacked);
+        output.WriteByte(background);
+        output.WriteByte(aspect);
         if (frames.Count > 1 && !GifMetadataWriter.HasLoopExtension(container))
         {
             WriteLoop(output);

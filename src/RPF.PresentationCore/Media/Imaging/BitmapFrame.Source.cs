@@ -172,6 +172,7 @@ public abstract partial class BitmapFrame
                 _source = source;
                 _pixels = SourcePixelState.Create(source);
                 _metadata = source.Metadata as BitmapMetadata;
+                _colorContexts = source is BitmapFrame completed ? completed.ColorContexts : _colorContexts;
                 _decoder = decoder;
                 _thumbnailState = new(decoder, 0, _pixels.Snapshot);
                 if (IsFrozen)

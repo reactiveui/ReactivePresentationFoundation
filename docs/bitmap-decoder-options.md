@@ -36,3 +36,13 @@ WPF reads a stream that is read-only and at most 1 MiB, or not seekable, into me
 A profile whose ICC header is invalid is omitted. The contexts of embedded profiles have a null `ProfileUri`, as in WPF. `BitmapDecoder.ColorContexts` is unchanged.
 
 The inspection gallery loads `Assets/embedded-profile.png` with `IgnoreColorProfile` and reports its embedded context. The image was generated from the gallery's `profile-gradient.bmp` with the CC0 `sRGB-v2-nano.icc` fixture described in [CmmDifferential.md](../validation/IccMatrixProfile/CmmDifferential.md). The Fedora 45 gallery smoke test compares the extracted profile bytes with that fixture and checks the rendered frame; the Windows WPF showcase cross-builds, but has not been run on Windows.
+
+The PNG `iCCP` chunk is also exposed as the metadata items `/iCCP/ProfileName` and `/iCCP/ProfileData` (the inflated profile bytes, whether or not their ICC header is valid); see `docs/bitmap-metadata-queries.md`.
+
+## Frames of an HTTP download
+
+`BitmapDecoder.Create` with an HTTP or HTTPS URI returns a `LateBoundBitmapDecoder`. The frame a caller obtained while the download was running keeps its identity: when the download completes it exposes the pixels, the `Metadata` and the `ColorContexts` of the downloaded file, like a frame decoded from a local file (covered by `LateBoundDownloadMetadataTests`, which serves a PNG with a `tEXt` title and an `iCCP` profile from a loopback server). The `ColorContexts` of the frame were not updated before.
+
+## CachedBitmap
+
+`CachedBitmap(source, createOptions, cacheOption)` takes a snapshot of the pixels of an initialized source at construction. In WPF (`CachedBitmap.cs`) the two options are stored, `IsSourceCached` is derived from the cache option, clones of an `OnDemand` cache become `OnLoad`, and a `BitmapFrame` source is cached through the codec with the creation options. RPF frames and snapshots are always independent copies, so none of these has an observable effect on the public surface and the options are accepted and ignored. Pixel format and color conversion with the creation options (`IgnoreColorProfile`, `PreservePixelFormat`) depend on the decoder host and are not applied by the cache.

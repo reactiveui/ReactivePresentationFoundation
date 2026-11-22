@@ -17,8 +17,8 @@ internal static class PngFixedChunks
     /// <summary>The truecolor with alpha type.</summary>
     private const int RgbaType = 6;
 
-    /// <summary>The number of bits in a byte.</summary>
-    private const int Shift = 8;
+    /// <summary>The number of channels of a truecolor background.</summary>
+    private const int RgbChannels = 3;
 
     /// <summary>The size of a 16-bit sample.</summary>
     private const int Sample = 2;
@@ -124,7 +124,7 @@ internal static class PngFixedChunks
 
         if (colorType is RgbType or RgbaType)
         {
-            return value is uint packed ? [(byte)(packed >> (Shift * Sample)), 0, (byte)(packed >> Shift), 0, (byte)packed, 0] : null;
+            return value is ushort[] { Length: RgbChannels } channels ? Histogram(channels) : null;
         }
 
         if (value is not ushort gray)

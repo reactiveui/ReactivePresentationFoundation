@@ -11,6 +11,12 @@ internal static class MetadataQuery
     /// <summary>The index suffix that addresses the first of several blocks of one name.</summary>
     private const string FirstIndex = "[0]";
 
+    /// <summary>The suffix that selects any block of a repeated name.</summary>
+    private const string AnyIndex = "[*]";
+
+    /// <summary>The largest number of blocks of one name that a star index inspects.</summary>
+    private const int MaxRepeatedBlocks = 4096;
+
     /// <summary>The prefix of a hexadecimal identifier.</summary>
     private const string HexPrefix = "0x";
 
@@ -18,7 +24,7 @@ internal static class MetadataQuery
     private const string StringType = "str";
 
     /// <summary>The block names the JPEG container knows.</summary>
-    private static readonly string[] JpegSchemas = ["app0", "app1", "app13", "com", "xmp", "ifd", "exif", "gps", "interop", "thumb", "irb", "8bimiptc", "iptc"];
+    private static readonly string[] JpegSchemas = ["app0", "app1", "app13", "com", "xmp", "luminance", "chrominance", "ifd", "exif", "gps", "interop", "thumb", "irb", "8bimiptc", "iptc"];
 
     /// <summary>The block names the TIFF container knows.</summary>
     private static readonly string[] TiffSchemas = ["ifd", "xmp", "iptc", "exif", "gps", "interop", "thumb"];
@@ -81,32 +87,24 @@ internal static class MetadataQuery
     /// <param name="segments">The canonical segments.</param>
     /// <param name="value">The value or nested block.</param>
     /// <returns>Whether the query resolves to an entry.</returns>
-    internal static bool TryResolve(MetadataNode start, List<string> segments, out object? value)
+    internal static bool TryResolve(MetadataNode start, List<string> segments, out object? value) => TryResolve(start, segments, out value, out _);
+
+    /// <summary>Resolves a query to a value or a nested block and reports the stored keys it passed.</summary>
+    /// <param name="start">The block the query is relative to.</param>
+    /// <param name="segments">The canonical segments.</param>
+    /// <param name="value">The value or nested block.</param>
+    /// <param name="path">The stored keys of the resolved entry, which name aliases and indexes canonically.</param>
+    /// <returns>Whether the query resolves to an entry.</returns>
+    internal static bool TryResolve(MetadataNode start, List<string> segments, out object? value, out List<string> path)
     {
+        path = [with(capacity: segments.Count)];
         value = start;
-        var node = start;
-        for (var i = 0; i < segments.Count; i++)
+        if (segments.Count == 0)
         {
-            if (!node.Values.TryGetValue(segments[i], out var next))
-            {
-                value = null;
-                return false;
-            }
-
-            value = next;
-            if (i < segments.Count - 1)
-            {
-                if (next is not MetadataNode child)
-                {
-                    value = null;
-                    return false;
-                }
-
-                node = child;
-            }
+            return false;
         }
 
-        return segments.Count > 0;
+        return TryResolveFrom(start, segments, 0, path, out value);
     }
 
     /// <summary>Names an entry for enumeration: blocks as <c>/name</c>, items as their bracketed identifier.</summary>
@@ -121,6 +119,7 @@ internal static class MetadataQuery
     {
         if (!segment.StartsWith('{') || !segment.EndsWith('}'))
         {
+            segment = MovePrefixIndex(segment);
             return segment.EndsWith(FirstIndex, StringComparison.Ordinal) ? segment[..^FirstIndex.Length] : segment;
         }
 
@@ -139,6 +138,92 @@ internal static class MetadataQuery
         }
 
         return TryParseNumber(text, out var number) ? MetadataNode.ItemKey(type, number) : segment;
+    }
+
+    /// <summary>Rewrites the documented index prefix <c>[n]name</c> to the stored suffix form <c>name[n]</c>.</summary>
+    /// <param name="segment">The segment.</param>
+    /// <returns>The segment with the index moved behind the name, or the segment itself when it has no index prefix.</returns>
+    private static string MovePrefixIndex(string segment)
+    {
+        var close = segment.StartsWith('[') ? segment.IndexOf(']') : -1;
+        return close < 0 ? segment : string.Concat(segment.AsSpan(close + 1), segment.AsSpan(0, close + 1));
+    }
+
+    /// <summary>Resolves the segments from an index of the list onwards inside a block.</summary>
+    /// <param name="node">The block that owns the segment at the index.</param>
+    /// <param name="segments">The canonical segments.</param>
+    /// <param name="index">The index of the segment to resolve in the block.</param>
+    /// <param name="path">The stored keys passed so far.</param>
+    /// <param name="value">The resolved entry.</param>
+    /// <returns>Whether the remaining segments resolve.</returns>
+    private static bool TryResolveFrom(MetadataNode node, List<string> segments, int index, List<string> path, out object? value)
+    {
+        var segment = segments[index];
+        var isLast = index == segments.Count - 1;
+        if (segment.EndsWith(AnyIndex, StringComparison.Ordinal))
+        {
+            return TryResolveAny(node, segments, index, path, out value);
+        }
+
+        value = null;
+        if (!MetadataKeys.TryFind(node, segment, out var key, out var entry))
+        {
+            return false;
+        }
+
+        path.Add(key);
+        value = entry;
+        if (isLast)
+        {
+            return true;
+        }
+
+        if (entry is MetadataNode child && TryResolveFrom(child, segments, index + 1, path, out value))
+        {
+            return true;
+        }
+
+        path.RemoveAt(path.Count - 1);
+        value = null;
+        return false;
+    }
+
+    /// <summary>Resolves a segment of the form <c>name[*]</c>, which selects the first block of the name that holds the rest of the query.</summary>
+    /// <param name="node">The block that owns the segment.</param>
+    /// <param name="segments">The canonical segments.</param>
+    /// <param name="index">The index of the segment.</param>
+    /// <param name="path">The stored keys passed so far.</param>
+    /// <param name="value">The resolved entry.</param>
+    /// <returns>Whether a block resolves the remaining segments.</returns>
+    private static bool TryResolveAny(MetadataNode node, List<string> segments, int index, List<string> path, out object? value)
+    {
+        var name = segments[index][..^AnyIndex.Length];
+        for (var position = 0; position < MaxRepeatedBlocks; position++)
+        {
+            var key = position == 0 ? name : string.Create(CultureInfo.InvariantCulture, $"{name}[{position}]");
+            if (!node.Values.TryGetValue(key, out var entry))
+            {
+                value = null;
+                return false;
+            }
+
+            path.Add(key);
+            if (index == segments.Count - 1)
+            {
+                value = entry;
+                return true;
+            }
+
+            if (entry is MetadataNode child && TryResolveFrom(child, segments, index + 1, path, out value))
+            {
+                return true;
+            }
+
+            path.RemoveAt(path.Count - 1);
+        }
+
+        value = null;
+        return false;
     }
 
     /// <summary>Parses a decimal or <c>0x</c> hexadecimal identifier.</summary>

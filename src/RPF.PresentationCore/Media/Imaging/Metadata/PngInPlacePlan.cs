@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
 using System.Text;
 
 namespace System.Windows.Media.Imaging;
@@ -34,8 +35,14 @@ internal sealed class PngInPlacePlan(MetadataNode original, MetadataNode edited)
     /// <summary>The chunks or keywords that were already handled; only the first of a repeated one is addressable.</summary>
     private readonly HashSet<string> _seen = [];
 
+    /// <summary>The number of non-XMP international text chunks seen so far.</summary>
+    private int _internationalCount;
+
     /// <summary>Gets a value indicating whether a change does not fit its chunk.</summary>
     internal bool Failed { get; private set; }
+
+    /// <summary>Gets the keyword of the iTXt chunk that carries an XMP packet.</summary>
+    private static ReadOnlySpan<byte> XmpKeywordBytes => "XML:com.adobe.xmp"u8;
 
     /// <summary>Plans the replacement of one chunk.</summary>
     /// <param name="type">The chunk type.</param>
@@ -144,29 +151,30 @@ internal sealed class PngInPlacePlan(MetadataNode original, MetadataNode edited)
     {
         var separator = data.IndexOf((byte)0);
         var textStart = separator <= 0 ? -1 : TextStart(data, separator);
-        if (textStart < 0)
-        {
-            return null;
-        }
-
-        var keyword = Encoding.UTF8.GetString(data[..separator]);
-        if (keyword == XmpKeyword)
+        if (textStart >= 0 && data[..separator].SequenceEqual(XmpKeywordBytes))
         {
             return ReplaceXmp(data, textStart, total);
         }
 
-        var change = FindText(InternationalBlock, keyword);
-        if (change is null)
+        if (!PngTextChunks.TryReadInternational(data, out var before) || (string)before.Values[PngTextChunks.KeywordField] == XmpKeyword)
         {
             return null;
         }
 
-        if (change.Value.Removed)
+        var key = _internationalCount == 0 ? InternationalBlock : string.Create(CultureInfo.InvariantCulture, $"{InternationalBlock}[{_internationalCount}]");
+        _internationalCount++;
+        var after = Block(edited, key);
+        if (after is null)
         {
             return Padding(total);
         }
 
-        return change.Value.Text is { } text ? Fit(total, Chunk(InternationalBlock, [.. data[..textStart], .. Encoding.UTF8.GetBytes(text)])) : Fail();
+        if (MetadataEquality.NodesEqual(before, after))
+        {
+            return null;
+        }
+
+        return PngTextChunks.BuildInternational(after) is { } built ? Fit(total, Chunk(InternationalBlock, built)) : Fail();
     }
 
     /// <summary>Plans the XMP chunk, rewriting the packet with new padding so that it fills the chunk.</summary>

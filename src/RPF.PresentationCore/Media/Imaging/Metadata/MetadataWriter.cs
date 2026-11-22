@@ -51,10 +51,12 @@ internal static class MetadataWriter
         for (var i = 0; i < segments.Count - 1; i++)
         {
             inXmp |= string.Equals(segments[i], XmpBlock, StringComparison.OrdinalIgnoreCase);
-            node = GetOrCreateBlock(node, segments[i], segments[i + 1], inXmp);
+            var key = MetadataKeys.WriteKey(node, segments[i], out var implied);
+            node = GetOrCreateBlock(node, key, segments[i + 1], inXmp, implied);
         }
 
-        Store(node, segments[^1], value, inXmp);
+        var name = MetadataKeys.WriteKey(node, segments[^1], out var arrayFormat);
+        Store(node, name, value, inXmp, arrayFormat);
     }
 
     /// <summary>Removes the entry at a query path.</summary>
@@ -71,7 +73,7 @@ internal static class MetadataWriter
         var node = root;
         for (var i = 0; i < segments.Count - 1; i++)
         {
-            if (node.Values.GetValueOrDefault(segments[i]) is not MetadataNode child)
+            if (!MetadataKeys.TryFind(node, segments[i], out _, out var entry) || entry is not MetadataNode child)
             {
                 return;
             }
@@ -79,7 +81,12 @@ internal static class MetadataWriter
             node = child;
         }
 
-        _ = node.Values.Remove(segments[^1]);
+        if (!MetadataKeys.TryFind(node, segments[^1], out var last, out _))
+        {
+            return;
+        }
+
+        _ = node.Values.Remove(last);
     }
 
     /// <summary>Gets a nested block, creating it when absent.</summary>
@@ -87,17 +94,19 @@ internal static class MetadataWriter
     /// <param name="name">The block name.</param>
     /// <param name="next">The following segment, which decides the type of a new XMP array.</param>
     /// <param name="inXmp">Whether the parent is inside an XMP block.</param>
+    /// <param name="implied">The format an implied block of the segment names, or null.</param>
     /// <returns>The block.</returns>
-    private static MetadataNode GetOrCreateBlock(MetadataNode parent, string name, string next, bool inXmp)
+    private static MetadataNode GetOrCreateBlock(MetadataNode parent, string name, string next, bool inXmp, string? implied)
     {
         if (parent.Values.GetValueOrDefault(name) is MetadataNode existing)
         {
             return existing;
         }
 
-        var created = new MetadataNode { Format = inXmp ? XmpBlockFormat(parent, name, next) : null };
+        var created = new MetadataNode { Format = implied ?? (inXmp ? XmpBlockFormat(parent, name, next) : null) };
         parent.Values[name] = created;
-        created.Format ??= name;
+        var bracket = name.IndexOf('[');
+        created.Format ??= bracket < 0 ? name : name[..bracket];
         return created;
     }
 
@@ -126,8 +135,15 @@ internal static class MetadataWriter
     /// <param name="name">The entry name.</param>
     /// <param name="value">The value or block.</param>
     /// <param name="inXmp">Whether the block is inside an XMP block.</param>
-    private static void Store(MetadataNode node, string name, object value, bool inXmp)
+    /// <param name="arrayFormat">The implied array format of the segment, or null.</param>
+    private static void Store(MetadataNode node, string name, object value, bool inXmp, string? arrayFormat)
     {
+        if (arrayFormat is not null && inXmp && value is string or string[])
+        {
+            node.Values[name] = CreateArray(arrayFormat, value);
+            return;
+        }
+
         if (value is BitmapMetadata other)
         {
             var copy = other.RootNode.Copy();
@@ -142,6 +158,32 @@ internal static class MetadataWriter
         }
 
         node.Values[name] = value is Array array ? array.Clone() : value;
+    }
+
+    /// <summary>Builds the XMP array block an implied block names from text.</summary>
+    /// <param name="format">The array format: <c>xmpalt</c>, <c>xmpbag</c> or <c>xmpseq</c>.</param>
+    /// <param name="value">A string, or an array of strings.</param>
+    /// <returns>The array block; an alternative array holds its text as the default language.</returns>
+    private static MetadataNode CreateArray(string format, object value)
+    {
+        string[] items = value is string[] many ? many : [(string)value];
+        var array = new MetadataNode { Format = format };
+        if (format == AltFormat)
+        {
+            if (items.Length > 0)
+            {
+                array.Values["x-default"] = items[0];
+            }
+
+            return array;
+        }
+
+        for (var i = 0; i < items.Length; i++)
+        {
+            array.Values.Add(MetadataNode.ItemKey("ulong", i), items[i]);
+        }
+
+        return array;
     }
 
     /// <summary>Replaces the content of the root block with a copy of another metadata object.</summary>

@@ -24,10 +24,36 @@ public partial class BitmapMetadata
     /// <summary>The size of the application identifier and authentication code.</summary>
     private const int ApplicationIdentifierSize = 11;
 
+    /// <summary>The name of the logical screen descriptor schema.</summary>
+    private const string LogicalScreenSchema = "logscrdesc";
+
+    /// <summary>The signature field of the logical screen descriptor.</summary>
+    private const string SignatureField = "Signature";
+
+    /// <summary>The error reported for a field that the schema does not have.</summary>
+    private const string UnknownFieldError = "The GIF metadata field is not recognized.";
+
+    /// <summary>The size of the signature and version of a GIF file.</summary>
+    private const int SignatureSize = 6;
+
+    /// <summary>The fields of the logical screen descriptor and their value types.</summary>
+    private static readonly (string Name, Type Type)[] LogicalScreenFields =
+    [
+        (SignatureField, typeof(byte[])),
+        ("Width", typeof(ushort)),
+        ("Height", typeof(ushort)),
+        ("GlobalColorTableFlag", typeof(bool)),
+        ("ColorResolution", typeof(byte)),
+        ("SortFlag", typeof(bool)),
+        ("GlobalColorTableSize", typeof(byte)),
+        ("BackgroundColorIndex", typeof(byte)),
+        ("PixelAspectRatio", typeof(byte)),
+    ];
+
     /// <summary>Recognizes the GIF schemas that hold comment and application extensions.</summary>
     /// <param name="name">The candidate schema name.</param>
     /// <returns>Whether the schema is a comment or application extension.</returns>
-    private static bool IsExtensionSchemaName(string name) => name is CommentExtension or AppExtension;
+    private static bool IsExtensionSchemaName(string name) => name is CommentExtension or AppExtension or LogicalScreenSchema;
 
     /// <summary>Validates a comment or application extension field.</summary>
     /// <param name="schema">The canonical schema name.</param>
@@ -37,6 +63,11 @@ public partial class BitmapMetadata
     /// <exception cref="ArgumentException">The field is not recognized.</exception>
     private static (string Name, bool Valid) GifExtensionField(string schema, string field, object value)
     {
+        if (schema == LogicalScreenSchema)
+        {
+            return LogicalScreenField(field, value);
+        }
+
         if (schema == CommentExtension && string.Equals(field, TextEntryField, StringComparison.OrdinalIgnoreCase))
         {
             return (TextEntryField, value is string);
@@ -52,6 +83,24 @@ public partial class BitmapMetadata
             return (DataField, value is byte[]);
         }
 
-        throw new ArgumentException("The GIF metadata field is not recognized.");
+        throw new ArgumentException(UnknownFieldError);
+    }
+
+    /// <summary>Validates a field of the logical screen descriptor.</summary>
+    /// <param name="field">The field name as written.</param>
+    /// <param name="value">The proposed value.</param>
+    /// <returns>The canonical field name and whether the value has the required type.</returns>
+    /// <exception cref="ArgumentException">The field is not recognized.</exception>
+    private static (string Name, bool Valid) LogicalScreenField(string field, object value)
+    {
+        foreach (var (name, type) in LogicalScreenFields)
+        {
+            if (string.Equals(name, field, StringComparison.OrdinalIgnoreCase))
+            {
+                return (name, value.GetType() == type && (name != SignatureField || value is byte[] { Length: SignatureSize }));
+            }
+        }
+
+        throw new ArgumentException(UnknownFieldError);
     }
 }

@@ -32,6 +32,18 @@ internal static class GifMetadataWriter
     /// <summary>The user input flag of the packed field.</summary>
     private const int UserInputFlag = 0x02;
 
+    /// <summary>The screen descriptor packed field with maximum color resolution and no global table.</summary>
+    private const byte DefaultScreenPacked = 0x70;
+
+    /// <summary>The mask of the color resolution before it is shifted.</summary>
+    private const int ResolutionMask = 0x07;
+
+    /// <summary>The number of bits the color resolution is shifted in the packed field.</summary>
+    private const int ResolutionShift = 4;
+
+    /// <summary>The sort flag of the packed field of the screen descriptor.</summary>
+    private const int SortBit = 0x08;
+
     /// <summary>The identifier of the looping application extension.</summary>
     private const string NetscapeIdentifier = "NETSCAPE2.0";
 
@@ -114,6 +126,32 @@ internal static class GifMetadataWriter
         }
 
         return (delay, packed);
+    }
+
+    /// <summary>Reads the logical screen settings the metadata may override: the packed color resolution and sort flag, the background color index and the pixel aspect ratio.</summary>
+    /// <param name="container">The container block, or null.</param>
+    /// <returns>The packed field without a global color table, the background color index and the pixel aspect ratio.</returns>
+    internal static (byte Packed, byte Background, byte Aspect) GetScreen(MetadataNode? container)
+    {
+        var packed = DefaultScreenPacked;
+        if (container?.Values.GetValueOrDefault("logscrdesc") is not MetadataNode screen)
+        {
+            return (packed, 0, 0);
+        }
+
+        if (screen.Values.GetValueOrDefault("ColorResolution") is byte resolution)
+        {
+            packed = (byte)((packed & ~(ResolutionMask << ResolutionShift)) | ((resolution & ResolutionMask) << ResolutionShift));
+        }
+
+        if (screen.Values.GetValueOrDefault("SortFlag") is bool sorted)
+        {
+            packed = sorted ? (byte)(packed | SortBit) : (byte)(packed & ~SortBit);
+        }
+
+        var background = screen.Values.GetValueOrDefault("BackgroundColorIndex") is byte index ? index : (byte)0;
+        var aspect = screen.Values.GetValueOrDefault("PixelAspectRatio") is byte ratio ? ratio : (byte)0;
+        return (packed, background, aspect);
     }
 
     /// <summary>Determines whether an application block identifies the NETSCAPE looping extension.</summary>

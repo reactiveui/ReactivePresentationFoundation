@@ -262,11 +262,6 @@ internal static class GifMetadataReader
     /// <param name="data">The comment bytes.</param>
     private static void AddComment(MetadataNode container, byte[] data)
     {
-        if (container.Values.ContainsKey("commentext"))
-        {
-            return;
-        }
-
         var block = new MetadataNode();
         block.AddItem("TextEntry", Encoding.Latin1.GetString(data));
         container.AddBlock("commentext", block);

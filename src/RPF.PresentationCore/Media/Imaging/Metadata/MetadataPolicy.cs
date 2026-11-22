@@ -7,7 +7,7 @@ using System.Text;
 
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Maps the <c>System.*</c> photo property policies to the metadata paths of each container.</summary>
+/// <summary>Reads the <c>System.*</c> photo property policies through the ordered path lists of each container.</summary>
 internal static class MetadataPolicy
 {
     /// <summary>The prefix of every policy name.</summary>
@@ -37,7 +37,10 @@ internal static class MetadataPolicy
     /// <summary>The policy of the keywords.</summary>
     internal const string Keywords = "System.Keywords";
 
-    /// <summary>The policy of the rating.</summary>
+    /// <summary>The policy of the rating from 0 to 99.</summary>
+    internal const string RatingPercent = "System.Rating";
+
+    /// <summary>The policy of the rating from 0 to 5.</summary>
     internal const string Rating = "System.SimpleRating";
 
     /// <summary>The policy of the subject.</summary>
@@ -49,14 +52,11 @@ internal static class MetadataPolicy
     /// <summary>The shift that moves the high half of a file time into the low half.</summary>
     private const int HighWordShift = 32;
 
-    /// <summary>The tag path suffix of the rating percentage.</summary>
-    private const string PercentTag = "{ushort=18249}";
-
     /// <summary>The EXIF date and time format.</summary>
     private const string ExifDateFormat = "yyyy:MM:dd HH:mm:ss";
 
-    /// <summary>The XMP path of the rating.</summary>
-    private const string XmpRating = "xmp:Rating";
+    /// <summary>The IPTC date format.</summary>
+    private const string IptcDateFormat = "yyyyMMdd";
 
     /// <summary>The number of bytes of the character code prefix of an EXIF user comment.</summary>
     private const int CharacterCodeSize = 8;
@@ -64,8 +64,8 @@ internal static class MetadataPolicy
     /// <summary>The highest star rating.</summary>
     private const int MaxRating = 5;
 
-    /// <summary>The lowest percentage of each star rating from one to five stars.</summary>
-    private static readonly byte[] PercentLimits = [0x01, 0x0D, 0x26, 0x3F, 0x58];
+    /// <summary>The highest rating percentage.</summary>
+    private const int MaxPercent = 99;
 
     /// <summary>Determines whether a name is a policy name.</summary>
     /// <param name="query">The query.</param>
@@ -76,24 +76,42 @@ internal static class MetadataPolicy
     /// <param name="root">The container block.</param>
     /// <param name="format">The container short name.</param>
     /// <param name="policy">The policy name.</param>
-    /// <returns>The policy value, or null when no source holds a value.</returns>
+    /// <returns>The policy value, or null when no path holds a value.</returns>
     /// <exception cref="NotSupportedException">The policy does not exist for the container.</exception>
     internal static object? Read(MetadataNode root, string format, string policy)
     {
-        var sources = GetSources(format, policy);
-        if (sources.Length == 0)
+        var paths = GetSources(format, policy);
+        if (paths.Length == 0)
         {
-            throw new NotSupportedException("The metadata policy is not supported for this container.");
+            return format == "png" && GetSources("jpg", policy).Length > 0
+                ? null
+                : throw new NotSupportedException("The metadata policy is not supported for this container.");
         }
 
-        foreach (var source in sources)
+        return policy == Keywords ? MergeKeywords(root, paths) : ReadFirst(root, paths, policy);
+    }
+
+    /// <summary>Gets the ordered query paths a policy reads for a container.</summary>
+    /// <param name="format">The container short name.</param>
+    /// <param name="policy">The policy name.</param>
+    /// <returns>The paths, or an empty array when the policy does not exist for the container.</returns>
+    internal static string[] GetSources(string format, string policy) => MetadataPolicyPaths.Get(format, policy, MetadataPolicyPaths.Read);
+
+    /// <summary>Reads the first path that holds a usable value.</summary>
+    /// <param name="root">The container block.</param>
+    /// <param name="paths">The read paths in order.</param>
+    /// <param name="policy">The policy name.</param>
+    /// <returns>The converted value, or null.</returns>
+    private static object? ReadFirst(MetadataNode root, string[] paths, string policy)
+    {
+        foreach (var path in paths)
         {
-            if (!MetadataQuery.TryResolve(root, MetadataQuery.Split(source), out var value) || value is null)
+            if (!MetadataQuery.TryResolve(root, MetadataQuery.Split(path), out var value) || value is null)
             {
                 continue;
             }
 
-            var converted = ConvertValue(policy, source, value);
+            var converted = ConvertValue(policy, value);
             if (converted is not null)
             {
                 return converted;
@@ -103,71 +121,42 @@ internal static class MetadataPolicy
         return null;
     }
 
-    /// <summary>Gets the ordered query paths a policy reads for a container.</summary>
-    /// <param name="format">The container short name.</param>
-    /// <param name="policy">The policy name.</param>
-    /// <returns>The paths, or an empty array when the policy does not exist for the container.</returns>
-    internal static string[] GetSources(string format, string policy) => format switch
+    /// <summary>Merges the keywords of every path, in path order, without repeats.</summary>
+    /// <param name="root">The container block.</param>
+    /// <param name="paths">The read paths in order.</param>
+    /// <returns>The keywords, or null when no path holds one.</returns>
+    private static string[]? MergeKeywords(MetadataNode root, string[] paths)
     {
-        "jpg" => ExifSources("/app1/ifd", "/xmp", "/app13/irb/8bimiptc/iptc", "/com/TextEntry", policy),
-        "tiff" => ExifSources("/ifd", "/ifd/xmp", "/ifd/iptc", null, policy),
-        "png" => PngSources(policy),
-        _ => [],
-    };
+        var merged = new List<string>();
+        foreach (var path in paths)
+        {
+            if (!MetadataQuery.TryResolve(root, MetadataQuery.Split(path), out var value) || value is null || ToList(value) is not { } items)
+            {
+                continue;
+            }
 
-    /// <summary>Gets the paths of a JPEG or TIFF container.</summary>
-    /// <param name="ifd">The path of the primary directory.</param>
-    /// <param name="xmp">The path of the XMP block.</param>
-    /// <param name="iptc">The path of the IPTC block.</param>
-    /// <param name="comment">The path of the container comment, or null.</param>
-    /// <param name="policy">The policy name.</param>
-    /// <returns>The paths.</returns>
-    private static string[] ExifSources(string ifd, string xmp, string iptc, string? comment, string policy) => policy switch
-    {
-        Title => [$"{xmp}/dc:title", $"{ifd}/{{ushort=40091}}", $"{iptc}/{{ushort=5}}", $"{ifd}/{{ushort=270}}"],
-        Subject => [$"{ifd}/{{ushort=40095}}"],
-        Comment => comment is null
-            ? [$"{ifd}/{{ushort=40092}}", $"{xmp}/exif:UserComment", $"{ifd}/exif/{{ushort=37510}}"]
-            : [$"{ifd}/{{ushort=40092}}", $"{xmp}/exif:UserComment", $"{ifd}/exif/{{ushort=37510}}", comment],
-        Author => [$"{ifd}/{{ushort=40093}}", $"{xmp}/dc:creator", $"{ifd}/{{ushort=315}}", $"{iptc}/{{ushort=80}}"],
-        Keywords => [$"{ifd}/{{ushort=40094}}", $"{xmp}/dc:subject", $"{iptc}/{{ushort=25}}"],
-        Copyright => [$"{ifd}/{{ushort=33432}}", $"{xmp}/dc:rights", $"{iptc}/{{ushort=116}}"],
-        ApplicationName => [$"{ifd}/{{ushort=305}}", $"{xmp}/xmp:CreatorTool"],
-        CameraManufacturer => [$"{ifd}/{{ushort=271}}", $"{xmp}/tiff:Make"],
-        CameraModel => [$"{ifd}/{{ushort=272}}", $"{xmp}/tiff:Model"],
-        DateTaken => [$"{ifd}/exif/{{ushort=36867}}", $"{ifd}/exif/{{ushort=36868}}", $"{xmp}/exif:DateTimeOriginal", $"{xmp}/xmp:CreateDate"],
-        Rating => [$"{ifd}/{{ushort=18246}}", $"{ifd}/{{ushort=18249}}", $"{xmp}/{XmpRating}"],
-        _ => [],
-    };
+            foreach (var item in items)
+            {
+                if (!merged.Contains(item))
+                {
+                    merged.Add(item);
+                }
+            }
+        }
 
-    /// <summary>Gets the paths of a PNG container.</summary>
-    /// <param name="policy">The policy name.</param>
-    /// <returns>The paths.</returns>
-    private static string[] PngSources(string policy) => policy switch
-    {
-        Title => ["/tEXt/{str=Title}", "/xmp/dc:title"],
-        Comment => ["/tEXt/{str=Comment}", "/xmp/exif:UserComment"],
-        Author => ["/tEXt/{str=Author}", "/xmp/dc:creator"],
-        Keywords => ["/tEXt/{str=Keywords}", "/xmp/dc:subject"],
-        Copyright => ["/tEXt/{str=Copyright}", "/xmp/dc:rights"],
-        ApplicationName => ["/tEXt/{str=Software}", "/xmp/xmp:CreatorTool"],
-        CameraManufacturer => ["/xmp/tiff:Make"],
-        CameraModel => ["/xmp/tiff:Model"],
-        DateTaken => ["/xmp/exif:DateTimeOriginal", "/xmp/xmp:CreateDate"],
-        Rating => [$"/xmp/{XmpRating}"],
-        _ => [],
-    };
+        return merged.Count == 0 ? null : [.. merged];
+    }
 
     /// <summary>Converts a stored value to the type the policy returns.</summary>
     /// <param name="policy">The policy name.</param>
-    /// <param name="source">The path the value came from.</param>
     /// <param name="value">The stored value.</param>
     /// <returns>The converted value, or null when the value cannot be converted.</returns>
-    private static object? ConvertValue(string policy, string source, object value) => policy switch
+    private static object? ConvertValue(string policy, object value) => policy switch
     {
-        Author or Keywords => ToList(value),
+        Author => ToList(value),
         DateTaken => ToFileTime(value),
-        Rating => ToRating(source, value),
+        Rating => ToRating(value, MaxRating),
+        RatingPercent => ToRating(value, MaxPercent),
         _ => ToText(value),
     };
 
@@ -191,7 +180,7 @@ internal static class MetadataPolicy
     {
         string[] many => many.Length == 0 ? null : many,
         byte[] bytes => Split(Encoding.Unicode.GetString(bytes).TrimEnd((char)0)),
-        string text => NullIfEmpty(text) is null ? null : [text],
+        string text => Split(text),
         MetadataNode node => node.Format == "xmpalt" ? SingleOrNull(FirstText(node)) : CollectText(node),
         _ => null,
     };
@@ -263,7 +252,7 @@ internal static class MetadataPolicy
         return NullIfEmpty((unicode ? Encoding.BigEndianUnicode.GetString(body) : Encoding.UTF8.GetString(body)).TrimEnd('\0'));
     }
 
-    /// <summary>Converts an EXIF or XMP date to a Windows file time.</summary>
+    /// <summary>Converts an EXIF, IPTC, XMP or PNG date to a Windows file time.</summary>
     /// <param name="value">The stored value.</param>
     /// <returns>The file time, or null when the value is not a date.</returns>
     private static FILETIME? ToFileTime(object value)
@@ -274,8 +263,9 @@ internal static class MetadataPolicy
         }
 
         DateTime date;
-        if (!DateTime.TryParseExact(text.Trim('\0', ' '), ExifDateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out date)
-            && !DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeLocal, out date))
+        var trimmed = text.Trim('\0', ' ');
+        if (!DateTime.TryParseExact(trimmed, [ExifDateFormat, IptcDateFormat], CultureInfo.InvariantCulture, DateTimeStyles.None, out date)
+            && !DateTime.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out date))
         {
             return null;
         }
@@ -284,37 +274,21 @@ internal static class MetadataPolicy
         return new FILETIME { dwLowDateTime = unchecked((int)ticks), dwHighDateTime = unchecked((int)(ticks >> HighWordShift)) };
     }
 
-    /// <summary>Converts a stored rating to the star rating 0 to 5.</summary>
-    /// <param name="source">The path the value came from.</param>
+    /// <summary>Converts a stored rating to an unsigned 32-bit value.</summary>
     /// <param name="value">The stored value.</param>
+    /// <param name="max">The highest rating.</param>
     /// <returns>The rating, or null when the value is not a rating.</returns>
-    private static object? ToRating(string source, object value)
+    private static uint? ToRating(object value, int max)
     {
-        if (value is ushort number)
+        var number = value switch
         {
-            return source.EndsWith(PercentTag, StringComparison.Ordinal) ? PercentToStars(number) : (ushort)Math.Min((int)number, MaxRating);
-        }
-
-        return value is string text && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)
-            ? (ushort)Math.Clamp(parsed, 0, MaxRating)
-            : null;
-    }
-
-    /// <summary>Maps the Windows rating percentage to one to five stars.</summary>
-    /// <param name="percent">The percentage.</param>
-    /// <returns>The star rating.</returns>
-    private static ushort PercentToStars(ushort percent)
-    {
-        ushort stars = 0;
-        foreach (var limit in PercentLimits)
-        {
-            if (percent >= limit)
-            {
-                stars++;
-            }
-        }
-
-        return stars;
+            byte small => small,
+            ushort medium => medium,
+            uint large => (long)large,
+            string text when long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) => parsed,
+            _ => -1L,
+        };
+        return number < 0 ? null : (uint)Math.Min(number, max);
     }
 
     /// <summary>Converts an empty string to null.</summary>

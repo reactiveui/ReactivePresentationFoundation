@@ -227,12 +227,13 @@ public sealed class BitmapMetadataJpegTiffReadTests
         await Assert.That(metadata.Title).IsEqualTo("Dune");
         await Assert.That(metadata.Subject).IsEqualTo("Sub");
         await Assert.That(string.Join("|", metadata.Keywords!)).IsEqualTo("sand|worm");
-        await Assert.That(string.Join("|", metadata.Author!)).IsEqualTo("Ann|Bob");
+        await Assert.That(string.Join("|", metadata.Author!)).IsEqualTo("Pat");
         await Assert.That(metadata.CameraManufacturer).IsEqualTo(MakeValue);
         await Assert.That(metadata.CameraModel).IsEqualTo("C-1");
         await Assert.That(metadata.ApplicationName).IsEqualTo("Editor");
         await Assert.That(metadata.Copyright).IsEqualTo("(c) Contoso");
-        await Assert.That(metadata.Comment).IsEqualTo("note");
+        await Assert.That(metadata.Comment).IsNull();
+        await Assert.That(Describe(metadata.GetQuery("/com/TextEntry"))).IsEqualTo("string:note");
         await Assert.That(metadata.Rating).IsEqualTo(FourStars);
         await Assert.That(metadata.DateTaken).IsEqualTo(expected);
         await Assert.That(metadata.GetQuery("System.Photo.DateTaken")).IsTypeOf<FILETIME>();
