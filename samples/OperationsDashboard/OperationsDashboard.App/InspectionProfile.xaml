@@ -11,7 +11,9 @@
         <local:InspectionImageConverter x:Key="ImageConverter" />
         <BitmapImage x:Key="SharedImage" UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" DecodePixelHeight="45" />
         <BitmapImage x:Key="BrushPicture" UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" DecodePixelHeight="45" />
-        <ImageBrush x:Key="DynamicResourceBrush" ImageSource="{DynamicResource BrushPicture}" />
+        <ImageBrush x:Key="DynamicResourceBrush">
+            <ImageBrush.ImageSource><DynamicResourceExtension ResourceKey="BrushPicture" /></ImageBrush.ImageSource>
+        </ImageBrush>
         <ImageBrush x:Key="SharedImageBrush" ImageBrush.ImageSource="{StaticResource SharedImage}" />
         <ImageBrush x:Key="BoundResourceBrush">
             <ImageBrush.ImageSource><Binding Path="Picture" Converter="{StaticResource ImageConverter}">
@@ -36,7 +38,7 @@
                     TileMode="Tile" Viewport="0,0,0.5,0.5" ViewportUnits="RelativeToBoundingBox" Stretch="Fill" />
         <ControlTemplate x:Key="DynamicBrushTemplate" TargetType="Button">
             <Border x:Name="DynamicTemplateSurface">
-                <Border.Background><ImageBrush ImageBrush.ImageSource="{DynamicResource TemplateBrushPicture}" /></Border.Background>
+                <Border.Background><ImageBrush><ImageBrush.ImageSource><DynamicResourceExtension ResourceKey="TemplateBrushPicture" /></ImageBrush.ImageSource></ImageBrush></Border.Background>
             </Border>
         </ControlTemplate>
         <ControlTemplate x:Key="TemplateBrush" TargetType="Button">
@@ -145,7 +147,7 @@
             <Border.Background><ImageBrush ImageBrush.ImageSource="{Binding Picture}" /></Border.Background>
         </Border>
         <Border x:Name="DynamicBrushHost">
-            <Border.Background><ImageBrush ImageBrush.ImageSource="{DynamicResource BrushPicture}" /></Border.Background>
+            <Border.Background><ImageBrush><ImageBrush.ImageSource><DynamicResourceExtension ResourceKey="BrushPicture" /></ImageBrush.ImageSource></ImageBrush></Border.Background>
         </Border>
         <Border x:Name="BoundResourceBrushHost" Background="{StaticResource BoundResourceBrush}" />
         <Button x:Name="InlineControlHost">

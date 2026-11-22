@@ -5,7 +5,7 @@
 namespace RPF.Xaml.Compiler;
 
 /// <summary>Emits dictionary entries, styles, and template factories.</summary>
-internal sealed class ResourceEmitter
+internal sealed partial class ResourceEmitter
 {
     /// <summary>The setter dependency property attribute.</summary>
     private const string PropertyAttribute = "Property";
@@ -289,29 +289,6 @@ internal sealed class ResourceEmitter
     /// <returns>The computed result.</returns>
     private static string Key(XamlElement element, string value) =>
         value.StartsWith("{x:Type ", StringComparison.Ordinal) ? $"typeof({XamlTypes.ResolveType(element, value)})" : XamlSyntax.Quote(value);
-
-    /// <summary>Validates a simple or namespace-qualified resource key Type.</summary>
-    /// <param name="element">The namespace context.</param>
-    /// <param name="type">The Type reference.</param>
-    /// <returns>Whether the reference can safely produce a resolved Type expression.</returns>
-    private static bool IsResourceKeyType(XamlElement element, string type)
-    {
-        var parts = type.Split(':');
-        if (parts.Length > 2 || (parts.Length == 2 && element.GetNamespaceOfPrefix(parts[0]) is null))
-        {
-            return false;
-        }
-
-        foreach (var part in parts)
-        {
-            if (!XamlSyntax.IsIdentifier(part))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
 
     /// <summary>Rejects style writes while permitting trigger reads of computed header state.</summary>
     /// <param name="setter">The source declaration.</param>
@@ -701,6 +678,14 @@ internal sealed class ResourceEmitter
     private void EmitDynamicImageBrushSource(XamlElement element, XamlAttribute attribute, string variable)
     {
         string key = DynamicSetterKey(element, attribute);
+        EmitDynamicImageBrushSource(variable, key);
+    }
+
+    /// <summary>Installs a dynamic resource expression with a compiled key.</summary>
+    /// <param name="variable">The brush variable.</param>
+    /// <param name="key">The generated key expression.</param>
+    private void EmitDynamicImageBrushSource(string variable, string key)
+    {
         Append($"{variable}.SetValue(global::System.Windows.Media.ImageBrush.ImageSourceProperty, " +
             $"new global::System.Windows.DynamicResourceExtension({key}).ProvideValue(null!));");
     }
@@ -841,10 +826,29 @@ internal sealed class ResourceEmitter
         {
             EmitImageBrushBindingObject(child, variable, dictionary);
         }
+        else if (child.Name == XamlName.Get("DynamicResourceExtension", XamlTypes.PresentationNamespace))
+        {
+            EmitDynamicImageBrushSourceElement(child, variable);
+        }
         else
         {
             throw _syntax.Error(child, diagnostic);
         }
+    }
+
+    /// <summary>Compiles a dynamic resource extension object used as a brush source.</summary>
+    /// <param name="element">The extension declaration.</param>
+    /// <param name="variable">The brush variable.</param>
+    private void EmitDynamicImageBrushSourceElement(XamlElement element, string variable)
+    {
+        ValidateAttributes(element, ["ResourceKey"]);
+        if (element.HasElements || !string.IsNullOrWhiteSpace(element.Value))
+        {
+            throw _syntax.Error(element, "DynamicResourceExtension does not support child content.");
+        }
+
+        var attribute = element.Attribute("ResourceKey") ?? throw _syntax.Error(element, "DynamicResourceExtension requires ResourceKey.");
+        EmitDynamicImageBrushSource(variable, ObjectResourceKey(element, attribute));
     }
 
     /// <summary>Compiles an image brush binding object and its validation rules.</summary>
@@ -1220,6 +1224,16 @@ internal sealed class ResourceEmitter
             key = key[(key.IndexOf('=') + 1)..].Trim();
         }
 
+        return ResourceKeyExpression(setter, attribute, key);
+    }
+
+    /// <summary>Compiles a string or type resource key.</summary>
+    /// <param name="setter">The namespace context.</param>
+    /// <param name="attribute">The source attribute for diagnostics.</param>
+    /// <param name="key">The key text.</param>
+    /// <returns>The generated key expression.</returns>
+    private string ResourceKeyExpression(XamlElement setter, XamlAttribute attribute, string key)
+    {
         const string TypePrefix = "{x:Type ";
         if (key.StartsWith(TypePrefix, StringComparison.Ordinal) && key.EndsWith('}'))
         {

@@ -33,6 +33,12 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Compiled image brushes accept a `DynamicResourceExtension` object inside `ImageBrush.ImageSource`, with literal or
+`x:Type` keys. Fedora 45 passed 263 focused compiler cases, including literal-key and malformed-object cases. A headless
+Wayland gallery smoke exercised keyed, inline and template instances with resource changes and rendered output, using
+source-built assemblies, a test-only dependency adjustment and synthetic input. The Windows WPF showcase and probe
+cross-built; Windows runtime, macOS and visual parity remain unverified.
+
 Compiled inline and keyed image brushes accept `DynamicResource` on either spelling of `ImageSource`, with string or
 `x:Type` keys. Fedora 45 passed 252 focused compiler cases and a headless Wayland gallery smoke that changed a resource
 and rendered the same inline and keyed brushes, using source-built assemblies, a test-only dependency adjustment and

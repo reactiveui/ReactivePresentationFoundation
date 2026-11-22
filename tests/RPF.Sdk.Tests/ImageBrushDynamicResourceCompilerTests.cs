@@ -59,4 +59,55 @@ public sealed class ImageBrushDynamicResourceCompilerTests
         var emitter = new XamlEmitter(new(Page), Page);
         await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
     }
+
+    /// <summary>Compiles a dynamic resource extension object in an image brush source.</summary>
+    /// <param name="resource">Whether the brush is keyed.</param>
+    /// <param name="template">Whether the brush is inside a template.</param>
+    /// <param name="key">The resource key.</param>
+    /// <param name="expected">The generated key expression.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(true, false, "Picture", "\"Picture\"")]
+    [Arguments(false, false, "Picture", "\"Picture\"")]
+    [Arguments(false, true, "Picture", "\"Picture\"")]
+    [Arguments(false, false, "{x:Type Button}", "typeof(global::System.Windows.Controls.Button)")]
+    [Arguments(false, false, "", "\"\"")]
+    [Arguments(false, false, "  Picture  ", "\"  Picture  \"")]
+    [Arguments(false, false, "{}{literal}", "\"{literal}\"")]
+    public async Task DynamicSourceObjectCompiles(bool resource, bool template, string key, string expected)
+    {
+        string root = resource ? "Grid" : "Border";
+        string opening = resource ? "<Grid.Resources><ImageBrush x:Key='Brush'>" : "<Border.Background><ImageBrush>";
+        string closing = resource ? "</ImageBrush></Grid.Resources>" : "</ImageBrush></Border.Background>";
+        var element = XamlDocument.Parse($$"""
+            <{{root}} xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                {{opening}}<ImageBrush.ImageSource><DynamicResourceExtension ResourceKey="{{key}}" /></ImageBrush.ImageSource>{{closing}}
+            </{{root}}>
+            """);
+        var emitter = new XamlEmitter(new(Page), Page);
+        _ = emitter.Emit(element, null, template);
+        string source = $"{emitter.Statements}{emitter.DeferredStatements}";
+        await Assert.That(source).Contains("global::System.Windows.Media.ImageBrush.ImageSourceProperty");
+        await Assert.That(source).Contains($"new global::System.Windows.DynamicResourceExtension({expected}).ProvideValue(null!)");
+    }
+
+    /// <summary>Rejects malformed dynamic resource extension objects.</summary>
+    /// <param name="extension">The invalid object markup.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("<DynamicResourceExtension />")]
+    [Arguments("<DynamicResourceExtension ResourceKey='{Unknown Key}' />")]
+    [Arguments("<DynamicResourceExtension ResourceKey='Key' Invalid='x' />")]
+    [Arguments("<DynamicResourceExtension ResourceKey='Key'><Image /></DynamicResourceExtension>")]
+    public async Task InvalidDynamicSourceObjectIsRejected(string extension)
+    {
+        var element = XamlDocument.Parse($$"""
+            <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+                <Border.Background><ImageBrush><ImageBrush.ImageSource>{{extension}}</ImageBrush.ImageSource></ImageBrush></Border.Background>
+            </Border>
+            """);
+        var emitter = new XamlEmitter(new(Page), Page);
+        await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
+    }
 }
