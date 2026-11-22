@@ -94,13 +94,27 @@ public sealed class RichTextWindow : Window
         var document = new FlowDocument(new Paragraph()) { FontSize = 16 };
         using var input = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(markup));
         new TextRange(document.ContentStart, document.ContentEnd).Load(input, DataFormats.Xaml);
+        var editor = new RichTextBox(document) { IsReadOnly = true, Background = Brushes.White, Foreground = Brushes.Black };
+        var roundTrip = new Button { Content = "Save and reload XAML", Foreground = Brushes.Black, Padding = new Thickness(8, 4, 8, 4), HorizontalAlignment = HorizontalAlignment.Left };
+        roundTrip.Click += (_, _) =>
+        {
+            using var snapshot = new MemoryStream();
+            var range = new TextRange(editor.Document.ContentStart, editor.Document.ContentEnd);
+            range.Save(snapshot, DataFormats.Xaml);
+            snapshot.Position = 0;
+            range.Load(snapshot, DataFormats.Xaml);
+        };
+        var content = new DockPanel { Margin = new Thickness(18) };
+        DockPanel.SetDock(roundTrip, Dock.Top);
+        content.Children.Add(roundTrip);
+        content.Children.Add(editor);
         _listExample = new Window
         {
             Title = "Nexus Operations · inspection checklist",
             Owner = this,
             Width = 640,
             Height = 400,
-            Content = new RichTextBox(document) { IsReadOnly = true, Background = Brushes.White, Foreground = Brushes.Black, Margin = new Thickness(18) },
+            Content = content,
         };
         _listExample.Closed += (_, _) => _listExample = null;
         _listExample.Show();

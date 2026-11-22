@@ -656,6 +656,8 @@ internal static class RichXamlCodec
         {
             Section => nameof(Section),
             Paragraph => nameof(Paragraph),
+            List => nameof(List),
+            ListItem => nameof(ListItem),
             Run => nameof(Run),
             LineBreak => nameof(LineBreak),
             Hyperlink => nameof(Hyperlink),
@@ -671,6 +673,11 @@ internal static class RichXamlCodec
         if (element is Block block)
         {
             node.SetAttributeValue(nameof(TextAlignment), block.TextAlignment);
+        }
+
+        if (element is List list)
+        {
+            WriteListProperties(node, list);
         }
 
         if (element is Run run)
@@ -691,6 +698,29 @@ internal static class RichXamlCodec
         }
 
         return node;
+    }
+
+    /// <summary>Writes explicitly set marker properties of a list.</summary>
+    /// <param name="node">The XML destination.</param>
+    /// <param name="list">The list being written.</param>
+    private static void WriteListProperties(XElement node, List list)
+    {
+        if (list.HasLocalValue(List.MarkerStyleProperty))
+        {
+            node.SetAttributeValue(nameof(List.MarkerStyle), list.MarkerStyle);
+        }
+
+        if (list.HasLocalValue(List.MarkerOffsetProperty))
+        {
+            node.SetAttributeValue(nameof(List.MarkerOffset), double.IsNaN(list.MarkerOffset) ? "Auto" : list.MarkerOffset.ToString("R", CultureInfo.InvariantCulture));
+        }
+
+        if (!list.HasLocalValue(List.StartIndexProperty))
+        {
+            return;
+        }
+
+        node.SetAttributeValue(nameof(List.StartIndex), list.StartIndex.ToString(CultureInfo.InvariantCulture));
     }
 
     /// <summary>Writes effective character formatting.</summary>

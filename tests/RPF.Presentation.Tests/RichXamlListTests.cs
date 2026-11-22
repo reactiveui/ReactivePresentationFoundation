@@ -55,6 +55,36 @@ public sealed class RichXamlListTests
         await Assert.That(range.Text).Contains("original");
     }
 
+    /// <summary>Full-document XAML transfers preserve nested lists and marker properties.</summary>
+    /// <param name="format">The rich XAML format.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("Xaml")]
+    [Arguments("XamlPackage")]
+    public async Task RoundTripsNestedList(string format)
+    {
+        const int startIndex = 4;
+        const double markerOffset = 12;
+        var item = new ListItem(new Paragraph(new Run("First")));
+        item.Blocks.Add(new List(new ListItem(new Paragraph(new Run("Nested")))) { MarkerStyle = TextMarkerStyle.None, MarkerOffset = double.NaN });
+        var list = new List(item) { MarkerStyle = TextMarkerStyle.Decimal, MarkerOffset = markerOffset, StartIndex = startIndex };
+        var source = new FlowDocument(new Section(list));
+        await using var stream = new MemoryStream();
+        new TextRange(source.ContentStart, source.ContentEnd).Save(stream, format);
+        stream.Position = 0;
+        var target = new FlowDocument(new Paragraph());
+        new TextRange(target.ContentStart, target.ContentEnd).Load(stream, format);
+        var section = (Section)target.Blocks.FirstBlock;
+        var restored = (List)section.Blocks.FirstBlock;
+        var nested = (List)restored.ListItems.FirstListItem.Blocks.LastBlock;
+        await Assert.That(restored.MarkerStyle).IsEqualTo(TextMarkerStyle.Decimal);
+        await Assert.That(restored.MarkerOffset).IsEqualTo(markerOffset);
+        await Assert.That(restored.StartIndex).IsEqualTo(startIndex);
+        await Assert.That(nested.MarkerStyle).IsEqualTo(TextMarkerStyle.None);
+        await Assert.That(double.IsNaN(nested.MarkerOffset)).IsTrue();
+        await Assert.That(new TextRange(target.ContentStart, target.ContentEnd).Text).IsEqualTo("First\r\nNested\r\n");
+    }
+
     /// <summary>Loads a complete XAML fragment into an empty document.</summary>
     /// <param name="markup">The serialized fragment.</param>
     /// <returns>The populated document.</returns>

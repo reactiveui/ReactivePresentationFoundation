@@ -443,11 +443,12 @@ public partial class FlowDocument : TextElement
     /// <summary>Extracts formatted selected content for clipboard serialization.</summary>
     /// <param name="start">The first selected UTF-16 offset.</param>
     /// <param name="length">The selected UTF-16 length.</param>
+    /// <param name="preserveLists">Whether complete lists should retain their element structure.</param>
     /// <returns>The independent document fragment.</returns>
-    internal FlowDocument ExtractRange(int start, int length)
+    internal FlowDocument ExtractRange(int start, int length, bool preserveLists = false)
     {
         ValidateRange(start, length);
-        if (start == 0 && length == PlainText.Length && HasRetainedPhysicalContent(this))
+        if (start == 0 && length == PlainText.Length && (HasRetainedPhysicalContent(this) || (preserveLists && HasListContent(this))))
         {
             var retained = Clone();
             retained.FragmentLength = length;
@@ -545,6 +546,27 @@ public partial class FlowDocument : TextElement
         }
 
         physicalClone.AttachClonedPhysicalChild((Run)CloneInline(physicalChild, effectiveFormatting: effectiveFormatting, cloneEmbedded: cloneEmbedded));
+    }
+
+    /// <summary>Finds list structure in a document subtree.</summary>
+    /// <param name="element">The subtree root.</param>
+    /// <returns>Whether the subtree contains a list.</returns>
+    private static bool HasListContent(TextElement element)
+    {
+        if (element is List)
+        {
+            return true;
+        }
+
+        foreach (var child in element.Children)
+        {
+            if (HasListContent(child))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Identifies physical nested shells that a complete-fragment copy must retain.</summary>

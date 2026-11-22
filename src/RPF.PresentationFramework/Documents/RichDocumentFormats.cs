@@ -22,8 +22,9 @@ internal static class RichDocumentFormats
         var fragment = range.Start.Document.ExtractRange(range.Start.Utf16Offset, range.End.Utf16Offset - range.Start.Utf16Offset);
         data.SetData(DataFormats.Rtf, Encoding.UTF8.GetString(RichRtfCodec.Write(fragment)), false);
         data.SetData(DataFormats.Html, Encoding.UTF8.GetString(RichHtmlCodec.Write(fragment)), false);
-        data.SetData(DataFormats.XamlPackage, RichXamlPackageCodec.Write(fragment), false);
-        data.SetData(DataFormats.Xaml, RichXamlCodec.Write(fragment), false);
+        var xamlFragment = range.Start.Document.ExtractRange(range.Start.Utf16Offset, range.End.Utf16Offset - range.Start.Utf16Offset, preserveLists: true);
+        data.SetData(DataFormats.XamlPackage, RichXamlPackageCodec.Write(xamlFragment), false);
+        data.SetData(DataFormats.Xaml, RichXamlCodec.Write(xamlFragment), false);
         return data;
     }
 
@@ -95,7 +96,7 @@ internal static class RichDocumentFormats
         }
 
         EnsureSupported(format);
-        var fragment = range.Start.Document.ExtractRange(range.Start.Utf16Offset, range.End.Utf16Offset - range.Start.Utf16Offset);
+        var fragment = range.Start.Document.ExtractRange(range.Start.Utf16Offset, range.End.Utf16Offset - range.Start.Utf16Offset, format == DataFormats.Xaml || format == DataFormats.XamlPackage);
         var bytes = Write(fragment, format, range.Text);
         stream.Write(bytes);
     }

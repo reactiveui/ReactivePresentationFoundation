@@ -13,6 +13,27 @@ public sealed class RichTextBoxClipboardTests
     /// <summary>The filtered paragraph text including its terminal delimiter.</summary>
     private const string FilteredText = "abc\r\n";
 
+    /// <summary>Copies a full list with rich XAML while retaining text and RTF representations.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task FullListCopyPreservesRichStructure()
+    {
+        Clipboard.Backend = new EditorClipboard();
+        var list = new System.Windows.Documents.List(new System.Windows.Documents.ListItem(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run(ClipboardText))))
+        {
+            MarkerStyle = TextMarkerStyle.None,
+        };
+        var source = new RichTextBox(new System.Windows.Documents.FlowDocument(list));
+        source.SelectAll();
+        source.Copy();
+        var data = Clipboard.GetDataObject();
+        var xaml = (string)data.GetData(DataFormats.Xaml, false)!;
+        var rtf = (string)data.GetData(DataFormats.Rtf, false)!;
+        await Assert.That(xaml).Contains("<List");
+        await Assert.That(rtf).Contains(ClipboardText);
+        await Assert.That(Clipboard.GetText()).Contains(ClipboardText);
+    }
+
     /// <summary>Verifies copy, cut, paste and redo shortcuts share the clipboard.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]

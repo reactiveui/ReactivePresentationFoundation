@@ -138,9 +138,16 @@ internal static class DashboardRichTextProbe
         Click(window, "List example");
         var listWindow = window.ListExampleWindow;
         listWindow?.UpdateLayout();
-        var listEditor = listWindow?.Content as System.Windows.Controls.RichTextBox;
+        var listEditor = listWindow is null ? null : Descendants(listWindow).OfType<System.Windows.Controls.RichTextBox>().SingleOrDefault();
         var listText = listEditor is null ? string.Empty : new System.Windows.Documents.TextRange(listEditor.Document.ContentStart, listEditor.Document.ContentEnd).Text;
         values.Add($"rich-list-content={listText.Contains("Inspect cooling loop", StringComparison.Ordinal) && listText.Contains("Record pressure reading", StringComparison.Ordinal) && listText.Contains("Confirm access is clear", StringComparison.Ordinal)}");
+        if (listWindow is not null)
+        {
+            Click(listWindow, "Save and reload XAML");
+        }
+
+        var reloaded = listEditor is null ? string.Empty : new System.Windows.Documents.TextRange(listEditor.Document.ContentStart, listEditor.Document.ContentEnd).Text;
+        values.Add($"rich-list-roundtrip={listText.Length > 0 && reloaded == listText}");
         listWindow?.Close();
     }
 
