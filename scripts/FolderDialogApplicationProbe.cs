@@ -247,6 +247,7 @@ internal static partial class FolderDialogApplicationProbe
             var cancelledState = result == "Selection cancelled." && controls.OfType<TextBlock>().Any(t => t.Text ==
                 $"Folder name after cancellation: previous-folder{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: previous-folder");
             diagnostics += VerifyReopen(lab, reopen, controls, cancelledState);
+            diagnostics += VerifyAcceptedReopen(lab, reopen, controls, result);
             var nativeNames = false;
             var nativeAttempt = false;
             if (result is not null && result.StartsWith("Selected folders:", StringComparison.Ordinal))
@@ -295,6 +296,27 @@ internal static partial class FolderDialogApplicationProbe
             !controls.OfType<TextBlock>().Any(t => t.Text == "FolderOk attempts: 0"))
             throw new InvalidOperationException("Reopening did not retain the dialog instance and cancelled state.");
         return $"reopened=True{Environment.NewLine}";
+    }
+
+    private static string VerifyAcceptedReopen(FolderDialogWindow lab, ButtonBase reopen, DependencyObject[] controls, string? result)
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_REOPEN_ACCEPTED") != "1")
+            return string.Empty;
+
+        var original = lab.LastDialog ?? throw new InvalidOperationException("The accepted dialog was not retained.");
+        var paths = original.FolderNames;
+        if (!reopen.IsEnabled || paths.Length != 2 || result is null || !result.StartsWith("Selected folders:", StringComparison.Ordinal))
+            throw new InvalidOperationException("The initial multiple selection was not retained for reopening.");
+        _ticks = 0;
+        _observedWindow = 0;
+        _cancel!.Start();
+        reopen.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reopen));
+        _cancel.Stop();
+        if (!ReferenceEquals(original, lab.LastDialog) || !original.FolderNames.Order(StringComparer.Ordinal).SequenceEqual(paths.Order(StringComparer.Ordinal)) ||
+            !controls.OfType<TextBlock>().Any(t => t.Text == "FolderOk attempts: 1") ||
+            !controls.OfType<TextBlock>().Any(t => t.Text == FolderDialogDemo.Describe(true, original)))
+            throw new InvalidOperationException("Reopening did not accept the retained dialog selection exactly once.");
+        return $"reopened-accepted=True{Environment.NewLine}";
     }
 
     private static void CancelGtk(object? sender, EventArgs e)

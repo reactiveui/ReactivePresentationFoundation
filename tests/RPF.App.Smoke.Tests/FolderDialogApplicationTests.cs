@@ -259,6 +259,11 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(contents).Contains(AcceptedWitness);
         await Assert.That(contents).Contains(NativeSafeNamesWitness);
         await Assert.That(contents).Contains(SingleAttemptWitness);
+        if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_REOPEN_ACCEPTED") == "1")
+        {
+            await Assert.That(contents).Contains("reopened-accepted=True");
+        }
+
         var marker = $"{ResultMarker}{Environment.NewLine}";
         await Assert.That(contents).Contains(marker);
         var selected = contents[(contents.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]

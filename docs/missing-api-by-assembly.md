@@ -33,9 +33,10 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
-The folder-dialog showcase can reopen the same dialog instance, retaining its selection and options. A Fedora 45
-headless Wayland smoke checked reopening after cancellation; the WPF showcase cross-built. Windows runtime, accepted
-selection reuse, physical input and visual comparison remain unverified.
+The folder-dialog showcase can reopen the same dialog instance, retaining its selection and options. Fedora 45
+headless Wayland smokes checked reopening after cancellation and accepting the same multiple selection twice, displaying
+one `FolderOk` attempt on the second presentation. The WPF showcase cross-built; Windows runtime, physical input and visual
+comparison remain unverified.
 
 On Fedora 45, the folder chooser can be cancelled with Escape or Return on the focused Cancel button while initial
 directory resolution is blocked, without raising FolderOk. These focused tests used synthetic input on isolated X11
