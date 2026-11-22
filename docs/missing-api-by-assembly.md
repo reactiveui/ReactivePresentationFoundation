@@ -37,9 +37,11 @@ Compiled `ColorConvertedBitmap` markup accepts unqualified writable `object`, `I
 `ColorConvertedBitmap` properties on an application-defined FrameworkElement when compiler symbols prove the target.
 Template targets also require an accessible dependency-property field. Fedora 45 passed 354 selected compiler cases and
 a headless gallery smoke that displayed images from custom properties, and checked literal and resource-backed template
-values, rendering, local override and restoration. The smoke used source-built assemblies, a test-only dependency
-adjustment and synthetic input. The Microsoft WPF showcase cross-built; incompatible-profile fallback on a specifically
-typed property, other custom property types, Windows runtime and visual parity remain incomplete or unverified.
+values, rendering, local override and restoration. With the synthetic CMYK source profile, the smoke observed the
+format-converted fallback in object, image-source and bitmap-source properties, and an XamlParseException with an
+InvalidCastException cause for the specifically typed converted-bitmap property. The smoke used source-built assemblies,
+a test-only dependency adjustment and synthetic input. The Microsoft WPF showcase cross-built; fallback behavior on
+Windows, other custom property types and visual parity remain incomplete or unverified.
 
 Compiled `ColorConvertedBitmap` markup supports `Header` on the compiler's framework headered-content and
 headered-items controls, including their own and declaring-base qualifiers. Repeated header assignments are rejected.

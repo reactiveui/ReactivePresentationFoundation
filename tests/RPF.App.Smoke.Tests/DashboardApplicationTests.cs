@@ -18,6 +18,12 @@ public sealed partial class DashboardApplicationTests
     /// <summary>Names the binding and style gallery probe phase.</summary>
     private const string BindingStyleGalleryPhase = "binding-style-gallery";
 
+    /// <summary>The default dashboard process timeout in seconds.</summary>
+    private const int TimeoutSeconds = 30;
+
+    /// <summary>The longer timeout for the expanded image gallery in seconds.</summary>
+    private const int GalleryTimeoutSeconds = 60;
+
     /// <summary>Checks normal application startup, data updates, editing and shutdown.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -469,7 +475,7 @@ public sealed partial class DashboardApplicationTests
     /// <returns>The asynchronous assertion task.</returns>
     private static async Task RunDashboard(string? phase, CancellationToken cancellationToken, string? applicationOverride = null)
     {
-        const int TimeoutSeconds = 30;
+        var timeoutSeconds = phase == "inspection-gallery" ? GalleryTimeoutSeconds : TimeoutSeconds;
         var application = applicationOverride ?? Environment.GetEnvironmentVariable("RPF_DASHBOARD_APP");
         if (application is null)
         {
@@ -503,7 +509,7 @@ public sealed partial class DashboardApplicationTests
         var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);
         var stderr = process.StandardError.ReadToEndAsync(cancellationToken);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds));
+        timeout.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
         var timedOut = false;
         try
         {
@@ -523,7 +529,7 @@ public sealed partial class DashboardApplicationTests
         }
 
         var diagnostics = await stdout + await stderr;
-        await Assert.That(timedOut).IsFalse().Because($"Dashboard exceeded {TimeoutSeconds} seconds. {diagnostics}");
+        await Assert.That(timedOut).IsFalse().Because($"Dashboard exceeded {timeoutSeconds} seconds. {diagnostics}");
         await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         var contents = await File.ReadAllTextAsync(report, cancellationToken);
@@ -688,7 +694,8 @@ public sealed partial class DashboardApplicationTests
             "browser-laboratory" => [.. standard, "stream", "preset-routes", "media-fixture"],
             "fleet-scroll" => ["open", "minimum", "viewport", "scenario", "close"],
             "inspection-gallery" => [.. standard, "crop", "sizing", "profile", "profile-clr", "profile-resource", "profile-static", "profile-content", "profile-checkbox",
-                "profile-header", "profile-custom", "profile-bitmap-property", "profile-converted-property", "template-custom", "decoded-bitmap", "resource-bitmap",
+                "profile-header", "profile-custom", "profile-bitmap-property", "profile-converted-property", "profile-fallback", "template-custom",
+                "decoded-bitmap", "resource-bitmap",
                 "profile-brush", "profile-brush-rendered", "scoped-brush", "scoped-image-brush", "named-static-brush", "deferred-decoder", "png-metadata", "jpeg-metadata",
                 "tiff-metadata", "gif-metadata",
                 "grayscale-tiff", "grayscale-alpha-tiff", "inverted-grayscale-tiff", "planar-tiff", "planar-alpha-tiff", "planar-gray-tiff", "packbits-tiff",

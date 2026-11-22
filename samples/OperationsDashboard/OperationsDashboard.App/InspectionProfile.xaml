@@ -47,6 +47,15 @@
         <ImageBrush x:Key="OriginalBrush" ImageBrush.ImageSource="Assets/profile-gradient.bmp" />
         <ImageBrush x:Key="TiledBrush" ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}"
                     TileMode="Tile" Viewport="0,0,0.5,0.5" ViewportUnits="RelativeToBoundingBox" Stretch="Fill" />
+        <DataTemplate x:Key="FallbackImageTemplate">
+            <local:InspectionImageReceiver
+                FallbackObject="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/CGATS001Compat-synthetic-bidirectional.icc Assets/sRGB-v2-nano.icc}"
+                FallbackImage="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/CGATS001Compat-synthetic-bidirectional.icc Assets/sRGB-v2-nano.icc}"
+                FallbackBitmap="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/CGATS001Compat-synthetic-bidirectional.icc Assets/sRGB-v2-nano.icc}" />
+        </DataTemplate>
+        <DataTemplate x:Key="IncompatibleFallbackTemplate">
+            <local:InspectionImageReceiver FallbackConverted="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/CGATS001Compat-synthetic-bidirectional.icc Assets/sRGB-v2-nano.icc}" />
+        </DataTemplate>
         <ControlTemplate x:Key="DynamicBrushTemplate" TargetType="Button">
             <Border x:Name="DynamicTemplateSurface">
                 <Border.Background><ImageBrush><ImageBrush.ImageSource><DynamicResourceExtension ResourceKey="TemplateBrushPicture" /></ImageBrush.ImageSource></ImageBrush></Border.Background>

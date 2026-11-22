@@ -2583,7 +2583,30 @@ internal static class DashboardApplicationProbe
         $"inspection-gallery-profile-custom={ExerciseCustomProfile(gallery, image)}",
         $"inspection-gallery-profile-bitmap-property={ExerciseTypedProfile(gallery, image, converted: false)}",
         $"inspection-gallery-profile-converted-property={ExerciseTypedProfile(gallery, image, converted: true)}",
+        $"inspection-gallery-profile-fallback={ExerciseFallbackProfile(gallery, image)}",
     ];
+
+    private static bool ExerciseFallbackProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    {
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (fallback)");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var profile = new InspectionProfile();
+        var fallback = profile.CreateFallbackImage();
+        if (image.Source is not System.Windows.Media.Imaging.FormatConvertedBitmap displayed || displayed.PixelWidth != 320 ||
+            fallback.FallbackObject is not System.Windows.Media.Imaging.FormatConvertedBitmap ||
+            fallback.FallbackImage is not System.Windows.Media.Imaging.FormatConvertedBitmap ||
+            fallback.FallbackBitmap is not System.Windows.Media.Imaging.FormatConvertedBitmap ||
+            !ProfileBrushRenders(new System.Windows.Media.ImageBrush(displayed))) return false;
+        try
+        {
+            _ = profile.IncompatibleFallbackTemplate.LoadContent();
+            return false;
+        }
+        catch (System.Windows.Markup.XamlParseException error) when (error.InnerException is InvalidCastException)
+        {
+            return true;
+        }
+    }
 
     private static bool ExerciseTypedProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, bool converted)
     {

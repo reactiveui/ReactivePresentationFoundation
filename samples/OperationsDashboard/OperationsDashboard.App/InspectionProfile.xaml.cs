@@ -5,6 +5,7 @@ using System.Windows.Resources;
 [assembly: AssemblyAssociatedContentFile("Assets/embedded-profile.png")]
 [assembly: AssemblyAssociatedContentFile("Assets/sRGB-v2-nano.icc")]
 [assembly: AssemblyAssociatedContentFile("Assets/AdobeCompat-v2.icc")]
+[assembly: AssemblyAssociatedContentFile("Assets/CGATS001Compat-synthetic-bidirectional.icc")]
 
 namespace OperationsDashboard.App;
 
@@ -103,6 +104,13 @@ public partial class InspectionProfile : UserControl
     /// <returns>The image held by the selected property.</returns>
     public ImageSource TypedCustomImage(bool converted) => (converted ? TypedProfileHost.ConvertedPicture : TypedProfileHost.BitmapPicture)
         ?? throw new InvalidOperationException("The typed custom profile image is unavailable.");
+
+    /// <summary>Creates a profile-mismatch example with compatible image properties.</summary>
+    /// <returns>The loaded fallback example.</returns>
+    public InspectionImageReceiver CreateFallbackImage() => (InspectionImageReceiver)((DataTemplate)Resources["FallbackImageTemplate"]).LoadContent();
+
+    /// <summary>Gets the template whose specific property cannot accept the fallback image.</summary>
+    public DataTemplate IncompatibleFallbackTemplate => (DataTemplate)Resources["IncompatibleFallbackTemplate"];
 
     /// <summary>Gets the decoded bitmap from an Image.Source property element.</summary>
     public ImageSource InlineBitmap => InlineBitmapHost.Source ?? throw new InvalidOperationException("The inline bitmap is unavailable.");

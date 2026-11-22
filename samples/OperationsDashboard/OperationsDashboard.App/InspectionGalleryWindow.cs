@@ -68,6 +68,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (custom)", (_, _) => ShowCustomProfileExample());
         AddAction(actions, "Color profile (bitmap property)", (_, _) => ShowTypedProfileExample(converted: false));
         AddAction(actions, "Color profile (converted property)", (_, _) => ShowTypedProfileExample(converted: true));
+        AddAction(actions, "Color profile (fallback)", (_, _) => ShowFallbackProfileExample());
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
         AddAction(actions, "Deferred PNG", (_, _) => ShowDeferredPng());
         AddAction(actions, "Grayscale TIFF", (_, _) => ShowGrayscaleTiff());
@@ -275,6 +276,15 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = Profile.TypedCustomImage(converted);
         _description.Text = converted ? "Color profile example · converted bitmap property" : "Color profile example · bitmap property";
+        RefreshSize();
+    }
+
+    private void ShowFallbackProfileExample()
+    {
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = Profile.CreateFallbackImage().FallbackBitmap ?? throw new InvalidOperationException("The fallback image is unavailable.");
+        _description.Text = "Color profile mismatch · format-converted fallback";
         RefreshSize();
     }
 

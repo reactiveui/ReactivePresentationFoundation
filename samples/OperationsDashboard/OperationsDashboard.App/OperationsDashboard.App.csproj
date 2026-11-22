@@ -84,6 +84,7 @@
     <None Update="Assets/Lato-OFL.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../../validation/IccMatrixProfile/Genuine/sRGB-v2-nano.icc" Link="Assets/sRGB-v2-nano.icc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../../validation/IccMatrixProfile/Genuine/AdobeCompat-v2.icc" Link="Assets/AdobeCompat-v2.icc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../../validation/IccMatrixProfile/Genuine/CGATS001Compat-synthetic-bidirectional.icc" Link="Assets/CGATS001Compat-synthetic-bidirectional.icc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Using Include="System.Globalization" />
     <Using Include="System.IO" />
     <Using Include="System.Windows" />
