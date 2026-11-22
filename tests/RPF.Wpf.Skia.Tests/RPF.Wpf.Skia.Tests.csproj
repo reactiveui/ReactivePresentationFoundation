@@ -7,8 +7,6 @@
     <ProjectReference Include="../../validation/BitmapComponentResources/BitmapComponentResources.csproj" />
     <ProjectReference Include="../../validation/BitmapSignedComponentResources/BitmapSignedComponentResources.csproj" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapComponentAssemblyContractTests.cs" Link="BitmapComponentAssemblyContractTests.cs" />
-    <Compile Include="../../src/RPF.PresentationCore/Media/OpenTypeFontResourcePath.cs" Link="OpenTypeFontResourcePath.cs" />
-    <Compile Include="../../validation/OpenTypeFontMetrics/FocusedTests/OpenTypeFontResourcePathTests.cs" Link="OpenTypeFontResourcePathTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/ApplicationResourceAssemblyContractTests.cs" Link="ApplicationResourceAssemblyContractTests.cs" />
     <EmbeddedResource Include="../../validation/BitmapSourcePixelOracle/ApplicationBitmap.g.resources" LogicalName="RPF.Wpf.Skia.Tests.g.resources" />
     <None Include="../../validation/IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

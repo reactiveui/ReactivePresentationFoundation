@@ -247,8 +247,8 @@ internal mathematical contour stage, with no public `GlyphTypeface` outline
 parity claim. WPF 10.0.13 oracle verification of logical origin, pixel policy and
 native precision remains necessary before wiring a public outline API.
 
-The focused TUnit executable source-links the production reader, so the
-synthetic fixtures test the actual implementation without exposing internals.
+The signed focused TUnit executable accesses the internal production reader in
+the built presentation-core assembly through a validation friend relationship.
 Fixtures contain only the five tables read by this foundation; they are not
 renderable fonts. They independently specify format-4 direct and indexed maps,
 format-12 supplementary mappings, and compressed horizontal metrics.
@@ -260,8 +260,8 @@ test-host working directory can differ from the launching shell:
 dotnet run --project validation/OpenTypeFontMetrics/FocusedTests/FocusedTests.csproj -- --coverage --coverage-settings C:\Projects\GitHub\ReactiveUI\RPF\validation\OpenTypeFontMetrics\coverage.config --coverage-output-format cobertura --coverage-output coverage.cobertura.xml --results-directory C:\Projects\GitHub\ReactiveUI\RPF\validation\OpenTypeFontMetrics\results
 ```
 
-The coverage configuration includes the focused test assembly because it
-contains the source-linked production reader. Query the resulting Cobertura
+The coverage configuration includes `PresentationCore.dll`, which contains the
+production reader. Query the resulting Cobertura
 report with Mtpunittestmcp's `get_class_coverage` for
 `System.Windows.Media.OpenTypeFontMetrics`.
 

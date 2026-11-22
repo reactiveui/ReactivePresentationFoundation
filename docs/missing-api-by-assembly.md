@@ -40,9 +40,8 @@ gallery smoke displayed both name forms using source-built assemblies, a test-on
 input. The generated resource fixture was reproduced byte for byte. The WPF oracle and showcase cross-built; Windows
 runtime, other escaped characters and visual parity remain unverified. WPF's resource ID normalization is described in
 [ResourceIDHelper](https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/Shared/MS/Internal/ResourceIDHelper.cs).
-The older standalone `OpenTypeFontMetrics/FocusedTests` project does not currently compile because its linked sources
-cannot access `BaseUriHelper.ResourceAssembly` and `TrueTypeSubsetter`; the path checks above ran through the imaging
-test suite instead.
+The `OpenTypeFontMetrics/FocusedTests` project now tests the built presentation-core assembly through a signed friend
+assembly instead of compiling a stale source copy. All 393 focused font cases passed on Fedora 45.
 
 Color-converted bitmap resources can be loaded from a public-signed component assembly using matching token-only or
 version-and-token component URIs in the tested Fedora 45 cases. Three component-identity cases and 23 extension cases

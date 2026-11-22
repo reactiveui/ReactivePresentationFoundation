@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../../build/WpfAssemblyIdentity.props" />
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
@@ -8,18 +9,6 @@
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <PackageReference Include="System.IO.Packaging" />
     <ProjectReference Include="../../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
-    <Compile Include="../../../src/RPF.PresentationCore/Media/GlyphTypefaceLocalizedStrings.cs" Link="GlyphTypefaceLocalizedStrings.cs" />
-    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeFont*.cs" Link="%(Filename)%(Extension)" />
-    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeApplicationFontResource.cs" Link="OpenTypeApplicationFontResource.cs" />
-    <Compile Include="../../../src/RPF.PresentationCore/Media/ApplicationComponentAssembly.cs" Link="ApplicationComponentAssembly.cs" />
-    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeCffFont*.cs" Link="%(Filename)%(Extension)" />
-    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeVerticalMetrics*.cs" Link="%(Filename)%(Extension)" />
-    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGeometry*.cs" Link="%(Filename)%(Extension)" />
-    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeItalicSimulation.cs" Link="%(Filename)%(Extension)" />
-    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGraph*.cs" Link="%(Filename)%(Extension)" />
-    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphOutline*.cs" Link="%(Filename)%(Extension)" />
-    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeWindowsLocale*.cs" Link="%(Filename)%(Extension)" />
-    <Compile Include="../../../src/RPF.PresentationCore/XpsLoadingContext.cs" Link="XpsLoadingContext.cs" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
