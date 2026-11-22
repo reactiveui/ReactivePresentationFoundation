@@ -300,6 +300,11 @@ public sealed class FolderDialogApplicationTests
             await Assert.That(contents).Contains("reopened-accepted=True");
         }
 
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_RESET_AFTER_REOPEN") == "1")
+        {
+            await Assert.That(contents).Contains("reset-handler-retained=True");
+        }
+
         var marker = $"{ResultMarker}{Environment.NewLine}";
         await Assert.That(contents).Contains(marker);
         var selected = contents[(contents.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]

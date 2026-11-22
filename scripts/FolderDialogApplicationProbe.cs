@@ -340,7 +340,39 @@ internal static partial class FolderDialogApplicationProbe
             !controls.OfType<TextBlock>().Any(t => t.Text == "FolderOk attempts: 1") ||
             !controls.OfType<TextBlock>().Any(t => t.Text == FolderDialogDemo.Describe(true, original)))
             throw new InvalidOperationException("Reopening did not accept the retained dialog selection exactly once.");
-        return $"reopened-accepted=True{Environment.NewLine}";
+        return $"reopened-accepted=True{Environment.NewLine}" + VerifyResetAfterReopen(lab, reopen, controls, original);
+    }
+
+    private static string VerifyResetAfterReopen(FolderDialogWindow lab, ButtonBase reopen, DependencyObject[] controls, Microsoft.Win32.OpenFolderDialog dialog)
+    {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_RESET_AFTER_REOPEN") != "1") return string.Empty;
+        var calls = 0;
+        System.ComponentModel.CancelEventHandler retained = (_, args) => args.Cancel |= ++calls == 1;
+        dialog.FolderOk += retained;
+        try
+        {
+            var tag = dialog.Tag;
+            var reset = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Reset dialog options"));
+            reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reset));
+            if (!ReferenceEquals(dialog, lab.LastDialog) || !reopen.IsEnabled || dialog.FolderNames.Length != 0 || !Equals(dialog.Tag, tag))
+                throw new InvalidOperationException("Reset did not preserve the dialog and tag while clearing the selection.");
+            dialog.Title = "Choose a folder";
+            dialog.InitialDirectory = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT")!;
+            dialog.Multiselect = true;
+            _ticks = 0;
+            _vetoSubmitted = false;
+            _cancel!.Start();
+            reopen.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reopen));
+            _cancel.Stop();
+            if (calls != 2 || dialog.FolderNames.Length != 2 || !controls.OfType<TextBlock>().Any(t => t.Text == "FolderOk attempts: 2"))
+                throw new InvalidOperationException("The reset dialog did not retain its veto handler through a successful retry.");
+            return $"reset-handler-retained=True{Environment.NewLine}";
+        }
+        finally
+        {
+            _cancel!.Stop();
+            dialog.FolderOk -= retained;
+        }
     }
 
     private static void CancelGtk(object? sender, EventArgs e)

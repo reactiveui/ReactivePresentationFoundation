@@ -37,7 +37,8 @@ The folder-dialog showcase can reopen the same dialog instance, retaining its se
 headless Wayland smokes checked reopening after cancellation and accepting the same multiple selection twice, displaying
 one `FolderOk` attempt on the second presentation, including after a first-presentation veto and retry. Reset now
 applies to that retained instance; a Fedora Wayland smoke checked its cleared name and preserved tag after cancellation,
-then reopened it again.
+then reopened it again. A separate Fedora Wayland smoke attached a veto handler before reset and observed it veto and
+then allow a retry after reopening the reset instance.
 The WPF showcase cross-built; Windows runtime, physical input and visual
 comparison remain unverified.
 
