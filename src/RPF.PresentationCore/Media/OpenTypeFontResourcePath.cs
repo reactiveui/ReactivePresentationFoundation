@@ -13,8 +13,9 @@ internal static class OpenTypeFontResourcePath
 {
     /// <summary>Checks whether a path contains an escape outside the supported name-character and UTF-8 subset.</summary>
     /// <param name="path">The escaped path.</param>
+    /// <param name="allowSemicolon">Whether image and profile names may contain encoded semicolons.</param>
     /// <returns>Whether the path contains an unsupported escape.</returns>
-    internal static bool HasUnsupportedEscape(string path)
+    internal static bool HasUnsupportedEscape(string path, bool allowSemicolon = false)
     {
         const int maximumUtf8Bytes = 4;
         const int escapedByteLength = 3;
@@ -31,7 +32,7 @@ internal static class OpenTypeFontResourcePath
                 return true;
             }
 
-            var count = GetEncodedCharacterLength(first);
+            var count = GetEncodedCharacterLength(first, allowSemicolon);
             if (count == 0 || !TryReadEscapedCharacter(path, index, bytes, count))
             {
                 return true;
@@ -59,13 +60,15 @@ internal static class OpenTypeFontResourcePath
 
     /// <summary>Gets the length of an allowed encoded character.</summary>
     /// <param name="first">The first encoded byte.</param>
+    /// <param name="allowSemicolon">Whether an encoded semicolon is supported.</param>
     /// <returns>The number of bytes, or zero when the character is unsupported.</returns>
-    private static int GetEncodedCharacterLength(byte first)
+    private static int GetEncodedCharacterLength(byte first, bool allowSemicolon)
     {
         const byte encodedSpace = 0x20;
         const byte encodedNumberSign = 0x23;
         const byte encodedPercent = 0x25;
         const byte encodedQuestionMark = 0x3f;
+        const byte encodedSemicolon = 0x3b;
         const byte firstTwoByte = 0xc2;
         const byte lastTwoByte = 0xdf;
         const byte firstThreeByte = 0xe0;
@@ -78,6 +81,7 @@ internal static class OpenTypeFontResourcePath
         return first switch
         {
             encodedSpace or encodedNumberSign or encodedPercent or encodedQuestionMark => 1,
+            encodedSemicolon when allowSemicolon => 1,
             >= firstTwoByte and <= lastTwoByte => twoBytes,
             >= firstThreeByte and <= lastThreeByte => threeBytes,
             >= firstFourByte and <= lastFourByte => fourBytes,

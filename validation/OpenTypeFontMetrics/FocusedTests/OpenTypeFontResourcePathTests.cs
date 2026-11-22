@@ -31,4 +31,15 @@ public sealed class OpenTypeFontResourcePathTests
     [Arguments("%FG/font.ttf", true)]
     public async Task ChecksEscapedResourcePaths(string path, bool unsupported) =>
         await Assert.That(OpenTypeFontResourcePath.HasUnsupportedEscape(path)).IsEqualTo(unsupported);
+
+    /// <summary>Image and profile paths allow escaped semicolons without broadening font path handling.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AllowsSemicolonForImagePathsOnly()
+    {
+        const string Path = "folder/name%3bpart.icc";
+        await Assert.That(OpenTypeFontResourcePath.HasUnsupportedEscape(Path)).IsTrue();
+        await Assert.That(OpenTypeFontResourcePath.HasUnsupportedEscape(Path, allowSemicolon: true)).IsFalse();
+        await Assert.That(OpenTypeFontResourcePath.HasUnsupportedEscape("folder/%2fpart.icc", allowSemicolon: true)).IsTrue();
+    }
 }

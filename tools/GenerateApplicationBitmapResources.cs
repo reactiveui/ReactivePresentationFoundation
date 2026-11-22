@@ -30,6 +30,10 @@ internal static class GenerateApplicationBitmapResources
         using var writer = new ResourceWriter(output);
         writer.AddResource("rpf-generated-image.bmp", new MemoryStream(image), closeAfterWrite: true);
         writer.AddResource("rpf-generated-profile.icc", new MemoryStream(File.ReadAllBytes(profile)), closeAfterWrite: true);
+        writer.AddResource("rpf;generated-image.bmp", new MemoryStream(image), closeAfterWrite: true);
+        writer.AddResource("rpf;generated-profile.icc", new MemoryStream(File.ReadAllBytes(profile)), closeAfterWrite: true);
+        writer.AddResource("rpf%3bgenerated-image.bmp", new MemoryStream(image), closeAfterWrite: true);
+        writer.AddResource("rpf%3bgenerated-profile.icc", new MemoryStream(File.ReadAllBytes(profile)), closeAfterWrite: true);
         writer.Generate();
         return 0;
     }

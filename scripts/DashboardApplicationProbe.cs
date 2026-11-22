@@ -2584,14 +2584,16 @@ internal static class DashboardApplicationProbe
         $"inspection-gallery-profile-bitmap-property={ExerciseTypedProfile(gallery, image, converted: false)}",
         $"inspection-gallery-profile-converted-property={ExerciseTypedProfile(gallery, image, converted: true)}",
         $"inspection-gallery-profile-fallback={ExerciseFallbackProfile(gallery, image)}",
-        $"inspection-gallery-profile-signed-component={ExerciseSignedProfile(gallery, image)}",
+        $"inspection-gallery-profile-signed-component={ExerciseSignedProfile(gallery, image, "Color profile (signed component)")}",
+        $"inspection-gallery-profile-semicolon-resource={ExerciseSignedProfile(gallery, image, "Color profile (semicolon resource)")}",
+        $"inspection-gallery-profile-escaped-resource={ExerciseSignedProfile(gallery, image, "Color profile (escaped resource)")}",
     ];
 
-    private static bool ExerciseSignedProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    private static bool ExerciseSignedProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image, string label)
     {
         const int Width = 2;
         const int Stride = 8;
-        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (signed component)");
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == label);
         button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
         if (image.Source is not System.Windows.Media.Imaging.ColorConvertedBitmap converted || converted.PixelWidth != Width) return false;
         var pixels = new byte[Stride];

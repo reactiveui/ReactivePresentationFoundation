@@ -33,6 +33,17 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Application image and profile resource names may contain literal or percent-escaped semicolons without being mistaken
+for component assembly qualifiers. Fedora 45 passed 16 resource-path cases, seven component-resource cases and 23
+color-extension cases; one HTTPS case was skipped because its isolated trusted certificate was not supplied. A headless
+gallery smoke displayed both name forms using source-built assemblies, a test-only dependency adjustment and synthetic
+input. The generated resource fixture was reproduced byte for byte. The WPF oracle and showcase cross-built; Windows
+runtime, other escaped characters and visual parity remain unverified. WPF's resource ID normalization is described in
+[ResourceIDHelper](https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/Shared/MS/Internal/ResourceIDHelper.cs).
+The older standalone `OpenTypeFontMetrics/FocusedTests` project does not currently compile because its linked sources
+cannot access `BaseUriHelper.ResourceAssembly` and `TrueTypeSubsetter`; the path checks above ran through the imaging
+test suite instead.
+
 Color-converted bitmap resources can be loaded from a public-signed component assembly using matching token-only or
 version-and-token component URIs in the tested Fedora 45 cases. Three component-identity cases and 23 extension cases
 passed; one HTTPS case was skipped because this run did not provide its isolated trusted certificate. A headless gallery

@@ -40,6 +40,26 @@ public sealed class BitmapComponentAssemblyContractTests
         await Assert.That(LoadPixels($"{identity.Name};v{identity.Version};{key.ToLowerInvariant()}")).IsEqualTo(RedPixels);
     }
 
+    /// <summary>Loads image and profile resource names containing literal or escaped semicolons.</summary>
+    /// <param name="component">Whether to use the signed component instead of the entry assembly.</param>
+    /// <param name="separator">The semicolon spelling in the resource name.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(false, ";")]
+    [Arguments(false, "%3B")]
+    [Arguments(true, ";")]
+    [Arguments(true, "%3B")]
+    public async Task SemicolonResourceNamesAreNotComponentSeparators(bool component, string separator)
+    {
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var identity = typeof(RPF.BitmapSignedComponentFixture.SignedBitmapMarker).Assembly.GetName();
+        string name = component ? $"{identity.Name};v{identity.Version};{Convert.ToHexString(identity.GetPublicKeyToken()!)}" : string.Empty;
+        string actual = LoadPixels(name, $"rpf{separator}generated-image.bmp", $"rpf{separator}generated-profile.icc");
+        await Assert.That(actual).IsEqualTo("0000FFFF0000FFFF");
+    }
+
     /// <summary>Loads a referenced assembly that was not previously loaded, then uses version qualifiers.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -99,16 +119,19 @@ public sealed class BitmapComponentAssemblyContractTests
 
     /// <summary>Loads a generated image and profile from the named component.</summary>
     /// <param name="component">The assembly and optional qualifiers.</param>
+    /// <param name="imageName">The image resource name.</param>
+    /// <param name="profileName">The profile resource name.</param>
     /// <returns>The source bitmap's pixels.</returns>
-    private static string LoadPixels(string component)
+    private static string LoadPixels(string component, string imageName = "rpf-generated-image.bmp", string profileName = "rpf-generated-profile.icc")
     {
         const int Stride = 8;
 #if WPF_ORACLE
         _ = Application.ResourceAssembly;
 #endif
         var package = new Uri(ApplicationPackage);
-        var image = PackUriHelper.Create(package, new($"/{component};component/rpf-generated-image.bmp", UriKind.Relative));
-        var profile = PackUriHelper.Create(package, new($"/{component};component/rpf-generated-profile.icc", UriKind.Relative));
+        string prefix = component.Length == 0 ? "/" : $"/{component};component/";
+        var image = PackUriHelper.Create(package, new($"{prefix}{imageName}", UriKind.Relative));
+        var profile = PackUriHelper.Create(package, new($"{prefix}{profileName}", UriKind.Relative));
         var page = PackUriHelper.Create(package, new("/page.xaml", UriKind.Relative));
         var extension = new ColorConvertedBitmapExtension($"{image.AbsoluteUri} {profile.AbsoluteUri} {profile.AbsoluteUri}");
         var result = (ColorConvertedBitmap)extension.ProvideValue(new UriServices(new Uri(page, ".")));
