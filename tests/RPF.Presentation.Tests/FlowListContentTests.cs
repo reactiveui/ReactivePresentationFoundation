@@ -122,6 +122,58 @@ public sealed class FlowListContentTests
         await Assert.That(nestedRect.X - after.X).IsEqualTo(nestedInset);
     }
 
+    /// <summary>Explicit right insets constrain wrapping and alignment, including nested lists.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RightInsetsConstrainListLines()
+    {
+        const double width = 100;
+        const double height = 300;
+        const double fontSize = 10;
+        const double listMargin = 3;
+        const double listBorder = 2;
+        const double listPadding = 8;
+        const double itemMargin = 4;
+        const double itemBorder = 1;
+        const double itemPadding = 7;
+        const double rightInset = listMargin + listBorder + listPadding + itemMargin + itemBorder + itemPadding;
+        const double nestedInset = 5;
+        const int thirdWord = 6;
+        var wrapping = new Run("aa aa aa");
+        var aligned = new Run("right");
+        var nestedText = new Run("nested");
+        var item = new ListItem(new Paragraph(wrapping));
+        item.Blocks.Add(new Paragraph(aligned) { TextAlignment = TextAlignment.Right });
+        var nested = new List(new ListItem(new Paragraph(nestedText) { TextAlignment = TextAlignment.Right })) { MarkerStyle = TextMarkerStyle.None };
+        item.Blocks.Add(nested);
+        var list = new List(item) { MarkerStyle = TextMarkerStyle.None };
+        var document = new FlowDocument(list) { FontSize = fontSize };
+        var editor = new RichTextBox(document) { Width = width, Height = height };
+        editor.Measure(new(width, height));
+        editor.Arrange(new(0, 0, width, height));
+        editor.UpdateLayout();
+        var beforeWord = wrapping.ContentStart.GetPositionAtOffset(thirdWord)!.GetCharacterRect(LogicalDirection.Forward);
+        var beforeAligned = aligned.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        var beforeNested = nestedText.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        list.Margin = new(0, 0, listMargin, 0);
+        list.BorderThickness = new(0, 0, listBorder, 0);
+        list.Padding = new(0, 0, listPadding, 0);
+        item.Margin = new(0, 0, itemMargin, 0);
+        item.BorderThickness = new(0, 0, itemBorder, 0);
+        item.Padding = new(0, 0, itemPadding, 0);
+        nested.Padding = new(0, 0, nestedInset, 0);
+        editor.Measure(new(width, height));
+        editor.Arrange(new(0, 0, width, height));
+        editor.UpdateLayout();
+        var afterWord = wrapping.ContentStart.GetPositionAtOffset(thirdWord)!.GetCharacterRect(LogicalDirection.Forward);
+        var afterAligned = aligned.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        var afterNested = nestedText.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+        await Assert.That(beforeWord.IsEmpty).IsFalse();
+        await Assert.That(afterWord.Y).IsGreaterThan(beforeWord.Y);
+        await Assert.That(beforeAligned.X - afterAligned.X).IsEqualTo(rightInset);
+        await Assert.That(beforeNested.X - afterNested.X).IsEqualTo(rightInset + nestedInset);
+    }
+
     /// <summary>Undo retains list structure and explicit marker and item properties.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

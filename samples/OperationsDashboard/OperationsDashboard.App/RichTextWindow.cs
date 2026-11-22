@@ -139,7 +139,17 @@ public sealed class RichTextWindow : Window
         {
             if (FindList(editor.Document.Blocks) is { } list)
             {
-                list.Padding = list.Padding.Left == 24 ? new Thickness(0) : new Thickness(24, 0, 0, 0);
+                var padding = list.Padding;
+                list.Padding = new Thickness(padding.Left == 24 ? 0 : 24, padding.Top, padding.Right, padding.Bottom);
+            }
+        };
+        var rightInset = new Button { Content = "Toggle right inset", Foreground = Brushes.Black, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4) };
+        rightInset.Click += (_, _) =>
+        {
+            if (FindList(editor.Document.Blocks) is { } list)
+            {
+                var padding = list.Padding;
+                list.Padding = new Thickness(padding.Left, padding.Top, padding.Right == 24 ? 0 : 24, padding.Bottom);
             }
         };
         var controls = new WrapPanel();
@@ -149,6 +159,7 @@ public sealed class RichTextWindow : Window
         controls.Children.Add(feedback);
         controls.Children.Add(align);
         controls.Children.Add(inset);
+        controls.Children.Add(rightInset);
         var content = new DockPanel { Margin = new Thickness(18) };
         DockPanel.SetDock(controls, Dock.Top);
         content.Children.Add(controls);

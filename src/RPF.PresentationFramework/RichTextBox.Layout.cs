@@ -185,6 +185,9 @@ public partial class RichTextBox
         /// <summary>Stores the list ancestors' left inset for every line of the paragraph.</summary>
         private double _paragraphInset;
 
+        /// <summary>Stores the right edge available to the active paragraph.</summary>
+        private double _lineLimit;
+
         /// <summary>Stores y.</summary>
         private double _y;
 
@@ -218,6 +221,7 @@ public partial class RichTextBox
             _measurer = measurer;
             _isCurrent = isCurrent;
             _width = width;
+            _lineLimit = width;
             _lineHeight = document.FontSize * RichLineHeightRatio;
         }
 
@@ -232,7 +236,9 @@ public partial class RichTextBox
                 if (!ReferenceEquals(_paragraph, segment.Paragraph))
                 {
                     _paragraph = segment.Paragraph;
-                    _paragraphInset = GetListInset(_paragraph);
+                    var insets = GetListInsets(_paragraph);
+                    _paragraphInset = insets.Left;
+                    _lineLimit = Math.Max(0, _width - insets.Right);
                     _lineStart = _paragraphInset + _paragraph.TextIndent;
                     _x = _lineStart;
                 }
@@ -249,39 +255,45 @@ public partial class RichTextBox
             return new(_glyphs, _chunks, new(_x + GetLineShift(), _y), _lineHeight, Math.Max(_maximum, _x), _document, _generation, _measurer);
         }
 
-        /// <summary>Gets explicit left box insets from containing lists and list items.</summary>
+        /// <summary>Gets explicit horizontal box insets from containing lists and list items.</summary>
         /// <param name="paragraph">The paragraph being laid out.</param>
-        /// <returns>The combined left inset in device-independent units.</returns>
-        private static double GetListInset(Documents.Paragraph paragraph)
+        /// <returns>The combined left and right insets in device-independent units.</returns>
+        private static (double Left, double Right) GetListInsets(Documents.Paragraph paragraph)
         {
             if (paragraph.FlowDirection != FlowDirection.LeftToRight)
             {
-                return 0;
+                return default;
             }
 
-            var inset = 0.0;
+            var left = 0.0;
+            var right = 0.0;
             for (var parent = paragraph.Parent; parent is Documents.TextElement element; parent = element.Parent)
             {
                 if (element is Documents.List list)
                 {
-                    inset += LeftInset(list.Margin, list.BorderThickness, list.Padding);
+                    var inset = BoxInsets(list.Margin, list.BorderThickness, list.Padding);
+                    left += inset.Left;
+                    right += inset.Right;
                 }
                 else if (element is Documents.ListItem item)
                 {
-                    inset += LeftInset(item.Margin, item.BorderThickness, item.Padding);
+                    var inset = BoxInsets(item.Margin, item.BorderThickness, item.Padding);
+                    left += inset.Left;
+                    right += inset.Right;
                 }
             }
 
-            return inset;
+            return (left, right);
         }
 
-        /// <summary>Adds finite left margin, border and padding values.</summary>
+        /// <summary>Adds finite horizontal margin, border and padding values.</summary>
         /// <param name="margin">The outer margin.</param>
         /// <param name="border">The border thickness.</param>
         /// <param name="padding">The inner padding.</param>
-        /// <returns>The combined explicit inset.</returns>
-        private static double LeftInset(Thickness margin, Thickness border, Thickness padding) =>
-            (double.IsNaN(margin.Left) ? 0 : margin.Left) + border.Left + (double.IsNaN(padding.Left) ? 0 : padding.Left);
+        /// <returns>The combined explicit insets.</returns>
+        private static (double Left, double Right) BoxInsets(Thickness margin, Thickness border, Thickness padding) =>
+            ((double.IsNaN(margin.Left) ? 0 : margin.Left) + border.Left + (double.IsNaN(padding.Left) ? 0 : padding.Left),
+             (double.IsNaN(margin.Right) ? 0 : margin.Right) + border.Right + (double.IsNaN(padding.Right) ? 0 : padding.Right));
 
         /// <summary>Finds the first text element after a word.</summary>
         /// <param name="text">The text.</param>
@@ -386,7 +398,7 @@ public partial class RichTextBox
             {
                 var end = index < boundaries.Length ? boundaries[index] : text.Length;
                 var fragment = text[boundaries[first]..end];
-                var exceedsWidth = index > first + 1 && TextServices.MeasureFormatted(fragment, element.FontSize, face).Width > _width - _lineStart;
+                var exceedsWidth = index > first + 1 && TextServices.MeasureFormatted(fragment, element.FontSize, face).Width > _lineLimit - _lineStart;
                 if (!_isCurrent())
                 {
                     return;
@@ -539,18 +551,18 @@ public partial class RichTextBox
         /// <param name="effects">The active effects covering the token.</param>
         private void AppendToken(string text, int start, Documents.TextElement element, Typeface face, bool canSplit, int symbolStart, TextEffectSnapshot[] effects)
         {
-            var size = MeasureGlyph(text, element, face, _width);
+            var size = MeasureGlyph(text, element, face, Math.Max(0, _lineLimit - _paragraphInset));
             if (!_isCurrent())
             {
                 return;
             }
 
-            if (_glyphs.Count > _glyphLineStart && _x + size.Width > _width && !string.IsNullOrWhiteSpace(text))
+            if (_glyphs.Count > _glyphLineStart && _x + size.Width > _lineLimit && !string.IsNullOrWhiteSpace(text))
             {
                 FinishLine(true);
             }
 
-            if (canSplit && size.Width > _width - _lineStart && text.Length > 1)
+            if (canSplit && size.Width > _lineLimit - _lineStart && text.Length > 1)
             {
                 AppendLongToken(text, start, element, face, symbolStart, effects);
                 return;
@@ -630,7 +642,7 @@ public partial class RichTextBox
         /// <returns>The operation result.</returns>
         private double GetJustificationSpacing(bool justify)
         {
-            if (!justify || _alignment != TextAlignment.Justify || !double.IsFinite(_width))
+            if (!justify || _alignment != TextAlignment.Justify || !double.IsFinite(_lineLimit))
             {
                 return 0;
             }
@@ -645,17 +657,17 @@ public partial class RichTextBox
                 }
             }
 
-            return spaces == 0 ? 0 : Math.Max(0, _width - _x) / spaces;
+            return spaces == 0 ? 0 : Math.Max(0, _lineLimit - _x) / spaces;
         }
 
         /// <summary>Computes the current line's alignment offset.</summary>
         /// <returns>The horizontal alignment offset.</returns>
         private double GetLineShift()
         {
-            return !double.IsFinite(_width) ? 0 : _alignment switch
+            return !double.IsFinite(_lineLimit) ? 0 : _alignment switch
             {
-                TextAlignment.Center => Math.Max(0, _width - _x) * HalfLine,
-                TextAlignment.Right => Math.Max(0, _width - _x),
+                TextAlignment.Center => Math.Max(0, _lineLimit - _x) * HalfLine,
+                TextAlignment.Right => Math.Max(0, _lineLimit - _x),
                 _ => 0,
             };
         }

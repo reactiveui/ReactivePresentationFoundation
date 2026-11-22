@@ -202,6 +202,30 @@ internal static class DashboardRichTextProbe
         var savedParagraph = savedItem?.Blocks.OfType<System.Windows.Documents.Paragraph>().FirstOrDefault();
         var savedInset = savedParagraph?.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward) ?? System.Windows.Rect.Empty;
         values.Add($"rich-list-inset={!beforeInset.IsEmpty && !afterInset.IsEmpty && !savedInset.IsEmpty && afterInset.X > beforeInset.X && Math.Abs(savedInset.X - afterInset.X) < 1}");
+        if (listWindow is not null)
+        {
+            Click(listWindow, "Toggle first item alignment");
+            listWindow.UpdateLayout();
+        }
+
+        var beforeRightInset = savedParagraph?.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward) ?? System.Windows.Rect.Empty;
+        if (listWindow is not null)
+        {
+            Click(listWindow, "Toggle right inset");
+            listWindow.UpdateLayout();
+        }
+
+        var afterRightInset = savedParagraph?.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward) ?? System.Windows.Rect.Empty;
+        if (listWindow is not null)
+        {
+            Click(listWindow, "Save and reload XAML");
+            listWindow.UpdateLayout();
+        }
+
+        var finalItem = listEditor is null ? null : FindList(listEditor.Document.Blocks)?.ListItems.FirstListItem;
+        var finalParagraph = finalItem?.Blocks.OfType<System.Windows.Documents.Paragraph>().FirstOrDefault();
+        var finalInset = finalParagraph?.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward) ?? System.Windows.Rect.Empty;
+        values.Add($"rich-list-right-inset={!beforeRightInset.IsEmpty && !afterRightInset.IsEmpty && !finalInset.IsEmpty && afterRightInset.X < beforeRightInset.X && Math.Abs(finalInset.X - afterRightInset.X) < 1}");
         listWindow?.Close();
     }
 
