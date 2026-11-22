@@ -33,6 +33,10 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+GTK XDG-backed known-folder fallbacks no longer use a replacement-character home alias when native `HOME` is invalid;
+independent absolute fallbacks remain available. Fedora 45 managed and focused Native AOT tests and X11/Wayland showcase
+checks passed. Malformed independent XDG environment values, Windows runtime and native Cocoa remain unverified.
+
 GTK profile and Contacts custom places omit an invalid native home path instead of resolving a replacement-character
 alias. Fedora 45 managed and focused Native AOT tests and X11/Wayland showcase collision checks passed; Windows runtime and
 native Cocoa behavior remain unverified. `OpenFolderDialog` remains incomplete.

@@ -67,4 +67,31 @@ public sealed class XdgKnownFolderTests
         await Assert.That(resolved).IsEqualTo(Path.Combine(home, "Contacts"));
         await Assert.That(calls).IsEqualTo(0);
     }
+
+    /// <summary>Invalid native home bytes do not redirect fallbacks into the managed home alias.</summary>
+    /// <param name="identifier">The Windows known-folder identifier.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("B4BFCC3A-DB2C-424C-B029-7FE99A87C641")]
+    [Arguments("FDD39AD0-238F-46AF-ADB4-6C85480369C7")]
+    [Arguments("4BD8D571-6D19-48D3-BE97-422220080E43")]
+    [Arguments("33E28130-4E1E-4676-835A-98395C3BC3BB")]
+    [Arguments("A63293E8-664E-48DB-A079-DF759E0509F7")]
+    [Arguments("18989B1D-99B5-455B-841C-AB7C74E4DDFC")]
+    public async Task InvalidHomeRejectsHomeDerivedFallback(string identifier)
+    {
+        var id = new Guid(identifier);
+        var managedHome = Path.Combine(Path.GetTempPath(), "rpf-replacement-home");
+        var fallback = Path.Combine(managedHome, "Folder");
+        string GetFolder(Environment.SpecialFolder folder) => folder == Environment.SpecialFolder.UserProfile ? managedHome : fallback;
+        string? Resolve(Func<string?> home) => GtkKnownFolders.ResolveCore(id, null, GetFolder, getHome: home, getXdgDirectory: static _ => (false, null));
+
+        await Assert.That(Resolve(static () => null)).IsNull();
+        await Assert.That(Resolve(static () => "relative")).IsNull();
+        await Assert.That(Resolve(() => managedHome)).IsEqualTo(fallback);
+        fallback = Path.Combine($"{managedHome}-other", "Folder");
+        await Assert.That(Resolve(static () => null)).IsEqualTo(fallback);
+        managedHome = string.Empty;
+        await Assert.That(Resolve(static () => null)).IsNull();
+    }
 }

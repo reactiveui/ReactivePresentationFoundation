@@ -45,6 +45,15 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The invalid native Contacts scenario.</summary>
     private const string InvalidContactsScenario = "contacts-invalid";
 
+    /// <summary>The invalid-home Music fallback scenario.</summary>
+    private const string InvalidMusicScenario = "music-invalid";
+
+    /// <summary>The independent Music path with invalid home scenario.</summary>
+    private const string IndependentMusicScenario = "music-independent";
+
+    /// <summary>The optional Music directory environment override.</summary>
+    private const string MusicDirectoryVariable = "XDG_MUSIC_DIR";
+
     /// <summary>The conventional Contacts directory name.</summary>
     private const string ContactsDirectory = "Contacts";
 
@@ -451,14 +460,16 @@ public sealed class FolderDialogApplicationTests
         }
     }
 
-    /// <summary>Invalid native home bytes cannot select a replacement-character profile or Contacts folder.</summary>
-    /// <param name="contacts">Whether to exercise Contacts instead of the profile.</param>
+    /// <summary>Invalid native home bytes cannot select replacement-character aliases.</summary>
+    /// <param name="scenario">The known-folder scenario to exercise.</param>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task FolderLabOmitsInvalidHomeShortcut(bool contacts, CancellationToken cancellationToken)
+    [Arguments(InvalidProfileScenario)]
+    [Arguments(InvalidContactsScenario)]
+    [Arguments(InvalidMusicScenario)]
+    [Arguments(IndependentMusicScenario)]
+    public async Task FolderLabOmitsInvalidHomeShortcut(string scenario, CancellationToken cancellationToken)
     {
         var application = Environment.GetEnvironmentVariable(ApplicationVariable);
         if (!OperatingSystem.IsLinux() || application is null)
@@ -472,9 +483,11 @@ public sealed class FolderDialogApplicationTests
         {
             _ = root.CreateSubdirectory(ConfigDirectory);
             _ = root.CreateSubdirectory(Path.Combine(ReplacementProfile, ContactsDirectory));
-            var scenario = contacts ? InvalidContactsScenario : InvalidProfileScenario;
+            _ = root.CreateSubdirectory(Path.Combine(ReplacementProfile, "Music"));
+            _ = root.CreateSubdirectory("independent-music");
             var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, false, null, root.FullName, scenario));
-            await Assert.That(contents).Contains("invalid-home-omitted=True").Because(contents);
+            var witness = scenario == IndependentMusicScenario ? "independent-music=True" : "invalid-home-omitted=True";
+            await Assert.That(contents).Contains(witness).Because(contents);
             await Assert.That(contents).Contains(CancelledWitness);
         }
         finally
@@ -883,7 +896,7 @@ public sealed class FolderDialogApplicationTests
     /// <param name="shortcut">The optional shortcut scenario.</param>
     private static void ConfigureInvalidNativeHome(ProcessStartInfo startInfo, string? root, string? shortcut)
     {
-        if (shortcut is not (InvalidProfileScenario or InvalidContactsScenario))
+        if (shortcut is not (InvalidProfileScenario or InvalidContactsScenario or InvalidMusicScenario or IndependentMusicScenario))
         {
             return;
         }
@@ -923,6 +936,8 @@ public sealed class FolderDialogApplicationTests
         _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_DISABLED_VIDEOS");
         _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_INVALID_PROFILE");
         _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_INVALID_CONTACTS");
+        _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_INVALID_MUSIC");
+        _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_INDEPENDENT_MUSIC");
         if (profile is null)
         {
             _ = startInfo.Environment.Remove(VideosVariable);
@@ -964,15 +979,34 @@ public sealed class FolderDialogApplicationTests
     /// <returns>Whether this scenario was configured.</returns>
     private static bool ConfigureInvalidHomeProbe(ProcessStartInfo startInfo, string profile, string? shortcut)
     {
-        if (shortcut is not (InvalidProfileScenario or InvalidContactsScenario))
+        if (shortcut is not (InvalidProfileScenario or InvalidContactsScenario or InvalidMusicScenario or IndependentMusicScenario))
         {
             return false;
         }
 
         _ = startInfo.Environment.Remove(VideosVariable);
+        _ = startInfo.Environment.Remove(MusicDirectoryVariable);
         var alias = Path.Combine(profile, ReplacementProfile);
-        var variable = shortcut == InvalidProfileScenario ? "RPF_FOLDER_LAB_EXPECT_INVALID_PROFILE" : "RPF_FOLDER_LAB_EXPECT_INVALID_CONTACTS";
-        startInfo.Environment[variable] = shortcut == InvalidProfileScenario ? alias : Path.Combine(alias, ContactsDirectory);
+        var variable = shortcut switch
+        {
+            InvalidProfileScenario => "RPF_FOLDER_LAB_EXPECT_INVALID_PROFILE",
+            InvalidContactsScenario => "RPF_FOLDER_LAB_EXPECT_INVALID_CONTACTS",
+            InvalidMusicScenario => "RPF_FOLDER_LAB_EXPECT_INVALID_MUSIC",
+            _ => "RPF_FOLDER_LAB_EXPECT_INDEPENDENT_MUSIC",
+        };
+        var expected = shortcut switch
+        {
+            InvalidProfileScenario => alias,
+            InvalidContactsScenario => Path.Combine(alias, ContactsDirectory),
+            InvalidMusicScenario => Path.Combine(alias, "Music"),
+            _ => Path.Combine(profile, "independent-music"),
+        };
+        startInfo.Environment[variable] = expected;
+        if (shortcut == IndependentMusicScenario)
+        {
+            startInfo.Environment[MusicDirectoryVariable] = expected;
+        }
+
         startInfo.Environment["DOTNET_CLI_HOME"] = Path.Combine(profile, ConfigDirectory);
         return true;
     }

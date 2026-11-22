@@ -102,18 +102,9 @@ internal static partial class GtkKnownFolders
             return profilePath;
         }
 
-        if (TryResolveXdg(folder, getXdgDirectory, getHome ?? (() => getFolder(Environment.SpecialFolder.UserProfile)), out var xdgPath))
-        {
-            return xdgPath;
-        }
-
-        var result = getFolder(folder);
-        if (knownFolder != FileDialogCustomPlaces.Contacts.KnownFolder)
-        {
-            return result;
-        }
-
-        return Path.IsPathFullyQualified(result) ? Path.Combine(result, "Contacts") : string.Empty;
+        return TryResolveXdg(folder, getXdgDirectory, getHome ?? (() => getFolder(Environment.SpecialFolder.UserProfile)), out var xdgPath)
+            ? xdgPath
+            : ResolveManagedFallback(knownFolder, folder, getXdgDirectory, getHome, getFolder);
     }
 
     /// <summary>Decodes a borrowed GLib path only if it is valid UTF-8.</summary>
@@ -126,6 +117,86 @@ internal static partial class GtkKnownFolders
     /// <param name="folder">The special folder.</param>
     /// <returns>The configured path, if available.</returns>
     private static string GetFolder(Environment.SpecialFolder folder) => Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
+
+    /// <summary>Resolves a managed fallback while preserving the Contacts convention.</summary>
+    /// <param name="knownFolder">The Windows known-folder identifier.</param>
+    /// <param name="folder">The requested managed folder.</param>
+    /// <param name="getDirectory">The optional XDG lookup.</param>
+    /// <param name="getHome">The optional native home lookup.</param>
+    /// <param name="getFolder">The managed special-folder lookup.</param>
+    /// <returns>The usable fallback or null.</returns>
+    private static string? ResolveManagedFallback(
+        Guid knownFolder,
+        Environment.SpecialFolder folder,
+        Func<int, (bool Configured, string? Path)>? getDirectory,
+        Func<string?>? getHome,
+        Func<Environment.SpecialFolder, string> getFolder)
+    {
+        var result = getFolder(folder);
+        if (!IsSafeManagedFallback(folder, result, getDirectory, getHome, getFolder))
+        {
+            return null;
+        }
+
+        if (knownFolder != FileDialogCustomPlaces.Contacts.KnownFolder)
+        {
+            return result;
+        }
+
+        return Path.IsPathFullyQualified(result) ? Path.Combine(result, "Contacts") : string.Empty;
+    }
+
+    /// <summary>Rejects a fallback derived from an unrepresentable native home path.</summary>
+    /// <param name="folder">The requested managed folder.</param>
+    /// <param name="path">The managed fallback.</param>
+    /// <param name="getDirectory">The optional XDG lookup.</param>
+    /// <param name="getHome">The optional native home lookup.</param>
+    /// <param name="getFolder">The managed special-folder lookup.</param>
+    /// <returns>Whether the fallback can be retained.</returns>
+    private static bool IsSafeManagedFallback(
+        Environment.SpecialFolder folder,
+        string path,
+        Func<int, (bool Configured, string? Path)>? getDirectory,
+        Func<string?>? getHome,
+        Func<Environment.SpecialFolder, string> getFolder)
+    {
+        if (getDirectory is null || XdgDirectory(folder) is null || getHome is null)
+        {
+            return true;
+        }
+
+        var home = getHome();
+        if (home is not null && Path.IsPathFullyQualified(home))
+        {
+            return true;
+        }
+
+        return IsIndependentPath(path, getFolder(Environment.SpecialFolder.UserProfile));
+    }
+
+    /// <summary>Checks whether an absolute fallback is outside the managed home alias.</summary>
+    /// <param name="path">The fallback path.</param>
+    /// <param name="managedHome">The managed home path, potentially containing replacement characters.</param>
+    /// <returns>Whether the fallback is independent of that home path.</returns>
+    private static bool IsIndependentPath(string path, string managedHome)
+    {
+        if (!Path.IsPathFullyQualified(path) || !Path.IsPathFullyQualified(managedHome))
+        {
+            return false;
+        }
+
+        try
+        {
+            var fullPath = Path.GetFullPath(path);
+            var home = Path.TrimEndingDirectorySeparator(Path.GetFullPath(managedHome));
+            var prefix = Path.EndsInDirectorySeparator(home) ? home : home + Path.DirectorySeparatorChar;
+            return !string.Equals(fullPath, home, StringComparison.Ordinal) && !fullPath.StartsWith(prefix, StringComparison.Ordinal);
+        }
+        catch (Exception exception) when (exception is ArgumentException or PathTooLongException or NotSupportedException)
+        {
+            return false;
+        }
+    }
 
     /// <summary>Resolves profile-backed shortcuts from the validated GLib home path.</summary>
     /// <param name="knownFolder">The Windows known-folder identifier.</param>

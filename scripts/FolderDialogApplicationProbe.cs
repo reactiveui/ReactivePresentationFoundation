@@ -28,6 +28,7 @@ internal static partial class FolderDialogApplicationProbe
     private static bool _videosOmitted;
     private static bool _profileSeen;
     private static bool _invalidHomeOmitted;
+    private static bool _independentMusicSeen;
     private static bool _downloadsSeen;
     private static bool _downloadsOmitted;
     private static bool _customPlacesSeen;
@@ -252,7 +253,7 @@ internal static partial class FolderDialogApplicationProbe
             var observedNullPlaces = nullPlaces.IsChecked == true && lab.LastDialog is { CustomPlaces: null };
             diagnostics += VerifyReopen(lab, reopen, controls, cancelledState);
             diagnostics += VerifyAcceptedReopen(lab, reopen, controls, result);
-            diagnostics += $"custom-places={_customPlacesSeen}{Environment.NewLine}null-places={observedNullPlaces}{Environment.NewLine}implicit-owner={implicitOwner.IsChecked == true}{Environment.NewLine}videos-shortcut={_videosSeen}{Environment.NewLine}videos-omitted={_videosOmitted}{Environment.NewLine}profile-shortcut={_profileSeen}{Environment.NewLine}invalid-home-omitted={_invalidHomeOmitted}{Environment.NewLine}downloads-shortcut={_downloadsSeen}{Environment.NewLine}downloads-omitted={_downloadsOmitted}{Environment.NewLine}";
+            diagnostics += $"custom-places={_customPlacesSeen}{Environment.NewLine}null-places={observedNullPlaces}{Environment.NewLine}implicit-owner={implicitOwner.IsChecked == true}{Environment.NewLine}videos-shortcut={_videosSeen}{Environment.NewLine}videos-omitted={_videosOmitted}{Environment.NewLine}profile-shortcut={_profileSeen}{Environment.NewLine}invalid-home-omitted={_invalidHomeOmitted}{Environment.NewLine}independent-music={_independentMusicSeen}{Environment.NewLine}downloads-shortcut={_downloadsSeen}{Environment.NewLine}downloads-omitted={_downloadsOmitted}{Environment.NewLine}";
             var nativeNames = false;
             var nativeAttempt = false;
             if (result is not null && result.StartsWith("Selected folders:", StringComparison.Ordinal))
@@ -285,6 +286,8 @@ internal static partial class FolderDialogApplicationProbe
 
     private static int SelectPreset(ComboBox presets)
     {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_INVALID_MUSIC") is not null ||
+            Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_INDEPENDENT_MUSIC") is not null) return 3;
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_DOWNLOADS") is not null ||
             Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS") is not null) return presets.Items.Count - 1;
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_PROFILE") is not null ||
@@ -344,7 +347,7 @@ internal static partial class FolderDialogApplicationProbe
     private static string VerifyReopen(FolderDialogWindow lab, ButtonBase reopen, DependencyObject[] controls, bool cancelledState)
     {
         if (!OperatingSystem.IsLinux() || !cancelledState ||
-            new[] { "RPF_FOLDER_LAB_MULTI_ROOT", "RPF_FOLDER_LAB_DENIED_ROOT", "RPF_FOLDER_LAB_INVALID_ROOT", "RPF_FOLDER_LAB_ATSPI_SELECT_ROOT", "RPF_FOLDER_LAB_ATSPI_CLIENT", "RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT", "RPF_FOLDER_LAB_EXPECT_VIDEOS", "RPF_FOLDER_LAB_EXPECT_PROFILE", "RPF_FOLDER_LAB_EXPECT_CONTACTS", "RPF_FOLDER_LAB_EXPECT_DOWNLOADS", "RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS", "RPF_FOLDER_LAB_EXPECT_DISABLED_VIDEOS", "RPF_FOLDER_LAB_EXPECT_INVALID_PROFILE", "RPF_FOLDER_LAB_EXPECT_INVALID_CONTACTS" }
+            new[] { "RPF_FOLDER_LAB_MULTI_ROOT", "RPF_FOLDER_LAB_DENIED_ROOT", "RPF_FOLDER_LAB_INVALID_ROOT", "RPF_FOLDER_LAB_ATSPI_SELECT_ROOT", "RPF_FOLDER_LAB_ATSPI_CLIENT", "RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT", "RPF_FOLDER_LAB_EXPECT_VIDEOS", "RPF_FOLDER_LAB_EXPECT_PROFILE", "RPF_FOLDER_LAB_EXPECT_CONTACTS", "RPF_FOLDER_LAB_EXPECT_DOWNLOADS", "RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS", "RPF_FOLDER_LAB_EXPECT_DISABLED_VIDEOS", "RPF_FOLDER_LAB_EXPECT_INVALID_PROFILE", "RPF_FOLDER_LAB_EXPECT_INVALID_CONTACTS", "RPF_FOLDER_LAB_EXPECT_INVALID_MUSIC", "RPF_FOLDER_LAB_EXPECT_INDEPENDENT_MUSIC" }
                 .Any(name => Environment.GetEnvironmentVariable(name) is not null))
             return string.Empty;
 
@@ -504,7 +507,8 @@ internal static partial class FolderDialogApplicationProbe
                         _profileSeen = true;
                     }
                     var invalidHome = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_INVALID_PROFILE") ??
-                        Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_INVALID_CONTACTS");
+                        Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_INVALID_CONTACTS") ??
+                        Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_INVALID_MUSIC");
                     if (invalidHome is not null)
                     {
                         var chooser = FindChooser(window);
@@ -512,6 +516,13 @@ internal static partial class FolderDialogApplicationProbe
                         if (chooser == 0 || accept == 0 || NativeMethods.WidgetSensitive(accept) == 0) continue;
                         if (HasShortcut(chooser, invalidHome)) throw new InvalidOperationException("Invalid native home bytes selected a different directory.");
                         _invalidHomeOmitted = true;
+                    }
+                    var independentMusic = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_INDEPENDENT_MUSIC");
+                    if (independentMusic is not null)
+                    {
+                        var chooser = FindChooser(window);
+                        if (chooser == 0 || !HasShortcut(chooser, independentMusic)) continue;
+                        _independentMusicSeen = true;
                     }
                     var downloads = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_DOWNLOADS");
                     if (downloads is not null)
