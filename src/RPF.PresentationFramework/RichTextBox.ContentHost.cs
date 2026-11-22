@@ -285,6 +285,7 @@ public partial class RichTextBox
             }
 
             DrawImeUnderlines(drawingContext, layout.Glyphs);
+            DrawSpellingErrors(drawingContext, layout);
             DrawCaret(drawingContext, layout);
             DrawDropCaret(drawingContext);
         }

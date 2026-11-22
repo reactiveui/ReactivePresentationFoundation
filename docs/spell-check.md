@@ -1,0 +1,108 @@
+# Spell checking
+
+`SpellCheck.IsEnabled="True"` on a `TextBox` or a `RichTextBox` underlines misspelled words with a red wavy line, and the default context menu offers
+suggestions and "Ignore All", as in WPF. WPF uses the spell checking service of Windows. RPF has no such service on Linux and macOS, so it ships a
+managed spell checker (no native code, Native AOT and trimming compatible) that reads Hunspell dictionaries.
+
+## What is checked
+
+- A word is a run of letters, digits and combining marks. An apostrophe (`'` or `’`) and the `WORDCHARS` of the dictionary join the letters on both
+  of their sides into one word. A hyphen splits words.
+- A word that contains a digit, a single letter, and a word that belongs to an address (`user@host`, `a/b`, `www.example.com`) are not checked.
+- The language of a word is the language of the `TextBox` (`FrameworkElement.Language`), and for a `RichTextBox` the language of the run the word
+  starts in (`Run.Language`, inherited from the paragraph, the document and the box).
+- A language that has no dictionary is not checked, as in WPF for a language without a speller. Nothing is flagged and nothing is underlined.
+- Checking is incremental. A text change marks the edited words dirty (the text is compared with the text the errors belong to, errors behind the edit
+  move by the change of length) and a dispatcher operation of priority `Background` checks them and redraws. Typing is never blocked by the check.
+  The members that report errors (`GetSpellingError`, `GetNextSpellingErrorCharacterIndex`, ...) first check what is still dirty, so they always
+  answer for the current text. Word results are cached per language until the dictionaries, the ignore list or the custom dictionaries change.
+
+## Where dictionaries come from
+
+A dictionary is a pair of Hunspell files: `<name>.aff` (rules) and `<name>.dic` (word list). For the language `en-US` RPF looks for the name `en_US`,
+`en-US`, `en`, and then any `en_*`, in this order of sources:
+
+1. Dictionaries registered by the application with `RPF.Text.SpellCheckDictionaries.Register` (below).
+2. Directories added with `SpellCheckDictionaries.AddSearchDirectory`.
+3. The directories of the platform:
+   - Linux: `~/.local/share/hunspell`, every directory of `$XDG_DATA_DIRS` (default `/usr/local/share:/usr/share`) plus `/hunspell`, `/usr/share/myspell`,
+     `/usr/share/myspell/dicts`.
+   - macOS: `~/Library/Spelling`, `/Library/Spelling`.
+   - Windows: none. An application supplies its dictionaries.
+
+A dictionary file for the spelling before a reform is named `<name>_OLDSPELL` (`de_DE_OLDSPELL.dic`).
+
+### RPF addition: `RPF.Text.SpellCheckDictionaries`
+
+WPF has no equivalent. The class exists because Windows has no Hunspell dictionaries to find, and so tests and applications can supply their own.
+
+```csharp
+using RPF.Text;
+
+SpellCheckDictionaries.Register(new CultureInfo("en-US"), affixStream, dictionaryStream);          // both streams are read before it returns
+SpellCheckDictionaries.Register(new CultureInfo("de-DE"), affix, words, SpellingReform.Prereform); // a dictionary of the old spelling
+SpellCheckDictionaries.AddSearchDirectory(@"C:\MyApp\dictionaries");                              // en_US.aff, en_US.dic, ...
+SpellCheckDictionaries.Unregister(new CultureInfo("en-US"));
+SpellCheckDictionaries.Clear();
+```
+
+A dictionary registered for a neutral culture (`en`) serves the regional cultures that have none of their own. Registering or removing a dictionary
+rechecks every enabled control on its next query or background check.
+
+## Hunspell features
+
+Supported: UTF-8 and every encoding `Encoding.GetEncoding` has without the code pages provider (in practice UTF-8 and ISO-8859-1; a dictionary that
+asks for another encoding is skipped, so its language is not checked); `FLAG` (`UTF-8`, `long`, `num`); prefixes and suffixes with their conditions,
+strip and add texts, the cross product, and one level of continuation flags on suffixes; `FORBIDDENWORD`; `KEEPCASE`; `NEEDAFFIX`/`PSEUDOROOT`;
+`ONLYINCOMPOUND`; `NOSUGGEST`; `COMPOUNDFLAG` with `COMPOUNDMIN` (up to four parts, no affixes on the parts); `WORDCHARS`; `TRY`; `KEY`; `REP`
+(with `^` and `$` anchors and `_` for a space); `LANG` for the casing rules of Turkic languages.
+
+Capitalisation follows Hunspell: a capitalised or all-capitals form of a lower-case entry is correct; the reverse is not (`Paris` does not make `paris`
+correct; `NASA` does not make `Nasa` correct); a `KEEPCASE` word is only correct as it is written.
+
+Not supported: `MAP`, `ICONV`/`OCONV`, `BREAK`, `COMPOUNDRULE`, `CIRCUMFIX`, `COMPOUNDBEGIN`/`MIDDLE`/`END`, `CHECKCOMPOUND*`, `NGRAM`/`PHONE`
+suggestions, and affix rules on the second level of prefixes. Homonym entries of the word list (the same word on several lines with different flags)
+are merged.
+
+## Suggestions
+
+Suggestions are ranked: capitalisation variants, `REP` replacements, two letters swapped, a letter replaced (keys next to it first, then `TRY` order), a
+letter removed, a letter added, the word split into two words, and then words of the list within two edits. The work for one word is capped (6,000
+lookups, 400,000 words compared) and at most ten suggestions are returned. The suggestions take the capitalisation of the misspelled word.
+
+## Custom dictionaries
+
+`SpellCheck.CustomDictionaries` takes `Uri` values: local or relative paths, UNC paths and pack URIs. Adding a location that is already in the
+collection leaves it as it is; `Insert` of such a location throws `ArgumentException`; other locations (`http:`) throw `NotSupportedException`; null throws
+`ArgumentException`. Every change of the collection makes the control read its dictionaries again. A file that does not exist or cannot be read is
+skipped. Relative paths and the pack URIs `pack://application:,,,/file.lex` (content files) and `pack://application:,,,/Assembly;component/file.lex`
+(resources) are resolved with `Application.GetContentStream` and `GetResourceStream`.
+
+A lexicon (`.lex`) file holds one word on each line. Its first line can be `#LID nnnn`, a locale identifier (`1033` is English); the file then only applies
+to the language of that locale, whatever the region. When the locale identifier is not known on the system, the file applies to every language. The file is read
+as UTF-8, or UTF-16 or UTF-8 with a byte order mark. The words follow the capitalisation rules above (a lower-case word also accepts its capitalised and
+capital forms).
+
+## WPF behaviour that is matched
+
+- `TextBox.GetSpellingError(int)`, `GetSpellingErrorStart`, `GetSpellingErrorLength`, `GetNextSpellingErrorCharacterIndex` and the `RichTextBox` methods
+  `GetSpellingError(TextPointer)`, `GetSpellingErrorRange`, `GetNextSpellingErrorPosition` work as WPF defines them: the error is the one that contains the character
+  the index (or the position and its `LogicalDirection`) points at; a forward search includes the error that contains the character; argument checks throw
+  `ArgumentOutOfRangeException` (`TextBox`) and `ArgumentException`/`ArgumentNullException` (`RichTextBox`, for a null position or a position of another document).
+- `SpellingError.Suggestions`, `Correct` and `IgnoreAll`. `Correct` replaces the word as one undo unit and puts the caret behind it. `IgnoreAll` is case-insensitive and
+  lasts as long as spell checking stays enabled on the control; disabling it clears errors and ignored words.
+- `EditingCommands.CorrectSpellingError` and `IgnoreSpellingError` are handled by the text controls and are enabled when the start of the selection is in a misspelled word
+  (selections of 256 characters or more, or with a line break, ignore errors).
+- The default context menu of a control with spell checking shows, above Cut, Copy and Paste: the suggestions (bold), or the disabled item `(no spelling suggestions)`;
+  a separator; `Ignore All`; a separator.
+- `SpellCheck.SpellingReform`: `Prereform` and `Postreform` select the dictionary of that spelling, `PreAndPostreform` accepts a word that is correct in either.
+
+## Deviations and limits
+
+- The engine is Hunspell based, not the Windows service, so suggestions and some verdicts differ from WPF on Windows.
+- Squiggles are drawn for text boxes that draw lines through the normal path; lines that are placed bidirectionally (right-to-left runs) get no squiggle yet.
+- The squiggle is a red zig-zag of two device-independent units; WPF's exact pattern is not matched.
+- The language of a `.lex` file is matched by primary language only.
+- A platform speller (the Windows `ISpellChecker`, `NSSpellChecker` on macOS) can be put behind the internal `ISpellingEngine` interface; no interop is written yet.
+
+Verified on Linux. Not verified on Windows or macOS.

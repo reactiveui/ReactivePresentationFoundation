@@ -131,7 +131,9 @@ public static partial class ContextMenuService
             return;
         }
 
-        var position = e.GetPosition(e.OriginalSource as IInputElement);
+        // A click on text of a document hits a content element, which is no visual; the position is then relative to the element that handles the click.
+        var relativeTo = e.OriginalSource is Visual ? e.OriginalSource as IInputElement : sender as IInputElement;
+        var position = relativeTo is Visual ? e.GetPosition(relativeTo) : default;
         Request(e.OriginalSource, position.X, position.Y);
     }
 

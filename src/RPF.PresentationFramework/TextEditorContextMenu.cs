@@ -32,6 +32,7 @@ internal static class TextEditorContextMenu
     internal static ContextMenu Create(UIElement scope)
     {
         var menu = new ContextMenu();
+        RPF.Presentation.Spelling.SpellingMenuItems.AddTo(menu, scope);
         _ = menu.Items.Add(CreateItem("Cu_t", ApplicationCommands.Cut, scope));
         _ = menu.Items.Add(CreateItem("_Copy", ApplicationCommands.Copy, scope));
         _ = menu.Items.Add(CreateItem("_Paste", ApplicationCommands.Paste, scope));
