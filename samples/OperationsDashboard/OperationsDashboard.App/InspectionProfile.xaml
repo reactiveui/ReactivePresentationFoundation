@@ -10,6 +10,8 @@
         <sys:String x:Key="{x:Type local:InspectionImageRule}">Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc</sys:String>
         <local:InspectionImageConverter x:Key="ImageConverter" />
         <BitmapImage x:Key="SharedImage" UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" DecodePixelHeight="45" />
+        <BitmapImage x:Key="BrushPicture" UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" DecodePixelHeight="45" />
+        <ImageBrush x:Key="DynamicResourceBrush" ImageSource="{DynamicResource BrushPicture}" />
         <ImageBrush x:Key="SharedImageBrush" ImageBrush.ImageSource="{StaticResource SharedImage}" />
         <ImageBrush x:Key="BoundResourceBrush">
             <ImageBrush.ImageSource><Binding Path="Picture" Converter="{StaticResource ImageConverter}">
@@ -136,6 +138,9 @@
         </Border>
         <Border x:Name="QualifiedBoundBrushHost">
             <Border.Background><ImageBrush ImageBrush.ImageSource="{Binding Picture}" /></Border.Background>
+        </Border>
+        <Border x:Name="DynamicBrushHost">
+            <Border.Background><ImageBrush ImageBrush.ImageSource="{DynamicResource BrushPicture}" /></Border.Background>
         </Border>
         <Border x:Name="BoundResourceBrushHost" Background="{StaticResource BoundResourceBrush}" />
         <Button x:Name="InlineControlHost">

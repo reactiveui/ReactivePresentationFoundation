@@ -15,12 +15,18 @@ public partial class InspectionProfile : UserControl
     public static readonly DependencyProperty PictureProperty = DependencyProperty.Register(nameof(Picture), typeof(ImageSource), typeof(InspectionProfile));
 
     private readonly ImageSource _initialBoundImage;
+    private readonly ImageBrush _dynamicImageBrush;
+    private readonly ImageBrush _dynamicResourceBrush;
     private readonly InspectionSelfImage _selfImage = new();
 
     /// <summary>Initializes the profile image.</summary>
     public InspectionProfile()
     {
         InitializeComponent();
+        _dynamicImageBrush = (ImageBrush)(DynamicBrushHost.Background ?? throw new InvalidOperationException("The dynamic brush is unavailable."));
+        _dynamicResourceBrush = (ImageBrush)Resources["DynamicResourceBrush"];
+        DynamicBrushHost.Background = null;
+        Resources.Remove("DynamicResourceBrush");
         _initialBoundImage = (ImageSource)Resources["SharedImage"];
         System.Windows.Data.BindingOperations.SetBinding(_selfImage, InspectionSelfImage.OutputProperty,
             new System.Windows.Data.Binding(nameof(InspectionSelfImage.Input)) { RelativeSource = System.Windows.Data.RelativeSource.Self });
@@ -79,6 +85,11 @@ public partial class InspectionProfile : UserControl
     /// <summary>Replaces the shared image resource with the full-size bitmap.</summary>
     public void UseNativeSharedImage() => Resources["SharedImage"] = Resources["NativeImage"];
 
+    /// <summary>Selects an image for the dynamic image brushes.</summary>
+    /// <param name="native">Whether to select the full-size image.</param>
+    /// <returns>The selected image resource.</returns>
+    public ImageSource DynamicBrushImage(bool native) => native ? (ImageSource)Resources["NativeImage"] : _initialBoundImage;
+
     /// <summary>Gets the compiled image-brush resource.</summary>
     public ImageBrush Brush => (ImageBrush)Resources["ProfileBrush"];
 
@@ -114,6 +125,12 @@ public partial class InspectionProfile : UserControl
 
     /// <summary>Gets the inline brush with an owner-qualified image-source binding.</summary>
     public ImageBrush QualifiedBoundImageBrush => (ImageBrush)(QualifiedBoundBrushHost.Background ?? throw new InvalidOperationException("The qualified bound brush is unavailable."));
+
+    /// <summary>Gets the inline image brush with a dynamic resource.</summary>
+    public ImageBrush DynamicImageBrush => _dynamicImageBrush;
+
+    /// <summary>Gets the keyed image brush with a dynamic resource.</summary>
+    public ImageBrush DynamicResourceBrush => _dynamicResourceBrush;
 
     /// <summary>Gets the bound image brush declared as a resource.</summary>
     public ImageBrush BoundResourceBrush => (ImageBrush)(BoundResourceBrushHost.Background ?? throw new InvalidOperationException("The bound resource brush is unavailable."));

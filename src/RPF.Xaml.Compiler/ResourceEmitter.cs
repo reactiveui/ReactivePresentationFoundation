@@ -657,7 +657,15 @@ internal sealed class ResourceEmitter
 
             if (attribute.Name.LocalName is ImageSourcePropertyName or QualifiedImageSourcePropertyName)
             {
-                EmitImageBrushSourceAttribute(element, attribute, variable, dictionary);
+                if (attribute.Value.StartsWith(DynamicPrefix, StringComparison.Ordinal))
+                {
+                    EmitDynamicImageBrushSource(element, attribute, variable);
+                }
+                else
+                {
+                    EmitImageBrushSourceAttribute(element, attribute, variable, dictionary);
+                }
+
                 continue;
             }
 
@@ -684,6 +692,17 @@ internal sealed class ResourceEmitter
         }
 
         throw _syntax.Error(element, "ImageBrush.ImageSource cannot be assigned twice.");
+    }
+
+    /// <summary>Installs a dynamic resource expression on an image brush source.</summary>
+    /// <param name="element">The brush declaration.</param>
+    /// <param name="attribute">The resource markup.</param>
+    /// <param name="variable">The brush variable.</param>
+    private void EmitDynamicImageBrushSource(XamlElement element, XamlAttribute attribute, string variable)
+    {
+        string key = DynamicSetterKey(element, attribute);
+        Append($"{variable}.SetValue(global::System.Windows.Media.ImageBrush.ImageSourceProperty, " +
+            $"new global::System.Windows.DynamicResourceExtension({key}).ProvideValue(null!));");
     }
 
     /// <summary>Emits a supported image brush source attribute.</summary>

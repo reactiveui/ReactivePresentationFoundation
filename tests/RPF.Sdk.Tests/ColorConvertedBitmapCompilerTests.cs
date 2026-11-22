@@ -1207,7 +1207,7 @@ public sealed class ColorConvertedBitmapCompilerTests
         var element = XamlDocument.Parse("""
             <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-                <Grid.Resources><ImageBrush x:Key="Preview" ImageSource="{DynamicResource Picture}" /></Grid.Resources>
+                <Grid.Resources><ImageBrush x:Key="Preview" ImageSource="{Unknown Picture}" /></Grid.Resources>
             </Grid>
             """);
         var emitter = new XamlEmitter(new(BrushPage), BrushPage);

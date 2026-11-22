@@ -2261,6 +2261,8 @@ internal static class DashboardApplicationProbe
         values.Add($"inspection-gallery-bound-brush={ExerciseBoundBrush(gallery, swatch, resource: false)}");
         values.Add($"inspection-gallery-bound-resource-brush={ExerciseBoundBrush(gallery, swatch, resource: true)}");
         values.Add($"inspection-gallery-qualified-bound-brush={ExerciseQualifiedBoundBrush(gallery, swatch)}");
+        values.Add($"inspection-gallery-dynamic-brush={ExerciseDynamicBrush(gallery, swatch, resource: false)}");
+        values.Add($"inspection-gallery-dynamic-resource-brush={ExerciseDynamicBrush(gallery, swatch, resource: true)}");
         values.Add($"inspection-gallery-bound-validation={ExerciseBoundValidation(gallery, swatch)}");
         var selfButton = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Self-bound image");
         selfButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, selfButton));
@@ -2617,6 +2619,21 @@ internal static class DashboardApplicationProbe
         return first && ReferenceEquals(brush, swatch.Background) && decoded?.PixelWidth == 80 && ProfileBrushRenders(brush);
     }
 
+    private static bool ExerciseDynamicBrush(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch, bool resource)
+    {
+        string caption = resource ? "Dynamic resource (brush)" : "Dynamic image (brush)";
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == caption);
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var brush = swatch.Background as System.Windows.Media.ImageBrush;
+        var native = brush?.ImageSource as System.Windows.Media.Imaging.BitmapImage;
+        bool firstRender = ProfileVisualRenders(swatch);
+        bool first = native?.PixelWidth == 320 && firstRender;
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        var decoded = brush?.ImageSource as System.Windows.Media.Imaging.BitmapImage;
+        return first && ReferenceEquals(brush, swatch.Background) && decoded?.PixelWidth == 80 && !ReferenceEquals(native, decoded) &&
+            ProfileVisualRenders(swatch);
+    }
+
     private static bool ExerciseBoundValidation(InspectionGalleryWindow gallery, System.Windows.Controls.Border swatch)
     {
         var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Validate bound image");
@@ -2761,9 +2778,13 @@ internal static class DashboardApplicationProbe
     private static bool ProfileBrushRenders(System.Windows.Media.ImageBrush? brush, bool tiled = false)
     {
         if (brush is null) return false;
+        return ProfileVisualRenders(new System.Windows.Controls.Border { Background = brush }, tiled);
+    }
+
+    private static bool ProfileVisualRenders(System.Windows.Controls.Border target, bool tiled = false)
+    {
         const int width = 80;
         const int height = 32;
-        var target = new System.Windows.Controls.Border { Background = brush };
         target.Measure(new System.Windows.Size(width, height));
         target.Arrange(new System.Windows.Rect(0, 0, width, height));
         target.UpdateLayout();

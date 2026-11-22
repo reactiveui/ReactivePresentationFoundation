@@ -27,6 +27,7 @@ public sealed class InspectionGalleryWindow : Window
     private int _inlineBrushIndex;
     private bool _frameSizing = true;
     private bool _boundNative;
+    private bool _dynamicBrushNative;
     private bool _rejectBoundImage;
     private bool _selfNative;
     private bool _localProfileScope;
@@ -85,6 +86,8 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (scopes)", (_, _) => ShowScopedProfileBrush());
         AddAction(actions, "Original image (brush)", (_, _) => ShowProfileBrush(original: true));
         AddAction(actions, "Shared image (brush)", (_, _) => ShowSharedImageBrush());
+        AddAction(actions, "Dynamic image (brush)", (_, _) => ShowDynamicImageBrush());
+        AddAction(actions, "Dynamic resource (brush)", (_, _) => ShowDynamicImageBrush(resource: true));
         AddAction(actions, "Native image (brush)", (_, _) => ShowNativeImageBrush());
         AddAction(actions, "Nested image (brush)", (_, _) => ShowNestedImageBrush());
         AddAction(actions, "Cropped image (brush)", (_, _) => ShowCroppedImageBrush());
@@ -738,6 +741,14 @@ public sealed class InspectionGalleryWindow : Window
     {
         _profileSwatch.Background = Profile.SharedImageBrush;
         _description.Text = "Shared image resource · decoded at 80 × 45 pixels";
+    }
+
+    private void ShowDynamicImageBrush(bool resource = false)
+    {
+        _dynamicBrushNative = !_dynamicBrushNative;
+        _profileSwatch.Resources["BrushPicture"] = Profile.DynamicBrushImage(_dynamicBrushNative);
+        _profileSwatch.Background = resource ? Profile.DynamicResourceBrush : Profile.DynamicImageBrush;
+        _description.Text = _dynamicBrushNative ? "Dynamic image brush · full-size image" : "Dynamic image brush · decoded image";
     }
 
     private void ShowNativeImageBrush()
