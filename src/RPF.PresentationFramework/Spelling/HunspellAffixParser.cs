@@ -146,6 +146,16 @@ internal static class HunspellAffixParser
     /// <param name="value">The first value of the option.</param>
     private static void ApplySetting(HunspellAffixData data, string[] fields, string keyword, string value)
     {
+        if (keyword == "ICONV")
+        {
+            if (fields.Length >= ReplacementFields)
+            {
+                data.InputConversions.Add((value.Replace('_', ' '), fields[ReplacementFields - 1].Replace('_', ' ')));
+            }
+
+            return;
+        }
+
         if (keyword == "REP")
         {
             AddReplacement(data, fields);

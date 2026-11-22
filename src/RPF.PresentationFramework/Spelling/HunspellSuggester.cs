@@ -351,7 +351,7 @@ internal sealed class HunspellSuggester
                 continue;
             }
 
-            if (_dictionary.IsCorrect(left) && _dictionary.IsCorrect(right))
+            if (_dictionary.IsCorrectConverted(left) && _dictionary.IsCorrectConverted(right))
             {
                 Record(left + ' ' + right, SplitRank + index);
             }
@@ -393,14 +393,14 @@ internal sealed class HunspellSuggester
             return;
         }
 
-        if (_dictionary.IsCorrect(candidate))
+        if (_dictionary.IsCorrectConverted(candidate))
         {
             Record(candidate, rank);
             return;
         }
 
         var title = SpellingCasing.ToTitle(candidate, _affixes.Culture);
-        if (string.Equals(title, candidate, StringComparison.Ordinal) || !_dictionary.IsCorrect(title))
+        if (string.Equals(title, candidate, StringComparison.Ordinal) || !_dictionary.IsCorrectConverted(title))
         {
             return;
         }

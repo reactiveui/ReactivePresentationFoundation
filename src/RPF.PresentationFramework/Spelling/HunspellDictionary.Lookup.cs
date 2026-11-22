@@ -18,7 +18,12 @@ internal sealed partial class HunspellDictionary
     /// <summary>Checks whether a word is spelled correctly.</summary>
     /// <param name="word">The word, without surrounding punctuation.</param>
     /// <returns>True when the word, in its capitalisation, is in the list or derived from a word of it.</returns>
-    internal bool IsCorrect(string word)
+    internal bool IsCorrect(string word) => IsCorrectConverted(_affixes.ConvertInput(word));
+
+    /// <summary>Checks a word already converted from input.</summary>
+    /// <param name="word">The converted word.</param>
+    /// <returns>Whether the word is correct.</returns>
+    internal bool IsCorrectConverted(string word)
     {
         if (word.Length == 0)
         {

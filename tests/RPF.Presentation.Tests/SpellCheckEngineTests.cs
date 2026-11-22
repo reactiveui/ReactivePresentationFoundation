@@ -37,6 +37,49 @@ public sealed class SpellCheckEngineTests
         await Assert.That(SpellCheckTestDictionaries.ErrorsOf(box)).IsEquivalentTo(["dgo", "and", "wrold"]);
     }
 
+    /// <summary>Hunspell input conversion uses the longest match without converting its own output or suggestion candidates again.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InputConversionsApplyOnceBeforeLookupAndSuggestions()
+    {
+        const string affix = """
+            SET UTF-8
+            TRY abcdefghijklmnopqrstuvwxyz
+            ICONV 4
+            ICONV ph f
+            ICONV f v
+            ICONV aa x
+            ICONV aab y
+            """;
+        const string words = """
+            3
+            foto
+            x
+            y
+            """;
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, words);
+        var box = SpellCheckTestDictionaries.CreateBox("photo foto aa aab ab photu PHOTO");
+
+        await Assert.That(SpellCheckTestDictionaries.ErrorsOf(box)).IsEquivalentTo(["foto", "ab", "photu", "PHOTO"]);
+        await Assert.That(Suggestions("photu", 0)).Contains("foto");
+    }
+
+    /// <summary>For duplicate input patterns, the last dictionary rule takes precedence.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task LastDuplicateInputConversionWins()
+    {
+        const string affix = """
+            SET UTF-8
+            ICONV 2
+            ICONV ab xx
+            ICONV ab yy
+            """;
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "1\nyy\n");
+
+        await Assert.That(SpellCheckTestDictionaries.ErrorsOf(SpellCheckTestDictionaries.CreateBox("ab"))).IsEmpty();
+    }
+
     /// <summary>A suffix rule applies to the stems that carry its flag and meet its condition, and removes the characters it strips.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

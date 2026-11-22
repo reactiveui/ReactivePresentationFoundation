@@ -13,7 +13,7 @@ internal sealed partial class HunspellDictionary
     /// <param name="word">The misspelled word.</param>
     /// <param name="maxCount">The most suggestions to return.</param>
     /// <returns>The suggestions, best first.</returns>
-    internal IReadOnlyList<string> Suggest(string word, int maxCount) => new HunspellSuggester(this, _affixes, word).Suggest(maxCount);
+    internal IReadOnlyList<string> Suggest(string word, int maxCount) => new HunspellSuggester(this, _affixes, _affixes.ConvertInput(word)).Suggest(maxCount);
 
     /// <summary>Checks whether a word of the list may be suggested for another word.</summary>
     /// <param name="flags">The flags of the word.</param>

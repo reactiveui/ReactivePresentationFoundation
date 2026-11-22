@@ -42,6 +42,7 @@ public sealed class SpellCheckWindow : Window
         AddAction(actions, "Ignore first", IgnoreFirst);
         AddAction(actions, "Reset spelling", ResetSpelling);
         AddAction(actions, "Switch plain direction", SwitchPlainDirection);
+        AddAction(actions, "Try photo", TryPhoto);
         panel.Children.Add(actions);
         panel.Children.Add(_status);
         Content = panel;
@@ -90,6 +91,13 @@ public sealed class SpellCheckWindow : Window
 
     private void SwitchPlainDirection(object? sender, RoutedEventArgs e) => _plain.FlowDirection =
         _plain.FlowDirection == FlowDirection.LeftToRight ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+
+    private void TryPhoto(object? sender, RoutedEventArgs e)
+    {
+        _plain.Text = "photo";
+        _rich.Document = new FlowDocument(new Paragraph(new Run("photo")));
+        CheckSpelling(sender, e);
+    }
 
     private void CorrectFirst(object? sender, RoutedEventArgs e)
     {

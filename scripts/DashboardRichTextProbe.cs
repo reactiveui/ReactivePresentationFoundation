@@ -162,6 +162,9 @@ internal static class DashboardRichTextProbe
         values.Add($"spell-check-ignore={restored && plain.Text == "the dgo cat" && NoSpellingErrors(plain, rich)}");
         Click(example, "Reset spelling");
         values.Add($"spell-check-reset={HasSpellingErrors(plain, rich)}");
+        Click(example, "Try photo");
+        string photoRichText = new System.Windows.Documents.TextRange(rich.Document.ContentStart, rich.Document.ContentEnd).Text;
+        values.Add($"spell-check-photo={plain.Text == "photo" && photoRichText.Contains("photo", StringComparison.Ordinal) && NoSpellingErrors(plain, rich)}");
         example.Close();
         values.Add($"spell-check-close={window.SpellingExampleWindow is null}");
         window.Close();

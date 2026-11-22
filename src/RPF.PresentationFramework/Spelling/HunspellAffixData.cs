@@ -95,6 +95,9 @@ internal sealed class HunspellAffixData
     /// <summary>Gets the replacement patterns of the suggestions.</summary>
     internal List<(string Pattern, string Replacement)> Replacements { get; }
 
+    /// <summary>Gets the input conversions in file order.</summary>
+    internal List<(string Pattern, string Replacement)> InputConversions { get; } = [];
+
     /// <summary>Gets the flag of words that are wrong, even when they were derived from correct ones.</summary>
     internal int ForbiddenFlag => _optionFlags[(int)FlagOption.Forbidden];
 
@@ -121,6 +124,44 @@ internal sealed class HunspellAffixData
 
     /// <summary>Gets the longest text a suffix rule adds.</summary>
     internal int MaxSuffixLength { get; private set; }
+
+    /// <summary>Converts input once, choosing the longest pattern at each position.</summary>
+    /// <param name="word">The original input.</param>
+    /// <returns>The converted input.</returns>
+    internal string ConvertInput(string word)
+    {
+        if (InputConversions.Count == 0 || word.Length == 0)
+        {
+            return word;
+        }
+
+        var result = new StringBuilder(word.Length);
+        for (var index = 0; index < word.Length;)
+        {
+            var length = 0;
+            string? replacement = null;
+            foreach (var rule in InputConversions)
+            {
+                if (rule.Pattern.Length >= length && word.AsSpan(index).StartsWith(rule.Pattern, StringComparison.Ordinal))
+                {
+                    length = rule.Pattern.Length;
+                    replacement = rule.Replacement;
+                }
+            }
+
+            if (length == 0)
+            {
+                _ = result.Append(word[index]);
+                index++;
+                continue;
+            }
+
+            _ = result.Append(replacement);
+            index += length;
+        }
+
+        return result.ToString();
+    }
 
     /// <summary>Reads the flags of a word of the word list.</summary>
     /// <param name="text">The flags as they are written.</param>
