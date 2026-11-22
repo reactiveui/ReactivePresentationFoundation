@@ -106,6 +106,7 @@ public sealed class FolderDialogApplicationTests
         if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable(AccessibilityClientVariable) is null)
         {
             await Assert.That(contents).Contains("reopened=True");
+            await Assert.That(contents).Contains("reset-last=True");
         }
 
         if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable(AccessibilityClientVariable) is not null)

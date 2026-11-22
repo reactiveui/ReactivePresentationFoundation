@@ -296,7 +296,22 @@ internal static partial class FolderDialogApplicationProbe
         if (!ReferenceEquals(original, lab.LastDialog) || original.FolderName != "previous-folder" ||
             !controls.OfType<TextBlock>().Any(t => t.Text == "FolderOk attempts: 0"))
             throw new InvalidOperationException("Reopening did not retain the dialog instance and cancelled state.");
-        return $"reopened=True{Environment.NewLine}";
+        var tag = original.Tag;
+        var reset = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Reset dialog options"));
+        reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reset));
+        if (!ReferenceEquals(original, lab.LastDialog) || !reopen.IsEnabled || original.FolderNames.Length != 0 ||
+            !Equals(original.Tag, tag) || original.Title != string.Empty)
+            throw new InvalidOperationException("Reset did not reset the retained dialog while preserving its tag.");
+        original.Title = "Choose a folder";
+        _ticks = 0;
+        _observedWindow = 0;
+        _cancel.Start();
+        reopen.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reopen));
+        _cancel.Stop();
+        if (!ReferenceEquals(original, lab.LastDialog) || original.FolderNames.Length != 0 ||
+            !controls.OfType<TextBlock>().Any(t => t.Text == "FolderOk attempts: 0"))
+            throw new InvalidOperationException("The reset dialog could not be reopened with its cleared selection.");
+        return $"reopened=True{Environment.NewLine}reset-last=True{Environment.NewLine}";
     }
 
     private static string VerifyAcceptedReopen(FolderDialogWindow lab, ButtonBase reopen, DependencyObject[] controls, string? result)

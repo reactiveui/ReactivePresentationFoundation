@@ -32,6 +32,8 @@ public sealed class FolderDialogWindow : Window
     private readonly TextBlock _attempts = new() { Text = "FolderOk attempts: 0", Foreground = Brushes.Black };
     private readonly TextBlock _lastAttempt = new() { Text = "No FolderOk selection yet.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private OpenFolderDialog? _lastDialog;
+    private bool _lastReject;
+    private bool _lastRejectFirst;
 
     /// <summary>Gets the instance available for another presentation.</summary>
     internal OpenFolderDialog? LastDialog => _lastDialog;
@@ -86,7 +88,7 @@ public sealed class FolderDialogWindow : Window
         reset.Click += ResetOptions;
         actions.Children.Add(reset);
         panel.Children.Add(actions);
-        panel.Children.Add(new TextBlock { Text = "Reopen uses the last dialog's retained options and selection.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
+        panel.Children.Add(new TextBlock { Text = "Reopen uses the last dialog's retained options and selection. Reset also resets that dialog.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
         panel.Children.Add(_result);
         panel.Children.Add(_names);
         panel.Children.Add(_attempts);
@@ -150,6 +152,8 @@ public sealed class FolderDialogWindow : Window
         }
 
         _lastDialog = dialog;
+        _lastReject = _reject.IsChecked == true;
+        _lastRejectFirst = _rejectFirst.IsChecked == true;
         _reopen.IsEnabled = true;
         PresentFolderDialog(dialog);
     }
@@ -202,14 +206,18 @@ public sealed class FolderDialogWindow : Window
 
     private void ResetOptions(object sender, RoutedEventArgs e)
     {
-        if (CreateDialog(allowInvalidValues: true) is not { } dialog)
+        if ((_lastDialog ?? CreateDialog(allowInvalidValues: true)) is not { } dialog)
         {
             return;
         }
 
         dialog.Reset();
-        _lastDialog = null;
-        _reopen.IsEnabled = false;
+        if (_lastDialog is not null)
+        {
+            _reject.IsChecked = _lastReject;
+            _rejectFirst.IsChecked = _lastRejectFirst;
+        }
+
         _title.Text = dialog.Title;
         _initial.Text = dialog.InitialDirectory;
         _fallback.Text = dialog.DefaultDirectory;
