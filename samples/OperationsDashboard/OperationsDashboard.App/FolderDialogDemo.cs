@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.IO;
 using Microsoft.Win32;
 
 namespace OperationsDashboard.App;
@@ -32,10 +33,7 @@ internal static class FolderDialogDemo
             dialog.CustomPlaces.Add(new(options.CustomPlace));
         }
 
-        if (!string.IsNullOrEmpty(options.AdditionalCustomPlace))
-        {
-            dialog.CustomPlaces.Add(new(options.AdditionalCustomPlace));
-        }
+        AddCustomPlaces(dialog, options.AdditionalCustomPlaces);
 
         if (options.KnownFolder is { } knownFolder)
         {
@@ -83,4 +81,24 @@ internal static class FolderDialogDemo
             $"Folder name after cancellation: {dialog.FolderName}",
             $"Stored folder count: {dialog.FolderNames.Length}",
             $"Safe name after cancellation: {dialog.SafeFolderName}");
+
+    /// <summary>Adds each nonempty line without trimming literal paths.</summary>
+    /// <param name="dialog">The dialog being configured.</param>
+    /// <param name="text">Additional paths, one per line.</param>
+    private static void AddCustomPlaces(OpenFolderDialog dialog, string? text)
+    {
+        if (text is null)
+        {
+            return;
+        }
+
+        using var reader = new StringReader(text);
+        while (reader.ReadLine() is { } path)
+        {
+            if (path.Length != 0)
+            {
+                dialog.CustomPlaces.Add(new(path));
+            }
+        }
+    }
 }

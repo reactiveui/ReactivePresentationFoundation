@@ -14,6 +14,9 @@ public sealed class FolderDialogDemoTests
     /// <summary>The literal shortcut used by configuration checks.</summary>
     private const string Place = "place";
 
+    /// <summary>A literal whitespace-only path.</summary>
+    private const string WhitespacePlace = " ";
+
     /// <summary>The previous folder used by the veto checks.</summary>
     private const string PreviousName = "previous";
 
@@ -46,11 +49,14 @@ public sealed class FolderDialogDemoTests
     [Test]
     public async Task PreservesWhitespaceCustomPlace()
     {
-        var options = new FolderDialogOptions(string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, " ", null, false, true, true, false, true, false);
+        var options = new FolderDialogOptions(string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, WhitespacePlace, null, false, true, true, false, true, false);
         var dialog = FolderDialogDemo.Create(options);
 
         await Assert.That(dialog.CustomPlaces.Count).IsEqualTo(1);
-        await Assert.That(dialog.CustomPlaces[0].Path).IsEqualTo(" ");
+        await Assert.That(dialog.CustomPlaces[0].Path).IsEqualTo(WhitespacePlace);
+        dialog = FolderDialogDemo.Create(options with { CustomPlace = "line\nbreak" });
+        await Assert.That(dialog.CustomPlaces.Count).IsEqualTo(1);
+        await Assert.That(dialog.CustomPlaces[0].Path).IsEqualTo("line\nbreak");
     }
 
     /// <summary>Distinguishes the retained name from an accepted selection after cancellation.</summary>
@@ -73,17 +79,21 @@ public sealed class FolderDialogDemoTests
     [Test]
     public async Task AddsKnownFolderAlongsideCustomPath()
     {
-        const int expectedPlaceCount = 3;
+        const int expectedPlaceCount = 5;
         const string secondPlace = "additional path";
+        const string thirdPlace = "third path";
         var identifier = Guid.NewGuid();
         var empty = string.Empty;
-        var options = new FolderDialogOptions(empty, empty, empty, empty, empty, Place, null, false, true, true, false, true, false, identifier, AdditionalCustomPlace: secondPlace);
+        const string additional = $"{secondPlace}\r\n{thirdPlace}\n \n\n";
+        var options = new FolderDialogOptions(empty, empty, empty, empty, empty, Place, null, false, true, true, false, true, false, identifier, AdditionalCustomPlaces: additional);
         var dialog = FolderDialogDemo.Create(options);
 
         await Assert.That(dialog.CustomPlaces.Count).IsEqualTo(expectedPlaceCount);
         await Assert.That(dialog.CustomPlaces[0].Path).IsEqualTo(Place);
         await Assert.That(dialog.CustomPlaces[1].Path).IsEqualTo(secondPlace);
-        await Assert.That(dialog.CustomPlaces[2].KnownFolder).IsEqualTo(identifier);
+        await Assert.That(dialog.CustomPlaces[2].Path).IsEqualTo(thirdPlace);
+        await Assert.That(dialog.CustomPlaces[3].Path).IsEqualTo(WhitespacePlace);
+        await Assert.That(dialog.CustomPlaces[4].KnownFolder).IsEqualTo(identifier);
     }
 
     /// <summary>The opt-in veto rejects a tentative choice and preserves the prior name.</summary>

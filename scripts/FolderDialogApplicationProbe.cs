@@ -120,7 +120,7 @@ internal static partial class FolderDialogApplicationProbe
             var fields = controls.OfType<TextBox>().ToArray();
             var presets = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Choose a known folder"));
             var languages = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Current language"));
-            var expectedNames = new[] { "Dialog title", "Initial directory", "Default directory", "Root directory hint", "Initial folder name", "Custom place", "Client GUID (optional)", "Tag (retained on reset)", "Known-folder GUID (optional)", "Second custom place" };
+            var expectedNames = new[] { "Dialog title", "Initial directory", "Default directory", "Root directory hint", "Initial folder name", "Custom place", "Client GUID (optional)", "Tag (retained on reset)", "Known-folder GUID (optional)", "Additional custom places (one per line)" };
             if (fields.Length != expectedNames.Length || fields.Where((field, index) => UIElementAutomationPeer.CreatePeerForElement(field)!.GetName() != expectedNames[index]).Any())
                 throw new InvalidOperationException("The folder fields do not expose their captions to automation.");
             VerifyCustomPlaces(lab, fields);
@@ -211,7 +211,7 @@ internal static partial class FolderDialogApplicationProbe
             if (customPlacesRoot is not null)
             {
                 fields[5].Text = Path.Combine(customPlacesRoot, "First");
-                fields[9].Text = Path.Combine(customPlacesRoot, "Second 日本語");
+                fields[9].Text = $"{Path.Combine(customPlacesRoot, "Second 日本語")}{Environment.NewLine}{Path.Combine(customPlacesRoot, "Third")}";
             }
             if (multiRoot is null && deniedRoot is null && invalidRoot is null)
                 fields[4].Text = "previous-folder";
@@ -295,9 +295,10 @@ internal static partial class FolderDialogApplicationProbe
     private static void VerifyCustomPlaces(FolderDialogWindow lab, TextBox[] fields)
     {
         fields[5].Text = "first place";
-        fields[9].Text = "second place";
+        fields[9].Text = $"second place{Environment.NewLine}third place";
         var dialog = lab.CreateDialog() ?? throw new InvalidOperationException("The custom-place options were rejected.");
-        if (dialog.CustomPlaces.Count != 2 || dialog.CustomPlaces[0].Path != fields[5].Text || dialog.CustomPlaces[1].Path != fields[9].Text)
+        if (dialog.CustomPlaces.Count != 3 || dialog.CustomPlaces[0].Path != fields[5].Text ||
+            dialog.CustomPlaces[1].Path != "second place" || dialog.CustomPlaces[2].Path != "third place")
             throw new InvalidOperationException("The custom places were not retained in order.");
         fields[5].Text = string.Empty;
     }
@@ -441,7 +442,7 @@ internal static partial class FolderDialogApplicationProbe
                     if (customRoot is not null)
                     {
                         var chooser = FindChooser(window);
-                        if (chooser == 0 || !HasOrderedShortcuts(chooser, Path.Combine(customRoot, "First"), Path.Combine(customRoot, "Second 日本語"))) continue;
+                        if (chooser == 0 || !HasOrderedShortcuts(chooser, Path.Combine(customRoot, "First"), Path.Combine(customRoot, "Second 日本語"), Path.Combine(customRoot, "Third"))) continue;
                         _customPlacesSeen = true;
                     }
                     _cancel!.Stop();
@@ -555,7 +556,7 @@ internal static partial class FolderDialogApplicationProbe
         return found;
     }
 
-    private static bool HasOrderedShortcuts(nint chooser, string first, string second)
+    private static bool HasOrderedShortcuts(nint chooser, params string[] expected)
     {
         var folders = NativeMethods.ShortcutFolders(chooser);
         var paths = new List<string>();
@@ -569,9 +570,14 @@ internal static partial class FolderDialogApplicationProbe
             }
         }
         finally { NativeMethods.FreeSList(folders); }
-        var firstIndex = paths.IndexOf(first);
-        var secondIndex = paths.IndexOf(second);
-        return firstIndex >= 0 && secondIndex > firstIndex;
+        var previous = -1;
+        foreach (var path in expected)
+        {
+            var index = paths.IndexOf(path);
+            if (index <= previous) return false;
+            previous = index;
+        }
+        return true;
     }
 
     private static void AcceptGtkUnreadable(object? sender, EventArgs e)

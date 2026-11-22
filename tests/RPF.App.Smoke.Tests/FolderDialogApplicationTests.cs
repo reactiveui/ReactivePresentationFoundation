@@ -122,7 +122,7 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(!OperatingSystem.IsLinux() || contents.Contains("gtk-native-seen=True", StringComparison.Ordinal)).IsTrue();
     }
 
-    /// <summary>Checks that both configured literal places reach the native chooser in order.</summary>
+    /// <summary>Checks that configured literal places reach the native chooser in order.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
@@ -140,6 +140,7 @@ public sealed class FolderDialogApplicationTests
         {
             _ = root.CreateSubdirectory("First");
             _ = root.CreateSubdirectory("Second 日本語");
+            _ = root.CreateSubdirectory("Third");
             var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, root.FullName));
             await Assert.That(contents).Contains("custom-places=True").Because(contents);
             await Assert.That(contents).Contains(CancelledWitness);
