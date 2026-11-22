@@ -96,12 +96,13 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(gate.WaitForWorkers()).IsTrue();
     }
 
-    /// <summary>Checks that queued X11 keyboard input reaches Cancel before a ready acceptance.</summary>
+    /// <summary>Checks that queued keyboard input reaches Cancel before a ready acceptance.</summary>
     /// <param name="root">The owned fixture root.</param>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyQueuedKeyboardCancelBeforeReadyAcceptance(string root)
     {
-        if (Environment.GetEnvironmentVariable("GDK_BACKEND") != "x11")
+        var nested = Environment.GetEnvironmentVariable("RPF_NESTED_WESTON_PID") is not null;
+        if (Environment.GetEnvironmentVariable("GDK_BACKEND") != "x11" && !nested)
         {
             return;
         }
@@ -140,11 +141,10 @@ public sealed partial class FileDialogNativeTests
                     return;
                 }
 
+                var witness = nested ? CreateQueuedWaylandKeyboardWitness(window) : default;
                 var shiftSent = SendChooserKey(window, shiftLeft);
                 var escapeSent = SendEscape(window);
-                var gdkWindow = NativeMethods.EscapeGdkWindow(window);
-                var display = NativeMethods.EscapeXDisplay(NativeMethods.EscapeGdkDisplay(gdkWindow));
-                _ = NativeMethods.EscapeSync(display, 0);
+                SynchronizeQueuedKeyboard(window, nested, witness);
                 injected = shiftSent && escapeSent;
                 readyBeforePump = PublishQueuedAcceptance(ticket, gate);
             });
@@ -160,6 +160,23 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(events).IsEqualTo(0);
         await Assert.That(dialog.FolderName).IsEqualTo(previous);
         await Assert.That(gate.WaitForWorkers()).IsTrue();
+    }
+
+    /// <summary>Waits for the injected key to reach the relevant native connection.</summary>
+    /// <param name="window">The GTK chooser.</param>
+    /// <param name="nested">Whether the private nested Wayland runner is active.</param>
+    /// <param name="witness">The Wayland connection and keyboard identifier, when nested.</param>
+    private static void SynchronizeQueuedKeyboard(nint window, bool nested, (int Descriptor, uint Keyboard) witness)
+    {
+        if (nested)
+        {
+            WaitForQueuedWaylandEscape(witness);
+            return;
+        }
+
+        var gdkWindow = NativeMethods.EscapeGdkWindow(window);
+        var display = NativeMethods.EscapeXDisplay(NativeMethods.EscapeGdkDisplay(gdkWindow));
+        _ = NativeMethods.EscapeSync(display, 0);
     }
 
     /// <summary>Submits the native folder selection when loading completes.</summary>

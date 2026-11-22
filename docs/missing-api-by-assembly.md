@@ -33,6 +33,11 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Fedora 45 folder-dialog tests confirmed that a queued Escape cancels before a just-published acceptance on isolated X11
+and three nested Weston Wayland runs. The Wayland fixture witnessed the key press on the chooser's connection before
+releasing validation. This uses synthetic input; physical keyboard behavior, Windows runtime and visual comparison
+remain unverified.
+
 Related-character suggestion search now has its own lookup budget, preserving ordinary correction lookups without
 reducing the existing related-character search budget. Fedora 45 passed 71 spelling cases and a headless showcase smoke;
 the previously missed affixed correction and a deeper related-character case were compared with Hunspell 1.7.2. The WPF

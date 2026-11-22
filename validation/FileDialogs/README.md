@@ -137,7 +137,7 @@ Set `RPF_TREE_REENTRANT_FOCUSED_TESTS=1` to exercise nested GTK root-tree synchr
 
 Set `RPF_FILE_ROOT_PENDING_TESTS=1` to exercise open/save cancellation during a held root probe and normal acceptance after the probe completes, using actual GTK widgets. On X11 it also injects Return and Escape, including Return on a focused Cancel button.
 
-Set `RPF_FOLDER_ACCEPTANCE_PENDING_FOCUSED_TESTS=1` to exercise folder acceptance while validation is held, including queued cancellation and competing GLib sources. On X11 it also injects queued keyboard input with XTest; this keyboard case is not run on Wayland.
+Set `RPF_FOLDER_ACCEPTANCE_PENDING_FOCUSED_TESTS=1` to exercise folder acceptance while validation is held, including queued cancellation and competing GLib sources. The keyboard case sends Escape with XTest on isolated X11 or through the private nested Weston runner described in [keyboard multi-selection verification](MultiselectVerification.md). On Wayland, the test peeks at the chooser's connection and verifies the Escape press for its keyboard object is queued before releasing validation, without dispatching the event. Fedora 45 passed once on X11 and three times under nested Weston, with no skips. The input is synthetic; physical keyboard behavior, Windows Shell behavior and visual parity remain unverified.
 
 Set `RPF_FOLDER_STARTUP_NAME_TESTS=1` to hold initial-directory resolution while two native folder changes arrive. The focused scenario checks the displayed and accepted name for an unchanged preview, edits before and after the second notification, and a later child selection. X11 and headless Weston Wayland pass. The headless Wayland run has no physical input seat.
 
