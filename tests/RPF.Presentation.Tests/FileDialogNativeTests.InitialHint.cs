@@ -56,7 +56,8 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(disposed.WorkerFinishedAfterRelease).IsTrue();
             await VerifyPlaceOrdering(root.FullName);
             await Assert.That(ExerciseNestedInitialHint(root.FullName)).IsTrue();
-            if (Environment.GetEnvironmentVariable("GDK_BACKEND") == "x11")
+            if (Environment.GetEnvironmentVariable("GDK_BACKEND") == "x11" ||
+                Environment.GetEnvironmentVariable("RPF_NESTED_WESTON_PID") is not null)
             {
                 await VerifyInitialHintEscape(root.FullName);
             }

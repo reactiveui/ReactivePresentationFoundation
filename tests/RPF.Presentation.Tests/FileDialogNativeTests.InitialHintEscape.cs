@@ -42,7 +42,7 @@ public sealed partial class FileDialogNativeTests
 
     /// <summary>Sends Escape to the isolated chooser.</summary>
     /// <param name="window">The GTK chooser.</param>
-    /// <returns>Whether both XTest requests were accepted.</returns>
+    /// <returns>Whether both synthetic key requests were accepted.</returns>
     private static bool SendEscape(nint window) => SendChooserKey(window, 0xff1b);
 
     /// <summary>Sends Return to the isolated chooser.</summary>
@@ -276,7 +276,7 @@ public sealed partial class FileDialogNativeTests
         internal static partial int EscapeFlush(nint display);
     }
 
-    /// <summary>Injects one Escape key into an isolated X11 chooser.</summary>
+    /// <summary>Injects one Escape key into an isolated chooser.</summary>
     /// <param name="gate">The blocked initial-directory resolver.</param>
     private sealed class InitialHintEscapeObservation(InitialHintGate gate)
     {
