@@ -1,6 +1,6 @@
 # Folder file-list Ctrl-click deselection
 
-The `RPF_FOLDER_CTRL_DESELECT_TESTS=1` scenario opens ten real GTK folder choosers with three child folders.
+The `RPF_FOLDER_CTRL_DESELECT_TESTS=1` scenario opens sixteen real GTK folder choosers with three child folders.
 It clicks the first or last row, Ctrl-clicks the opposite endpoint to select both, then Ctrl-clicks the original
 row off. Each native selection is observed before advancing. The clicks alternate between rows so the test does
 not conflate deselection with a same-row double-click. No GTK selection API substitutes for pointer input.
@@ -13,9 +13,10 @@ name after veto/cancellation. Independent XBEL checks ensure removed, unselected
 The existing implementation passed these cases. No product mismatch was demonstrated and no framework implementation
 changed. The OpenFolderDialog inventory entry remains partial.
 
-On Fedora 45, the scenario also passed with both removal orders extended from two selected rows to none. It verifies
-the raw empty tree selection, the retained final name, the `FolderOk` and public results, and recent history under
-isolated X11 and nested Weston Wayland. Input was synthetic; Windows runtime and visual parity were not verified.
+On Fedora 45, the scenario also passed with both removal orders extended from two selected rows to none, with
+recent history enabled or disabled, event veto, and cancellation. It verifies the raw empty tree selection, the
+retained final name, the `FolderOk` and public results, and recent history under isolated X11 and nested Weston
+Wayland. Input was synthetic; Windows runtime and visual parity were not verified.
 
 ## Verification on 12 November 2026
 

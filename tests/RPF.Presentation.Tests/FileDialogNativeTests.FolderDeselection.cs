@@ -32,10 +32,9 @@ public sealed partial class FileDialogNativeTests
                 {
                     var parent = root.CreateSubdirectory($"{removeFirst}-{option.Record}-{option.Veto}-{option.Cancel}");
                     await VerifyFolderDeselectionCase(dataDirectory, parent, removeFirst, option);
+                    var emptyParent = root.CreateSubdirectory($"{removeFirst}-{option.Record}-{option.Veto}-{option.Cancel}-remove-all");
+                    await VerifyFolderDeselectionCase(dataDirectory, emptyParent, removeFirst, option, removeAll: true);
                 }
-
-                var emptyParent = root.CreateSubdirectory($"{removeFirst}-remove-all");
-                await VerifyFolderDeselectionCase(dataDirectory, emptyParent, removeFirst, (true, false, false), removeAll: true);
             }
         }
         finally
