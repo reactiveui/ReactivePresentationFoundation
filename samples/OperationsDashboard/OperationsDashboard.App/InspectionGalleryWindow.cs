@@ -768,7 +768,7 @@ public sealed class InspectionGalleryWindow : Window
     private void ShowDynamicOpacityBrush()
     {
         _dynamicOpacityDim = !_dynamicOpacityDim;
-        _profileSwatch.Resources["BrushOpacity"] = _dynamicOpacityDim ? 0.35 : 1.0;
+        _profileSwatch.Resources["BrushOpacity"] = _dynamicOpacityDim ? Profile.Resources["DimBrushOpacity"] : 1.0;
         _profileSwatch.Background = Profile.DynamicOpacityBrush;
         _description.Text = _dynamicOpacityDim ? "Image brush · 35% opacity" : "Image brush · 100% opacity";
     }

@@ -174,6 +174,11 @@ internal sealed partial class ResourceEmitter
         _emitter.TemplateInitialization = null;
         try
         {
+            if (element.Name == XamlName.Get(nameof(Double), "clr-namespace:System;assembly=mscorlib"))
+            {
+                return EmitDoubleResource(element);
+            }
+
             if (GroupingElementEmitter.IsObject(element))
             {
                 return new GroupingElementEmitter(_syntax, _emitter).EmitObject(
