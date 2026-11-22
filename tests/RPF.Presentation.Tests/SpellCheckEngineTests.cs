@@ -119,6 +119,52 @@ public sealed class SpellCheckEngineTests
         await Assert.That(Suggestions("abee", 0)).Contains("yed");
     }
 
+    /// <summary>UTF-8 conversion patterns sort supplementary scalars after high BMP scalars, as their bytes do.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task Utf8InputConversionUsesEncodedPatternOrder()
+    {
+        const string affix = """
+            SET UTF-8
+            ICONV 3
+            ICONV 𐐨 q
+            ICONV 𐐨b r
+            ICONV ﬀ s
+            """;
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "1\nqc\n");
+
+        await Assert.That(SpellCheckTestDictionaries.ErrorsOf(SpellCheckTestDictionaries.CreateBox("𐐨c 𐐨d"))).IsEquivalentTo(["𐐨d"]);
+    }
+
+    /// <summary>UTF-8 output conversions use the same encoded pattern order as input conversions.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task Utf8OutputConversionUsesEncodedPatternOrder()
+    {
+        const string affix = """
+            SET UTF-8
+            TRY abcdefghijklmnopqrstuvwxyz
+            OCONV 3
+            OCONV 𐐨 q
+            OCONV 𐐨b r
+            OCONV ﬀ s
+            """;
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "1\n𐐨c\n");
+
+        await Assert.That(Suggestions("𐐨d", 0)).Contains("qc");
+    }
+
+    /// <summary>An unmatched supplementary character is copied as a scalar, rather than matching a replacement-character pattern at its low surrogate.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task Utf8ConversionDoesNotSplitUnmatchedSupplementaryScalars()
+    {
+        const string affix = "SET UTF-8\nICONV 1\nICONV � x\n";
+        SpellCheckTestDictionaries.Register(SpellCheckTestDictionaries.English, affix, "1\n𐐨c\n");
+
+        await Assert.That(SpellCheckTestDictionaries.ErrorsOf(SpellCheckTestDictionaries.CreateBox("𐐨c"))).IsEmpty();
+    }
+
     /// <summary>Input conversions select whole-word, end, start and unanchored variants at the appropriate boundaries.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

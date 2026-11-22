@@ -173,6 +173,13 @@ internal static class DashboardRichTextProbe
         }
 
         values.Add($"spell-check-overlap={!OperatingSystem.IsLinux() || NoSpellingErrors(plain, rich)}");
+        if (OperatingSystem.IsLinux())
+        {
+            plain.Text = "𐐨d";
+            rich.Document = new System.Windows.Documents.FlowDocument(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("𐐨d")));
+        }
+
+        values.Add($"spell-check-utf8={!OperatingSystem.IsLinux() || (FirstPlainSuggestion(plain) == "qc" && FirstRichSuggestion(rich) == "qc")}");
         example.Close();
         values.Add($"spell-check-close={window.SpellingExampleWindow is null}");
         window.Close();

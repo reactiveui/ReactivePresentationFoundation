@@ -25,6 +25,12 @@ internal sealed class HunspellAffixData
     /// <summary>The precedence of an end-of-word conversion over a start-only conversion.</summary>
     private const int EndContextRank = 2;
 
+    /// <summary>The number of UTF-16 code units in a supplementary scalar.</summary>
+    private const int SupplementaryWidth = 2;
+
+    /// <summary>The comparer whose scalar ordering follows valid UTF-8 byte sequences.</summary>
+    private static readonly IComparer<string> Utf8PatternComparer = Comparer<string>.Create(static (left, right) => CompareUtf8Order(left.AsSpan(), right.AsSpan()));
+
     /// <summary>The rules whose text is added at the start of a stem, by the text they add.</summary>
     private readonly Dictionary<string, List<AffixRule>> _prefixes = [with(StringComparer.Ordinal)];
 
@@ -140,18 +146,19 @@ internal sealed class HunspellAffixData
     /// <summary>Converts input once using the dictionary's pattern search.</summary>
     /// <param name="word">The original input.</param>
     /// <returns>The converted input.</returns>
-    internal string ConvertInput(string word) => ConvertText(word, InputConversions, _inputPatterns);
+    internal string ConvertInput(string word) => ConvertText(word, InputConversions, _inputPatterns, Encoding.CodePage == System.Text.Encoding.UTF8.CodePage);
 
     /// <summary>Converts a suggestion after it has been selected and capitalized.</summary>
     /// <param name="word">The suggestion.</param>
     /// <returns>The converted suggestion.</returns>
-    internal string ConvertOutput(string word) => ConvertText(word, OutputConversions, _outputPatterns);
+    internal string ConvertOutput(string word) => ConvertText(word, OutputConversions, _outputPatterns, Encoding.CodePage == System.Text.Encoding.UTF8.CodePage);
 
     /// <summary>Prepares the pattern indexes once the affix file has been read.</summary>
     internal void PrepareConversions()
     {
-        _inputPatterns = IndexPatterns(InputConversions);
-        _outputPatterns = IndexPatterns(OutputConversions);
+        var utf8 = Encoding.CodePage == System.Text.Encoding.UTF8.CodePage;
+        _inputPatterns = IndexPatterns(InputConversions, utf8);
+        _outputPatterns = IndexPatterns(OutputConversions, utf8);
     }
 
     /// <summary>Reads the flags of a word of the word list.</summary>
@@ -252,8 +259,9 @@ internal sealed class HunspellAffixData
     /// <param name="word">The original text.</param>
     /// <param name="rules">The conversion rules.</param>
     /// <param name="patterns">The sorted distinct patterns.</param>
+    /// <param name="utf8">Whether the dictionary uses UTF-8.</param>
     /// <returns>The converted text.</returns>
-    private static string ConvertText(string word, List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> rules, string[] patterns)
+    private static string ConvertText(string word, List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> rules, string[] patterns, bool utf8)
     {
         if (rules.Count == 0 || word.Length == 0)
         {
@@ -263,11 +271,12 @@ internal sealed class HunspellAffixData
         var result = new StringBuilder(word.Length);
         for (var index = 0; index < word.Length;)
         {
-            var replacement = FindConversion(word, index, rules, patterns, out var length);
+            var replacement = FindConversion(word, index, rules, patterns, utf8, out var length);
             if (replacement is null)
             {
-                _ = result.Append(word[index]);
-                index++;
+                var width = char.IsSurrogatePair(word, index) ? SupplementaryWidth : 1;
+                _ = result.Append(word.AsSpan(index, width));
+                index += width;
                 continue;
             }
 
@@ -283,11 +292,12 @@ internal sealed class HunspellAffixData
     /// <param name="index">The current character index.</param>
     /// <param name="rules">The conversion rules.</param>
     /// <param name="patterns">The sorted distinct patterns.</param>
+    /// <param name="utf8">Whether the dictionary uses UTF-8.</param>
     /// <param name="length">The length of the selected pattern.</param>
     /// <returns>The selected replacement, or null when no variant applies.</returns>
-    private static string? FindConversion(string word, int index, List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> rules, string[] patterns, out int length)
+    private static string? FindConversion(string word, int index, List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> rules, string[] patterns, bool utf8, out int length)
     {
-        var pattern = FindPattern(word.AsSpan(index), patterns);
+        var pattern = FindPattern(word.AsSpan(index), patterns, utf8);
         length = pattern?.Length ?? 0;
         if (pattern is null)
         {
@@ -314,10 +324,11 @@ internal sealed class HunspellAffixData
         return replacement;
     }
 
-    /// <summary>Builds an ordinal-sorted set of conversion patterns.</summary>
+    /// <summary>Builds a sorted set of conversion patterns.</summary>
     /// <param name="rules">The conversion rules.</param>
+    /// <param name="utf8">Whether the dictionary uses UTF-8.</param>
     /// <returns>The sorted patterns without duplicates.</returns>
-    private static string[] IndexPatterns(List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> rules)
+    private static string[] IndexPatterns(List<(string Pattern, string Replacement, bool AtStart, bool AtEnd)> rules, bool utf8)
     {
         var unique = new HashSet<string>(StringComparer.Ordinal);
         foreach (var rule in rules)
@@ -327,15 +338,16 @@ internal sealed class HunspellAffixData
 
         var patterns = new string[unique.Count];
         unique.CopyTo(patterns);
-        Array.Sort(patterns, StringComparer.Ordinal);
+        Array.Sort(patterns, utf8 ? Utf8PatternComparer : StringComparer.Ordinal);
         return patterns;
     }
 
     /// <summary>Searches like Hunspell's ordered prefix lookup, retaining the last matching midpoint.</summary>
     /// <param name="word">The remaining text.</param>
     /// <param name="patterns">The sorted distinct patterns.</param>
+    /// <param name="utf8">Whether the dictionary uses UTF-8.</param>
     /// <returns>The selected pattern, or null if none was found.</returns>
-    private static string? FindPattern(ReadOnlySpan<char> word, string[] patterns)
+    private static string? FindPattern(ReadOnlySpan<char> word, string[] patterns, bool utf8)
     {
         var low = 0;
         var high = patterns.Length - 1;
@@ -344,7 +356,7 @@ internal sealed class HunspellAffixData
         {
             var middle = (low + high) >>> 1;
             var pattern = patterns[middle];
-            var comparison = word.StartsWith(pattern, StringComparison.Ordinal) ? 0 : word.CompareTo(pattern, StringComparison.Ordinal);
+            var comparison = word.StartsWith(pattern, StringComparison.Ordinal) ? 0 : ComparePattern(word, pattern, utf8);
             if (comparison < 0)
             {
                 high = middle - 1;
@@ -361,6 +373,43 @@ internal sealed class HunspellAffixData
         }
 
         return found;
+    }
+
+    /// <summary>Compares text in the pattern order used by the dictionary.</summary>
+    /// <param name="word">The remaining input.</param>
+    /// <param name="pattern">The pattern.</param>
+    /// <param name="utf8">Whether the dictionary uses UTF-8.</param>
+    /// <returns>The ordering of the two values.</returns>
+    private static int ComparePattern(ReadOnlySpan<char> word, string pattern, bool utf8) =>
+        utf8 ? CompareUtf8Order(word, pattern.AsSpan()) : word.CompareTo(pattern, StringComparison.Ordinal);
+
+    /// <summary>Compares valid Unicode scalar values in the same order as their UTF-8 bytes.</summary>
+    /// <param name="left">The first text.</param>
+    /// <param name="right">The second text.</param>
+    /// <returns>The ordering of the two texts.</returns>
+    private static int CompareUtf8Order(ReadOnlySpan<char> left, ReadOnlySpan<char> right)
+    {
+        while (!left.IsEmpty && !right.IsEmpty)
+        {
+            var leftValue = NextScalar(ref left);
+            var rightValue = NextScalar(ref right);
+            if (leftValue != rightValue)
+            {
+                return leftValue.CompareTo(rightValue);
+            }
+        }
+
+        return left.Length.CompareTo(right.Length);
+    }
+
+    /// <summary>Reads the next Unicode scalar and advances over its UTF-16 representation.</summary>
+    /// <param name="text">The remaining text.</param>
+    /// <returns>The scalar value, using the replacement scalar for invalid input.</returns>
+    private static int NextScalar(ref ReadOnlySpan<char> text)
+    {
+        _ = Rune.DecodeFromUtf16(text, out var rune, out var consumed);
+        text = text[Math.Max(1, consumed)..];
+        return rune.Value;
     }
 
     /// <summary>Checks the word-boundary requirements of a conversion variant.</summary>

@@ -33,11 +33,16 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+UTF-8 Hunspell conversion patterns are ordered by Unicode scalar value, matching byte ordering for valid UTF-8. Fedora
+45 passed 66 spelling cases and a headless showcase smoke with a supplementary-character suggestion; selected input and
+output cases matched Hunspell 1.7.2. Malformed text and other dictionary encodings remain unverified. The WPF showcase
+cross-built; Windows runtime and visual comparison remain unverified.
+
 Hunspell conversion lookup uses an ordered pattern index that matches the tested ASCII overlapping-table behavior of
 Hunspell 1.7.2 for both input and suggestions. Fedora 45 passed 63 spelling cases and a headless showcase smoke with an
-overlapping table; the WPF showcase cross-built. RPF sorts decoded UTF-16 patterns while native Hunspell sorts encoded
-bytes, so supplementary-character and encoding-dependent cases remain unverified; Windows runtime and visual comparison
-also remain unverified.
+overlapping table; the WPF showcase cross-built. At that revision RPF sorted decoded UTF-16 patterns while native
+Hunspell sorted encoded bytes; the UTF-8 supplementary-character case is addressed in newer work. Windows runtime and
+visual comparison remain unverified.
 
 Hunspell input and output conversions recognize leading and trailing underscore word-boundary markers, with tested
 context precedence and fallback. Fedora 45 passed 61 spelling cases and a headless showcase smoke using boundary

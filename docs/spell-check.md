@@ -9,8 +9,8 @@ It exposes the first suggestion, correction, ignore, reset, direction and **Try 
 the default context menu. Suggestions depend on the platform dictionary; a language without one reports no errors.
 The Fedora 45 headless smoke uses an isolated Hunspell dictionary and checks both editors' detection,
 suggestions, correction, ignore, reset, start-of-word input conversion of `photo` to `foto`, whole-word output
-conversion of the `dog` suggestion to `doggy`, and an overlapping-pattern lookup. The WPF showcase cross-built; Windows runtime and visual comparison have not
-been verified for this example.
+conversion of the `dog` suggestion to `doggy`, an overlapping-pattern lookup and a supplementary-character suggestion.
+The WPF showcase cross-built; Windows runtime and visual comparison have not been verified for this example.
 
 ## What is checked
 
@@ -75,8 +75,9 @@ are retained as in the tested Hunspell 1.7.2 cases. Both conversion types suppor
 context markers; when multiple variants match, whole-word, end-of-word, start-of-word and unanchored forms take
 precedence in that order. A selected pattern without an applicable variant does not fall back to a shorter pattern.
 The ordered prefix search follows tested Hunspell 1.7.2 behavior, which can leave a shorter matching pattern unused:
-with `a→x`, `ab→y`, `f→z`, both leave `ac` unchanged. RPF sorts decoded patterns by UTF-16 ordinal order; native
-Hunspell sorts encoded bytes. Those orders can differ for supplementary characters, and encoding-dependent cases remain unverified.
+with `a→x`, `ab→y`, `f→z`, both leave `ac` unchanged. For valid UTF-8 patterns, RPF uses Unicode scalar order,
+which matches encoded byte order, including tested supplementary characters. Other encodings use UTF-16 ordinal order;
+malformed text and other encoding-dependent cases remain unverified.
 
 Capitalisation follows Hunspell: a capitalised or all-capitals form of a lower-case entry is correct; the reverse is not (`Paris` does not make `paris`
 correct; `NASA` does not make `Nasa` correct); a `KEEPCASE` word is only correct as it is written.
