@@ -439,19 +439,28 @@ public partial class ItemsControl : Control, Markup.IAddChild
     protected virtual void PrepareContainerForItemOverride(DependencyObject element, object item)
     {
         ApplyContainerPresentation(element, item);
-        if (ReferenceEquals(element, item) || element is not ContentControl content)
+        if (ReferenceEquals(element, item))
         {
             return;
         }
 
-        var path = DisplayMemberPath;
-        var template = ItemTemplate;
-        if (template is null && path.Length > 0)
+        // Each kind of container takes the item as its own kind of content, as in WPF.
+        if (element is HeaderedContentControl headeredContent)
         {
-            template = new() { Factory = value => new TextBlock { Text = Primitives.Selector.ReadMemberPath(value, path)?.ToString() ?? string.Empty } };
+            headeredContent.PrepareHeaderedContentControl(item, ItemTemplate, ItemTemplateSelector, ItemStringFormat);
         }
-
-        content.PrepareItemContent(item, template, ItemTemplateSelector);
+        else if (element is ContentControl content)
+        {
+            PrepareContentContainer(content, item);
+        }
+        else if (element is HeaderedItemsControl headeredItems)
+        {
+            headeredItems.PrepareHeaderedItemsControl(item, this);
+        }
+        else if (element is ItemsControl nested && !ReferenceEquals(nested, this))
+        {
+            nested.PrepareItemsControl(item, this);
+        }
     }
 
     /// <summary>Releases content owned by a generated item container.</summary>
@@ -459,12 +468,23 @@ public partial class ItemsControl : Control, Markup.IAddChild
     /// <param name="item">The previously represented item.</param>
     protected virtual void ClearContainerForItemOverride(DependencyObject element, object item)
     {
-        if (ReferenceEquals(element, item) || element is not ContentControl content)
+        if (ReferenceEquals(element, item))
         {
             return;
         }
 
-        content.ClearItemContent();
+        if (element is HeaderedContentControl headeredContent)
+        {
+            headeredContent.ClearHeaderedContentControl(item);
+        }
+        else if (element is ContentControl content)
+        {
+            content.ClearItemContent();
+        }
+        else if (element is HeaderedItemsControl headeredItems)
+        {
+            headeredItems.ClearHeaderedItemsControl(item);
+        }
     }
 
     /// <summary>Responds to an item collection change before layout.</summary>
@@ -507,6 +527,21 @@ public partial class ItemsControl : Control, Markup.IAddChild
     /// <returns>Whether generated containers need preparation.</returns>
     private static bool IsItemPresentationProperty(DependencyProperty property) =>
         property == ItemTemplateProperty || property == ItemTemplateSelectorProperty || property == DisplayMemberPathProperty;
+
+    /// <summary>Gives a content container the item as content with the item template, or the template that shows the display member path.</summary>
+    /// <param name="content">The container.</param>
+    /// <param name="item">The represented item.</param>
+    private void PrepareContentContainer(ContentControl content, object item)
+    {
+        var path = DisplayMemberPath;
+        var template = ItemTemplate;
+        if (template is null && path.Length > 0)
+        {
+            template = new() { Factory = value => new TextBlock { Text = Primitives.Selector.ReadMemberPath(value, path)?.ToString() ?? string.Empty } };
+        }
+
+        content.PrepareItemContent(item, template, ItemTemplateSelector);
+    }
 
     /// <summary>Exchanges the default item host with the active control-template tree.</summary>
     private void UpdateItemPresentationTree()

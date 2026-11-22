@@ -12,6 +12,9 @@ public abstract partial class MenuBase : ItemsControl
     /// <summary>Stores interaction independently from the visual ancestry of popup children.</summary>
     private readonly MenuNavigation _navigation;
 
+    /// <summary>Stores the item for which the next container is created.</summary>
+    private object? _currentItem;
+
     /// <summary>Initializes a new instance of the <see cref="MenuBase"/> class.</summary>
     [SuppressMessage("Safety", "SST2403", Justification = "The private coordinator only stores this reference; it cannot invoke callbacks during construction.")]
     protected MenuBase()
@@ -24,10 +27,11 @@ public abstract partial class MenuBase : ItemsControl
     internal MenuNavigation Navigation => _navigation;
 
     /// <inheritdoc/>
-    protected override DependencyObject GetContainerForItemOverride() => new MenuItem();
+    protected override DependencyObject GetContainerForItemOverride() =>
+        MenuItemContainerFactory.Create(this, ref _currentItem, UsesItemContainerTemplate, ItemContainerTemplateSelector);
 
     /// <inheritdoc/>
-    protected override bool IsItemItsOwnContainerOverride(object item) => item is MenuItem or Separator;
+    protected override bool IsItemItsOwnContainerOverride(object item) => MenuItemContainerFactory.IsOwnContainer(item, ref _currentItem);
 
     /// <inheritdoc/>
     protected override void PrepareContainerForItemOverride(DependencyObject element, object item) => _navigation.Prepare(element, item);

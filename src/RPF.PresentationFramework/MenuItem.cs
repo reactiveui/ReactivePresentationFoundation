@@ -90,6 +90,9 @@ public partial class MenuItem : HeaderedItemsControl
     /// <summary>Stores child selection independently of popup ancestry.</summary>
     private readonly MenuNavigation _navigation;
 
+    /// <summary>Stores the item for which the next container is created.</summary>
+    private object? _currentItem;
+
     /// <summary>Stores a physical pointer activation gesture.</summary>
     private bool _pointerHeld;
 
@@ -201,10 +204,14 @@ public partial class MenuItem : HeaderedItemsControl
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.MenuItemAutomationPeer(this);
 
     /// <inheritdoc/>
-    protected override DependencyObject GetContainerForItemOverride() => new MenuItem();
+    protected override DependencyObject GetContainerForItemOverride() =>
+        MenuItemContainerFactory.Create(this, ref _currentItem, UsesItemContainerTemplate, ItemContainerTemplateSelector);
 
     /// <inheritdoc/>
-    protected override bool IsItemItsOwnContainerOverride(object item) => item is MenuItem or Separator;
+    protected override bool IsItemItsOwnContainerOverride(object item) => MenuItemContainerFactory.IsOwnContainer(item, ref _currentItem);
+
+    /// <inheritdoc/>
+    protected override bool ShouldApplyItemContainerStyle(DependencyObject container, object item) => item is not Separator && base.ShouldApplyItemContainerStyle(container, item);
 
     /// <inheritdoc/>
     protected override void PrepareContainerForItemOverride(DependencyObject element, object item)

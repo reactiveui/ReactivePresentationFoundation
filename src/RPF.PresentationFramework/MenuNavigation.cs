@@ -50,6 +50,7 @@ internal sealed class MenuNavigation(ItemsControl owner)
     /// <param name="item">The represented item.</param>
     internal void Prepare(DependencyObject element, object item)
     {
+        Owner.PrepareContainerPresentation(element, item);
         if (element is not MenuItem menuItem)
         {
             return;
@@ -62,8 +63,7 @@ internal sealed class MenuNavigation(ItemsControl owner)
             return;
         }
 
-        menuItem.HeaderTemplate = Owner.ItemTemplate;
-        menuItem.Header = Owner.DisplayMemberPath.Length == 0 ? item : Primitives.Selector.ReadMemberPath(item, Owner.DisplayMemberPath);
+        menuItem.PrepareHeaderedItemsControl(item, Owner);
     }
 
     /// <summary>Releases owner state before removing a retained occurrence.</summary>
@@ -286,16 +286,7 @@ internal sealed class MenuNavigation(ItemsControl owner)
 
         try
         {
-            item.Header = null;
-        }
-        catch (Exception exception)
-        {
-            failure ??= ExceptionDispatchInfo.Capture(exception);
-        }
-
-        try
-        {
-            item.HeaderTemplate = null;
+            item.ClearHeaderedItemsControl(data);
         }
         catch (Exception exception)
         {

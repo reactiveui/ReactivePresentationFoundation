@@ -307,7 +307,7 @@ public partial class ItemsControl
     {
         ApplyAlternation(element, item);
         ApplyContainerStyle(element, item);
-        if (ReferenceEquals(element, item) || element is not ContentControl { ContentStringFormat: null } content || ItemStringFormat is not { } format)
+        if (ReferenceEquals(element, item) || element is HeaderedContentControl || element is not ContentControl { ContentStringFormat: null } content || ItemStringFormat is not { } format)
         {
             return;
         }

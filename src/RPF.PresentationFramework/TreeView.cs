@@ -81,15 +81,8 @@ public partial class TreeView : ItemsControl
         container.ParentItemsControl = owner;
         container.DataItem = item;
         TreeViewItem.IsVirtualizingPropagationHelper(owner, container);
-        if (!ReferenceEquals(container, item))
-        {
-            container.Header = owner.DisplayMemberPath.Length == 0 ? item : Primitives.Selector.ReadMemberPath(item, owner.DisplayMemberPath);
-            container.HeaderTemplate = owner.ItemTemplate;
-            container.HeaderTemplateSelector = owner.ItemTemplateSelector;
-            container.ItemTemplate = owner.ItemTemplate;
-            container.ItemTemplateSelector = owner.ItemTemplateSelector;
-        }
-
+        owner.PrepareContainerPresentation(container, item);
+        container.PrepareHeaderedItemsControl(item, owner);
         container.RefreshItemContainers();
         if (!container.IsSelected)
         {
@@ -130,14 +123,7 @@ public partial class TreeView : ItemsControl
 
         container.ParentItemsControl = null;
         container.DataItem = null;
-        if (ReferenceEquals(container, item))
-        {
-            return;
-        }
-
-        container.Header = null;
-        container.HeaderTemplate = null;
-        container.HeaderTemplateSelector = null;
+        container.ClearHeaderedItemsControl(item);
     }
 
     /// <summary>ChangeSelection supports hierarchy state and container lifecycle.</summary>

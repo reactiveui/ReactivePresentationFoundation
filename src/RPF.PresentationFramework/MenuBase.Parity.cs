@@ -15,7 +15,7 @@ public abstract partial class MenuBase
         nameof(ItemContainerTemplateSelector),
         typeof(ItemContainerTemplateSelector),
         typeof(MenuBase),
-        new FrameworkPropertyMetadata((ItemContainerTemplateSelector)null));
+        new FrameworkPropertyMetadata(new DefaultItemContainerTemplateSelector()));
 
     /// <summary>Identifies the property that enables container templates for items.</summary>
     public static readonly DependencyProperty UsesItemContainerTemplateProperty = DependencyProperty.Register(

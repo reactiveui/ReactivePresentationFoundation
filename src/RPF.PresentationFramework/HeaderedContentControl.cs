@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Displays independently templated header and content.</summary>
-public class HeaderedContentControl : ContentControl
+public partial class HeaderedContentControl : ContentControl
 {
     /// <summary>Identifies the header content.</summary>
     public static readonly DependencyProperty HeaderProperty = DependencyProperty.Register(nameof(Header), typeof(object), typeof(HeaderedContentControl));

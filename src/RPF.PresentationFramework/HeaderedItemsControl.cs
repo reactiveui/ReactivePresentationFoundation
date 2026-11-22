@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Displays a separately templated header above retained eager item containers.</summary>
-public class HeaderedItemsControl : ItemsControl
+public partial class HeaderedItemsControl : ItemsControl
 {
     /// <summary>Identifies the header content.</summary>
     public static readonly DependencyProperty HeaderProperty = DependencyProperty.Register(nameof(Header), typeof(object), typeof(HeaderedItemsControl));
