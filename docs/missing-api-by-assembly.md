@@ -34,9 +34,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 ## PresentationFramework.dll
 
 The folder-dialog showcase accepts two ordered literal custom places alongside a known-folder shortcut. Fedora 45
-configuration tests and an instrumented headless Wayland smoke checked the collection and reset behavior; the WPF
-showcase cross-built. Native installation of these two showcase paths, Windows runtime and visual comparison remain
-unverified.
+configuration tests and instrumented headless Wayland smokes checked collection order, reset, and installation of two
+real paths in GTK's shortcut list. The WPF showcase cross-built. Windows runtime and visual comparison remain unverified.
 
 The folder-dialog showcase displays the dialog's `ToString()` description after selection, cancellation and reset.
 The instrumented Fedora 45 headless Wayland smoke checked programmatic result display and a native cancellation/reset;

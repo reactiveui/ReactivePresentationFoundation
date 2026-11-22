@@ -24,6 +24,7 @@ internal static partial class FolderDialogApplicationProbe
     private static bool _vetoDisplayed;
     private static bool _reopeningAccepted;
     private static bool _contactsSeen;
+    private static bool _customPlacesSeen;
     private static bool _invalidSubmitted;
     private static bool _invalidWarning;
     private static Process? _accessibleClient;
@@ -206,6 +207,12 @@ internal static partial class FolderDialogApplicationProbe
             var deniedRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_DENIED_ROOT");
             var invalidRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_INVALID_ROOT");
             var accessibleRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_SELECT_ROOT");
+            var customPlacesRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT");
+            if (customPlacesRoot is not null)
+            {
+                fields[5].Text = Path.Combine(customPlacesRoot, "First");
+                fields[9].Text = Path.Combine(customPlacesRoot, "Second 日本語");
+            }
             if (multiRoot is null && deniedRoot is null && invalidRoot is null)
                 fields[4].Text = "previous-folder";
             if (multiRoot is not null)
@@ -254,6 +261,7 @@ internal static partial class FolderDialogApplicationProbe
                 $"Folder name after cancellation: previous-folder{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: previous-folder");
             diagnostics += VerifyReopen(lab, reopen, controls, cancelledState);
             diagnostics += VerifyAcceptedReopen(lab, reopen, controls, result);
+            diagnostics += $"custom-places={_customPlacesSeen}{Environment.NewLine}";
             var nativeNames = false;
             var nativeAttempt = false;
             if (result is not null && result.StartsWith("Selected folders:", StringComparison.Ordinal))
@@ -297,7 +305,7 @@ internal static partial class FolderDialogApplicationProbe
     private static string VerifyReopen(FolderDialogWindow lab, ButtonBase reopen, DependencyObject[] controls, bool cancelledState)
     {
         if (!OperatingSystem.IsLinux() || !cancelledState ||
-            new[] { "RPF_FOLDER_LAB_MULTI_ROOT", "RPF_FOLDER_LAB_DENIED_ROOT", "RPF_FOLDER_LAB_INVALID_ROOT", "RPF_FOLDER_LAB_ATSPI_SELECT_ROOT", "RPF_FOLDER_LAB_ATSPI_CLIENT" }
+            new[] { "RPF_FOLDER_LAB_MULTI_ROOT", "RPF_FOLDER_LAB_DENIED_ROOT", "RPF_FOLDER_LAB_INVALID_ROOT", "RPF_FOLDER_LAB_ATSPI_SELECT_ROOT", "RPF_FOLDER_LAB_ATSPI_CLIENT", "RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT" }
                 .Any(name => Environment.GetEnvironmentVariable(name) is not null))
             return string.Empty;
 
@@ -429,6 +437,13 @@ internal static partial class FolderDialogApplicationProbe
                         if (chooser == 0 || !HasShortcut(chooser, expected)) continue;
                         _contactsSeen = true;
                     }
+                    var customRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT");
+                    if (customRoot is not null)
+                    {
+                        var chooser = FindChooser(window);
+                        if (chooser == 0 || !HasOrderedShortcuts(chooser, Path.Combine(customRoot, "First"), Path.Combine(customRoot, "Second 日本語"))) continue;
+                        _customPlacesSeen = true;
+                    }
                     _cancel!.Stop();
                     _probeCancelled = true;
                     NativeMethods.GtkRespond(window, -6);
@@ -538,6 +553,25 @@ internal static partial class FolderDialogApplicationProbe
         }
         finally { NativeMethods.FreeSList(folders); }
         return found;
+    }
+
+    private static bool HasOrderedShortcuts(nint chooser, string first, string second)
+    {
+        var folders = NativeMethods.ShortcutFolders(chooser);
+        var paths = new List<string>();
+        try
+        {
+            for (var node = folders; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var path = Marshal.ReadIntPtr(node);
+                try { paths.Add(Marshal.PtrToStringUTF8(path)!); }
+                finally { NativeMethods.Free(path); }
+            }
+        }
+        finally { NativeMethods.FreeSList(folders); }
+        var firstIndex = paths.IndexOf(first);
+        var secondIndex = paths.IndexOf(second);
+        return firstIndex >= 0 && secondIndex > firstIndex;
     }
 
     private static void AcceptGtkUnreadable(object? sender, EventArgs e)

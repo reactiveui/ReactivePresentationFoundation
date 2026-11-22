@@ -15,6 +15,9 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The optional accessibility client path.</summary>
     private const string AccessibilityClientVariable = "RPF_FOLDER_LAB_ATSPI_CLIENT";
 
+    /// <summary>The optional literal custom-places fixture.</summary>
+    private const string CustomPlacesVariable = "RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT";
+
     /// <summary>The probe's launcher witness.</summary>
     private const string LauncherWitness = "launcher=True";
 
@@ -71,7 +74,7 @@ public sealed class FolderDialogApplicationTests
         try
         {
             _ = root.CreateSubdirectory("child");
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: ((root.FullName, french), null));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: ((root.FullName, french), null, null));
             await Assert.That(contents).Contains("invalid-warning=True");
             await Assert.That(contents).Contains(CancelledWitness);
             await Assert.That(contents).Contains("FolderOk attempts: 0");
@@ -119,6 +122,34 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(!OperatingSystem.IsLinux() || contents.Contains("gtk-native-seen=True", StringComparison.Ordinal)).IsTrue();
     }
 
+    /// <summary>Checks that both configured literal places reach the native chooser in order.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task FolderLabShowsOrderedCustomPlaces(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(ApplicationVariable);
+        if (!OperatingSystem.IsLinux() || application is null)
+        {
+            Skip.Test("Run the instrumented folder lab on Linux with RPF_FOLDER_LAB_APP.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-folder-places-lab-");
+        try
+        {
+            _ = root.CreateSubdirectory("First");
+            _ = root.CreateSubdirectory("Second 日本語");
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, root.FullName));
+            await Assert.That(contents).Contains("custom-places=True").Because(contents);
+            await Assert.That(contents).Contains(CancelledWitness);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Accepts a Unicode folder through AT-SPI while both bridges are active.</summary>
     /// <param name="french">Whether to use the French chooser label.</param>
     /// <param name="veto">Whether to reject the first attempt and retry.</param>
@@ -142,7 +173,7 @@ public sealed class FolderDialogApplicationTests
         try
         {
             var selected = root.CreateSubdirectory("a 日本語 100%").FullName;
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, vetoOnce: veto, fixtures: (null, (root.FullName, french)));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, vetoOnce: veto, fixtures: (null, (root.FullName, french), null));
             await Assert.That(contents).Contains("rpf-accessible=True").Because(contents);
             await Assert.That(contents).Contains("gtk-accessible=True").Because(contents);
             await Assert.That(contents).Contains("accessible-activated=True").Because(contents);
@@ -474,7 +505,7 @@ public sealed class FolderDialogApplicationTests
     /// <param name="deniedRoot">The optional inaccessible-folder fixture root.</param>
     /// <param name="vetoOnce">Whether the lab vetoes the first selection.</param>
     /// <param name="profileRoot">An optional private profile with a Contacts directory.</param>
-    /// <param name="fixtures">The optional invalid-folder and accessible-selection fixtures.</param>
+    /// <param name="fixtures">The optional invalid-folder, accessible-selection and custom-place fixtures.</param>
     /// <returns>The probe's report.</returns>
     private static async Task<string> RunFolderLabAsync(
         string application,
@@ -483,7 +514,7 @@ public sealed class FolderDialogApplicationTests
         string? deniedRoot = null,
         bool vetoOnce = false,
         string? profileRoot = null,
-        ((string Root, bool French)? Invalid, (string Root, bool French)? Accessible) fixtures = default)
+        ((string Root, bool French)? Invalid, (string Root, bool French)? Accessible, string? CustomPlacesRoot) fixtures = default)
     {
         const int TimeoutSeconds = 90;
         var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT") ?? Path.GetTempPath();
@@ -495,6 +526,15 @@ public sealed class FolderDialogApplicationTests
         };
         process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_FOLDER_LAB_REPORT"] = report;
+        if (fixtures.CustomPlacesRoot is null)
+        {
+            _ = process.StartInfo.Environment.Remove(CustomPlacesVariable);
+        }
+        else
+        {
+            process.StartInfo.Environment[CustomPlacesVariable] = fixtures.CustomPlacesRoot;
+        }
+
         ConfigureProbeEnvironment(process.StartInfo, profileRoot, vetoOnce);
 
         ConfigureInvalidProbe(process.StartInfo, fixtures.Invalid);
