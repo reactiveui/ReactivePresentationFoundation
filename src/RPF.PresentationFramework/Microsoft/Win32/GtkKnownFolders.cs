@@ -19,6 +19,7 @@ internal static class GtkKnownFolders
         [FileDialogCustomPlaces.Programs.KnownFolder] = Environment.SpecialFolder.Programs,
         [FileDialogCustomPlaces.Music.KnownFolder] = Environment.SpecialFolder.MyMusic,
         [FileDialogCustomPlaces.Pictures.KnownFolder] = Environment.SpecialFolder.MyPictures,
+        [new Guid("18989B1D-99B5-455B-841C-AB7C74E4DDFC")] = Environment.SpecialFolder.MyVideos,
         [FileDialogCustomPlaces.SendTo.KnownFolder] = Environment.SpecialFolder.SendTo,
         [FileDialogCustomPlaces.StartMenu.KnownFolder] = Environment.SpecialFolder.StartMenu,
         [FileDialogCustomPlaces.Startup.KnownFolder] = Environment.SpecialFolder.Startup,

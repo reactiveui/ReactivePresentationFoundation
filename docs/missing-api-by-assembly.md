@@ -33,6 +33,10 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+The Windows Videos known-folder GUID now maps to the configured platform Videos directory in GTK and Cocoa custom
+places, and the showcase offers it as a preset. Fedora 45 resolver tests and GTK X11/Wayland showcase smokes passed.
+Windows runtime and native Cocoa behavior remain unverified; `OpenFolderDialog` remains incomplete.
+
 The folder-dialog showcase accepts an ordered list of literal custom places alongside a known-folder shortcut. Fedora 45
 configuration tests cover line endings, empty lines and whitespace, and instrumented headless Wayland smokes checked
 reset and installation of three real paths in GTK's shortcut list. The WPF showcase cross-built. Windows runtime and

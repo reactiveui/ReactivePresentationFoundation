@@ -24,6 +24,7 @@ internal static partial class FolderDialogApplicationProbe
     private static bool _vetoDisplayed;
     private static bool _reopeningAccepted;
     private static bool _contactsSeen;
+    private static bool _videosSeen;
     private static bool _customPlacesSeen;
     private static bool _invalidSubmitted;
     private static bool _invalidWarning;
@@ -131,34 +132,7 @@ internal static partial class FolderDialogApplicationProbe
                 UIElementAutomationPeer.CreatePeerForElement(languages)!.GetName() != "Dialog UI language")
                 throw new InvalidOperationException("The folder selectors do not expose their captions to automation.");
             if (languages.Items.Count != 5) throw new InvalidOperationException("The dialog language choices are incomplete.");
-            var expectedPresets = new[]
-            {
-                Microsoft.Win32.FileDialogCustomPlaces.Desktop,
-                Microsoft.Win32.FileDialogCustomPlaces.Documents,
-                Microsoft.Win32.FileDialogCustomPlaces.Music,
-                Microsoft.Win32.FileDialogCustomPlaces.Pictures,
-                Microsoft.Win32.FileDialogCustomPlaces.RoamingApplicationData,
-                Microsoft.Win32.FileDialogCustomPlaces.LocalApplicationData,
-                Microsoft.Win32.FileDialogCustomPlaces.Contacts,
-                Microsoft.Win32.FileDialogCustomPlaces.Cookies,
-                Microsoft.Win32.FileDialogCustomPlaces.Favorites,
-                Microsoft.Win32.FileDialogCustomPlaces.Programs,
-                Microsoft.Win32.FileDialogCustomPlaces.SendTo,
-                Microsoft.Win32.FileDialogCustomPlaces.StartMenu,
-                Microsoft.Win32.FileDialogCustomPlaces.Startup,
-                Microsoft.Win32.FileDialogCustomPlaces.System,
-                Microsoft.Win32.FileDialogCustomPlaces.Templates,
-                Microsoft.Win32.FileDialogCustomPlaces.ProgramFiles,
-                Microsoft.Win32.FileDialogCustomPlaces.ProgramFilesCommon,
-            };
-            if (presets.Items.Count != expectedPresets.Length + 1)
-                throw new InvalidOperationException("The predefined known-folder list is incomplete.");
-            for (var index = 0; index < expectedPresets.Length; index++)
-            {
-                presets.SelectedIndex = index + 1;
-                if (!Guid.TryParse(fields[8].Text, out var selectedFolder) || selectedFolder != expectedPresets[index].KnownFolder)
-                    throw new InvalidOperationException($"Known-folder preset {index} populated the wrong GUID.");
-            }
+            VerifyKnownFolderPresets(presets, fields[8]);
             foreach (var field in fields.Take(6)) field.Text = "changed";
             fields[6].Text = "invalid GUID";
             fields[7].Text = "operator context";
@@ -202,7 +176,8 @@ internal static partial class FolderDialogApplicationProbe
                 controls.OfType<TextBlock>().Any(t => t.Text == "Dialog options reset. Tag and the FolderOk rejection setting are retained.");
             if (!resetPassed) throw new InvalidOperationException("Folder dialog reset did not restore the expected values.");
             fields[0].Text = "Choose a folder";
-            presets.SelectedIndex = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_CONTACTS") is null ? 1 : 7;
+            presets.SelectedIndex = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_VIDEOS") is not null
+                ? presets.Items.Count - 1 : Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_CONTACTS") is null ? 1 : 7;
             reject.IsChecked = false;
             rejectFirst.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
             recent.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_RECENT") == "1";
@@ -267,7 +242,7 @@ internal static partial class FolderDialogApplicationProbe
                 $"Folder name after cancellation: previous-folder{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: previous-folder");
             diagnostics += VerifyReopen(lab, reopen, controls, cancelledState);
             diagnostics += VerifyAcceptedReopen(lab, reopen, controls, result);
-            diagnostics += $"custom-places={_customPlacesSeen}{Environment.NewLine}implicit-owner={implicitOwner.IsChecked == true}{Environment.NewLine}";
+            diagnostics += $"custom-places={_customPlacesSeen}{Environment.NewLine}implicit-owner={implicitOwner.IsChecked == true}{Environment.NewLine}videos-shortcut={_videosSeen}{Environment.NewLine}";
             var nativeNames = false;
             var nativeAttempt = false;
             if (result is not null && result.StartsWith("Selected folders:", StringComparison.Ordinal))
@@ -298,6 +273,39 @@ internal static partial class FolderDialogApplicationProbe
         }
     }
 
+    private static void VerifyKnownFolderPresets(ComboBox presets, TextBox field)
+    {
+        var expectedPresets = new[]
+        {
+            Microsoft.Win32.FileDialogCustomPlaces.Desktop,
+            Microsoft.Win32.FileDialogCustomPlaces.Documents,
+            Microsoft.Win32.FileDialogCustomPlaces.Music,
+            Microsoft.Win32.FileDialogCustomPlaces.Pictures,
+            Microsoft.Win32.FileDialogCustomPlaces.RoamingApplicationData,
+            Microsoft.Win32.FileDialogCustomPlaces.LocalApplicationData,
+            Microsoft.Win32.FileDialogCustomPlaces.Contacts,
+            Microsoft.Win32.FileDialogCustomPlaces.Cookies,
+            Microsoft.Win32.FileDialogCustomPlaces.Favorites,
+            Microsoft.Win32.FileDialogCustomPlaces.Programs,
+            Microsoft.Win32.FileDialogCustomPlaces.SendTo,
+            Microsoft.Win32.FileDialogCustomPlaces.StartMenu,
+            Microsoft.Win32.FileDialogCustomPlaces.Startup,
+            Microsoft.Win32.FileDialogCustomPlaces.System,
+            Microsoft.Win32.FileDialogCustomPlaces.Templates,
+            Microsoft.Win32.FileDialogCustomPlaces.ProgramFiles,
+            Microsoft.Win32.FileDialogCustomPlaces.ProgramFilesCommon,
+            new Microsoft.Win32.FileDialogCustomPlace(new Guid("18989B1D-99B5-455B-841C-AB7C74E4DDFC")),
+        };
+        if (presets.Items.Count != expectedPresets.Length + 1)
+            throw new InvalidOperationException("The predefined known-folder list is incomplete.");
+        for (var index = 0; index < expectedPresets.Length; index++)
+        {
+            presets.SelectedIndex = index + 1;
+            if (!Guid.TryParse(field.Text, out var selectedFolder) || selectedFolder != expectedPresets[index].KnownFolder)
+                throw new InvalidOperationException($"Known-folder preset {index} populated the wrong GUID.");
+        }
+    }
+
     private static void VerifyCustomPlaces(FolderDialogWindow lab, TextBox[] fields)
     {
         fields[5].Text = "first place";
@@ -312,7 +320,7 @@ internal static partial class FolderDialogApplicationProbe
     private static string VerifyReopen(FolderDialogWindow lab, ButtonBase reopen, DependencyObject[] controls, bool cancelledState)
     {
         if (!OperatingSystem.IsLinux() || !cancelledState ||
-            new[] { "RPF_FOLDER_LAB_MULTI_ROOT", "RPF_FOLDER_LAB_DENIED_ROOT", "RPF_FOLDER_LAB_INVALID_ROOT", "RPF_FOLDER_LAB_ATSPI_SELECT_ROOT", "RPF_FOLDER_LAB_ATSPI_CLIENT", "RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT" }
+            new[] { "RPF_FOLDER_LAB_MULTI_ROOT", "RPF_FOLDER_LAB_DENIED_ROOT", "RPF_FOLDER_LAB_INVALID_ROOT", "RPF_FOLDER_LAB_ATSPI_SELECT_ROOT", "RPF_FOLDER_LAB_ATSPI_CLIENT", "RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT", "RPF_FOLDER_LAB_EXPECT_VIDEOS" }
                 .Any(name => Environment.GetEnvironmentVariable(name) is not null))
             return string.Empty;
 
@@ -443,6 +451,13 @@ internal static partial class FolderDialogApplicationProbe
                         var chooser = FindChooser(window);
                         if (chooser == 0 || !HasShortcut(chooser, expected)) continue;
                         _contactsSeen = true;
+                    }
+                    var videos = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_VIDEOS");
+                    if (videos is not null)
+                    {
+                        var chooser = FindChooser(window);
+                        if (chooser == 0 || !HasShortcut(chooser, videos)) continue;
+                        _videosSeen = true;
                     }
                     var customRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT");
                     if (customRoot is not null)

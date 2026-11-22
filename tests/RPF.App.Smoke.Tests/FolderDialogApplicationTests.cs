@@ -39,6 +39,9 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The event displayed the accepted native selection.</summary>
     private const string NativeAttemptWitness = "native-last-attempt=True";
 
+    /// <summary>Instructions for tests requiring the instrumented Linux application.</summary>
+    private const string LinuxProbeRequired = "Run the instrumented folder lab on Linux.";
+
     /// <summary>The probe's single folder callback witness.</summary>
     private const string SingleAttemptWitness = "FolderOk attempts: 1";
 
@@ -80,7 +83,7 @@ public sealed class FolderDialogApplicationTests
         try
         {
             _ = root.CreateSubdirectory("child");
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: ((root.FullName, french), null, null, false, null));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: ((root.FullName, french), null, null, false, null, null));
             await Assert.That(contents).Contains("invalid-warning=True");
             await Assert.That(contents).Contains(CancelledWitness);
             await Assert.That(contents).Contains("FolderOk attempts: 0");
@@ -107,7 +110,7 @@ public sealed class FolderDialogApplicationTests
             return;
         }
 
-        var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, implicitOwner, null));
+        var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, implicitOwner, null, null));
         await Assert.That(contents).Contains($"implicit-owner={implicitOwner}");
         await Assert.That(contents).Contains(LauncherWitness);
         await Assert.That(contents).Contains("automation-names=True");
@@ -151,7 +154,7 @@ public sealed class FolderDialogApplicationTests
             _ = root.CreateSubdirectory("First");
             _ = root.CreateSubdirectory("Second 日本語");
             _ = root.CreateSubdirectory("Third");
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, root.FullName, false, null));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, root.FullName, false, null, null));
             await Assert.That(contents).Contains("custom-places=True").Because(contents);
             await Assert.That(contents).Contains(CancelledWitness);
         }
@@ -184,7 +187,7 @@ public sealed class FolderDialogApplicationTests
         try
         {
             var selected = root.CreateSubdirectory("a 日本語 100%").FullName;
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, vetoOnce: veto, fixtures: (null, (root.FullName, french), null, false, null));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, vetoOnce: veto, fixtures: (null, (root.FullName, french), null, false, null, null));
             await Assert.That(contents).Contains("rpf-accessible=True").Because(contents);
             await Assert.That(contents).Contains("gtk-accessible=True").Because(contents);
             await Assert.That(contents).Contains("accessible-activated=True").Because(contents);
@@ -263,7 +266,7 @@ public sealed class FolderDialogApplicationTests
         var application = Environment.GetEnvironmentVariable(ApplicationVariable);
         if (!OperatingSystem.IsLinux() || application is null)
         {
-            Skip.Test("Run the instrumented folder lab on Linux.");
+            Skip.Test(LinuxProbeRequired);
             return;
         }
 
@@ -273,7 +276,7 @@ public sealed class FolderDialogApplicationTests
             var target = Directory.CreateDirectory(Path.Combine(root.FullName, "target")).FullName;
             var link = Path.Combine(root.FullName, "unreadable");
             _ = Directory.CreateSymbolicLink(link, target);
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, root.FullName, fixtures: (null, null, null, false, followLinks));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, root.FullName, fixtures: (null, null, null, false, followLinks, null));
             var expected = followLinks ? target : link;
             await Assert.That(contents).Contains($"Selected folders:{Environment.NewLine}{expected}");
             await Assert.That(contents).Contains(NativeAttemptWitness);
@@ -295,7 +298,7 @@ public sealed class FolderDialogApplicationTests
         var application = Environment.GetEnvironmentVariable(ApplicationVariable);
         if (!OperatingSystem.IsLinux() || application is null)
         {
-            Skip.Test("Run the instrumented folder lab on Linux.");
+            Skip.Test(LinuxProbeRequired);
             return;
         }
 
@@ -306,6 +309,35 @@ public sealed class FolderDialogApplicationTests
             var contents = await RunFolderLabAsync(application, null, cancellationToken, profileRoot: profile.FullName);
             await Assert.That(contents).Contains(LauncherWitness);
             await Assert.That(contents).Contains("contacts-shortcut=True");
+            await Assert.That(contents).Contains(CancelledWitness);
+        }
+        finally
+        {
+            profile.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>The Videos preset uses the configured XDG Videos directory.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task FolderLabShowsVideosShortcut(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(ApplicationVariable);
+        if (!OperatingSystem.IsLinux() || application is null)
+        {
+            Skip.Test(LinuxProbeRequired);
+            return;
+        }
+
+        var profile = Directory.CreateTempSubdirectory("rpf-folder-lab-videos-");
+        try
+        {
+            _ = profile.CreateSubdirectory("My Videos");
+            var config = profile.CreateSubdirectory("config");
+            await File.WriteAllTextAsync(Path.Combine(config.FullName, "user-dirs.dirs"), "XDG_VIDEOS_DIR=\"$HOME/My Videos\"\n", cancellationToken);
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, false, null, profile.FullName));
+            await Assert.That(contents).Contains("videos-shortcut=True").Because(contents);
             await Assert.That(contents).Contains(CancelledWitness);
         }
         finally
@@ -551,7 +583,7 @@ public sealed class FolderDialogApplicationTests
     /// <param name="deniedRoot">The optional inaccessible-folder fixture root.</param>
     /// <param name="vetoOnce">Whether the lab vetoes the first selection.</param>
     /// <param name="profileRoot">An optional private profile with a Contacts directory.</param>
-    /// <param name="fixtures">The optional invalid-folder, accessible-selection, custom-place, owner and link settings.</param>
+    /// <param name="fixtures">The optional invalid-folder, accessibility, places, owner, link and Videos settings.</param>
     /// <returns>The probe's report.</returns>
     private static async Task<string> RunFolderLabAsync(
         string application,
@@ -560,7 +592,7 @@ public sealed class FolderDialogApplicationTests
         string? deniedRoot = null,
         bool vetoOnce = false,
         string? profileRoot = null,
-        ((string Root, bool French)? Invalid, (string Root, bool French)? Accessible, string? CustomPlacesRoot, bool ImplicitOwner, bool? FollowLinks) fixtures = default)
+        ((string Root, bool French)? Invalid, (string Root, bool French)? Accessible, string? CustomPlacesRoot, bool ImplicitOwner, bool? FollowLinks, string? VideosProfile) fixtures = default)
     {
         const int TimeoutSeconds = 90;
         var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT") ?? Path.GetTempPath();
@@ -584,6 +616,8 @@ public sealed class FolderDialogApplicationTests
         }
 
         ConfigureProbeEnvironment(process.StartInfo, profileRoot, vetoOnce);
+
+        ConfigureVideosProbe(process.StartInfo, fixtures.VideosProfile);
 
         ConfigureInvalidProbe(process.StartInfo, fixtures.Invalid);
         ConfigureAccessibleProbe(process.StartInfo, fixtures.Accessible);
@@ -612,6 +646,22 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         return await File.ReadAllTextAsync(report, cancellationToken);
+    }
+
+    /// <summary>Configures an isolated XDG Videos directory for the showcase probe.</summary>
+    /// <param name="startInfo">The application process configuration.</param>
+    /// <param name="profile">The private profile, if requested.</param>
+    private static void ConfigureVideosProbe(ProcessStartInfo startInfo, string? profile)
+    {
+        if (profile is null)
+        {
+            _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_VIDEOS");
+            return;
+        }
+
+        startInfo.Environment["HOME"] = profile;
+        startInfo.Environment["XDG_CONFIG_HOME"] = Path.Combine(profile, "config");
+        startInfo.Environment["RPF_FOLDER_LAB_EXPECT_VIDEOS"] = Path.Combine(profile, "My Videos");
     }
 
     /// <summary>Configures the optional symbolic-link scenario.</summary>
