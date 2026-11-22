@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/Annotations/Component/HighlightComponent.cs.
 using System.Windows.Annotations;
-using System.Windows.Documents;
 using System.Xml;
 
 namespace MS.Internal.Annotations.Component;
@@ -51,7 +50,10 @@ internal sealed class HighlightComponent : FrameworkElement, IAnnotationComponen
     private Color _selectedBackground;
 
     /// <summary>The text that is highlighted.</summary>
-    private TextAnchor? _range;
+    private IAnchorRange? _range;
+
+    /// <summary>The layer that draws the highlight: the one that the annotated element gives, or the one of the text container of the range.</summary>
+    private AnnotationHighlightLayer? _layer;
 
     /// <summary>The attached annotation that the component shows.</summary>
     private IAttachedAnnotation? _attachedAnnotation;
@@ -107,7 +109,7 @@ internal sealed class HighlightComponent : FrameworkElement, IAnnotationComponen
     Color IHighlightRange.SelectedBackground => _selectedBackground;
 
     /// <summary>Gets the text that is highlighted.</summary>
-    TextAnchor IHighlightRange.Range => _range!;
+    IAnchorRange IHighlightRange.Range => _range!;
 
     /// <summary>Gets the priority of the highlight.</summary>
     int IHighlightRange.Priority => _priority;
@@ -132,8 +134,9 @@ internal sealed class HighlightComponent : FrameworkElement, IAnnotationComponen
         var anchor = CheckInputData(attachedAnnotation);
         GetColors(attachedAnnotation.Annotation, out _background, out _selectedBackground);
         _range = anchor;
-        var layer = anchor.Start!.Container.GetOrCreateHighlightLayer();
         _attachedAnnotation = attachedAnnotation;
+        var layer = AnnotatedElement?.GetValue(AnnotationService.HighlightLayerProperty) as AnnotationHighlightLayer ?? anchor.GetOrCreateHighlightLayer();
+        _layer = layer;
         attachedAnnotation.Annotation.CargoChanged += OnAnnotationUpdated;
         layer.AddRange(this);
         IsHitTestVisible = false;
@@ -152,7 +155,7 @@ internal sealed class HighlightComponent : FrameworkElement, IAnnotationComponen
 
         _ = CheckInputData(attachedAnnotation);
         attachedAnnotation.Annotation.CargoChanged -= OnAnnotationUpdated;
-        _range!.Start!.Container.HighlightLayer?.RemoveRange(this);
+        _layer?.RemoveRange(this);
         InvalidateHighlights();
         _attachedAnnotation = null;
     }
@@ -212,7 +215,7 @@ internal sealed class HighlightComponent : FrameworkElement, IAnnotationComponen
             throw new InvalidOperationException("The highlight has no attached annotation to activate.");
         }
 
-        _range.Start!.Container.HighlightLayer?.ActivateRange(this, active);
+        _layer?.ActivateRange(this, active);
         _active = active;
         InvalidateHighlights();
     }
@@ -220,10 +223,10 @@ internal sealed class HighlightComponent : FrameworkElement, IAnnotationComponen
     /// <summary>Tests whether a text range overlaps the whole anchor of the highlight, including the part that is not visible.</summary>
     /// <param name="selection">The text range.</param>
     /// <returns>True when they overlap.</returns>
-    internal bool IsSelected(TextRange selection)
+    internal bool IsSelected(IAnchorSelection selection)
     {
         ArgumentNullException.ThrowIfNull(selection);
-        return _attachedAnnotation?.FullyAttachedAnchor is TextAnchor fullAnchor && fullAnchor.IsOverlapping([new(selection.Start, selection.End)]);
+        return _attachedAnnotation?.FullyAttachedAnchor is IAnchorRange fullAnchor && selection.IsOverlapping(fullAnchor);
     }
 
     /// <summary>Gets the colours of a highlight from its annotation, with the default colours for those that it has not.</summary>
@@ -242,10 +245,10 @@ internal sealed class HighlightComponent : FrameworkElement, IAnnotationComponen
     /// <summary>Checks the attached annotation of the component and gets the anchor.</summary>
     /// <param name="attachedAnnotation">The attached annotation.</param>
     /// <returns>The anchor, which is a text anchor.</returns>
-    private TextAnchor CheckInputData(IAttachedAnnotation attachedAnnotation)
+    private IAnchorRange CheckInputData(IAttachedAnnotation attachedAnnotation)
     {
         ArgumentNullException.ThrowIfNull(attachedAnnotation);
-        if (attachedAnnotation.AttachedAnchor is not TextAnchor { Start: not null } anchor)
+        if (attachedAnnotation.AttachedAnchor is not IAnchorRange anchor || anchor is TextAnchor { Start: null })
         {
             throw new ArgumentException("The attached anchor is not a text anchor.", nameof(attachedAnnotation));
         }
@@ -266,7 +269,7 @@ internal sealed class HighlightComponent : FrameworkElement, IAnnotationComponen
     /// <param name="args">The change of the cargo.</param>
     private void OnAnnotationUpdated(object? sender, AnnotationResourceChangedEventArgs args)
     {
-        if (_attachedAnnotation is null || _range?.Start is null)
+        if (_attachedAnnotation is null || _range is null)
         {
             return;
         }
@@ -279,7 +282,7 @@ internal sealed class HighlightComponent : FrameworkElement, IAnnotationComponen
 
         _background = background;
         _selectedBackground = activeBackground;
-        _range.Start.Container.HighlightLayer?.ModifiedRange(this);
+        _layer?.ModifiedRange(this);
         InvalidateHighlights();
     }
 }

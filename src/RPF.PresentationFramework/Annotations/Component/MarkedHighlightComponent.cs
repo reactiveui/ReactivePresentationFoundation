@@ -67,7 +67,7 @@ internal sealed class MarkedHighlightComponent : FrameworkElement, IAnnotationCo
     private bool _hasRightMarker;
 
     /// <summary>The selection that the component follows.</summary>
-    private TextSelection? _selection;
+    private IAnchorSelection? _selection;
 
     /// <summary>The element that holds the focus of the viewer and the mouse events, which is the annotated element.</summary>
     private UIElement? _uiParent;
@@ -130,7 +130,7 @@ internal sealed class MarkedHighlightComponent : FrameworkElement, IAnnotationCo
             throw new ArgumentException("An anchor holds one attached annotation.", nameof(attachedAnnotation));
         }
 
-        if (attachedAnnotation.AttachedAnchor is not TextAnchor { Start: not null })
+        if (attachedAnnotation.AttachedAnchor is not IAnchorRange)
         {
             throw new ArgumentException("The attached anchor is not a text anchor.", nameof(attachedAnnotation));
         }
@@ -169,13 +169,13 @@ internal sealed class MarkedHighlightComponent : FrameworkElement, IAnnotationCo
     /// <param name="drawingContext">The drawing context.</param>
     protected override void OnRender(DrawingContext drawingContext)
     {
-        if (_attachedAnnotation is not { Parent: UIElement element, AttachedAnchor: TextAnchor { Start: { } start, End: { } end } })
+        if (_attachedAnnotation is not { Parent: UIElement element, AttachedAnchor: IAnchorRange anchor })
         {
             return;
         }
 
-        DrawBracket(drawingContext, _hasLeftMarker ? HighlightSurfaces.GetAnchorRectangle(element, start, false) : Rect.Empty, 1);
-        DrawBracket(drawingContext, _hasRightMarker ? HighlightSurfaces.GetAnchorRectangle(element, end, true) : Rect.Empty, -1);
+        DrawBracket(drawingContext, _hasLeftMarker ? anchor.GetStartRectangle(element) : Rect.Empty, 1);
+        DrawBracket(drawingContext, _hasRightMarker ? anchor.GetEndRectangle(element) : Rect.Empty, -1);
     }
 
     /// <summary>Draws a bracket: a line along the character with a tail at its top and at its bottom.</summary>
@@ -216,7 +216,7 @@ internal sealed class MarkedHighlightComponent : FrameworkElement, IAnnotationCo
         }
 
         AdornerPresentationContext.HostComponent(layer, this, element, false);
-        _selection = AnnotationHelper.GetTextSelection(AnnotationService.GetServiceCore(element)?.Root);
+        _selection = AnchorSelections.Get(AnnotationService.GetServiceCore(element)?.Root);
         _uiParent = element;
         element.MouseMove += OnMouseMove;
         element.MouseLeave += OnMouseLeave;
@@ -336,12 +336,12 @@ internal sealed class MarkedHighlightComponent : FrameworkElement, IAnnotationCo
     /// <param name="args">The event data.</param>
     private void OnMouseMove(object sender, MouseEventArgs args)
     {
-        if (_uiParent is null || _attachedAnnotation?.AttachedAnchor is not TextAnchor { Start: { } start } anchor)
+        if (_uiParent is null || _attachedAnnotation?.AttachedAnchor is not IAnchorRange anchor)
         {
             return;
         }
 
-        var over = HighlightSurfaces.TryGetOffsetFromPoint(_uiParent, args.GetPosition(_uiParent), start.Container, out var offset) && anchor.ContainsOffset(offset);
+        var over = anchor.ContainsPoint(_uiParent, args.GetPosition(_uiParent));
         SetMouseOverAnchor(over);
     }
 

@@ -24,6 +24,9 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <summary>Gets raised after the selection changed.</summary>
     internal event EventHandler? SelectionChanged;
 
+    /// <summary>Gets the fixed document or fixed document sequence that the text is of.</summary>
+    internal IDocumentPaginatorSource Source => source;
+
     /// <summary>Gets the selection, or null when nothing is selected.</summary>
     internal FixedTextRange? Selection { get; private set; }
 

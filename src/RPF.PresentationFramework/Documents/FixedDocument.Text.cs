@@ -7,6 +7,12 @@ namespace System.Windows.Documents;
 /// <content>The text of the pages and the highlights that show selected text.</content>
 public partial class FixedDocument
 {
+    /// <summary>Occurs after the highlights that annotations draw on the pages changed.</summary>
+    internal event EventHandler? AnnotationHighlightsChanged;
+
+    /// <summary>Gets or sets the text container that holds the highlights of annotations of the pages, or null when no annotation highlights text.</summary>
+    internal FixedTextContainer? AnnotationHighlightSource { get; set; }
+
     /// <summary>Gets the access to the text of the pages, created when it is first needed.</summary>
     internal FixedTextContainer FixedContainer => field ??= new(this);
 
@@ -32,4 +38,7 @@ public partial class FixedDocument
 
         HighlightVisual.GetHighlightVisual(page)?.InvalidateHighlights();
     }
+
+    /// <summary>Tells the pages that the highlights of annotations changed.</summary>
+    internal void RaiseAnnotationHighlightsChanged() => AnnotationHighlightsChanged?.Invoke(this, EventArgs.Empty);
 }

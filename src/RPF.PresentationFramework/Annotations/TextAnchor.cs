@@ -10,7 +10,7 @@ using MS.Internal.Annotations;
 namespace System.Windows.Annotations;
 
 /// <summary>Anchors an annotation to text: an ordered list of text segments of one container, with the positions of its first start and last end.</summary>
-public sealed class TextAnchor
+public sealed partial class TextAnchor
 {
     /// <summary>The segments of the anchor, ordered and not overlapping.</summary>
     private readonly List<TextSegment> _segments = [with(1)];

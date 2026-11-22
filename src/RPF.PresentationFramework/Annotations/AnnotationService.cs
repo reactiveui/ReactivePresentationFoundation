@@ -57,6 +57,13 @@ public sealed partial class AnnotationService : DispatcherObject
     /// <summary>Identifies the attached property that holds the data id of an element.</summary>
     internal static readonly DependencyProperty DataIdProperty = DataIdProcessor.DataIdProperty.AddOwner(typeof(AnnotationService));
 
+    /// <summary>Identifies the inherited attached property that gives the layer that draws the highlights below an element, in place of the layer of the text container.</summary>
+    internal static readonly DependencyProperty HighlightLayerProperty = DependencyProperty.RegisterAttached(
+        "HighlightLayer",
+        typeof(AnnotationHighlightLayer),
+        typeof(AnnotationService),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
+
     /// <summary>Identifies the attached property that holds the attached annotations of an element.</summary>
     private static readonly DependencyProperty AttachedAnnotationsProperty = DependencyProperty.RegisterAttached(
         "AttachedAnnotations",

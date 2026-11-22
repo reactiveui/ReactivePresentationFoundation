@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Annotations;
 using MS.Internal.Annotations.Component;
 
 namespace System.Windows.Controls;
@@ -44,7 +45,7 @@ public partial class RichTextBox
     /// <returns>The spans, empty when there are no highlights.</returns>
     private HighlightSpan[] ResolveHighlights()
     {
-        var layer = (HighlightContainer ?? Document.TextContainer).HighlightLayer;
+        var layer = GetValue(AnnotationService.HighlightLayerProperty) as AnnotationHighlightLayer ?? (HighlightContainer ?? Document.TextContainer).HighlightLayer;
         return layer is { IsEmpty: false } ? layer.CreateSpans(HighlightOffset) : [];
     }
 }

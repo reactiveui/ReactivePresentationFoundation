@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Annotations/AnnotationHelper.cs.
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Xml;
@@ -27,9 +26,8 @@ public static partial class AnnotationHelper
         CheckInputs(service);
         var selection = GetNonEmptySelection(service);
         var color = GetHighlightColor(highlightBrush);
-        TextRange anchor = new(selection.Start, selection.End);
-        var highlight = ProcessHighlights(service, anchor, author, color, create);
-        CollapseSelection(selection);
+        var highlight = ProcessHighlights(service, selection, author, color, create);
+        selection.Collapse();
         return highlight;
     }
 
@@ -66,23 +64,21 @@ public static partial class AnnotationHelper
 
     /// <summary>Trims or deletes the highlights that overlap a range, and optionally creates a highlight over it.</summary>
     /// <param name="service">The service.</param>
-    /// <param name="textRange">The range.</param>
+    /// <param name="selection">The selection.</param>
     /// <param name="author">The author of the new highlight, or null.</param>
     /// <param name="color">The colour of the new highlight, or null.</param>
     /// <param name="create">Whether to create a highlight.</param>
     /// <returns>The new highlight, or null.</returns>
-    private static Annotation? ProcessHighlights(AnnotationService service, TextRange textRange, string? author, Color? color, bool create)
+    private static Annotation? ProcessHighlights(AnnotationService service, IAnchorSelection selection, string? author, Color? color, bool create)
     {
-        TextSegment[] rangeSegments = [new(textRange.Start, textRange.End)];
-        foreach (var attachedAnnotation in GetSpannedAnnotations(service))
+        foreach (var attachedAnnotation in GetSpannedAnnotations(service, selection))
         {
             if (!AnnotationTypes.HighlightTypeName.Equals(attachedAnnotation.Annotation.AnnotationType))
             {
                 continue;
             }
 
-            TextAnchor copy = new((TextAnchor)attachedAnnotation.FullyAttachedAnchor!);
-            var remaining = TextAnchor.TrimToRelativeComplement(copy, rangeSegments);
+            var remaining = selection.Subtract((IAnchorRange)attachedAnnotation.FullyAttachedAnchor!);
             if (remaining?.IsEmpty != false)
             {
                 _ = service.Store!.DeleteAnnotation(attachedAnnotation.Annotation.Id);
@@ -97,20 +93,20 @@ public static partial class AnnotationHelper
             return null;
         }
 
-        var highlight = CreateHighlight(service, textRange, author, color);
+        var highlight = CreateHighlight(service, selection, author, color);
         service.Store!.AddAnnotation(highlight);
         return highlight;
     }
 
-    /// <summary>Creates a highlight annotation over a range.</summary>
+    /// <summary>Creates a highlight annotation over the selection.</summary>
     /// <param name="service">The service.</param>
-    /// <param name="textRange">The range.</param>
+    /// <param name="selection">The selection.</param>
     /// <param name="author">The author, or null.</param>
     /// <param name="color">The colour, or null.</param>
     /// <returns>The annotation.</returns>
-    private static Annotation CreateHighlight(AnnotationService service, TextRange textRange, string? author, Color? color)
+    private static Annotation CreateHighlight(AnnotationService service, IAnchorSelection selection, string? author, Color? color)
     {
-        var annotation = CreateAnnotationForSelection(service, textRange, AnnotationTypes.HighlightTypeName, author);
+        var annotation = CreateAnnotationForSelection(service, selection.Anchor, AnnotationTypes.HighlightTypeName, author);
         if (color is null)
         {
             return annotation;
@@ -127,17 +123,15 @@ public static partial class AnnotationHelper
 
     /// <summary>Gets the attached annotations that overlap the selection.</summary>
     /// <param name="service">The service.</param>
+    /// <param name="selection">The selection.</param>
     /// <returns>The attached annotations.</returns>
-    private static List<IAttachedAnnotation> GetSpannedAnnotations(AnnotationService service)
+    private static List<IAttachedAnnotation> GetSpannedAnnotations(AnnotationService service, IAnchorSelection selection)
     {
-        CheckInputs(service);
-        var selection = GetTextSelection(service.Root)!;
-        TextSegment[] textSegments = [new(selection.Start, selection.End)];
         var attachedAnnotations = service.GetAttachedAnnotations();
         List<IAttachedAnnotation> result = [with(attachedAnnotations.Count)];
         foreach (var attachedAnnotation in attachedAnnotations)
         {
-            if (attachedAnnotation.AttachedAnchor is TextAnchor anchor && anchor.IsOverlapping(textSegments))
+            if (attachedAnnotation.AttachedAnchor is IAnchorRange anchor && selection.IsOverlapping(anchor))
             {
                 result.Add(attachedAnnotation);
             }
@@ -152,36 +146,17 @@ public static partial class AnnotationHelper
     private static void DeleteSpannedAnnotations(AnnotationService service, XmlQualifiedName annotationType)
     {
         CheckInputs(service);
-        var selection = GetTextSelection(service.Root) ?? throw new InvalidOperationException("The viewer has no text selection.");
-        foreach (var attachedAnnot in GetSpannedAnnotations(service))
+        var selection = AnchorSelections.Get(service.Root) ?? throw new InvalidOperationException("The viewer has no text selection.");
+        foreach (var attachedAnnot in GetSpannedAnnotations(service, selection))
         {
-            if (annotationType.Equals(attachedAnnot.Annotation.AnnotationType) && attachedAnnot.AttachedAnchor is TextAnchor anchor && IsSelected(selection, anchor))
+            if (annotationType.Equals(attachedAnnot.Annotation.AnnotationType) && attachedAnnot.AttachedAnchor is IAnchorRange anchor && selection.IsSelected(anchor))
             {
                 _ = service.Store!.DeleteAnnotation(attachedAnnot.Annotation.Id);
             }
         }
     }
 
-    /// <summary>Determines whether a selection covers, cuts or touches an anchor.</summary>
-    /// <param name="selection">The selection.</param>
-    /// <param name="anchor">The anchor.</param>
-    /// <returns>True when the annotation of the anchor is deleted with the selection.</returns>
-    private static bool IsSelected(TextSelection selection, TextAnchor anchor) =>
-        (selection.Start.CompareTo(anchor.Start!) > 0 && selection.Start.CompareTo(anchor.End!) < 0) ||
-        (selection.End.CompareTo(anchor.Start!) > 0 && selection.End.CompareTo(anchor.End!) < 0) ||
-        (selection.Start.CompareTo(anchor.Start!) <= 0 && selection.End.CompareTo(anchor.End!) >= 0) ||
-        IsCaretAtEdge(selection, anchor);
-
-    /// <summary>Determines whether the caret, an empty selection, is at an edge of an anchor with its gravity pointing into the anchor.</summary>
-    /// <param name="selection">The selection.</param>
-    /// <param name="anchor">The anchor.</param>
-    /// <returns>True when the caret touches the anchor.</returns>
-    private static bool IsCaretAtEdge(TextSelection selection, TextAnchor anchor) =>
-        selection.IsEmpty &&
-        ((anchor.Start!.CompareTo(selection.Start) == 0 && selection.Start.LogicalDirection == LogicalDirection.Forward) ||
-         (anchor.End!.CompareTo(selection.End) == 0 && selection.End.LogicalDirection == LogicalDirection.Backward));
-
-    /// <summary>Runs an action with the service of a viewer.</summary>
+    /// <summary>Runs an action with the service of a viewer, when it has one.</summary>
     /// <param name="sender">The viewer.</param>
     /// <param name="action">The action.</param>
     private static void WithService(object sender, Action<AnnotationService> action)
@@ -234,7 +209,7 @@ public static partial class AnnotationHelper
     /// <param name="e">The command arguments.</param>
     private static void OnDeleteAnnotationsCommand(object sender, ExecutedRoutedEventArgs e)
     {
-        var selection = GetTextSelection(sender as FrameworkElement);
+        var selection = AnchorSelections.Get(sender as FrameworkElement);
         if (selection is null)
         {
             return;

@@ -26,7 +26,7 @@ public sealed partial class AnnotationService
     private DispatcherOperation? _asyncLoadFromListOperation;
 
     /// <summary>The text container whose annotations are loaded, to notice when the viewer shows another document.</summary>
-    private TextContainer? _trackedContent;
+    private object? _trackedContent;
 
     /// <summary>Loads the annotations of an element and its descendants.</summary>
     /// <param name="element">The element.</param>
@@ -41,7 +41,7 @@ public sealed partial class AnnotationService
         VerifyLogicalNode(element);
         VerifyAccess();
         VerifyEnabled();
-        LoadAnnotationsFromList(LocatorManager.ProcessSubTree(element));
+        LoadAnnotationsFromList(ProcessShown(element));
     }
 
     /// <summary>Unloads the attached annotations of an element and its descendants.</summary>
@@ -90,7 +90,7 @@ public sealed partial class AnnotationService
     /// <param name="second">The second attached annotation.</param>
     /// <returns>True when both have the same level and anchor.</returns>
     private static bool AttachedAnchorsEqual(IAttachedAnnotation first, IAttachedAnnotation second) =>
-        first.AttachmentLevel == second.AttachmentLevel && second.AttachedAnchor is TextAnchor newAnchor && newAnchor.Equals(first.AttachedAnchor);
+        first.AttachmentLevel == second.AttachmentLevel && second.AttachedAnchor is IAnchorRange newAnchor && newAnchor.Equals(first.AttachedAnchor);
 
     /// <summary>Finds the attached annotation of the same annotation, anchor and parent in a list.</summary>
     /// <param name="attachedAnnotation">The attached annotation to look for.</param>
@@ -107,6 +107,28 @@ public sealed partial class AnnotationService
         }
 
         return null;
+    }
+
+    /// <summary>Finds the annotations below an element, and for a viewer of a flow document only those of the pages that it shows.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The attached annotations.</returns>
+    private List<IAttachedAnnotation> ProcessShown(DependencyObject element)
+    {
+        var attachedAnnotations = LocatorManager.ProcessSubTree(element);
+        if (_root is not DocumentViewerBase { Document: FlowDocument } viewer)
+        {
+            return attachedAnnotations;
+        }
+
+        for (var i = attachedAnnotations.Count - 1; i >= 0; i--)
+        {
+            if (!FlowPageFilter.IsShown(viewer, attachedAnnotations[i]))
+            {
+                attachedAnnotations.RemoveAt(i);
+            }
+        }
+
+        return attachedAnnotations;
     }
 
     /// <summary>Starts to load the annotations in the background and listens to the content of the viewer.</summary>
@@ -129,7 +151,7 @@ public sealed partial class AnnotationService
     {
         _asyncLoadOperation = null;
         StartTrackingContent();
-        _ = LoadAnnotationsFromListInBatches(LocatorManager.ProcessSubTree(_root));
+        _ = LoadAnnotationsFromListInBatches(ProcessShown(_root));
         return null;
     }
 
@@ -228,7 +250,7 @@ public sealed partial class AnnotationService
             return;
         }
 
-        var attachedAnnotations = LocatorManager.ProcessSubTree(_root);
+        var attachedAnnotations = ProcessShown(_root);
         var existingAnnotations = _annotationMap.GetAllAttachedAnnotations();
         for (var i = existingAnnotations.Count - 1; i >= 0; i--)
         {
@@ -285,7 +307,7 @@ public sealed partial class AnnotationService
 
     /// <summary>Gets an object that changes when the viewer shows another document.</summary>
     /// <returns>The identity of the displayed text container, or null.</returns>
-    private TextContainer? GetContentIdentity() => TextSelectionHelper.GetContainerStart(_root)?.Container;
+    private object? GetContentIdentity() => (object?)TextSelectionHelper.GetContainerStart(_root)?.Container ?? FixedAnnotationSupport.GetContainer(_root);
 
     /// <summary>Resolves the anchors again when the viewer shows another document.</summary>
     /// <param name="sender">The root.</param>

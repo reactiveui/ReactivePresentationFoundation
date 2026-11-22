@@ -4,7 +4,6 @@
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Annotations/AnnotationHelper.cs.
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Xml;
@@ -79,17 +78,6 @@ public static partial class AnnotationHelper
         Register(viewerType, AnnotationService.DeleteAnnotationsCommand, OnDeleteAnnotationsCommand, false);
     }
 
-    /// <summary>Gets the selection of the text that a viewer shows.</summary>
-    /// <param name="viewer">The viewer: a flow document scroll viewer, page viewer or reader.</param>
-    /// <returns>The selection, or null when the viewer has none.</returns>
-    internal static TextSelection? GetTextSelection(DependencyObject? viewer) => viewer switch
-    {
-        FlowDocumentReader { ActiveViewer: { } active } => GetTextSelection(active),
-        FlowDocumentScrollViewer scroll => scroll.Selection,
-        FlowDocumentPageViewer { Document: not null } page => page.Selection,
-        _ => null,
-    };
-
     /// <summary>Checks that a service is supplied and enabled, and that its viewer has a document.</summary>
     /// <param name="service">The service.</param>
     internal static void CheckInputs(AnnotationService service)
@@ -111,9 +99,9 @@ public static partial class AnnotationHelper
     /// <summary>Gets the selection of the viewer of a service, which must not be empty.</summary>
     /// <param name="service">The service.</param>
     /// <returns>The selection.</returns>
-    private static TextSelection GetNonEmptySelection(AnnotationService service)
+    private static IAnchorSelection GetNonEmptySelection(AnnotationService service)
     {
-        var selection = GetTextSelection(service.Root);
+        var selection = AnchorSelections.Get(service.Root);
         return selection is { IsEmpty: false } ? selection : throw new InvalidOperationException("An empty selection is not supported.");
     }
 
@@ -126,9 +114,9 @@ public static partial class AnnotationHelper
     {
         CheckInputs(service);
         var selection = GetNonEmptySelection(service);
-        var annotation = CreateAnnotationForSelection(service, selection, noteType, author);
+        var annotation = CreateAnnotationForSelection(service, selection.Anchor, noteType, author);
         service.Store!.AddAnnotation(annotation);
-        CollapseSelection(selection);
+        selection.Collapse();
         return annotation;
     }
 
@@ -186,10 +174,6 @@ public static partial class AnnotationHelper
         annot.Anchors.Add(anchor);
     }
 
-    /// <summary>Collapses a selection to its end, as the caret that stays after an annotation was created.</summary>
-    /// <param name="selection">The selection.</param>
-    private static void CollapseSelection(TextSelection selection) => selection.Select(selection.End, selection.End);
-
     /// <summary>Registers one command on a viewer type.</summary>
     /// <param name="viewerType">The viewer type.</param>
     /// <param name="command">The command.</param>
@@ -225,7 +209,7 @@ public static partial class AnnotationHelper
             return false;
         }
 
-        var selection = GetTextSelection(viewer);
+        var selection = AnchorSelections.Get(viewer);
         return selection is not null && (!checkForEmpty || !selection.IsEmpty);
     }
 }

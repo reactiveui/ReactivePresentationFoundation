@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Annotations/AnnotationService.cs.
 using System.Windows.Annotations.Storage;
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using MS.Internal.Annotations;
 using MS.Internal.Annotations.Anchoring;
 
@@ -109,6 +111,11 @@ public sealed partial class AnnotationService
         }
 
         AttachedAnnotation attachedAnnotation = new(LocatorManager, annotation, anchor, attachedAnchor!, attachmentLevel);
+        if (_root is DocumentViewerBase { Document: FlowDocument } viewer && !FlowPageFilter.IsShown(viewer, attachedAnnotation))
+        {
+            return null;
+        }
+
         DoAddAttachedAnnotation(attachedAnnotation);
         return AttachedAnnotationChangedEventArgs.Added(attachedAnnotation);
     }

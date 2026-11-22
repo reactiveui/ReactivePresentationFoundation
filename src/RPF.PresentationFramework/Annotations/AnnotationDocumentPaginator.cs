@@ -4,15 +4,28 @@
 using System.ComponentModel;
 using System.Windows.Annotations.Storage;
 using System.Windows.Documents;
+using MS.Internal.Annotations.Anchoring;
 
 namespace System.Windows.Annotations;
 
 /// <summary>Paginates a document together with the annotations of an annotation store.</summary>
-/// <remarks>The annotations are not rendered on the pages yet, so the pages are those of the original paginator.</remarks>
-public sealed class AnnotationDocumentPaginator : DocumentPaginator
+/// <remarks>The highlights and sticky notes are drawn on the pages. A fixed page is shown in a page view, so no other viewer may show it at the same time.</remarks>
+public sealed partial class AnnotationDocumentPaginator : DocumentPaginator
 {
     /// <summary>The paginator of the document without annotations.</summary>
     private readonly DocumentPaginator _originalPaginator;
+
+    /// <summary>The store that holds the annotations.</summary>
+    private readonly AnnotationStore _annotationStore;
+
+    /// <summary>The manager that finds the anchors of the annotations on the pages.</summary>
+    private readonly LocatorManager _locatorManager;
+
+    /// <summary>The flow direction of the pages.</summary>
+    private readonly FlowDirection _flowDirection;
+
+    /// <summary>Whether the document is a fixed document or a fixed document sequence.</summary>
+    private readonly bool _isFixedContent;
 
     /// <summary>Initializes a new instance of the <see cref="AnnotationDocumentPaginator"/> class that reads annotations from a stream.</summary>
     /// <param name="originalPaginator">The paginator of the document.</param>
@@ -53,7 +66,10 @@ public sealed class AnnotationDocumentPaginator : DocumentPaginator
         }
 
         _originalPaginator = originalPaginator;
-        _ = flowDirection;
+        _annotationStore = annotationStore;
+        _locatorManager = LocatorManager.Create(annotationStore);
+        _flowDirection = flowDirection;
+        _isFixedContent = originalPaginator.Source is FixedDocument or FixedDocumentSequence;
         _originalPaginator.GetPageCompleted += OnOriginalGetPageCompleted;
         _originalPaginator.ComputePageCountCompleted += OnOriginalComputePageCountCompleted;
         _originalPaginator.PagesChanged += OnOriginalPagesChanged;
@@ -92,7 +108,8 @@ public sealed class AnnotationDocumentPaginator : DocumentPaginator
     public override DocumentPage GetPage(int pageNumber)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(pageNumber);
-        return _originalPaginator.GetPage(pageNumber);
+        var page = _originalPaginator.GetPage(pageNumber);
+        return page == DocumentPage.Missing ? page : ComposePage(pageNumber, page);
     }
 
     /// <summary>Gets a page in the background.</summary>
@@ -107,7 +124,15 @@ public sealed class AnnotationDocumentPaginator : DocumentPaginator
     /// <summary>Forwards the completion of a page request.</summary>
     /// <param name="sender">The original paginator.</param>
     /// <param name="e">The event data.</param>
-    private void OnOriginalGetPageCompleted(object sender, GetPageCompletedEventArgs e) => OnGetPageCompleted(e);
+    private void OnOriginalGetPageCompleted(object sender, GetPageCompletedEventArgs e)
+    {
+        if (!e.Cancelled && e.Error is null && e.DocumentPage != DocumentPage.Missing)
+        {
+            e = new(ComposePage(e.PageNumber, e.DocumentPage), e.PageNumber, e.Error, e.Cancelled, e.UserState);
+        }
+
+        OnGetPageCompleted(e);
+    }
 
     /// <summary>Forwards the completion of a page count computation.</summary>
     /// <param name="sender">The original paginator.</param>

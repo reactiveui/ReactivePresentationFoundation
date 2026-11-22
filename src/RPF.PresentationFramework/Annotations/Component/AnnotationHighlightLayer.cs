@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/Annotations/Component/AnnotationHighlightLayer.cs.
+using System.Windows.Annotations;
 using RPF.Presentation;
 
 namespace MS.Internal.Annotations.Component;
@@ -112,6 +113,24 @@ internal sealed class AnnotationHighlightLayer
         OnChanged();
     }
 
+    /// <summary>Gets the highlights with the colour each is drawn in now, in the order that decides which is drawn.</summary>
+    /// <returns>The active highlights first, then the others by priority; the first one that covers text is the one that is drawn.</returns>
+    internal List<HighlightPaint> GetPaintOrder()
+    {
+        List<HighlightPaint> order = [with(_active.Count + _owners.Count)];
+        foreach (var owner in _active)
+        {
+            order.Add(new(owner, owner.SelectedBackground));
+        }
+
+        foreach (var owner in _owners)
+        {
+            order.Add(new(owner, owner.Background));
+        }
+
+        return order;
+    }
+
     /// <summary>Resolves the highlights to the characters they cover now, in the order that decides which is drawn.</summary>
     /// <param name="shift">The number added to the offsets of the container to get the offsets of the text box.</param>
     /// <returns>The spans, the first one that covers a character is the one that is drawn.</returns>
@@ -138,8 +157,13 @@ internal sealed class AnnotationHighlightLayer
     /// <param name="shift">The number added to the offsets of the container.</param>
     private static void AddSpans(List<HighlightSpan> spans, IHighlightRange owner, Color color, int shift)
     {
+        if (owner.Range is not TextAnchor anchor)
+        {
+            return;
+        }
+
         Brush? brush = null;
-        foreach (var segment in owner.Range.TextSegments)
+        foreach (var segment in anchor.TextSegments)
         {
             var start = segment.Start.Utf16Offset + shift;
             var end = segment.End.Utf16Offset + shift;

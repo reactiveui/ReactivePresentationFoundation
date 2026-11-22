@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/Annotations/Component/IHighlightRange.cs.
-using System.Windows.Annotations;
 
 namespace MS.Internal.Annotations.Component;
 
@@ -16,7 +15,7 @@ internal interface IHighlightRange
     Color SelectedBackground { get; }
 
     /// <summary>Gets the text that is highlighted.</summary>
-    TextAnchor Range { get; }
+    IAnchorRange Range { get; }
 
     /// <summary>Gets the priority of the highlight: where highlights overlap, the one with the highest priority is drawn.</summary>
     int Priority { get; }

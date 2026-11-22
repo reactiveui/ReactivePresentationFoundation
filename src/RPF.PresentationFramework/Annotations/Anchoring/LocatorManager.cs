@@ -224,6 +224,8 @@ internal sealed partial class LocatorManager : DispatcherObject
         TextSelectionProcessor textProcessor = new();
         RegisterSelectionProcessor(textProcessor, typeof(TextRange));
         RegisterSelectionProcessor(textProcessor, typeof(TextAnchor));
+        RegisterSubTreeProcessor(new FixedPageProcessor(this), FixedPageProcessor.Id);
+        RegisterSelectionProcessor(new FixedTextSelectionProcessor(), typeof(FixedTextAnchor));
     }
 
     /// <summary>Resolves the anchors of an annotation below a node.</summary>

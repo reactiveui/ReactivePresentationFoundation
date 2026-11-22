@@ -11,6 +11,9 @@ namespace MS.Internal.Annotations.Component;
 /// </summary>
 internal static class HighlightSurfaces
 {
+    /// <summary>The factor that takes half of a length.</summary>
+    private const double HalfLine = 0.5;
+
     /// <summary>Has the text boxes of an element and of its visual descendants draw their highlights again.</summary>
     /// <param name="element">The annotated element: the text box that shows the document, or the viewer whose pages show it.</param>
     internal static void Invalidate(DependencyObject? element)
@@ -57,6 +60,47 @@ internal static class HighlightSurfaces
         return Rect.Empty;
     }
 
+    /// <summary>Adds the rectangles of the lines of a range of text of a container, in the coordinates of an element.</summary>
+    /// <param name="element">The element that holds the text boxes that show the container.</param>
+    /// <param name="container">The text container.</param>
+    /// <param name="start">The UTF-16 offset of the start of the range in the container.</param>
+    /// <param name="end">The UTF-16 offset of the end of the range in the container.</param>
+    /// <param name="rectangles">The list that receives the rectangles.</param>
+    internal static void AddRangeRectangles(UIElement element, TextContainer container, int start, int end, List<AnchorRectangle> rectangles)
+    {
+        List<RichTextBox> boxes = [];
+        Collect(element, boxes);
+        foreach (var box in boxes)
+        {
+            if (!ReferenceEquals(box.HighlightContainer ?? box.Document.TextContainer, container))
+            {
+                continue;
+            }
+
+            var length = box.Document.PlainText.Length;
+            Rect line = Rect.Empty;
+            for (var offset = Math.Max(start + box.HighlightOffset, 0); offset < Math.Min(end + box.HighlightOffset, length); offset++)
+            {
+                var character = box.GetCharacterRect(offset);
+                if (character.IsEmpty || character.Width <= 0)
+                {
+                    continue;
+                }
+
+                if (!line.IsEmpty && Math.Abs(character.Top - line.Top) < line.Height * HalfLine)
+                {
+                    line.Union(character);
+                    continue;
+                }
+
+                AddRectangle(rectangles, element, box, line);
+                line = character;
+            }
+
+            AddRectangle(rectangles, element, box, line);
+        }
+    }
+
     /// <summary>Gets the offset of the text under a point of the annotated element, in the text container that a text box shows.</summary>
     /// <param name="element">The annotated element.</param>
     /// <param name="point">The point, in the coordinates of the element.</param>
@@ -86,6 +130,21 @@ internal static class HighlightSurfaces
 
         offset = 0;
         return false;
+    }
+
+    /// <summary>Adds the rectangle of a line of a text box in the coordinates of an element.</summary>
+    /// <param name="rectangles">The list that receives the rectangle.</param>
+    /// <param name="element">The element.</param>
+    /// <param name="box">The text box.</param>
+    /// <param name="line">The rectangle in the coordinates of the text box; nothing is added when it is empty.</param>
+    private static void AddRectangle(List<AnchorRectangle> rectangles, UIElement element, RichTextBox box, Rect line)
+    {
+        if (line.IsEmpty)
+        {
+            return;
+        }
+
+        rectangles.Add(new(0, ReferenceEquals(box, element) || box.TransformToAncestor(element) is not { } transform ? line : transform.TransformBounds(line)));
     }
 
     /// <summary>Adds the text boxes of an element and of its visual descendants, without looking inside a text box.</summary>

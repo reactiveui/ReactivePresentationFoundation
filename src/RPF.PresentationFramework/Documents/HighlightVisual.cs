@@ -2,7 +2,10 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/HighlightVisual.cs.
+using System.Windows.Annotations;
 using System.Windows.Media;
+using MS.Internal.Annotations.Anchoring;
+using MS.Internal.Annotations.Component;
 
 namespace System.Windows.Documents;
 
@@ -23,6 +26,9 @@ internal sealed class HighlightVisual : Adorner
 
     /// <summary>The rubber band selector that last drew its rectangle on the page.</summary>
     private RubberbandSelector? _rubberband;
+
+    /// <summary>The layer of annotation highlights that the page was given, which the visual draws again when it changes.</summary>
+    private AnnotationHighlightLayer? _subscribedLayer;
 
     /// <summary>Initializes a new instance of the <see cref="HighlightVisual"/> class.</summary>
     /// <param name="document">The document that holds the highlights of the page.</param>
@@ -67,11 +73,26 @@ internal sealed class HighlightVisual : Adorner
         InvalidateVisual();
     }
 
+    /// <summary>Follows the highlights of annotations while the adorner is in a layer.</summary>
+    /// <param name="oldParent">The previous parent.</param>
+    protected internal override void OnVisualParentChanged(DependencyObject oldParent)
+    {
+        base.OnVisualParentChanged(oldParent);
+        _document.AnnotationHighlightsChanged -= OnAnnotationHighlightsChanged;
+        if (VisualTreeHelper.GetParent(this) is null)
+        {
+            return;
+        }
+
+        _document.AnnotationHighlightsChanged += OnAnnotationHighlightsChanged;
+    }
+
     /// <summary>Draws the highlights of the page.</summary>
     /// <param name="drawingContext">The drawing context.</param>
     protected override void OnRender(DrawingContext drawingContext)
     {
         ArgumentNullException.ThrowIfNull(drawingContext);
+        DrawAnnotationHighlights(drawingContext);
         DrawHighlights(drawingContext);
         DrawRubberband(drawingContext);
     }
@@ -84,6 +105,45 @@ internal sealed class HighlightVisual : Adorner
         brush.Freeze();
         return brush;
     }
+
+    /// <summary>Draws the text of the page that annotations highlight, below the selection.</summary>
+    /// <param name="drawingContext">The drawing context.</param>
+    private void DrawAnnotationHighlights(DrawingContext drawingContext)
+    {
+        var layer = GetValue(AnnotationService.HighlightLayerProperty) as AnnotationHighlightLayer;
+        var source = _document.AnnotationHighlightSource ?? (layer is null ? null : FixedAnnotationSupport.GetContainer(_page));
+        if (source is null)
+        {
+            return;
+        }
+
+        if (layer is not null && !ReferenceEquals(layer, _subscribedLayer))
+        {
+            _subscribedLayer = layer;
+            layer.Changed += OnAnnotationHighlightsChanged;
+        }
+
+        var highlights = source.GetAnnotationHighlights(_page, layer);
+        if (highlights.Count == 0)
+        {
+            return;
+        }
+
+        drawingContext.PushClip(new RectangleGeometry(new(_page.RenderSize)));
+        foreach (var highlight in highlights)
+        {
+            drawingContext.PushTransform(highlight.Highlight.Element.TransformToAncestor(_page) as Transform ?? Transform.Identity);
+            drawingContext.DrawRectangle(highlight.Fill, null, highlight.Highlight.Bounds);
+            drawingContext.Pop();
+        }
+
+        drawingContext.Pop();
+    }
+
+    /// <summary>Draws the page again after the highlights of annotations changed.</summary>
+    /// <param name="sender">The document.</param>
+    /// <param name="e">The event data.</param>
+    private void OnAnnotationHighlightsChanged(object? sender, EventArgs e) => InvalidateVisual();
 
     /// <summary>Draws the highlighted text of the page.</summary>
     /// <param name="drawingContext">The drawing context.</param>

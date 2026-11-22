@@ -500,11 +500,21 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
         if (document is FlowDocument flowDocument)
         {
             flowDocument.SetValue(PathNode.HiddenParentProperty, this);
+            ClearValue(AnnotationService.SubTreeProcessorIdProperty);
             AnnotationService.SetDataId(this, AnnotationService.FlowDocumentDataId);
             return;
         }
 
         ClearValue(AnnotationService.DataIdProperty);
+        if (document is not (FixedDocument or FixedDocumentSequence) || document is not DependencyObject content)
+        {
+            ClearValue(AnnotationService.SubTreeProcessorIdProperty);
+            return;
+        }
+
+        AnnotationService.SetSubTreeProcessorId(this, FixedPageProcessor.Id);
+        AnnotationService.SetSubTreeProcessorId(content, FixedPageProcessor.Id);
+        content.SetValue(PathNode.HiddenParentProperty, this);
     }
 
     /// <summary>Rebuilds the page views from <see cref="GetPageViewsCollection"/>.</summary>
