@@ -7,6 +7,8 @@
              x:Class="OperationsDashboard.App.InspectionProfile">
     <UserControl.Resources>
         <sys:Double x:Key="DimBrushOpacity">0.35</sys:Double>
+        <sys:Double x:Key="StaticBrushOpacity">0.5</sys:Double>
+        <ImageBrush x:Key="StaticOpacityBrush" ImageSource="Assets/profile-gradient.bmp" Opacity="{StaticResource StaticBrushOpacity}" />
         <sys:String x:Key="ProfileArguments">Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc</sys:String>
         <sys:String x:Key="{x:Type local:InspectionImageRule}">Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc</sys:String>
         <local:InspectionImageConverter x:Key="ImageConverter" />
@@ -162,6 +164,9 @@
         </Border>
         <Border x:Name="DynamicOpacityBrushHost">
             <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp" Opacity="{DynamicResource BrushOpacity}" /></Border.Background>
+        </Border>
+        <Border x:Name="StaticOpacityBrushHost">
+            <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp" Opacity="{StaticResource ResourceKey=StaticBrushOpacity}" /></Border.Background>
         </Border>
         <Border x:Name="BoundResourceBrushHost" Background="{StaticResource BoundResourceBrush}" />
         <Button x:Name="InlineControlHost">

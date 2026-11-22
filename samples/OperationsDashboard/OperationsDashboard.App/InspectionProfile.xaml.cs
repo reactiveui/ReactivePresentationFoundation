@@ -147,6 +147,12 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the image brush with dynamically resolved opacity.</summary>
     public ImageBrush DynamicOpacityBrush => _dynamicOpacityBrush;
 
+    /// <summary>Gets the keyed brush with static opacity.</summary>
+    public ImageBrush StaticOpacityBrush => (ImageBrush)Resources["StaticOpacityBrush"];
+
+    /// <summary>Gets the inline brush with static opacity.</summary>
+    public ImageBrush InlineStaticOpacityBrush => (ImageBrush)(StaticOpacityBrushHost.Background ?? throw new InvalidOperationException("The static opacity brush is unavailable."));
+
     /// <summary>Gets the bound image brush declared as a resource.</summary>
     public ImageBrush BoundResourceBrush => (ImageBrush)(BoundResourceBrushHost.Background ?? throw new InvalidOperationException("The bound resource brush is unavailable."));
 

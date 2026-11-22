@@ -29,6 +29,7 @@ public sealed class InspectionGalleryWindow : Window
     private bool _boundNative;
     private bool _dynamicBrushNative;
     private bool _dynamicOpacityDim;
+    private bool _staticOpacityResource;
     private bool _dynamicTemplateNative;
     private bool _rejectBoundImage;
     private bool _selfNative;
@@ -93,6 +94,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Dynamic image (brush)", (_, _) => ShowDynamicImageBrush());
         AddAction(actions, "Dynamic resource (brush)", (_, _) => ShowDynamicImageBrush(resource: true));
         AddAction(actions, "Dynamic opacity (brush)", (_, _) => ShowDynamicOpacityBrush());
+        AddAction(actions, "Static opacity (brush)", (_, _) => ShowStaticOpacityBrush());
         AddAction(actions, "Native image (brush)", (_, _) => ShowNativeImageBrush());
         AddAction(actions, "Named resource (brush)", (_, _) => ShowNamedStaticBrush());
         AddAction(actions, "Nested image (brush)", (_, _) => ShowNestedImageBrush());
@@ -771,6 +773,13 @@ public sealed class InspectionGalleryWindow : Window
         _profileSwatch.Resources["BrushOpacity"] = _dynamicOpacityDim ? Profile.Resources["DimBrushOpacity"] : 1.0;
         _profileSwatch.Background = Profile.DynamicOpacityBrush;
         _description.Text = _dynamicOpacityDim ? "Image brush · 35% opacity" : "Image brush · 100% opacity";
+    }
+
+    private void ShowStaticOpacityBrush()
+    {
+        _staticOpacityResource = !_staticOpacityResource;
+        _profileSwatch.Background = _staticOpacityResource ? Profile.StaticOpacityBrush : Profile.InlineStaticOpacityBrush;
+        _description.Text = _staticOpacityResource ? "Image brush · keyed static opacity" : "Image brush · inline static opacity";
     }
 
     private void ShowNativeImageBrush()

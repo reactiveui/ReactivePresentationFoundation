@@ -137,4 +137,51 @@ internal sealed partial class ResourceEmitter
         Append($"{variable}.SetValue(global::System.Windows.Media.Brush.OpacityProperty, " +
             $"new global::System.Windows.DynamicResourceExtension({key}).ProvideValue(null!));");
     }
+
+    /// <summary>Compiles supported opacity resource expressions.</summary>
+    /// <param name="element">The brush declaration.</param>
+    /// <param name="attribute">The property attribute.</param>
+    /// <param name="variable">The brush variable.</param>
+    /// <param name="dictionary">The containing dictionary.</param>
+    /// <returns>Whether the attribute was handled.</returns>
+    private bool TryEmitImageBrushOpacityResource(XamlElement element, XamlAttribute attribute, string variable, string dictionary)
+    {
+        if (attribute.Name.LocalName != OpacityName)
+        {
+            return false;
+        }
+
+        if (attribute.Value.StartsWith(DynamicPrefix, StringComparison.Ordinal))
+        {
+            EmitDynamicImageBrushOpacity(element, attribute, variable);
+            return true;
+        }
+
+        if (!attribute.Value.StartsWith(StaticPrefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        EmitStaticImageBrushOpacity(element, attribute, variable, dictionary);
+        return true;
+    }
+
+    /// <summary>Resolves a static opacity resource in the brush's lexical scope.</summary>
+    /// <param name="element">The brush declaration.</param>
+    /// <param name="attribute">The resource markup.</param>
+    /// <param name="variable">The brush variable.</param>
+    /// <param name="dictionary">The containing dictionary.</param>
+    private void EmitStaticImageBrushOpacity(XamlElement element, XamlAttribute attribute, string variable, string dictionary)
+    {
+        string key = ResourceMarkupKey(element, attribute, StaticPrefix);
+        string lookup = ImageBrushColorBitmapLookup(element, dictionary).Replace("{0}", key, StringComparison.Ordinal);
+        string assignment = $"{variable}.Opacity = (double)({lookup});";
+        if (_inlineOwner is not null && !_inlineTemplate)
+        {
+            _ = _emitter.DeferredStatements.AppendLine(assignment);
+            return;
+        }
+
+        Append(assignment);
+    }
 }

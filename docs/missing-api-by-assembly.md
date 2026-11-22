@@ -33,6 +33,12 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Compiled image brushes accept `StaticResource` on `Opacity`, with positional or named string and `x:Type` keys. Fedora 45
+passed 310 focused compiler cases and a headless Wayland gallery smoke that rendered keyed and inline brushes and checked
+their opacity stays fixed after resource replacement, using source-built assemblies, a test-only dependency adjustment and
+synthetic input. Template and type-key forms have generated-code coverage. The Windows WPF showcase and probe cross-built;
+Windows runtime, macOS and visual parity remain unverified.
+
 Compiled resource dictionaries accept `System.Double` declarations in the WPF `mscorlib` CLR namespace. Fedora 45 passed
 302 focused compiler cases; a headless Wayland gallery smoke used a compiled double for image-brush opacity and checked
 rendered alpha, using source-built assemblies, a test-only dependency adjustment and synthetic input. The Windows WPF

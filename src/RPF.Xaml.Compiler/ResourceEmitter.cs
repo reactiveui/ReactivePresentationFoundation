@@ -651,9 +651,8 @@ internal sealed partial class ResourceEmitter
                 continue;
             }
 
-            if (attribute.Name.LocalName == OpacityName && attribute.Value.StartsWith(DynamicPrefix, StringComparison.Ordinal))
+            if (TryEmitImageBrushOpacityResource(element, attribute, variable, dictionary))
             {
-                EmitDynamicImageBrushOpacity(element, attribute, variable);
                 continue;
             }
 
