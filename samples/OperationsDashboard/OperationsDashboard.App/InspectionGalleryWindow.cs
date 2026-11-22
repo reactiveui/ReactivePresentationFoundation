@@ -65,6 +65,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (content)", (_, _) => ShowContentProfileExample());
         AddAction(actions, "Color profile (checkbox)", (_, _) => ShowContentProfileExample(checkbox: true));
         AddAction(actions, "Color profile (header)", (_, _) => ShowHeaderProfileExample());
+        AddAction(actions, "Color profile (custom)", (_, _) => ShowCustomProfileExample());
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
         AddAction(actions, "Deferred PNG", (_, _) => ShowDeferredPng());
         AddAction(actions, "Grayscale TIFF", (_, _) => ShowGrayscaleTiff());
@@ -254,6 +255,15 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = Profile.HeaderImage;
         _description.Text = "Color profile example · group header";
+        RefreshSize();
+    }
+
+    private void ShowCustomProfileExample()
+    {
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        _image.Source = Profile.CustomImage;
+        _description.Text = "Color profile example · custom property";
         RefreshSize();
     }
 

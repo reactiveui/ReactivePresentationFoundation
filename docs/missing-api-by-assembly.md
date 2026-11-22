@@ -33,6 +33,13 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Compiled `ColorConvertedBitmap` markup accepts an unqualified writable `object` or `ImageSource` property on an
+application-defined FrameworkElement when compiler symbols prove the target. Template targets also require an accessible
+dependency-property field. Fedora 45 passed 351 selected compiler cases and a headless gallery smoke that displayed a
+resource-backed image from a custom property, using source-built assemblies, a test-only dependency adjustment and
+synthetic input. Template emission has generated-code coverage. The Microsoft WPF showcase cross-built; other custom
+property types, Windows runtime and visual parity remain incomplete or unverified.
+
 Compiled `ColorConvertedBitmap` markup supports `Header` on the compiler's framework headered-content and
 headered-items controls, including their own and declaring-base qualifiers. Repeated header assignments are rejected.
 Fedora 45 passed 342 selected compiler cases and a headless gallery smoke that displayed a resource-backed group-header

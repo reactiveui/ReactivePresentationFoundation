@@ -57,6 +57,27 @@ internal sealed partial class AttributeEmitter
             (name == "ContentControl.Content" && owner != "ContentPresenter");
     }
 
+    /// <summary>Assigns a custom property using template storage when required.</summary>
+    /// <param name="type">The resolved element type.</param>
+    /// <param name="variable">The target variable.</param>
+    /// <param name="property">The custom property name.</param>
+    /// <param name="value">The converted image expression.</param>
+    /// <param name="template">Whether the element belongs to a template.</param>
+    /// <returns>The generated assignment.</returns>
+    private static string CustomColorBitmapAssignment(string type, string variable, string property, string value, bool template) => template
+        ? $"{variable}.SetTemplateValue({type}.@{property}Property, {value});"
+        : $"{variable}.@{property} = {value};";
+
+    /// <summary>Checks a writable property that accepts an ImageSource expression.</summary>
+    /// <param name="semantics">The application's symbol context.</param>
+    /// <param name="receiver">The target element type.</param>
+    /// <param name="name">The property name.</param>
+    /// <returns>Whether the property can receive the generated value.</returns>
+    private static bool IsWritableColorBitmapProperty(CompiledBindingSemantics semantics, Microsoft.CodeAnalysis.INamedTypeSymbol receiver, string name) =>
+        semantics.Member(receiver, name) is Microsoft.CodeAnalysis.IPropertySymbol { IsIndexer: false, SetMethod: { IsInitOnly: false } setter } property &&
+        semantics.Accessible(setter) && (property.Type.SpecialType == Microsoft.CodeAnalysis.SpecialType.System_Object ||
+            property.Type.WithNullableAnnotation(Microsoft.CodeAnalysis.NullableAnnotation.NotAnnotated).ToDisplayString() == "System.Windows.Media.ImageSource");
+
     /// <summary>Recognizes unqualified and owner-qualified source attributes on Image.</summary>
     /// <param name="type">The target type.</param>
     /// <param name="name">The attribute name.</param>
@@ -235,7 +256,8 @@ internal sealed partial class AttributeEmitter
     /// <param name="scope">The optional resource lookup and its deferred-attachment policy.</param>
     private void EmitColorBitmap(XamlAttribute attribute, string type, string variable, bool template, string markup, ColorBitmapArgumentKind kind, (string? Lookup, bool? Defer) scope)
     {
-        string property = ColorBitmapTargetProperty(attribute, type);
+        bool customTarget = IsCustomColorBitmapTarget(attribute, type, template);
+        string property = customTarget ? attribute.Name.LocalName : ColorBitmapTargetProperty(attribute, type);
         string pageUri = PageUriExpression(attribute);
         string services = $"rpfColorServices{_nextColorBitmap.ToString(CultureInfo.InvariantCulture)}";
         _nextColorBitmap++;
@@ -252,7 +274,34 @@ internal sealed partial class AttributeEmitter
             CultureInfo.InvariantCulture,
             $"{services}.AddService(typeof({Context}), new global::System.Windows.Markup.ParserContext {{ BaseUri = {pageUri} }});");
         string value = $"(global::System.Windows.Media.ImageSource)new global::System.Windows.ColorConvertedBitmapExtension({argument}).ProvideValue({services})";
-        _ = statements.AppendLine(Assignment(type, variable, property, value, template));
+        string assignment = customTarget ? CustomColorBitmapAssignment(type, variable, property, value, template) : Assignment(type, variable, property, value, template);
+        _ = statements.AppendLine(assignment);
+    }
+
+    /// <summary>Checks application-defined image or object properties using compile-time symbols.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="type">The resolved element type.</param>
+    /// <param name="template">Whether the element is in template content.</param>
+    /// <returns>Whether a supported custom property was found.</returns>
+    private bool IsCustomColorBitmapTarget(XamlAttribute attribute, string type, bool template)
+    {
+        if (attribute.Parent is not { } owner || !XamlTypes.IsCustomClrElement(owner) || attribute.Name.LocalName.Contains('.', StringComparison.Ordinal) ||
+            _syntax.Semantics is not { } semantics || semantics.FindType(type) is not { } receiver || !CompiledBindingSemantics.IsFrameworkElement(receiver))
+        {
+            return false;
+        }
+
+        if (!IsWritableColorBitmapProperty(semantics, receiver, attribute.Name.LocalName))
+        {
+            return false;
+        }
+
+        if (!template || semantics.DependencyProperty(receiver, attribute.Name.LocalName) is not null)
+        {
+            return true;
+        }
+
+        throw _syntax.Error(attribute, "A custom ColorConvertedBitmap template target requires a dependency property.");
     }
 
     /// <summary>Validates and normalizes the supported target property.</summary>
