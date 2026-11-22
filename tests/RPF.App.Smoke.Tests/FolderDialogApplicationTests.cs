@@ -33,6 +33,12 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The probe's safe native names witness.</summary>
     private const string NativeSafeNamesWitness = "native-safe-names=True";
 
+    /// <summary>The native chooser was observed.</summary>
+    private const string NativeChooserWitness = "gtk-native-seen=True";
+
+    /// <summary>The event displayed the accepted native selection.</summary>
+    private const string NativeAttemptWitness = "native-last-attempt=True";
+
     /// <summary>The probe's single folder callback witness.</summary>
     private const string SingleAttemptWitness = "FolderOk attempts: 1";
 
@@ -74,7 +80,7 @@ public sealed class FolderDialogApplicationTests
         try
         {
             _ = root.CreateSubdirectory("child");
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: ((root.FullName, french), null, null, false));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: ((root.FullName, french), null, null, false, null));
             await Assert.That(contents).Contains("invalid-warning=True");
             await Assert.That(contents).Contains(CancelledWitness);
             await Assert.That(contents).Contains("FolderOk attempts: 0");
@@ -101,7 +107,7 @@ public sealed class FolderDialogApplicationTests
             return;
         }
 
-        var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, implicitOwner));
+        var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, implicitOwner, null));
         await Assert.That(contents).Contains($"implicit-owner={implicitOwner}");
         await Assert.That(contents).Contains(LauncherWitness);
         await Assert.That(contents).Contains("automation-names=True");
@@ -123,7 +129,7 @@ public sealed class FolderDialogApplicationTests
         }
 
         await Assert.That(contents).Contains("FolderOk attempts: 0");
-        await Assert.That(!OperatingSystem.IsLinux() || contents.Contains("gtk-native-seen=True", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(!OperatingSystem.IsLinux() || contents.Contains(NativeChooserWitness, StringComparison.Ordinal)).IsTrue();
     }
 
     /// <summary>Checks that configured literal places reach the native chooser in order.</summary>
@@ -145,7 +151,7 @@ public sealed class FolderDialogApplicationTests
             _ = root.CreateSubdirectory("First");
             _ = root.CreateSubdirectory("Second 日本語");
             _ = root.CreateSubdirectory("Third");
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, root.FullName, false));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, root.FullName, false, null));
             await Assert.That(contents).Contains("custom-places=True").Because(contents);
             await Assert.That(contents).Contains(CancelledWitness);
         }
@@ -178,14 +184,14 @@ public sealed class FolderDialogApplicationTests
         try
         {
             var selected = root.CreateSubdirectory("a 日本語 100%").FullName;
-            var contents = await RunFolderLabAsync(application, null, cancellationToken, vetoOnce: veto, fixtures: (null, (root.FullName, french), null, false));
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, vetoOnce: veto, fixtures: (null, (root.FullName, french), null, false, null));
             await Assert.That(contents).Contains("rpf-accessible=True").Because(contents);
             await Assert.That(contents).Contains("gtk-accessible=True").Because(contents);
             await Assert.That(contents).Contains("accessible-activated=True").Because(contents);
             await Assert.That(contents).Contains("responses=1@").Because(contents);
             await Assert.That(contents).Contains("focus=-6,default=1").Because(contents);
             await Assert.That(contents).Contains("probe-cancelled=False").Because(contents);
-            await Assert.That(contents).Contains("native-last-attempt=True").Because(contents);
+            await Assert.That(contents).Contains(NativeAttemptWitness).Because(contents);
             await Assert.That(contents).Contains(NativeSafeNamesWitness).Because(contents);
             await Assert.That(contents).Contains(veto ? "FolderOk attempts: 2" : SingleAttemptWitness).Because(contents);
             if (veto)
@@ -235,12 +241,47 @@ public sealed class FolderDialogApplicationTests
             await Assert.That(contents).Contains(LauncherWitness);
             await Assert.That(contents).Contains("denied-alert=False");
             await Assert.That(contents).Contains($"Selected folders:{Environment.NewLine}{folder.FullName}");
-            await Assert.That(contents).Contains("gtk-native-seen=True");
+            await Assert.That(contents).Contains(NativeChooserWitness);
             await Assert.That(contents).Contains(SingleAttemptWitness);
         }
         finally
         {
             File.SetUnixFileMode(folder.FullName, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>The follow-links option controls the result and FolderOk selection.</summary>
+    /// <param name="followLinks">Whether the chooser resolves the selected link.</param>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FolderLabFollowsSelectedLinkWhenEnabled(bool followLinks, CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(ApplicationVariable);
+        if (!OperatingSystem.IsLinux() || application is null)
+        {
+            Skip.Test("Run the instrumented folder lab on Linux.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-folder-lab-link-");
+        try
+        {
+            var target = Directory.CreateDirectory(Path.Combine(root.FullName, "target")).FullName;
+            var link = Path.Combine(root.FullName, "unreadable");
+            _ = Directory.CreateSymbolicLink(link, target);
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, root.FullName, fixtures: (null, null, null, false, followLinks));
+            var expected = followLinks ? target : link;
+            await Assert.That(contents).Contains($"Selected folders:{Environment.NewLine}{expected}");
+            await Assert.That(contents).Contains(NativeAttemptWitness);
+            await Assert.That(contents).Contains(NativeChooserWitness);
+            await Assert.That(contents).Contains(SingleAttemptWitness);
+        }
+        finally
+        {
             root.Delete(recursive: true);
         }
     }
@@ -329,7 +370,7 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(contents).Contains("FolderOk attempts: 2");
         await Assert.That(contents).Contains("veto-displayed=True");
         await Assert.That(contents).Contains("last-attempt=Last FolderOk: allowed");
-        await Assert.That(contents).Contains("native-last-attempt=True");
+        await Assert.That(contents).Contains(NativeAttemptWitness);
         await Assert.That(contents).Contains(NativeSafeNamesWitness);
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_REOPEN_ACCEPTED") == "1")
         {
@@ -510,7 +551,7 @@ public sealed class FolderDialogApplicationTests
     /// <param name="deniedRoot">The optional inaccessible-folder fixture root.</param>
     /// <param name="vetoOnce">Whether the lab vetoes the first selection.</param>
     /// <param name="profileRoot">An optional private profile with a Contacts directory.</param>
-    /// <param name="fixtures">The optional invalid-folder, accessible-selection, custom-place and implicit-owner settings.</param>
+    /// <param name="fixtures">The optional invalid-folder, accessible-selection, custom-place, owner and link settings.</param>
     /// <returns>The probe's report.</returns>
     private static async Task<string> RunFolderLabAsync(
         string application,
@@ -519,7 +560,7 @@ public sealed class FolderDialogApplicationTests
         string? deniedRoot = null,
         bool vetoOnce = false,
         string? profileRoot = null,
-        ((string Root, bool French)? Invalid, (string Root, bool French)? Accessible, string? CustomPlacesRoot, bool ImplicitOwner) fixtures = default)
+        ((string Root, bool French)? Invalid, (string Root, bool French)? Accessible, string? CustomPlacesRoot, bool ImplicitOwner, bool? FollowLinks) fixtures = default)
     {
         const int TimeoutSeconds = 90;
         var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT") ?? Path.GetTempPath();
@@ -532,6 +573,7 @@ public sealed class FolderDialogApplicationTests
         process.StartInfo.ArgumentList.Add(application);
         process.StartInfo.Environment["RPF_FOLDER_LAB_REPORT"] = report;
         process.StartInfo.Environment["RPF_FOLDER_LAB_IMPLICIT_OWNER"] = fixtures.ImplicitOwner ? "1" : "0";
+        ConfigureFollowLinks(process.StartInfo, fixtures.FollowLinks);
         if (fixtures.CustomPlacesRoot is null)
         {
             _ = process.StartInfo.Environment.Remove(CustomPlacesVariable);
@@ -570,6 +612,21 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         return await File.ReadAllTextAsync(report, cancellationToken);
+    }
+
+    /// <summary>Configures the optional symbolic-link scenario.</summary>
+    /// <param name="startInfo">The application process configuration.</param>
+    /// <param name="followLinks">Whether the lab should follow links, or null to use its default.</param>
+    private static void ConfigureFollowLinks(ProcessStartInfo startInfo, bool? followLinks)
+    {
+        if (followLinks is { } enabled)
+        {
+            startInfo.Environment["RPF_FOLDER_LAB_FOLLOW_LINKS"] = enabled ? "1" : "0";
+        }
+        else
+        {
+            _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_FOLLOW_LINKS");
+        }
     }
 
     /// <summary>Configures the optional folder fixture roots.</summary>

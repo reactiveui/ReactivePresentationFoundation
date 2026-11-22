@@ -207,6 +207,8 @@ internal static partial class FolderDialogApplicationProbe
             rejectFirst.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
             recent.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_RECENT") == "1";
             implicitOwner.IsChecked = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_IMPLICIT_OWNER") == "1";
+            var followLinks = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_FOLLOW_LINKS");
+            if (followLinks is not null) links.IsChecked = followLinks == "1";
             var multiRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT");
             var deniedRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_DENIED_ROOT");
             var invalidRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_INVALID_ROOT");
