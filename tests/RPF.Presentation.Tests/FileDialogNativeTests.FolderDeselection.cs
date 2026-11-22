@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.IO;
+using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
 namespace RPF.Presentation.Tests;
@@ -32,6 +33,9 @@ public sealed partial class FileDialogNativeTests
                     var parent = root.CreateSubdirectory($"{removeFirst}-{option.Record}-{option.Veto}-{option.Cancel}");
                     await VerifyFolderDeselectionCase(dataDirectory, parent, removeFirst, option);
                 }
+
+                var emptyParent = root.CreateSubdirectory($"{removeFirst}-remove-all");
+                await VerifyFolderDeselectionCase(dataDirectory, emptyParent, removeFirst, (true, false, false), removeAll: true);
             }
         }
         finally
@@ -45,8 +49,9 @@ public sealed partial class FileDialogNativeTests
     /// <param name="parent">The directory containing native rows.</param>
     /// <param name="removeFirst">Whether to deselect the first rather than last row.</param>
     /// <param name="option">Acceptance and history options.</param>
+    /// <param name="removeAll">Whether to remove the remaining row too.</param>
     /// <returns>The asynchronous assertions.</returns>
-    private static async Task VerifyFolderDeselectionCase(string dataDirectory, DirectoryInfo parent, bool removeFirst, (bool Record, bool Veto, bool Cancel) option)
+    private static async Task VerifyFolderDeselectionCase(string dataDirectory, DirectoryInfo parent, bool removeFirst, (bool Record, bool Veto, bool Cancel) option, bool removeAll = false)
     {
         const int lastRow = 2;
         var paths = new List<string>();
@@ -57,12 +62,14 @@ public sealed partial class FileDialogNativeTests
 
         var retainedIndex = removeFirst ? lastRow : 0;
         var expected = new[] { paths[retainedIndex] };
-        var driver = new DeselectionDriver(parent.FullName, paths.ToArray(), removeFirst, option);
-        var result = Drive(() => driver.Dialog.ShowDialog(), driver.Step, DeselectionMaximumTicks);
+        var driver = new DeselectionDriver(parent.FullName, paths.ToArray(), removeFirst, option, removeAll);
+        var result = Drive(() => driver.Dialog.ShowDialog(), driver.Step, DeselectionMaximumTicks + EmptyToggleDelayTicks);
         await Assert.That(driver.Focused).IsTrue();
         await Assert.That(driver.Input).IsTrue();
         await Assert.That(driver.MultipleObserved).IsTrue();
         await Assert.That(driver.RemovalObserved).IsTrue();
+        await Assert.That(driver.EmptyObserved).IsEqualTo(removeAll);
+        await VerifyDeselectionEntry(driver.EmptyEntry, paths[retainedIndex], removeAll);
         await Assert.That(result).IsEqualTo(!option.Veto && !option.Cancel);
         await Assert.That(driver.Events).IsEqualTo(option.Cancel ? 0 : 1);
         await Assert.That(driver.Dialog.FolderNames).IsEquivalentTo(option.Veto || option.Cancel ? ["previous"] : expected);
@@ -73,12 +80,34 @@ public sealed partial class FileDialogNativeTests
         await VerifyFolderMultiselectHistory(file, parent.FullName, paths.ToArray(), expected, option.Record && !option.Veto && !option.Cancel);
     }
 
+    /// <summary>Checks the retained text only when all rows were removed.</summary>
+    /// <param name="entry">The observed entry.</param>
+    /// <param name="retained">The final selected path.</param>
+    /// <param name="removeAll">Whether the empty state was observed.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyDeselectionEntry(string? entry, string retained, bool removeAll) =>
+        await Assert.That(entry).IsEqualTo(removeAll ? Path.GetFileName(retained) : null);
+
     /// <summary>Checks native selection membership without relying on native list order.</summary>
     /// <param name="window">The GTK chooser.</param>
     /// <param name="expected">The exact selected paths.</param>
     /// <returns>Whether the native selection contains exactly the paths.</returns>
     private static bool SelectionEquals(nint window, string[] expected) =>
         SelectedNames(window).Order(StringComparer.Ordinal).SequenceEqual(expected.Order(StringComparer.Ordinal), StringComparer.Ordinal);
+
+    /// <summary>Reads the native folder-name entry after deselection.</summary>
+    /// <param name="window">The GTK chooser.</param>
+    /// <returns>The visible text.</returns>
+    private static string? ReadEmptyEntry(nint window)
+    {
+        var entry = FindFolderNameEntry(window);
+        if (entry == 0)
+        {
+            throw new InvalidOperationException("The folder-name entry is unavailable after deselection.");
+        }
+
+        return Marshal.PtrToStringUTF8((nint)Call("GetEntryText", entry)!);
+    }
 
     /// <summary>Toggles one row with Ctrl without a programmatic selection substitute.</summary>
     /// <param name="window">The GTK chooser.</param>
@@ -118,6 +147,12 @@ public sealed partial class FileDialogNativeTests
         /// <summary>The stage after explicit submission.</summary>
         private const int SubmittedStage = 4;
 
+        /// <summary>The stage waiting for the final row to be removed.</summary>
+        private const int EmptyStage = 5;
+
+        /// <summary>The stage waiting for GTK to report an empty selection.</summary>
+        private const int AwaitingEmptyStage = 6;
+
         /// <summary>The directory which must remain current throughout the gestures.</summary>
         private readonly string _parent;
 
@@ -136,15 +171,22 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Whether cancellation replaces submission.</summary>
         private readonly bool _cancel;
 
+        /// <summary>Whether the final selected row is also removed.</summary>
+        private readonly bool _removeAll;
+
         /// <summary>The pointer transaction stage.</summary>
         private int _stage;
+
+        /// <summary>The tick when the single remaining row was observed.</summary>
+        private int _singleTick;
 
         /// <summary>Initializes a new instance of the <see cref="DeselectionDriver"/> class.</summary>
         /// <param name="parent">The current directory.</param>
         /// <param name="paths">The three sorted rows.</param>
         /// <param name="removeFirst">Whether the first row is removed.</param>
         /// <param name="option">Acceptance and history options.</param>
-        internal DeselectionDriver(string parent, string[] paths, bool removeFirst, (bool Record, bool Veto, bool Cancel) option)
+        /// <param name="removeAll">Whether the remaining row is removed.</param>
+        internal DeselectionDriver(string parent, string[] paths, bool removeFirst, (bool Record, bool Veto, bool Cancel) option, bool removeAll)
         {
             _parent = parent;
             _paths = paths;
@@ -152,6 +194,7 @@ public sealed partial class FileDialogNativeTests
             _retained = removeFirst ? LastRow : 0;
             _veto = option.Veto;
             _cancel = option.Cancel;
+            _removeAll = removeAll;
             Dialog = new() { InitialDirectory = parent, FolderName = "previous", Multiselect = true, AddToRecent = option.Record };
             Dialog.FolderOk += OnFolderOk;
         }
@@ -171,6 +214,12 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Gets whether the remaining native row was witnessed before acceptance.</summary>
         internal bool RemovalObserved { get; private set; }
 
+        /// <summary>Gets whether the native selection became empty.</summary>
+        internal bool EmptyObserved { get; private set; }
+
+        /// <summary>Gets the retained entry text after removing the final row.</summary>
+        internal string? EmptyEntry { get; private set; }
+
         /// <summary>Gets the acceptance event count.</summary>
         internal int Events { get; private set; }
 
@@ -188,7 +237,7 @@ public sealed partial class FileDialogNativeTests
                 return;
             }
 
-            if (tick == DeselectionMaximumTicks - 1)
+            if (tick == DeselectionMaximumTicks + EmptyToggleDelayTicks - 1)
             {
                 var selected = string.Join(';', SelectedNames(window));
                 throw new InvalidOperationException($"Deselection stage={_stage}, focused={Focused}, input={Input}, folder={CurrentFolder(window)}, selected={selected}");
@@ -205,12 +254,13 @@ public sealed partial class FileDialogNativeTests
                 return;
             }
 
-            AdvanceGesture(window);
+            AdvanceGesture(window, tick);
         }
 
         /// <summary>Submits one gesture only after its native precondition has been witnessed.</summary>
         /// <param name="window">The GTK chooser.</param>
-        private void AdvanceGesture(nint window)
+        /// <param name="tick">The current automation tick.</param>
+        private void AdvanceGesture(nint window, int tick)
         {
             if (_stage == 0)
             {
@@ -219,6 +269,12 @@ public sealed partial class FileDialogNativeTests
             }
 
             var tree = FindMultipleFileList(window);
+            if (_stage >= RemovedStage)
+            {
+                AdvanceRemoval(window, tree, tick);
+                return;
+            }
+
             if (_stage == 1 && SelectionEquals(window, [_paths[_removed]]))
             {
                 Focused = (nint)Call("GetStartupFocus", window)! == tree;
@@ -235,9 +291,35 @@ public sealed partial class FileDialogNativeTests
                     _stage = RemovedStage;
                 }
             }
-            else if (_stage == RemovedStage && SelectionEquals(window, [_paths[_retained]]))
+        }
+
+        /// <summary>Handles the remaining row and optional empty selection.</summary>
+        /// <param name="window">The GTK chooser.</param>
+        /// <param name="tree">The native file list.</param>
+        /// <param name="tick">The current automation tick.</param>
+        private void AdvanceRemoval(nint window, nint tree, int tick)
+        {
+            if (_stage == RemovedStage && SelectionEquals(window, [_paths[_retained]]))
             {
                 RemovalObserved = true;
+                if (_removeAll)
+                {
+                    _singleTick = tick;
+                    _stage = EmptyStage;
+                    return;
+                }
+
+                SubmitMultipleSelection(window, _cancel);
+                _stage = SubmittedStage;
+            }
+            else if (_stage == EmptyStage && tick - _singleTick >= EmptyToggleDelayTicks && SendDeselectionClick(window, tree, _retained))
+            {
+                _stage = AwaitingEmptyStage;
+            }
+            else if (_stage == AwaitingEmptyStage && tree != 0 && NativeMethods.CountSelectedTreeRows(NativeMethods.TreeSelection(tree)) == 0)
+            {
+                EmptyEntry = ReadEmptyEntry(window);
+                EmptyObserved = true;
                 SubmitMultipleSelection(window, _cancel);
                 _stage = SubmittedStage;
             }

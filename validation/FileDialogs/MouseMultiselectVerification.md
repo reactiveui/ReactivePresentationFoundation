@@ -75,4 +75,4 @@ coverage is claimed. This server-injected input is not physical hardware. Other 
 touch, ordinary KDE input, native macOS and full-framework Native AOT remain unverified.
 
 Subsequent [Ctrl-click deselection verification](DeselectionVerification.md) covers removal of either endpoint
-from a two-row selection; last-row removal and other toggle sequences remain open.
+from a two-row selection, including removal of the remaining row; other toggle sequences remain open.
