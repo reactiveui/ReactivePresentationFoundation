@@ -5,6 +5,7 @@
     <Compile Include="../RPF.Media.Tests/ControlledTrueTypeFont.SystemFonts.cs" Link="FontFixtures/ControlledTrueTypeFont.SystemFonts.cs" />
     <Compile Include="../../validation/OpenTypeGeometryOracle/Genuine/FixtureFileLifetime.cs" Link="FontFixtures/FixtureFileLifetime.cs" />
     <ProjectReference Include="../../validation/BitmapComponentResources/BitmapComponentResources.csproj" />
+    <ProjectReference Include="../../validation/BitmapSignedComponentResources/BitmapSignedComponentResources.csproj" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapComponentAssemblyContractTests.cs" Link="BitmapComponentAssemblyContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/ApplicationResourceAssemblyContractTests.cs" Link="ApplicationResourceAssemblyContractTests.cs" />
     <EmbeddedResource Include="../../validation/BitmapSourcePixelOracle/ApplicationBitmap.g.resources" LogicalName="RPF.Wpf.Skia.Tests.g.resources" />

@@ -69,6 +69,7 @@ public sealed class InspectionGalleryWindow : Window
         AddAction(actions, "Color profile (bitmap property)", (_, _) => ShowTypedProfileExample(converted: false));
         AddAction(actions, "Color profile (converted property)", (_, _) => ShowTypedProfileExample(converted: true));
         AddAction(actions, "Color profile (fallback)", (_, _) => ShowFallbackProfileExample());
+        AddAction(actions, "Color profile (signed component)", (_, _) => ShowSignedComponentProfile());
         AddAction(actions, "Decoded bitmap", (_, _) => ShowInlineBitmap());
         AddAction(actions, "Deferred PNG", (_, _) => ShowDeferredPng());
         AddAction(actions, "Grayscale TIFF", (_, _) => ShowGrayscaleTiff());
@@ -285,6 +286,24 @@ public sealed class InspectionGalleryWindow : Window
         _crop.IsChecked = false;
         _image.Source = Profile.CreateFallbackImage().FallbackBitmap ?? throw new InvalidOperationException("The fallback image is unavailable.");
         _description.Text = "Color profile mismatch · format-converted fallback";
+        RefreshSize();
+    }
+
+    private void ShowSignedComponentProfile()
+    {
+        _monochrome.IsChecked = false;
+        _crop.IsChecked = false;
+        var identity = typeof(RPF.BitmapSignedComponentFixture.SignedBitmapMarker).Assembly.GetName();
+        string token = Convert.ToHexString(identity.GetPublicKeyToken() ?? throw new InvalidOperationException("The component has no public key token."));
+        string component = $"{identity.Name};v{identity.Version};{token};component";
+        var package = new Uri("application:///");
+        var imageUri = System.IO.Packaging.PackUriHelper.Create(package, new($"/{component}/{RPF.BitmapSignedComponentFixture.SignedBitmapMarker.ImagePart}", UriKind.Relative));
+        var profileUri = System.IO.Packaging.PackUriHelper.Create(package, new($"/{component}/rpf-generated-profile.icc", UriKind.Relative));
+        var pageUri = System.IO.Packaging.PackUriHelper.Create(package, new("/gallery.xaml", UriKind.Relative));
+        using var services = new System.ComponentModel.Design.ServiceContainer();
+        services.AddService(typeof(System.Windows.Markup.IUriContext), new System.Windows.Markup.ParserContext { BaseUri = new Uri(pageUri, ".") });
+        _image.Source = (ImageSource)new ColorConvertedBitmapExtension($"{imageUri.AbsoluteUri} {profileUri.AbsoluteUri} {profileUri.AbsoluteUri}").ProvideValue(services);
+        _description.Text = "Color profile example · signed component resource";
         RefreshSize();
     }
 

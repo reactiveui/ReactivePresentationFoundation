@@ -2584,7 +2584,20 @@ internal static class DashboardApplicationProbe
         $"inspection-gallery-profile-bitmap-property={ExerciseTypedProfile(gallery, image, converted: false)}",
         $"inspection-gallery-profile-converted-property={ExerciseTypedProfile(gallery, image, converted: true)}",
         $"inspection-gallery-profile-fallback={ExerciseFallbackProfile(gallery, image)}",
+        $"inspection-gallery-profile-signed-component={ExerciseSignedProfile(gallery, image)}",
     ];
+
+    private static bool ExerciseSignedProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
+    {
+        const int Width = 2;
+        const int Stride = 8;
+        var button = Descendants(gallery).OfType<System.Windows.Controls.Button>().Single(item => item.Content is System.Windows.Controls.TextBlock text && text.Text == "Color profile (signed component)");
+        button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        if (image.Source is not System.Windows.Media.Imaging.ColorConvertedBitmap converted || converted.PixelWidth != Width) return false;
+        var pixels = new byte[Stride];
+        converted.Source.CopyPixels(pixels, Stride, 0);
+        return Convert.ToHexString(pixels) == "0000FFFF0000FFFF";
+    }
 
     private static bool ExerciseFallbackProfile(InspectionGalleryWindow gallery, System.Windows.Controls.Image image)
     {

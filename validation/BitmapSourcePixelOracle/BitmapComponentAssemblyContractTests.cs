@@ -22,6 +22,24 @@ public sealed class BitmapComponentAssemblyContractTests
     /// <summary>The application package identity.</summary>
     private const string ApplicationPackage = "application:///";
 
+    /// <summary>Loads a signed component's image and profile through matching token-qualified URIs.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SignedComponentLoadsWithMatchingIdentity()
+    {
+        const string RedPixels = "0000FFFF0000FFFF";
+        const int TokenBytes = 8;
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var identity = typeof(RPF.BitmapSignedComponentFixture.SignedBitmapMarker).Assembly.GetName();
+        byte[] token = identity.GetPublicKeyToken() ?? [];
+        await Assert.That(token.Length).IsEqualTo(TokenBytes);
+        string key = Convert.ToHexString(token);
+        await Assert.That(LoadPixels($"{identity.Name};{key}")).IsEqualTo(RedPixels);
+        await Assert.That(LoadPixels($"{identity.Name};v{identity.Version};{key.ToLowerInvariant()}")).IsEqualTo(RedPixels);
+    }
+
     /// <summary>Loads a referenced assembly that was not previously loaded, then uses version qualifiers.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

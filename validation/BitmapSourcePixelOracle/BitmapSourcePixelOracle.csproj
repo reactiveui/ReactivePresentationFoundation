@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../BitmapComponentResources/BitmapComponentResources.csproj" />
+    <ProjectReference Include="../BitmapSignedComponentResources/BitmapSignedComponentResources.csproj" />
     <EmbeddedResource Include="ApplicationBitmap.g.resources" LogicalName="BitmapSourcePixelOracle.g.resources" />
     <Compile Include="../../src/RPF.PresentationCore/BgraPngEncoder.cs" Link="BgraPngEncoder.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/BitmapCodecInfoContractTests.cs" Link="BitmapCodecInfoContractTests.cs" />

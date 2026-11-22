@@ -21,6 +21,8 @@
     <ProjectReference Include="../OperationsDashboard.Controls/OperationsDashboard.Controls.csproj" />
     <ProjectReference Include="../OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
     <ProjectReference Include="../../CompatibilityControls/CompatibilityControls.csproj" />
+    <ProjectReference Include="../../../validation/BitmapSignedComponentResources/BitmapSignedComponentResources.csproj"
+                      SkipGetTargetFrameworkProperties="true" SetTargetFramework="TargetFramework=$(TargetFramework)" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../LayoutControlLab/LayoutProbeControl.cs;../../LayoutControlLab/LayoutSceneGeometry.cs;../../LayoutControlLab/IContentLayoutProbe.cs;../../LayoutControlLab/ContentLayoutProbe.cs;../../LayoutControlLab/UserLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
