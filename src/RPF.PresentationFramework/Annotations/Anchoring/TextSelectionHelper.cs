@@ -6,6 +6,7 @@ using System.Windows.Annotations;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
+using MS.Internal.Annotations.Component;
 
 namespace MS.Internal.Annotations.Anchoring;
 
@@ -87,7 +88,12 @@ internal static class TextSelectionHelper
         }
 
         var pointer = anchor.Start!;
-        var rect = pointer.HasValidLayout ? pointer.GetCharacterRect(LogicalDirection.Forward) : Rect.Empty;
+        var rect = GetParent(anchor) is { } parent ? HighlightSurfaces.GetAnchorRectangle(parent, pointer, false) : Rect.Empty;
+        if (rect.IsEmpty && pointer.HasValidLayout)
+        {
+            rect = pointer.GetCharacterRect(LogicalDirection.Forward);
+        }
+
         return rect == Rect.Empty ? new(0, 0) : new(rect.Left, rect.Top + rect.Height);
     }
 

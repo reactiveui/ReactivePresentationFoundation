@@ -75,7 +75,7 @@ internal static class AnnotationTestHost
         return document;
     }
 
-    /// <summary>Hosts a viewer in a grid and lays it out.</summary>
+    /// <summary>Hosts a viewer in a grid in an adorner decorator, which gives it the adorner layer that a window gives, and lays it out.</summary>
     /// <typeparam name="T">The type of the viewer.</typeparam>
     /// <param name="viewer">The viewer to host.</param>
     /// <returns>The viewer that was hosted.</returns>
@@ -84,19 +84,38 @@ internal static class AnnotationTestHost
     {
         var host = new Grid { Width = HostWidth, Height = HostHeight };
         _ = host.Children.Add(viewer);
+        _ = new AdornerDecorator { Child = host };
+
+        // The text boxes of sticky notes ask the clipboard whether they can paste.
+        _ = InMemoryClipboardBackend.Install();
         Layout(viewer);
         return viewer;
     }
 
-    /// <summary>Measures and arranges the grid that hosts a viewer again.</summary>
+    /// <summary>Measures and arranges the adorner decorator that holds the grid that hosts a viewer again.</summary>
     /// <param name="viewer">The viewer.</param>
     internal static void Layout(FrameworkElement viewer)
     {
-        var host = (Grid)viewer.Parent;
+        var host = (UIElement)((Grid)viewer.Parent).Parent;
         host.InvalidateMeasure();
         host.Measure(new(HostWidth, HostHeight));
         host.Arrange(new(0, 0, HostWidth, HostHeight));
         host.UpdateLayout();
+    }
+
+    /// <summary>Gets the adorner decorator that holds a hosted viewer, whose adorner layer holds the components of the annotations.</summary>
+    /// <param name="viewer">The hosted viewer.</param>
+    /// <returns>The decorator.</returns>
+    internal static DependencyObject Root(FrameworkElement viewer) => ((Grid)viewer.Parent).Parent;
+
+    /// <summary>Records what a visual and the visuals below it draw, each in its own coordinates.</summary>
+    /// <param name="root">The visual.</param>
+    /// <returns>The drawing commands, the ones of a visual before those of its children.</returns>
+    internal static List<DrawCommand> Draw(Visual root)
+    {
+        using DrawingRecorder drawing = new();
+        Record(root, drawing);
+        return [.. drawing.Commands];
     }
 
     /// <summary>Creates a store over an empty stream.</summary>
@@ -208,6 +227,19 @@ internal static class AnnotationTestHost
         Annotation annotation = new(new XmlQualifiedName("Highlight", BaseNamespace));
         annotation.Anchors.Add(anchor);
         return annotation;
+    }
+
+    /// <summary>Records a visual and the visuals below it.</summary>
+    /// <param name="visual">The visual.</param>
+    /// <param name="drawing">The recording.</param>
+    private static void Record(Visual visual, DrawingRecorder drawing)
+    {
+        visual.RenderDrawing(drawing);
+        var count = VisualTreeHelper.GetChildrenCount(visual);
+        for (var index = 0; index < count; index++)
+        {
+            Record((Visual)VisualTreeHelper.GetChild(visual, index), drawing);
+        }
     }
 }
 #endif

@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using MS.Internal.Annotations;
 using MS.Internal.Annotations.Anchoring;
+using MS.Internal.Annotations.Component;
 
 namespace System.Windows.Annotations;
 
@@ -46,6 +47,13 @@ public sealed partial class AnnotationService : DispatcherObject
     /// <summary>Identifies the attached property that names the processor of the subtree of an element.</summary>
     internal static readonly DependencyProperty SubTreeProcessorIdProperty = LocatorManager.SubTreeProcessorIdProperty.AddOwner(typeof(AnnotationService));
 
+    /// <summary>Identifies the attached property that holds the chooser of the annotation components of an element and the elements below it.</summary>
+    internal static readonly DependencyProperty ChooserProperty = DependencyProperty.RegisterAttached(
+        "Chooser",
+        typeof(AnnotationComponentChooser),
+        typeof(AnnotationService),
+        new FrameworkPropertyMetadata(new AnnotationComponentChooser(), FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.OverridesInheritanceBehavior));
+
     /// <summary>Identifies the attached property that holds the data id of an element.</summary>
     internal static readonly DependencyProperty DataIdProperty = DataIdProcessor.DataIdProperty.AddOwner(typeof(AnnotationService));
 
@@ -60,6 +68,9 @@ public sealed partial class AnnotationService : DispatcherObject
 
     /// <summary>The element the service annotates.</summary>
     private readonly DependencyObject _root;
+
+    /// <summary>The manager that creates the annotation components for the attached annotations, once the service was enabled.</summary>
+    private AnnotationComponentManager? _annotationComponentManager;
 
     /// <summary>The store the service is connected to while enabled.</summary>
     private AnnotationStore? _store;
@@ -165,6 +176,7 @@ public sealed partial class AnnotationService : DispatcherObject
 
         VerifyServiceConfiguration(_root);
         _isEnabled = true;
+        _annotationComponentManager ??= new(this);
         _root.SetValue(ServiceProperty, this);
         _store = annotationStore;
         BeginAsyncLoad();
@@ -194,6 +206,15 @@ public sealed partial class AnnotationService : DispatcherObject
             _isEnabled = false;
             _root.ClearValue(ServiceProperty);
         }
+    }
+
+    /// <summary>Gets the chooser of the annotation components of an element.</summary>
+    /// <param name="d">The element.</param>
+    /// <returns>The chooser that is set on the element or inherited from an ancestor, or the default chooser.</returns>
+    internal static AnnotationComponentChooser GetChooser(DependencyObject d)
+    {
+        ArgumentNullException.ThrowIfNull(d);
+        return (AnnotationComponentChooser)d.GetValue(ChooserProperty)!;
     }
 
     /// <summary>Gets the service enabled for an element or one of its ancestors.</summary>

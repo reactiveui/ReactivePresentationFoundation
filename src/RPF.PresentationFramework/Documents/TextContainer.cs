@@ -53,6 +53,9 @@ internal sealed class TextContainer
         _dispatcher = textBlock.Dispatcher;
     }
 
+    /// <summary>Gets the highlights of the annotations of this container, or null while no annotation highlights text of it.</summary>
+    internal MS.Internal.Annotations.Component.AnnotationHighlightLayer? HighlightLayer { get; private set; }
+
     /// <summary>Gets the actual document host, when present.</summary>
     internal FlowDocument? Document => _document;
 
@@ -61,6 +64,10 @@ internal sealed class TextContainer
 
     /// <summary>Gets a generation for range endpoint normalization.</summary>
     internal long Generation => _document?.LayoutGeneration ?? _generation;
+
+    /// <summary>Gets the highlights of the annotations of this container, and creates the layer when there is none.</summary>
+    /// <returns>The layer.</returns>
+    internal MS.Internal.Annotations.Component.AnnotationHighlightLayer GetOrCreateHighlightLayer() => HighlightLayer ??= new();
 
     /// <summary>Captures the current connected or detached symbols.</summary>
     /// <returns>The immutable symbol snapshot.</returns>

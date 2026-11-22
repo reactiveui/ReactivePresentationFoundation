@@ -15,6 +15,9 @@ namespace System.Windows.Documents;
 /// <summary>Places adorners over the elements that they decorate.</summary>
 public class AdornerLayer : FrameworkElement
 {
+    /// <summary>The z-order of an adorner that is added without one, which puts it on top.</summary>
+    private const int DefaultZOrder = int.MaxValue;
+
     /// <summary>Stores the adorners in visual order, so that the last one is drawn on top.</summary>
     private readonly List<Adorner> _adorners = [];
 
@@ -23,6 +26,9 @@ public class AdornerLayer : FrameworkElement
 
     /// <summary>Tracks the element mapping used for each adorner's placement.</summary>
     private readonly Dictionary<Adorner, Matrix> _elementTransforms = [];
+
+    /// <summary>Tracks the z-order of each adorner.</summary>
+    private readonly Dictionary<Adorner, int> _orders = [];
 
     /// <summary>Refreshes placement after an outer layout pass without retaining the layer.</summary>
     private Action _layoutCallback;
@@ -88,26 +94,7 @@ public class AdornerLayer : FrameworkElement
 
     /// <summary>Adds an adorner to the layer, where it is drawn above the adorners added before it.</summary>
     /// <param name="adorner">The adorner.</param>
-    public void Add(Adorner adorner)
-    {
-        ArgumentNullException.ThrowIfNull(adorner);
-        if (_adorners.Contains(adorner))
-        {
-            throw new ArgumentException("The adorner is already in the layer.", nameof(adorner));
-        }
-
-        _adorners.Add(adorner);
-        if (_adorners.Count == 1)
-        {
-            EnsureCallbacks();
-            LayoutCompletion.AddWeak(Dispatcher, _layoutCallback);
-            ObserveParent();
-        }
-
-        AddVisualChild(adorner);
-        InvalidateMeasure();
-        InvalidateArrange();
-    }
+    public void Add(Adorner adorner) => Add(adorner, DefaultZOrder);
 
     /// <summary>Removes an adorner from the layer.</summary>
     /// <param name="adorner">The adorner.</param>
@@ -121,6 +108,7 @@ public class AdornerLayer : FrameworkElement
 
         RemoveVisualChild(adorner);
         _ = _measuredSizes.Remove(adorner);
+        _ = _orders.Remove(adorner);
         _ = _elementTransforms.Remove(adorner);
         if (_adorners.Count == 0)
         {
@@ -157,6 +145,57 @@ public class AdornerLayer : FrameworkElement
     {
         ArgumentNullException.ThrowIfNull(element);
         InvalidateArrange();
+    }
+
+    /// <summary>Adds an adorner to the layer, where it is drawn above the adorners with a lower or the same z-order that are in the layer.</summary>
+    /// <param name="adorner">The adorner.</param>
+    /// <param name="order">The z-order of the adorner, higher values are drawn on top.</param>
+    internal void Add(Adorner adorner, int order)
+    {
+        ArgumentNullException.ThrowIfNull(adorner);
+        if (_adorners.Contains(adorner))
+        {
+            throw new ArgumentException("The adorner is already in the layer.", nameof(adorner));
+        }
+
+        _orders[adorner] = order;
+        _adorners.Insert(FindInsertionIndex(order), adorner);
+        if (_adorners.Count == 1)
+        {
+            EnsureCallbacks();
+            LayoutCompletion.AddWeak(Dispatcher, _layoutCallback);
+            ObserveParent();
+        }
+
+        AddVisualChild(adorner);
+        InvalidateMeasure();
+        InvalidateArrange();
+    }
+
+    /// <summary>Moves an adorner that is in the layer to the place of a z-order.</summary>
+    /// <param name="adorner">The adorner.</param>
+    /// <param name="order">The new z-order.</param>
+    internal void SetAdornerZOrder(Adorner adorner, int order)
+    {
+        ArgumentNullException.ThrowIfNull(adorner);
+        if (!_adorners.Remove(adorner))
+        {
+            throw new ArgumentException("The adorner is not in the layer.", nameof(adorner));
+        }
+
+        _orders[adorner] = order;
+        _adorners.Insert(FindInsertionIndex(order), adorner);
+        InvalidateArrange();
+        InvalidateRenderOnly();
+    }
+
+    /// <summary>Gets the z-order of an adorner that is in the layer.</summary>
+    /// <param name="adorner">The adorner.</param>
+    /// <returns>The z-order.</returns>
+    internal int GetAdornerZOrder(Adorner adorner)
+    {
+        ArgumentNullException.ThrowIfNull(adorner);
+        return _orders.TryGetValue(adorner, out var order) ? order : throw new ArgumentException("The adorner is not in the layer.", nameof(adorner));
     }
 
     /// <summary>Preserves the layer's explicit Add and Remove layout scheduling.</summary>
@@ -299,6 +338,20 @@ public class AdornerLayer : FrameworkElement
         }
 
         layer.RefreshTransforms(removeOrphans);
+    }
+
+    /// <summary>Finds where an adorner of a z-order goes: after the last adorner with the same or a lower z-order.</summary>
+    /// <param name="order">The z-order.</param>
+    /// <returns>The index in the list of adorners.</returns>
+    private int FindInsertionIndex(int order)
+    {
+        var index = _adorners.Count;
+        while (index > 0 && _orders[_adorners[index - 1]] > order)
+        {
+            index--;
+        }
+
+        return index;
     }
 
     /// <summary>Creates weak callbacks after construction and before observation starts.</summary>
