@@ -13,11 +13,25 @@ internal sealed partial class ResourceEmitter
     private string EmitDoubleResource(XamlElement element)
     {
         ValidateAttributes(element, []);
-        if (element.HasElements || !double.TryParse(element.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+        if (element.HasElements)
         {
             throw _syntax.Error(element, "Double resources require a numeric literal without child elements.");
         }
 
-        return $"global::System.Double.Parse({XamlSyntax.Quote(element.Value)}, global::System.Globalization.NumberStyles.Float, global::System.Globalization.CultureInfo.InvariantCulture)";
+        return EmitDoubleText(element, element.Value);
+    }
+
+    /// <summary>Compiles invariant numeric text.</summary>
+    /// <param name="node">The source node for diagnostics.</param>
+    /// <param name="value">The numeric text.</param>
+    /// <returns>The numeric construction expression.</returns>
+    private string EmitDoubleText(XamlNode node, string value)
+    {
+        if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+        {
+            throw _syntax.Error(node, "Expected a numeric literal.");
+        }
+
+        return $"global::System.Double.Parse({XamlSyntax.Quote(value)}, global::System.Globalization.NumberStyles.Float, global::System.Globalization.CultureInfo.InvariantCulture)";
     }
 }

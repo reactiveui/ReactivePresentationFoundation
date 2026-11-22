@@ -9,6 +9,9 @@
         <sys:Double x:Key="DimBrushOpacity">0.35</sys:Double>
         <sys:Double x:Key="StaticBrushOpacity">0.5</sys:Double>
         <ImageBrush x:Key="StaticOpacityBrush" ImageSource="Assets/profile-gradient.bmp" Opacity="{StaticResource StaticBrushOpacity}" />
+        <ImageBrush x:Key="LiteralOpacityBrush" ImageSource="Assets/profile-gradient.bmp">
+            <ImageBrush.Opacity>0.5</ImageBrush.Opacity>
+        </ImageBrush>
         <sys:String x:Key="ProfileArguments">Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc</sys:String>
         <sys:String x:Key="{x:Type local:InspectionImageRule}">Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc</sys:String>
         <local:InspectionImageConverter x:Key="ImageConverter" />
@@ -167,6 +170,11 @@
         </Border>
         <Border x:Name="StaticOpacityBrushHost">
             <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp" Opacity="{StaticResource ResourceKey=StaticBrushOpacity}" /></Border.Background>
+        </Border>
+        <Border x:Name="ObjectOpacityBrushHost">
+            <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp">
+                <Brush.Opacity><sys:Double>0.35</sys:Double></Brush.Opacity>
+            </ImageBrush></Border.Background>
         </Border>
         <Border x:Name="BoundOpacityBrushHost">
             <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp" Opacity="{Binding BrushOpacityValue}" /></Border.Background>

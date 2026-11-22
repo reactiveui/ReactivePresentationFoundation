@@ -623,7 +623,7 @@ internal sealed partial class ResourceEmitter
     private string EmitImageBrush(XamlElement element, string dictionary)
     {
         ValidateImageBrushAttributes(element);
-        if (!string.IsNullOrWhiteSpace(element.Value))
+        if (HasImageBrushDirectText(element))
         {
             throw _syntax.Error(element, "ImageBrush does not support child content.");
         }

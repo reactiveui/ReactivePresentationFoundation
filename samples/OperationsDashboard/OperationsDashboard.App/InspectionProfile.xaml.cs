@@ -160,6 +160,12 @@ public partial class InspectionProfile : UserControl
     /// <summary>Gets the inline brush with static opacity.</summary>
     public ImageBrush InlineStaticOpacityBrush => (ImageBrush)(StaticOpacityBrushHost.Background ?? throw new InvalidOperationException("The static opacity brush is unavailable."));
 
+    /// <summary>Gets the keyed brush with literal property-element opacity.</summary>
+    public ImageBrush LiteralOpacityBrush => (ImageBrush)Resources["LiteralOpacityBrush"];
+
+    /// <summary>Gets the inline brush with a numeric opacity object.</summary>
+    public ImageBrush ObjectOpacityBrush => (ImageBrush)(ObjectOpacityBrushHost.Background ?? throw new InvalidOperationException("The numeric opacity brush is unavailable."));
+
     /// <summary>Gets the image brush with bound opacity.</summary>
     public ImageBrush BoundOpacityBrush => (ImageBrush)(BoundOpacityBrushHost.Background ?? throw new InvalidOperationException("The bound opacity brush is unavailable."));
 

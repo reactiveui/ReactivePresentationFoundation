@@ -7,6 +7,22 @@ namespace RPF.Xaml.Compiler;
 /// <summary>Compiles supported image-brush property elements.</summary>
 internal sealed partial class ResourceEmitter
 {
+    /// <summary>Checks text directly inside a brush without examining property-element values.</summary>
+    /// <param name="element">The brush declaration.</param>
+    /// <returns>Whether the brush has non-whitespace direct text.</returns>
+    internal static bool HasImageBrushDirectText(XamlElement element)
+    {
+        foreach (var node in element.Nodes())
+        {
+            if (node is XamlText text && !string.IsNullOrWhiteSpace(text.Value))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Compiles the source and opacity property elements without duplicate assignments.</summary>
     /// <param name="element">The image brush.</param>
     /// <param name="variable">The brush variable.</param>
@@ -45,20 +61,43 @@ internal sealed partial class ResourceEmitter
         }
     }
 
-    /// <summary>Compiles a binding object on image-brush opacity.</summary>
+    /// <summary>Compiles supported opacity property content.</summary>
     /// <param name="property">The opacity property element.</param>
     /// <param name="variable">The brush variable.</param>
     /// <param name="dictionary">The resource dictionary.</param>
     private void EmitImageBrushOpacityElement(XamlElement property, string variable, string dictionary)
     {
-        const string diagnostic = "ImageBrush.Opacity requires a Binding object.";
+        const string diagnostic = "ImageBrush.Opacity requires a numeric literal, Double or Binding object.";
         _syntax.RejectAttributes(property, diagnostic);
+        if (!property.HasElements)
+        {
+            Append($"{variable}.Opacity = {EmitDoubleText(property, property.Value)};");
+            return;
+        }
+
+        if (HasImageBrushDirectText(property))
+        {
+            throw _syntax.Error(property, diagnostic);
+        }
+
         var binding = _syntax.SingleChild(property, diagnostic);
-        if (binding.Name != XamlName.Get("Binding", XamlTypes.PresentationNamespace) || binding.Attribute(XamlSyntax.Language + "Key") is not null)
+        if (binding.Attribute(XamlSyntax.Language + "Key") is not null)
         {
             throw _syntax.Error(binding, diagnostic);
         }
 
-        EmitImageBrushBindingObject(binding, variable, dictionary, opacity: true);
+        if (binding.Name == XamlName.Get("Binding", XamlTypes.PresentationNamespace))
+        {
+            EmitImageBrushBindingObject(binding, variable, dictionary, opacity: true);
+            return;
+        }
+
+        if (binding.Name == XamlName.Get(nameof(Double), "clr-namespace:System;assembly=mscorlib"))
+        {
+            Append($"{variable}.Opacity = {EmitDoubleResource(binding)};");
+            return;
+        }
+
+        throw _syntax.Error(binding, diagnostic);
     }
 }

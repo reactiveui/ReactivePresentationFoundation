@@ -722,7 +722,7 @@ internal sealed partial class XamlEmitter
             return false;
         }
 
-        if (!string.IsNullOrWhiteSpace(propertyElement.Value))
+        if (ResourceEmitter.HasImageBrushDirectText(propertyElement))
         {
             throw _syntax.Error(propertyElement, "An inline brush property cannot contain text.");
         }
