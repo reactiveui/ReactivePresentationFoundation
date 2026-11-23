@@ -89,7 +89,7 @@ internal sealed class InkCanvasClipboard
         foreach (var element in elements)
         {
             var copy = CloneElement(element);
-            MoveElement(element, copy, transform);
+            InkCanvasSelectionGeometry.UpdateElementBounds(element, copy, transform);
             _ = xaml.Append(XamlWriter.Save(copy));
         }
 
@@ -158,52 +158,6 @@ internal sealed class InkCanvasClipboard
         copy.ClearValue(Navigation.BaseUriHelper.BaseUriProperty);
         copy.ClearValue(XmlAttributeProperties.XmlnsDictionaryProperty);
         return copy;
-    }
-
-    /// <summary>Gets the distance that an element is positioned by, which is the first of two distances that is set, or zero.</summary>
-    /// <param name="near">The distance from the near side.</param>
-    /// <param name="far">The distance from the far side.</param>
-    /// <returns>The distance.</returns>
-    private static double Anchor(double near, double far)
-    {
-        if (!double.IsNaN(near))
-        {
-            return near;
-        }
-
-        return double.IsNaN(far) ? 0 : far;
-    }
-
-    /// <summary>Gives the copy of an element the position of the element after a transform, keeping the sides that the element is anchored to.</summary>
-    /// <param name="original">The element.</param>
-    /// <param name="updated">The copy of the element.</param>
-    /// <param name="transform">The transform of the position.</param>
-    private static void MoveElement(UIElement original, UIElement updated, Matrix transform)
-    {
-        var left = InkCanvas.GetLeft(original);
-        var top = InkCanvas.GetTop(original);
-        var right = InkCanvas.GetRight(original);
-        var bottom = InkCanvas.GetBottom(original);
-        var margin = (original as FrameworkElement)?.Margin ?? default;
-        Point position = new(Anchor(left, right), Anchor(top, bottom));
-        var moved = transform.Transform(position);
-        if (double.IsNaN(left) && !double.IsNaN(right))
-        {
-            InkCanvas.SetRight(updated, right - (moved.X - position.X));
-        }
-        else
-        {
-            InkCanvas.SetLeft(updated, moved.X - margin.Left);
-        }
-
-        if (double.IsNaN(top) && !double.IsNaN(bottom))
-        {
-            InkCanvas.SetBottom(updated, bottom - (moved.Y - position.Y));
-        }
-        else
-        {
-            InkCanvas.SetTop(updated, moved.Y - margin.Top);
-        }
     }
 
     /// <summary>Reads one format.</summary>

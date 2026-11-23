@@ -23,6 +23,9 @@ internal static class InkCanvasPenCursors
     /// <summary>The largest extent of a cursor in pixels, which WPF takes from the screen and which the cursor file format caps.</summary>
     private const double MaximumExtent = 128;
 
+    /// <summary>The alpha of the cursor of a highlighter, which is drawn at half opacity whatever the alpha of its colour.</summary>
+    private const byte HighlighterAlpha = 128;
+
     /// <summary>The factor that turns an extent into a radius.</summary>
     private const double HalfExtent = 0.5;
 
@@ -81,7 +84,7 @@ internal static class InkCanvasPenCursors
         tip.OffsetX = 0;
         tip.OffsetY = 0;
         var outline = CreateTipOutline(drawingAttributes.StylusTip, drawingAttributes.Width * dpi.DpiScaleX, drawingAttributes.Height * dpi.DpiScaleY, tip);
-        return CreateCursor(outline, drawingAttributes.Color, isHollow, isHollow ? "InkPointEraser" : "InkPen");
+        return CreateCursor(outline, GetCursorColor(drawingAttributes), isHollow, isHollow ? "InkPointEraser" : "InkPen");
     }
 
     /// <summary>Gets the cursor that shows the shape of the point eraser.</summary>
@@ -125,6 +128,20 @@ internal static class InkCanvasPenCursors
         InkCanvasSelectionHitResult.Selection => Cursors.SizeAll,
         _ => Cursors.Cross,
     };
+
+    /// <summary>Gets the colour the tip is drawn with: the colour of the pen, or that colour at half opacity for a highlighter.</summary>
+    /// <param name="drawingAttributes">The drawing attributes of the pen.</param>
+    /// <returns>The colour.</returns>
+    private static Color GetCursorColor(DrawingAttributes drawingAttributes)
+    {
+        var color = drawingAttributes.Color;
+        if (drawingAttributes.IsHighlighter)
+        {
+            color.A = HighlighterAlpha;
+        }
+
+        return color;
+    }
 
     /// <summary>Creates the outline of a tip, transformed.</summary>
     /// <param name="stylusTip">The shape of the tip.</param>

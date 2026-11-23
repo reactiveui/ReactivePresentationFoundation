@@ -92,7 +92,10 @@ public class InkPresenter : Decorator
     protected override void OnRender(DrawingContext drawingContext)
     {
         base.OnRender(drawingContext);
-        Strokes.Draw(drawingContext);
+        foreach (var stroke in Strokes)
+        {
+            stroke.DrawInternal(drawingContext, stroke.DrawingAttributes, stroke.IsSelected);
+        }
     }
 
     /// <summary>Re-subscribes to the new strokes and redraws.</summary>
@@ -104,11 +107,19 @@ public class InkPresenter : Decorator
         if (e.OldValue is StrokeCollection oldStrokes)
         {
             oldStrokes.StrokesChanged -= presenter.OnStrokesCollectionChanged;
+            foreach (var stroke in oldStrokes)
+            {
+                stroke.Invalidated -= presenter.OnStrokeInvalidated;
+            }
         }
 
         if (e.NewValue is StrokeCollection newStrokes)
         {
             newStrokes.StrokesChanged += presenter.OnStrokesCollectionChanged;
+            foreach (var stroke in newStrokes)
+            {
+                stroke.Invalidated += presenter.OnStrokeInvalidated;
+            }
         }
 
         presenter.InvalidateVisual();
@@ -117,5 +128,23 @@ public class InkPresenter : Decorator
     /// <summary>Redraws when strokes are added or removed.</summary>
     /// <param name="sender">The strokes.</param>
     /// <param name="e">The change data.</param>
-    private void OnStrokesCollectionChanged(object sender, StrokeCollectionChangedEventArgs e) => InvalidateVisual();
+    private void OnStrokesCollectionChanged(object sender, StrokeCollectionChangedEventArgs e)
+    {
+        foreach (var stroke in e.Removed)
+        {
+            stroke.Invalidated -= OnStrokeInvalidated;
+        }
+
+        foreach (var stroke in e.Added)
+        {
+            stroke.Invalidated += OnStrokeInvalidated;
+        }
+
+        InvalidateVisual();
+    }
+
+    /// <summary>Redraws when a stroke changes, for instance because it is transformed or selected.</summary>
+    /// <param name="sender">The stroke.</param>
+    /// <param name="e">The event data.</param>
+    private void OnStrokeInvalidated(object? sender, EventArgs e) => InvalidateVisual();
 }

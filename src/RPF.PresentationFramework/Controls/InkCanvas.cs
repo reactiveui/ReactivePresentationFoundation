@@ -6,6 +6,8 @@ using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Automation.Peers;
+using System.Windows.Data;
+using System.Windows.Documents;
 using System.Windows.Ink;
 using System.Windows.Input;
 using System.Windows.Markup;
@@ -135,9 +137,6 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     /// <summary>The default eraser width and height.</summary>
     private const double DefaultEraserSize = 8;
 
-    /// <summary>The number of visual children.</summary>
-    private const int VisualChildCount = 2;
-
     /// <summary>Identifies the read-only <see cref="ActiveEditingMode"/> dependency property.</summary>
     private static readonly DependencyPropertyKey ActiveEditingModePropertyKey = DependencyProperty.RegisterReadOnly(
         nameof(ActiveEditingMode),
@@ -151,8 +150,8 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     /// <summary>The presenter that draws the strokes.</summary>
     private readonly InkPresenter _inkPresenter;
 
-    /// <summary>The element that draws the selection and the stroke being collected.</summary>
-    private readonly InkCanvasOverlay _overlay;
+    /// <summary>The visual that previews the stroke being collected by the mouse and the dots of the lasso.</summary>
+    private readonly DrawingVisual _previewVisual = new();
 
     /// <summary>The strokes that are currently selected.</summary>
     private readonly StrokeCollection _selectedStrokes = [];
@@ -165,6 +164,18 @@ public partial class InkCanvas : FrameworkElement, IAddChild
 
     /// <summary>Decides which device edits the canvas and follows the inverted tip.</summary>
     private readonly InkCanvasEditingCoordinator _editingCoordinator;
+
+    /// <summary>The decorator that hosts the presenter and the adorner layer, which is the only visual child.</summary>
+    private AdornerDecorator? _localAdornerDecorator;
+
+    /// <summary>The adorner that draws the selection.</summary>
+    private InkCanvasSelectionAdorner? _selectionAdorner;
+
+    /// <summary>The adorner that draws the frame while the selection is moved or resized.</summary>
+    private InkCanvasFeedbackAdorner? _feedbackAdorner;
+
+    /// <summary>The strokes that the lasso encloses while it is drawn, which are drawn as selected but are not selected yet.</summary>
+    private StrokeCollection? _dynamicallySelectedStrokes;
 
     /// <summary>The recognizer used for gestures.</summary>
     private GestureRecognizer? _gestureRecognizer;
@@ -205,10 +216,8 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     public InkCanvas()
     {
         _innerCanvas = new(this);
-        _inkPresenter = new InkPresenter { Child = _innerCanvas };
-        _overlay = new();
-        AddVisualChild(_inkPresenter);
-        AddVisualChild(_overlay);
+        _inkPresenter = new();
+        _ = _innerCanvas.SetBinding(Panel.BackgroundProperty, new Binding { Path = new(BackgroundProperty), Mode = BindingMode.OneWay, Source = this });
         SetValue(StrokesProperty, new StrokeCollection());
         SetValue(DefaultDrawingAttributesProperty, new DrawingAttributes());
         _dynamicRenderer = new() { Enabled = false };
@@ -371,12 +380,43 @@ public partial class InkCanvas : FrameworkElement, IAddChild
         }
     }
 
+    /// <summary>Gets the canvas that hosts the child elements.</summary>
+    internal InkCanvasInnerCanvas InnerCanvas => _innerCanvas;
+
+    /// <summary>Gets the number of selected strokes.</summary>
+    internal int SelectedStrokeCount => _selectedStrokes.Count;
+
+    /// <summary>Gets the adorner that draws the selection, which is created with the first use.</summary>
+    internal InkCanvasSelectionAdorner SelectionAdorner
+    {
+        get
+        {
+            if (_selectionAdorner is null)
+            {
+                _selectionAdorner = new(_innerCanvas);
+                UpdateSelectionAdornerVisibility();
+            }
+
+            return _selectionAdorner;
+        }
+    }
+
+    /// <summary>Gets the adorner that draws the frame while the selection is moved or resized, which is created with the first use.</summary>
+    internal InkCanvasFeedbackAdorner FeedbackAdorner
+    {
+        get
+        {
+            VerifyAccess();
+            return _feedbackAdorner ??= new(this);
+        }
+    }
+
     /// <summary>Gets the logical children, which are the hosted elements.</summary>
     protected internal override IEnumerator LogicalChildren =>
         _innerCanvas.InternalChildren.Count > 0 ? _innerCanvas.InternalChildren.GetEnumerator() : Panel.EmptyLogicalChildren;
 
     /// <summary>Gets the number of visual children.</summary>
-    protected override int VisualChildrenCount => VisualChildCount;
+    protected override int VisualChildrenCount => _localAdornerDecorator is null ? 0 : 1;
 
     /// <summary>Gets the presenter that draws the strokes.</summary>
     protected InkPresenter InkPresenter
@@ -466,10 +506,24 @@ public partial class InkCanvas : FrameworkElement, IAddChild
 
     /// <summary>Sets the application gestures the recognizer is enabled for.</summary>
     /// <param name="applicationGestures">The gestures to enable.</param>
-    public void SetEnabledGestures(IEnumerable<ApplicationGesture> applicationGestures)
-    {
-        ArgumentNullException.ThrowIfNull(applicationGestures);
+    public void SetEnabledGestures(IEnumerable<ApplicationGesture> applicationGestures) =>
         (_gestureRecognizer ??= new GestureRecognizer()).SetEnabledGestures(applicationGestures);
+
+    /// <summary>Builds the tree of the canvas: the adorner decorator, the presenter, the inner canvas and the adorner layer with the selection adorner.</summary>
+    /// <returns><see langword="true"/> when this call built the tree.</returns>
+    internal override bool ApplyTemplateCore()
+    {
+        if (_localAdornerDecorator is not null)
+        {
+            return false;
+        }
+
+        _localAdornerDecorator = new();
+        AddVisualChild(_localAdornerDecorator);
+        _localAdornerDecorator.Child = _inkPresenter;
+        _inkPresenter.Child = _innerCanvas;
+        _localAdornerDecorator.AdornerLayer.Add(SelectionAdorner);
+        return true;
     }
 
     /// <inheritdoc/>
@@ -481,31 +535,26 @@ public partial class InkCanvas : FrameworkElement, IAddChild
     /// <summary>Gets the visual child at the given index.</summary>
     /// <param name="index">The zero-based index.</param>
     /// <returns>The child visual.</returns>
-    protected override Visual GetVisualChild(int index) => index switch
-    {
-        0 => _inkPresenter,
-        1 => _overlay,
-        _ => throw new ArgumentOutOfRangeException(nameof(index)),
-    };
+    protected override Visual GetVisualChild(int index) =>
+        _localAdornerDecorator is null || index != 0 ? throw new ArgumentOutOfRangeException(nameof(index)) : _localAdornerDecorator;
 
-    /// <summary>Measures the presenter and the overlay.</summary>
+    /// <summary>Measures the decorator that hosts the presenter and the adorner layer.</summary>
     /// <param name="availableSize">The available size.</param>
     /// <returns>The desired size.</returns>
     protected override Size MeasureOverride(Size availableSize)
     {
-        _inkPresenter.Measure(availableSize);
-        _overlay.Measure(availableSize);
-        return _inkPresenter.DesiredSize;
+        _ = ApplyTemplate();
+        _localAdornerDecorator!.Measure(availableSize);
+        return _localAdornerDecorator.DesiredSize;
     }
 
-    /// <summary>Arranges the presenter and the overlay to fill the control.</summary>
+    /// <summary>Arranges the decorator to fill the control.</summary>
     /// <param name="finalSize">The final size.</param>
     /// <returns>The size that was used.</returns>
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var bounds = new Rect(default, finalSize);
-        _inkPresenter.Arrange(bounds);
-        _overlay.Arrange(bounds);
+        _ = ApplyTemplate();
+        _localAdornerDecorator!.Arrange(new(default, finalSize));
         return finalSize;
     }
 
@@ -523,14 +572,6 @@ public partial class InkCanvas : FrameworkElement, IAddChild
 
     /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new InkCanvasAutomationPeer(this);
-
-    /// <summary>Draws the background.</summary>
-    /// <param name="drawingContext">The drawing context.</param>
-    protected override void OnRender(DrawingContext drawingContext)
-    {
-        base.OnRender(drawingContext);
-        drawingContext.DrawRectangle(Background, null, new(default, RenderSize));
-    }
 
     /// <summary>Determines whether an attached offset is finite or not a number.</summary>
     /// <param name="value">The value to check.</param>
@@ -645,6 +686,8 @@ public partial class InkCanvas : FrameworkElement, IAddChild
         }
 
         canvas.ApplyDynamicRendererMode((InkCanvasEditingMode)e.NewValue!);
+        canvas.UpdateSelectionAdornerVisibility();
+        canvas.UpdateSelectionAdorner();
 
         canvas.OnActiveEditingModeChanged(new(ActiveEditingModeChangedEvent, canvas));
     }
@@ -666,7 +709,10 @@ public partial class InkCanvas : FrameworkElement, IAddChild
 
         foreach (var stroke in e.Removed)
         {
-            _ = _selectedStrokes.Remove(stroke);
+            if (_selectedStrokes.Remove(stroke))
+            {
+                stroke.IsSelected = false;
+            }
         }
 
         RefreshOverlay();

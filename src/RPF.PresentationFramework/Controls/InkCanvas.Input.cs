@@ -10,14 +10,11 @@ namespace System.Windows.Controls;
 /// <summary>Stylus, touch and mouse input handling of the <see cref="InkCanvas"/>.</summary>
 public partial class InkCanvas
 {
-    /// <summary>The percentage of a stroke or element that must be inside the lasso to be selected.</summary>
+    /// <summary>The percentage of a stroke that must be inside the lasso to be selected.</summary>
     private const int LassoPercentage = 80;
 
-    /// <summary>The factor that converts a ratio to a percentage.</summary>
-    private const int PercentScale = 100;
-
-    /// <summary>The number of points a lasso needs to enclose an area.</summary>
-    private const int MinimumLassoPoints = 3;
+    /// <summary>The distance in device independent units within which a tap selects a stroke.</summary>
+    private const double TapSelectTolerance = 5;
 
     /// <summary>Gets a value indicating whether a stylus or the mouse is editing the canvas, which is the case from the first point of an interaction until it ends.</summary>
     internal bool UserIsEditing => _session is not null;
@@ -85,7 +82,7 @@ public partial class InkCanvas
             return;
         }
 
-        StartLasso(carried, fromStylus);
+        BeginLassoSession(carried, fromStylus);
     }
 
     /// <summary>Applies the editing mode of the coordinator as the active editing mode and raises the change event when it differs.</summary>
@@ -122,6 +119,7 @@ public partial class InkCanvas
         }
 
         var first = 0;
+        var beginning = false;
         if (_session is null)
         {
             if (!BeginSession(stylusPoints[0], stylusPoints.Description, fromStylus))
@@ -130,6 +128,7 @@ public partial class InkCanvas
             }
 
             first = 1;
+            beginning = true;
             if (_session!.Kind == InkCanvasPointerKind.Ink)
             {
                 ResetDynamicRendererIfFlagged(stylusPoints);
@@ -139,6 +138,11 @@ public partial class InkCanvas
         for (var index = first; index < stylusPoints.Count; index++)
         {
             ContinueSession(stylusPoints[index]);
+        }
+
+        if (_session is { Kind: InkCanvasPointerKind.Lasso } lassoSession)
+        {
+            AdvanceLasso(lassoSession, beginning);
         }
 
         RefreshOverlay();
@@ -162,6 +166,7 @@ public partial class InkCanvas
             return;
         }
 
+        EndLasso(session, false);
         RefreshOverlay();
     }
 
@@ -185,33 +190,18 @@ public partial class InkCanvas
     /// <param name="e">The event data.</param>
     private static void OnDeviceUp(object sender, MouseButtonEventArgs e) => ((InkCanvas)sender)._editingCoordinator.OnDeviceUp(e);
 
-    /// <summary>Gets the bounding rectangle of points.</summary>
-    /// <param name="points">The points.</param>
-    /// <returns>The bounds, or <see cref="Rect.Empty"/> when there are no points.</returns>
-    private static Rect GetBounds(List<Point> points)
+    /// <summary>Adds points to the lasso and lets the hit tester select the strokes the lasso encloses now.</summary>
+    /// <param name="session">The lasso interaction.</param>
+    /// <param name="points">The points to add.</param>
+    private static void AddLassoDots(InkCanvasPointerSession session, List<Point> points)
     {
-        var bounds = Rect.Empty;
-        foreach (var point in points)
+        var dots = session.Lasso!.AddPoints(points);
+        if (dots.Length == 0)
         {
-            bounds.Union(point);
+            return;
         }
 
-        return bounds;
-    }
-
-    /// <summary>Determines whether most of an element lies within a rectangle.</summary>
-    /// <param name="element">The element bounds.</param>
-    /// <param name="region">The region.</param>
-    /// <returns><see langword="true"/> when the overlap reaches the lasso percentage.</returns>
-    private static bool IsMostlyWithin(Rect element, Rect region)
-    {
-        var overlap = Rect.Intersect(element, region);
-        if (overlap.IsEmpty || element.Width * element.Height <= 0)
-        {
-            return false;
-        }
-
-        return overlap.Width * overlap.Height * PercentScale >= element.Width * element.Height * LassoPercentage;
+        session.LassoTester!.AddPoints(dots);
     }
 
     /// <summary>Gets the bounds previewed by the current interaction.</summary>
@@ -222,17 +212,10 @@ public partial class InkCanvas
         return session?.Kind switch
         {
             InkCanvasPointerKind.Move => InkCanvasSelectionGeometry.Move(session.OriginalBounds, session.Current - session.Start),
-            InkCanvasPointerKind.Resize => InkCanvasSelectionGeometry.Resize(session.OriginalBounds, session.Handle, session.Current),
-            InkCanvasPointerKind.Lasso => GetBounds(session.Points),
+            InkCanvasPointerKind.Resize => InkCanvasSelectionGeometry.Resize(session.OriginalBounds, session.Handle, session.Current - session.Start),
             _ => Rect.Empty,
         };
     }
-
-    /// <summary>Gets the stroke previewed while collecting; the ink of a stylus is previewed by the dynamic renderer instead.</summary>
-    /// <returns>The stroke, or <see langword="null"/>.</returns>
-    private Stroke? GetPreviewStroke() => _session is { Kind: InkCanvasPointerKind.Ink, FromStylus: false, StylusPoints: { } points }
-        ? new Stroke(points.Clone(), DefaultDrawingAttributes)
-        : null;
 
     /// <summary>Starts an interaction.</summary>
     /// <param name="first">The first point of the interaction.</param>
@@ -245,7 +228,12 @@ public partial class InkCanvas
         _session = ActiveEditingMode switch
         {
             InkCanvasEditingMode.Ink or InkCanvasEditingMode.GestureOnly or InkCanvasEditingMode.InkAndGesture =>
-                new InkCanvasPointerSession(InkCanvasPointerKind.Ink, point) { FromStylus = fromStylus, StylusPoints = new(description) { first } },
+                new InkCanvasPointerSession(InkCanvasPointerKind.Ink, point)
+                {
+                    FromStylus = fromStylus,
+                    StylusPoints = new(description) { first },
+                    StrokeAttributes = DefaultDrawingAttributes.Clone(),
+                },
             InkCanvasEditingMode.EraseByPoint or InkCanvasEditingMode.EraseByStroke =>
                 new InkCanvasPointerSession(InkCanvasPointerKind.Erase, point) { FromStylus = fromStylus, StylusPoints = new(description) { first } },
             InkCanvasEditingMode.Select => CreateSelectSession(point),
@@ -269,7 +257,7 @@ public partial class InkCanvas
     /// <summary>Starts a lasso with points that were collected before the editing mode became the select mode.</summary>
     /// <param name="points">The points that were collected.</param>
     /// <param name="fromStylus">Whether the points come from a stylus; otherwise they come from the mouse.</param>
-    private void StartLasso(StylusPointCollection points, bool fromStylus)
+    private void BeginLassoSession(StylusPointCollection points, bool fromStylus)
     {
         var lasso = new InkCanvasPointerSession(InkCanvasPointerKind.Lasso, new(points[0].X, points[0].Y)) { FromStylus = fromStylus };
         for (var index = 1; index < points.Count; index++)
@@ -278,6 +266,7 @@ public partial class InkCanvas
         }
 
         _session = lasso;
+        AdvanceLasso(lasso, true);
         RefreshOverlay();
     }
 
@@ -287,7 +276,7 @@ public partial class InkCanvas
     private InkCanvasPointerSession CreateSelectSession(Point point)
     {
         var bounds = GetSelectionBounds();
-        var hit = InkCanvasSelectionGeometry.HitTest(bounds, point);
+        var hit = HitTestSelection(point);
         if (hit == InkCanvasSelectionHitResult.Selection && MoveEnabled)
         {
             return new(InkCanvasPointerKind.Move, point) { OriginalBounds = bounds };
@@ -329,11 +318,11 @@ public partial class InkCanvas
     {
         if (session.Kind == InkCanvasPointerKind.Ink)
         {
-            RaiseGestureOrStrokeCollected(new(session.StylusPoints ?? new StylusPointCollection(session.Points), DefaultDrawingAttributes.Clone()));
+            RaiseGestureOrStrokeCollected(new(session.StylusPoints ?? new StylusPointCollection(session.Points), session.StrokeAttributes ?? DefaultDrawingAttributes.Clone()));
         }
         else if (session.Kind == InkCanvasPointerKind.Lasso)
         {
-            SelectWithinLasso(session.Points);
+            EndLasso(session, true);
         }
         else if (session.Kind == InkCanvasPointerKind.Move)
         {
@@ -341,31 +330,142 @@ public partial class InkCanvas
         }
         else if (session.Kind == InkCanvasPointerKind.Resize)
         {
-            ResizeSelection(InkCanvasSelectionGeometry.Resize(session.OriginalBounds, session.Handle, session.Current));
+            ResizeSelection(InkCanvasSelectionGeometry.Resize(session.OriginalBounds, session.Handle, session.Current - session.Start));
         }
 
         RefreshOverlay();
     }
 
-    /// <summary>Selects the strokes and elements enclosed by a lasso.</summary>
-    /// <param name="lasso">The lasso points.</param>
-    private void SelectWithinLasso(List<Point> lasso)
+    /// <summary>Takes the points that the lasso did not see yet into the lasso, which starts once the pointer is more than the dot distance away from where it went down.</summary>
+    /// <param name="session">The lasso interaction.</param>
+    /// <param name="beginning">Whether the points are the first points of the interaction, in which case the start is a point of the lasso.</param>
+    private void AdvanceLasso(InkCanvasPointerSession session, bool beginning)
     {
-        var strokes = lasso.Count >= MinimumLassoPoints ? Strokes.HitTest(lasso, LassoPercentage) : [];
-        List<UIElement> elements = [];
-        var lassoBounds = GetBounds(lasso);
-        if (lasso.Count >= MinimumLassoPoints)
+        List<Point> points = [];
+        var started = session.Lasso is not null;
+        for (var index = session.LassoProcessed; index < session.Points.Count; index++)
         {
-            foreach (UIElement element in _innerCanvas.InternalChildren)
+            var point = session.Points[index];
+            if (started)
             {
-                if (IsMostlyWithin(InkCanvasSelectionGeometry.GetElementBounds(element), lassoBounds))
-                {
-                    elements.Add(element);
-                }
+                points.Add(point);
+            }
+            else if (beginning && index == 0)
+            {
+                points.Add(point);
+            }
+            else if (!session.LassoDisabled && (point - session.Start).LengthSquared > InkCanvasLassoHelper.MinDistanceSquared)
+            {
+                points.Add(point);
+                started = true;
             }
         }
 
-        ChangeSelection(strokes, elements);
+        var wasStarted = session.Lasso is not null;
+        session.LassoProcessed = session.Points.Count;
+        if (wasStarted)
+        {
+            AddLassoDots(session, points);
+        }
+        else if (started)
+        {
+            StartLasso(session, points);
+        }
+    }
+
+    /// <summary>Starts the lasso: clears the selection, which the application can refuse, and begins to select the strokes the lasso encloses.</summary>
+    /// <param name="session">The lasso interaction.</param>
+    /// <param name="points">The points of the lasso so far.</param>
+    private void StartLasso(InkCanvasPointerSession session, List<Point> points)
+    {
+        if (!ClearSelectionRaiseSelectionChanging() || ActiveEditingMode != InkCanvasEditingMode.Select)
+        {
+            session.LassoDisabled = true;
+            return;
+        }
+
+        session.LassoTester = Strokes.GetIncrementalLassoHitTester(LassoPercentage);
+        session.LassoTester.SelectionChanged += OnLassoSelectionChanged;
+        session.Lasso = new();
+        _dynamicallySelectedStrokes = [];
+        AddLassoDots(session, points);
+    }
+
+    /// <summary>Marks the strokes that the lasso encloses, and unmarks those that it no longer encloses, as selected while the lasso is drawn.</summary>
+    /// <param name="sender">The hit tester.</param>
+    /// <param name="e">The strokes that were added to or removed from the selection of the lasso.</param>
+    private void OnLassoSelectionChanged(object sender, LassoSelectionChangedEventArgs e)
+    {
+        if (_dynamicallySelectedStrokes is not { } selected)
+        {
+            return;
+        }
+
+        foreach (var stroke in e.SelectedStrokes)
+        {
+            selected.Add(stroke);
+            stroke.IsSelected = true;
+        }
+
+        foreach (var stroke in e.DeselectedStrokes)
+        {
+            _ = selected.Remove(stroke);
+            stroke.IsSelected = false;
+        }
+    }
+
+    /// <summary>Ends a lasso interaction: selects what the lasso enclosed, or what was tapped when the pointer did not move far enough to start a lasso.</summary>
+    /// <param name="session">The lasso interaction.</param>
+    /// <param name="commit">Whether to select; otherwise the marks of the strokes are taken back.</param>
+    private void EndLasso(InkCanvasPointerSession session, bool commit)
+    {
+        StrokeCollection strokes = [];
+        List<UIElement> elements = [];
+        if (session.Lasso is { } lasso)
+        {
+            strokes = _dynamicallySelectedStrokes ?? [];
+            _dynamicallySelectedStrokes = null;
+            elements = InkCanvasLassoElementHitTester.HitTestForElements(_innerCanvas, lasso);
+            session.LassoTester!.SelectionChanged -= OnLassoSelectionChanged;
+            session.LassoTester.EndHitTesting();
+            session.LassoTester = null;
+            session.Lasso = null;
+        }
+        else if (commit)
+        {
+            TapSelectObject(session.Start, strokes, elements);
+        }
+
+        if (commit)
+        {
+            ChangeSelection(strokes, elements);
+        }
+
+        foreach (var stroke in strokes)
+        {
+            stroke.IsSelected = _selectedStrokes.Contains(stroke);
+        }
+    }
+
+    /// <summary>Finds the stroke or the element under a tap: the topmost stroke within the tap tolerance, otherwise the child that is hit.</summary>
+    /// <param name="point">The point that was tapped.</param>
+    /// <param name="strokes">Receives the tapped stroke.</param>
+    /// <param name="elements">Receives the tapped element when no stroke was tapped.</param>
+    private void TapSelectObject(Point point, StrokeCollection strokes, List<UIElement> elements)
+    {
+        var hit = Strokes.HitTest(point, TapSelectTolerance);
+        if (hit.Count > 0)
+        {
+            strokes.Add(hit[^1]);
+            return;
+        }
+
+        if (_innerCanvas.HitTestOnElements(point) is not { } element)
+        {
+            return;
+        }
+
+        elements.Add(element);
     }
 
     /// <summary>Starts the incremental hit test of an eraser, which reports the strokes that each new segment of its path passes over.</summary>

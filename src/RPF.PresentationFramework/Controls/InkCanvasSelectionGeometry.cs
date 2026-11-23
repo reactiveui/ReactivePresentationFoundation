@@ -8,11 +8,11 @@ namespace System.Windows.Controls;
 /// <summary>Geometry helpers for the selection of an <see cref="InkCanvas"/>.</summary>
 internal static class InkCanvasSelectionGeometry
 {
-    /// <summary>The distance within which a handle is hit.</summary>
-    internal const double HandleSize = 8;
-
     /// <summary>The smallest width or height a resize may produce.</summary>
-    private const double MinimumExtent = 1;
+    private const double MinimumExtent = 16;
+
+    /// <summary>The distance below which two extents are the same.</summary>
+    private const double SizeEpsilon = 0.0000001;
 
     /// <summary>The handle position at the start of an extent.</summary>
     private const int Near = 0;
@@ -23,9 +23,6 @@ internal static class InkCanvasSelectionGeometry
     /// <summary>The handle position at the end of an extent.</summary>
     private const int Far = 2;
 
-    /// <summary>The divisor that yields the middle of an extent.</summary>
-    private const double HalvingDivisor = 2;
-
     /// <summary>The handles by row and column.</summary>
     private static readonly InkCanvasSelectionHitResult[][] Handles =
     [
@@ -33,6 +30,17 @@ internal static class InkCanvasSelectionGeometry
         [InkCanvasSelectionHitResult.Left, InkCanvasSelectionHitResult.Selection, InkCanvasSelectionHitResult.Right],
         [InkCanvasSelectionHitResult.BottomLeft, InkCanvasSelectionHitResult.Bottom, InkCanvasSelectionHitResult.BottomRight],
     ];
+
+    /// <summary>Freezes a drawing resource that is shared by all ink canvases, so that any thread can use it.</summary>
+    /// <typeparam name="T">The type of the resource.</typeparam>
+    /// <param name="freezable">The resource.</param>
+    /// <returns>The frozen resource.</returns>
+    internal static T Frozen<T>(T freezable)
+        where T : Freezable
+    {
+        freezable.Freeze();
+        return freezable;
+    }
 
     /// <summary>Moves a rectangle by an offset.</summary>
     /// <param name="bounds">The rectangle.</param>
@@ -45,6 +53,12 @@ internal static class InkCanvasSelectionGeometry
     /// <returns>The bounds.</returns>
     internal static Rect GetElementBounds(UIElement element)
     {
+        if (VisualTreeHelper.GetParent(element) is InkCanvasInnerCanvas canvas && element.IsArrangeValid && element.IsMeasureValid)
+        {
+            var extent = element is FrameworkElement frameworkElement ? new Size(frameworkElement.ActualWidth, frameworkElement.ActualHeight) : element.RenderSize;
+            return element.TransformToAncestor(canvas).TransformBounds(new(default, extent));
+        }
+
         var size = element.RenderSize;
         if (size.Width <= 0 && size.Height <= 0)
         {
@@ -57,38 +71,78 @@ internal static class InkCanvasSelectionGeometry
         return new(double.IsNaN(left) ? offset.X : left, double.IsNaN(top) ? offset.Y : top, size.Width, size.Height);
     }
 
-    /// <summary>Hit tests the selection bounds and its handles.</summary>
-    /// <param name="bounds">The selection bounds.</param>
-    /// <param name="point">The point to test.</param>
-    /// <returns>The part of the selection hit.</returns>
-    internal static InkCanvasSelectionHitResult HitTest(Rect bounds, Point point)
+    /// <summary>Applies a transform to the position and the size of an element, keeping the sides it is anchored to.</summary>
+    /// <param name="original">The element that is transformed.</param>
+    /// <param name="updated">The element that receives the position and size, which is the original or a copy of it.</param>
+    /// <param name="transform">The transform in the coordinates of the canvas.</param>
+    internal static void UpdateElementBounds(UIElement original, UIElement updated, Matrix transform)
     {
-        if (bounds.IsEmpty)
+        var elementBounds = GetElementBounds(original);
+        var margin = (original as FrameworkElement)?.Margin ?? default;
+        var newBounds = Rect.Transform(elementBounds, transform);
+        if (updated is FrameworkElement resizable)
         {
-            return InkCanvasSelectionHitResult.None;
+            if (Math.Abs(elementBounds.Width - newBounds.Width) > SizeEpsilon)
+            {
+                resizable.Width = newBounds.Width;
+            }
+
+            if (Math.Abs(elementBounds.Height - newBounds.Height) > SizeEpsilon)
+            {
+                resizable.Height = newBounds.Height;
+            }
         }
 
-        var column = Classify(point.X, bounds.Left, bounds.Right);
-        var row = Classify(point.Y, bounds.Top, bounds.Bottom);
-        if (column >= 0 && row >= 0)
+        var left = InkCanvas.GetLeft(original);
+        var top = InkCanvas.GetTop(original);
+        var right = InkCanvas.GetRight(original);
+        var bottom = InkCanvas.GetBottom(original);
+        Point originalPosition = new(Anchor(left, right), Anchor(top, bottom));
+        var newPosition = transform.Transform(originalPosition);
+        if (double.IsNaN(left) && !double.IsNaN(right))
         {
-            return Handles[row][column];
+            InkCanvas.SetRight(updated, right - (newPosition.X - originalPosition.X));
+        }
+        else
+        {
+            InkCanvas.SetLeft(updated, newPosition.X - margin.Left);
         }
 
-        return bounds.Contains(point) ? InkCanvasSelectionHitResult.Selection : InkCanvasSelectionHitResult.None;
+        if (double.IsNaN(top) && !double.IsNaN(bottom))
+        {
+            InkCanvas.SetBottom(updated, bottom - (newPosition.Y - originalPosition.Y));
+        }
+        else
+        {
+            InkCanvas.SetTop(updated, newPosition.Y - margin.Top);
+        }
     }
 
     /// <summary>Computes the bounds produced by dragging a handle.</summary>
     /// <param name="bounds">The original bounds.</param>
     /// <param name="handle">The handle being dragged.</param>
-    /// <param name="point">The current pointer position.</param>
+    /// <param name="offset">The distance the pointer moved since the drag began.</param>
     /// <returns>The new bounds.</returns>
-    internal static Rect Resize(Rect bounds, InkCanvasSelectionHitResult handle, Point point)
+    internal static Rect Resize(Rect bounds, InkCanvasSelectionHitResult handle, Vector offset)
     {
         var (column, row) = Locate(handle);
-        var (left, right) = ResizeAxis(bounds.Left, bounds.Right, point.X, column);
-        var (top, bottom) = ResizeAxis(bounds.Top, bounds.Bottom, point.Y, row);
+        var (left, right) = ResizeAxis(bounds.Left, bounds.Right, offset.X, column);
+        var (top, bottom) = ResizeAxis(bounds.Top, bounds.Bottom, offset.Y, row);
         return new(left, top, right - left, bottom - top);
+    }
+
+    /// <summary>Gets the distance that an element is positioned by, which is the first of two distances that is set, or zero.</summary>
+    /// <param name="near">The distance from the near side.</param>
+    /// <param name="far">The distance from the far side.</param>
+    /// <returns>The distance.</returns>
+    private static double Anchor(double near, double far)
+    {
+        if (!double.IsNaN(near))
+        {
+            return near;
+        }
+
+        return double.IsNaN(far) ? 0 : far;
     }
 
     /// <summary>Finds the column and row of a handle.</summary>
@@ -113,33 +167,13 @@ internal static class InkCanvasSelectionGeometry
     /// <summary>Moves one edge of an extent while keeping the minimum extent.</summary>
     /// <param name="start">The start of the extent.</param>
     /// <param name="end">The end of the extent.</param>
-    /// <param name="value">The pointer coordinate.</param>
+    /// <param name="delta">The distance the pointer moved along this axis.</param>
     /// <param name="position">The position of the dragged handle on this axis.</param>
     /// <returns>The new start and end.</returns>
-    private static (double Start, double End) ResizeAxis(double start, double end, double value, int position) => position switch
+    private static (double Start, double End) ResizeAxis(double start, double end, double delta, int position) => position switch
     {
-        Near => (Math.Min(value, end - MinimumExtent), end),
-        Far => (start, Math.Max(value, start + MinimumExtent)),
+        Near => (Math.Min(start + delta, end - MinimumExtent), end),
+        Far => (start, Math.Max(end + delta, start + MinimumExtent)),
         _ => (start, end),
     };
-
-    /// <summary>Classifies a coordinate against the start, end and middle of an extent.</summary>
-    /// <param name="value">The coordinate.</param>
-    /// <param name="start">The start of the extent.</param>
-    /// <param name="end">The end of the extent.</param>
-    /// <returns>The near, far or middle position, or -1.</returns>
-    private static int Classify(double value, double start, double end)
-    {
-        if (Math.Abs(value - start) <= HandleSize)
-        {
-            return Near;
-        }
-
-        if (Math.Abs(value - end) <= HandleSize)
-        {
-            return Far;
-        }
-
-        return Math.Abs(value - ((start + end) / HalvingDivisor)) <= HandleSize ? Middle : -1;
-    }
 }

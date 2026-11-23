@@ -39,10 +39,11 @@ public partial class InkCanvas
     /// <summary>Hooks the dynamic renderer up to the presenter, or takes it off, depending on whether it is enabled.</summary>
     internal void UpdateDynamicRenderer() => UpdateDynamicRenderer(DefaultDrawingAttributes);
 
-    /// <summary>Hooks the dynamic renderer up to the presenter with drawing attributes, or takes it off, depending on whether it is enabled.</summary>
+    /// <summary>Builds the tree of the canvas as WPF does here, and hooks the dynamic renderer up to the presenter, or takes it off when it is disabled.</summary>
     /// <param name="newDrawingAttributes">The drawing attributes the renderer draws with.</param>
     internal void UpdateDynamicRenderer(DrawingAttributes newDrawingAttributes)
     {
+        _ = ApplyTemplate();
         if (_dynamicRenderer is not { } renderer)
         {
             return;

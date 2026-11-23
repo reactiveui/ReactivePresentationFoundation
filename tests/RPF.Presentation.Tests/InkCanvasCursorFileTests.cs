@@ -13,6 +13,9 @@ public sealed class InkCanvasCursorFileTests
     /// <summary>The alpha of a pixel that is drawn.</summary>
     private const byte Opaque = 255;
 
+    /// <summary>The alpha of a pixel that is drawn at half opacity.</summary>
+    private const byte HalfAlpha = 128;
+
     /// <summary>The extent of the image of a small cursor.</summary>
     private const int Extent = 8;
 
@@ -151,6 +154,23 @@ public sealed class InkCanvasCursorFileTests
         await Assert.That(result.Hotspot.Item2).IsEqualTo((ushort)EraserHotspot);
         await Assert.That(result.Face).IsEqualTo(Opaque);
         await Assert.That(result.Corner).IsEqualTo((byte)0);
+    }
+
+    /// <summary>The cursor of a highlighter is drawn at half opacity whatever the alpha of its colour, as the highlighter is drawn on the page.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TheHighlighterCursorIsHalfTransparent()
+    {
+        var centre = InkCanvasPenHarness.Run(static host =>
+        {
+            host.Canvas.DefaultDrawingAttributes.Width = TipWidth;
+            host.Canvas.DefaultDrawingAttributes.Height = TipWidth;
+            host.Canvas.DefaultDrawingAttributes.StylusTip = StylusTip.Rectangle;
+            host.Canvas.DefaultDrawingAttributes.IsHighlighter = true;
+            var data = ReadCursorData(Query(host.Canvas));
+            return Pixel(data, Centre, Centre, Extent, Extent);
+        });
+        await Assert.That(centre).IsEqualTo(HalfAlpha);
     }
 
     /// <summary>Asks a canvas for its cursor.</summary>

@@ -2,7 +2,9 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Ink;
+using System.Windows.Input;
 using System.Windows.Input.StylusPlugIns;
+using System.Windows.Media;
 using RPF.Presentation.Input;
 
 namespace RPF.Presentation.Tests;
@@ -19,6 +21,12 @@ public sealed class InkCanvasDynamicRendererTests
 
     /// <summary>The distance between two reports.</summary>
     private const double Step = 20;
+
+    /// <summary>The number of parts that are drawn for a down and two moves, and then for a down and a move.</summary>
+    private const int FiveParts = 5;
+
+    /// <summary>The number of parts that are drawn for a down and two moves.</summary>
+    private const int ThreeParts = 3;
 
     /// <summary>The number of visual children of the presenter while the renderer is attached: the child and the ink of the renderer.</summary>
     private const int AttachedChildren = 2;
@@ -137,6 +145,124 @@ public sealed class InkCanvasDynamicRendererTests
             return ReferenceEquals(host.Canvas.Renderer!.DrawingAttributes, replacement);
         });
         await Assert.That(shared).IsTrue();
+    }
+
+    /// <summary>The stroke is in the collection while the wet ink is still there, so that one of the two is always drawn and the hand-over does not flicker.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TheStrokeIsCollectedBeforeTheWetInkGoes()
+    {
+        var result = InkCanvasPenHarness.Run(static host =>
+        {
+            var raw = (ContainerVisual)((ContainerVisual)host.Canvas.Renderer!.RootVisual).Children[0];
+            var wetAtCollected = -1;
+            var strokesAtCollected = -1;
+            host.Canvas.StrokeCollected += (_, _) =>
+            {
+                wetAtCollected = raw.Children.Count;
+                strokesAtCollected = host.Strokes.Count;
+            };
+            host.Stroke(HostPenState.None, new(StartX, Level), new(StartX + Step, Level));
+            return (wetAtCollected, strokesAtCollected, wetAfter: raw.Children.Count);
+        });
+        await Assert.That(result.wetAtCollected).IsEqualTo(1);
+        await Assert.That(result.strokesAtCollected).IsEqualTo(1);
+        await Assert.That(result.wetAfter).IsEqualTo(0);
+    }
+
+    /// <summary>Changing the default drawing attributes in the middle of a stroke changes neither the wet ink nor the stroke, only the next stroke.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AttributesChangedInTheMiddleOfAStrokeApplyToTheNextStroke()
+    {
+        var result = InkCanvasPenHarness.Run(static host =>
+        {
+            var renderer = new RecordingRenderer();
+            host.Canvas.Renderer = renderer;
+            host.Pen(HostPointerAction.ProximityIn, StartX, Level);
+            host.Pen(HostPointerAction.Down, StartX, Level);
+            host.Pen(HostPointerAction.Move, StartX + Step, Level);
+            host.Canvas.DefaultDrawingAttributes.Color = Colors.Red;
+            host.Pen(HostPointerAction.Move, StartX + Step + Step, Level);
+            host.Pen(HostPointerAction.Up, StartX + Step + Step, Level);
+            host.Stroke(HostPenState.None, new(StartX, Level + Step), new(StartX + Step, Level + Step));
+            return (colors: renderer.DrawnColors.ToArray(), first: host.Strokes[0].DrawingAttributes.Color, second: host.Strokes[1].DrawingAttributes.Color);
+        });
+        await Assert.That(result.colors.Length).IsEqualTo(FiveParts);
+        await Assert.That(result.colors[0]).IsEqualTo(Colors.Black);
+        await Assert.That(result.colors[ThreeParts - 1]).IsEqualTo(Colors.Black);
+        await Assert.That(result.colors[ThreeParts]).IsEqualTo(Colors.Red);
+        await Assert.That(result.first).IsEqualTo(Colors.Black);
+        await Assert.That(result.second).IsEqualTo(Colors.Red);
+    }
+
+    /// <summary>The plug-in sees the stylus down, the moves and the up before the application raises the events, and is told afterwards that the down and the up were processed.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TheCallbacksComeInTheOrderOfWpf()
+    {
+        var log = InkCanvasPenHarness.Run(static host =>
+        {
+            var renderer = new RecordingRenderer();
+            host.Canvas.Renderer = renderer;
+            host.Canvas.PreviewStylusDown += (_, _) => renderer.Log.Add("event:down");
+            host.Canvas.StylusUp += (_, _) => renderer.Log.Add("event:up");
+            host.Stroke(HostPenState.None, new(StartX, Level), new(StartX + Step, Level));
+            return string.Join(",", renderer.Log);
+        });
+        await Assert.That(log).IsEqualTo("down,event:down,downProcessed,move,up,event:up,upProcessed");
+    }
+
+    /// <summary>A renderer that records the colours it draws with and the callbacks it gets.</summary>
+    private sealed class RecordingRenderer : DynamicRenderer
+    {
+        /// <summary>Gets the colours of the drawn parts.</summary>
+        internal List<Color> DrawnColors { get; } = [];
+
+        /// <summary>Gets the callbacks that were seen.</summary>
+        internal List<string> Log { get; } = [];
+
+        /// <inheritdoc />
+        protected override void OnStylusDown(RawStylusInput rawStylusInput)
+        {
+            Log.Add("down");
+            base.OnStylusDown(rawStylusInput);
+        }
+
+        /// <inheritdoc />
+        protected override void OnStylusMove(RawStylusInput rawStylusInput)
+        {
+            Log.Add("move");
+            base.OnStylusMove(rawStylusInput);
+        }
+
+        /// <inheritdoc />
+        protected override void OnStylusUp(RawStylusInput rawStylusInput)
+        {
+            Log.Add("up");
+            base.OnStylusUp(rawStylusInput);
+        }
+
+        /// <inheritdoc />
+        protected override void OnStylusDownProcessed(object callbackData, bool targetVerified)
+        {
+            Log.Add("downProcessed");
+            base.OnStylusDownProcessed(callbackData, targetVerified);
+        }
+
+        /// <inheritdoc />
+        protected override void OnStylusUpProcessed(object callbackData, bool targetVerified)
+        {
+            Log.Add("upProcessed");
+            base.OnStylusUpProcessed(callbackData, targetVerified);
+        }
+
+        /// <inheritdoc />
+        protected override void OnDraw(DrawingContext drawingContext, StylusPointCollection stylusPoints, Geometry geometry, Brush fillBrush)
+        {
+            DrawnColors.Add(((SolidColorBrush)fillBrush).Color);
+            base.OnDraw(drawingContext, stylusPoints, geometry, fillBrush);
+        }
     }
 
     /// <summary>A plug-in that only occupies a place in the plug-ins.</summary>

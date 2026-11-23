@@ -20,6 +20,7 @@ public partial class InkCanvas
     public Rect GetSelectionBounds()
     {
         VerifyAccess();
+        EnsureElementsLayout();
         var bounds = _selectedStrokes.Count > 0 ? _selectedStrokes.GetBounds() : Rect.Empty;
         foreach (var element in _selectedElements)
         {
@@ -75,7 +76,26 @@ public partial class InkCanvas
     public InkCanvasSelectionHitResult HitTestSelection(Point point)
     {
         VerifyAccess();
-        return InkCanvasSelectionGeometry.HitTest(GetSelectionBounds(), point);
+        _ = ApplyTemplate();
+        if (_session is { Kind: InkCanvasPointerKind.Move })
+        {
+            return InkCanvasSelectionHitResult.Selection;
+        }
+
+        if (_session is { Kind: InkCanvasPointerKind.Resize } resizing)
+        {
+            return resizing.Handle;
+        }
+
+        if (_selectedStrokes.Count == 0 && _selectedElements.Count == 0)
+        {
+            return InkCanvasSelectionHitResult.None;
+        }
+
+        var hitResult = SelectionAdorner.SelectionHandleHitTest(point);
+        var insideSingleElement = hitResult == InkCanvasSelectionHitResult.Selection && _selectedElements.Count == 1 && _selectedStrokes.Count == 0
+            && InkCanvasSelectionGeometry.GetElementBounds(_selectedElements[0]).Contains(point);
+        return insideSingleElement ? InkCanvasSelectionHitResult.None : hitResult;
     }
 
     /// <summary>Copies the selected strokes in ink serialized format, and the selection as XAML, to the clipboard.</summary>
@@ -149,7 +169,7 @@ public partial class InkCanvas
             return;
         }
 
-        ApplySelectionBounds(oldBounds, args.NewRectangle, resizeElements: false);
+        ApplySelectionBounds(oldBounds, args.NewRectangle);
         OnSelectionMoved(EventArgs.Empty);
     }
 
@@ -170,8 +190,27 @@ public partial class InkCanvas
             return;
         }
 
-        ApplySelectionBounds(oldBounds, args.NewRectangle, resizeElements: true);
+        ApplySelectionBounds(oldBounds, args.NewRectangle);
         OnSelectionResized(EventArgs.Empty);
+    }
+
+    /// <summary>Brings the layout of the selected elements up to date, because their bounds are read from it.</summary>
+    private void EnsureElementsLayout()
+    {
+        if (_selectedElements.Count == 0 || _ensuringLayout || (_innerCanvas.IsMeasureValid && _innerCanvas.IsArrangeValid))
+        {
+            return;
+        }
+
+        _ensuringLayout = true;
+        try
+        {
+            _innerCanvas.UpdateLayout();
+        }
+        finally
+        {
+            _ensuringLayout = false;
+        }
     }
 
     /// <summary>Clears the selection without raising events.</summary>
@@ -322,10 +361,23 @@ public partial class InkCanvas
     /// <param name="elements">The elements.</param>
     private void ApplySelection(StrokeCollection strokes, List<UIElement> elements)
     {
+        foreach (var stroke in _selectedStrokes)
+        {
+            stroke.IsSelected = false;
+        }
+
         _selectedStrokes.Clear();
         _selectedStrokes.Add(strokes);
         _selectedElements.Clear();
         _selectedElements.AddRange(elements);
+        if (ActiveEditingMode == InkCanvasEditingMode.Select)
+        {
+            foreach (var stroke in _selectedStrokes)
+            {
+                stroke.IsSelected = true;
+            }
+        }
+
         RefreshOverlay();
     }
 
@@ -416,7 +468,7 @@ public partial class InkCanvas
         var bounds = GetSelectionBounds();
         if (!bounds.IsEmpty)
         {
-            ApplySelectionBounds(bounds, Rect.Offset(bounds, point.X - bounds.Left, point.Y - bounds.Top), resizeElements: false);
+            ApplySelectionBounds(bounds, Rect.Offset(bounds, point.X - bounds.Left, point.Y - bounds.Top));
         }
 
         if (selecting)
@@ -431,8 +483,7 @@ public partial class InkCanvas
     /// <summary>Maps the selected content from one bounds rectangle to another.</summary>
     /// <param name="oldBounds">The current selection bounds.</param>
     /// <param name="newBounds">The new selection bounds.</param>
-    /// <param name="resizeElements">Whether the size of the elements follows the new bounds.</param>
-    private void ApplySelectionBounds(Rect oldBounds, Rect newBounds, bool resizeElements)
+    private void ApplySelectionBounds(Rect oldBounds, Rect newBounds)
     {
         var scaleX = oldBounds.Width > 0 ? newBounds.Width / oldBounds.Width : 1;
         var scaleY = oldBounds.Height > 0 ? newBounds.Height / oldBounds.Height : 1;
@@ -443,25 +494,19 @@ public partial class InkCanvas
         _selectedStrokes.Transform(map, applyToStylusTip: false);
         foreach (var element in _selectedElements)
         {
-            var bounds = InkCanvasSelectionGeometry.GetElementBounds(element);
-            var topLeft = map.Transform(bounds.TopLeft);
-            var bottomRight = map.Transform(bounds.BottomRight);
-            SetLeft(element, topLeft.X);
-            SetTop(element, topLeft.Y);
-            if (resizeElements && element is FrameworkElement frameworkElement)
-            {
-                frameworkElement.Width = Math.Max(0, bottomRight.X - topLeft.X);
-                frameworkElement.Height = Math.Max(0, bottomRight.Y - topLeft.Y);
-            }
+            InkCanvasSelectionGeometry.UpdateElementBounds(element, element, map);
         }
 
         RefreshOverlay();
     }
 
-    /// <summary>Redraws the selection frame and the interaction preview.</summary>
+    /// <summary>Redraws the selection adorner, the feedback adorner and the preview of the interaction.</summary>
     private void RefreshOverlay()
     {
-        _overlay.Update(GetSelectionBounds(), GetPreviewBounds(), GetPreviewStroke());
+        UpdateSelectionAdorner();
+        UpdateFeedbackAdorner();
+        UpdatePreviewVisual();
+        UpdateLayoutUpdatedHandler();
         _innerCanvas.InvalidateArrange();
     }
 }

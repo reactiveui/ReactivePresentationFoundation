@@ -11,7 +11,7 @@ namespace System.Windows.Ink;
 #nullable disable annotations
 
 /// <summary>Represents a single stroke of ink: the stylus points it passes through and the attributes it is drawn with.</summary>
-public class Stroke : INotifyPropertyChanged
+public partial class Stroke : INotifyPropertyChanged
 {
     /// <summary>The percentage that covers the whole of a stroke.</summary>
     private const int FullPercentage = 100;
@@ -215,6 +215,12 @@ public class Stroke : INotifyPropertyChanged
     {
         ArgumentNullException.ThrowIfNull(drawingContext);
         ArgumentNullException.ThrowIfNull(drawingAttributes);
+        if (drawingAttributes.IsHighlighter)
+        {
+            DrawHighlighter(drawingContext, false);
+            return;
+        }
+
         DrawCore(drawingContext, drawingAttributes);
     }
 
@@ -391,8 +397,16 @@ public class Stroke : INotifyPropertyChanged
     /// <summary>Draws the stroke into a drawing context with the drawing attributes provided.</summary>
     /// <param name="context">The drawing context to draw into.</param>
     /// <param name="drawingAttributes">The drawing attributes to draw with.</param>
-    protected virtual void DrawCore(DrawingContext context, DrawingAttributes drawingAttributes) =>
+    protected virtual void DrawCore(DrawingContext context, DrawingAttributes drawingAttributes)
+    {
+        if (_drawAsHollow)
+        {
+            DrawHollow(context, drawingAttributes);
+            return;
+        }
+
         context.DrawGeometry(new SolidColorBrush(drawingAttributes.Color), null, GetGeometry(drawingAttributes));
+    }
 
     /// <summary>Raises the drawing attributes changed event.</summary>
     /// <param name="e">The event data.</param>
