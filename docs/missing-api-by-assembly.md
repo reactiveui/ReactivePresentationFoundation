@@ -51,6 +51,12 @@ The delayed startup-name navigation tests now create and dispose their direct GT
 thread. All four focused startup-name scenarios passed on Fedora 45 X11 and headless Wayland; this restores test coverage
 after the dispatcher integration and does not establish complete dialog parity.
 
+An interactive Windows oracle vetoed folder A, accepted folder B and reopened the same dialog to accept A; its callback
+and result observations matched on WPF 11.0.0 and RPF. The corresponding Fedora native test also checks callback thread,
+rollback and chooser identity and passed on X11 and headless Wayland. One initial Wayland run timed out before the first
+dialog completed; after adding bounded state diagnostics, seven fresh Wayland runs passed and the cause remains unverified.
+These checks do not establish full visual or platform parity.
+
 The GTK native-test driver now selects a visible window only when it contains a chooser. An unrelated visible window no
 longer masks the chooser in a deterministic test. The full selected dialog scenario passed on Fedora 45 isolated X11
 and headless Wayland using .NET 11.0.0; these checks do not establish visual or Windows parity.
