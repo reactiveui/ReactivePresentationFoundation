@@ -32,6 +32,28 @@ public partial class RichTextBox
             };
         }
 
+        /// <summary>Checks whether a paragraph is another paragraph or lies in a floater or figure anchored in it.</summary>
+        /// <param name="candidate">The paragraph to check.</param>
+        /// <param name="owner">The other paragraph.</param>
+        /// <returns>Whether the candidate belongs to the text of the owner.</returns>
+        private static bool IsPartOf(Paragraph candidate, Paragraph owner)
+        {
+            if (ReferenceEquals(candidate, owner))
+            {
+                return true;
+            }
+
+            for (var parent = candidate.Parent; parent is not null; parent = (parent as TextElement)?.Parent)
+            {
+                if (ReferenceEquals(parent, owner))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Lays out a paragraph: its box model around the line layout of its text.</summary>
         /// <param name="paragraph">The paragraph.</param>
         /// <param name="parent">The box that receives the box of the paragraph.</param>
@@ -47,6 +69,7 @@ public partial class RichTextBox
             var padding = box.Padding;
             pending = Math.Max(pending, margin.Top);
             y += TakePending(pending);
+            y = ClearFloaters(paragraph.ClearFloaters, y);
             pending = 0;
             var top = y;
             var left = x + margin.Left;
@@ -60,7 +83,8 @@ public partial class RichTextBox
             var to = FindParagraphEnd(paragraph);
             var firstLine = _lineOrdinal;
             var rightToLeft = IsRightToLeft(paragraph);
-            var builder = new RichLayoutBuilder(_document, contentWidth, _isCurrent, firstLine);
+            var anchors = HasAnchors(from, to) ? new ParagraphAnchors(this, box, contentX, contentY, contentWidth) : null;
+            var builder = new RichLayoutBuilder(_document, contentWidth, _isCurrent, firstLine, GetExclusions(contentX, contentY), anchors);
             if (!builder.BuildRange(_segments, from, to, paragraph.LineHeight, IsExactLineHeight(paragraph), GetLineAlignment(paragraph, rightToLeft)))
             {
                 _cancelled = true;
@@ -69,13 +93,14 @@ public partial class RichTextBox
 
             _segmentIndex = to;
             _lineOrdinal = builder.NextLineOrdinal;
-            AppendLines(builder, contentX, contentY);
+            AppendLines(builder, contentX, contentY, anchors);
             PlaceMarker(builder, paragraph, contentX, contentY, contentWidth, rightToLeft);
             y = contentY + builder.ContentHeight + padding.Bottom + border.Bottom;
             pending = margin.Bottom;
             box.Bounds = new(left, top, double.IsFinite(boxWidth) ? boxWidth : builder.MaxWidth + insetLeft + insetRight, y - top);
             box.TextStart = _segments[from].Start;
             box.TextEnd = _segments[to - 1].Start + _segments[to - 1].Text.Length;
+            box.FirstLine = firstLine;
             box.LineCount = _lineOrdinal - firstLine;
             _extentWidth = Math.Max(_extentWidth, contentX + builder.MaxWidth + insetRight);
             RememberEnd(builder, to, contentX, contentY);
@@ -88,7 +113,7 @@ public partial class RichTextBox
         private int FindParagraphEnd(Paragraph paragraph)
         {
             var to = _segmentIndex;
-            while (to < _segments.Count && ReferenceEquals(_segments[to].Paragraph, paragraph))
+            while (to < _segments.Count && IsPartOf(_segments[to].Paragraph, paragraph))
             {
                 to++;
             }
@@ -116,12 +141,18 @@ public partial class RichTextBox
         /// <param name="builder">The line layout of the paragraph.</param>
         /// <param name="offsetX">The left edge of the content of the paragraph.</param>
         /// <param name="offsetY">The top of the content of the paragraph.</param>
-        private void AppendLines(RichLayoutBuilder builder, double offsetX, double offsetY)
+        /// <param name="anchors">The floaters and figures anchored in the paragraph, whose glyphs are added where their anchors are, or null.</param>
+        private void AppendLines(RichLayoutBuilder builder, double offsetX, double offsetY, ParagraphAnchors? anchors)
         {
+            var batches = anchors?.Batches;
+            var next = 0;
             foreach (var glyph in builder.Glyphs)
             {
+                next = AppendBatches(batches, next, glyph.Start);
                 _glyphs.Add(glyph with { X = glyph.X + offsetX, Y = glyph.Y + offsetY });
             }
+
+            _ = AppendBatches(batches, next, int.MaxValue);
 
             foreach (var chunk in builder.Chunks)
             {

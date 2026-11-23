@@ -1,0 +1,274 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Documents;
+
+namespace System.Windows.Controls;
+
+/// <content>Describes the laid out document to the paginator.</content>
+public partial class RichTextBox
+{
+    /// <summary>Gets or sets the page the document is laid out for, which decides what the lengths and anchors of figures refer to; null lays the document out in one column.</summary>
+    internal FlowPageContext? PageContext { get; set; }
+
+    /// <summary>Describes the laid out document as the units that a page break may separate.</summary>
+    /// <param name="width">The width the document is laid out at.</param>
+    /// <returns>The units, the ranges a break must not fall into and the height of the document.</returns>
+    internal FlowPaginationModel BuildPaginationModel(double width)
+    {
+        var layout = BuildLayout(width);
+        var lines = new Dictionary<int, PaginationLine>();
+        foreach (var glyph in layout.Glyphs)
+        {
+            AddToLine(lines, glyph);
+        }
+
+        var units = new List<FlowPaginationUnit>();
+        var obstacles = new List<double>();
+        if (layout.Root is { } root)
+        {
+            new PaginationCollector(lines, units, obstacles).Collect(root);
+        }
+
+        return new(units, obstacles, layout.Height);
+    }
+
+    /// <summary>Widens the extent of the line of a glyph so that it covers the glyph.</summary>
+    /// <param name="lines">The extents of the lines by identity.</param>
+    /// <param name="glyph">The glyph.</param>
+    private static void AddToLine(Dictionary<int, PaginationLine> lines, RichGlyph glyph)
+    {
+        var end = glyph.Start + glyph.Length;
+        lines[glyph.LineOrdinal] = lines.TryGetValue(glyph.LineOrdinal, out var line)
+            ? new(Math.Min(line.Top, glyph.Y), Math.Max(line.Bottom, glyph.Y + glyph.Height), Math.Min(line.Start, glyph.Start), Math.Max(line.End, end))
+            : new(glyph.Y, glyph.Y + glyph.Height, glyph.Start, end);
+    }
+
+    /// <summary>The vertical extent and the text of one visual line.</summary>
+    /// <param name="Top">The top of the line.</param>
+    /// <param name="Bottom">The bottom of the line.</param>
+    /// <param name="Start">The first UTF-16 offset of the line.</param>
+    /// <param name="End">The UTF-16 offset after the line.</param>
+    private readonly record struct PaginationLine(double Top, double Bottom, int Start, int End);
+
+    /// <summary>Walks the box tree of a laid out document and records the units that pagination moves.</summary>
+    /// <param name="lines">The extents of the visual lines by identity.</param>
+    /// <param name="units">Receives the units in vertical order.</param>
+    /// <param name="obstacles">Receives the vertical ranges of floaters and figures, as pairs of top and bottom.</param>
+    private sealed class PaginationCollector(Dictionary<int, PaginationLine> lines, List<FlowPaginationUnit> units, List<double> obstacles)
+    {
+        /// <summary>The break that the next unit starts with.</summary>
+        private FlowBreakKind _pending;
+
+        /// <summary>Records the units of a box and of the boxes inside it.</summary>
+        /// <param name="box">The box.</param>
+        internal void Collect(FlowBlockBox box)
+        {
+            var forced = GetBreak(box);
+            if (forced > _pending)
+            {
+                _pending = forced;
+            }
+
+            if (box.Kind == FlowBlockKind.Paragraph)
+            {
+                AddParagraph(box);
+                return;
+            }
+
+            if (box.Kind == FlowBlockKind.UIContainer)
+            {
+                AddWhole(box, null, box.TextStart, box.TextEnd);
+                return;
+            }
+
+            if (box.Kind == FlowBlockKind.Row)
+            {
+                AddRow(box);
+                return;
+            }
+
+            if (box.Kind == FlowBlockKind.Table)
+            {
+                CollectTable(box);
+                return;
+            }
+
+            if (box.Kind == FlowBlockKind.Column)
+            {
+                return;
+            }
+
+            CollectChildren(box);
+        }
+
+        /// <summary>Gets what the element of a box forces before it.</summary>
+        /// <param name="box">The box.</param>
+        /// <returns>The break.</returns>
+        private static FlowBreakKind GetBreak(FlowBlockBox box)
+        {
+            if (box.Source is not Block block)
+            {
+                return FlowBreakKind.None;
+            }
+
+            if (block.BreakPageBefore)
+            {
+                return FlowBreakKind.Page;
+            }
+
+            return block.BreakColumnBefore ? FlowBreakKind.Column : FlowBreakKind.None;
+        }
+
+        /// <summary>Records the units of the boxes inside a box.</summary>
+        /// <param name="box">The box.</param>
+        private void CollectChildren(FlowBlockBox box)
+        {
+            foreach (var child in box.Children)
+            {
+                Collect(child);
+            }
+        }
+
+        /// <summary>Records the rows of a table; the first and the last row also take the top and the bottom of the table.</summary>
+        /// <param name="box">The table box.</param>
+        private void CollectTable(FlowBlockBox box)
+        {
+            var start = units.Count;
+            CollectChildren(box);
+            if (units.Count == start)
+            {
+                return;
+            }
+
+            units[start].Top = Math.Min(units[start].Top, box.Bounds.Y);
+            units[^1].Bottom = Math.Max(units[^1].Bottom, box.Bounds.Bottom);
+        }
+
+        /// <summary>Takes the break that waits for the next unit.</summary>
+        /// <returns>The break.</returns>
+        private FlowBreakKind TakeBreak()
+        {
+            var taken = _pending;
+            _pending = FlowBreakKind.None;
+            return taken;
+        }
+
+        /// <summary>Records one unit for a box that is not split.</summary>
+        /// <param name="box">The box.</param>
+        /// <param name="inner">The top and bottom of the lines inside the box when it may be split inside, or null.</param>
+        /// <param name="textStart">The first UTF-16 offset of the box.</param>
+        /// <param name="textEnd">The UTF-16 offset after the box.</param>
+        private void AddWhole(FlowBlockBox box, double[]? inner, int textStart, int textEnd)
+        {
+            var unit = new FlowPaginationUnit(box.Bounds.Y, box.Bounds.Bottom, textStart, textEnd) { BlockFirst = units.Count, BreakBefore = TakeBreak() };
+            if (inner is not null)
+            {
+                unit.SetInnerLines(inner);
+            }
+
+            units.Add(unit);
+        }
+
+        /// <summary>Records a table row as one unit that is split only when it is taller than a column.</summary>
+        /// <param name="row">The row box.</param>
+        private void AddRow(FlowBlockBox row)
+        {
+            var inner = new List<double>();
+            var start = int.MaxValue;
+            var end = 0;
+            foreach (var cell in row.Children)
+            {
+                start = Math.Min(start, cell.TextStart);
+                end = Math.Max(end, cell.TextEnd);
+                AddLines(cell, inner);
+            }
+
+            AddWhole(row, inner.ToArray(), start == int.MaxValue ? row.TextStart : start, end);
+        }
+
+        /// <summary>Adds the top, bottom and text range of every line of the paragraphs inside a box.</summary>
+        /// <param name="box">The box.</param>
+        /// <param name="inner">Receives the tops, bottoms and text ranges.</param>
+        private void AddLines(FlowBlockBox box, List<double> inner)
+        {
+            if (box.Kind == FlowBlockKind.Paragraph)
+            {
+                for (var line = 0; line < box.LineCount; line++)
+                {
+                    if (lines.TryGetValue(box.FirstLine + line, out var extent))
+                    {
+                        inner.Add(extent.Top);
+                        inner.Add(extent.Bottom);
+                        inner.Add(extent.Start);
+                        inner.Add(extent.End);
+                    }
+                }
+
+                return;
+            }
+
+            foreach (var child in box.Children)
+            {
+                AddLines(child, inner);
+            }
+        }
+
+        /// <summary>Records one unit for every line of a paragraph.</summary>
+        /// <param name="box">The paragraph box.</param>
+        private void AddParagraph(FlowBlockBox box)
+        {
+            var first = units.Count;
+            var count = Math.Max(1, box.LineCount);
+            for (var line = 0; line < count; line++)
+            {
+                units.Add(CreateLineUnit(box, line, count, first));
+            }
+
+            AddObstacles(box);
+        }
+
+        /// <summary>Creates the unit of one line of a paragraph.</summary>
+        /// <param name="box">The paragraph box.</param>
+        /// <param name="line">The index of the line in the paragraph.</param>
+        /// <param name="count">The number of lines of the paragraph.</param>
+        /// <param name="first">The index of the unit of the first line.</param>
+        /// <returns>The unit.</returns>
+        private FlowPaginationUnit CreateLineUnit(FlowBlockBox box, int line, int count, int first)
+        {
+            var extent = lines.TryGetValue(box.FirstLine + line, out var found) ? found : new(box.Bounds.Y, box.Bounds.Bottom, box.TextStart, box.TextEnd);
+            var top = line == 0 ? box.Bounds.Y : extent.Top;
+            var bottom = line == count - 1 ? box.Bounds.Bottom : extent.Bottom;
+            var unit = new FlowPaginationUnit(top, bottom, extent.Start, extent.End)
+            {
+                BlockFirst = first,
+                BlockCount = count,
+                BreakBefore = line == 0 ? TakeBreak() : FlowBreakKind.None,
+            };
+            if (box.Source is not Paragraph paragraph)
+            {
+                return unit;
+            }
+
+            unit.KeepTogether = paragraph.KeepTogether;
+            unit.KeepWithNext = paragraph.KeepWithNext;
+            unit.MinOrphanLines = paragraph.MinOrphanLines;
+            unit.MinWidowLines = paragraph.MinWidowLines;
+            return unit;
+        }
+
+        /// <summary>Records the vertical ranges of the floaters and figures anchored in a paragraph.</summary>
+        /// <param name="box">The paragraph box.</param>
+        private void AddObstacles(FlowBlockBox box)
+        {
+            foreach (var child in box.Children)
+            {
+                if (child.Kind is FlowBlockKind.Floater or FlowBlockKind.Figure)
+                {
+                    obstacles.Add(child.MarginBounds.Y);
+                    obstacles.Add(child.MarginBounds.Bottom);
+                }
+            }
+        }
+    }
+}

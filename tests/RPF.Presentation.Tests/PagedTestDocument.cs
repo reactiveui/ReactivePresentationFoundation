@@ -19,6 +19,9 @@ internal sealed class PagedTestDocument : IDocumentPaginatorSource
     /// <summary>The font size, which is the height of a line with the test text measurer.</summary>
     private const double LineHeight = 10;
 
+    /// <summary>A column width that is wider than a page, which keeps the document in one column.</summary>
+    private const double SingleColumnWidth = 5000;
+
     /// <summary>Stores the paginator.</summary>
     private Paginator? _paginator;
 
@@ -29,7 +32,7 @@ internal sealed class PagedTestDocument : IDocumentPaginatorSource
     /// <returns>The document.</returns>
     internal static FlowDocument CreateFlowDocument()
     {
-        var document = new FlowDocument { FontSize = LineHeight };
+        var document = new FlowDocument { FontSize = LineHeight, ColumnWidth = SingleColumnWidth };
         for (var index = 0; index < ParagraphTotal; index++)
         {
             document.Blocks.Add(new Paragraph(new Run("line")) { Margin = new(0) });

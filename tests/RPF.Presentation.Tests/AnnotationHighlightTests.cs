@@ -16,6 +16,9 @@ public sealed class AnnotationHighlightTests
     /// <summary>The number of paragraphs of the long document, which is more than a page of the hosted viewer holds.</summary>
     private const int LongParagraphCount = 120;
 
+    /// <summary>A column width that is wider than a page, which keeps the document in one column.</summary>
+    private const double SingleColumnWidth = 5000;
+
     /// <summary>The colour of the first highlight that the tests create.</summary>
     private static readonly Color FirstColor = Color.FromRgb(0x20, 0xA0, 0x40);
 
@@ -184,7 +187,7 @@ public sealed class AnnotationHighlightTests
     [Test]
     public async Task AHighlightIsDrawnOnTheOtherPageOfAPageViewer()
     {
-        var document = new FlowDocument { FontSize = Host.LineHeight };
+        var document = new FlowDocument { FontSize = Host.LineHeight, ColumnWidth = SingleColumnWidth };
         Run last = new(Host.Delta);
         for (var index = 0; index < LongParagraphCount; index++)
         {

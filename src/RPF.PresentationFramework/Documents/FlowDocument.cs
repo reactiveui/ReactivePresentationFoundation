@@ -169,6 +169,8 @@ public partial class FlowDocument : TextElement
             Italic => new Italic(),
             Underline => new Underline(),
             Span => new Span(),
+            Floater floater => CloneFloater(floater, cloneEmbedded),
+            Figure figure => CloneFigure(figure, cloneEmbedded),
             _ => throw new NotSupportedException("The inline type is not supported."),
         };
         clone.CompleteInitialization();
@@ -720,6 +722,13 @@ public partial class FlowDocument : TextElement
             if (inline is Span span)
             {
                 AppendInlines(span.Inlines, paragraph, segments, ref offset);
+                continue;
+            }
+
+            if (inline is AnchoredBlock anchored)
+            {
+                segments.Add(new(anchored, paragraph, offset, string.Empty, false));
+                AppendBlocks(anchored.Blocks, segments, ref offset);
                 continue;
             }
 

@@ -276,6 +276,23 @@ public partial class FlowDocument : IDocumentPaginatorSource, IServiceProvider, 
         NotifyDocumentChanged();
     }
 
+    /// <summary>Gets the height of a line of the document: its line height, or 1.4 times its font size when that is automatic.</summary>
+    /// <returns>The line height.</returns>
+    internal double GetLineHeightValue() => double.IsNaN(LineHeight) || LineHeight <= 0 ? FontSize * FlowBlockMetrics.LineHeightRatio : LineHeight;
+
+    /// <summary>Computes the margin of a page: automatic sides are one line high.</summary>
+    /// <returns>The margin.</returns>
+    internal Thickness ComputePageMargin()
+    {
+        var lineHeight = GetLineHeightValue();
+        var padding = PagePadding;
+        return new(
+            double.IsNaN(padding.Left) ? lineHeight : padding.Left,
+            double.IsNaN(padding.Top) ? lineHeight : padding.Top,
+            double.IsNaN(padding.Right) ? lineHeight : padding.Right,
+            double.IsNaN(padding.Bottom) ? lineHeight : padding.Bottom);
+    }
+
     /// <inheritdoc/>
     protected override AutomationPeer? OnCreateAutomationPeer() => new DocumentAutomationPeer(this);
 

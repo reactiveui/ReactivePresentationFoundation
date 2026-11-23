@@ -21,6 +21,15 @@ public sealed class AnnotationPaginatorTests
     /// <summary>The height of the pages of the flow document.</summary>
     private const double FlowPageHeight = 200;
 
+    /// <summary>The width of a column that gives the pages of the flow document three columns.</summary>
+    private const double ColumnWidth = 100;
+
+    /// <summary>The number of one line paragraphs that puts the last two of them in the second column of the first page.</summary>
+    private const int ColumnParagraphs = 26;
+
+    /// <summary>The name of the type of a text sticky note annotation.</summary>
+    private const string StickyNoteTypeName = "TextStickyNote";
+
     /// <summary>The colour of highlights without a colour of their own.</summary>
     private static readonly Color DefaultHighlight = Color.FromArgb(0x33, 0xFF, 0xFF, 0);
 
@@ -75,6 +84,38 @@ public sealed class AnnotationPaginatorTests
         await Assert.That(Fixed.Highlighted(page.Visual, DefaultHighlight).Count).IsEqualTo(Host.Alpha.Length);
     }
 
+    /// <summary>A page with columns shows a highlight and a sticky note of text of its second column once.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task AFlowPageWithColumnsShowsTheAnnotationsOfItsSecondColumnOnce()
+    {
+        var document = Host.CreateDocument();
+        document.ColumnWidth = ColumnWidth;
+        document.ColumnGap = 0;
+        document.PagePadding = new(0);
+        for (var i = 0; i < ColumnParagraphs; i++)
+        {
+            document.Blocks.Add(new Paragraph(new Run(Host.Alpha)) { Margin = new(0) });
+        }
+
+        var last = (Paragraph)document.Blocks.LastBlock;
+        var store = Host.CreateStore();
+        store.AddAnnotation(Host.CreateHighlight(Host.FlowDocumentId, SegmentOf(document, last)));
+        Annotation note = new(new System.Xml.XmlQualifiedName(StickyNoteTypeName, Host.BaseNamespace));
+        AnnotationResource anchor = new();
+        anchor.ContentLocators.Add(Host.CreateLocator(Host.FlowDocumentId, SegmentOf(document, (Paragraph)last.PreviousBlock)));
+        note.Anchors.Add(anchor);
+        store.AddAnnotation(note);
+        var original = ((IDocumentPaginatorSource)document).DocumentPaginator;
+        original.PageSize = FlowPageSize;
+
+        var page = new AnnotationDocumentPaginator(original, store).GetPage(0);
+
+        await Assert.That(original.PageCount).IsEqualTo(1);
+        await Assert.That(Fixed.Highlighted(page.Visual, DefaultHighlight).Count).IsEqualTo(Host.Alpha.Length);
+        await Assert.That(Fixed.FindAll<StickyNoteControl>(page.Visual).Count).IsEqualTo(1);
+    }
+
     /// <summary>A sticky note on a page is hosted over the page, on a fixed and on a flow document.</summary>
     /// <returns>The assertions.</returns>
     [Test]
@@ -82,8 +123,8 @@ public sealed class AnnotationPaginatorTests
     {
         var fixedStore = Host.CreateStore();
         var flowStore = Host.CreateStore();
-        fixedStore.AddAnnotation(Fixed.CreateAnnotation(0, Fixed.FirstWord, "TextStickyNote"));
-        Annotation flowNote = new(new System.Xml.XmlQualifiedName("TextStickyNote", Host.BaseNamespace));
+        fixedStore.AddAnnotation(Fixed.CreateAnnotation(0, Fixed.FirstWord, StickyNoteTypeName));
+        Annotation flowNote = new(new System.Xml.XmlQualifiedName(StickyNoteTypeName, Host.BaseNamespace));
         AnnotationResource flowAnchor = new();
         flowAnchor.ContentLocators.Add(Host.CreateLocator(Host.FlowDocumentId, Host.Segment(0, Host.Alpha.Length)));
         flowNote.Anchors.Add(flowAnchor);
@@ -125,6 +166,16 @@ public sealed class AnnotationPaginatorTests
     /// <param name="store">The store.</param>
     /// <returns>The paginator.</returns>
     private static AnnotationDocumentPaginator CreateFixed(AnnotationStore store) => new(Fixed.CreateDocument(Fixed.TwoPages).DocumentPaginator, store);
+
+    /// <summary>Gets the value of the segment item that covers the first word of a paragraph that starts with the first word of the tests.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="paragraph">The paragraph.</param>
+    /// <returns>The offsets of the start and of the end of the word.</returns>
+    private static string SegmentOf(FlowDocument document, Paragraph paragraph)
+    {
+        var offset = document.ContentStart.DocumentStart.GetOffsetToPosition(((Run)paragraph.Inlines.FirstInline).ContentStart);
+        return $"{offset},{offset + Host.Alpha.Length}";
+    }
 
     /// <summary>Creates a paginator of the flow document of the tests.</summary>
     /// <param name="store">The store.</param>

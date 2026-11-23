@@ -18,6 +18,9 @@ public sealed class AnnotationVisiblePagesTests
     /// <summary>The number of paragraphs that make the flow document longer than a page.</summary>
     private const int ManyParagraphs = 150;
 
+    /// <summary>A column width wider than the page, which gives the pages one column.</summary>
+    private const double SingleColumnWidth = 5000;
+
     /// <summary>The colour of highlights without a colour of their own.</summary>
     private static readonly Color DefaultHighlight = Color.FromArgb(0x33, 0xFF, 0xFF, 0);
 
@@ -107,6 +110,7 @@ public sealed class AnnotationVisiblePagesTests
     public async Task AFlowPageViewerAttachesOnlyTheNotesOfTheShownPage()
     {
         var document = Host.CreateDocument();
+        document.ColumnWidth = SingleColumnWidth;
         for (var i = 0; i < ManyParagraphs; i++)
         {
             document.Blocks.Add(new Paragraph(new Run(Host.FirstText)) { Margin = new(0) });

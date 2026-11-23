@@ -37,6 +37,9 @@ public sealed class FindToolBarTests
     /// <summary>The font size, which is the height of a line with the test text measurer.</summary>
     private const double LineHeight = 10;
 
+    /// <summary>A column width that is wider than a page, which keeps the document in one column.</summary>
+    private const double SingleColumnWidth = 5000;
+
     /// <summary>The measurer that was registered before the test.</summary>
     private ITextMeasurer? _previous;
 
@@ -286,7 +289,7 @@ public sealed class FindToolBarTests
     /// <returns>The document.</returns>
     private static FlowDocument CreateLongDocument()
     {
-        var document = new FlowDocument { FontSize = LineHeight };
+        var document = new FlowDocument { FontSize = LineHeight, ColumnWidth = SingleColumnWidth };
         for (var index = 0; index < LongParagraphTotal; index++)
         {
             document.Blocks.Add(new Paragraph(new Run(string.Create(CultureInfo.InvariantCulture, $"line {index}"))) { Margin = new(0) });

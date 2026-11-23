@@ -45,6 +45,9 @@ internal sealed class FlowBlockBox
     /// <summary>Gets or sets the UTF-16 offset after the text of the box.</summary>
     internal int TextEnd { get; set; }
 
+    /// <summary>Gets or sets the identity of the first line of a paragraph.</summary>
+    internal int FirstLine { get; set; }
+
     /// <summary>Gets or sets the number of lines of a paragraph.</summary>
     internal int LineCount { get; set; }
 

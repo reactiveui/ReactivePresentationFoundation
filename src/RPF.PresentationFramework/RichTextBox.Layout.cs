@@ -72,7 +72,7 @@ public partial class RichTextBox
 
             var invocation = ++_richLayoutInvocation;
             bool IsCurrent() => invocation == _richLayoutInvocation && IsRichSourceCurrent(document, key.Generation, measurer);
-            var layout = new FlowBlockLayoutBuilder(document, width, measurer, IsCurrent).Build();
+            var layout = new FlowBlockLayoutBuilder(document, width, measurer, IsCurrent, PageContext).Build();
             if (layout is null || !IsCurrent())
             {
                 continue;
@@ -170,7 +170,7 @@ public partial class RichTextBox
     private readonly record struct RichInlineMeasureState(UIElement Child, long WidthBits, long HeightBits);
 
     /// <summary>Provides RichLayoutBuilder.</summary>
-    private sealed class RichLayoutBuilder
+    private sealed partial class RichLayoutBuilder
     {
         /// <summary>Stores document.</summary>
         private readonly Documents.FlowDocument _document;
@@ -231,7 +231,9 @@ public partial class RichTextBox
         /// <param name = "width">The width value.</param>
         /// <param name="isCurrent">The publication authority check.</param>
         /// <param name="firstLine">The identity of the first visual line.</param>
-        internal RichLayoutBuilder(Documents.FlowDocument document, double width, Func<bool> isCurrent, int firstLine)
+        /// <param name="exclusions">The areas of floaters and figures that text flows around, relative to the content of the paragraph, or null.</param>
+        /// <param name="anchors">The host that lays out the floaters and figures that are anchored in the text, or null when there are none.</param>
+        internal RichLayoutBuilder(Documents.FlowDocument document, double width, Func<bool> isCurrent, int firstLine, Documents.FlowExclusion[]? exclusions = null, IAnchorHost? anchors = null)
         {
             _document = document;
             _isCurrent = isCurrent;
@@ -239,6 +241,9 @@ public partial class RichTextBox
             _baseLineHeight = document.FontSize * RichLineHeightRatio;
             _lineHeight = _baseLineHeight;
             _lineOrdinal = firstLine;
+            _lineRight = width;
+            _anchors = anchors;
+            _exclusions.AddRange(exclusions ?? []);
         }
 
         /// <summary>Gets the laid out glyphs of the text that was built.</summary>
@@ -282,17 +287,17 @@ public partial class RichTextBox
             }
 
             _exactLineHeight = exactLineHeight && !double.IsNaN(lineHeight);
+            var owner = segments[from].Paragraph;
+            _alignment = alignment;
             for (var index = from; index < to; index++)
             {
-                var segment = segments[index];
-                if (!ReferenceEquals(_paragraph, segment.Paragraph))
+                if (ConsumeAnchored(segments, ref index, owner))
                 {
-                    _paragraph = segment.Paragraph;
-                    _lineStart = _paragraph.TextIndent;
-                    _x = _lineStart;
+                    continue;
                 }
 
-                _alignment = alignment;
+                var segment = segments[index];
+                EnterParagraph(segment.Paragraph);
                 AppendSegment(segment, index == segments.Count - 1 && segment.IsParagraphBreak);
                 if (!_isCurrent())
                 {
@@ -407,7 +412,7 @@ public partial class RichTextBox
             {
                 var end = index < boundaries.Length ? boundaries[index] : text.Length;
                 var fragment = text[boundaries[first]..end];
-                var exceedsWidth = index > first + 1 && TextServices.MeasureFormatted(fragment, element.FontSize, face).Width > _width - _lineStart;
+                var exceedsWidth = index > first + 1 && TextServices.MeasureFormatted(fragment, element.FontSize, face).Width > _lineRight - _lineStart;
                 if (!_isCurrent())
                 {
                     return;
@@ -566,12 +571,12 @@ public partial class RichTextBox
                 return;
             }
 
-            if (_glyphs.Count > _glyphLineStart && _x + size.Width > _width && !string.IsNullOrWhiteSpace(text))
+            if (_glyphs.Count > _glyphLineStart && _x + size.Width > _lineRight && !string.IsNullOrWhiteSpace(text))
             {
                 FinishLine(true);
             }
 
-            if (canSplit && size.Width > _width - _lineStart && text.Length > 1)
+            if (canSplit && size.Width > _lineRight - _lineStart && text.Length > 1)
             {
                 AppendLongToken(text, start, element, face, symbolStart, effects);
                 return;
@@ -642,12 +647,11 @@ public partial class RichTextBox
             AlignLine(justify);
             _maximum = Math.Max(_maximum, _x);
             _y += _lineHeight;
-            _x = 0;
-            _lineStart = 0;
             _lineHeight = _baseLineHeight;
             _glyphLineStart = _glyphs.Count;
             _chunkLineStart = _chunks.Count;
             _lineOrdinal++;
+            BeginLine(0);
         }
 
         /// <summary>Provides GetJustificationSpacing.</summary>
@@ -670,7 +674,7 @@ public partial class RichTextBox
                 }
             }
 
-            return spaces == 0 ? 0 : Math.Max(0, _width - _x) / spaces;
+            return spaces == 0 ? 0 : Math.Max(0, _lineRight - _x) / spaces;
         }
 
         /// <summary>Computes the current line's alignment offset.</summary>
@@ -679,8 +683,8 @@ public partial class RichTextBox
         {
             return !double.IsFinite(_width) ? 0 : _alignment switch
             {
-                TextAlignment.Center => Math.Max(0, _width - _x) * HalfLine,
-                TextAlignment.Right => Math.Max(0, _width - _x),
+                TextAlignment.Center => Math.Max(0, _lineRight - _x) * HalfLine,
+                TextAlignment.Right => Math.Max(0, _lineRight - _x),
                 _ => 0,
             };
         }

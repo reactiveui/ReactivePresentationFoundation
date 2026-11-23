@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Annotations;
-using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 
@@ -31,13 +30,7 @@ internal static class FlowPageFilter
             }
 
             anyPage = true;
-            if (view.DocumentPage.Visual is not RichTextBox { Document: { } } host)
-            {
-                return true;
-            }
-
-            var pageStart = -host.HighlightOffset;
-            if (IsOnPage(attachedAnnotation.Annotation, anchor, pageStart, pageStart + host.Document.PlainText.Length))
+            if (!FlowPageText.TryGetRange(view.DocumentPage.Visual, out var pageStart, out var pageEnd) || IsOnPage(attachedAnnotation.Annotation, anchor, pageStart, pageEnd))
             {
                 return true;
             }

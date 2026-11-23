@@ -14,6 +14,9 @@ public partial class RichTextBox
         /// <summary>The width a table gets when the document is measured without a width limit.</summary>
         private const double UnboundedTableWidth = 816;
 
+        /// <summary>The first visual line identity of the content of floaters and figures, which keeps it apart from the lines of paragraphs.</summary>
+        private const int AnchoredLineBase = 16_000_000;
+
         /// <summary>The document.</summary>
         private readonly FlowDocument _document;
 
@@ -31,6 +34,9 @@ public partial class RichTextBox
 
         /// <summary>The text segments of the document in order.</summary>
         private readonly List<FlowDocument.DocumentSegment> _segments;
+
+        /// <summary>The page that the columns of the document sit on.</summary>
+        private readonly FlowPageContext _page;
 
         /// <summary>The glyphs of all paragraphs.</summary>
         private readonly List<RichGlyph> _glyphs = [];
@@ -59,17 +65,28 @@ public partial class RichTextBox
         /// <summary>Whether no block has taken its place yet.</summary>
         private bool _atTop = true;
 
+        /// <summary>The areas of floaters and figures that text flows around, in document coordinates.</summary>
+        private List<FlowExclusion> _exclusions = [];
+
+        /// <summary>The identity of the next visual line of the content of a floater or figure.</summary>
+        private int _anchoredLine = AnchoredLineBase;
+
+        /// <summary>The bottom of the lowest floater or figure.</summary>
+        private double _anchoredBottom;
+
         /// <summary>Initializes a new instance of the <see cref="FlowBlockLayoutBuilder"/> class.</summary>
         /// <param name="document">The document.</param>
         /// <param name="width">The available width.</param>
         /// <param name="measurer">The captured measuring service.</param>
         /// <param name="isCurrent">The publication authority check.</param>
-        internal FlowBlockLayoutBuilder(FlowDocument document, double width, ITextMeasurer? measurer, Func<bool> isCurrent)
+        /// <param name="page">The page the document is laid out for, or null for a document that is not shown in pages.</param>
+        internal FlowBlockLayoutBuilder(FlowDocument document, double width, ITextMeasurer? measurer, Func<bool> isCurrent, FlowPageContext? page = null)
         {
             _document = document;
             _width = width;
             _measurer = measurer;
             _isCurrent = isCurrent;
+            _page = page ?? FlowPageContext.ForColumn(document, width);
             _generation = document.LayoutGeneration;
             _segments = document.GetSegments();
             _endHeight = document.FontSize * FlowBlockMetrics.LineHeightRatio;
@@ -88,6 +105,7 @@ public partial class RichTextBox
                 return null;
             }
 
+            y = Math.Max(y, _anchoredBottom);
             root.Bounds = new(0, 0, _extentWidth, y);
             return new(_glyphs, _chunks, _end, _endHeight, _extentWidth, _document, _generation, _measurer)
             {

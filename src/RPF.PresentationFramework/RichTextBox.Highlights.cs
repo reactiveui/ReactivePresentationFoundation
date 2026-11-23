@@ -15,6 +15,12 @@ public partial class RichTextBox
     /// <summary>Gets or sets the number that is added to an offset of the highlighted text container to get the offset in the document of the text box.</summary>
     internal int HighlightOffset { get; set; }
 
+    /// <summary>Gets or sets the first text offset whose highlights are drawn.</summary>
+    internal int HighlightRangeStart { get; set; }
+
+    /// <summary>Gets or sets the text offset after the last text whose highlights are drawn.</summary>
+    internal int HighlightRangeEnd { get; set; } = int.MaxValue;
+
     /// <summary>Draws the highlights again, wherever the control shows its document.</summary>
     internal void InvalidateHighlights() => InvalidateContent();
 
@@ -46,6 +52,29 @@ public partial class RichTextBox
     private HighlightSpan[] ResolveHighlights()
     {
         var layer = GetValue(AnnotationService.HighlightLayerProperty) as AnnotationHighlightLayer ?? (HighlightContainer ?? Document.TextContainer).HighlightLayer;
-        return layer is { IsEmpty: false } ? layer.CreateSpans(HighlightOffset) : [];
+        if (layer is not { IsEmpty: false })
+        {
+            return [];
+        }
+
+        var spans = layer.CreateSpans(HighlightOffset);
+        return HighlightRangeStart == 0 && HighlightRangeEnd == int.MaxValue ? spans : LimitHighlights(spans);
+    }
+
+    /// <summary>Keeps the highlights that touch the range of text whose highlights are drawn.</summary>
+    /// <param name="spans">The spans of the highlights.</param>
+    /// <returns>The spans inside the range.</returns>
+    private HighlightSpan[] LimitHighlights(HighlightSpan[] spans)
+    {
+        var kept = new List<HighlightSpan>(spans.Length);
+        foreach (var span in spans)
+        {
+            if (span.End > HighlightRangeStart && span.Start < HighlightRangeEnd)
+            {
+                kept.Add(span);
+            }
+        }
+
+        return kept.ToArray();
     }
 }

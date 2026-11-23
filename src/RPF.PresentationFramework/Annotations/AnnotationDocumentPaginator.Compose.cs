@@ -41,15 +41,15 @@ public sealed partial class AnnotationDocumentPaginator
             Layout(decorator);
             attachedAnnotations = [.. _locatorManager.ProcessAnnotations(view)];
         }
-        else if (page.Visual is RichTextBox { Document: { } } host)
+        else if (page.Visual is FrameworkElement content && FlowPageText.TryGetRange(content, out var pageStart, out var pageEnd))
         {
             Canvas canvas = new() { Width = page.Size.Width, Height = page.Size.Height };
-            host.Width = host.RenderSize.Width;
-            host.Height = host.RenderSize.Height;
-            _ = canvas.Children.Add(host);
+            content.Width = content.RenderSize.Width;
+            content.Height = content.RenderSize.Height;
+            _ = canvas.Children.Add(content);
             decorator.Child = canvas;
             Layout(decorator);
-            attachedAnnotations = FindFlowAnnotations(host);
+            attachedAnnotations = FindFlowAnnotations(content, pageStart, pageEnd);
         }
         else
         {
@@ -70,9 +70,11 @@ public sealed partial class AnnotationDocumentPaginator
     }
 
     /// <summary>Finds the annotations of the flow document whose text is on a page.</summary>
-    /// <param name="host">The text box that shows the page, which knows the part of the document it shows.</param>
-    /// <returns>The attached annotations, whose parent is the text box.</returns>
-    private List<IAttachedAnnotation> FindFlowAnnotations(RichTextBox host)
+    /// <param name="content">The content of the page: the text box that shows it, or the element that holds the text box of each column.</param>
+    /// <param name="pageStart">The offset of the first character of the page in the text container.</param>
+    /// <param name="pageEnd">The offset after the last character of the page.</param>
+    /// <returns>The attached annotations, whose parent is the content of the page.</returns>
+    private List<IAttachedAnnotation> FindFlowAnnotations(FrameworkElement content, int pageStart, int pageEnd)
     {
         List<IAttachedAnnotation> attachedAnnotations = [];
         var document = (FlowDocument)_originalPaginator.Source;
@@ -84,7 +86,7 @@ public sealed partial class AnnotationDocumentPaginator
         {
             foreach (var anchor in annotation.Anchors)
             {
-                if (FindFlowAnchor(document, prefix, anchor, annotation, host) is { } attached)
+                if (FindFlowAnchor(new(document, prefix, content, pageStart, pageEnd), anchor, annotation) is { } attached)
                 {
                     attachedAnnotations.Add(attached);
                 }
@@ -95,29 +97,33 @@ public sealed partial class AnnotationDocumentPaginator
     }
 
     /// <summary>Resolves the first locator of an anchor that resolves to text of a page.</summary>
-    /// <param name="document">The flow document.</param>
-    /// <param name="prefix">The locator of the document.</param>
+    /// <param name="page">The page whose text is looked for.</param>
     /// <param name="anchor">The anchor.</param>
     /// <param name="annotation">The annotation.</param>
-    /// <param name="host">The text box that shows the page.</param>
     /// <returns>The attached annotation, or null.</returns>
-    private AttachedAnnotation? FindFlowAnchor(FlowDocument document, ContentLocator prefix, AnnotationResource anchor, Annotation annotation, RichTextBox host)
+    private AttachedAnnotation? FindFlowAnchor(in FlowPageTarget page, AnnotationResource anchor, Annotation annotation)
     {
-        var pageStart = -host.HighlightOffset;
-        var pageEnd = pageStart + host.Document.PlainText.Length;
         foreach (var locator in anchor.ContentLocators)
         {
-            var resolved = _locatorManager.FindAttachedAnchor(document, [prefix], locator, out var level);
+            var resolved = _locatorManager.FindAttachedAnchor(page.Document, [page.Prefix], locator, out var level);
             if (level is AttachmentLevel.Unresolved or AttachmentLevel.Incomplete || resolved is not TextAnchor textAnchor)
             {
                 continue;
             }
 
-            return FlowPageFilter.IsOnPage(annotation, textAnchor, pageStart, pageEnd) ? new(_locatorManager, annotation, anchor, resolved, level, host) : null;
+            return FlowPageFilter.IsOnPage(annotation, textAnchor, page.Start, page.End) ? new(_locatorManager, annotation, anchor, resolved, level, page.Content) : null;
         }
 
         return null;
     }
+
+    /// <summary>A page of a flow document whose annotations are looked for.</summary>
+    /// <param name="Document">The flow document.</param>
+    /// <param name="Prefix">The locator of the document.</param>
+    /// <param name="Content">The content of the page, the parent of its attached annotations.</param>
+    /// <param name="Start">The offset of the first character of the page in the text container.</param>
+    /// <param name="End">The offset after the last character of the page.</param>
+    private readonly record struct FlowPageTarget(FlowDocument Document, ContentLocator Prefix, FrameworkElement Content, int Start, int End);
 
     /// <summary>A page with the annotations over it.</summary>
     /// <param name="visual">The visual of the page with the annotation components.</param>

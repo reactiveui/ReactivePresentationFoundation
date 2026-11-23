@@ -1,13 +1,13 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/documents/FlowDocumentPaginator.cs.
 using System.Windows.Data;
 
 namespace System.Windows.Documents;
 
-/// <summary>Splits a flow document into pages by laying it out in a measuring host and cutting it at line boundaries.</summary>
-internal sealed class FlowDocumentPaginator : DynamicDocumentPaginator
+/// <summary>Splits a flow document into pages: it lays the document out in one column, cuts it into the columns of the pages and shows each column as a clipped view.</summary>
+internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 {
     /// <summary>The page width used until a size is assigned.</summary>
     private const double DefaultPageWidth = 816;
@@ -15,25 +15,25 @@ internal sealed class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <summary>The page height used until a size is assigned.</summary>
     private const double DefaultPageHeight = 1056;
 
-    /// <summary>The inset the hosting editor leaves around its text.</summary>
-    private const double HostInset = 4;
-
-    /// <summary>The inset the hosting editor leaves on both sides of its text.</summary>
-    private const double TotalInset = HostInset * 2;
+    /// <summary>The share of the width that a page margin adjustment gives back to avoid a column that is one pixel too narrow (FlowDocumentPage.FormatFinite).</summary>
+    private const double MarginAdjustmentDrift = 100;
 
     /// <summary>The name of the template part that hosts the document.</summary>
     private const string ContentHostName = "PART_ContentHost";
 
-    /// <summary>The template of the editor that shows a page: its background around the inset document, without a border or scroll bars.</summary>
+    /// <summary>The template of the editor that shows a column: its background around the document, without a border, an inset or scroll bars.</summary>
     private static readonly ControlTemplate HostTemplate = CreateHostTemplate();
 
     /// <summary>Stores the document that is paginated.</summary>
     private readonly FlowDocument _document;
 
-    /// <summary>Stores the UTF-16 offset at which each page starts.</summary>
-    private readonly List<int> _starts = [];
+    /// <summary>Stores the columns that the document was cut into.</summary>
+    private readonly List<FlowSlab> _slabs = [];
 
-    /// <summary>Stores the size of each page.</summary>
+    /// <summary>Stores which columns belong to which page.</summary>
+    private readonly List<PageRange> _pages = [];
+
+    /// <summary>Stores the size the viewer offers to a page.</summary>
     private Size _pageSize = new(DefaultPageWidth, DefaultPageHeight);
 
     /// <summary>Stores the document revision the pages were computed for.</summary>
@@ -42,8 +42,23 @@ internal sealed class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <summary>Stores the page size the pages were computed for.</summary>
     private Size _paginatedSize;
 
-    /// <summary>Stores the length of the paginated text.</summary>
-    private int _textLength;
+    /// <summary>Stores the page properties of the document the pages were computed for.</summary>
+    private PageKey _paginatedKey;
+
+    /// <summary>Stores the size of the pages, after the page properties of the document were applied.</summary>
+    private Size _actualSize;
+
+    /// <summary>Stores the margin of the pages.</summary>
+    private Thickness _margin;
+
+    /// <summary>Stores the columns of a page.</summary>
+    private FlowColumnLayout _columns;
+
+    /// <summary>Stores the height of the area of a page that holds columns.</summary>
+    private double _contentHeight;
+
+    /// <summary>Stores the height of the document laid out in one column.</summary>
+    private double _documentHeight;
 
     /// <summary>Initializes a new instance of the <see cref="FlowDocumentPaginator"/> class.</summary>
     /// <param name="document">The document to paginate.</param>
@@ -63,7 +78,7 @@ internal sealed class FlowDocumentPaginator : DynamicDocumentPaginator
         get
         {
             Paginate();
-            return _starts.Count;
+            return _pages.Count;
         }
     }
 
@@ -91,17 +106,8 @@ internal sealed class FlowDocumentPaginator : DynamicDocumentPaginator
     {
         Paginate();
         ArgumentOutOfRangeException.ThrowIfNegative(pageNumber);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageNumber, _starts.Count);
-        var start = _starts[pageNumber];
-        var end = pageNumber + 1 < _starts.Count ? _starts[pageNumber + 1] : _textLength;
-        var host = CreateHost(_document.ExtractRange(start, end - start));
-        host.HighlightContainer = _document.TextContainer;
-        host.HighlightOffset = -start;
-        var padding = ResolvePadding();
-        var content = new Size(Math.Max(0, _pageSize.Width - padding.Left - padding.Right), Math.Max(0, _pageSize.Height - padding.Top - padding.Bottom));
-        host.Measure(content);
-        host.Arrange(new(default, content));
-        return new FlowPage(host, _pageSize, new(default, _pageSize), new(padding.Left, padding.Top, content.Width, content.Height), start);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageNumber, _pages.Count);
+        return BuildPage(pageNumber);
     }
 
     /// <inheritdoc/>
@@ -128,7 +134,7 @@ internal sealed class FlowDocumentPaginator : DynamicDocumentPaginator
         Paginate();
         var offset = pointer.Utf16Offset;
         var page = 0;
-        while (page + 1 < _starts.Count && _starts[page + 1] <= offset)
+        while (page + 1 < _pages.Count && GetPageStart(page + 1) <= offset)
         {
             page++;
         }
@@ -156,7 +162,7 @@ internal sealed class FlowDocumentPaginator : DynamicDocumentPaginator
         return host;
     }
 
-    /// <summary>Creates the template of an editor that shows a page.</summary>
+    /// <summary>Creates the template of an editor that shows a column.</summary>
     /// <returns>The sealed template.</returns>
     private static ControlTemplate CreateHostTemplate()
     {
@@ -165,29 +171,17 @@ internal sealed class FlowDocumentPaginator : DynamicDocumentPaginator
         return template;
     }
 
-    /// <summary>Creates the tree of the template of an editor that shows a page: one border with the background and the inset that hosts the document.</summary>
+    /// <summary>Creates the tree of the template of an editor that shows a column: one border with the background that hosts the document.</summary>
     /// <param name="owner">The editor.</param>
     /// <returns>The root of the tree.</returns>
     private static Border CreateHostTree(Control owner)
     {
-        var root = new Border { Name = ContentHostName, Padding = new(HostInset) };
+        var root = new Border { Name = ContentHostName };
         _ = root.SetTemplateBinding(Border.BackgroundProperty, new Binding { Source = owner, Path = new(Control.BackgroundProperty), Mode = BindingMode.OneWay });
         var names = new NameScope();
         NameScope.SetNameScope(root, names);
         names.RegisterName(ContentHostName, root);
         return root;
-    }
-
-    /// <summary>Resolves the padding of the page, treating automatic sides as zero.</summary>
-    /// <returns>The padding.</returns>
-    private Thickness ResolvePadding()
-    {
-        var padding = _document.PagePadding;
-        return new(
-            double.IsNaN(padding.Left) ? 0 : padding.Left,
-            double.IsNaN(padding.Top) ? 0 : padding.Top,
-            double.IsNaN(padding.Right) ? 0 : padding.Right,
-            double.IsNaN(padding.Bottom) ? 0 : padding.Bottom);
     }
 
     /// <summary>Discards the computed pages after the document changed.</summary>
@@ -199,94 +193,161 @@ internal sealed class FlowDocumentPaginator : DynamicDocumentPaginator
         OnPagesChanged(new(0, int.MaxValue));
     }
 
-    /// <summary>Computes the page starts when the document or page size changed.</summary>
+    /// <summary>Gets the first UTF-16 offset of a page.</summary>
+    /// <param name="pageNumber">The zero based number of the page.</param>
+    /// <returns>The offset, or zero for a page without columns.</returns>
+    private int GetPageStart(int pageNumber) => _pages[pageNumber].Count == 0 ? 0 : _slabs[_pages[pageNumber].First].TextStart;
+
+    /// <summary>Computes the size of a page: the size of the document when it sets one, otherwise the size of the viewer within the limits of the document.</summary>
+    /// <returns>The size of the page.</returns>
+    private Size ComputePageSize()
+    {
+        var width = _document.PageWidth;
+        if (double.IsNaN(width))
+        {
+            width = Math.Max(_document.MinPageWidth, Math.Min(_document.MaxPageWidth, _pageSize.Width));
+        }
+
+        var height = _document.PageHeight;
+        if (double.IsNaN(height))
+        {
+            height = Math.Max(_document.MinPageHeight, Math.Min(_document.MaxPageHeight, _pageSize.Height));
+        }
+
+        return new(width, height);
+    }
+
+    /// <summary>Reads the properties of the document that decide the size, margin and columns of its pages.</summary>
+    /// <returns>The properties.</returns>
+    private PageKey GetKey() => new(
+        _document.PageWidth,
+        _document.PageHeight,
+        _document.MinPageWidth,
+        _document.MaxPageWidth,
+        _document.MinPageHeight,
+        _document.MaxPageHeight,
+        _document.PagePadding,
+        _document.ColumnWidth,
+        _document.ColumnGap,
+        _document.IsColumnWidthFlexible,
+        _document.LineHeight,
+        _document.FontSize);
+
+    /// <summary>Computes the pages when the document or the page size changed.</summary>
     private void Paginate()
     {
-        if (_paginatedRevision == _document.Revision && _paginatedSize == _pageSize)
+        var key = GetKey();
+        if (_paginatedRevision == _document.Revision && _paginatedSize == _pageSize && _paginatedKey == key)
         {
             return;
         }
 
-        _starts.Clear();
-        _starts.Add(0);
-        _textLength = _document.PlainText.Length;
+        _slabs.Clear();
+        _pages.Clear();
         _paginatedRevision = _document.Revision;
         _paginatedSize = _pageSize;
-        if (_textLength > 0)
+        _paginatedKey = key;
+        _actualSize = ComputePageSize();
+        ResolveGeometry();
+        if (_document.PlainText.Length > 0)
         {
-            FindBreaks();
+            FindColumns();
         }
 
+        GroupPages();
         OnPaginationCompleted(EventArgs.Empty);
     }
 
-    /// <summary>Finds the page starts by laying out the whole document at the width of a page.</summary>
-    private void FindBreaks()
+    /// <summary>Resolves the margin of the pages and their columns.</summary>
+    private void ResolveGeometry()
     {
-        var padding = ResolvePadding();
-        var width = Math.Max(1, _pageSize.Width - padding.Left - padding.Right);
-        var height = Math.Max(1, _pageSize.Height - padding.Top - padding.Bottom);
-        var host = CreateHost(_document.Clone());
+        var margin = _document.ComputePageMargin();
+        var width = Math.Max(1, _actualSize.Width - margin.Left - margin.Right);
+        var adjustment = FlowColumnLayout.GetMarginAdjustment(_document, width);
+        if (adjustment > 0)
+        {
+            margin = new(margin.Left, margin.Top, margin.Right + adjustment - (adjustment / MarginAdjustmentDrift), margin.Bottom);
+            width = Math.Max(1, _actualSize.Width - margin.Left - margin.Right);
+        }
+
+        _margin = margin;
+        _contentHeight = Math.Max(1, _actualSize.Height - margin.Top - margin.Bottom);
+        _columns = FlowColumnLayout.Resolve(_document, width);
+    }
+
+    /// <summary>Lays the whole document out in the width of one column and cuts it into columns.</summary>
+    private void FindColumns()
+    {
+        var width = _columns.ColumnWidth;
+        var host = CreateDocumentHost();
+        host.PageContext = GetPageContext();
         host.Measure(new(width, double.PositiveInfinity));
-        host.Arrange(new(default, new Size(width, Math.Max(height, host.DesiredSize.Height))));
-        var start = 0;
-        while (true)
-        {
-            var end = FindPageEnd(host, start, height - TotalInset);
-            if (end >= _textLength)
-            {
-                return;
-            }
-
-            _starts.Add(end);
-            start = end;
-        }
+        host.Arrange(new(0, 0, width, Math.Max(1, host.DesiredSize.Height)));
+        var model = host.BuildPaginationModel(width);
+        _documentHeight = Math.Max(1, Math.Max(model.Height, host.DesiredSize.Height));
+        _slabs.AddRange(FlowPaginationPlanner.Plan(model, _contentHeight));
     }
 
-    /// <summary>Finds the first offset that does not fit on the page that begins at an offset.</summary>
-    /// <param name="host">The laid out document.</param>
-    /// <param name="start">The first offset of the page.</param>
-    /// <param name="available">The height available to text.</param>
-    /// <returns>The first offset of the next page, or the text length when the page is the last.</returns>
-    private int FindPageEnd(RichTextBox host, int start, double available)
+    /// <summary>Gets the page that the editors of the columns lay the document out for.</summary>
+    /// <returns>The page.</returns>
+    private FlowPageContext GetPageContext() => new(_actualSize.Width, _actualSize.Height, _margin, _columns.Count, _columns.ColumnWidth, _columns.Gap);
+
+    /// <summary>Puts the columns on pages: a page holds as many columns as fit next to each other, and a forced page break ends a page early.</summary>
+    private void GroupPages()
     {
-        var limit = host.GetCharacterRect(start).Top + available;
-        var low = start + 1;
-        var high = _textLength;
-        if (host.GetCharacterRect(high - 1).Bottom <= limit)
+        var first = 0;
+        var inPage = 0;
+        for (var index = 0; index < _slabs.Count; index++)
         {
-            return _textLength;
+            inPage++;
+            var endsPage = inPage == _columns.Count || _slabs[index].EndedBy == FlowBreakKind.Page || index == _slabs.Count - 1;
+            if (!endsPage)
+            {
+                continue;
+            }
+
+            _pages.Add(new(first, inPage));
+            first = index + 1;
+            inPage = 0;
         }
 
-        while (low < high)
+        if (_pages.Count != 0)
         {
-            var middle = low + ((high - low) >> 1);
-            if (host.GetCharacterRect(middle - 1).Bottom <= limit)
-            {
-                low = middle + 1;
-            }
-            else
-            {
-                high = middle;
-            }
+            return;
         }
 
-        return Math.Min(Math.Max(low - 1, start + 1), _textLength);
+        _pages.Add(new(0, 0));
     }
 
-    /// <summary>Represents one page cut from the document.</summary>
-    private sealed class FlowPage : DocumentPage
-    {
-        /// <summary>Initializes a new instance of the <see cref="FlowPage"/> class.</summary>
-        /// <param name="visual">The page content.</param>
-        /// <param name="pageSize">The size of the page.</param>
-        /// <param name="bleedBox">The bleed box.</param>
-        /// <param name="contentBox">The content box.</param>
-        /// <param name="start">The first UTF-16 offset of the page.</param>
-        internal FlowPage(Visual visual, Size pageSize, Rect bleedBox, Rect contentBox, int start)
-            : base(visual, pageSize, bleedBox, contentBox) => Start = start;
+    /// <summary>The properties of the document that decide the size, margin and columns of its pages.</summary>
+    /// <param name="Width">The page width.</param>
+    /// <param name="Height">The page height.</param>
+    /// <param name="MinWidth">The minimum page width.</param>
+    /// <param name="MaxWidth">The maximum page width.</param>
+    /// <param name="MinHeight">The minimum page height.</param>
+    /// <param name="MaxHeight">The maximum page height.</param>
+    /// <param name="Padding">The page padding.</param>
+    /// <param name="ColumnWidth">The column width.</param>
+    /// <param name="ColumnGap">The column gap.</param>
+    /// <param name="IsFlexible">Whether columns are flexible.</param>
+    /// <param name="LineHeight">The line height of the document.</param>
+    /// <param name="FontSize">The font size of the document.</param>
+    private readonly record struct PageKey(
+        double Width,
+        double Height,
+        double MinWidth,
+        double MaxWidth,
+        double MinHeight,
+        double MaxHeight,
+        Thickness Padding,
+        double ColumnWidth,
+        double ColumnGap,
+        bool IsFlexible,
+        double LineHeight,
+        double FontSize);
 
-        /// <summary>Gets the first UTF-16 offset of the page.</summary>
-        internal int Start { get; }
-    }
+    /// <summary>Which columns belong to a page.</summary>
+    /// <param name="First">The index of the first column.</param>
+    /// <param name="Count">The number of columns.</param>
+    private readonly record struct PageRange(int First, int Count);
 }

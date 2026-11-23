@@ -35,6 +35,7 @@ internal static class FlowBlockMetrics
         var margin = element switch
         {
             Block block => block.Margin,
+            AnchoredBlock anchored => anchored.Margin,
             ListItem item => item.Margin,
             _ => default,
         };
@@ -47,6 +48,7 @@ internal static class FlowBlockMetrics
     internal static Thickness GetBorder(TextElement element) => element switch
     {
         Block block => block.BorderThickness,
+        AnchoredBlock anchored => anchored.BorderThickness,
         ListItem item => item.BorderThickness,
         TableCell cell => cell.BorderThickness,
         _ => default,
@@ -58,6 +60,7 @@ internal static class FlowBlockMetrics
     internal static Brush? GetBorderBrush(TextElement element) => element switch
     {
         Block block => block.BorderBrush,
+        AnchoredBlock anchored => anchored.BorderBrush,
         ListItem item => item.BorderBrush,
         TableCell cell => cell.BorderBrush,
         _ => null,
@@ -72,6 +75,7 @@ internal static class FlowBlockMetrics
         var padding = element switch
         {
             Block block => block.Padding,
+            AnchoredBlock anchored => anchored.Padding,
             ListItem item => item.Padding,
             TableCell cell => cell.Padding,
             _ => default,

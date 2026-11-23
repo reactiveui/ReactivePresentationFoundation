@@ -77,9 +77,9 @@ internal static class HighlightSurfaces
                 continue;
             }
 
-            var length = box.Document.PlainText.Length;
+            var length = Math.Min(box.Document.PlainText.Length, box.HighlightRangeEnd);
             Rect line = Rect.Empty;
-            for (var offset = Math.Max(start + box.HighlightOffset, 0); offset < Math.Min(end + box.HighlightOffset, length); offset++)
+            for (var offset = Math.Max(start + box.HighlightOffset, box.HighlightRangeStart); offset < Math.Min(end + box.HighlightOffset, length); offset++)
             {
                 var character = box.GetCharacterRect(offset);
                 if (character.IsEmpty || character.Width <= 0)
@@ -132,6 +132,24 @@ internal static class HighlightSurfaces
         return false;
     }
 
+    /// <summary>Adds the text boxes of an element and of its visual descendants, without looking inside a text box.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="boxes">The list that receives the text boxes.</param>
+    internal static void Collect(DependencyObject element, List<RichTextBox> boxes)
+    {
+        if (element is RichTextBox box)
+        {
+            boxes.Add(box);
+            return;
+        }
+
+        var count = VisualTreeHelper.GetChildrenCount(element);
+        for (var index = 0; index < count; index++)
+        {
+            Collect(VisualTreeHelper.GetChild(element, index), boxes);
+        }
+    }
+
     /// <summary>Adds the rectangle of a line of a text box in the coordinates of an element.</summary>
     /// <param name="rectangles">The list that receives the rectangle.</param>
     /// <param name="element">The element.</param>
@@ -147,24 +165,6 @@ internal static class HighlightSurfaces
         rectangles.Add(new(0, ReferenceEquals(box, element) || box.TransformToAncestor(element) is not { } transform ? line : transform.TransformBounds(line)));
     }
 
-    /// <summary>Adds the text boxes of an element and of its visual descendants, without looking inside a text box.</summary>
-    /// <param name="element">The element.</param>
-    /// <param name="boxes">The list that receives the text boxes.</param>
-    private static void Collect(DependencyObject element, List<RichTextBox> boxes)
-    {
-        if (element is RichTextBox box)
-        {
-            boxes.Add(box);
-            return;
-        }
-
-        var count = VisualTreeHelper.GetChildrenCount(element);
-        for (var index = 0; index < count; index++)
-        {
-            Collect(VisualTreeHelper.GetChild(element, index), boxes);
-        }
-    }
-
     /// <summary>Converts an offset of a text container to the offset in the document that a text box shows.</summary>
     /// <param name="box">The text box.</param>
     /// <param name="container">The text container.</param>
@@ -174,6 +174,10 @@ internal static class HighlightSurfaces
     private static bool TryGetLocalOffset(RichTextBox box, TextContainer container, int offset, out int local)
     {
         local = offset + box.HighlightOffset;
-        return ReferenceEquals(box.HighlightContainer ?? box.Document.TextContainer, container) && local >= 0 && local <= box.Document.PlainText.Length;
+        var length = box.Document.PlainText.Length;
+        return ReferenceEquals(box.HighlightContainer ?? box.Document.TextContainer, container)
+            && local >= box.HighlightRangeStart
+            && local <= length
+            && (local < box.HighlightRangeEnd || box.HighlightRangeEnd >= length);
     }
 }

@@ -38,4 +38,10 @@ internal enum FlowBlockKind
 
     /// <summary>A block that holds a user interface element.</summary>
     UIContainer,
+
+    /// <summary>A floater anchored in a paragraph.</summary>
+    Floater,
+
+    /// <summary>A figure anchored in a paragraph.</summary>
+    Figure,
 }
