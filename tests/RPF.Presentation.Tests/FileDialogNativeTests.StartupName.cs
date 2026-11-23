@@ -38,30 +38,48 @@ public sealed partial class FileDialogNativeTests
             var expectedName = edit || select ? EditedStartupName : InitialHintName;
             var child = Directory.CreateDirectory(Path.Combine(initial, expectedName)).FullName;
             _ = Directory.CreateDirectory(Path.Combine(initial, InitialHintName));
-            var gate = new InitialHintGate(Environment.CurrentManagedThreadId);
-            var model = new OpenFolderDialog { InitialDirectory = initial, FolderName = InitialHintName, AddToRecent = false };
-            Func<string, string?> resolver = gate.Resolve;
-            using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null, resolver, null], null)!;
-            var state = new StartupNameNavigation(first, initial, gate, backend, edit, select, editBeforeNavigation);
-            try
-            {
-                var accepted = Drive(() => (bool)InvokeBackend(backend, "Show")!, state.Step);
-                var names = (string[])Backend.GetProperty("FileNames", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
-                await Assert.That(state.BeforeApplication).IsTrue();
-                await Assert.That(state.Submitted).IsTrue();
-                await Assert.That(state.EntryText).IsEqualTo(expectedName);
-                await Assert.That(accepted).IsTrue();
-                await Assert.That(names).IsEquivalentTo(new[] { child });
-            }
-            finally
-            {
-                gate.Release();
-                _ = gate.WaitForFinish();
-            }
+            var observation = RunOnGtkWorker(() => ExerciseStartupNameNavigation(first, initial, edit, select, editBeforeNavigation));
+            await Assert.That(observation.BeforeApplication).IsTrue();
+            await Assert.That(observation.Submitted).IsTrue();
+            await Assert.That(observation.EntryText).IsEqualTo(expectedName);
+            await Assert.That(observation.Accepted).IsTrue();
+            await Assert.That(observation.Names).IsEquivalentTo(new[] { child });
         }
         finally
         {
             root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Runs the delayed startup navigation on the GTK owner thread.</summary>
+    /// <param name="first">The first folder.</param>
+    /// <param name="initial">The resolved initial folder.</param>
+    /// <param name="edit">Whether a later edit replaces the original name.</param>
+    /// <param name="select">Whether a native child selection replaces the original name.</param>
+    /// <param name="editBeforeNavigation">Whether the edit precedes the second folder change.</param>
+    /// <returns>The navigation, entry and accepted selection observations.</returns>
+    private static (bool BeforeApplication, bool Submitted, string? EntryText, bool Accepted, string[] Names) ExerciseStartupNameNavigation(
+        string first,
+        string initial,
+        bool edit,
+        bool select,
+        bool editBeforeNavigation)
+    {
+        var gate = new InitialHintGate(Environment.CurrentManagedThreadId);
+        var model = new OpenFolderDialog { InitialDirectory = initial, FolderName = InitialHintName, AddToRecent = false };
+        Func<string, string?> resolver = gate.Resolve;
+        using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null, resolver, null], null)!;
+        var state = new StartupNameNavigation(first, initial, gate, backend, edit, select, editBeforeNavigation);
+        try
+        {
+            var accepted = Drive(() => (bool)InvokeBackend(backend, "Show")!, state.Step);
+            var names = (string[])Backend.GetProperty("FileNames", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
+            return (state.BeforeApplication, state.Submitted, state.EntryText, accepted, names);
+        }
+        finally
+        {
+            gate.Release();
+            _ = gate.WaitForFinish();
         }
     }
 

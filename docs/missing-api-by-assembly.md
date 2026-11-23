@@ -47,6 +47,10 @@ current folder before observing or editing it. Its existing initial-directory as
 name, retry, navigation and link scenarios passed on Fedora 45 X11 and headless Wayland after the dispatcher integration;
 the Windows focused project built and its managed folder-dialog tests passed. These checks do not establish visual parity.
 
+The delayed startup-name navigation tests now create and dispose their direct GTK backend on the shared GTK owner
+thread. All four focused startup-name scenarios passed on Fedora 45 X11 and headless Wayland; this restores test coverage
+after the dispatcher integration and does not establish complete dialog parity.
+
 The GTK native-test driver now selects a visible window only when it contains a chooser. An unrelated visible window no
 longer masks the chooser in a deterministic test. The full selected dialog scenario passed on Fedora 45 isolated X11
 and headless Wayland using .NET 11.0.0; these checks do not establish visual or Windows parity.
