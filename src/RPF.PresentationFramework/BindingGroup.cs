@@ -440,6 +440,7 @@ public partial class BindingGroup : DependencyObject
     {
         _proposedValues = CreateProposalSnapshot(validateRaw: true);
         return !(_proposedValues.Count == 0 && HasSourceUpdatingExpression()) &&
+            PrepareMultiProposals() &&
             ValidateStage(ValidationStep.RawProposedValue) &&
             ConvertProposals() &&
             ValidateStage(ValidationStep.ConvertedProposedValue);
@@ -565,7 +566,7 @@ public partial class BindingGroup : DependencyObject
             result = proposal.Expression.UpdateSourceFromBindingGroup(proposal.ConvertedValue) && result;
         }
 
-        return result;
+        return UpdateMultiValues() && result;
     }
 
     /// <summary>Runs committed-value rules declared on individual bindings.</summary>
@@ -720,6 +721,13 @@ public partial class BindingGroup : DependencyObject
             if (GetSourceBinding(expression) is { CanUpdateSource: true, SourceItem: { } item })
             {
                 AddUniqueItem(items, item);
+            }
+            else if (expression is MultiBindingExpression multi)
+            {
+                foreach (var groupItem in multi.GetGroupItems())
+                {
+                    AddUniqueItem(items, groupItem);
+                }
             }
         }
 

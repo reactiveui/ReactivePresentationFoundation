@@ -149,9 +149,6 @@ public partial class MultiBinding : BindingBase, Markup.IAddChild
         _ = Converter is not null || !string.IsNullOrEmpty(StringFormat)
             ? true
             : throw new InvalidOperationException("MultiBinding requires either a Converter or a nonempty StringFormat.");
-        _ = string.IsNullOrEmpty(BindingGroupName)
-            ? true
-            : throw new NotSupportedException("MultiBinding source transactions are not yet supported by BindingGroup.");
     }
 
     /// <summary>Validates child directions and source-update triggers.</summary>

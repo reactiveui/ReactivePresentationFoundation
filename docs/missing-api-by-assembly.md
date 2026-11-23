@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 48 | 46 |
+| PresentationFramework | 50 | 46 |
 | PresentationCore | 30 | 90 |
 | WindowsBase | 2 | 0 |
 | System.Xaml | 0 | 0 |
@@ -1283,6 +1283,8 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 
 ### System.Windows.Data
 
+- `System.Windows.Data.BindingOperations` (class) - 0 members (partial: on a target that is not a `FrameworkElement` or `FrameworkContentElement` only a single `Binding` without `ElementName` is accepted; `MultiBinding`, `PriorityBinding`, `ElementName` and `RelativeSource` through the inheritance context of a `Freezable` throw `NotSupportedException`, where WPF resolves them through the mentor; verified on Linux only)
+- `System.Windows.Data.MultiBinding` (class) - 0 members (partial: a `MultiBinding` with `BindingGroupName` joins the named group and commits or cancels with it; `BindingGroup.GetValue` and `TryGetValue` cannot read the proposals of its children, `SharesProposedValues` does not retain them, and an unnamed `MultiBinding` does not join the implicit group of its data context; verified on Linux only. See docs/binding-inspection.md)
 
 ### System.Windows.Documents
 - `System.Windows.Documents.Block` (class) - 0 members (partial: `Margin`, `Padding`, `BorderThickness`, `BorderBrush`, `LineHeight`, `LineStackingStrategy`, `TextAlignment` and `FlowDirection` are laid out and drawn with margin collapsing; `BreakPageBefore` and `BreakColumnBefore` start a page or a column in the paginator, and `ClearFloaters` moves a block below floaters and figures on the cleared sides; `IsHyphenationEnabled` is stored and never read. See docs/flow-document-layout.md)

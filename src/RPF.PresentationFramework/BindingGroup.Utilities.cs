@@ -51,4 +51,36 @@ public partial class BindingGroup
 
         items.Add(item);
     }
+
+    /// <summary>Runs the reverse converters of the multi-binding members for the edits they hold.</summary>
+    /// <returns>Whether every member prepared its proposal.</returns>
+    private bool PrepareMultiProposals()
+    {
+        var result = true;
+        foreach (var expression in Expressions)
+        {
+            if (expression is MultiBindingExpression multi)
+            {
+                result = multi.PrepareGroupProposal() && result;
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>Writes the prepared edits of the multi-binding members.</summary>
+    /// <returns>Whether every member wrote its sources.</returns>
+    private bool UpdateMultiValues()
+    {
+        var result = true;
+        foreach (var expression in Expressions)
+        {
+            if (expression is MultiBindingExpression multi)
+            {
+                result = multi.UpdateSourceFromBindingGroup() && result;
+            }
+        }
+
+        return result;
+    }
 }

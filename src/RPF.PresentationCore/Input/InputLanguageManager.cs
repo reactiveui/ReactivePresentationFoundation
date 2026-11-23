@@ -17,7 +17,7 @@ public sealed class InputLanguageManager : Threading.DispatcherObject
         "InputLanguage",
         typeof(CultureInfo),
         typeof(InputLanguageManager),
-        new(null));
+        new(CultureInfo.InvariantCulture));
 
     /// <summary>Identifies the attached property that records whether an element restores its input language.</summary>
     public static readonly DependencyProperty RestoreInputLanguageProperty = DependencyProperty.RegisterAttached(
@@ -36,6 +36,9 @@ public sealed class InputLanguageManager : Threading.DispatcherObject
     /// <summary>Stores the input language used when no source is registered.</summary>
     private CultureInfo _currentInputLanguage;
 
+    /// <summary>Stores the language that focus replaced, so that it can be restored when focus leaves an element that asks for it.</summary>
+    private CultureInfo _previousLanguageId;
+
     /// <summary>Stores the handlers for the changing event.</summary>
     private InputLanguageEventHandler _inputLanguageChanging;
 
@@ -53,8 +56,16 @@ public sealed class InputLanguageManager : Threading.DispatcherObject
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input language event delegate contract.")]
     public event InputLanguageEventHandler InputLanguageChanging
     {
-        add => _inputLanguageChanging += value;
-        remove => _inputLanguageChanging -= value;
+        add
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _inputLanguageChanging += value;
+        }
+        remove
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _inputLanguageChanging -= value;
+        }
     }
 
     /// <summary>Occurs after the input language changes.</summary>
@@ -62,8 +73,16 @@ public sealed class InputLanguageManager : Threading.DispatcherObject
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input language event delegate contract.")]
     public event InputLanguageEventHandler InputLanguageChanged
     {
-        add => _inputLanguageChanged += value;
-        remove => _inputLanguageChanged -= value;
+        add
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _inputLanguageChanged += value;
+        }
+        remove
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _inputLanguageChanged -= value;
+        }
     }
 
     /// <summary>Gets the input language manager for the current thread.</summary>
@@ -80,6 +99,7 @@ public sealed class InputLanguageManager : Threading.DispatcherObject
         set
         {
             VerifyAccess();
+            ArgumentNullException.ThrowIfNull(value);
             if (_inputLanguageSource is not null)
             {
                 // The source changes its own language and reports the change back through the Report methods.
@@ -88,7 +108,7 @@ public sealed class InputLanguageManager : Threading.DispatcherObject
             }
 
             var previous = _currentInputLanguage;
-            if (ReferenceEquals(previous, value) || !ReportInputLanguageChanging(value, previous))
+            if (previous.Equals(value) || !ReportInputLanguageChanging(value, previous))
             {
                 return;
             }
@@ -157,6 +177,8 @@ public sealed class InputLanguageManager : Threading.DispatcherObject
     public bool ReportInputLanguageChanging(CultureInfo newLanguageId, CultureInfo previousLanguageId)
     {
         VerifyAccess();
+        ArgumentNullException.ThrowIfNull(newLanguageId);
+        ArgumentNullException.ThrowIfNull(previousLanguageId);
         var args = new InputLanguageChangingEventArgs(newLanguageId, previousLanguageId);
         _inputLanguageChanging?.Invoke(this, args);
         return !args.Rejected;
@@ -168,7 +190,44 @@ public sealed class InputLanguageManager : Threading.DispatcherObject
     public void ReportInputLanguageChanged(CultureInfo newLanguageId, CultureInfo previousLanguageId)
     {
         VerifyAccess();
+        ArgumentNullException.ThrowIfNull(newLanguageId);
+        ArgumentNullException.ThrowIfNull(previousLanguageId);
+
+        // A change that focus did not make forgets the language that focus would restore.
+        if (!previousLanguageId.Equals(_previousLanguageId))
+        {
+            _previousLanguageId = null;
+        }
+
         _inputLanguageChanged?.Invoke(this, new InputLanguageChangedEventArgs(newLanguageId, previousLanguageId));
+    }
+
+    /// <summary>Applies the input language an element asks for when it gets focus, and restores the previous language when an element that asks for it loses focus.</summary>
+    /// <param name="focus">The element that gets focus, or null.</param>
+    /// <param name="focused">The element that had focus, or null.</param>
+    internal void Focus(DependencyObject focus, DependencyObject focused)
+    {
+        var culture = focus?.GetValue(InputLanguageProperty) as CultureInfo;
+        if (culture?.Equals(CultureInfo.InvariantCulture) ?? true)
+        {
+            // The new element has no language of its own, so the old one may restore the language it replaced.
+            if (focused is not null)
+            {
+                if (_previousLanguageId is not null && (bool)focused.GetValue(RestoreInputLanguageProperty))
+                {
+                    CurrentInputLanguage = _previousLanguageId;
+                }
+
+                _previousLanguageId = null;
+            }
+
+            return;
+        }
+
+        // Switching reports the change, which clears the remembered language, so remember the language before switching.
+        var previousLanguage = CurrentInputLanguage;
+        CurrentInputLanguage = culture;
+        _previousLanguageId = previousLanguage;
     }
 }
 

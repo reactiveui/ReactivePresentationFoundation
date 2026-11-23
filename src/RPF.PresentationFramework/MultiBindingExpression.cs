@@ -6,7 +6,7 @@ using System.Collections.ObjectModel;
 namespace System.Windows.Data;
 
 /// <summary>Combines ordered child binding values and publishes one target expression.</summary>
-public sealed class MultiBindingExpression : BindingExpressionBase
+public sealed partial class MultiBindingExpression : BindingExpressionBase
 {
     /// <summary>Bounds application callbacks that continuously invalidate aggregate conversion.</summary>
     private const int TransferPassLimit = 32;
@@ -162,6 +162,7 @@ public sealed class MultiBindingExpression : BindingExpressionBase
     internal override void RefreshExpression()
     {
         Target.VerifyAccess();
+        RefreshBindingGroupMembership();
         if (IsDetached || !InitializeTargetNullValue(ParentMultiBinding.TargetNullValue) || IsDetached)
         {
             return;
@@ -628,7 +629,7 @@ public sealed class MultiBindingExpression : BindingExpressionBase
     /// <param name="args">The routed focus event data.</param>
     private void TargetLostFocus(object? sender, RoutedEventArgs args)
     {
-        if (_trigger != UpdateSourceTrigger.LostFocus || IsDetached)
+        if (_trigger != UpdateSourceTrigger.LostFocus || IsDetached || DefersToBindingGroup)
         {
             return;
         }
@@ -1055,7 +1056,7 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             }
 
             expression._isDirty = true;
-            if (expression._trigger != UpdateSourceTrigger.PropertyChanged)
+            if (expression._trigger != UpdateSourceTrigger.PropertyChanged || expression.DefersToBindingGroup)
             {
                 return;
             }

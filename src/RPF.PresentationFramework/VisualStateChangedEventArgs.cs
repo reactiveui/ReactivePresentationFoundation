@@ -11,7 +11,7 @@ public sealed class VisualStateChangedEventArgs : EventArgs
     /// <param name="stateGroupsRoot">The element that holds the state groups.</param>
     /// <param name="oldState">The state before the change, or null.</param>
     /// <param name="newState">The state after the change.</param>
-    internal VisualStateChangedEventArgs(FrameworkElement control, FrameworkElement stateGroupsRoot, VisualState? oldState, VisualState newState)
+    internal VisualStateChangedEventArgs(FrameworkElement? control, FrameworkElement stateGroupsRoot, VisualState? oldState, VisualState newState)
     {
         Control = control;
         StateGroupsRoot = stateGroupsRoot;
@@ -19,8 +19,8 @@ public sealed class VisualStateChangedEventArgs : EventArgs
         NewState = newState;
     }
 
-    /// <summary>Gets the control whose state changed.</summary>
-    public FrameworkElement Control { get; }
+    /// <summary>Gets the control whose state changed, or null when the change was requested for an element.</summary>
+    public FrameworkElement? Control { get; }
 
     /// <summary>Gets the state after the change.</summary>
     public VisualState NewState { get; }

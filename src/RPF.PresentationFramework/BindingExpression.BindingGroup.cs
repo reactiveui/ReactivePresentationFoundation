@@ -15,6 +15,33 @@ public sealed partial class BindingExpression
     /// <summary>The source item associated with an edit adopted during the initial transfer.</summary>
     private object? _pendingSharedProposalItem;
 
+    /// <summary>Finds a locally owned named group through intervening differently named groups.</summary>
+    /// <param name="element">The binding target where the ancestor search begins.</param>
+    /// <param name="name">The requested group name.</param>
+    /// <returns>The nearest matching named group, or null.</returns>
+    internal static BindingGroup? FindNamedBindingGroup(FrameworkElement element, string name)
+    {
+        for (DependencyObject? current = element; current is not null; current = GetBindingGroupParent(current))
+        {
+            if (current is not FrameworkElement candidate || !candidate.HasLocalValue(FrameworkElement.BindingGroupProperty))
+            {
+                continue;
+            }
+
+            if (candidate.GetValue(FrameworkElement.BindingGroupProperty) is not BindingGroup group)
+            {
+                return null;
+            }
+
+            if (string.Equals(name, group.Name, StringComparison.Ordinal))
+            {
+                return group;
+            }
+        }
+
+        return null;
+    }
+
     /// <inheritdoc/>
     internal override void RefreshBindingGroupMembership()
     {
@@ -136,33 +163,6 @@ public sealed partial class BindingExpression
 
         _pendingSharedProposalGroup = group;
         _pendingSharedProposalItem = item;
-    }
-
-    /// <summary>Finds a locally owned named group through intervening differently named groups.</summary>
-    /// <param name="element">The binding target where the ancestor search begins.</param>
-    /// <param name="name">The requested group name.</param>
-    /// <returns>The nearest matching named group, or null.</returns>
-    private static BindingGroup? FindNamedBindingGroup(FrameworkElement element, string name)
-    {
-        for (DependencyObject? current = element; current is not null; current = GetBindingGroupParent(current))
-        {
-            if (current is not FrameworkElement candidate || !candidate.HasLocalValue(FrameworkElement.BindingGroupProperty))
-            {
-                continue;
-            }
-
-            if (candidate.GetValue(FrameworkElement.BindingGroupProperty) is not BindingGroup group)
-            {
-                return null;
-            }
-
-            if (string.Equals(name, group.Name, StringComparison.Ordinal))
-            {
-                return group;
-            }
-        }
-
-        return null;
     }
 
     /// <summary>Gets the next logical or visual ancestor used for named-group discovery.</summary>

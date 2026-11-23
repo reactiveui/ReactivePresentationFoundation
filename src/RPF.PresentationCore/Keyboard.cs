@@ -128,6 +128,7 @@ public static partial class Keyboard
         var previousAcquired = _acquiredFocusGeneration == _focusGeneration;
         var generation = ++_focusGeneration;
         _focusedElement = element;
+        InputLanguageManager.Current.Focus(element as DependencyObject, previous as DependencyObject);
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         if (!TransferFocus(previous, previousAcquired, element, generation, ref failure))
         {

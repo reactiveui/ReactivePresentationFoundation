@@ -171,7 +171,7 @@ public sealed class InputLanguageManagerTests
     public async Task AttachedPropertiesRoundTripOnDependencyObjects()
     {
         var border = new Border();
-        await Assert.That(InputLanguageManager.GetInputLanguage(border)).IsNull();
+        await Assert.That(InputLanguageManager.GetInputLanguage(border)).IsEqualTo(CultureInfo.InvariantCulture);
         await Assert.That(InputLanguageManager.GetRestoreInputLanguage(border)).IsFalse();
 
         InputLanguageManager.SetInputLanguage(border, French);

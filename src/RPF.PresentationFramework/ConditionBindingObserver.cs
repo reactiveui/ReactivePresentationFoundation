@@ -122,11 +122,6 @@ internal sealed class ConditionBindingObserver : IDisposable
             throw new InvalidOperationException("A condition MultiBinding requires a Converter or StringFormat.");
         }
 
-        if (!string.IsNullOrEmpty(multi.BindingGroupName))
-        {
-            throw new NotSupportedException("MultiBinding source transactions are not yet supported by BindingGroup.");
-        }
-
         ValidateChildren(multi);
     }
 
