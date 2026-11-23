@@ -9,32 +9,53 @@ namespace Microsoft.Win32;
 /// <summary>Tracks an owner through the complete lifetime of a GTK dialog.</summary>
 internal sealed class GtkDialogOwnerLifetime : IDisposable
 {
+    /// <summary>Serializes cancellation with frame registration and removal.</summary>
+    private readonly Lock _gate = new();
+
     /// <summary>The observed owner, if supplied.</summary>
     private readonly Window? _owner;
+
+    /// <summary>The external cancellation registration, if supplied.</summary>
+    private readonly CancellationTokenRegistration _registration;
 
     /// <summary>The nested frames to stop after close.</summary>
     private readonly List<DispatcherFrame> _frames = [];
 
+    /// <summary>Whether cancellation has been published.</summary>
+    private bool _cancelled;
+
     /// <summary>Initializes a new instance of the <see cref="GtkDialogOwnerLifetime"/> class.</summary>
     /// <param name="owner">The managed owner.</param>
     internal GtkDialogOwnerLifetime(Window? owner)
+        : this(owner, CancellationToken.None)
     {
-        _owner = owner;
-        if (owner is null)
-        {
-            return;
-        }
-
-        owner.CloseCommitted += OnOwnerClose;
-        IsCancelled = owner.IsCloseCommitted;
     }
 
-    /// <summary>Gets whether owner close has committed.</summary>
-    internal bool IsCancelled { get; private set; }
+    /// <summary>Initializes a new instance of the <see cref="GtkDialogOwnerLifetime"/> class.</summary>
+    /// <param name="owner">The managed owner, observed on its owning dispatcher.</param>
+    /// <param name="cancellationToken">The signal that cancels the dialog from another dispatcher.</param>
+    internal GtkDialogOwnerLifetime(Window? owner, CancellationToken cancellationToken)
+    {
+        _owner = owner;
+        if (owner is not null)
+        {
+            owner.CloseCommitted += OnOwnerClose;
+            if (owner.IsCloseCommitted)
+            {
+                Cancel();
+            }
+        }
+
+        _registration = cancellationToken.UnsafeRegister(static state => ((GtkDialogOwnerLifetime)state!).Cancel(), this);
+    }
+
+    /// <summary>Gets whether owner close or external cancellation has committed.</summary>
+    internal bool IsCancelled => Volatile.Read(ref _cancelled);
 
     /// <inheritdoc/>
     public void Dispose()
     {
+        _registration.Dispose();
         if (_owner is null)
         {
             return;
@@ -47,8 +68,14 @@ internal sealed class GtkDialogOwnerLifetime : IDisposable
     /// <param name="frame">The frame to stop.</param>
     internal void AddFrame(DispatcherFrame frame)
     {
-        _frames.Add(frame);
-        if (!IsCancelled)
+        bool cancelled;
+        lock (_gate)
+        {
+            _frames.Add(frame);
+            cancelled = _cancelled;
+        }
+
+        if (!cancelled)
         {
             return;
         }
@@ -58,15 +85,32 @@ internal sealed class GtkDialogOwnerLifetime : IDisposable
 
     /// <summary>Removes a finished frame.</summary>
     /// <param name="frame">The finished frame.</param>
-    internal void RemoveFrame(DispatcherFrame frame) => _frames.Remove(frame);
+    internal void RemoveFrame(DispatcherFrame frame)
+    {
+        lock (_gate)
+        {
+            _ = _frames.Remove(frame);
+        }
+    }
 
     /// <summary>Stops all active frames without destroying native widgets in the callback.</summary>
     internal void Cancel()
     {
-        IsCancelled = true;
-        foreach (var frame in _frames)
+        lock (_gate)
         {
-            frame.Continue = false;
+            if (_cancelled)
+            {
+                return;
+            }
+
+            Volatile.Write(ref _cancelled, true);
+
+            // Continue only wakes the owning dispatcher; it does not run its callbacks here.
+            // Keep the gate until all registered frames have been signalled.
+            foreach (var frame in _frames)
+            {
+                frame.Continue = false;
+            }
         }
     }
 

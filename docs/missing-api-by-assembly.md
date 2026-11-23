@@ -38,6 +38,15 @@ A Fedora 45 X11 probe closed a folder chooser, joined its caller, and observed a
 thread-affinity exception. A corresponding WPF native comparison remains unverified. Supporting independent dispatcher
 threads requires preserving GTK and callback thread affinity.
 
+A dedicated dispatcher prerequisite has managed tests for initialization, concurrent submissions, cancellation,
+nested frames and shutdown on Windows and Fedora 45. It is not yet used by GTK: owner export and cancellation,
+caller-thread callbacks, message boxes and system colors still need integration, and the sequential native test
+continues to fail. No dialog behavior or visual parity is established by the prerequisite.
+
+The GTK owner lifetime can now receive an external cancellation token and synchronizes frame registration and removal
+with cancellation. Twelve managed lifetime tests passed on Windows and Fedora 45; the existing native dialog scenario
+also passed on Fedora X11 and headless Wayland. The token has not yet been connected to the dedicated dispatcher.
+
 The GTK native-test driver now selects a visible window only when it contains a chooser. An unrelated visible window no
 longer masks the chooser in a deterministic test. The full selected dialog scenario passed on Fedora 45 isolated X11
 and headless Wayland using .NET 11.0.0; these checks do not establish visual or Windows parity.
