@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: 11.0.x
       - uses: ./.github/actions/setup-safesign
@@ -22,7 +22,7 @@ jobs:
           dotnet build tools/PluginRelease.cs
       - name: Test managed signature formats and author policy
         run: dotnet test --project tools/RPF.Signing.Tests/RPF.Signing.Tests.csproj -c Release
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '24'
       - name: Install locked VSCE manifest generator
