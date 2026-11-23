@@ -8,6 +8,12 @@ lines and 12/40 branches in the Windows RPF run. These are managed-only cases an
 establish visual parity, or constitute a fresh Fedora source build. Results are under `C:/Temp/rpf-goal-wpf-ga-results`,
 `C:/Temp/rpf-goal-rpf-ga-results`, and `/tmp/rpf-goal-fedora-ga-results`.
 
+Later that day, a fresh Fedora 45 source build at `62857ad4c` using SDK 11.0.100 succeeded with zero warnings and
+errors, and all 13 cases passed without skips on .NET 11.0.0. The build used an explicit `MinVerVersionOverride` of
+`0.1.0-preview.0` to avoid repeated Git scans on the Windows-mounted checkout; it does not verify release versioning.
+The Fedora coverage report likewise records 9/61 lines and 12/40 branches for `OpenFolderDialog`. Results are under
+`/tmp/rpf-goal-fedora-source-ga-v2-results`. Native chooser, visual and macOS behavior remain outside this fixture.
+
 The two executables compile the same TUnit test source against genuine WPF and the source RPF project. The WPF executable pins both runtime frameworks to **11.0.0**, disables patch selection and disables roll-forward. The RPF executable targets portable .NET 11.
 
 Eleven tests exercise caller-supplied names (empty, ordinary, whitespace, Unicode/percent and embedded NUL), preservation across option changes, defensive snapshots, lexical safe-name handling of parent components and trailing separators, replacement of custom-place collections on repeated reset, retained application tags and clearing names without changing prior snapshots. The event cases also check retained subscribers after reset, registration order, shared cancellation arguments with a later handler clearing cancellation, removal of the last duplicate subscription, and forwarding null arguments. These three cases invoke the protected `OnItemOk` method through reflection; they do not simulate native acceptance or test transaction rollback. Every assertion uses TUnit.
