@@ -46,6 +46,10 @@ continues to fail. No dialog behavior or visual parity is established by the pre
 An isolated test now shows and cancels nested real GTK folder backends on that executor's single thread. It passed on
 Fedora 45 X11 and headless Wayland; it bypasses public dialog routing and does not verify owner or callback behavior.
 
+A caller-dispatcher wait primitive has been added for the cross-thread integration. It pumps reentrant managed work and
+reports when cancellation or shutdown ends the wait before the operation has completed. The dialog path does not yet use it;
+the eventual caller must cancel and join the GTK operation before releasing owner resources.
+
 The GTK owner lifetime can now receive an external cancellation token and synchronizes frame registration and removal
 with cancellation. Twelve managed lifetime tests passed on Windows and Fedora 45; the existing native dialog scenario
 also passed on Fedora X11 and headless Wayland. The token has not yet been connected to the dedicated dispatcher.

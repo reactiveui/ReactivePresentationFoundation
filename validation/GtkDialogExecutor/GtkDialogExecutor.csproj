@@ -13,5 +13,6 @@
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDialogExecutor.cs" Link="GtkDialogExecutor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDialogCallerWait.cs" Link="GtkDialogCallerWait.cs" />
   </ItemGroup>
 </Project>

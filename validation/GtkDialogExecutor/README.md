@@ -34,6 +34,14 @@ to `/*/*/GtkDialogExecutorNativeTests/*` and check that the test was not skipped
 state directory and starts a separate test process with a deadline; on failure it retains the directory for diagnosis.
 
 The executor is not yet used by the application. The sequential native dialog test still fails with the existing GTK
-thread restriction. Integrating it requires a caller-dispatcher wait and cancellation bridge, owner export and lease
+thread restriction. Integrating it requires connecting the caller-dispatcher wait and cancellation bridge, owner export and lease
 lifetime on the owner dispatcher, caller-thread acceptance callbacks, and a shared strategy for GTK dialogs, message
 boxes and system colors. No complete dialog or platform parity is claimed by this fixture.
+
+`GtkDialogCallerWait` provides a caller-dispatcher wait for that integration. Its tests cover queued and reentrant
+callbacks, cancellation, shutdown, shutdown-handler reentrancy and `ExitAllFrames`. A false return means only that the
+wait stopped: the operation can still be running and its owner must cancel and join it before releasing any resources.
+The primitive does not pump GTK events itself and is not connected to the public dialogs.
+On 23 November 2026, all nine caller-wait tests passed on Windows and Fedora 45 with .NET 11.0.0; the existing ten
+managed executor tests also passed on each. Mtpunittestmcp reported 19/19 lines and 10/10 branches for the wait method
+in the Windows coverage run. This does not verify GTK behavior or visual parity.
