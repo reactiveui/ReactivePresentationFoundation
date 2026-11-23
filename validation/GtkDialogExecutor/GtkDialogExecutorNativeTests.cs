@@ -250,6 +250,7 @@ public sealed partial class GtkDialogExecutorNativeTests
             await Assert.That(nested.Result).IsFalse();
             await Assert.That(nested.Visible).IsTrue();
             await Assert.That(nested.Thread).IsSameReferenceAs(first.Thread);
+            await VerifyNativeCallerDrain(executor);
         }
         catch (Exception exception)
         {

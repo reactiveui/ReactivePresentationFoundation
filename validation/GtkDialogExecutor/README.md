@@ -45,3 +45,14 @@ The primitive does not pump GTK events itself and is not connected to the public
 On 23 November 2026, all nine caller-wait tests passed on Windows and Fedora 45 with .NET 11.0.0; the existing ten
 managed executor tests also passed on each. Mtpunittestmcp reported 19/19 lines and 10/10 branches for the wait method
 in the Windows coverage run. This does not verify GTK behavior or visual parity.
+
+The caller exchange posts managed work to its caller and keeps the worker dispatcher responsive for reentrant work.
+When cancellation or shutdown interrupts the wait, it aborts a queued callback or drains one that has already started.
+The drain continues after dispatcher-frame errors and reports failures after callback completion. Eleven managed exchange
+tests passed on Windows and Fedora 45; the isolated Fedora X11 and headless Wayland native test also observed a GLib
+callback after cancellation while an admitted caller callback remained active. A worker marker queued after lifetime
+cancellation precedes the GLib callback. The native check uses the production GTK
+loop factory but does not route an application dialog through the exchange. Public dialog integration, owner leases,
+system colors, message boxes, accepted selections and visual parity remain unverified.
+Mtpunittestmcp reported 58/66 lines and 29/36 branches for the caller exchange and 27/28 lines and 8/8 branches for the
+drain loop in the Windows managed run; those counts do not establish native or public dialog parity.

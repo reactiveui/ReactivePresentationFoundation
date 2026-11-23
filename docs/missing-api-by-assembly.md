@@ -53,6 +53,11 @@ A caller-dispatcher wait primitive has been added for the cross-thread integrati
 reports when cancellation or shutdown ends the wait before the operation has completed. The dialog path does not yet use it;
 the eventual caller must cancel and join the GTK operation before releasing owner resources.
 
+The GTK loop now has a caller-exchange and drain path for an in-flight callback. Focused tests exercise reentrant
+dispatch, cancellation, worker shutdown and dispatcher-hook failures; an isolated Fedora test also observes a GLib
+callback after cancellation while the caller callback is still active. Public dialogs do not yet use this exchange,
+and the sequential caller failure remains open.
+
 The GTK owner lifetime can now receive an external cancellation token and synchronizes frame registration and removal
 with cancellation. Twelve managed lifetime tests passed on Windows and Fedora 45; the existing native dialog scenario
 also passed on Fedora X11 and headless Wayland. The token has not yet been connected to the dedicated dispatcher.

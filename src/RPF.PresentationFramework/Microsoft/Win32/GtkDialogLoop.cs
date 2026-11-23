@@ -74,6 +74,13 @@ internal static class GtkDialogLoop
         }
     }
 
+    /// <summary>Creates a caller exchange that keeps GTK responsive while application code runs.</summary>
+    /// <param name="caller">The dispatcher owning the managed dialog.</param>
+    /// <param name="lifetime">The GTK dialog lifetime.</param>
+    /// <returns>The caller exchange.</returns>
+    internal static GtkDialogCallerBridge CreateCallerBridge(Dispatcher caller, GtkDialogOwnerLifetime lifetime) =>
+        new(caller, () => lifetime.IsCancelled, completed => WaitUntil(completed, lifetime), DrainUntil);
+
     /// <summary>Shows a GTK dialog without blocking managed timers or window repainting.</summary>
     /// <param name="dialog">The native dialog.</param>
     /// <param name="checkCallback">Checks for errors captured by native callbacks.</param>
@@ -145,6 +152,16 @@ internal static class GtkDialogLoop
             pumpCallback?.Invoke();
         }
     }
+
+    /// <summary>Drains an in-flight callback without ending early on owner cancellation or worker shutdown.</summary>
+    /// <param name="completed">Checks whether the callback has completed.</param>
+    private static void DrainUntil(Func<bool> completed) => GtkDialogDrainLoop.Run(completed, () =>
+    {
+        for (var count = 0; count < EventBurst && !completed() && NativeMethods.EventsPending() != 0; count++)
+        {
+            _ = NativeMethods.Iterate(0);
+        }
+    });
 
     /// <summary>Checks errors from native response and chooser callbacks.</summary>
     /// <param name="state">The current response state.</param>
