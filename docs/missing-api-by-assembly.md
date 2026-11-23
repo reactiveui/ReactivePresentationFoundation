@@ -43,6 +43,9 @@ nested frames and shutdown on Windows and Fedora 45. It is not yet used by GTK: 
 caller-thread callbacks, message boxes and system colors still need integration, and the sequential native test
 continues to fail. No dialog behavior or visual parity is established by the prerequisite.
 
+An isolated test now shows and cancels nested real GTK folder backends on that executor's single thread. It passed on
+Fedora 45 X11 and headless Wayland; it bypasses public dialog routing and does not verify owner or callback behavior.
+
 The GTK owner lifetime can now receive an external cancellation token and synchronizes frame registration and removal
 with cancellation. Twelve managed lifetime tests passed on Windows and Fedora 45; the existing native dialog scenario
 also passed on Fedora X11 and headless Wayland. The token has not yet been connected to the dedicated dispatcher.
