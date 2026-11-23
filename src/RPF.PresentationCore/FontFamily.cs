@@ -17,6 +17,9 @@ public class FontFamily
     /// <summary>The maximum supported multiplier of em.</summary>
     private const double MaximumEmMultiplier = 100;
 
+    /// <summary>The family WPF substitutes when a composite font has no family map.</summary>
+    private const string NullFontFamilyName = "Arial";
+
     /// <summary>The state of a family whose serving fonts are not decided yet.</summary>
     private const int NotDecided = 0;
 
@@ -58,6 +61,9 @@ public class FontFamily
 
     /// <summary>Whether the line spacing was assigned rather than obtained from fallback.</summary>
     private bool _hasExplicitLineSpacing;
+
+    /// <summary>The version of the family maps that the resolved family and metrics belong to.</summary>
+    private int _mapsVersion;
 
     /// <summary>The first resolved family used for composite metric fallback.</summary>
     private FontFamily _firstCompositeFamily;
@@ -108,7 +114,7 @@ public class FontFamily
     {
         get => Source is not null
             ? GetNamedMetrics().Baseline
-            : _baseline != 0 ? _baseline : (_baseline = GetFirstCompositeFamily().Baseline);
+            : GetAnonymousBaseline();
         set
         {
             VerifyAnonymousFamily();
@@ -125,7 +131,7 @@ public class FontFamily
     {
         get => Source is not null
             ? GetNamedMetrics().LineSpacing
-            : _lineSpacing != 0 ? _lineSpacing : (_lineSpacing = GetFirstCompositeFamily().LineSpacing);
+            : GetAnonymousLineSpacing();
         set
         {
             VerifyAnonymousFamily();
@@ -226,22 +232,56 @@ public class FontFamily
     internal FamilyTypeface FindCompositeTypeface(FontStyle style, FontWeight weight, FontStretch stretch) =>
         CompositeFontStyleMatcher.Find(_familyTypefaces, style, weight, stretch);
 
+    /// <summary>Finds the family map of an anonymous family that applies to a character in a language.</summary>
+    /// <param name="codePoint">The Unicode scalar value.</param>
+    /// <param name="languageTag">The IETF language tag of the text, or null.</param>
+    /// <returns>The first applicable map that contains the character, or null.</returns>
+    internal FontFamilyMap FindFamilyMap(int codePoint, string languageTag) => FamilyMapLookup.Find(_familyMaps, codePoint, languageTag);
+
     /// <summary>Resolves the first explicit composite-family map used by metric fallback.</summary>
     /// <returns>The cached first mapped family.</returns>
     private FontFamily GetFirstCompositeFamily()
     {
+        RefreshResolvedMaps();
         if (_firstCompositeFamily is not null)
         {
             return _firstCompositeFamily;
         }
 
-        if (_familyMaps.Count == 0)
+        // WPF describes a composite font without a family map by the null font, Arial.
+        _firstCompositeFamily = new(_familyMaps.Count == 0 ? NullFontFamilyName : _familyMaps[0].Target);
+        return _firstCompositeFamily;
+    }
+
+    /// <summary>Gets the baseline of an anonymous family: the assigned value, or the value of the first mapped family.</summary>
+    /// <returns>The baseline in em units.</returns>
+    private double GetAnonymousBaseline()
+    {
+        RefreshResolvedMaps();
+        return _baseline != 0 ? _baseline : (_baseline = GetFirstCompositeFamily().Baseline);
+    }
+
+    /// <summary>Gets the line spacing of an anonymous family: the assigned value, or the value of the first mapped family.</summary>
+    /// <returns>The line spacing in em units.</returns>
+    private double GetAnonymousLineSpacing()
+    {
+        RefreshResolvedMaps();
+        return _lineSpacing != 0 ? _lineSpacing : (_lineSpacing = GetFirstCompositeFamily().LineSpacing);
+    }
+
+    /// <summary>Discards the family and the metrics that were resolved from family maps that have changed since, keeping assigned metrics.</summary>
+    private void RefreshResolvedMaps()
+    {
+        var version = _familyMaps.Version;
+        if (_mapsVersion == version)
         {
-            throw new NotSupportedException("Default system-font metric fallback is not yet supported.");
+            return;
         }
 
-        _firstCompositeFamily = new(_familyMaps[0].Target);
-        return _firstCompositeFamily;
+        _mapsVersion = version;
+        _firstCompositeFamily = null;
+        _baseline = _hasExplicitBaseline ? _baseline : 0;
+        _lineSpacing = _hasExplicitLineSpacing ? _lineSpacing : 0;
     }
 
     /// <summary>Checks that a family can be edited.</summary>
@@ -337,7 +377,7 @@ public class FontFamily
         var match = GetSystemMatch();
         return match.Physical is { } physical
             ? physical.GetLocalizedNames()
-            : new() { [XmlLanguage.GetLanguage("en-US")] = match.Composite!.Name };
+            : new(match.Composite!.Names);
     }
 
     /// <summary>Gets the typefaces of the first installed family.</summary>

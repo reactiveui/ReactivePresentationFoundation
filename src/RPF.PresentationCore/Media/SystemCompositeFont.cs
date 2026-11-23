@@ -45,11 +45,14 @@ internal sealed class SystemCompositeFont
     /// <summary>The family maps of the font, in lookup order.</summary>
     private readonly List<FontFamilyMap> _maps = [];
 
-    /// <summary>The language of each family map, or null when the map applies to every language.</summary>
-    private readonly List<string?> _mapLanguages = [];
+    /// <summary>The family names of the font by language.</summary>
+    private readonly Dictionary<XmlLanguage, string> _names = [];
 
     /// <summary>The English family name of the font.</summary>
     private string _name = string.Empty;
+
+    /// <summary>The first family a map names, used for the metrics a font file leaves out.</summary>
+    private FontFamily? _firstFamily;
 
     /// <summary>The baseline in em units.</summary>
     private double _baseline;
@@ -72,23 +75,51 @@ internal sealed class SystemCompositeFont
         FlushMap();
     }
 
+    /// <summary>Initializes a new instance of the <see cref="SystemCompositeFont"/> class from a parsed composite font file.</summary>
+    /// <param name="info">The parsed file.</param>
+    private SystemCompositeFont(CompositeFontInfo info)
+    {
+        IsFromFile = true;
+        _name = info.PrimaryName;
+        _names = info.FamilyNames;
+        _baseline = info.Baseline;
+        _lineSpacing = info.LineSpacing;
+        foreach (var face in info.Typefaces)
+        {
+            Typefaces.Add(face);
+        }
+
+        _maps.AddRange(info.Maps);
+    }
+
     /// <summary>Gets the four system composite fonts in the order WPF lists them.</summary>
     internal static SystemCompositeFont[] All => Fonts.Value;
+
+    /// <summary>Gets a value indicating whether the font was read from a composite font file rather than being one of the four system fonts.</summary>
+    internal bool IsFromFile { get; }
 
     /// <summary>Gets the English family name of the font.</summary>
     internal string Name => _name;
 
+    /// <summary>Gets the family names of the font by language.</summary>
+    internal IReadOnlyDictionary<XmlLanguage, string> Names => _names;
+
     /// <summary>Gets the baseline in em units.</summary>
-    internal double Baseline => _baseline;
+    internal double Baseline => _baseline != 0 ? _baseline : GetFirstFamily().Baseline;
 
     /// <summary>Gets the line spacing in em units.</summary>
-    internal double LineSpacing => _lineSpacing;
+    internal double LineSpacing => _lineSpacing != 0 ? _lineSpacing : GetFirstFamily().LineSpacing;
 
     /// <summary>Gets the typefaces the composite font reports, with their fixed metrics.</summary>
     internal FamilyTypefaceCollection Typefaces { get; } = new();
 
     /// <summary>Gets the family maps of the font, in lookup order.</summary>
-    internal IReadOnlyList<FontFamilyMap> Maps => _maps;
+    internal IList<FontFamilyMap> Maps => _maps;
+
+    /// <summary>Creates a composite font from a parsed composite font file.</summary>
+    /// <param name="info">The parsed file.</param>
+    /// <returns>The font.</returns>
+    internal static SystemCompositeFont FromFile(CompositeFontInfo info) => new(info);
 
     /// <summary>Finds a system composite font by its English name.</summary>
     /// <param name="name">The family name, compared without regard to case.</param>
@@ -106,6 +137,22 @@ internal sealed class SystemCompositeFont
         return null;
     }
 
+    /// <summary>Checks whether a name is one of the family names of the font in any language.</summary>
+    /// <param name="name">The family name, compared without regard to case.</param>
+    /// <returns>Whether the font has the name.</returns>
+    internal bool HasName(string name)
+    {
+        foreach (var entry in _names)
+        {
+            if (string.Equals(entry.Value, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return string.Equals(_name, name, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>Finds the typeface definition nearest to a requested style, weight and stretch.</summary>
     /// <param name="style">The requested style.</param>
     /// <param name="weight">The requested weight.</param>
@@ -118,19 +165,7 @@ internal sealed class SystemCompositeFont
     /// <param name="codePoint">The Unicode scalar value.</param>
     /// <param name="languageTag">The IETF language tag of the text, or null for no language.</param>
     /// <returns>The first applicable map that contains the character, or null when no map does.</returns>
-    internal FontFamilyMap? FindMap(int codePoint, string? languageTag)
-    {
-        var matched = FindMatchedLanguage(languageTag);
-        for (var index = 0; index < _maps.Count; index++)
-        {
-            if (IsApplicable(_mapLanguages[index], matched) && _maps[index].InRange(codePoint))
-            {
-                return _maps[index];
-            }
-        }
-
-        return null;
-    }
+    internal FontFamilyMap? FindMap(int codePoint, string? languageTag) => FamilyMapLookup.Find(_maps, codePoint, languageTag);
 
     /// <summary>Loads the four system composite fonts.</summary>
     /// <returns>The fonts in the order WPF lists them.</returns>
@@ -173,21 +208,6 @@ internal sealed class SystemCompositeFont
         };
     }
 
-    /// <summary>Checks whether a family map applies to the matched language.</summary>
-    /// <param name="mapLanguage">The language of the family map, or null when the map applies to every language.</param>
-    /// <param name="matched">The most specific language a map names that the text language matches, or null.</param>
-    /// <returns>Whether the map applies.</returns>
-    private static bool IsApplicable(string? mapLanguage, string? matched) =>
-        mapLanguage is null || (matched is not null && Includes(mapLanguage, matched));
-
-    /// <summary>Checks whether a map language covers a requested language.</summary>
-    /// <param name="mapLanguage">The language of the family map.</param>
-    /// <param name="language">The matched language.</param>
-    /// <returns>Whether the languages are equal or the requested language is a refinement of the map language.</returns>
-    private static bool Includes(string mapLanguage, string language) =>
-        language.Equals(mapLanguage, StringComparison.OrdinalIgnoreCase)
-        || (language.Length > mapLanguage.Length && language[mapLanguage.Length] == '-' && language.StartsWith(mapLanguage, StringComparison.OrdinalIgnoreCase));
-
     /// <summary>Applies one line of the definition.</summary>
     /// <param name="kind">The kind letter: N name, B baseline, L line spacing, T typeface, M map, G target families, U Unicode ranges.</param>
     /// <param name="text">The text after the kind letter.</param>
@@ -196,6 +216,7 @@ internal sealed class SystemCompositeFont
         if (kind == NameLine)
         {
             _name = text;
+            _names[XmlLanguage.GetLanguage("en-US")] = text;
         }
         else if (kind == BaselineLine)
         {
@@ -248,32 +269,12 @@ internal sealed class SystemCompositeFont
         }
 
         _maps.Add(map);
-        _mapLanguages.Add(pending.Language);
         _pending = null;
     }
 
-    /// <summary>Finds the most specific language among the requested language and its parents that some map names.</summary>
-    /// <param name="languageTag">The requested language tag.</param>
-    /// <returns>The matched language, or null when no map names the language or a parent of it.</returns>
-    private string? FindMatchedLanguage(string? languageTag)
-    {
-        var candidate = languageTag ?? string.Empty;
-        while (candidate.Length != 0)
-        {
-            foreach (var mapLanguage in _mapLanguages)
-            {
-                if (string.Equals(mapLanguage, candidate, StringComparison.OrdinalIgnoreCase))
-                {
-                    return candidate;
-                }
-            }
-
-            var cut = candidate.LastIndexOf('-');
-            candidate = cut < 0 ? string.Empty : candidate[..cut];
-        }
-
-        return null;
-    }
+    /// <summary>Gets the family the first map names, which supplies the metrics the font leaves out.</summary>
+    /// <returns>The family.</returns>
+    private FontFamily GetFirstFamily() => _firstFamily ??= new(_maps[0].Target);
 
     /// <summary>A family map that is being read.</summary>
     private sealed class PendingMap

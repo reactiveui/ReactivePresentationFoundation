@@ -82,9 +82,11 @@ internal sealed class FaceRunShaper : IRunShaper
 
         var typeface = properties.Typeface;
         var language = properties.CultureInfo is { IetfLanguageTag: { Length: > 0 } tag } ? tag : null;
-        return SystemFontCatalog.Instance.TryResolveFallbackFace(SystemCompositeFont.All[0], rune.Value, language, typeface.Style, typeface.Weight, typeface.Stretch, out var fallback)
-            ? fallback
-            : primary;
+        var query = new FallbackQuery(rune.Value, language, typeface.Style, typeface.Weight, typeface.Stretch);
+        _ = typeface.TryGetFallbackMaps(out var maps, out var cacheKey)
+            ? SystemFontCatalog.Instance.TryResolveFallbackFace(maps, cacheKey, query, out var mapped)
+            : SystemFontCatalog.Instance.TryResolveFallbackFace(SystemCompositeFont.All[0].Maps, SystemCompositeFont.All[0], query, out mapped);
+        return mapped ?? primary;
     }
 
     /// <summary>The clusters and glyphs of the characters shaped with one face.</summary>

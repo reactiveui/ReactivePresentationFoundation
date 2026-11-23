@@ -10,7 +10,7 @@ namespace System.Windows.Media;
 internal sealed partial class SystemFontCatalog
 {
     /// <summary>The fallback results found so far; a null face records that no installed family covers the character.</summary>
-    private readonly ConcurrentDictionary<(string Composite, int CodePoint, string Language), SystemFontFamily?> _fallbackFamilies = new();
+    private readonly ConcurrentDictionary<(object Composite, int CodePoint, string Language), SystemFontFamily?> _fallbackFamilies = new();
 
     /// <summary>Finds an installed family by its name in any language, without regard to case.</summary>
     /// <param name="name">The family name.</param>
@@ -37,27 +37,44 @@ internal sealed partial class SystemFontCatalog
         FontStyle style,
         FontWeight weight,
         FontStretch stretch,
-        [NotNullWhen(true)] out GlyphTypeface? glyphTypeface)
+        [NotNullWhen(true)] out GlyphTypeface? glyphTypeface) =>
+        TryResolveFallbackFace(composite.Maps, composite, new(codePoint, languageTag, style, weight, stretch), out glyphTypeface);
+
+    /// <summary>Finds the face a list of family maps gives a character, substituting installed families for the families the maps name.</summary>
+    /// <param name="maps">The family maps in lookup order.</param>
+    /// <param name="cacheKey">The object that identifies an unchanging list of maps, or null when the maps can change and the result is not kept.</param>
+    /// <param name="query">The character and the face traits.</param>
+    /// <param name="glyphTypeface">The face that covers the character.</param>
+    /// <returns>Whether an installed face covers the character.</returns>
+    internal bool TryResolveFallbackFace(IList<FontFamilyMap> maps, object? cacheKey, in FallbackQuery query, [NotNullWhen(true)] out GlyphTypeface? glyphTypeface)
     {
-        var key = (composite.Name, codePoint, languageTag ?? string.Empty);
-        if (!_fallbackFamilies.TryGetValue(key, out var family))
+        SystemFontFamily? family;
+        if (cacheKey is null)
         {
-            family = FindFallbackFamily(composite, codePoint, languageTag);
-            _fallbackFamilies[key] = family;
+            family = FindFallbackFamily(maps, query.CodePoint, query.LanguageTag);
+        }
+        else
+        {
+            var key = (cacheKey, query.CodePoint, query.LanguageTag ?? string.Empty);
+            if (!_fallbackFamilies.TryGetValue(key, out family))
+            {
+                family = FindFallbackFamily(maps, query.CodePoint, query.LanguageTag);
+                _fallbackFamilies[key] = family;
+            }
         }
 
         glyphTypeface = null;
-        return family is not null && family.TryOpenNearestFace(style, weight, stretch, out _, out glyphTypeface);
+        return family is not null && family.TryOpenNearestFace(query.Style, query.Weight, query.Stretch, out _, out glyphTypeface);
     }
 
-    /// <summary>Finds the family that covers a character for a composite font.</summary>
-    /// <param name="composite">The composite font.</param>
+    /// <summary>Finds the family that covers a character for a list of family maps.</summary>
+    /// <param name="maps">The family maps in lookup order.</param>
     /// <param name="codePoint">The Unicode scalar value.</param>
     /// <param name="languageTag">The IETF language tag of the text, or null.</param>
     /// <returns>The family, or null when no installed family covers the character.</returns>
-    private SystemFontFamily? FindFallbackFamily(SystemCompositeFont composite, int codePoint, string? languageTag)
+    private SystemFontFamily? FindFallbackFamily(IList<FontFamilyMap> maps, int codePoint, string? languageTag)
     {
-        var targets = composite.FindMap(codePoint, languageTag)?.Target;
+        var targets = FamilyMapLookup.Find(maps, codePoint, languageTag)?.Target;
         if (FindCoveringFamily(targets is null ? [] : targets.Split(','), codePoint) is { } named)
         {
             return named;

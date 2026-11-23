@@ -52,6 +52,9 @@ public class Typeface
     /// <summary>The installed face the typeface resolved to, when it resolved among the installed fonts.</summary>
     private SystemFontFace _systemFace;
 
+    /// <summary>The composite font of a font file the typeface resolved to, or null.</summary>
+    private SystemCompositeFont _fileComposite;
+
     /// <summary>Initializes a new instance of the <see cref = "Typeface"/> class.</summary>
     /// <param name = "typefaceName">The typefaceName value.</param>
     public Typeface(string typefaceName)
@@ -208,6 +211,39 @@ public class Typeface
         }
     }
 
+    /// <summary>Gets the family maps that choose the face of a character this typeface lacks: those of an anonymous composite family or of a composite font file.</summary>
+    /// <param name="maps">The family maps in lookup order.</param>
+    /// <param name="cacheKey">The object that identifies an unchanging list of maps, or null when the maps can change.</param>
+    /// <returns>Whether the typeface has family maps of its own; the system composite font decides otherwise.</returns>
+    internal bool TryGetFallbackMaps(out IList<FontFamilyMap> maps, out object cacheKey)
+    {
+        maps = null;
+        cacheKey = null;
+        if (FontFamily.Source is null)
+        {
+            maps = FontFamily.FamilyMaps;
+            return maps.Count != 0;
+        }
+
+        try
+        {
+            _ = TryGetGlyphTypeface(out _);
+        }
+        catch (NotSupportedException)
+        {
+            return false;
+        }
+
+        if (_fileComposite is null)
+        {
+            return false;
+        }
+
+        maps = _fileComposite.Maps;
+        cacheKey = _fileComposite;
+        return true;
+    }
+
     /// <summary>Gets the face names of a physical face keyed by language.</summary>
     /// <param name="face">The physical face.</param>
     /// <returns>The face names.</returns>
@@ -266,6 +302,7 @@ public class Typeface
             return true;
         }
 
+        _fileComposite = match.Composite is { IsFromFile: true } fileComposite ? fileComposite : null;
         _compositeFace = (match.Composite ?? SystemCompositeFont.All[0]).FindTypeface(style, weight, stretch);
         _resolvedComposite = true;
         glyphTypeface = null;

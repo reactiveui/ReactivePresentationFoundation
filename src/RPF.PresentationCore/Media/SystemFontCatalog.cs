@@ -13,6 +13,9 @@ internal sealed partial class SystemFontCatalog
     /// <summary>The name of the font directory below an XDG data directory or a user profile.</summary>
     private const string FontsFolder = "fonts";
 
+    /// <summary>The extension of composite font files.</summary>
+    private const string CompositeFontExtension = ".compositefont";
+
     /// <summary>The lock for the lazily created collection of the platform font directories.</summary>
     private static readonly Lazy<SystemFontCatalog> Shared = new(CreateSystem, LazyThreadSafetyMode.ExecutionAndPublication);
 
@@ -20,7 +23,7 @@ internal sealed partial class SystemFontCatalog
     private static readonly string[] FontExtensions = [".ttf", ".otf", ".ttc", ".otc"];
 
     /// <summary>The extensions WPF reads font sources from.</summary>
-    private static readonly string[] WpfFontExtensions = [".ttf", ".tte", ".ttc", ".otf", ".compositefont"];
+    private static readonly string[] WpfFontExtensions = [".ttf", ".tte", ".ttc", ".otf", CompositeFontExtension];
 
     /// <summary>The collection that replaces the platform collection while a test seam is active.</summary>
     private static volatile SystemFontCatalog? _replacement;
@@ -34,6 +37,9 @@ internal sealed partial class SystemFontCatalog
     /// <summary>Whether the four system composite fonts belong to the collection.</summary>
     private readonly bool _includesComposites;
 
+    /// <summary>The composite fonts read from <c>.compositefont</c> files, in file order.</summary>
+    private readonly SystemCompositeFont[] _fileComposites;
+
     /// <summary>The families as WPF font family objects.</summary>
     private readonly Lazy<ReadOnlyCollection<FontFamily>> _familyList;
 
@@ -46,6 +52,7 @@ internal sealed partial class SystemFontCatalog
     private SystemFontCatalog(List<string> files, bool includesComposites)
     {
         _includesComposites = includesComposites;
+        _fileComposites = ReadCompositeFiles(files, skipUnreadable: includesComposites);
         _families = Build(files);
         foreach (var family in _families)
         {
@@ -76,6 +83,9 @@ internal sealed partial class SystemFontCatalog
     /// <summary>Gets the installed families ordered by name.</summary>
     internal SystemFontFamily[] PhysicalFamilies => _families;
 
+    /// <summary>Gets the composite fonts read from <c>.compositefont</c> files.</summary>
+    internal SystemCompositeFont[] FileComposites => _fileComposites;
+
     /// <summary>Replaces the platform collection with one read from other directories, so that tests do not depend on the installed fonts.</summary>
     /// <param name="directories">The directories to read recursively, or null to use the platform directories again.</param>
     internal static void UseDirectories(IReadOnlyList<string>? directories) =>
@@ -100,7 +110,7 @@ internal sealed partial class SystemFontCatalog
             var found = new List<string>();
             foreach (var path in Directory.EnumerateFiles(directory, "*", options))
             {
-                if (IsFontFile(path))
+                if (IsFontFile(path) || IsCompositeFontFile(path))
                 {
                     found.Add(path);
                 }
@@ -154,6 +164,27 @@ internal sealed partial class SystemFontCatalog
         return result;
     }
 
+    /// <summary>Creates the typefaces a composite font defines.</summary>
+    /// <param name="composite">The composite font.</param>
+    /// <param name="fontFamily">The font family object the typefaces refer to.</param>
+    /// <returns>The typefaces in the order of the typeface definitions.</returns>
+    internal static Typeface[] CreateTypefaces(SystemCompositeFont composite, FontFamily fontFamily)
+    {
+        var result = new Typeface[composite.Typefaces.Count];
+        for (var i = 0; i < result.Length; i++)
+        {
+            var face = composite.Typefaces[i];
+            result[i] = new(fontFamily, face.Style, face.Weight, face.Stretch);
+        }
+
+        return result;
+    }
+
+    /// <summary>Checks whether a path has the extension of a composite font file.</summary>
+    /// <param name="path">The path.</param>
+    /// <returns>Whether the extension is .compositefont, ignoring case.</returns>
+    internal static bool IsCompositeFontFile(string path) => Path.GetExtension(path).Equals(CompositeFontExtension, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Finds the font file of an installed face of the first face index.</summary>
     /// <param name="family">The family name.</param>
     /// <param name="weight">The weight.</param>
@@ -186,10 +217,15 @@ internal sealed partial class SystemFontCatalog
     /// <returns>The families ordered by name, followed by the system composite fonts when the collection includes them.</returns>
     internal FontFamily[] CreateFontFamilies(Uri? baseUri, string? location)
     {
-        var result = new List<FontFamily>(_families.Length + SystemCompositeFont.All.Length);
+        var result = new List<FontFamily>(_families.Length + _fileComposites.Length + SystemCompositeFont.All.Length);
         foreach (var family in _families)
         {
             result.Add(new(baseUri, CreateFriendlyName(family.Name, location)));
+        }
+
+        foreach (var composite in _fileComposites)
+        {
+            result.Add(new(baseUri, CreateFriendlyName(composite.Name, location)));
         }
 
         if (_includesComposites)
@@ -214,6 +250,39 @@ internal sealed partial class SystemFontCatalog
         for (var i = 0; i < _families.Length; i++)
         {
             result.AddRange(CreateTypefaces(_families[i], families[i]));
+        }
+
+        for (var i = 0; i < _fileComposites.Length; i++)
+        {
+            result.AddRange(CreateTypefaces(_fileComposites[i], families[_families.Length + i]));
+        }
+
+        return [.. result];
+    }
+
+    /// <summary>Parses the composite font files among a list of files.</summary>
+    /// <param name="files">The files.</param>
+    /// <param name="skipUnreadable">Whether a file that cannot be read or parsed is left out; otherwise its exception is thrown.</param>
+    /// <returns>The composite fonts in file order.</returns>
+    private static SystemCompositeFont[] ReadCompositeFiles(List<string> files, bool skipUnreadable)
+    {
+        var result = new List<SystemCompositeFont>();
+        foreach (var file in files)
+        {
+            if (!IsCompositeFontFile(file))
+            {
+                continue;
+            }
+
+            try
+            {
+                using var stream = File.OpenRead(file);
+                result.Add(SystemCompositeFont.FromFile(CompositeFontParser.Load(stream, new(file, UriKind.Absolute))));
+            }
+            catch (Exception ex) when (skipUnreadable && ex is IOException or UnauthorizedAccessException or FileFormatException)
+            {
+                // A composite font the platform directories hold that cannot be read does not make the other fonts unavailable.
+            }
         }
 
         return [.. result];
@@ -288,7 +357,7 @@ internal sealed partial class SystemFontCatalog
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var file in files)
         {
-            if (seen.Add(file))
+            if (!IsCompositeFontFile(file) && seen.Add(file))
             {
                 SystemFontFaceReader.ReadFile(file, faces);
             }

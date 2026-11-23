@@ -26,6 +26,7 @@ public sealed class FontFamilyMapCollection : IList<FontFamilyMap>, IList
     private readonly object _owner;
     private FontFamilyMap[] _items;
     private int _count;
+    private int _version;
 
     /// <summary>Initializes a new instance of the <see cref="FontFamilyMapCollection"/> class as read-only and empty.</summary>
     internal FontFamilyMapCollection()
@@ -41,6 +42,9 @@ public sealed class FontFamilyMapCollection : IList<FontFamilyMap>, IList
 
     /// <summary>Gets whether the collection is read-only.</summary>
     public bool IsReadOnly => _owner is null;
+
+    /// <summary>Gets a number that changes whenever the maps change, so that results resolved from the maps can be discarded.</summary>
+    internal int Version => _version;
 
     /// <summary>Gets or sets a map at the specified index.</summary>
     /// <param name="index">The index of the map.</param>
@@ -60,6 +64,7 @@ public sealed class FontFamilyMapCollection : IList<FontFamilyMap>, IList
             RangeCheck(index);
             ValidateTarget(value);
             _items[index] = value;
+            _version++;
         }
     }
 
@@ -72,6 +77,7 @@ public sealed class FontFamilyMapCollection : IList<FontFamilyMap>, IList
     {
         VerifyChangeable();
         _count = 0;
+        _version++;
         _items = null;
     }
 
@@ -143,12 +149,14 @@ public sealed class FontFamilyMapCollection : IList<FontFamilyMap>, IList
             _items = replacement;
             _items[index] = item;
             _count++;
+            _version++;
             return;
         }
 
         Array.Copy(_items, index, _items, index + 1, _count - index);
         _items[index] = item;
         _count++;
+        _version++;
     }
 
     /// <summary>Removes a map if present.</summary>
@@ -176,6 +184,7 @@ public sealed class FontFamilyMapCollection : IList<FontFamilyMap>, IList
         _count--;
         Array.Copy(_items, index + 1, _items, index, _count - index);
         _items[_count] = null;
+        _version++;
     }
 
     bool ICollection.IsSynchronized => false;

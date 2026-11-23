@@ -66,7 +66,7 @@ internal static class SystemFontResolver
         var path = location.LocalPath;
         return Path.EndsInDirectorySeparator(path)
             ? !Directory.Exists(path) || HasAtMostOneSingleFace(path)
-            : !File.Exists(path) || SystemFontFaceReader.GetFaceCount(path) <= 1;
+            : !File.Exists(path) || (!SystemFontCatalog.IsCompositeFontFile(path) && SystemFontFaceReader.GetFaceCount(path) <= 1);
     }
 
     /// <summary>Gets the collection of a directory, without its subdirectories, or of a font file.</summary>
@@ -142,7 +142,7 @@ internal static class SystemFontResolver
                 continue;
             }
 
-            if (only is not null)
+            if (only is not null || SystemFontCatalog.IsCompositeFontFile(file))
             {
                 return false;
             }

@@ -51,10 +51,9 @@ internal static class TextFaceResolver
 
         var source = typeface.FontFamily.Source;
         var family = source?.Split(',')[0].Trim();
-        face = null;
-        return family is { Length: > 0 }
-            && SystemFontCatalog.Instance.TryFindFile(family, typeface.Weight, typeface.Style, out var path)
-            && TryOpen(path, 0, StyleSimulations.None, out face);
+        return family is { Length: > 0 } && SystemFontCatalog.Instance.TryFindFile(family, typeface.Weight, typeface.Style, out var path)
+            ? TryOpen(path, 0, StyleSimulations.None, out face)
+            : TryResolveThroughMaps(typeface, out face);
     }
 
     /// <summary>Resolves the face a shaped run names.</summary>
@@ -115,5 +114,16 @@ internal static class TextFaceResolver
         {
             return null;
         }
+    }
+
+    /// <summary>Resolves the face of a composite font with family maps of its own, which shows the characters through the face its maps give the space.</summary>
+    /// <param name="typeface">The typeface.</param>
+    /// <param name="face">Receives the face.</param>
+    /// <returns>Whether the typeface has family maps and an installed face covers the space.</returns>
+    private static bool TryResolveThroughMaps(Typeface typeface, [NotNullWhen(true)] out GlyphTypeface? face)
+    {
+        face = null;
+        return typeface.TryGetFallbackMaps(out var maps, out var cacheKey)
+            && SystemFontCatalog.Instance.TryResolveFallbackFace(maps, cacheKey, new(' ', null, typeface.Style, typeface.Weight, typeface.Stretch), out face);
     }
 }

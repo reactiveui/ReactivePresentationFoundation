@@ -134,6 +134,39 @@ public sealed class FontsAotTests
         }
     }
 
+    /// <summary>Reads a composite font file from a directory in a native executable and uses its names, metrics, typefaces and maps.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReadsCompositeFontFile()
+    {
+        const string text = """
+            <FontFamily xmlns="http://schemas.microsoft.com/winfx/2006/xaml/composite-font" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:s="clr-namespace:System;assembly=mscorlib" Baseline="0.75" LineSpacing="1.4">
+              <FontFamily.FamilyNames><s:String x:Key="en-US">Aot Composite</s:String></FontFamily.FamilyNames>
+              <FontFamily.FamilyTypefaces><FamilyTypeface Weight="Bold" XHeight="0.45" /></FontFamily.FamilyTypefaces>
+              <FontFamily.FamilyMaps><FontFamilyMap Unicode="0041-005A" Target="Aot Other" Scale="1.5" /></FontFamily.FamilyMaps>
+            </FontFamily>
+            """;
+        const double baseline = 0.75;
+        var directory = Path.Combine(Path.GetTempPath(), $"rpf-aot-composite-{Guid.NewGuid():N}");
+        _ = Directory.CreateDirectory(directory);
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(directory, "aot.compositefont"), text);
+            var uri = new Uri(directory + Path.DirectorySeparatorChar);
+            var families = Fonts.GetFontFamilies(uri);
+            await Assert.That(families.Count).IsEqualTo(1);
+            var family = new FontFamily(uri, "./#Aot Composite");
+            await Assert.That(family.Baseline).IsEqualTo(baseline);
+            await Assert.That(family.GetTypefaces().Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(uri).Count).IsEqualTo(1);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     /// <summary>Checks signed-gap typographic family metrics in a native executable.</summary>
     /// <param name="directory">The fixture directory.</param>
     /// <returns>The asynchronous assertions.</returns>

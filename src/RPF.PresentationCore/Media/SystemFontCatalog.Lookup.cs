@@ -34,6 +34,11 @@ internal sealed partial class SystemFontCatalog
             return new(family, null);
         }
 
+        if (FindFileComposite(original) is { } fileComposite)
+        {
+            return new(null, fileComposite);
+        }
+
         // WPF removes trailing words until a family is found, then reads the removed words as a face name.
         var name = original;
         int separator;
@@ -79,6 +84,22 @@ internal sealed partial class SystemFontCatalog
             }
 
             separator = faceName.LastIndexOf(WordSeparator);
+        }
+
+        return null;
+    }
+
+    /// <summary>Finds a composite font of a <c>.compositefont</c> file by a family name in any language.</summary>
+    /// <param name="name">The family name, compared without regard to case.</param>
+    /// <returns>The composite font, or null when no file has a font with the name.</returns>
+    private SystemCompositeFont? FindFileComposite(string name)
+    {
+        foreach (var composite in _fileComposites)
+        {
+            if (composite.HasName(name))
+            {
+                return composite;
+            }
         }
 
         return null;
