@@ -52,16 +52,90 @@ public partial class BindingGroup
         items.Add(item);
     }
 
-    /// <summary>Runs the reverse converters of the multi-binding members for the edits they hold.</summary>
-    /// <returns>Whether every member prepared its proposal.</returns>
-    private bool PrepareMultiProposals()
+    /// <summary>Adds the proposal of one single-source member when it writes a resolved source property.</summary>
+    /// <param name="expression">The member.</param>
+    /// <param name="proposals">The proposals collected so far.</param>
+    /// <param name="validateRaw">Whether binding raw-value rules should run.</param>
+    /// <returns>False when raw validation rejected the member's value.</returns>
+    private static bool AddSingleProposal(BindingExpressionBase expression, List<ProposedValue> proposals, bool validateRaw)
+    {
+        if (GetSourceBinding(expression) is not { } binding || !binding.CanUpdateSource || binding.SourceItem is null || string.IsNullOrEmpty(binding.SourcePropertyName))
+        {
+            return true;
+        }
+
+        var valid = validateRaw ? binding.TryGetGroupRawValue(out var rawValue) : ReadRawValue(binding, out rawValue);
+        if (valid)
+        {
+            proposals.Add(new(binding, rawValue, DependencyProperty.UnsetValue));
+        }
+
+        return valid;
+    }
+
+    /// <summary>Adds the proposals that the children of a multi-binding hold for the edit of its target.</summary>
+    /// <param name="multi">The multi-binding member.</param>
+    /// <param name="proposals">The proposals collected so far.</param>
+    /// <param name="validateRaw">Whether the raw-value rules of the multi-binding run and its reverse converter splits the edit.</param>
+    /// <returns>Whether the raw stage accepted the edit.</returns>
+    private static bool AddMultiProposals(MultiBindingExpression multi, List<ProposedValue> proposals, bool validateRaw)
+    {
+        if (!multi.TryGetGroupProposals(validateRaw, out var children))
+        {
+            return false;
+        }
+
+        foreach (var child in children)
+        {
+            if (FindProposal(proposals, child.Item, child.PropertyName) is null)
+            {
+                proposals.Add(new(multi, child, DependencyProperty.UnsetValue));
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Converts the proposals of the multi-binding members and runs their converted-value rules.</summary>
+    /// <returns>Whether every member converted its proposals and passed its rules.</returns>
+    private bool ConvertMultiProposals()
+    {
+        var result = true;
+        foreach (var expression in Expressions)
+        {
+            if (expression is not MultiBindingExpression multi || !multi.HasGroupProposals)
+            {
+                continue;
+            }
+
+            if (!multi.TryConvertGroupProposals())
+            {
+                result = false;
+                continue;
+            }
+
+            foreach (var proposal in _proposedValues)
+            {
+                if (ReferenceEquals(proposal.Multi, multi))
+                {
+                    proposal.ConvertedValue = multi.GetGroupConvertedValue(proposal.ChildIndex);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>Runs the committed-value rules of the multi-binding members.</summary>
+    /// <returns>Whether every member accepted its committed values.</returns>
+    private bool ValidateMultiCommittedValues()
     {
         var result = true;
         foreach (var expression in Expressions)
         {
             if (expression is MultiBindingExpression multi)
             {
-                result = multi.PrepareGroupProposal() && result;
+                result = multi.ValidateGroupCommittedValues() && result;
             }
         }
 

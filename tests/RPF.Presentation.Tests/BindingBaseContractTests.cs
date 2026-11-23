@@ -179,13 +179,15 @@ public sealed class BindingBaseContractTests
         await Assert.That(target.Text).IsEqualTo(string.Empty);
     }
 
-    /// <summary>Checks unsupported object targets reject attachment explicitly.</summary>
+    /// <summary>Checks an object target that can never have a mentor accepts the binding and keeps it inactive.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task NonElementTargetsRejectUnsupportedBindingContexts()
+    public async Task NonElementTargetsWithoutAMentorKeepTheBindingInactive()
     {
-        BindingBase definition = new Binding();
-        await Assert.That(() => BindingOperations.SetBinding(new(), TextBlock.TextProperty, definition)).Throws<NotSupportedException>();
+        var target = new DependencyObject();
+        var expression = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding());
+
+        await Assert.That(BindingOperations.GetBindingExpressionBase(target, TextBlock.TextProperty)).IsSameReferenceAs(expression);
     }
 
     /// <summary>Checks common entry points reject foreign ownership without replacing the active binding.</summary>

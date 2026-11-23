@@ -186,7 +186,7 @@ public abstract partial class BindingBase : Markup.MarkupExtension, IXamlBinding
     /// <summary>Validates definition-specific admission before an existing target expression is retired.</summary>
     /// <param name="target">The receiving element.</param>
     /// <param name="property">The receiving dependency property.</param>
-    internal virtual void ValidateForTarget(FrameworkElement target, DependencyProperty property)
+    internal virtual void ValidateForTarget(DependencyObject target, DependencyProperty property)
     {
         SealDefinition();
     }

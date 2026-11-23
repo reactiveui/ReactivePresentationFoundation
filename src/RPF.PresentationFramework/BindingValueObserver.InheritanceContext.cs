@@ -20,30 +20,83 @@ internal sealed partial class BindingValueObserver
             return _nonvisualSource;
         }
 
-        if (_usesContentParentContext)
+        return _usesContentParentContext ? _contentParentContext!.ReadSource() : ResolveMentoredSource();
+    }
+
+    /// <summary>Resolves the source of a mentored nonvisual target from the mentor.</summary>
+    /// <returns>The mentor's DataContext, the named element or the relative source, or null while it is unavailable.</returns>
+    private object? ResolveMentoredSource()
+    {
+        var current = FindCachedMentor();
+        if (current is not null)
         {
-            return _contentParentContext!.ReadSource();
+            SetNonvisualMentor(current);
         }
 
-        var current = FrameworkMentorResolver.Find(_target);
-        if (current is FrameworkElement element)
+        _lookupRoot = FrameworkMentorResolver.FindLookupRoot(current);
+        if (!string.IsNullOrEmpty(_binding.ElementName))
         {
-            SetNonvisualMentor(element);
-            return element.DataContext;
+            return _lookupRoot is null ? null : ResolveElementName(_binding.ElementName);
         }
 
-        if (current is FrameworkContentElement contentElement)
+        return _binding.RelativeSource is { } relative
+            ? ResolveMentoredRelativeSource(relative, current)
+            : (current ?? _nonvisualMentor) switch
+            {
+                FrameworkElement element => element.DataContext,
+                FrameworkContentElement contentElement => contentElement.DataContext,
+                _ => null,
+            };
+    }
+
+    /// <summary>Gets the mentor from the per-target cache, which only an inheritance-context change invalidates.</summary>
+    /// <returns>The nearest framework element or content element, or null.</returns>
+    private DependencyObject? FindCachedMentor()
+    {
+        if (!_mentorCacheValid)
         {
-            SetNonvisualMentor(contentElement);
-            return contentElement.DataContext;
+            _cachedMentor = FrameworkMentorResolver.Find(_target);
+            _mentorCacheValid = true;
         }
 
-        return _nonvisualMentor switch
+        return _cachedMentor;
+    }
+
+    /// <summary>Resolves a relative source of a nonvisual target through its mentor.</summary>
+    /// <param name="relative">The relative source selection.</param>
+    /// <param name="mentor">The current mentor, or null while the target has none.</param>
+    /// <returns>The selected source, or null while it is unavailable.</returns>
+    private object? ResolveMentoredRelativeSource(RelativeSource relative, DependencyObject? mentor)
+    {
+        if (mentor is null)
         {
-            FrameworkElement previousElement => previousElement.DataContext,
-            FrameworkContentElement previousContentElement => previousContentElement.DataContext,
-            _ => null,
-        };
+            ClearRelativeSubscriptions();
+            return null;
+        }
+
+        if (relative.Mode == RelativeSourceMode.TemplatedParent)
+        {
+            ClearRelativeSubscriptions();
+            return (mentor as FrameworkElement)?.TemplatedParent;
+        }
+
+        return _lookupRoot is null ? null : ResolveRelativeSource();
+    }
+
+    /// <summary>Drops every cached mentor-dependent resolution after the inheritance context of the target changed.</summary>
+    /// <param name="sender">The target whose context changed.</param>
+    /// <param name="args">The change arguments.</param>
+    private void OnTargetInheritanceContextChanged(object? sender, EventArgs args)
+    {
+        _mentorCacheValid = false;
+        _cachedMentor = null;
+        if (_ancestorSource is not null || _previousDataAttached)
+        {
+            _ancestorSource = null;
+            ClearRelativeSubscriptions();
+        }
+
+        RequestChange();
     }
 
     /// <summary>Moves DataContext observation to the currently resolved framework mentor.</summary>
@@ -65,6 +118,11 @@ internal sealed partial class BindingValueObserver
         }
 
         _nonvisualMentor = mentor;
+        if (!UsesMentorDataContext)
+        {
+            return;
+        }
+
         if (mentor is FrameworkElement element)
         {
             element.DataContextChanged += ContextChanged;

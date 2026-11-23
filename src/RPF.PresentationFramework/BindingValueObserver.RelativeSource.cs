@@ -131,7 +131,7 @@ internal sealed partial class BindingValueObserver
     /// <returns>The tree-dependent revision, or null for other source modes.</returns>
     private SourceRevision? CaptureRelativeSourceRevision()
     {
-        if (_target is FrameworkElement && _binding.RelativeSource?.Mode is RelativeSourceMode.FindAncestor or RelativeSourceMode.PreviousData)
+        if (_binding.RelativeSource?.Mode is RelativeSourceMode.FindAncestor or RelativeSourceMode.PreviousData)
         {
             _relativeContext ??= new(this);
         }
@@ -190,7 +190,7 @@ internal sealed partial class BindingValueObserver
     private DependencyObject? FindRelativeAncestor(RelativeSource relative)
     {
         var remaining = relative.AncestorLevel;
-        for (var ancestor = RelativeParent(_target); ancestor is not null; ancestor = RelativeParent(ancestor))
+        for (var ancestor = _target is FrameworkElement ? RelativeParent(_target) : _lookupRoot; ancestor is not null; ancestor = RelativeParent(ancestor))
         {
             if (relative.AncestorType?.IsInstanceOfType(ancestor) != true)
             {
@@ -218,7 +218,7 @@ internal sealed partial class BindingValueObserver
 
         var revision = new SourceRevision(_relativeContext?.Revision, _pathRevision);
         RefreshRelativeScopes();
-        if (FindPreviousDataScope(_target) is not { } scope || !CanAttachPreviousData(scope) ||
+        if (FindPreviousDataScope(RelativeStart) is not { } scope || !CanAttachPreviousData(scope) ||
             !TryFindPreviousSibling(scope, out var sibling) || !IsCurrentRelativeSource(revision))
         {
             return null;
@@ -286,7 +286,7 @@ internal sealed partial class BindingValueObserver
         ClearRelativeScopes();
         _relativeScopes ??= [];
         _relativeContext ??= new(this);
-        for (DependencyObject? element = _target; element is not null; element = RelativeParent(element))
+        for (DependencyObject? element = RelativeStart; element is not null; element = RelativeParent(element))
         {
             if (element is not FrameworkElement framework)
             {
@@ -304,7 +304,7 @@ internal sealed partial class BindingValueObserver
     {
         var index = 0;
         var unchanged = _relativeScopes is not null;
-        for (DependencyObject? element = _target; element is not null; element = RelativeParent(element))
+        for (DependencyObject? element = RelativeStart; element is not null; element = RelativeParent(element))
         {
             if (element is FrameworkElement)
             {

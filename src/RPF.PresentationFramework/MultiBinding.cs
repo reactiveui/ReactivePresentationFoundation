@@ -105,17 +105,8 @@ public partial class MultiBinding : BindingBase, Markup.IAddChild
     }
 
     /// <inheritdoc/>
-    internal override BindingExpressionBase CreateExpression(FrameworkElement target, DependencyProperty property, bool template)
-    {
-        SealDefinition();
-        var children = new Binding[Bindings.Count];
-        for (var index = 0; index < children.Length; index++)
-        {
-            children[index] = (Binding)Bindings[index];
-        }
-
-        return new MultiBindingExpression(target, property, this, template, children);
-    }
+    internal override BindingExpressionBase CreateExpression(FrameworkElement target, DependencyProperty property, bool template) =>
+        CreateAggregate(target, property, template);
 
     /// <inheritdoc/>
     internal override bool TryGetSetterTransfer(out BindingMode mode, out UpdateSourceTrigger trigger)
@@ -126,7 +117,7 @@ public partial class MultiBinding : BindingBase, Markup.IAddChild
     }
 
     /// <inheritdoc/>
-    internal override void ValidateForTarget(FrameworkElement target, DependencyProperty property)
+    internal override void ValidateForTarget(DependencyObject target, DependencyProperty property)
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(property);
@@ -141,6 +132,30 @@ public partial class MultiBinding : BindingBase, Markup.IAddChild
         }
 
         ValidateChildren();
+    }
+
+    /// <inheritdoc/>
+    internal override BindingExpressionBase? CreateNonvisualExpression(DependencyObject target, DependencyProperty property)
+    {
+        ValidateForTarget(target, property);
+        return CreateAggregate(target, property, false);
+    }
+
+    /// <summary>Creates the aggregate expression for any target.</summary>
+    /// <param name="target">The receiving object.</param>
+    /// <param name="property">The receiving dependency property.</param>
+    /// <param name="template">Whether the expression supplies the template layer.</param>
+    /// <returns>The new expression.</returns>
+    private MultiBindingExpression CreateAggregate(DependencyObject target, DependencyProperty property, bool template)
+    {
+        SealDefinition();
+        var children = new Binding[Bindings.Count];
+        for (var index = 0; index < children.Length; index++)
+        {
+            children[index] = (Binding)Bindings[index];
+        }
+
+        return new(target, property, this, template, children);
     }
 
     /// <summary>Validates the definition-level aggregate contract.</summary>

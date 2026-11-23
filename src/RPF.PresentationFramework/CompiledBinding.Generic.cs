@@ -93,7 +93,7 @@ public sealed class CompiledBinding<TValue> : BindingBase
     }
 
     /// <inheritdoc/>
-    internal override void ValidateForTarget(FrameworkElement target, DependencyProperty property) => ValidateForObject(target, property);
+    internal override void ValidateForTarget(DependencyObject target, DependencyProperty property) => ValidateForObject(target, property);
 
     /// <summary>Validates the definition before any existing expression is retired.</summary>
     /// <param name="target">The receiving object.</param>

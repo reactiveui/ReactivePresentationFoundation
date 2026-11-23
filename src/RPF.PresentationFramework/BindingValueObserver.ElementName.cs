@@ -45,6 +45,14 @@ internal sealed partial class BindingValueObserver
             return ResolveRelativeSource();
         }
 
+        return ResolveElementName(_binding.ElementName);
+    }
+
+    /// <summary>Looks the named source up from the target, or from the mentor of a nonvisual target.</summary>
+    /// <param name="name">The element name.</param>
+    /// <returns>The named element, or null while it is unavailable.</returns>
+    private object? ResolveElementName(string name)
+    {
         ClearRelativeSubscriptions();
         RefreshNameScopes();
         var owner = ContextTarget.RawTemplatedParent;
@@ -67,7 +75,7 @@ internal sealed partial class BindingValueObserver
                 break;
             }
 
-            if (scope.FindBindingName(_binding.ElementName, owner) is { } named)
+            if (scope.FindBindingName(name, owner) is { } named)
             {
                 return named;
             }

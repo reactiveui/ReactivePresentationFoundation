@@ -59,7 +59,7 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
     /// <param name="binding">The retained definition.</param>
     /// <param name="template">Whether the expression supplies the template layer.</param>
     /// <param name="children">The admitted child definition snapshot.</param>
-    internal MultiBindingExpression(FrameworkElement target, DependencyProperty property, MultiBinding binding, bool template, Binding[] children)
+    internal MultiBindingExpression(DependencyObject target, DependencyProperty property, MultiBinding binding, bool template, Binding[] children)
         : base(target, property, binding)
     {
         _template = template;
@@ -106,28 +106,18 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
     public override void UpdateSource()
     {
         base.UpdateSource();
-        if (IsDetached || IsInitializingTargetNullValue || _updatingSource || !WritesSource || !EnsureChildren())
+        if (!CanWriteSources || !EnsureChildren())
         {
             return;
         }
 
-        object?[]? values;
-        _updatingSource = true;
-        try
-        {
-            values = ConvertProposedValue();
-        }
-        finally
-        {
-            _updatingSource = false;
-        }
-
-        if (values is null || !WriteSourceValues(values) || IsDetached)
+        if (!TryPrepareSourceUpdate(out var converted) || !WriteConvertedValues(converted) || IsDetached)
         {
             return;
         }
 
         _isDirty = false;
+        _ = ValidateRules(converted, ValidationStep.UpdatedValue) && ValidateRules(converted, ValidationStep.CommittedValue);
         if (_mode != BindingMode.TwoWay)
         {
             return;
@@ -202,8 +192,12 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
             return;
         }
 
-        var targetSubscription = _targetSubscription;
-        _targetSubscription = null;
+        if (UsesRawLocalStorage && TargetProperty is { } property)
+        {
+            Target.DisposeLocalExpression(property, this);
+            return;
+        }
+
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
@@ -214,21 +208,7 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
             failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
 
-        foreach (var child in _children)
-        {
-            try
-            {
-                child.Dispose();
-            }
-            catch (Exception exception)
-            {
-                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-            }
-        }
-
-        CaptureRelease(targetSubscription is null ? null : () => targetSubscription.Dispose(), ref failure);
-        CaptureRelease(() => TargetElement.LostFocus -= TargetLostFocus, ref failure);
-
+        ReleaseChildrenAndObservers(ref failure);
         failure?.Throw();
     }
 
@@ -288,8 +268,9 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
     }
 
     /// <summary>Runs the parent reverse converter against the current aggregate target value.</summary>
+    /// <param name="targetValue">The normalized target value.</param>
     /// <returns>The ordered child proposals, or null when the aggregate cannot be written.</returns>
-    private object?[]? ConvertProposedValue()
+    private object?[]? ConvertProposedValue(object? targetValue)
     {
         var converter = ParentMultiBinding.Converter;
         if (converter is null)
@@ -306,7 +287,6 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
         }
 
         var culture = ParentMultiBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
-        var targetValue = NormalizeRawTargetNull(Target.GetValue(TargetProperty!));
         if (IsDetached)
         {
             return null;
@@ -330,10 +310,49 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
         return values;
     }
 
-    /// <summary>Converts and writes every eligible child proposal.</summary>
+    /// <summary>Validates the target value, splits it for the children and converts each part for its source.</summary>
+    /// <param name="converted">The converted child values.</param>
+    /// <returns>Whether the raw and converted rules accepted the edit and every child converted its part.</returns>
+    private bool TryPrepareSourceUpdate([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out object?[]? converted)
+    {
+        converted = null;
+        if (!TrySplitTarget(out var values))
+        {
+            return false;
+        }
+
+        converted = values is null ? null : PrepareSourceValues(values);
+        return converted is not null && !IsDetached && ValidateRules(converted, ValidationStep.ConvertedProposedValue);
+    }
+
+    /// <summary>Runs the raw-value rules on the target value and splits it for the children with the reverse converter.</summary>
+    /// <param name="values">The child values, or null when the converter cannot split the target value.</param>
+    /// <returns>Whether the raw-value rules accepted the target value and the expression is still attached.</returns>
+    private bool TrySplitTarget(out object?[]? values)
+    {
+        values = null;
+        _updatingSource = true;
+        try
+        {
+            var target = NormalizeRawTargetNull(Target.GetValue(TargetProperty!));
+            if (IsDetached || !ValidateRules(target, ValidationStep.RawProposedValue))
+            {
+                return false;
+            }
+
+            values = ConvertProposedValue(target);
+            return true;
+        }
+        finally
+        {
+            _updatingSource = false;
+        }
+    }
+
+    /// <summary>Converts every eligible child proposal for its source.</summary>
     /// <param name="values">The ordered parent converter results.</param>
-    /// <returns>Whether at least one source accepted a value.</returns>
-    private bool WriteSourceValues(object?[] values)
+    /// <returns>The converted values, or null when a child cannot convert its proposal.</returns>
+    private object?[]? PrepareSourceValues(object?[] values)
     {
         _updatingSource = true;
         try
@@ -348,15 +367,31 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
                     value = _children[index].PrepareSourceValue(value);
                     if (ReferenceEquals(value, DependencyProperty.UnsetValue) || IsDetached)
                     {
-                        return false;
+                        return null;
                     }
                 }
 
                 convertedValues[index] = value;
             }
 
+            return convertedValues;
+        }
+        finally
+        {
+            _updatingSource = false;
+        }
+    }
+
+    /// <summary>Writes every converted child proposal to its source.</summary>
+    /// <param name="convertedValues">The converted child values.</param>
+    /// <returns>Whether at least one source accepted a value.</returns>
+    private bool WriteConvertedValues(object?[] convertedValues)
+    {
+        _updatingSource = true;
+        try
+        {
             var wroteSource = false;
-            for (var index = 0; index < count && !IsDetached; index++)
+            for (var index = 0; index < convertedValues.Length && !IsDetached; index++)
             {
                 var child = _children[index];
                 var value = convertedValues[index];
@@ -558,7 +593,7 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
         {
             while (created < _definitions.Length)
             {
-                var child = new MultiBindingChildExpression(this, TargetElement, TargetProperty!, _definitions[created]);
+                var child = new MultiBindingChildExpression(this, Target, TargetProperty!, _definitions[created]);
                 children[created] = child;
                 expressions[created] = child;
                 created++;
@@ -614,13 +649,25 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
         }
 
         _initialized = true;
-        TargetElement.LostFocus += TargetLostFocus;
+        return AcquireLostFocus();
+    }
+
+    /// <summary>Observes the focus of an element target.</summary>
+    /// <returns>Whether the expression still owns the observation.</returns>
+    private bool AcquireLostFocus()
+    {
+        if (Target is not FrameworkElement element)
+        {
+            return !IsDetached;
+        }
+
+        element.LostFocus += TargetLostFocus;
         if (!IsDetached)
         {
             return true;
         }
 
-        TargetElement.LostFocus -= TargetLostFocus;
+        element.LostFocus -= TargetLostFocus;
         return false;
     }
 
@@ -766,14 +813,16 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
         /// <param name="target">The binding target.</param>
         /// <param name="property">The target dependency property.</param>
         /// <param name="binding">The retained child definition.</param>
-        internal MultiBindingChildExpression(MultiBindingExpression parent, FrameworkElement target, DependencyProperty property, Binding binding)
+        internal MultiBindingChildExpression(MultiBindingExpression parent, DependencyObject target, DependencyProperty property, Binding binding)
             : base(target, property, binding)
         {
             _parent = parent;
             _binding = binding;
             _oneTime = binding.Mode == BindingMode.OneTime || (binding.Mode == BindingMode.Default && parent._mode == BindingMode.OneTime);
             _writesSource = ResolveWritesSource(binding.Mode, property.GetMetadata(target.GetType()) as FrameworkPropertyMetadata);
-            _source = new(target, binding, SourceChanged, deferInitialization: true);
+            _source = target is FrameworkElement element
+                ? new(element, binding, SourceChanged, deferInitialization: true)
+                : new(target, binding, SourceChanged, binding.Path.Path, !_oneTime, property, _writesSource);
         }
 
         /// <summary>Gets the last converted value without reevaluating application converters.</summary>
@@ -781,6 +830,9 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
 
         /// <summary>Gets the current source root.</summary>
         internal object? Root => _source.Root;
+
+        /// <summary>Gets the name of the resolved source property.</summary>
+        internal string? SourcePropertyName => _source.SourcePropertyName;
 
         /// <summary>Gets the resolved source property's type.</summary>
         internal Type SourceType => _source.ValueType;
@@ -806,7 +858,14 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
                 return;
             }
 
-            _source.Initialize();
+            if (Target is FrameworkElement)
+            {
+                _source.Initialize();
+            }
+            else
+            {
+                _source.Refresh();
+            }
         }
 
         /// <inheritdoc/>
@@ -882,6 +941,11 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
             if (!ReferenceEquals(observer, _source))
             {
                 return false;
+            }
+
+            if (_parent.UsesRawLocalStorage)
+            {
+                _source.Refresh();
             }
 
             if (_oneTime && _hasOneTimeValue && ReferenceEquals(_oneTimeRoot, _source.Root))

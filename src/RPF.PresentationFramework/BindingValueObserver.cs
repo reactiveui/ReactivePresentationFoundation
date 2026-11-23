@@ -69,6 +69,15 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Retains the framework mentor whose DataContext is currently observed.</summary>
     private DependencyObject? _nonvisualMentor;
 
+    /// <summary>Retains the mentor found for the target until its inheritance context changes.</summary>
+    private DependencyObject? _cachedMentor;
+
+    /// <summary>Retains the framework element through which a nonvisual target resolves names and tree-relative sources.</summary>
+    private FrameworkElement? _lookupRoot;
+
+    /// <summary>Whether the cached mentor reflects the current inheritance-context chain of the target.</summary>
+    private bool _mentorCacheValid;
+
     /// <summary>Stores the owner value.</summary>
     private object? _owner;
 
@@ -162,7 +171,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         _sourceOnly = writesSource && binding.Mode == BindingMode.OneWayToSource;
         _usesNonvisualContext = true;
         _usesContentParentContext = target is FrameworkContentElement && ReferenceEquals(targetProperty, FrameworkContentElement.DataContextProperty);
-        target.InheritanceContextChanged += ContextChanged;
+        target.InheritanceContextChanged += OnTargetInheritanceContextChanged;
     }
 
     /// <summary>Initializes a new instance of the <see cref="BindingValueObserver"/> class.</summary>
@@ -226,7 +235,13 @@ internal sealed partial class BindingValueObserver : IDisposable
     internal string? SourcePropertyName => _segments.Length > 0 && _segments[^1].IsIndexer ? GetIndexerSourcePropertyName() : GetAccessorName(_leaf);
 
     /// <summary>Gets the typed owner only for existing visual-context source routes.</summary>
-    private FrameworkElement ContextTarget => (FrameworkElement)_target;
+    private FrameworkElement ContextTarget => _target as FrameworkElement ?? _lookupRoot!;
+
+    /// <summary>Gets the object a tree-relative source or a named source is resolved from.</summary>
+    private DependencyObject RelativeStart => _target as FrameworkElement ?? _lookupRoot!;
+
+    /// <summary>Gets whether the source of a mentored nonvisual target is the DataContext of its mentor.</summary>
+    private bool UsesMentorDataContext => string.IsNullOrEmpty(_binding.ElementName) && _binding.RelativeSource is null;
 
     /// <inheritdoc/>
     public void Dispose()
@@ -474,7 +489,7 @@ internal sealed partial class BindingValueObserver : IDisposable
 
         if (_usesNonvisualContext)
         {
-            _target.InheritanceContextChanged -= ContextChanged;
+            _target.InheritanceContextChanged -= OnTargetInheritanceContextChanged;
             SetNonvisualMentor(null);
         }
 

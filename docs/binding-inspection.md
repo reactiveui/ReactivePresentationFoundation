@@ -15,13 +15,37 @@ Four portable tests passed against actual product compiler output using supporte
 
 Five portable caller tests cover ordinary, visual and content targets, identity, replacement, clearing, current values, null arguments and physical foreign-thread access. The same caller compiles against official Microsoft WPF 10.0.13 references. Selected public names, flags and parameter shapes match; metadata separately records the existing `WindowsBase` versus `RPF.WindowsBase` type-owner split. Native WPF execution, exception ordering and complete native exception behavior remain unverified. See the [fixture](../validation/BindingInspectionParityV682/README.md) and [frozen evidence](validation/binding-inspection-2026-10-17/README.md).
 
+## Bindings on targets that are not elements
+
+A `Freezable`, `CollectionViewSource`, `InputBinding` or `FrameworkContentElement` that is bound through `BindingOperations.SetBinding` resolves its source through its mentor, the nearest `FrameworkElement` or `FrameworkContentElement` reached through the inheritance-context chain (`Helper.FindMentor` in WPF). The mentor is found once per target and cached; only a change of the inheritance context of the target (`InheritanceContextChanged`, which also reaches a target that sits deeper in a chain of freezables) invalidates the cache and makes the binding resolve again, so a re-evaluation allocates nothing for the lookup.
+
+- `DataContext` is the `DataContext` of the mentor, followed live. Without a mentor the binding stays inactive (the target keeps its default) and starts as soon as a mentor exists, with no trace output.
+- `ElementName` is looked up in the name scope that holds the mentor, with the same scope rules as for an element (template scopes, popups, content roots). A `FrameworkContentElement` mentor looks through its logical parents to the nearest `FrameworkElement`.
+- `RelativeSource` `Self` is the target itself and needs no mentor; `TemplatedParent` is the templated parent of the mentor; `PreviousData` starts at the mentor, which must be a generated container; `FindAncestor` starts at the mentor and includes it. In WPF a `FindAncestor` lookup that starts at a target that is neither an element nor a visual finds nothing; RPF starts it at the mentor, which is an additive deviation.
+- `MultiBinding` is accepted on such targets with the same child sources and the same deferral. Its children use the same observer as a single `Binding`. `UpdateSourceTrigger=LostFocus` never fires on them because they have no focus.
+- A `Binding` with an explicit `Source` needs no mentor.
+
+Still `NotSupportedException` on a target that is not an element:
+
+- `PriorityBinding`. Its child expressions reuse the element-only priority-selection path (parent-owned target publication, validation and group membership); a nonvisual form would need a second copy of that machinery. Elements, which cover almost all uses of `PriorityBinding`, are unaffected.
+- `TwoWay` on a plain `DependencyObject` that is neither a `Freezable` nor a `FrameworkContentElement`.
+- A `Visual3D` and the columns of data grids have no inheritance-context chain in RPF, so their bindings stay inactive.
+
+The `NotSupportedException` that `MultiBinding.Bindings`, `PriorityBinding.Bindings` and the condition of a trigger throw for a child that is not a `Binding` is the WPF contract (`BindingCollection` accepts `Binding` only) and stays. `BindingConverterContext.BaseUri` is read-only for the same reason, and the `CompositeCollection` view and the cross-thread collection view refuse changes as in WPF.
+
+Verified on Linux. Not verified on Windows or macOS.
+
 ## MultiBinding in a BindingGroup
 
 A `MultiBinding` whose `BindingGroupName` is set no longer throws. The expression joins the group with that name that is found on the target or one of its ancestors, as a `Binding` with a group name does, appears in `BindingGroup.BindingExpressions` and leaves the group when the binding is cleared. A name that matches no ancestor group, and the default empty name, leave the expression ungrouped. A `MultiBinding` used as a trigger condition ignores the name.
 
 While the expression is in a group and its `UpdateSourceTrigger` is `Default`, an edit of the target only marks the expression dirty, so `BindingGroup.IsDirty` is true. `CommitEdit` and `UpdateSources` run the reverse converter once for the pending edit and write every child source that accepts a value; `CancelEdit` restores the target from the sources. The source objects the children write to take part in the group's `IEditableObject` transactions. An explicit `UpdateSourceTrigger` other than `Default` keeps its own behaviour, as for a `Binding`.
 
-Not implemented: a group's validation rules cannot read the proposals of the children through `BindingGroup.GetValue`, `SharesProposedValues` does not retain them, and a `MultiBinding` without a name does not join the implicit group of its data context (WPF decides that per child binding).
+The children of the multi-binding take part in the proposed values of the group, as they do in WPF 11.0.0. While a group validates, `BindingGroup.GetValue` and `TryGetValue` return, for the source item and property that a writable child resolves, the value that the reverse converter produced for that child at the `RawProposedValue` step, and the value after the child's own converter and default conversion at the later steps. Outside a validation pass they return the value of the target, as WPF does for a child of a multi-binding. When `SharesProposedValues` is true, the proposals of a dirty multi-binding stay in the group after the expression leaves it, and they are discarded when a successful commit consumes them or when a multi-binding joins the group again for the same source item. A converter that cannot split the edit (it returns `null` or an unavailable value) drops the edit without a proposal, as before.
+
+A `MultiBinding` with the default empty `BindingGroupName` joins the implicit group of the nearest `BindingGroup` of its target when at least one child writes its source and resolves it through the data context (no `Source`, `ElementName` or `RelativeSource`), and the data context of the target equals that of the group's owner. A `null` name never joins a group. WPF takes the decision per child binding; RPF takes it once for the expression from the same two conditions.
+
+The validation rules of the `MultiBinding` run at the upstream steps. `RawProposedValue` receives the value of the target, `ConvertedProposedValue`, `UpdatedValue` and `CommittedValue` receive the array of the child values after their own conversion. In a group the rules of the multi-binding run when the group reaches the step, between the group's own rules for the step; outside a group they run in order during `UpdateSource`. A failing rule publishes its `ValidationError` on the target and stops the write. `ValidatesOnTargetUpdated` rules and the `ValidatesOnExceptions`, `ValidatesOnDataErrors` and `ValidatesOnNotifyDataErrors` conveniences of `MultiBinding` are not evaluated.
 
 Verified on Linux. Not verified on Windows or macOS.
 

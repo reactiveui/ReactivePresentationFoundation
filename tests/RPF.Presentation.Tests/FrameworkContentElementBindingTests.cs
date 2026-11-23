@@ -180,10 +180,7 @@ public sealed class FrameworkContentElementBindingTests
     /// <param name="shape">The currently unsupported content binding route.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("multi")]
     [Arguments("priority")]
-    [Arguments("element")]
-    [Arguments("relative")]
     public async Task UnsupportedRoutesPreserveInstalledBinding(string shape)
     {
         var run = new Run { DataContext = new Source() };
@@ -191,10 +188,7 @@ public sealed class FrameworkContentElementBindingTests
         var original = run.SetBinding(property, new Binding(nameof(Source.Name)) { Source = new Source(), Mode = BindingMode.OneWay });
         BindingBase requested = shape switch
         {
-            "multi" => new MultiBinding(),
             "priority" => new PriorityBinding(),
-            "element" => new Binding(nameof(Source.Name)) { ElementName = "source" },
-            "relative" => new Binding(nameof(Source.Name)) { RelativeSource = RelativeSource.Self },
             _ => new Binding(nameof(Source.Name)),
         };
         var failure = Capture(() => run.SetBinding(property, requested));

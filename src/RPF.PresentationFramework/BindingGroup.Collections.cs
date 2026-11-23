@@ -143,25 +143,55 @@ public partial class BindingGroup
     }
 
     /// <summary>Stores one proposal and its live expression.</summary>
-    /// <param name="expression">The live expression that produced the proposal.</param>
-    /// <param name="rawValue">The raw target value.</param>
-    /// <param name="convertedValue">The converted source value.</param>
-    private sealed class ProposedValue(BindingExpression expression, object? rawValue, object? convertedValue)
+    private sealed class ProposedValue
     {
-        /// <summary>Gets the expression that produced the proposal.</summary>
-        internal BindingExpression Expression { get; } = expression;
+        /// <summary>Initializes a new instance of the <see cref="ProposedValue"/> class for a single-source binding.</summary>
+        /// <param name="expression">The live expression that produced the proposal.</param>
+        /// <param name="rawValue">The raw target value.</param>
+        /// <param name="convertedValue">The converted source value.</param>
+        internal ProposedValue(BindingExpression expression, object? rawValue, object? convertedValue)
+        {
+            Expression = expression;
+            Item = expression.SourceItem!;
+            PropertyName = expression.SourcePropertyName!;
+            RawValue = rawValue;
+            ConvertedValue = convertedValue;
+        }
+
+        /// <summary>Initializes a new instance of the <see cref="ProposedValue"/> class for one child of a multi-binding.</summary>
+        /// <param name="multi">The aggregate expression whose child source the proposal belongs to.</param>
+        /// <param name="proposal">The child's source item, property and raw value.</param>
+        /// <param name="convertedValue">The converted source value.</param>
+        internal ProposedValue(MultiBindingExpression multi, in MultiBindingExpression.ChildProposal proposal, object? convertedValue)
+        {
+            Multi = multi;
+            ChildIndex = proposal.ChildIndex;
+            Item = proposal.Item;
+            PropertyName = proposal.PropertyName;
+            RawValue = proposal.RawValue;
+            ConvertedValue = convertedValue;
+        }
+
+        /// <summary>Gets the single-source expression that produced the proposal, or null for a multi-binding child.</summary>
+        internal BindingExpression? Expression { get; }
+
+        /// <summary>Gets the multi-binding that produced the proposal, or null for a single-source binding.</summary>
+        internal MultiBindingExpression? Multi { get; }
+
+        /// <summary>Gets the index of the multi-binding child that produced the proposal.</summary>
+        internal int ChildIndex { get; }
 
         /// <summary>Gets the resolved source item.</summary>
-        internal object Item { get; } = expression.SourceItem!;
+        internal object Item { get; }
 
         /// <summary>Gets the resolved source property name.</summary>
-        internal string PropertyName { get; } = expression.SourcePropertyName!;
+        internal string PropertyName { get; }
 
         /// <summary>Gets the raw target value.</summary>
-        internal object? RawValue { get; } = rawValue;
+        internal object? RawValue { get; }
 
         /// <summary>Gets or sets the converted source value.</summary>
-        internal object? ConvertedValue { get; set; } = convertedValue;
+        internal object? ConvertedValue { get; set; }
 
         /// <summary>Gets whether conversion has supplied a non-sentinel value.</summary>
         internal bool HasConvertedValue => !ReferenceEquals(ConvertedValue, DependencyProperty.UnsetValue);

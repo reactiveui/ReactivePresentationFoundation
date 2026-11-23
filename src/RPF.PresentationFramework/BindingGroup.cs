@@ -286,6 +286,10 @@ public partial class BindingGroup : DependencyObject
         {
             PreserveSharedProposal(binding);
         }
+        else if (expression is MultiBindingExpression multi)
+        {
+            PreserveSharedProposals(multi);
+        }
 
         Expressions.RemoveOwned(expression);
         ReconcileNotifyDataErrorSubscriptions();
@@ -305,6 +309,28 @@ public partial class BindingGroup : DependencyObject
         }
 
         StoreSharedProposal(new(binding, rawValue, convertedValue));
+    }
+
+    /// <summary>Preserves the proposals of a dirty multi-binding before it leaves the group.</summary>
+    /// <param name="multi">The departing member.</param>
+    internal void PreserveSharedProposals(MultiBindingExpression multi)
+    {
+        if (!_sharesProposedValues || !multi.IsDirty)
+        {
+            return;
+        }
+
+        var proposals = new List<ProposedValue>();
+        if (!AddMultiProposals(multi, proposals, validateRaw: true) || !multi.TryConvertGroupProposals())
+        {
+            return;
+        }
+
+        foreach (var proposal in proposals)
+        {
+            proposal.ConvertedValue = multi.GetGroupConvertedValue(proposal.ChildIndex);
+            StoreSharedProposal(proposal);
+        }
     }
 
     /// <summary>Refreshes the source-item projection when a priority root changes its active child.</summary>
@@ -440,7 +466,6 @@ public partial class BindingGroup : DependencyObject
     {
         _proposedValues = CreateProposalSnapshot(validateRaw: true);
         return !(_proposedValues.Count == 0 && HasSourceUpdatingExpression()) &&
-            PrepareMultiProposals() &&
             ValidateStage(ValidationStep.RawProposedValue) &&
             ConvertProposals() &&
             ValidateStage(ValidationStep.ConvertedProposedValue);
@@ -507,18 +532,20 @@ public partial class BindingGroup : DependencyObject
         var proposals = new List<ProposedValue>(Expressions.Count + _sharedProposedValues.Count);
         foreach (var expression in Expressions)
         {
-            if (GetSourceBinding(expression) is not { } binding || !binding.CanUpdateSource || binding.SourceItem is null || string.IsNullOrEmpty(binding.SourcePropertyName))
+            if (expression is MultiBindingExpression multi)
             {
+                if (!AddMultiProposals(multi, proposals, validateRaw))
+                {
+                    return [];
+                }
+
                 continue;
             }
 
-            var valid = validateRaw ? binding.TryGetGroupRawValue(out var rawValue) : ReadRawValue(binding, out rawValue);
-            if (!valid)
+            if (!AddSingleProposal(expression, proposals, validateRaw))
             {
                 return [];
             }
-
-            proposals.Add(new(binding, rawValue, DependencyProperty.UnsetValue));
         }
 
         foreach (var shared in _sharedProposedValues)
@@ -539,7 +566,7 @@ public partial class BindingGroup : DependencyObject
         var result = true;
         foreach (var proposal in _proposedValues)
         {
-            if (proposal.HasConvertedValue)
+            if (proposal.HasConvertedValue || proposal.Expression is null)
             {
                 continue;
             }
@@ -553,7 +580,7 @@ public partial class BindingGroup : DependencyObject
             proposal.ConvertedValue = value;
         }
 
-        return result;
+        return ConvertMultiProposals() && result;
     }
 
     /// <summary>Writes every prevalidated dirty proposal.</summary>
@@ -563,7 +590,10 @@ public partial class BindingGroup : DependencyObject
         var result = true;
         foreach (var proposal in _proposedValues)
         {
-            result = proposal.Expression.UpdateSourceFromBindingGroup(proposal.ConvertedValue) && result;
+            if (proposal.Expression is not null)
+            {
+                result = proposal.Expression.UpdateSourceFromBindingGroup(proposal.ConvertedValue) && result;
+            }
         }
 
         return UpdateMultiValues() && result;
@@ -576,10 +606,13 @@ public partial class BindingGroup : DependencyObject
         var result = true;
         foreach (var proposal in _proposedValues)
         {
-            result = proposal.Expression.ValidateGroupCommittedValue(proposal.ConvertedValue) && result;
+            if (proposal.Expression is not null)
+            {
+                result = proposal.Expression.ValidateGroupCommittedValue(proposal.ConvertedValue) && result;
+            }
         }
 
-        return result;
+        return ValidateMultiCommittedValues() && result;
     }
 
     /// <summary>Commits each editable item and turns noncritical failures into owner validation errors.</summary>
@@ -686,6 +719,12 @@ public partial class BindingGroup : DependencyObject
     /// <param name="expression">The expression whose retained proposal is obsolete.</param>
     private void RemoveSharedProposal(BindingExpressionBase expression)
     {
+        if (expression is MultiBindingExpression multi)
+        {
+            RemoveSharedProposals(multi);
+            return;
+        }
+
         if (GetSourceBinding(expression) is not { } binding || binding.SourceItem is null || string.IsNullOrEmpty(binding.SourcePropertyName))
         {
             return;
@@ -704,6 +743,22 @@ public partial class BindingGroup : DependencyObject
         }
 
         binding.AdoptSharedProposal(this, proposal.Item, proposal.RawValue);
+    }
+
+    /// <summary>Drops the retained proposals for the sources that the children of a multi-binding write.</summary>
+    /// <param name="multi">The member that joined the group.</param>
+    private void RemoveSharedProposals(MultiBindingExpression multi)
+    {
+        foreach (var item in multi.GetGroupItems())
+        {
+            for (var index = _sharedProposedValues.Count - 1; index >= 0; index--)
+            {
+                if (ReferenceEquals(_sharedProposedValues[index].Item, item))
+                {
+                    _sharedProposedValues.RemoveAt(index);
+                }
+            }
+        }
     }
 
     /// <summary>Builds a distinct current item snapshot.</summary>
