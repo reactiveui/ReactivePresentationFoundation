@@ -18,6 +18,9 @@ public static class PresentationRuntime
     /// <summary>Gets or sets the native folder-dialog service installed by the current platform host.</summary>
     public static IFolderDialogService? FolderDialogService { get; set; }
 
+    /// <summary>Gets or sets the native message box service of a platform whose message box the framework does not show itself, such as macOS.</summary>
+    public static IMessageBoxService? MessageBoxService { get; set; }
+
     /// <summary>
     /// Gets or sets the source of the high contrast setting. Null, the default, reads the setting of the running desktop: Windows, GNOME
     /// or macOS. A host for another desktop, or a test, supplies its own.
@@ -72,6 +75,15 @@ public static class PresentationRuntime
         SystemParameterChanges.NotifySettingsChanged();
         SystemColorPalette.Refresh();
     }
+
+    /// <summary>Tells the application that the operating system is ending the session, so that its <see cref="Application.SessionEnding"/> handlers run.</summary>
+    /// <param name="reason">The reason the session ends.</param>
+    /// <returns>False when a handler canceled the end of the session. True when the session may end, which includes an application that is not running.</returns>
+    /// <remarks>
+    /// This RPF extension is called by a platform host on the thread of the application, as the Windows host does for WM_QUERYENDSESSION.
+    /// The application shuts down when no handler cancels.
+    /// </remarks>
+    public static bool NotifySessionEnding(ReasonSessionEnding reason) => Application.CurrentOrNull?.HandleSessionEnding(reason) ?? true;
 
     /// <summary>Pumps the current application's windows from a nested native event loop.</summary>
     /// <remarks>Call this on the application dispatcher thread while a native modal service is active.</remarks>

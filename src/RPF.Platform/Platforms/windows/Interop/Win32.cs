@@ -31,6 +31,12 @@ internal static class Win32
     /// <summary>The WM_CLOSE constant.</summary>
     internal const uint WmClose = 0x0010;
 
+    /// <summary>The WM_QUERYENDSESSION constant.</summary>
+    internal const uint WmQueryEndSession = 0x0011;
+
+    /// <summary>The ENDSESSION_LOGOFF bit of the parameter of WM_QUERYENDSESSION.</summary>
+    internal const nuint EndSessionLogoff = 0x80000000;
+
     /// <summary>The WM_GETMINMAXINFO constant.</summary>
     internal const uint WmGetMinMaxInfo = 0x0024;
 

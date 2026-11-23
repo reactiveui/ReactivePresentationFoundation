@@ -302,6 +302,9 @@ public partial class FlowDocumentReader : Control
     /// <summary>Gets the logical children.</summary>
     protected internal override IEnumerator LogicalChildren => Document is null ? Panel.EmptyLogicalChildren : new object[] { Document }.GetEnumerator();
 
+    /// <summary>Gets a value indicating whether the visible viewer is printing; only CancelPrint is available then.</summary>
+    private bool IsPrintInProgress => _active is FlowDocumentPageViewer { IsPrintInProgress: true } or FlowDocumentScrollViewer { IsPrinting: true };
+
     /// <summary>Gets the composed page viewer, creating it on first use.</summary>
     private ReaderPageViewer PageViewer => _pageViewer ??= new(this);
 
@@ -339,7 +342,7 @@ public partial class FlowDocumentReader : Control
     /// <summary>Opens the find toolbar; it is not available on this platform.</summary>
     public void Find() => OnFindCommand();
 
-    /// <summary>Prints the document; printing is not available on this platform.</summary>
+    /// <summary>Shows the print dialog and prints the document; this is the Print command.</summary>
     public void Print() => OnPrintCommand();
 
     /// <summary>Cancels printing; printing is not available on this platform.</summary>
@@ -478,20 +481,34 @@ public partial class FlowDocumentReader : Control
         Zoom -= ZoomIncrement;
     }
 
-    /// <summary>Handles the Print command; printing is not available on this platform.</summary>
+    /// <summary>Handles the Print command: prints the document through the viewer of the current viewing mode.</summary>
     protected virtual void OnPrintCommand()
     {
+        if (_active is FlowDocumentPageViewer pageViewer)
+        {
+            pageViewer.Print();
+        }
+        else if (_active is FlowDocumentScrollViewer scrollViewer)
+        {
+            scrollViewer.Print();
+        }
     }
 
-    /// <summary>Handles the CancelPrint command; printing is not available on this platform.</summary>
+    /// <summary>Handles the CancelPrint command: cancels the print job that is under way.</summary>
     protected virtual void OnCancelPrintCommand()
     {
+        if (_active is FlowDocumentPageViewer pageViewer)
+        {
+            pageViewer.CancelPrint();
+        }
+        else if (_active is FlowDocumentScrollViewer scrollViewer)
+        {
+            scrollViewer.CancelPrint();
+        }
     }
 
     /// <summary>Called when a print job completed.</summary>
-    protected virtual void OnPrintCompleted()
-    {
-    }
+    protected virtual void OnPrintCompleted() => CommandManager.InvalidateRequerySuggested();
 
     /// <summary>Gets whether a value is a viewing mode.</summary>
     /// <param name="value">The value.</param>
@@ -559,9 +576,24 @@ public partial class FlowDocumentReader : Control
         return !reader.AnyOtherEnabled(mode);
     }
 
+    /// <summary>Disables Print for the viewers inside a reader while printing is disabled on the reader.</summary>
+    /// <param name="target">The reader.</param>
+    /// <param name="args">The event data.</param>
+    private static void HandlePreviewCanExecute(object target, CanExecuteRoutedEventArgs args)
+    {
+        if (args.Command != ApplicationCommands.Print || ((FlowDocumentReader)target).IsPrintEnabled)
+        {
+            return;
+        }
+
+        args.CanExecute = false;
+        args.Handled = true;
+    }
+
     /// <summary>Registers the class command bindings.</summary>
     private static void RegisterCommands()
     {
+        EventManager.RegisterClassHandler(typeof(FlowDocumentReader), CommandManager.PreviewCanExecuteEvent, new CanExecuteRoutedEventHandler(HandlePreviewCanExecute));
         Bind(NavigationCommands.NextPage, static (v, _) => v.PageViewer.NextPage(), static (v, _) => v.CanGoToNextPage);
         Bind(NavigationCommands.PreviousPage, static (v, _) => v.PageViewer.PreviousPage(), static (v, _) => v.CanGoToPreviousPage);
         Bind(NavigationCommands.FirstPage, static (v, _) => v.PageViewer.FirstPage(), static (v, _) => v.CanGoToPreviousPage);
@@ -569,8 +601,8 @@ public partial class FlowDocumentReader : Control
         Bind(NavigationCommands.IncreaseZoom, static (v, _) => v.OnIncreaseZoomCommand(), static (v, _) => v.CanIncreaseZoom);
         Bind(NavigationCommands.DecreaseZoom, static (v, _) => v.OnDecreaseZoomCommand(), static (v, _) => v.CanDecreaseZoom);
         Bind(ApplicationCommands.Find, static (v, _) => v.OnFindCommand(), static (v, _) => v.FindController.CanShow);
-        Bind(ApplicationCommands.Print, static (v, _) => v.OnPrintCommand(), static (v, _) => v.IsPrintEnabled && false);
-        Bind(ApplicationCommands.CancelPrint, static (v, _) => v.OnCancelPrintCommand(), static (v, _) => v.IsPrintEnabled && false);
+        Bind(ApplicationCommands.Print, static (v, _) => v.OnPrintCommand(), static (v, _) => v.Document is not null && v.IsPrintEnabled && !v.IsPrintInProgress);
+        Bind(ApplicationCommands.CancelPrint, static (v, _) => v.OnCancelPrintCommand(), static (v, _) => v.IsPrintInProgress);
         Bind(SwitchViewingModeCommand, static (v, p) => v.ExecuteSwitch(p), static (v, p) => v.CanExecuteSwitch(p));
     }
 
@@ -820,6 +852,13 @@ public partial class FlowDocumentReader : Control
     private sealed class ReaderPageViewer(FlowDocumentReader owner) : FlowDocumentPageViewer
     {
         /// <inheritdoc/>
+        protected override void OnPrintCompleted()
+        {
+            base.OnPrintCompleted();
+            owner.OnPrintCompleted();
+        }
+
+        /// <inheritdoc/>
         protected override void OnPageViewsChanged()
         {
             base.OnPageViewsChanged();
@@ -851,6 +890,13 @@ public partial class FlowDocumentReader : Control
     /// <param name="owner">The reader.</param>
     private sealed class ReaderScrollViewer(FlowDocumentReader owner) : FlowDocumentScrollViewer
     {
+        /// <inheritdoc/>
+        protected override void OnPrintCompleted()
+        {
+            base.OnPrintCompleted();
+            owner.OnPrintCompleted();
+        }
+
         /// <inheritdoc/>
         protected override void OnIncreaseZoomCommand() => owner.OnIncreaseZoomCommand();
 

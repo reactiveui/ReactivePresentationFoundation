@@ -19,6 +19,9 @@ public sealed class InputManager : Threading.DispatcherObject
     /// <summary>Stores the menu sites in the order that menu mode was entered.</summary>
     private readonly Stack<PresentationSource> _menuSites = new();
 
+    /// <summary>Stores the operation that raises <see cref="HitTestInvalidatedAsync"/>, or null when none is queued.</summary>
+    private Threading.DispatcherOperation _hitTestInvalidatedAsyncOperation;
+
     /// <summary>Initializes a new instance of the <see cref="InputManager"/> class.</summary>
     private InputManager()
     {
@@ -27,14 +30,8 @@ public sealed class InputManager : Threading.DispatcherObject
     /// <summary>Occurs when the first menu site enters menu mode.</summary>
     public event EventHandler EnterMenuMode;
 
-    /// <summary>Occurs when a hit-test result becomes stale.</summary>
-#pragma warning disable CS0067
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Usage",
-        "SST2407",
-        Justification = "Hit-test invalidation is not tracked yet, so nothing raises this event until the pipeline reports stale hit tests.")]
+    /// <summary>Occurs, after layout and at an input priority, when the result of a hit test may have changed.</summary>
     public event EventHandler HitTestInvalidatedAsync;
-#pragma warning restore CS0067
 
     /// <summary>Occurs when the last menu site leaves menu mode.</summary>
     public event EventHandler LeaveMenuMode;
@@ -117,6 +114,9 @@ public sealed class InputManager : Threading.DispatcherObject
         return ProcessItem(new(input), ref handled);
     }
 
+    /// <summary>Tells the input manager of the current thread, if there is one, that a hit-test result may have changed.</summary>
+    internal static void SafeCurrentNotifyHitTestInvalidated() => _current?.NotifyHitTestInvalidated();
+
     /// <summary>Processes an input event through the pipeline, including the inputs the pipeline stages behind it.</summary>
     /// <param name="input">The input event to process.</param>
     /// <returns>Whether the input or any input staged behind it was handled.</returns>
@@ -127,6 +127,17 @@ public sealed class InputManager : Threading.DispatcherObject
         var handled = false;
         _ = ProcessItem(new(input), ref handled);
         return handled;
+    }
+
+    /// <summary>Queues the raising of <see cref="HitTestInvalidatedAsync"/> once, below the priority of input, so that a result that keeps changing cannot starve input.</summary>
+    internal void NotifyHitTestInvalidated()
+    {
+        if (_hitTestInvalidatedAsyncOperation is not null || HitTestInvalidatedAsync is null)
+        {
+            return;
+        }
+
+        _hitTestInvalidatedAsyncOperation = Dispatcher.BeginInvoke(Threading.DispatcherPriority.Input, new Threading.DispatcherOperationCallback(RaiseHitTestInvalidated), null);
     }
 
     /// <summary>Creates the input manager of a thread together with the manager that follows its text composition inputs.</summary>
@@ -184,6 +195,16 @@ public sealed class InputManager : Threading.DispatcherObject
         }
 
         Keyboard.UpdateModifiers(keyEvent.Modifiers);
+    }
+
+    /// <summary>Raises <see cref="HitTestInvalidatedAsync"/>.</summary>
+    /// <param name="state">Not used.</param>
+    /// <returns>Nothing.</returns>
+    private object RaiseHitTestInvalidated(object state)
+    {
+        _hitTestInvalidatedAsyncOperation = null;
+        HitTestInvalidatedAsync?.Invoke(this, EventArgs.Empty);
+        return null;
     }
 
     /// <summary>Notifies observers, routes one staged item, and then processes the inputs staged behind it.</summary>

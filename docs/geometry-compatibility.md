@@ -30,3 +30,9 @@ The repository's [parity inventory](api-parity-worklist.md) remains the authorit
 Sources used for the API contract include the repository's WPF reference snapshot and the [official WPF geometry implementation](https://github.com/dotnet/wpf/tree/main/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media). Polygon operations use [Clipper2's managed library](https://github.com/AngusJohnson/Clipper2/tree/main/CSharp).
 
 Final Linux validation for this section: strict integrated net10.0 presentation and portable Skia test builds passed with zero warnings/errors, and 74 focused tests passed. The [validation receipt](validation/geometry-2026-10-21/README.md) records the commands, assembly hashes and bounded metadata audit: 21 matching class/interface shapes, zero missing accessible declarations and zero method-contract mismatches in that cohort. The whole-product parity inventory is not recomputed by this receipt.
+
+## Strokes
+
+`GetWidenedPathGeometry`, `StrokeContains`, `GetRenderBounds(pen)` and the hit testing of stroked shapes follow the caps, joins, miter limit and dashes of the pen, and the Skia renderer draws the same; see [small-parity-fixes.md](small-parity-fixes.md).
+
+Verified on Linux. Not verified on Windows or macOS.

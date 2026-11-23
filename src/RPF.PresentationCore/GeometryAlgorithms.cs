@@ -158,38 +158,14 @@ internal static class GeometryAlgorithms
         return Clipper.Difference(left, right, ClipFillRule.NonZero, Precision).Count == 0 ? IntersectionDetail.FullyInside : IntersectionDetail.Intersects;
     }
 
-    /// <summary>Offsets stroked runs into filled outlines.</summary>
+    /// <summary>Turns the stroked runs into filled outlines with the caps, joins, miter limit and dashes of the pen.</summary>
     /// <param name="path">The flattened path.</param>
     /// <param name="pen">The stroke pen.</param>
     /// <returns>The filled stroke outline.</returns>
-    internal static PathGeometry Widen(PathGeometry path, Pen pen)
-    {
-        if (pen is null || !double.IsFinite(pen.Thickness) || pen.Thickness == 0)
-        {
-            return new();
-        }
-
-        var outlines = new PathsD();
-        var join = pen.LineJoin switch
-        {
-            PenLineJoin.Round => JoinType.Round,
-            PenLineJoin.Bevel => JoinType.Bevel,
-            _ => JoinType.Miter,
-        };
-        foreach (var figure in path.Figures)
-        {
-            var runs = GetStrokeRuns(figure, out var allStroked);
-            outlines.AddRange(Clipper.InflatePaths(
-                runs,
-                Math.Abs(pen.Thickness) / DiameterScale,
-                join,
-                figure.IsClosed && allStroked ? EndType.Joined : EndType.Butt,
-                miterLimit: Math.Max(1, pen.MiterLimit),
-                precision: Precision));
-        }
-
-        return FromPolygons(Clipper.BooleanOp(ClipType.Union, outlines, null, ClipFillRule.NonZero, Precision));
-    }
+    internal static PathGeometry Widen(PathGeometry path, Pen pen) =>
+        pen is null || !double.IsFinite(pen.Thickness) || pen.Thickness == 0
+            ? new()
+            : FromPolygons(Clipper.BooleanOp(ClipType.Union, StrokeWidener.Build(path, pen), null, ClipFillRule.NonZero, Precision));
 
     /// <summary>Locates a point along a flattened path.</summary>
     /// <param name="path">The source path.</param>
@@ -306,69 +282,6 @@ internal static class GeometryAlgorithms
     private static bool IsOnEdge(PointD a, PointD b, Point point, double cross) =>
         Math.Abs(cross) < BoundaryEpsilon && point.X >= Math.Min(a.x, b.x) && point.X <= Math.Max(a.x, b.x) &&
         point.Y >= Math.Min(a.y, b.y) && point.Y <= Math.Max(a.y, b.y);
-
-    /// <summary>Collects contiguous stroked runs from a line figure.</summary>
-    /// <param name="figure">The line figure.</param>
-    /// <param name="allStroked">Whether every explicit segment is stroked.</param>
-    /// <returns>The stroke runs.</returns>
-    private static PathsD GetStrokeRuns(PathFigure figure, out bool allStroked)
-    {
-        var runs = new PathsD();
-        var run = new PathD { new(figure.StartPoint.X, figure.StartPoint.Y) };
-        var current = figure.StartPoint;
-        allStroked = true;
-        foreach (var segment in figure.Segments)
-        {
-            var line = (LineSegment)segment;
-            if (line.IsStroked)
-            {
-                AppendStrokePoint(run, current, line.Point);
-            }
-            else
-            {
-                CompleteStrokeRun(runs, run);
-                run = new();
-                allStroked = false;
-            }
-
-            current = line.Point;
-        }
-
-        if (figure.IsClosed && !allStroked)
-        {
-            AppendStrokePoint(run, current, figure.StartPoint);
-        }
-
-        CompleteStrokeRun(runs, run);
-        return runs;
-    }
-
-    /// <summary>Starts a run when necessary and appends its next endpoint.</summary>
-    /// <param name="run">The run.</param>
-    /// <param name="start">The preceding endpoint.</param>
-    /// <param name="end">The next endpoint.</param>
-    private static void AppendStrokePoint(PathD run, Point start, Point end)
-    {
-        if (run.Count == 0)
-        {
-            run.Add(new(start.X, start.Y));
-        }
-
-        run.Add(new(end.X, end.Y));
-    }
-
-    /// <summary>Retains runs with at least one complete line segment.</summary>
-    /// <param name="runs">The collected runs.</param>
-    /// <param name="run">The candidate run.</param>
-    private static void CompleteStrokeRun(PathsD runs, PathD run)
-    {
-        if (run.Count <= 1)
-        {
-            return;
-        }
-
-        runs.Add(run);
-    }
 
     /// <summary>Flattens a geometry using a fraction of its extent as the tolerance.</summary>
     /// <param name="geometry">The source geometry.</param>

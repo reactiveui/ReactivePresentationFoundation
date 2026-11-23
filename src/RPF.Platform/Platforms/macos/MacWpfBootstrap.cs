@@ -13,5 +13,6 @@ public static class MacWpfBootstrap
         var backend = new MacNativeWindowBackend();
         PlatformWpfBootstrap.Initialize(backend);
         PresentationRuntime.FolderDialogService = new MacFolderDialogService(backend);
+        PresentationRuntime.MessageBoxService = new MacMessageBoxService(backend);
     }
 }

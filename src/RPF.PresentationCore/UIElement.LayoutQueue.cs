@@ -480,7 +480,7 @@ public partial class UIElement
             }
         }
 
-        /// <summary>Asks the mouse device to hit test again after a layout pass that did work.</summary>
+        /// <summary>Asks the mouse device, and the observers of <see cref="Input.InputManager.HitTestInvalidatedAsync"/>, to hit test again after a layout pass that did work.</summary>
         /// <param name="hadLayout">Whether the pass had layout requests to run.</param>
         private static void PostMouseSynchronize(bool hadLayout)
         {
@@ -490,6 +490,7 @@ public partial class UIElement
             }
 
             Input.Mouse.PrimaryDevice.PostSynchronize();
+            Input.InputManager.SafeCurrentNotifyHitTestInvalidated();
         }
 
         /// <summary>Invalidates accepted phases without application notifications or layout reentry.</summary>

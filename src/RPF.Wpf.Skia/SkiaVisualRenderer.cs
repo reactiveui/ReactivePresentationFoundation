@@ -89,9 +89,14 @@ public sealed partial class SkiaVisualRenderer
             return;
         }
 
+        if (TryDrawWidenedStroke(canvas, new RectangleGeometry(command.Rect, command.RadiusX, command.RadiusY), pen, command.Rect))
+        {
+            return;
+        }
+
         using var stroke = SkiaBrushPaintFactory.Create(pen.Brush, command.Rect);
         stroke.Style = SKPaintStyle.Stroke;
-        stroke.StrokeWidth = (float)pen.Thickness;
+        SkiaPenStyle.Apply(stroke, pen);
         canvas.DrawRoundRect(rect, radiusX, radiusY, stroke);
     }
 
@@ -150,9 +155,14 @@ public sealed partial class SkiaVisualRenderer
             return;
         }
 
+        if (TryDrawWidenedStroke(canvas, command.Geometry, pen, bounds))
+        {
+            return;
+        }
+
         using var stroke = SkiaBrushPaintFactory.Create(pen.Brush, bounds);
         stroke.Style = SKPaintStyle.Stroke;
-        stroke.StrokeWidth = (float)pen.Thickness;
+        SkiaPenStyle.Apply(stroke, pen);
         DrawGeometryShape(canvas, command.Geometry, rectangle, stroke);
     }
 
@@ -180,9 +190,14 @@ public sealed partial class SkiaVisualRenderer
             return;
         }
 
+        if (TryDrawWidenedStroke(canvas, geometry, pen, bounds))
+        {
+            return;
+        }
+
         using var stroke = SkiaBrushPaintFactory.Create(pen.Brush, bounds);
         stroke.Style = SKPaintStyle.Stroke;
-        stroke.StrokeWidth = (float)pen.Thickness;
+        SkiaPenStyle.Apply(stroke, pen);
         using var strokePath = CreateGeometryPath(geometry, filledFiguresOnly: false);
         canvas.DrawPath(strokePath, stroke);
     }

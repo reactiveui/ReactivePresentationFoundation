@@ -24,13 +24,32 @@ public partial class Application
         {
             VerifyAccess();
             _sessionEnding += value;
+            RPF.Presentation.SessionEndSignals.Update(true);
         }
 
         remove
         {
             VerifyAccess();
             _sessionEnding -= value;
+            RPF.Presentation.SessionEndSignals.Update(_sessionEnding is not null);
         }
+    }
+
+    /// <summary>Tells the application that the session is about to end, as the platform hosts do when the operating system reports it.</summary>
+    /// <param name="reason">The reason the session ends.</param>
+    /// <returns>True when no handler canceled it: the application has then been shut down. False when the end of the session was canceled.</returns>
+    internal bool HandleSessionEnding(ReasonSessionEnding reason)
+    {
+        VerifyAccess();
+        SessionEndingCancelEventArgs e = new(reason);
+        OnSessionEnding(e);
+        if (e.Cancel)
+        {
+            return false;
+        }
+
+        Shutdown();
+        return true;
     }
 
     /// <summary>Raises the session ending event on the application owner dispatcher.</summary>

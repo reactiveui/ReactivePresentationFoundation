@@ -153,12 +153,12 @@ public sealed partial class BitmapImage : BitmapSource, ISupportInitialize
             bytes = ReadUriBytes(uri, _xpsOrigin);
         }
 
-        IImageDecoder decoder = ImageServices.Decoder;
-        InitializeDecoded(decoder is IImageDecoderWithOptions withOptions ? withOptions.Decode(bytes, _createOptions) : decoder.Decode(bytes));
+        InitializeDecoded(DecodeBytes(bytes));
         _streamSource = null;
         _initializing = false;
         _initialized = true;
         WritePostscript();
+        PublishDecodeFailure();
     }
 
     /// <summary>Creates a modifiable copy of this image, making deep copies of its values.</summary>

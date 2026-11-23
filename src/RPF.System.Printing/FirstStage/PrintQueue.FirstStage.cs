@@ -28,4 +28,14 @@ public partial class PrintQueue
     /// <exception cref="NotSupportedException">Always.</exception>
     internal partial void PrintDocument(DocumentPaginator documentPaginator, PrintTicket printTicket, string description) =>
         throw new NotSupportedException(CompleteAssemblyRequired);
+
+    /// <summary>Not available in the first-stage assembly.</summary>
+    /// <param name="document">The document; not used.</param>
+    /// <param name="printTicket">The print ticket; not used.</param>
+    /// <param name="description">The name of the job; not used.</param>
+    /// <param name="finished">Called when the job has ended; not used.</param>
+    /// <returns>Nothing.</returns>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    internal partial Action BeginPrintDocument(IDocumentPaginatorSource document, PrintTicket printTicket, string description, Action<bool> finished) =>
+        throw new NotSupportedException(CompleteAssemblyRequired);
 }

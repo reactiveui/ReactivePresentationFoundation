@@ -12,7 +12,6 @@ using System.Windows.Media;
 namespace System.Windows.Controls;
 
 /// <summary>Displays a flow document in a continuously scrolling view.</summary>
-/// <remarks>Printing is not available on this platform.</remarks>
 public partial class FlowDocumentScrollViewer : Control
 {
     /// <summary>Identifies the <see cref="Document"/> property.</summary>
@@ -157,8 +156,8 @@ public partial class FlowDocumentScrollViewer : Control
         Bind(NavigationCommands.IncreaseZoom, static v => v.OnIncreaseZoomCommand(), static v => v.CanIncreaseZoom);
         Bind(NavigationCommands.DecreaseZoom, static v => v.OnDecreaseZoomCommand(), static v => v.CanDecreaseZoom);
         Bind(ApplicationCommands.Find, static v => v.OnFindCommand(), static v => v.FindController.CanShow);
-        Bind(ApplicationCommands.Print, static v => v.OnPrintCommand(), static _ => false);
-        Bind(ApplicationCommands.CancelPrint, static v => v.OnCancelPrintCommand(), static _ => false);
+        Bind(ApplicationCommands.Print, static v => v.OnPrintCommand(), static v => v.Document is not null && !v.IsPrinting);
+        Bind(ApplicationCommands.CancelPrint, static v => v.OnCancelPrintCommand(), static v => v.IsPrinting);
     }
 
     /// <summary>Initializes a new instance of the <see cref="FlowDocumentScrollViewer"/> class.</summary>
@@ -247,10 +246,10 @@ public partial class FlowDocumentScrollViewer : Control
     /// <summary>Shows the find tool bar, or hides it; this is the Find command.</summary>
     public void Find() => OnFindCommand();
 
-    /// <summary>Prints the document; printing is not available on this platform.</summary>
+    /// <summary>Shows the print dialog and prints the document; this is the Print command.</summary>
     public void Print() => OnPrintCommand();
 
-    /// <summary>Cancels printing; printing is not available on this platform.</summary>
+    /// <summary>Cancels the print job that is under way; this is the CancelPrint command.</summary>
     public void CancelPrint() => OnCancelPrintCommand();
 
     /// <inheritdoc/>
@@ -300,21 +299,6 @@ public partial class FlowDocumentScrollViewer : Control
         }
 
         Zoom -= ZoomIncrement;
-    }
-
-    /// <summary>Handles the Print command; printing is not available on this platform.</summary>
-    protected virtual void OnPrintCommand()
-    {
-    }
-
-    /// <summary>Handles the CancelPrint command; printing is not available on this platform.</summary>
-    protected virtual void OnCancelPrintCommand()
-    {
-    }
-
-    /// <summary>Called when a print job completed.</summary>
-    protected virtual void OnPrintCompleted()
-    {
     }
 
     /// <inheritdoc/>

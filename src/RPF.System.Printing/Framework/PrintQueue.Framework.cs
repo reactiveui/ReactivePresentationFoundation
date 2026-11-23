@@ -114,6 +114,32 @@ public partial class PrintQueue
     internal partial void PrintDocument(DocumentPaginator documentPaginator, PrintTicket printTicket, string description) =>
         CreateDialogWriter(printTicket, description).Write(documentPaginator, printTicket);
 
+    /// <summary>Starts printing a document as one job in the background, as a document viewer does.</summary>
+    /// <param name="document">The document; a fixed document or sequence is written as it is, any other document through its paginator.</param>
+    /// <param name="printTicket">The print ticket of the document and of the job; may be null.</param>
+    /// <param name="description">The name of the job, or null to keep the description of the queue.</param>
+    /// <param name="finished">Called when the job has ended, on the dispatcher that started it: true when it was canceled.</param>
+    /// <returns>The action that cancels the job.</returns>
+    internal partial Action BeginPrintDocument(IDocumentPaginatorSource document, PrintTicket printTicket, string description, Action<bool> finished)
+    {
+        var writer = CreateDialogWriter(printTicket, description);
+        writer.WritingCompleted += (_, e) => finished(e.Cancelled);
+        if (document is FixedDocumentSequence sequence)
+        {
+            writer.WriteAsync(sequence);
+        }
+        else if (document is FixedDocument fixedDocument)
+        {
+            writer.WriteAsync(fixedDocument);
+        }
+        else
+        {
+            writer.WriteAsync(document.DocumentPaginator);
+        }
+
+        return writer.CancelAsync;
+    }
+
     /// <summary>Shows a print dialog and creates the writer for the print queue the user chose.</summary>
     /// <param name="dialog">The dialog.</param>
     /// <param name="jobDescription">The name of the job, or null.</param>
@@ -175,7 +201,11 @@ public partial class PrintQueue
     /// <returns>The writer.</returns>
     private XpsDocumentWriter CreateDialogWriter(PrintTicket printTicket, string description)
     {
-        CurrentJobSettings.Description = description;
+        if (description is not null)
+        {
+            CurrentJobSettings.Description = description;
+        }
+
         var writer = CreateXpsDocumentWriter(this);
         writer.WritingPrintTicketRequired += (_, e) =>
             e.CurrentPrintTicket = e.CurrentPrintTicketLevel == PrintTicketLevel.FixedDocumentSequencePrintTicket ? printTicket : e.CurrentPrintTicket;

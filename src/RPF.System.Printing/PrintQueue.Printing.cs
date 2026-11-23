@@ -22,4 +22,12 @@ public partial class PrintQueue
     /// <param name="printTicket">The print ticket of the document and of the job; may be null.</param>
     /// <param name="description">The name of the job.</param>
     internal partial void PrintDocument(DocumentPaginator documentPaginator, PrintTicket printTicket, string description);
+
+    /// <summary>Starts printing a document as one job in the background, as a document viewer does.</summary>
+    /// <param name="document">The document; a fixed document or sequence is written as it is, any other document through its paginator.</param>
+    /// <param name="printTicket">The print ticket of the document and of the job; may be null.</param>
+    /// <param name="description">The name of the job, or null to keep the description of the queue.</param>
+    /// <param name="finished">Called when the job has ended, on the dispatcher that started it: true when it was canceled.</param>
+    /// <returns>The action that cancels the job.</returns>
+    internal partial Action BeginPrintDocument(IDocumentPaginatorSource document, PrintTicket printTicket, string description, Action<bool> finished);
 }

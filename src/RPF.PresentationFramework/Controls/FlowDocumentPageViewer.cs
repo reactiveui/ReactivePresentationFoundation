@@ -12,7 +12,7 @@ using System.Windows.Media;
 namespace System.Windows.Controls;
 
 /// <summary>Displays a flow document one page at a time.</summary>
-/// <remarks>Pointer input does not select text and printing is not available on this platform.</remarks>
+/// <remarks>Pointer input does not select text.</remarks>
 public partial class FlowDocumentPageViewer : DocumentViewerBase
 {
     /// <summary>Identifies the <see cref="Zoom"/> property.</summary>
@@ -194,11 +194,6 @@ public partial class FlowDocumentPageViewer : DocumentViewerBase
         }
 
         Zoom -= ZoomIncrement;
-    }
-
-    /// <summary>Called when a print job completed.</summary>
-    protected virtual void OnPrintCompleted()
-    {
     }
 
     /// <inheritdoc/>

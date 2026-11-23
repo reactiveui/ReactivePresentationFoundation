@@ -13,6 +13,9 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
     /// <summary>The name of the window class every window uses.</summary>
     private const string ClassName = "RpfPresentationWindow";
 
+    /// <summary>The time in milliseconds in which the answer of the application to a query to end the session is reused for the other windows.</summary>
+    private const long SessionQueryWindowMilliseconds = 2000;
+
     /// <summary>The bit position of the previous-key-state flag in a key message's longParameter.</summary>
     private const int PreviousStateShift = 30;
 
@@ -63,6 +66,12 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
 
     /// <summary>Whether the process DPI awareness has been requested.</summary>
     private static bool _dpiRequested;
+
+    /// <summary>The time of the last query to end the session.</summary>
+    private static long _lastSessionQueryTick = -1;
+
+    /// <summary>The answer to the last query to end the session.</summary>
+    private static nint _lastSessionQueryAnswer;
 
     /// <summary>Whether this window is a popup that must not take activation.</summary>
     private readonly bool _isPopup;
@@ -518,6 +527,24 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
     /// <returns>The coordinate.</returns>
     private static int SignedHigh(nint longParameter) => (short)(((uint)longParameter >> WordBits) & 0xFFFF);
 
+    /// <summary>Asks the application whether the session may end.</summary>
+    /// <param name="longParameter">The flags of the request; the high bit tells a logoff from a shutdown.</param>
+    /// <returns>One when the session may end, zero when a handler of the application canceled it.</returns>
+    private static nint QueryEndSession(nint longParameter)
+    {
+        // Every top-level window of the process is asked, but the application is asked once.
+        var now = Environment.TickCount64;
+        if (_lastSessionQueryTick >= 0 && now - _lastSessionQueryTick <= SessionQueryWindowMilliseconds)
+        {
+            return _lastSessionQueryAnswer;
+        }
+
+        var reason = ((nuint)longParameter & Win32.EndSessionLogoff) != 0 ? ReasonSessionEnding.Logoff : ReasonSessionEnding.Shutdown;
+        _lastSessionQueryAnswer = PresentationRuntime.NotifySessionEnding(reason) ? 1 : 0;
+        _lastSessionQueryTick = now;
+        return _lastSessionQueryAnswer;
+    }
+
     /// <summary>Combines a surrogate pair into one scalar.</summary>
     /// <param name="high">The high surrogate.</param>
     /// <param name="low">The low surrogate.</param>
@@ -668,6 +695,7 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
     {
         Win32.WmSysColorChange or Win32.WmSettingChange or Win32.WmThemeChanged or Win32.WmDwmColorizationColorChanged => SettingsChanged(window, message, wordParameter, longParameter),
         Win32.WmClose => Close(),
+        Win32.WmQueryEndSession => QueryEndSession(longParameter),
         Win32.WmGetMinMaxInfo => GetMinMaxInfo(window, message, wordParameter, longParameter),
         Win32.WmActivate => Activate(wordParameter),
         Win32.WmEraseBackground => 1,

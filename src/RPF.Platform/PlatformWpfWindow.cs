@@ -821,6 +821,9 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         var status = _backend.GetGeometry(_handle, LocalGeometryVersion, GeometryPacketSize, out var geometry);
         (_hasScreenGeometry, _scale) = ResolveClientScale(status, geometry.Scale, _scale);
 
+        // A window that moves to an output of another scale reports it to its tree: DpiChanged of the window, of its images, and OnDpiChanged of its visuals.
+        VisualTreeHelper.SetRootDpi(_window, new(_scale, _scale));
+
         var size = new Size(state.Width / _scale, state.Height / _scale);
         if (!_hasClientLayout)
         {

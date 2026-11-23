@@ -408,6 +408,11 @@ public partial class Window
     /// <param name="e">The cancelable event data.</param>
     protected virtual void OnClosing(CancelEventArgs e) => Closing?.Invoke(this, e);
 
+    /// <summary>Raises <see cref="DpiChanged"/> when the window is shown at another scale, for example after it moved to another output.</summary>
+    /// <param name="oldDpi">The scale before the change.</param>
+    /// <param name="newDpi">The scale after the change.</param>
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi) => RaiseEvent(new DpiChangedEventArgs(oldDpi, newDpi, DpiChangedEvent, this));
+
     /// <summary>Substitutes a fallback for an unset value.</summary>
     /// <param name="value">The value.</param>
     /// <param name="fallback">The fallback used when the value is not a number.</param>

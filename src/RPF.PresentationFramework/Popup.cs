@@ -317,6 +317,7 @@ public partial class Popup : FrameworkElement
             window.Width = PresentationBounds.Width;
             window.Height = PresentationBounds.Height;
             RPF.Presentation.PopupPresentationRuntime.Register(window, this);
+            StartOpeningAnimation(geometry);
             window.Show();
             if (_window is not null)
             {
@@ -592,6 +593,11 @@ public partial class Popup : FrameworkElement
         var restoreFocus = focused is null || ReferenceEquals(FindWindow(focused), window);
         var previousFocus = _previousFocus;
         _previousFocus = null;
+        if (_popupRoot is { } root)
+        {
+            StopAnimations(root);
+        }
+
         try
         {
             window.Content = null;

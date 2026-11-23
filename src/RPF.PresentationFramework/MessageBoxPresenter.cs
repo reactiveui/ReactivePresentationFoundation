@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Windows;
 using System.Windows.Interop;
+using RPF.Presentation;
 
 namespace Microsoft.Win32;
 
@@ -66,7 +67,7 @@ internal static class MessageBoxPresenter
         throw new InvalidEnumArgumentException(nameof(options), (int)options, typeof(MessageBoxOptions));
     }
 
-    /// <summary>Shows a validated message box on Windows or Linux.</summary>
+    /// <summary>Shows a validated message box on Windows, Linux, or through the message box service of the host.</summary>
     /// <param name="owner">The optional owner window.</param>
     /// <param name="text">The message text.</param>
     /// <param name="caption">The title bar caption.</param>
@@ -89,7 +90,9 @@ internal static class MessageBoxPresenter
             return PresentGtk(text, caption, button, icon, defaultResult, options);
         }
 
-        throw new PlatformNotSupportedException("Message boxes are supported on Windows and Linux.");
+        return PresentationRuntime.MessageBoxService is { } service
+            ? service.Show(owner, text, caption, button, icon, defaultResult, options)
+            : throw new PlatformNotSupportedException("Message boxes are supported on Windows and Linux, and on platforms whose host installs a message box service.");
     }
 
     /// <summary>Maps a Win32 button identifier to a result, as WPF does.</summary>

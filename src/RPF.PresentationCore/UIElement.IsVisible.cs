@@ -172,6 +172,7 @@ public partial class UIElement
     {
         var element = (UIElement)owner;
         element._isVisibleChangedHandlers?.Invoke(element, args);
+        Input.InputManager.SafeCurrentNotifyHitTestInvalidated();
         UpdateIsVisibleChildren(element);
     }
 

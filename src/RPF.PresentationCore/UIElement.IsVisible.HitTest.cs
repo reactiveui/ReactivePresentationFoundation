@@ -96,6 +96,7 @@ public partial class UIElement
     {
         var element = (UIElement)owner;
         element._isHitTestVisibleChangedHandlers?.Invoke(element, args);
+        Input.InputManager.SafeCurrentNotifyHitTestInvalidated();
         UpdateHitTestVisibilityChildren(element);
     }
 

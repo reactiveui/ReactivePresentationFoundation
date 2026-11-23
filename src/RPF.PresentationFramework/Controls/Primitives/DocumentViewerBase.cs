@@ -74,6 +74,9 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
     /// <summary>Stores whether the default view is a visual child, which it is only while the viewer has no template.</summary>
     private bool _defaultViewAttached;
 
+    /// <summary>Stores the print job that is under way, or null.</summary>
+    private DocumentPrintJob? _printJob;
+
     /// <summary>Initializes static members of the <see cref="DocumentViewerBase"/> class.</summary>
     static DocumentViewerBase()
     {
@@ -89,8 +92,8 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
         Bind(NavigationCommands.NextPage, static v => v.OnNextPageCommand(), static v => v.CanGoToNextPage);
         Bind(NavigationCommands.FirstPage, static v => v.OnFirstPageCommand(), static _ => true);
         Bind(NavigationCommands.LastPage, static v => v.OnLastPageCommand(), static _ => true);
-        Bind(ApplicationCommands.Print, static v => v.OnPrintCommand(), static _ => false);
-        Bind(ApplicationCommands.CancelPrint, static v => v.OnCancelPrintCommand(), static _ => false);
+        Bind(ApplicationCommands.Print, static v => v.OnPrintCommand(), static v => v.Document is not null && !v.IsPrintInProgress);
+        Bind(ApplicationCommands.CancelPrint, static v => v.OnCancelPrintCommand(), static v => v.IsPrintInProgress);
         CommandManager.RegisterClassCommandBinding(
             typeof(DocumentViewerBase),
             new(NavigationCommands.GoToPage, static (s, e) => ExecuteGoToPage((DocumentViewerBase)s, e.Parameter), static (_, e) => e.CanExecute = true));
@@ -127,6 +130,9 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
             return _pageViews;
         }
     }
+
+    /// <summary>Gets a value indicating whether a print job is under way, which enables CancelPrint and disables Print.</summary>
+    internal virtual bool IsPrintInProgress => _printJob is not null;
 
     /// <inheritdoc/>
     protected internal override IEnumerator LogicalChildren => _document is null ? Panel.EmptyLogicalChildren : new SingleChildEnumerator(_document);
@@ -172,10 +178,10 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
     /// <param name="pageNumber">The one-based page number.</param>
     public void GoToPage(int pageNumber) => OnGoToPageCommand(pageNumber);
 
-    /// <summary>Starts printing; printing is not available on this platform so nothing happens.</summary>
+    /// <summary>Shows the print dialog and prints the document; this is the Print command.</summary>
     public void Print() => OnPrintCommand();
 
-    /// <summary>Cancels the current print job.</summary>
+    /// <summary>Cancels the print job that is under way; this is the CancelPrint command.</summary>
     public void CancelPrint() => OnCancelPrintCommand();
 
     /// <summary>Gets whether the master page can move to a page.</summary>
@@ -361,15 +367,35 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
         ShiftPagesByOffset(pageNumber - MasterPageNumber);
     }
 
-    /// <summary>Handles the Print command; printing is not available on this platform.</summary>
+    /// <summary>Handles the Print command: shows the print dialog and writes the document to the print queue the user chose, in the background.</summary>
     protected virtual void OnPrintCommand()
     {
+        // Only one print job is allowed.
+        if (_printJob is not null || _document is null)
+        {
+            return;
+        }
+
+        if (DocumentPrintJob.ShowDialog(_document) is not { } job)
+        {
+            return;
+        }
+
+        _printJob = job;
+        CommandManager.InvalidateRequerySuggested();
+        try
+        {
+            job.Start(HandlePrintFinished);
+        }
+        catch
+        {
+            CleanUpPrintOperation();
+            throw;
+        }
     }
 
-    /// <summary>Handles the CancelPrint command; printing is not available on this platform.</summary>
-    protected virtual void OnCancelPrintCommand()
-    {
-    }
+    /// <summary>Handles the CancelPrint command: cancels the print job that is under way.</summary>
+    protected virtual void OnCancelPrintCommand() => _printJob?.Cancel();
 
     /// <summary>Called when the <see cref="Document"/> changed.</summary>
     protected virtual void OnDocumentChanged()
@@ -448,6 +474,22 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
                 FindPageViews(child, views);
             }
         }
+    }
+
+    /// <summary>Ends the print operation when the job has ended, whether it was completed or canceled.</summary>
+    /// <param name="canceled">Whether the job was canceled.</param>
+    private void HandlePrintFinished(bool canceled) => CleanUpPrintOperation();
+
+    /// <summary>Forgets the print job and makes Print available again.</summary>
+    private void CleanUpPrintOperation()
+    {
+        if (_printJob is null)
+        {
+            return;
+        }
+
+        _printJob = null;
+        CommandManager.InvalidateRequerySuggested();
     }
 
     /// <summary>Makes the default view a visual child while the viewer has no template, and removes it again once a template shows the pages.</summary>

@@ -46,3 +46,9 @@ The PNG `iCCP` chunk is also exposed as the metadata items `/iCCP/ProfileName` a
 ## CachedBitmap
 
 `CachedBitmap(source, createOptions, cacheOption)` takes a snapshot of the pixels of an initialized source at construction. In WPF (`CachedBitmap.cs`) the two options are stored, `IsSourceCached` is derived from the cache option, clones of an `OnDemand` cache become `OnLoad`, and a `BitmapFrame` source is cached through the codec with the creation options. RPF frames and snapshots are always independent copies, so none of these has an observable effect on the public surface and the options are accepted and ignored. Pixel format and color conversion with the creation options (`IgnoreColorProfile`, `PreservePixelFormat`) depend on the decoder host and are not applied by the cache.
+
+## Damaged data in a BitmapImage
+
+`BitmapImage` reports damaged data of a known container format through `BitmapSource.DecodeFailed` and shows a one pixel transparent image, as WPF does, instead of throwing from `EndInit` (unless the cache option is `None`); `Image.ImageFailed` follows from it. Data of no known format still throws. See [small-parity-fixes.md](small-parity-fixes.md).
+
+Verified on Linux. Not verified on Windows or macOS.

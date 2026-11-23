@@ -36,6 +36,8 @@ public sealed partial class BitmapImage
             RealizeDelayedImage();
             _delayPending = false;
         }
+
+        PublishDecodeFailure();
     }
 
     /// <summary>Creates the delayed snapshot or starts its HTTP request.</summary>
@@ -71,9 +73,7 @@ public sealed partial class BitmapImage
             bytes = ReadUriBytes(_uriSource!, _xpsOrigin);
         }
 
-        IImageDecoder decoder = ImageServices.Decoder;
-        var decoded = decoder is IImageDecoderWithOptions withOptions ? withOptions.Decode(bytes, _createOptions) : decoder.Decode(bytes);
-        SetDeferredSnapshot(decoded);
+        SetDeferredSnapshot(DecodeBytes(bytes));
         if ((_createOptions & BitmapCreateOptions.PreservePixelFormat) == 0)
         {
             return;
