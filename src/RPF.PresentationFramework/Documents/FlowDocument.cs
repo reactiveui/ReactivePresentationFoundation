@@ -349,7 +349,7 @@ public partial class FlowDocument : TextElement
     {
         ValidateRange(start, length);
         ArgumentNullException.ThrowIfNull(property);
-        if (!IsFormattingProperty(property) && property != Block.TextAlignmentProperty)
+        if (!IsEditorFormattingProperty(property) && property != Block.TextAlignmentProperty)
         {
             throw new ArgumentException("The property is not supported text formatting.", nameof(property));
         }

@@ -17,6 +17,9 @@ public sealed class MenuTests
     /// <summary>The repeated document leaf label.</summary>
     private const string DocumentHeader = "Document";
 
+    /// <summary>The longest time in seconds that a test waits for the closing fade of a popup to end.</summary>
+    private const int FadeSettleSeconds = 5;
+
     /// <summary>The default arranged header width.</summary>
     private const double HeaderWidth = 100;
 
@@ -285,8 +288,10 @@ public sealed class MenuTests
             menu.Measure(new(SurfaceWidth, HeaderWidth));
             first.IsSubmenuOpen = true;
             second.IsSubmenuOpen = true;
+            SettleFades(owner, 1);
             var exclusive = !first.IsSubmenuOpen && second.IsSubmenuOpen && owner.OwnedWindows.Count == 1;
             menu.Items.Remove(second);
+            SettleFades(owner, 0);
             var removed = !second.IsSubmenuOpen && !second.IsHighlighted && owner.OwnedWindows.Count == 0;
             owner.Close();
             return (exclusive, removed);
@@ -312,6 +317,7 @@ public sealed class MenuTests
             menu.Measure(new(SurfaceWidth, HeaderWidth));
             header.RaiseEvent(new KeyEventArgs(Key.Down) { RoutedEvent = UIElement.KeyDownEvent, Source = header });
             leaf.RaiseEvent(new KeyEventArgs(Key.Escape) { RoutedEvent = UIElement.KeyDownEvent, Source = leaf });
+            SettleFades(owner, 0);
             var closed = !header.IsSubmenuOpen && owner.OwnedWindows.Count == 0;
             var focused = ReferenceEquals(Keyboard.FocusedElement, header);
             owner.Close();
@@ -364,6 +370,7 @@ public sealed class MenuTests
                 item.IsSubmenuOpen = true;
             };
             item.IsSubmenuOpen = true;
+            SettleFades(owner, 0);
             var closed = !item.IsSubmenuOpen && owner.OwnedWindows.Count == 0;
             owner.Close();
             return (callbacks, closed);
@@ -464,6 +471,7 @@ public sealed class MenuTests
                 propagated = exception.Message == "user close callback";
             }
 
+            SettleFades(owner, 0);
             var released = !file.IsSubmenuOpen && !recent.IsSubmenuOpen && owner.OwnedWindows.Count == 0;
             owner.Close();
             return (propagated, released);
@@ -537,6 +545,7 @@ public sealed class MenuTests
                 firstFailure = exception.Message == "click failure";
             }
 
+            SettleFades(owner, 0);
             var released = !file.IsSubmenuOpen && !recent.IsSubmenuOpen && owner.OwnedWindows.Count == 0;
             owner.Close();
             return (firstFailure, released);
@@ -561,6 +570,7 @@ public sealed class MenuTests
             header.IsSubmenuOpen = true;
             var selected = header.IsHighlighted;
             owner.OwnedWindows[0].Close();
+            SettleFades(owner, 0);
             var cleared = !header.IsHighlighted && !header.IsSubmenuOpen && owner.OwnedWindows.Count == 0;
             owner.Close();
             return (selected, cleared);
@@ -628,6 +638,7 @@ public sealed class MenuTests
             }
 
             var preserved = ReferenceEquals(observed, first.Failure);
+            SettleFades(owner, 0);
             var released = !first.IsSubmenuOpen && !recent.IsSubmenuOpen && !second.IsSubmenuOpen && owner.OwnedWindows.Count == 0;
             owner.Close();
             return (preserved, released);
@@ -709,6 +720,7 @@ public sealed class MenuTests
             var retained = menu.Items.Count == 1 && host.Children.Count == 1 && ReferenceEquals(host.Children[0], replacement);
             var attached = ReferenceEquals(replacement.VisualParent, host);
             var preserved = ReferenceEquals(observed, failAfterReentry ? failure : null);
+            SettleFades(owner, 0);
             var closed = !first.IsSubmenuOpen && owner.OwnedWindows.Count == 0;
             menu.Items.Remove(replacement);
             menu.Measure(new(SurfaceWidth, SurfaceWidth));
@@ -744,6 +756,7 @@ public sealed class MenuTests
             owner.OwnedWindows[0].Close();
             var coherent = header.IsSubmenuOpen && header.IsHighlighted && owner.OwnedWindows.Count == 1;
             header.IsSubmenuOpen = false;
+            SettleFades(owner, 0);
             var closed = !header.IsSubmenuOpen && owner.OwnedWindows.Count == 0;
             owner.Close();
             return (coherent, closed);
@@ -806,6 +819,7 @@ public sealed class MenuTests
             header.SubmenuClosed -= closed;
             header.SubmenuOpened -= opened;
             header.IsSubmenuOpen = false;
+            SettleFades(owner, 0);
             var released = !header.IsSubmenuOpen && owner.OwnedWindows.Count == 0;
             owner.Close();
             return (preserved, coherent, released, closedCallbacks, openedCallbacks);
@@ -846,6 +860,7 @@ public sealed class MenuTests
 
             menu.Measure(new(SurfaceWidth, SurfaceWidth));
             var host = ThemeTemplateTree.FindDescendant<WrapPanel>(menu)!;
+            SettleFades(owner, 0);
             var retired = menu.Items.IsEmpty && host.Children.Count == 0 && owner.OwnedWindows.Count == 0;
             owner.Close();
             return (retired, succeeded: observed is null);
@@ -891,6 +906,21 @@ public sealed class MenuTests
     /// <returns>A weak control reference.</returns>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static WeakReference<MenuItem> CreateAbandonedItem(TestCommand command) => new(new MenuItem { Header = "Collect", Command = command });
+
+    /// <summary>Lets the closing fades of the popups of a window end: the surface of a popup that fades stays owned by its window until the fade ends.</summary>
+    /// <param name="owner">The owner window.</param>
+    /// <param name="remaining">The number of surfaces that stay owned.</param>
+    private static void SettleFades(Window owner, int remaining)
+    {
+        var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+        _ = SpinWait.SpinUntil(
+            () =>
+            {
+                dispatcher.Pump();
+                return owner.OwnedWindows.Count <= remaining;
+            },
+            TimeSpan.FromSeconds(FadeSettleSeconds));
+    }
 
     /// <summary>Runs popup scenarios with genuine Window ownership on an isolated dispatcher.</summary>
     /// <typeparam name="T">The result type.</typeparam>

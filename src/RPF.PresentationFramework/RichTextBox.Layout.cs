@@ -412,7 +412,7 @@ public partial class RichTextBox
             {
                 var end = index < boundaries.Length ? boundaries[index] : text.Length;
                 var fragment = text[boundaries[first]..end];
-                var exceedsWidth = index > first + 1 && TextServices.MeasureFormatted(fragment, element.FontSize, face).Width > _lineRight - _lineStart;
+                var exceedsWidth = index > first + 1 && TextServices.MeasureFormatted(fragment, ScriptFontSize(element), face).Width > _lineRight - _lineStart;
                 if (!_isCurrent())
                 {
                     return;
@@ -609,7 +609,7 @@ public partial class RichTextBox
         /// <param name="size">The measured partition size.</param>
         private void AppendTextGlyphs(string text, int start, Documents.TextElement element, Typeface face, int symbolStart, TextEffectSnapshot[] effects, Size size)
         {
-            var clusters = TextServices.ShapeFormatted(text, element.FontSize, face);
+            var clusters = TextServices.ShapeFormatted(text, ScriptFontSize(element), face);
             if (!_isCurrent())
             {
                 return;
@@ -632,7 +632,8 @@ public partial class RichTextBox
                 _glyphs.Add(glyph);
             }
 
-            _chunks.Add(new(text, _x, _y, size.Width, _lineHeight, element, face, symbolStart, effects, element.FontSize, TextEffectRenderSupport.ResolveForeground(element.Foreground, effects)));
+            var foreground = TextEffectRenderSupport.ResolveForeground(element.Foreground, effects);
+            _chunks.Add(new(text, _x, _y, size.Width, _lineHeight, element, face, symbolStart, effects, ScriptFontSize(element), foreground) { TextStart = start });
         }
 
         /// <summary>Provides FinishLine.</summary>
@@ -770,6 +771,9 @@ public partial class RichTextBox
         double FontSize,
         Brush Foreground)
     {
+        /// <summary>Gets the editor UTF-16 offset of the first character of the partition.</summary>
+        internal int TextStart { get; init; }
+
         /// <summary>Gets the horizontal origin of the containing line visual.</summary>
         internal double LineOriginX { get; init; }
     }

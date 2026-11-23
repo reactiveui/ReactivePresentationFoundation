@@ -306,7 +306,7 @@ public partial class TextBox
 
             if (run.Length > 0)
             {
-                drawingContext.RecordText(Text.Substring(run.Start, run.Length), Foreground, FontSize, new(originX + run.X, y), Bidi.IsRightToLeft(run.Level));
+                DrawRunText(drawingContext, runs, run, new(originX, y), (from, to));
             }
         }
 

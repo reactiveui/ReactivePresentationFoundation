@@ -71,7 +71,7 @@ internal static partial class TextEditorCommands
         }
         else if (move.Unit == Unit.Page)
         {
-            MoveByLines(surface, Step(forward) * surface.PageLineCount, move.Extend);
+            MoveByPage(surface, forward, move.Extend);
         }
         else if (move.Unit == Unit.LineEdge)
         {
@@ -119,6 +119,29 @@ internal static partial class TextEditorCommands
         surface.MoveByLines(lines, extend);
     }
 
+    /// <summary>Scrolls the viewport by a page and moves the caret by the lines of a page, or to the edge of the text when it cannot move that far.</summary>
+    /// <param name="surface">The editing surface.</param>
+    /// <param name="forward">Whether to move down, otherwise up.</param>
+    /// <param name="extend">Whether the selection is extended.</param>
+    private static void MoveByPage(ITextEditSurface surface, bool forward, bool extend)
+    {
+        CollapseBeforeMove(surface, forward, extend);
+        if (surface.TryMoveByPage(forward, extend))
+        {
+            return;
+        }
+
+        surface.ScrollByPage(forward);
+        var before = surface.Caret;
+        surface.MoveByLines(Step(forward) * surface.PageLineCount, extend);
+        if (surface.Caret != before)
+        {
+            return;
+        }
+
+        surface.MoveCaret(forward ? surface.Text.Length : 0, extend);
+    }
+
     /// <summary>Moves to the next word boundary, or ends at a boundary that the selection already has.</summary>
     /// <param name="surface">The editing surface.</param>
     /// <param name="forward">Whether to move towards the end of the text.</param>
@@ -130,13 +153,13 @@ internal static partial class TextEditorCommands
         var end = Math.Max(surface.Anchor, surface.Caret);
         if (extend)
         {
-            surface.MoveCaret(TextEditorWordBreaker.NextBoundary(text, surface.Caret, forward), true);
+            surface.MoveCaret(TextEditorWordBreaker.NextCommandBoundary(text, surface.Caret, forward), true);
             return;
         }
 
         var edge = forward ? end : start;
         var collapses = start != end && TextEditorWordBreaker.IsAtWordBoundary(text, edge);
-        surface.MoveCaret(collapses ? edge : TextEditorWordBreaker.NextBoundary(text, edge, forward), false);
+        surface.MoveCaret(collapses ? edge : TextEditorWordBreaker.NextCommandBoundary(text, edge, forward), false);
     }
 
     /// <summary>Moves to the start of the next paragraph, or to the start of the paragraph of the caret or the one before.</summary>

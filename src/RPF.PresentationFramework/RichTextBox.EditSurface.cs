@@ -80,6 +80,16 @@ public partial class RichTextBox
         public int PageLineCount => Math.Max(1, (int)(_box.ViewportSize.Height / (_box.FontSize * RichLineHeightRatio)));
 
         /// <inheritdoc/>
+        public bool SupportsOvertype => true;
+
+        /// <inheritdoc/>
+        public bool IsOvertype
+        {
+            get => _box.IsOvertype;
+            set => _box.IsOvertype = value;
+        }
+
+        /// <inheritdoc/>
         public void MoveCaret(int position, bool extend) => _box.MoveCaret(position, extend);
 
         /// <inheritdoc/>
@@ -99,7 +109,15 @@ public partial class RichTextBox
         }
 
         /// <inheritdoc/>
-        public void DeleteCharacter(bool backwards) => _box.Delete(backwards);
+        public void DeleteCharacter(bool backwards)
+        {
+            if (backwards && _box.TryBackspaceStructure())
+            {
+                return;
+            }
+
+            _box.Delete(backwards);
+        }
 
         /// <inheritdoc/>
         public void DeleteRange(int start, int length)
@@ -117,6 +135,38 @@ public partial class RichTextBox
         /// <inheritdoc/>
         public void BreakUndoUnit()
         {
+        }
+
+        /// <inheritdoc/>
+        public bool TryIndentOnTab(bool forward) => _box.TryIndentOnTab(forward);
+
+        /// <inheritdoc/>
+        public void EnterLineBreak() => _box.EnterLineBreakCore();
+
+        /// <inheritdoc/>
+        public void EnterParagraphBreak() => _box.EnterParagraphBreakCore();
+
+        /// <inheritdoc/>
+        public bool TryLeaveEmptyListItem() => _box.TryLeaveEmptyListItem();
+
+        /// <inheritdoc/>
+        public bool TryMoveByPage(bool forward, bool extend)
+        {
+            _box.MoveByPage(forward, extend);
+            return true;
+        }
+
+        /// <inheritdoc/>
+        public void ScrollByPage(bool forward)
+        {
+            if (forward)
+            {
+                _box.PageDown();
+            }
+            else
+            {
+                _box.PageUp();
+            }
         }
     }
 }

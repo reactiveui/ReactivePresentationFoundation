@@ -220,6 +220,12 @@ public partial class TextBox : Primitives.TextBoxBase
             return;
         }
 
+        var replaced = OvertypeLength(Text, _caret, SelectionLength, text);
+        if (replaced > 0)
+        {
+            MoveCaret(Boundary(_caret + replaced, true), true);
+        }
+
         ReplaceSelection(text, true);
         e.Handled = true;
     }

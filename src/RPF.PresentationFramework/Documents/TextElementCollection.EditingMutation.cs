@@ -259,6 +259,9 @@ public partial class TextElementCollection<TextElementType>
     {
         FlowDocument document => document.Blocks,
         Section section => section.Blocks,
+        ListItem item => item.Blocks,
+        TableCell cell => cell.Blocks,
+        AnchoredBlock anchored => anchored.Blocks,
         Paragraph paragraph => paragraph.Inlines,
         Span span => span.Inlines,
         TextBlock block => block.Inlines,

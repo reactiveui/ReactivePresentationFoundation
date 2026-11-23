@@ -89,7 +89,7 @@ internal static partial class TextEditorCommands
         Register(controlType, EditingCommands.EnterLineBreak, OnEnterBreak, OnQueryEnterBreak);
         Register(controlType, EditingCommands.TabForward, OnTab, OnQueryTab);
         Register(controlType, EditingCommands.TabBackward, OnTab, OnQueryTab);
-        Register(controlType, EditingCommands.ToggleInsert, OnNotImplemented, OnQueryNotImplemented);
+        Register(controlType, EditingCommands.ToggleInsert, OnToggleInsert, OnQueryToggleInsert);
     }
 
     /// <summary>Runs the select all command.</summary>
@@ -122,15 +122,28 @@ internal static partial class TextEditorCommands
     /// <param name="e">The command data.</param>
     private static void OnQueryEnabled(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = SurfaceOf(sender) is not null;
 
-    /// <summary>Reports that a command is not available and lets the key that triggers it reach other handlers.</summary>
+    /// <summary>Switches the overtype mode of a control that has one, which does nothing in a read-only control.</summary>
     /// <param name="sender">The text control.</param>
     /// <param name="e">The command data.</param>
-    private static void OnQueryNotImplemented(object sender, CanExecuteRoutedEventArgs e) => e.ContinueRouting = true;
+    private static void OnToggleInsert(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (SurfaceOf(sender) is not { IsEnabled: true, IsReadOnly: false, SupportsOvertype: true } surface)
+        {
+            return;
+        }
 
-    /// <summary>Takes the place of a command that is not available, which has nothing to run.</summary>
+        surface.IsOvertype = !surface.IsOvertype;
+    }
+
+    /// <summary>Reports whether the insert command can run, which it can in a control that has an overtype mode, and otherwise lets the key go on.</summary>
     /// <param name="sender">The text control.</param>
     /// <param name="e">The command data.</param>
-    private static void OnNotImplemented(object sender, ExecutedRoutedEventArgs e) => e.Handled = true;
+    private static void OnQueryToggleInsert(object sender, CanExecuteRoutedEventArgs e)
+    {
+        var supported = SurfaceOf(sender) is { SupportsOvertype: true };
+        e.CanExecute = supported;
+        e.ContinueRouting = !supported;
+    }
 
     /// <summary>Deletes the selection or the character next to the caret.</summary>
     /// <param name="sender">The text control.</param>
@@ -159,7 +172,7 @@ internal static partial class TextEditorCommands
         var end = Math.Max(surface.Anchor, surface.Caret);
         if (start == end)
         {
-            var boundary = TextEditorWordBreaker.NextBoundary(surface.Text, start, forward);
+            var boundary = TextEditorWordBreaker.NextCommandBoundary(surface.Text, start, forward);
             (start, end) = forward ? (start, boundary) : (boundary, end);
         }
 
@@ -182,7 +195,15 @@ internal static partial class TextEditorCommands
         }
 
         surface.BreakUndoUnit();
-        surface.InsertText("\r\n");
+        if (e.Command == EditingCommands.EnterLineBreak)
+        {
+            surface.EnterLineBreak();
+        }
+        else if (!surface.TryLeaveEmptyListItem())
+        {
+            surface.EnterParagraphBreak();
+        }
+
         surface.BreakUndoUnit();
     }
 
@@ -202,6 +223,11 @@ internal static partial class TextEditorCommands
     private static void OnTab(object sender, ExecutedRoutedEventArgs e)
     {
         if (SurfaceOf(sender) is not { IsEnabled: true, IsReadOnly: false, AcceptsTab: true } surface)
+        {
+            return;
+        }
+
+        if (surface.TryIndentOnTab(e.Command == EditingCommands.TabForward))
         {
             return;
         }

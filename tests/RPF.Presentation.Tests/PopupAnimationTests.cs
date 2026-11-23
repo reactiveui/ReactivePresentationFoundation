@@ -18,18 +18,22 @@ public sealed class PopupAnimationTests
     /// <summary>The height of the popup child.</summary>
     private const double ChildHeight = 30;
 
-    /// <summary>Verifies a fade animates the opacity of the root of the surface while the popup opens and releases it when it closes.</summary>
+    /// <summary>The time that the test waits for the closing fade to end.</summary>
+    private const int FadeWaitMilliseconds = 400;
+
+    /// <summary>Verifies a fade animates the opacity of the root of the surface while the popup opens and releases it when the closing fade has ended.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task FadeAnimatesTheOpacityOfTheRoot()
     {
-        var result = await PopupTests.OnUiThread(static _ =>
+        var result = await PopupAnimationCloseTests.OnManualTime(static advance =>
         {
             var (owner, popup, child) = Create(PopupAnimation.Fade, true);
             popup.IsOpen = true;
             var root = (UIElement)child.VisualParent!;
             var animated = root.HasAnimatedProperties;
             popup.IsOpen = false;
+            advance(FadeWaitMilliseconds);
             var released = root.HasAnimatedProperties;
             owner.Close();
             return (animated, released);

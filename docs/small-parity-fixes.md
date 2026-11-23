@@ -22,7 +22,13 @@ Verified on Linux. Not verified on Windows or macOS.
 
 The menus, combo boxes and tool bars of the themes take their animation from `SystemParameters.MenuPopupAnimationKey`, `ComboBoxPopupAnimationKey` and the other keys through dynamic resources, so they now animate when their popups are transparent.
 
-Not implemented: the closing animation (the surface is released when `IsOpen` becomes false), and WPF's coercion of `PopupAnimation` to `None` while `AllowsTransparency` is false (the value reads back as set; nothing animates). The side from which a slide or scroll enters is taken from where the placed popup lies relative to its target; WPF takes it from the corner of the child that is attached to the target, which agrees for the standard placements.
+Closing and coercion, as in WPF 11.0.0 `Popup.HideWindow` and `SetupAnimations(false)`:
+
+- `PopupAnimation` is coerced to `None` while `AllowsTransparency` is false, and coerced again when `AllowsTransparency` changes, so the value set earlier comes back when the popup becomes transparent.
+- Closing a transparent popup with `Fade` runs the fade from 1 to 0 over 150 ms on the root of the surface (WPF `SetupAnimations(false)`). `IsOpen` is false at once and the root no longer takes pointer input, but the surface stays until the fade ends; then it is hidden. `Slide` and `Scroll` do not animate on close (WPF translates only when showing), and a popup that is not transparent or has no animation closes at once, as before.
+- Opening the popup again during the fade ends it first (the surface is hidden), then opens a new surface. Closing the owner window during the fade ends it at once.
+
+Deviation: WPF raises `Closed` when the surface is destroyed, after the fade (from a timer at input priority, also when nothing animates). RPF raises `Closed` when the popup closes, at the start of the fade, as it always did, because `MenuItem`, `ContextMenu`, `ComboBox`, `DatePicker` and `ToolTip` take their state from it and the themes give all of their popups a fade; delaying it left submenus open for 150 ms in the menu logic and made a submenu open in a window that was about to close. The side from which a slide or scroll enters is taken from where the placed popup lies relative to its target; WPF takes it from the corner of the child that is attached to the target, which agrees for the standard placements.
 
 Verified on Linux. Not verified on Windows or macOS.
 

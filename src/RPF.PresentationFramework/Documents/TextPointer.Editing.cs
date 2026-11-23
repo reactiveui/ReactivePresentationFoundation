@@ -159,15 +159,9 @@ public partial class TextPointer
     /// <returns>The second paragraph.</returns>
     private static Paragraph SplitEditingParagraph(Paragraph paragraph, int index)
     {
-        var blocks = paragraph.Parent switch
-        {
-            FlowDocument document => document.Blocks,
-            Section section => section.Blocks,
-            _ => throw new InvalidOperationException("The paragraph has no block owner."),
-        };
+        var blocks = TextEditorLists.BlocksOf(paragraph.Parent) ?? throw new InvalidOperationException("The paragraph has no block owner.");
         Paragraph second = new();
         paragraph.CopyLocalEditingValuesTo(second);
-
         blocks.InsertSplitShell(blocks.IndexOf(paragraph) + 1, second, paragraph.Inlines, index, second.Inlines);
         return second;
     }

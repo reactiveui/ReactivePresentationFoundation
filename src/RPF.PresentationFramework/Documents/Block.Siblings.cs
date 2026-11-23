@@ -18,6 +18,9 @@ public abstract partial class Block
             {
                 FlowDocument document => document.Blocks,
                 Section section => section.Blocks,
+                ListItem item => item.Blocks,
+                TableCell cell => cell.Blocks,
+                AnchoredBlock anchored => anchored.Blocks,
                 _ => null,
             };
         }

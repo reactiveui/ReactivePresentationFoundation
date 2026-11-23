@@ -10,19 +10,21 @@ The registration follows `TextEditor.RegisterCommandHandlers` of WPF 11.0.0: the
 |---|---|---|---|---|
 | `ApplicationCommands.SelectAll` | yes | yes | yes | the control is enabled |
 | `EditingCommands.MoveRight/LeftByCharacter`, `ByWord` | yes | yes | yes (a word is the whole password) | enabled, and not read-only unless `IsReadOnlyCaretVisible` |
-| `EditingCommands.MoveDown/UpByLine`, `ByParagraph`, `ByPage` | yes | yes | yes, with no effect (one line) | as above |
+| `EditingCommands.MoveDown/UpByLine`, `ByParagraph` | yes | yes | yes, with no effect (one line) | as above |
+| `EditingCommands.MoveDown/UpByPage`, `SelectDown/UpByPage` | yes, scrolls | yes, scrolls | yes, with no effect | as above; the viewport scrolls by its height and the caret moves by the lines of a page in the same column (the start or end of the text when it cannot move that far) |
 | `EditingCommands.MoveToLineStart/End`, `MoveToDocumentStart/End` | yes | yes | yes | as above |
 | `EditingCommands.SelectRight/LeftByCharacter`, `ByWord`, `SelectDown/UpByLine`, `ByParagraph`, `ByPage`, `SelectToLineStart/End`, `SelectToDocumentStart/End` | yes | yes | yes | the control is enabled |
 | `EditingCommands.Delete`, `Backspace`, `DeleteNextWord`, `DeletePreviousWord` | yes | yes | yes | always, as in WPF; running does nothing in a read-only control |
-| `EditingCommands.EnterParagraphBreak`, `EnterLineBreak` | yes | yes | no | enabled, not read-only and `AcceptsReturn`; otherwise the key goes on to other handlers |
-| `EditingCommands.TabForward`, `TabBackward` | yes (enter a tab) | yes (enter a tab) | no | `AcceptsTab`; otherwise the key moves the focus |
-| `EditingCommands.ToggleInsert` | no (disabled) | no (disabled) | no (disabled) | never; overtype mode does not exist |
+| `EditingCommands.EnterParagraphBreak`, `EnterLineBreak` | yes | yes (the line break enters a `LineBreak` element) | no | enabled, not read-only and `AcceptsReturn`; otherwise the key goes on to other handlers. In an empty list item the paragraph break ends the list or outdents the item |
+| `EditingCommands.TabForward`, `TabBackward` | yes (enter a tab) | yes (indent or outdent at a paragraph start or with a selection, otherwise enter a tab) | no | `AcceptsTab`; otherwise the key moves the focus |
+| `EditingCommands.ToggleInsert` | yes | yes | no (disabled) | enabled; switches overtype, and does nothing in a read-only control |
 | `ApplicationCommands.Undo`, `Redo` | yes | yes | no | the undo stack (redo stack) is not empty and `IsUndoEnabled`; running does nothing in a read-only control |
 | `ApplicationCommands.Cut`, `Copy`, `Paste` | yes | yes | paste only | as before: selection, read-only state, clipboard |
 | `EditingCommands.ToggleBold`, `ToggleItalic`, `ToggleUnderline` | no | yes | no | always, as in WPF; running does nothing in a read-only control |
-| `EditingCommands.IncreaseFontSize`, `DecreaseFontSize` | no | yes | no | as above; one point per step, when the selection has one size |
+| `EditingCommands.IncreaseFontSize`, `DecreaseFontSize` | no | yes | no | as above; one point per step on each run of the selection, between one point and 1638 |
 | `EditingCommands.AlignLeft`, `AlignCenter`, `AlignRight`, `AlignJustify` | no | yes | no | as above |
-| `EditingCommands.ToggleBullets`, `ToggleNumbering`, `IncreaseIndentation`, `DecreaseIndentation`, `ToggleSubscript`, `ToggleSuperscript` | no | disabled | no | never; see below |
+| `EditingCommands.ToggleBullets`, `ToggleNumbering`, `ToggleSubscript`, `ToggleSuperscript` | no | yes | no | always, as in WPF; running does nothing in a read-only control |
+| `EditingCommands.IncreaseIndentation`, `DecreaseIndentation` | no | yes | no | enabled, not read-only and `AcceptsTab`, as in WPF |
 | `EditingCommands.CorrectSpellingError`, `IgnoreSpellingError` | yes | yes | no | handled by the spell checking, unchanged |
 
 Gestures are the ones of WPF. The commands carry their own gestures; the class input bindings add the ones that the commands do not carry: `Shift+Backspace` (Backspace), `Alt+Backspace` (Undo), `Ctrl+Insert` (Copy), `Shift+Delete` (Cut), `Shift+Insert` (Paste), `Ctrl+]` and `Ctrl+[` (font size), `Ctrl+Shift+L` and `Ctrl+Shift+N` (bullets, numbering), `Ctrl+T` and `Ctrl+Shift+T` (indentation). The rich text box also keeps `Ctrl+Shift+Z` for Redo, which WPF does not have (additive).
@@ -34,23 +36,42 @@ Movement without extension collapses a selection the way WPF does: by character 
 | Property | Effect |
 |---|---|
 | `TextBoxBase.IsInactiveSelectionHighlightEnabled` | the selection is drawn while `IsSelectionActive`, and without focus only when this is set |
-| `TextBoxBase.SelectionTextBrush` | the selected text of a `TextBox` is drawn in this brush (lines that mix text directions are not) |
+| `TextBoxBase.SelectionTextBrush` | the selected text of a `TextBox` is drawn in this brush, also in lines that mix text directions; a `RichTextBox` draws it when the brush was set |
 | `TextBoxBase.SelectionBrush`, `SelectionOpacity` | `TextBox` and `RichTextBox` draw the selection with them; the rich text box keeps its built-in highlight while both have their defaults |
 | `TextBoxBase.CaretBrush` | the caret of `TextBox` and `RichTextBox` |
 | `TextBoxBase.IsReadOnlyCaretVisible` | a read-only control draws its caret, and its caret movement commands run, only when this is set |
 | `TextBoxBase.AutoWordSelection` | dragging with the pointer extends the selection by whole words (the pointer stays exact inside the word where the drag started; Ctrl+Shift switches it off). `TextBox` now selects by dragging as well |
 | `FlowDocumentScrollViewer.IsSelectionEnabled` | `false` collapses the selection, makes `Selection` null, disables the selection and editing commands of the composed text editor and stops pointer selection |
 
+## Lists and indentation
+
+The commands change the block tree of the document of a `RichTextBox` in one undo unit and keep the selection; the text does not change. They follow `TextEditorLists` and `TextRangeEditLists` of WPF 11.0.0:
+
+- `ToggleBullets` and `ToggleNumbering` turn the paragraphs of the selection into the items of a new `List` (`Disc` and `Decimal`). Toggling the same kind on list items takes the paragraphs out of the list again (the list is split around them); the other kind switches the marker style of the whole list. RPF additionally merges a new list, and a list whose marker style changes, with the list right before or after it when the marker styles are the same, which WPF does only after a paste.
+- `IncreaseIndentation` on a list item nests it, with the items of the selection, in a sublist of the item before it (the first item cannot be nested); `DecreaseIndentation` moves it out of the sublist, or out of the list. On paragraphs that are no list items the first line indent changes first (0, then 20), then the leading margin by 20 pixels, and a selection of several paragraphs changes the leading margin of each. The margin does not go below zero.
+- Tab and Shift+Tab indent and outdent when `AcceptsTab` is set and the caret is at the start of a paragraph or text is selected; otherwise they enter a tab. Enter in an empty list item outdents it, and takes it out of the list at the first level. Backspace at the start of a list item removes its marker (the paragraph joins the previous item as a continuation, or becomes a plain paragraph for the first item); at the start of an indented paragraph or of a later block of a list item it outdents.
+- The commands are available as in WPF: bullets and numbering always, indentation when the control is enabled, editable and accepts tabs; running does nothing in a read-only control.
+
+## Character commands
+
+- `ToggleSubscript` and `ToggleSuperscript` set `Typography.Variants` on the selected runs (or on the typing that follows); `Typography.Variants` is now accepted by `TextRange.ApplyPropertyValue`. The shaping of RPF does not take the `subs` and `sups` features in a rich text box, so the text is drawn at two thirds of the font size with the baseline kept for superscript and lowered by the difference for subscript. WPF takes the glyphs of the font feature and draws nothing different without it; the fallback scale and shift are an RPF addition.
+- `IncreaseFontSize` and `DecreaseFontSize` change each run of the selection by one point on its own, between one point and 1638, in one undo unit; with no selection they change the size of the typing that follows.
+- `EnterLineBreak` (Shift+Enter) replaces the selection with a `LineBreak` element, which ends the line and not the paragraph; `EnterParagraphBreak` splits the paragraph.
+- `SelectionTextBrush` is applied in a `RichTextBox` when it was set (locally, by a style or by a theme); the selected text is then drawn in it. With the default value the selected text keeps its own color, as the highlight of a rich text box is translucent. WPF draws the selected text of a rich text box in `SystemColors.HighlightTextBrush`; the property is read in WPF by the text box only, so this is additive.
+- `ApplyFontSize`, `ApplyFontFamily`, `ApplyForeground`, `ApplyBackground` and the other internal commands of WPF are not public and not registered.
+
+## Overtype and page movement
+
+- `ToggleInsert` (the Insert key) switches overtype in `TextBox` and `RichTextBox`; it is not available in `PasswordBox` and does nothing in a read-only control. A typed character replaces the next text element (a letter with its marks, or a surrogate pair), except at the end of a line, a paragraph or the text, and except for the tab character, as in WPF. WPF shows no other caret in overtype mode (it only starts a text services extension), and neither does RPF.
+- The page commands scroll the viewport by its height and move the caret by the lines of a page in the same column; at the last or first page they move to the end or the start of the text, as WPF does.
+- Word movement and word deletion cross a word of more than 64 steps one step at a time, as `TextPointerBase.MoveToNextWordBoundary` of WPF does. In a `PasswordBox` the text of the word breaker is the mask character, so a password is one word of up to 64 characters, as in WPF.
+
 ## Not implemented
 
-- Lists and indentation (`ToggleBullets`, `ToggleNumbering`, `IncreaseIndentation`, `DecreaseIndentation`) and `ToggleSubscript`, `ToggleSuperscript`: the document model of RPF has no list editing and `Typography.Variants` is not a formatting property of the editor. The commands are registered and disabled, so a toolbar shows them disabled.
-- `EnterLineBreak` enters a paragraph break in a `RichTextBox` (no `LineBreak` element is inserted); `TabForward` in a rich text box inserts a tab and does not indent paragraphs.
-- Font size changes apply when the selection has one font size; WPF changes each run on its own.
-- `ToggleInsert` (overtype), `ApplicationCommands.CorrectionList`, `CopyFormat` and `PasteFormat`, table commands.
+- `ApplicationCommands.CorrectionList`, `CopyFormat` and `PasteFormat`, table commands.
 - `ApplicationCommands.Delete` is not handled, as in WPF; `EditingCommands.Delete` is.
 - Commands run without checking `IsKeyboardFocused` (WPF checks it for the break and tab commands), so a command source can drive a control that has no focus.
 - Word movement and `AutoWordSelection` use the simplified word breaker above and not the re-entering heuristics of `TextSelection`.
-- Page movement moves the caret by the number of lines that fit the viewport and does not scroll.
-- `SelectionTextBrush` is not applied in a `RichTextBox`.
+- Lists in the paragraphs of tables, floaters and figures are not converted (the commands do nothing there); the `FlowDirection` of a list is copied to its paragraphs but a change of the flow direction does not split lists.
 
 Verified on Linux. Not verified on Windows or macOS.

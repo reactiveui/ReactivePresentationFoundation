@@ -278,7 +278,7 @@ public partial class RichTextBox
     {
         if (element is not Documents.InlineUIContainer { Child: { } child })
         {
-            return TextServices.MeasureFormatted(text, element.FontSize, face);
+            return TextServices.MeasureFormatted(text, ScriptFontSize(element), face);
         }
 
         child.Measure(new(width, double.PositiveInfinity));
@@ -417,7 +417,7 @@ public partial class RichTextBox
 
             if (chunk.Effects.Length == 0)
             {
-                drawingContext.DrawText(formatted, new(chunk.X - _horizontalOffset, chunk.Y - _verticalOffset));
+                DrawChunkText(drawingContext, chunk, formatted);
                 if (!isCurrent())
                 {
                     return false;
@@ -429,7 +429,7 @@ public partial class RichTextBox
             var pushes = 0;
             try
             {
-                var lineOrigin = new TranslateTransform(chunk.LineOriginX - _horizontalOffset, chunk.Y - _verticalOffset);
+                var lineOrigin = new TranslateTransform(chunk.LineOriginX - _horizontalOffset, chunk.Y + ScriptDrop(chunk.Element) - _verticalOffset);
                 TextEffectRenderSupport.PushResource(drawingContext, lineOrigin, null, ref pushes);
                 if (!isCurrent() || !TextEffectRenderSupport.DrawText(drawingContext, formatted, chunk.Effects, new(chunk.X - chunk.LineOriginX, 0), isCurrent))
                 {

@@ -181,6 +181,11 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <returns>The operation result.</returns>
     internal static bool IsFormattingProperty(DependencyProperty property) => Array.IndexOf(FormattingProperties, property) >= 0;
 
+    /// <summary>Gets whether the editing commands apply a property to a range, which are the formatting properties and the font variants of sub and superscript.</summary>
+    /// <param name="property">The property.</param>
+    /// <returns>Whether a range can take the property.</returns>
+    internal static bool IsEditorFormattingProperty(DependencyProperty property) => IsFormattingProperty(property) || ReferenceEquals(property, Typography.VariantsProperty);
+
     /// <summary>Copies mutable supported formatting values for editor history and clipboard fragments.</summary>
     /// <param name="value">The formatting value.</param>
     /// <returns>The independent formatting value.</returns>

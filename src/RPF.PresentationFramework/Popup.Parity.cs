@@ -15,7 +15,7 @@ public partial class Popup
         nameof(PopupAnimation),
         typeof(PopupAnimation),
         typeof(Popup),
-        new(PopupAnimation.None),
+        new FrameworkPropertyMetadata(PopupAnimation.None, null, CoercePopupAnimation),
         static value => value is PopupAnimation animation && Enum.IsDefined(animation));
 
     /// <summary>Identifies the property that makes the popup surface per-pixel transparent.</summary>
@@ -93,7 +93,17 @@ public partial class Popup
     /// <summary>Recomputes the drop shadow when transparency changes.</summary>
     /// <param name="d">The popup.</param>
     /// <param name="e">The change data.</param>
-    private static void OnAllowsTransparencyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => d.CoerceValue(HasDropShadowProperty);
+    private static void OnAllowsTransparencyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        d.CoerceValue(HasDropShadowProperty);
+        d.CoerceValue(PopupAnimationProperty);
+    }
+
+    /// <summary>Limits the animation to none while the popup is not transparent, because a surface that is not transparent cannot fade or slide.</summary>
+    /// <param name="d">The popup.</param>
+    /// <param name="value">The proposed animation.</param>
+    /// <returns>The animation that applies.</returns>
+    private static object CoercePopupAnimation(DependencyObject d, object value) => ((Popup)d).AllowsTransparency ? value : PopupAnimation.None;
 
     /// <summary>Computes the drop-shadow state.</summary>
     /// <param name="d">The popup.</param>

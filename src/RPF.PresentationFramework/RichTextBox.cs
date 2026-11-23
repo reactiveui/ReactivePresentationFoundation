@@ -444,6 +444,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return;
         }
 
+        ExtendSelectionForOvertype(text);
         ReplaceSelection(text);
         e.Handled = true;
     }

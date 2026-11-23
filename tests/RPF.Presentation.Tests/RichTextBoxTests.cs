@@ -12,6 +12,9 @@ public sealed class RichTextBoxTests
     /// <summary>A three-character selection length.</summary>
     private const int ThreeTextUnits = 3;
 
+    /// <summary>The first line indent that Tab at the start of a paragraph sets.</summary>
+    private const double IndentationStep = 20;
+
     /// <summary>The end of the first sample text line.</summary>
     private const int FirstLineEndOffset = 5;
 
@@ -235,7 +238,7 @@ public sealed class RichTextBoxTests
         await Assert.That(undone).IsFalse();
     }
 
-    /// <summary>Verifies unaccepted tab and paragraph input remain unhandled.</summary>
+    /// <summary>Verifies unaccepted tab and paragraph input remain unhandled, and that Tab at the start of a paragraph indents it as in WPF.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]
     public async Task AcceptsReturnAndTabControlInput()
@@ -252,7 +255,8 @@ public sealed class RichTextBoxTests
         var accepted = Text(box);
         await Assert.That(ignored.Handled).IsFalse();
         await Assert.That(filtered).IsEqualTo("abc\r\n");
-        await Assert.That(accepted).IsEqualTo("abc\r\n\t\r\n");
+        await Assert.That(accepted).IsEqualTo("abc\r\n\r\n");
+        await Assert.That(((System.Windows.Documents.Paragraph)box.Document.Blocks[1]).TextIndent).IsEqualTo(IndentationStep);
     }
 
     /// <summary>Verifies normalized paragraph delimiters advance the caret past inserted content.</summary>

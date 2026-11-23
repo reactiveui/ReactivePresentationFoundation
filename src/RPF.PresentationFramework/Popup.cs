@@ -284,6 +284,7 @@ public partial class Popup : FrameworkElement
     /// <summary>Creates and presents a correctly owned transient window.</summary>
     private void OpenSurface()
     {
+        FinishClosingFade();
         if (_window is not null)
         {
             return;
@@ -576,13 +577,14 @@ public partial class Popup : FrameworkElement
             return;
         }
 
-        ReleaseSurface(window, true);
+        ReleaseSurface(window, true, CanFadeOut);
     }
 
     /// <summary>Detaches routing, releases content and closes the host before notifying subscribers.</summary>
     /// <param name="window">The completed transient surface.</param>
     /// <param name="notify">Whether a successful open should publish a close event.</param>
-    private void ReleaseSurface(Window window, bool notify)
+    /// <param name="fade">Whether the surface fades out and is hidden when the fade ends, instead of at once.</param>
+    private void ReleaseSurface(Window window, bool notify, bool fade = false)
     {
         _window = null;
         RemoveLogicalChild(window);
@@ -593,18 +595,13 @@ public partial class Popup : FrameworkElement
         var restoreFocus = focused is null || ReferenceEquals(FindWindow(focused), window);
         var previousFocus = _previousFocus;
         _previousFocus = null;
-        if (_popupRoot is { } root)
+        if (fade)
         {
-            StopAnimations(root);
+            BeginClosingFade(window);
         }
-
-        try
+        else
         {
-            window.Content = null;
-        }
-        finally
-        {
-            window.CloseForShutdown();
+            DestroySurface(window);
         }
 
         if (restoreFocus)
@@ -634,7 +631,15 @@ public partial class Popup : FrameworkElement
             return;
         }
 
-        SetCurrentValue(IsOpenProperty, false);
+        _closeAtOnce = true;
+        try
+        {
+            SetCurrentValue(IsOpenProperty, false);
+        }
+        finally
+        {
+            _closeAtOnce = false;
+        }
     }
 
     /// <summary>Dismisses transient surfaces on Escape.</summary>

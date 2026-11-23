@@ -55,6 +55,16 @@ public partial class TextBox
         public int PageLineCount => Math.Max(1, (int)(_box.ViewportSize.Height / _box.LineHeight));
 
         /// <inheritdoc/>
+        public bool SupportsOvertype => true;
+
+        /// <inheritdoc/>
+        public bool IsOvertype
+        {
+            get => _box.IsOvertype;
+            set => _box.IsOvertype = value;
+        }
+
+        /// <inheritdoc/>
         public void MoveCaret(int position, bool extend) => _box.MoveCaret(_box.Boundary(Math.Clamp(position, 0, _box.Text.Length), position > _box._caret), extend);
 
         /// <inheritdoc/>
@@ -95,5 +105,18 @@ public partial class TextBox
 
         /// <inheritdoc/>
         public void BreakUndoUnit() => _box.CloseUndoUnit();
+
+        /// <inheritdoc/>
+        public void ScrollByPage(bool forward)
+        {
+            if (forward)
+            {
+                _box.PageDown();
+            }
+            else
+            {
+                _box.PageUp();
+            }
+        }
     }
 }

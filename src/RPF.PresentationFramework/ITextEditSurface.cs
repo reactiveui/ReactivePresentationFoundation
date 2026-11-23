@@ -36,6 +36,19 @@ internal interface ITextEditSurface
     /// <summary>Gets the number of lines that fit the viewport, at least one.</summary>
     int PageLineCount { get; }
 
+    /// <summary>Gets whether the control has an overtype mode, which the Insert key switches.</summary>
+    bool SupportsOvertype => false;
+
+    /// <summary>Gets or sets whether typing replaces the character after the caret.</summary>
+    bool IsOvertype
+    {
+        get => false;
+        set
+        {
+            // A control without an overtype mode ignores the switch.
+        }
+    }
+
     /// <summary>Places the caret, and either keeps the anchor or moves it along.</summary>
     /// <param name="position">The offset of the caret.</param>
     /// <param name="extend">Whether the anchor stays, which extends the selection.</param>
@@ -74,4 +87,32 @@ internal interface ITextEditSurface
 
     /// <summary>Ends the current undo unit so that the next typing starts a new one.</summary>
     void BreakUndoUnit();
+
+    /// <summary>Indents or outdents for the tab key where the control treats it as a command.</summary>
+    /// <param name="forward">Whether the key is Tab, otherwise Shift+Tab.</param>
+    /// <returns>Whether the key was taken, otherwise it enters a tab.</returns>
+    bool TryIndentOnTab(bool forward) => false;
+
+    /// <summary>Ends a list when a paragraph break is entered in an empty list item.</summary>
+    /// <returns>Whether the break was taken by the list.</returns>
+    bool TryLeaveEmptyListItem() => false;
+
+    /// <summary>Moves the caret by a page in the control itself, where lines have no common height.</summary>
+    /// <param name="forward">Whether to move down, otherwise up.</param>
+    /// <param name="extend">Whether the selection is extended.</param>
+    /// <returns>Whether the control moved the caret.</returns>
+    bool TryMoveByPage(bool forward, bool extend) => false;
+
+    /// <summary>Scrolls the viewport by one page.</summary>
+    /// <param name="forward">Whether to scroll down, otherwise up.</param>
+    void ScrollByPage(bool forward)
+    {
+        // A control without a scrolled viewport has nothing to scroll.
+    }
+
+    /// <summary>Enters a paragraph break, which splits the paragraph.</summary>
+    void EnterParagraphBreak() => InsertText("\r\n");
+
+    /// <summary>Enters a line break inside the paragraph.</summary>
+    void EnterLineBreak() => EnterParagraphBreak();
 }

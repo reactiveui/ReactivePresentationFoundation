@@ -34,6 +34,9 @@ internal static class TextEditorWordBreaker
     /// <summary>Defines the last CJK compatibility ideograph.</summary>
     private const char CompatibilityEnd = '﫿';
 
+    /// <summary>Defines the number of steps that a word may take to cross before a word movement goes one step.</summary>
+    private const int MaxWordSteps = 64;
+
     /// <summary>Defines the length of a carriage return and line feed pair.</summary>
     private const int CrLfLength = 2;
 
@@ -80,6 +83,41 @@ internal static class TextEditorWordBreaker
 
         return Math.Clamp(current, 0, text.Length);
     }
+
+    /// <summary>Finds the boundary that a word movement or word deletion goes to: as <see cref="NextBoundary"/>, but a word of more than 64 steps is crossed one step at a time, as in WPF.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="position">The start offset.</param>
+    /// <param name="forward">Whether to search towards the end of the text.</param>
+    /// <returns>The offset of the boundary.</returns>
+    internal static int NextCommandBoundary(string text, int position, bool forward)
+    {
+        var boundary = NextBoundary(text, position, forward);
+        var steps = 0;
+        var direction = forward ? 1 : -1;
+        for (var index = position; index != boundary; index += direction)
+        {
+            var edge = forward ? index + 1 : index;
+            if (edge >= text.Length || !IsInsideSurrogatePair(text, edge))
+            {
+                steps++;
+            }
+        }
+
+        if (steps <= MaxWordSteps)
+        {
+            return boundary;
+        }
+
+        var next = Math.Clamp(position + direction, 0, text.Length);
+        return next > 0 && next < text.Length && IsInsideSurrogatePair(text, next) ? next + direction : next;
+    }
+
+    /// <summary>Gets the length of the text element at an offset, which an overtyping character replaces, or zero at a line break or the end of the text.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="position">The offset.</param>
+    /// <returns>The number of UTF-16 units to replace.</returns>
+    internal static int OvertypeLength(string text, int position) =>
+        position >= text.Length || text[position] is '\r' or '\n' ? 0 : Globalization.StringInfo.GetNextTextElementLength(text.AsSpan(position));
 
     /// <summary>Checks whether a word starts at an offset.</summary>
     /// <param name="text">The text.</param>

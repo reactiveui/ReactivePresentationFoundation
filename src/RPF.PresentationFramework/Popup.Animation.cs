@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/Primitives/Popup.cs and PopupRoot.cs.
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace System.Windows.Controls.Primitives;
 
@@ -17,6 +18,18 @@ public partial class Popup
 
     /// <summary>The length of the opening animation.</summary>
     private static readonly Duration AnimationDuration = new(TimeSpan.FromMilliseconds(AnimationDelay));
+
+    /// <summary>Ends the closing fade, which is when the surface is hidden.</summary>
+    private DispatcherTimer? _closingTimer;
+
+    /// <summary>Stores the surface that fades out after the popup was closed.</summary>
+    private Window? _fadingWindow;
+
+    /// <summary>Stores whether the surface is closed at once, because the host closed it.</summary>
+    private bool _closeAtOnce;
+
+    /// <summary>Gets whether closing the popup fades the surface out, which only a fade does, and only when the popup is transparent.</summary>
+    private bool CanFadeOut => !_closeAtOnce && _popupRoot is not null && PopupAnimation == PopupAnimation.Fade && AllowsTransparency;
 
     /// <summary>Stops the animations on the root of the surface, so that a surface that is shown again starts from rest.</summary>
     /// <param name="root">The root of the surface.</param>
@@ -58,6 +71,70 @@ public partial class Popup
         var animateFromRight = PresentationBounds.Right <= target.Left + SideTolerance;
         var animateFromBottom = PresentationBounds.Bottom <= target.Top + SideTolerance;
         StartTranslateAnimations(root, animation, animateFromRight, animateFromBottom);
+    }
+
+    /// <summary>Starts the fade that closes a transparent popup: the surface stays until the fade ends, then it is hidden.</summary>
+    /// <param name="window">The surface.</param>
+    private void BeginClosingFade(Window window)
+    {
+        if (_popupRoot is not { } root)
+        {
+            return;
+        }
+
+        StopAnimations(root);
+        root.IsHitTestVisible = false;
+        root.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, 0.0, AnimationDuration, FillBehavior.HoldEnd));
+        _fadingWindow = window;
+        window.Closed += HandleFadingWindowClosed;
+        var timer = new DispatcherTimer(DispatcherPriority.Input) { Interval = AnimationDuration.TimeSpan };
+        timer.Tick += (_, _) => FinishClosingFade();
+        _closingTimer = timer;
+        timer.Start();
+    }
+
+    /// <summary>Ends a closing fade at once: the surface is hidden.</summary>
+    private void FinishClosingFade()
+    {
+        if (_closingTimer is { } timer)
+        {
+            timer.Stop();
+            _closingTimer = null;
+        }
+
+        if (_fadingWindow is not { } window)
+        {
+            return;
+        }
+
+        _fadingWindow = null;
+        window.Closed -= HandleFadingWindowClosed;
+        DestroySurface(window);
+    }
+
+    /// <summary>Ends the closing fade of a surface that the host closed.</summary>
+    /// <param name="sender">The surface.</param>
+    /// <param name="args">The close event.</param>
+    private void HandleFadingWindowClosed(object? sender, EventArgs args) => FinishClosingFade();
+
+    /// <summary>Releases the root of the surface and closes the host.</summary>
+    /// <param name="window">The surface.</param>
+    private void DestroySurface(Window window)
+    {
+        if (_popupRoot is { } root)
+        {
+            StopAnimations(root);
+            root.ClearValue(IsHitTestVisibleProperty);
+        }
+
+        try
+        {
+            window.Content = null;
+        }
+        finally
+        {
+            window.CloseForShutdown();
+        }
     }
 
     /// <summary>Slides the content of the popup in from the side of the target: from above or below for a slide, also from the left or right for a scroll.</summary>

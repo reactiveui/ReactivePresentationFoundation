@@ -141,7 +141,7 @@ public partial class TextRange
     public void ApplyPropertyValue(DependencyProperty formattingProperty, object? value)
     {
         ArgumentNullException.ThrowIfNull(formattingProperty);
-        if (!TextElement.IsFormattingProperty(formattingProperty) && formattingProperty != Block.TextAlignmentProperty)
+        if (!TextElement.IsEditorFormattingProperty(formattingProperty) && formattingProperty != Block.TextAlignmentProperty)
         {
             throw new ArgumentException("The property is not supported text formatting.");
         }

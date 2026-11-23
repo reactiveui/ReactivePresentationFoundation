@@ -295,12 +295,12 @@ public sealed class TextEditingCommandTests
         await Assert.That(rich.Selection.GetPropertyValue(TextElement.FontWeightProperty)).IsEqualTo(FontWeights.Normal);
     }
 
-    /// <summary>The list, indentation and script commands that the rich text box does not carry out are disabled.</summary>
+    /// <summary>The rich text commands for lists, indentation and scripts are disabled in a plain text box.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task UnavailableRichCommandsAreDisabled()
+    public async Task RichCommandsAreDisabledInAPlainTextBox()
     {
-        var rich = new RichTextBox();
+        var rich = new TextBox();
         var enabled = new List<string>();
         foreach (var command in new[]
         {

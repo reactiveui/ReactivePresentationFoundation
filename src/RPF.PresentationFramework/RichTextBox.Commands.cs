@@ -35,12 +35,9 @@ public partial class RichTextBox
         RegisterFormatting(type, EditingCommands.AlignCenter, static box => box.Selection.ApplyPropertyValue(Documents.Block.TextAlignmentProperty, TextAlignment.Center));
         RegisterFormatting(type, EditingCommands.AlignRight, static box => box.Selection.ApplyPropertyValue(Documents.Block.TextAlignmentProperty, TextAlignment.Right));
         RegisterFormatting(type, EditingCommands.AlignJustify, static box => box.Selection.ApplyPropertyValue(Documents.Block.TextAlignmentProperty, TextAlignment.Justify));
-        RegisterUnavailable(type, EditingCommands.ToggleSubscript);
-        RegisterUnavailable(type, EditingCommands.ToggleSuperscript);
-        RegisterUnavailable(type, EditingCommands.ToggleBullets);
-        RegisterUnavailable(type, EditingCommands.ToggleNumbering);
-        RegisterUnavailable(type, EditingCommands.IncreaseIndentation);
-        RegisterUnavailable(type, EditingCommands.DecreaseIndentation);
+        RegisterFormatting(type, EditingCommands.ToggleSubscript, static box => box.ToggleScript(FontVariants.Subscript));
+        RegisterFormatting(type, EditingCommands.ToggleSuperscript, static box => box.ToggleScript(FontVariants.Superscript));
+        RegisterListCommands(type);
         CommandManager.RegisterClassInputBinding(type, new KeyBinding(EditingCommands.IncreaseFontSize, Key.OemCloseBrackets, ModifierKeys.Control));
         CommandManager.RegisterClassInputBinding(type, new KeyBinding(EditingCommands.DecreaseFontSize, Key.OemOpenBrackets, ModifierKeys.Control));
         CommandManager.RegisterClassInputBinding(type, new KeyBinding(EditingCommands.ToggleBullets, Key.L, ModifierKeys.Control | ModifierKeys.Shift));
@@ -58,21 +55,6 @@ public partial class RichTextBox
         CommandManager.RegisterClassCommandBinding(
             type,
             new(command, (sender, _) => RunFormatting((RichTextBox)sender, format), static (_, e) => e.CanExecute = true));
-
-    /// <summary>Registers a command that the rich text box does not carry out, and that is therefore disabled.</summary>
-    /// <param name="type">The control class.</param>
-    /// <param name="command">The command.</param>
-    private static void RegisterUnavailable(Type type, RoutedCommand command) =>
-        CommandManager.RegisterClassCommandBinding(type, new(command, static (_, _) => { }, static (_, e) => MarkUnavailable(e)));
-
-    /// <summary>Disables a command and lets the key that triggers it go on.</summary>
-    /// <param name="e">The command data.</param>
-    private static void MarkUnavailable(CanExecuteRoutedEventArgs e)
-    {
-        e.CanExecute = false;
-        e.ContinueRouting = true;
-        e.Handled = true;
-    }
 
     /// <summary>Runs a formatting command when the control can be edited.</summary>
     /// <param name="box">The rich text box.</param>
@@ -93,22 +75,4 @@ public partial class RichTextBox
     /// <param name="off">The value that is switched off.</param>
     private void ToggleCharacterFormat(DependencyProperty property, object on, object off) =>
         Selection.ApplyPropertyValue(property, Equals(Selection.GetPropertyValue(property), on) ? off : on);
-
-    /// <summary>Changes the font size of the selection by one step, as far as the selection has one size.</summary>
-    /// <param name="step">The change of the size.</param>
-    private void ChangeFontSize(double step)
-    {
-        if (Selection.GetPropertyValue(Documents.TextElement.FontSizeProperty) is not double size)
-        {
-            return;
-        }
-
-        var changed = Math.Clamp(size + step, OneFontPoint, MaxFontPoint);
-        if (Math.Abs(changed - size) <= double.Epsilon)
-        {
-            return;
-        }
-
-        Selection.ApplyPropertyValue(Documents.TextElement.FontSizeProperty, changed);
-    }
 }
