@@ -11,7 +11,8 @@ namespace System.Windows.Xps.Serialization;
 
 /// <summary>
 /// Serializes objects as XPS parts in the background of the dispatcher of the thread that created the manager. Saving returns at once;
-/// the pages are written one at a time as background work, and <see cref="XpsSerializationCompleted"/> reports the end.
+/// the work is split into pieces below a page (the start of a page, its own drawing, each of its children, its end), each of which is
+/// one item of background work, and <see cref="XpsSerializationCompleted"/> reports the end.
 /// </summary>
 [SuppressMessage("Design", "SST2304", Justification = "WPF declares these events with their own delegate types.")]
 [SuppressMessage("Design", "RCS1159", Justification = "WPF declares these events with their own delegate types.")]

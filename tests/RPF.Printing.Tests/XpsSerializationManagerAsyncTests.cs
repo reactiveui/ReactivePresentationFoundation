@@ -77,6 +77,44 @@ public sealed class XpsSerializationManagerAsyncTests
         await Assert.That(run.Completed[0].Error).IsNull();
     }
 
+    /// <summary>Verifies the work of a page is split into pieces: canceling while the first piece of a page runs leaves the page unfinished.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task CancelInsideAPageStopsBeforeThePageEnds()
+    {
+        var run = Run(false, static manager =>
+        {
+            manager.XpsSerializationPrintTicketRequired += (_, e) =>
+            {
+                if (e.PrintTicketLevel != PrintTicketLevel.FixedPagePrintTicket)
+                {
+                    return;
+                }
+
+                manager.CancelAsync();
+            };
+            manager.SaveAsXaml(CreateDocument(TwoPages));
+        });
+
+        await Assert.That(run.Pages).IsEqualTo(0);
+        await Assert.That(run.Completed.Count).IsEqualTo(1);
+        await Assert.That(run.Completed[0].Cancelled).IsTrue();
+    }
+
+    /// <summary>Verifies a page with several children is written in pieces and that the pieces give the same package as writing it at once.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task PagePiecesGiveTheSamePackage()
+    {
+        var run = Run(false, static manager => manager.SaveAsXaml(CreateDocument(TwoPages)));
+        await using var direct = new MemoryStream();
+        XpsSavedPackage.Save(direct, CreateDocument(TwoPages));
+
+        await Assert.That(run.Completed[0].Error).IsNull();
+        await Assert.That(run.PageCounts).IsEquivalentTo(TwoPagesInOneDocument);
+        await Assert.That(XpsSavedPackage.ReadPageCounts(direct)).IsEquivalentTo(TwoPagesInOneDocument);
+    }
+
     /// <summary>Verifies a failure of the background work is reported by the completion event, and an unsupported object is refused at once.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]

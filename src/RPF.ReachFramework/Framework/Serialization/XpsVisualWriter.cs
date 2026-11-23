@@ -29,45 +29,42 @@ internal sealed partial class XpsVisualWriter(XmlWriter writer, XpsImageWriter i
 
     /// <summary>Writes a visual with its descendants.</summary>
     /// <param name="visual">The visual.</param>
-    internal void WriteVisual(Visual visual)
-    {
-        ArgumentNullException.ThrowIfNull(visual);
-        if (!IsPainted(visual) || !_active.Add(visual))
-        {
-            return;
-        }
-
-        try
-        {
-            var bounds = VisualTreeHelper.GetDescendantBounds(visual);
-            var canvases = BeginVisual(visual, bounds);
-            WriteContent(visual, true, bounds);
-            EndElements(canvases);
-        }
-        finally
-        {
-            _ = _active.Remove(visual);
-        }
-    }
+    internal void WriteVisual(Visual visual) => Drain(WriteVisualSteps(visual));
 
     /// <summary>Writes the content of a page root without a canvas of its own: the page element already carries its size and position.</summary>
     /// <param name="page">The page root.</param>
     /// <param name="writeOwnDrawing">Whether the drawing of the root itself is written, which is left out for a plain white or transparent page.</param>
-    internal void WritePageContent(Visual page, bool writeOwnDrawing)
+    internal void WritePageContent(Visual page, bool writeOwnDrawing) => Drain(WritePageContentSteps(page, writeOwnDrawing));
+
+    /// <summary>Writes a visual with its descendants in steps: its own drawing is one step and each child visual is another.</summary>
+    /// <param name="visual">The visual.</param>
+    /// <returns>The steps.</returns>
+    internal IEnumerator<bool> WriteVisualSteps(Visual visual)
+    {
+        ArgumentNullException.ThrowIfNull(visual);
+        return VisualSteps(visual);
+    }
+
+    /// <summary>Writes the content of a page root in steps, without a canvas of its own: the page element already carries its size and position.</summary>
+    /// <param name="page">The page root.</param>
+    /// <param name="writeOwnDrawing">Whether the drawing of the root itself is written, which is left out for a plain white or transparent page.</param>
+    /// <returns>The steps: the drawing of the root, then each child visual.</returns>
+    internal IEnumerator<bool> WritePageContentSteps(Visual page, bool writeOwnDrawing)
     {
         ArgumentNullException.ThrowIfNull(page);
-        if (!_active.Add(page))
-        {
-            return;
-        }
+        return PageContentSteps(page, writeOwnDrawing);
+    }
 
-        try
+    /// <summary>Runs steps to their end.</summary>
+    /// <param name="steps">The steps, which are disposed.</param>
+    private static void Drain(IEnumerator<bool> steps)
+    {
+        using (steps)
         {
-            WriteContent(page, writeOwnDrawing, VisualTreeHelper.GetDescendantBounds(page));
-        }
-        finally
-        {
-            _ = _active.Remove(page);
+            while (steps.MoveNext())
+            {
+                // Each step writes one piece of the content.
+            }
         }
     }
 
@@ -110,11 +107,75 @@ internal sealed partial class XpsVisualWriter(XmlWriter writer, XpsImageWriter i
         return false;
     }
 
-    /// <summary>Writes the drawing of a visual and its child visuals.</summary>
+    /// <summary>Writes a visual with its descendants in steps.</summary>
+    /// <param name="visual">The visual.</param>
+    /// <returns>The steps.</returns>
+    private IEnumerator<bool> VisualSteps(Visual visual)
+    {
+        if (!IsPainted(visual) || !_active.Add(visual))
+        {
+            yield break;
+        }
+
+        try
+        {
+            if (TryWriteRasterizedVisual(visual, true))
+            {
+                yield break;
+            }
+
+            var bounds = VisualTreeHelper.GetDescendantBounds(visual);
+            var canvases = BeginVisual(visual, bounds);
+            using var content = ContentSteps(visual, true, bounds);
+            while (content.MoveNext())
+            {
+                yield return true;
+            }
+
+            EndElements(canvases);
+        }
+        finally
+        {
+            _ = _active.Remove(visual);
+        }
+    }
+
+    /// <summary>Writes the content of a page root in steps.</summary>
+    /// <param name="page">The page root.</param>
+    /// <param name="writeOwnDrawing">Whether the drawing of the root itself is written.</param>
+    /// <returns>The steps.</returns>
+    private IEnumerator<bool> PageContentSteps(Visual page, bool writeOwnDrawing)
+    {
+        if (!_active.Add(page))
+        {
+            yield break;
+        }
+
+        try
+        {
+            if (TryWriteRasterizedVisual(page, false))
+            {
+                yield break;
+            }
+
+            using var content = ContentSteps(page, writeOwnDrawing, VisualTreeHelper.GetDescendantBounds(page));
+            while (content.MoveNext())
+            {
+                yield return true;
+            }
+        }
+        finally
+        {
+            _ = _active.Remove(page);
+        }
+    }
+
+    /// <summary>Writes the drawing of a visual and its child visuals in steps.</summary>
     /// <param name="visual">The visual.</param>
     /// <param name="writeOwnDrawing">Whether the drawing of the visual itself is written.</param>
     /// <param name="bounds">The bounds of the visual with its descendants, which relative opacity masks are mapped to.</param>
-    private void WriteContent(Visual visual, bool writeOwnDrawing, Rect bounds)
+    /// <returns>The steps: the drawing of the visual, then each child visual.</returns>
+    private IEnumerator<bool> ContentSteps(Visual visual, bool writeOwnDrawing, Rect bounds)
     {
         using var recorder = new DrawingRecorder();
         visual.RenderDrawing(recorder);
@@ -128,12 +189,16 @@ internal sealed partial class XpsVisualWriter(XmlWriter writer, XpsImageWriter i
             _links = outer;
         }
 
+        yield return true;
         foreach (var child in visual.DrawingChildren)
         {
-            if (!IsEmbedded(commands, child))
+            if (IsEmbedded(commands, child))
             {
-                WriteVisual(child);
+                continue;
             }
+
+            WriteVisual(child);
+            yield return true;
         }
     }
 
@@ -145,23 +210,26 @@ internal sealed partial class XpsVisualWriter(XmlWriter writer, XpsImageWriter i
     {
         var matrix = VisualTreeHelper.GetTransform(visual)?.Value ?? Matrix.Identity;
         matrix.Translate(visual.Bounds.X, visual.Bounds.Y);
-        var state = new CanvasState(
-            matrix.IsIdentity ? null : matrix,
-            VisualTreeHelper.GetClip(visual),
-            OpacityOf(visual),
-            VisualTreeHelper.GetOpacityMask(visual),
-            bounds)
-        {
-            Name = UniqueName(NameOf(visual)),
-            NavigateUri = visual is UIElement element ? FixedPage.GetNavigateUri(element) : null,
-            IsAliased = VisualTreeHelper.GetEdgeMode(visual) == EdgeMode.Aliased,
-        };
+        var state = WithIdentity(
+            new(matrix.IsIdentity ? null : matrix, VisualTreeHelper.GetClip(visual), OpacityOf(visual), VisualTreeHelper.GetOpacityMask(visual), bounds),
+            visual);
         var layoutClip = IVisualLayoutClipProvider.GetSupplementalLayoutClip(visual);
         var canvases = state.IsDefault ? 0 : BeginCanvas(state);
 
         // The layout clip is a second clip in the same coordinate space, so it takes a canvas of its own.
         return layoutClip is { } clip ? canvases + BeginCanvas(new(null, new RectangleGeometry(clip), 1, null, bounds)) : canvases;
     }
+
+    /// <summary>Adds the name, the link target and the edge mode of a visual to the state of its canvas.</summary>
+    /// <param name="state">The state.</param>
+    /// <param name="visual">The visual.</param>
+    /// <returns>The state with the identity of the visual.</returns>
+    private CanvasState WithIdentity(in CanvasState state, Visual visual) => state with
+    {
+        Name = UniqueName(NameOf(visual)),
+        NavigateUri = visual is UIElement element ? FixedPage.GetNavigateUri(element) : null,
+        IsAliased = VisualTreeHelper.GetEdgeMode(visual) == EdgeMode.Aliased,
+    };
 
     /// <summary>Starts a canvas.</summary>
     /// <param name="state">The state the canvas carries.</param>

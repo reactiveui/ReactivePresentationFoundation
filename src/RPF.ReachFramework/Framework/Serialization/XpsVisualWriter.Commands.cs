@@ -21,7 +21,7 @@ internal sealed partial class XpsVisualWriter
         OpacityDrawCommand opacity => new(null, null, opacity.Opacity, null, bounds),
         OpacityMaskDrawCommand mask => new(null, null, 1, mask.OpacityMask, bounds),
 
-        // An effect cannot be written; its scope stays so the matching pop keeps its meaning.
+        // A legacy bitmap effect does nothing, as in WPF; its scope stays so the matching pop keeps its meaning.
         EffectDrawCommand => new(null, null, 1, null, bounds),
         _ => null,
     };
@@ -56,7 +56,7 @@ internal sealed partial class XpsVisualWriter
     }
 
     /// <summary>Writes a command that draws.</summary>
-    /// <param name="command">The command. Video and three-dimensional content are not written.</param>
+    /// <param name="command">The command.</param>
     private void WriteShape(DrawCommand command)
     {
         if (command is RectangleDrawCommand rectangle)
@@ -79,13 +79,27 @@ internal sealed partial class XpsVisualWriter
         {
             WriteImage(image.ImageSource, image.Rect);
         }
-        else if (command is VisualDrawCommand embedded)
+        else
+        {
+            WriteEmbedded(command);
+        }
+    }
+
+    /// <summary>Writes a command that embeds other content: a visual, a retained drawing, video or a three-dimensional scene.</summary>
+    /// <param name="command">The command.</param>
+    private void WriteEmbedded(DrawCommand command)
+    {
+        if (command is VisualDrawCommand embedded)
         {
             WriteVisual(embedded.Visual);
         }
         else if (command is DrawingResourceDrawCommand resource)
         {
             WriteDrawing(resource.Drawing);
+        }
+        else if (command is VideoDrawCommand or ViewportDrawCommand)
+        {
+            WriteRasterizedCommand(command);
         }
     }
 
@@ -108,6 +122,10 @@ internal sealed partial class XpsVisualWriter
         else if (drawing is GlyphRunDrawing { GlyphRun: { } run } glyphs)
         {
             WriteGlyphRun(run, glyphs.ForegroundBrush, null);
+        }
+        else if (drawing is VideoDrawing { Player: { } player } video)
+        {
+            WriteRasterizedCommand(new VideoDrawCommand(player, video.Rect));
         }
     }
 

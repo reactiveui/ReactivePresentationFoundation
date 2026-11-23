@@ -143,6 +143,7 @@ internal sealed partial class XpsDocumentSerializer : IXpsSerializationEngine
         if (_root == XpsRootKind.Visual)
         {
             BeginSimulatedPage((Visual)serializedObject);
+            yield return true;
         }
 
         using (var steps = ObjectSteps(serializedObject, kind))

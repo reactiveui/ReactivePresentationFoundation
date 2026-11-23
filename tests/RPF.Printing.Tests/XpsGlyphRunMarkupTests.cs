@@ -12,6 +12,7 @@ using RPF.FontOracle;
 namespace RPF.Printing.Tests;
 
 /// <summary>Tests the glyphs elements and font parts the serialization manager writes for glyph runs.</summary>
+[NotInParallel(XpsRasterizedContentTests.RasterizerKey)]
 public sealed class XpsGlyphRunMarkupTests
 {
     /// <summary>The embedding flags of a font that may be edited and subset.</summary>

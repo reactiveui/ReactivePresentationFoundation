@@ -26,7 +26,7 @@ internal sealed partial class XpsDocumentSerializer
     /// <summary>Gets the steps that write an object of a known kind.</summary>
     /// <param name="serializedObject">The object.</param>
     /// <param name="kind">The kind of the object.</param>
-    /// <returns>The steps, one for each page.</returns>
+    /// <returns>The steps, which are smaller than a page.</returns>
     private IEnumerator<bool> ObjectSteps(object serializedObject, XpsRootKind kind) => kind switch
     {
         XpsRootKind.Sequence => SequenceSteps((FixedDocumentSequence)serializedObject),
@@ -38,7 +38,7 @@ internal sealed partial class XpsDocumentSerializer
 
     /// <summary>Writes a sequence with the documents its references hold.</summary>
     /// <param name="sequence">The sequence.</param>
-    /// <returns>The steps, one for each page.</returns>
+    /// <returns>The steps, which are smaller than a page.</returns>
     private IEnumerator<bool> SequenceSteps(FixedDocumentSequence sequence)
     {
         BeginSequence(sequence.PrintTicket as PrintTicket);
@@ -61,7 +61,7 @@ internal sealed partial class XpsDocumentSerializer
 
     /// <summary>Writes a document with its pages.</summary>
     /// <param name="document">The document.</param>
-    /// <returns>The steps, one for each page.</returns>
+    /// <returns>The steps of each page.</returns>
     private IEnumerator<bool> DocumentSteps(FixedDocument document)
     {
         BeginDocument(document.PrintTicket as PrintTicket);
@@ -73,8 +73,11 @@ internal sealed partial class XpsDocumentSerializer
             }
 
             _pendingPageTicket = XpsSerializedObjects.LayoutPage(_manager, page);
-            WritePage(page);
-            yield return true;
+            using var steps = WritePageSteps(page);
+            while (steps.MoveNext())
+            {
+                yield return true;
+            }
         }
 
         EndDocument();
@@ -82,25 +85,18 @@ internal sealed partial class XpsDocumentSerializer
 
     /// <summary>Writes a page that was saved on its own.</summary>
     /// <param name="page">The page, which has been laid out.</param>
-    /// <returns>One step.</returns>
-    private IEnumerator<bool> PageSteps(FixedPage page)
-    {
-        WritePage(page);
-        yield return true;
-    }
+    /// <returns>The steps of the page.</returns>
+    private IEnumerator<bool> PageSteps(FixedPage page) => WritePageSteps(page);
 
     /// <summary>Writes a visual as the content of the open page.</summary>
     /// <param name="visual">The visual.</param>
-    /// <returns>One step.</returns>
-    private IEnumerator<bool> VisualSteps(Visual visual)
-    {
-        _visualWriter.WriteVisual(visual);
-        yield return true;
-    }
+    /// <returns>The steps: one for the drawing of the visual and one for each child visual.</returns>
+    private IEnumerator<bool> VisualSteps(Visual visual) => _visualWriter.WriteVisualSteps(visual);
 
-    /// <summary>Writes a fixed page: its size, boxes and name as attributes and its content as paths and canvases.</summary>
+    /// <summary>Writes a fixed page in steps: its size, boxes and name as attributes, its content as paths and canvases, and its end.</summary>
     /// <param name="page">The page, which has been laid out.</param>
-    private void WritePage(FixedPage page)
+    /// <returns>The steps: the opening of the page, the drawing of the page and each of its children, the end of the page.</returns>
+    private IEnumerator<bool> WritePageSteps(FixedPage page)
     {
         BeginPage(page.Language);
         AddLinkTargets(page);
@@ -115,8 +111,17 @@ internal sealed partial class XpsDocumentSerializer
             _pageWriter.WriteAttributeString(XpsMarkup.Name, page.Name);
         }
 
-        _visualWriter.WritePageContent(page, !HasPlainBackground(page));
+        yield return true;
+        using (var content = _visualWriter.WritePageContentSteps(page, !HasPlainBackground(page)))
+        {
+            while (content.MoveNext())
+            {
+                yield return true;
+            }
+        }
+
         EndPage();
+        yield return true;
     }
 
     /// <summary>Writes a rectangle property of a page that was set on the page itself.</summary>
@@ -135,7 +140,7 @@ internal sealed partial class XpsDocumentSerializer
 
     /// <summary>Writes the pages of a paginator as one document.</summary>
     /// <param name="paginator">The paginator.</param>
-    /// <returns>The steps, one for each page.</returns>
+    /// <returns>The steps, which are smaller than a page.</returns>
     private IEnumerator<bool> PaginatorSteps(DocumentPaginator paginator)
     {
         BeginDocument(null);
@@ -150,29 +155,39 @@ internal sealed partial class XpsDocumentSerializer
                 break;
             }
 
-            WriteDocumentPage(page);
-            yield return true;
+            using var steps = WriteDocumentPageSteps(page);
+            while (steps.MoveNext())
+            {
+                yield return true;
+            }
         }
 
         _language = null;
         EndDocument();
     }
 
-    /// <summary>Writes a page of a paginator.</summary>
+    /// <summary>Writes a page of a paginator in steps.</summary>
     /// <param name="page">The page.</param>
-    private void WriteDocumentPage(DocumentPage page)
+    /// <returns>The steps: the opening of the page, the drawing of the visual of the page, the end of the page.</returns>
+    private IEnumerator<bool> WriteDocumentPageSteps(DocumentPage page)
     {
         BeginPage(_language);
         var printTicket = RequestPrintTicket(PrintTicketLevel.FixedPagePrintTicket);
         WritePageSize(XpsSerializedObjects.ValidateDocumentSize(page.Size, printTicket));
         PersistTicket(printTicket);
+        yield return true;
         if (page.Visual is { } visual)
         {
             AddLinkTargets(visual);
-            _visualWriter.WriteVisual(visual);
+            using var content = _visualWriter.WriteVisualSteps(visual);
+            while (content.MoveNext())
+            {
+                yield return true;
+            }
         }
 
         EndPage();
+        yield return true;
     }
 
     /// <summary>Opens the page that wraps a saved visual, sized by the visual or by the print ticket.</summary>

@@ -27,7 +27,7 @@ internal sealed partial class XpsVisualWriter
         return characters.StartsWith('{') ? $"{{}}{characters}" : characters;
     }
 
-    /// <summary>Writes a glyph run: as a glyphs element with its font, or as outlines when the font must not be embedded.</summary>
+    /// <summary>Writes a glyph run: as a glyphs element with its font, or as an image or outlines when the font must not be embedded.</summary>
     /// <param name="run">The glyph run.</param>
     /// <param name="foreground">The brush of the text, or null.</param>
     /// <param name="outline">The outlines of the run when they are known, or null to build them when they are needed.</param>
@@ -41,7 +41,7 @@ internal sealed partial class XpsVisualWriter
 
         if (fonts.ComputeFontSubset(run) is not { } fontUri)
         {
-            WritePath(outline ?? run.BuildGeometry(), fill, null);
+            WriteGlyphRunWithoutFont(run, fill, outline);
             return;
         }
 
