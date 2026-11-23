@@ -17,7 +17,7 @@
     <PackageVersion Include="PerformanceSharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
     <PackageVersion Include="SecuritySharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
-    <PackageVersion Include="ReactiveUI.Primitives" Version="10.0.0" />
+    <PackageVersion Include="ReactiveUI.Primitives" Version="10.2.0" />
     <PackageVersion Include="AngleSharp" Version="1.10.3" />
     <PackageVersion Include="TUnit" Version="1.85.0" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
     <PackageVersion Include="TUnit" Version="1.85.0" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
