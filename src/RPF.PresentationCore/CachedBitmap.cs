@@ -4,25 +4,24 @@
 namespace System.Windows.Media.Imaging;
 
 /// <summary>Caches the snapshot of an initialized bitmap source.</summary>
-public sealed class CachedBitmap : BitmapSource
+public sealed partial class CachedBitmap : BitmapSource
 {
     /// <summary>The original bitmap whose dispatcher access applies when cloning the cache.</summary>
     private BitmapSource? _source;
 
     /// <summary>Initializes a new instance of the <see cref="CachedBitmap"/> class.</summary>
     /// <param name="source">The initialized bitmap to snapshot.</param>
-    /// <param name="createOptions">The requested creation options. Snapshots retain the source data as supplied.</param>
-    /// <param name="cacheOption">The requested cache mode. Snapshots are captured during construction.</param>
+    /// <param name="createOptions">The creation options; without PreservePixelFormat a format the renderer cannot use is converted to the closest rendering format.</param>
+    /// <param name="cacheOption">The cache mode. Every mode captures the snapshot during construction.</param>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is null.</exception>
     /// <exception cref="InvalidOperationException">The source bitmap has not been initialized or belongs to another thread.</exception>
     public CachedBitmap(BitmapSource source, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption)
     {
         ArgumentNullException.ThrowIfNull(source);
         source.VerifySnapshotInitialized();
-        _ = createOptions;
         _ = cacheOption;
         _source = source;
-        InitializeFrom(source);
+        InitializeFrom((createOptions & BitmapCreateOptions.PreservePixelFormat) == 0 ? ToRenderingFormat(source) : source);
     }
 
     /// <summary>Initializes a new instance of the <see cref="CachedBitmap"/> class for cloning.</summary>

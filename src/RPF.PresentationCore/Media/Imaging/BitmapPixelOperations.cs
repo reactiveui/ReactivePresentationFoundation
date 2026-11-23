@@ -33,6 +33,35 @@ internal static class BitmapPixelOperations
         return pixels;
     }
 
+    /// <summary>Copies a run of bits, leaving every other destination bit unchanged.</summary>
+    /// <param name="source">The source row, most significant bit first.</param>
+    /// <param name="sourceBit">The first source bit.</param>
+    /// <param name="destination">The destination row.</param>
+    /// <param name="destinationBit">The first destination bit.</param>
+    /// <param name="bitCount">The number of bits.</param>
+    internal static void CopyBits(ReadOnlySpan<byte> source, int sourceBit, Span<byte> destination, int destinationBit, int bitCount)
+    {
+        if (bitCount <= 0)
+        {
+            return;
+        }
+
+        if ((sourceBit | destinationBit | bitCount) % BitsPerByte == 0)
+        {
+            source.Slice(sourceBit / BitsPerByte, bitCount / BitsPerByte).CopyTo(destination.Slice(destinationBit / BitsPerByte));
+            return;
+        }
+
+        for (var bit = 0; bit < bitCount; bit++)
+        {
+            var from = sourceBit + bit;
+            var to = destinationBit + bit;
+            var mask = (byte)(1 << (BitsPerByte - 1 - (to % BitsPerByte)));
+            var value = (source[from / BitsPerByte] >> (BitsPerByte - 1 - (from % BitsPerByte))) & 1;
+            destination[to / BitsPerByte] = (byte)(value == 0 ? destination[to / BitsPerByte] & ~mask : destination[to / BitsPerByte] | mask);
+        }
+    }
+
     /// <summary>Classifies a transform as a permutation of pixel coordinates.</summary>
     /// <param name="matrix">The transform matrix.</param>
     /// <param name="swapsAxes">Whether width and height are exchanged.</param>

@@ -4,13 +4,14 @@
 namespace System.Windows.Media;
 
 /// <summary>Describes how a packed pixel format stores gray or RGB samples.</summary>
-/// <param name="ColorChannels">The number of colour channels: one for gray, three for RGB.</param>
+/// <param name="ColorChannels">The number of colour channels: one for gray, three for RGB, four for CMYK.</param>
 /// <param name="HasAlpha">Whether the format stores alpha.</param>
 /// <param name="Premultiplied">Whether the colour channels are multiplied by alpha.</param>
-/// <param name="ChannelBytes">The bytes of one channel, one or two.</param>
+/// <param name="ChannelBytes">The bytes of one channel: one, two or four.</param>
 /// <param name="BytesPerPixel">The bytes of one pixel including padding.</param>
 /// <param name="RedFirst">Whether red precedes blue in memory.</param>
-internal readonly record struct IccPixelLayout(int ColorChannels, bool HasAlpha, bool Premultiplied, int ChannelBytes, int BytesPerPixel, bool RedFirst)
+/// <param name="Float">Whether channels are linear 32-bit floats rather than sRGB-encoded integers.</param>
+internal readonly record struct IccPixelLayout(int ColorChannels, bool HasAlpha, bool Premultiplied, int ChannelBytes, int BytesPerPixel, bool RedFirst, bool Float = false)
 {
     /// <summary>The number of bytes of the 8-bit formats with four bytes.</summary>
     private const int Four = 4;
@@ -82,6 +83,20 @@ internal readonly record struct IccPixelLayout(int ColorChannels, bool HasAlpha,
             return new(Rgb, false, false, Wide, Rgb * Wide, true);
         }
 
-        return format == PixelFormats.Rgba64 ? new(Rgb, true, false, Wide, Four * Wide, true) : default;
+        return format == PixelFormats.Rgba64 ? new(Rgb, true, false, Wide, Four * Wide, true) : ExtendedLayout(format);
     }
+
+    /// <summary>Gets the layout of CMYK, premultiplied 64-bit and floating-point pixel formats.</summary>
+    /// <param name="format">The pixel format.</param>
+    /// <returns>The layout, or the default layout when the format is not one of them.</returns>
+    private static IccPixelLayout ExtendedLayout(PixelFormat format) => format.Id switch
+    {
+        PixelFormatId.Cmyk32 => new(Four, false, false, 1, Four, false),
+        PixelFormatId.Prgba64 => new(Rgb, true, true, Wide, Four * Wide, true),
+        PixelFormatId.Gray32Float => new(1, false, false, Four, Four, false, true),
+        PixelFormatId.Rgb128Float => new(Rgb, false, false, Four, Four * Four, true, true),
+        PixelFormatId.Rgba128Float => new(Rgb, true, false, Four, Four * Four, true, true),
+        PixelFormatId.Prgba128Float => new(Rgb, true, true, Four, Four * Four, true, true),
+        _ => default,
+    };
 }

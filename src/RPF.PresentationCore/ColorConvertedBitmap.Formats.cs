@@ -65,7 +65,7 @@ public sealed partial class ColorConvertedBitmap
     /// <returns>The colour space.</returns>
     private static IccColorSpace PixelSpace(PixelFormat format)
     {
-        if (format == PixelFormats.Gray8 || format == PixelFormats.Gray16 || IsUnsupportedPackedGray(format))
+        if (format == PixelFormats.Gray8 || format == PixelFormats.Gray16 || format == PixelFormats.Gray32Float || IsUnsupportedPackedGray(format))
         {
             return IccColorSpace.Gray;
         }
@@ -77,8 +77,14 @@ public sealed partial class ColorConvertedBitmap
     /// <param name="source">The source bitmap.</param>
     /// <returns>Whether the native samples are used.</returns>
     private static bool UsesNativeSamples(BitmapSource source) =>
-        ((RPF.Presentation.IBgraBitmapPixels)source).HasBgra32Pixels &&
-        (source.Format == PixelFormats.Gray8 || source.Format == PixelFormats.Gray16 || source.Format == PixelFormats.Rgb48 || source.Format == PixelFormats.Rgba64);
+        ((RPF.Presentation.IBgraBitmapPixels)source).HasBgra32Pixels && HasNativeLayout(source.Format);
+
+    /// <summary>Identifies the formats whose samples are converted without first being reduced to eight-bit BGRA.</summary>
+    /// <param name="format">The source format.</param>
+    /// <returns>Whether the native samples are used.</returns>
+    private static bool HasNativeLayout(PixelFormat format) =>
+        format.Id is PixelFormatId.Gray8 or PixelFormatId.Gray16 or PixelFormatId.Rgb48 or PixelFormatId.Rgba64 or PixelFormatId.Cmyk32 or PixelFormatId.Prgba64 or
+            PixelFormatId.Gray32Float or PixelFormatId.Rgb128Float or PixelFormatId.Rgba128Float or PixelFormatId.Prgba128Float;
 
     /// <summary>Converts the pixels to the destination layout.</summary>
     /// <param name="source">The source bitmap.</param>

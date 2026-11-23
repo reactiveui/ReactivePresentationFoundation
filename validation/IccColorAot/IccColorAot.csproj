@@ -18,6 +18,11 @@
     <ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" AdditionalProperties="RPFEnableRuntimeRegistrationGenerator=false" />
     <Compile Include="../../tests/RPF.Media.Tests/Icc*.cs" Link="Tests/%(Filename)%(Extension)" />
     <Compile Include="../../tests/RPF.Media.Tests/ColorConvertedBitmapManagedTests.cs" Link="Tests/ColorConvertedBitmapManagedTests.cs" />
+    <Compile Include="../../tests/RPF.Media.Tests/PixelFormatTestData.cs" Link="Tests/PixelFormatTestData.cs" />
+    <Compile Include="../../tests/RPF.Media.Tests/BitmapPixelFormatCreateTests.cs" Link="Tests/BitmapPixelFormatCreateTests.cs" />
+    <Compile Include="../../tests/RPF.Media.Tests/FormatConvertedBitmapMatrixTests.cs" Link="Tests/FormatConvertedBitmapMatrixTests.cs" />
+    <Compile Include="../../tests/RPF.Media.Tests/MedianCutPaletteTests.cs" Link="Tests/MedianCutPaletteTests.cs" />
+    <Compile Include="../../tests/RPF.Media.Tests/ColorConvertedBitmapWideFormatTests.cs" Link="Tests/ColorConvertedBitmapWideFormatTests.cs" />
     <None Include="../IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <PackageReference Include="TUnit" />
     <Using Include="TUnit.Core" />

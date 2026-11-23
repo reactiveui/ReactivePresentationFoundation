@@ -34,7 +34,7 @@ public sealed class BitmapPalette : DispatcherObject
         _colors = new(new List<Color>(colors));
     }
 
-    /// <summary>Initializes a new instance of the <see cref="BitmapPalette"/> class from the colors of a bitmap. Palettes cannot be read from bitmap pixels on this platform.</summary>
+    /// <summary>Initializes a new instance of the <see cref="BitmapPalette"/> class with the optimal colors of a bitmap, found by median cut.</summary>
     /// <param name="bitmapSource">The bitmap to read the palette from.</param>
     /// <param name="maxColorCount">The most colors the palette may hold, from one to 256.</param>
     public BitmapPalette(BitmapSource bitmapSource, int maxColorCount)
@@ -45,7 +45,8 @@ public sealed class BitmapPalette : DispatcherObject
             throw new InvalidOperationException(InvalidCountMessage);
         }
 
-        throw new NotSupportedException("Palettes cannot be read from bitmap pixels on this platform.");
+        byte[] pixels = ColorConvertedBitmap.GetStraightPixels(bitmapSource, bitmapSource.PixelWidth, bitmapSource.PixelHeight);
+        _colors = new(MedianCutQuantizer.CreatePalette(pixels, maxColorCount));
     }
 
     /// <summary>Gets the colors of the palette, which cannot be changed.</summary>

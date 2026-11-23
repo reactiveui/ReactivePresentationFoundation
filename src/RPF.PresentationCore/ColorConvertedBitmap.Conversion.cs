@@ -125,7 +125,7 @@ public sealed partial class ColorConvertedBitmap
     private static void ValidateGraySourceProfile(PixelFormat format, byte[] profile)
     {
         bool packed = IsUnsupportedPackedGray(format);
-        if (!packed && format != PixelFormats.Gray8 && format != PixelFormats.Gray16)
+        if (!packed && format != PixelFormats.Gray8 && format != PixelFormats.Gray16 && format != PixelFormats.Gray32Float)
         {
             return;
         }

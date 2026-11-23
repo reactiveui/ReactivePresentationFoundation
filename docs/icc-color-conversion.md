@@ -17,10 +17,10 @@ Implemented and tested:
 
 `ColorConvertedBitmap` uses the module as follows. Validation order: the default destination format is rejected first; then the existing gray and CMYK lut16 checks; then the colour space of the source profile must match the source pixels and the colour space of the destination profile must match the destination format (`FileFormatException`, "Bitmap color context is not valid."); packed gray sources (`BlackWhite`, `Gray2`, `Gray4`) with a gray profile throw `NotSupportedException`; destination formats outside the list below throw `NotSupportedException`.
 
-- Sources: `Gray8`, `Gray16`, `Rgb48` and `Rgba64` are read natively; every other raw or decoded 8-bit source (`Bgr24`, `Rgb24`, `Bgr32`, `Bgra32`, `Pbgra32`, indexed, `Bgr565`) is read as straight BGRA.
-- Destinations: `Bgra32`, `Pbgra32`, `Bgr32`, `Bgr24`, `Rgb24`, `Gray8`, `Gray16`, `Rgb48`, `Rgba64`. Alpha is carried through; formats without alpha drop it; `Pbgra32` is associated with `(c * a + 127) / 255` after rounding, as before.
+- Sources: `Gray8`, `Gray16`, `Gray32Float`, `Rgb48`, `Rgba64`, `Prgba64`, `Rgb128Float`, `Rgba128Float`, `Prgba128Float` and `Cmyk32` are read natively; every other raw or decoded 8-bit source (`Bgr24`, `Rgb24`, `Bgr32`, `Bgra32`, `Pbgra32`, indexed, `Bgr565`) is read as straight BGRA.
+- Destinations: `Bgra32`, `Pbgra32`, `Bgr32`, `Bgr24`, `Rgb24`, `Gray8`, `Gray16`, `Gray32Float`, `Rgb48`, `Rgba64`, `Prgba64`, `Rgb128Float`, `Rgba128Float`, `Prgba128Float` and `Cmyk32`. Float samples are encoded with the sRGB transfer function before the profile and decoded after it, and premultiplied samples are un-premultiplied before and premultiplied after it (in linear light for `Prgba128Float`); `Cmyk32` has four ink channels and no alpha. Alpha is carried through; formats without alpha drop it; `Pbgra32` is associated with `(c * a + 127) / 255` after rounding, as before.
 - RGB to RGB with an 8-bit RGB destination uses the matrix converter when both profiles are matrix/TRC profiles (results unchanged), the managed pipeline for other RGB profiles, and on Windows the system color manager with the managed code as the fallback when it cannot build a transform. Gray, 16-bit and gray-destination conversions always use the managed pipeline, also on Windows.
-- Not available: `Cmyk32`, `Prgba64`, `Gray32Float`, `Rgb128Float`, `Rgba128Float` and `Prgba128Float` sources and destinations, because `BitmapSource.Create` does not support those formats. The pixel formats WIC accepts as destinations, and its check order for profile classes, were not available to compare against; the rules above are inferred from the existing oracle tests.
+- Not available: `Bgr555`, `Bgr565`, `Bgr101010`, packed gray and indexed destinations (`NotSupportedException`). The sRGB handling of float samples around a profile is an assumption. The pixel formats WIC accepts as destinations, and its check order for profile classes, were not available to compare against; the rules above are inferred from the existing oracle tests.
 
 `ColorConvertedBitmapExtension` converts the first frame to `Bgra32` and then colour converts it, returning the intermediate bitmap on `FileFormatException`; RGB lookup table profiles now convert, and GRAY or CMYK profiles take the fallback. `FormatConvertedBitmap` is unchanged.
 
@@ -53,6 +53,6 @@ A malformed profile (truncated tag table, tags or elements outside the profile, 
 
 Not measured. Expect differences of a few code values from different interpolation (tetrahedral here), table resampling of curves and rounding (nearest). Matrix/TRC to matrix/TRC conversion in `IccMatrixProfile` is unchanged.
 
-The profile reading, transform and `ColorConvertedBitmap` conversion tests also run in a [Native AOT fixture](../validation/IccColorAot/README.md) that covers 8-bit and 16-bit pixel formats; it publishes without trim or AOT warnings and passes on Linux x64 (Windows and macOS were not tested).
+The profile reading, transform and `ColorConvertedBitmap` conversion tests also run in a [Native AOT fixture](../validation/IccColorAot/README.md) that covers 8-bit, 16-bit, CMYK and floating-point pixel formats; it publishes without trim or AOT warnings and passes on Linux x64 (Windows and macOS were not tested).
 
 Verified on Linux. Not verified on Windows or macOS.

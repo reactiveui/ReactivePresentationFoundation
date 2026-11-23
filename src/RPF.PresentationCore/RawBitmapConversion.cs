@@ -4,7 +4,7 @@
 namespace System.Windows.Media.Imaging;
 
 /// <summary>Converts supported raw pixel storage to straight-alpha BGRA for rendering and PNG.</summary>
-internal static class RawBitmapConversion
+internal static partial class RawBitmapConversion
 {
     /// <summary>The number of bytes in a BGRA pixel.</summary>
     private const int BgraSize = 4;
@@ -30,38 +30,7 @@ internal static class RawBitmapConversion
             return pixels;
         }
 
-        if (IsByteOrWideGray(format))
-        {
-            return ExpandByteOrWideGray(pixels, format);
-        }
-
-        if (IsPackedGray(format))
-        {
-            return ExpandPackedGray(pixels, width, format.BitsPerPixel);
-        }
-
-        if (format == PixelFormats.Pbgra32)
-        {
-            return ExpandPremultiplied(pixels, width);
-        }
-
-        if (IsSpecialRgb(format))
-        {
-            return ExpandSpecialRgb(pixels, format);
-        }
-
-        int size = format == PixelFormats.Bgr32 ? BgraSize : RgbSize;
-        var result = new byte[checked((pixels.Length / size) * BgraSize)];
-        bool rgb = format == PixelFormats.Rgb24;
-        for (int source = 0, destination = 0; source < pixels.Length; source += size, destination += BgraSize)
-        {
-            result[destination] = pixels[source + (rgb ? RedOffset : 0)];
-            result[destination + 1] = pixels[source + 1];
-            result[destination + RedOffset] = pixels[source + (rgb ? 0 : RedOffset)];
-            result[destination + AlphaOffset] = byte.MaxValue;
-        }
-
-        return result;
+        return IsExtendedFormat(format) ? ExtendedToBgra(pixels, format, width) : ToBgraBasic(pixels, format, width);
     }
 
     /// <summary>Checks whether a format uses packed grayscale samples.</summary>
@@ -104,6 +73,47 @@ internal static class RawBitmapConversion
                 result[destination + RedOffset] = (byte)(color >> RedShift);
                 result[destination + AlphaOffset] = (byte)(color >> AlphaShift);
             }
+        }
+
+        return result;
+    }
+
+    /// <summary>Creates BGRA pixels for the original set of raw storage formats.</summary>
+    /// <param name="pixels">The packed source pixels.</param>
+    /// <param name="format">The native format.</param>
+    /// <param name="width">The source width in pixels.</param>
+    /// <returns>The BGRA pixels.</returns>
+    private static byte[] ToBgraBasic(byte[] pixels, PixelFormat format, int width)
+    {
+        if (IsByteOrWideGray(format))
+        {
+            return ExpandByteOrWideGray(pixels, format);
+        }
+
+        if (IsPackedGray(format))
+        {
+            return ExpandPackedGray(pixels, width, format.BitsPerPixel);
+        }
+
+        if (format == PixelFormats.Pbgra32)
+        {
+            return ExpandPremultiplied(pixels, width);
+        }
+
+        if (IsSpecialRgb(format))
+        {
+            return ExpandSpecialRgb(pixels, format);
+        }
+
+        int size = format == PixelFormats.Bgr32 ? BgraSize : RgbSize;
+        var result = new byte[checked((pixels.Length / size) * BgraSize)];
+        bool rgb = format == PixelFormats.Rgb24;
+        for (int source = 0, destination = 0; source < pixels.Length; source += size, destination += BgraSize)
+        {
+            result[destination] = pixels[source + (rgb ? RedOffset : 0)];
+            result[destination + 1] = pixels[source + 1];
+            result[destination + RedOffset] = pixels[source + (rgb ? 0 : RedOffset)];
+            result[destination + AlphaOffset] = byte.MaxValue;
         }
 
         return result;

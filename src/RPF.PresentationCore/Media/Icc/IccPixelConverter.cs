@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Buffers.Binary;
+using System.Windows.Media.Imaging;
 
 namespace System.Windows.Media;
 
@@ -77,7 +78,7 @@ internal static class IccPixelConverter
         return result;
     }
 
-    /// <summary>Reads one row as normalized straight channels.</summary>
+    /// <summary>Reads one row as normalized straight channels in the encoded domain the profiles expect.</summary>
     /// <param name="row">The row bytes.</param>
     /// <param name="layout">The layout.</param>
     /// <param name="color">Receives the colour channels of every pixel.</param>
@@ -85,92 +86,139 @@ internal static class IccPixelConverter
     private static void ReadRow(ReadOnlySpan<byte> row, IccPixelLayout layout, Span<float> color, Span<float> alpha)
     {
         int bytes = layout.ChannelBytes;
+        int channels = layout.ColorChannels;
         for (int x = 0; x < alpha.Length; x++)
         {
             ReadOnlySpan<byte> pixel = row.Slice(x * layout.BytesPerPixel, layout.BytesPerPixel);
-            alpha[x] = layout.HasAlpha ? ReadChannel(pixel, Rgb * bytes, bytes) : 1F;
-            if (layout.ColorChannels == 1)
-            {
-                color[x] = ReadChannel(pixel, 0, bytes);
-                continue;
-            }
-
-            int red = layout.RedFirst ? 0 : Third * bytes;
-            int blue = layout.RedFirst ? Third * bytes : 0;
+            alpha[x] = layout.HasAlpha ? ReadChannel(pixel, Rgb * bytes, layout) : 1F;
             float scale = layout.Premultiplied && alpha[x] > 0 ? 1 / alpha[x] : 1F;
-            color[x * Rgb] = Math.Min(1F, ReadChannel(pixel, red, bytes) * scale);
-            color[(x * Rgb) + Second] = Math.Min(1F, ReadChannel(pixel, bytes, bytes) * scale);
-            color[(x * Rgb) + Third] = Math.Min(1F, ReadChannel(pixel, blue, bytes) * scale);
+            for (int channel = 0; channel < channels; channel++)
+            {
+                float value = ReadChannel(pixel, SourceChannel(layout, channel) * bytes, layout) * (channels == Rgb ? scale : 1F);
+                color[(x * channels) + channel] = layout.Float ? PixelRowCodec.Encode(value) : Math.Min(1F, value);
+            }
         }
     }
 
-    /// <summary>Writes one row, rounding to the nearest value and premultiplying when the format requires it.</summary>
+    /// <summary>Writes one row from normalized straight channels in the encoded domain the profiles produce.</summary>
     /// <param name="color">The colour channels of every pixel.</param>
     /// <param name="alpha">The alpha of every pixel.</param>
     /// <param name="layout">The layout.</param>
-    /// <param name="row">The row bytes.</param>
+    /// <param name="row">Receives the row bytes.</param>
     private static void WriteRow(ReadOnlySpan<float> color, ReadOnlySpan<float> alpha, IccPixelLayout layout, Span<byte> row)
     {
         int bytes = layout.ChannelBytes;
+        int channels = layout.ColorChannels;
         float maximum = bytes == Third ? WordMax : ByteMax;
-        int alphaValue;
         for (int x = 0; x < alpha.Length; x++)
         {
             Span<byte> pixel = row.Slice(x * layout.BytesPerPixel, layout.BytesPerPixel);
-            alphaValue = Quantize(alpha[x], maximum);
-            if (layout.ColorChannels == 1)
+            int alphaValue = Quantize(alpha[x], maximum);
+            float alphaFloat = Math.Clamp(alpha[x], 0F, 1F);
+            for (int channel = 0; channel < channels; channel++)
             {
-                WriteChannel(pixel, 0, bytes, Quantize(color[x], maximum));
-                continue;
+                float value = color[(x * channels) + channel];
+                WriteColor(pixel, SourceChannel(layout, channel) * bytes, (value, alphaValue, alphaFloat), layout);
             }
 
-            int red = layout.RedFirst ? 0 : Third * bytes;
-            int blue = layout.RedFirst ? Third * bytes : 0;
-            WriteChannel(pixel, red, bytes, Associate(Quantize(color[x * Rgb], maximum), alphaValue, layout, maximum));
-            WriteChannel(pixel, bytes, bytes, Associate(Quantize(color[(x * Rgb) + Second], maximum), alphaValue, layout, maximum));
-            WriteChannel(pixel, blue, bytes, Associate(Quantize(color[(x * Rgb) + Third], maximum), alphaValue, layout, maximum));
-            if (layout.BytesPerPixel > Rgb * bytes)
+            if (channels == Rgb && layout.BytesPerPixel > Rgb * bytes)
             {
-                WriteChannel(pixel, Rgb * bytes, bytes, alphaValue);
+                WriteAlpha(pixel, Rgb * bytes, alphaValue, alphaFloat, layout);
             }
         }
     }
 
-    /// <summary>Premultiplies a quantized channel when the layout requires it.</summary>
-    /// <param name="value">The quantized channel.</param>
+    /// <summary>Writes one colour sample.</summary>
+    /// <param name="pixel">The pixel bytes.</param>
+    /// <param name="offset">The byte offset of the sample.</param>
+    /// <param name="sample">The encoded value, the quantized alpha and the alpha as a float.</param>
+    /// <param name="layout">The layout.</param>
+    private static void WriteColor(Span<byte> pixel, int offset, (float Value, int Alpha, float AlphaFloat) sample, IccPixelLayout layout)
+    {
+        if (layout.Float)
+        {
+            float linear = PixelRowCodec.Decode(sample.Value);
+            BinaryPrimitives.WriteSingleLittleEndian(pixel[offset..], layout.Premultiplied ? linear * sample.AlphaFloat : linear);
+            return;
+        }
+
+        float maximum = layout.ChannelBytes == Third ? WordMax : ByteMax;
+        WriteChannel(pixel, offset, layout.ChannelBytes, Associate(Quantize(sample.Value, maximum), sample.Alpha, layout, maximum));
+    }
+
+    /// <summary>Writes the alpha sample, or the unused fourth sample of an opaque four-sample format.</summary>
+    /// <param name="pixel">The pixel bytes.</param>
+    /// <param name="offset">The byte offset of the sample.</param>
+    /// <param name="alpha">The quantized alpha.</param>
+    /// <param name="alphaFloat">The alpha as a float.</param>
+    /// <param name="layout">The layout.</param>
+    private static void WriteAlpha(Span<byte> pixel, int offset, int alpha, float alphaFloat, IccPixelLayout layout)
+    {
+        if (layout.Float)
+        {
+            BinaryPrimitives.WriteSingleLittleEndian(pixel[offset..], alphaFloat);
+            return;
+        }
+
+        WriteChannel(pixel, offset, layout.ChannelBytes, alpha);
+    }
+
+    /// <summary>Gets the sample index in memory of a colour channel in profile order.</summary>
+    /// <param name="layout">The layout.</param>
+    /// <param name="channel">The channel in profile order: red, green, blue for RGB.</param>
+    /// <returns>The sample index.</returns>
+    private static int SourceChannel(IccPixelLayout layout, int channel)
+    {
+        if (layout.ColorChannels != Rgb || channel == Second)
+        {
+            return channel;
+        }
+
+        return layout.RedFirst ? channel : Third - channel;
+    }
+
+    /// <summary>Associates a quantized value with alpha for premultiplied integer formats.</summary>
+    /// <param name="value">The quantized straight value.</param>
     /// <param name="alpha">The quantized alpha.</param>
     /// <param name="layout">The layout.</param>
-    /// <param name="maximum">The largest channel value.</param>
-    /// <returns>The channel to store.</returns>
+    /// <param name="maximum">The largest sample.</param>
+    /// <returns>The value to store.</returns>
     private static int Associate(int value, int alpha, IccPixelLayout layout, float maximum)
     {
         int max = (int)maximum;
         return layout.Premultiplied ? ((value * alpha) + (max / Third)) / max : value;
     }
 
-    /// <summary>Rounds a normalized channel to an integer in 0..maximum.</summary>
-    /// <param name="value">The channel.</param>
-    /// <param name="maximum">The largest integer value.</param>
-    /// <returns>The quantized channel.</returns>
+    /// <summary>Quantizes a normalized value to the nearest sample.</summary>
+    /// <param name="value">The normalized value.</param>
+    /// <param name="maximum">The largest sample.</param>
+    /// <returns>The sample.</returns>
     private static int Quantize(float value, float maximum)
     {
         float scaled = (Math.Clamp(value, 0F, 1F) * maximum) + Half;
         return (int)scaled;
     }
 
-    /// <summary>Reads a normalized channel.</summary>
+    /// <summary>Reads a sample as a normalized value; floating-point samples are returned as stored.</summary>
     /// <param name="pixel">The pixel bytes.</param>
-    /// <param name="offset">The byte offset.</param>
-    /// <param name="bytes">The bytes of the channel.</param>
-    /// <returns>The value in 0..1.</returns>
-    private static float ReadChannel(ReadOnlySpan<byte> pixel, int offset, int bytes) =>
-        bytes == Third ? BinaryPrimitives.ReadUInt16LittleEndian(pixel[offset..]) / WordMax : pixel[offset] / ByteMax;
+    /// <param name="offset">The byte offset of the sample.</param>
+    /// <param name="layout">The layout.</param>
+    /// <returns>The value.</returns>
+    private static float ReadChannel(ReadOnlySpan<byte> pixel, int offset, IccPixelLayout layout)
+    {
+        if (layout.Float)
+        {
+            return BinaryPrimitives.ReadSingleLittleEndian(pixel[offset..]);
+        }
 
-    /// <summary>Stores a quantized channel.</summary>
+        return layout.ChannelBytes == Third ? BinaryPrimitives.ReadUInt16LittleEndian(pixel[offset..]) / WordMax : pixel[offset] / ByteMax;
+    }
+
+    /// <summary>Writes an integer sample.</summary>
     /// <param name="pixel">The pixel bytes.</param>
     /// <param name="offset">The byte offset.</param>
-    /// <param name="bytes">The bytes of the channel.</param>
-    /// <param name="value">The value.</param>
+    /// <param name="bytes">The bytes of the sample.</param>
+    /// <param name="value">The sample.</param>
     private static void WriteChannel(Span<byte> pixel, int offset, int bytes, int value)
     {
         if (bytes == Third)

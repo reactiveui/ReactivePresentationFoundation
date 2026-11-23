@@ -11,9 +11,6 @@ public sealed class WriteableBitmap : BitmapSource
     /// <summary>The row alignment in bytes.</summary>
     private const int StrideAlignment = 4;
 
-    /// <summary>The number of bits in a byte.</summary>
-    private const int BitsPerByte = 8;
-
     /// <summary>The width in pixels.</summary>
     private int _width;
 
@@ -53,12 +50,7 @@ public sealed class WriteableBitmap : BitmapSource
     /// <param name="palette">The palette for indexed formats.</param>
     public WriteableBitmap(int pixelWidth, int pixelHeight, double dpiX, double dpiY, PixelFormat pixelFormat, BitmapPalette? palette)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(pixelWidth, 0);
-        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(pixelHeight, 0);
-        if (pixelFormat.BitsPerPixel < BitsPerByte)
-        {
-            throw new NotSupportedException("Pixel formats below eight bits per pixel are not supported.");
-        }
+        ValidateConstruction(pixelWidth, pixelHeight, pixelFormat, palette);
 
         _width = pixelWidth;
         _height = pixelHeight;
@@ -278,6 +270,31 @@ public sealed class WriteableBitmap : BitmapSource
     /// <inheritdoc/>
     protected override bool FreezeCore(bool isChecking) => _lockCount == 0 && base.FreezeCore(isChecking);
 
+    /// <summary>Validates constructor arguments in the order WPF checks them.</summary>
+    /// <param name="pixelWidth">The width.</param>
+    /// <param name="pixelHeight">The height.</param>
+    /// <param name="pixelFormat">The format.</param>
+    /// <param name="palette">The palette.</param>
+    private static void ValidateConstruction(int pixelWidth, int pixelHeight, PixelFormat pixelFormat, BitmapPalette? palette)
+    {
+        if (palette is null && pixelFormat.Id is PixelFormatId.Indexed1 or PixelFormatId.Indexed2 or PixelFormatId.Indexed4 or PixelFormatId.Indexed8)
+        {
+            throw new InvalidOperationException("An indexed bitmap requires a palette.");
+        }
+
+        if (pixelWidth < 0 || pixelHeight < 0)
+        {
+            throw new OverflowException();
+        }
+
+        if (pixelWidth == 0 || pixelHeight == 0)
+        {
+            throw new ArgumentException("The bitmap dimensions must be greater than zero.");
+        }
+
+        _ = pixelFormat.BitsPerPixel;
+    }
+
     /// <summary>Adopts the geometry and pixels of another instance.</summary>
     /// <param name="source">The bitmap to copy.</param>
     private void CopyFrom(WriteableBitmap source)
@@ -339,40 +356,44 @@ public sealed class WriteableBitmap : BitmapSource
     {
         WritePreamble();
         ArgumentOutOfRangeException.ThrowIfEqual(buffer, IntPtr.Zero);
-        var bytesPerPixel = _pixelFormat.BitsPerPixel / BitsPerByte;
+        var bitsPerPixel = _pixelFormat.BitsPerPixel;
         var destination = new Int32Rect(destinationX, destinationY, sourceRect.Width, sourceRect.Height);
         if (sourceRect.X < 0 || sourceRect.Y < 0 || sourceRect.Width < 0 || sourceRect.Height < 0 || stride <= 0 || !IsInside(destination))
         {
             throw new ArgumentOutOfRangeException(nameof(sourceRect));
         }
 
-        var rowBytes = sourceRect.Width * bytesPerPixel;
-        var required = rowBytes == 0 ? 0 : checked(((sourceRect.Y + sourceRect.Height - 1) * stride) + ((sourceRect.X + sourceRect.Width) * bytesPerPixel));
+        var rowBytes = BitmapPixelOperations.RowBytes(sourceRect.Width, bitsPerPixel);
+        var required = rowBytes == 0 ? 0 : checked(((sourceRect.Y + sourceRect.Height - 1) * stride) + BitmapPixelOperations.RowBytes(sourceRect.X + sourceRect.Width, bitsPerPixel));
         if (stride < rowBytes || required > bufferSize)
         {
             throw new ArgumentException("The source buffer is too small.", nameof(bufferSize));
         }
 
-        CopyRows(buffer, stride, sourceRect, destination, bytesPerPixel);
+        CopyRows(buffer, bufferSize, stride, (sourceRect, destination), bitsPerPixel);
         _dirty = true;
         WritePostscript();
     }
 
     /// <summary>Copies validated rows into the back buffer.</summary>
     /// <param name="buffer">The source memory.</param>
+    /// <param name="bufferSize">The source size.</param>
     /// <param name="stride">The source stride.</param>
-    /// <param name="sourceRect">The source region.</param>
-    /// <param name="destination">The destination region.</param>
-    /// <param name="bytesPerPixel">The pixel size.</param>
-    private unsafe void CopyRows(IntPtr buffer, int stride, Int32Rect sourceRect, Int32Rect destination, int bytesPerPixel)
+    /// <param name="regions">The source and destination regions.</param>
+    /// <param name="bitsPerPixel">The pixel size in bits.</param>
+    private unsafe void CopyRows(IntPtr buffer, int bufferSize, int stride, (Int32Rect Source, Int32Rect Destination) regions, int bitsPerPixel)
     {
-        var source = new ReadOnlySpan<byte>((void*)buffer, (sourceRect.Y + sourceRect.Height) * stride);
+        var source = new ReadOnlySpan<byte>((void*)buffer, bufferSize);
         var target = _buffer.AsSpan();
-        var rowBytes = sourceRect.Width * bytesPerPixel;
-        for (var y = 0; y < sourceRect.Height; y++)
+        var bits = regions.Source.Width * bitsPerPixel;
+        for (var y = 0; y < regions.Source.Height; y++)
         {
-            source.Slice(((sourceRect.Y + y) * stride) + (sourceRect.X * bytesPerPixel), rowBytes)
-                .CopyTo(target.Slice(((destination.Y + y) * _stride) + (destination.X * bytesPerPixel), rowBytes));
+            BitmapPixelOperations.CopyBits(
+                source.Slice((regions.Source.Y + y) * stride),
+                regions.Source.X * bitsPerPixel,
+                target.Slice((regions.Destination.Y + y) * _stride),
+                regions.Destination.X * bitsPerPixel,
+                bits);
         }
     }
 }

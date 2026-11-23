@@ -221,12 +221,12 @@ public sealed partial class FormatConvertedBitmap
     /// <returns>Whether conversion is supported.</returns>
     private static bool IsSupportedFormat(PixelFormat format) => format == PixelFormats.Bgra32 || format == PixelFormats.Pbgra32 ||
         format == PixelFormats.Bgr32 || format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24 || format == PixelFormats.Gray8 ||
-        RawBitmapConversion.IsPackedGray(format) || RawBitmapConversion.IsWideRgb(format) || IsIndexedFormat(format);
+        RawBitmapConversion.IsPackedGray(format) || RawBitmapConversion.IsWideRgb(format) || IsIndexedFormat(format) || IsCodecDestination(format);
 
     /// <summary>Checks additional raw source formats with supported BGRA projection.</summary>
     /// <param name="format">The source format.</param>
     /// <returns>Whether conversion from this format is supported.</returns>
-    private static bool IsSupportedSourceFormat(PixelFormat format) => IsSupportedFormat(format) || RawBitmapConversion.IsWideRgb(format) || format == PixelFormats.Gray16;
+    private static bool IsSupportedSourceFormat(PixelFormat format) => IsSupportedFormat(format) || RawBitmapConversion.IsWideRgb(format) || PixelRowCodec.CanRead(format);
 
     /// <summary>Checks whether a destination uses palette indices.</summary>
     /// <param name="format">The destination pixel format.</param>
@@ -275,7 +275,7 @@ public sealed partial class FormatConvertedBitmap
         return new(colors);
     }
 
-    /// <summary>Builds the exact-color palette when all source colors fit.</summary>
+    /// <summary>Builds the optimal palette: the exact colors when they fit, otherwise median cut centroids.</summary>
     /// <param name="pixels">Straight-alpha BGRA source pixels.</param>
     /// <param name="sourceFormat">The source pixel format.</param>
     /// <param name="format">The indexed destination format.</param>
@@ -283,31 +283,10 @@ public sealed partial class FormatConvertedBitmap
     /// <returns>The generated palette.</returns>
     private static BitmapPalette CreateAutomaticPalette(byte[] pixels, PixelFormat sourceFormat, PixelFormat format, double alphaThreshold)
     {
-        const int Channels = 4;
-        const int RedOffset = 2;
-        const int RedShift = 16;
-        const int GreenShift = 8;
         bool reserveTransparency = alphaThreshold > 0 &&
-            (IsIndexedFormat(sourceFormat) || sourceFormat == PixelFormats.Bgra32 || sourceFormat == PixelFormats.Pbgra32 || sourceFormat == PixelFormats.Rgba64);
+            (IsIndexedFormat(sourceFormat) || PixelRowCodec.HasAlpha(sourceFormat));
         int capacity = (1 << format.BitsPerPixel) - (reserveTransparency ? 1 : 0);
-        var seen = new HashSet<int>();
-        var colors = new List<Color>();
-        for (int offset = 0; offset < pixels.Length; offset += Channels)
-        {
-            int rgb = (pixels[offset + RedOffset] << RedShift) | (pixels[offset + 1] << GreenShift) | pixels[offset];
-            if (!seen.Add(rgb))
-            {
-                continue;
-            }
-
-            if (colors.Count == capacity)
-            {
-                throw new NotSupportedException("Automatic palette quantization for images with more colors than the destination capacity is not yet supported.");
-            }
-
-            colors.Add(Color.FromRgb(pixels[offset + RedOffset], pixels[offset + 1], pixels[offset]));
-        }
-
+        var colors = new List<Color>(MedianCutQuantizer.CreatePalette(pixels, capacity));
         if (reserveTransparency)
         {
             colors.Add(Color.FromArgb(0, 0, 0, 0));
@@ -338,9 +317,9 @@ public sealed partial class FormatConvertedBitmap
             return native;
         }
 
-        if (RawBitmapConversion.IsWideRgb(format))
+        if (UsesCodec(source, format) || RawBitmapConversion.IsWideRgb(format))
         {
-            return GetWideDestinationPixels(source, format, width, height);
+            return GetWideOrCodecPixels(source, format, width, height);
         }
 
         byte[] pixels = GetFormatConversionPixels(source, width, height);
@@ -361,12 +340,7 @@ public sealed partial class FormatConvertedBitmap
             return ditherSource.Convert(new(0, 0, width, height), format.BitsPerPixel);
         }
 
-        if (format == PixelFormats.Pbgra32)
-        {
-            ColorConvertedBitmap.Premultiply(pixels);
-        }
-
-        return format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24 ? PackThreeChannels(pixels, format == PixelFormats.Rgb24) : pixels;
+        return FinishDirectFormat(pixels, format);
     }
 
     /// <summary>Preserves a converted source's region-dependent diffusion through a format-preserving copy.</summary>

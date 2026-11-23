@@ -83,18 +83,4 @@ public sealed class AutomaticIndexedPaletteContractTests
         var bitmap = new FormatConvertedBitmap(source, PixelFormats.Indexed2, null!, double.Epsilon);
         await Assert.That(bitmap.Palette!.Colors.SequenceEqual([Colors.Red, Colors.Blue, Color.FromArgb(0, 0, 0, 0)])).IsTrue();
     }
-
-#if !WPF_ORACLE
-    /// <summary>Rejects unimplemented adaptive palette generation instead of guessing.</summary>
-    /// <returns>The asynchronous assertion.</returns>
-    [Test]
-    public async Task TooManyColorsAreNotSilentlyQuantized()
-    {
-        const int Dpi = 96;
-        const int Width = 2;
-        byte[] pixels = [0, 0, 255, 255, 255, 0, 0, 255];
-        var source = BitmapSource.Create(Width, 1, Dpi, Dpi, PixelFormats.Bgra32, null, pixels, pixels.Length);
-        await Assert.That(() => new FormatConvertedBitmap(source, PixelFormats.Indexed1, null!, double.Epsilon)).Throws<NotSupportedException>();
-    }
-#endif
 }

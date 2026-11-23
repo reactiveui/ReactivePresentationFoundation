@@ -6,9 +6,6 @@ namespace System.Windows.Media.Imaging;
 /// <summary>Provides raw bitmap construction and pixel copying.</summary>
 public partial class BitmapSource
 {
-    /// <summary>The byte count of one BGRA32 pixel.</summary>
-    private const int BgraBytesPerPixel = 4;
-
     /// <summary>Gets the storage format of the bitmap.</summary>
     public virtual PixelFormat Format
     {
@@ -234,7 +231,7 @@ public partial class BitmapSource
         ValidateCreateBuffer(width, height, size, stride, RawBitsPerPixel(format));
     }
 
-    /// <summary>Validates the currently supported raw format.</summary>
+    /// <summary>Validates the requested raw format.</summary>
     /// <param name="format">The requested format.</param>
     /// <param name="palette">The palette for indexed formats.</param>
     private static void ValidateCreateFormat(PixelFormat format, BitmapPalette? palette)
@@ -244,17 +241,12 @@ public partial class BitmapSource
             throw new InvalidOperationException("An indexed bitmap requires a palette.");
         }
 
-        if (format == PixelFormats.Default)
-        {
-            throw new ArgumentException("The default pixel format cannot be used to create a bitmap.", "pixelFormat");
-        }
-
-        if (RawBitsPerPixel(format) != 0)
+        if (format != PixelFormats.Default)
         {
             return;
         }
 
-        throw new NotSupportedException("The raw pixel format is not yet supported.");
+        throw new ArgumentException("The default pixel format cannot be used to create a bitmap.", "pixelFormat");
     }
 
     /// <summary>Validates the dimensions and byte span of a source buffer.</summary>
@@ -306,36 +298,10 @@ public partial class BitmapSource
         };
     }
 
-    /// <summary>Gets the storage size of a supported raw format.</summary>
+    /// <summary>Gets the storage size of a raw format.</summary>
     /// <param name="format">The native format.</param>
-    /// <returns>Bits per pixel, or zero when unsupported.</returns>
-    private static int RawBitsPerPixel(PixelFormat format)
-    {
-        const int BitsPerByte = 8;
-        const int ThreeBytes = 3;
-        if (IsNativeRawFormat(format))
-        {
-            return format.BitsPerPixel;
-        }
-
-        if (format == PixelFormats.Gray8)
-        {
-            return BitsPerByte;
-        }
-
-        if (format == PixelFormats.Bgr24 || format == PixelFormats.Rgb24)
-        {
-            return ThreeBytes * BitsPerByte;
-        }
-
-        return format == PixelFormats.Bgra32 || format == PixelFormats.Pbgra32 || format == PixelFormats.Bgr32 ? BgraBytesPerPixel * BitsPerByte : 0;
-    }
-
-    /// <summary>Checks raw formats whose storage size comes directly from their pixel format.</summary>
-    /// <param name="format">The native format.</param>
-    /// <returns>Whether the native format has a supported storage layout.</returns>
-    private static bool IsNativeRawFormat(PixelFormat format) => IsIndexed(format) || RawBitmapConversion.IsPackedGray(format) ||
-        RawBitmapConversion.IsWideRgb(format) || format == PixelFormats.Gray16 || format == PixelFormats.Bgr565;
+    /// <returns>Bits per pixel.</returns>
+    private static int RawBitsPerPixel(PixelFormat format) => format.BitsPerPixel;
 
     /// <summary>Reports whether a format stores palette indices.</summary>
     /// <param name="format">The native format.</param>

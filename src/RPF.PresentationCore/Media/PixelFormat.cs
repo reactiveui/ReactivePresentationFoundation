@@ -155,6 +155,9 @@ public struct PixelFormat : IEquatable<PixelFormat>
     /// <summary>Gets fresh read-only masks in pixel storage order.</summary>
     public readonly IList<PixelFormatChannelMask> Masks => new ReadOnlyCollection<PixelFormatChannelMask>(MaskTable[(int)_format] ?? throw CreateComponentNotFoundException());
 
+    /// <summary>Gets the built-in format identifier used by the managed conversion code.</summary>
+    internal readonly PixelFormatId Id => _format;
+
     /// <summary>Gets the supported built-in identifiers.</summary>
     private static ReadOnlySpan<PixelFormatId> BuiltInFormats => [PixelFormatId.Default, PixelFormatId.Indexed1, PixelFormatId.Indexed2, PixelFormatId.Indexed4, PixelFormatId.Indexed8,
         PixelFormatId.BlackWhite, PixelFormatId.Gray2, PixelFormatId.Gray4, PixelFormatId.Gray8, PixelFormatId.Bgr555, PixelFormatId.Bgr565, PixelFormatId.Gray16, PixelFormatId.Bgr24,

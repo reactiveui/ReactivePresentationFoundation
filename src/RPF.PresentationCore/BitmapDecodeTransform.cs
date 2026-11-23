@@ -30,7 +30,7 @@ internal static class BitmapDecodeTransform
         var pixels = new byte[checked(source.PixelWidth * source.PixelHeight * BytesPerPixel)];
         ((IBgraBitmapPixels)source).CopyBgra32Pixels(pixels);
         var raster = Crop(new(pixels, source.PixelWidth, source.PixelHeight), rect);
-        raster = Scale(Rotate(raster, rotation), decodeWidth, decodeHeight);
+        raster = Rotate(Scale(raster, decodeWidth, decodeHeight), rotation);
         return BitmapSource.CreateBgra32(raster.Pixels, raster.Width, raster.Height, source.DpiX, source.DpiY);
     }
 
@@ -103,8 +103,8 @@ internal static class BitmapDecodeTransform
             return raster;
         }
 
-        var targetWidth = decodeWidth != 0 ? decodeWidth : Math.Max(1, (int)Math.Round((double)raster.Width * decodeHeight / raster.Height));
-        var targetHeight = decodeHeight != 0 ? decodeHeight : Math.Max(1, (int)Math.Round((double)raster.Height * decodeWidth / raster.Width));
+        var targetWidth = decodeWidth != 0 ? decodeWidth : Math.Max(1, (int)((long)raster.Width * decodeHeight / raster.Height));
+        var targetHeight = decodeHeight != 0 ? decodeHeight : Math.Max(1, (int)((long)raster.Height * decodeWidth / raster.Width));
         var result = new byte[checked(targetWidth * targetHeight * BytesPerPixel)];
         for (var y = 0; y < targetHeight; y++)
         {
