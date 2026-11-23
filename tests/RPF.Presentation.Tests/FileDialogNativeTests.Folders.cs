@@ -21,6 +21,7 @@ public sealed partial class FileDialogNativeTests
         var root = Directory.CreateTempSubdirectory("rpf-native-folder-dialog-");
         try
         {
+            var selectedChooserOverWindow = ObserveChooserWindowFilter();
             var rootStarts = ObserveRootStarts(root.FullName);
             var first = Directory.CreateDirectory(Path.Combine(root.FullName, "one 日本語 100%")).FullName;
             var second = Directory.CreateDirectory(Path.Combine(root.FullName, "two folders")).FullName;
@@ -58,6 +59,7 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(retainedLink.Observed).IsEqualTo(link);
             await Assert.That(linkedMultiple.Result).IsTrue();
             await Assert.That(linkedMultiple.Names.Order(StringComparer.Ordinal).SequenceEqual(new[] { first, first, first, second }.Order(StringComparer.Ordinal))).IsTrue();
+            await Assert.That(selectedChooserOverWindow).IsTrue();
             await Assert.That(veto.Result).IsFalse();
             await Assert.That(veto.Count).IsEqualTo(1);
             await Assert.That(veto.Observed).IsEqualTo(second);

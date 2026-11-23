@@ -34,9 +34,13 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 ## PresentationFramework.dll
 
 GTK file and folder dialogs retain the first successful GTK initialization thread for the lifetime of the process.
-A dialog created on another thread is rejected even after the original thread exits. The native suite checks rejection
-while the original thread is alive; sequential replacement and a corresponding WPF native comparison have not been
-verified. Supporting independent dispatcher threads requires preserving GTK and callback thread affinity.
+A Fedora 45 X11 probe closed a folder chooser, joined its caller, and observed a second caller fail with the GTK
+thread-affinity exception. A corresponding WPF native comparison remains unverified. Supporting independent dispatcher
+threads requires preserving GTK and callback thread affinity.
+
+The GTK native-test driver now selects a visible window only when it contains a chooser. An unrelated visible window no
+longer masks the chooser in a deterministic test. The full selected dialog scenario passed on Fedora 45 isolated X11
+and headless Wayland using .NET 11.0.0; these checks do not establish visual or Windows parity.
 
 GTK XDG-backed known-folder fallbacks no longer use a replacement-character home alias when native `HOME` is invalid;
 independent absolute fallbacks remain available. Absolute environment overrides are also validated before decoding,

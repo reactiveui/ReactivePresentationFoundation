@@ -837,7 +837,7 @@ public sealed partial class FileDialogNativeTests
         {
             var window = Marshal.ReadIntPtr(node);
             var isMessage = NativeMethods.IsInstance(window, NativeMethods.MessageType()) != 0;
-            if (NativeMethods.Visible(window) != 0 && isMessage == message)
+            if (NativeMethods.Visible(window) != 0 && isMessage == message && (message || FindHiddenChooser(window) != 0))
             {
                 return window;
             }
