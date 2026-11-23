@@ -19,8 +19,11 @@ namespace System.Windows.Controls;
 /// </summary>
 internal sealed class TextSearchInternal : DependencyObject
 {
-    /// <summary>The time, in milliseconds, after which the search forgets what the user typed: twice the interval of a double click, which is 500.</summary>
-    private const int TimeoutMilliseconds = 1000;
+    /// <summary>The interval of a double click, in milliseconds, of the desktops that have no setting for it: the default of Windows.</summary>
+    private const int DefaultDoubleClickMilliseconds = 500;
+
+    /// <summary>The number of double click intervals after which the search forgets what the user typed.</summary>
+    private const int TimeoutDoubleClicks = 2;
 
     /// <summary>The capacity of the list of the typed characters.</summary>
     private const int TypedCharactersCapacity = 10;
@@ -152,6 +155,11 @@ internal sealed class TextSearchInternal : DependencyObject
         var text = (string)element.GetValue(TextSearch.TextProperty);
         return string.IsNullOrEmpty(text) ? element.ToString() : text;
     }
+
+    /// <summary>Gets the time after which the search forgets what the user typed: twice the interval of a double click of the system.</summary>
+    /// <returns>The time.</returns>
+    internal static TimeSpan GetTimeout() =>
+        TimeSpan.FromMilliseconds((OperatingSystem.IsWindows() ? NativeMethods.GetDoubleClickTime() : DefaultDoubleClickMilliseconds) * TimeoutDoubleClicks);
 
     /// <summary>
     /// Searches the items of the child items controls, which are the categories of a gallery, for the first item that starts with the characters typed,
@@ -506,7 +514,7 @@ internal sealed class TextSearchInternal : DependencyObject
             _timeoutTimer.Stop();
         }
 
-        _timeoutTimer.Interval = TimeSpan.FromMilliseconds(TimeoutMilliseconds);
+        _timeoutTimer.Interval = GetTimeout();
         _timeoutTimer.Start();
     }
 

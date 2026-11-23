@@ -17,6 +17,9 @@ internal static partial class RibbonHelper
     /// <summary>The name of the culture that stands in for a language that has no specific culture.</summary>
     private const string FallbackCultureName = "en-US";
 
+    /// <summary>Gets or sets the action that plays the sound for a key that was not accepted; the default plays the beep of Windows and does nothing elsewhere.</summary>
+    internal static Action BeepAction { get; set; } = PlatformBeep;
+
     /// <summary>Checks whether an element is another one or one of its ancestors, in the visual tree and then the logical tree.</summary>
     /// <param name="ancestor">The possible ancestor.</param>
     /// <param name="element">The element.</param>
@@ -29,20 +32,8 @@ internal static partial class RibbonHelper
     /// <returns>The presentation source; null without a visual or when the visual is not shown.</returns>
     internal static PresentationSource GetPresentationSourceFromVisual(Visual visual) => visual is null ? null : PresentationSource.FromVisual(visual);
 
-    /// <summary>
-    /// Plays the default beep of the system, to tell the user that a key was not accepted. Windows has such a sound; the other
-    /// desktops have none an application can ask for, and nothing happens there.
-    /// </summary>
-    internal static void Beep()
-    {
-        if (!OperatingSystem.IsWindows())
-        {
-            return;
-        }
-
-        // Whether the sound was played is of no importance.
-        _ = NativeMethods.MessageBeep(0);
-    }
+    /// <summary>Plays the beep of the system through <see cref="BeepAction"/>, to tell the user that a key was not accepted.</summary>
+    internal static void Beep() => BeepAction?.Invoke();
 
     /// <summary>Gets the culture of the language of an element.</summary>
     /// <param name="element">The element.</param>
@@ -81,5 +72,17 @@ internal static partial class RibbonHelper
         }
 
         return null;
+    }
+
+    /// <summary>Plays the default beep of Windows; the other desktops have no sound an application can ask for, and nothing happens there.</summary>
+    private static void PlatformBeep()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        // Whether the sound was played is of no importance.
+        _ = NativeMethods.MessageBeep(0);
     }
 }

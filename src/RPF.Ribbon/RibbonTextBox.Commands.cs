@@ -42,8 +42,7 @@ public partial class RibbonTextBox
     /// <param name="e">The event data.</param>
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        // WPF passes the event to OnKeyUp of the base class here. The text box of RPF edits in OnKeyDown, so the event goes to OnKeyDown.
-        base.OnKeyDown(e);
+        // WPF passes the event to OnKeyUp of the base class here, which does nothing; the text box edits through its command bindings.
         if (e.Key != Key.Enter)
         {
             return;

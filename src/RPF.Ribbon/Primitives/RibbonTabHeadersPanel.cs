@@ -232,9 +232,8 @@ public partial class RibbonTabHeadersPanel : Panel, IScrollInfo
 
             if (child is RibbonTabHeader ribbonTabHeader)
             {
-                // WPF measures with the default padding, which it assigns first. Assigning it here and the padding of the final layout later would change the
-                // padding twice in every pass, and a change of the padding while the panel measures asks for another pass, which never ends. So the header
-                // is measured with the padding it has, and the width it has with the default padding follows from the difference, as the padding adds to it.
+                // The first measure is always done with the default padding.
+                ribbonTabHeader.Padding = ribbonTabHeader.DefaultPadding;
                 var tabHeaderPadding = HorizontalPadding(ribbonTabHeader.DefaultPadding);
                 result.TotalDefaultPaddingAllTabHeaders += tabHeaderPadding;
                 ribbonTabHeader.Measure(constraint);

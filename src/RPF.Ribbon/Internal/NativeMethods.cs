@@ -15,4 +15,10 @@ internal static partial class NativeMethods
     [LibraryImport("user32.dll", EntryPoint = "MessageBeep")]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool MessageBeep(uint type);
+
+    /// <summary>Gets the time, in milliseconds, within which a second click of the mouse counts as a double click.</summary>
+    /// <returns>The time.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [LibraryImport("user32.dll", EntryPoint = "GetDoubleClickTime")]
+    internal static partial int GetDoubleClickTime();
 }

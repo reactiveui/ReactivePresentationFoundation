@@ -21,6 +21,12 @@ namespace System.Windows.Controls.Ribbon;
 [TypeConverter(typeof(RibbonControlLengthConverter))]
 public struct RibbonControlLength : IEquatable<RibbonControlLength>
 {
+    /// <summary>The name of the value parameter in the messages of the constructor.</summary>
+    private const string ValueParameterName = "value";
+
+    /// <summary>The name of the type parameter in the messages of the constructor.</summary>
+    private const string TypeParameterName = "type";
+
     /// <summary>The stored length, normalized to zero for automatic sizing.</summary>
     private readonly double _unitValue;
 
@@ -41,19 +47,17 @@ public struct RibbonControlLength : IEquatable<RibbonControlLength>
     {
         if (double.IsNaN(value))
         {
-            throw new ArgumentException("'value' parameter cannot be NaN.");
+            throw new ArgumentException(string.Format(CultureInfo.CurrentCulture, RibbonStrings.InvalidCtorParameterNoNaN, ValueParameterName));
         }
 
         if (type == RibbonControlLengthUnitType.Star && double.IsInfinity(value))
         {
-            throw new ArgumentException("'value' parameter cannot be Infinity for RibbonControlLengthUnitType.Star.");
+            throw new ArgumentException(string.Format(CultureInfo.CurrentCulture, RibbonStrings.InvalidCtorParameterNoInfinityForStarSize, ValueParameterName));
         }
 
         if (type is < RibbonControlLengthUnitType.Auto or > RibbonControlLengthUnitType.Star)
         {
-            throw new ArgumentException(
-                "'type' parameter is not valid. Valid values are RibbonControlLengthUnitType.Auto, RibbonControlLengthUnitType.Pixel, " +
-                "RibbonControlLengthUnitType.Item, or RibbonControlLengthUnitType.Star.");
+            throw new ArgumentException(string.Format(CultureInfo.CurrentCulture, RibbonStrings.InvalidCtorParameterUnknownRibbonControlLengthUnitType, TypeParameterName));
         }
 
         _unitValue = type == RibbonControlLengthUnitType.Auto ? 0D : value;

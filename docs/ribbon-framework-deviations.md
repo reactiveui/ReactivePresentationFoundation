@@ -22,4 +22,30 @@ The style of a tab header follows `RibbonTab.HeaderStyle` and `Ribbon.TabHeaderS
 `RibbonTabHeader.Style` returns the style that was transferred, the header applies it, and it survives layout and resource changes. The
 framework fix is described in [style-coercion.md](style-coercion.md).
 
+## Closed
+
+- The strings of the ribbon (the command texts, the menu texts, the messages of exceptions, the key tip letters of the quick access toolbar) follow
+  `CultureInfo.CurrentUICulture`, with the neutral text of WPF as the fallback. The translations of the 13 languages WPF 11.0.0 ships (cs, de, es,
+  fr, it, ja, ko, pl, pt-BR, ru, tr, zh-Hans, zh-Hant) are compiled into `RibbonStrings.Localized.cs` from the `xlf` files of WPF, so no satellite
+  assembly and no reflection is needed. A region of a language finds the language through the parent cultures (`fr-CA` gives `fr`).
+  The messages of `RibbonControlLength` use them, as in WPF.
+- `RibbonTextBox` runs its command on the key down event and does not pass the event to the base class, as WPF, which passes it to the
+  `OnKeyUp` of its base class (an empty method). The text box edits through command bindings, so nothing was lost.
+- The text search of the ribbon forgets what was typed after twice the double click time of Windows (`GetDoubleClickTime`); the other desktops
+  have no such setting in RPF and use 500 ms, so 1000 ms.
+- The tab headers panel gives every header its default padding before the first measure of a pass, as WPF does.
+- The key tip beep goes through the internal `RibbonHelper.BeepAction`, whose default plays `MessageBeep` on Windows and does nothing on the
+  other desktops.
+- The rectangles behind the items of the popups of the second and third level of a split application menu item have no size and no fill. This is
+  what WPF does as well: their bindings name borders (`PopupBorder`, `PopupOverlayBorder`) that the template of these levels does not have.
+
+## Still open
+
+- `RibbonWindowSmallIconConverter.ConvertBack` throws `NotSupportedException`, WPF throws `NotImplementedException`. The analyzers of the
+  repository reject `throw new NotImplementedException` and no suppression is allowed.
+- RPF reports the theme name `Aero` on every desktop and the work area of the popup host, which is the portable value of `SystemParameters`.
+- A `ScrollContentPresenter` has no adorner layer of its own (WPF adds one on top of the content), so the key tips of a scroll viewer are drawn
+  in the adorner layer of the window and are not clipped by the viewer.
+- `RibbonTextBox` has no rectangles behind its text for ClearType, and the tab peer has no `GetVisibleBoundingRectCore`.
+
 Verified on Linux. Not verified on Windows or macOS.
