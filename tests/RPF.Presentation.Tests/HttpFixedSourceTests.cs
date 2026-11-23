@@ -207,7 +207,7 @@ public sealed class HttpFixedSourceTests
         await Assert.That(server.LastRequestHeaders).Contains("User-Agent: Mozilla/4.0 (compatible; MSIE 8.0; RPF)");
     }
 
-    /// <summary>The cookies that the application stored for the address are sent with the request.</summary>
+    /// <summary>The cookies that the application stored for the address are sent with the request, among any others stored for the host.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task StoredCookiesAreSent()
@@ -217,7 +217,17 @@ public sealed class HttpFixedSourceTests
 
         _ = new PageContent { Source = server.Source(PageXamlName) }.GetPageRoot(false);
 
-        await Assert.That(server.LastRequestHeaders).Contains("Cookie: rpfsent=one");
+        var cookies = string.Empty;
+        foreach (var line in server.LastRequestHeaders.Split('\n'))
+        {
+            if (line.StartsWith("Cookie:", StringComparison.Ordinal))
+            {
+                cookies = line;
+                break;
+            }
+        }
+
+        await Assert.That(cookies).Contains("rpfsent=one");
     }
 
     /// <summary>The cookies that a response sets are stored for the address.</summary>
