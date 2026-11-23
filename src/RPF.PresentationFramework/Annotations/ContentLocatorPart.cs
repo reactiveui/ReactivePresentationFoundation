@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Globalization;
+using System.Text;
 using System.Xml;
 using MS.Internal.Annotations;
 using MS.Internal.Annotations.Anchoring;
@@ -91,9 +93,9 @@ public sealed class ContentLocatorPart : INotifyPropertyChanged, IOwnedObject
         return true;
     }
 
-    /// <summary>Gets a hash code of the part type, which equal parts share.</summary>
+    /// <summary>Gets the identity hash code of the part, as WPF does: equal parts do not share a hash code.</summary>
     /// <returns>The hash code.</returns>
-    public override int GetHashCode() => PartType.GetHashCode();
+    public override int GetHashCode() => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
 
     /// <summary>Determines whether a part satisfies this part as a query: equal, or when this part includes overlaps, overlapping its range.</summary>
     /// <param name="part">The part of a stored locator.</param>
@@ -117,6 +119,17 @@ public sealed class ContentLocatorPart : INotifyPropertyChanged, IOwnedObject
 
         return OverlapsRangeOf(part);
     }
+
+    /// <summary>Gets the XPath step that selects the elements of the stored XML that match this part when it is used as a query.</summary>
+    /// <param name="namespaceManager">The manager that knows the prefixes of the annotation namespaces.</param>
+    /// <returns>The XPath fragment.</returns>
+    internal string GetQueryFragment(XmlNamespaceManager namespaceManager) =>
+        IncludesOverlaps() ? GetOverlapQueryFragment(namespaceManager) : GetExactQueryFragment(namespaceManager);
+
+    /// <summary>Gets the text that puts a prefix in front of a name.</summary>
+    /// <param name="prefix">The prefix, or null for a name without namespace.</param>
+    /// <returns>The prefix and a colon, or nothing.</returns>
+    private static string PrefixText(string? prefix) => prefix is null ? string.Empty : $"{prefix}:";
 
     /// <summary>Determines whether the character range of a part is the character range of this part or overlaps it.</summary>
     /// <param name="part">The part of a stored locator.</param>
@@ -142,6 +155,50 @@ public sealed class ContentLocatorPart : INotifyPropertyChanged, IOwnedObject
     /// <returns>True when the overlap flag is set.</returns>
     private bool IncludesOverlaps() =>
         _nameValues.TryGetValue(TextSelectionProcessor.IncludeOverlaps, out var overlapsString) && bool.TryParse(overlapsString, out var overlaps) && overlaps;
+
+    /// <summary>Builds the step that selects character range parts whose first segment starts in, or ends after the start of, the range of this part.</summary>
+    /// <param name="namespaceManager">The namespace manager.</param>
+    /// <returns>The XPath fragment.</returns>
+    private string GetOverlapQueryFragment(XmlNamespaceManager namespaceManager)
+    {
+        var corePrefix = namespaceManager.LookupPrefix(AnnotationXml.CoreNamespace);
+        var prefix = namespaceManager.LookupPrefix(PartType.Namespace);
+        TextSelectionProcessor.GetMaxMinLocatorPartValues(this, out var startOffset, out var endOffset);
+        var start = startOffset.ToString(NumberFormatInfo.InvariantInfo);
+        var end = endOffset.ToString(NumberFormatInfo.InvariantInfo);
+        const string itemName = $"@{AnnotationXml.NameAttribute}";
+        const string first = $"substring-before(@{AnnotationXml.ValueAttribute},\",\")";
+        const string second = $"substring-after(@{AnnotationXml.ValueAttribute},\",\")";
+        var step = $"{TextSelectionProcessor.CharacterRangeElementName.Name}/{corePrefix}:{AnnotationXml.ItemElement}";
+        var range = $"(({first} >= {start} and {first} <= {end}) or   ({first} < {start} and {second} >= {start}))";
+        var condition = $"starts-with({itemName}, \"{TextSelectionProcessor.SegmentAttribute}\") and  {range}";
+        return $"{PrefixText(prefix)}{step}[{condition}]";
+    }
+
+    /// <summary>Builds the step that selects the parts of this type that have all the name-value pairs of this part.</summary>
+    /// <param name="namespaceManager">The namespace manager.</param>
+    /// <returns>The XPath fragment.</returns>
+    private string GetExactQueryFragment(XmlNamespaceManager namespaceManager)
+    {
+        var corePrefix = namespaceManager.LookupPrefix(AnnotationXml.CoreNamespace);
+        var prefix = namespaceManager.LookupPrefix(PartType.Namespace);
+        StringBuilder result = new();
+        _ = result.Append(CultureInfo.InvariantCulture, $"{PrefixText(prefix)}{PartType.Name}");
+        var and = false;
+        foreach (var pair in _nameValues)
+        {
+            var condition = $"@{AnnotationXml.NameAttribute}=\"{pair.Key}\" and @{AnnotationXml.ValueAttribute}=\"{pair.Value}\"";
+            _ = result.Append(CultureInfo.InvariantCulture, $"{(and ? "/parent::*" : string.Empty)}/{corePrefix}:{AnnotationXml.ItemElement}[{condition}]");
+            and = true;
+        }
+
+        if (and)
+        {
+            _ = result.Append("/parent::*");
+        }
+
+        return result.ToString();
+    }
 
     /// <summary>Reports a change of the name-value pairs.</summary>
     /// <param name="sender">The dictionary.</param>

@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/Annotations/Component/AdornerPresentationContext.cs.
+using System.Collections.Concurrent;
 using System.Windows.Documents;
 
 namespace MS.Internal.Annotations.Component;
@@ -12,14 +13,14 @@ namespace MS.Internal.Annotations.Component;
 /// </summary>
 internal sealed class AdornerPresentationContext : IPresentationContext
 {
-    /// <summary>The z-level of sticky notes, which are drawn above everything else.</summary>
-    private const int StickyNoteLevel = 0;
+    /// <summary>The z-level of the types that have none registered.</summary>
+    private const int DefaultLevel = 0;
 
-    /// <summary>The z-level of highlights, which are drawn below the sticky notes.</summary>
-    private const int HighlightLevel = 1;
+    /// <summary>The z-levels of the component types.</summary>
+    private static readonly ConcurrentDictionary<Type, int> ZLevels = new();
 
-    /// <summary>The smallest adorner z-order of the sticky note level.</summary>
-    private const int StickyNoteMinimum = (int.MaxValue >> 1) + 1;
+    /// <summary>The range of adorner z-orders of each z-level.</summary>
+    private static readonly ConcurrentDictionary<int, ZRange> ZRanges = new();
 
     /// <summary>The adorner layer that holds the components.</summary>
     private readonly AdornerLayer _adornerLayer;
@@ -120,6 +121,31 @@ internal sealed class AdornerPresentationContext : IPresentationContext
         UpdateComponentZOrder(component);
     }
 
+    /// <summary>Determines whether another context hosts in the same adorner layer.</summary>
+    /// <param name="obj">The other object.</param>
+    /// <returns>True when it is a context of the same layer.</returns>
+    public override bool Equals(object? obj) => obj is AdornerPresentationContext other && ReferenceEquals(other._adornerLayer, _adornerLayer);
+
+    /// <summary>Gets the hash code of the adorner layer of the context.</summary>
+    /// <returns>The hash code.</returns>
+    public override int GetHashCode() => _adornerLayer.GetHashCode();
+
+    /// <summary>Sets the z-level of a component type.</summary>
+    /// <param name="type">The component type.</param>
+    /// <param name="level">The z-level, where lower levels are drawn on top.</param>
+    internal static void SetTypeZLevel(Type type, int level)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentOutOfRangeException.ThrowIfNegative(level);
+        ZLevels[type] = level;
+    }
+
+    /// <summary>Sets the range of adorner z-orders of a z-level, unless the level has one.</summary>
+    /// <param name="level">The z-level.</param>
+    /// <param name="min">One end of the range.</param>
+    /// <param name="max">The other end of the range.</param>
+    internal static void SetZLevelRange(int level, int min, int max) => _ = ZRanges.TryAdd(level, new(min, max));
+
     /// <summary>Hosts a component in an adorner layer: wraps it in an adorner, adds that to the layer and gives the component its context.</summary>
     /// <param name="adornerLayer">The layer.</param>
     /// <param name="component">The component.</param>
@@ -180,16 +206,30 @@ internal sealed class AdornerPresentationContext : IPresentationContext
         return result;
     }
 
-    /// <summary>Gets the z-level of a component: sticky notes are above everything else.</summary>
+    /// <summary>Gets the z-level of a component from the level that was registered for its type.</summary>
     /// <param name="component">The component.</param>
-    /// <returns>The level, where lower levels are drawn on top.</returns>
-    private static int GetComponentLevel(IAnnotationComponent component) => component is StickyNoteControl ? StickyNoteLevel : HighlightLevel;
+    /// <returns>The level, where lower levels are drawn on top; level 0 for a type that has none.</returns>
+    private static int GetComponentLevel(IAnnotationComponent component) => ZLevels.TryGetValue(component.GetType(), out var level) ? level : DefaultLevel;
 
-    /// <summary>Converts the z-order of a component to the z-order of its adorner, which is shifted into the range of the level.</summary>
+    /// <summary>Converts the z-order of a component to the z-order of its adorner, which is shifted into the range of the level and limited to it.</summary>
     /// <param name="order">The z-order of the component.</param>
     /// <param name="level">The z-level.</param>
     /// <returns>The z-order of the adorner.</returns>
-    private static int ComponentToAdorner(int order, int level) => level == StickyNoteLevel ? (int)Math.Min((long)order + StickyNoteMinimum, int.MaxValue) : 0;
+    private static int ComponentToAdorner(int order, int level)
+    {
+        if (!ZRanges.TryGetValue(level, out var range))
+        {
+            return order;
+        }
+
+        var result = unchecked(order + range.Min);
+        if (result < range.Min)
+        {
+            result = range.Min;
+        }
+
+        return result > range.Max ? range.Max : result;
+    }
 
     /// <summary>Adds an adorner to a list that is sorted by the z-order of the components, after the last adorner with a smaller or the same z-order.</summary>
     /// <param name="adorners">The list.</param>
@@ -262,5 +302,24 @@ internal sealed class AdornerPresentationContext : IPresentationContext
         return IsInternalComponent(component)
             ? _annotationAdorner!
             : FindAnnotationAdorner(component) ?? throw new InvalidOperationException("The component is not in the presentation context.");
+    }
+
+    /// <summary>The range of adorner z-orders of a z-level.</summary>
+    private readonly struct ZRange
+    {
+        /// <summary>Initializes a new instance of the <see cref="ZRange"/> struct; the ends are put in order.</summary>
+        /// <param name="min">One end of the range.</param>
+        /// <param name="max">The other end of the range.</param>
+        internal ZRange(int min, int max)
+        {
+            Min = Math.Min(min, max);
+            Max = Math.Max(min, max);
+        }
+
+        /// <summary>Gets the smallest adorner z-order of the level.</summary>
+        internal int Min { get; }
+
+        /// <summary>Gets the largest adorner z-order of the level.</summary>
+        internal int Max { get; }
     }
 }

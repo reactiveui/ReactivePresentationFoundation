@@ -155,8 +155,8 @@ public sealed class Annotation : IXmlSerializable
 
         AnnotationXml.DeclareNamespaces(writer, true);
         writer.WriteAttributeString(AnnotationXml.IdAttribute, XmlConvert.ToString(_id));
-        writer.WriteAttributeString(AnnotationXml.CreationTimeAttribute, XmlConvert.ToString(_created, XmlDateTimeSerializationMode.RoundtripKind));
-        writer.WriteAttributeString(AnnotationXml.LastModificationTimeAttribute, XmlConvert.ToString(_modified, XmlDateTimeSerializationMode.RoundtripKind));
+        writer.WriteAttributeString(AnnotationXml.CreationTimeAttribute, XmlConvert.ToString(_created, XmlDateTimeSerializationMode.Local));
+        writer.WriteAttributeString(AnnotationXml.LastModificationTimeAttribute, XmlConvert.ToString(_modified, XmlDateTimeSerializationMode.Local));
         writer.WriteStartAttribute(AnnotationXml.TypeAttribute);
         writer.WriteQualifiedName(_typeName.Name, _typeName.Namespace);
         writer.WriteEndAttribute();
@@ -304,11 +304,11 @@ public sealed class Annotation : IXmlSerializable
             }
             else if (name == AnnotationXml.CreationTimeAttribute)
             {
-                created = XmlConvert.ToDateTime(value, XmlDateTimeSerializationMode.RoundtripKind);
+                created = XmlConvert.ToDateTime(value, XmlDateTimeSerializationMode.Local);
             }
             else if (name == AnnotationXml.LastModificationTimeAttribute)
             {
-                modified = XmlConvert.ToDateTime(value, XmlDateTimeSerializationMode.RoundtripKind);
+                modified = XmlConvert.ToDateTime(value, XmlDateTimeSerializationMode.Local);
             }
             else if (name == AnnotationXml.TypeAttribute)
             {

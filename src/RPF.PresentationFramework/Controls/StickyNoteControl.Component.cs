@@ -153,7 +153,14 @@ public sealed partial class StickyNoteControl
         UpdateNoteWithAnnotation(StickyNoteAnnotation.AllValues);
 
         // A note whose anchor does not start in the visible text is not shown.
-        SetValue(VisibilityProperty, (attachedAnnotation.AttachmentLevel & AttachmentLevel.StartPortion) == 0 ? Visibility.Collapsed : Visibility.Visible);
+        if ((attachedAnnotation.AttachmentLevel & AttachmentLevel.StartPortion) == 0)
+        {
+            SetValue(VisibilityProperty, Visibility.Collapsed);
+            return;
+        }
+
+        SetValue(VisibilityProperty, Visibility.Visible);
+        RequestBringIntoView += OnRequestBringIntoView;
     }
 
     /// <summary>Lets go of the attached annotation.</summary>
@@ -161,6 +168,7 @@ public sealed partial class StickyNoteControl
     {
         _attachedAnnotation!.Annotation.CargoChanged -= OnAnnotationUpdated;
         _attachedAnnotation.Annotation.AuthorChanged -= OnAuthorUpdated;
+        RequestBringIntoView -= OnRequestBringIntoView;
         GiveUpFocus();
         _anchor!.RemoveAttachedAnnotation(_attachedAnnotation);
         _anchor = null;

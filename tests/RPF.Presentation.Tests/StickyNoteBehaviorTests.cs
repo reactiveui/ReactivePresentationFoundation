@@ -41,8 +41,14 @@ public sealed class StickyNoteBehaviorTests
     /// <summary>The height that the test shrinks a note to, which is less than its minimum height.</summary>
     private const double SmallHeight = 40;
 
+    /// <summary>The RTF that the paste tests paste.</summary>
+    private const string PastedRtf = "{\\rtf1\\ansi Pasted}";
+
     /// <summary>The number of notes that the tests with several notes create.</summary>
     private const int TwoNotes = 2;
+
+    /// <summary>The bytes of an image that the paste tests paste.</summary>
+    private static readonly byte[] ImageBytes = [1];
 
     /// <summary>The measurer that was registered before the test.</summary>
     private ITextMeasurer? _previous;
@@ -208,6 +214,82 @@ public sealed class StickyNoteBehaviorTests
         back.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Mouse.PreviewMouseDownEvent, Source = back });
 
         await Assert.That(FindAll<StickyNoteControl>(Host.Root(viewer)).IndexOf(back)).IsGreaterThan(FindAll<StickyNoteControl>(Host.Root(viewer)).IndexOf(front));
+    }
+
+    /// <summary>An editing mode that the ink canvas sets itself is copied back to the note, so that the menu shows it: the two way coupling of WPF.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task AnEditingModeThatTheInkCanvasSetsItselfIsShownInTheMenu()
+    {
+        var fixture = CreateFixture(true);
+
+        Part<InkCanvas>(fixture.Note, ContentName).EditingMode = InkCanvasEditingMode.EraseByStroke;
+
+        await Assert.That(Part<MenuItem>(fixture.Note, "PART_EraseMenuItem").IsChecked).IsTrue();
+        await Assert.That(Part<MenuItem>(fixture.Note, "PART_InkMenuItem").IsChecked).IsFalse();
+        StickyNoteControl.InkCommand.Execute(InkCanvasEditingMode.Select, fixture.Note);
+        await Assert.That(Part<MenuItem>(fixture.Note, "PART_SelectMenuItem").IsChecked).IsTrue();
+        await Assert.That(Part<MenuItem>(fixture.Note, "PART_EraseMenuItem").IsChecked).IsFalse();
+    }
+
+    /// <summary>RTF that is pasted into a text note becomes XAML.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task PastedRtfBecomesXaml()
+    {
+        var fixture = CreateFixture(false);
+        DataObject data = new();
+        data.SetData(DataFormats.Rtf, PastedRtf);
+        DataObjectPastingEventArgs args = new(data, false, DataFormats.Rtf);
+
+        Part<RichTextBox>(fixture.Note, ContentName).RaiseEvent(args);
+
+        await Assert.That(args.CommandCancelled).IsFalse();
+        await Assert.That(args.FormatToApply).IsEqualTo(DataFormats.Xaml);
+        await Assert.That(args.DataObject.GetData(DataFormats.Xaml) as string).Contains("Pasted");
+    }
+
+    /// <summary>An image that is pasted into a text note is refused, and XAML is chosen over a XAML package.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task PastedImagesAreRefusedAndXamlIsPreferredOverAPackage()
+    {
+        var fixture = CreateFixture(false);
+        var box = Part<RichTextBox>(fixture.Note, ContentName);
+        DataObject image = new();
+        image.SetData(DataFormats.Bitmap, ImageBytes);
+        DataObjectPastingEventArgs imageArgs = new(image, false, DataFormats.Bitmap);
+        DataObject package = new();
+        package.SetData(DataFormats.XamlPackage, new MemoryStream());
+        package.SetData(DataFormats.Xaml, "<Section xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" />");
+        DataObjectPastingEventArgs packageArgs = new(package, false, DataFormats.XamlPackage);
+        DataObject text = new();
+        text.SetData(DataFormats.UnicodeText, TypedText);
+        DataObjectPastingEventArgs textArgs = new(text, false, DataFormats.UnicodeText);
+
+        box.RaiseEvent(imageArgs);
+        box.RaiseEvent(packageArgs);
+        box.RaiseEvent(textArgs);
+
+        await Assert.That(imageArgs.CommandCancelled).IsTrue();
+        await Assert.That(packageArgs.FormatToApply).IsEqualTo(DataFormats.Xaml);
+        await Assert.That(textArgs.CommandCancelled).IsFalse();
+        await Assert.That(textArgs.FormatToApply).IsEqualTo(DataFormats.UnicodeText);
+    }
+
+    /// <summary>A request of a note to be brought into view makes the annotated element bring the area of the note into view.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task ARequestToBringANoteIntoViewReachesTheAnnotatedElement()
+    {
+        var fixture = CreateFixture(false);
+        List<Rect> requests = [];
+        fixture.Viewer.RequestBringIntoView += (_, e) => requests.Add(e.TargetRect);
+
+        fixture.Note.BringIntoView();
+        Host.RunBackground(fixture.Viewer);
+
+        await Assert.That(requests.Exists(static rectangle => !rectangle.IsEmpty)).IsTrue();
     }
 
     /// <summary>Creates a viewer with a service and a note over a word of its text.</summary>

@@ -39,6 +39,9 @@ public sealed partial class StickyNoteControl
     /// <summary>The ink canvas whose strokes the note listens to.</summary>
     private InkCanvas? _listenedCanvas;
 
+    /// <summary>Whether the note is setting the editing mode of its ink canvas, so that the change is not copied back to the note.</summary>
+    private bool _isSettingCanvasMode;
+
     /// <summary>Gets the text or the ink of the note, or null while the note has none.</summary>
     internal IStickyNoteContent? Content => _content;
 
@@ -271,6 +274,7 @@ public sealed partial class StickyNoteControl
         if (inner is InkCanvas canvas)
         {
             canvas.StrokesReplaced += OnInkCanvasStrokesReplaced;
+            canvas.EditingModeChanged += OnInkCanvasEditingModeChanged;
             canvas.SelectionMoving += OnInkCanvasSelectionMoving;
             canvas.SelectionResizing += OnInkCanvasSelectionResizing;
             _listenedCanvas = canvas;
@@ -288,6 +292,7 @@ public sealed partial class StickyNoteControl
         if (inner is InkCanvas canvas)
         {
             canvas.StrokesReplaced -= OnInkCanvasStrokesReplaced;
+            canvas.EditingModeChanged -= OnInkCanvasEditingModeChanged;
             canvas.SelectionMoving -= OnInkCanvasSelectionMoving;
             canvas.SelectionResizing -= OnInkCanvasSelectionResizing;
             StopListenToStrokes(canvas.Strokes);
@@ -306,7 +311,15 @@ public sealed partial class StickyNoteControl
             return;
         }
 
-        canvas.EditingMode = IsKeyboardFocusWithin ? (InkCanvasEditingMode)GetValue(InkEditingModeProperty)! : InkCanvasEditingMode.None;
+        _isSettingCanvasMode = true;
+        try
+        {
+            canvas.EditingMode = IsKeyboardFocusWithin ? (InkCanvasEditingMode)GetValue(InkEditingModeProperty)! : InkCanvasEditingMode.None;
+        }
+        finally
+        {
+            _isSettingCanvasMode = false;
+        }
     }
 
     /// <summary>Gives the ink canvas the pen: the foreground colour of the note, with the width of its pen.</summary>
@@ -427,6 +440,19 @@ public sealed partial class StickyNoteControl
 
     /// <summary>Copies the ink to the annotation.</summary>
     private void OnInkDataChanged() => UpdateAnnotationWithNote(XmlToken.Ink);
+
+    /// <summary>Copies an editing mode that the ink canvas set itself, such as the eraser end of a stylus, back to the note: the other direction of the two way coupling.</summary>
+    /// <param name="sender">The ink canvas.</param>
+    /// <param name="e">The event data.</param>
+    private void OnInkCanvasEditingModeChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isSettingCanvasMode || sender is not InkCanvas canvas || (InkCanvasEditingMode)GetValue(InkEditingModeProperty)! == canvas.EditingMode)
+        {
+            return;
+        }
+
+        SetValue(InkEditingModeProperty, canvas.EditingMode);
+    }
 
     /// <summary>Moves the listening to the new strokes when the strokes of the ink canvas were replaced.</summary>
     /// <param name="sender">The ink canvas.</param>

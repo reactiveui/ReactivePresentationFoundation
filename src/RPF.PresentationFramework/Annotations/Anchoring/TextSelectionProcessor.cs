@@ -30,6 +30,12 @@ internal sealed class TextSelectionProcessor : SelectionProcessor
     /// <summary>The types of the locator parts that the processor resolves.</summary>
     private static readonly XmlQualifiedName[] LocatorPartTypeNames = [CharacterRangeElementName];
 
+    /// <summary>The range of document offsets that a printed page shows, which anchors are clamped to instead of the pages of the viewer, or null.</summary>
+    private (int Start, int End)? _targetRange;
+
+    /// <summary>Gets or sets a value indicating whether anchors are clamped to the text that the viewer shows, which turns the attachment levels into partial ones.</summary>
+    internal bool Clamping { get; set; } = true;
+
     /// <summary>Reads the smallest start offset and the largest end offset of the segments of a character range part.</summary>
     /// <param name="locatorPart">The part.</param>
     /// <param name="startOffset">The smallest start offset.</param>
@@ -124,31 +130,10 @@ internal sealed class TextSelectionProcessor : SelectionProcessor
             throw new ArgumentException($"The locator part type '{locatorPart.PartType.Namespace}:{locatorPart.PartType.Name}' is not the one that the processor handles.", nameof(locatorPart));
         }
 
-        var count = ReadSegmentCount(locatorPart);
-        TextAnchor anchor = new();
         attachmentLevel = AttachmentLevel.Unresolved;
-        for (var i = 0; i < count; i++)
+        if (!TryResolveSegments(locatorPart, startNode, out var anchor))
         {
-            GetLocatorPartSegmentValues(locatorPart, i, out var startOffset, out var endOffset);
-            if (!GetNodesStartAndEnd(startNode, out var elementStart, out var elementEnd))
-            {
-                return null;
-            }
-
-            var textRangeLength = elementStart.GetOffsetToPosition(elementEnd);
-            if (startOffset > textRangeLength)
-            {
-                return null;
-            }
-
-            var start = elementStart.GetPositionAtOffset(startOffset);
-            var end = textRangeLength <= endOffset ? elementEnd : elementStart.GetPositionAtOffset(endOffset);
-            if (start is null || end is null || start.CompareTo(end) >= 0)
-            {
-                return null;
-            }
-
-            anchor.AddTextSegment(start, end);
+            return null;
         }
 
         if (anchor.IsEmpty)
@@ -157,12 +142,56 @@ internal sealed class TextSelectionProcessor : SelectionProcessor
         }
 
         attachmentLevel = AttachmentLevel.Full;
-        return anchor;
+        return Clamping ? ClampToShownText(anchor, startNode, ref attachmentLevel) : anchor;
     }
 
     /// <summary>Gets the types of the locator parts of the processor.</summary>
     /// <returns>A copy of the types.</returns>
     internal override XmlQualifiedName[] GetLocatorPartTypes() => (XmlQualifiedName[])LocatorPartTypeNames.Clone();
+
+    /// <summary>Clamps the anchors that are resolved to the document offsets that a printed page shows, instead of to the pages of the viewer.</summary>
+    /// <param name="start">The document offset of the start of the page text.</param>
+    /// <param name="end">The document offset of the end of the page text.</param>
+    internal void SetTargetRange(int start, int end) => _targetRange = (start, end);
+
+    /// <summary>Clamps the anchors that are resolved to the pages of the viewer again.</summary>
+    internal void ClearTargetRange() => _targetRange = null;
+
+    /// <summary>Resolves the segments of a character range part to text segments of an anchor.</summary>
+    /// <param name="locatorPart">The part.</param>
+    /// <param name="startNode">The node whose text the offsets are relative to.</param>
+    /// <param name="anchor">The anchor with a segment for each segment of the part.</param>
+    /// <returns>False when a segment is beyond the text or of no length.</returns>
+    private static bool TryResolveSegments(ContentLocatorPart locatorPart, DependencyObject startNode, out TextAnchor anchor)
+    {
+        var count = ReadSegmentCount(locatorPart);
+        anchor = new();
+        for (var i = 0; i < count; i++)
+        {
+            GetLocatorPartSegmentValues(locatorPart, i, out var startOffset, out var endOffset);
+            if (!GetNodesStartAndEnd(startNode, out var elementStart, out var elementEnd))
+            {
+                return false;
+            }
+
+            var textRangeLength = elementStart.GetOffsetToPosition(elementEnd);
+            if (startOffset > textRangeLength)
+            {
+                return false;
+            }
+
+            var start = elementStart.GetPositionAtOffset(startOffset);
+            var end = textRangeLength <= endOffset ? elementEnd : elementStart.GetPositionAtOffset(endOffset);
+            if (start is null || end is null || start.CompareTo(end) >= 0)
+            {
+                return false;
+            }
+
+            anchor.AddTextSegment(start, end);
+        }
+
+        return true;
+    }
 
     /// <summary>Reads the number of segments of a character range part.</summary>
     /// <param name="locatorPart">The part.</param>
@@ -231,5 +260,39 @@ internal sealed class TextSelectionProcessor : SelectionProcessor
     {
         startOffset = elementStart.CompareTo(segment.Start) >= 0 ? 0 : elementStart.GetOffsetToPosition(segment.Start);
         endOffset = elementStart.GetOffsetToPosition(elementEnd.CompareTo(segment.End) >= 0 ? segment.End : elementEnd);
+    }
+
+    /// <summary>Keeps the part of an anchor that is in the text that is shown and lowers the attachment level for each end that was cut off.</summary>
+    /// <param name="anchor">The anchor, which is changed.</param>
+    /// <param name="startNode">The node that holds the text: the viewer, or the document of a printed page.</param>
+    /// <param name="attachmentLevel">The level of the whole anchor, which becomes unresolved when none of the anchor is shown.</param>
+    /// <returns>The anchor, or null when none of it is shown.</returns>
+    private TextAnchor? ClampToShownText(TextAnchor anchor, DependencyObject startNode, ref AttachmentLevel attachmentLevel)
+    {
+        if (FlowPageText.GetShownSegments(startNode, anchor.Start!.Document, _targetRange) is not { } shown)
+        {
+            return anchor;
+        }
+
+        var currentStart = anchor.Start;
+        var currentEnd = anchor.End;
+        var clamped = TextAnchor.TrimToIntersectionWith(anchor, shown);
+        if (clamped is null)
+        {
+            attachmentLevel = AttachmentLevel.Unresolved;
+            return null;
+        }
+
+        if (clamped.Start!.CompareTo(currentStart!) != 0)
+        {
+            attachmentLevel &= ~AttachmentLevel.StartPortion;
+        }
+
+        if (clamped.End!.CompareTo(currentEnd!) != 0)
+        {
+            attachmentLevel &= ~AttachmentLevel.EndPortion;
+        }
+
+        return clamped;
     }
 }

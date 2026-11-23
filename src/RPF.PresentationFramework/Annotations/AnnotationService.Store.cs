@@ -3,8 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Annotations/AnnotationService.cs.
 using System.Windows.Annotations.Storage;
-using System.Windows.Controls.Primitives;
-using System.Windows.Documents;
 using MS.Internal.Annotations;
 using MS.Internal.Annotations.Anchoring;
 
@@ -111,11 +109,6 @@ public sealed partial class AnnotationService
         }
 
         AttachedAnnotation attachedAnnotation = new(LocatorManager, annotation, anchor, attachedAnchor!, attachmentLevel);
-        if (_root is DocumentViewerBase { Document: FlowDocument } viewer && !FlowPageFilter.IsShown(viewer, attachedAnnotation))
-        {
-            return null;
-        }
-
         DoAddAttachedAnnotation(attachedAnnotation);
         return AttachedAnnotationChangedEventArgs.Added(attachedAnnotation);
     }
@@ -209,7 +202,19 @@ public sealed partial class AnnotationService
             return;
         }
 
-        var fullAnchor = FindAttachedAnchor(attachedAnnotation.Anchor, out var attachmentLevel);
+        // The whole anchor is wanted, also where it is beyond the text that the viewer shows.
+        LocatorManager.SetClamping(false);
+        object? fullAnchor;
+        AttachmentLevel attachmentLevel;
+        try
+        {
+            fullAnchor = FindAttachedAnchor(attachedAnnotation.Anchor, out attachmentLevel);
+        }
+        finally
+        {
+            LocatorManager.SetClamping(true);
+        }
+
         if (attachmentLevel != AttachmentLevel.Full)
         {
             return;

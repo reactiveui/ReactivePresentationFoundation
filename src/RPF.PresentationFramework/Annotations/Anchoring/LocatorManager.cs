@@ -32,6 +32,12 @@ internal sealed partial class LocatorManager : DispatcherObject
     /// <summary>The store to use when there is no service, or null to use the store of the service.</summary>
     private readonly AnnotationStore? _internalStore;
 
+    /// <summary>The processor of text selections, which clamps anchors to the shown text.</summary>
+    private TextSelectionProcessor? _textProcessor;
+
+    /// <summary>The prefixes that the members of the group that is being resolved start with, or null.</summary>
+    private ContentLocator[]? _groupPrefixes;
+
     /// <summary>Initializes a new instance of the <see cref="LocatorManager"/> class.</summary>
     /// <param name="store">The store to read annotations from, or null to use the store of the service of each node.</param>
     private LocatorManager(AnnotationStore? store) => _internalStore = store;
@@ -115,6 +121,18 @@ internal sealed partial class LocatorManager : DispatcherObject
             _locatorPartHandlers[type] = processor;
         }
     }
+
+    /// <summary>Sets whether anchors of text are clamped to the text that the viewer shows, which is on by default and off to resolve the whole anchor.</summary>
+    /// <param name="clamping">True to clamp.</param>
+    internal void SetClamping(bool clamping) => _textProcessor?.Clamping = clamping;
+
+    /// <summary>Clamps anchors of text to a range of document offsets, as a printed page shows, instead of to the pages of the viewer.</summary>
+    /// <param name="start">The start of the range.</param>
+    /// <param name="end">The end of the range.</param>
+    internal void SetFlowTargetRange(int start, int end) => _textProcessor?.SetTargetRange(start, end);
+
+    /// <summary>Clamps anchors of text to the pages of the viewer again.</summary>
+    internal void ClearFlowTargetRange() => _textProcessor?.ClearTargetRange();
 
     /// <summary>Gets the processor of a type of selection, looking at the base types too.</summary>
     /// <param name="selectionType">The type of the selection.</param>
@@ -222,6 +240,7 @@ internal sealed partial class LocatorManager : DispatcherObject
         RegisterSelectionProcessor(nodeProcessor, typeof(FrameworkElement));
         RegisterSelectionProcessor(nodeProcessor, typeof(FrameworkContentElement));
         TextSelectionProcessor textProcessor = new();
+        _textProcessor = textProcessor;
         RegisterSelectionProcessor(textProcessor, typeof(TextRange));
         RegisterSelectionProcessor(textProcessor, typeof(TextAnchor));
         RegisterSubTreeProcessor(new FixedPageProcessor(this), FixedPageProcessor.Id);

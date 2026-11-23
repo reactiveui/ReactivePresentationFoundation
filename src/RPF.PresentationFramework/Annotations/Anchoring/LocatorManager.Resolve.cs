@@ -50,7 +50,7 @@ internal sealed partial class LocatorManager
         object? anchor = null;
         if (realLocator is null || locatorPartIdx < realLocator.Parts.Count)
         {
-            anchor = InternalResolveLocator(locator, locatorPartIdx, startNode, locatorPartIdx != 0, out attachmentLevel);
+            anchor = InternalResolveLocator(locator, locatorPartIdx, startNode, locatorPartIdx != 0, prefixes, out attachmentLevel);
         }
 
         if (attachmentLevel != AttachmentLevel.Unresolved || locatorPartIdx <= 0)
@@ -206,6 +206,17 @@ internal sealed partial class LocatorManager
     /// <param name="attachmentLevel">How much of the locator resolved.</param>
     /// <returns>The resolved anchor, or null.</returns>
     private object? InternalResolveLocator(ContentLocatorBase locator, int offset, DependencyObject startNode, bool skipStartNode, out AttachmentLevel attachmentLevel)
+        => InternalResolveLocator(locator, offset, startNode, skipStartNode, null, out attachmentLevel);
+
+    /// <summary>Resolves a locator or group below a node, where the members of a group start with one of the prefixes that the node is described by.</summary>
+    /// <param name="locator">The locator or group.</param>
+    /// <param name="offset">The index of the part to start at.</param>
+    /// <param name="startNode">The node to start the search at.</param>
+    /// <param name="skipStartNode">Whether the start node itself is not tested.</param>
+    /// <param name="prefixes">The locators that describe the start node, or null when the group is resolved from the root of the service.</param>
+    /// <param name="attachmentLevel">How much of the locator resolved.</param>
+    /// <returns>The resolved anchor, or null.</returns>
+    private object? InternalResolveLocator(ContentLocatorBase locator, int offset, DependencyObject startNode, bool skipStartNode, ContentLocator[]? prefixes, out AttachmentLevel attachmentLevel)
     {
         attachmentLevel = AttachmentLevel.Full;
         if (locator is ContentLocator realLocator && offset == realLocator.Parts.Count - 1)
@@ -220,6 +231,11 @@ internal sealed partial class LocatorManager
         IList<ContentLocator> locators;
         if (locator is ContentLocatorGroup locatorGroup)
         {
+            if (prefixes is { Length: > 0 })
+            {
+                return ResolveGroupWithPrefixes(locatorGroup.Locators, startNode, prefixes, out attachmentLevel);
+            }
+
             startNode = AnnotationService.GetServiceCore(startNode)?.Root ?? startNode;
             locators = locatorGroup.Locators;
             offset = 0;
@@ -231,6 +247,25 @@ internal sealed partial class LocatorManager
         }
 
         return ResolveLocators(locators, offset, startNode, skipStartNode, out attachmentLevel);
+    }
+
+    /// <summary>Resolves the locators of a group that start with the prefixes of the start node, where the node is not below a service: the document of a printed page.</summary>
+    /// <param name="locators">The locators.</param>
+    /// <param name="startNode">The node that the prefixes describe.</param>
+    /// <param name="prefixes">The locators that describe the node.</param>
+    /// <param name="attachmentLevel">How much of the group resolved.</param>
+    /// <returns>The resolved anchor, or null.</returns>
+    private object? ResolveGroupWithPrefixes(IList<ContentLocator> locators, DependencyObject startNode, ContentLocator[] prefixes, out AttachmentLevel attachmentLevel)
+    {
+        _groupPrefixes = prefixes;
+        try
+        {
+            return ResolveLocators(locators, 0, startNode, false, out attachmentLevel);
+        }
+        finally
+        {
+            _groupPrefixes = null;
+        }
     }
 
     /// <summary>Resolves the locators of a group, the first as the start, the last as the end and the others as the middle of an anchor.</summary>
@@ -327,7 +362,25 @@ internal sealed partial class LocatorManager
         bool skipStartNode)
     {
         ResolvingLocatorState data = new(locator, offset);
-        AnnotationTreeWalker.Walk(startNode, skipStartNode, ResolveLocatorPart, TerminateResolve, data);
+        if (_groupPrefixes is { } prefixes)
+        {
+            // A member is resolved as a locator of its own, which must not resolve groups again.
+            _groupPrefixes = null;
+            try
+            {
+                data.AttachedAnchor = FindAttachedAnchor(startNode, prefixes, locator, out var memberLevel);
+                data.AttachmentLevel = memberLevel;
+            }
+            finally
+            {
+                _groupPrefixes = prefixes;
+            }
+        }
+        else
+        {
+            AnnotationTreeWalker.Walk(startNode, skipStartNode, ResolveLocatorPart, TerminateResolve, data);
+        }
+
         if (data.AttachmentLevel != AttachmentLevel.Full || data.AttachedAnchor is null)
         {
             attachmentLevel &= ~attemptedLevel;

@@ -105,16 +105,56 @@ public sealed partial class AnnotationDocumentPaginator
     {
         foreach (var locator in anchor.ContentLocators)
         {
-            var resolved = _locatorManager.FindAttachedAnchor(page.Document, [page.Prefix], locator, out var level);
-            if (level is AttachmentLevel.Unresolved or AttachmentLevel.Incomplete || resolved is not TextAnchor textAnchor)
+            // The anchor is clamped to the text of the page.
+            _locatorManager.SetFlowTargetRange(page.Start, page.End);
+            object? resolved;
+            AttachmentLevel level;
+            try
+            {
+                resolved = _locatorManager.FindAttachedAnchor(page.Document, [page.Prefix], locator, out level);
+            }
+            finally
+            {
+                _locatorManager.ClearFlowTargetRange();
+            }
+
+            if (level is AttachmentLevel.Unresolved or AttachmentLevel.Incomplete || resolved is not TextAnchor)
             {
                 continue;
             }
 
-            return FlowPageFilter.IsOnPage(annotation, textAnchor, page.Start, page.End) ? new(_locatorManager, annotation, anchor, resolved, level, page.Content) : null;
+            AttachedAnnotation attached = new(_locatorManager, annotation, anchor, resolved, level, page.Content);
+            ResolveFullAnchor(page, locator, attached);
+            return attached;
         }
 
         return null;
+    }
+
+    /// <summary>Resolves the whole anchor of an attached annotation that was clamped to the text of its page.</summary>
+    /// <param name="page">The page of the attached annotation.</param>
+    /// <param name="locator">The locator that resolved.</param>
+    /// <param name="attached">The attached annotation.</param>
+    private void ResolveFullAnchor(in FlowPageTarget page, ContentLocatorBase locator, AttachedAnnotation attached)
+    {
+        if (attached.AttachmentLevel == AttachmentLevel.Full)
+        {
+            return;
+        }
+
+        _locatorManager.SetClamping(false);
+        try
+        {
+            var full = _locatorManager.FindAttachedAnchor(page.Document, [page.Prefix], locator, out var fullLevel);
+            if (fullLevel == AttachmentLevel.Full)
+            {
+                attached.SetFullyAttachedAnchor(full);
+            }
+        }
+        finally
+        {
+            _locatorManager.SetClamping(true);
+        }
     }
 
     /// <summary>A page of a flow document whose annotations are looked for.</summary>

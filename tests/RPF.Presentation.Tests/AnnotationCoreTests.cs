@@ -178,7 +178,7 @@ public sealed class AnnotationCoreTests
         await Assert.That(new AnnotationResource(ResourceName).Name).IsEqualTo(ResourceName);
     }
 
-    /// <summary>Content locator parts with the same type and pairs are equal and share a hash code.</summary>
+    /// <summary>Content locator parts with the same type and pairs are equal; the hash code is the identity hash code, as in WPF.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
     public async Task EqualPartsHaveTheSameTypeAndPairs()
@@ -190,7 +190,8 @@ public sealed class AnnotationCoreTests
         second.NameValuePairs.Add(Key, Value);
 
         await Assert.That(first.Equals(second)).IsTrue();
-        await Assert.That(first.GetHashCode()).IsEqualTo(second.GetHashCode());
+        await Assert.That(first.GetHashCode()).IsEqualTo(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(first));
+        await Assert.That(second.GetHashCode()).IsEqualTo(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(second));
     }
 
     /// <summary>Parts with different name-value pairs are not equal.</summary>

@@ -1,22 +1,23 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Annotations/Storage/XmlStreamStore.cs.
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Text;
-using System.Windows.Markup;
 using System.Xml;
+using System.Xml.XPath;
+using MS.Internal.Annotations.Storage;
 
 namespace System.Windows.Annotations.Storage;
 
 /// <summary>Stores annotations as XML in a stream.</summary>
+/// <remarks>The store keeps the XML document it loaded and writes the annotations that changed back into it, so content that the store does not interpret stays where it was.</remarks>
 [SuppressMessage("Design", "SST1901", Justification = "The inherited protected SyncRoot is the WPF synchronization object; the type is sealed so no outside code can derive.")]
-public sealed class XmlStreamStore : AnnotationStore
+public sealed partial class XmlStreamStore : AnnotationStore
 {
     /// <summary>The namespace of the XAML presentation schema, which the store always recognizes.</summary>
     private const string PresentationNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
-
-    /// <summary>The name of the root element of the stored XML.</summary>
-    private const string RootElement = "Annotations";
 
     /// <summary>The namespaces the store recognizes without registration.</summary>
     private static readonly Uri[] PredefinedNamespaces =
@@ -26,14 +27,20 @@ public sealed class XmlStreamStore : AnnotationStore
         new(PresentationNamespace),
     ];
 
-    /// <summary>The annotations of the store, in the order they were added or read.</summary>
-    private readonly List<Annotation> _annotations = [];
-
     /// <summary>The namespaces found in the stream that the store does not know.</summary>
     private readonly List<Uri> _ignoredNamespaces = [];
 
-    /// <summary>The namespaces the store recognizes, including the registered ones.</summary>
-    private readonly HashSet<string> _knownNamespaces = [];
+    /// <summary>The annotation instances that the store handed out.</summary>
+    private StoreAnnotationsMap? _storeAnnotationsMap;
+
+    /// <summary>The document that holds the XML of the stream.</summary>
+    private XmlDocument? _document;
+
+    /// <summary>The prefixes of the annotation namespaces for the XPath queries.</summary>
+    private XmlNamespaceManager? _namespaceManager;
+
+    /// <summary>The root element of the annotations.</summary>
+    private XPathNavigator? _rootNavigator;
 
     /// <summary>The stream that backs the store.</summary>
     private Stream? _stream;
@@ -111,13 +118,12 @@ public sealed class XmlStreamStore : AnnotationStore
         lock (SyncRoot)
         {
             CheckStatus();
-            if (Find(newAnnotation.Id) is not null)
+            if (GetAnnotationNodeForId(newAnnotation.Id) is not null || _storeAnnotationsMap!.FindAnnotation(newAnnotation.Id) is not null)
             {
                 throw new ArgumentException("The annotation already exists in the store.", nameof(newAnnotation));
             }
 
-            Attach(newAnnotation);
-            _annotations.Add(newAnnotation);
+            _storeAnnotationsMap!.AddAnnotation(newAnnotation, true);
         }
 
         OnStoreContentChanged(new(StoreContentAction.Added, newAnnotation));
@@ -132,12 +138,15 @@ public sealed class XmlStreamStore : AnnotationStore
         lock (SyncRoot)
         {
             CheckStatus();
-            annotation = Find(annotationId);
-            if (annotation is not null)
+            annotation = _storeAnnotationsMap!.FindAnnotation(annotationId);
+            var editor = GetAnnotationNodeForId(annotationId);
+            if (editor is not null)
             {
-                Detach(annotation);
-                _ = _annotations.Remove(annotation);
+                annotation ??= ReadAnnotation(editor);
+                editor.DeleteSelf();
             }
+
+            _storeAnnotationsMap.RemoveAnnotation(annotationId);
         }
 
         if (annotation is not null)
@@ -148,7 +157,7 @@ public sealed class XmlStreamStore : AnnotationStore
         return annotation;
     }
 
-    /// <summary>Writes the annotations to the stream when they changed, truncating the stream to the data written.</summary>
+    /// <summary>Writes the annotations that changed into the document and the document to the stream, truncating the stream to the data written.</summary>
     public override void Flush()
     {
         lock (SyncRoot)
@@ -164,13 +173,11 @@ public sealed class XmlStreamStore : AnnotationStore
                 return;
             }
 
+            SerializeAnnotations();
             _stream.Position = 0;
             _stream.SetLength(0);
-            using (var writer = XmlWriter.Create(_stream, new() { Encoding = new UTF8Encoding(false), CloseOutput = false }))
-            {
-                WriteAnnotations(writer);
-            }
-
+            _document!.PreserveWhitespace = true;
+            _document.Save(_stream);
             _stream.Flush();
             _dirty = false;
         }
@@ -184,42 +191,47 @@ public sealed class XmlStreamStore : AnnotationStore
         lock (SyncRoot)
         {
             CheckStatus();
-            return Find(annotationId);
+            var annotation = _storeAnnotationsMap!.FindAnnotation(annotationId);
+            if (annotation is not null)
+            {
+                return annotation;
+            }
+
+            var editor = GetAnnotationNodeForId(annotationId);
+            if (editor is null)
+            {
+                return null;
+            }
+
+            annotation = ReadAnnotation(editor);
+            _storeAnnotationsMap.AddAnnotation(annotation, false);
+            return annotation;
         }
     }
 
-    /// <summary>Gets the annotations that have an anchor locator starting with the parts of a locator.</summary>
+    /// <summary>Gets the annotations that have an anchor locator starting with the parts of a locator, as the XPath query of WPF finds them in the stored XML.</summary>
     /// <param name="anchorLocator">The locator the anchors must start with.</param>
     /// <returns>The matching annotations; never null.</returns>
     public override IList<Annotation> GetAnnotations(ContentLocator anchorLocator)
     {
         ArgumentNullException.ThrowIfNull(anchorLocator);
-        lock (SyncRoot)
+        StringBuilder query = new();
+        _ = query.Append(CultureInfo.InvariantCulture, $"//{AnnotationXml.CorePrefix}:{AnnotationXml.LocatorElement}");
+        if (anchorLocator.Parts.Count > 0)
         {
-            CheckStatus();
-            List<Annotation> matches = [];
-            foreach (var annotation in _annotations)
-            {
-                if (HasMatchingAnchor(annotation, anchorLocator))
-                {
-                    matches.Add(annotation);
-                }
-            }
-
-            return matches;
+            _ = query.Append("/child::*[1]/self::");
+            AppendPartsQuery(query, anchorLocator);
         }
+
+        _ = query.Append(CultureInfo.InvariantCulture, $"/ancestor::{AnnotationXml.CorePrefix}:{AnnotationXml.AnchorsElement}");
+        _ = query.Append(CultureInfo.InvariantCulture, $"/ancestor::{AnnotationXml.CorePrefix}:{AnnotationXml.AnnotationElement}");
+        return InternalGetAnnotations(query.ToString(), anchorLocator);
     }
 
     /// <summary>Gets all annotations in the store.</summary>
     /// <returns>The annotations; never null.</returns>
-    public override IList<Annotation> GetAnnotations()
-    {
-        lock (SyncRoot)
-        {
-            CheckStatus();
-            return [.. _annotations];
-        }
-    }
+    public override IList<Annotation> GetAnnotations() =>
+        InternalGetAnnotations($"//{AnnotationXml.CorePrefix}:{AnnotationXml.AnnotationElement}", null);
 
     /// <summary>Releases the resources of the store without closing the stream.</summary>
     /// <param name="disposing">True to release managed resources too.</param>
@@ -233,13 +245,7 @@ public sealed class XmlStreamStore : AnnotationStore
 
         lock (SyncRoot)
         {
-            foreach (var annotation in _annotations)
-            {
-                Detach(annotation);
-            }
-
-            _annotations.Clear();
-            _stream = null;
+            Cleanup();
         }
     }
 
@@ -255,160 +261,96 @@ public sealed class XmlStreamStore : AnnotationStore
         base.OnStoreContentChanged(e);
     }
 
-    /// <summary>Checks that the known namespaces contain no null or duplicated namespace.</summary>
-    /// <param name="knownNamespaces">The namespaces to check, which may be null.</param>
-    /// <returns>All the namespaces, known and compatible.</returns>
-    private static HashSet<string> CheckKnownNamespaces(IDictionary<Uri, IList<Uri>>? knownNamespaces)
+    /// <summary>Reads an annotation from its element.</summary>
+    /// <param name="editor">The navigator on the annotation element.</param>
+    /// <returns>The annotation.</returns>
+    private static Annotation ReadAnnotation(XPathNavigator editor)
     {
-        HashSet<string> all = [];
-        foreach (var predefined in PredefinedNamespaces)
-        {
-            _ = all.Add(predefined.ToString());
-        }
+        using var reader = editor.ReadSubtree();
+        return AnnotationXml.ReadElement<Annotation>(reader);
+    }
 
-        if (knownNamespaces is null)
+    /// <summary>Appends the XPath steps for the parts of a locator, each part a following sibling of the one before.</summary>
+    /// <param name="query">The query that is built.</param>
+    /// <param name="locator">The locator.</param>
+    private void AppendPartsQuery(StringBuilder query, ContentLocator locator)
+    {
+        for (var i = 0; i < locator.Parts.Count; i++)
         {
-            return all;
-        }
-
-        foreach (var known in knownNamespaces.Keys)
-        {
-            AddUnique(all, known, nameof(knownNamespaces));
-        }
-
-        foreach (var compatible in knownNamespaces.Values)
-        {
-            if (compatible is null)
+            if (locator.Parts[i] is null)
             {
                 continue;
             }
 
-            foreach (var name in compatible)
+            if (i > 0)
             {
-                AddUnique(all, name, nameof(knownNamespaces));
+                _ = query.Append("/following-sibling::");
+            }
+
+            _ = query.Append(locator.Parts[i].GetQueryFragment(_namespaceManager!));
+        }
+    }
+
+    /// <summary>Gets the identifiers of the annotations that an XPath query selects.</summary>
+    /// <param name="queryExpression">The query.</param>
+    /// <returns>The identifiers.</returns>
+    private List<Guid> FindAnnotationIds(string queryExpression)
+    {
+        var iterator = _document!.CreateNavigator()!.Select(queryExpression, _namespaceManager);
+        List<Guid> ids = [with(iterator.Count)];
+        foreach (XPathNavigator node in iterator)
+        {
+            var nodeId = node.GetAttribute(AnnotationXml.IdAttribute, string.Empty);
+            if (string.IsNullOrEmpty(nodeId))
+            {
+                throw new XmlException($"The required attribute '{AnnotationXml.IdAttribute}' is missing on element '{AnnotationXml.AnnotationElement}'.");
+            }
+
+            try
+            {
+                ids.Add(XmlConvert.ToGuid(nodeId));
+            }
+            catch (FormatException fe)
+            {
+                throw new InvalidOperationException("The identifier of an annotation cannot be parsed.", fe);
             }
         }
 
-        return all;
+        return ids;
     }
 
-    /// <summary>Adds a namespace to a set, rejecting null and duplicated values.</summary>
-    /// <param name="all">The set.</param>
-    /// <param name="name">The namespace.</param>
-    /// <param name="parameterName">The parameter name for the exception.</param>
-    private static void AddUnique(HashSet<string> all, Uri? name, string parameterName)
+    /// <summary>Runs a query on the stored XML and on the annotations that were handed out, and merges the results.</summary>
+    /// <param name="query">The XPath query for the stored XML.</param>
+    /// <param name="anchorLocator">The locator for the annotations that were handed out, or null for all of them.</param>
+    /// <returns>The annotations: those of the map first, then those that only the stored XML has.</returns>
+    private List<Annotation> InternalGetAnnotations(string query, ContentLocator? anchorLocator)
     {
-        if (name is null)
+        lock (SyncRoot)
         {
-            throw new ArgumentException("A namespace is null.", parameterName);
-        }
-
-        if (all.Add(name.ToString()))
-        {
-            return;
-        }
-
-        throw new ArgumentException("A namespace is duplicated.", parameterName);
-    }
-
-    /// <summary>Determines whether an annotation has an anchor locator that starts with a locator.</summary>
-    /// <param name="annotation">The annotation.</param>
-    /// <param name="locator">The locator to look for.</param>
-    /// <returns>True when a locator of an anchor starts with the parts of <paramref name="locator"/>.</returns>
-    private static bool HasMatchingAnchor(Annotation annotation, ContentLocator locator)
-    {
-        foreach (var anchor in annotation.Anchors)
-        {
-            foreach (var candidate in anchor.ContentLocators)
+            CheckStatus();
+            var annotationIds = FindAnnotationIds(query);
+            var mapAnnotations = anchorLocator is null ? _storeAnnotationsMap!.FindAnnotations() : _storeAnnotationsMap!.FindAnnotations(anchorLocator);
+            List<Annotation> annotations = [.. mapAnnotations.Values];
+            foreach (var annotationId in annotationIds)
             {
-                if (candidate is ContentLocator single && single.StartsWith(locator))
+                if (!mapAnnotations.ContainsKey(annotationId))
                 {
-                    return true;
-                }
-
-                if (candidate is ContentLocatorGroup group && StartsWithAny(group, locator))
-                {
-                    return true;
+                    annotations.Add(GetAnnotation(annotationId)!);
                 }
             }
-        }
 
-        return false;
-    }
-
-    /// <summary>Declares the namespaces that a known namespace is compatible with.</summary>
-    /// <param name="reader">The reader.</param>
-    /// <param name="knownNamespaces">The known namespaces and the old namespaces that they replace.</param>
-    private static void DeclareCompatibility(XmlCompatibilityReader reader, IDictionary<Uri, IList<Uri>>? knownNamespaces)
-    {
-        if (knownNamespaces is null)
-        {
-            return;
-        }
-
-        foreach (var item in knownNamespaces)
-        {
-            if (item.Value is null)
-            {
-                continue;
-            }
-
-            foreach (var name in item.Value)
-            {
-                reader.DeclareNamespaceCompatibility(item.Key.ToString(), name.ToString());
-            }
+            return annotations;
         }
     }
 
-    /// <summary>Determines whether any locator of a group starts with a locator.</summary>
-    /// <param name="group">The group.</param>
-    /// <param name="locator">The locator to look for.</param>
-    /// <returns>True when a locator of the group matches.</returns>
-    private static bool StartsWithAny(ContentLocatorGroup group, ContentLocator locator)
-    {
-        foreach (var member in group.Locators)
-        {
-            if (member.StartsWith(locator))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>Starts listening to the change events of an annotation.</summary>
-    /// <param name="annotation">The annotation.</param>
-    private void Attach(Annotation annotation)
-    {
-        annotation.AuthorChanged += HandleAuthorChanged;
-        annotation.AnchorChanged += HandleAnchorChanged;
-        annotation.CargoChanged += HandleCargoChanged;
-    }
-
-    /// <summary>Stops listening to the change events of an annotation.</summary>
-    /// <param name="annotation">The annotation.</param>
-    private void Detach(Annotation annotation)
-    {
-        annotation.AuthorChanged -= HandleAuthorChanged;
-        annotation.AnchorChanged -= HandleAnchorChanged;
-        annotation.CargoChanged -= HandleCargoChanged;
-    }
-
-    /// <summary>Finds an annotation by identifier.</summary>
+    /// <summary>Selects the element of the annotation with an identifier.</summary>
     /// <param name="id">The identifier.</param>
-    /// <returns>The annotation, or null.</returns>
-    private Annotation? Find(Guid id)
+    /// <returns>A navigator on the element, or null.</returns>
+    private XPathNavigator? GetAnnotationNodeForId(Guid id)
     {
-        foreach (var annotation in _annotations)
-        {
-            if (annotation.Id == id)
-            {
-                return annotation;
-            }
-        }
-
-        return null;
+        var query = $"//{AnnotationXml.CorePrefix}:{AnnotationXml.AnnotationElement}[@{AnnotationXml.IdAttribute}=\"{XmlConvert.ToString(id)}\"]";
+        var iterator = _document!.CreateNavigator()!.Select(query, _namespaceManager);
+        return iterator.MoveNext() ? iterator.Current!.Clone() : null;
     }
 
     /// <summary>Throws when the store is disposed or has no stream.</summary>
@@ -421,6 +363,30 @@ public sealed class XmlStreamStore : AnnotationStore
         }
 
         throw new InvalidOperationException("No stream has been set on the store.");
+    }
+
+    /// <summary>Writes each annotation that changed into the document, in place of its element or at the end of the root.</summary>
+    private void SerializeAnnotations()
+    {
+        foreach (var annotation in _storeAnnotationsMap!.FindDirtyAnnotations())
+        {
+            var editor = GetAnnotationNodeForId(annotation.Id);
+            if (editor is null)
+            {
+                using var appendWriter = _rootNavigator!.CreateNavigator().AppendChild();
+                AnnotationXml.WriteElement(appendWriter, AnnotationXml.AnnotationElement, annotation);
+                continue;
+            }
+
+            using (var writer = editor.InsertBefore())
+            {
+                AnnotationXml.WriteElement(writer, AnnotationXml.AnnotationElement, annotation);
+            }
+
+            editor.DeleteSelf();
+        }
+
+        _storeAnnotationsMap.ValidateDirtyAnnotations();
     }
 
     /// <summary>Marks the store as changed and forwards an author change.</summary>
@@ -459,79 +425,15 @@ public sealed class XmlStreamStore : AnnotationStore
         }
     }
 
-    /// <summary>Writes the root element and every annotation.</summary>
-    /// <param name="writer">The writer.</param>
-    private void WriteAnnotations(XmlWriter writer)
+    /// <summary>Discards the document and the annotations that were handed out.</summary>
+    private void Cleanup()
     {
-        writer.WriteStartDocument();
-        writer.WriteStartElement(AnnotationXml.CorePrefix, RootElement, AnnotationXml.CoreNamespace);
-        writer.WriteAttributeString(AnnotationXml.XmlnsPrefix, AnnotationXml.BasePrefix, null, AnnotationXml.BaseNamespace);
-        foreach (var annotation in _annotations)
-        {
-            AnnotationXml.WriteElement(writer, AnnotationXml.AnnotationElement, annotation);
-        }
-
-        writer.WriteEndElement();
-        writer.WriteEndDocument();
-    }
-
-    /// <summary>Loads the annotations from the stream, ignoring elements in unknown namespaces.</summary>
-    /// <param name="knownNamespaces">The known namespaces and the old namespaces that they replace, or null.</param>
-    private void Load(IDictionary<Uri, IList<Uri>>? knownNamespaces)
-    {
-        if (_stream!.Length == 0)
-        {
-            return;
-        }
-
-        _stream.Position = 0;
-        var document = new XmlDocument();
-        using var baseReader = XmlReader.Create(_stream, new() { DtdProcessing = DtdProcessing.Prohibit, CloseInput = false });
-        using var reader = new XmlCompatibilityReader(baseReader, IsXmlNamespaceSupported, _knownNamespaces);
-        DeclareCompatibility(reader, knownNamespaces);
-        document.Load(reader);
-        foreach (XmlNode node in document.DocumentElement?.ChildNodes ?? throw new XmlException("The stream has no root element."))
-        {
-            if (node is not XmlElement element)
-            {
-                continue;
-            }
-
-            if (element.NamespaceURI == AnnotationXml.CoreNamespace && element.LocalName == AnnotationXml.AnnotationElement)
-            {
-                using var nodeReader = new XmlNodeReader(element);
-                var annotation = AnnotationXml.ReadElement<Annotation>(nodeReader);
-                Attach(annotation);
-                _annotations.Add(annotation);
-            }
-        }
-    }
-
-    /// <summary>Records a namespace that the store does not know as ignored, and reports that it is not supported.</summary>
-    /// <param name="xmlNamespace">The namespace.</param>
-    /// <param name="newXmlNamespace">The replacement namespace, which is never given.</param>
-    /// <returns>False.</returns>
-    private bool IsXmlNamespaceSupported(string xmlNamespace, out string newXmlNamespace)
-    {
-        newXmlNamespace = null!;
-        if (string.IsNullOrEmpty(xmlNamespace))
-        {
-            return false;
-        }
-
-        if (!Uri.IsWellFormedUriString(xmlNamespace, UriKind.RelativeOrAbsolute))
-        {
-            throw new ArgumentException($"The namespace '{xmlNamespace}' is not a valid URI.", nameof(xmlNamespace));
-        }
-
-        Uri namespaceUri = new(xmlNamespace, UriKind.RelativeOrAbsolute);
-        if (_ignoredNamespaces.Contains(namespaceUri))
-        {
-            return false;
-        }
-
-        _ignoredNamespaces.Add(namespaceUri);
-        return false;
+        _storeAnnotationsMap?.Clear();
+        _storeAnnotationsMap = null;
+        _stream = null;
+        _document = null;
+        _rootNavigator = null;
+        _namespaceManager = null;
     }
 
     /// <summary>Sets the stream of the store and loads it.</summary>
@@ -539,16 +441,22 @@ public sealed class XmlStreamStore : AnnotationStore
     /// <param name="knownNamespaces">The additional known namespaces, which may be null.</param>
     private void SetStream(Stream stream, IDictionary<Uri, IList<Uri>>? knownNamespaces)
     {
-        _knownNamespaces.UnionWith(CheckKnownNamespaces(knownNamespaces));
-        _stream = stream;
         try
         {
-            Load(knownNamespaces);
+            lock (SyncRoot)
+            {
+                _storeAnnotationsMap = new(HandleAuthorChanged, HandleAnchorChanged, HandleCargoChanged);
+                _stream = stream;
+                LoadStream(knownNamespaces);
+            }
         }
         catch
         {
-            _stream = null;
-            _annotations.Clear();
+            lock (SyncRoot)
+            {
+                Cleanup();
+            }
+
             throw;
         }
     }

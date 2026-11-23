@@ -64,6 +64,12 @@ public sealed partial class AnnotationService : DispatcherObject
         typeof(AnnotationService),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
 
+    /// <summary>The z-level of sticky notes, which are drawn above everything else.</summary>
+    private const int StickyNoteZLevel = 0;
+
+    /// <summary>The z-level of highlights, which are drawn below the sticky notes.</summary>
+    private const int HighlightZLevel = 1;
+
     /// <summary>Identifies the attached property that holds the attached annotations of an element.</summary>
     private static readonly DependencyProperty AttachedAnnotationsProperty = DependencyProperty.RegisterAttached(
         "AttachedAnnotations",
@@ -126,6 +132,7 @@ public sealed partial class AnnotationService : DispatcherObject
 
         _root = root;
         LocatorManager = LocatorManager.Create();
+        RegisterZLevels();
     }
 
     /// <summary>Occurs when the set of attached annotations changes, which a component layer listens to.</summary>
@@ -278,6 +285,16 @@ public sealed partial class AnnotationService : DispatcherObject
         VerifyAccess();
         VerifyEnabled();
         return _annotationMap.GetAllAttachedAnnotations();
+    }
+
+    /// <summary>Sets the z-levels of the known component types: sticky notes above everything, highlights below them.</summary>
+    private static void RegisterZLevels()
+    {
+        AdornerPresentationContext.SetTypeZLevel(typeof(StickyNoteControl), StickyNoteZLevel);
+        AdornerPresentationContext.SetTypeZLevel(typeof(MarkedHighlightComponent), HighlightZLevel);
+        AdornerPresentationContext.SetTypeZLevel(typeof(HighlightComponent), HighlightZLevel);
+        AdornerPresentationContext.SetZLevelRange(StickyNoteZLevel, (int.MaxValue >> 1) + 1, int.MaxValue);
+        AdornerPresentationContext.SetZLevelRange(HighlightZLevel, 0, 0);
     }
 
     /// <summary>Checks that no service is enabled on an element or below it.</summary>

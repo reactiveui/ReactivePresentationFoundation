@@ -141,6 +141,41 @@ public sealed class AnnotationVisiblePagesTests
         await Assert.That(Fixed.FindAll<StickyNoteControl>(layer).Count).IsEqualTo(1);
     }
 
+    /// <summary>A note whose anchor spans pages is attached on the pages that show part of it, with a partial level: it is hidden where its start is not shown, as in WPF.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ANoteThatSpansPagesIsAttachedWithAPartialLevelOnTheLaterPages()
+    {
+        var document = Host.CreateDocument();
+        document.ColumnWidth = SingleColumnWidth;
+        for (var i = 0; i < ManyParagraphs; i++)
+        {
+            document.Blocks.Add(new Paragraph(new Run(Host.FirstText)) { Margin = new(0) });
+        }
+
+        var lastRun = (Run)((Paragraph)document.Blocks.LastBlock).Inlines.FirstInline;
+        var lastOffset = document.ContentStart.DocumentStart.GetOffsetToPosition(lastRun.ContentStart);
+        var viewer = Host.Host(new FlowDocumentPageViewer { Document = document });
+        AnnotationService service = new(viewer);
+        var store = Host.CreateStore();
+        store.AddAnnotation(CreateNote(Host.Segment(0, lastOffset + Host.Alpha.Length)));
+
+        service.Enable(store);
+        Host.RunBackground(viewer);
+        var layer = AdornerLayer.GetAdornerLayer(viewer)!;
+        var onFirst = Fixed.FindAll<StickyNoteControl>(layer);
+
+        viewer.LastPage();
+        Host.Layout(viewer);
+        Host.RunBackground(viewer);
+        var onLast = Fixed.FindAll<StickyNoteControl>(layer);
+
+        await Assert.That(onFirst.Count).IsEqualTo(1);
+        await Assert.That(onFirst[0].Visibility).IsEqualTo(Visibility.Visible);
+        await Assert.That(onLast.Count).IsEqualTo(1);
+        await Assert.That(onLast[0].Visibility).IsEqualTo(Visibility.Collapsed);
+    }
+
     /// <summary>Creates a text sticky note over a range of the flow document of the tests.</summary>
     /// <param name="segment">The value of the segment item.</param>
     /// <returns>The annotation.</returns>

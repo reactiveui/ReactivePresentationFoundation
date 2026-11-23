@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Annotations/AnnotationService.cs.
 using System.Windows.Controls.Primitives;
-using System.Windows.Documents;
 using System.Windows.Threading;
 using MS.Internal.Annotations;
 using MS.Internal.Annotations.Anchoring;
@@ -41,7 +40,7 @@ public sealed partial class AnnotationService
         VerifyLogicalNode(element);
         VerifyAccess();
         VerifyEnabled();
-        LoadAnnotationsFromList(ProcessShown(element));
+        LoadAnnotationsFromList(LocatorManager.ProcessSubTree(element));
     }
 
     /// <summary>Unloads the attached annotations of an element and its descendants.</summary>
@@ -109,28 +108,6 @@ public sealed partial class AnnotationService
         return null;
     }
 
-    /// <summary>Finds the annotations below an element, and for a viewer of a flow document only those of the pages that it shows.</summary>
-    /// <param name="element">The element.</param>
-    /// <returns>The attached annotations.</returns>
-    private List<IAttachedAnnotation> ProcessShown(DependencyObject element)
-    {
-        var attachedAnnotations = LocatorManager.ProcessSubTree(element);
-        if (_root is not DocumentViewerBase { Document: FlowDocument } viewer)
-        {
-            return attachedAnnotations;
-        }
-
-        for (var i = attachedAnnotations.Count - 1; i >= 0; i--)
-        {
-            if (!FlowPageFilter.IsShown(viewer, attachedAnnotations[i]))
-            {
-                attachedAnnotations.RemoveAt(i);
-            }
-        }
-
-        return attachedAnnotations;
-    }
-
     /// <summary>Starts to load the annotations in the background and listens to the content of the viewer.</summary>
     private void BeginAsyncLoad() =>
         _asyncLoadOperation = _root.Dispatcher.BeginInvoke(DispatcherPriority.Background, new DispatcherOperationCallback(LoadAnnotationsInBackground), this);
@@ -151,7 +128,7 @@ public sealed partial class AnnotationService
     {
         _asyncLoadOperation = null;
         StartTrackingContent();
-        _ = LoadAnnotationsFromListInBatches(ProcessShown(_root));
+        _ = LoadAnnotationsFromListInBatches(LocatorManager.ProcessSubTree(_root));
         return null;
     }
 
@@ -250,7 +227,7 @@ public sealed partial class AnnotationService
             return;
         }
 
-        var attachedAnnotations = ProcessShown(_root);
+        var attachedAnnotations = LocatorManager.ProcessSubTree(_root);
         var existingAnnotations = _annotationMap.GetAllAttachedAnnotations();
         for (var i = existingAnnotations.Count - 1; i >= 0; i--)
         {

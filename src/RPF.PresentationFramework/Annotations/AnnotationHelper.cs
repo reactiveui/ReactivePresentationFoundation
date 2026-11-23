@@ -129,7 +129,19 @@ public static partial class AnnotationHelper
         List<IAttachedAnnotation> attachedAnnotations = [with(annotations.Count)];
         foreach (var annot in annotations)
         {
-            var anchor = service.LocatorManager.ResolveLocator(annot.Anchors[0].ContentLocators[0], 0, service.Root, out var level);
+            // The whole anchor is wanted, also where it is beyond the text that the viewer shows.
+            service.LocatorManager.SetClamping(false);
+            object? anchor;
+            AttachmentLevel level;
+            try
+            {
+                anchor = service.LocatorManager.ResolveLocator(annot.Anchors[0].ContentLocators[0], 0, service.Root, out level);
+            }
+            finally
+            {
+                service.LocatorManager.SetClamping(true);
+            }
+
             if (level is not (AttachmentLevel.Incomplete or AttachmentLevel.Unresolved) && anchor is not null)
             {
                 attachedAnnotations.Add(new MS.Internal.Annotations.Anchoring.AttachedAnnotation(service.LocatorManager, annot, annot.Anchors[0], anchor, level));

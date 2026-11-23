@@ -137,6 +137,26 @@ public sealed class AnnotationPaginatorTests
         await Assert.That(Fixed.FindAll<StickyNoteControl>(flowPage.Visual).Count).IsEqualTo(1);
     }
 
+    /// <summary>A page of a flow document resolves the anchor of a locator group, which is described by a locator for each part of the text.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task AFlowPageResolvesTheAnchorOfALocatorGroup()
+    {
+        var store = Host.CreateStore();
+        Annotation note = new(new System.Xml.XmlQualifiedName(StickyNoteTypeName, Host.BaseNamespace));
+        AnnotationResource anchor = new();
+        ContentLocatorGroup group = new();
+        group.Locators.Add(Host.CreateLocator(Host.FlowDocumentId, Host.Segment(0, Host.Alpha.Length)));
+        group.Locators.Add(Host.CreateLocator(Host.FlowDocumentId, Host.Segment(Host.AlphaSpace.Length, Host.AlphaSpace.Length + Host.Beta.Length)));
+        anchor.ContentLocators.Add(group);
+        note.Anchors.Add(anchor);
+        store.AddAnnotation(note);
+
+        var page = CreateFlow(store).GetPage(0);
+
+        await Assert.That(Fixed.FindAll<StickyNoteControl>(page.Visual).Count).IsEqualTo(1);
+    }
+
     /// <summary>The page count, the size, the source and the change of the pages of the original paginator are forwarded.</summary>
     /// <returns>The assertions.</returns>
     [Test]
