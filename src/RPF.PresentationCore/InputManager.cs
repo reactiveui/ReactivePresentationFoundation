@@ -10,7 +10,7 @@ namespace System.Windows.Input;
 /// <summary>Coordinates the input pipeline of the current thread, including menu mode and the primary devices.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "WPF exposes custom input pipeline delegates that must keep their canonical names.")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "WPF exposes custom input pipeline delegates that must keep their canonical names.")]
-public sealed class InputManager : Threading.DispatcherObject
+public sealed partial class InputManager : Threading.DispatcherObject
 {
     /// <summary>Stores the input manager for the current thread.</summary>
     [ThreadStatic]
@@ -151,27 +151,34 @@ public sealed class InputManager : Threading.DispatcherObject
 
     /// <summary>Routes an input event to the element that is its source, or else to the element its device targets, as WPF does.</summary>
     /// <param name="input">The input event to route.</param>
-    private static void Route(InputEventArgs input)
+    /// <returns>Whether the input had a target to route to.</returns>
+    private static bool Route(InputEventArgs input)
     {
         if (input.RoutedEvent is null)
         {
-            return;
+            return false;
         }
 
         var target = input.Source is UIElement or UIElement3D or ContentElement ? input.Source : input.Device?.Target;
         if (target is UIElement element)
         {
             element.RaiseEvent(input);
-            return;
+            return true;
         }
 
         if (target is UIElement3D element3D)
         {
             element3D.RaiseEvent(input);
-            return;
+            return true;
         }
 
-        (target as ContentElement)?.RaiseEvent(input);
+        if (target is not ContentElement content)
+        {
+            return false;
+        }
+
+        content.RaiseEvent(input);
+        return true;
     }
 
     /// <summary>
@@ -222,7 +229,15 @@ public sealed class InputManager : Threading.DispatcherObject
             return false;
         }
 
-        Route(item.Input);
+        if (_isSynchronizedInput)
+        {
+            RouteSynchronized(item.Input);
+        }
+        else
+        {
+            _ = Route(item.Input);
+        }
+
         var process = new ProcessInputEventArgs(this, item);
         PostProcessInput?.Invoke(this, process);
         handled |= item.Input.Handled;

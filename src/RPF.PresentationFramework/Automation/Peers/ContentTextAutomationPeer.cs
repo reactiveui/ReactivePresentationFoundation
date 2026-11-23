@@ -20,9 +20,5 @@ public abstract class ContentTextAutomationPeer : FrameworkContentElementAutomat
     /// <param name="rangeStart">The start of the range.</param>
     /// <param name="rangeEnd">The end of the range.</param>
     public virtual void RaiseActiveTextPositionChangedEvent(TextPointer rangeStart, TextPointer rangeEnd)
-    {
-        ArgumentNullException.ThrowIfNull(rangeStart);
-        ArgumentNullException.ThrowIfNull(rangeEnd);
-        RaiseAutomationEvent(AutomationEvents.ActiveTextPositionChanged);
-    }
+        => MS.Internal.Automation.ActiveTextPositionEvent.Raise(this, rangeStart, rangeEnd);
 }

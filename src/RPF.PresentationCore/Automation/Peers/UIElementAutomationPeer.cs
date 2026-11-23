@@ -18,6 +18,9 @@ public class UIElementAutomationPeer : AutomationPeer
     /// <summary>Remembers, for each peer type, whether its children come from the default walk.</summary>
     private static readonly ConcurrentDictionary<Type, bool> DefaultChildrenByType = new();
 
+    /// <summary>Stores the adaptor that exposes the synchronized input pattern, once it is requested.</summary>
+    private MS.Internal.Automation.SynchronizedInputAdaptor? _synchronizedInputPattern;
+
     /// <summary>Initializes a new instance of the <see cref="UIElementAutomationPeer"/> class.</summary>
     /// <param name="owner">The element this peer describes.</param>
     public UIElementAutomationPeer(UIElement owner)
@@ -48,7 +51,8 @@ public class UIElementAutomationPeer : AutomationPeer
     }
 
     /// <inheritdoc/>
-    public override object? GetPattern(PatternInterface patternInterface) => null;
+    public override object? GetPattern(PatternInterface patternInterface) =>
+        patternInterface == PatternInterface.SynchronizedInput ? _synchronizedInputPattern ??= new MS.Internal.Automation.SynchronizedInputAdaptor(Owner) : null;
 
     /// <inheritdoc/>
     internal override AutomationPeer? ResolveParent()

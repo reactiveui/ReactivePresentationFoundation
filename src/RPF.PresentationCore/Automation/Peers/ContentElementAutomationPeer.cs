@@ -6,6 +6,9 @@ namespace System.Windows.Automation.Peers;
 /// <summary>Exposes a <see cref="ContentElement"/> to automation clients.</summary>
 public class ContentElementAutomationPeer : AutomationPeer
 {
+    /// <summary>Stores the adaptor that exposes the synchronized input pattern, once it is requested.</summary>
+    private MS.Internal.Automation.SynchronizedInputAdaptor? _synchronizedInputPattern;
+
     /// <summary>Initializes a new instance of the <see cref="ContentElementAutomationPeer"/> class.</summary>
     /// <param name="owner">The content element.</param>
     public ContentElementAutomationPeer(ContentElement owner)
@@ -35,7 +38,8 @@ public class ContentElementAutomationPeer : AutomationPeer
     }
 
     /// <inheritdoc/>
-    public override object? GetPattern(PatternInterface patternInterface) => null;
+    public override object? GetPattern(PatternInterface patternInterface) =>
+        patternInterface == PatternInterface.SynchronizedInput ? _synchronizedInputPattern ??= new MS.Internal.Automation.SynchronizedInputAdaptor(Owner) : null;
 
     /// <inheritdoc/>
     protected override string GetAcceleratorKeyCore() => AutomationProperties.GetAcceleratorKey(Owner);

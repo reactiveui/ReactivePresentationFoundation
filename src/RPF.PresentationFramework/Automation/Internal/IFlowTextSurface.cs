@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Documents;
+
 namespace MS.Internal.Automation;
 
 /// <summary>The text of a control as the UI Automation text pattern sees it: one string, with the positions of the pattern as offsets into it.</summary>
@@ -43,6 +45,16 @@ internal interface IFlowTextSurface
     /// <param name="end">Receives the offset after the last character of the line, which is the start of the next line.</param>
     /// <returns>False when the control has no layout.</returns>
     bool TryGetLine(int offset, out int start, out int end);
+
+    /// <summary>Gets the offset that a position of a text container stands for.</summary>
+    /// <param name="pointer">The position.</param>
+    /// <returns>The offset, or -1 when the position is not one of the text of this surface.</returns>
+    int GetOffset(TextPointer pointer);
+
+    /// <summary>Starts to report changes of the text that no text box reports by itself.</summary>
+    /// <param name="changed">Called when the text changed.</param>
+    /// <returns>The subscription that stops the reports, or null when the surface has nothing to report.</returns>
+    IDisposable? ObserveTextChanges(Action changed);
 
     /// <summary>Gets the offset of the character nearest to a point.</summary>
     /// <param name="point">The point in the coordinates of <see cref="RenderScope"/>.</param>

@@ -1267,10 +1267,10 @@ The Skia host decodes tested single-entry ICO PNG and 1/4/8/16/24/32-bit DIB fra
 
 ### System.Windows.Automation.Peers
 - `System.Windows.Automation.Peers.DataGridAutomationPeer` (class) - 0 members (partial: the Scroll pattern is missing on the grid and on `DataGridColumnHeadersPresenterAutomationPeer`)
-- `System.Windows.Automation.Peers.DocumentAutomationPeer` (class) - 0 members (partial: the Text pattern of flow documents covers ranges, selection, units, text, attributes, children and events; for the pages of `FlowDocumentPageViewer` and `FlowDocumentReader` `GetBoundingRectangles` is empty, `RangeFromPoint` throws, `ScrollIntoView` does nothing and the line unit falls back to paragraph; word boundaries are not those of the WPF word breaker; verified on Linux only. See docs/automation-text-pattern.md)
-- `System.Windows.Automation.Peers.DocumentViewerAutomationPeer` (class) - 0 members (partial: the Scroll pattern is missing)
-- `System.Windows.Automation.Peers.GroupItemAutomationPeer` (class) - 0 members (partial: the ExpandCollapse pattern of the expander of the group template is missing)
-- `System.Windows.Automation.Peers.PasswordBoxAutomationPeer` (class) - 0 members (partial: the Text pattern answers over the masked text; `GetBoundingRectangles` is empty and `RangeFromPoint` throws)
+- `System.Windows.Automation.Peers.DocumentAutomationPeer` (class) - 0 members (partial: page geometry, text changed events and ActiveTextPositionChanged ranges are implemented; word boundaries are not those of the WPF word breaker; verified on Linux only. See docs/automation-text-pattern.md)
+- `System.Windows.Automation.Peers.DocumentViewerAutomationPeer` (class) - 0 members (verification only: Scroll pattern through the scroll viewer of the template; not compared on Windows or macOS)
+- `System.Windows.Automation.Peers.GroupItemAutomationPeer` (class) - 0 members (verification only: ExpandCollapse through the expander of the group template; not compared on Windows or macOS)
+- `System.Windows.Automation.Peers.PasswordBoxAutomationPeer` (class) - 0 members (verification only: rectangles, RangeFromPoint, visible range of the mask; ScrollIntoView moves the mask only as far as the caret allows; not compared on Windows or macOS)
 
 ### System.Windows.Baml2006
 
@@ -1384,7 +1384,7 @@ The seven 3D math value types now carry WPF's serializable metadata. Seven focus
 ### System.Windows
 
 ### System.Windows.Automation.Peers
-- `System.Windows.Automation.Peers.UIElementAutomationPeer` (class) - 0 members (partial: the SynchronizedInput pattern is not exposed here or on `ContentElementAutomationPeer` and `UIElement3DAutomationPeer`, and the `InputReachedTarget`, `InputReachedOtherElement` and `InputDiscarded` events are never raised)
+- `System.Windows.Automation.Peers.UIElementAutomationPeer` (class) - 0 members (verification only: SynchronizedInput pattern, input manager hooks and the three events are implemented on Linux; not compared on Windows or macOS)
 
 ### System.Windows.Input
 - `System.Windows.Input.InputLanguageManager` (class) - 0 members (partial: the keyboard layouts come from the platform on Windows (`GetKeyboardLayoutList`, `WM_INPUTLANGCHANGE`, `ActivateKeyboardLayout`; not run there) and on Wayland (the layouts and the group of the compositor's xkb keymap; a client cannot switch the layout, so setting `CurrentInputLanguage` keeps it); macOS has no source and keeps the culture of the process; `InputLanguage` and `RestoreInputLanguage` switch and restore the language with focus)

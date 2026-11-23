@@ -22,7 +22,12 @@ public class RadioButtonAutomationPeer : ToggleButtonAutomationPeer, ISelectionI
     public IRawElementProviderSimple SelectionContainer => null!;
 
     /// <inheritdoc/>
-    public override object? GetPattern(PatternInterface patternInterface) => patternInterface == PatternInterface.SelectionItem ? this : null;
+    public override object? GetPattern(PatternInterface patternInterface) => patternInterface switch
+    {
+        PatternInterface.SelectionItem => this,
+        PatternInterface.SynchronizedInput => base.GetPattern(patternInterface),
+        _ => null,
+    };
 
     /// <inheritdoc/>
     public void Select() => Toggle();

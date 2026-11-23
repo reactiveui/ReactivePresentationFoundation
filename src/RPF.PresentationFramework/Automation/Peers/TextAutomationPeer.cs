@@ -20,7 +20,7 @@ public abstract class TextAutomationPeer : FrameworkElementAutomationPeer
     /// <param name="rangeStart">The start of the range.</param>
     /// <param name="rangeEnd">The end of the range.</param>
     public virtual void RaiseActiveTextPositionChangedEvent(TextPointer rangeStart, TextPointer rangeEnd) =>
-        RaiseAutomationEvent(AutomationEvents.ActiveTextPositionChanged);
+        MS.Internal.Automation.ActiveTextPositionEvent.Raise(this, rangeStart, rangeEnd);
 
     /// <inheritdoc/>
     protected override string GetNameCore()

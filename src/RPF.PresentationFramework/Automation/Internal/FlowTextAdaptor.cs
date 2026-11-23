@@ -5,6 +5,7 @@
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
+using System.Windows.Documents;
 
 namespace MS.Internal.Automation;
 
@@ -24,6 +25,9 @@ internal sealed class FlowTextAdaptor(AutomationPeer peer, IFlowTextSurface surf
 
     /// <summary>Gets the peer of the control.</summary>
     internal AutomationPeer Peer => peer;
+
+    /// <summary>Gets a value indicating whether the adaptor reports the changes of the text that no text box reports; the report lives as long as the text it follows.</summary>
+    internal bool ReportsTextChanges { get; } = TextChangeRelay.Attach(peer, surface);
 
     /// <inheritdoc/>
     /// <exception cref="InvalidOperationException">The control has no selection.</exception>
@@ -93,6 +97,22 @@ internal sealed class FlowTextAdaptor(AutomationPeer peer, IFlowTextSurface surf
         {
             return point;
         }
+    }
+
+    /// <summary>Gets the range between two positions of the text container, for the event that tells where the active position changed.</summary>
+    /// <param name="rangeStart">The start, or null for the start of the text.</param>
+    /// <param name="rangeEnd">The end, or null for the end of the text.</param>
+    /// <returns>The range; null when both positions are null or one is not a position of this text, which stands for the whole text.</returns>
+    internal ITextRangeProvider? RangeFromTextPointers(TextPointer? rangeStart, TextPointer? rangeEnd)
+    {
+        if (rangeStart is null && rangeEnd is null)
+        {
+            return null;
+        }
+
+        var start = rangeStart is null ? 0 : surface.GetOffset(rangeStart);
+        var end = rangeEnd is null ? surface.Text.Length : surface.GetOffset(rangeEnd);
+        return start < 0 || end < 0 ? null : new FlowTextRangeAdaptor(this, Math.Min(start, end), Math.Max(start, end));
     }
 
     /// <summary>Gets the provider of the element that holds the text: the viewer when a viewer shows the document.</summary>

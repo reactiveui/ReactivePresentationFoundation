@@ -380,6 +380,12 @@ public abstract class AutomationPeer : Threading.DispatcherObject
     /// <summary>Clears the cached child peers.</summary>
     public void ResetChildrenCache() => InvalidatePeer();
 
+    /// <summary>Raises an automation event that carries data for the in-process client.</summary>
+    /// <param name="eventId">The event.</param>
+    /// <param name="args">The data that goes with the event.</param>
+    internal void RaiseAutomationEvent(AutomationEvents eventId, AutomationEventArgs args)
+        => AutomationPeerObservers.RaiseEvent(EventsSource ?? this, eventId, args);
+
     /// <summary>Gets the provider that presents this peer, creating it on first use.</summary>
     /// <returns>The provider.</returns>
     internal AutomationPeerProvider GetProvider()

@@ -13,14 +13,21 @@ internal static class AutomationInteropBridge
     /// <summary>Forwards an automation event.</summary>
     /// <param name="peer">The peer that supplies the event.</param>
     /// <param name="eventId">The event.</param>
-    internal static void Event(AutomationPeer peer, AutomationEvents eventId)
+    /// <param name="args">The data to hand to the client with the event, or null for the plain event.</param>
+    internal static void Event(AutomationPeer peer, AutomationEvents eventId, AutomationEventArgs? args = null)
     {
         if (!AutomationInteropProvider.ClientsAreListening || ToEvent(eventId) is not { } automationEvent)
         {
             return;
         }
 
-        AutomationInteropProvider.RaiseAutomationEvent(automationEvent, peer.GetProvider(), new(automationEvent));
+        // The event of a changed active text position always carries its range, so a plain one is not sent to a client.
+        if (eventId == AutomationEvents.ActiveTextPositionChanged && args is not ActiveTextPositionChangedEventArgs)
+        {
+            return;
+        }
+
+        AutomationInteropProvider.RaiseAutomationEvent(automationEvent, peer.GetProvider(), args ?? new(automationEvent));
     }
 
     /// <summary>Forwards a property change.</summary>

@@ -214,6 +214,11 @@ public partial class TextBlock
             InvokeInlineNotification(accessText.OnTextContentChanged, ref failure);
         }
 
+        if (textChanged)
+        {
+            InvokeInlineNotification(RaiseTextContentChanged, ref failure);
+        }
+
         failure?.Throw();
     }
 
@@ -292,6 +297,12 @@ public partial class TextBlock
     {
         if (_projectingInlineText || text != Text || (_simpleTextAppend is { } append && append.Text == text && append.Revision != _inlineTextRevision))
         {
+            return;
+        }
+
+        if (_inlines is null)
+        {
+            RaiseTextContentChanged();
             return;
         }
 

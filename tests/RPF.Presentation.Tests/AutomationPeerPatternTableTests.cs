@@ -12,7 +12,10 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class AutomationPeerPatternTableTests
 {
-    /// <summary>The patterns that the table covers; the synchronized input pattern is not implemented.</summary>
+    /// <summary>The size of the space a viewer is laid out in.</summary>
+    private const double ViewerSize = 300;
+
+    /// <summary>The patterns that the table covers; the synchronized input pattern of every element peer is covered by <see cref="SynchronizedInputTests"/>.</summary>
     private static readonly PatternInterface[] Patterns =
     [
         PatternInterface.Invoke,
@@ -90,6 +93,39 @@ public sealed class AutomationPeerPatternTableTests
         await Assert.That(scroll).IsAssignableTo<IScrollProvider>();
         await Assert.That(((AutomationPeer)scroll!).EventsSource).IsSameReferenceAs(peer);
         await Assert.That(UIElementAutomationPeer.CreatePeerForElement(new ListBox())!.GetPattern(PatternInterface.Scroll)).IsNull();
+    }
+
+    /// <summary>A document viewer lists the scroll pattern of the scroll viewer of its template, and reports its events through the viewer.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task DocumentViewerExposesTheScrollPatternOfItsViewer()
+    {
+        var viewer = new DocumentViewer();
+        var host = new Grid { Width = ViewerSize, Height = ViewerSize };
+        _ = host.Children.Add(viewer);
+        host.Measure(new(ViewerSize, ViewerSize));
+        host.Arrange(new(0, 0, ViewerSize, ViewerSize));
+        var peer = UIElementAutomationPeer.CreatePeerForElement(viewer)!;
+        var scroll = peer.GetPattern(PatternInterface.Scroll);
+
+        await Assert.That(scroll).IsAssignableTo<IScrollProvider>();
+        await Assert.That(((AutomationPeer)scroll!).EventsSource).IsSameReferenceAs(peer);
+        await Assert.That(UIElementAutomationPeer.CreatePeerForElement(new DocumentViewer())!.GetPattern(PatternInterface.Scroll)).IsNull();
+    }
+
+    /// <summary>A group item whose template holds an expander lists the expand and collapse pattern of that expander, and a group item without one lists none.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task GroupItemExposesTheExpandCollapsePatternOfItsExpander()
+    {
+        var item = new GroupItem { Template = new(typeof(GroupItem)) { VisualTree = new(typeof(Expander)) } };
+        _ = item.ApplyTemplate();
+        var peer = UIElementAutomationPeer.CreatePeerForElement(item)!;
+        var expand = peer.GetPattern(PatternInterface.ExpandCollapse);
+
+        await Assert.That(expand).IsAssignableTo<IExpandCollapseProvider>();
+        await Assert.That(((AutomationPeer)expand!).EventsSource).IsSameReferenceAs(peer);
+        await Assert.That(UIElementAutomationPeer.CreatePeerForElement(new GroupItem())!.GetPattern(PatternInterface.ExpandCollapse)).IsNull();
     }
 
     /// <summary>Lists the patterns that the peer of an element offers.</summary>

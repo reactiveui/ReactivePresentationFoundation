@@ -387,6 +387,7 @@ public partial class DocumentViewer
             throw new NotSupportedException("The style of a DocumentViewer must include a ScrollViewer named PART_ContentHost.");
         }
 
+        ScrollViewer = contentHost;
         contentHost.Focusable = false;
         contentHost.Content = Grid;
         contentHost.ScrollInfo = Grid;

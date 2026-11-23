@@ -6,6 +6,9 @@ namespace System.Windows.Automation.Peers;
 /// <summary>Exposes a <see cref="UIElement3D"/> to automation clients.</summary>
 public class UIElement3DAutomationPeer : AutomationPeer
 {
+    /// <summary>Stores the adaptor that exposes the synchronized input pattern, once it is requested.</summary>
+    private MS.Internal.Automation.SynchronizedInputAdaptor? _synchronizedInputPattern;
+
     /// <summary>Initializes a new instance of the <see cref="UIElement3DAutomationPeer"/> class.</summary>
     /// <param name="owner">The three-dimensional element.</param>
     public UIElement3DAutomationPeer(UIElement3D owner)
@@ -35,7 +38,8 @@ public class UIElement3DAutomationPeer : AutomationPeer
     }
 
     /// <inheritdoc/>
-    public override object? GetPattern(PatternInterface patternInterface) => null;
+    public override object? GetPattern(PatternInterface patternInterface) =>
+        patternInterface == PatternInterface.SynchronizedInput ? _synchronizedInputPattern ??= new MS.Internal.Automation.SynchronizedInputAdaptor(Owner) : null;
 
     /// <inheritdoc/>
     protected override string GetAcceleratorKeyCore() => AutomationProperties.GetAcceleratorKey(Owner);

@@ -29,5 +29,13 @@ internal sealed class TextBlockTextSurface(TextBlock block) : ContainerTextSurfa
     protected override TextRange? Selection => null;
 
     /// <inheritdoc/>
+    public override IDisposable? ObserveTextChanges(Action changed)
+    {
+        EventHandler handler = (_, _) => changed();
+        _block.TextContentChanged += handler;
+        return new TextChangeSubscription(() => _block.TextContentChanged -= handler);
+    }
+
+    /// <inheritdoc/>
     public override int GetOffsetFromPoint(Point point) => _block.GetPositionFromPoint(point, true)?.Utf16Offset ?? -1;
 }

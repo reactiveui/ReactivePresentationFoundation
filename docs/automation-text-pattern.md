@@ -31,7 +31,12 @@ The range code shares the unit movement with the fixed document adaptor (`TextSt
   overline, strikethrough and underline colour and style, and flow direction. The value comes from the text properties of the element that holds the text (the `Run`, or the
   control itself for a `TextBox`, a `TextBlock` and a `PasswordBox`). A range of several runs gives the value when all runs agree.
 * Events: `TextPatternOnTextChanged` is raised when `TextBoxBase.OnTextChanged` or the password changes, `TextPatternOnTextSelectionChanged` when `TextBoxBase.OnSelectionChanged`
-  or the selection of a `PasswordBox` changes. They are raised for the peer that already exists (the controls call `PeekAutomationPeer`).
+  or the selection of a `PasswordBox` changes. They are raised for the peer that already exists (the controls call `PeekAutomationPeer`). The text pattern of a `TextBlock` and of a
+  `FlowDocument` that a paginated viewer shows raises `TextPatternOnTextChanged` as soon as the pattern was asked for: it follows `TextBlock` text changes and `FlowDocument.Changed`,
+  holds its peer weakly and stops when the peer is gone. A document that a rich text box shows reports through that box, so the pattern does not raise a second event.
+* `ActiveTextPositionChanged`: `TextAutomationPeer.RaiseActiveTextPositionChangedEvent` and `ContentTextAutomationPeer.RaiseActiveTextPositionChangedEvent` hand a client an
+  `ActiveTextPositionChangedEventArgs` with the range between the two positions, as WPF does: a missing position stands for the start or the end of the text, and two missing
+  positions, or a position of another text container, give no range, which stands for the whole text. The peer observers get the plain event as before.
 * `GetChildren`, `RangeFromChild` and `GetEnclosingElement` use the elements of the text that have a peer (`Hyperlink`, `Table`, `TableCell`, a `UIElement` inside an
   `InlineUIContainer` or `BlockUIContainer`).
 * Scroll pattern: `TextBox`, `RichTextBox`, `PasswordBox` (through the scroll viewer of the template) and `ItemsControl`, `ListBox`, `ListView`, `Selector`, `ComboBox`,
@@ -40,25 +45,49 @@ The range code shares the unit movement with the fixed document adaptor (`TextSt
 ## Deviations from WPF
 
 * `TextBlockAutomationPeer` exposes the text pattern (selection `None`, `GetSelection` throws). WPF does not give a text block a text pattern; this is additive.
-* `PasswordBox`: the text is only the password character, so a range never reveals the password. The control has no geometry, so a range has no bounding rectangles and
-  `RangeFromPoint` throws `ArgumentException`.
-* The page viewers (`FlowDocumentPageViewer`, `FlowDocumentReader` in a page mode) have no geometry for the pattern: `GetBoundingRectangles` is empty, `RangeFromPoint`
-  throws `ArgumentException`, the visible range is the empty range at the start, `ScrollIntoView` does nothing and the line unit is the paragraph. Selecting, text,
-  units, attributes and search work. `FlowDocumentReader` has no text pattern of its own, as in WPF; the document peer below it does.
+* `PasswordBox`: the text is only the password character, so a range never reveals the password. The rectangles are those of the masked characters (see "Pages and the mask" below).
+* The pages of `FlowDocumentPageViewer` and of `FlowDocumentReader` in a page mode have geometry (see "Pages and the mask" below). `FlowDocumentReader` has no text pattern of its own, as in WPF; the document peer below it does.
 * `FlowDocumentScrollViewerAutomationPeer` exposes the pattern itself over the editor that hosts the (cloned) document, and is the enclosing element, as WPF.
 * The bullet style is the marker style of the list that holds the text, and none outside a list. WPF reads the default marker style of the element, and so reports a filled
   round bullet for any text.
 * Underline, strikethrough and overline also come from the elements that decorate the text (`Underline`, `Span` with `TextDecorations`), because RPF does not inherit
   `TextDecorations` down to the run.
 * Word boundaries are those of `FixedTextContainer.IsWordStart` (a word is a stretch of one character class followed by white space), not the word breaker of WPF.
-* The events are not raised for a change of the content of a `FlowDocument` or `TextBlock` that no `TextBoxBase` shows; WPF raises them from the text container.
 * An empty range has no bounding rectangles, as in WPF. The rectangles are clipped to the area of the control, not to the clips of every ancestor.
-* `ActiveTextPositionChanged` still raises the event without a range.
+
+## Pages and the mask
+
+A page of a flow document viewer is a canvas with one clipped rich text box for each column; each box lays out the whole document and shows the part of it that its column holds
+(`HighlightRangeStart`, `HighlightRangeEnd`, `HighlightOffset`, as `Annotations/Anchoring/FlowPageText` reads them). For `FlowDocumentPageViewer` and `FlowDocumentReader` in a page
+mode `DocumentTextSurface` therefore answers from the boxes of the pages that are shown (`FlowPageGeometry`):
+
+* `GetBoundingRectangles` and the rectangle of a line come from the character rectangles of the box that holds the offset, moved to the coordinates of the viewer and then to the screen.
+  Text of a page that is not shown has no rectangles.
+* `RangeFromPoint` takes the box of the column under the point and its hit test; a point outside every column of the shown pages throws `ArgumentException`.
+* The line unit is the visual line of the box (the last line of a column ends where the column ends); `GetVisibleRanges` is the range of text of the shown pages.
+* `ScrollIntoView` goes to the page that holds the start of the range when no shown page holds it (`GoToPage`, for a reader through its page viewer); a range that is shown stays.
+
+A `PasswordBox` answers from the mask: the rectangle of a stretch is the width of the mask characters in front of it and of the stretch, moved by the horizontal scroll offset, one line high;
+`RangeFromPoint` uses the hit test of the box; `GetVisibleRanges` is the stretch of the mask that is inside the area of the mask. `ScrollIntoView` moves the mask only as far as the caret
+allows, because the box always keeps its caret in view (a deviation: WPF scrolls the text box view freely).
+
+The rectangles of a page follow the scale at which the viewer shows the page. The mask of a `PasswordBox` is only in part in view when the template of the box has a scroll viewer as content host (`PART_ContentHost`); without a template the box is as wide as its mask, and the whole mask is in view.
+
+## Synchronized input
+
+`UIElementAutomationPeer`, `ContentElementAutomationPeer` and `UIElement3DAutomationPeer` give the `SynchronizedInput` pattern, an adaptor over `StartListeningSynchronizedInput` and
+`CancelSynchronizedInput` of `UIElement`, `ContentElement` and `UIElement3D`. `StartListening` throws `ArgumentException` for an input type that is not one of the six listed ones and
+`InvalidOperationException` while another element listens. While the input manager listens, `RoutedEventRouteEntry` adds, for each element of the route of an event that the
+listened input maps to, a handler before the class and instance handlers (the element had the opportunity) and one after them that also sees handled events (the element handled
+the input); an element that is not the listening one adds the handler of its templated parent (`FrameworkElement`) or of its logical parent when that is not its visual parent.
+`InputManager` discards a key, text or mouse button input of another type, ends after the awaited input and raises `InputReachedTarget` (the listening element handled it),
+`InputReachedOtherElement` (it did not) or `InputDiscarded`; a key down ends after the text input that follows it, once input has been processed (at the background priority). RPF routes the left and right button events after the generic mouse down and up, so a mouse type also awaits its button event, and its end is reported at the background priority too (a deviation from WPF, where the button event is raised from within the generic one). Nothing is
+added to the route while nobody listens.
 
 ## Patterns of the automation peers
 
-`SynchronizedInput` is not implemented on any peer (see "Not done"); WPF lists it on every element and control peer. The table lists the other patterns in which the effective
-`GetPattern` set of the peer (following `base.GetPattern`) of WPF 11.0.0 differs from the one of RPF before this change, and what RPF has now. All other peers have the same set.
+The table lists the patterns in which the effective `GetPattern` set of the peer (following `base.GetPattern`) of WPF 11.0.0 differs from the one of RPF before this change, and what RPF has now.
+All other peers have the same set. Every element peer lists `SynchronizedInput` as WPF does (`RadioButtonAutomationPeer` falls back to the base for it only). The peers of the ribbon call the base in the same places as in WPF; that was read in their sources and is not covered by a test of this change.
 
 | Peer | Pattern | WPF | RPF before | RPF now |
 | --- | --- | --- | --- | --- |
@@ -75,8 +104,8 @@ The range code shares the unit movement with the fixed document adaptor (`TextSt
 | `ItemsControlAutomationPeer` and `SelectorAutomationPeer`, `ListBoxAutomationPeer`, `ListViewAutomationPeer`, `TabControlAutomationPeer`, `TreeViewAutomationPeer`, `TreeViewItemAutomationPeer`, `ComboBoxAutomationPeer` | Scroll | yes | no | yes |
 | `RibbonApplicationMenuAutomationPeer`, `RibbonComboBoxAutomationPeer`, `RibbonContextMenuAutomationPeer`, `RibbonControlGroupAutomationPeer`, `RibbonGalleryAutomationPeer`, `RibbonGalleryCategoryAutomationPeer`, `RibbonMenuButtonAutomationPeer`, `RibbonMenuItemAutomationPeer`, `RibbonQuickAccessToolBarAutomationPeer`, `RibbonSplitButtonAutomationPeer`, `RibbonTabAutomationPeer`, `RibbonTabHeaderItemsControlAutomationPeer` | Scroll | yes | no | yes where the peer derives from `ItemsControlAutomationPeer` |
 | `DataGridAutomationPeer`, `DataGridColumnHeadersPresenterAutomationPeer` | Scroll | yes | no | no (the data grid is not part of this change) |
-| `DocumentViewerAutomationPeer` | Scroll | yes | no | no |
-| `GroupItemAutomationPeer` | ExpandCollapse | yes (through the expander of the template) | no | no |
+| `DocumentViewerAutomationPeer` | Scroll | yes | no | yes (scroll viewer of the viewer template) |
+| `GroupItemAutomationPeer` | ExpandCollapse | yes (through the expander of the template) | no | yes (the expander of the template, found among the elements the template created) |
 | `MenuAutomationPeer` | ItemContainer | no | yes | yes (extra) |
 | `WindowAutomationPeer`, `NavigationWindowAutomationPeer` | Window, Transform | no (the native window provides them) | yes | yes (extra) |
 
@@ -86,8 +115,5 @@ and in RPF.
 
 ## Not done
 
-* The `SynchronizedInput` pattern (`UIElementAutomationPeer`, `ContentElementAutomationPeer`, `UIElement3DAutomationPeer` and the input manager hooks `StartListeningSynchronizedInput`
-  and `CancelSynchronizedInput`, with `InputReachedTarget`, `InputReachedOtherElement` and `InputDiscarded`): it needs hooks in the event route and the input manager.
-* Geometry of the pattern for the page viewers and the password box.
-* `Scroll` for `DocumentViewer`, `DataGrid` and `DataGridColumnHeadersPresenter`, and `ExpandCollapse` for `GroupItem`.
+* `Scroll` for `DataGrid` and `DataGridColumnHeadersPresenter` (the data grid is not part of this change).
 * `TextElementAutomationPeer` for every `TextElement`: WPF creates peers only for `Hyperlink`, `Table`, `TableCell` and the documents, and RPF matches that.

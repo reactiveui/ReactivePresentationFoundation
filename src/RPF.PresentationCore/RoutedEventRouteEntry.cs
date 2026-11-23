@@ -15,15 +15,33 @@ internal readonly record struct RoutedEventRouteEntry
     /// <summary>The instance registrations captured for this target.</summary>
     private readonly RoutedEventHandlerRegistration[] _handlers;
 
+    /// <summary>The synchronized input handlers of this target, or null when the input manager is not in synchronized input mode.</summary>
+    private readonly MS.Internal.SynchronizedInputRoute? _synchronizedInput;
+
     /// <summary>Initializes a new instance of the <see cref="RoutedEventRouteEntry"/> struct.</summary>
     /// <param name="element">The route target.</param>
     /// <param name="classHandlers">The class-handler snapshot.</param>
     /// <param name="handlers">The instance-handler snapshot.</param>
     internal RoutedEventRouteEntry(DependencyObject element, EventManager.ClassHandlerRegistration[] classHandlers, RoutedEventHandlerRegistration[] handlers)
+        : this(element, classHandlers, handlers, null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="RoutedEventRouteEntry"/> struct with synchronized input handlers.</summary>
+    /// <param name="element">The route target.</param>
+    /// <param name="classHandlers">The class-handler snapshot.</param>
+    /// <param name="handlers">The instance-handler snapshot.</param>
+    /// <param name="synchronizedInput">The synchronized input handlers of the target, or null.</param>
+    private RoutedEventRouteEntry(
+        DependencyObject element,
+        EventManager.ClassHandlerRegistration[] classHandlers,
+        RoutedEventHandlerRegistration[] handlers,
+        MS.Internal.SynchronizedInputRoute? synchronizedInput)
     {
         _element = element;
         _classHandlers = classHandlers;
         _handlers = handlers;
+        _synchronizedInput = synchronizedInput;
     }
 
     /// <summary>Captures a content-parent chain followed by contiguous visual UIElement parents.</summary>
@@ -42,12 +60,7 @@ internal readonly record struct RoutedEventRouteEntry
                 throw new InvalidOperationException("The routed event parent chain contains a cycle.");
             }
 
-            route.Add(current switch
-            {
-                UIElement visual => visual.CaptureRouteEntry(routedEvent),
-                UIElement3D visual3D => visual3D.CaptureRouteEntry(routedEvent),
-                _ => ((ContentElement)current).CaptureRouteEntry(routedEvent),
-            });
+            route.Add(CaptureEntry(current, routedEvent));
             if (routedEvent?.RoutingStrategy == RoutingStrategy.Direct)
             {
                 break;
@@ -64,30 +77,33 @@ internal readonly record struct RoutedEventRouteEntry
         return route;
     }
 
+    /// <summary>Gets a copy of this entry that also runs synchronized input handlers.</summary>
+    /// <param name="route">The synchronized input handlers of the target, or null.</param>
+    /// <returns>The entry with the handlers.</returns>
+    internal RoutedEventRouteEntry WithSynchronizedInput(MS.Internal.SynchronizedInputRoute? route) => new(_element, _classHandlers, _handlers, route);
+
     /// <summary>Invokes the input hook, class handlers and instance handlers for this target.</summary>
     /// <param name="e">The routed event data.</param>
     internal void InvokeHandlers(RoutedEventArgs e)
     {
-        if (_element is UIElement visual && !e.Handled)
-        {
-            visual.InvokeRoutedInputHook(e);
-        }
+        _synchronizedInput?.InvokeBefore(e);
+        InvokeRegistered(e);
+        _synchronizedInput?.InvokeAfter(e);
+    }
 
-        foreach (var registration in _classHandlers)
+    /// <summary>Captures the handlers of one target, with the synchronized input handlers while the input manager is in that mode.</summary>
+    /// <param name="current">The route target.</param>
+    /// <param name="routedEvent">The routed event identifier.</param>
+    /// <returns>The entry of the target.</returns>
+    private static RoutedEventRouteEntry CaptureEntry(DependencyObject current, RoutedEvent? routedEvent)
+    {
+        var captured = current switch
         {
-            if (!e.Handled || registration.HandledEventsToo)
-            {
-                e.InvokeHandler(registration.Handler, _element, registration.Adapter);
-            }
-        }
-
-        foreach (var registration in _handlers)
-        {
-            if (!e.Handled || registration.HandledEventsToo)
-            {
-                e.InvokeHandler(registration.OriginalHandler, _element, registration.Handler);
-            }
-        }
+            UIElement visual => visual.CaptureRouteEntry(routedEvent),
+            UIElement3D visual3D => visual3D.CaptureRouteEntry(routedEvent),
+            _ => ((ContentElement)current).CaptureRouteEntry(routedEvent),
+        };
+        return Input.InputManager.IsSynchronizedInput ? captured.WithSynchronizedInput(MS.Internal.SynchronizedInputHelper.Collect(current, routedEvent)) : captured;
     }
 
     /// <summary>Gets the next route target using the event's required ancestry contract.</summary>
@@ -161,5 +177,31 @@ internal readonly record struct RoutedEventRouteEntry
         }
 
         return parent;
+    }
+
+    /// <summary>Invokes the input hook and the registered class and instance handlers of this target.</summary>
+    /// <param name="e">The routed event data.</param>
+    private void InvokeRegistered(RoutedEventArgs e)
+    {
+        if (_element is UIElement visual && !e.Handled)
+        {
+            visual.InvokeRoutedInputHook(e);
+        }
+
+        foreach (var registration in _classHandlers)
+        {
+            if (!e.Handled || registration.HandledEventsToo)
+            {
+                e.InvokeHandler(registration.Handler, _element, registration.Adapter);
+            }
+        }
+
+        foreach (var registration in _handlers)
+        {
+            if (!e.Handled || registration.HandledEventsToo)
+            {
+                e.InvokeHandler(registration.OriginalHandler, _element, registration.Handler);
+            }
+        }
     }
 }

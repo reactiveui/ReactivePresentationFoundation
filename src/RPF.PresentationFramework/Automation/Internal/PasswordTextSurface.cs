@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Controls;
+using System.Windows.Documents;
 
 namespace MS.Internal.Automation;
 
@@ -34,7 +35,7 @@ internal sealed class PasswordTextSurface(PasswordBox box) : IFlowTextSurface
     public void Select(int start, int end) => _box.SelectForAutomation(start, end);
 
     /// <inheritdoc/>
-    public Rect GetSpanRect(int start, int end) => Rect.Empty;
+    public Rect GetSpanRect(int start, int end) => _box.GetAutomationSpanRect(start, end);
 
     /// <inheritdoc/>
     public bool TryGetLine(int offset, out int start, out int end)
@@ -45,23 +46,22 @@ internal sealed class PasswordTextSurface(PasswordBox box) : IFlowTextSurface
     }
 
     /// <inheritdoc/>
-    public int GetOffsetFromPoint(Point point) => -1;
+    public int GetOffset(TextPointer pointer) => -1;
 
     /// <inheritdoc/>
-    public bool TryGetVisibleRange(out int start, out int end)
-    {
-        start = 0;
-        end = _box.AutomationLength;
-        return true;
-    }
+    public IDisposable? ObserveTextChanges(Action changed) => null;
 
     /// <inheritdoc/>
-    public Rect GetVisibleArea() => Rect.Empty;
+    public int GetOffsetFromPoint(Point point) => _box.GetAutomationOffsetFromPoint(point);
 
     /// <inheritdoc/>
-    public void ScrollIntoView(int start, int end, bool alignToTop)
-    {
-    }
+    public bool TryGetVisibleRange(out int start, out int end) => _box.TryGetAutomationVisibleRange(out start, out end);
+
+    /// <inheritdoc/>
+    public Rect GetVisibleArea() => _box.AutomationMaskArea;
+
+    /// <inheritdoc/>
+    public void ScrollIntoView(int start, int end, bool alignToTop) => _box.ScrollIntoViewForAutomation(start, end, alignToTop);
 
     /// <inheritdoc/>
     public void GetRuns(int start, int end, List<FlowTextRun> runs) => runs.Add(new(0, _box.AutomationLength, _box));

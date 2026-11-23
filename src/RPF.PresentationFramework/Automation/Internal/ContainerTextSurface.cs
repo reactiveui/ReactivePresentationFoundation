@@ -45,14 +45,14 @@ internal abstract class ContainerTextSurface : IFlowTextSurface
     public virtual void Select(int start, int end) => Selection?.Select(At(start, LogicalDirection.Forward), At(end, LogicalDirection.Backward));
 
     /// <inheritdoc/>
-    public Rect GetSpanRect(int start, int end)
+    public virtual Rect GetSpanRect(int start, int end)
     {
         var first = At(start, LogicalDirection.Forward).GetCharacterRect(LogicalDirection.Forward);
         return end <= start ? first : Rect.Union(first, At(end, LogicalDirection.Backward).GetCharacterRect(LogicalDirection.Backward));
     }
 
     /// <inheritdoc/>
-    public bool TryGetLine(int offset, out int start, out int end)
+    public virtual bool TryGetLine(int offset, out int start, out int end)
     {
         start = 0;
         end = 0;
@@ -69,10 +69,16 @@ internal abstract class ContainerTextSurface : IFlowTextSurface
     }
 
     /// <inheritdoc/>
+    public int GetOffset(TextPointer pointer) => ReferenceEquals(pointer.Container, Container) ? pointer.Utf16Offset : -1;
+
+    /// <inheritdoc/>
+    public virtual IDisposable? ObserveTextChanges(Action changed) => null;
+
+    /// <inheritdoc/>
     public abstract int GetOffsetFromPoint(Point point);
 
     /// <inheritdoc/>
-    public bool TryGetVisibleRange(out int start, out int end)
+    public virtual bool TryGetVisibleRange(out int start, out int end)
     {
         start = 0;
         end = 0;

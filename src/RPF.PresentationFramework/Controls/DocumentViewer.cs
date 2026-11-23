@@ -252,6 +252,9 @@ public partial class DocumentViewer : DocumentViewerBase
     /// <summary>Gets a value indicating whether the zoom can decrease.</summary>
     public bool CanDecreaseZoom => (bool)GetValue(CanDecreaseZoomProperty)!;
 
+    /// <summary>Gets the scroll viewer of the template that holds the pages, or null before the template is applied; the automation peer takes its scroll pattern from it.</summary>
+    internal ScrollViewer? ScrollViewer { get; private set; }
+
     /// <summary>Gets the content of the scroll viewer of the template, which holds the pages.</summary>
     private DocumentGrid Grid => _grid ??= new(this);
 

@@ -3,15 +3,15 @@
 // See the LICENSE file in the project root for full license information.
 // Portions adapted from .NET WPF, licensed to the .NET Foundation under the MIT license.
 using System.Collections.ObjectModel;
-using System.Diagnostics.CodeAnalysis;
+using System.Windows.Automation.Provider;
 using System.Windows.Data;
 
 namespace System.Windows.Automation.Peers;
 
 /// <summary>Exposes <see cref="GroupItem"/> types to UI Automation.</summary>
 /// <remarks>
-/// RPF group items are composed from a header presenter and an items host and do not contain an expander, so the peer does not
-/// expose the ExpandCollapse pattern. The position and size in the set are resolved from the owning items control's groups.
+/// The peer exposes the ExpandCollapse pattern of the expander that the template of the group item contains. The position and size in the set
+/// are resolved from the owning items control's groups.
 /// </remarks>
 public class GroupItemAutomationPeer : FrameworkElementAutomationPeer
 {
@@ -23,8 +23,8 @@ public class GroupItemAutomationPeer : FrameworkElementAutomationPeer
     }
 
     /// <inheritdoc/>
-    [SuppressMessage("Style", "SST1181", Justification = "Preserves the canonical WPF override; GroupItem has no expander so no extra patterns exist.")]
-    public override object? GetPattern(PatternInterface patternInterface) => base.GetPattern(patternInterface);
+    public override object? GetPattern(PatternInterface patternInterface) =>
+        patternInterface == PatternInterface.ExpandCollapse && ExpanderPeer() is { } expanderPeer ? expanderPeer : base.GetPattern(patternInterface);
 
     /// <inheritdoc/>
     protected override string GetClassNameCore() => nameof(GroupItem);
@@ -110,6 +110,19 @@ public class GroupItemAutomationPeer : FrameworkElementAutomationPeer
         }
 
         return null;
+    }
+
+    /// <summary>Gets the peer of the expander of the template, which provides the ExpandCollapse pattern in the name of this peer.</summary>
+    /// <returns>The expander peer, or null when the template has no expander or its peer does not expand and collapse.</returns>
+    private IExpandCollapseProvider? ExpanderPeer()
+    {
+        if (((GroupItem)Owner).Expander is not { } expander || UIElementAutomationPeer.CreatePeerForElement(expander) is not { } peer || peer is not IExpandCollapseProvider provider)
+        {
+            return null;
+        }
+
+        peer.EventsSource = this;
+        return provider;
     }
 
     /// <summary>Finds the groups that are siblings of the represented group.</summary>

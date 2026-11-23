@@ -82,14 +82,15 @@ public static class AutomationPeerObservers
     /// <summary>Reports an automation event.</summary>
     /// <param name="peer">The peer.</param>
     /// <param name="eventId">The event.</param>
-    internal static void RaiseEvent(AutomationPeer peer, AutomationEvents eventId)
+    /// <param name="args">The data to hand to the in-process client with the event, or null for the plain event.</param>
+    internal static void RaiseEvent(AutomationPeer peer, AutomationEvents eventId, AutomationEventArgs? args = null)
     {
         foreach (var observer in Volatile.Read(ref _observers))
         {
             observer.EventRaised(peer, eventId);
         }
 
-        AutomationInteropBridge.Event(peer, eventId);
+        AutomationInteropBridge.Event(peer, eventId, args);
     }
 
     /// <summary>Reports a notification.</summary>
