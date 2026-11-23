@@ -61,11 +61,9 @@ public sealed partial class PageContent
     private static FixedPage? LoadExternalPage(Uri? baseUri, Uri source)
     {
         XpsLoadingContext.EnforcePackageRelativeUri(baseUri, source);
-        if (source.IsFile || XpsHttpSourceMaterializer.IsHttpSource(source))
+        if (XpsApplicationResource.IsApplicationSource(source) || source.IsFile || XpsHttpSourceMaterializer.IsHttpSource(source))
         {
-            object? result = source.IsFile
-                ? XpsLooseFileMaterializer.Load(source, ThrowUnsupportedPageMimeType, isPageContent: true)
-                : XpsHttpSourceMaterializer.Load(source, ThrowUnsupportedPageMimeType, isPageContent: true);
+            object? result = LoadNonPackageSource(source);
             return result is null or FixedPage ? (FixedPage?)result : ThrowUnsupportedPageType(result.GetType());
         }
 
@@ -77,6 +75,21 @@ public sealed partial class PageContent
         return FixedPageMimeType.AreTypeAndSubTypeEqual(new(part.ContentType))
             ? XpsFixedPageMaterializer.Load(package, packageUri, partUri, baseUri)
             : ThrowUnsupportedPageMimeType();
+    }
+
+    /// <summary>Loads the root of an application resource, a loose file or an HTTP source.</summary>
+    /// <param name="source">The absolute source URI.</param>
+    /// <returns>The root object.</returns>
+    private static object? LoadNonPackageSource(Uri source)
+    {
+        if (XpsApplicationResource.IsApplicationSource(source))
+        {
+            return XpsApplicationResource.Load(source, ThrowUnsupportedPageMimeType, isPageContent: true);
+        }
+
+        return source.IsFile
+            ? XpsLooseFileMaterializer.Load(source, ThrowUnsupportedPageMimeType, isPageContent: true)
+            : XpsHttpSourceMaterializer.Load(source, ThrowUnsupportedPageMimeType, isPageContent: true);
     }
 
     /// <summary>Preserves WPF's public PageContent unsupported-content-type exception.</summary>

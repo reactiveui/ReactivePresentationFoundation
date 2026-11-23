@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.IO;
 using System.Windows.Documents;
 using System.Windows.Markup;
 
@@ -42,7 +43,7 @@ public sealed class DocumentReferenceFoundationTests
         reference.SetDocument(second);
         await Assert.That(reference.GetDocument(false)).IsSameReferenceAs(second);
         reference.SetDocument(null);
-        await Assert.That(() => reference.GetDocument(false)).Throws<NotSupportedException>();
+        await Assert.That(() => reference.GetDocument(false)).Throws<IOException>();
         reference.Source = null;
         await Assert.That(reference.GetDocument(true)).IsNull();
     }
@@ -58,8 +59,8 @@ public sealed class DocumentReferenceFoundationTests
         reference.SetValue(DocumentReference.SourceProperty, new Uri("first.xaml", UriKind.Relative));
         await Assert.That(reference.GetDocument(false)).IsSameReferenceAs(document);
         reference.SetValue(DocumentReference.SourceProperty, new Uri("second.xaml", UriKind.Relative));
-        await Assert.That(() => reference.GetDocument(false)).Throws<NotSupportedException>();
-        await Assert.That(() => reference.GetDocument(true)).Throws<NotSupportedException>();
+        await Assert.That(() => reference.GetDocument(false)).Throws<IOException>();
+        await Assert.That(() => reference.GetDocument(true)).Throws<IOException>();
         reference.SetDocument(document);
         reference.Source = null;
         await Assert.That(reference.GetDocument(false)).IsNull();
@@ -147,7 +148,7 @@ public sealed class DocumentReferenceFoundationTests
         await Assert.That(replacement.Parent).IsSameReferenceAs(owner);
         reference.SetDocument(replacement);
         reference.Source = new("external.xaml", UriKind.Relative);
-        await Assert.That(() => reference.GetDocument(false)).Throws<NotSupportedException>();
+        await Assert.That(() => reference.GetDocument(false)).Throws<IOException>();
         await Assert.That(replacement.Parent).IsSameReferenceAs(owner);
     }
 

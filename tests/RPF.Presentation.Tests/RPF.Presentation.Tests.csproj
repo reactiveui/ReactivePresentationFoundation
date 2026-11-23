@@ -74,6 +74,7 @@
     <Compile Include="../../src/RPF.PresentationFramework/Documents/Serialization/PortableSerializerCatalog.cs" Link="SerializerCatalog/PortableSerializerCatalog.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Documents/Serialization/SerializerCatalogRegistration.cs" Link="SerializerCatalog/SerializerCatalogRegistration.cs" />
     <None Update="Fixtures/RichDocuments/**" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Fixtures/DocumentSourceResources.g.resources" LogicalName="RPF.Presentation.Tests.g.resources" />
     <None Include="../../validation/BitmapPalettesOracle/wpf-10.0.13-palettes.json" Link="wpf-10.0.13-palettes.json" CopyToOutputDirectory="PreserveNewest" />
   <Using Include="System.Collections.ObjectModel" />
   <Using Include="System.Windows.Controls.Primitives" />

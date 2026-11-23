@@ -783,7 +783,7 @@ internal sealed partial class BamlDocumentReader
     private bool TryReadDeferrableContent(ResourceDictionary dictionary, byte[] bytes)
     {
         CompiledFragmentReader provider = new(this);
-        var schema = CreateCompiledSchema(dictionary, _component.GetType().Assembly, provider.ReadKeys);
+        var schema = CreateCompiledSchema(dictionary, LocalAssembly, provider.ReadKeys);
         provider.SetSchema(schema);
 
         // Preflight translates only metadata and nodes; it never invokes constructors or ProvideValue.
@@ -817,7 +817,7 @@ internal sealed partial class BamlDocumentReader
     /// <returns>The independent protocol reader.</returns>
     private BamlDocumentReader CreateFragmentReader(Stream stream)
     {
-        var copy = new BamlDocumentReader(_component, new BinaryReader(stream, new UTF8Encoding(false, true), true));
+        var copy = new BamlDocumentReader(_component, new BinaryReader(stream, new UTF8Encoding(false, true), true)) { _localAssembly = _localAssembly };
         CopyTable(_types, copy._types);
         CopyTable(_typeAssemblies, copy._typeAssemblies);
         CopyTable(_assemblies, copy._assemblies);
@@ -1192,7 +1192,7 @@ internal sealed partial class BamlDocumentReader
             : _types.GetValueOrDefault(id);
 
         // Undefined identifiers retain the existing protocol error rather than becoming a fallback.
-        return name is null ? ResolveType(id) : _component.GetType().Assembly.GetType(name) ?? FindRuntimeType(name);
+        return name is null ? ResolveType(id) : LocalAssembly.GetType(name) ?? FindRuntimeType(name);
     }
 
     /// <summary>Resolves owner metadata without eagerly loading an unused external resource assembly.</summary>

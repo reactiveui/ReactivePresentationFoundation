@@ -67,6 +67,9 @@ internal sealed partial class BamlDocumentReader
     /// <summary>Retains the completed root of a deferred value tree.</summary>
     private object? _deferredValue;
 
+    /// <summary>Retains the assembly that holds the compiled resource when the root is not an instance of one of its types.</summary>
+    private System.Reflection.Assembly? _localAssembly;
+
     /// <summary>Initializes a new instance of the <see cref="BamlDocumentReader"/> class.</summary>
     /// <param name="component">The existing root.</param>
     /// <param name="reader">The bounded binary reader.</param>
@@ -74,6 +77,51 @@ internal sealed partial class BamlDocumentReader
     {
         _component = component;
         _reader = reader;
+    }
+
+    /// <summary>Gets the assembly whose types a compiled local namespace names: the resource assembly when one was supplied, otherwise the assembly of the component.</summary>
+    private System.Reflection.Assembly LocalAssembly => _localAssembly ?? _component.GetType().Assembly;
+
+    /// <summary>Creates a reader for a document whose root the loader creates, resolving local types in the given assembly.</summary>
+    /// <param name="reader">The bounded binary reader.</param>
+    /// <param name="localAssembly">The assembly that holds the compiled resource.</param>
+    /// <returns>The reader.</returns>
+    internal static BamlDocumentReader ForRootDiscovery(BinaryReader reader, System.Reflection.Assembly? localAssembly) =>
+        new(new object(), reader) { _localAssembly = localAssembly };
+
+    /// <summary>Creates a reader that populates a root created for a document, resolving local types in the given assembly.</summary>
+    /// <param name="component">The root the loader created from <see cref="ReadRootType"/>.</param>
+    /// <param name="reader">The bounded binary reader.</param>
+    /// <param name="localAssembly">The assembly that holds the compiled resource.</param>
+    /// <returns>The reader.</returns>
+    internal static BamlDocumentReader ForCreatedRoot(object component, BinaryReader reader, System.Reflection.Assembly? localAssembly) =>
+        new(component, reader) { _localAssembly = localAssembly };
+
+    /// <summary>Reads the metadata that precedes the root element and returns the type of the root.</summary>
+    /// <returns>The type of the root element.</returns>
+    internal Type ReadRootType()
+    {
+        ReadHeader();
+        while (_reader.BaseStream.Position < _reader.BaseStream.Length)
+        {
+            var offset = _reader.BaseStream.Position;
+            var record = (BamlRecordType)_reader.ReadByte();
+            var end = RecordEnd(record);
+            if (record == BamlRecordType.ElementStart)
+            {
+                return ResolveType(_reader.ReadInt16());
+            }
+
+            var handled = record == BamlRecordType.DocumentStart ? ReadStructure(record) : ReadMetadata(record, end);
+            if (!handled)
+            {
+                throw new InvalidDataException($"BAML record {record} at offset {offset} precedes no root element.");
+            }
+
+            FinishRecord(end, offset, record);
+        }
+
+        throw new InvalidDataException("BAML document has no root element.");
     }
 
     /// <summary>Populates the existing component.</summary>
@@ -332,7 +380,7 @@ internal sealed partial class BamlDocumentReader
         }
 
         var separator = xmlNamespace.IndexOf(';', StringComparison.Ordinal);
-        var assemblyName = _component.GetType().Assembly.FullName;
+        var assemblyName = LocalAssembly.FullName;
         if (separator < 0)
         {
             return $"{xmlNamespace};assembly={assemblyName}";
@@ -707,7 +755,7 @@ internal sealed partial class BamlDocumentReader
     private Type ResolveType(short id)
     {
         var name = id < 0 && -id < BamlKnownTypes.GetCount() ? BamlKnownTypes.GetName(-id) : _types.GetValueOrDefault(id);
-        return _component.GetType().Assembly.GetType(name ?? string.Empty) ?? FindRuntimeType(name) ?? ResolveAssemblyType(id, name)
+        return LocalAssembly.GetType(name ?? string.Empty) ?? FindRuntimeType(name) ?? ResolveAssemblyType(id, name)
             ?? throw new NotSupportedException($"BAML type {id} ({name}) is not available in the portable runtime.");
     }
 

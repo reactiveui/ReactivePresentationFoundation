@@ -4,6 +4,7 @@
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Text;
 using System.Windows.Documents;
 using System.Windows.Markup;
@@ -19,6 +20,15 @@ public sealed class HttpFixedSourceTests
 
     /// <summary>The MIME type for plain text.</summary>
     private const string PlainTextContentType = "text/plain";
+
+    /// <summary>The route of a document with the XAML extension.</summary>
+    private const string DocumentXamlName = "document.xaml";
+
+    /// <summary>The route of a page with the XAML extension.</summary>
+    private const string PageXamlName = "page.xaml";
+
+    /// <summary>The route of a page with an unknown extension.</summary>
+    private const string PageBinName = "page.bin";
 
     /// <summary>One document and one page request.</summary>
     private const int SourceRequestCount = 2;
@@ -91,8 +101,8 @@ public sealed class HttpFixedSourceTests
     public async Task ExplicitOtherMimeDoesNotUseExtensionFallback()
     {
         await using var server = new Server("application/json", (int)HttpStatusCode.OK);
-        var document = new DocumentReference { Source = server.Source("document.xaml") };
-        var page = new PageContent { Source = server.Source("page.xaml") };
+        var document = new DocumentReference { Source = server.Source(DocumentXamlName) };
+        var page = new PageContent { Source = server.Source(PageXamlName) };
         await Assert.That(() => document.GetDocument(false)).Throws<ApplicationException>();
         await Assert.That(() => page.GetPageRoot(false)).Throws<ApplicationException>();
     }
@@ -108,8 +118,8 @@ public sealed class HttpFixedSourceTests
     public async Task ParameterizedXamlMimeIsRejected(string contentType)
     {
         await using var server = new Server(contentType, (int)HttpStatusCode.OK);
-        var document = new DocumentReference { Source = server.Source("document.xaml") };
-        var page = new PageContent { Source = server.Source("page.xaml") };
+        var document = new DocumentReference { Source = server.Source(DocumentXamlName) };
+        var page = new PageContent { Source = server.Source(PageXamlName) };
         await Assert.That(() => document.GetDocument(false)).Throws<ApplicationException>();
         await Assert.That(() => page.GetPageRoot(false)).Throws<ApplicationException>();
     }
@@ -145,7 +155,7 @@ public sealed class HttpFixedSourceTests
     {
         await using var server = new Server(XamlContentType, (int)HttpStatusCode.NoContent);
         var document = new DocumentReference { Source = server.Source("document.bin") };
-        var page = new PageContent { Source = server.Source("page.bin") };
+        var page = new PageContent { Source = server.Source(PageBinName) };
 
         await Assert.That(() => document.GetDocument(false)).Throws<XamlParseException>();
         await Assert.That(() => page.GetPageRoot(false)).Throws<XamlParseException>();
@@ -185,6 +195,92 @@ public sealed class HttpFixedSourceTests
         await Assert.That(() => new PageContent { Source = server.Source("redirect-bin/page.xaml") }.GetPageRoot(false)).Throws<ApplicationException>();
     }
 
+    /// <summary>Requests carry the default user agent that WPF gives requests that have none.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RequestsCarryTheDefaultUserAgent()
+    {
+        await using var server = new Server(XamlContentType, (int)HttpStatusCode.OK);
+
+        _ = new PageContent { Source = server.Source(PageXamlName) }.GetPageRoot(false);
+
+        await Assert.That(server.LastRequestHeaders).Contains("User-Agent: Mozilla/4.0 (compatible; MSIE 8.0; RPF)");
+    }
+
+    /// <summary>The cookies that the application stored for the address are sent with the request.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task StoredCookiesAreSent()
+    {
+        await using var server = new Server(XamlContentType, (int)HttpStatusCode.OK);
+        Application.SetCookie(server.Source(PageXamlName), "rpfsent=one; path=/");
+
+        _ = new PageContent { Source = server.Source(PageXamlName) }.GetPageRoot(false);
+
+        await Assert.That(server.LastRequestHeaders).Contains("Cookie: rpfsent=one");
+    }
+
+    /// <summary>The cookies that a response sets are stored for the address.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ResponseCookiesAreStored()
+    {
+        await using var server = new Server(XamlContentType, (int)HttpStatusCode.OK) { SetCookie = "rpfstored=two; path=/" };
+
+        _ = new DocumentReference { Source = server.Source(DocumentXamlName) }.GetDocument(false);
+
+        await Assert.That(Application.GetCookie(server.Source("anything.xaml"))).Contains("rpfstored=two");
+    }
+
+    /// <summary>Compiled markup that a response declares loads through the installed root loader.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CompiledResponseLoadsThroughTheRootLoader()
+    {
+        await using var server = new Server("application/baml+xml", (int)HttpStatusCode.OK);
+        var previous = PresentationRuntime.ComponentLoader;
+        var loader = new RootLoaderStub();
+        PresentationRuntime.ComponentLoader = loader;
+        try
+        {
+            var page = new PageContent { Source = server.Source(PageBinName) }.GetPageRoot(false);
+
+            await Assert.That(page).IsSameReferenceAs(loader.Root);
+            await Assert.That(loader.BaseUri).IsEqualTo(server.Source(PageBinName));
+        }
+        finally
+        {
+            PresentationRuntime.ComponentLoader = previous;
+        }
+    }
+
+    /// <summary>Default credentials go only to local and private literal addresses, and only where zones exist.</summary>
+    /// <param name="address">The request address.</param>
+    /// <param name="isWindows">Whether the platform maps zones.</param>
+    /// <param name="expected">Whether credentials are sent.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("http://127.0.0.1/page.xaml", true, true)]
+    [Arguments("http://10.1.2.3/page.xaml", true, true)]
+    [Arguments("http://172.16.0.1/page.xaml", true, true)]
+    [Arguments("http://172.32.0.1/page.xaml", true, false)]
+    [Arguments("http://192.168.1.1/page.xaml", true, true)]
+    [Arguments("http://169.254.1.1/page.xaml", true, true)]
+    [Arguments("http://[::1]/page.xaml", true, true)]
+    [Arguments("http://[fe80::1]/page.xaml", true, true)]
+    [Arguments("http://8.8.8.8/page.xaml", true, false)]
+    [Arguments("http://intranet/page.xaml", true, false)]
+    [Arguments("http://127.0.0.1/page.xaml", false, false)]
+    public async Task DefaultCredentialsFollowTheZonePolicy(string address, bool isWindows, bool expected)
+    {
+        var helper = typeof(XamlReader).Assembly.GetType("System.Windows.Documents.XpsWebRequestHelper", true)!;
+        var method = helper.GetMethod("ShouldSendDefaultCredentials", BindingFlags.Static | BindingFlags.NonPublic)!;
+
+        var result = (bool)method.Invoke(null, [new Uri(address), isWindows])!;
+
+        await Assert.That(result).IsEqualTo(expected);
+    }
+
     /// <summary>Package-bound sources reject HTTP escapes before contacting the endpoint.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -194,7 +290,7 @@ public sealed class HttpFixedSourceTests
         using var package = new XpsFixedPageMaterializerTests.Fixture($"<FixedPage xmlns='{fixedNamespace}' Width='100' Height='200' xml:lang='en-US'/>");
         await using var server = new Server(XamlContentType, (int)HttpStatusCode.OK);
         var document = new DocumentReference { Source = server.Source("document.bin") };
-        var page = new PageContent { Source = server.Source("page.bin") };
+        var page = new PageContent { Source = server.Source(PageBinName) };
         ((IUriContext)document).BaseUri = package.PartPackUri;
         ((IUriContext)page).BaseUri = package.PartPackUri;
 
@@ -227,6 +323,26 @@ public sealed class HttpFixedSourceTests
         {
             _ = pause.Continue.TrySetResult();
             await (disposal ?? server.DisposeAsync().AsTask());
+        }
+    }
+
+    /// <summary>A root loader that returns a prepared page and records the base URI it was given.</summary>
+    private sealed class RootLoaderStub : ICompiledComponentLoader, ICompiledRootLoader
+    {
+        /// <summary>Gets the page that the loader returns.</summary>
+        public FixedPage Root { get; } = new();
+
+        /// <summary>Gets the base URI that was passed.</summary>
+        public Uri? BaseUri { get; private set; }
+
+        /// <inheritdoc/>
+        public void LoadComponent(object component, Uri resourceLocator) => throw new NotSupportedException();
+
+        /// <inheritdoc/>
+        public object LoadRoot(Stream stream, Uri baseUri, Assembly? resourceAssembly)
+        {
+            BaseUri = baseUri;
+            return Root;
         }
     }
 
@@ -273,6 +389,9 @@ public sealed class HttpFixedSourceTests
         /// <summary>The number of accepted requests.</summary>
         private int _requestCount;
 
+        /// <summary>The header lines of the most recent request.</summary>
+        private string _lastRequestHeaders = string.Empty;
+
         /// <summary>Initializes a new instance of the <see cref="Server"/> class and starts its listener.</summary>
         /// <param name="contentType">The response MIME type.</param>
         /// <param name="status">The response status.</param>
@@ -288,6 +407,12 @@ public sealed class HttpFixedSourceTests
 
         /// <summary>Gets the number of fully read requests.</summary>
         public int RequestCount => Volatile.Read(ref _requestCount);
+
+        /// <summary>Gets the cookie that every response sets, or null for none.</summary>
+        public string? SetCookie { get; init; }
+
+        /// <summary>Gets the header lines of the most recent request.</summary>
+        public string LastRequestHeaders => Volatile.Read(ref _lastRequestHeaders);
 
         /// <summary>Builds a source on this server.</summary>
         /// <param name="path">The source path.</param>
@@ -327,6 +452,22 @@ public sealed class HttpFixedSourceTests
             return path.StartsWith("/redirect-bin/", StringComparison.Ordinal) ? $"/final/{name}.bin" : $"/final{path}";
         }
 
+        /// <summary>Reads the header lines of a request up to the empty line.</summary>
+        /// <param name="reader">The request reader, positioned after the request line.</param>
+        /// <returns>The header lines.</returns>
+        private async Task<string> ReadHeaders(StreamReader reader)
+        {
+            var captured = new StringBuilder();
+            var header = await reader.ReadLineAsync(_stop.Token);
+            while (!string.IsNullOrEmpty(header))
+            {
+                _ = captured.AppendLine(header);
+                header = await reader.ReadLineAsync(_stop.Token);
+            }
+
+            return captured.ToString();
+        }
+
         /// <summary>Reads each request and writes its complete response before accepting another.</summary>
         /// <returns>The server lifetime task.</returns>
         private async Task Serve()
@@ -337,11 +478,7 @@ public sealed class HttpFixedSourceTests
                 await using var stream = client.GetStream();
                 using var reader = new StreamReader(stream, Encoding.ASCII, leaveOpen: true);
                 var request = await reader.ReadLineAsync(_stop.Token) ?? throw new InvalidDataException("Missing HTTP request line.");
-                var header = await reader.ReadLineAsync(_stop.Token);
-                while (!string.IsNullOrEmpty(header))
-                {
-                    header = await reader.ReadLineAsync(_stop.Token);
-                }
+                Volatile.Write(ref _lastRequestHeaders, await ReadHeaders(reader));
 
                 _ = Interlocked.Increment(ref _requestCount);
                 var path = request.Split(' ')[1];
@@ -357,7 +494,9 @@ public sealed class HttpFixedSourceTests
 
                 var payload = Encoding.UTF8.GetBytes(body);
                 var location = redirect ? $"Location: {GetRedirectTarget(path)}\r\n" : string.Empty;
-                var headers = Encoding.ASCII.GetBytes($"HTTP/1.1 {status} Test\r\n{location}Content-Type: {_contentType}\r\nContent-Length: {payload.Length}\r\nConnection: close\r\n\r\n");
+                var cookieHeader = SetCookie is null ? string.Empty : $"Set-Cookie: {SetCookie}\r\n";
+                var headers = Encoding.ASCII.GetBytes($"HTTP/1.1 {status} Test\r\n{location}{cookieHeader}Content-Type: {_contentType}\r\n" +
+                    $"Content-Length: {payload.Length}\r\nConnection: close\r\n\r\n");
                 await stream.WriteAsync(headers, _stop.Token);
                 await stream.WriteAsync(payload, _stop.Token);
                 if (_responsePause is not null)

@@ -5,8 +5,32 @@
 namespace RPF.Baml;
 
 /// <summary>Loads the supported Microsoft SDK BAML component records.</summary>
-public sealed class BamlComponentLoader : ICompiledComponentLoader
+public sealed class BamlComponentLoader : ICompiledComponentLoader, ICompiledRootLoader
 {
+    /// <summary>Creates the root of a compiled resource and fills it from the resource.</summary>
+    /// <param name="stream">The compiled markup stream, which is not closed.</param>
+    /// <param name="baseUri">The URI of the resource, which becomes the base URI of the root.</param>
+    /// <param name="resourceAssembly">The assembly that holds the resource, in which the types of local namespaces are looked up.</param>
+    /// <returns>The root.</returns>
+    /// <remarks>
+    /// The type of the root, and every type that the markup names, must be available to the application.
+    /// A Native AOT application keeps them with the usual trimming roots, as it does for any activated type.
+    /// </remarks>
+    public object LoadRoot(Stream stream, Uri baseUri, System.Reflection.Assembly? resourceAssembly)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentNullException.ThrowIfNull(baseUri);
+        if (stream.CanSeek)
+        {
+            return LoadSeekableRoot(stream, baseUri, resourceAssembly);
+        }
+
+        using var copy = new MemoryStream();
+        stream.CopyTo(copy);
+        copy.Position = 0;
+        return LoadSeekableRoot(copy, baseUri, resourceAssembly);
+    }
+
     /// <summary>Populates an existing generated component from its assembly resources.</summary>
     /// <param name="component">The generated component.</param>
     /// <param name="resourceLocator">The compiled component URI.</param>
@@ -50,5 +74,27 @@ public sealed class BamlComponentLoader : ICompiledComponentLoader
         ArgumentNullException.ThrowIfNull(stream);
         using var reader = new BinaryReader(stream, new UTF8Encoding(false, true), true);
         new BamlDocumentReader(component, reader).Populate();
+    }
+
+    /// <summary>Creates and fills the root from a stream that can be read twice.</summary>
+    /// <param name="source">The compiled markup stream.</param>
+    /// <param name="baseUri">The URI of the resource.</param>
+    /// <param name="resourceAssembly">The assembly that holds the resource.</param>
+    /// <returns>The root.</returns>
+    private static object LoadSeekableRoot(Stream source, Uri baseUri, System.Reflection.Assembly? resourceAssembly)
+    {
+        var start = source.Position;
+        using var probe = new BinaryReader(source, new UTF8Encoding(false, true), true);
+        var rootType = BamlDocumentReader.ForRootDiscovery(probe, resourceAssembly).ReadRootType();
+        var root = Activator.CreateInstance(rootType) ?? throw new InvalidDataException($"Cannot create BAML type {rootType.FullName}.");
+        source.Position = start;
+        if (root is IUriContext context)
+        {
+            context.BaseUri = baseUri;
+        }
+
+        using var reader = new BinaryReader(source, new UTF8Encoding(false, true), true);
+        BamlDocumentReader.ForCreatedRoot(root, reader, resourceAssembly).Populate();
+        return root;
     }
 }

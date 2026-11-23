@@ -233,6 +233,60 @@ public sealed class FixedDocumentSequenceFoundationTests
         await Assert.That(() => result.PageNumber).Throws<InvalidOperationException>();
     }
 
+    /// <summary>A reference that holds no document cannot join a sequence, and the sequence keeps the reference it already has.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ReferenceWithoutDocumentIsRejected()
+    {
+        var sequence = new FixedDocumentSequence();
+        sequence.BeginInit();
+
+        await Assert.That(() => sequence.References.Add(new())).Throws<ApplicationException>();
+    }
+
+    /// <summary>Appending a reference to a sequence reports the pages it adds as a global page range.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task AppendedReferenceReportsItsGlobalPageRange()
+    {
+        const int firstPageCount = 2;
+        const int appendedPageCount = 3;
+        var sequence = new FixedDocumentSequence();
+        sequence.BeginInit();
+        sequence.References.Add(CreateReference(CreateDocument(firstPageCount)));
+        sequence.EndInit();
+        PagesChangedEventArgs? changed = null;
+        PaginationProgressEventArgs? progress = null;
+        ((DynamicDocumentPaginator)sequence.DocumentPaginator).PagesChanged += (_, e) => changed = e;
+        ((DynamicDocumentPaginator)sequence.DocumentPaginator).PaginationProgress += (_, e) => progress = e;
+
+        sequence.References.Add(CreateReference(CreateDocument(appendedPageCount)));
+
+        await Assert.That(changed).IsNotNull();
+        await Assert.That(changed!.Start).IsEqualTo(firstPageCount);
+        await Assert.That(changed.Count).IsEqualTo(appendedPageCount);
+        await Assert.That(progress!.Start).IsEqualTo(firstPageCount);
+        await Assert.That(progress.Count).IsEqualTo(appendedPageCount);
+        await Assert.That(sequence.DocumentPaginator.PageCount).IsEqualTo(firstPageCount + appendedPageCount);
+    }
+
+    /// <summary>The print ticket is the attached property of WPF, with no value until it is set.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PrintTicketIsAnAttachedPropertyWithoutDefault()
+    {
+        var sequence = new FixedDocumentSequence();
+        var ticket = new object();
+
+        await Assert.That(FixedDocumentSequence.PrintTicketProperty.Name).IsEqualTo(nameof(FixedDocumentSequence.PrintTicket));
+        await Assert.That(FixedDocumentSequence.PrintTicketProperty.OwnerType).IsEqualTo(typeof(FixedDocumentSequence));
+        await Assert.That(sequence.PrintTicket).IsNull();
+        sequence.SetValue(FixedDocumentSequence.PrintTicketProperty, ticket);
+        await Assert.That(sequence.PrintTicket).IsSameReferenceAs(ticket);
+        sequence.ClearValue(FixedDocumentSequence.PrintTicketProperty);
+        await Assert.That(sequence.PrintTicket).IsNull();
+    }
+
     /// <summary>Creates an initialized inline document.</summary>
     /// <param name="count">The page count.</param>
     /// <returns>The document.</returns>

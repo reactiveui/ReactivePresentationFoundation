@@ -23,6 +23,21 @@ public sealed partial class DocumentReference
     [SuppressMessage("Design", "SST2409", Justification = "Pinned WPF DocumentReference._LoadDocument throws ApplicationException for unsupported stream MIME types.")]
     private static FixedDocument? ThrowUnsupportedDocumentMimeType() => throw new ApplicationException("DocumentReference.Source references an unrecognized type of document stream.");
 
+    /// <summary>Loads the root of an application resource, a loose file or an HTTP source.</summary>
+    /// <param name="source">The absolute source URI.</param>
+    /// <returns>The root object.</returns>
+    private static object? LoadNonPackageSource(Uri source)
+    {
+        if (XpsApplicationResource.IsApplicationSource(source))
+        {
+            return XpsApplicationResource.Load(source, ThrowUnsupportedDocumentMimeType, isPageContent: false);
+        }
+
+        return source.IsFile
+            ? XpsLooseFileMaterializer.Load(source, ThrowUnsupportedDocumentMimeType)
+            : XpsHttpSourceMaterializer.Load(source, ThrowUnsupportedDocumentMimeType);
+    }
+
     /// <summary>Resolves and validates a fixed document from the caller-owned registered package.</summary>
     /// <returns>The loaded document, or null when Source is unset.</returns>
     private FixedDocument? LoadDocument()
@@ -35,11 +50,9 @@ public sealed partial class DocumentReference
 
         Uri? parentUri = ((IUriContext)this).BaseUri;
         XpsLoadingContext.EnforcePackageRelativeUri(parentUri, source);
-        if (source.IsFile || XpsHttpSourceMaterializer.IsHttpSource(source))
+        if (XpsApplicationResource.IsApplicationSource(source) || source.IsFile || XpsHttpSourceMaterializer.IsHttpSource(source))
         {
-            var loaded = (source.IsFile
-                ? XpsLooseFileMaterializer.Load(source, ThrowUnsupportedDocumentMimeType)
-                : XpsHttpSourceMaterializer.Load(source, ThrowUnsupportedDocumentMimeType)) as FixedDocument;
+            var loaded = LoadNonPackageSource(source) as FixedDocument;
             loaded!.DocumentReference = this;
             return loaded;
         }

@@ -47,6 +47,48 @@ public sealed class XpsFixedDocumentSequenceLoadTests
         }
     }
 
+    /// <summary>Verifies the paginator of a loaded sequence pages across the documents of the package.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task LoadedSequencePaginatesAcrossItsDocuments()
+    {
+        const int documentCount = 2;
+        var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.xps");
+        try
+        {
+            using (var written = new XpsDocument(path, FileAccess.ReadWrite))
+            {
+                var sequence = written.AddFixedDocumentSequence();
+                for (var index = 0; index < documentCount; index++)
+                {
+                    var fixedDocument = sequence.AddFixedDocument();
+                    var page = fixedDocument.AddFixedPage();
+                    WritePage(page.XmlWriter);
+                    page.Commit();
+                    fixedDocument.Commit();
+                }
+
+                sequence.Commit();
+            }
+
+            using var read = new XpsDocument(path, FileAccess.Read);
+            var loaded = read.GetFixedDocumentSequence();
+            var paginator = loaded.DocumentPaginator;
+            var secondPage = paginator.GetPage(1);
+
+            await Assert.That(paginator.Source).IsSameReferenceAs(loaded);
+            await Assert.That(paginator.IsPageCountValid).IsTrue();
+            await Assert.That(paginator.PageCount).IsEqualTo(documentCount);
+            await Assert.That(secondPage.Visual).IsTypeOf<System.Windows.Documents.FixedPage>();
+            await Assert.That(paginator.GetPage(documentCount)).IsSameReferenceAs(System.Windows.Documents.DocumentPage.Missing);
+            await Assert.That(loaded.PrintTicket).IsNull();
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     /// <summary>Verifies loading needs a readable package with a URI and returns null for a package without a sequence.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]

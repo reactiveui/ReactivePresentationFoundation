@@ -448,7 +448,7 @@ internal sealed partial class BamlDocumentReader
             throw new NotSupportedException("The compiled component key requires a serialized local type.");
         }
 
-        var localAssembly = _component.GetType().Assembly;
+        var localAssembly = LocalAssembly;
         if (!string.Equals(identity, localAssembly.FullName, StringComparison.OrdinalIgnoreCase))
         {
             throw new NotSupportedException("The compiled component key type must belong to the local assembly.");
@@ -645,7 +645,7 @@ internal sealed partial class BamlDocumentReader
     {
         using var stream = new MemoryStream(values, offset, length, false);
         using var binaryReader = new BinaryReader(stream, new UTF8Encoding(false, true));
-        var reader = new BamlDocumentReader(_component, binaryReader) { _isDeferredValue = true };
+        var reader = new BamlDocumentReader(_component, binaryReader) { _isDeferredValue = true, _localAssembly = _localAssembly };
         CopyTable(_types, reader._types);
         CopyTable(_typeAssemblies, reader._typeAssemblies);
         CopyTable(_assemblies, reader._assemblies);

@@ -131,6 +131,20 @@ public sealed class PageContentFoundationTests
         await Assert.That(completed!.Cancelled).IsFalse();
     }
 
+    /// <summary>A page that is already the logical child of one content cannot become the child of another.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PageOfAnotherContentCannotBecomeTheChild()
+    {
+        var page = new FixedPage();
+        var owner = new PageContent { Child = page };
+        var other = new PageContent();
+
+        await Assert.That(() => other.Child = page).Throws<InvalidOperationException>();
+        await Assert.That(page.Parent).IsSameReferenceAs(owner);
+        await Assert.That(owner.GetPageRoot(false)).IsSameReferenceAs(page);
+    }
+
     /// <summary>Verifies completion handlers can start a fresh forced request before returning.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
