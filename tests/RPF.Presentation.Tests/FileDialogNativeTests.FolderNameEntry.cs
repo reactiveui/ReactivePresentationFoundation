@@ -430,7 +430,7 @@ public sealed partial class FileDialogNativeTests
             }
 
             var entry = FindFolderNameEntry(window);
-            if (tick < SelectionTick || entry == 0)
+            if (tick < SelectionTick || entry == 0 || !FolderChooserReady(window))
             {
                 return;
             }
@@ -481,7 +481,7 @@ public sealed partial class FileDialogNativeTests
         var dialog = new OpenFolderDialog { InitialDirectory = directory, FolderName = initialName, AddToRecent = false };
         _ = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
         {
-            if (message || tick < SelectionTick)
+            if (message || tick < SelectionTick || !FolderChooserReady(window))
             {
                 return;
             }
@@ -533,7 +533,7 @@ public sealed partial class FileDialogNativeTests
         dialog.FolderOk += (_, _) => observed = dialog.FolderName;
         var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
         {
-            if (message || tick < SelectionTick)
+            if (message || tick < SelectionTick || !FolderChooserReady(window))
             {
                 return;
             }
@@ -588,7 +588,7 @@ public sealed partial class FileDialogNativeTests
         var initialized = false;
         var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
         {
-            if (message || tick < SelectionTick)
+            if (message || tick < SelectionTick || !FolderChooserReady(window))
             {
                 return;
             }
@@ -656,13 +656,25 @@ public sealed partial class FileDialogNativeTests
             {
                 NativeMethods.Respond(window, Cancel);
             }
-            else if (!attempted && tick >= SelectionTick && FindFolderNameEntry(window) != 0)
+            else if (!attempted && tick >= SelectionTick && FolderChooserReady(window) && FindFolderNameEntry(window) != 0)
             {
                 attempted = true;
                 ClickFolderSelect(window);
             }
         });
         return (result, messageShown, dialog.FolderName, path, eventCount);
+    }
+
+    /// <summary>Checks that startup has enabled the chooser and its initial navigation has produced a folder.</summary>
+    /// <param name="window">The native dialog.</param>
+    /// <returns>Whether ordinary chooser interaction can begin.</returns>
+    private static bool FolderChooserReady(nint window)
+    {
+        const int FolderSelectResponse = 1;
+        var chooser = FindHiddenChooser(window);
+        var accept = NativeMethods.ResponseWidget(window, FolderSelectResponse);
+        return chooser != 0 && accept != 0 && NativeMethods.InitialHintSensitive(chooser) != 0 &&
+            NativeMethods.InitialHintSensitive(accept) != 0 && !string.IsNullOrEmpty(CurrentFolder(window));
     }
 
     /// <summary>Finds the named entry in the chooser's extra widget.</summary>

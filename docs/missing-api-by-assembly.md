@@ -42,6 +42,11 @@ Wayland environment. Windows dialog-focused managed tests also passed, except fo
 host lacks the required privilege. These checks do not establish accepted selections across separate callers, full WPF
 behavior, native Cocoa behavior, or visual parity; `OpenFolderDialog` remains incomplete.
 
+The focused GTK folder-name driver now waits for the chooser and Select control to be enabled and for GTK to report a
+current folder before observing or editing it. Its existing initial-directory assertion remains in place. The focused
+name, retry, navigation and link scenarios passed on Fedora 45 X11 and headless Wayland after the dispatcher integration;
+the Windows focused project built and its managed folder-dialog tests passed. These checks do not establish visual parity.
+
 The GTK native-test driver now selects a visible window only when it contains a chooser. An unrelated visible window no
 longer masks the chooser in a deterministic test. The full selected dialog scenario passed on Fedora 45 isolated X11
 and headless Wayland using .NET 11.0.0; these checks do not establish visual or Windows parity.
