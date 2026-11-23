@@ -1,5 +1,13 @@
 # OpenFolderDialog managed contract characterization
 
+On 23 November 2026, all 13 cases passed without skips against genuine WPF 11.0.0 and a fresh Windows source build of RPF
+on Windows, and against a copy of that RPF build on Fedora 45, all using the full .NET 11.0.0 runtime. The RPF copies'
+runtime configuration was changed from the build SDK's RC2 runtime to 11.0.0; WPF retained its exact pinned runtime.
+The Windows source build had eight NU1903 warnings for the RC2 IL compiler. Coverage of `OpenFolderDialog` was 9/61
+lines and 12/40 branches in the Windows RPF run. These are managed-only cases and do not exercise a native chooser,
+establish visual parity, or constitute a fresh Fedora source build. Results are under `C:/Temp/rpf-goal-wpf-ga-results`,
+`C:/Temp/rpf-goal-rpf-ga-results`, and `/tmp/rpf-goal-fedora-ga-results`.
+
 The two executables compile the same TUnit test source against genuine WPF and the source RPF project. The WPF executable pins both runtime frameworks to **11.0.0**, disables patch selection and disables roll-forward. The RPF executable targets portable .NET 11.
 
 Eleven tests exercise caller-supplied names (empty, ordinary, whitespace, Unicode/percent and embedded NUL), preservation across option changes, defensive snapshots, lexical safe-name handling of parent components and trailing separators, replacement of custom-place collections on repeated reset, retained application tags and clearing names without changing prior snapshots. The event cases also check retained subscribers after reset, registration order, shared cancellation arguments with a later handler clearing cancellation, removal of the last duplicate subscription, and forwarding null arguments. These three cases invoke the protected `OnItemOk` method through reflection; they do not simulate native acceptance or test transaction rollback. Every assertion uses TUnit.
