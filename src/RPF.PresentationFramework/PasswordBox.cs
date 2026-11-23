@@ -378,6 +378,7 @@ public sealed partial class PasswordBox : Control
         }
 
         InvalidateContent();
+        PeekAutomationPeer()?.RaiseAutomationEvent(Automation.Peers.AutomationEvents.TextPatternOnTextSelectionChanged);
     }
 
     /// <summary>Removes a selection or adjacent complete text element.</summary>
@@ -464,6 +465,7 @@ public sealed partial class PasswordBox : Control
         e.RoutedEvent = PasswordChangedEvent;
         e.Source = this;
         RaiseEvent(e);
+        PeekAutomationPeer()?.RaiseAutomationEvent(Automation.Peers.AutomationEvents.TextPatternOnTextChanged);
     }
 
     /// <summary>Invalidates geometry and raises one routed notification for an actual change.</summary>

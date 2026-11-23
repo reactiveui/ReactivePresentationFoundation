@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Automation.Provider;
+using System.Windows.Controls.Primitives;
+using MS.Internal.Automation;
 using RPF.Presentation.Automation;
 
 namespace System.Windows.Automation.Peers;
@@ -9,6 +11,9 @@ namespace System.Windows.Automation.Peers;
 /// <summary>Exposes a <see cref="TextBox"/> to automation clients.</summary>
 public class TextBoxAutomationPeer : TextAutomationPeer, IValueProvider, IAutomationTextCaretProvider
 {
+    /// <summary>The adaptor that exposes the text of the text box, created when it is first asked for.</summary>
+    private FlowTextAdaptor? _textPattern;
+
     /// <summary>Initializes a new instance of the <see cref="TextBoxAutomationPeer"/> class.</summary>
     /// <param name="owner">The text box.</param>
     public TextBoxAutomationPeer(TextBox owner)
@@ -35,7 +40,13 @@ public class TextBoxAutomationPeer : TextAutomationPeer, IValueProvider, IAutoma
     int IAutomationTextCaretProvider.SelectionLength => ((TextBox)Owner).SelectionLength;
 
     /// <inheritdoc/>
-    public override object? GetPattern(PatternInterface patternInterface) => patternInterface == PatternInterface.Value ? this : base.GetPattern(patternInterface);
+    public override object? GetPattern(PatternInterface patternInterface) => patternInterface switch
+    {
+        PatternInterface.Value => this,
+        PatternInterface.Text => _textPattern ??= new(this, new TextBoxTextSurface((TextBox)Owner)),
+        PatternInterface.Scroll => ScrollPatternSource.Get(this, ((TextBoxBase)Owner).ScrollHostCore),
+        _ => base.GetPattern(patternInterface),
+    };
 
     /// <inheritdoc/>
     public void SetValue(string value)

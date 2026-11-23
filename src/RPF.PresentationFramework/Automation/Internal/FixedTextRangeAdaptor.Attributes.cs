@@ -23,7 +23,7 @@ internal sealed partial class FixedTextRangeAdaptor
             flags[index] = HasValue(identifier, covered[index].Page, covered[index].Run, value);
         }
 
-        var (from, to) = FindSequence(flags, backward);
+        var (from, to) = TextStopMovement.FindSequence(flags, backward);
         if (from < 0)
         {
             return null!;
@@ -60,33 +60,6 @@ internal sealed partial class FixedTextRangeAdaptor
         }
 
         return result ?? AutomationElementIdentifiers.NotSupported;
-    }
-
-    /// <summary>Finds the first or the last stretch of consecutive flags that are set.</summary>
-    /// <param name="flags">The flags.</param>
-    /// <param name="backward">True to find the last stretch.</param>
-    /// <returns>The first and the last index of the stretch, or -1 for both when no flag is set.</returns>
-    private static (int From, int To) FindSequence(bool[] flags, bool backward)
-    {
-        var step = backward ? -1 : 1;
-        var index = backward ? flags.Length - 1 : 0;
-        while ((uint)index < (uint)flags.Length && !flags[index])
-        {
-            index += step;
-        }
-
-        if ((uint)index >= (uint)flags.Length)
-        {
-            return (-1, -1);
-        }
-
-        var edge = index;
-        while ((uint)(edge + step) < (uint)flags.Length && flags[edge + step])
-        {
-            edge += step;
-        }
-
-        return backward ? (edge, index) : (index, edge);
     }
 
     /// <summary>Gets the whole range of a run, cut to the range.</summary>

@@ -72,6 +72,7 @@ public abstract partial class TextBoxBase : Control
         e.Source = this;
         RaiseEvent(e);
         System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+        PeekAutomationPeer()?.RaiseAutomationEvent(Automation.Peers.AutomationEvents.TextPatternOnTextSelectionChanged);
     }
 
     /// <summary>Publishes changes to the editable text.</summary>
@@ -84,6 +85,7 @@ public abstract partial class TextBoxBase : Control
         e.Source = this;
         RaiseEvent(e);
         System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+        PeekAutomationPeer()?.RaiseAutomationEvent(Automation.Peers.AutomationEvents.TextPatternOnTextChanged);
     }
 
     /// <summary>Validates a scrolling visibility value.</summary>

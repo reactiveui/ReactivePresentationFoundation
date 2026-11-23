@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Automation.Provider;
+using MS.Internal.Automation;
 
 namespace System.Windows.Automation.Peers;
 
@@ -49,7 +50,12 @@ public abstract class ItemsControlAutomationPeer : FrameworkElementAutomationPee
     private ItemsControl ItemsOwner => (ItemsControl)Owner;
 
     /// <inheritdoc/>
-    public override object? GetPattern(PatternInterface patternInterface) => patternInterface == PatternInterface.ItemContainer ? this : base.GetPattern(patternInterface);
+    public override object? GetPattern(PatternInterface patternInterface) => patternInterface switch
+    {
+        PatternInterface.ItemContainer => this,
+        PatternInterface.Scroll => ScrollPatternSource.Get(this, FindScrollHost((ItemsControl)Owner)),
+        _ => base.GetPattern(patternInterface),
+    };
 
     /// <inheritdoc/>
     IRawElementProviderSimple IItemContainerProvider.FindItemByProperty(IRawElementProviderSimple startAfter, int propertyId, object value)
@@ -119,6 +125,22 @@ public abstract class ItemsControlAutomationPeer : FrameworkElementAutomationPee
 
     /// <inheritdoc/>
     protected override string GetClassNameCore() => nameof(ItemsControl);
+
+    /// <summary>Finds the scroll viewer that scrolls the items of a control: the nearest one above the panel that holds the items.</summary>
+    /// <param name="owner">The items control.</param>
+    /// <returns>The scroll viewer, or null when the items are not in one.</returns>
+    private static ScrollViewer? FindScrollHost(ItemsControl owner)
+    {
+        for (var visual = owner.ItemsHostPanel as Visual; visual is not null; visual = visual.ParentVisual)
+        {
+            if (visual is ScrollViewer viewer)
+            {
+                return viewer;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Reads the value of a property the item container search can match.</summary>
     /// <param name="peer">The item peer.</param>
