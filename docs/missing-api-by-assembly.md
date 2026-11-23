@@ -35,8 +35,11 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 GTK file and folder dialogs retain the first successful GTK initialization thread for the lifetime of the process.
 A Fedora 45 X11 probe closed a folder chooser, joined its caller, and observed a second caller fail with the GTK
-thread-affinity exception. A corresponding WPF native comparison remains unverified. Supporting independent dispatcher
-threads requires preserving GTK and callback thread affinity.
+thread-affinity exception. A genuine WPF 11.0.0 native test on Windows opened and cancelled two ownerless folder
+dialogs on separate STA threads, waiting for the first thread to exit before opening the second; the same focused test
+passed against a fresh RPF Windows build. This establishes the
+sequential cancellation case, not accepted selections, concurrent callers or visual parity. Supporting independent
+dispatcher threads requires preserving GTK and callback thread affinity.
 
 A dedicated dispatcher prerequisite has managed tests for initialization, concurrent submissions, cancellation,
 nested frames and shutdown on Windows and Fedora 45. It is not yet used by GTK: owner export and cancellation,

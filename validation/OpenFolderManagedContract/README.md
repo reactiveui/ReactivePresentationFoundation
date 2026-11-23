@@ -1,5 +1,17 @@
 # OpenFolderDialog managed contract characterization
 
+The opt-in `OpenFolderThreadOracleTests` test opens two native ownerless folder dialogs on separate Windows STA threads,
+waiting for the first caller to exit before creating the second. On 23 November 2026 it passed against genuine WPF
+11.0.0 and a fresh RPF Windows build, with both choosers closed as cancelled. The Fedora GTK sequential caller regression still fails on the second
+caller with the existing GTK thread-affinity exception. This comparison does not cover acceptance, concurrent callers,
+owner windows or visual parity. Enable the interactive test with `RPF_FOLDER_THREAD_ORACLE=1` or the TUnit parameter
+`--test-parameter RPF_FOLDER_THREAD_ORACLE=1`, filter to `/*/*/OpenFolderThreadOracleTests/*`, and close both titled
+choosers. Results are in `C:/Temp/rpf-thread-oracle-wpf-results` and `C:/Temp/rpf-thread-oracle-rpf-results`.
+Mtpunittestmcp reported 3/61 lines and 2/40 branches in `OpenFolderDialog` for the RPF Windows cancellation run;
+the test exercises a narrow native path rather than the broader dialog contract.
+With the interactive oracle disabled, the remaining 13 managed cases passed on fresh RPF builds on Windows and
+Fedora 45 using .NET 11.0.0; the Windows-only oracle was skipped in those ordinary runs.
+
 On 23 November 2026, all 13 cases passed without skips against genuine WPF 11.0.0 and a fresh Windows source build of RPF
 on Windows, and against a copy of that RPF build on Fedora 45, all using the full .NET 11.0.0 runtime. The RPF copies'
 runtime configuration was changed from the build SDK's RC2 runtime to 11.0.0; WPF retained its exact pinned runtime.
