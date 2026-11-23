@@ -30,7 +30,7 @@ public sealed partial class FileDialogNativeTests
                     InitialDirectory = previous.FullName,
                     AddToRecent = false,
                 };
-                var observation = ObserveRootTreeSelectionNotification(dialog, target.FullName, oldChild, notification, submit);
+                var observation = RunOnGtkWorker(() => ObserveRootTreeSelectionNotification(dialog, target.FullName, oldChild, notification, submit));
                 await Assert.That(observation.FolderAtEdit).IsEqualTo(previous.FullName);
                 await Assert.That(observation.Before).IsEqualTo(StaleChosenName);
                 await Assert.That(observation.After).IsEqualTo(Path.GetFileName(expected));
@@ -42,7 +42,7 @@ public sealed partial class FileDialogNativeTests
             }
 
             var noEditDialog = new OpenFolderDialog { RootDirectory = root.FullName, InitialDirectory = previous.FullName, AddToRecent = false };
-            var noEdit = ObserveRootTreeSelectionNotification(noEditDialog, target.FullName, oldChild, oldChild, submit: true, edit: false);
+            var noEdit = RunOnGtkWorker(() => ObserveRootTreeSelectionNotification(noEditDialog, target.FullName, oldChild, oldChild, submit: true, edit: false));
             await Assert.That(noEdit.FolderAtEdit).IsEqualTo(previous.FullName);
             await Assert.That(noEdit.Before).IsEqualTo(target.Name);
             await Assert.That(noEdit.After).IsEqualTo(target.Name);
@@ -50,7 +50,7 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(noEdit.Accepted).IsTrue();
             await Assert.That(noEdit.Names).IsEquivalentTo([target.FullName]);
 
-            var early = ObserveRootTreeSelectionNotification(noEditDialog, target.FullName, oldChild, oldChild, submit: true, edit: false, early: true);
+            var early = RunOnGtkWorker(() => ObserveRootTreeSelectionNotification(noEditDialog, target.FullName, oldChild, oldChild, submit: true, edit: false, early: true));
             await Assert.That(early.SnapshotAtRequest).IsEquivalentTo([oldChild]);
             await Assert.That(early.Before).IsEqualTo(target.Name);
             await Assert.That(early.After).IsEqualTo(target.Name);

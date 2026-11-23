@@ -81,6 +81,31 @@ internal static class GtkDialogLoop
     internal static GtkDialogCallerBridge CreateCallerBridge(Dispatcher caller, GtkDialogOwnerLifetime lifetime) =>
         new(caller, () => lifetime.IsCancelled, completed => WaitUntil(completed, lifetime), DrainUntil);
 
+    /// <summary>Creates a caller exchange for cleanup that must outlive dialog cancellation.</summary>
+    /// <param name="caller">The dispatcher owning the managed resource.</param>
+    /// <returns>The cleanup exchange.</returns>
+    internal static GtkDialogCallerBridge CreateCleanupCallerBridge(Dispatcher caller) =>
+        new(
+            caller,
+            static () => false,
+            static completed =>
+            {
+                DrainUntil(completed);
+                return true;
+            },
+            DrainUntil);
+
+    /// <summary>Pumps managed application windows on their own dispatcher.</summary>
+    internal static void PumpCallerWindows()
+    {
+        if (PresentationRuntime.IsDispatcherStopping)
+        {
+            return;
+        }
+
+        PumpWindows();
+    }
+
     /// <summary>Shows a GTK dialog without blocking managed timers or window repainting.</summary>
     /// <param name="dialog">The native dialog.</param>
     /// <param name="checkCallback">Checks for errors captured by native callbacks.</param>

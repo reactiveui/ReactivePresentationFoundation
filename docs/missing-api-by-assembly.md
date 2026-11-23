@@ -33,34 +33,14 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
-GTK file and folder dialogs retain the first successful GTK initialization thread for the lifetime of the process.
-A Fedora 45 X11 probe closed a folder chooser, joined its caller, and observed a second caller fail with the GTK
-thread-affinity exception. A genuine WPF 11.0.0 native test on Windows opened and cancelled two ownerless folder
-dialogs on separate STA threads, waiting for the first thread to exit before opening the second; the same focused test
-passed against a fresh RPF Windows build. This establishes the
-sequential cancellation case, not accepted selections, concurrent callers or visual parity. Supporting independent
-dispatcher threads requires preserving GTK and callback thread affinity.
-
-A dedicated dispatcher prerequisite has managed tests for initialization, concurrent submissions, cancellation,
-nested frames and shutdown on Windows and Fedora 45. It is not yet used by GTK: owner export and cancellation,
-caller-thread callbacks, message boxes and system colors still need integration, and the sequential native test
-continues to fail. No dialog behavior or visual parity is established by the prerequisite.
-
-An isolated test now shows and cancels nested real GTK folder backends on that executor's single thread. It passed on
-Fedora 45 X11 and headless Wayland; it bypasses public dialog routing and does not verify owner or callback behavior.
-
-A caller-dispatcher wait primitive has been added for the cross-thread integration. It pumps reentrant managed work and
-reports when cancellation or shutdown ends the wait before the operation has completed. The dialog path does not yet use it;
-the eventual caller must cancel and join the GTK operation before releasing owner resources.
-
-The GTK loop now has a caller-exchange and drain path for an in-flight callback. Focused tests exercise reentrant
-dispatch, cancellation, worker shutdown and dispatcher-hook failures; an isolated Fedora test also observes a GLib
-callback after cancellation while the caller callback is still active. Public dialogs do not yet use this exchange,
-and the sequential caller failure remains open.
-
-The GTK owner lifetime can now receive an external cancellation token and synchronizes frame registration and removal
-with cancellation. Twelve managed lifetime tests passed on Windows and Fedora 45; the existing native dialog scenario
-also passed on Fedora X11 and headless Wayland. The token has not yet been connected to the dedicated dispatcher.
+GTK file and folder dialogs, message boxes and system colors use a shared GTK dispatcher, with caller callbacks and
+owner lifetime managed across dispatcher threads. The managed dispatcher validation suite passed on Windows and Fedora 45,
+including publication, cancellation and shutdown failure paths. On Fedora 45, sequential public folder-dialog cancellation
+from separate caller threads, startup cancellation during custom-place enumeration, and the broader native open/save
+scenario passed on X11 and headless Wayland. The latter produced popup and missing-cursor warnings in the headless
+Wayland environment. Windows dialog-focused managed tests also passed, except for a symbolic-link case skipped because the
+host lacks the required privilege. These checks do not establish accepted selections across separate callers, full WPF
+behavior, native Cocoa behavior, or visual parity; `OpenFolderDialog` remains incomplete.
 
 The GTK native-test driver now selects a visible window only when it contains a chooser. An unrelated visible window no
 longer masks the chooser in a deterministic test. The full selected dialog scenario passed on Fedora 45 isolated X11

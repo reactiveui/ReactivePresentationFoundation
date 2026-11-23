@@ -53,13 +53,14 @@ internal sealed partial class GtkFileDialog
         Func<Guid, Func<bool>, string?> history = readRemembered is null
             ? static (client, cancelled) => ClientDirectories.Read(client, cancelled)
             : (client, _) => readRemembered(client);
+        var (initialDirectory, defaultDirectory, fileName) = ReadOnCaller(() => (dialog.InitialDirectory, dialog.DefaultDirectory, dialog.FileName));
         _fileInitialSaving = saving;
         _fileInitialSelectionProbe = GtkFileInitialSelectionProbe.CreateWithCancellation(
-            dialog.InitialDirectory,
-            dialog.DefaultDirectory,
+            initialDirectory,
+            defaultDirectory,
             _clientGuid,
             currentDirectory,
-            dialog.FileName,
+            fileName,
             new GtkFileInitialSelectionOperations { ResolveDirectory = resolveDirectory, ReadRemembered = history },
             currentDirectoryError);
     }

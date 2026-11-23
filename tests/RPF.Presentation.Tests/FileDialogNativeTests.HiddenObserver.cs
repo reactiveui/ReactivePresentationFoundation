@@ -33,8 +33,8 @@ public sealed partial class FileDialogNativeTests
     private static async Task VerifyHiddenObserverEdges(string root)
     {
         ResetFocusedHiddenPreference();
-        var duplicate = ObserveHiddenObserverEdge(root, separateContext: false);
-        var roundTrip = ObserveHiddenObserverEdge(root, separateContext: true);
+        var duplicate = RunOnGtkWorker(() => ObserveHiddenObserverEdge(root, separateContext: false));
+        var roundTrip = RunOnGtkWorker(() => ObserveHiddenObserverEdge(root, separateContext: true));
         await Assert.That(duplicate.Completed).IsTrue();
         await Assert.That(duplicate.ObserverConnected).IsTrue();
         await Assert.That(duplicate.PreferenceBeforeSignal).IsFalse();

@@ -322,7 +322,7 @@ public sealed partial class Dispatcher
             _shutdownStarted = true;
         }
 
-        if (_frameDepth == 0)
+        if (_frameDepth == 0 && _shutdownCompletionDeferrals == 0)
         {
             CompleteShutdown();
         }

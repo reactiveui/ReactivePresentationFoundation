@@ -22,6 +22,7 @@
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogTests.cs" Link="FileDialogTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkDialogSelectionCompletionTests.cs" Link="GtkDialogSelectionCompletionTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkHiddenPreferenceTests.cs" Link="GtkHiddenPreferenceTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkX11ParentTests.cs" Link="GtkX11ParentTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogInteractiveGuardTests.cs" Link="CommonDialogInteractiveGuardTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogNonInteractiveTests.cs" Link="CommonDialogNonInteractiveTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/CommonItemDialogInputModalTests.cs" Link="CommonItemDialogInputModalTests.cs" />

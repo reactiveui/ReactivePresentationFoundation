@@ -25,29 +25,34 @@ public sealed partial class FileDialogNativeTests
             model.CustomPlaces.Add(new(Path.Combine(root, "absent", "..", FirstPlaceName)));
             var finalLink = Path.Combine(root, "alias");
             model.CustomPlaces.Add(new(finalLink));
-            using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null], null)!;
-            string[] places = [];
-            _ = Drive(() => (bool)InvokeBackend(backend, "Show")!, (window, message, tick) =>
+            var actualPlaces = RunOnGtkWorker(() =>
             {
-                var chooser = FindHiddenChooser(window);
-                if (message || tick < SelectionTick || CurrentFolder(window) != root || chooser == 0 ||
-                    NativeMethods.InitialHintSensitive(chooser) == 0)
+                using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null], null)!;
+                string[] places = [];
+                _ = Drive(() => (bool)InvokeBackend(backend, "Show")!, (window, message, tick) =>
                 {
-                    return;
+                    var chooser = FindHiddenChooser(window);
+                    if (message || tick < SelectionTick || CurrentFolder(window) != root || chooser == 0 ||
+                        NativeMethods.InitialHintSensitive(chooser) == 0)
+                    {
+                        return;
+                    }
+
+                    places = ReadShortcutFolders(window);
+                    NativeMethods.Respond(window, Cancel);
+                });
+                var prefix = $"{root}{Path.DirectorySeparatorChar}";
+                List<string> matching = [];
+                foreach (var path in places)
+                {
+                    if (path.StartsWith(prefix, StringComparison.Ordinal))
+                    {
+                        matching.Add(path);
+                    }
                 }
 
-                places = ReadShortcutFolders(window);
-                NativeMethods.Respond(window, Cancel);
+                return matching;
             });
-            var prefix = $"{root}{Path.DirectorySeparatorChar}";
-            List<string> actualPlaces = [];
-            foreach (var path in places)
-            {
-                if (path.StartsWith(prefix, StringComparison.Ordinal))
-                {
-                    actualPlaces.Add(path);
-                }
-            }
 
             await Assert.That(actualPlaces.SequenceEqual([expected, finalLink])).IsTrue();
         }

@@ -10,7 +10,7 @@ namespace RPF.Platform.Linux.Tests;
 
 /// <summary>Compares bootstrapped system colors to the actual GTK theme in an isolated Linux desktop process.</summary>
 [NotInParallel]
-public sealed class GtkSystemColorIntegrationTests
+public sealed partial class GtkSystemColorIntegrationTests
 {
     /// <summary>The opt-in variable prevents GTK owner conflicts with unrelated desktop tests.</summary>
     private const string OptInVariable = "RPF_TEST_GTK_COLORS";
@@ -28,7 +28,7 @@ public sealed class GtkSystemColorIntegrationTests
             Skip.Test("Run in an isolated Linux desktop with RPF_TEST_GTK_COLORS=1 and GTK_THEME=Adwaita or Adwaita:dark.");
         }
 
-        var result = await Task.Run(Probe);
+        var result = await OnApplicationThread(Probe);
         await Assert.That(result.Installed).IsTrue();
         await Assert.That(result.Window).IsEqualTo(result.NativeWindow);
         await Assert.That(result.Selection).IsEqualTo(result.NativeSelection);
@@ -46,7 +46,7 @@ public sealed class GtkSystemColorIntegrationTests
             Skip.Test("Run in an isolated Linux desktop with RPF_TEST_GTK_COLOR_CHANGES=1 and GTK_THEME unset.");
         }
 
-        var result = await Task.Run(ProbeThemeChange);
+        var result = await OnApplicationThread(ProbeThemeChange);
         await Assert.That(result.Light).IsNotEqualTo(result.Dark);
         await Assert.That(result.Dynamic).IsEqualTo(result.Dark);
     }
@@ -61,7 +61,7 @@ public sealed class GtkSystemColorIntegrationTests
             Skip.Test("Run in an isolated Linux desktop with RPF_TEST_GTK_BORDER_COLORS=1 and GTK_THEME=Breeze or Breeze-Dark.");
         }
 
-        var result = await Task.Run(ProbeBorders);
+        var result = await OnApplicationThread(ProbeBorders);
         await Assert.That(result.Active).IsEqualTo(result.NativeActive);
         await Assert.That(result.Inactive).IsEqualTo(result.NativeInactive);
         await Assert.That(PresentationRuntime.SystemColorSource).IsNull();
@@ -73,15 +73,19 @@ public sealed class GtkSystemColorIntegrationTests
     {
         LinuxWpfBootstrap.Initialize();
         var dispatcher = Dispatcher.CurrentDispatcher;
-        var widget = NativeMethods.CreateWindow(0);
+        var widget = OnGtkWorker(static () => NativeMethods.CreateWindow(0));
         try
         {
-            var context = NativeMethods.GetStyleContext(widget);
-            return (SystemColors.ActiveBorderColor, Read(context, "borders"), SystemColors.InactiveBorderColor, Read(context, "unfocused_borders"));
+            var native = OnGtkWorker(() =>
+            {
+                var context = NativeMethods.GetStyleContext(widget);
+                return (Active: Read(context, "borders"), Inactive: Read(context, "unfocused_borders"));
+            });
+            return (SystemColors.ActiveBorderColor, native.Active, SystemColors.InactiveBorderColor, native.Inactive);
         }
         finally
         {
-            NativeMethods.Destroy(widget);
+            DestroyOnGtkWorker(widget);
             dispatcher.InvokeShutdown();
         }
     }
@@ -92,25 +96,23 @@ public sealed class GtkSystemColorIntegrationTests
     {
         LinuxWpfBootstrap.Initialize();
         var dispatcher = Dispatcher.CurrentDispatcher;
-        var widget = NativeMethods.CreateWindow(0);
+        var widget = OnGtkWorker(static () => NativeMethods.CreateWindow(0));
         try
         {
-            var settings = NativeMethods.GetSettings();
-            NativeMethods.SetStringProperty(settings, "gtk-theme-name", "Breeze", "RPF test");
+            SetTheme("Breeze");
             PumpDispatcher();
-            var context = NativeMethods.GetStyleContext(widget);
-            var light = Read(context, WindowColorSymbol);
+            var light = OnGtkWorker(() => Read(NativeMethods.GetStyleContext(widget), WindowColorSymbol));
             var border = new Border();
             border.SetResourceReference(Border.BackgroundProperty, SystemColors.WindowBrushKey);
-            NativeMethods.SetStringProperty(settings, "gtk-theme-name", "Breeze-Dark", "RPF test");
+            SetTheme("Breeze-Dark");
             PumpDispatcher();
-            var dark = Read(context, WindowColorSymbol);
+            var dark = OnGtkWorker(() => Read(NativeMethods.GetStyleContext(widget), WindowColorSymbol));
             var brush = border.Background as SolidColorBrush ?? throw new InvalidOperationException("The system window resource did not resolve to a solid brush.");
             return (light, dark, brush.Color);
         }
         finally
         {
-            NativeMethods.Destroy(widget);
+            DestroyOnGtkWorker(widget);
             dispatcher.InvokeShutdown();
         }
     }
@@ -126,27 +128,29 @@ public sealed class GtkSystemColorIntegrationTests
         timer.Stop();
     }
 
-    /// <summary>Runs all native operations and dispatcher shutdown on the GTK owner thread.</summary>
+    /// <summary>Captures GTK on its shared worker while retaining application dispatcher shutdown.</summary>
     /// <returns>The independently captured native and managed colors.</returns>
     private static (bool Installed, Color Window, Color NativeWindow, Color Selection, Color NativeSelection, bool PumpedOnOwner) Probe()
     {
         LinuxWpfBootstrap.Initialize();
         var installed = PresentationRuntime.SystemColorSource is not null;
         var dispatcher = Dispatcher.CurrentDispatcher;
-        var widget = NativeMethods.CreateWindow(0);
+        var widget = OnGtkWorker(static () => NativeMethods.CreateWindow(0));
         try
         {
-            var context = NativeMethods.GetStyleContext(widget);
-            var window = Read(context, WindowColorSymbol);
-            var selection = Read(context, "theme_selected_bg_color");
-            var owner = Environment.CurrentManagedThreadId;
+            var native = OnGtkWorker(() =>
+            {
+                var context = NativeMethods.GetStyleContext(widget);
+                return (Window: Read(context, WindowColorSymbol), Selection: Read(context, "theme_selected_bg_color"), Owner: Environment.CurrentManagedThreadId);
+            });
+            var applicationThread = Environment.CurrentManagedThreadId;
             var pumpedOnOwner = false;
             NativeMethods.IdleCallback callback = _ =>
             {
-                pumpedOnOwner = Environment.CurrentManagedThreadId == owner;
+                Volatile.Write(ref pumpedOnOwner, Environment.CurrentManagedThreadId == native.Owner && native.Owner != applicationThread);
                 return 0;
             };
-            _ = NativeMethods.AddIdle(Marshal.GetFunctionPointerForDelegate(callback), 0);
+            _ = OnGtkWorker(() => NativeMethods.AddIdle(Marshal.GetFunctionPointerForDelegate(callback), 0));
             var frame = new DispatcherFrame();
             var stop = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             stop.Tick += (_, _) => frame.Continue = false;
@@ -154,11 +158,11 @@ public sealed class GtkSystemColorIntegrationTests
             Dispatcher.PushFrame(frame);
             stop.Stop();
             GC.KeepAlive(callback);
-            return (installed, SystemColors.WindowColor, window, SystemColors.HighlightColor, selection, pumpedOnOwner);
+            return (installed, SystemColors.WindowColor, native.Window, SystemColors.HighlightColor, native.Selection, Volatile.Read(ref pumpedOnOwner));
         }
         finally
         {
-            NativeMethods.Destroy(widget);
+            DestroyOnGtkWorker(widget);
             dispatcher.InvokeShutdown();
         }
     }

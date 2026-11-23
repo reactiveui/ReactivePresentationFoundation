@@ -21,7 +21,7 @@ public sealed partial class FileDialogNativeTests
         var root = Directory.CreateTempSubdirectory("rpf-native-folder-dialog-");
         try
         {
-            var selectedChooserOverWindow = ObserveChooserWindowFilter();
+            var selectedChooserOverWindow = RunOnGtkWorker(ObserveChooserWindowFilter);
             var rootStarts = ObserveRootStarts(root.FullName);
             var first = Directory.CreateDirectory(Path.Combine(root.FullName, "one 日本語 100%")).FullName;
             var second = Directory.CreateDirectory(Path.Combine(root.FullName, "two folders")).FullName;
@@ -41,7 +41,7 @@ public sealed partial class FileDialogNativeTests
             var clientMutation = ExerciseClientMutation(root.FullName, first);
             var navigation = ExerciseFolderRootScenarios(root.FullName);
             var replacement = ExerciseFolderRootTreeReplacement(root.FullName);
-            var recent = ObserveRecentSettings(root.FullName);
+            var recent = RunOnGtkWorker(() => ObserveRecentSettings(root.FullName));
             var history = ExerciseSharedHistory(root.FullName, first, second);
             await VerifyAllFolderPaths(root.FullName, first, second);
             await VerifySingleFolder(single, first);
@@ -373,8 +373,11 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The selected directory hint.</returns>
     private static string InitialFolder(OpenFolderDialog dialog)
     {
-        using var backend = CreateBackend(dialog);
-        return (string)InvokeBackend(backend, "ChooseFolderDirectory")!;
+        return RunOnGtkWorker(() =>
+        {
+            using var backend = CreateBackend(dialog);
+            return (string)InvokeBackend(backend, "ChooseFolderDirectory")!;
+        });
     }
 
     /// <summary>Observes rootless and root-only choosers without navigating them.</summary>

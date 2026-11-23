@@ -85,13 +85,16 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The selected hint.</returns>
     private static string InitialFile(Guid client)
     {
-        using var backend = CreateBackend(new OpenFileDialog { ClientGuid = client, AddToRecent = false });
-        if (!(bool)InvokeBackend(backend, "WaitForFileInitialSelection")!)
+        return RunOnGtkWorker(() =>
         {
-            throw new InvalidOperationException("The file chooser closed before its initial directory was resolved.");
-        }
+            using var backend = CreateBackend(new OpenFileDialog { ClientGuid = client, AddToRecent = false });
+            if (!(bool)InvokeBackend(backend, "WaitForFileInitialSelection")!)
+            {
+                throw new InvalidOperationException("The file chooser closed before its initial directory was resolved.");
+            }
 
-        return (string)Backend.GetField("_fileInitialDirectory", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
+            return (string)Backend.GetField("_fileInitialDirectory", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
+        });
     }
 
     /// <summary>Updates the isolated state through a separate store instance.</summary>

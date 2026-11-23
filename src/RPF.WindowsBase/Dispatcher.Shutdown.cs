@@ -12,11 +12,42 @@ public sealed partial class Dispatcher
     /// <summary>Prevents a nested frame in a finished handler from repeating finalization.</summary>
     private bool _finishingShutdown;
 
+    /// <summary>Counts owner-thread operations that must finish before shutdown cleanup.</summary>
+    private int _shutdownCompletionDeferrals;
+
     /// <summary>Retains the initiating context until the outermost frame exits.</summary>
     private ExecutionContext? _shutdownExecutionContext;
 
     /// <summary>Retains the first lifecycle failure across deferred frame shutdown.</summary>
     private Exception? _shutdownError;
+
+    /// <summary>Defers final shutdown while an admitted synchronous operation drains its cleanup.</summary>
+    internal void DeferShutdownCompletion()
+    {
+        VerifyAccess();
+        if (HasShutdownFinished)
+        {
+            throw new InvalidOperationException(ShutdownMessage);
+        }
+
+        checked
+        {
+            ++_shutdownCompletionDeferrals;
+        }
+    }
+
+    /// <summary>Releases a shutdown deferral and completes an already-started shutdown when possible.</summary>
+    internal void ReleaseShutdownCompletion()
+    {
+        VerifyAccess();
+        --_shutdownCompletionDeferrals;
+        if (_shutdownCompletionDeferrals != 0 || _frameDepth != 0 || !HasShutdownStarted)
+        {
+            return;
+        }
+
+        CompleteShutdown();
+    }
 
     /// <summary>Attempts every captured cancellation outside the queue gate.</summary>
     /// <param name="operations">The captured operations.</param>

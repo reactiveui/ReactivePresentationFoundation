@@ -178,7 +178,7 @@ internal sealed partial class GtkFileDialog
             return;
         }
 
-        _preparationParentApplied = _parent is not null || _x11Parent is not null;
+        _preparationParentApplied = _parent is not null || _x11Parent is not null || _parentInfo.HasX11;
         NativeMethods.ShowAll(dialog);
         if (!IsCurrentPreparation(dialog, version))
         {
@@ -442,7 +442,18 @@ internal sealed partial class GtkFileDialog
     {
         var dialog = _dialog;
         _parent?.Apply(dialog);
-        if (_dialog != dialog || IsCancelled || _x11Parent is null)
+        if (_dialog != dialog || IsCancelled)
+        {
+            return;
+        }
+
+        if (_parentInfo.HasX11)
+        {
+            GtkX11Parent.Apply(dialog, _parentInfo.X11WindowId, _parentInfo.X11DisplayName);
+            return;
+        }
+
+        if (_x11Parent is null)
         {
             return;
         }

@@ -37,7 +37,7 @@ public sealed partial class FileDialogNativeTests
             var retry = Drive(
                 () => new OpenFolderDialog { InitialDirectory = root.FullName, AddToRecent = false }.ShowDialog(),
                 static (window, _, _) => NativeMethods.Respond(window, Cancel));
-            var pumpFailure = ExerciseHandledDispatcherFailure(root.FullName);
+            var pumpFailure = RunOnGtkWorker(() => ExerciseHandledDispatcherFailure(root.FullName));
             await Assert.That(result).IsTrue();
             await Assert.That(count).IsEqualTo(1);
             await Assert.That(observed).IsEqualTo(selected);
@@ -54,6 +54,32 @@ public sealed partial class FileDialogNativeTests
         {
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Runs direct backend operations on the process-wide GTK owner thread.</summary>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="action">The operation to run.</param>
+    /// <returns>The operation result.</returns>
+    private static T RunOnGtkWorker<T>(Func<T> action)
+    {
+        var worker = typeof(FileDialog).Assembly.GetType("Microsoft.Win32.GtkSharedDispatcher", throwOnError: true)!;
+        foreach (var method in worker.GetMethods(BindingFlags.Static | BindingFlags.NonPublic))
+        {
+            if (method.Name == "Invoke" && method.GetParameters()[0].ParameterType.GetGenericArguments().Length == 1)
+            {
+                try
+                {
+                    return (T)method.MakeGenericMethod(typeof(T)).Invoke(null, [action])!;
+                }
+                catch (TargetInvocationException exception) when (exception.InnerException is not null)
+                {
+                    ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+                    throw;
+                }
+            }
+        }
+
+        throw new MissingMethodException(worker.FullName, "Invoke");
     }
 
     /// <summary>Injects a captured native callback failure while dispatcher exceptions are marked handled.</summary>

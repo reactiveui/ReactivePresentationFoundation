@@ -14,41 +14,74 @@ public static class LinuxSystemColors
     /// <summary>The GTK palette retained for the application's dispatcher lifetime.</summary>
     private static GtkSystemColorSource? _source;
 
-    /// <summary>Installs desktop colors on the GTK UI thread if GTK and a display are available.</summary>
-    /// <remarks>Call on the application's UI thread before constructing windows. Existing GTK dialogs share this thread.</remarks>
+    /// <summary>Prevents concurrent or dispatcher-reentrant initialization attempts.</summary>
+    private static int _initializing;
+
+    /// <summary>Installs desktop colors if GTK and a display are available.</summary>
+    /// <remarks>Call on the application's UI thread before constructing windows. GTK work shares the native dialog worker.</remarks>
     public static void Initialize()
     {
-        if (!OperatingSystem.IsLinux() || _source is not null || PresentationRuntime.SystemColorSource is not null)
+        if (!OperatingSystem.IsLinux() || Volatile.Read(ref _source) is not null || PresentationRuntime.SystemColorSource is not null ||
+            Interlocked.CompareExchange(ref _initializing, 1, 0) != 0)
         {
             return;
         }
 
         try
         {
-            GtkFileDialog.InitializeSystemColors();
-        }
-        catch (PlatformNotSupportedException)
-        {
-            return;
-        }
-        catch (InvalidOperationException)
-        {
-            // No display, or GTK already belongs to a different UI thread. Leave that owner untouched.
-            return;
-        }
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            if (PresentationRuntime.IsDispatcherStopping)
+            {
+                return;
+            }
 
-        _source = new();
-        PresentationRuntime.SystemColorSource = _source;
+            GtkSystemColorSource source;
+            try
+            {
+                source = GtkSharedDispatcher.Invoke(() => new GtkSystemColorSource(dispatcher));
+            }
+            catch (PlatformNotSupportedException)
+            {
+                return;
+            }
+            catch (InvalidOperationException)
+            {
+                // No display is available. Retain the host's existing palette.
+                return;
+            }
+
+            // Waiting for the native worker pumps the application dispatcher. Reentrant startup may
+            // install a host source or shut the application down before this attempt returns.
+            if (PresentationRuntime.IsDispatcherStopping || PresentationRuntime.SystemColorSource is not null)
+            {
+                source.Stop();
+                return;
+            }
+
+            dispatcher.ShutdownStarted += source.OnShutdown;
+            Volatile.Write(ref _source, source);
+            PresentationRuntime.SystemColorSource = source;
+        }
+        finally
+        {
+            Volatile.Write(ref _initializing, 0);
+        }
     }
 
-    /// <summary>Reads GTK only on its initializing dispatcher and publishes immutable managed snapshots.</summary>
+    /// <summary>Captures GTK on the native worker and publishes immutable snapshots on the application dispatcher.</summary>
     private sealed class GtkSystemColorSource : ISystemColorSource
     {
         /// <summary>The native work budget per dispatcher tick.</summary>
         private const int NativeEventBurst = 32;
 
-        /// <summary>The UI dispatcher owning GTK.</summary>
-        private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
+        /// <summary>Protects cleanup retained after an application's dispatcher has already finished.</summary>
+        private static readonly Lock CleanupGate = new();
+
+        /// <summary>Keeps late cleanup operations observable until their native work has completed.</summary>
+        private static readonly HashSet<Task> PendingCleanup = [];
+
+        /// <summary>The application dispatcher receiving palette notifications.</summary>
+        private readonly Dispatcher _dispatcher;
 
         /// <summary>The owner-dispatcher GTK event pump.</summary>
         private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
@@ -62,18 +95,102 @@ public static class LinuxSystemColors
         /// <summary>Prevents native pump reentrancy when GTK dispatches managed callbacks.</summary>
         private bool _pumping;
 
+        /// <summary>Prevents refreshes and queued notifications after application shutdown.</summary>
+        private int _stopped;
+
+        /// <summary>Coalesces notifications while the application dispatcher is busy.</summary>
+        private int _notificationPending;
+
         /// <summary>Initializes a new instance of the <see cref="GtkSystemColorSource"/> class.</summary>
-        internal GtkSystemColorSource()
+        /// <param name="dispatcher">The application dispatcher owning palette publication.</param>
+        internal GtkSystemColorSource(Dispatcher dispatcher)
         {
+            _dispatcher = dispatcher;
             _widget = GtkNative.CreateWindow(0);
-            _ = Refresh();
-            _timer.Tick += OnTick;
-            _dispatcher.ShutdownStarted += OnShutdown;
-            _timer.Start();
+            try
+            {
+                _ = Refresh();
+                _timer.Tick += OnTick;
+                _timer.Start();
+            }
+            catch
+            {
+                DisposeNative();
+                throw;
+            }
         }
 
         /// <inheritdoc />
         public bool TryGetColor(string name, out Color color) => Volatile.Read(ref _colors).TryGetValue(name, out color);
+
+        /// <summary>Releases native resources on the GTK owning thread.</summary>
+        /// <param name="sender">The dispatcher.</param>
+        /// <param name="args">The event data.</param>
+        internal void OnShutdown(object? sender, EventArgs args)
+        {
+            Stop();
+            _ = Interlocked.CompareExchange(ref _source, null, this);
+            if (!ReferenceEquals(PresentationRuntime.SystemColorSource, this))
+            {
+                return;
+            }
+
+            PresentationRuntime.SystemColorSource = null;
+        }
+
+        /// <summary>Stops publication on the application thread and reclaims native state on its worker.</summary>
+        internal void Stop()
+        {
+            if (Interlocked.Exchange(ref _stopped, 1) != 0)
+            {
+                return;
+            }
+
+            _dispatcher.ShutdownStarted -= OnShutdown;
+            if (_dispatcher.HasShutdownFinished)
+            {
+                var cleanup = GtkSharedDispatcher.InvokeAsync(() =>
+                {
+                    DisposeNative();
+                    return true;
+                });
+                lock (CleanupGate)
+                {
+                    _ = PendingCleanup.Add(cleanup);
+                }
+
+                _ = ObserveCleanup(cleanup);
+                return;
+            }
+
+            _ = GtkSharedDispatcher.Invoke(() =>
+            {
+                DisposeNative();
+                return true;
+            });
+        }
+
+        /// <summary>Observes native cleanup that cannot pump an already finished application dispatcher.</summary>
+        /// <param name="cleanup">The native cleanup operation.</param>
+        /// <returns>The cleanup observation.</returns>
+        private static async Task ObserveCleanup(Task cleanup)
+        {
+            try
+            {
+                await cleanup.ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                System.Diagnostics.Trace.TraceError("GTK system color cleanup failed after application shutdown: {0}", exception);
+            }
+            finally
+            {
+                lock (CleanupGate)
+                {
+                    _ = PendingCleanup.Remove(cleanup);
+                }
+            }
+        }
 
         /// <summary>Converts a normalized GTK color channel.</summary>
         /// <param name="value">The normalized channel.</param>
@@ -107,7 +224,7 @@ public static class LinuxSystemColors
         /// <param name="args">The event data.</param>
         private void OnTick(object? sender, EventArgs args)
         {
-            if (_pumping || _dispatcher.HasShutdownStarted)
+            if (_pumping || Volatile.Read(ref _stopped) != 0)
             {
                 return;
             }
@@ -118,21 +235,34 @@ public static class LinuxSystemColors
                 // Modal dialogs already own the same GTK pump. Do not nest another native iteration inside one.
                 if (PresentationRuntime.DispatcherFrameDepth <= 1)
                 {
-                    for (var count = 0; count < NativeEventBurst && NativeMethods.EventsPending() != 0 && !_dispatcher.HasShutdownStarted; count++)
+                    for (var count = 0; count < NativeEventBurst && Volatile.Read(ref _stopped) == 0 && NativeMethods.EventsPending() != 0; count++)
                     {
                         _ = NativeMethods.Iterate(0);
                     }
                 }
 
-                if (!_dispatcher.HasShutdownStarted && Refresh())
+                if (Volatile.Read(ref _stopped) == 0 && Refresh() && Interlocked.CompareExchange(ref _notificationPending, 1, 0) == 0)
                 {
-                    PresentationRuntime.NotifySystemSettingsChanged();
+                    _ = _dispatcher.BeginInvoke(NotifyChanged);
                 }
             }
             finally
             {
                 _pumping = false;
             }
+        }
+
+        /// <summary>Refreshes system resources only on the application dispatcher and while this source is current.</summary>
+        private void NotifyChanged()
+        {
+            Volatile.Write(ref _notificationPending, 0);
+            if (Volatile.Read(ref _stopped) != 0 || _dispatcher.HasShutdownStarted ||
+                !ReferenceEquals(PresentationRuntime.SystemColorSource, this))
+            {
+                return;
+            }
+
+            PresentationRuntime.NotifySystemSettingsChanged();
         }
 
         /// <summary>Captures supported GTK theme roles, preserving fallback for absent symbolic colors.</summary>
@@ -158,22 +288,12 @@ public static class LinuxSystemColors
             return true;
         }
 
-        /// <summary>Releases native resources on the GTK owning thread.</summary>
-        /// <param name="sender">The dispatcher.</param>
-        /// <param name="args">The event data.</param>
-        private void OnShutdown(object? sender, EventArgs args)
+        /// <summary>Releases the timer and widget on their shared native dispatcher.</summary>
+        private void DisposeNative()
         {
             _timer.Stop();
             _timer.Tick -= OnTick;
-            _dispatcher.ShutdownStarted -= OnShutdown;
             NativeMethods.Destroy(_widget);
-            _source = null;
-            if (!ReferenceEquals(PresentationRuntime.SystemColorSource, this))
-            {
-                return;
-            }
-
-            PresentationRuntime.SystemColorSource = null;
         }
     }
 }

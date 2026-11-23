@@ -62,6 +62,18 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>The canonical dialog being presented.</summary>
     private readonly CommonItemDialog _model;
 
+    /// <summary>The caller-owned session when GTK runs on the shared worker.</summary>
+    private readonly GtkDialogSession? _session;
+
+    /// <summary>Marshals managed model access back to the caller.</summary>
+    private readonly GtkDialogCallerBridge? _callerBridge;
+
+    /// <summary>The caller lifetime token for shared-worker cancellation.</summary>
+    private readonly CancellationToken _callerCancellation;
+
+    /// <summary>The captured parent identity for a shared-worker dialog.</summary>
+    private readonly GtkDialogParentInfo _parentInfo;
+
     /// <summary>The client identity captured when the chooser is configured.</summary>
     private readonly Guid? _clientGuid;
 
@@ -209,6 +221,15 @@ internal sealed partial class GtkFileDialog : IDisposable
     {
     }
 
+    /// <summary>Initializes a new instance of the <see cref="GtkFileDialog"/> class on the shared GTK worker.</summary>
+    /// <param name="model">The managed options.</param>
+    /// <param name="session">The caller-owned session.</param>
+    /// <param name="cancellationToken">The caller lifetime cancellation.</param>
+    internal GtkFileDialog(CommonItemDialog model, GtkDialogSession session, CancellationToken cancellationToken)
+        : this(model, new(null, null, null, null, null, null), (session, cancellationToken))
+    {
+    }
+
     /// <summary>Initializes a new instance of the <see cref="GtkFileDialog"/> class with an injectable root check.</summary>
     /// <param name="model">The managed options.</param>
     /// <param name="rootExists">An optional filesystem operation for root discovery tests.</param>
@@ -265,27 +286,43 @@ internal sealed partial class GtkFileDialog : IDisposable
         Func<Guid, string?, string?>? resolveCustomPlace,
         Func<string, bool>? customPlaceExists,
         Action<Guid, string>? writeRememberedDirectory)
+        : this(model, new(rootExists, initialDirectoryResolver, readRememberedDirectory, resolveCustomPlace, customPlaceExists, writeRememberedDirectory), null)
     {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFileDialog"/> class with optional cross-dispatcher ownership.</summary>
+    /// <param name="model">The managed dialog.</param>
+    /// <param name="services">Optional operations used by focused tests.</param>
+    /// <param name="context">The caller session and its cancellation, when shared.</param>
+    private GtkFileDialog(
+        CommonItemDialog model,
+        GtkFileDialogServices services,
+        (GtkDialogSession Session, CancellationToken Token)? context)
+    {
+        var session = context?.Session;
+        var cancellationToken = context?.Token ?? CancellationToken.None;
         _model = model;
-        _resolveFolderCustomPlace = resolveCustomPlace;
-        _folderCustomPlaceExists = customPlaceExists;
-        _clientGuid = model.ClientGuid;
-        _writeRememberedDirectory = writeRememberedDirectory ?? (static (client, directory) => ClientDirectories.Write(client, directory));
-        _addToRecent = model.AddToRecent;
-        _dereferenceLinks = model.DereferenceLinks;
-        _forceHiddenItems = model.ShowHiddenItems;
+        _session = session;
+        _callerCancellation = cancellationToken;
+        _ownerLifetime = session is null ? new(model.DialogOwner) : new(null, cancellationToken);
+        _callerBridge = session is null ? null : GtkDialogLoop.CreateCallerBridge(session.Caller, _ownerLifetime);
+        _resolveFolderCustomPlace = services.ResolveCustomPlace;
+        _folderCustomPlaceExists = services.CustomPlaceExists;
+        _writeRememberedDirectory = services.WriteRememberedDirectory ?? (static (client, directory) => ClientDirectories.Write(client, directory));
         _hiddenVisibilityHandler = OnHiddenVisibilityChanged;
         _hiddenPreferenceHandler = OnHiddenPreferenceChanged;
-        _rootExists = rootExists;
+        _rootExists = services.RootExists;
         _deleteHandler = OnDelete;
         _fileActivatedHandler = OnFolderFileActivated;
-        _ownerLifetime = new(model.DialogOwner);
         try
         {
             if (_ownerLifetime.IsCancelled)
             {
                 return;
             }
+
+            (_clientGuid, _addToRecent, _dereferenceLinks, _forceHiddenItems) = ReadOnCaller(
+                () => (model.ClientGuid, model.AddToRecent, model.DereferenceLinks, model.ShowHiddenItems));
 
             GtkRecentFolders.PrepareLaunchIdentity(_model, _addToRecent);
 
@@ -295,12 +332,12 @@ internal sealed partial class GtkFileDialog : IDisposable
                 return;
             }
 
-            var saving = model is SaveFileDialog || (model is OpenFileDialog { CheckFileExists: false, Multiselect: false });
+            var saving = ReadOnCaller(() => model is SaveFileDialog || (model is OpenFileDialog { CheckFileExists: false, Multiselect: false }));
             CreateChooser(model, saving);
             _ = NativeMethods.Connect(_dialog, "delete-event", Marshal.GetFunctionPointerForDelegate(_deleteHandler), 0, 0, 0);
-            Configure(saving, initialDirectoryResolver, readRememberedDirectory);
+            Configure(saving, services.InitialDirectoryResolver, services.ReadRememberedDirectory);
             ConnectHiddenVisibilityObserver();
-            (_x11Parent, _parent) = CreateParent(model.DialogOwner, _dialog, _ownerLifetime);
+            (_x11Parent, _parent, _parentInfo) = ResolveParent(session, model);
         }
         catch
         {
@@ -347,8 +384,11 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>Gets whether the owner or the chooser has requested closure.</summary>
     internal bool IsCancelled => _ownerLifetime.IsCancelled;
 
+    /// <summary>Gets the caller exchange for a shared-worker dialog.</summary>
+    internal GtkDialogCallerBridge CallerBridge => _callerBridge ?? throw new InvalidOperationException("The chooser has no caller session.");
+
     /// <summary>Gets the selected one-based filter index.</summary>
-    internal int FilterIndex => _filters.Count == 0 ? ((FileDialog)_model).FilterIndex : _filters.IndexOf(NativeMethods.GetFilter(_chooser)) + 1;
+    internal int FilterIndex => _filters.Count == 0 ? ReadOnCaller(() => ((FileDialog)_model).FilterIndex) : _filters.IndexOf(NativeMethods.GetFilter(_chooser)) + 1;
 
     /// <summary>Gets the selected local paths and releases the native list and strings.</summary>
     internal string[] FileNames
@@ -408,7 +448,10 @@ internal sealed partial class GtkFileDialog : IDisposable
             {
                 try
                 {
-                    _parent?.Dispose();
+                    if (_session is null)
+                    {
+                        _parent?.Dispose();
+                    }
                 }
                 finally
                 {
@@ -545,16 +588,17 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <param name="saving">Whether the file dialog uses save behavior.</param>
     private void CreateChooser(CommonItemDialog model, bool saving)
     {
+        var title = ReadOnCaller(() => model.Title);
         if (model is not OpenFolderDialog)
         {
-            _dialog = NativeMethods.CreateFileDialog(model.Title, 0, saving ? 1 : 0, 0);
+            _dialog = NativeMethods.CreateFileDialog(title, 0, saving ? 1 : 0, 0);
             _chooser = _dialog;
             return;
         }
 
         _dialog = NativeMethods.CreateFolderDialog();
         _chooser = NativeMethods.CreateFolderChooser(SelectFolderAction);
-        NativeMethods.SetWindowTitle(_dialog, model.Title);
+        NativeMethods.SetWindowTitle(_dialog, title);
         NativeMethods.PackBox(NativeMethods.GetDialogContent(_dialog), _chooser, 1, 1, 0);
         _ = NativeMethods.Connect(_chooser, "file-activated", Marshal.GetFunctionPointerForDelegate(_fileActivatedHandler), 0, 0, 0);
     }
@@ -935,8 +979,10 @@ internal sealed partial class GtkFileDialog : IDisposable
         NativeMethods.DefaultResponse(_dialog, acceptResponse);
         NativeMethods.Modal(_dialog, 1);
         NativeMethods.LocalOnly(_chooser, 1);
-        NativeMethods.Multiple(_chooser, _model is OpenFileDialog { Multiselect: true } or OpenFolderDialog { Multiselect: true } ? 1 : 0);
-        if (_model.ShowHiddenItems)
+        var (multiple, showHidden) = ReadOnCaller(() =>
+            (_model is OpenFileDialog { Multiselect: true } or OpenFolderDialog { Multiselect: true }, _model.ShowHiddenItems));
+        NativeMethods.Multiple(_chooser, multiple ? 1 : 0);
+        if (showHidden)
         {
             NativeMethods.ShowHidden(_chooser, 1);
         }
@@ -961,7 +1007,9 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <param name="readRememberedDirectory">An optional persistent-state reader.</param>
     private void ConfigureFolderName(OpenFolderDialog dialog, Func<string, string?>? initialDirectoryResolver, Func<Guid, string?>? readRememberedDirectory)
     {
-        var name = FolderDialogNameSyntax.InitialName(dialog.FolderName);
+        var (folderName, initialDirectory, defaultDirectory, multiselect) = ReadOnCaller(() =>
+            (dialog.FolderName, dialog.InitialDirectory, dialog.DefaultDirectory, dialog.Multiselect));
+        var name = FolderDialogNameSyntax.InitialName(folderName);
         try
         {
             GtkFileSystemPath.Validate(name);
@@ -978,14 +1026,14 @@ internal sealed partial class GtkFileDialog : IDisposable
             ? static (client, cancelled) => ClientDirectories.Read(client, cancelled)
             : (client, _) => readRememberedDirectory(client);
         _folderInitialDirectoryProbe = GtkFolderInitialDirectoryProbe.CreateWithCancellation(
-            dialog.InitialDirectory,
-            dialog.DefaultDirectory,
+            initialDirectory,
+            defaultDirectory,
             _clientGuid,
             currentDirectory,
             initialDirectoryResolver,
             readHistory,
             currentDirectoryError);
-        _folderNameEntry = new(_chooser, _dialog, name, dialog.Multiselect);
+        _folderNameEntry = new(_chooser, _dialog, name, multiselect);
     }
 
     /// <summary>Selects an existing initial, remembered or default folder hint.</summary>
@@ -1085,7 +1133,7 @@ internal sealed partial class GtkFileDialog : IDisposable
             return !IsCancelled && _dialog != 0 && !_folderInitialNameApplying;
         }
 
-        var name = FolderDialogNameSyntax.InitialName(folder.FolderName);
+        var name = FolderDialogNameSyntax.InitialName(ReadOnCaller(() => folder.FolderName));
         GtkFileSystemPath.Validate(name);
         _folderInitialNameApplied = true;
         _folderInitialNameApplying = true;
@@ -1117,7 +1165,7 @@ internal sealed partial class GtkFileDialog : IDisposable
         _folderRootApplying = true;
         try
         {
-            _folderRootProbe = new(_model.RootDirectory, _rootExists, useCapturedDirectory: _model is OpenFolderDialog, capturedDirectory: _folderCustomPlaceDirectory);
+            _folderRootProbe = new(ReadOnCaller(() => _model.RootDirectory), _rootExists, useCapturedDirectory: _model is OpenFolderDialog, capturedDirectory: _folderCustomPlaceDirectory);
             WaitForFolderRoot();
             return _folderRootReady && !IsCancelled && _dialog != 0;
         }
@@ -1199,35 +1247,6 @@ internal sealed partial class GtkFileDialog : IDisposable
         }
     }
 
-    /// <summary>Enumerates places on the owner thread and resolves each before advancing.</summary>
-    /// <returns>Whether all places were prepared before closure.</returns>
-    private bool PrepareFolderPlaces()
-    {
-        var places = _model.CustomPlaces;
-        if (places is null || places.Count == 0)
-        {
-            _folderCustomPlacesApplied = true;
-            return !FolderPlacesClosed();
-        }
-
-        if (FolderPlacesClosed())
-        {
-            return false;
-        }
-
-        using var enumerator = places.GetEnumerator();
-        while (!FolderPlacesClosed() && enumerator.MoveNext())
-        {
-            if (FolderPlacesClosed() || !PrepareFolderPlace(enumerator.Current))
-            {
-                return false;
-            }
-        }
-
-        _folderCustomPlacesApplied = true;
-        return !FolderPlacesClosed();
-    }
-
     /// <summary>Resolves and installs one shortcut before the enumerator advances.</summary>
     /// <param name="place">The caller-provided descriptor.</param>
     /// <returns>Whether the chooser remains available.</returns>
@@ -1291,7 +1310,7 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <param name="model">The file-specific filter options.</param>
     private void ConfigureFilters(FileDialog model)
     {
-        var tokens = model.Filter.Split('|');
+        var tokens = ReadOnCaller(() => model.Filter).Split('|');
         for (var index = 0; index + 1 < tokens.Length; index += FilterPairSize)
         {
             var filter = NativeMethods.CreateFilter();
@@ -1318,7 +1337,7 @@ internal sealed partial class GtkFileDialog : IDisposable
 
         if (_filters.Count != 0)
         {
-            var index = Math.Clamp(model.FilterIndex - 1L, 0, _filters.Count - 1);
+            var index = Math.Clamp(ReadOnCaller(() => model.FilterIndex) - 1L, 0, _filters.Count - 1);
             NativeMethods.SetFilter(_chooser, _filters[(int)index]);
         }
     }

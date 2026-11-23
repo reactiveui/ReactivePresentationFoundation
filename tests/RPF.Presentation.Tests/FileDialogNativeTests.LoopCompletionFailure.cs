@@ -18,12 +18,14 @@ public sealed partial class FileDialogNativeTests
     {
         var folder = Directory.CreateDirectory(Path.Combine(root, "loop-completion-failure")).FullName;
         var driver = new LoopCompletionFailureDriver();
-        Exception? observed;
-        using (driver)
+        var observed = RunOnGtkWorker(() =>
         {
-            using var backend = CreateBackend(new OpenFolderDialog { InitialDirectory = folder, AddToRecent = false });
-            observed = driver.Execute(backend);
-        }
+            using (driver)
+            {
+                using var backend = CreateBackend(new OpenFolderDialog { InitialDirectory = folder, AddToRecent = false });
+                return driver.Execute(backend);
+            }
+        });
 
         var retry = Drive(
             () => new OpenFolderDialog { InitialDirectory = folder, AddToRecent = false }.ShowDialog(),

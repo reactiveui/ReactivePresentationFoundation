@@ -33,15 +33,15 @@ Run this test with `RPF_GTK_EXECUTOR_NATIVE_TESTS=1`, disable .NET and test-plat
 to `/*/*/GtkDialogExecutorNativeTests/*` and check that the test was not skipped. The parent creates a private temporary
 state directory and starts a separate test process with a deadline; on failure it retains the directory for diagnosis.
 
-The executor is not yet used by the application. The sequential native dialog test still fails with the existing GTK
-thread restriction. Integrating it requires connecting the caller-dispatcher wait and cancellation bridge, owner export and lease
-lifetime on the owner dispatcher, caller-thread acceptance callbacks, and a shared strategy for GTK dialogs, message
-boxes and system colors. No complete dialog or platform parity is claimed by this fixture.
+GTK dialogs, message boxes and system colors now use the shared executor and caller-dispatcher bridge. Sequential public
+folder-dialog cancellation on separate caller threads passes on Fedora 45 X11 and headless Wayland. Managed validation
+also covers dispatcher publication, timer startup, cancellation and shutdown failures on Windows and Fedora 45. These
+checks do not establish complete dialog behavior, native Cocoa behavior or visual parity.
 
 `GtkDialogCallerWait` provides a caller-dispatcher wait for that integration. Its tests cover queued and reentrant
 callbacks, cancellation, shutdown, shutdown-handler reentrancy and `ExitAllFrames`. A false return means only that the
 wait stopped: the operation can still be running and its owner must cancel and join it before releasing any resources.
-The primitive does not pump GTK events itself and is not connected to the public dialogs.
+The primitive does not pump GTK events itself; public dialog operations use it through the caller exchange and drain path.
 On 23 November 2026, all nine caller-wait tests passed on Windows and Fedora 45 with .NET 11.0.0; the existing ten
 managed executor tests also passed on each. Mtpunittestmcp reported 19/19 lines and 10/10 branches for the wait method
 in the Windows coverage run. This does not verify GTK behavior or visual parity.
@@ -52,7 +52,8 @@ The drain continues after dispatcher-frame errors and reports failures after cal
 tests passed on Windows and Fedora 45; the isolated Fedora X11 and headless Wayland native test also observed a GLib
 callback after cancellation while an admitted caller callback remained active. A worker marker queued after lifetime
 cancellation precedes the GLib callback. The native check uses the production GTK
-loop factory but does not route an application dialog through the exchange. Public dialog integration, owner leases,
-system colors, message boxes, accepted selections and visual parity remain unverified.
+loop factory but does not route an application dialog through the exchange. Later public-dialog, message-box and
+system-color tests cover the scenarios described above; accepted selections across separate callers and visual parity
+remain unverified.
 Mtpunittestmcp reported 58/66 lines and 29/36 branches for the caller exchange and 27/28 lines and 8/8 branches for the
 drain loop in the Windows managed run; those counts do not establish native or public dialog parity.

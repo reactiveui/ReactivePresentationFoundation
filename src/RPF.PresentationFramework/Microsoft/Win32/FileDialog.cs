@@ -132,19 +132,59 @@ public abstract partial class FileDialog : CommonItemDialog
             return WindowsFolderDialog.Show(this, hwndOwner);
         }
 
-        using var dialog = new GtkFileDialog(this);
-        while (dialog.Show())
+        using var session = new GtkDialogSession(DialogOwner);
+        return session.Run(token => ShowGtk(session, token));
+    }
+
+    /// <summary>Runs the GTK chooser while validation and callbacks remain on the caller dispatcher.</summary>
+    /// <param name="session">The caller-owned session.</param>
+    /// <param name="cancellationToken">The caller lifetime cancellation.</param>
+    /// <returns>Whether a file selection was accepted.</returns>
+    private bool ShowGtk(GtkDialogSession session, CancellationToken cancellationToken)
+    {
+        try
         {
-            var names = dialog.FileNames;
-            if (TryAcceptFromNative(names, dialog.FilterIndex, dialog.Confirm, dialog.Message))
+            using var dialog = new GtkFileDialog(this, session, cancellationToken);
+            while (dialog.Show())
             {
+                var names = dialog.FileNames;
+                var filterIndex = dialog.FilterIndex;
+                if (!dialog.CallerBridge.TryInvoke(
+                    () => TryAcceptFromNative(
+                        names,
+                        filterIndex,
+                        message => GtkSharedDispatcher.Invoke(() => dialog.Confirm(message)),
+                        message =>
+                        {
+                            _ = GtkSharedDispatcher.Invoke(() =>
+                            {
+                                dialog.Message(message);
+                                return true;
+                            });
+                        }),
+                    out var accepted))
+                {
+                    return false;
+                }
+
+                if (!accepted)
+                {
+                    continue;
+                }
+
                 if (dialog.IsCancelled)
                 {
                     return false;
                 }
 
-                return CompleteAcceptedSelection(() => dialog.RememberAcceptedSelection(names));
+                return dialog.CallerBridge.TryInvoke(
+                    () => CompleteAcceptedSelection(() => GtkSharedDispatcher.Invoke(() => dialog.RememberAcceptedSelection(names))),
+                    out var result) && result;
             }
+        }
+        catch (OperationCanceledException exception) when (session.IsCancellation(exception, cancellationToken))
+        {
+            return false;
         }
 
         return false;

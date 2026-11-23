@@ -23,9 +23,9 @@ public sealed partial class FileDialogNativeTests
             var nested = Directory.CreateDirectory(Path.Combine(root.FullName, "nested")).FullName;
             var file = Path.Combine(nested, "selected.txt");
             File.Create(file).Dispose();
-            var accepted = new FolderHistoryScenario(root.FullName, selected, nested, closeOwner: false).Run();
-            var closed = new FolderHistoryScenario(root.FullName, selected, nested, closeOwner: true).Run();
-            var shared = new FolderHistoryScenario(root.FullName, selected, nested, closeOwner: false, sharedFile: file).Run();
+            var accepted = RunOnGtkWorker(() => new FolderHistoryScenario(root.FullName, selected, nested, closeOwner: false).Run());
+            var closed = RunOnGtkWorker(() => new FolderHistoryScenario(root.FullName, selected, nested, closeOwner: true).Run());
+            var shared = RunOnGtkWorker(() => new FolderHistoryScenario(root.FullName, selected, nested, closeOwner: false, sharedFile: file).Run());
 
             await Assert.That(accepted.Committed).IsTrue();
             await Assert.That(accepted.PumpedWhileBlocked).IsTrue();

@@ -46,7 +46,7 @@ public sealed partial class FileDialogNativeTests
                 await Assert.That(observed.Preserved).IsTrue();
             }
 
-            var retry = ExercisePendingReselect(root.FullName);
+            var retry = RunOnGtkWorker(() => ExercisePendingReselect(root.FullName));
             await Assert.That(retry.Queued).IsTrue();
             await Assert.That(retry.Replaced).IsTrue();
             await Assert.That(retry.SameRevision).IsTrue();

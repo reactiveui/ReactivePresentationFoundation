@@ -21,10 +21,10 @@ public sealed partial class FileDialogNativeTests
             var target = root.CreateSubdirectory("target").FullName;
             var oldChild = previous.CreateSubdirectory("old-child").FullName;
             var otherChild = previous.CreateSubdirectory("other-child").FullName;
-            var repeated = ObserveTreeSourceSelection(root.FullName, previous.FullName, target, oldChild, oldChild, clear: false);
-            var reselected = ObserveTreeSourceSelection(root.FullName, previous.FullName, target, oldChild, oldChild, clear: true);
-            var changed = ObserveTreeSourceSelection(root.FullName, previous.FullName, target, oldChild, otherChild, clear: false);
-            var clearedBefore = ObserveTreeSourceSelection(root.FullName, previous.FullName, target, oldChild, oldChild, clear: false, clearBefore: true);
+            var repeated = RunOnGtkWorker(() => ObserveTreeSourceSelection(root.FullName, previous.FullName, target, oldChild, oldChild, clear: false));
+            var reselected = RunOnGtkWorker(() => ObserveTreeSourceSelection(root.FullName, previous.FullName, target, oldChild, oldChild, clear: true));
+            var changed = RunOnGtkWorker(() => ObserveTreeSourceSelection(root.FullName, previous.FullName, target, oldChild, otherChild, clear: false));
+            var clearedBefore = RunOnGtkWorker(() => ObserveTreeSourceSelection(root.FullName, previous.FullName, target, oldChild, oldChild, clear: false, clearBefore: true));
             await Assert.That(repeated.Observed).IsTrue();
             await Assert.That(reselected.Observed).IsTrue();
             await Assert.That(changed.Observed).IsTrue();

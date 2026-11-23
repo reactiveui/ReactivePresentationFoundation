@@ -24,7 +24,7 @@ public sealed partial class FileDialogNativeTests
             var edited = current.CreateSubdirectory(StaleChosenName).FullName;
             var unrelated = root.CreateSubdirectory("unrelated").FullName;
 
-            var reordered = ObserveStaleMultiselection(previous.FullName, current.FullName, static paths => [paths[1], paths[0]], submit: true);
+            var reordered = RunOnGtkWorker(() => ObserveStaleMultiselection(previous.FullName, current.FullName, static paths => [paths[1], paths[0]], submit: true));
             await Assert.That(reordered.Previous).IsEquivalentTo([first, second]);
             await Assert.That(reordered.Before).IsEqualTo(StaleChosenName);
             await Assert.That(reordered.After).IsEqualTo(StaleChosenName);
@@ -40,14 +40,14 @@ public sealed partial class FileDialogNativeTests
             ];
             foreach (var (paths, expected) in distinct)
             {
-                var observation = ObserveStaleMultiselection(previous.FullName, current.FullName, _ => [.. paths], submit: false);
+                var observation = RunOnGtkWorker(() => ObserveStaleMultiselection(previous.FullName, current.FullName, _ => [.. paths], submit: false));
                 await Assert.That(observation.Previous).IsEquivalentTo([first, second]);
                 await Assert.That(observation.Before).IsEqualTo(StaleChosenName);
                 await Assert.That(observation.After).IsEqualTo(expected);
             }
 
-            var search = ObserveStaleMultiselection(previous.FullName, current.FullName, static paths => [paths[1], paths[0]], submit: false, search: true);
-            var noFolder = ObserveStaleMultiselection(previous.FullName, current.FullName, static paths => [paths[1], paths[0]], submit: false, noFolder: true);
+            var search = RunOnGtkWorker(() => ObserveStaleMultiselection(previous.FullName, current.FullName, static paths => [paths[1], paths[0]], submit: false, search: true));
+            var noFolder = RunOnGtkWorker(() => ObserveStaleMultiselection(previous.FullName, current.FullName, static paths => [paths[1], paths[0]], submit: false, noFolder: true));
             await Assert.That(search.Before).IsEqualTo(StaleChosenName);
             await Assert.That(noFolder.Before).IsEqualTo(StaleChosenName);
             await Assert.That(search.After).IsEqualTo(FormatReorderedSelection(search.Previous));

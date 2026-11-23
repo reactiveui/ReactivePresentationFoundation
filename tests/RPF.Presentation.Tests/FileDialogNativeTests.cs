@@ -437,7 +437,11 @@ public sealed partial class FileDialogNativeTests
             VerifyMultiple(first, second);
             VerifyCancellationAndVeto(first);
             VerifySave(directory.FullName, second);
-            VerifyBackendOptions(directory.FullName, first);
+            _ = RunOnGtkWorker(() =>
+            {
+                VerifyBackendOptions(directory.FullName, first);
+                return true;
+            });
             VerifyGtkThreadAffinity();
 #if FILE_DIALOG_CALLER_TESTS
             VerifyOfficialCaller(first, directory.FullName);
@@ -522,7 +526,8 @@ public sealed partial class FileDialogNativeTests
                 var dialog = new OpenFileDialog { AddToRecent = false };
                 var result = Drive(() => explicitOwner ? dialog.ShowDialog(owner) : dialog.ShowDialog(), (window, _, tick) =>
                 {
-                    Require(!owner.IsEnabled, "Owner input remained enabled during the native dialog.");
+                    var ownerEnabled = owner.Dispatcher.Invoke(() => owner.IsEnabled);
+                    Require(!ownerEnabled, "Owner input remained enabled during the native dialog.");
                     RespondWhenLoaded(window, tick, Cancel);
                 });
                 Require(result == false && owner.IsEnabled, "Native owner state was not restored.");
@@ -538,7 +543,7 @@ public sealed partial class FileDialogNativeTests
             name == "libgtk-3.so.0" && reject ? throw new DllNotFoundException("test dependency absence") : 0);
         RequireException<PlatformNotSupportedException>(static () => new OpenFileDialog().ShowDialog());
         reject = false;
-        var display = Environment.GetEnvironmentVariable(XDisplayVariable)!;
+        var display = Environment.GetEnvironmentVariable(XDisplayVariable);
         var wayland = Environment.GetEnvironmentVariable(WaylandVariable);
         _ = NativeMethods.UnsetEnvironment(XDisplayVariable);
         _ = NativeMethods.SetEnvironment(WaylandVariable, "rpf-file-dialog-nonexistent-display", 1);
@@ -548,7 +553,15 @@ public sealed partial class FileDialogNativeTests
         }
         finally
         {
-            _ = NativeMethods.SetEnvironment(XDisplayVariable, display, 1);
+            if (display is null)
+            {
+                _ = NativeMethods.UnsetEnvironment(XDisplayVariable);
+            }
+            else
+            {
+                _ = NativeMethods.SetEnvironment(XDisplayVariable, display, 1);
+            }
+
             if (wayland is not null)
             {
                 _ = NativeMethods.SetEnvironment(WaylandVariable, wayland, 1);
@@ -762,7 +775,7 @@ public sealed partial class FileDialogNativeTests
         RequireException<ArgumentException>(static () => new OpenFileDialog { FileName = "bad\0name" }.ShowDialog());
     }
 
-    /// <summary>A second GTK UI thread is rejected before any cross-thread native access.</summary>
+    /// <summary>Direct backend construction on another thread is rejected before cross-thread native access.</summary>
     private static void VerifyGtkThreadAffinity()
     {
         Exception? failure = null;
@@ -770,7 +783,7 @@ public sealed partial class FileDialogNativeTests
         {
             try
             {
-                _ = new OpenFileDialog().ShowDialog();
+                using var backend = CreateBackend(new OpenFileDialog());
             }
             catch (Exception exception)
             {
@@ -779,7 +792,7 @@ public sealed partial class FileDialogNativeTests
         });
         thread.Start();
         thread.Join();
-        Require(failure is InvalidOperationException, "GTK cross-thread access was not rejected.");
+        Require(failure is TargetInvocationException { InnerException: InvalidOperationException }, "GTK cross-thread backend access was not rejected.");
     }
 
     /// <summary>Runs one native scenario while manipulating actual visible GTK windows on the dispatcher thread.</summary>
@@ -791,29 +804,48 @@ public sealed partial class FileDialogNativeTests
     private static T Drive<T>(Func<T> show, Action<nint, bool, int> step, int maximumTicks = MaximumTicks)
     {
         var ticks = 0;
+        var inFlight = false;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(TickMilliseconds) };
         timer.Tick += (_, _) =>
         {
-            ticks++;
-            if (ticks > maximumTicks)
+            if (inFlight)
             {
-                throw new TimeoutException("Native file-dialog automation timed out.");
+                return;
             }
 
-            var windows = NativeMethods.Windows();
+            inFlight = true;
             try
             {
-                var window = FindWindow(windows, message: true);
-                var message = window != 0;
-                window = message ? window : FindWindow(windows, message: false);
-                if (window != 0)
+                _ = RunOnGtkWorker(() =>
                 {
-                    step(window, message, ticks);
-                }
+                    ticks++;
+                    if (ticks > maximumTicks)
+                    {
+                        throw new TimeoutException("Native file-dialog automation timed out.");
+                    }
+
+                    var windows = NativeMethods.Windows();
+                    try
+                    {
+                        var window = FindWindow(windows, message: true);
+                        var message = window != 0;
+                        window = message ? window : FindWindow(windows, message: false);
+                        if (window != 0)
+                        {
+                            step(window, message, ticks);
+                        }
+                    }
+                    finally
+                    {
+                        NativeMethods.FreeWindows(windows);
+                    }
+
+                    return true;
+                });
             }
             finally
             {
-                NativeMethods.FreeWindows(windows);
+                inFlight = false;
             }
         };
         timer.Start();

@@ -27,7 +27,7 @@ public sealed partial class FileDialogNativeTests
             var newChild = Directory.CreateDirectory(Path.Combine(newFolder, StaleChosenName)).FullName;
             foreach (var via in new string?[] { null, intermediate })
             {
-                var observation = ExerciseStaleFolderSelection(oldFolder, newFolder, oldChild, newChild, via);
+                var observation = RunOnGtkWorker(() => ExerciseStaleFolderSelection(oldFolder, newFolder, oldChild, newChild, via));
                 await Assert.That(observation.Accepted).IsTrue();
                 await Assert.That(observation.Before).IsEqualTo(StaleChosenName);
                 await Assert.That(observation.After).IsEqualTo(StaleChosenName);

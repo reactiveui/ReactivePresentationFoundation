@@ -58,7 +58,20 @@ public sealed partial class Dispatcher
 
         if (accepted)
         {
-            operation.PublishHooks(abortedBeforePublication);
+            try
+            {
+                operation.PublishHooks(abortedBeforePublication);
+            }
+            catch
+            {
+                // The operation remains queued, but the posting caller receives no handle.
+                _ = operation.CompletionTask.ContinueWith(
+                    static task => _ = task.Exception,
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                    TaskScheduler.Default);
+                throw;
+            }
         }
         else
         {

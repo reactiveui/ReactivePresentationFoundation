@@ -110,7 +110,7 @@ public sealed partial class Dispatcher
         {
             try
             {
-                if (_frameDepth == 1 && HasShutdownStarted)
+                if (_frameDepth == 1 && _shutdownCompletionDeferrals == 0 && HasShutdownStarted)
                 {
                     CompleteShutdown();
                 }

@@ -15,8 +15,9 @@ internal static class GtkDialogDrainLoop
     /// <summary>Pumps the dispatcher and native work until an admitted callback has returned.</summary>
     /// <param name="completed">A nonthrowing completion check that remains true once finished.</param>
     /// <param name="pump">A bounded native event slice.</param>
+    /// <param name="onFailure">Optionally cancels admitted work when caller pumping fails.</param>
     /// <remarks>The worker must retain an outer dispatcher frame until this drain returns.</remarks>
-    internal static void Run(Func<bool> completed, Action pump)
+    internal static void Run(Func<bool> completed, Action pump, Action? onFailure = null)
     {
         var frame = new DispatcherFrame(exitWhenRequested: false);
         ExceptionDispatchInfo? failure = null;
@@ -32,7 +33,7 @@ internal static class GtkDialogDrainLoop
                 }
                 catch (Exception exception)
                 {
-                    failure ??= ExceptionDispatchInfo.Capture(exception);
+                    failure ??= RecordFailure(exception, onFailure);
                     pumpFailed = true;
                 }
             }
@@ -46,27 +47,84 @@ internal static class GtkDialogDrainLoop
         };
         try
         {
-            if (!completed())
-            {
-                timer.Start();
-                while (!completed())
-                {
-                    try
-                    {
-                        Dispatcher.PushFrame(frame);
-                    }
-                    catch (Exception exception)
-                    {
-                        failure ??= ExceptionDispatchInfo.Capture(exception);
-                    }
-                }
-            }
+            PumpUntilCompleted(completed, frame, timer, onFailure, ref failure);
         }
         finally
         {
-            timer.Stop();
+            failure = StopTimer(timer, failure);
         }
 
         failure?.Throw();
+    }
+
+    /// <summary>Retries dispatcher entry while retaining ownership after timer startup failures.</summary>
+    /// <param name="completed">The admitted operation's completion check.</param>
+    /// <param name="frame">The frame retained until completion.</param>
+    /// <param name="timer">The native pump timer.</param>
+    /// <param name="onFailure">The cancellation action.</param>
+    /// <param name="failure">The first pump failure and subsequent cleanup failures.</param>
+    private static void PumpUntilCompleted(
+        Func<bool> completed,
+        DispatcherFrame frame,
+        DispatcherTimer timer,
+        Action? onFailure,
+        ref ExceptionDispatchInfo? failure)
+    {
+        while (!completed())
+        {
+            try
+            {
+                timer.Start();
+                Dispatcher.PushFrame(frame);
+            }
+            catch (Exception exception)
+            {
+                failure ??= RecordFailure(exception, onFailure);
+
+                // Start can register the timer before a host clock throws. Remove that
+                // partial registration before retrying without releasing admitted work.
+                if (!timer.IsEnabled)
+                {
+                    failure = StopTimer(timer, failure);
+                }
+            }
+        }
+    }
+
+    /// <summary>Stops a timer while retaining both the original and cleanup failures.</summary>
+    /// <param name="timer">The timer to stop.</param>
+    /// <param name="failure">The earlier failure, if any.</param>
+    /// <returns>The preserved failure state.</returns>
+    private static ExceptionDispatchInfo? StopTimer(DispatcherTimer timer, ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            timer.Stop();
+            return failure;
+        }
+        catch (Exception cleanupFailure)
+        {
+            var exception = failure is null
+                ? cleanupFailure
+                : new AggregateException(failure.SourceException, cleanupFailure);
+            return ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Cancels admitted work and retains both failures if cancellation itself fails.</summary>
+    /// <param name="exception">The original caller failure.</param>
+    /// <param name="onFailure">The optional cancellation action.</param>
+    /// <returns>The exception to rethrow after cleanup.</returns>
+    private static ExceptionDispatchInfo RecordFailure(Exception exception, Action? onFailure)
+    {
+        try
+        {
+            onFailure?.Invoke();
+            return ExceptionDispatchInfo.Capture(exception);
+        }
+        catch (Exception cancellationFailure)
+        {
+            return ExceptionDispatchInfo.Capture(new AggregateException(exception, cancellationFailure));
+        }
     }
 }

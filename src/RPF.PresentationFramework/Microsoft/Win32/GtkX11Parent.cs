@@ -43,6 +43,15 @@ internal static class GtkX11Parent
     {
         var windowId = host.X11WindowId;
         var displayName = host.X11DisplayName;
+        Apply(widget, windowId, displayName);
+    }
+
+    /// <summary>Applies a previously captured X11 owner identity to the chooser.</summary>
+    /// <param name="widget">The GTK top-level widget.</param>
+    /// <param name="windowId">The owner's X11 window ID.</param>
+    /// <param name="displayName">The owner's canonical display name.</param>
+    internal static void Apply(nint widget, ulong windowId, string? displayName)
+    {
         if (!HasValidIdentity(widget, windowId, displayName))
         {
             throw new InvalidOperationException("The X11 dialog owner does not have a valid window ID and display name.");

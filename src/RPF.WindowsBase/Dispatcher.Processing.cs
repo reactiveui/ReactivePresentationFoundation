@@ -26,7 +26,7 @@ public sealed partial class Dispatcher
     }
 
     /// <summary>Rejects entering a managed dispatcher processing loop while suppressed.</summary>
-    private void VerifyProcessingEnabled()
+    internal void VerifyProcessingEnabled()
     {
         if (_processingDisabledCount == 0)
         {

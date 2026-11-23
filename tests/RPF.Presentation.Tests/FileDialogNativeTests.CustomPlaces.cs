@@ -37,8 +37,8 @@ public sealed partial class FileDialogNativeTests
             var firstInput = Path.Combine(root.FullName, "alias", "..", FirstPlaceName);
             var second = Directory.CreateDirectory(Path.Combine(root.FullName, "second")).FullName;
             var whitespace = Directory.CreateDirectory(Path.Combine(root.FullName, " ")).FullName;
-            var shown = ExerciseCustomPlaces(root.FullName, firstInput, second, cancelWhileBlocked: false);
-            var cancelled = ExerciseCustomPlaces(root.FullName, firstInput, second, cancelWhileBlocked: true);
+            var shown = RunOnGtkWorker(() => ExerciseCustomPlaces(root.FullName, firstInput, second, cancelWhileBlocked: false));
+            var cancelled = RunOnGtkWorker(() => ExerciseCustomPlaces(root.FullName, firstInput, second, cancelWhileBlocked: true));
             await Assert.That(shown.Accepted).IsFalse();
             await Assert.That(shown.Ticks >= BlockedResponsiveTicks).IsTrue();
             await Assert.That(shown.WorkerThread).IsTrue();

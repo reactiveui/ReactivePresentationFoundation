@@ -187,7 +187,7 @@ internal static class MessageBoxPresenter
         return FromWin32(NativeMethods.ShowMessageBox(handle, text, caption, (int)button | (int)icon | defaultButton | (int)options));
     }
 
-    /// <summary>Shows the message box with a modal GTK message dialog inside a nested dispatcher frame.</summary>
+    /// <summary>Shows the message box on the shared GTK dispatcher while pumping the caller.</summary>
     /// <param name="text">The message text.</param>
     /// <param name="caption">The title bar caption.</param>
     /// <param name="button">The button set.</param>
@@ -196,8 +196,32 @@ internal static class MessageBoxPresenter
     /// <param name="options">The options.</param>
     /// <returns>The button the user chose.</returns>
     private static MessageBoxResult PresentGtk(string text, string caption, MessageBoxButton button, MessageBoxImage icon, MessageBoxResult defaultResult, MessageBoxOptions options)
+        => GtkSharedDispatcher.Invoke(cancellationToken => PresentGtkCore(text, caption, button, icon, defaultResult, options, cancellationToken));
+
+    /// <summary>Owns the native message dialog entirely on the GTK dispatcher.</summary>
+    /// <param name="text">The message text.</param>
+    /// <param name="caption">The title bar caption.</param>
+    /// <param name="button">The button set.</param>
+    /// <param name="icon">The icon.</param>
+    /// <param name="defaultResult">The default result.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="cancellationToken">Cancels the dialog when its caller shuts down.</param>
+    /// <returns>The button the user chose, or the close result after cancellation.</returns>
+    private static MessageBoxResult PresentGtkCore(
+        string text,
+        string caption,
+        MessageBoxButton button,
+        MessageBoxImage icon,
+        MessageBoxResult defaultResult,
+        MessageBoxOptions options,
+        CancellationToken cancellationToken)
     {
-        InitializeGtk();
+        using var lifetime = new GtkDialogOwnerLifetime(null, cancellationToken);
+        if (lifetime.IsCancelled)
+        {
+            return CloseResult(button);
+        }
+
         var buttons = ButtonsOf(button);
         var dialog = NativeMethods.CreateMessage(0, GtkModal, GtkType(icon), 0, "%s", text);
         try
@@ -214,28 +238,12 @@ internal static class MessageBoxPresenter
             }
 
             NativeMethods.DefaultResponse(dialog, (int)buttons[DefaultIndex(button, defaultResult)]);
-            var response = GtkDialogLoop.Run(dialog);
+            var response = GtkDialogLoop.Run(dialog, lifetime: lifetime);
             return Array.IndexOf(buttons, (MessageBoxResult)response) >= 0 ? (MessageBoxResult)response : CloseResult(button);
         }
         finally
         {
             NativeMethods.Destroy(dialog);
-        }
-    }
-
-    /// <summary>Initializes GTK, reporting a missing runtime or display as a platform failure.</summary>
-    private static void InitializeGtk()
-    {
-        try
-        {
-            if (NativeMethods.Initialize(0, 0) == 0)
-            {
-                throw new InvalidOperationException("A graphical X11 or Wayland display is required to show a message box.");
-            }
-        }
-        catch (DllNotFoundException exception)
-        {
-            throw new PlatformNotSupportedException("Linux message boxes require the GTK 3 runtime (libgtk-3.so.0).", exception);
         }
     }
 }

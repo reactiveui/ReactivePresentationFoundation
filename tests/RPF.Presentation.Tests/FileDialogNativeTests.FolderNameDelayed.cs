@@ -21,9 +21,9 @@ public sealed partial class FileDialogNativeTests
         var oldFolder = Directory.CreateDirectory(Path.Combine(root, "old-navigation")).FullName;
         var folder = Directory.CreateDirectory(Path.Combine(root, "new-navigation")).FullName;
         var child = Directory.CreateDirectory(Path.Combine(folder, DelayedChosenName)).FullName;
-        var edited = ExerciseDelayedFolderNameEvent(oldFolder, folder, child, select: false);
-        var selected = ExerciseDelayedFolderNameEvent(oldFolder, folder, child, select: true);
-        var equivalentFolder = ExerciseDelayedFolderNameEvent($"{folder}//", folder, child, select: false, equivalent: true);
+        var edited = RunOnGtkWorker(() => ExerciseDelayedFolderNameEvent(oldFolder, folder, child, select: false));
+        var selected = RunOnGtkWorker(() => ExerciseDelayedFolderNameEvent(oldFolder, folder, child, select: true));
+        var equivalentFolder = RunOnGtkWorker(() => ExerciseDelayedFolderNameEvent($"{folder}//", folder, child, select: false, equivalent: true));
         foreach (var observation in new[] { edited, selected, equivalentFolder })
         {
             await Assert.That(observation.Accepted).IsTrue();

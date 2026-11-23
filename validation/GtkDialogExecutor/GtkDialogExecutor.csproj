@@ -3,6 +3,9 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SignAssembly>true</SignAssembly>
+    <PublicSign>true</PublicSign>
+    <AssemblyOriginatorKeyFile>../../build/keys/microsoft-wpf-public.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.WindowsBase/RPF.WindowsBase.csproj" />
@@ -12,9 +15,13 @@
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
+    <Using Include="System.Windows.Threading" />
+    <Compile Include="../../tests/RPF.WindowsBase.Tests/DispatcherShutdownEventsTests.cs" Link="DispatcherShutdownEventsTests.cs" />
+    <Compile Include="../../tests/RPF.WindowsBase.Tests/DispatcherProcessingDisabledTests.cs" Link="DispatcherProcessingDisabledTests.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDialogExecutor.cs" Link="GtkDialogExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDialogCallerWait.cs" Link="GtkDialogCallerWait.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDialogCallerBridge.cs" Link="GtkDialogCallerBridge.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDialogDrainLoop.cs" Link="GtkDialogDrainLoop.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDispatcherService.cs" Link="GtkDispatcherService.cs" />
   </ItemGroup>
 </Project>

@@ -54,6 +54,28 @@ public sealed partial class FileDialogNativeTests
         var expected = new IOException("nested chooser callback failure");
         var events = 0;
         dialog.FolderOk += (_, _) => events++;
+        var observation = RunOnGtkWorker(() => ExerciseNestedIterationFailure(folder, child, dialog, expected));
+        await Assert.That(observation.ReadyBeforePump).IsTrue();
+        await Assert.That(observation.FirstDispatched).IsTrue();
+        await Assert.That(observation.InsideCompletion).IsTrue();
+        await Assert.That(ReferenceEquals(observation.Failure, expected)).IsTrue();
+        await Assert.That(events).IsEqualTo(0);
+        await Assert.That(dialog.FolderName).IsEqualTo(previous);
+        await Assert.That(dialog.FolderNames).IsEquivalentTo(new[] { previous });
+        await Assert.That(observation.Retry).IsFalse();
+        await Assert.That(observation.WorkersFinished).IsTrue();
+        await Assert.That(observation.TimedOut).IsFalse();
+    }
+
+    /// <summary>Exercises a direct backend on its GTK owner thread.</summary>
+    /// <param name="folder">The chooser folder.</param>
+    /// <param name="child">The child entry.</param>
+    /// <param name="dialog">The dialog model.</param>
+    /// <param name="expected">The injected failure.</param>
+    /// <returns>The native observations.</returns>
+    private static (bool ReadyBeforePump, bool FirstDispatched, bool InsideCompletion, Exception? Failure,
+        bool? Retry, bool WorkersFinished, bool TimedOut) ExerciseNestedIterationFailure(string folder, string child, OpenFolderDialog dialog, IOException expected)
+    {
         Exception? failure = null;
         var backend = CreateBackend(dialog);
         var entry = Backend.GetField("_folderNameEntry", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
@@ -87,16 +109,7 @@ public sealed partial class FileDialogNativeTests
         var retry = Drive(
             () => new OpenFolderDialog { InitialDirectory = folder, AddToRecent = false }.ShowDialog(),
             static (window, _, _) => NativeMethods.Respond(window, Cancel));
-        await Assert.That(driver.ReadyBeforePump).IsTrue();
-        await Assert.That(driver.FirstDispatched).IsTrue();
-        await Assert.That(driver.InsideCompletion).IsTrue();
-        await Assert.That(ReferenceEquals(failure, expected)).IsTrue();
-        await Assert.That(events).IsEqualTo(0);
-        await Assert.That(dialog.FolderName).IsEqualTo(previous);
-        await Assert.That(dialog.FolderNames).IsEquivalentTo(new[] { previous });
-        await Assert.That(retry).IsFalse();
-        await Assert.That(workersFinished).IsTrue();
-        await Assert.That(timedOut).IsFalse();
+        return (driver.ReadyBeforePump, driver.FirstDispatched, driver.InsideCompletion, failure, retry, workersFinished, timedOut);
     }
 
     /// <summary>Identifies the actual completion callback on the managed stack.</summary>

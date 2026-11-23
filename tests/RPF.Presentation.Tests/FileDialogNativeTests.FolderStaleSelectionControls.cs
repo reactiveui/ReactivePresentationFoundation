@@ -47,12 +47,12 @@ public sealed partial class FileDialogNativeTests
                     FolderSelectionControl.Unrelated => unrelated,
                     _ => oldChild,
                 };
-                var observation = ObserveFolderSelectionControl(previous.FullName, current.FullName, oldChild, expected, control);
+                var observation = RunOnGtkWorker(() => ObserveFolderSelectionControl(previous.FullName, current.FullName, oldChild, expected, control));
                 await Assert.That(observation.Before).IsEqualTo(StaleControlTypedName);
                 await Assert.That(observation.After).IsEqualTo(Path.GetFileName(expected));
             }
 
-            var returned = ObserveReturnedFolderSelection(previous.FullName, current.FullName, oldChild);
+            var returned = RunOnGtkWorker(() => ObserveReturnedFolderSelection(previous.FullName, current.FullName, oldChild));
             await Assert.That(returned).IsEqualTo(Path.GetFileName(oldChild));
         }
         finally

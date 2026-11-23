@@ -42,7 +42,7 @@ public sealed partial class FileDialogNativeTests
             var truePreference = ObserveForcedHiddenPreference(root.FullName, true, null);
             var changedToTrue = ObserveForcedHiddenPreference(root.FullName, false, true);
             var changedToFalse = ObserveForcedHiddenPreference(root.FullName, true, false);
-            var accepted = ObserveForcedHiddenAcceptance(root.FullName, selected);
+            var accepted = RunOnGtkWorker(() => ObserveForcedHiddenAcceptance(root.FullName, selected));
             var openFile = ObserveForcedFileHiddenPreference(root.FullName, saving: false, initial: false, replacement: null);
             var saveFile = ObserveForcedFileHiddenPreference(root.FullName, saving: true, initial: true, replacement: false);
             var acceptedOpenFile = ObserveForcedFileHiddenPreference(root.FullName, saving: false, initial: false, replacement: null, accept: true);
