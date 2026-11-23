@@ -8,7 +8,7 @@ using System.Windows.Controls.Primitives;
 namespace System.Windows;
 
 /// <summary>Exposes portable system presentation settings and resource keys.</summary>
-/// <remarks>Values are the Windows 96-DPI defaults on every platform because no portable system source exists.</remarks>
+/// <remarks>Values come from the desktop where RPF can read the setting and are the Windows 96-DPI defaults where it cannot; see docs/system-parameters.md.</remarks>
 public static class SystemParameters
 {
     /// <summary>A portable default component value.</summary>
@@ -399,389 +399,389 @@ public static class SystemParameters
     /// <remarks>Portable backends default to input-modality behavior because no Windows system setting exists on Linux.</remarks>
     public static bool KeyboardCues => false;
 
-    /// <summary>Gets the portable value of Border.</summary>
+    /// <summary>Gets the value of Border.</summary>
     public static int Border => BorderDefault;
 
-    /// <summary>Gets the portable value of BorderWidth.</summary>
+    /// <summary>Gets the value of BorderWidth.</summary>
     public static double BorderWidth => BorderWidthDefault;
 
-    /// <summary>Gets the portable value of CaptionHeight.</summary>
+    /// <summary>Gets the value of CaptionHeight.</summary>
     public static double CaptionHeight => CaptionHeightDefault;
 
-    /// <summary>Gets the portable value of CaptionWidth.</summary>
+    /// <summary>Gets the value of CaptionWidth.</summary>
     public static double CaptionWidth => CaptionWidthDefault;
 
-    /// <summary>Gets the portable value of CaretWidth.</summary>
-    public static double CaretWidth => CaretWidthDefault;
+    /// <summary>Gets the value of CaretWidth.</summary>
+    public static double CaretWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.CaretWidth, CaretWidthDefault);
 
-    /// <summary>Gets the portable value of ClientAreaAnimation.</summary>
-    public static bool ClientAreaAnimation => ClientAreaAnimationDefault;
+    /// <summary>Gets the value of ClientAreaAnimation.</summary>
+    public static bool ClientAreaAnimation => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.ClientAreaAnimation, ClientAreaAnimationDefault);
 
-    /// <summary>Gets the portable value of ComboBoxAnimation.</summary>
-    public static bool ComboBoxAnimation => ComboBoxAnimationDefault;
+    /// <summary>Gets the value of ComboBoxAnimation.</summary>
+    public static bool ComboBoxAnimation => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.ComboBoxAnimation, ComboBoxAnimationDefault);
 
-    /// <summary>Gets the portable value of ComboBoxPopupAnimation.</summary>
-    public static PopupAnimation ComboBoxPopupAnimation => PopupAnimation.Slide;
+    /// <summary>Gets the value of ComboBoxPopupAnimation.</summary>
+    public static PopupAnimation ComboBoxPopupAnimation => ComboBoxAnimation ? PopupAnimation.Slide : PopupAnimation.None;
 
-    /// <summary>Gets the portable value of CursorHeight.</summary>
+    /// <summary>Gets the value of CursorHeight.</summary>
     public static double CursorHeight => CursorHeightDefault;
 
-    /// <summary>Gets the portable value of CursorShadow.</summary>
+    /// <summary>Gets the value of CursorShadow.</summary>
     public static bool CursorShadow => CursorShadowDefault;
 
-    /// <summary>Gets the portable value of CursorWidth.</summary>
+    /// <summary>Gets the value of CursorWidth.</summary>
     public static double CursorWidth => CursorWidthDefault;
 
-    /// <summary>Gets the portable value of DragFullWindows.</summary>
+    /// <summary>Gets the value of DragFullWindows.</summary>
     public static bool DragFullWindows => DragFullWindowsDefault;
 
-    /// <summary>Gets the portable value of DropShadow.</summary>
+    /// <summary>Gets the value of DropShadow.</summary>
     public static bool DropShadow => DropShadowDefault;
 
-    /// <summary>Gets the portable value of FixedFrameHorizontalBorderHeight.</summary>
+    /// <summary>Gets the value of FixedFrameHorizontalBorderHeight.</summary>
     public static double FixedFrameHorizontalBorderHeight => FixedFrameHorizontalBorderHeightDefault;
 
-    /// <summary>Gets the portable value of FixedFrameVerticalBorderWidth.</summary>
+    /// <summary>Gets the value of FixedFrameVerticalBorderWidth.</summary>
     public static double FixedFrameVerticalBorderWidth => FixedFrameVerticalBorderWidthDefault;
 
-    /// <summary>Gets the portable value of FlatMenu.</summary>
+    /// <summary>Gets the value of FlatMenu.</summary>
     public static bool FlatMenu => FlatMenuDefault;
 
-    /// <summary>Gets the portable value of FocusBorderHeight.</summary>
+    /// <summary>Gets the value of FocusBorderHeight.</summary>
     public static double FocusBorderHeight => FocusBorderHeightDefault;
 
-    /// <summary>Gets the portable value of FocusBorderWidth.</summary>
+    /// <summary>Gets the value of FocusBorderWidth.</summary>
     public static double FocusBorderWidth => FocusBorderWidthDefault;
 
-    /// <summary>Gets the portable value of FocusHorizontalBorderHeight.</summary>
+    /// <summary>Gets the value of FocusHorizontalBorderHeight.</summary>
     public static double FocusHorizontalBorderHeight => FocusHorizontalBorderHeightDefault;
 
-    /// <summary>Gets the portable value of FocusVerticalBorderWidth.</summary>
+    /// <summary>Gets the value of FocusVerticalBorderWidth.</summary>
     public static double FocusVerticalBorderWidth => FocusVerticalBorderWidthDefault;
 
-    /// <summary>Gets the portable value of ForegroundFlashCount.</summary>
+    /// <summary>Gets the value of ForegroundFlashCount.</summary>
     public static int ForegroundFlashCount => ForegroundFlashCountDefault;
 
-    /// <summary>Gets the portable value of FullPrimaryScreenHeight.</summary>
-    public static double FullPrimaryScreenHeight => FullPrimaryScreenHeightDefault;
+    /// <summary>Gets the value of FullPrimaryScreenHeight.</summary>
+    public static double FullPrimaryScreenHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.FullPrimaryScreenHeight, FullPrimaryScreenHeightDefault);
 
-    /// <summary>Gets the portable value of FullPrimaryScreenWidth.</summary>
-    public static double FullPrimaryScreenWidth => FullPrimaryScreenWidthDefault;
+    /// <summary>Gets the value of FullPrimaryScreenWidth.</summary>
+    public static double FullPrimaryScreenWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.FullPrimaryScreenWidth, FullPrimaryScreenWidthDefault);
 
-    /// <summary>Gets the portable value of GradientCaptions.</summary>
+    /// <summary>Gets the value of GradientCaptions.</summary>
     public static bool GradientCaptions => GradientCaptionsDefault;
 
     /// <summary>Gets a value indicating whether the user asked the desktop for high contrast.</summary>
     public static bool HighContrast => SystemHighContrast.Current;
 
-    /// <summary>Gets the portable value of HorizontalScrollBarButtonWidth.</summary>
+    /// <summary>Gets the value of HorizontalScrollBarButtonWidth.</summary>
     public static double HorizontalScrollBarButtonWidth => HorizontalScrollBarButtonWidthDefault;
 
-    /// <summary>Gets the portable value of HorizontalScrollBarHeight.</summary>
+    /// <summary>Gets the value of HorizontalScrollBarHeight.</summary>
     public static double HorizontalScrollBarHeight => HorizontalScrollBarHeightDefault;
 
-    /// <summary>Gets the portable value of HorizontalScrollBarThumbWidth.</summary>
+    /// <summary>Gets the value of HorizontalScrollBarThumbWidth.</summary>
     public static double HorizontalScrollBarThumbWidth => HorizontalScrollBarThumbWidthDefault;
 
-    /// <summary>Gets the portable value of HotTracking.</summary>
+    /// <summary>Gets the value of HotTracking.</summary>
     public static bool HotTracking => HotTrackingDefault;
 
-    /// <summary>Gets the portable value of IconGridHeight.</summary>
+    /// <summary>Gets the value of IconGridHeight.</summary>
     public static double IconGridHeight => IconGridHeightDefault;
 
-    /// <summary>Gets the portable value of IconGridWidth.</summary>
+    /// <summary>Gets the value of IconGridWidth.</summary>
     public static double IconGridWidth => IconGridWidthDefault;
 
-    /// <summary>Gets the portable value of IconHeight.</summary>
+    /// <summary>Gets the value of IconHeight.</summary>
     public static double IconHeight => IconHeightDefault;
 
-    /// <summary>Gets the portable value of IconHorizontalSpacing.</summary>
+    /// <summary>Gets the value of IconHorizontalSpacing.</summary>
     public static double IconHorizontalSpacing => IconHorizontalSpacingDefault;
 
-    /// <summary>Gets the portable value of IconTitleWrap.</summary>
+    /// <summary>Gets the value of IconTitleWrap.</summary>
     public static bool IconTitleWrap => IconTitleWrapDefault;
 
-    /// <summary>Gets the portable value of IconVerticalSpacing.</summary>
+    /// <summary>Gets the value of IconVerticalSpacing.</summary>
     public static double IconVerticalSpacing => IconVerticalSpacingDefault;
 
-    /// <summary>Gets the portable value of IconWidth.</summary>
+    /// <summary>Gets the value of IconWidth.</summary>
     public static double IconWidth => IconWidthDefault;
 
-    /// <summary>Gets the portable value of IsGlassEnabled.</summary>
+    /// <summary>Gets the value of IsGlassEnabled.</summary>
     public static bool IsGlassEnabled => IsGlassEnabledDefault;
 
-    /// <summary>Gets the portable value of IsImmEnabled.</summary>
+    /// <summary>Gets the value of IsImmEnabled.</summary>
     public static bool IsImmEnabled => IsImmEnabledDefault;
 
-    /// <summary>Gets the portable value of IsMediaCenter.</summary>
+    /// <summary>Gets the value of IsMediaCenter.</summary>
     public static bool IsMediaCenter => IsMediaCenterDefault;
 
-    /// <summary>Gets the portable value of IsMenuDropRightAligned.</summary>
+    /// <summary>Gets the value of IsMenuDropRightAligned.</summary>
     public static bool IsMenuDropRightAligned => IsMenuDropRightAlignedDefault;
 
-    /// <summary>Gets the portable value of IsMiddleEastEnabled.</summary>
+    /// <summary>Gets the value of IsMiddleEastEnabled.</summary>
     public static bool IsMiddleEastEnabled => IsMiddleEastEnabledDefault;
 
-    /// <summary>Gets the portable value of IsMousePresent.</summary>
-    public static bool IsMousePresent => IsMousePresentDefault;
+    /// <summary>Gets the value of IsMousePresent.</summary>
+    public static bool IsMousePresent => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.IsMousePresent, IsMousePresentDefault);
 
-    /// <summary>Gets the portable value of IsMouseWheelPresent.</summary>
-    public static bool IsMouseWheelPresent => IsMouseWheelPresentDefault;
+    /// <summary>Gets the value of IsMouseWheelPresent.</summary>
+    public static bool IsMouseWheelPresent => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.IsMouseWheelPresent, IsMouseWheelPresentDefault);
 
-    /// <summary>Gets the portable value of IsPenWindows.</summary>
-    public static bool IsPenWindows => IsPenWindowsDefault;
+    /// <summary>Gets the value of IsPenWindows.</summary>
+    public static bool IsPenWindows => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.IsPenWindows, IsPenWindowsDefault);
 
-    /// <summary>Gets the portable value of IsRemotelyControlled.</summary>
+    /// <summary>Gets the value of IsRemotelyControlled.</summary>
     public static bool IsRemotelyControlled => IsRemotelyControlledDefault;
 
-    /// <summary>Gets the portable value of IsRemoteSession.</summary>
+    /// <summary>Gets the value of IsRemoteSession.</summary>
     public static bool IsRemoteSession => IsRemoteSessionDefault;
 
-    /// <summary>Gets the portable value of IsSlowMachine.</summary>
+    /// <summary>Gets the value of IsSlowMachine.</summary>
     public static bool IsSlowMachine => IsSlowMachineDefault;
 
-    /// <summary>Gets the portable value of IsTabletPC.</summary>
-    public static bool IsTabletPC => IsTabletPCDefault;
+    /// <summary>Gets the value of IsTabletPC.</summary>
+    public static bool IsTabletPC => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.IsTabletPC, IsTabletPCDefault);
 
-    /// <summary>Gets the portable value of KanjiWindowHeight.</summary>
+    /// <summary>Gets the value of KanjiWindowHeight.</summary>
     public static double KanjiWindowHeight => KanjiWindowHeightDefault;
 
-    /// <summary>Gets the portable value of KeyboardDelay.</summary>
-    public static int KeyboardDelay => KeyboardDelayDefault;
+    /// <summary>Gets the value of KeyboardDelay.</summary>
+    public static int KeyboardDelay => SystemMetrics.GetInt32(RPF.Presentation.SystemMetric.KeyboardDelay, KeyboardDelayDefault);
 
-    /// <summary>Gets the portable value of KeyboardPreference.</summary>
+    /// <summary>Gets the value of KeyboardPreference.</summary>
     public static bool KeyboardPreference => KeyboardPreferenceDefault;
 
-    /// <summary>Gets the portable value of KeyboardSpeed.</summary>
-    public static int KeyboardSpeed => KeyboardSpeedDefault;
+    /// <summary>Gets the value of KeyboardSpeed.</summary>
+    public static int KeyboardSpeed => SystemMetrics.GetInt32(RPF.Presentation.SystemMetric.KeyboardSpeed, KeyboardSpeedDefault);
 
-    /// <summary>Gets the portable value of ListBoxSmoothScrolling.</summary>
-    public static bool ListBoxSmoothScrolling => ListBoxSmoothScrollingDefault;
+    /// <summary>Gets the value of ListBoxSmoothScrolling.</summary>
+    public static bool ListBoxSmoothScrolling => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.ListBoxSmoothScrolling, ListBoxSmoothScrollingDefault);
 
-    /// <summary>Gets the portable value of MaximizedPrimaryScreenHeight.</summary>
-    public static double MaximizedPrimaryScreenHeight => MaximizedPrimaryScreenHeightDefault;
+    /// <summary>Gets the value of MaximizedPrimaryScreenHeight.</summary>
+    public static double MaximizedPrimaryScreenHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.MaximizedPrimaryScreenHeight, MaximizedPrimaryScreenHeightDefault);
 
-    /// <summary>Gets the portable value of MaximizedPrimaryScreenWidth.</summary>
-    public static double MaximizedPrimaryScreenWidth => MaximizedPrimaryScreenWidthDefault;
+    /// <summary>Gets the value of MaximizedPrimaryScreenWidth.</summary>
+    public static double MaximizedPrimaryScreenWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.MaximizedPrimaryScreenWidth, MaximizedPrimaryScreenWidthDefault);
 
-    /// <summary>Gets the portable value of MaximumWindowTrackHeight.</summary>
+    /// <summary>Gets the value of MaximumWindowTrackHeight.</summary>
     public static double MaximumWindowTrackHeight => MaximumWindowTrackHeightDefault;
 
-    /// <summary>Gets the portable value of MaximumWindowTrackWidth.</summary>
+    /// <summary>Gets the value of MaximumWindowTrackWidth.</summary>
     public static double MaximumWindowTrackWidth => MaximumWindowTrackWidthDefault;
 
-    /// <summary>Gets the portable value of MenuAnimation.</summary>
-    public static bool MenuAnimation => MenuAnimationDefault;
+    /// <summary>Gets the value of MenuAnimation.</summary>
+    public static bool MenuAnimation => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.MenuAnimation, MenuAnimationDefault);
 
-    /// <summary>Gets the portable value of MenuBarHeight.</summary>
+    /// <summary>Gets the value of MenuBarHeight.</summary>
     public static double MenuBarHeight => MenuBarHeightDefault;
 
-    /// <summary>Gets the portable value of MenuButtonHeight.</summary>
+    /// <summary>Gets the value of MenuButtonHeight.</summary>
     public static double MenuButtonHeight => MenuButtonHeightDefault;
 
-    /// <summary>Gets the portable value of MenuButtonWidth.</summary>
+    /// <summary>Gets the value of MenuButtonWidth.</summary>
     public static double MenuButtonWidth => MenuButtonWidthDefault;
 
-    /// <summary>Gets the portable value of MenuCheckmarkHeight.</summary>
+    /// <summary>Gets the value of MenuCheckmarkHeight.</summary>
     public static double MenuCheckmarkHeight => MenuCheckmarkHeightDefault;
 
-    /// <summary>Gets the portable value of MenuCheckmarkWidth.</summary>
+    /// <summary>Gets the value of MenuCheckmarkWidth.</summary>
     public static double MenuCheckmarkWidth => MenuCheckmarkWidthDefault;
 
-    /// <summary>Gets the portable value of MenuDropAlignment.</summary>
+    /// <summary>Gets the value of MenuDropAlignment.</summary>
     public static bool MenuDropAlignment => MenuDropAlignmentDefault;
 
-    /// <summary>Gets the portable value of MenuFade.</summary>
-    public static bool MenuFade => MenuFadeDefault;
+    /// <summary>Gets the value of MenuFade.</summary>
+    public static bool MenuFade => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.MenuFade, MenuFadeDefault);
 
-    /// <summary>Gets the portable value of MenuHeight.</summary>
+    /// <summary>Gets the value of MenuHeight.</summary>
     public static double MenuHeight => MenuHeightDefault;
 
-    /// <summary>Gets the portable value of MenuPopupAnimation.</summary>
-    public static PopupAnimation MenuPopupAnimation => PopupAnimation.Fade;
+    /// <summary>Gets the value of MenuPopupAnimation.</summary>
+    public static PopupAnimation MenuPopupAnimation => GetMenuPopupAnimation();
 
-    /// <summary>Gets the portable value of MenuShowDelay.</summary>
-    public static int MenuShowDelay => MenuShowDelayDefault;
+    /// <summary>Gets the value of MenuShowDelay.</summary>
+    public static int MenuShowDelay => SystemMetrics.GetInt32(RPF.Presentation.SystemMetric.MenuShowDelay, MenuShowDelayDefault);
 
-    /// <summary>Gets the portable value of MenuWidth.</summary>
+    /// <summary>Gets the value of MenuWidth.</summary>
     public static double MenuWidth => MenuWidthDefault;
 
-    /// <summary>Gets the portable value of MinimizeAnimation.</summary>
-    public static bool MinimizeAnimation => MinimizeAnimationDefault;
+    /// <summary>Gets the value of MinimizeAnimation.</summary>
+    public static bool MinimizeAnimation => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.MinimizeAnimation, MinimizeAnimationDefault);
 
-    /// <summary>Gets the portable value of MinimizedGridHeight.</summary>
+    /// <summary>Gets the value of MinimizedGridHeight.</summary>
     public static double MinimizedGridHeight => MinimizedGridHeightDefault;
 
-    /// <summary>Gets the portable value of MinimizedGridWidth.</summary>
+    /// <summary>Gets the value of MinimizedGridWidth.</summary>
     public static double MinimizedGridWidth => MinimizedGridWidthDefault;
 
-    /// <summary>Gets the portable value of MinimizedWindowHeight.</summary>
+    /// <summary>Gets the value of MinimizedWindowHeight.</summary>
     public static double MinimizedWindowHeight => MinimizedWindowHeightDefault;
 
-    /// <summary>Gets the portable value of MinimizedWindowWidth.</summary>
+    /// <summary>Gets the value of MinimizedWindowWidth.</summary>
     public static double MinimizedWindowWidth => MinimizedWindowWidthDefault;
 
-    /// <summary>Gets the portable value of MinimumHorizontalDragDistance.</summary>
-    public static double MinimumHorizontalDragDistance => MinimumHorizontalDragDistanceDefault;
+    /// <summary>Gets the value of MinimumHorizontalDragDistance.</summary>
+    public static double MinimumHorizontalDragDistance => SystemMetrics.Get(RPF.Presentation.SystemMetric.MinimumHorizontalDragDistance, MinimumHorizontalDragDistanceDefault);
 
-    /// <summary>Gets the portable value of MinimumVerticalDragDistance.</summary>
-    public static double MinimumVerticalDragDistance => MinimumVerticalDragDistanceDefault;
+    /// <summary>Gets the value of MinimumVerticalDragDistance.</summary>
+    public static double MinimumVerticalDragDistance => SystemMetrics.Get(RPF.Presentation.SystemMetric.MinimumVerticalDragDistance, MinimumVerticalDragDistanceDefault);
 
-    /// <summary>Gets the portable value of MinimumWindowHeight.</summary>
+    /// <summary>Gets the value of MinimumWindowHeight.</summary>
     public static double MinimumWindowHeight => MinimumWindowHeightDefault;
 
-    /// <summary>Gets the portable value of MinimumWindowTrackHeight.</summary>
+    /// <summary>Gets the value of MinimumWindowTrackHeight.</summary>
     public static double MinimumWindowTrackHeight => MinimumWindowTrackHeightDefault;
 
-    /// <summary>Gets the portable value of MinimumWindowTrackWidth.</summary>
+    /// <summary>Gets the value of MinimumWindowTrackWidth.</summary>
     public static double MinimumWindowTrackWidth => MinimumWindowTrackWidthDefault;
 
-    /// <summary>Gets the portable value of MinimumWindowWidth.</summary>
+    /// <summary>Gets the value of MinimumWindowWidth.</summary>
     public static double MinimumWindowWidth => MinimumWindowWidthDefault;
 
-    /// <summary>Gets the portable value of MouseHoverHeight.</summary>
-    public static double MouseHoverHeight => MouseHoverHeightDefault;
+    /// <summary>Gets the value of MouseHoverHeight.</summary>
+    public static double MouseHoverHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.MouseHoverHeight, MouseHoverHeightDefault);
 
-    /// <summary>Gets the portable value of MouseHoverTime.</summary>
-    public static TimeSpan MouseHoverTime { get; } = TimeSpan.FromMilliseconds(MouseHoverTimeMilliseconds);
+    /// <summary>Gets the value of MouseHoverTime.</summary>
+    public static TimeSpan MouseHoverTime => TimeSpan.FromMilliseconds(SystemMetrics.GetInt32(RPF.Presentation.SystemMetric.MouseHoverTime, MouseHoverTimeMilliseconds));
 
-    /// <summary>Gets the portable value of MouseHoverWidth.</summary>
-    public static double MouseHoverWidth => MouseHoverWidthDefault;
+    /// <summary>Gets the value of MouseHoverWidth.</summary>
+    public static double MouseHoverWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.MouseHoverWidth, MouseHoverWidthDefault);
 
-    /// <summary>Gets the portable value of PowerLineStatus.</summary>
+    /// <summary>Gets the value of PowerLineStatus.</summary>
     public static PowerLineStatus PowerLineStatus => PowerLineStatus.Online;
 
-    /// <summary>Gets the portable value of PrimaryScreenHeight.</summary>
-    public static double PrimaryScreenHeight => PrimaryScreenHeightDefault;
+    /// <summary>Gets the value of PrimaryScreenHeight.</summary>
+    public static double PrimaryScreenHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.PrimaryScreenHeight, PrimaryScreenHeightDefault);
 
-    /// <summary>Gets the portable value of PrimaryScreenWidth.</summary>
-    public static double PrimaryScreenWidth => PrimaryScreenWidthDefault;
+    /// <summary>Gets the value of PrimaryScreenWidth.</summary>
+    public static double PrimaryScreenWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.PrimaryScreenWidth, PrimaryScreenWidthDefault);
 
-    /// <summary>Gets the portable value of ResizeFrameHorizontalBorderHeight.</summary>
+    /// <summary>Gets the value of ResizeFrameHorizontalBorderHeight.</summary>
     public static double ResizeFrameHorizontalBorderHeight => ResizeFrameHorizontalBorderHeightDefault;
 
-    /// <summary>Gets the portable value of ResizeFrameVerticalBorderWidth.</summary>
+    /// <summary>Gets the value of ResizeFrameVerticalBorderWidth.</summary>
     public static double ResizeFrameVerticalBorderWidth => ResizeFrameVerticalBorderWidthDefault;
 
-    /// <summary>Gets the portable value of ScrollHeight.</summary>
+    /// <summary>Gets the value of ScrollHeight.</summary>
     public static double ScrollHeight => ScrollHeightDefault;
 
-    /// <summary>Gets the portable value of ScrollWidth.</summary>
+    /// <summary>Gets the value of ScrollWidth.</summary>
     public static double ScrollWidth => ScrollWidthDefault;
 
-    /// <summary>Gets the portable value of SelectionFade.</summary>
-    public static bool SelectionFade => SelectionFadeDefault;
+    /// <summary>Gets the value of SelectionFade.</summary>
+    public static bool SelectionFade => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.SelectionFade, SelectionFadeDefault);
 
-    /// <summary>Gets the portable value of ShowSounds.</summary>
+    /// <summary>Gets the value of ShowSounds.</summary>
     public static bool ShowSounds => ShowSoundsDefault;
 
-    /// <summary>Gets the portable value of SmallCaptionHeight.</summary>
+    /// <summary>Gets the value of SmallCaptionHeight.</summary>
     public static double SmallCaptionHeight => SmallCaptionHeightDefault;
 
-    /// <summary>Gets the portable value of SmallCaptionWidth.</summary>
+    /// <summary>Gets the value of SmallCaptionWidth.</summary>
     public static double SmallCaptionWidth => SmallCaptionWidthDefault;
 
-    /// <summary>Gets the portable value of SmallIconHeight.</summary>
+    /// <summary>Gets the value of SmallIconHeight.</summary>
     public static double SmallIconHeight => SmallIconHeightDefault;
 
-    /// <summary>Gets the portable value of SmallIconWidth.</summary>
+    /// <summary>Gets the value of SmallIconWidth.</summary>
     public static double SmallIconWidth => SmallIconWidthDefault;
 
-    /// <summary>Gets the portable value of SmallWindowCaptionButtonHeight.</summary>
+    /// <summary>Gets the value of SmallWindowCaptionButtonHeight.</summary>
     public static double SmallWindowCaptionButtonHeight => SmallWindowCaptionButtonHeightDefault;
 
-    /// <summary>Gets the portable value of SmallWindowCaptionButtonWidth.</summary>
+    /// <summary>Gets the value of SmallWindowCaptionButtonWidth.</summary>
     public static double SmallWindowCaptionButtonWidth => SmallWindowCaptionButtonWidthDefault;
 
-    /// <summary>Gets the portable value of SnapToDefaultButton.</summary>
+    /// <summary>Gets the value of SnapToDefaultButton.</summary>
     public static bool SnapToDefaultButton => SnapToDefaultButtonDefault;
 
-    /// <summary>Gets the portable value of StylusHotTracking.</summary>
+    /// <summary>Gets the value of StylusHotTracking.</summary>
     public static bool StylusHotTracking => StylusHotTrackingDefault;
 
-    /// <summary>Gets the portable value of SwapButtons.</summary>
-    public static bool SwapButtons => SwapButtonsDefault;
+    /// <summary>Gets the value of SwapButtons.</summary>
+    public static bool SwapButtons => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.SwapButtons, SwapButtonsDefault);
 
-    /// <summary>Gets the portable value of ThickHorizontalBorderHeight.</summary>
+    /// <summary>Gets the value of ThickHorizontalBorderHeight.</summary>
     public static double ThickHorizontalBorderHeight => ThickHorizontalBorderHeightDefault;
 
-    /// <summary>Gets the portable value of ThickVerticalBorderWidth.</summary>
+    /// <summary>Gets the value of ThickVerticalBorderWidth.</summary>
     public static double ThickVerticalBorderWidth => ThickVerticalBorderWidthDefault;
 
-    /// <summary>Gets the portable value of ThinHorizontalBorderHeight.</summary>
+    /// <summary>Gets the value of ThinHorizontalBorderHeight.</summary>
     public static double ThinHorizontalBorderHeight => ThinHorizontalBorderHeightDefault;
 
-    /// <summary>Gets the portable value of ThinVerticalBorderWidth.</summary>
+    /// <summary>Gets the value of ThinVerticalBorderWidth.</summary>
     public static double ThinVerticalBorderWidth => ThinVerticalBorderWidthDefault;
 
-    /// <summary>Gets the portable value of ToolTipAnimation.</summary>
-    public static bool ToolTipAnimation => ToolTipAnimationDefault;
+    /// <summary>Gets the value of ToolTipAnimation.</summary>
+    public static bool ToolTipAnimation => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.ToolTipAnimation, ToolTipAnimationDefault);
 
-    /// <summary>Gets the portable value of ToolTipFade.</summary>
-    public static bool ToolTipFade => ToolTipFadeDefault;
+    /// <summary>Gets the value of ToolTipFade.</summary>
+    public static bool ToolTipFade => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.ToolTipFade, ToolTipFadeDefault);
 
-    /// <summary>Gets the portable value of ToolTipPopupAnimation.</summary>
-    public static PopupAnimation ToolTipPopupAnimation => PopupAnimation.Fade;
+    /// <summary>Gets the value of ToolTipPopupAnimation.</summary>
+    public static PopupAnimation ToolTipPopupAnimation => ToolTipAnimation && ToolTipFade ? PopupAnimation.Fade : PopupAnimation.None;
 
-    /// <summary>Gets the portable value of UIEffects.</summary>
-    public static bool UIEffects => UIEffectsDefault;
+    /// <summary>Gets the value of UIEffects.</summary>
+    public static bool UIEffects => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.UIEffects, UIEffectsDefault);
 
-    /// <summary>Gets the portable value of UxThemeColor.</summary>
+    /// <summary>Gets the value of UxThemeColor.</summary>
     public static string UxThemeColor => UxThemeColorDefault;
 
-    /// <summary>Gets the portable value of UxThemeName.</summary>
+    /// <summary>Gets the value of UxThemeName.</summary>
     public static string UxThemeName => UxThemeNameDefault;
 
-    /// <summary>Gets the portable value of VerticalScrollBarButtonHeight.</summary>
+    /// <summary>Gets the value of VerticalScrollBarButtonHeight.</summary>
     public static double VerticalScrollBarButtonHeight => VerticalScrollBarButtonHeightDefault;
 
-    /// <summary>Gets the portable value of VerticalScrollBarThumbHeight.</summary>
+    /// <summary>Gets the value of VerticalScrollBarThumbHeight.</summary>
     public static double VerticalScrollBarThumbHeight => VerticalScrollBarThumbHeightDefault;
 
-    /// <summary>Gets the portable value of VerticalScrollBarWidth.</summary>
+    /// <summary>Gets the value of VerticalScrollBarWidth.</summary>
     public static double VerticalScrollBarWidth => VerticalScrollBarWidthDefault;
 
-    /// <summary>Gets the portable value of VirtualScreenHeight.</summary>
-    public static double VirtualScreenHeight => VirtualScreenHeightDefault;
+    /// <summary>Gets the value of VirtualScreenHeight.</summary>
+    public static double VirtualScreenHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.VirtualScreenHeight, VirtualScreenHeightDefault);
 
-    /// <summary>Gets the portable value of VirtualScreenLeft.</summary>
-    public static double VirtualScreenLeft => VirtualScreenLeftDefault;
+    /// <summary>Gets the value of VirtualScreenLeft.</summary>
+    public static double VirtualScreenLeft => SystemMetrics.Get(RPF.Presentation.SystemMetric.VirtualScreenLeft, VirtualScreenLeftDefault);
 
-    /// <summary>Gets the portable value of VirtualScreenTop.</summary>
-    public static double VirtualScreenTop => VirtualScreenTopDefault;
+    /// <summary>Gets the value of VirtualScreenTop.</summary>
+    public static double VirtualScreenTop => SystemMetrics.Get(RPF.Presentation.SystemMetric.VirtualScreenTop, VirtualScreenTopDefault);
 
-    /// <summary>Gets the portable value of VirtualScreenWidth.</summary>
-    public static double VirtualScreenWidth => VirtualScreenWidthDefault;
+    /// <summary>Gets the value of VirtualScreenWidth.</summary>
+    public static double VirtualScreenWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.VirtualScreenWidth, VirtualScreenWidthDefault);
 
-    /// <summary>Gets the portable value of WheelScrollLines.</summary>
-    public static int WheelScrollLines => WheelScrollLinesDefault;
+    /// <summary>Gets the value of WheelScrollLines.</summary>
+    public static int WheelScrollLines => SystemMetrics.GetInt32(RPF.Presentation.SystemMetric.WheelScrollLines, WheelScrollLinesDefault);
 
-    /// <summary>Gets the portable value of WindowCaptionButtonHeight.</summary>
+    /// <summary>Gets the value of WindowCaptionButtonHeight.</summary>
     public static double WindowCaptionButtonHeight => WindowCaptionButtonHeightDefault;
 
-    /// <summary>Gets the portable value of WindowCaptionButtonWidth.</summary>
+    /// <summary>Gets the value of WindowCaptionButtonWidth.</summary>
     public static double WindowCaptionButtonWidth => WindowCaptionButtonWidthDefault;
 
-    /// <summary>Gets the portable value of WindowCaptionHeight.</summary>
+    /// <summary>Gets the value of WindowCaptionHeight.</summary>
     public static double WindowCaptionHeight => WindowCaptionHeightDefault;
 
-    /// <summary>Gets the portable value of WindowCornerRadius.</summary>
+    /// <summary>Gets the value of WindowCornerRadius.</summary>
     public static CornerRadius WindowCornerRadius { get; } = new(WindowCornerRadiusSize);
 
-    /// <summary>Gets the portable value of WindowGlassBrush.</summary>
+    /// <summary>Gets the value of WindowGlassBrush.</summary>
     public static Brush WindowGlassBrush { get; } = RPF.Presentation.FrozenBrushes.Create(DefaultGlassColor);
 
-    /// <summary>Gets the portable value of WindowGlassColor.</summary>
+    /// <summary>Gets the value of WindowGlassColor.</summary>
     public static Color WindowGlassColor => DefaultGlassColor;
 
-    /// <summary>Gets the portable value of WindowNonClientFrameThickness.</summary>
+    /// <summary>Gets the value of WindowNonClientFrameThickness.</summary>
     public static Thickness WindowNonClientFrameThickness { get; } = new(FrameSide, FrameTop, FrameSide, FrameSide);
 
-    /// <summary>Gets the portable value of WindowResizeBorderThickness.</summary>
+    /// <summary>Gets the value of WindowResizeBorderThickness.</summary>
     public static Thickness WindowResizeBorderThickness { get; } = new(ResizeBorderSize);
 
-    /// <summary>Gets the portable value of WorkArea.</summary>
-    public static Rect WorkArea { get; } = new(0, 0, WorkAreaWidth, WorkAreaHeight);
+    /// <summary>Gets the value of WorkArea.</summary>
+    public static Rect WorkArea => SystemMetrics.GetWorkArea(new(0, 0, WorkAreaWidth, WorkAreaHeight));
 
     /// <summary>Gets the resource key for the Border setting.</summary>
     public static ResourceKey BorderKey { get; } = new SystemValueResourceKey(nameof(BorderKey), static () => Border);
@@ -1145,6 +1145,18 @@ public static class SystemParameters
 
     /// <summary>Gets the resource key for the WorkArea setting.</summary>
     public static ResourceKey WorkAreaKey { get; } = new SystemValueResourceKey(nameof(WorkAreaKey), static () => WorkArea);
+
+    /// <summary>Gets the animation of menus: none when menus are not animated, otherwise a fade or a scroll, as WPF does.</summary>
+    /// <returns>The animation.</returns>
+    private static PopupAnimation GetMenuPopupAnimation()
+    {
+        if (!MenuAnimation)
+        {
+            return PopupAnimation.None;
+        }
+
+        return MenuFade ? PopupAnimation.Fade : PopupAnimation.Scroll;
+    }
 
     /// <summary>Provides one stable resource identity for a style the theme supplies, which resource lookup finds in the theme resources.</summary>
     private sealed class SystemResourceKey : ResourceKey

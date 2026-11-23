@@ -117,6 +117,16 @@ internal sealed partial class WaylandClient : IDisposable
         connection.Roundtrip();
     }
 
+    /// <summary>Occurs when the compositor reports a change to an output, the key repeat or the devices of the seat, which the system metrics follow.</summary>
+    internal event EventHandler? MetricsChanged;
+
+    /// <summary>Occurs when the compositor sends a keymap, or the layout of the keyboard changes.</summary>
+    internal event EventHandler? KeyboardLayoutChanged
+    {
+        add => _xkb.LayoutChanged += value;
+        remove => _xkb.LayoutChanged -= value;
+    }
+
     /// <summary>Gets the compositor connection.</summary>
     internal WaylandConnection Connection { get; }
 
@@ -153,6 +163,18 @@ internal sealed partial class WaylandClient : IDisposable
         }
     }
 
+    /// <summary>Gets a value indicating whether the seat offers a pointer.</summary>
+    internal bool HasPointer => _pointer is not null;
+
+    /// <summary>Gets a value indicating whether the seat offers a keyboard.</summary>
+    internal bool HasKeyboard => _keyboard is not null;
+
+    /// <summary>Gets the names of the layouts of the keymap of the compositor, such as "English (US)"; empty before the compositor sent a keymap.</summary>
+    internal IReadOnlyList<string> KeyboardLayouts => _xkb.Layouts;
+
+    /// <summary>Gets the index in <see cref="KeyboardLayouts"/> of the layout in use.</summary>
+    internal int KeyboardGroup => _xkb.Group;
+
     /// <summary>Gets a value indicating whether the compositor's keymap loaded so keys produce text.</summary>
     internal bool CanProduceText => _xkb.IsLoaded;
 
@@ -175,6 +197,25 @@ internal sealed partial class WaylandClient : IDisposable
     /// <summary>Connects using the process environment.</summary>
     /// <returns>The client.</returns>
     internal static WaylandClient Connect() => new(WaylandConnection.Connect());
+
+    /// <summary>Gets the outputs the compositor drives, in the order it announced them, with their position and size in logical units.</summary>
+    /// <returns>The outputs; empty when the compositor has not told the size of any.</returns>
+    internal List<WaylandScreen> GetScreens()
+    {
+        List<WaylandScreen> screens = [];
+
+        // The outputs only grow and are read from other threads, so they are indexed instead of enumerated.
+        for (var index = 0; index < Outputs.Count; index++)
+        {
+            var output = Outputs[index];
+            if (output.LogicalWidth > 0 && output.LogicalHeight > 0)
+            {
+                screens.Add(new(output.X, output.Y, output.LogicalWidth, output.LogicalHeight));
+            }
+        }
+
+        return screens;
+    }
 
     /// <summary>Registers a window so input for its surface reaches it.</summary>
     /// <param name="surfaceId">The window's surface id.</param>
@@ -379,6 +420,7 @@ internal sealed partial class WaylandClient : IDisposable
         }
 
         var output = Connection.Add<WlOutput>(new(Connection));
+        output.Changed = () => MetricsChanged?.Invoke(this, EventArgs.Empty);
         Registry.Bind(name, "wl_output"u8, Math.Min(version, OutputVersion), output);
         Outputs.Add(output);
     }
@@ -453,7 +495,11 @@ internal sealed partial class WaylandClient : IDisposable
         _seatName = global.Key;
         _seatVersion = Math.Min(global.Value, SeatVersion);
         Registry.Bind(global.Key, "wl_seat"u8, _seatVersion, seat);
-        seat.CapabilitiesChanged = capabilities => OnCapabilities(seat, capabilities);
+        seat.CapabilitiesChanged = capabilities =>
+        {
+            OnCapabilities(seat, capabilities);
+            MetricsChanged?.Invoke(this, EventArgs.Empty);
+        };
         Seat = seat;
         ConnectTablets(seat);
     }
@@ -519,6 +565,7 @@ internal sealed partial class WaylandClient : IDisposable
         {
             RepeatRate = rate;
             RepeatDelay = delay;
+            MetricsChanged?.Invoke(this, EventArgs.Empty);
         };
     }
 

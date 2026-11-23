@@ -719,6 +719,7 @@ public partial class Window : ContentControl
             return _host;
         }
 
+        SystemMetrics.Apply();
         var factory = RPF.Presentation.PresentationRuntime.HostFactory ?? throw new InvalidOperationException("Register a presentation host factory before showing a window.");
         var host = (factory as RPF.Presentation.IHiddenWindowHostFactory)?.CreateHidden(this);
         prepared = host is not null;

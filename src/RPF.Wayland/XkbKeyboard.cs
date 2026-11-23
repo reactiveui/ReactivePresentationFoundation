@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.InteropServices;
 using RPF.Wayland.Interop;
 
 namespace RPF.Wayland;
@@ -20,6 +21,21 @@ internal sealed unsafe class XkbKeyboard : IDisposable
 
     /// <summary>The current modifier and layout state.</summary>
     private XkbHandle? _state;
+
+    /// <summary>The names of the layouts of the keymap.</summary>
+    private string[] _layouts = [];
+
+    /// <summary>The index of the layout in use.</summary>
+    private uint _group;
+
+    /// <summary>Occurs when the keymap or the layout in use changed.</summary>
+    internal event EventHandler? LayoutChanged;
+
+    /// <summary>Gets the names of the layouts of the keymap, such as "English (US)", in the order of the keymap; empty before a keymap is loaded.</summary>
+    internal IReadOnlyList<string> Layouts => Volatile.Read(ref _layouts);
+
+    /// <summary>Gets the index of the layout in use.</summary>
+    internal int Group => (int)Volatile.Read(ref _group);
 
     /// <summary>Gets a value indicating whether a keymap is loaded and text can be produced.</summary>
     internal bool IsLoaded => _state is not null;
@@ -61,6 +77,12 @@ internal sealed unsafe class XkbKeyboard : IDisposable
         }
 
         _ = UnsafeNativeMethods.StateUpdateMask(_state, depressed, latched, locked, 0, 0, group);
+        if (Interlocked.Exchange(ref _group, group) == group)
+        {
+            return;
+        }
+
+        LayoutChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Gets the Unicode scalar a key produces in the current modifier state.</summary>
@@ -69,6 +91,20 @@ internal sealed unsafe class XkbKeyboard : IDisposable
     internal uint Utf32(uint evdevCode) => _state is null
         ? 0
         : UnsafeNativeMethods.StateKeyGetUtf32(_state, evdevCode + EvdevOffset);
+
+    /// <summary>Reads the names of the layouts of a keymap.</summary>
+    /// <param name="keymap">The keymap.</param>
+    /// <returns>The names; an empty name for a layout the keymap does not name.</returns>
+    private static string[] ReadLayouts(XkbHandle keymap)
+    {
+        var names = new string[UnsafeNativeMethods.KeymapNumLayouts(keymap)];
+        for (var index = 0; index < names.Length; index++)
+        {
+            names[index] = Marshal.PtrToStringUTF8(UnsafeNativeMethods.KeymapLayoutGetName(keymap, (uint)index)) ?? string.Empty;
+        }
+
+        return names;
+    }
 
     /// <summary>Compiles the keymap text and creates fresh state.</summary>
     /// <param name="descriptor">The keymap file descriptor.</param>
@@ -108,6 +144,9 @@ internal sealed unsafe class XkbKeyboard : IDisposable
         Release();
         _keymap = keymap;
         _state = state;
+        Volatile.Write(ref _layouts, ReadLayouts(keymap));
+        Volatile.Write(ref _group, 0);
+        LayoutChanged?.Invoke(this, EventArgs.Empty);
         return true;
     }
 

@@ -35,6 +35,26 @@ public static class PresentationRuntime
         }
     }
 
+    /// <summary>
+    /// Gets or sets the source of the screen, input and font metrics that <see cref="SystemParameters"/> and <see cref="SystemFonts"/> expose.
+    /// Null, the default, reads the running desktop: Windows, macOS, or GNOME, KDE and GTK settings. A platform host or a test supplies its own,
+    /// which replaces the desktop; a host that only knows some metrics, such as the screens of its compositor, answers the others from
+    /// <see cref="DesktopMetricsSource"/>. Setting it announces what differs.
+    /// </summary>
+    public static ISystemMetricsSource? SystemMetricsSource
+    {
+        get => SystemMetrics.Source;
+        set
+        {
+            SystemMetrics.Source = value;
+            SystemParameterChanges.NotifySettingsChanged();
+            SystemMetrics.Apply();
+        }
+    }
+
+    /// <summary>Gets the source that reads the running desktop, for a host that adds its own metrics and leaves the others to it.</summary>
+    public static ISystemMetricsSource DesktopMetricsSource => SystemMetrics.Desktop;
+
     /// <summary>Gets or sets the desktop palette source. Installation captures the source on the calling thread.</summary>
     /// <remarks>This RPF extension lets a native host provide desktop colors. Call <see cref="NotifySystemSettingsChanged"/> on the source's owning thread when its palette changes.
     /// Getters read a frozen snapshot.</remarks>

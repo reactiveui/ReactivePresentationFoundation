@@ -69,15 +69,27 @@ internal static class SystemParameterChanges
     /// <summary>Reads the settings that can change and tells the listeners and the resource references about the ones that did.</summary>
     internal static void NotifySettingsChanged()
     {
-        if (!SystemHighContrast.Refresh())
+        List<string> names = [];
+        var highContrastChanged = SystemHighContrast.Refresh();
+        var metricsChanged = SystemMetrics.Refresh(names);
+        if (!highContrastChanged && !metricsChanged)
         {
             return;
         }
 
-        SystemColorPalette.NotifyHighContrastChanged();
+        if (metricsChanged)
+        {
+            SystemMetrics.Apply();
+        }
 
-        // High contrast turns the visual style off, which selects other theme dictionaries.
-        SystemResources.OnThemeChanged();
+        if (highContrastChanged)
+        {
+            SystemColorPalette.NotifyHighContrastChanged();
+
+            // High contrast turns the visual style off, which selects other theme dictionaries.
+            SystemResources.OnThemeChanged();
+            names.Insert(0, nameof(SystemParameters.HighContrast));
+        }
 
         Listener[] listeners;
         lock (Gate)
@@ -86,11 +98,15 @@ internal static class SystemParameterChanges
             listeners = [.. Listeners];
         }
 
-        var args = new PropertyChangedEventArgs(nameof(SystemParameters.HighContrast));
         HashSet<Dispatcher> dispatchers = [];
         foreach (var listener in listeners)
         {
-            Run(listener.Dispatcher, () => listener.Handler(listener.Sender, args));
+            foreach (var name in names)
+            {
+                var args = new PropertyChangedEventArgs(name);
+                Run(listener.Dispatcher, () => listener.Handler(listener.Sender, args));
+            }
+
             if (listener.Dispatcher is { } dispatcher)
             {
                 _ = dispatchers.Add(dispatcher);

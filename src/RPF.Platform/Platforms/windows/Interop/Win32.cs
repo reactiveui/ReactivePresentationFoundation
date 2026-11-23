@@ -16,6 +16,12 @@ internal static class Win32
     /// <summary>The WM_THEMECHANGED constant.</summary>
     internal const uint WmThemeChanged = 0x031A;
 
+    /// <summary>The WM_DISPLAYCHANGE constant.</summary>
+    internal const uint WmDisplayChange = 0x007E;
+
+    /// <summary>The WM_INPUTLANGCHANGE constant.</summary>
+    internal const uint WmInputLangChange = 0x0051;
+
     /// <summary>The WM_DWMCOLORIZATIONCOLORCHANGED constant.</summary>
     internal const uint WmDwmColorizationColorChanged = 0x0320;
 

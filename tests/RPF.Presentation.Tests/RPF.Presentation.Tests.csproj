@@ -8,6 +8,14 @@
     <Compile Include="../../src/RPF.Platform/Platforms/macos/FolderTreeVisibility.cs" Link="FolderTreeVisibility.cs" />
     <Compile Include="../../src/RPF.Platform/Platforms/macos/MacMessageBoxPlan.cs" Link="MacMessageBoxPlan.cs" />
     <Compile Include="../../src/RPF.Platform/Platforms/macos/MacAlertStyle.cs" Link="MacAlertStyle.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/DesktopFontStrings.cs" Link="DesktopFontStrings.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/DesktopIniFile.cs" Link="DesktopIniFile.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/ILinuxSettings.cs" Link="ILinuxSettings.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.cs" Link="LinuxMetricsSource.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.Fonts.cs" Link="LinuxMetricsSource.Fonts.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricCall.cs" Link="WindowsMetricCall.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricKind.cs" Link="WindowsMetricKind.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricMapping.cs" Link="WindowsMetricMapping.cs" />
     <ProjectReference Include="../RPF.Xaml.NamespaceFixture/RPF.Xaml.NamespaceFixture.csproj" />
     <!-- The theme assembly PresentationFramework loads by name for its theme dictionary, as an application references it through the SDK. -->
     <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="Aero2Theme" />

@@ -33,6 +33,20 @@ internal static class PlatformWpfBootstrap
         System.Windows.Media.ImageServices.VisualDocumentWriterFactory = new SkiaVisualDocumentWriterFactory();
         Clipboard.Backend = new PlatformClipboardBackend(backend);
         RPF.Presentation.PresentationRuntime.HostFactory = new RustPresentationHostFactory(backend);
+        PublishSystemMetrics(backend);
+    }
+
+    /// <summary>Gives the system parameters the screens and the key repeat of a display server that reports them, unless a host installed its own source.</summary>
+    /// <param name="backend">The native window services.</param>
+    private static void PublishSystemMetrics(INativeWindowBackend backend)
+    {
+        if (backend is not INativeMetricsBackend metrics || RPF.Presentation.PresentationRuntime.SystemMetricsSource is not null)
+        {
+            return;
+        }
+
+        RPF.Presentation.PresentationRuntime.SystemMetricsSource = new PlatformMetricsSource(metrics, RPF.Presentation.PresentationRuntime.DesktopMetricsSource);
+        metrics.MetricsChanged += static (_, _) => RPF.Presentation.PresentationRuntime.NotifySystemSettingsChanged();
     }
 
     /// <summary>Publishes the platform scale before constructing text services.</summary>
@@ -68,7 +82,11 @@ internal static class PlatformWpfBootstrap
         /// <summary>Performs the create operation.</summary>
         /// <param name="window">The window value.</param>
         /// <returns>The operation result.</returns>
-        public IWindowHost Create(Window window) => new PlatformWpfWindow(window, backend, _gpu.ForCurrentThread());
+        public IWindowHost Create(Window window)
+        {
+            InputLanguageRegistration.EnsureRegistered(backend);
+            return new PlatformWpfWindow(window, backend, _gpu.ForCurrentThread());
+        }
 
         /// <inheritdoc />
         public IWindowHost? CreateHidden(Window window)
@@ -79,6 +97,7 @@ internal static class PlatformWpfBootstrap
                 return null;
             }
 
+            InputLanguageRegistration.EnsureRegistered(backend);
             var host = new PlatformWpfWindow(window, backend, _gpu.ForCurrentThread());
             try
             {

@@ -34,6 +34,21 @@ internal static unsafe partial class UnsafeNativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial nint KeymapNewFromBuffer(XkbHandle context, byte* buffer, nuint length, int format, int flags);
 
+    /// <summary>Gets the number of layouts of a keymap.</summary>
+    /// <param name="keymap">The keymap.</param>
+    /// <returns>The number of layouts, at least one.</returns>
+    [LibraryImport("libxkbcommon.so.0", EntryPoint = "xkb_keymap_num_layouts")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial uint KeymapNumLayouts(XkbHandle keymap);
+
+    /// <summary>Gets the name of a layout of a keymap, such as "English (US)".</summary>
+    /// <param name="keymap">The keymap.</param>
+    /// <param name="layout">The index of the layout.</param>
+    /// <returns>The borrowed zero-terminated name, or null when the layout has none.</returns>
+    [LibraryImport("libxkbcommon.so.0", EntryPoint = "xkb_keymap_layout_get_name")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial nint KeymapLayoutGetName(XkbHandle keymap, uint layout);
+
     /// <summary>Releases a keymap reference.</summary>
     /// <param name="keymap">The keymap.</param>
     [LibraryImport("libxkbcommon.so.0", EntryPoint = "xkb_keymap_unref")]

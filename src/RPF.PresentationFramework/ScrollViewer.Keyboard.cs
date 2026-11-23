@@ -10,6 +10,9 @@ public partial class ScrollViewer
     /// <summary>Whether the viewer scrolls on the mouse wheel.</summary>
     private bool _handlesMouseWheelScrolling = true;
 
+    /// <summary>Gets the distance one mouse wheel step scrolls a scroll content presenter: the wheel scroll lines of the system, a line each.</summary>
+    internal static double MouseWheelDelta => SystemParameters.WheelScrollLines * ScrollLineDelta;
+
     /// <summary>Gets or sets a value indicating whether the viewer scrolls on the mouse wheel; controls that scroll it themselves turn it off.</summary>
     internal bool HandlesMouseWheelScrolling { get => _handlesMouseWheelScrolling; set => _handlesMouseWheelScrolling = value; }
 

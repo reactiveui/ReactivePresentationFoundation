@@ -9,14 +9,14 @@ internal sealed class ScrollMetrics
     /// <summary>The device-independent distance of one line step.</summary>
     internal const double LineDelta = 16;
 
-    /// <summary>The device-independent distance of one mouse wheel step.</summary>
-    internal const double WheelDelta = 48;
-
-    /// <summary>The number of items scrolled by one wheel step in item units.</summary>
-    internal const double WheelItems = 3;
-
     /// <summary>The rounding tolerance for offsets.</summary>
     internal const double Tolerance = 1.53e-06;
+
+    /// <summary>Gets the device-independent distance of one mouse wheel step: the wheel scroll lines of the system, a line each.</summary>
+    internal static double WheelDelta => SystemParameters.WheelScrollLines * LineDelta;
+
+    /// <summary>Gets the number of items scrolled by one wheel step in item units: the wheel scroll lines of the system.</summary>
+    internal static double WheelItems => SystemParameters.WheelScrollLines;
 
     /// <summary>Gets or sets whether the owner scrolls horizontally.</summary>
     internal bool CanHorizontallyScroll { get; set; }

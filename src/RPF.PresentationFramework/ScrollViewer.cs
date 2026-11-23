@@ -75,9 +75,6 @@ public partial class ScrollViewer : ContentControl
     /// <summary>The distance one line command scrolls a scroll content presenter.</summary>
     internal const double ScrollLineDelta = 16.0;
 
-    /// <summary>The distance one mouse wheel step scrolls a scroll content presenter.</summary>
-    internal const double MouseWheelDelta = 48.0;
-
     /// <summary>The name of the scroll content presenter part of the template.</summary>
     internal const string ScrollContentPresenterTemplateName = "PART_ScrollContentPresenter";
 
