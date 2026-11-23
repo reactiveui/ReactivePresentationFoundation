@@ -24,6 +24,7 @@ public sealed class TextBoxRenderingTests
             text.Measure(new(Width, Height));
             text.Arrange(new(0, 0, Width, Height));
             text.Select(0, text.Text.Length);
+            _ = text.Focus();
             using var bitmap = new SKBitmap(Width, Height);
             using var canvas = new SKCanvas(bitmap);
             new SkiaVisualRenderer().Render(text, canvas);
@@ -41,6 +42,7 @@ public sealed class TextBoxRenderingTests
         {
             try
             {
+                _ = System.Windows.Input.Keyboard.Focus(null);
                 text.UpdateLayout();
             }
             finally

@@ -181,6 +181,7 @@ public sealed class RichTextBoxContentHostTests
         box.Measure(new(Available, AvailableHeight));
         box.Arrange(new(0, 0, Available, AvailableHeight));
         box.SelectAll();
+        box.IsInactiveSelectionHighlightEnabled = true;
         using var boxDrawing = new DrawingRecorder();
         box.RenderDrawing(boxDrawing);
         _ = CountCommands(boxDrawing, out var boxRectangles);

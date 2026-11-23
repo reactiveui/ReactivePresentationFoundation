@@ -298,7 +298,7 @@ public partial class RichTextBox
     /// <param name = "layout">The shaped document layout.</param>
     private void DrawCaret(DrawingContext drawingContext, RichLayout layout)
     {
-        if (!IsKeyboardFocused || SelectedLength != 0)
+        if (!IsCaretVisible || SelectedLength != 0)
         {
             return;
         }
@@ -314,7 +314,7 @@ public partial class RichTextBox
         }
 
         var x = Math.Clamp(rectangle.X, 0, Math.Max(0, _richViewport.Right - 1));
-        drawingContext.DrawRectangle(Foreground, null, new(x, rectangle.Y, 1, rectangle.Height));
+        drawingContext.DrawRectangle(CaretBrush ?? Foreground, null, new(x, rectangle.Y, 1, rectangle.Height));
     }
 
     /// <summary>Draws embedded visuals under the active text clip.</summary>
@@ -346,7 +346,7 @@ public partial class RichTextBox
 
             if (IsSelected(glyph))
             {
-                drawingContext.DrawRectangle(RichSelectionBrush, null, rectangle);
+                drawingContext.DrawRectangle(SelectionDrawBrush, null, rectangle);
                 if (!isCurrent())
                 {
                     return false;
@@ -384,7 +384,7 @@ public partial class RichTextBox
 
             if (IsSelected(glyph))
             {
-                drawingContext.DrawRectangle(RichSelectionBrush, null, rectangle);
+                drawingContext.DrawRectangle(SelectionDrawBrush, null, rectangle);
                 if (!isCurrent())
                 {
                     return false;
@@ -456,7 +456,7 @@ public partial class RichTextBox
     /// <summary>Checks whether a cluster intersects the selection.</summary>
     /// <param name = "glyph">The shaped cluster.</param>
     /// <returns>Whether the cluster is selected.</returns>
-    private bool IsSelected(RichGlyph glyph) => SelectedLength > 0 && glyph.Start < SelectedStart + SelectedLength && glyph.Start + glyph.Length > SelectedStart;
+    private bool IsSelected(RichGlyph glyph) => IsSelectionVisible && SelectedLength > 0 && glyph.Start < SelectedStart + SelectedLength && glyph.Start + glyph.Length > SelectedStart;
 
     /// <summary>Gets the maximum horizontal document offset.</summary>
     /// <param name = "layout">The current document layout.</param>

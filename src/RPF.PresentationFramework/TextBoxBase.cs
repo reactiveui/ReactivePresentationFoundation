@@ -71,6 +71,7 @@ public abstract partial class TextBoxBase : Control
         e.RoutedEvent = SelectionChangedEvent;
         e.Source = this;
         RaiseEvent(e);
+        System.Windows.Input.CommandManager.InvalidateRequerySuggested();
     }
 
     /// <summary>Publishes changes to the editable text.</summary>
@@ -82,6 +83,7 @@ public abstract partial class TextBoxBase : Control
         e.RoutedEvent = TextChangedEvent;
         e.Source = this;
         RaiseEvent(e);
+        System.Windows.Input.CommandManager.InvalidateRequerySuggested();
     }
 
     /// <summary>Validates a scrolling visibility value.</summary>

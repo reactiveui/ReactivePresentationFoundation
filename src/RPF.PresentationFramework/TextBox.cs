@@ -224,39 +224,6 @@ public partial class TextBox : Primitives.TextBoxBase
         e.Handled = true;
     }
 
-    /// <summary>Handles navigation, selection and deletion.</summary>
-    /// <param name="e">The key event.</param>
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        base.OnKeyDown(e);
-        var shift = (e.Modifiers & System.Windows.Input.ModifierKeys.Shift) != 0;
-        var control = (e.Modifiers & System.Windows.Input.ModifierKeys.Control) != 0;
-        if (control && HandleShortcutKey(e))
-        {
-            return;
-        }
-
-        if (HandleHorizontalKey(e, shift))
-        {
-            return;
-        }
-
-        int? target = e.Key switch
-        {
-            System.Windows.Input.Key.Home => control ? 0 : LineStart(_caret),
-            System.Windows.Input.Key.End => control ? Text.Length : LineEnd(_caret),
-            _ => null,
-        };
-        if (target is { } position)
-        {
-            MoveCaret(position, shift, e.Key == System.Windows.Input.Key.End && !control && IsSoftBoundary(position));
-            e.Handled = true;
-            return;
-        }
-
-        HandleEditingKey(e, shift);
-    }
-
     /// <summary>Places the caret at a pointer location.</summary>
     /// <param name="position">The local pointer location.</param>
     protected override void OnPointerPressed(Point position)
@@ -273,6 +240,7 @@ public partial class TextBox : Primitives.TextBoxBase
         Select(index, 0);
         _caretHasUpstreamAffinity = upstream;
         InvalidateContent();
+        BeginPointerSelection();
     }
 
     /// <summary>Updates selection and publishes text changes.</summary>
@@ -414,22 +382,6 @@ public partial class TextBox : Primitives.TextBoxBase
         MoveCaret(target, extend, forward && IsSoftBoundary(target));
     }
 
-    /// <summary>Handles a horizontal navigation key.</summary>
-    /// <param name="e">The key event.</param>
-    /// <param name="extend">Whether selection is extended.</param>
-    /// <returns>True when the key was handled.</returns>
-    private bool HandleHorizontalKey(KeyEventArgs e, bool extend)
-    {
-        if (e.Key is not (System.Windows.Input.Key.Left or System.Windows.Input.Key.Right))
-        {
-            return false;
-        }
-
-        MoveHorizontal(extend, (e.Key == System.Windows.Input.Key.Right) != (FlowDirection == FlowDirection.RightToLeft));
-        e.Handled = true;
-        return true;
-    }
-
     /// <summary>Moves between two visual caret positions that share one source offset.</summary>
     /// <param name="forward">Whether navigation moves forward.</param>
     /// <returns>True when affinity changed without changing the source offset.</returns>
@@ -530,45 +482,6 @@ public partial class TextBox : Primitives.TextBoxBase
 
         var beginsAtSoftWrap = lineIndex > 0 && _lineLayout.Lines[lineIndex - 1].End == line.Start && !_lineLayout.Lines[lineIndex - 1].EndsParagraph;
         return _caret == line.Start && (!beginsAtSoftWrap || !_caretHasUpstreamAffinity);
-    }
-
-    /// <summary>Handles vertical navigation and editable keys.</summary>
-    /// <param name="e">The key event.</param>
-    /// <param name="shift">Whether to extend selection.</param>
-    private void HandleEditingKey(KeyEventArgs e, bool shift)
-    {
-        if (e.Key is System.Windows.Input.Key.Up or System.Windows.Input.Key.Down)
-        {
-            MoveVertical(e.Key == System.Windows.Input.Key.Up ? -1 : 1, shift);
-            e.Handled = true;
-            return;
-        }
-
-        if (IsReadOnly)
-        {
-            return;
-        }
-
-        if (e.Key is System.Windows.Input.Key.Back or System.Windows.Input.Key.Delete)
-        {
-            Delete(e.Key == System.Windows.Input.Key.Back);
-            e.Handled = true;
-            return;
-        }
-
-        var insertion = e.Key switch
-        {
-            System.Windows.Input.Key.Return when AcceptsReturn => "\r\n",
-            System.Windows.Input.Key.Tab when AcceptsTab => "\t",
-            _ => null,
-        };
-        if (insertion is null)
-        {
-            return;
-        }
-
-        ReplaceSelection(insertion, true);
-        e.Handled = true;
     }
 
     /// <summary>Deletes the selection or an adjacent text element.</summary>

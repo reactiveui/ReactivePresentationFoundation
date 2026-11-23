@@ -55,8 +55,7 @@ public partial class RichTextBox
         }
         else if (_selectingWithPointer)
         {
-            MoveCaret(HitTestOffset(position), true);
-            EnsureCaretVisible();
+            ExtendPointerSelection(HitTestOffset(position));
         }
     }
 
@@ -83,6 +82,11 @@ public partial class RichTextBox
             return;
         }
 
+        if (!SelectionEnabled)
+        {
+            return;
+        }
+
         if (TryBeginSelectionDrag(position))
         {
             return;
@@ -90,6 +94,7 @@ public partial class RichTextBox
 
         _selectingWithPointer = true;
         MoveCaret(HitTestOffset(position), (Input.Keyboard.Modifiers & Input.ModifierKeys.Shift) != 0);
+        BeginPointerSelection();
         EnsureCaretVisible();
     }
 
@@ -113,8 +118,7 @@ public partial class RichTextBox
             _selectingWithPointer = false;
             if (IsEnabled)
             {
-                MoveCaret(HitTestOffset(position), true);
-                EnsureCaretVisible();
+                ExtendPointerSelection(HitTestOffset(position));
             }
         }
     }

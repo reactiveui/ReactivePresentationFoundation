@@ -51,6 +51,7 @@ public partial class TextBox
     protected override void OnPointerMoved(Point position)
     {
         base.OnPointerMoved(position);
+        ExtendPointerSelection(position);
         if (!_dragPending || !IsOutsideDragRectangle(position))
         {
             return;
@@ -65,6 +66,8 @@ public partial class TextBox
     protected override void OnPointerReleased(Point position)
     {
         base.OnPointerReleased(position);
+        ExtendPointerSelection(position);
+        _isSelectingWithPointer = false;
         if (!_dragPending)
         {
             return;

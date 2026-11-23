@@ -109,7 +109,7 @@ public partial class TextBox
             var visualLine = _lineLayout.Lines[lineIndex];
             var line = Text.AsSpan(visualLine.Start, visualLine.Length);
             var start = Math.Clamp(SelectionStart - visualLine.Start, 0, line.Length);
-            var end = Math.Clamp(SelectionStart + SelectionLength - visualLine.Start, 0, line.Length);
+            var end = IsSelectionVisible ? Math.Clamp(SelectionStart + SelectionLength - visualLine.Start, 0, line.Length) : start;
             var y = origin.Y + (row * LineHeight);
             if (TryDrawPlacedLine(drawingContext, visualLine, lineIndex, origin.X, y))
             {
@@ -125,11 +125,11 @@ public partial class TextBox
                 drawingContext.Pop();
             }
 
-            drawingContext.DrawText(line.ToString(), Foreground, FontSize, new(x, y));
+            DrawLineText(drawingContext, line, start, end, x, y);
             DrawImeUnderline(drawingContext, visualLine, line, x, y);
             DrawSpellingErrors(drawingContext, visualLine, line, x, y);
             DrawDropCaret(drawingContext, visualLine, line, x, y);
-            if (IsKeyboardFocused && IsCaretOnLine(lineIndex))
+            if (IsCaretVisible && IsCaretOnLine(lineIndex))
             {
                 drawingContext.DrawRectangle(CaretBrush ?? Foreground, null, new(x + WidthOf(line[..(_caret - visualLine.Start)]), y, CaretWidth, LineHeight));
             }

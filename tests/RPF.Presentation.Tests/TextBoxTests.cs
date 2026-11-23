@@ -340,6 +340,7 @@ public sealed class TextBoxTests
         box.Arrange(new(0, 0, ClippedRenderWidth, RenderHeight));
         box.Text = "long editable content";
         box.SelectAll();
+        box.IsInactiveSelectionHighlightEnabled = true;
         using var drawing = new DrawingRecorder();
         box.RenderDrawing(drawing);
 
@@ -410,6 +411,8 @@ public sealed class TextBoxTests
         var wrappedHeight = box.DesiredSize.Height;
         box.Arrange(new(0, 0, Width, RenderHeight));
         box.Select(WrappedSelectionStart, WrappedSelectionLength);
+        box.IsInactiveSelectionHighlightEnabled = true;
+        box.SelectionTextBrush = null;
         using var drawing = new DrawingRecorder();
         box.RenderDrawing(drawing);
         var drawnLines = new List<TextDrawCommand>();

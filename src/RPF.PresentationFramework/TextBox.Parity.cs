@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Markup;
 #nullable disable annotations
 
@@ -344,32 +343,6 @@ public partial class TextBox
     {
         ArgumentOutOfRangeException.ThrowIfNegative(lineIndex);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(lineIndex, lines.Count);
-    }
-
-    /// <summary>Handles clipboard and undo shortcuts.</summary>
-    /// <param name="e">The key event.</param>
-    /// <returns>Whether the key was handled.</returns>
-    private bool HandleShortcutKey(KeyEventArgs e)
-    {
-        var action = e.Key switch
-        {
-            Key.A => SelectAll,
-            Key.C => Copy,
-            Key.X => Cut,
-            Key.V => Paste,
-            Key.Z => () => _ = Undo(),
-            Key.Y => () => _ = Redo(),
-            _ => (Action)null,
-        };
-        if (action is null)
-        {
-            return false;
-        }
-
-        action();
-
-        e.Handled = true;
-        return true;
     }
 
     /// <summary>Rebuilds the visual lines for the current width.</summary>

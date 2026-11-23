@@ -107,6 +107,7 @@ public sealed partial class PasswordBox : Control
         InputMethod.IsInputMethodEnabledProperty.OverrideMetadata(typeof(PasswordBox), new(false));
         DefaultStyleKeyProperty.OverrideMetadata(typeof(PasswordBox), new FrameworkPropertyMetadata(typeof(PasswordBox)));
         RegisterClipboardCommands();
+        RegisterEditingCommands();
     }
 
     /// <summary>Gets or sets the password. Assignment bypasses MaxLength and resets selection to the end; null clears it.</summary>
@@ -257,41 +258,6 @@ public sealed partial class PasswordBox : Control
         }
 
         e.Handled = Insert(e.Text);
-    }
-
-    /// <inheritdoc/>
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        VerifyAccess();
-        base.OnKeyDown(e);
-        if (e.Handled || !IsEnabled)
-        {
-            return;
-        }
-
-        var shift = (e.Modifiers & Input.ModifierKeys.Shift) != 0;
-        var control = (e.Modifiers & Input.ModifierKeys.Control) != 0;
-        if (HandleShortcut(e.Key, shift, control))
-        {
-            e.Handled = true;
-            return;
-        }
-
-        var target = NavigationTarget(e.Key, shift);
-        if (target is { } position)
-        {
-            MoveCaret(position, shift);
-            e.Handled = true;
-            return;
-        }
-
-        if (e.Key is not (Input.Key.Back or Input.Key.Delete))
-        {
-            return;
-        }
-
-        Delete(e.Key == Input.Key.Back);
-        e.Handled = true;
     }
 
     /// <inheritdoc/>
@@ -513,65 +479,6 @@ public sealed partial class PasswordBox : Control
         InvalidateContent();
         OnPasswordChanged(new());
     }
-
-    /// <summary>Handles clipboard and select-all shortcuts without exporting secrets.</summary>
-    /// <param name="key">The physical key.</param>
-    /// <param name="shift">Whether Shift is held.</param>
-    /// <param name="control">Whether Control is held.</param>
-    /// <returns>Whether the shortcut is consumed.</returns>
-    private bool HandleShortcut(Key key, bool shift, bool control)
-    {
-        if (shift && key == Input.Key.Delete)
-        {
-            return true;
-        }
-
-        if (control)
-        {
-            return HandleControlShortcut(key);
-        }
-
-        if (!shift || key != Input.Key.Insert)
-        {
-            return false;
-        }
-
-        Paste();
-        return true;
-    }
-
-    /// <summary>Handles Control shortcuts and consumes copy or cut attempts.</summary>
-    /// <param name="key">The physical key.</param>
-    /// <returns>Whether the key is consumed.</returns>
-    private bool HandleControlShortcut(Key key)
-    {
-        if (key == Input.Key.A)
-        {
-            SelectAll();
-            return true;
-        }
-
-        if (key == Input.Key.V)
-        {
-            Paste();
-            return true;
-        }
-
-        return key is Input.Key.C or Input.Key.X or Input.Key.Insert;
-    }
-
-    /// <summary>Finds a navigation destination without splitting a text element.</summary>
-    /// <param name="key">The physical key.</param>
-    /// <param name="shift">Whether selection is extended.</param>
-    /// <returns>The safe position, or null for another key.</returns>
-    private int? NavigationTarget(Key key, bool shift) => key switch
-    {
-        Input.Key.Left => HorizontalTarget(shift, FlowDirection == FlowDirection.RightToLeft),
-        Input.Key.Right => HorizontalTarget(shift, FlowDirection != FlowDirection.RightToLeft),
-        Input.Key.Home => 0,
-        Input.Key.End => _password.Length,
-        _ => null,
-    };
 
     /// <summary>Finds an adjacent boundary or collapses the current selection.</summary>
     /// <param name="extend">Whether selection is extended.</param>

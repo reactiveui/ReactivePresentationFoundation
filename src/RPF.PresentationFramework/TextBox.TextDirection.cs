@@ -290,7 +290,7 @@ public partial class TextBox
         }
 
         var selectionStart = SelectionStart;
-        var selectionEnd = SelectionStart + SelectionLength;
+        var selectionEnd = IsSelectionVisible ? SelectionStart + SelectionLength : selectionStart;
         foreach (var run in runs)
         {
             var from = Math.Max(run.Start, selectionStart);
@@ -312,7 +312,7 @@ public partial class TextBox
 
         DrawPlacedSpellingErrors(drawingContext, runs, originX, y);
         DrawImeUnderline(drawingContext, visualLine, Text.AsSpan(visualLine.Start, visualLine.Length), originX + runs[0].X, y);
-        if (!IsKeyboardFocused || !IsCaretOnLine(lineIndex))
+        if (!IsCaretVisible || !IsCaretOnLine(lineIndex))
         {
             return true;
         }

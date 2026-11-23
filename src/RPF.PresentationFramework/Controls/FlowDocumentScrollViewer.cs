@@ -229,7 +229,7 @@ public partial class FlowDocumentScrollViewer : Control
     public bool CanDecreaseZoom => (bool)GetValue(CanDecreaseZoomProperty)!;
 
     /// <summary>Gets the text selection, or <see langword="null"/> when there is no document.</summary>
-    public TextSelection? Selection => Document is null ? null : _host.Selection;
+    public TextSelection? Selection => Document is null || !IsSelectionEnabled ? null : _host.Selection;
 
     /// <summary>Gets the composed text host.</summary>
     internal RichTextBox Host => _host;
@@ -396,16 +396,8 @@ public partial class FlowDocumentScrollViewer : Control
     /// <summary>Handles a selection enabled change.</summary>
     /// <param name="d">The viewer.</param>
     /// <param name="e">The change.</param>
-    private static void OnIsSelectionEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        var viewer = (FlowDocumentScrollViewer)d;
-        if (e.NewValue is not false)
-        {
-            return;
-        }
-
-        viewer._host.Selection.Select(viewer._host.Selection.Start, viewer._host.Selection.Start);
-    }
+    private static void OnIsSelectionEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((FlowDocumentScrollViewer)d)._host.SelectionEnabled = e.NewValue is not false;
 
     /// <summary>Handles a scroll bar visibility change.</summary>
     /// <param name="d">The viewer.</param>

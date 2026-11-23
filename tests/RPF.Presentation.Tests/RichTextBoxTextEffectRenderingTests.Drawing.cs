@@ -126,6 +126,7 @@ public sealed partial class RichTextBoxTextEffectRenderingTests
             TextEffects = [new(new ScaleTransform(Scale, Scale), Brushes.Red, new RectangleGeometry(new(0, 0, FontSize, FontSize)), FirstTextStart, 1)],
         };
         var editor = Create(new(run));
+        _ = editor.Focus();
         editor.Selection.Select(run.ContentStart, run.ContentEnd);
         var commands = Draw(editor);
         var rectangles = CommandsOfType<RectangleDrawCommand>(commands);

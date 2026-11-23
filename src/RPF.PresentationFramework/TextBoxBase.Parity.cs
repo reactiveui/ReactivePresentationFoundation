@@ -110,6 +110,7 @@ public partial class TextBoxBase
         AllowDropProperty.OverrideMetadata(typeof(TextBoxBase), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.Inherits));
         TextCursorQuery.Register(typeof(TextBoxBase));
         RegisterClipboardCommands();
+        RegisterEditingCommands();
         RegisterSpellingCommands();
     }
 
@@ -481,6 +482,16 @@ public partial class TextBoxBase
     {
         base.OnPropertyChanged(e);
         NotifySpellProperty(e.Property);
+        if (IsCommandStateProperty(e.Property))
+        {
+            System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+        }
+
+        if (IsSelectionAppearanceProperty(e.Property))
+        {
+            InvalidateSelectionAppearance();
+        }
+
         if (e.Property != IsEnabledProperty && e.Property != IsMouseOverProperty && e.Property != IsReadOnlyProperty)
         {
             return;
