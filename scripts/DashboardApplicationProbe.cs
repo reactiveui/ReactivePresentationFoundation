@@ -610,7 +610,7 @@ internal static class DashboardApplicationProbe
     private static async Task<bool> RunExtendedPhaseAsync(MainWindow window, string path)
     {
         var phase = Environment.GetEnvironmentVariable("RPF_DASHBOARD_PROBE_PHASE");
-        if (phase is not ("rich-list" or "spell-check" or "data-grid" or "style-setter-card" or "content-alignment" or "linux-dbus" or "accessibility" or "accessibility-cancel" or "accessibility-watch" or "math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
+        if (phase is not ("rich-list" or "spell-check" or "data-grid" or "style-setter-card" or "content-alignment" or "linux-dbus" or "accessibility" or "accessibility-cancel" or "accessibility-watch" or "math-3d" or "parent-change-lifecycle" or "value-serialization" or "reactive-frame" or "migration-resources" or "catalog-policy" or "progress-feedback" or "initialization-lifecycle" or "application-lifecycle" or "runtime-xaml" or "interaction-background" or "browser-invalid" or "browser-laboratory" or "browser-tabs" or "browser-history" or "browser-popups" or "browser-dialogs" or "browser-live-water" or "browser-live-particles" or "desktop-menus" or "task-board" or "binding-style-gallery" or "text-casing" or "retained-drawing" or "logical-tree-resources" or "viewport-3d-scene" or "virtualization")) return false;
         var values = new List<string>();
         if (phase == "rich-list") DashboardRichTextProbe.RunListExample(window, values);
         else if (phase == "spell-check") DashboardRichTextProbe.RunSpellingExample(window, values);
@@ -622,6 +622,7 @@ internal static class DashboardApplicationProbe
         else if (phase == "catalog-policy") RunCatalogPolicy(window, values);
         else if (phase == "virtualization") await VirtualizationApplicationProbe.RunAsync(window, values);
         else if (phase == "initialization-lifecycle") await RunInitializationLifecycleAsync(window, values);
+        else if (phase == "application-lifecycle") RunApplicationLifecycle(window, values);
         else if (phase == "math-3d") RunMath3D(window, values);
         else if (phase == "linux-dbus") await RunLinuxDbusAsync(window, values);
         else if (phase == "accessibility") await RunAccessibilityAsync(window, values);
@@ -1740,6 +1741,22 @@ internal static class DashboardApplicationProbe
         values.Add($"interaction-background-detail=complete:{complete} bounded:{bounded} rows:{rows.Length} stop:{stopped}");
         lab.Close();
         values.Add($"interaction-background-close={!window.LiveViews.Contains(lab)}");
+    }
+
+    private static void RunApplicationLifecycle(MainWindow window, List<string> values)
+    {
+        var launcher = Descendants(window).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(button => Equals(button.Content, "Application lifecycle"));
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var first = window.LiveViews.OfType<ApplicationLifecycleWindow>().Single();
+        values.Add($"application-lifecycle-open={ReferenceEquals(first.Owner, window) && first.IsSubscribed}");
+        values.Add($"application-lifecycle-contrast={HasReadableText(first, "Application lifecycle", "Live event log (latest 100 events)")}");
+        launcher.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, launcher));
+        var second = window.LiveViews.OfType<ApplicationLifecycleWindow>().Single(view => !ReferenceEquals(view, first));
+        first.Close();
+        var firstCount = first.EventCount;
+        values.Add($"application-lifecycle-scenario={!first.IsSubscribed && second.IsSubscribed && ReferenceEquals(second.Owner, window) && !ReferenceEquals(first.Entries, second.Entries) && !window.LiveViews.Contains(first)}");
+        second.Close();
+        values.Add($"application-lifecycle-close={!second.IsSubscribed && !window.LiveViews.Contains(second) && first.EventCount == firstCount}");
     }
 
     private static async Task RunInitializationLifecycleAsync(MainWindow window, List<string> values)

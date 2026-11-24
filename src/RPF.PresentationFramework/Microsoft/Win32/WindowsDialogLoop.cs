@@ -112,9 +112,12 @@ internal sealed unsafe class WindowsDialogLoop : IDisposable
         scope._pumping = true;
         try
         {
+            ThrowParkingFailure();
+
             // Leave Win32 queue dispatch and dialog preprocessing to the Shell.
             // Application.PumpWindows also drains that queue and must not run here.
             scope._dispatcher.PumpNativeModalSlice(OperationBurst);
+            ThrowParkingFailure();
         }
         catch (Exception error)
         {
@@ -124,5 +127,16 @@ internal sealed unsafe class WindowsDialogLoop : IDisposable
         {
             scope._pumping = false;
         }
+    }
+
+    /// <summary>Checks a same-thread application's native callback failure without pumping Windows messages.</summary>
+    private static void ThrowParkingFailure()
+    {
+        if (Application.CurrentOrNull is not { } application || !application.CheckAccess())
+        {
+            return;
+        }
+
+        application.ThrowParkingFailure();
     }
 }

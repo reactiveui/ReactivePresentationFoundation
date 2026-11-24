@@ -292,6 +292,11 @@ public partial class Application
     /// <param name="windowActive">Whether the window became active.</param>
     internal void NotifyWindowActivation(bool windowActive)
     {
+        if (ParkingWindow != 0)
+        {
+            return;
+        }
+
         if (windowActive)
         {
             if (_isActive)

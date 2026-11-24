@@ -479,6 +479,18 @@ public sealed partial class Dispatcher
         }
     }
 
+    /// <summary>Publishes a legacy callback failure or propagates the original exception.</summary>
+    /// <param name="exception">The failed operation's exception.</param>
+    internal void HandleUnhandledException(Exception exception)
+    {
+        if (RaiseUnhandledException(exception))
+        {
+            return;
+        }
+
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception).Throw();
+    }
+
     /// <summary>Moves due timer and delayed work into the runnable priority queue.</summary>
     private void PromoteDueOperations()
     {
@@ -522,18 +534,6 @@ public sealed partial class Dispatcher
         }
 
         HandleUnhandledException(exception);
-    }
-
-    /// <summary>Publishes a legacy callback failure or propagates the original exception.</summary>
-    /// <param name="exception">The failed operation's exception.</param>
-    private void HandleUnhandledException(Exception exception)
-    {
-        if (RaiseUnhandledException(exception))
-        {
-            return;
-        }
-
-        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception).Throw();
     }
 
     /// <summary>Publishes a failure through the dispatcher filter and handled-exception event.</summary>

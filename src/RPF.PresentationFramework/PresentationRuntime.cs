@@ -72,6 +72,10 @@ public static class PresentationRuntime
     /// <remarks>This RPF-specific value is intended for native modal-service admission.</remarks>
     public static bool IsDispatcherStopping => System.Windows.Threading.Dispatcher.CurrentDispatcher.IsShutdownStarting;
 
+    /// <summary>Gets whether the running application owns the Windows session-ending notification window.</summary>
+    /// <remarks>Windows hosts use this additive RPF integration property to avoid raising the same session event from each presentation window.</remarks>
+    public static bool WindowsApplicationHandlesSessionEnding => OperatingSystem.IsWindows() && Application.CurrentOrNull is { ParkingWindow: not 0 };
+
     /// <summary>Completes an accepted folder selection after the platform persists its history.</summary>
     /// <param name="dialog">The dialog whose acceptance callback has succeeded.</param>
     /// <param name="commit">The history operation, which may pump the dispatcher before returning.</param>

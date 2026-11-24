@@ -283,6 +283,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardExercisesInitializationLifecycle(CancellationToken cancellationToken) =>
         RunDashboard("initialization-lifecycle", cancellationToken);
 
+    /// <summary>Checks live application observers, independent owned windows and subscription cleanup without ending a session.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardExercisesApplicationLifecycle(CancellationToken cancellationToken) =>
+        RunDashboard("application-lifecycle", cancellationToken);
+
     /// <summary>Checks the interactive 3D mathematics workspace.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>

@@ -36,7 +36,7 @@ public sealed partial class ParkingMessageTests
     private static async Task RunProbe()
     {
         var completion = new TaskCompletionSource<(string Events, nint Owner, nint SecondOwner, bool OwnerAlive,
-            nint ShutdownResult, nint LogoffResult, nint AcceptedResult, bool Exited)>(TaskCreationOptions.RunContinuationsAsynchronously);
+            nint ShutdownResult, nint LogoffResult, nint AcceptedResult, bool Exited, bool ReturnedBeforeExit)>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
             try
@@ -51,6 +51,7 @@ public sealed partial class ParkingMessageTests
                 nint logoff = 0;
                 nint accepted = 0;
                 var ownerAlive = false;
+                var returnedBeforeExit = false;
                 app.Exit += (_, _) => exited = true;
                 app.Activated += (_, _) => events.Add("activated");
                 app.Deactivated += (_, _) => events.Add("deactivated");
@@ -76,12 +77,13 @@ public sealed partial class ParkingMessageTests
                     logoff = NativeMethods.SendMessage(dialog.Owner, 0x0011, 0, unchecked((nint)(int)0xC0000000));
                     cancel = false;
                     accepted = NativeMethods.SendMessage(dialog.Owner, 0x0011, 0, 0);
+                    returnedBeforeExit = !exited && NativeMethods.IsWindow(owner);
 #if RPF_CANDIDATE
                     StopUnimplementedCandidate(app, events.Count);
 #endif
                 });
                 _ = app.Run();
-                completion.SetResult((string.Join(",", events), owner, secondOwner, ownerAlive, shutdown, logoff, accepted, exited));
+                completion.SetResult((string.Join(",", events), owner, secondOwner, ownerAlive, shutdown, logoff, accepted, exited, returnedBeforeExit));
             }
             catch (Exception error)
             {
@@ -90,8 +92,7 @@ public sealed partial class ParkingMessageTests
         }) { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        var result = await completion.Task.WaitAsync(ProbeTimeout);
-        await VerifyResult(result);
+        await VerifyResult(await completion.Task.WaitAsync(ProbeTimeout));
     }
 
 #if RPF_CANDIDATE
@@ -114,7 +115,7 @@ public sealed partial class ParkingMessageTests
     /// <param name="result">The completed WPF observations.</param>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyResult((string Events, nint Owner, nint SecondOwner, bool OwnerAlive,
-        nint ShutdownResult, nint LogoffResult, nint AcceptedResult, bool Exited) result)
+        nint ShutdownResult, nint LogoffResult, nint AcceptedResult, bool Exited, bool ReturnedBeforeExit) result)
     {
         await Assert.That(result.Owner).IsNotEqualTo((nint)0);
         await Assert.That(result.SecondOwner).IsEqualTo(result.Owner);
@@ -124,6 +125,7 @@ public sealed partial class ParkingMessageTests
         await Assert.That(result.LogoffResult).IsEqualTo((nint)0);
         await Assert.That(result.AcceptedResult).IsEqualTo((nint)1);
         await Assert.That(result.Exited).IsTrue();
+        await Assert.That(result.ReturnedBeforeExit).IsTrue();
     }
 
     /// <summary>Native message operations.</summary>

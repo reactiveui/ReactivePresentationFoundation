@@ -277,6 +277,7 @@ public partial class Application : Threading.DispatcherObject
             while (!_shutdown)
             {
                 dispatcher.Pump();
+                ThrowParkingFailure();
                 if (!_shutdown)
                 {
                     PumpWindows();
@@ -290,8 +291,10 @@ public partial class Application : Threading.DispatcherObject
         }
         finally
         {
+            CaptureCleanup(ThrowParkingFailure, ref failure);
             SynchronizationContext.SetSynchronizationContext(previousContext);
             CaptureCleanup(() => Shutdown(_exitCode), ref failure);
+            CaptureCleanup(ThrowParkingFailure, ref failure);
             CaptureCleanup(dispatcher.Pump, ref failure);
             CaptureCleanup(dispatcher.InvokeShutdown, ref failure);
         }
@@ -419,6 +422,7 @@ public partial class Application : Threading.DispatcherObject
     {
         RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).Pump();
         VerifyAccess();
+        PumpParkingWindow();
         CompleteDeferredAutomaticShutdown();
         foreach (Window window in _windows.Snapshot())
         {

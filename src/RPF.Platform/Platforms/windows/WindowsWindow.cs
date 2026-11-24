@@ -532,6 +532,11 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
     /// <returns>One when the session may end, zero when a handler of the application canceled it.</returns>
     private static nint QueryEndSession(nint longParameter)
     {
+        if (PresentationRuntime.WindowsApplicationHandlesSessionEnding)
+        {
+            return 1;
+        }
+
         // Every top-level window of the process is asked, but the application is asked once.
         var now = Environment.TickCount64;
         if (_lastSessionQueryTick >= 0 && now - _lastSessionQueryTick <= SessionQueryWindowMilliseconds)
