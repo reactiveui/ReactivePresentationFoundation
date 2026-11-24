@@ -48,7 +48,7 @@ seat and logs invalid-seat criticals; focused file and folder chooser tests fail
 same-display replacement-seat input and callback reentrancy remain unverified.
 An isolated Fedora experiment delivered one F8 key through FreeRDP to remapped
 file and folder choosers on a fresh display, including selected-file cases;
-GTK criticals, post-input selection, owner behavior and production recovery
+folder and restored two-file selections also matched after F8. GTK criticals, owner behavior and production recovery
 remain unverified or unresolved.
 In a Fedora fatal-critical trace, the first critical originated in GTK's tooltip idle query calling
 `gdk_seat_get_pointer` without a valid default seat. A separate GTK display opened after reconnection bound the new
@@ -60,6 +60,8 @@ retained only one after remapping and folder restoration; its preservation asser
 input, owner relationships, display lifetime and other GTK users must be resolved before this can be used as recovery.
 An opt-in test-only selection restoration preserved two selected files while excluding a third in two Fedora runs, but
 temporarily selects other visible files; notification, loading, filter and reentrancy behavior remain unverified.
+An alternative experiment requested missing files individually and waited for each selection; GTK dropped the first
+file when selecting the second, so that approach also fails to restore the subset.
 
 GTK startup key tracking also quarantines a Wayland seat after keyboard removal until a current keyboard's genuine
 focus entry, including when removal precedes delivery of queued key events. Removed device identities are retained

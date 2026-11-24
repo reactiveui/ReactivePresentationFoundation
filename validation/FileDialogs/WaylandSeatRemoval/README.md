@@ -131,7 +131,8 @@ parity.
 
 On Fedora 45, this input probe passed for an unselected file chooser, a folder
 chooser, one selected file, and an experimentally restored two-file selection.
-Selection was checked before F8 delivery, not afterward. The runs still logged
+Later folder and restored two-file runs checked their captured selection again
+after F8 delivery and passed. The runs still logged
 GTK invalid-seat criticals and GLib object criticals during cleanup. These
 results do not establish that the remap is safe for production.
 
@@ -153,6 +154,13 @@ failure or a production recovery. A single-file control passed with the same
 test build. Initial attempts using successive `select_filename` requests lost
 the first selection before disconnection, so the two-file setup uses GTK's
 select-all operation and verifies both names before the seat is removed.
+
+Set `RPF_RUN_WAYLAND_SEAT_REMAP_SEQUENTIAL=1` with the multiple-files and
+folder-restoration flags to request each missing file separately after remapping,
+waiting for GTK to report the previous request. On Fedora 45 this failed: GTK
+reported the first requested file, then dropped it when selecting the second.
+The focused test records that loss and does not send the optional key. This is
+an unsuppressed experiment, not a production recovery.
 
 For the test-only selection restoration experiment, additionally set
 `RPF_RUN_WAYLAND_SEAT_REMAP_RESTORE_SELECTION=1`. The fixture adds a third,

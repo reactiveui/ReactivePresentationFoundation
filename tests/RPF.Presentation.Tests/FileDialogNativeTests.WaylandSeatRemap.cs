@@ -15,8 +15,21 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Enables the isolated RDP keyboard probe.</summary>
     private const string SeatRemapInputVariable = "RPF_RUN_WAYLAND_SEAT_REMAP_INPUT";
 
+    /// <summary>Enables explicit folder restoration in the remap experiment.</summary>
+    private const string SeatRemapRestoreVariable = "RPF_RUN_WAYLAND_SEAT_REMAP_RESTORE";
+
+    /// <summary>Gets whether the explicit sequential subset restoration experiment is enabled.</summary>
+    private static bool SequentialRemapSelectionEnabled =>
+        Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_SEQUENTIAL") == "1" &&
+        Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_MULTIPLE_FILES") == "1" &&
+        Environment.GetEnvironmentVariable(SeatRemapRestoreVariable) == "1";
+
     /// <summary>Experiments with moving an existing chooser to a freshly opened Wayland display.</summary>
-    /// <remarks>This opt-in experiment makes no input, owner, or production recovery parity claim.</remarks>
+    /// <remarks>
+    /// Sequential mode verifies exact captured multi-file subset restoration, including exclusion of a sentinel,
+    /// after each individual request is reported by GTK. The optional input probe rechecks folder and selection
+    /// when its injected key is observed. This experiment makes no owner or production recovery parity claim.
+    /// </remarks>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task WaylandSeatRemapWhileRootProbeIsBlocked()
@@ -95,7 +108,7 @@ public sealed partial class FileDialogNativeTests
             await File.WriteAllTextAsync(name, "selected before seat removal");
         }
 
-        var excluded = multiple && Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_RESTORE_SELECTION") == "1"
+        var excluded = multiple && (Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_RESTORE_SELECTION") == "1" || SequentialRemapSelectionEnabled)
             ? Path.Combine(root, "unselected.txt")
             : null;
         if (excluded is not null)
@@ -197,13 +210,20 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The assertion task.</returns>
     private static async Task AssertSeatRemapRestoration(SeatRemapObservation state)
     {
-        if (Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_RESTORE") != "1")
+        if (Environment.GetEnvironmentVariable(SeatRemapRestoreVariable) != "1")
         {
             return;
         }
 
         await Assert.That(state.RestoreAttempted).IsTrue();
         await Assert.That(state.RestoreAccepted).IsTrue();
+        if (SequentialRemapSelectionEnabled)
+        {
+            await Assert.That(state.SelectionRestoreAttempted).IsTrue();
+            await Assert.That(state.SequentialSelectionRestored).IsTrue();
+            return;
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_RESTORE_SELECTION") != "1")
         {
             return;
@@ -343,6 +363,12 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Pending local marker writes, awaited only outside GTK dispatch.</summary>
         private readonly List<Task> _writes = [];
 
+        /// <summary>The sequential filename requests sent to GTK.</summary>
+        private readonly List<string> _sequentialRequests = [];
+
+        /// <summary>The sequential requests subsequently observed in GTK's selection.</summary>
+        private readonly List<string> _sequentialObserved = [];
+
         /// <summary>The display, whose lifetime is owned by GTK.</summary>
         private nint _display;
 
@@ -394,6 +420,9 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Counts input retry ticks while waiting for the RDP client to focus.</summary>
         private uint _inputTicks;
 
+        /// <summary>The outstanding filename, which GTK must report before another request.</summary>
+        private string? _pendingSequentialName;
+
         /// <summary>Receives a real GdkDisplay seat lifecycle signal.</summary>
         /// <param name="display">The source display.</param>
         /// <param name="seat">The borrowed seat, used solely for address equality.</param>
@@ -418,6 +447,9 @@ public sealed partial class FileDialogNativeTests
 
         /// <summary>Gets whether experimental selection restoration was attempted.</summary>
         internal bool SelectionRestoreAttempted { get; private set; }
+
+        /// <summary>Gets whether GTK reported the exact captured subset after sequential requests.</summary>
+        internal bool SequentialSelectionRestored { get; private set; }
 
         /// <summary>Gets whether GTK exposed the newly added seat as its current default.</summary>
         internal bool ReconnectedDefault { get; private set; }
@@ -502,6 +534,8 @@ public sealed partial class FileDialogNativeTests
             $"before-folder={FormatFolder(_before)}\nafter-folder={FormatFolder(_after)}\n" +
             $"first-after-folder={FormatFolder(_firstAfter)}\nrestore-attempted={RestoreAttempted}\nrestore-accepted={RestoreAccepted}\n" +
             $"excluded-file={excludedFile ?? "<none>"}\nselection-restore-attempted={SelectionRestoreAttempted}\n" +
+            $"sequential-selection-enabled={SequentialRemapSelectionEnabled}\nsequential-selection-restored={SequentialSelectionRestored}\n" +
+            $"sequential-requests={string.Join('|', _sequentialRequests)}\nsequential-observed={string.Join('|', _sequentialObserved)}\nsequential-pending={_pendingSequentialName ?? "<none>"}\n" +
             $"requested-files={string.Join('|', selectedFiles)}\nselection-requests={_selectionRequests}\ninitial-names={string.Join('|', _initialSelection)}\n" +
             $"before-names={string.Join('|', _before?.Names ?? [])}\nafter-names={string.Join('|', _after?.Names ?? [])}\n" +
             $"responsive-ticks-after-removal={ResponsiveTicksAfterRemoval}\ncancelled-while-blocked={CancelledWhileBlocked}\n" +
@@ -664,6 +698,12 @@ public sealed partial class FileDialogNativeTests
 
             if (_input.Observed)
             {
+                ChooserStatePreserved = IsChooserStatePreserved(window);
+                if (!ChooserStatePreserved)
+                {
+                    Failure = "The remapped chooser folder or selection changed after keyboard input.";
+                }
+
                 CancelledWhileBlocked = gate.Started && !gate.Released && !gate.Finished;
                 NativeMethods.Respond(window, Cancel);
                 return;
@@ -716,7 +756,7 @@ public sealed partial class FileDialogNativeTests
         private void TryRestoreFolder(nint window)
         {
             if (ChooserStatePreserved || RestoreAttempted || _before?.Folder is not { Length: > 0 } folder ||
-                Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_RESTORE") != "1")
+                Environment.GetEnvironmentVariable(SeatRemapRestoreVariable) != "1")
             {
                 return;
             }
@@ -728,6 +768,19 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Experiments with restoring an exact subset after folder restoration.</summary>
         /// <param name="window">The chooser window.</param>
         private void TryRestoreSelection(nint window)
+        {
+            if (SequentialRemapSelectionEnabled)
+            {
+                TryRestoreSelectionSequentially(window);
+                return;
+            }
+
+            TryRestoreSelectionBySelectAll(window);
+        }
+
+        /// <summary>Experiments with selecting all visible names before excluding the others.</summary>
+        /// <param name="window">The chooser window.</param>
+        private void TryRestoreSelectionBySelectAll(nint window)
         {
             if (excludedFile is null || ChooserStatePreserved || !RestoreAccepted || CurrentFolder(window) != root || !_before.HasValue)
             {
@@ -749,6 +802,66 @@ public sealed partial class FileDialogNativeTests
                     NativeMethods.RemapUnselectFilename(FileChooser(window), name);
                 }
             }
+        }
+
+        /// <summary>Requests one missing captured filename per observed GTK selection transition.</summary>
+        /// <param name="window">The chooser window, driven under the existing scenario deadline.</param>
+        private void TryRestoreSelectionSequentially(nint window)
+        {
+            if (excludedFile is null || !RestoreAccepted || !_before.HasValue || CurrentFolder(window) != _before.Value.Folder)
+            {
+                return;
+            }
+
+            var names = SelectedNames(window);
+            if (!ObserveSequentialRequest(names))
+            {
+                return;
+            }
+
+            SequentialSelectionRestored = SelectionRestoreAttempted && Array.IndexOf(names, excludedFile) < 0 &&
+                names.Order(StringComparer.Ordinal).SequenceEqual(_before.Value.Names.Order(StringComparer.Ordinal), StringComparer.Ordinal);
+            foreach (var name in _before.Value.Names)
+            {
+                if (Array.IndexOf(names, name) >= 0)
+                {
+                    continue;
+                }
+
+                SelectionRestoreAttempted = true;
+                _ = NativeMethods.RemapSelectFilename(FileChooser(window), name);
+                _sequentialRequests.Add(name);
+                _pendingSequentialName = name;
+                return;
+            }
+        }
+
+        /// <summary>Waits until GTK reports the last requested filename.</summary>
+        /// <param name="names">The current selection.</param>
+        /// <returns>Whether another selection can be requested.</returns>
+        private bool ObserveSequentialRequest(string[] names)
+        {
+            if (_pendingSequentialName is not { } pending)
+            {
+                return true;
+            }
+
+            if (Array.IndexOf(names, pending) < 0)
+            {
+                return false;
+            }
+
+            foreach (var previouslyObserved in _sequentialObserved)
+            {
+                if (Array.IndexOf(names, previouslyObserved) < 0)
+                {
+                    throw new InvalidOperationException("GTK dropped a previously restored filename while selecting another.");
+                }
+            }
+
+            _sequentialObserved.Add(pending);
+            _pendingSequentialName = null;
+            return true;
         }
 
         /// <summary>Connects the display callbacks once the blocked probe has started.</summary>
