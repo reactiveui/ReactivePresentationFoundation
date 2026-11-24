@@ -40,6 +40,7 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceProbe.cs" Link="Production/GtkFolderAcceptanceProbe.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/GtkFolderAcceptanceProbeTests.cs" Link="GtkFolderAcceptanceProbeTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/GtkRecentLaunchTests.cs" Link="GtkRecentLaunchTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/GtkRecentLaunchTests.PlainUriPercent.cs" Link="GtkRecentLaunchTests.PlainUriPercent.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchCommand.cs" Link="Production/GtkRecentLaunchCommand.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchSuffixMode.cs" Link="Production/GtkRecentLaunchSuffixMode.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkApplicationLaunchPrefix.cs" Link="Production/GtkApplicationLaunchPrefix.cs" />

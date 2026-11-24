@@ -56,6 +56,8 @@ The fixture links the Cocoa modal pump and panel-work slice and tests shutdown a
 
 The GTK recent-launch test is opt-in: run the published fixture under an isolated Xvfb display with `RPF_GTK_RECENT_LAUNCH_TESTS=1` and filter for `GtkRecentLaunchTests`. It uses a private bookmark file and a test-owned executable to check native GTK and GIO argument handling, including the production command builder. The separate live-chooser test checks the persisted registration but is not part of this focused fixture.
 
+With a plain item URI and a percent-containing fixed launch argument, the direct GTK consumer previously received a doubled percent. The source-linked Native AOT fixture now passes all 16 recent-launch cases on Fedora 45 X11, including the corrected direct and GIO paths and an unsafe-prefix fallback. Managed runs also passed the 16 cases on X11 and headless Wayland. The fixture does not establish full-framework Native AOT, desktop activation, macOS or visual parity.
+
 The native launch characterization also checks the literal-URI alternative with a file supplied to GIO: both the stored URI and the supplied file reach the application as separate arguments. It therefore does not establish a general replacement for the bookmark placeholder.
 
 The launch capture distinguishes zero arguments from an explicitly empty argument. A deferred URI placeholder yields no

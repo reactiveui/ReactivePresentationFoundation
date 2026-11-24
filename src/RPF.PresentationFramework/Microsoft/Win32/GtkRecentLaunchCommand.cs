@@ -25,21 +25,21 @@ internal static class GtkRecentLaunchCommand
     /// <param name="uri">The item URI.</param>
     /// <returns>The command for this item.</returns>
     /// <remarks>
-    /// Escaped URIs use a fixed shell script with safe literal and octal-encoded bytes, avoiding both stages'
-    /// percent expansion. A supplied file takes precedence. Large scripts are reassembled from bounded arguments;
-    /// exceptionally large scripts retain the previous bookmark command.
+    /// Escaped URIs and percent-containing launch arguments use a fixed shell script with safe literal and
+    /// octal-encoded bytes, avoiding both stages' percent expansion. A supplied file takes precedence. Large scripts
+    /// are reassembled from bounded arguments; exceptionally large scripts retain the previous bookmark command.
     /// </remarks>
     internal static string ForBookmarkItem(string fallbackProgram, string[]? prefix, string uri)
     {
         const int maximumScriptLength = 65_536;
         const int maximumChunkedScriptLength = 512 * 1024;
         ArgumentNullException.ThrowIfNull(uri);
-        if (!uri.Contains('%'))
+        var arguments = IsSafePrefix(prefix) ? prefix! : [fallbackProgram];
+        if (!RequiresEncodedCommand(uri, arguments))
         {
             return ForBookmark(fallbackProgram, prefix);
         }
 
-        var arguments = IsSafePrefix(prefix) ? prefix! : [fallbackProgram];
         if (arguments.Length == 0 || string.IsNullOrEmpty(arguments[0]) || !IsSafePrefix(arguments) || !IsBookmarkSafe(uri))
         {
             throw new ArgumentException("The launch identity or URI cannot be represented safely.");
@@ -147,6 +147,33 @@ internal static class GtkRecentLaunchCommand
         }
 
         return true;
+    }
+
+    /// <summary>Checks whether either expansion stage can alter the URI or launch arguments.</summary>
+    /// <param name="uri">The recent item URI.</param>
+    /// <param name="arguments">The effective executable and fixed arguments.</param>
+    /// <returns>Whether the encoded launcher is needed.</returns>
+    private static bool RequiresEncodedCommand(string uri, string[] arguments)
+    {
+        if (uri.Contains('%'))
+        {
+            return true;
+        }
+
+        if (string.IsNullOrEmpty(arguments[0]))
+        {
+            return false;
+        }
+
+        foreach (var argument in arguments)
+        {
+            if (argument.Contains('%'))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Reassembles a generated script from arguments small enough for a Linux exec.</summary>
