@@ -45,7 +45,11 @@ GTK event copies can contain a borrowed seat pointer, so retaining the seat unti
 an idle callback are not yet verified safe solutions. A [Fedora Weston RDP test](../validation/FileDialogs/WaylandSeatRemoval/README.md)
 now reproduces real seat-global removal and replacement: GTK 3.24.52 reports removal but does not bind the replacement
 seat and logs invalid-seat criticals; focused file and folder chooser tests fail. Queued keys, repeat cancellation,
-replacement-seat input and callback reentrancy remain unverified.
+same-display replacement-seat input and callback reentrancy remain unverified.
+An isolated Fedora experiment delivered one F8 key through FreeRDP to remapped
+file and folder choosers on a fresh display, including selected-file cases;
+GTK criticals, post-input selection, owner behavior and production recovery
+remain unverified or unresolved.
 In a Fedora fatal-critical trace, the first critical originated in GTK's tooltip idle query calling
 `gdk_seat_get_pointer` without a valid default seat. A separate GTK display opened after reconnection bound the new
 seat, and a minimal window remapped to that display. In an opt-in chooser experiment, direct remapping lost the

@@ -9,6 +9,10 @@ if [[ -L /tmp/.X11-unix && ${RPF_SEAT_PRIVATE_X:-0} != 1 ]]; then
 fi
 if [[ ${1:-} == -- ]]; then shift; fi
 if (($# == 0)); then set -- weston-terminal; fi
+if [[ ${RPF_RUN_WAYLAND_SEAT_REMAP_INPUT:-0} == 1 && ${RPF_RUN_WAYLAND_SEAT_REMOVAL_TEST:-0} != 1 ]]; then
+    echo 'RPF_RUN_WAYLAND_SEAT_REMAP_INPUT requires RPF_RUN_WAYLAND_SEAT_REMOVAL_TEST=1.' >&2
+    exit 2
+fi
 for executable in weston Xvfb xfreerdp xauth openssl awk timeout xdpyinfo setsid ps; do
     command -v "$executable" >/dev/null || { echo "Missing: $executable" >&2; exit 2; }
 done
@@ -139,6 +143,9 @@ if [[ ${RPF_RUN_WAYLAND_SEAT_REMOVAL_TEST:-0} == 1 ]]; then
 fi
 kill -0 "$client_pid" || fail 'Client exited after seat removal'
 connect second
+if [[ ${RPF_RUN_WAYLAND_SEAT_REMAP_INPUT:-0} == 1 ]]; then
+    printf '%s\n' "$rdp_pid" > "$RPF_SEAT_TEST_SYNC_DIR/rdp-pid"
+fi
 replacement() {
     awk -v old="$initial" 'index($0, "global_remove(" old ")") { removed=1; next } removed && /wl_registry.*[.]global\(/ && /"wl_seat"/ { s=$0; sub(/.*global\(/,"",s); sub(/,.*/,"",s); gsub(/ /,"",s); if(s != old) found=1 } END { exit !found }' "$evidence/client.log"
 }

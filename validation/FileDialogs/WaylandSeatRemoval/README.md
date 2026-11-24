@@ -121,6 +121,20 @@ send no keyboard input and do not verify owner, transient parent, concurrent
 GTK users, callback ordering or blocked display-opening behavior. They are not
 production recovery and do not resolve the failing reconnect regression.
 
+To probe input after the screen move, additionally set
+`RPF_RUN_WAYLAND_SEAT_REMAP_INPUT=1`. The isolated runner identifies its
+loopback FreeRDP process, and the test sends F8 through its private Xvfb
+connection. It waits for the remapped GTK window to receive that key before
+cancellation. This is synthetic input forwarded over RDP, not physical input;
+the test does not establish owner, selection, repeat, or production recovery
+parity.
+
+On Fedora 45, this input probe passed for an unselected file chooser, a folder
+chooser, one selected file, and an experimentally restored two-file selection.
+Selection was checked before F8 delivery, not afterward. The runs still logged
+GTK invalid-seat criticals and GLib object criticals during cleanup. These
+results do not establish that the remap is safe for production.
+
 To require a nonempty file selection, run the remap experiment with
 `RPF_RUN_WAYLAND_SEAT_REMAP_SELECTED_FILE=1` and the restoration flag, without
 the folder-dialog flag. The test creates a local file, requests its selection,

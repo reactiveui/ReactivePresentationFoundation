@@ -12,6 +12,9 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
 public sealed partial class FileDialogNativeTests
 {
+    /// <summary>Enables the isolated RDP keyboard probe.</summary>
+    private const string SeatRemapInputVariable = "RPF_RUN_WAYLAND_SEAT_REMAP_INPUT";
+
     /// <summary>Experiments with moving an existing chooser to a freshly opened Wayland display.</summary>
     /// <remarks>This opt-in experiment makes no input, owner, or production recovery parity claim.</remarks>
     /// <returns>The assertion task.</returns>
@@ -52,6 +55,11 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(state.RemovedOriginal).IsTrue();
             await Assert.That(state.ReconnectedDefault).IsTrue();
             await Assert.That(state.ChooserStatePreserved).IsTrue();
+            if (Environment.GetEnvironmentVariable(SeatRemapInputVariable) == "1")
+            {
+                await Assert.That(state.InputObserved).IsTrue();
+            }
+
             await AssertSeatRemapRestoration(state);
             await Assert.That(state.ResponsiveTicksAfterRemoval >= BlockedResponsiveTicks).IsTrue();
             await Assert.That(state.CancelledWhileBlocked).IsTrue();
@@ -71,7 +79,7 @@ public sealed partial class FileDialogNativeTests
 
         await Assert.That(gate.Finished).IsTrue();
         await Assert.That(gate.TimedOut).IsFalse();
-        await File.WriteAllTextAsync(Path.Combine(sync, "chooser-complete"), "remap experiment cancelled; cleanup verified; no input or owner parity claim\n");
+        await File.WriteAllTextAsync(Path.Combine(sync, "chooser-complete"), "remap experiment cancelled; cleanup verified; no owner parity claim\n");
     }
 
     /// <summary>Creates selected files and an optional unselected sentinel.</summary>
@@ -323,6 +331,9 @@ public sealed partial class FileDialogNativeTests
     /// <param name="excludedFile">An optional file that must remain unselected.</param>
     private sealed class SeatRemapObservation(RootProbeGate gate, IDisposable backend, string sync, string root, string[] selectedFiles, string? excludedFile)
     {
+        /// <summary>The number of pump turns between input attempts.</summary>
+        private const uint InputRetryTicks = 10;
+
         /// <summary>The round trip must finish before the probe's thirty-second watchdog.</summary>
         private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(20);
 
@@ -377,6 +388,12 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Whether the removal marker was queued.</summary>
         private bool _removedMarker;
 
+        /// <summary>The optional end-to-end input probe for the remapped chooser.</summary>
+        private SeatRdpInput? _input;
+
+        /// <summary>Counts input retry ticks while waiting for the RDP client to focus.</summary>
+        private uint _inputTicks;
+
         /// <summary>Receives a real GdkDisplay seat lifecycle signal.</summary>
         /// <param name="display">The source display.</param>
         /// <param name="seat">The borrowed seat, used solely for address equality.</param>
@@ -411,6 +428,9 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Gets whether cancellation happened before releasing the probe.</summary>
         internal bool CancelledWhileBlocked { get; private set; }
 
+        /// <summary>Gets whether the remapped chooser received the injected key.</summary>
+        internal bool InputObserved => _input?.Observed == true;
+
         /// <summary>Gets the bounded scenario failure.</summary>
         internal string? Failure { get; private set; }
 
@@ -436,6 +456,7 @@ public sealed partial class FileDialogNativeTests
             try
             {
                 AdvanceRemoval(window);
+                DriveInputIfEnabled(window);
             }
             catch (Exception exception)
             {
@@ -451,6 +472,7 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Disconnects the display callbacks before backend disposal.</summary>
         internal void Detach()
         {
+            _input?.StopObserving();
             if (_signals.RemovedId != 0)
             {
                 _ = Call("Disconnect", _display, _signals.RemovedId);
@@ -483,7 +505,7 @@ public sealed partial class FileDialogNativeTests
             $"requested-files={string.Join('|', selectedFiles)}\nselection-requests={_selectionRequests}\ninitial-names={string.Join('|', _initialSelection)}\n" +
             $"before-names={string.Join('|', _before?.Names ?? [])}\nafter-names={string.Join('|', _after?.Names ?? [])}\n" +
             $"responsive-ticks-after-removal={ResponsiveTicksAfterRemoval}\ncancelled-while-blocked={CancelledWhileBlocked}\n" +
-            $"failure={Failure}\nkeyboard-input=none\nowner-parity=not-validated\nseat-added-marker=successful-screen-remap-not-old-display-signal\n";
+            $"failure={Failure}\nkeyboard-input-observed={InputObserved}\nowner-parity=not-validated\nseat-added-marker=successful-screen-remap-not-old-display-signal\n";
 
         /// <summary>Formats a captured folder for the diagnostic report.</summary>
         /// <param name="state">The captured state, if present.</param>
@@ -602,8 +624,58 @@ public sealed partial class FileDialogNativeTests
 
             ReconnectedDefault = true;
             Write("seat-added");
+            CompleteRemapIfNoInputRequested(window);
+        }
+
+        /// <summary>Cancels the original experiment when no input probe was requested.</summary>
+        /// <param name="window">The remapped chooser.</param>
+        private void CompleteRemapIfNoInputRequested(nint window)
+        {
+            if (Environment.GetEnvironmentVariable(SeatRemapInputVariable) == "1")
+            {
+                return;
+            }
+
             CancelledWhileBlocked = gate.Started && !gate.Released && !gate.Finished;
             NativeMethods.Respond(window, Cancel);
+        }
+
+        /// <summary>Runs the optional probe only after moving to the replacement screen.</summary>
+        /// <param name="window">The remapped chooser.</param>
+        private void DriveInputIfEnabled(nint window)
+        {
+            if (!ReconnectedDefault || Environment.GetEnvironmentVariable(SeatRemapInputVariable) != "1")
+            {
+                return;
+            }
+
+            AdvanceInput(window);
+        }
+
+        /// <summary>Waits for a real RDP key to reach the remapped chooser.</summary>
+        /// <param name="window">The remapped chooser.</param>
+        private void AdvanceInput(nint window)
+        {
+            _input ??= new SeatRdpInput(window);
+            if (_input.CallbackFailure is { } failure)
+            {
+                throw new InvalidOperationException("The GTK input observer failed.", failure);
+            }
+
+            if (_input.Observed)
+            {
+                CancelledWhileBlocked = gate.Started && !gate.Released && !gate.Finished;
+                NativeMethods.Respond(window, Cancel);
+                return;
+            }
+
+            _inputTicks++;
+            if (_inputTicks % InputRetryTicks != 1)
+            {
+                return;
+            }
+
+            _ = _input.TrySend();
         }
 
         /// <summary>Moves only after the requested initial folder is visible.</summary>
