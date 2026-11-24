@@ -95,14 +95,16 @@ public sealed partial class FileDialogNativeTests
             var expected = Directory.CreateDirectory(Path.Combine(root.FullName, "before")).FullName;
             var dialog = new OpenFolderDialog { InitialDirectory = root.FullName, FolderName = "before\0\uD800", AddToRecent = false };
             var calls = 0;
+            var submitted = false;
             dialog.FolderOk += (_, _) => calls++;
-            var result = Drive(() => dialog.ShowDialog(), static (window, message, tick) =>
+            var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
             {
-                if (message || tick < SelectionTick || FindFolderNameEntry(window) == 0)
+                if (submitted || message || tick < SelectionTick || !FolderChooserReady(window) || FindFolderNameEntry(window) == 0)
                 {
                     return;
                 }
 
+                submitted = true;
                 ClickFolderSelect(window);
             });
             return (result, dialog.FolderName, expected, calls);

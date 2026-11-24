@@ -150,6 +150,11 @@ internal sealed partial class GtkFileDialog
     /// <returns>Nonzero when the event was consumed.</returns>
     private int HandleStartupPress(nint dialog, nint keyEvent, int bit)
     {
+        if (TryGetStartupWaylandSeat(dialog, keyEvent, out var seat))
+        {
+            return HandleStartupWaylandPress(dialog, seat, bit);
+        }
+
         if (ConsumeHeldStartupPress(bit, keyEvent))
         {
             return 1;
@@ -203,7 +208,7 @@ internal sealed partial class GtkFileDialog
     /// <summary>Removes the guard once no startup keys remain held.</summary>
     private void ClearStartupKeyGuardIfEmpty()
     {
-        if (_startupHeldKeys != 0)
+        if (HasStartupHeldKeys)
         {
             return;
         }
@@ -238,12 +243,16 @@ internal sealed partial class GtkFileDialog
     /// <returns>Zero so GTK continues processing the focus change.</returns>
     private int OnStartupFocusOut(nint dialog, nint focusEvent, nint data)
     {
-        _ = focusEvent;
         _ = data;
         if (_dialog == dialog)
         {
+            RetireStartupWaylandFocus(dialog, focusEvent);
             CancelStartupReconciliation();
             _startupUncertainKeys |= _startupHeldKeys;
+            if (!_startupPresentationActive)
+            {
+                ClearStartupKeyGuardIfEmpty();
+            }
         }
 
         return 0;
@@ -286,7 +295,7 @@ internal sealed partial class GtkFileDialog
         }
 
         _startupReconcileSource = 0;
-        if (!_startupPresentationActive && _startupHeldKeys == 0)
+        if (!_startupPresentationActive && !HasStartupHeldKeys)
         {
             ClearStartupKeyGuard();
         }
@@ -353,6 +362,11 @@ internal sealed partial class GtkFileDialog
         }
 
         var bit = StartupKeyBit(key);
+        if (bit != 0 && TryGetStartupWaylandSeat(dialog, keyEvent, out var seat))
+        {
+            return ReleaseStartupWaylandKey(seat, bit);
+        }
+
         if (bit == 0 || (_startupHeldKeys & bit) == 0)
         {
             return 0;
@@ -382,6 +396,7 @@ internal sealed partial class GtkFileDialog
         var focusOut = _startupFocusOutSignal;
         var focusIn = _startupFocusInSignal;
         CancelStartupReconciliation();
+        ClearStartupWaylandKeys();
         _startupKeySignal = 0;
         _startupKeyReleaseSignal = 0;
         _startupFocusOutSignal = 0;

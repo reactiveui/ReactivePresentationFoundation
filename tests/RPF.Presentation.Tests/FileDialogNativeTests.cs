@@ -4,6 +4,7 @@
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
@@ -896,62 +897,25 @@ public sealed partial class FileDialogNativeTests
     /// <param name="show">The blocking WPF operation.</param>
     /// <param name="step">A GTK automation step.</param>
     /// <param name="maximumTicks">The maximum number of automation ticks.</param>
+    /// <param name="caller">The scenario invoking the driver.</param>
     /// <returns>The WPF operation's result.</returns>
-    private static T Drive<T>(Func<T> show, Action<nint, bool, int> step, int maximumTicks = MaximumTicks)
+    private static T Drive<T>(Func<T> show, Action<nint, bool, int> step, int maximumTicks = MaximumTicks, [CallerMemberName] string caller = "")
     {
-        var ticks = 0;
-        var inFlight = false;
+        var driver = new NativeDriveState(step, maximumTicks, caller);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(TickMilliseconds) };
-        timer.Tick += (_, _) =>
-        {
-            if (inFlight)
-            {
-                return;
-            }
-
-            inFlight = true;
-            try
-            {
-                _ = RunOnGtkWorker(() =>
-                {
-                    ticks++;
-                    if (ticks > maximumTicks)
-                    {
-                        throw new TimeoutException("Native file-dialog automation timed out.");
-                    }
-
-                    var windows = NativeMethods.Windows();
-                    try
-                    {
-                        var window = FindWindow(windows, message: true);
-                        var message = window != 0;
-                        window = message ? window : FindWindow(windows, message: false);
-                        if (window != 0)
-                        {
-                            step(window, message, ticks);
-                        }
-                    }
-                    finally
-                    {
-                        NativeMethods.FreeWindows(windows);
-                    }
-
-                    return true;
-                });
-            }
-            finally
-            {
-                inFlight = false;
-            }
-        };
+        timer.Tick += (_, _) => driver.Tick();
         timer.Start();
         try
         {
-            return show();
+            driver.Trace("show-before");
+            var result = show();
+            driver.Trace("show-after");
+            return result;
         }
         finally
         {
             timer.Stop();
+            driver.Trace("show-finally");
         }
     }
 

@@ -15,6 +15,12 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The assertion task.</returns>
     private static async Task VerifyHeldFileReturn()
     {
+        if (Environment.GetEnvironmentVariable("RPF_NESTED_WESTON_PID") is not null)
+        {
+            await VerifyWaylandHeldFileReturn();
+            return;
+        }
+
         const uint laterTimestamp = 2;
         var repeatTime = Backend.GetMethod("SameStartupRepeatTime", BindingFlags.Static | BindingFlags.NonPublic)!;
         foreach (var (release, press, expected) in new[] { (1U, 1U, true), (1U, laterTimestamp, false), (0U, 1U, false), (1U, 0U, false), (0U, 0U, false) })
@@ -59,15 +65,19 @@ public sealed partial class FileDialogNativeTests
         model.RootDirectory = root;
         model.FileName = path;
         model.AddToRecent = false;
-        var gate = new RootProbeGate(Environment.CurrentManagedThreadId);
+        var gate = new RootProbeGate(RunOnGtkWorker(static () => Environment.CurrentManagedThreadId));
         Func<string, bool> exists = gate.Exists;
-        using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, exists], null)!;
+        var backend = RunOnGtkWorker(() => (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, exists], null)!);
         var options = new HeldFileReturnOptions(saving, changeFocus, releaseOutside, queueBacklog, releaseBeforeRepeat);
         var state = new HeldFileReturnObservation(gate, path, options, backend);
         try
         {
-            state.Attach((nint)Backend.GetField("_dialog", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!);
-            var accepted = Drive(() => (bool)InvokeBackend(backend, "Show")!, state.Step);
+            _ = RunOnGtkWorker(() =>
+            {
+                state.Attach((nint)Backend.GetField("_dialog", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!);
+                return true;
+            });
+            var accepted = Drive(() => RunOnGtkWorker(() => (bool)InvokeBackend(backend, "Show")!), state.Step);
             await Assert.That(accepted).IsTrue();
             await Assert.That(state.InitialDown).IsTrue();
             await Assert.That(state.RepeatConfigured).IsTrue();
@@ -77,16 +87,25 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(state.FreshReturnSent).IsTrue();
             await Assert.That(state.FocusLost).IsEqualTo(changeFocus);
             await Assert.That(state.FocusReturned).IsEqualTo(changeFocus);
-            var names = (string[])Backend.GetProperty("FileNames", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
+            var names = RunOnGtkWorker(() => (string[])Backend.GetProperty("FileNames", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!);
             await Assert.That(names.SequenceEqual([path])).IsTrue();
-            await Assert.That(state.StartupHandlersDisconnected()).IsTrue();
+            await Assert.That(RunOnGtkWorker(state.StartupHandlersDisconnected)).IsTrue();
             await Assert.That(gate.TimedOut).IsFalse();
         }
         finally
         {
-            state.Detach();
+            _ = RunOnGtkWorker(() =>
+            {
+                state.Detach();
+                return true;
+            });
             gate.Release();
             gate.WaitForFinish();
+            _ = RunOnGtkWorker(() =>
+            {
+                backend.Dispose();
+                return true;
+            });
         }
     }
 

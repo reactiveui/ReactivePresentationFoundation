@@ -33,6 +33,15 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+GTK file and save choosers now track startup Return and keypad Enter per Wayland seat. A genuine keyboard focus loss
+retires only the originating seat's held keys, so a fresh press after a release outside the chooser can proceed; GTK's
+grab-related focus changes do not retire them. A nested Weston test reproduced the lost press on the previous build and
+passed after the change for open and save choosers, including keys held across focus return. The existing X11 held-key
+suite and Windows/Fedora seat-state tests pass. Multiple physical Wayland seats, native macOS behavior and visual parity
+remain unverified; `OpenFolderDialog` remains incomplete.
+One headless Wayland composite chooser run timed out; later traced and untraced runs passed, but the timeout's cause
+was not established. The native driver offers opt-in tracing for follow-up diagnosis.
+
 GTK file and folder choosers retain a second acceptance received while an earlier acceptance callback is still
 running. Fedora 45 native response tests cover nested acceptance and veto on isolated X11 and headless Wayland;
 the folder-name, save confirmation, veto/retry and composite native chooser checks also pass on both backends. On Windows, interactive WPF 11 Shell probes

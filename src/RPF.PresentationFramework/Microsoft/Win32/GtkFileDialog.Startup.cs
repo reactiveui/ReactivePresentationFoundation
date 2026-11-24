@@ -375,7 +375,7 @@ internal sealed partial class GtkFileDialog
             GC.KeepAlive(_startupResponseHandler);
         }
 
-        if (!ready || IsCancelled || _startupHeldKeys == 0)
+        if (!ready || IsCancelled || !HasStartupHeldKeys)
         {
             ClearStartupKeyGuard();
         }
