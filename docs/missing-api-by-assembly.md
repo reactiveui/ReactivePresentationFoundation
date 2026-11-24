@@ -33,7 +33,7 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
-A [WPF 11 Windows oracle](../validation/ApplicationParkingMessagesOracle/README.md) now records repeated activation messages and canceled and accepted session-ending queries sent to the application parking HWND. RPF does not yet implement those parking-window hooks; existing host notifications and native message pumping must be reconciled before parity can be claimed.
+A [WPF 11 Windows oracle](../validation/ApplicationParkingMessagesOracle/README.md) records repeated activation messages and canceled and accepted session-ending queries sent to the application parking HWND. The same test against RPF fails on Windows: no callbacks were received. RPF does not yet implement those parking-window hooks; existing host notifications and native message pumping must be reconciled before parity can be claimed.
 
 For `OpenFolderDialog`, Windows WPF 11 expands percent-delimited environment variables in submitted single folder names, including quoted and untouched initial names. RPF's Unix entry resolution follows that behavior while keeping native selections literal; Fedora 45 GTK tests cover defined and unknown variables and a literal-name collision on X11 and headless Wayland. Managed name-state tests do not establish native Cocoa behavior, and macOS remains unverified. This is partial behavior, not completion of the inventory entry.
 

@@ -10,6 +10,9 @@ namespace ApplicationParkingMessagesOracle;
 /// <summary>Observes messages sent to the hidden WPF application owner without ending the Windows session.</summary>
 public sealed partial class ParkingMessageTests
 {
+    /// <summary>Another nonzero activation value.</summary>
+    private const int AlternateActiveValue = 2;
+
     /// <summary>Time allowed for the dedicated application thread.</summary>
     private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(20);
 
@@ -17,6 +20,20 @@ public sealed partial class ParkingMessageTests
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task ParkingWindowReceivesApplicationMessages()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test("The WPF parking window requires Windows.");
+            return;
+        }
+
+        await RunProbe();
+    }
+
+    /// <summary>Runs the probe on the application apartment.</summary>
+    /// <returns>The assertion task.</returns>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static async Task RunProbe()
     {
         var completion = new TaskCompletionSource<(string Events, nint Owner, nint SecondOwner, bool OwnerAlive,
             nint ShutdownResult, nint LogoffResult, nint AcceptedResult, bool Exited)>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -51,7 +68,7 @@ public sealed partial class ParkingMessageTests
                     owner = dialog.Owner;
                     secondOwner = second.Owner;
                     ownerAlive = NativeMethods.IsWindow(owner);
-                    _ = NativeMethods.SendMessage(dialog.Owner, 0x001C, 2, 0);
+                    _ = NativeMethods.SendMessage(dialog.Owner, 0x001C, AlternateActiveValue, 0);
                     _ = NativeMethods.SendMessage(dialog.Owner, 0x001C, 1, 0);
                     _ = NativeMethods.SendMessage(dialog.Owner, 0x001C, 0, 0);
                     _ = NativeMethods.SendMessage(dialog.Owner, 0x001C, 0, 0);
@@ -59,6 +76,9 @@ public sealed partial class ParkingMessageTests
                     logoff = NativeMethods.SendMessage(dialog.Owner, 0x0011, 0, unchecked((nint)(int)0xC0000000));
                     cancel = false;
                     accepted = NativeMethods.SendMessage(dialog.Owner, 0x0011, 0, 0);
+#if RPF_CANDIDATE
+                    StopUnimplementedCandidate(app, events.Count);
+#endif
                 });
                 _ = app.Run();
                 completion.SetResult((string.Join(",", events), owner, secondOwner, ownerAlive, shutdown, logoff, accepted, exited));
@@ -73,6 +93,22 @@ public sealed partial class ParkingMessageTests
         var result = await completion.Task.WaitAsync(ProbeTimeout);
         await VerifyResult(result);
     }
+
+#if RPF_CANDIDATE
+    /// <summary>Ends the probe when the candidate has not delivered the expected messages.</summary>
+    /// <param name="app">The candidate application.</param>
+    /// <param name="count">The number of observed callbacks.</param>
+    private static void StopUnimplementedCandidate(Application app, int count)
+    {
+        const int ExpectedCallbacks = 7;
+        if (count >= ExpectedCallbacks)
+        {
+            return;
+        }
+
+        app.Shutdown();
+    }
+#endif
 
     /// <summary>Checks the window identity and the delivered event sequence.</summary>
     /// <param name="result">The completed WPF observations.</param>
