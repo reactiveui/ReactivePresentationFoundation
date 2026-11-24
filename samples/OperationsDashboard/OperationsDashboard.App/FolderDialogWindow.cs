@@ -66,6 +66,17 @@ public sealed class FolderDialogWindow : Window
         AddField(panel, "Default directory", _fallback);
         AddField(panel, "Root directory hint", _root);
         AddField(panel, "Initial folder name", _name);
+        var homeVariable = OperatingSystem.IsWindows() ? "USERPROFILE" : "HOME";
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable(homeVariable)))
+        {
+            panel.Children.Add(new TextBlock
+            {
+                Text = $"Try %{homeVariable}% as the folder name to choose your home folder.",
+                TextWrapping = TextWrapping.Wrap,
+                Foreground = Brushes.Black,
+            });
+        }
+
         AddField(panel, "Custom place", _place);
         AddField(panel, "Client GUID (optional)", _client);
         AddField(panel, "Tag (retained on reset)", _tag);

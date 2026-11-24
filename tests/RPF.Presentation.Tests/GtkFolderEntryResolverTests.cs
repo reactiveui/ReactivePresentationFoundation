@@ -17,6 +17,95 @@ public sealed class GtkFolderEntryResolverTests
     /// <summary>The chooser's folder name.</summary>
     private const string ChooserFolder = "chooser-folder";
 
+    /// <summary>Typed variables resolve before the chooser folder is applied.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task EnvironmentVariablesExpandInSingleNames()
+    {
+        var variable = $"RPF_FOLDER_ENV_{Guid.NewGuid():N}";
+        var target = Path.GetFullPath(Path.GetTempPath());
+        var token = $"%{variable}%";
+        Environment.SetEnvironmentVariable(variable, target);
+        try
+        {
+            var resolve = Resolver();
+            await Assert.That(resolve(token, null, false)).IsEquivalentTo([target], CollectionOrdering.Matching);
+            await Assert.That(resolve($"\"{token}\"", null, false)).IsEquivalentTo([target], CollectionOrdering.Matching);
+            await Assert.That(resolve($"\"{token}\"", null, true)).IsEquivalentTo([target], CollectionOrdering.Matching);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(variable, null);
+        }
+    }
+
+    /// <summary>Unknown variable syntax remains a literal folder name.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnknownEnvironmentVariableRemainsLiteral()
+    {
+        var variable = $"RPF_FOLDER_MISSING_{Guid.NewGuid():N}";
+        var token = $"%{variable}%";
+        var folder = Path.GetFullPath(Path.GetTempPath());
+        var resolve = Resolver();
+        await Assert.That(resolve(token, folder, false)).IsEquivalentTo([Path.Combine(folder, token)], CollectionOrdering.Matching);
+        await Assert.That(resolve($"\"{token}\"", folder, false)).IsEquivalentTo([Path.Combine(folder, token)], CollectionOrdering.Matching);
+    }
+
+    /// <summary>Windows-style matching handles case and overlapping percent delimiters.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task EnvironmentTokensMatchWindowsDelimiterBehavior()
+    {
+        var variable = $"RPF_FOLDER_CASE_{Guid.NewGuid():N}".ToUpperInvariant();
+        var missing = $"RPF_FOLDER_UNKNOWN_{Guid.NewGuid():N}";
+        Environment.SetEnvironmentVariable(variable, "value");
+        try
+        {
+            var expand = Expander();
+            await Assert.That(expand($"%{variable.ToLowerInvariant()}%")).IsEqualTo("value");
+            await Assert.That(expand($"%%{variable}%")).IsEqualTo("%value");
+            await Assert.That(expand($"%{missing}%{variable}%")).IsEqualTo($"%{missing}value");
+            await Assert.That(expand($"%{variable}%%{variable}%")).IsEqualTo("valuevalue");
+            await Assert.That(expand("%%")).IsEqualTo("%%");
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(variable, null);
+        }
+    }
+
+    /// <summary>Unix variables with case-colliding names keep exact matches deterministic.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task EnvironmentCaseCollisionsPreferExactNames()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Windows environment variable names are case-insensitive.");
+            return;
+        }
+
+        var upper = $"RPF_FOLDER_COLLISION_{Guid.NewGuid():N}".ToUpperInvariant();
+        var lower = upper.ToLowerInvariant();
+        var mixed = $"r{upper[1..]}";
+        const string UpperValue = "upper";
+        Environment.SetEnvironmentVariable(upper, UpperValue);
+        Environment.SetEnvironmentVariable(lower, "lower");
+        try
+        {
+            var expand = Expander();
+            await Assert.That(expand($"%{upper}%")).IsEqualTo(UpperValue);
+            await Assert.That(expand($"%{lower}%")).IsEqualTo("lower");
+            await Assert.That(expand($"%{mixed}%")).IsEqualTo(UpperValue);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(upper, null);
+            Environment.SetEnvironmentVariable(lower, null);
+        }
+    }
+
     /// <summary>Relative names require a chooser folder instead of the process working directory.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -147,9 +236,42 @@ public sealed class GtkFolderEntryResolverTests
         }
     }
 
+    /// <summary>Long environment expressions observe cancellation while expanding.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task EnvironmentExpansionObservesCancellation()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("The managed Unix environment expander is used on Unix.");
+            return;
+        }
+
+        var expand = typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.FolderDialogNameSyntax", throwOnError: true)!
+            .GetMethod("ExpandEnvironmentVariablesCancellable", BindingFlags.NonPublic | BindingFlags.Static)!
+            .CreateDelegate<Func<string, Func<bool>, string>>();
+        const int Repetitions = 10_000;
+        const int CancellationThreshold = 1_000;
+        var checks = 0;
+        var text = string.Concat(Enumerable.Repeat("%RPF_UNDEFINED_CANCELLATION_TOKEN%", Repetitions));
+        bool IsCancelled()
+        {
+            checks++;
+            return checks > CancellationThreshold;
+        }
+
+        await Assert.That(() => expand(text, IsCancelled)).Throws<OperationCanceledException>();
+    }
+
     /// <summary>Obtains the internal resolver without exposing a public API.</summary>
     /// <returns>The resolver delegate.</returns>
     private static Func<string, string?, bool, List<string>> Resolver() =>
         typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.GtkFolderEntryResolver", throwOnError: true)!
             .GetMethod("Resolve", BindingFlags.NonPublic | BindingFlags.Static)!.CreateDelegate<Func<string, string?, bool, List<string>>>();
+
+    /// <summary>Obtains the shared entry expander without exposing a public API.</summary>
+    /// <returns>The expander delegate.</returns>
+    private static Func<string, string> Expander() =>
+        typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.FolderDialogNameSyntax", throwOnError: true)!
+            .GetMethod("ExpandEnvironmentVariables", BindingFlags.NonPublic | BindingFlags.Static)!.CreateDelegate<Func<string, string>>();
 }

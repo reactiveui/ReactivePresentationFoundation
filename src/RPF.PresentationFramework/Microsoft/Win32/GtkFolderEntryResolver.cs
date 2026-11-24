@@ -36,6 +36,7 @@ internal static class GtkFolderEntryResolver
         if (!FolderDialogNameSyntax.TryParseQuotedNames(text, out var names))
         {
             ThrowIfCancelled(isCancelled);
+            text = FolderDialogNameSyntax.ExpandEnvironmentVariablesCancellable(text, isCancelled);
             var path = resolve(text, currentFolder, isCancelled);
             ThrowIfCancelled(isCancelled);
             return path is null ? [] : [path];
@@ -47,7 +48,8 @@ internal static class GtkFolderEntryResolver
         {
             GtkFileSystemPath.Validate(names[index]);
             ThrowIfCancelled(isCancelled);
-            var path = resolve(names[index], currentFolder, isCancelled);
+            var name = FolderDialogNameSyntax.ExpandEnvironmentVariablesCancellable(names[index], isCancelled);
+            var path = resolve(name, currentFolder, isCancelled);
             ThrowIfCancelled(isCancelled);
             if (path is null)
             {

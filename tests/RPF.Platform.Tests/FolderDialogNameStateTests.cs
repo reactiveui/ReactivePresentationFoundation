@@ -17,6 +17,54 @@ public sealed class FolderDialogNameStateTests
     /// <summary>A quoted pair of test folder names.</summary>
     private const string QuotedPair = "\"first\" \"second\"";
 
+    /// <summary>Entered and initial folder names resolve environment references.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task EnteredAndInitialNamesExpandEnvironmentVariables()
+    {
+        using var folders = new TestFolders();
+        var variable = $"RPF_FOLDER_ENV_{Guid.NewGuid():N}";
+        var token = $"%{variable}%";
+        Environment.SetEnvironmentVariable(variable, folders.First);
+        try
+        {
+            var hinted = new FolderDialogNameState(token, folders.Root);
+            await Assert.That(hinted.TryResolve(folders.Root, [], out var names)).IsTrue();
+            await Assert.That(names).IsEquivalentTo(new[] { folders.First });
+
+            var edited = new FolderDialogNameState(string.Empty, folders.Root);
+            edited.EntryChanged($"\"{token}\"");
+            await Assert.That(edited.TryResolve(folders.Root, [], out names)).IsTrue();
+            await Assert.That(names).IsEquivalentTo(new[] { folders.First });
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(variable, null);
+        }
+    }
+
+    /// <summary>Explicit native selections are not reinterpreted as environment references.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NativeSelectionKeepsLiteralEnvironmentSyntax()
+    {
+        using var folders = new TestFolders();
+        var variable = $"RPF_FOLDER_ENV_{Guid.NewGuid():N}";
+        var literal = Directory.CreateDirectory(Path.Combine(folders.Root, $"%{variable}%")).FullName;
+        Environment.SetEnvironmentVariable(variable, folders.First);
+        try
+        {
+            var state = new FolderDialogNameState(string.Empty, folders.Root);
+            state.SelectionChanged(folders.Root, [literal]);
+            await Assert.That(state.TryResolve(folders.Root, [literal], out var names)).IsTrue();
+            await Assert.That(names).IsEquivalentTo(new[] { literal });
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(variable, null);
+        }
+    }
+
     /// <summary>The initial folder notification keeps the hint and resolves it relative to the folder.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

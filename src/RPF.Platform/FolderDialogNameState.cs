@@ -305,7 +305,8 @@ internal sealed class FolderDialogNameState
         var paths = new string[multiselect ? entries.Length : 1];
         for (var index = 0; index < paths.Length; index++)
         {
-            var entry = entries[index];
+            ThrowIfCancelled(isCancelled);
+            var entry = FolderDialogNameSyntax.ExpandEnvironmentVariablesCancellable(entries[index], isCancelled);
             var absolute = Path.IsPathFullyQualified(entry);
             if (!absolute && string.IsNullOrEmpty(currentFolder))
             {
@@ -521,5 +522,8 @@ internal sealed class FolderDialogNameState
     /// <param name="isCancelled">Whether the operation was abandoned.</param>
     /// <returns>The candidate path, if one can be constructed.</returns>
     private string? ResolveEntryPath(string? currentFolder, Func<bool> isCancelled) =>
-        _source == CurrentFolder || Text.Length == 0 ? currentFolder : UnixFileSystemPath.ResolveEntryCancellable(Text, currentFolder, isCancelled);
+        _source == CurrentFolder || Text.Length == 0 ? currentFolder : UnixFileSystemPath.ResolveEntryCancellable(
+            FolderDialogNameSyntax.ExpandEnvironmentVariablesCancellable(Text, isCancelled),
+            currentFolder,
+            isCancelled);
 }

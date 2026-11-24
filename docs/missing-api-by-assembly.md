@@ -33,6 +33,8 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+For `OpenFolderDialog`, Windows WPF 11 expands percent-delimited environment variables in submitted single folder names, including quoted and untouched initial names. RPF's Unix entry resolution follows that behavior while keeping native selections literal; Fedora 45 GTK tests cover defined and unknown variables and a literal-name collision on X11 and headless Wayland. Managed name-state tests do not establish native Cocoa behavior, and macOS remains unverified. This is partial behavior, not completion of the inventory entry.
+
 Full Wayland seat removal needs further lifecycle work. [GTK 3.24](https://github.com/GNOME/gtk/blob/gtk-3-24/gdk/gdkdisplay.c)
 emits `GdkDisplay::seat-removed` before dropping the display's seat reference; keyboard `device-removed` can instead
 occur during [seat finalization](https://github.com/GNOME/gtk/blob/gtk-3-24/gdk/wayland/gdkdevice-wayland.c). The startup
