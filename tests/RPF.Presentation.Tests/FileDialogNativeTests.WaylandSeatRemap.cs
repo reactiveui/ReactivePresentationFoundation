@@ -34,11 +34,7 @@ public sealed partial class FileDialogNativeTests
         var root = Directory.CreateTempSubdirectory("rpf-seat-chooser-");
         var multiple = Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_MULTIPLE_FILES") == "1";
         var single = Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_SELECTED_FILE") == "1";
-        var selectedFiles = GetRemapSelectedFiles(root.FullName, multiple, single);
-        foreach (var selectedFile in selectedFiles)
-        {
-            await File.WriteAllTextAsync(selectedFile, "selected before seat removal");
-        }
+        var (selectedFiles, excludedFile) = await PrepareRemapFiles(root.FullName, multiple, single);
 
         var gate = new RootProbeGate(RunOnGtkWorker(static () => Environment.CurrentManagedThreadId));
         CommonItemDialog model = Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_FOLDER") == "1"
@@ -46,7 +42,7 @@ public sealed partial class FileDialogNativeTests
             : new OpenFileDialog { InitialDirectory = root.FullName, RootDirectory = root.FullName, AddToRecent = false, Multiselect = multiple };
         Func<string, bool> exists = gate.Exists;
         var backend = RunOnGtkWorker(() => (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, exists], null)!);
-        var state = new SeatRemapObservation(gate, backend, sync, root.FullName, selectedFiles);
+        var state = new SeatRemapObservation(gate, backend, sync, root.FullName, selectedFiles, excludedFile);
         try
         {
             var accepted = Drive(() => RunOnGtkWorker(() => (bool)InvokeBackend(backend, "Show")!), state.Step, maximumTicks: 500);
@@ -78,6 +74,30 @@ public sealed partial class FileDialogNativeTests
         await File.WriteAllTextAsync(Path.Combine(sync, "chooser-complete"), "remap experiment cancelled; cleanup verified; no input or owner parity claim\n");
     }
 
+    /// <summary>Creates selected files and an optional unselected sentinel.</summary>
+    /// <param name="root">The temporary folder.</param>
+    /// <param name="multiple">Whether to select two files.</param>
+    /// <param name="single">Whether to select one file.</param>
+    /// <returns>The selection and optional sentinel paths.</returns>
+    private static async Task<(string[] Selected, string? Excluded)> PrepareRemapFiles(string root, bool multiple, bool single)
+    {
+        var selected = GetRemapSelectedFiles(root, multiple, single);
+        foreach (var name in selected)
+        {
+            await File.WriteAllTextAsync(name, "selected before seat removal");
+        }
+
+        var excluded = multiple && Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_RESTORE_SELECTION") == "1"
+            ? Path.Combine(root, "unselected.txt")
+            : null;
+        if (excluded is not null)
+        {
+            await File.WriteAllTextAsync(excluded, "not selected before seat removal");
+        }
+
+        return (selected, excluded);
+    }
+
     /// <summary>Creates the requested test selection paths under the temporary root.</summary>
     /// <param name="root">The temporary folder.</param>
     /// <param name="multiple">Whether to select two files.</param>
@@ -91,6 +111,23 @@ public sealed partial class FileDialogNativeTests
         }
 
         return single ? [Path.Combine(root, "selected.txt")] : [];
+    }
+
+    /// <summary>Checks whether every desired name appears in the available selection.</summary>
+    /// <param name="available">Names selected by GTK.</param>
+    /// <param name="desired">Names to find.</param>
+    /// <returns>Whether every desired name is present.</returns>
+    private static bool ContainsEveryName(string[] available, string[] desired)
+    {
+        foreach (var name in desired)
+        {
+            if (Array.IndexOf(available, name) < 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Closes native resources and releases the probe even if cleanup fails.</summary>
@@ -159,6 +196,12 @@ public sealed partial class FileDialogNativeTests
 
         await Assert.That(state.RestoreAttempted).IsTrue();
         await Assert.That(state.RestoreAccepted).IsTrue();
+        if (Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_RESTORE_SELECTION") != "1")
+        {
+            return;
+        }
+
+        await Assert.That(state.SelectionRestoreAttempted).IsTrue();
     }
 
     /// <summary>Validates a fresh harness-owned marker directory separate from GTK state.</summary>
@@ -262,6 +305,13 @@ public sealed partial class FileDialogNativeTests
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_select_filename", StringMarshalling = StringMarshalling.Utf8)]
         internal static partial int RemapSelectFilename(nint chooser, string filename);
+
+        /// <summary>Removes a local file from a chooser selection.</summary>
+        /// <param name="chooser">The chooser implementation.</param>
+        /// <param name="filename">The absolute filename.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_unselect_filename", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial void RemapUnselectFilename(nint chooser, string filename);
     }
 
     /// <summary>Observes native display signals without retaining removed seats or blocking GTK.</summary>
@@ -270,7 +320,8 @@ public sealed partial class FileDialogNativeTests
     /// <param name="sync">The private harness marker directory.</param>
     /// <param name="root">The expected initial chooser folder.</param>
     /// <param name="selectedFiles">Files to select before disconnecting.</param>
-    private sealed class SeatRemapObservation(RootProbeGate gate, IDisposable backend, string sync, string root, string[] selectedFiles)
+    /// <param name="excludedFile">An optional file that must remain unselected.</param>
+    private sealed class SeatRemapObservation(RootProbeGate gate, IDisposable backend, string sync, string root, string[] selectedFiles, string? excludedFile)
     {
         /// <summary>The round trip must finish before the probe's thirty-second watchdog.</summary>
         private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(20);
@@ -320,6 +371,9 @@ public sealed partial class FileDialogNativeTests
         /// <summary>The last selection observed while preparing the disconnect.</summary>
         private string[] _initialSelection = [];
 
+        /// <summary>Whether the setup has removed the deliberately excluded file.</summary>
+        private bool _excludedInitially;
+
         /// <summary>Whether the removal marker was queued.</summary>
         private bool _removedMarker;
 
@@ -344,6 +398,9 @@ public sealed partial class FileDialogNativeTests
 
         /// <summary>Gets whether GTK accepted the folder restoration request.</summary>
         internal bool RestoreAccepted { get; private set; }
+
+        /// <summary>Gets whether experimental selection restoration was attempted.</summary>
+        internal bool SelectionRestoreAttempted { get; private set; }
 
         /// <summary>Gets whether GTK exposed the newly added seat as its current default.</summary>
         internal bool ReconnectedDefault { get; private set; }
@@ -422,6 +479,7 @@ public sealed partial class FileDialogNativeTests
             $"remapped={_remapped}\nreconnected-default={ReconnectedDefault}\nchooser-state-preserved={ChooserStatePreserved}\n" +
             $"before-folder={FormatFolder(_before)}\nafter-folder={FormatFolder(_after)}\n" +
             $"first-after-folder={FormatFolder(_firstAfter)}\nrestore-attempted={RestoreAttempted}\nrestore-accepted={RestoreAccepted}\n" +
+            $"excluded-file={excludedFile ?? "<none>"}\nselection-restore-attempted={SelectionRestoreAttempted}\n" +
             $"requested-files={string.Join('|', selectedFiles)}\nselection-requests={_selectionRequests}\ninitial-names={string.Join('|', _initialSelection)}\n" +
             $"before-names={string.Join('|', _before?.Names ?? [])}\nafter-names={string.Join('|', _after?.Names ?? [])}\n" +
             $"responsive-ticks-after-removal={ResponsiveTicksAfterRemoval}\ncancelled-while-blocked={CancelledWhileBlocked}\n" +
@@ -535,6 +593,7 @@ public sealed partial class FileDialogNativeTests
 
             ChooserStatePreserved = IsChooserStatePreserved(window);
             TryRestoreFolder(window);
+            TryRestoreSelection(window);
             if (!ChooserStatePreserved || NativeMethods.RemapWidgetScreen(window) != screen ||
                 ResponsiveTicksAfterRemoval < BlockedResponsiveTicks)
             {
@@ -594,6 +653,32 @@ public sealed partial class FileDialogNativeTests
             RestoreAccepted = NativeMethods.SetCurrentFolder(window, folder) != 0;
         }
 
+        /// <summary>Experiments with restoring an exact subset after folder restoration.</summary>
+        /// <param name="window">The chooser window.</param>
+        private void TryRestoreSelection(nint window)
+        {
+            if (excludedFile is null || ChooserStatePreserved || !RestoreAccepted || CurrentFolder(window) != root || !_before.HasValue)
+            {
+                return;
+            }
+
+            NativeMethods.SelectAll(window);
+            var available = SelectedNames(window);
+            if (Array.IndexOf(available, excludedFile) < 0 || !ContainsEveryName(available, _before.Value.Names))
+            {
+                return;
+            }
+
+            SelectionRestoreAttempted = true;
+            foreach (var name in available)
+            {
+                if (Array.IndexOf(_before.Value.Names, name) < 0)
+                {
+                    NativeMethods.RemapUnselectFilename(FileChooser(window), name);
+                }
+            }
+        }
+
         /// <summary>Connects the display callbacks once the blocked probe has started.</summary>
         /// <param name="window">The visible chooser.</param>
         /// <returns>Whether observation is ready.</returns>
@@ -651,6 +736,26 @@ public sealed partial class FileDialogNativeTests
             }
 
             _initialSelection = SelectedNames(window);
+            if (!AdvanceInitialSelection(window))
+            {
+                return false;
+            }
+
+            return MatchesRequestedSelection(_initialSelection);
+        }
+
+        /// <summary>Advances the test's initial selection and sentinel exclusion.</summary>
+        /// <param name="window">The chooser window.</param>
+        /// <returns>Whether the requested selection may be checked.</returns>
+        private bool AdvanceInitialSelection(nint window)
+        {
+            if (excludedFile is not null && !_excludedInitially && Array.IndexOf(_initialSelection, excludedFile) >= 0)
+            {
+                NativeMethods.RemapUnselectFilename(FileChooser(window), excludedFile);
+                _excludedInitially = true;
+                return false;
+            }
+
             if (_selectionRequests == 0)
             {
                 _selectionRequests++;
@@ -667,7 +772,13 @@ public sealed partial class FileDialogNativeTests
                 return false;
             }
 
-            return MatchesRequestedSelection(_initialSelection);
+            if (excludedFile is null || _excludedInitially)
+            {
+                return true;
+            }
+
+            NativeMethods.SelectAll(window);
+            return false;
         }
 
         /// <summary>Checks the requested set independently of GTK's selection order.</summary>

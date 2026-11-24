@@ -52,6 +52,8 @@ with its root selection, while GTK still logged criticals. Two later Fedora runs
 same experimental remap and folder restoration. In two further Fedora runs, an opt-in test with two selected files
 retained only one after remapping and folder restoration; its preservation assertion fails. Exact multiselection restoration,
 input, owner relationships, display lifetime and other GTK users must be resolved before this can be used as recovery.
+An opt-in test-only selection restoration preserved two selected files while excluding a third in two Fedora runs, but
+temporarily selects other visible files; notification, loading, filter and reentrancy behavior remain unverified.
 
 GTK startup key tracking also quarantines a Wayland seat after keyboard removal until a current keyboard's genuine
 focus entry, including when removal precedes delivery of queued key events. Removed device identities are retained

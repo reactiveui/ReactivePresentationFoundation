@@ -126,6 +126,18 @@ test build. Initial attempts using successive `select_filename` requests lost
 the first selection before disconnection, so the two-file setup uses GTK's
 select-all operation and verifies both names before the seat is removed.
 
+For the test-only selection restoration experiment, additionally set
+`RPF_RUN_WAYLAND_SEAT_REMAP_RESTORE_SELECTION=1`. The fixture adds a third,
+unselected file and confirms the two-file subset before disconnecting. After
+restoring the folder it selects the visible files, removes names absent from
+the captured selection, and requires the exact original ordered selection.
+Two Fedora 45 runs passed with the third file excluded. This temporarily selects
+other visible files and may emit selection notifications; asynchronous loading,
+filters, hidden files, reentrant callbacks and concurrent changes are not
+verified. It is not a production-safe restoration or a fix for the original
+same-display reconnect failure. Without this flag the two-file regression still
+fails and remains unsuppressed.
+
 Verified on Fedora 45 WSL, Weston 15.0.1: the weston-terminal process observed
 `global(18, "wl_seat", 7)`, `global_remove(18)`, then
 `global(19, "wl_seat", 7)` without restart. This establishes real protocol seat
