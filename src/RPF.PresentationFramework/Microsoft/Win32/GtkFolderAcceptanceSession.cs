@@ -77,6 +77,10 @@ internal sealed class GtkFolderAcceptanceSession(
         CancelPending();
     }
 
+    /// <summary>Checks whether asynchronous validation still owns a deferred response.</summary>
+    /// <returns>Whether a validation or navigation wait remains pending.</returns>
+    internal bool IsResponsePending() => _pending is not null || _treeWait is not null;
+
     /// <summary>Defers affirmative responses while leaving cancellation connected.</summary>
     /// <param name="value">The native response identifier.</param>
     /// <returns>Whether the modal frame may finish immediately.</returns>

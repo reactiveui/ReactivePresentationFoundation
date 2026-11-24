@@ -138,35 +138,31 @@ public sealed class OpenFolderDialog : CommonItemDialog
         try
         {
             using var dialog = new GtkFileDialog(this, session, cancellationToken);
-            while (dialog.Show())
+            string[] acceptedNames = null;
+            if (!dialog.ShowWithAcceptance(AcceptSelection) || dialog.IsCancelled || acceptedNames is null)
             {
-                var names = dialog.FileNames;
-                if (!dialog.CallerBridge.TryInvoke(() => TryAcceptFromNative(names), out var accepted))
+                return false;
+            }
+
+            return dialog.CallerBridge.TryInvoke(
+                () => CompleteAcceptedSelection(() => GtkSharedDispatcher.Invoke(() => dialog.RememberAcceptedSelection(acceptedNames))),
+                out var result) && result;
+
+            bool AcceptSelection(string[] names, int _)
+            {
+                if (!dialog.CallerBridge.TryInvoke(() => TryAcceptFromNative(names), out var accepted) || !accepted)
                 {
                     return false;
                 }
 
-                if (!accepted)
-                {
-                    continue;
-                }
-
-                if (dialog.IsCancelled)
-                {
-                    return false;
-                }
-
-                return dialog.CallerBridge.TryInvoke(
-                    () => CompleteAcceptedSelection(() => GtkSharedDispatcher.Invoke(() => dialog.RememberAcceptedSelection(names))),
-                    out var result) && result;
+                acceptedNames ??= names;
+                return true;
             }
         }
         catch (OperationCanceledException exception) when (session.IsCancellation(exception, cancellationToken))
         {
             return false;
         }
-
-        return false;
     }
 
     /// <summary>Matches the WPF native callback result when the acceptance handler throws.</summary>

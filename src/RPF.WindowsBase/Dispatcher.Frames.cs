@@ -84,27 +84,13 @@ public sealed partial class Dispatcher
         }
 
         var wasPumping = _pumping;
+        var previousContext = SynchronizationContext.Current;
         _pumping = true;
         _frameDepth++;
         try
         {
-            while (frame.Continue)
-            {
-                PromoteDueOperations();
-                if (!frame.Continue)
-                {
-                    break;
-                }
-
-                if (TryDequeueOperation(out var operation))
-                {
-                    ExecuteOperation(operation);
-                }
-                else
-                {
-                    WaitForFrameWork(frame);
-                }
-            }
+            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(this));
+            ProcessFrame(frame);
         }
         finally
         {
@@ -117,12 +103,42 @@ public sealed partial class Dispatcher
             }
             finally
             {
+                SynchronizationContext.SetSynchronizationContext(previousContext);
                 _pumping = wasPumping;
                 _frameDepth--;
                 if (_frameDepth == 0)
                 {
                     Volatile.Write(ref _exitAllFrames, false);
                 }
+            }
+        }
+    }
+
+    /// <summary>Interleaves native messages with managed dispatcher work.</summary>
+    /// <param name="frame">The active frame.</param>
+    private void ProcessFrame(DispatcherFrame frame)
+    {
+        while (frame.Continue)
+        {
+            PromoteDueOperations();
+            if (!frame.Continue)
+            {
+                break;
+            }
+
+            var nativeMessage = OperatingSystem.IsWindows() ? PumpWindowsMessage() : WindowsMessageResult.None;
+            if (nativeMessage == WindowsMessageResult.Quit || !frame.Continue)
+            {
+                break;
+            }
+
+            if (TryDequeueOperation(out var operation))
+            {
+                ExecuteOperation(operation);
+            }
+            else if (nativeMessage == WindowsMessageResult.None)
+            {
+                WaitForFrameWork(frame);
             }
         }
     }

@@ -24,6 +24,9 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The isolated data directory environment variable.</summary>
     private const string DataHomeVariable = "XDG_DATA_HOME";
 
+    /// <summary>The original contents of the second test file.</summary>
+    private const string SecondFileContents = "second";
+
     /// <summary>The native acceptance response.</summary>
     private const int Accept = -3;
 
@@ -351,6 +354,12 @@ public sealed partial class FileDialogNativeTests
             return Task.CompletedTask;
         }
 
+        if (Environment.GetEnvironmentVariable("RPF_FILE_SAVE_FOCUSED_TESTS") == "1")
+        {
+            VerifyFocusedSave();
+            return Task.CompletedTask;
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_ACCESS_FOCUSED_TESTS") == "1")
         {
             return VerifyFocusedInaccessibleFolder();
@@ -432,7 +441,7 @@ public sealed partial class FileDialogNativeTests
             var first = Path.Combine(directory.FullName, "one 日本語 100%.TXT");
             var second = Path.Combine(directory.FullName, "two.txt");
             File.WriteAllText(first, "first");
-            File.WriteAllText(second, "second");
+            File.WriteAllText(second, SecondFileContents);
             VerifyOpen(first);
             VerifyMultiple(first, second);
             VerifyCancellationAndVeto(first);
@@ -696,6 +705,22 @@ public sealed partial class FileDialogNativeTests
         }
     }
 
+    /// <summary>Runs the native save cases in a fresh directory.</summary>
+    private static void VerifyFocusedSave()
+    {
+        var directory = Directory.CreateTempSubdirectory("rpf-file-save-native-");
+        try
+        {
+            var existing = Path.Combine(directory.FullName, "existing.txt");
+            File.WriteAllText(existing, SecondFileContents);
+            VerifySave(directory.FullName, existing);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Creation, extension addition, overwrite rejection and confirmation leave files intact until OpenFile.</summary>
     /// <param name="directory">The save directory.</param>
     /// <param name="existing">The existing file that must not be truncated by the chooser.</param>
@@ -703,15 +728,17 @@ public sealed partial class FileDialogNativeTests
     {
         var dialog = new SaveFileDialog { InitialDirectory = directory, FileName = "new file", DefaultExt = ".txt", CreatePrompt = true, AddToRecent = false };
         var confirmations = 0;
-        var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        var submissions = 0;
+        var result = DriveSave(dialog, directory, (window, message, tick) =>
         {
             if (message)
             {
                 confirmations++;
                 NativeMethods.Respond(window, Yes);
             }
-            else if (tick >= SelectionTick)
+            else if (tick >= SelectionTick && submissions == 0)
             {
+                submissions++;
                 NativeMethods.Respond(window, Accept);
             }
         });
@@ -725,20 +752,89 @@ public sealed partial class FileDialogNativeTests
         Require(File.ReadAllText(dialog.FileName) == "saved", "SaveFileDialog.OpenFile did not write the selected target.");
         dialog = new SaveFileDialog { FileName = existing, AddToRecent = false };
         confirmations = 0;
-        result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        submissions = 0;
+        result = DriveSave(dialog, directory, (window, message, tick) =>
         {
             if (message)
             {
                 confirmations++;
                 NativeMethods.Respond(window, confirmations == 1 ? No : Yes);
             }
-            else if (tick >= SelectionTick)
+            else if (tick >= SelectionTick && submissions < SecondFilter && submissions <= confirmations)
             {
+                submissions++;
                 NativeMethods.Respond(window, Accept);
             }
         });
-        Require(result == true && confirmations == SecondFilter && File.ReadAllText(existing) == "second", "Overwrite confirmation truncated or rejected the file incorrectly.");
+        Require(result == true && confirmations == SecondFilter && File.ReadAllText(existing) == SecondFileContents, "Overwrite confirmation truncated or rejected the file incorrectly.");
         Require(Directory.GetFiles(directory, ".rpf-*").Length == 0, "Save probe leaked a temporary file.");
+    }
+
+    /// <summary>Posts save submissions after startup without holding the automation tick across a confirmation.</summary>
+    /// <param name="dialog">The managed save dialog.</param>
+    /// <param name="directory">The expected initial folder.</param>
+    /// <param name="step">The scenario's response and confirmation driver.</param>
+    /// <returns>The managed modal result.</returns>
+    private static bool? DriveSave(SaveFileDialog dialog, string directory, Action<nint, bool, int> step)
+    {
+        var handlers = new List<ResponseIdleHandler>();
+        uint source = 0;
+        ExceptionDispatchInfo? failure = null;
+        try
+        {
+            var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+            {
+                if (message)
+                {
+                    step(window, true, tick);
+                    return;
+                }
+
+                var button = NativeMethods.ResponseWidget(window, Accept);
+                if (source != 0 || tick < SelectionTick || CurrentFolder(window) != directory ||
+                    button == 0 || NativeMethods.InitialHintSensitive(button) == 0 ||
+                    NativeMethods.InitialHintSensitive(FileChooser(window)) == 0)
+                {
+                    return;
+                }
+
+                ResponseIdleHandler handler = _ =>
+                {
+                    source = 0;
+                    try
+                    {
+                        step(window, false, tick);
+                    }
+                    catch (Exception exception)
+                    {
+                        failure ??= ExceptionDispatchInfo.Capture(exception);
+                        NativeMethods.Respond(window, Cancel);
+                    }
+
+                    return 0;
+                };
+                handlers.Add(handler);
+                source = NativeMethods.ResponseIdleAdd(Marshal.GetFunctionPointerForDelegate(handler), 0);
+                Require(source != 0, "The save submission could not be queued.");
+            });
+            failure?.Throw();
+            return result;
+        }
+        finally
+        {
+            _ = RunOnGtkWorker(() =>
+            {
+                if (source == 0)
+                {
+                    return true;
+                }
+
+                _ = NativeMethods.ResponseIdleRemove(source);
+                source = 0;
+                return true;
+            });
+            GC.KeepAlive(handlers);
+        }
     }
 
     /// <summary>Additional directory/shortcut options, native error messages and deterministic cleanup operate.</summary>

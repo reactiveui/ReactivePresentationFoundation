@@ -113,6 +113,7 @@ internal static class GtkDialogLoop
     /// <param name="pumpCallback">Owner-thread work allowed only while the dialog is active.</param>
     /// <param name="responseFilter">Owner-thread response filter that can defer acceptance.</param>
     /// <param name="completedResponse">Checks for deferred completion without blocking.</param>
+    /// <param name="acceptance">Application acceptance and deferred response ownership.</param>
     /// <returns>The selected response identifier.</returns>
     internal static int Run(
         nint dialog,
@@ -120,11 +121,12 @@ internal static class GtkDialogLoop
         GtkDialogOwnerLifetime? lifetime = null,
         Action? pumpCallback = null,
         Func<int, bool>? responseFilter = null,
-        Func<int?>? completedResponse = null)
+        Func<int?>? completedResponse = null,
+        GtkDialogAcceptance? acceptance = null)
     {
         var frame = new DispatcherFrame(exitWhenRequested: false, exitOnShutdown: true);
         lifetime?.AddFrame(frame);
-        var state = new ResponseState(frame, responseFilter);
+        var state = new ResponseState(frame, responseFilter, acceptance?.AcceptResponse);
         ResponseHandler handler = (_, value, _) => state.OnResponse(value);
         var signal = NativeMethods.Connect(dialog, "response", Marshal.GetFunctionPointerForDelegate(handler), 0, 0, 0);
         DeleteHandler preventDestroy = static (_, _, _) => 1;
@@ -133,16 +135,17 @@ internal static class GtkDialogLoop
         var nestedCallbacks = new CallbackState(frame, () => CheckFailures(state, checkCallback));
         var completion = new CallbackState(frame, () => CompleteWhenReady(frame, lifetime, state, completedResponse));
         using var completionSource = new CompletionSource(completion.Check, nestedCallbacks.Check, completion.Fail);
+        state.WaitForNestedResponse = finished => WaitForNestedResponse(
+            frame,
+            lifetime,
+            callbacks.Check,
+            completionSource.Schedule,
+            () => finished() || acceptance?.ResponsePending?.Invoke() == false);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
         timer.Tick += (_, _) => Pump(frame, lifetime, callbacks.Check, completedResponse is null ? null : completionSource.Schedule);
         try
         {
-            if (!CanContinue(frame, lifetime))
-            {
-                return state.Response;
-            }
-
-            if (!Present(dialog, Check, frame, lifetime))
+            if (!CanContinue(frame, lifetime) || !Present(dialog, Check, frame, lifetime))
             {
                 return state.Response;
             }
@@ -166,15 +169,69 @@ internal static class GtkDialogLoop
             GC.KeepAlive(preventDestroy);
         }
 
-        void Check()
+        void Check() => CheckActiveCallbacks(state, checkCallback, frame, lifetime, pumpCallback);
+    }
+
+    /// <summary>Checks native failures before running work belonging to an active modal invocation.</summary>
+    /// <param name="state">The connected response state.</param>
+    /// <param name="checkCallback">The native callback failure check.</param>
+    /// <param name="frame">The active modal frame.</param>
+    /// <param name="lifetime">The optional owner lifetime.</param>
+    /// <param name="pumpCallback">The work permitted while the invocation remains active.</param>
+    private static void CheckActiveCallbacks(
+        ResponseState state,
+        Action? checkCallback,
+        DispatcherFrame frame,
+        GtkDialogOwnerLifetime? lifetime,
+        Action? pumpCallback)
+    {
+        CheckFailures(state, checkCallback);
+        if (!CanContinue(frame, lifetime))
         {
-            CheckFailures(state, checkCallback);
+            return;
+        }
+
+        pumpCallback?.Invoke();
+    }
+
+    /// <summary>Finishes a reentrant native response before returning to its application callback.</summary>
+    /// <param name="ownerFrame">The modal frame that owns the response connection.</param>
+    /// <param name="lifetime">The optional owner lifetime.</param>
+    /// <param name="checkCallbacks">Checks captured callback failures.</param>
+    /// <param name="scheduleCompletion">Schedules validation behind native input.</param>
+    /// <param name="finished">Checks whether this response has completed or been superseded.</param>
+    private static void WaitForNestedResponse(
+        DispatcherFrame ownerFrame,
+        GtkDialogOwnerLifetime? lifetime,
+        Action checkCallbacks,
+        Action scheduleCompletion,
+        Func<bool> finished)
+    {
+        var frame = new DispatcherFrame(exitWhenRequested: false, exitOnShutdown: true);
+        lifetime?.AddFrame(frame);
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
+        timer.Tick += (_, _) => Pump(frame, lifetime, Check, scheduleCompletion);
+        try
+        {
+            Check();
             if (!CanContinue(frame, lifetime))
             {
                 return;
             }
 
-            pumpCallback?.Invoke();
+            timer.Start();
+            Dispatcher.PushFrame(frame);
+        }
+        finally
+        {
+            timer.Stop();
+            lifetime?.RemoveFrame(frame);
+        }
+
+        void Check()
+        {
+            checkCallbacks();
+            frame.Continue = frame.Continue && CanContinue(ownerFrame, lifetime) && !finished();
         }
     }
 
@@ -209,7 +266,7 @@ internal static class GtkDialogLoop
             return;
         }
 
-        state.Complete(response);
+        state.Accept(response);
     }
 
     /// <summary>Shows and presents a dialog while honoring reentrant owner closure.</summary>
@@ -405,13 +462,26 @@ internal static class GtkDialogLoop
     /// <summary>Retains the first response for one modal invocation.</summary>
     /// <param name="frame">The frame to stop after a response.</param>
     /// <param name="responseFilter">The optional deferred acceptance filter.</param>
-    private sealed class ResponseState(DispatcherFrame frame, Func<int, bool>? responseFilter)
+    /// <param name="acceptResponse">The optional connected application acceptance callback.</param>
+    private sealed class ResponseState(DispatcherFrame frame, Func<int, bool>? responseFilter, Func<int, bool>? acceptResponse)
     {
         /// <summary>The failure captured at the unmanaged response boundary.</summary>
         private ExceptionDispatchInfo? _failure;
 
         /// <summary>Whether a response has already been captured.</summary>
         private bool _hasResponse;
+
+        /// <summary>Identifies the latest native response during nested application callbacks.</summary>
+        private long _generation;
+
+        /// <summary>Identifies the latest response whose application callback has returned.</summary>
+        private long _completedGeneration;
+
+        /// <summary>Counts application acceptance callbacks currently on the stack.</summary>
+        private int _acceptanceDepth;
+
+        /// <summary>Gets or sets the pump used to finish a response emitted inside an application callback.</summary>
+        internal Action<Func<bool>>? WaitForNestedResponse { get; set; }
 
         /// <summary>Gets the first native response, or zero before a response.</summary>
         internal int Response { get; private set; }
@@ -430,9 +500,17 @@ internal static class GtkDialogLoop
 
             try
             {
+                var generation = ++_generation;
                 if (responseFilter?.Invoke(value) != false)
                 {
-                    Complete(value);
+                    Accept(value);
+                }
+                else if (_acceptanceDepth != 0)
+                {
+                    // A synchronous native response emitted from application code must finish its
+                    // own callback before that native emission returns to the application.
+                    WaitForNestedResponse?.Invoke(() => _hasResponse || _failure is not null ||
+                        _generation != generation || _completedGeneration >= generation);
                 }
             }
             catch (Exception exception)
@@ -442,9 +520,34 @@ internal static class GtkDialogLoop
             }
         }
 
+        /// <summary>Invokes application acceptance without disconnecting reentrant native responses.</summary>
+        /// <param name="value">The validated native response.</param>
+        internal void Accept(int value)
+        {
+            if (_hasResponse || _failure is not null)
+            {
+                return;
+            }
+
+            var generation = _generation;
+            _acceptanceDepth++;
+            try
+            {
+                if (acceptResponse?.Invoke(value) != false)
+                {
+                    Complete(value);
+                }
+            }
+            finally
+            {
+                _acceptanceDepth--;
+                _completedGeneration = Math.Max(_completedGeneration, generation);
+            }
+        }
+
         /// <summary>Completes a response after optional asynchronous validation.</summary>
         /// <param name="value">The response to publish.</param>
-        internal void Complete(int value)
+        private void Complete(int value)
         {
             if (_hasResponse)
             {

@@ -463,38 +463,12 @@ internal sealed partial class GtkFileDialog : IDisposable
 
     /// <summary>Shows or resumes the native chooser.</summary>
     /// <returns>Whether a selection was submitted.</returns>
-    internal bool Show()
-    {
-        _acceptedFolders = null;
-        if (!PrepareFolderChooserForShow())
-        {
-            return false;
-        }
+    internal bool Show() => ShowCore(null);
 
-        while (!IsCancelled && RunChooser() == Accept && !IsCancelled)
-        {
-            if (_folderNameEntry is not null)
-            {
-                CheckCallbacks();
-                if (IsCancelled)
-                {
-                    return false;
-                }
-
-                if (_acceptedFolders is null)
-                {
-                    Message(CommonDialogResources.GetString("GtkFolderInvalidSelection"));
-                    continue;
-                }
-
-                return true;
-            }
-
-            return true;
-        }
-
-        return false;
-    }
+    /// <summary>Shows the chooser with application acceptance inside connected response handling.</summary>
+    /// <param name="acceptSelection">Validates a selection while response handling remains connected.</param>
+    /// <returns>Whether a selection was submitted.</returns>
+    internal bool ShowWithAcceptance(Func<string[], int, bool> acceptSelection) => ShowCore(acceptSelection);
 
     /// <summary>Shows a default-negative creation/replacement confirmation.</summary>
     /// <param name="message">The text to display.</param>
@@ -581,6 +555,42 @@ internal sealed partial class GtkFileDialog : IDisposable
 
             _gtkThread = Thread.CurrentThread;
         }
+    }
+
+    /// <summary>Shows or resumes the chooser with optional connected application acceptance.</summary>
+    /// <param name="acceptSelection">Validates a selection while response handling remains connected.</param>
+    /// <returns>Whether a selection was submitted.</returns>
+    private bool ShowCore(Func<string[], int, bool>? acceptSelection)
+    {
+        _acceptedFolders = null;
+        if (!PrepareFolderChooserForShow())
+        {
+            return false;
+        }
+
+        while (!IsCancelled && RunChooser(acceptSelection) == Accept && !IsCancelled)
+        {
+            if (_folderNameEntry is not null)
+            {
+                CheckCallbacks();
+                if (IsCancelled)
+                {
+                    return false;
+                }
+
+                if (_acceptedFolders is null)
+                {
+                    Message(CommonDialogResources.GetString("GtkFolderInvalidSelection"));
+                    continue;
+                }
+
+                return true;
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>Creates a chooser with folder responses owned entirely by RPF.</summary>
@@ -828,8 +838,9 @@ internal sealed partial class GtkFileDialog : IDisposable
     }
 
     /// <summary>Reimports the owner before showing or resuming the chooser.</summary>
+    /// <param name="acceptSelection">Validates a selection while response handling remains connected.</param>
     /// <returns>The native response.</returns>
-    private int RunChooser()
+    private int RunChooser(Func<string[], int, bool>? acceptSelection)
     {
         if (IsCancelled)
         {
@@ -842,15 +853,50 @@ internal sealed partial class GtkFileDialog : IDisposable
         }
 
         using var acceptance = _folderNameEntry is null ? null : new GtkFolderAcceptanceSession(_chooser, _folderNameEntry, GetSelectedNames, _dereferenceLinks);
+        var callbacks = CreateAcceptanceCallbacks(acceptance, acceptSelection);
         var response = GtkDialogLoop.Run(
             _dialog,
             CheckCallbacks,
             _ownerLifetime,
             PumpRootProbe,
             acceptance is null ? null : acceptance.FilterResponse,
-            acceptance is null ? null : acceptance.CompleteResponse);
+            acceptance is null ? null : acceptance.CompleteResponse,
+            callbacks);
         _acceptedFolders = acceptance?.AcceptedSelection;
         return response == FolderAccept && _folderNameEntry is not null ? Accept : response;
+    }
+
+    /// <summary>Connects application acceptance to the lifetime of a deferred native response.</summary>
+    /// <param name="acceptance">The folder validation, if any.</param>
+    /// <param name="acceptSelection">The optional application acceptance transaction.</param>
+    /// <returns>The grouped callbacks, or null for a native-only invocation.</returns>
+    private GtkDialogAcceptance? CreateAcceptanceCallbacks(GtkFolderAcceptanceSession? acceptance, Func<string[], int, bool>? acceptSelection) =>
+        acceptSelection is null ? null : new GtkDialogAcceptance(
+            value => AcceptResponse(value, acceptance, acceptSelection),
+            acceptance is null ? null : acceptance.IsResponsePending);
+
+    /// <summary>Publishes a validated native selection while keeping response handling connected.</summary>
+    /// <param name="value">The native response.</param>
+    /// <param name="acceptance">The deferred folder validation, if any.</param>
+    /// <param name="acceptSelection">The application acceptance transaction.</param>
+    /// <returns>Whether the native modal invocation may complete.</returns>
+    private bool AcceptResponse(int value, GtkFolderAcceptanceSession? acceptance, Func<string[], int, bool> acceptSelection)
+    {
+        if (value is not (Accept or FolderAccept))
+        {
+            return true;
+        }
+
+        _acceptedFolders = acceptance?.AcceptedSelection;
+        if (acceptance is not null && _acceptedFolders is null)
+        {
+            Message(CommonDialogResources.GetString("GtkFolderInvalidSelection"));
+            return false;
+        }
+
+        var names = FileNames;
+        var filterIndex = _model is FileDialog ? FilterIndex : 0;
+        return !IsCancelled && acceptSelection(names, filterIndex);
     }
 
     /// <summary>Attaches a discovered root on the active chooser's GTK owner thread.</summary>

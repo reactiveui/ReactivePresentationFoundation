@@ -90,7 +90,7 @@ public sealed partial class FileDialogNativeTests
             Func<int?> completed = Completed;
             try
             {
-                _ = Drive(() => (int)run.Invoke(null, [window, check, null, null, null, completed])!, Tick);
+                _ = Drive(() => (int)run.Invoke(null, [window, check, null, null, null, completed, null])!, Tick);
                 return null;
             }
             catch (TargetInvocationException exception) when (exception.InnerException is not null)

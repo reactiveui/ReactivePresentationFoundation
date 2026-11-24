@@ -1,6 +1,7 @@
 <Project>
   <Import Project="../../Directory.Build.props" />
   <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <TargetFramework Condition="'$(MSBuildProjectName)' == 'Wpf'">net11.0-windows</TargetFramework>
     <TargetFramework Condition="'$(MSBuildProjectName)' == 'Rpf'">net11.0</TargetFramework>
   </PropertyGroup>

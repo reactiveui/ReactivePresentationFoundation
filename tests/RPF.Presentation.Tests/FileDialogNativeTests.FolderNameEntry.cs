@@ -342,7 +342,7 @@ public sealed partial class FileDialogNativeTests
 
         await Assert.That(accepted.Result).IsTrue();
         await Assert.That(accepted.Name).IsEqualTo(initialName);
-        await Assert.That(accepted.Events.SequenceEqual(new[] { initialName })).IsTrue();
+        await Assert.That(string.Join('\n', accepted.Events)).IsEqualTo(initialName);
         await Assert.That(selected.Result).IsTrue();
         await Assert.That(selected.SelectedText).IsEqualTo(Path.GetFileName(child));
         await Assert.That(selected.Name).IsEqualTo(child);
@@ -577,15 +577,18 @@ public sealed partial class FileDialogNativeTests
     {
         var dialog = new OpenFolderDialog { InitialDirectory = initialDirectory, FolderName = initialName, Multiselect = multi, AddToRecent = false };
         var events = new List<string>();
+        var observedEvents = 0;
         dialog.FolderOk += (_, args) =>
         {
             events.Add(dialog.FolderName);
             args.Cancel = veto && events.Count == 1;
+            Volatile.Write(ref observedEvents, events.Count);
         };
         string? directory = null;
         string? initialText = null;
         string? selectedText = null;
         var initialized = false;
+        var submissions = 0;
         var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
         {
             if (message || tick < SelectionTick || !FolderChooserReady(window))
@@ -612,20 +615,44 @@ public sealed partial class FileDialogNativeTests
                 return;
             }
 
-            if (selectChild)
+            if (selectChild && !TrySelectFolderName(window, entry, child, out selectedText))
             {
-                _ = Call(SetFileNameMethod, window, child);
-                if (!SelectedNames(window).Contains(child, StringComparer.Ordinal))
-                {
-                    return;
-                }
-
-                selectedText = EntryText(entry);
+                return;
             }
 
+            if (!CanSubmitFolderName(veto, submissions, Volatile.Read(ref observedEvents)))
+            {
+                return;
+            }
+
+            submissions++;
             ClickFolderSelect(window);
         });
         return (result, directory, initialText, selectedText, dialog.FolderName, dialog.FolderNames, [.. events]);
+    }
+
+    /// <summary>Selects the requested child and captures the resulting entry text.</summary>
+    /// <param name="window">The chooser window.</param>
+    /// <param name="entry">The folder name entry.</param>
+    /// <param name="child">The child folder path.</param>
+    /// <param name="selectedText">The text after selection.</param>
+    /// <returns>Whether the selection is visible to the chooser.</returns>
+    private static bool TrySelectFolderName(nint window, nint entry, string child, out string? selectedText)
+    {
+        _ = Call(SetFileNameMethod, window, child);
+        selectedText = EntryText(entry);
+        return SelectedNames(window).Contains(child, StringComparer.Ordinal);
+    }
+
+    /// <summary>Limits the driver to one response for each intended acceptance attempt.</summary>
+    /// <param name="veto">Whether the first callback rejects the selection.</param>
+    /// <param name="submissions">The number of responses already sent.</param>
+    /// <param name="observedEvents">The number of acceptance callbacks observed.</param>
+    /// <returns>Whether the next response may be sent.</returns>
+    private static bool CanSubmitFolderName(bool veto, int submissions, int observedEvents)
+    {
+        const int vetoAttempts = 2;
+        return submissions <= observedEvents && submissions < (veto ? vetoAttempts : 1);
     }
 
     /// <summary>Checks that a missing typed folder produces an error and keeps the chooser open.</summary>

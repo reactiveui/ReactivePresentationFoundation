@@ -145,10 +145,18 @@ public abstract partial class FileDialog : CommonItemDialog
         try
         {
             using var dialog = new GtkFileDialog(this, session, cancellationToken);
-            while (dialog.Show())
+            string[] acceptedNames = null;
+            if (!dialog.ShowWithAcceptance(AcceptSelection) || dialog.IsCancelled || acceptedNames is null)
             {
-                var names = dialog.FileNames;
-                var filterIndex = dialog.FilterIndex;
+                return false;
+            }
+
+            return dialog.CallerBridge.TryInvoke(
+                () => CompleteAcceptedSelection(() => GtkSharedDispatcher.Invoke(() => dialog.RememberAcceptedSelection(acceptedNames))),
+                out var result) && result;
+
+            bool AcceptSelection(string[] names, int filterIndex)
+            {
                 if (!dialog.CallerBridge.TryInvoke(
                     () => TryAcceptFromNative(
                         names,
@@ -162,32 +170,19 @@ public abstract partial class FileDialog : CommonItemDialog
                                 return true;
                             });
                         }),
-                    out var accepted))
+                    out var accepted) || !accepted)
                 {
                     return false;
                 }
 
-                if (!accepted)
-                {
-                    continue;
-                }
-
-                if (dialog.IsCancelled)
-                {
-                    return false;
-                }
-
-                return dialog.CallerBridge.TryInvoke(
-                    () => CompleteAcceptedSelection(() => GtkSharedDispatcher.Invoke(() => dialog.RememberAcceptedSelection(names))),
-                    out var result) && result;
+                acceptedNames ??= names;
+                return true;
             }
         }
         catch (OperationCanceledException exception) when (session.IsCancellation(exception, cancellationToken))
         {
             return false;
         }
-
-        return false;
     }
 
     /// <summary>Restores file-specific options, leaving derived reset quirks intact.</summary>

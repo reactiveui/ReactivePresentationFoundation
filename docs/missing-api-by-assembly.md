@@ -33,6 +33,16 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+GTK file and folder choosers retain a second acceptance received while an earlier acceptance callback is still
+running. Fedora 45 native response tests cover nested acceptance and veto on isolated X11 and headless Wayland;
+the folder-name, save confirmation, veto/retry and composite native chooser checks also pass on both backends. On Windows, interactive WPF 11 Shell probes
+observed nested `FileOk` acceptance followed by restoration of the original file name and a separate double veto;
+the RPF Shell checks matched.
+The nested dispatcher now
+pumps Windows messages and restores the synchronization context, with six focused tests passing against both WPF
+and RPF. These checks do not establish full dispatcher or dialog parity, native Cocoa behavior, or visual parity.
+`OpenFolderDialog` remains incomplete.
+
 GTK file and folder dialogs, message boxes and system colors use a shared GTK dispatcher, with caller callbacks and
 owner lifetime managed across dispatcher threads. The managed dispatcher validation suite passed on Windows and Fedora 45,
 including publication, cancellation and shutdown failure paths. On Fedora 45, sequential public folder-dialog cancellation
