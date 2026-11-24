@@ -32,10 +32,10 @@ public sealed partial class FileDialogNativeTests
 
         var sync = GetSeatRemapSyncDirectory();
         var root = Directory.CreateTempSubdirectory("rpf-seat-chooser-");
-        var selectedFile = Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_SELECTED_FILE") == "1"
-            ? Path.Combine(root.FullName, "selected.txt")
-            : null;
-        if (selectedFile is not null)
+        var multiple = Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_MULTIPLE_FILES") == "1";
+        var single = Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_SELECTED_FILE") == "1";
+        var selectedFiles = GetRemapSelectedFiles(root.FullName, multiple, single);
+        foreach (var selectedFile in selectedFiles)
         {
             await File.WriteAllTextAsync(selectedFile, "selected before seat removal");
         }
@@ -43,10 +43,10 @@ public sealed partial class FileDialogNativeTests
         var gate = new RootProbeGate(RunOnGtkWorker(static () => Environment.CurrentManagedThreadId));
         CommonItemDialog model = Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_FOLDER") == "1"
             ? new OpenFolderDialog { InitialDirectory = root.FullName, RootDirectory = root.FullName, AddToRecent = false }
-            : new OpenFileDialog { InitialDirectory = root.FullName, RootDirectory = root.FullName, AddToRecent = false };
+            : new OpenFileDialog { InitialDirectory = root.FullName, RootDirectory = root.FullName, AddToRecent = false, Multiselect = multiple };
         Func<string, bool> exists = gate.Exists;
         var backend = RunOnGtkWorker(() => (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, exists], null)!);
-        var state = new SeatRemapObservation(gate, backend, sync, root.FullName, selectedFile);
+        var state = new SeatRemapObservation(gate, backend, sync, root.FullName, selectedFiles);
         try
         {
             var accepted = Drive(() => RunOnGtkWorker(() => (bool)InvokeBackend(backend, "Show")!), state.Step, maximumTicks: 500);
@@ -76,6 +76,21 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(gate.Finished).IsTrue();
         await Assert.That(gate.TimedOut).IsFalse();
         await File.WriteAllTextAsync(Path.Combine(sync, "chooser-complete"), "remap experiment cancelled; cleanup verified; no input or owner parity claim\n");
+    }
+
+    /// <summary>Creates the requested test selection paths under the temporary root.</summary>
+    /// <param name="root">The temporary folder.</param>
+    /// <param name="multiple">Whether to select two files.</param>
+    /// <param name="single">Whether to select one file when not selecting two.</param>
+    /// <returns>The absolute paths to create and select.</returns>
+    private static string[] GetRemapSelectedFiles(string root, bool multiple, bool single)
+    {
+        if (multiple)
+        {
+            return [Path.Combine(root, "first.txt"), Path.Combine(root, "second.txt")];
+        }
+
+        return single ? [Path.Combine(root, "selected.txt")] : [];
     }
 
     /// <summary>Closes native resources and releases the probe even if cleanup fails.</summary>
@@ -254,8 +269,8 @@ public sealed partial class FileDialogNativeTests
     /// <param name="backend">The native chooser backend.</param>
     /// <param name="sync">The private harness marker directory.</param>
     /// <param name="root">The expected initial chooser folder.</param>
-    /// <param name="selectedFile">An optional file to select before disconnecting.</param>
-    private sealed class SeatRemapObservation(RootProbeGate gate, IDisposable backend, string sync, string root, string? selectedFile)
+    /// <param name="selectedFiles">Files to select before disconnecting.</param>
+    private sealed class SeatRemapObservation(RootProbeGate gate, IDisposable backend, string sync, string root, string[] selectedFiles)
     {
         /// <summary>The round trip must finish before the probe's thirty-second watchdog.</summary>
         private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(20);
@@ -299,8 +314,8 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Whether readiness was queued.</summary>
         private bool _ready;
 
-        /// <summary>Whether a selected-file request has been sent to GTK.</summary>
-        private bool _selectionRequested;
+        /// <summary>The number of file selection requests sent to GTK.</summary>
+        private int _selectionRequests;
 
         /// <summary>The last selection observed while preparing the disconnect.</summary>
         private string[] _initialSelection = [];
@@ -407,7 +422,7 @@ public sealed partial class FileDialogNativeTests
             $"remapped={_remapped}\nreconnected-default={ReconnectedDefault}\nchooser-state-preserved={ChooserStatePreserved}\n" +
             $"before-folder={FormatFolder(_before)}\nafter-folder={FormatFolder(_after)}\n" +
             $"first-after-folder={FormatFolder(_firstAfter)}\nrestore-attempted={RestoreAttempted}\nrestore-accepted={RestoreAccepted}\n" +
-            $"requested-file={selectedFile ?? "<none>"}\nselection-requested={_selectionRequested}\ninitial-names={string.Join('|', _initialSelection)}\n" +
+            $"requested-files={string.Join('|', selectedFiles)}\nselection-requests={_selectionRequests}\ninitial-names={string.Join('|', _initialSelection)}\n" +
             $"before-names={string.Join('|', _before?.Names ?? [])}\nafter-names={string.Join('|', _after?.Names ?? [])}\n" +
             $"responsive-ticks-after-removal={ResponsiveTicksAfterRemoval}\ncancelled-while-blocked={CancelledWhileBlocked}\n" +
             $"failure={Failure}\nkeyboard-input=none\nowner-parity=not-validated\nseat-added-marker=successful-screen-remap-not-old-display-signal\n";
@@ -544,7 +559,7 @@ public sealed partial class FileDialogNativeTests
             }
 
             var names = SelectedNames(window);
-            if (selectedFile is not null && !names.SequenceEqual([selectedFile], StringComparer.Ordinal))
+            if (selectedFiles.Length != 0 && !MatchesRequestedSelection(names))
             {
                 return;
             }
@@ -625,7 +640,7 @@ public sealed partial class FileDialogNativeTests
         /// <returns>Whether the requested selection is visible to GTK.</returns>
         private bool PrepareInitialSelection(nint window)
         {
-            if (selectedFile is null)
+            if (selectedFiles.Length == 0)
             {
                 return true;
             }
@@ -635,10 +650,15 @@ public sealed partial class FileDialogNativeTests
                 return false;
             }
 
-            if (!_selectionRequested)
+            _initialSelection = SelectedNames(window);
+            if (_selectionRequests == 0)
             {
-                _selectionRequested = true;
-                if (NativeMethods.RemapSelectFilename(FileChooser(window), selectedFile) == 0)
+                _selectionRequests++;
+                if (selectedFiles.Length > 1)
+                {
+                    NativeMethods.SelectAll(window);
+                }
+                else if (NativeMethods.RemapSelectFilename(FileChooser(window), selectedFiles[0]) == 0)
                 {
                     Failure = "GTK rejected the initial file selection.";
                     NativeMethods.Respond(window, Cancel);
@@ -647,9 +667,14 @@ public sealed partial class FileDialogNativeTests
                 return false;
             }
 
-            _initialSelection = SelectedNames(window);
-            return _initialSelection.SequenceEqual([selectedFile], StringComparer.Ordinal);
+            return MatchesRequestedSelection(_initialSelection);
         }
+
+        /// <summary>Checks the requested set independently of GTK's selection order.</summary>
+        /// <param name="names">The names reported by GTK.</param>
+        /// <returns>Whether the requested files are selected.</returns>
+        private bool MatchesRequestedSelection(string[] names) =>
+            names.Order(StringComparer.Ordinal).SequenceEqual(selectedFiles.Order(StringComparer.Ordinal), StringComparer.Ordinal);
 
         /// <summary>Queues marker output without waiting on GTK's owner thread.</summary>
         /// <param name="name">The marker file name.</param>

@@ -49,8 +49,9 @@ In a Fedora fatal-critical trace, the first critical originated in GTK's tooltip
 seat, and a minimal window remapped to that display. In an opt-in chooser experiment, direct remapping lost the
 current folder; explicitly restoring it passed multiple file-dialog runs with no selected items and one folder-dialog run
 with its root selection, while GTK still logged criticals. Two later Fedora runs retained one selected file after the
-same experimental remap and folder restoration. Multiselection, input,
-owner relationships, display lifetime and other GTK users still require verification before this can be used as recovery.
+same experimental remap and folder restoration. In two further Fedora runs, an opt-in test with two selected files
+retained only one after remapping and folder restoration; its preservation assertion fails. Exact multiselection restoration,
+input, owner relationships, display lifetime and other GTK users must be resolved before this can be used as recovery.
 
 GTK startup key tracking also quarantines a Wayland seat after keyboard removal until a current keyboard's genuine
 focus entry, including when removal precedes delivery of queued key events. Removed device identities are retained

@@ -114,7 +114,17 @@ and waits until GTK reports that exact selection before allowing disconnection.
 Two Fedora 45 runs retained the selected file after remapping and explicit folder
 restoration; an unselected control also passed. Both selected runs initially
 observed a null folder after the screen change. This verifies one selected file
-only; multiselection, actual keyboard input and owner behavior remain unverified.
+only; actual keyboard input and owner behavior remain unverified.
+
+Set `RPF_RUN_WAYLAND_SEAT_REMAP_MULTIPLE_FILES=1` instead of the single-file
+flag to select both files in a private folder before disconnecting. Two Fedora
+45 runs reached the remap with both files selected, restored the folder, and
+then reported only the first selected file. The preservation assertion fails
+and the runner exits nonzero; this is an unresolved experiment, not an expected
+failure or a production recovery. A single-file control passed with the same
+test build. Initial attempts using successive `select_filename` requests lost
+the first selection before disconnection, so the two-file setup uses GTK's
+select-all operation and verifies both names before the seat is removed.
 
 Verified on Fedora 45 WSL, Weston 15.0.1: the weston-terminal process observed
 `global(18, "wl_seat", 7)`, `global_remove(18)`, then
