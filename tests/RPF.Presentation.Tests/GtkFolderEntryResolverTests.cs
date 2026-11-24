@@ -17,6 +17,9 @@ public sealed class GtkFolderEntryResolverTests
     /// <summary>The chooser's folder name.</summary>
     private const string ChooserFolder = "chooser-folder";
 
+    /// <summary>The internal folder-name syntax helper.</summary>
+    private const string FolderNameSyntaxType = "Microsoft.Win32.FolderDialogNameSyntax";
+
     /// <summary>Typed variables resolve before the chooser folder is applied.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -103,6 +106,48 @@ public sealed class GtkFolderEntryResolverTests
         {
             Environment.SetEnvironmentVariable(upper, null);
             Environment.SetEnvironmentVariable(lower, null);
+        }
+    }
+
+    /// <summary>Exact and case-insensitive matches use the same environment snapshot.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task EnvironmentExpansionUsesOneSnapshot()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("The managed Unix environment expander is used on Unix.");
+            return;
+        }
+
+        var variable = $"RPF_FOLDER_SNAPSHOT_{Guid.NewGuid():N}".ToUpperInvariant();
+        Environment.SetEnvironmentVariable(variable, "before");
+        try
+        {
+            var expand = typeof(OpenFolderDialog).Assembly.GetType(FolderNameSyntaxType, throwOnError: true)!
+                .GetMethod("ExpandEnvironmentVariablesCancellable", BindingFlags.NonPublic | BindingFlags.Static)!
+                .CreateDelegate<Func<string, Func<bool>, string>>();
+            var checks = 0;
+            bool ChangeDuringSnapshot()
+            {
+                checks++;
+                const int FirstSnapshotEntry = 3;
+                if (checks != FirstSnapshotEntry)
+                {
+                    return false;
+                }
+
+                Environment.SetEnvironmentVariable(variable, "after");
+                return false;
+            }
+
+            var result = expand($"%{variable}%/%{variable.ToLowerInvariant()}%", ChangeDuringSnapshot);
+            await Assert.That(result).IsEqualTo("before/before");
+            await Assert.That(Environment.GetEnvironmentVariable(variable)).IsEqualTo("after");
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(variable, null);
         }
     }
 
@@ -247,7 +292,7 @@ public sealed class GtkFolderEntryResolverTests
             return;
         }
 
-        var expand = typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.FolderDialogNameSyntax", throwOnError: true)!
+        var expand = typeof(OpenFolderDialog).Assembly.GetType(FolderNameSyntaxType, throwOnError: true)!
             .GetMethod("ExpandEnvironmentVariablesCancellable", BindingFlags.NonPublic | BindingFlags.Static)!
             .CreateDelegate<Func<string, Func<bool>, string>>();
         const int Repetitions = 10_000;
@@ -272,6 +317,6 @@ public sealed class GtkFolderEntryResolverTests
     /// <summary>Obtains the shared entry expander without exposing a public API.</summary>
     /// <returns>The expander delegate.</returns>
     private static Func<string, string> Expander() =>
-        typeof(OpenFolderDialog).Assembly.GetType("Microsoft.Win32.FolderDialogNameSyntax", throwOnError: true)!
+        typeof(OpenFolderDialog).Assembly.GetType(FolderNameSyntaxType, throwOnError: true)!
             .GetMethod("ExpandEnvironmentVariables", BindingFlags.NonPublic | BindingFlags.Static)!.CreateDelegate<Func<string, string>>();
 }

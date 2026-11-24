@@ -148,7 +148,7 @@ internal static class FolderDialogNameSyntax
     {
         var result = new StringBuilder();
         var position = 0;
-        Dictionary<string, KeyValuePair<string, string>>? variables = null;
+        (Dictionary<string, string> Exact, Dictionary<string, KeyValuePair<string, string>> Folded)? variables = null;
         while (position < name.Length)
         {
             ThrowIfCancelled(isCancelled);
@@ -166,8 +166,7 @@ internal static class FolderDialogNameSyntax
             if (variable.Length > 0 && !variable.Contains('='))
             {
                 variables ??= SnapshotUnixEnvironment(isCancelled);
-                value = Environment.GetEnvironmentVariable(variable);
-                if (value is null && variables.TryGetValue(variable, out var match))
+                if (!variables.Value.Exact.TryGetValue(variable, out value) && variables.Value.Folded.TryGetValue(variable, out var match))
                 {
                     value = match.Value;
                 }
@@ -188,23 +187,29 @@ internal static class FolderDialogNameSyntax
         return result.ToString();
     }
 
-    /// <summary>Snapshots deterministic case-insensitive Unix environment matches.</summary>
+    /// <summary>Snapshots exact and deterministic case-insensitive Unix environment matches.</summary>
     /// <param name="isCancelled">Whether the owning operation has ended.</param>
-    /// <returns>Values keyed without regard to case.</returns>
-    private static Dictionary<string, KeyValuePair<string, string>> SnapshotUnixEnvironment(Func<bool> isCancelled)
+    /// <returns>Values keyed with and without regard to case.</returns>
+    private static (Dictionary<string, string> Exact, Dictionary<string, KeyValuePair<string, string>> Folded) SnapshotUnixEnvironment(Func<bool> isCancelled)
     {
-        var variables = new Dictionary<string, KeyValuePair<string, string>>(StringComparer.OrdinalIgnoreCase);
+        var exact = new Dictionary<string, string>(StringComparer.Ordinal);
+        var folded = new Dictionary<string, KeyValuePair<string, string>>(StringComparer.OrdinalIgnoreCase);
         foreach (DictionaryEntry entry in Environment.GetEnvironmentVariables())
         {
             ThrowIfCancelled(isCancelled);
-            if (entry.Key is string key && entry.Value is string value &&
-                (!variables.TryGetValue(key, out var current) || string.CompareOrdinal(key, current.Key) < 0))
+            if (entry.Key is not string key || entry.Value is not string value)
             {
-                variables[key] = new(key, value);
+                continue;
+            }
+
+            exact[key] = value;
+            if (!folded.TryGetValue(key, out var current) || string.CompareOrdinal(key, current.Key) < 0)
+            {
+                folded[key] = new(key, value);
             }
         }
 
-        return variables;
+        return (exact, folded);
     }
 
     /// <summary>Stops expansion after its owning operation has ended.</summary>
