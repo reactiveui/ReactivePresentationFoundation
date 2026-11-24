@@ -16,7 +16,18 @@ public sealed partial class FileDialogNativeTests
     /// <remarks>This test sends no keyboard input and does not validate held keys or repeat cancellation.</remarks>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task WaylandSeatRemovalAndReconnectWhileRootProbeIsBlocked()
+    public Task WaylandSeatRemovalAndReconnectWhileRootProbeIsBlocked() => VerifyWaylandSeatRemoval(folder: false);
+
+    /// <summary>Checks seat removal and reconnection while an open-folder chooser is starting.</summary>
+    /// <remarks>This test sends no keyboard input and does not validate held keys or repeat cancellation.</remarks>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public Task WaylandFolderSeatRemovalAndReconnectWhileRootProbeIsBlocked() => VerifyWaylandSeatRemoval(folder: true);
+
+    /// <summary>Runs the real-seat scenario with a file or folder chooser.</summary>
+    /// <param name="folder">Whether to use an open-folder chooser.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyWaylandSeatRemoval(bool folder)
     {
         if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMOVAL_TEST") != "1")
         {
@@ -33,7 +44,9 @@ public sealed partial class FileDialogNativeTests
         var sync = GetSeatRemovalSyncDirectory();
         var root = Directory.CreateTempSubdirectory("rpf-seat-chooser-");
         var gate = new RootProbeGate(RunOnGtkWorker(static () => Environment.CurrentManagedThreadId));
-        var model = new OpenFileDialog { InitialDirectory = root.FullName, RootDirectory = root.FullName, AddToRecent = false };
+        CommonItemDialog model = folder
+            ? new OpenFolderDialog { InitialDirectory = root.FullName, RootDirectory = root.FullName, AddToRecent = false }
+            : new OpenFileDialog { InitialDirectory = root.FullName, RootDirectory = root.FullName, AddToRecent = false };
         Func<string, bool> exists = gate.Exists;
         var backend = RunOnGtkWorker(() => (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, exists], null)!);
         var state = new SeatRemovalObservation(gate, backend, sync);

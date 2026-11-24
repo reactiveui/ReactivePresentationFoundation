@@ -95,6 +95,14 @@ exited at the test deadline before the `seat-added` callback marker; GTK logged
 invalid-seat pointer and keyboard criticals. This run did not exercise
 `OpenFolderDialog`, keyboard input, or recovery on a different display.
 
+The separate `WaylandFolderSeatRemovalAndReconnectWhileRootProbeIsBlocked`
+test runs the same scenario with `OpenFolderDialog`; use that test name in the
+filter above. On Fedora 45 with GTK 3.24.52, Weston 15.0.1 and .NET 11.0.0 it
+also failed: the original seat was removed and the GTK pump remained responsive,
+but no replacement seat callback arrived before the deadline. GTK logged
+invalid-seat keyboard criticals during cleanup. This test likewise sends no keys
+and does not verify remapping or recovery.
+
 The test-only remap experiment can be run with the same command by selecting
 `WaylandSeatRemapWhileRootProbeIsBlocked` and adding both
 `RPF_RUN_WAYLAND_SEAT_REMAP_TEST=1` and

@@ -44,7 +44,7 @@ guard currently observes the latter, and its retained references may delay final
 GTK event copies can contain a borrowed seat pointer, so retaining the seat until chooser closure or releasing it at
 an idle callback are not yet verified safe solutions. A [Fedora Weston RDP test](../validation/FileDialogs/WaylandSeatRemoval/README.md)
 now reproduces real seat-global removal and replacement: GTK 3.24.52 reports removal but does not bind the replacement
-seat and logs invalid-seat criticals; the focused chooser test fails. Queued keys, repeat cancellation,
+seat and logs invalid-seat criticals; focused file and folder chooser tests fail. Queued keys, repeat cancellation,
 replacement-seat input and callback reentrancy remain unverified.
 In a Fedora fatal-critical trace, the first critical originated in GTK's tooltip idle query calling
 `gdk_seat_get_pointer` without a valid default seat. A separate GTK display opened after reconnection bound the new
