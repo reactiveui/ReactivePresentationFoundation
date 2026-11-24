@@ -42,6 +42,12 @@ an idle callback are not yet verified safe solutions. A [Fedora Weston RDP test]
 now reproduces real seat-global removal and replacement: GTK 3.24.52 reports removal but does not bind the replacement
 seat and logs invalid-seat criticals; the focused chooser test fails. Queued keys, repeat cancellation,
 replacement-seat input and callback reentrancy remain unverified.
+In a Fedora fatal-critical trace, the first critical originated in GTK's tooltip idle query calling
+`gdk_seat_get_pointer` without a valid default seat. A separate GTK display opened after reconnection bound the new
+seat, and a minimal window remapped to that display. In an opt-in chooser experiment, direct remapping lost the
+current folder; explicitly restoring it passed multiple file-dialog runs with no selected items and one folder-dialog run
+with its root selection, while GTK still logged criticals. Input,
+owner relationships, display lifetime and other GTK users still require verification before this can be used as recovery.
 
 GTK startup key tracking also quarantines a Wayland seat after keyboard removal until a current keyboard's genuine
 focus entry, including when removal precedes delivery of queued key events. Removed device identities are retained

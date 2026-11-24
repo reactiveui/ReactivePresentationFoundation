@@ -145,6 +145,7 @@ replacement() {
 await 'replacement seat global' replacement
 observed_client_pid=$client_pid
 if [[ ${RPF_RUN_WAYLAND_SEAT_REMOVAL_TEST:-0} == 1 ]]; then
+    : > "$RPF_SEAT_TEST_SYNC_DIR/wire-reconnected"
     await_marker 'seat-added callback marker' "$RPF_SEAT_TEST_SYNC_DIR/seat-added"
     await_marker 'chooser-complete marker' "$RPF_SEAT_TEST_SYNC_DIR/chooser-complete"
     client_exited() { ! kill -0 "$client_pid" 2>/dev/null; }

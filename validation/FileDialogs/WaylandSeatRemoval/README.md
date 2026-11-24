@@ -62,6 +62,8 @@ must remain alive until replacement is observed. Launch only the focused test
 whose callbacks obey this contract; use TUnit assertions for behavior verification.
 The driver creates fresh GTK data and state directories and requires the TUnit
 process to exit successfully after writing `chooser-complete`.
+After observing the replacement global, the driver writes `wire-reconnected`;
+this is wire evidence only and does not imply GTK has bound that seat.
 
 For the opt-in GTK chooser regression, build the focused test project first,
 set `FOCUSED_TEST_DLL` to its absolute Linux output path, and run:
@@ -82,8 +84,28 @@ test remains failing when explicitly selected; it is not an expected-failure
 or a skipped assertion. It sends no keys and does not establish repeat behavior.
 An independent minimal GTK window bound the initial seat and also did not bind
 the replacement during a three-second observation. GTK source queues late seat
-announcements but processes that queue during display initialization; attribution
-of the chooser's critical messages still needs a backtrace.
+announcements but processes that queue during display initialization. A
+fatal-critical backtrace identified GTK's tooltip idle query calling
+`gdk_seat_get_pointer` without a valid default seat; the later keyboard criticals
+have not been separately traced.
+
+The test-only remap experiment can be run with the same command by selecting
+`WaylandSeatRemapWhileRootProbeIsBlocked` and adding both
+`RPF_RUN_WAYLAND_SEAT_REMAP_TEST=1` and
+`RPF_RUN_WAYLAND_SEAT_REMAP_RESTORE=1`. In this experiment `seat-added` means
+the chooser has moved to a new display and its folder has been restored; it
+does not represent a `seat-added` signal on the original display. On Fedora 45,
+multiple runs passed with no skips after explicitly restoring the initial folder,
+including one that first required GTK to report the configured folder. Set
+`RPF_RUN_WAYLAND_SEAT_REMAP_FOLDER=1` to exercise `OpenFolderDialog`; one run
+also passed with its root selection restored.
+Direct remapping without the restoration flag failed: the chooser's current
+folder changed from the original temporary directory to null. GTK emitted
+invalid-seat criticals in the restoration runs too. The file-dialog runs had no
+selected items, and the folder run covered only the root selection. These tests
+send no keyboard input and do not verify owner, transient parent, concurrent
+GTK users, callback ordering or blocked display-opening behavior. They are not
+production recovery and do not resolve the failing reconnect regression.
 
 Verified on Fedora 45 WSL, Weston 15.0.1: the weston-terminal process observed
 `global(18, "wl_seat", 7)`, `global_remove(18)`, then
