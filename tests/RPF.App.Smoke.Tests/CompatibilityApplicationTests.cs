@@ -56,7 +56,7 @@ public sealed class CompatibilityApplicationTests
         }
 
         var diagnostics = await stdout + await stderr;
-        await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
+        await Assert.That(ProcessExitObservation.ExitedWithCode(process, 0)).IsTrue().Because(diagnostics);
         await Assert.That(File.Exists(output)).IsTrue().Because(diagnostics);
         var report = await File.ReadAllTextAsync(output, cancellationToken);
         foreach (var expected in new[]

@@ -36,7 +36,7 @@ public sealed class MigrationFixtureTests
         {
             await process.WaitForExitAsync(timeout.Token);
             var diagnostics = await stdout + await stderr;
-            await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
+            await Assert.That(ProcessExitObservation.ExitedWithCode(process, 0)).IsTrue().Because(diagnostics);
             await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
             var contents = await File.ReadAllTextAsync(report, cancellationToken);
             await Assert.That(contents).Contains("application-resources=True").Because(diagnostics);

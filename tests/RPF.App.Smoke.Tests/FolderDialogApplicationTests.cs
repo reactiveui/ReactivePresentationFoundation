@@ -892,7 +892,7 @@ public sealed class FolderDialogApplicationTests
         }
 
         var diagnostics = await stdout + await stderr;
-        await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
+        await Assert.That(ProcessExitObservation.ExitedWithCode(process, 0)).IsTrue().Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         return await File.ReadAllTextAsync(report, cancellationToken);
     }
@@ -909,7 +909,7 @@ public sealed class FolderDialogApplicationTests
         startInfo.ArgumentList.Add(root);
         using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Could not start native home cleanup.");
         await process.WaitForExitAsync();
-        await Assert.That(process.ExitCode).IsEqualTo(0);
+        await Assert.That(ProcessExitObservation.ExitedWithCode(process, 0)).IsTrue();
     }
 
     /// <summary>Starts the probe with invalid bytes in a native path environment variable.</summary>

@@ -87,7 +87,7 @@ public sealed class FileDialogApplicationTests
         }
 
         var diagnostics = await stdout + await stderr;
-        await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
+        await Assert.That(ProcessExitObservation.ExitedWithCode(process, 0)).IsTrue().Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         return await File.ReadAllTextAsync(report, cancellationToken);
     }

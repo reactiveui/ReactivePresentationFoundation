@@ -59,7 +59,7 @@ public sealed class WpfApplicationTests
         }
 
         var diagnostics = await stdout + await stderr;
-        await Assert.That(process.ExitCode).IsEqualTo(expectedExitCode).Because(diagnostics);
+        await Assert.That(ProcessExitObservation.ExitedWithCode(process, expectedExitCode)).IsTrue().Because(diagnostics);
         await Assert.That(File.Exists(output)).IsTrue().Because(diagnostics);
         var report = await File.ReadAllTextAsync(output, cancellationToken);
         await Assert.That(report).Contains("before=Clicks: 0");

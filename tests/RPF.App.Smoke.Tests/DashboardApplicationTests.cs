@@ -521,7 +521,7 @@ public sealed partial class DashboardApplicationTests
 
         var diagnostics = await stdout + await stderr;
         await Assert.That(timedOut).IsFalse().Because($"Dashboard exceeded {timeoutSeconds} seconds. {diagnostics}");
-        await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
+        await Assert.That(ProcessExitObservation.ExitedWithCode(process, 0)).IsTrue().Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         var contents = await File.ReadAllTextAsync(report, cancellationToken);
         await VerifyPhase(phase, contents, diagnostics);

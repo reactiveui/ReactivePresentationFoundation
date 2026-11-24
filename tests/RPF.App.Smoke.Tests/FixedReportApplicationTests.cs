@@ -53,7 +53,7 @@ public sealed class FixedReportApplicationTests
             }
 
             var diagnostics = await stdout + await stderr;
-            await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
+            await Assert.That(ProcessExitObservation.ExitedWithCode(process, 0)).IsTrue().Because(diagnostics);
             await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
             var output = await File.ReadAllTextAsync(report, cancellationToken);
             await Assert.That(output).Contains("document=True");
