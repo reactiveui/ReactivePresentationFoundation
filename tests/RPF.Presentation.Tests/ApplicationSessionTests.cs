@@ -13,6 +13,70 @@ public sealed class ApplicationSessionTests
     /// <summary>The explicitly requested application exit code.</summary>
     private const int ExitCode = 17;
 
+    /// <summary>The exit code assigned by an Exit event handler.</summary>
+    private const int FinalExitCode = 43;
+
+    /// <summary>The exit code requested before the Exit event.</summary>
+    private const int RequestedExitCode = 42;
+
+    /// <summary>Checks the process exit code during and after an application shutdown.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ShutdownUpdatesTheProcessExitCode()
+    {
+        var result = await OnUiThread(static () =>
+        {
+            Environment.ExitCode = ExitCode;
+            var app = new Application();
+            var duringExit = 0;
+            app.Exit += (_, args) =>
+            {
+                duringExit = Environment.ExitCode;
+                args.ApplicationExitCode = FinalExitCode;
+            };
+            app.Shutdown(RequestedExitCode);
+            return (duringExit, AfterExit: Environment.ExitCode);
+        });
+        await Assert.That(result.duringExit).IsEqualTo(RequestedExitCode);
+        await Assert.That(result.AfterExit).IsEqualTo(FinalExitCode);
+    }
+
+    /// <summary>An unchanged application exit code does not overwrite an existing process code.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task ShutdownWithUnchangedExitCodeKeepsTheProcessExitCode()
+    {
+        var result = await OnUiThread(static () =>
+        {
+            Environment.ExitCode = ExitCode;
+            var app = new Application();
+            app.Shutdown(0);
+            return Environment.ExitCode;
+        });
+        await Assert.That(result).IsEqualTo(ExitCode);
+    }
+
+    /// <summary>The showcase's exit action publishes its displayed process code.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task ShowcaseExitActionUsesItsDisplayedExitCode()
+    {
+        var result = await OnUiThread(static () =>
+        {
+            var app = new Application();
+            PresentationRuntime.ActivateApplication(app);
+            OperationsDashboard.App.ApplicationLifecycleWindow window = new();
+            var field = window.GetType().GetField("_exitWithCode", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?? throw new InvalidOperationException("The showcase exit button is missing.");
+            var button = (Button)field.GetValue(window)!;
+            button.RaiseEvent(new(Button.ClickEvent));
+            var exitCode = Environment.ExitCode;
+            window.Close();
+            return exitCode;
+        });
+        await Assert.That(result).IsEqualTo(RequestedExitCode);
+    }
+
     /// <summary>Resolves startup markup and pumps queued callbacks before clean shutdown.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -79,6 +143,7 @@ public sealed class ApplicationSessionTests
     private static async Task<T> OnUiThread<T>(Func<T> action)
     {
         var previousFactory = PresentationRuntime.HostFactory;
+        var previousExitCode = Environment.ExitCode;
         var currentField = typeof(Application).GetField("_current", BindingFlags.Static | BindingFlags.NonPublic)
             ?? throw new InvalidOperationException("Application publication field is missing.");
         var previousApplication = currentField.GetValue(null);
@@ -103,6 +168,7 @@ public sealed class ApplicationSessionTests
         {
             PresentationRuntime.HostFactory = previousFactory;
             currentField.SetValue(null, previousApplication);
+            Environment.ExitCode = previousExitCode;
         }
     }
 

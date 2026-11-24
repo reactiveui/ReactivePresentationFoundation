@@ -13,6 +13,12 @@ public sealed partial class ParkingReentrantTests
     /// <summary>The explicitly requested exit code.</summary>
     private const int RequestedExitCode = 42;
 
+    /// <summary>The exit code supplied by the Exit handler.</summary>
+    private const int FinalExitCode = 43;
+
+    /// <summary>The process exit code before the probe starts.</summary>
+    private const int InitialEnvironmentExitCode = 17;
+
     /// <summary>Maximum time allowed for the application thread.</summary>
     private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(20);
 
@@ -36,7 +42,7 @@ public sealed partial class ParkingReentrantTests
     private static async Task RunProbe()
     {
         var completion = new TaskCompletionSource<(nint Owner, nint Reply, bool Alive, bool ExitedBeforeReturn,
-            bool Exited, int Code, string Events)>(TaskCreationOptions.RunContinuationsAsynchronously);
+            bool Exited, int Code, int ImmediateExitCode, int FinalEnvironmentCode, string Events)>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
             try
@@ -48,15 +54,18 @@ public sealed partial class ParkingReentrantTests
                 nint reply = 0;
                 var alive = false;
                 var exitedBeforeReturn = false;
-                app.Exit += (_, _) =>
+                var immediateExitCode = 0;
+                app.Exit += (_, e) =>
                 {
                     exited = true;
                     events.Add("exit");
+                    e.ApplicationExitCode = FinalExitCode;
                 };
                 app.SessionEnding += (_, e) =>
                 {
                     events.Add(e.ReasonSessionEnding.ToString());
                     app.Shutdown(RequestedExitCode);
+                    immediateExitCode = Environment.ExitCode;
                     e.Cancel = true;
                 };
                 _ = app.Dispatcher.BeginInvoke(() =>
@@ -72,18 +81,8 @@ public sealed partial class ParkingReentrantTests
                     StopUnimplementedCandidate(app, events.Count);
 #endif
                 });
-                int code;
-                var previousExitCode = Environment.ExitCode;
-                try
-                {
-                    code = app.Run();
-                }
-                finally
-                {
-                    Environment.ExitCode = previousExitCode;
-                }
-
-                completion.SetResult((owner, reply, alive, exitedBeforeReturn, exited, code, string.Join(",", events)));
+                var (code, finalEnvironmentCode) = RunWithSentinel(app);
+                completion.SetResult((owner, reply, alive, exitedBeforeReturn, exited, code, immediateExitCode, finalEnvironmentCode, string.Join(",", events)));
             }
             catch (Exception error)
             {
@@ -93,6 +92,24 @@ public sealed partial class ParkingReentrantTests
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         await VerifyResult(await completion.Task.WaitAsync(ProbeTimeout));
+    }
+
+    /// <summary>Runs with a distinct initial environment exit code and restores it afterward.</summary>
+    /// <param name="app">The application.</param>
+    /// <returns>The run result and final process exit code.</returns>
+    private static (int Code, int EnvironmentCode) RunWithSentinel(Application app)
+    {
+        var previousExitCode = Environment.ExitCode;
+        try
+        {
+            Environment.ExitCode = InitialEnvironmentExitCode;
+            var code = app.Run();
+            return (code, Environment.ExitCode);
+        }
+        finally
+        {
+            Environment.ExitCode = previousExitCode;
+        }
     }
 
 #if RPF_CANDIDATE
@@ -114,14 +131,16 @@ public sealed partial class ParkingReentrantTests
     /// <param name="result">The application observations.</param>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyResult((nint Owner, nint Reply, bool Alive, bool ExitedBeforeReturn,
-        bool Exited, int Code, string Events) result)
+        bool Exited, int Code, int ImmediateExitCode, int FinalEnvironmentCode, string Events) result)
     {
         await Assert.That(result.Owner).IsNotEqualTo((nint)0);
         await Assert.That(result.Reply).IsEqualTo((nint)0);
         await Assert.That(result.Alive).IsTrue();
         await Assert.That(result.ExitedBeforeReturn).IsFalse();
         await Assert.That(result.Exited).IsTrue();
-        await Assert.That(result.Code).IsEqualTo(RequestedExitCode);
+        await Assert.That(result.Code).IsEqualTo(FinalExitCode);
+        await Assert.That(result.ImmediateExitCode).IsEqualTo(RequestedExitCode);
+        await Assert.That(result.FinalEnvironmentCode).IsEqualTo(FinalExitCode);
         await Assert.That(result.Events).IsEqualTo("Shutdown,returned,exit");
     }
 

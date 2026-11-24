@@ -80,6 +80,7 @@ public sealed class MultiWindowTests
     {
         var completion = new TaskCompletionSource<(int ExitCode, int Pumps, int Windows)>(TaskCreationOptions.RunContinuationsAsynchronously);
         var previousFactory = RPF.Presentation.PresentationRuntime.HostFactory;
+        var previousExitCode = Environment.ExitCode;
         var currentField = typeof(Application).GetField("_current", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)
             ?? throw new InvalidOperationException("The application current field was not found.");
         var previousApplication = currentField.GetValue(null);
@@ -115,6 +116,7 @@ public sealed class MultiWindowTests
         {
             RPF.Presentation.PresentationRuntime.HostFactory = previousFactory;
             currentField.SetValue(null, previousApplication);
+            Environment.ExitCode = previousExitCode;
         }
     }
 

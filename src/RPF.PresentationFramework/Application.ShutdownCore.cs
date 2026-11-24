@@ -15,7 +15,7 @@ public partial class Application
         RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).VerifyNoPresentingDialogs(null);
         _deferredAutomaticShutdownWindow = null;
         Volatile.Write(ref _shutdown, true);
-        _exitCode = exitCode;
+        SetExitCode(exitCode);
         System.Runtime.ExceptionServices.ExceptionDispatchInfo failure = null;
         foreach (Window window in _windows.Snapshot())
         {
@@ -36,11 +36,24 @@ public partial class Application
         }
         finally
         {
-            _exitCode = exitArgs.ApplicationExitCode;
+            SetExitCode(exitArgs.ApplicationExitCode);
         }
 
         CaptureCleanup(DestroyParkingWindow, ref failure);
         CaptureCleanup(() => RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).Shutdown(), ref failure);
         failure?.Throw();
+    }
+
+    /// <summary>Updates the application and process exit codes when the value changes.</summary>
+    /// <param name="exitCode">The requested code.</param>
+    private void SetExitCode(int exitCode)
+    {
+        if (_exitCode == exitCode)
+        {
+            return;
+        }
+
+        _exitCode = exitCode;
+        Environment.ExitCode = exitCode;
     }
 }

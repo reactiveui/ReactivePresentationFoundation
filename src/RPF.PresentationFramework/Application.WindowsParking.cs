@@ -141,6 +141,7 @@ public partial class Application
     /// <param name="exitCode">The requested process exit code.</param>
     private void AdmitParkingShutdown(int exitCode)
     {
+        SetExitCode(exitCode);
         _parkingShutdownExitCode = exitCode;
         Volatile.Write(ref _parkingShutdownPending, true);
         try

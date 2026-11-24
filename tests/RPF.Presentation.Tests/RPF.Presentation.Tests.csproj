@@ -5,6 +5,7 @@
     <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.Controls/HeartbeatPreview.cs" Link="HeartbeatPreview.cs" />
     <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogDemo.cs" Link="FolderDialogDemo.cs" />
     <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogOptions.cs" Link="FolderDialogOptions.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/ApplicationLifecycleWindow.cs" Link="ApplicationLifecycleWindow.cs" />
     <Compile Include="../../src/RPF.Platform/Platforms/macos/FolderTreeVisibility.cs" Link="FolderTreeVisibility.cs" />
     <Compile Include="../../src/RPF.Platform/Platforms/macos/MacMessageBoxPlan.cs" Link="MacMessageBoxPlan.cs" />
     <Compile Include="../../src/RPF.Platform/Platforms/macos/MacAlertStyle.cs" Link="MacAlertStyle.cs" />

@@ -193,6 +193,7 @@ public sealed partial class TUnitBrowserLifetimeTests
     {
         var previousFactory = PresentationRuntime.HostFactory;
         var previousBrowserFactory = PresentationRuntime.BrowserBackendFactory;
+        var previousExitCode = Environment.ExitCode;
         var currentField = typeof(Application).GetField("_current", BindingFlags.Static | BindingFlags.NonPublic)
             ?? throw new InvalidOperationException("Application publication field is missing.");
         var previousApplication = currentField.GetValue(null);
@@ -220,6 +221,7 @@ public sealed partial class TUnitBrowserLifetimeTests
             PresentationRuntime.HostFactory = previousFactory;
             PresentationRuntime.BrowserBackendFactory = previousBrowserFactory;
             currentField.SetValue(null, previousApplication);
+            Environment.ExitCode = previousExitCode;
         }
     }
 
