@@ -101,11 +101,20 @@ including one that first required GTK to report the configured folder. Set
 also passed with its root selection restored.
 Direct remapping without the restoration flag failed: the chooser's current
 folder changed from the original temporary directory to null. GTK emitted
-invalid-seat criticals in the restoration runs too. The file-dialog runs had no
-selected items, and the folder run covered only the root selection. These tests
+invalid-seat criticals in the initial restoration runs too. Those file-dialog
+runs had no selected items, and the folder run covered only the root selection. These tests
 send no keyboard input and do not verify owner, transient parent, concurrent
 GTK users, callback ordering or blocked display-opening behavior. They are not
 production recovery and do not resolve the failing reconnect regression.
+
+To require a nonempty file selection, run the remap experiment with
+`RPF_RUN_WAYLAND_SEAT_REMAP_SELECTED_FILE=1` and the restoration flag, without
+the folder-dialog flag. The test creates a local file, requests its selection,
+and waits until GTK reports that exact selection before allowing disconnection.
+Two Fedora 45 runs retained the selected file after remapping and explicit folder
+restoration; an unselected control also passed. Both selected runs initially
+observed a null folder after the screen change. This verifies one selected file
+only; multiselection, actual keyboard input and owner behavior remain unverified.
 
 Verified on Fedora 45 WSL, Weston 15.0.1: the weston-terminal process observed
 `global(18, "wl_seat", 7)`, `global_remove(18)`, then

@@ -32,13 +32,21 @@ public sealed partial class FileDialogNativeTests
 
         var sync = GetSeatRemapSyncDirectory();
         var root = Directory.CreateTempSubdirectory("rpf-seat-chooser-");
+        var selectedFile = Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_SELECTED_FILE") == "1"
+            ? Path.Combine(root.FullName, "selected.txt")
+            : null;
+        if (selectedFile is not null)
+        {
+            await File.WriteAllTextAsync(selectedFile, "selected before seat removal");
+        }
+
         var gate = new RootProbeGate(RunOnGtkWorker(static () => Environment.CurrentManagedThreadId));
         CommonItemDialog model = Environment.GetEnvironmentVariable("RPF_RUN_WAYLAND_SEAT_REMAP_FOLDER") == "1"
             ? new OpenFolderDialog { InitialDirectory = root.FullName, RootDirectory = root.FullName, AddToRecent = false }
             : new OpenFileDialog { InitialDirectory = root.FullName, RootDirectory = root.FullName, AddToRecent = false };
         Func<string, bool> exists = gate.Exists;
         var backend = RunOnGtkWorker(() => (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, exists], null)!);
-        var state = new SeatRemapObservation(gate, backend, sync, root.FullName);
+        var state = new SeatRemapObservation(gate, backend, sync, root.FullName, selectedFile);
         try
         {
             var accepted = Drive(() => RunOnGtkWorker(() => (bool)InvokeBackend(backend, "Show")!), state.Step, maximumTicks: 500);
@@ -231,6 +239,14 @@ public sealed partial class FileDialogNativeTests
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgdk-3.so.0", EntryPoint = "gdk_display_close")]
         internal static partial void RemapDisplayClose(nint display);
+
+        /// <summary>Selects a local file in the chooser before seat removal.</summary>
+        /// <param name="chooser">The chooser implementation.</param>
+        /// <param name="filename">The absolute file name.</param>
+        /// <returns>Whether GTK accepted the selection request.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_select_filename", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial int RemapSelectFilename(nint chooser, string filename);
     }
 
     /// <summary>Observes native display signals without retaining removed seats or blocking GTK.</summary>
@@ -238,7 +254,8 @@ public sealed partial class FileDialogNativeTests
     /// <param name="backend">The native chooser backend.</param>
     /// <param name="sync">The private harness marker directory.</param>
     /// <param name="root">The expected initial chooser folder.</param>
-    private sealed class SeatRemapObservation(RootProbeGate gate, IDisposable backend, string sync, string root)
+    /// <param name="selectedFile">An optional file to select before disconnecting.</param>
+    private sealed class SeatRemapObservation(RootProbeGate gate, IDisposable backend, string sync, string root, string? selectedFile)
     {
         /// <summary>The round trip must finish before the probe's thirty-second watchdog.</summary>
         private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(20);
@@ -281,6 +298,12 @@ public sealed partial class FileDialogNativeTests
 
         /// <summary>Whether readiness was queued.</summary>
         private bool _ready;
+
+        /// <summary>Whether a selected-file request has been sent to GTK.</summary>
+        private bool _selectionRequested;
+
+        /// <summary>The last selection observed while preparing the disconnect.</summary>
+        private string[] _initialSelection = [];
 
         /// <summary>Whether the removal marker was queued.</summary>
         private bool _removedMarker;
@@ -384,6 +407,7 @@ public sealed partial class FileDialogNativeTests
             $"remapped={_remapped}\nreconnected-default={ReconnectedDefault}\nchooser-state-preserved={ChooserStatePreserved}\n" +
             $"before-folder={FormatFolder(_before)}\nafter-folder={FormatFolder(_after)}\n" +
             $"first-after-folder={FormatFolder(_firstAfter)}\nrestore-attempted={RestoreAttempted}\nrestore-accepted={RestoreAccepted}\n" +
+            $"requested-file={selectedFile ?? "<none>"}\nselection-requested={_selectionRequested}\ninitial-names={string.Join('|', _initialSelection)}\n" +
             $"before-names={string.Join('|', _before?.Names ?? [])}\nafter-names={string.Join('|', _after?.Names ?? [])}\n" +
             $"responsive-ticks-after-removal={ResponsiveTicksAfterRemoval}\ncancelled-while-blocked={CancelledWhileBlocked}\n" +
             $"failure={Failure}\nkeyboard-input=none\nowner-parity=not-validated\nseat-added-marker=successful-screen-remap-not-old-display-signal\n";
@@ -519,7 +543,13 @@ public sealed partial class FileDialogNativeTests
                 return;
             }
 
-            _before = (folder, SelectedNames(window));
+            var names = SelectedNames(window);
+            if (selectedFile is not null && !names.SequenceEqual([selectedFile], StringComparer.Ordinal))
+            {
+                return;
+            }
+
+            _before = (folder, names);
             NativeMethods.RemapWindowScreen(window, screen);
             _remapped = true;
         }
@@ -554,6 +584,11 @@ public sealed partial class FileDialogNativeTests
         /// <returns>Whether observation is ready.</returns>
         private bool TryInitialize(nint window)
         {
+            if (!PrepareInitialSelection(window))
+            {
+                return false;
+            }
+
             var gdk = NativeMethods.EscapeGdkWindow(window);
             _display = gdk == 0 ? 0 : NativeMethods.EscapeGdkDisplay(gdk);
             if (_display == 0 || NativeMethods.IsInstance(_display, NativeMethods.NestedWaylandDisplayType()) == 0)
@@ -583,6 +618,37 @@ public sealed partial class FileDialogNativeTests
             _ready = true;
             Write("chooser-ready");
             return true;
+        }
+
+        /// <summary>Waits until an optional file is selected before the seat is disconnected.</summary>
+        /// <param name="window">The chooser window.</param>
+        /// <returns>Whether the requested selection is visible to GTK.</returns>
+        private bool PrepareInitialSelection(nint window)
+        {
+            if (selectedFile is null)
+            {
+                return true;
+            }
+
+            if (CurrentFolder(window) != root)
+            {
+                return false;
+            }
+
+            if (!_selectionRequested)
+            {
+                _selectionRequested = true;
+                if (NativeMethods.RemapSelectFilename(FileChooser(window), selectedFile) == 0)
+                {
+                    Failure = "GTK rejected the initial file selection.";
+                    NativeMethods.Respond(window, Cancel);
+                }
+
+                return false;
+            }
+
+            _initialSelection = SelectedNames(window);
+            return _initialSelection.SequenceEqual([selectedFile], StringComparer.Ordinal);
         }
 
         /// <summary>Queues marker output without waiting on GTK's owner thread.</summary>

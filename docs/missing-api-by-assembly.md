@@ -48,7 +48,8 @@ In a Fedora fatal-critical trace, the first critical originated in GTK's tooltip
 `gdk_seat_get_pointer` without a valid default seat. A separate GTK display opened after reconnection bound the new
 seat, and a minimal window remapped to that display. In an opt-in chooser experiment, direct remapping lost the
 current folder; explicitly restoring it passed multiple file-dialog runs with no selected items and one folder-dialog run
-with its root selection, while GTK still logged criticals. Input,
+with its root selection, while GTK still logged criticals. Two later Fedora runs retained one selected file after the
+same experimental remap and folder restoration. Multiselection, input,
 owner relationships, display lifetime and other GTK users still require verification before this can be used as recovery.
 
 GTK startup key tracking also quarantines a Wayland seat after keyboard removal until a current keyboard's genuine
