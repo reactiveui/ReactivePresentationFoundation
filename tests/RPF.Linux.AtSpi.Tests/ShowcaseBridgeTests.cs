@@ -85,9 +85,7 @@ public sealed class ShowcaseBridgeTests
             }
 
             await File.WriteAllTextAsync(release, ReleaseContent);
-            await process.WaitForExitAsync().WaitAsync(Deadline);
-            var diagnostics = await stdout + await stderr;
-            await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
+            var diagnostics = await WaitForSuccessfulExitAsync(process, stdout, stderr);
             await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
             var contents = await File.ReadAllTextAsync(report);
             foreach (var line in new[] { "accessibility-open=True", "accessibility-contrast=True", "accessibility-scenario=True", "accessibility-close=True" })
@@ -100,6 +98,24 @@ public sealed class ShowcaseBridgeTests
             await RetireProcessAsync(process);
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    /// <summary>A signal-terminated child is not accepted as a successful showcase exit.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [RunOn(OS.Linux)]
+    public async Task SignalledChildFailsExitCheck()
+    {
+        using var process = new Process
+        {
+            StartInfo = new("/bin/sh") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false },
+        };
+        process.StartInfo.ArgumentList.Add("-c");
+        process.StartInfo.ArgumentList.Add("kill -TERM $$");
+        await Assert.That(process.Start()).IsTrue();
+        var stdout = process.StandardOutput.ReadToEndAsync();
+        var stderr = process.StandardError.ReadToEndAsync();
+        await Assert.That(async () => await WaitForSuccessfulExitAsync(process, stdout, stderr)).Throws<TUnit.Assertions.Exceptions.AssertionException>();
     }
 
     /// <summary>Closing the workspace cancels an in-flight registry attachment.</summary>
@@ -137,9 +153,7 @@ public sealed class ShowcaseBridgeTests
             await Eventually.HoldsAsync(() => File.Exists(ready) || process.HasExited);
             await Assert.That(process.HasExited).IsFalse();
             await File.WriteAllTextAsync(release, ReleaseContent);
-            await process.WaitForExitAsync().WaitAsync(Deadline);
-            var diagnostics = await stdout + await stderr;
-            await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
+            var diagnostics = await WaitForSuccessfulExitAsync(process, stdout, stderr);
             var contents = await File.ReadAllTextAsync(report);
             await Assert.That(contents.Contains("accessibility-cancel-scenario=True", StringComparison.Ordinal)).IsTrue().Because(diagnostics);
         }
@@ -207,9 +221,7 @@ public sealed class ShowcaseBridgeTests
             SignalStatus(status);
             await WaitForDisconnectAsync(daemon.Address, target);
             await File.WriteAllTextAsync(release, ReleaseContent);
-            await process.WaitForExitAsync().WaitAsync(Deadline);
-            var diagnostics = await stdout + await stderr;
-            await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
+            var diagnostics = await WaitForSuccessfulExitAsync(process, stdout, stderr);
             var contents = await File.ReadAllTextAsync(report);
             await Assert.That(contents.Contains("accessibility-watch-scenario=True", StringComparison.Ordinal)).IsTrue().Because(diagnostics);
         }
@@ -218,6 +230,26 @@ public sealed class ShowcaseBridgeTests
             await RetireProcessAsync(process);
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    /// <summary>Waits for a normal successful child exit and retains its diagnostics.</summary>
+    /// <param name="process">The child process.</param>
+    /// <param name="stdout">The asynchronously drained standard output.</param>
+    /// <param name="stderr">The asynchronously drained standard error.</param>
+    /// <returns>The captured diagnostics.</returns>
+    private static async Task<string> WaitForSuccessfulExitAsync(Process process, Task<string> stdout, Task<string> stderr)
+    {
+#if NET11_0_OR_GREATER
+        var status = await process.WaitForExitStatusAsync().WaitAsync(Deadline);
+        var diagnostics = await stdout + await stderr;
+        await Assert.That(status.Signal).IsNull().Because(diagnostics);
+        await Assert.That(status.ExitCode).IsEqualTo(0).Because(diagnostics);
+#else
+        await process.WaitForExitAsync().WaitAsync(Deadline);
+        var diagnostics = await stdout + await stderr;
+        await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
+#endif
+        return diagnostics;
     }
 
     /// <summary>Waits for the watcher to attach, preserving child diagnostics if it exits early.</summary>
@@ -354,6 +386,7 @@ public sealed class ShowcaseBridgeTests
             ["Client GUID (optional)"] = AtSpiRoles.Entry,
             ["Tag (retained on reset)"] = AtSpiRoles.Entry,
             ["Known-folder GUID (optional)"] = AtSpiRoles.Entry,
+            ["Additional custom places (one per line)"] = AtSpiRoles.Entry,
             ["Predefined known folder"] = AtSpiRoles.ComboBox,
             ["Dialog UI language"] = AtSpiRoles.ComboBox,
         };
