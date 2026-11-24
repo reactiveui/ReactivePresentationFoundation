@@ -336,7 +336,7 @@ public partial class Window
         try
         {
             Show();
-            if (!_closed)
+            if (!_closed && Application.CurrentOrNull?.IsApplicationShutdownAdmitted != true)
             {
                 Dispatcher.PushFrame(frame);
             }

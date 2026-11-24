@@ -293,6 +293,7 @@ public partial class Application : Threading.DispatcherObject
         {
             CaptureCleanup(ThrowParkingFailure, ref failure);
             SynchronizationContext.SetSynchronizationContext(previousContext);
+            CaptureCleanup(CompleteParkingShutdown, ref failure);
             CaptureCleanup(() => Shutdown(_exitCode), ref failure);
             CaptureCleanup(ThrowParkingFailure, ref failure);
             CaptureCleanup(dispatcher.Pump, ref failure);
@@ -311,41 +312,18 @@ public partial class Application : Threading.DispatcherObject
     public void Shutdown(int exitCode)
     {
         VerifyAccess();
-        if (_shutdown)
+        if (_shutdown || _parkingShutdownPending)
         {
             return;
         }
 
-        RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).VerifyNoPresentingDialogs(null);
-        _deferredAutomaticShutdownWindow = null;
-        _shutdown = true;
-        _exitCode = exitCode;
-        System.Runtime.ExceptionServices.ExceptionDispatchInfo failure = null;
-        foreach (Window window in _windows.Snapshot())
+        if (_parkingSessionDepth != 0)
         {
-            try
-            {
-                window.CloseForShutdown();
-            }
-            catch (Exception exception)
-            {
-                failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-            }
+            AdmitParkingShutdown(exitCode);
+            return;
         }
 
-        var exitArgs = new ExitEventArgs(_exitCode);
-        try
-        {
-            CaptureCleanup(() => OnExit(exitArgs), ref failure);
-        }
-        finally
-        {
-            _exitCode = exitArgs.ApplicationExitCode;
-        }
-
-        CaptureCleanup(DestroyParkingWindow, ref failure);
-        CaptureCleanup(() => RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).Shutdown(), ref failure);
-        failure?.Throw();
+        ShutdownCore(exitCode);
     }
 
     /// <summary>Publishes a completed application on its owner dispatcher, preserving same-instance activation.</summary>

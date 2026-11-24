@@ -9,11 +9,23 @@ public partial class Application
     /// <summary>The native parking window and its pending callback failure.</summary>
     private Microsoft.Win32.WindowsParkingWindow? _parkingOwner;
 
+    /// <summary>Whether an accepted Windows session query has admitted deferred shutdown.</summary>
+    private bool _parkingShutdownPending;
+
+    /// <summary>The exit code retained when shutdown was admitted during a session query.</summary>
+    private int _parkingShutdownExitCode;
+
+    /// <summary>The nesting depth of Windows session-ending callbacks.</summary>
+    private int _parkingSessionDepth;
+
     /// <summary>The hidden native window, owned by the application dispatcher thread.</summary>
     private nint _parkingWindow;
 
     /// <summary>Gets the borrowed parking HWND, including from a dialog on another thread.</summary>
     internal nint ParkingWindow => Volatile.Read(ref _parkingWindow);
+
+    /// <summary>Gets whether application shutdown has been admitted.</summary>
+    internal bool IsApplicationShutdownAdmitted => Volatile.Read(ref _shutdown) || Volatile.Read(ref _parkingShutdownPending);
 
     /// <summary>Routes a captured native callback failure through the dispatcher.</summary>
     internal void ThrowParkingFailure()
@@ -101,19 +113,63 @@ public partial class Application
     private bool QueueParkingSessionEnding(ReasonSessionEnding reason)
     {
         SessionEndingCancelEventArgs arguments = new(reason);
-        OnSessionEnding(arguments);
+        _parkingSessionDepth++;
+        try
+        {
+            OnSessionEnding(arguments);
+        }
+        finally
+        {
+            _parkingSessionDepth--;
+        }
+
         if (arguments.Cancel)
         {
             return false;
         }
 
-        if (_shutdown)
+        if (_shutdown || _parkingShutdownPending)
         {
             return true;
         }
 
-        _ = Dispatcher.BeginInvoke(Shutdown);
+        AdmitParkingShutdown(0);
         return true;
+    }
+
+    /// <summary>Admits shutdown and retains the first requested exit code.</summary>
+    /// <param name="exitCode">The requested process exit code.</param>
+    private void AdmitParkingShutdown(int exitCode)
+    {
+        _parkingShutdownExitCode = exitCode;
+        Volatile.Write(ref _parkingShutdownPending, true);
+        try
+        {
+            _ = Dispatcher.BeginInvoke(CompleteParkingShutdown);
+        }
+        catch
+        {
+            Volatile.Write(ref _parkingShutdownPending, false);
+            throw;
+        }
+    }
+
+    /// <summary>Completes an admitted session shutdown after the native callback returns.</summary>
+    private void CompleteParkingShutdown()
+    {
+        if (!_parkingShutdownPending)
+        {
+            return;
+        }
+
+        try
+        {
+            ShutdownCore(_parkingShutdownExitCode);
+        }
+        finally
+        {
+            Volatile.Write(ref _parkingShutdownPending, false);
+        }
     }
 
     /// <summary>Dispatches messages for the parking HWND during the regular application loop.</summary>

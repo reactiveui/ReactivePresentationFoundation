@@ -140,7 +140,7 @@ public partial class Window : ContentControl
         try
         {
             Visibility = Visibility.Visible;
-            if (_closed || (_host is not null && _retirePresentationSource is not null))
+            if (Application.CurrentOrNull?.IsApplicationShutdownAdmitted == true || _closed || (_host is not null && _retirePresentationSource is not null))
             {
                 return;
             }

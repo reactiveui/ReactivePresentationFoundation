@@ -13,6 +13,9 @@ public sealed partial class ParkingMessageTests
     /// <summary>Another nonzero activation value.</summary>
     private const int AlternateActiveValue = 2;
 
+    /// <summary>The conflicting exit code requested after the session query.</summary>
+    private const int ConflictingExitCode = 42;
+
     /// <summary>Time allowed for the dedicated application thread.</summary>
     private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(20);
 
@@ -36,7 +39,8 @@ public sealed partial class ParkingMessageTests
     private static async Task RunProbe()
     {
         var completion = new TaskCompletionSource<(string Events, nint Owner, nint SecondOwner, bool OwnerAlive,
-            nint ShutdownResult, nint LogoffResult, nint AcceptedResult, bool Exited, bool ReturnedBeforeExit)>(TaskCreationOptions.RunContinuationsAsynchronously);
+            nint ShutdownResult, nint LogoffResult, nint AcceptedResult, bool Exited, bool ReturnedBeforeExit,
+            int ExitCode, bool LateWindowUnexpected)>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
             try
@@ -52,14 +56,11 @@ public sealed partial class ParkingMessageTests
                 nint accepted = 0;
                 var ownerAlive = false;
                 var returnedBeforeExit = false;
+                var lateWindowUnexpected = false;
                 app.Exit += (_, _) => exited = true;
                 app.Activated += (_, _) => events.Add("activated");
                 app.Deactivated += (_, _) => events.Add("deactivated");
-                app.SessionEnding += (_, e) =>
-                {
-                    events.Add(e.ReasonSessionEnding.ToString());
-                    e.Cancel = cancel;
-                };
+                app.SessionEnding += (_, e) => ObserveSessionEnding(events, e, cancel);
                 _ = app.Dispatcher.BeginInvoke(() =>
                 {
                     var dialog = new ProbeDialog();
@@ -78,21 +79,54 @@ public sealed partial class ParkingMessageTests
                     cancel = false;
                     accepted = NativeMethods.SendMessage(dialog.Owner, 0x0011, 0, 0);
                     returnedBeforeExit = !exited && NativeMethods.IsWindow(owner);
+                    lateWindowUnexpected = ShowLateWindow();
+                    app.Shutdown(ConflictingExitCode);
 #if RPF_CANDIDATE
                     StopUnimplementedCandidate(app, events.Count);
 #endif
                 });
-                _ = app.Run();
-                completion.SetResult((string.Join(",", events), owner, secondOwner, ownerAlive, shutdown, logoff, accepted, exited, returnedBeforeExit));
+                var exitCode = app.Run();
+                completion.SetResult((string.Join(",", events), owner, secondOwner, ownerAlive, shutdown, logoff, accepted, exited, returnedBeforeExit, exitCode, lateWindowUnexpected));
             }
             catch (Exception error)
             {
                 _ = completion.TrySetException(error);
             }
         }) { IsBackground = true };
+        StartApartment(thread);
+        await VerifyResult(await completion.Task.WaitAsync(ProbeTimeout));
+    }
+
+    /// <summary>Records a session query and applies the requested response.</summary>
+    /// <param name="events">The observed event names.</param>
+    /// <param name="arguments">The session event data.</param>
+    /// <param name="cancel">Whether to cancel this query.</param>
+    private static void ObserveSessionEnding(List<string> events, SessionEndingCancelEventArgs arguments, bool cancel)
+    {
+        events.Add(arguments.ReasonSessionEnding.ToString());
+        arguments.Cancel = cancel;
+    }
+
+    /// <summary>Attempts to show a window after shutdown has been admitted.</summary>
+    /// <returns>Whether the observed window state differs from the WPF baseline.</returns>
+    private static bool ShowLateWindow()
+    {
+        var window = new Window();
+        var initialized = false;
+        window.SourceInitialized += (_, _) => initialized = true;
+        window.Show();
+        var modal = new Window();
+        var dialogResult = modal.ShowDialog();
+        return window.IsVisible || initialized || window.Visibility != Visibility.Visible || modal.IsVisible || dialogResult is not null;
+    }
+
+    /// <summary>Starts the dedicated Windows application apartment.</summary>
+    /// <param name="thread">The test thread.</param>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void StartApartment(Thread thread)
+    {
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        await VerifyResult(await completion.Task.WaitAsync(ProbeTimeout));
     }
 
 #if RPF_CANDIDATE
@@ -115,7 +149,7 @@ public sealed partial class ParkingMessageTests
     /// <param name="result">The completed WPF observations.</param>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyResult((string Events, nint Owner, nint SecondOwner, bool OwnerAlive,
-        nint ShutdownResult, nint LogoffResult, nint AcceptedResult, bool Exited, bool ReturnedBeforeExit) result)
+        nint ShutdownResult, nint LogoffResult, nint AcceptedResult, bool Exited, bool ReturnedBeforeExit, int ExitCode, bool LateWindowUnexpected) result)
     {
         await Assert.That(result.Owner).IsNotEqualTo((nint)0);
         await Assert.That(result.SecondOwner).IsEqualTo(result.Owner);
@@ -126,6 +160,8 @@ public sealed partial class ParkingMessageTests
         await Assert.That(result.AcceptedResult).IsEqualTo((nint)1);
         await Assert.That(result.Exited).IsTrue();
         await Assert.That(result.ReturnedBeforeExit).IsTrue();
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.LateWindowUnexpected).IsFalse();
     }
 
     /// <summary>Native message operations.</summary>
