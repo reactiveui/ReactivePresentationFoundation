@@ -33,6 +33,14 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+Full Wayland seat removal needs further lifecycle work. [GTK 3.24](https://github.com/GNOME/gtk/blob/gtk-3-24/gdk/gdkdisplay.c)
+emits `GdkDisplay::seat-removed` before dropping the display's seat reference; keyboard `device-removed` can instead
+occur during [seat finalization](https://github.com/GNOME/gtk/blob/gtk-3-24/gdk/wayland/gdkdevice-wayland.c). The startup
+guard currently observes the latter, and its retained references may delay finalization and keyboard-repeat cleanup.
+GTK event copies can contain a borrowed seat pointer, so retaining the seat until chooser closure or releasing it at
+an idle callback are not yet verified safe solutions. A real compositor seat-global removal test must cover queued
+keys, repeat cancellation, replacement-seat input and callback reentrancy; the current tests do not reproduce this.
+
 GTK startup key tracking also quarantines a Wayland seat after keyboard removal until a current keyboard's genuine
 focus entry, including when removal precedes delivery of queued key events. Removed device identities are retained
 until the chooser closes to distinguish stale events. The transition tests pass on Windows and Fedora 45; injected
