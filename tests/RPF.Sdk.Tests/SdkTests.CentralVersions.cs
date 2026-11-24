@@ -18,6 +18,29 @@ public sealed partial class SdkTests
     /// <summary>The root and source package files expected in the search fixture.</summary>
     private const int ExpectedSourcePackageFileCount = 2;
 
+    /// <summary>Keeps the PresentationUI dependency available in the release cohort.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PresentationUiIsPackagedWithTheCentralReleaseVersion()
+    {
+        const string packageId = "RPF.PresentationUI";
+        var root = FindRoot();
+        var found = false;
+        foreach (var id in RPF.BuildTools.PackageProjectMap.PackageIds)
+        {
+            found |= id == packageId;
+        }
+
+        await Assert.That(found).IsTrue();
+        var projectPath = RPF.BuildTools.PackageProjectMap.GetProjectPath(packageId);
+        await Assert.That(projectPath).IsEqualTo("src/RPF.PresentationUI/RPF.PresentationUI.csproj");
+        var project = XDocument.Load(Path.Combine(root, projectPath));
+        var properties = project.Root?.Element("PropertyGroup");
+        await Assert.That(properties?.Element("PackageId")?.Value).IsEqualTo(packageId);
+        await Assert.That(properties?.Element("AssemblyName")?.Value).IsEqualTo("PresentationUI");
+        await Assert.That(properties?.Element("IsPackable")?.Value).IsEqualTo("true");
+    }
+
     /// <summary>Prevents nested source package authorities and per-project package version overrides.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

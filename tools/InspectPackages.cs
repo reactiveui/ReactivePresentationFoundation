@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+#:project RPF.BuildTools/RPF.BuildTools.csproj
 
 using System.IO.Compression;
 using System.Reflection.Metadata;
@@ -13,6 +14,24 @@ namespace RPF.Tools;
 /// <summary>Runs package inspection from the command line.</summary>
 internal static class InspectPackages
 {
+    /// <summary>The native-asset directory segment.</summary>
+    private const string NativeSegment = "native";
+
+    /// <summary>The managed browser bridge package.</summary>
+    private const string BrowserPackageId = "RPF.Browser.Servo";
+
+    /// <summary>Canonical foundation package identity.</summary>
+    private const string CanonicalFoundationId = "RPF.WindowsBase.Canonical";
+
+    /// <summary>Legacy foundation package identity.</summary>
+    private const string LegacyFoundationId = "RPF.WindowsBase";
+
+    /// <summary>Foundation entry point package identity.</summary>
+    private const string FoundationFacadeId = "RPF.WindowsBase.Facade";
+
+    /// <summary>Canonical foundation assembly name.</summary>
+    private const string FoundationAssemblyName = "WindowsBase";
+
     /// <summary>Validates the package set supplied in the artifacts directory.</summary>
     /// <param name="args">Optional native coverage validation switches.</param>
     /// <returns>Zero when every package passes validation.</returns>
@@ -53,7 +72,7 @@ internal static class InspectPackages
         private static readonly HashSet<string> ExpectedIds =
         [
             with(comparer: StringComparer.Ordinal),
-            "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.WindowsBase.Canonical", "RPF.PresentationCore", "RPF.PresentationFramework",
+            "RPF.Core", "RPF.Reactive", LegacyFoundationId, CanonicalFoundationId, "RPF.PresentationCore", "RPF.PresentationFramework",
             "RPF.Ribbon",
             "RPF.PresentationFramework.Aero",
             "RPF.PresentationFramework.Aero2",
@@ -61,13 +80,14 @@ internal static class InspectPackages
             "RPF.PresentationFramework.Classic",
             "RPF.PresentationFramework.Luna",
             "RPF.PresentationFramework.Royale",
+            "RPF.PresentationUI",
             "RPF.UIAutomationTypes",
             "RPF.UIAutomationClient",
             "RPF.UIAutomationProvider",
             "RPF.ReachFramework",
             "RPF.System.Printing",
             "RPF.Input.Manipulations",
-            "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
+            FoundationFacadeId, "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
             "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native",
             "RPF.Wpf.Skia", "RPF.Platform.Input", "RPF.Gpu", "RPF.Platform", "RPF.Wayland", "RPF.Platform.Linux", "RPF.Linux.DBus",
             "RPF.Accessibility", "RPF.Linux.AtSpi", "RPF.Media", "RPF.Viewport", "RPF.Browser.Servo", SdkPackageId,
@@ -91,6 +111,7 @@ internal static class InspectPackages
                 var metadata = PackageMetadataReader.Read(archive);
                 var identity = PackageIdentity.Read(metadata);
                 PackageCatalog.ValidateIdentity(expectedIds, identity.Id, identity.Version, ref packageVersion);
+                RPF.BuildTools.PackageDependencyClosure.Validate(metadata, identity.Id, identity.Version, ExpectedIds);
 
                 PackagePayloadInspector.Validate(archive, identity.Id, identity.Version, allowPartialNative, nativeReports);
                 PackageLicensingInspector.Validate(archive, metadata);
@@ -269,8 +290,8 @@ internal static class InspectPackages
             stream.CopyTo(copy);
             var projectName = id switch
             {
-                "RPF.WindowsBase.Canonical" => "RPF.WindowsBase",
-                "RPF.WindowsBase" => "RPF.WindowsBase.LegacyShim",
+                CanonicalFoundationId => LegacyFoundationId,
+                LegacyFoundationId => "RPF.WindowsBase.LegacyShim",
                 _ => id,
             };
             var source = Path.Combine("src", projectName, readmeName);
@@ -286,6 +307,30 @@ internal static class InspectPackages
     /// <summary>Checks the canonical implementation, legacy shim, and output-free entry point.</summary>
     internal static class FoundationPackageInspector
     {
+        /// <summary>Reactive primitives dependency identity.</summary>
+        private const string PrimitivesId = "ReactiveUI.Primitives";
+
+        /// <summary>HTML parsing dependency identity.</summary>
+        private const string AngleSharpId = "AngleSharp";
+
+        /// <summary>Geometry dependency identity.</summary>
+        private const string ClipperId = "Clipper2";
+
+        /// <summary>Configuration dependency identity.</summary>
+        private const string ConfigurationId = "System.Configuration.ConfigurationManager";
+
+        /// <summary>Packaging dependency identity.</summary>
+        private const string PackagingId = "System.IO.Packaging";
+
+        /// <summary>Cryptographic message dependency identity.</summary>
+        private const string PkcsId = "System.Security.Cryptography.Pkcs";
+
+        /// <summary>XML cryptography dependency identity.</summary>
+        private const string CryptoXmlId = "System.Security.Cryptography.Xml";
+
+        /// <summary>The packaged runtime-registration analyzer.</summary>
+        private const string RegistrationAnalyzer = "analyzers/dotnet/cs/RPF.Aot.Generators.dll";
+
         /// <summary>Required runtime target frameworks.</summary>
         private static readonly string[] Frameworks = ["net10.0", "net11.0"];
 
@@ -296,50 +341,98 @@ internal static class InspectPackages
         /// <param name="version">Release version.</param>
         internal static void Validate(ZipArchive archive, XElement metadata, string id, string version)
         {
-            if (id is not ("RPF.WindowsBase.Canonical" or "RPF.WindowsBase" or "RPF.WindowsBase.Facade"))
+            if (id is not (CanonicalFoundationId or LegacyFoundationId or FoundationFacadeId))
             {
                 return;
             }
 
+            ValidatePayload(archive, id);
+            ValidateDependencies(metadata, id, version);
+        }
+
+        /// <summary>Validates the exact managed and output-free foundation assets.</summary>
+        /// <param name="archive">Foundation package archive.</param>
+        /// <param name="id">Foundation package ID.</param>
+        private static void ValidatePayload(ZipArchive archive, string id)
+        {
             var expected = new HashSet<string>(StringComparer.Ordinal);
-            var facade = id == "RPF.WindowsBase.Facade";
-            var assembly = id == "RPF.WindowsBase.Canonical" ? "WindowsBase" : "RPF.WindowsBase";
+            var facade = id == FoundationFacadeId;
+            var assembly = id == CanonicalFoundationId ? FoundationAssemblyName : LegacyFoundationId;
             foreach (var framework in Frameworks)
             {
                 _ = expected.Add(facade ? $"lib/{framework}/_._" : $"lib/{framework}/{assembly}.dll");
             }
 
+            if (id == CanonicalFoundationId)
+            {
+                _ = expected.Add(RegistrationAnalyzer);
+            }
+
             foreach (var entry in archive.Entries)
             {
-                if (facade && (entry.FullName.StartsWith("lib/", StringComparison.OrdinalIgnoreCase) || entry.FullName.StartsWith("ref/", StringComparison.OrdinalIgnoreCase)))
-                {
-                    if (!expected.Remove(entry.FullName))
-                    {
-                        throw new InvalidDataException($"Unexpected or duplicate output-free foundation entry point asset: {entry.FullName}.");
-                    }
-
-                    continue;
-                }
-
-                if (!entry.FullName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                if (!expected.Remove(entry.FullName))
-                {
-                    throw new InvalidDataException($"Unexpected or duplicate foundation DLL in {id}: {entry.FullName}.");
-                }
-
-                ValidateAssembly(entry, id);
+                ValidatePayloadEntry(entry, expected, facade, id);
             }
 
-            if (expected.Count != 0)
+            if (expected.Count == 0)
             {
-                throw new InvalidDataException($"{id} is missing required foundation assets: {string.Join(", ", expected)}.");
+                return;
             }
 
-            ValidateDependencies(metadata, id, version);
+            throw new InvalidDataException($"{id} is missing required foundation assets: {string.Join(", ", expected)}.");
+        }
+
+        /// <summary>Checks a single foundation payload entry.</summary>
+        /// <param name="entry">Archive entry.</param>
+        /// <param name="expected">Assets still required.</param>
+        /// <param name="facade">Whether the package is output-free.</param>
+        /// <param name="id">Package ID.</param>
+        private static void ValidatePayloadEntry(ZipArchiveEntry entry, HashSet<string> expected, bool facade, string id)
+        {
+            if (facade && (entry.FullName.StartsWith("lib/", StringComparison.OrdinalIgnoreCase) || entry.FullName.StartsWith("ref/", StringComparison.OrdinalIgnoreCase)))
+            {
+                if (expected.Remove(entry.FullName))
+                {
+                    return;
+                }
+
+                throw new InvalidDataException($"Unexpected or duplicate output-free foundation entry point asset: {entry.FullName}.");
+            }
+
+            if (!entry.FullName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            if (!expected.Remove(entry.FullName))
+            {
+                throw new InvalidDataException($"Unexpected or duplicate foundation DLL in {id}: {entry.FullName}.");
+            }
+
+            if (entry.FullName == RegistrationAnalyzer)
+            {
+                ValidateRegistrationAnalyzer(entry);
+                return;
+            }
+
+            ValidateAssembly(entry, id);
+        }
+
+        /// <summary>Checks the identity of the source generator shipped with the canonical owner.</summary>
+        /// <param name="entry">The analyzer DLL entry.</param>
+        private static void ValidateRegistrationAnalyzer(ZipArchiveEntry entry)
+        {
+            using var stream = entry.Open();
+            using var copy = new MemoryStream();
+            stream.CopyTo(copy);
+            copy.Position = 0;
+            using var pe = new PEReader(copy);
+            var metadata = pe.GetMetadataReader();
+            if (metadata.GetString(metadata.GetAssemblyDefinition().Name) == "RPF.Aot.Generators")
+            {
+                return;
+            }
+
+            throw new InvalidDataException("Unexpected runtime-registration analyzer identity.");
         }
 
         /// <summary>Requires exact direct dependencies in every supported framework.</summary>
@@ -350,13 +443,13 @@ internal static class InspectPackages
         {
             string[] required = id switch
             {
-                "RPF.WindowsBase.Canonical" => ["RPF.Core", "RPF.System.Xaml", "ReactiveUI.Primitives"],
-                "RPF.WindowsBase" => ["RPF.WindowsBase.Canonical", "RPF.PresentationFramework", "ReactiveUI.Primitives", "AngleSharp"],
-                _ => ["RPF.WindowsBase", "ReactiveUI.Primitives", "AngleSharp"],
+                CanonicalFoundationId => ["RPF.Core", "RPF.System.Xaml", PrimitivesId, ConfigurationId, PackagingId, PkcsId, CryptoXmlId],
+                LegacyFoundationId => [CanonicalFoundationId, "RPF.PresentationFramework", PrimitivesId, AngleSharpId, ClipperId,
+                    ConfigurationId, PackagingId, PkcsId, CryptoXmlId],
+                _ => [LegacyFoundationId, PrimitivesId, AngleSharpId, ClipperId, ConfigurationId, PackagingId, PkcsId, CryptoXmlId],
             };
-            // CPM promotes these existing transitive pins into the nuspec.
-            var centralVersions = XDocument.Load("Directory.Packages.props").Descendants("PackageVersion")
-                .ToDictionary(item => (string)item.Attribute("Include")!, item => (string)item.Attribute("Version")!, StringComparer.Ordinal);
+
+            var centralVersions = ReadPinnedVersions();
             var ns = metadata.Name.Namespace;
             var frameworks = new HashSet<string>(Frameworks, StringComparer.Ordinal);
             var dependencies = metadata.Element(ns + "dependencies") ?? throw new InvalidDataException($"{id} dependencies are missing.");
@@ -368,29 +461,79 @@ internal static class InspectPackages
                     throw new InvalidDataException($"Unexpected or duplicate {id} dependency framework: {framework}.");
                 }
 
-                var remaining = new HashSet<string>(required, StringComparer.Ordinal);
-                foreach (var dependency in group.Elements())
-                {
-                    var dependencyId = dependency.Attribute("id")?.Value ?? string.Empty;
-                    var expectedVersion = dependencyId is "ReactiveUI.Primitives" or "AngleSharp" ? centralVersions[dependencyId] : version;
-                    if (dependency.Name != ns + "dependency" || !remaining.Remove(dependencyId) ||
-                        dependency.Attribute("version")?.Value != expectedVersion || dependency.Attribute("exclude")?.Value is not (null or "Build,Analyzers"))
-                    {
-                        throw new InvalidDataException($"Unexpected dependency identity, version, or exclusion in {id}/{framework}.");
-                    }
-                }
-
-                if (remaining.Count != 0)
-                {
-                    throw new InvalidDataException($"{id}/{framework} is missing required dependencies.");
-                }
+                ValidateDependencyGroup(group, required, centralVersions, id, version, framework);
             }
 
-            if (frameworks.Count != 0)
+            if (frameworks.Count == 0)
             {
-                throw new InvalidDataException($"{id} is missing supported dependency frameworks.");
+                return;
             }
+
+            throw new InvalidDataException($"{id} is missing supported dependency frameworks.");
         }
+
+        /// <summary>Reads centrally pinned third-party transitive dependencies.</summary>
+        /// <returns>The pinned package versions.</returns>
+        private static Dictionary<string, string> ReadPinnedVersions()
+        {
+            var versions = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var item in XDocument.Load("Directory.Packages.props").Descendants("PackageVersion"))
+            {
+                var package = item.Attribute("Include")?.Value;
+                if (package is PrimitivesId or AngleSharpId or ClipperId or ConfigurationId or PackagingId or PkcsId or CryptoXmlId)
+                {
+                    versions.Add(package, item.Attribute(nameof(Version))!.Value);
+                }
+            }
+
+            return versions;
+        }
+
+        /// <summary>Validates dependency identities, versions, and exclusions for one framework.</summary>
+        /// <param name="group">Dependency group.</param>
+        /// <param name="required">Required package identities.</param>
+        /// <param name="centralVersions">Centrally pinned versions.</param>
+        /// <param name="id">Owning package identity.</param>
+        /// <param name="version">Release version.</param>
+        /// <param name="framework">Target framework.</param>
+        private static void ValidateDependencyGroup(
+            XElement group,
+            string[] required,
+            Dictionary<string, string> centralVersions,
+            string id,
+            string version,
+            string framework)
+        {
+            var ns = group.Name.Namespace;
+            var remaining = new HashSet<string>(required, StringComparer.Ordinal);
+            foreach (var dependency in group.Elements())
+            {
+                var dependencyId = dependency.Attribute(nameof(id))?.Value ?? string.Empty;
+                var expectedVersion = centralVersions.TryGetValue(dependencyId, out var pinned) ? pinned : version;
+                if (!IsValidDependency(dependency, ns, remaining, dependencyId, expectedVersion))
+                {
+                    throw new InvalidDataException($"Unexpected dependency identity, version, or exclusion in {id}/{framework}.");
+                }
+            }
+
+            if (remaining.Count == 0)
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"{id}/{framework} is missing required dependencies.");
+        }
+
+        /// <summary>Checks one declared dependency against its expected identity and version.</summary>
+        /// <param name="dependency">Declared dependency.</param>
+        /// <param name="ns">Package metadata namespace.</param>
+        /// <param name="remaining">Required dependency identities.</param>
+        /// <param name="dependencyId">Declared package identity.</param>
+        /// <param name="expectedVersion">Required package version.</param>
+        /// <returns>Whether the dependency matches the required contract.</returns>
+        private static bool IsValidDependency(XElement dependency, XNamespace ns, HashSet<string> remaining, string dependencyId, string expectedVersion) =>
+            dependency.Name == ns + "dependency" && remaining.Remove(dependencyId) &&
+            dependency.Attribute("version")?.Value == expectedVersion && dependency.Attribute("exclude")?.Value is null or "Build,Analyzers";
 
         /// <summary>Requires physical canonical definitions and the unsigned legacy forwarding identity.</summary>
         /// <param name="entry">Managed DLL payload.</param>
@@ -404,8 +547,8 @@ internal static class InspectPackages
             using var pe = new PEReader(copy);
             var metadata = pe.GetMetadataReader();
             var definition = metadata.GetAssemblyDefinition();
-            var canonical = id == "RPF.WindowsBase.Canonical";
-            var expectedName = canonical ? "WindowsBase" : "RPF.WindowsBase";
+            var canonical = id == CanonicalFoundationId;
+            var expectedName = canonical ? FoundationAssemblyName : LegacyFoundationId;
             var expectedVersion = canonical ? new Version(10, 0, 0, 0) : new Version(0, 0, 0, 0);
             var publicKey = metadata.GetBlobBytes(definition.PublicKey);
             byte[] expectedKey = canonical ? File.ReadAllBytes("build/keys/microsoft-wpf-public.snk") : [];
@@ -416,6 +559,15 @@ internal static class InspectPackages
                 throw new InvalidDataException($"Unexpected foundation assembly identity: {entry.FullName}.");
             }
 
+            ValidateFoundationTypes(metadata, canonical, entry.FullName);
+        }
+
+        /// <summary>Checks canonical definitions or legacy forwarded types.</summary>
+        /// <param name="metadata">Assembly metadata.</param>
+        /// <param name="canonical">Whether definitions must be present.</param>
+        /// <param name="entryName">Payload path.</param>
+        private static void ValidateFoundationTypes(MetadataReader metadata, bool canonical, string entryName)
+        {
             var requiredTypes = new HashSet<string>(["System.Windows.DependencyObject", "System.Windows.DependencyProperty"], StringComparer.Ordinal);
             foreach (var handle in metadata.TypeDefinitions)
             {
@@ -429,10 +581,12 @@ internal static class InspectPackages
                 _ = requiredTypes.Remove($"{metadata.GetString(type.Namespace)}.{name}");
             }
 
-            if ((canonical && requiredTypes.Count != 0) || (!canonical && metadata.ExportedTypes.Count == 0))
+            if (canonical ? requiredTypes.Count == 0 : metadata.ExportedTypes.Count > 0)
             {
-                throw new InvalidDataException($"Missing canonical foundation definitions or legacy forwarders: {entry.FullName}.");
+                return;
             }
+
+            throw new InvalidDataException($"Missing canonical foundation definitions or legacy forwarders: {entryName}.");
         }
     }
 
@@ -450,6 +604,7 @@ internal static class InspectPackages
         /// <param name="nativeReports">Receives native RID coverage reports.</param>
         internal static void Validate(ZipArchive archive, string id, string version, bool allowPartialNative, List<string> nativeReports)
         {
+            ManagedBrowserPackageInspector.Validate(archive, id);
             var nativeDefinition = NativePackageInspector.GetDefinition(id);
             if (nativeDefinition is not null)
             {
@@ -458,6 +613,7 @@ internal static class InspectPackages
 
             ValidateManagedAssemblies(archive, id);
             ManipulationsPackageInspector.Validate(archive, id);
+            PresentationUIPackageInspector.Validate(archive, id);
             UIAutomationPackageInspector.Validate(archive, id);
             EnumOwnerPackageInspector.Validate(archive, id);
             if (id != SdkPackageId)
@@ -473,6 +629,7 @@ internal static class InspectPackages
         /// <param name="packageId">Package ID owning the managed payloads.</param>
         private static void ValidateManagedAssemblies(ZipArchive archive, string packageId)
         {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (var entry in archive.Entries)
             {
                 if (!entry.FullName.StartsWith("lib/", StringComparison.Ordinal) || !entry.FullName.EndsWith(".dll", StringComparison.Ordinal))
@@ -480,8 +637,53 @@ internal static class InspectPackages
                     continue;
                 }
 
+                if (!seen.Add(entry.FullName))
+                {
+                    throw new InvalidDataException($"Duplicate managed payload in {packageId}: {entry.FullName}.");
+                }
+
                 ManagedAssemblyInspector.Validate(entry, packageId);
             }
+        }
+    }
+
+    /// <summary>Requires the managed Servo bridge without bundling an external engine.</summary>
+    internal static class ManagedBrowserPackageInspector
+    {
+        /// <summary>Checks managed payloads and rejects bundled native assets.</summary>
+        /// <param name="archive">The package archive.</param>
+        /// <param name="id">The package identity.</param>
+        internal static void Validate(ZipArchive archive, string id)
+        {
+            if (id != BrowserPackageId)
+            {
+                return;
+            }
+
+            var expected = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "lib/net10.0/RPF.Browser.Servo.dll",
+                "lib/net11.0/RPF.Browser.Servo.dll",
+            };
+            foreach (var entry in archive.Entries)
+            {
+                if (entry.FullName.Split('/').Contains(NativeSegment, StringComparer.Ordinal))
+                {
+                    throw new InvalidDataException($"The managed browser package cannot bundle native assets: {entry.FullName}.");
+                }
+
+                if (entry.FullName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) && !expected.Remove(entry.FullName))
+                {
+                    throw new InvalidDataException($"Unexpected or duplicate browser DLL: {entry.FullName}.");
+                }
+            }
+
+            if (expected.Count == 0)
+            {
+                return;
+            }
+
+            throw new InvalidDataException("The browser package must contain the managed bridge for both target frameworks.");
         }
     }
 
@@ -503,8 +705,19 @@ internal static class InspectPackages
                 "lib/net10.0/UIAutomationTypes.dll",
                 "lib/net11.0/UIAutomationTypes.dll",
             };
+            var satellites = new HashSet<string>(StringComparer.Ordinal);
             foreach (var entry in archive.Entries)
             {
+                if (entry.FullName.StartsWith("lib/", StringComparison.Ordinal) && entry.FullName.EndsWith(".resources.dll", StringComparison.Ordinal))
+                {
+                    if (!satellites.Add(entry.FullName))
+                    {
+                        throw new InvalidDataException($"Duplicate UI Automation satellite: {entry.FullName}.");
+                    }
+
+                    continue;
+                }
+
                 if (!entry.FullName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
@@ -525,6 +738,41 @@ internal static class InspectPackages
         }
     }
 
+    /// <summary>Requires exactly the two canonical PresentationUI assemblies.</summary>
+    internal static class PresentationUIPackageInspector
+    {
+        /// <summary>Rejects missing, duplicate and misplaced managed payloads.</summary>
+        /// <param name="archive">The package archive.</param>
+        /// <param name="id">The package identity.</param>
+        internal static void Validate(ZipArchive archive, string id)
+        {
+            if (id != "RPF.PresentationUI")
+            {
+                return;
+            }
+
+            var expected = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "lib/net10.0/PresentationUI.dll",
+                "lib/net11.0/PresentationUI.dll",
+            };
+            foreach (var entry in archive.Entries)
+            {
+                if (entry.FullName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) && !expected.Remove(entry.FullName))
+                {
+                    throw new InvalidDataException($"Unexpected or duplicate PresentationUI DLL: {entry.FullName}.");
+                }
+            }
+
+            if (expected.Count == 0)
+            {
+                return;
+            }
+
+            throw new InvalidDataException("PresentationUI must contain exactly one canonical DLL for each target framework.");
+        }
+    }
+
     /// <summary>Requires exactly four canonical DLL assets for each newly admitted enum owner.</summary>
     internal static class EnumOwnerPackageInspector
     {
@@ -538,7 +786,7 @@ internal static class InspectPackages
                 return;
             }
 
-            var owner = id[4..];
+            var owner = id["RPF.".Length..];
             var expected = new HashSet<string>(StringComparer.Ordinal)
             {
                 $"lib/net10.0/{owner}.dll",
@@ -557,10 +805,12 @@ internal static class InspectPackages
                 }
             }
 
-            if (expected.Count != 0)
+            if (expected.Count == 0)
             {
-                throw new InvalidDataException($"{id} must contain exactly one canonical DLL for each of net10.0 and net11.0.");
+                return;
             }
+
+            throw new InvalidDataException($"{id} must contain exactly one canonical DLL for each of net10.0 and net11.0.");
         }
 
         /// <summary>Identifies package IDs requiring the strict enum-owner policy.</summary>
@@ -635,7 +885,7 @@ internal static class InspectPackages
         /// <returns>The adapter definition, or <see langword="null"/> when the package has no native adapter.</returns>
         internal static NativePackageDefinition? GetDefinition(string packageId) => packageId switch
         {
-            "RPF.Browser.Servo" => new NativePackageDefinition("RPF.Browser.Servo", "rpf_servo"),
+            BrowserPackageId => new NativePackageDefinition(BrowserPackageId, "rpf_servo"),
             _ => null,
         };
 
@@ -664,7 +914,7 @@ internal static class InspectPackages
         private static void ValidateEntry(ZipArchiveEntry entry, NativePackageDefinition definition, HashSet<string> nativeRids, HashSet<string> nativePaths)
         {
             var segments = entry.FullName.Split('/');
-            if (!segments.Contains("native", StringComparer.Ordinal))
+            if (!segments.Contains(NativeSegment, StringComparer.Ordinal))
             {
                 return;
             }
@@ -691,7 +941,7 @@ internal static class InspectPackages
         /// <param name="nativePaths">Native paths encountered in the archive.</param>
         private static void ValidateNativeFile(ZipArchiveEntry entry, NativePackageDefinition definition, string[] segments, HashSet<string> nativeRids, HashSet<string> nativePaths)
         {
-            if (segments.Length != 4 || segments[0] != "runtimes" || segments[2] != "native" || entry.FullName.EndsWith('/'))
+            if (segments.Length != 4 || segments[0] != "runtimes" || segments[2] != NativeSegment || entry.FullName.EndsWith('/'))
             {
                 throw new InvalidDataException($"Unexpected native payload path in {definition.PackageId}: {entry.FullName}.");
             }
@@ -723,6 +973,11 @@ internal static class InspectPackages
         /// <param name="nativeReports">Receives a coverage report.</param>
         private static void ValidateCoverage(string packageId, HashSet<string> nativeRids, bool allowPartialNative, List<string> nativeReports)
         {
+            if (packageId == BrowserPackageId && nativeRids.Count == 0)
+            {
+                return;
+            }
+
             if (nativeRids.Count == 0)
             {
                 throw new InvalidDataException($"{packageId} contains no supported native RID assets.");
@@ -813,6 +1068,13 @@ internal static class InspectPackages
     /// <summary>Checks assembly identities in managed package assets.</summary>
     internal static class ManagedAssemblyInspector
     {
+        /// <summary>The canonical WPF assembly public key.</summary>
+        private const string WpfPublicKey = "0024000004800000940000000602000000240000525341310004000001000100B5FC90E7027F67871E773A8FDE8938C81DD402BA65B9201D60593E96C492651E" +
+            "889CC13F1415EBB53FAC1131AE0BD333C5EE6021672D9718EA31A8AEBD0DA0072F25D87DBA6FC90FFD598ED4DA35E44C398C454307E8E33B8426143DAEC9F596836F97C8F74750E5975C64E2189F45DEF46B2A2B1247ADC3652BF5C308055DA9";
+
+        /// <summary>ECMA public key used by canonical WPF assemblies.</summary>
+        private const string EcmaPublicKey = "00000000000000000400000000000000";
+
         /// <summary>Rejects DLLs whose assembly identity is outside the supported first-party set.</summary>
         /// <param name="entry">Managed DLL archive entry to inspect.</param>
         /// <param name="packageId">Package ID owning the managed DLL.</param>
@@ -825,6 +1087,12 @@ internal static class InspectPackages
             using var pe = new PEReader(copy);
             var metadata = pe.GetMetadataReader();
             var assembly = metadata.GetString(metadata.GetAssemblyDefinition().Name);
+            if (assembly.EndsWith(".resources", StringComparison.Ordinal))
+            {
+                ValidateSatellite(entry, metadata, assembly, packageId);
+                return;
+            }
+
             if (packageId == "RPF.Input.Manipulations")
             {
                 ValidateManipulations(entry, metadata, assembly);
@@ -837,9 +1105,17 @@ internal static class InspectPackages
                 return;
             }
 
+            if (packageId == "RPF.PresentationUI")
+            {
+                ValidatePresentationUI(entry, metadata, assembly);
+                return;
+            }
+
+            ValidateBrowserIdentity(packageId, assembly);
+
             if (EnumOwnerPackageInspector.IsEnumOwnerPackageId(packageId))
             {
-                ValidateEnumOwner(entry, metadata, assembly, packageId[4..]);
+                ValidateEnumOwner(entry, metadata, assembly, packageId["RPF.".Length..]);
                 return;
             }
 
@@ -850,29 +1126,111 @@ internal static class InspectPackages
 
             if (assembly == "System.Windows.Extensions" && packageId == "RPF.System.Xaml")
             {
-                var framework = entry.FullName.Split('/')[1];
-                var expected = framework switch
-                {
-                    "net10.0" or "net11.0" => "54163AEF0B78412550C50FFE0826E53B6F39DD3CC718D1EB9D16B73C27FD75F9",
-                    _ => throw new InvalidDataException($"Unreviewed Extensions framework {framework}."),
-                };
-                var hash = SHA256.HashData(copy.ToArray());
-                if (entry.FullName != $"lib/{framework}/System.Windows.Extensions.dll" || !CryptographicOperations.FixedTimeEquals(hash, Convert.FromHexString(expected)))
-                {
-                    throw new InvalidDataException($"Unapproved genuine Extensions payload {entry.FullName}: {Convert.ToHexString(hash)}.");
-                }
-
+                ValidateExtensions(entry, copy.ToArray());
                 return;
             }
 
             throw new InvalidDataException($"Unexpected managed payload {assembly}.");
         }
 
+        /// <summary>Requires the browser bridge to use its own assembly identity.</summary>
+        /// <param name="packageId">The owning package identity.</param>
+        /// <param name="assembly">The declared assembly name.</param>
+        private static void ValidateBrowserIdentity(string packageId, string assembly)
+        {
+            if (packageId != BrowserPackageId || assembly == BrowserPackageId)
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"Unexpected browser assembly identity: {assembly}.");
+        }
+
+        /// <summary>Checks that a resource satellite belongs to its package and culture directory.</summary>
+        /// <param name="entry">The satellite entry.</param>
+        /// <param name="metadata">The satellite metadata.</param>
+        /// <param name="assembly">The declared assembly name.</param>
+        /// <param name="packageId">The owning package.</param>
+        private static void ValidateSatellite(ZipArchiveEntry entry, MetadataReader metadata, string assembly, string packageId)
+        {
+            var owner = packageId switch
+            {
+                "RPF.PresentationCore" => "PresentationCore",
+                "RPF.PresentationFramework" => "PresentationFramework",
+                "RPF.UIAutomationTypes" => "UIAutomationTypes",
+                _ => string.Empty,
+            };
+            var parts = entry.FullName.Split('/');
+            var definition = metadata.GetAssemblyDefinition();
+            var culture = metadata.GetString(definition.Culture);
+            if (ValidSatellitePath(parts, owner, assembly, culture) &&
+                definition.Version == new Version(10, 0, 0, 0) &&
+                Convert.ToHexString(metadata.GetBlobBytes(definition.PublicKey)) == WpfPublicKey &&
+                definition.Flags == System.Reflection.AssemblyFlags.PublicKey)
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"Unexpected satellite identity or payload path: {entry.FullName}.");
+        }
+
+        /// <summary>Checks the expected package-owner, framework and culture path.</summary>
+        /// <param name="parts">Path segments.</param>
+        /// <param name="owner">The expected owner assembly.</param>
+        /// <param name="assembly">The satellite assembly name.</param>
+        /// <param name="culture">The declared culture.</param>
+        /// <returns>Whether the path matches the satellite identity.</returns>
+        private static bool ValidSatellitePath(string[] parts, string owner, string assembly, string culture) =>
+            owner.Length != 0 && parts.Length == 4 && parts[0] == "lib" &&
+            parts[1] is "net10.0" or "net11.0" && parts[2] == culture && culture.Length != 0 &&
+            assembly == $"{owner}.resources" && parts[3] == $"{assembly}.dll";
+
+        /// <summary>Validates the reviewed genuine Extensions payload.</summary>
+        /// <param name="entry">Payload archive entry.</param>
+        /// <param name="payload">Assembly bytes.</param>
+        private static void ValidateExtensions(ZipArchiveEntry entry, byte[] payload)
+        {
+            var framework = entry.FullName.Split('/')[1];
+            var expected = framework switch
+            {
+                "net10.0" or "net11.0" => "54163AEF0B78412550C50FFE0826E53B6F39DD3CC718D1EB9D16B73C27FD75F9",
+                _ => throw new InvalidDataException($"Unreviewed Extensions framework {framework}."),
+            };
+            var hash = SHA256.HashData(payload);
+            if (entry.FullName == $"lib/{framework}/System.Windows.Extensions.dll" && CryptographicOperations.FixedTimeEquals(hash, Convert.FromHexString(expected)))
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"Unapproved genuine Extensions payload {entry.FullName}: {Convert.ToHexString(hash)}.");
+        }
+
         /// <summary>Identifies the supported first-party assembly names.</summary>
         /// <param name="assembly">Assembly name declared by the DLL.</param>
         /// <returns>Whether the assembly belongs to the supported first-party set.</returns>
         private static bool IsSupportedAssemblyName(string assembly) =>
-            assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "WindowsBase" or "System.Xaml" or "UIAutomationTypes";
+            assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "PresentationUI" or
+                FoundationAssemblyName or "System.Xaml" or "UIAutomationTypes";
+
+        /// <summary>Requires the canonical PresentationUI identity and payload path.</summary>
+        /// <param name="entry">PresentationUI DLL archive entry to inspect.</param>
+        /// <param name="metadata">Managed metadata read from the DLL.</param>
+        /// <param name="assembly">Assembly name declared by the DLL.</param>
+        private static void ValidatePresentationUI(ZipArchiveEntry entry, MetadataReader metadata, string assembly)
+        {
+            var definition = metadata.GetAssemblyDefinition();
+            var framework = entry.FullName.Split('/')[1];
+            if (assembly == "PresentationUI" && definition.Version == new Version(10, 0, 0, 0) &&
+                metadata.GetString(definition.Culture).Length == 0 &&
+                Convert.ToHexString(metadata.GetBlobBytes(definition.PublicKey)) == EcmaPublicKey &&
+                definition.Flags == System.Reflection.AssemblyFlags.PublicKey &&
+                entry.FullName == $"lib/{framework}/PresentationUI.dll")
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"Unexpected PresentationUI assembly identity or payload path: {entry.FullName}.");
+        }
 
         /// <summary>Requires the admitted enum owner's canonical WPF identity and payload path.</summary>
         /// <param name="entry">Managed DLL archive entry to inspect.</param>
@@ -885,7 +1243,7 @@ internal static class InspectPackages
             var framework = entry.FullName.Split('/')[1];
             if (assembly == expectedAssembly && definition.Version == new Version(10, 0, 0, 0) &&
                 metadata.GetString(definition.Culture).Length == 0 &&
-                Convert.ToHexString(metadata.GetBlobBytes(definition.PublicKey)) == "0024000004800000940000000602000000240000525341310004000001000100B5FC90E7027F67871E773A8FDE8938C81DD402BA65B9201D60593E96C492651E889CC13F1415EBB53FAC1131AE0BD333C5EE6021672D9718EA31A8AEBD0DA0072F25D87DBA6FC90FFD598ED4DA35E44C398C454307E8E33B8426143DAEC9F596836F97C8F74750E5975C64E2189F45DEF46B2A2B1247ADC3652BF5C308055DA9" &&
+                Convert.ToHexString(metadata.GetBlobBytes(definition.PublicKey)) == WpfPublicKey &&
                 definition.Flags == System.Reflection.AssemblyFlags.PublicKey &&
                 entry.FullName == $"lib/{framework}/{expectedAssembly}.dll")
             {
@@ -904,7 +1262,7 @@ internal static class InspectPackages
             var definition = metadata.GetAssemblyDefinition();
             if (assembly == "System.Windows.Input.Manipulations" && definition.Version == new Version(10, 0, 0, 0) &&
                 metadata.GetString(definition.Culture).Length == 0 &&
-                Convert.ToHexString(metadata.GetBlobBytes(definition.PublicKey)) == "00000000000000000400000000000000" &&
+                Convert.ToHexString(metadata.GetBlobBytes(definition.PublicKey)) == EcmaPublicKey &&
                 (definition.Flags & System.Reflection.AssemblyFlags.PublicKey) != 0)
             {
                 return;
@@ -923,7 +1281,7 @@ internal static class InspectPackages
             var framework = entry.FullName.Split('/')[1];
             if (assembly == "System.Windows.Controls.Ribbon" && definition.Version == new Version(10, 0, 0, 0) &&
                 metadata.GetString(definition.Culture).Length == 0 &&
-                Convert.ToHexString(metadata.GetBlobBytes(definition.PublicKey)) == "00000000000000000400000000000000" &&
+                Convert.ToHexString(metadata.GetBlobBytes(definition.PublicKey)) == EcmaPublicKey &&
                 entry.FullName == $"lib/{framework}/System.Windows.Controls.Ribbon.dll")
             {
                 return;
@@ -1004,6 +1362,9 @@ internal static class InspectPackages
     /// <summary>Checks the target frameworks represented by managed package assets.</summary>
     internal static class ManagedFrameworkInspector
     {
+        /// <summary>The minimum supported macOS major version.</summary>
+        private const int MinimumMacOSMajor = 12;
+
         /// <summary>Supported base target frameworks.</summary>
         private static readonly string[] Frameworks = ["net10.0", "net11.0"];
 
@@ -1012,7 +1373,7 @@ internal static class InspectPackages
         /// <param name="id">Package ID.</param>
         internal static void Validate(ZipArchive archive, string id)
         {
-            if (id == "RPF.Sdk" || id == "RPF.WindowsBase.Facade")
+            if (id == "RPF.Sdk" || id == FoundationFacadeId)
             {
                 return;
             }
@@ -1037,12 +1398,50 @@ internal static class InspectPackages
                 }
             }
 
+            if (id == "RPF.Platform")
+            {
+                ValidatePlatformFrameworks(actual, expected);
+                return;
+            }
+
             if (actual.SetEquals(expected))
             {
                 return;
             }
 
             throw new InvalidDataException($"{id} framework assets differ: {string.Join(", ", actual)}.");
+        }
+
+        /// <summary>Accepts portable assets and an optional complete pair of versioned macOS assets.</summary>
+        /// <param name="actual">The frameworks found in the package.</param>
+        /// <param name="expected">The required portable frameworks.</param>
+        private static void ValidatePlatformFrameworks(HashSet<string> actual, HashSet<string> expected)
+        {
+            var apple = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var framework in actual)
+            {
+                foreach (var baseline in Frameworks)
+                {
+                    var prefix = $"{baseline}-macos";
+                    if (framework.StartsWith(prefix, StringComparison.Ordinal) &&
+                        Version.TryParse(framework[prefix.Length..], out var version) && version.Major >= MinimumMacOSMajor)
+                    {
+                        if (!apple.Add(baseline))
+                        {
+                            throw new InvalidDataException($"Duplicate macOS framework for {baseline}.");
+                        }
+
+                        _ = expected.Add(framework);
+                    }
+                }
+            }
+
+            if ((apple.Count == 0 || apple.Count == Frameworks.Length) && actual.SetEquals(expected))
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"RPF.Platform framework assets differ: {string.Join(", ", actual)}.");
         }
     }
 }

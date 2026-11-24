@@ -21,6 +21,7 @@ public static class PackageProjectMap
         "RPF.PresentationFramework.Classic",
         "RPF.PresentationFramework.Luna",
         "RPF.PresentationFramework.Royale",
+        "RPF.PresentationUI",
         "RPF.Ribbon",
         "RPF.UIAutomationTypes",
         "RPF.UIAutomationClient",

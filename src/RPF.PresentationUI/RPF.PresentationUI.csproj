@@ -4,8 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>PresentationUI</AssemblyName>
     <PackageId>RPF.PresentationUI</PackageId>
-    <!-- Not yet in the release package set (tools/Release.cs, tools/InspectPackages.cs) or referenced by RPF.Sdk. -->
-    <IsPackable>false</IsPackable>
+    <IsPackable>true</IsPackable>
     <Description>Portable PresentationUI style resource contract with canonical PresentationUI ownership.</Description>
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>

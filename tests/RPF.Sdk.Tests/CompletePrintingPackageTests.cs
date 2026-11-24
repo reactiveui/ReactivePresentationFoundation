@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace RPF.Sdk.Tests;
 
-/// <summary>Checks that printing packages build from clean intermediate output.</summary>
+/// <summary>Checks that selected WPF contract packages build from clean intermediate output.</summary>
 [NotInParallel]
 public sealed class CompletePrintingPackageTests
 {
@@ -18,6 +18,7 @@ public sealed class CompletePrintingPackageTests
     [Test]
     [Arguments("RPF.ReachFramework", "ReachFramework.dll")]
     [Arguments("RPF.System.Printing", "System.Printing.dll")]
+    [Arguments("RPF.PresentationUI", "PresentationUI.dll")]
     public async Task CleanPackIncludesCompleteAssembly(string project, string assembly, CancellationToken cancellationToken)
     {
         var root = FindRoot();

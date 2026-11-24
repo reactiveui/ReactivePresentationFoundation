@@ -63,6 +63,7 @@
     <PackageVersion Include="RPF.PresentationFramework.Classic" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.PresentationFramework.Luna" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.PresentationFramework.Royale" Version="$(RPFPackageVersion)" />
+    <PackageVersion Include="RPF.PresentationUI" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.ReachFramework" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Reactive" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Rendering" Version="$(RPFPackageVersion)" />

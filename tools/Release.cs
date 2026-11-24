@@ -142,6 +142,7 @@ namespace RPF.Tools
                 "RPF.PresentationFramework.Classic",
                 "RPF.PresentationFramework.Luna",
                 "RPF.PresentationFramework.Royale",
+                "RPF.PresentationUI",
                 "RPF.UIAutomationTypes",
                 "RPF.UIAutomationClient",
                 "RPF.UIAutomationProvider",
@@ -375,6 +376,7 @@ namespace RPF.Tools
             name.Equals("WindowsBase.dll", StringComparison.Ordinal) ||
             name.Equals("PresentationCore.dll", StringComparison.Ordinal) ||
             name.Equals("PresentationFramework.dll", StringComparison.Ordinal) ||
+            name.Equals("PresentationUI.dll", StringComparison.Ordinal) ||
             IsCanonicalThemePayload(name) || IsCanonicalContractPayload(name);
 
         /// <summary>Checks the exact admitted theme library filenames.</summary>

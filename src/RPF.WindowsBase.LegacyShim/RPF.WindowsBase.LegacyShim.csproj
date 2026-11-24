@@ -5,6 +5,7 @@
     <SignAssembly>false</SignAssembly>
     <PublicSign>false</PublicSign>
     <AssemblyVersion>0.0.0.0</AssemblyVersion>
+    <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
