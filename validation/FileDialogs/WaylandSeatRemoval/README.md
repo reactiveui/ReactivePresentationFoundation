@@ -89,6 +89,12 @@ fatal-critical backtrace identified GTK's tooltip idle query calling
 `gdk_seat_get_pointer` without a valid default seat; the later keyboard criticals
 have not been separately traced.
 
+The `OpenFileDialog` regression was reproduced again at RPF commit `52480898e`
+on Fedora 45 with .NET 11.0.0. The original seat was removed, but the client
+exited at the test deadline before the `seat-added` callback marker; GTK logged
+invalid-seat pointer and keyboard criticals. This run did not exercise
+`OpenFolderDialog`, keyboard input, or recovery on a different display.
+
 The test-only remap experiment can be run with the same command by selecting
 `WaylandSeatRemapWhileRootProbeIsBlocked` and adding both
 `RPF_RUN_WAYLAND_SEAT_REMAP_TEST=1` and
