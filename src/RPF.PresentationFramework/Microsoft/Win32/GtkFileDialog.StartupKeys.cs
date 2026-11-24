@@ -127,6 +127,24 @@ internal sealed partial class GtkFileDialog
     /// <returns>Nonzero when the event was consumed.</returns>
     private int OnStartupKey(nint dialog, nint keyEvent, nint data)
     {
+        try
+        {
+            return OnStartupKeyCore(dialog, keyEvent, data);
+        }
+        catch (Exception exception)
+        {
+            CaptureStartupKeyboardFailure(exception);
+            return 1;
+        }
+    }
+
+    /// <summary>Processes a startup event inside the managed callback exception boundary.</summary>
+    /// <param name="dialog">The chooser.</param>
+    /// <param name="keyEvent">The borrowed event.</param>
+    /// <param name="data">The callback data.</param>
+    /// <returns>The GTK handling result.</returns>
+    private int OnStartupKeyCore(nint dialog, nint keyEvent, nint data)
+    {
         _ = data;
         if (_dialog != dialog || NativeMethods.GetStartupKeyValue(keyEvent, out var key) == 0)
         {
@@ -150,9 +168,10 @@ internal sealed partial class GtkFileDialog
     /// <returns>Nonzero when the event was consumed.</returns>
     private int HandleStartupPress(nint dialog, nint keyEvent, int bit)
     {
-        if (TryGetStartupWaylandSeat(dialog, keyEvent, out var seat))
+        var nativeResult = TryHandleStartupWaylandKey(dialog, keyEvent, bit, released: false);
+        if (nativeResult.HasValue)
         {
-            return HandleStartupWaylandPress(dialog, seat, bit);
+            return nativeResult.Value;
         }
 
         if (ConsumeHeldStartupPress(bit, keyEvent))
@@ -243,6 +262,24 @@ internal sealed partial class GtkFileDialog
     /// <returns>Zero so GTK continues processing the focus change.</returns>
     private int OnStartupFocusOut(nint dialog, nint focusEvent, nint data)
     {
+        try
+        {
+            return OnStartupFocusOutCore(dialog, focusEvent, data);
+        }
+        catch (Exception exception)
+        {
+            CaptureStartupKeyboardFailure(exception);
+            return 0;
+        }
+    }
+
+    /// <summary>Processes a startup event inside the managed callback exception boundary.</summary>
+    /// <param name="dialog">The chooser.</param>
+    /// <param name="focusEvent">The borrowed event.</param>
+    /// <param name="data">The callback data.</param>
+    /// <returns>The GTK handling result.</returns>
+    private int OnStartupFocusOutCore(nint dialog, nint focusEvent, nint data)
+    {
         _ = data;
         if (_dialog == dialog)
         {
@@ -265,7 +302,25 @@ internal sealed partial class GtkFileDialog
     /// <returns>Zero so GTK continues processing the focus change.</returns>
     private int OnStartupFocusIn(nint dialog, nint focusEvent, nint data)
     {
-        _ = focusEvent;
+        try
+        {
+            return OnStartupFocusInCore(dialog, focusEvent, data);
+        }
+        catch (Exception exception)
+        {
+            CaptureStartupKeyboardFailure(exception);
+            return 0;
+        }
+    }
+
+    /// <summary>Processes a startup event inside the managed callback exception boundary.</summary>
+    /// <param name="dialog">The chooser.</param>
+    /// <param name="focusEvent">The borrowed event.</param>
+    /// <param name="data">The callback data.</param>
+    /// <returns>The GTK handling result.</returns>
+    private int OnStartupFocusInCore(nint dialog, nint focusEvent, nint data)
+    {
+        RestoreStartupWaylandFocus(dialog, focusEvent);
         _ = data;
         if (_dialog != dialog)
         {
@@ -350,6 +405,24 @@ internal sealed partial class GtkFileDialog
     /// <returns>Nonzero when the event was consumed.</returns>
     private int OnStartupKeyRelease(nint dialog, nint keyEvent, nint data)
     {
+        try
+        {
+            return OnStartupKeyReleaseCore(dialog, keyEvent, data);
+        }
+        catch (Exception exception)
+        {
+            CaptureStartupKeyboardFailure(exception);
+            return 1;
+        }
+    }
+
+    /// <summary>Processes a startup event inside the managed callback exception boundary.</summary>
+    /// <param name="dialog">The chooser.</param>
+    /// <param name="keyEvent">The borrowed event.</param>
+    /// <param name="data">The callback data.</param>
+    /// <returns>The GTK handling result.</returns>
+    private int OnStartupKeyReleaseCore(nint dialog, nint keyEvent, nint data)
+    {
         _ = data;
         if (_dialog != dialog || NativeMethods.GetStartupKeyValue(keyEvent, out var key) == 0)
         {
@@ -362,9 +435,10 @@ internal sealed partial class GtkFileDialog
         }
 
         var bit = StartupKeyBit(key);
-        if (bit != 0 && TryGetStartupWaylandSeat(dialog, keyEvent, out var seat))
+        var nativeResult = TryHandleStartupWaylandKey(dialog, keyEvent, bit, released: true);
+        if (nativeResult.HasValue)
         {
-            return ReleaseStartupWaylandKey(seat, bit);
+            return nativeResult.Value;
         }
 
         if (bit == 0 || (_startupHeldKeys & bit) == 0)
@@ -396,6 +470,7 @@ internal sealed partial class GtkFileDialog
         var focusOut = _startupFocusOutSignal;
         var focusIn = _startupFocusInSignal;
         CancelStartupReconciliation();
+        DisconnectStartupDeviceRemoval();
         ClearStartupWaylandKeys();
         _startupKeySignal = 0;
         _startupKeyReleaseSignal = 0;

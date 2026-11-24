@@ -563,7 +563,9 @@ internal sealed partial class GtkFileDialog : IDisposable
     private bool ShowCore(Func<string[], int, bool>? acceptSelection)
     {
         _acceptedFolders = null;
-        if (!PrepareFolderChooserForShow())
+        var ready = PrepareFolderChooserForShow();
+        CheckCallbacks();
+        if (!ready)
         {
             return false;
         }
@@ -955,6 +957,7 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>Rethrows failures captured by GTK callbacks on the managed event pump.</summary>
     private void CheckCallbacks()
     {
+        _startupKeyboardError?.Throw();
         _folderNameEntry?.ThrowIfFailed();
         _folderRootTree?.ThrowIfFailed();
     }

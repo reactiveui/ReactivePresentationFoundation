@@ -43,6 +43,13 @@ internal static partial class NativeMethods
     [LibraryImport("libgdk-3.so.0", EntryPoint = "gdk_device_get_device_type")]
     internal static partial int GetStartupDeviceType(nint device);
 
+    /// <summary>Gets the input source category of a device.</summary>
+    /// <param name="device">The borrowed device.</param>
+    /// <returns>The GdkInputSource value.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgdk-3.so.0", EntryPoint = "gdk_device_get_source")]
+    internal static partial int GetStartupDeviceSource(nint device);
+
     /// <summary>Gets the seat owning a source device.</summary>
     /// <param name="device">The borrowed source device.</param>
     /// <returns>The borrowed seat.</returns>
@@ -56,4 +63,43 @@ internal static partial class NativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     [LibraryImport("libgobject-2.0.so.0", EntryPoint = "g_object_ref")]
     internal static partial nint RefStartupSeat(nint seat);
+}
+
+/// <summary>Declares keyboard lifecycle queries for the startup guard.</summary>
+internal static partial class NativeMethods
+{
+    /// <summary>Gets the widget display.</summary>
+    /// <param name="widget">The widget.</param>
+    /// <returns>The borrowed display.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_widget_get_display")]
+    internal static partial nint GetStartupWidgetDisplay(nint widget);
+
+    /// <summary>Gets the Wayland display type.</summary>
+    /// <returns>The type identifier.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgdk-3.so.0", EntryPoint = "gdk_wayland_display_get_type")]
+    internal static partial nuint GetStartupWaylandDisplayType();
+
+    /// <summary>Gets the display device manager.</summary>
+    /// <param name="display">The display.</param>
+    /// <returns>The borrowed manager.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgdk-3.so.0", EntryPoint = "gdk_display_get_device_manager")]
+    internal static partial nint GetStartupDeviceManager(nint display);
+
+    /// <summary>Gets currently attached slave devices.</summary>
+    /// <param name="seat">The seat.</param>
+    /// <param name="capabilities">The capability mask.</param>
+    /// <returns>An owned list of borrowed devices.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgdk-3.so.0", EntryPoint = "gdk_seat_get_slaves")]
+    internal static partial nint GetStartupSeatSlaves(nint seat, int capabilities);
+
+    /// <summary>Gets a slave device's current master association.</summary>
+    /// <param name="device">The slave.</param>
+    /// <returns>The borrowed associated master, or zero after removal.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport("libgdk-3.so.0", EntryPoint = "gdk_device_get_associated_device")]
+    internal static partial nint GetStartupAssociatedDevice(nint device);
 }

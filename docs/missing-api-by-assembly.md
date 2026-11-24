@@ -33,6 +33,12 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+GTK startup key tracking also quarantines a Wayland seat after keyboard removal until a current keyboard's genuine
+focus entry, including when removal precedes delivery of queued key events. Removed device identities are retained
+until the chooser closes to distinguish stale events. The transition tests pass on Windows and Fedora 45; injected
+startup callback failures clean up and propagate on Fedora X11 and headless Wayland. Physical keyboard replacement,
+multiple physical seats, macOS behavior and visual parity remain unverified; `OpenFolderDialog` remains incomplete.
+
 GTK file and save choosers now track startup Return and keypad Enter per Wayland seat. A genuine keyboard focus loss
 retires only the originating seat's held keys, so a fresh press after a release outside the chooser can proceed; GTK's
 grab-related focus changes do not retire them. A nested Weston test reproduced the lost press on the previous build and

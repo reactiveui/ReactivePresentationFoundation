@@ -23,8 +23,20 @@ public sealed class GtkStartupSeatKeysTests
     /// <summary>An untracked native seat identity.</summary>
     private const int UnknownSeat = 3;
 
-    /// <summary>The number of independently tracked seats.</summary>
-    private const int TwoSeats = 2;
+    /// <summary>The first seat's keyboard identity.</summary>
+    private const int FirstKeyboard = 11;
+
+    /// <summary>The second seat's keyboard identity.</summary>
+    private const int SecondKeyboard = 12;
+
+    /// <summary>An unknown keyboard identity.</summary>
+    private const int UnknownKeyboard = 13;
+
+    /// <summary>The number of retained objects per tuple.</summary>
+    private const int ReferencesPerKeyboard = 2;
+
+    /// <summary>The number of retained objects for two tuples.</summary>
+    private const int ReferencesForTwoKeyboards = 4;
 
     /// <summary>Releasing one seat's key leaves the same key held on another seat.</summary>
     /// <returns>The assertion task.</returns>
@@ -36,21 +48,23 @@ public sealed class GtkStartupSeatKeysTests
         var keys = new GtkStartupSeatKeys(retained.Add, released.Add);
         nint first = FirstSeat;
         nint second = SecondSeat;
-        keys.Press(first, Return);
-        keys.Press(second, Return);
+        keys.Press(first, FirstKeyboard, Return);
+        keys.Press(second, SecondKeyboard, Return);
 
-        await Assert.That(keys.Release(first, Return)).IsTrue();
-        await Assert.That(keys.IsHeld(first, Return)).IsFalse();
-        await Assert.That(keys.IsHeld(second, Return)).IsTrue();
+        await Assert.That(keys.Release(first, FirstKeyboard, Return)).IsTrue();
+        await Assert.That(keys.IsHeld(first, FirstKeyboard, Return)).IsFalse();
+        await Assert.That(keys.IsHeld(second, SecondKeyboard, Return)).IsTrue();
         await Assert.That(keys.Any).IsTrue();
-        await Assert.That(retained.Count).IsEqualTo(TwoSeats);
-        await Assert.That(released.Count).IsEqualTo(1);
-        await Assert.That(released[0]).IsEqualTo(first);
+        await Assert.That(retained.Count).IsEqualTo(ReferencesForTwoKeyboards);
+        await Assert.That(released.Count).IsEqualTo(ReferencesPerKeyboard);
+        await Assert.That(released.Contains(first)).IsTrue();
+        await Assert.That(released.Contains(FirstKeyboard)).IsTrue();
 
-        await Assert.That(keys.Release(second, Return)).IsTrue();
+        await Assert.That(keys.Release(second, SecondKeyboard, Return)).IsTrue();
         await Assert.That(keys.Any).IsFalse();
-        await Assert.That(released.Count).IsEqualTo(TwoSeats);
-        await Assert.That(released[1]).IsEqualTo(second);
+        await Assert.That(released.Count).IsEqualTo(ReferencesForTwoKeyboards);
+        await Assert.That(released.Contains(second)).IsTrue();
+        await Assert.That(released.Contains(SecondKeyboard)).IsTrue();
     }
 
     /// <summary>Return and keypad Enter are retired independently on one seat.</summary>
@@ -62,20 +76,21 @@ public sealed class GtkStartupSeatKeysTests
         var released = new List<nint>();
         var keys = new GtkStartupSeatKeys(retained.Add, released.Add);
         nint seat = FirstSeat;
-        keys.Press(seat, Return);
-        keys.Press(seat, KeypadEnter);
+        keys.Press(seat, FirstKeyboard, Return);
+        keys.Press(seat, FirstKeyboard, KeypadEnter);
 
-        await Assert.That(keys.Release(seat, Return)).IsTrue();
-        await Assert.That(keys.IsHeld(seat, Return)).IsFalse();
-        await Assert.That(keys.IsHeld(seat, KeypadEnter)).IsTrue();
+        await Assert.That(keys.Release(seat, FirstKeyboard, Return)).IsTrue();
+        await Assert.That(keys.IsHeld(seat, FirstKeyboard, Return)).IsFalse();
+        await Assert.That(keys.IsHeld(seat, FirstKeyboard, KeypadEnter)).IsTrue();
         await Assert.That(keys.Any).IsTrue();
-        await Assert.That(retained.Count).IsEqualTo(1);
+        await Assert.That(retained.Count).IsEqualTo(ReferencesPerKeyboard);
         await Assert.That(released.Count).IsEqualTo(0);
 
-        await Assert.That(keys.Release(seat, KeypadEnter)).IsTrue();
+        await Assert.That(keys.Release(seat, FirstKeyboard, KeypadEnter)).IsTrue();
         await Assert.That(keys.Any).IsFalse();
-        await Assert.That(released.Count).IsEqualTo(1);
-        await Assert.That(released[0]).IsEqualTo(seat);
+        await Assert.That(released.Count).IsEqualTo(ReferencesPerKeyboard);
+        await Assert.That(released.Contains(seat)).IsTrue();
+        await Assert.That(released.Contains(FirstKeyboard)).IsTrue();
     }
 
     /// <summary>A seat leave retires only that seat and ignores unknown releases.</summary>
@@ -89,26 +104,28 @@ public sealed class GtkStartupSeatKeysTests
         nint first = FirstSeat;
         nint second = SecondSeat;
         nint unknown = UnknownSeat;
-        keys.Press(first, Return);
-        keys.Press(first, KeypadEnter);
-        keys.Press(second, Return);
+        keys.Press(first, FirstKeyboard, Return);
+        keys.Press(first, FirstKeyboard, KeypadEnter);
+        keys.Press(second, SecondKeyboard, Return);
 
-        keys.Leave(first);
-        keys.Leave(first);
-        await Assert.That(keys.Release(unknown, Return)).IsFalse();
-        await Assert.That(keys.Release(second, KeypadEnter)).IsFalse();
-        await Assert.That(keys.IsHeld(first, Return)).IsFalse();
-        await Assert.That(keys.IsHeld(first, KeypadEnter)).IsFalse();
-        await Assert.That(keys.IsHeld(second, Return)).IsTrue();
+        keys.Leave(first, FirstKeyboard);
+        keys.Leave(first, FirstKeyboard);
+        await Assert.That(keys.Release(unknown, UnknownKeyboard, Return)).IsFalse();
+        await Assert.That(keys.Release(second, SecondKeyboard, KeypadEnter)).IsFalse();
+        await Assert.That(keys.IsHeld(first, FirstKeyboard, Return)).IsFalse();
+        await Assert.That(keys.IsHeld(first, FirstKeyboard, KeypadEnter)).IsFalse();
+        await Assert.That(keys.IsHeld(second, SecondKeyboard, Return)).IsTrue();
         await Assert.That(keys.Any).IsTrue();
-        await Assert.That(retained.Count).IsEqualTo(TwoSeats);
-        await Assert.That(released.Count).IsEqualTo(1);
-        await Assert.That(released[0]).IsEqualTo(first);
+        await Assert.That(retained.Count).IsEqualTo(ReferencesForTwoKeyboards);
+        await Assert.That(released.Count).IsEqualTo(ReferencesPerKeyboard);
+        await Assert.That(released.Contains(first)).IsTrue();
+        await Assert.That(released.Contains(FirstKeyboard)).IsTrue();
 
         keys.Clear();
         await Assert.That(keys.Any).IsFalse();
-        await Assert.That(released.Count).IsEqualTo(TwoSeats);
-        await Assert.That(released[1]).IsEqualTo(second);
+        await Assert.That(released.Count).IsEqualTo(ReferencesForTwoKeyboards);
+        await Assert.That(released.Contains(second)).IsTrue();
+        await Assert.That(released.Contains(SecondKeyboard)).IsTrue();
     }
 
     /// <summary>Duplicate presses retain once and clear releases each remaining seat once.</summary>
@@ -121,21 +138,23 @@ public sealed class GtkStartupSeatKeysTests
         var keys = new GtkStartupSeatKeys(retained.Add, released.Add);
         nint first = FirstSeat;
         nint second = SecondSeat;
-        keys.Press(first, Return);
-        keys.Press(first, Return);
-        keys.Press(second, KeypadEnter);
+        keys.Press(first, FirstKeyboard, Return);
+        keys.Press(first, FirstKeyboard, Return);
+        keys.Press(second, SecondKeyboard, KeypadEnter);
 
-        await Assert.That(retained.Count).IsEqualTo(TwoSeats);
-        await Assert.That(keys.IsHeld(first, Return)).IsTrue();
+        await Assert.That(retained.Count).IsEqualTo(ReferencesForTwoKeyboards);
+        await Assert.That(keys.IsHeld(first, FirstKeyboard, Return)).IsTrue();
         keys.Clear();
         keys.Clear();
         await Assert.That(keys.Any).IsFalse();
-        await Assert.That(keys.IsHeld(first, Return)).IsFalse();
-        await Assert.That(keys.IsHeld(second, KeypadEnter)).IsFalse();
-        await Assert.That(released.Count).IsEqualTo(TwoSeats);
+        await Assert.That(keys.IsHeld(first, FirstKeyboard, Return)).IsFalse();
+        await Assert.That(keys.IsHeld(second, SecondKeyboard, KeypadEnter)).IsFalse();
+        await Assert.That(released.Count).IsEqualTo(ReferencesForTwoKeyboards);
         await Assert.That(released.Contains(first)).IsTrue();
         await Assert.That(released.Contains(second)).IsTrue();
-        await Assert.That(keys.Release(first, Return)).IsFalse();
-        await Assert.That(released.Count).IsEqualTo(TwoSeats);
+        await Assert.That(released.Contains(FirstKeyboard)).IsTrue();
+        await Assert.That(released.Contains(SecondKeyboard)).IsTrue();
+        await Assert.That(keys.Release(first, FirstKeyboard, Return)).IsFalse();
+        await Assert.That(released.Count).IsEqualTo(ReferencesForTwoKeyboards);
     }
 }

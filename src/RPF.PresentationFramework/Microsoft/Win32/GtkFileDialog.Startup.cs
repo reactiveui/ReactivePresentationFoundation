@@ -231,7 +231,7 @@ internal sealed partial class GtkFileDialog
             return false;
         }
 
-        return ConnectPreparationKeySignal(dialog, version, "focus-out-event", _startupFocusOutHandler, out _startupFocusOutSignal) &&
+        return ConnectStartupDeviceRemoval(dialog) && ConnectPreparationKeySignal(dialog, version, "focus-out-event", _startupFocusOutHandler, out _startupFocusOutSignal) &&
             ConnectPreparationKeySignal(dialog, version, "focus-in-event", _startupFocusInHandler, out _startupFocusInSignal);
     }
 
