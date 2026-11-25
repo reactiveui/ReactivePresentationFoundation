@@ -93,16 +93,27 @@
   <Target Name="RPFGenerateWpfEventApi" BeforeTargets="CoreCompile" Condition="'$(GenerateWpfApi)' == 'true' and ('$(MSBuildProjectName)' == 'RPF.System.Xaml' or '$(MSBuildProjectName)' == 'RPF.WindowsBase' or '$(MSBuildProjectName)' == 'RPF.WindowsBase.Tests' or '$(MSBuildProjectName)' == 'RPF.PresentationCore' or '$(MSBuildProjectName)' == 'RPF.PresentationFramework' or '$(MSBuildProjectName)' == 'RPF.Ribbon')">
     <PropertyGroup>
       <RPFGeneratedWpfEventApi>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)WpfEventApi.g.cs', '$(MSBuildProjectDirectory)'))</RPFGeneratedWpfEventApi>
-      <RPFWpfGeneratorRoot Condition="'$(RPFWpfGeneratorRoot)' == ''">$(MSBuildThisFileDirectory)artifacts/generators</RPFWpfGeneratorRoot>
+      <!-- Key the safe cache namespace by the caller's output tree and SDK host.
+           File-based SDK builds cannot reliably use apostrophes in their own artifacts paths. -->
+      <_RPFWpfGeneratorHostIdentity>$(DOTNET_HOST_PATH)</_RPFWpfGeneratorHostIdentity>
+      <_RPFWpfGeneratorHostIdentity Condition="'$(_RPFWpfGeneratorHostIdentity)' == ''">$(PATH)</_RPFWpfGeneratorHostIdentity>
+      <_RPFWpfGeneratorIdentity>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)', '$(MSBuildProjectDirectory)'))|$(_RPFWpfGeneratorHostIdentity)</_RPFWpfGeneratorIdentity>
+      <RPFWpfGeneratorRoot Condition="'$(RPFWpfGeneratorRoot)' == ''">$(MSBuildThisFileDirectory)artifacts/generators/$([MSBuild]::StableStringHash('$(_RPFWpfGeneratorIdentity)', 'Sha256'))</RPFWpfGeneratorRoot>
       <RPFWpfGeneratorDirectory>$(RPFWpfGeneratorRoot)/$(MSBuildProjectName)/$(Configuration)/$(TargetFramework)</RPFWpfGeneratorDirectory>
-      <RPFWpfGeneratorHostCommand>&quot;${RPF_WPF_EVENT_API_DOTNET_HOST:-dotnet}&quot;</RPFWpfGeneratorHostCommand>
-      <RPFWpfGeneratorHostCommand Condition="'$(OS)' == 'Windows_NT'">if not defined RPF_WPF_EVENT_API_DOTNET_HOST set &quot;RPF_WPF_EVENT_API_DOTNET_HOST=dotnet&quot;&#xA;&quot;%RPF_WPF_EVENT_API_DOTNET_HOST%&quot;</RPFWpfGeneratorHostCommand>
+      <!-- Exec starts a separate build; parent MSBuild globals do not cross this boundary. -->
+      <_RPFWpfGeneratorCompilerArgument Condition="'$(UseSharedCompilation)' != ''">-p:UseSharedCompilation=$(UseSharedCompilation)</_RPFWpfGeneratorCompilerArgument>
+      <RPFWpfGeneratorHostCommand>&quot;${RPF_WPF_EVENT_API_DOTNET_HOST:-dotnet}&quot; run --file &quot;$RPF_WPF_EVENT_API_SOURCE&quot; --artifacts-path &quot;$RPF_WPF_EVENT_API_ARTIFACTS&quot;</RPFWpfGeneratorHostCommand>
+      <RPFWpfGeneratorHostCommand Condition="'$(UseSharedCompilation)' != ''">$(RPFWpfGeneratorHostCommand) &quot;$RPF_WPF_EVENT_API_COMPILER_ARGUMENT&quot;</RPFWpfGeneratorHostCommand>
+      <RPFWpfGeneratorHostCommand>$(RPFWpfGeneratorHostCommand) -- &quot;$RPF_WPF_EVENT_API_SCHEMA&quot; &quot;$RPF_WPF_EVENT_API_PROJECT&quot; &quot;$RPF_WPF_EVENT_API_OUTPUT&quot;</RPFWpfGeneratorHostCommand>
+      <RPFWpfGeneratorHostCommand Condition="'$(OS)' == 'Windows_NT'">if not defined RPF_WPF_EVENT_API_DOTNET_HOST set &quot;RPF_WPF_EVENT_API_DOTNET_HOST=dotnet&quot;&#xA;&quot;%RPF_WPF_EVENT_API_DOTNET_HOST%&quot; run --file &quot;%RPF_WPF_EVENT_API_SOURCE%&quot; --artifacts-path &quot;%RPF_WPF_EVENT_API_ARTIFACTS%&quot;</RPFWpfGeneratorHostCommand>
+      <RPFWpfGeneratorHostCommand Condition="'$(OS)' == 'Windows_NT' and '$(UseSharedCompilation)' != ''">$(RPFWpfGeneratorHostCommand) &quot;%RPF_WPF_EVENT_API_COMPILER_ARGUMENT%&quot;</RPFWpfGeneratorHostCommand>
+      <RPFWpfGeneratorHostCommand Condition="'$(OS)' == 'Windows_NT'">$(RPFWpfGeneratorHostCommand) -- &quot;%RPF_WPF_EVENT_API_SCHEMA%&quot; &quot;%RPF_WPF_EVENT_API_PROJECT%&quot; &quot;%RPF_WPF_EVENT_API_OUTPUT%&quot;</RPFWpfGeneratorHostCommand>
     </PropertyGroup>
     <MakeDir Directories="$(RPFWpfGeneratorDirectory)" />
     <!-- File-based app caches use the source path, so isolate that path as well as outputs. -->
     <Copy SourceFiles="$(MSBuildThisFileDirectory)tools/GenerateWpfEventApi.cs" DestinationFolder="$(RPFWpfGeneratorDirectory)" SkipUnchangedFiles="true" />
-    <!-- Expand the host as environment data so shell metacharacters in its path are never parsed as commands. -->
-    <Exec EnvironmentVariables="RPF_WPF_EVENT_API_DOTNET_HOST=$([MSBuild]::Escape('$(DOTNET_HOST_PATH)'))" Command="$(RPFWpfGeneratorHostCommand) run --file &quot;$(RPFWpfGeneratorDirectory)/GenerateWpfEventApi.cs&quot; --artifacts-path &quot;$(RPFWpfGeneratorDirectory)/artifacts&quot; -- &quot;$(MSBuildThisFileDirectory)schema/wpf-events.json&quot; &quot;$(MSBuildProjectName)&quot; &quot;$(RPFGeneratedWpfEventApi)&quot;" />
+    <!-- Expand paths and policy as environment data, never as shell source. -->
+    <Exec EnvironmentVariables="RPF_WPF_EVENT_API_DOTNET_HOST=$([MSBuild]::Escape('$(DOTNET_HOST_PATH)'));RPF_WPF_EVENT_API_SOURCE=$([MSBuild]::Escape('$(RPFWpfGeneratorDirectory)/GenerateWpfEventApi.cs'));RPF_WPF_EVENT_API_ARTIFACTS=$([MSBuild]::Escape('$(RPFWpfGeneratorDirectory)/artifacts'));RPF_WPF_EVENT_API_COMPILER_ARGUMENT=$([MSBuild]::Escape('$(_RPFWpfGeneratorCompilerArgument)'));RPF_WPF_EVENT_API_SCHEMA=$([MSBuild]::Escape('$(MSBuildThisFileDirectory)schema/wpf-events.json'));RPF_WPF_EVENT_API_PROJECT=$([MSBuild]::Escape('$(MSBuildProjectName)'));RPF_WPF_EVENT_API_OUTPUT=$([MSBuild]::Escape('$(RPFGeneratedWpfEventApi)'))" Command="$(RPFWpfGeneratorHostCommand)" />
     <ItemGroup>
       <Compile Include="$(RPFGeneratedWpfEventApi)" />
     </ItemGroup>

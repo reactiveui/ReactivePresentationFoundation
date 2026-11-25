@@ -15,6 +15,18 @@ public sealed class BuildInfrastructureTests
     /// <summary>The unwanted host's PATH directory.</summary>
     private const string DecoyDirectory = "decoy";
 
+    /// <summary>The generator cache override property.</summary>
+    private const string GeneratorRootProperty = "RPFWpfGeneratorRoot";
+
+    /// <summary>The MSBuild project element name.</summary>
+    private const string ProjectElement = "Project";
+
+    /// <summary>The captured argument file suffix.</summary>
+    private const string ArgumentsSuffix = ".args";
+
+    /// <summary>The selected host's invocation marker.</summary>
+    private const string HostMarker = "selected-host-invoked";
+
     /// <summary>Checks that every external dashboard source is copied into the native WPF baseline.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -89,7 +101,7 @@ public sealed class BuildInfrastructureTests
 
         await Assert.That(output).Contains("System.IO.Path]::GetFullPath");
         await Assert.That(output).Contains("$(IntermediateOutputPath)WpfEventApi.g.cs");
-        await Assert.That(command).Contains("$(RPFGeneratedWpfEventApi)");
+        await Assert.That(target.Element("Exec")?.Attribute("EnvironmentVariables")?.Value).Contains("$(RPFGeneratedWpfEventApi)");
         await Assert.That(command).DoesNotContain("$(MSBuildProjectDirectory)/$(RPFGeneratedWpfEventApi)");
     }
 
@@ -102,11 +114,70 @@ public sealed class BuildInfrastructureTests
         var target = FindGeneratorTarget(document)
             ?? throw new InvalidDataException("RPFGenerateWpfEventApi was not found.");
         var propertyGroup = target.Element(PropertyGroupElement);
-        var generatorRoot = propertyGroup?.Element("RPFWpfGeneratorRoot")?.Value ?? string.Empty;
+        var generatorRootElement = propertyGroup?.Element(GeneratorRootProperty) ?? throw new InvalidDataException("Generator root was not found.");
+        var generatorRoot = generatorRootElement.Value;
         var generatorDirectory = propertyGroup?.Element("RPFWpfGeneratorDirectory")?.Value ?? string.Empty;
 
         await Assert.That(generatorRoot).Contains("artifacts/generators");
+        await Assert.That(generatorRoot).Contains("StableStringHash");
+        await Assert.That(generatorRootElement.Attribute("Condition")?.Value).IsEqualTo("'$(RPFWpfGeneratorRoot)' == ''");
         await Assert.That(generatorDirectory).StartsWith("$(RPFWpfGeneratorRoot)/");
+    }
+
+    /// <summary>Runs concurrent SDK targets with distinct artifacts roots and checks the actual nested command arguments.</summary>
+    /// <param name="sharedCompilation">The parent's compiler server policy.</param>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("false")]
+    [Arguments("true")]
+    public async Task EventApiGeneratorIsolatesArtifactsAndForwardsCompilerPolicy(string sharedCompilation, CancellationToken cancellationToken)
+    {
+        var root = Directory.CreateTempSubdirectory("rpf generator isolation ").FullName;
+        try
+        {
+            var project = Path.Combine(root, "RPF.System.Xaml.csproj");
+            var document = new XDocument(new XElement(
+                ProjectElement,
+                new XAttribute("Sdk", "Microsoft.NET.Sdk"),
+                new XElement(PropertyGroupElement, new XElement("TargetFramework", "net10.0"), new XElement("GenerateWpfApi", "true")),
+                new XElement("Import", new XAttribute(ProjectElement, Path.Combine(FindRoot(), BuildTargetsFile)))));
+            await File.WriteAllTextAsync(project, document.ToString(), cancellationToken);
+            var selectedHost = await CreateCaptureHost(root, cancellationToken);
+            var specialPath = OperatingSystem.IsWindows() ? "%RPF_TEST_TOKEN%" : "$RPF_TEST_TOKEN `printf bad`";
+            var firstArtifacts = Path.Combine(root, $"first's artifacts{specialPath}");
+            var secondArtifacts = Path.Combine(root, $"second's artifacts{specialPath}");
+            using var first = CreateGeneratorProcess(root, project, selectedHost, fallback: false);
+            using var second = CreateGeneratorProcess(root, project, selectedHost, fallback: false);
+            ConfigureInvocation(first, firstArtifacts);
+            ConfigureInvocation(second, secondArtifacts);
+            await Task.WhenAll(RunGeneratorProcess(first, cancellationToken), RunGeneratorProcess(second, cancellationToken));
+            var firstArguments = await File.ReadAllLinesAsync($"{firstArtifacts}{ArgumentsSuffix}", cancellationToken);
+            var secondArguments = await File.ReadAllLinesAsync($"{secondArtifacts}{ArgumentsSuffix}", cancellationToken);
+            if (OperatingSystem.IsWindows())
+            {
+                firstArguments = Array.ConvertAll(firstArguments, static argument => argument["RPF_CAPTURE_ARG=".Length..]);
+                secondArguments = Array.ConvertAll(secondArguments, static argument => argument["RPF_CAPTURE_ARG=".Length..]);
+            }
+
+            await Assert.That(firstArguments).Contains($"-p:UseSharedCompilation={sharedCompilation}");
+            await Assert.That(secondArguments).Contains($"-p:UseSharedCompilation={sharedCompilation}");
+            await ValidateGeneratorPaths(firstArguments, secondArguments, firstArtifacts, secondArtifacts, cancellationToken);
+
+            void ConfigureInvocation(Process process, string artifacts)
+            {
+                process.StartInfo.ArgumentList[0] = "build";
+                process.StartInfo.ArgumentList.Add("--no-restore");
+                process.StartInfo.ArgumentList.Add("--artifacts-path");
+                process.StartInfo.ArgumentList.Add(artifacts.Replace("%", "%25", StringComparison.Ordinal).Replace(";", "%3B", StringComparison.Ordinal));
+                process.StartInfo.ArgumentList.Add($"-p:UseSharedCompilation={sharedCompilation}");
+                process.StartInfo.Environment["RPF_TEST_HOST_MARKER"] = $"{artifacts}{ArgumentsSuffix}";
+            }
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
     }
 
     /// <summary>Ensures nested generation uses the parent SDK host even when PATH selects another installation.</summary>
@@ -123,11 +194,21 @@ public sealed class BuildInfrastructureTests
         {
             var marker = Path.Combine(root, DecoyDirectory, "decoy-invoked");
             var selectedHost = await CreateHostScripts(root, cancellationToken);
-            var output = Path.Combine(root, "generated", "WpfEventApi.g.cs");
+            var output = Path.Combine(root, "generated's", "WpfEventApi.g.cs");
             var project = Path.Combine(root, "RPF.System.Xaml.proj");
             var document = CreateGeneratorProject(root, output);
+            if (!fallback)
+            {
+                document.Root?.Element(PropertyGroupElement)?.Element(GeneratorRootProperty)?.Remove();
+            }
+
             await File.WriteAllTextAsync(project, document.ToString(), cancellationToken);
             using var process = CreateGeneratorProcess(root, project, selectedHost, fallback);
+            if (!fallback)
+            {
+                process.StartInfo.ArgumentList.Add("-p:UseSharedCompilation=false");
+            }
+
             _ = process.Start();
             var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);
             var stderr = process.StandardError.ReadToEndAsync(cancellationToken);
@@ -142,7 +223,7 @@ public sealed class BuildInfrastructureTests
 #endif
                 await Assert.That(succeeded).IsTrue().Because(await stdout + await stderr);
                 await Assert.That(File.Exists(marker)).IsFalse();
-                await Assert.That(File.Exists(Path.Combine(root, "selected-host-invoked"))).IsTrue();
+                await Assert.That(File.Exists(Path.Combine(root, HostMarker))).IsTrue();
                 await Assert.That(await File.ReadAllTextAsync(output, cancellationToken)).Contains("// <auto-generated/>");
             }
             finally
@@ -175,6 +256,84 @@ public sealed class BuildInfrastructureTests
         await Assert.That(template).DoesNotContain("../../../../../schema/browser-core-api.cs.template");
     }
 
+    /// <summary>Checks that nested caches are independent and generated outputs retain the caller's artifacts paths.</summary>
+    /// <param name="firstArguments">The first nested command arguments.</param>
+    /// <param name="secondArguments">The second nested command arguments.</param>
+    /// <param name="firstArtifacts">The first caller's artifacts root.</param>
+    /// <param name="secondArtifacts">The second caller's artifacts root.</param>
+    /// <param name="cancellationToken">Cancellation of source reads.</param>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    private static async Task ValidateGeneratorPaths(string[] firstArguments, string[] secondArguments, string firstArtifacts, string secondArtifacts, CancellationToken cancellationToken)
+    {
+        foreach (var option in new[] { "--file", "--artifacts-path" })
+        {
+            var firstPath = firstArguments[Array.IndexOf(firstArguments, option) + 1];
+            var secondPath = secondArguments[Array.IndexOf(secondArguments, option) + 1];
+            var cacheRoot = Path.Combine(FindRoot(), "artifacts", "generators") + Path.DirectorySeparatorChar;
+            await Assert.That(Path.GetFullPath(firstPath)).StartsWith(cacheRoot);
+            await Assert.That(Path.GetFullPath(secondPath)).StartsWith(cacheRoot);
+            await Assert.That(firstPath).IsNotEqualTo(secondPath);
+            if (option == "--file")
+            {
+                await Assert.That(await File.ReadAllTextAsync(firstPath, cancellationToken)).IsEqualTo(await File.ReadAllTextAsync(secondPath, cancellationToken));
+            }
+        }
+
+        await Assert.That(Path.GetFullPath(firstArguments[^1])).StartsWith(firstArtifacts + Path.DirectorySeparatorChar);
+        await Assert.That(Path.GetFullPath(secondArguments[^1])).StartsWith(secondArtifacts + Path.DirectorySeparatorChar);
+    }
+
+    /// <summary>Runs a target fixture and preserves its diagnostics on failure.</summary>
+    /// <param name="process">The configured parent SDK process.</param>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The invocation's diagnostics.</returns>
+    private static async Task<string> RunGeneratorProcess(Process process, CancellationToken cancellationToken)
+    {
+        _ = process.Start();
+        var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);
+        var stderr = process.StandardError.ReadToEndAsync(cancellationToken);
+        try
+        {
+#if NET11_0_OR_GREATER
+            var status = await process.WaitForExitStatusAsync(cancellationToken);
+            var succeeded = status.Signal is null && !status.Canceled && status.ExitCode == 0;
+#else
+            await process.WaitForExitAsync(cancellationToken);
+            var succeeded = process.ExitCode == 0;
+#endif
+            var diagnostics = await stdout + await stderr;
+            await Assert.That(succeeded).IsTrue().Because(diagnostics);
+            return diagnostics;
+        }
+        finally
+        {
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+                await process.WaitForExitAsync(CancellationToken.None);
+            }
+        }
+    }
+
+    /// <summary>Creates a host fixture that records each nested argument without executing the generator.</summary>
+    /// <param name="root">The fixture directory.</param>
+    /// <param name="cancellationToken">Cancellation of fixture creation.</param>
+    /// <returns>The capturing host path.</returns>
+    private static async Task<string> CreateCaptureHost(string root, CancellationToken cancellationToken)
+    {
+        var host = Path.Combine(root, OperatingSystem.IsWindows() ? "capture.cmd" : "capture");
+        var script = OperatingSystem.IsWindows()
+            ? "@echo off\r\n:capture\r\nif \"%~1\"==\"\" exit /b 0\r\nset \"RPF_CAPTURE_ARG=%~1\"\r\nset RPF_CAPTURE_ARG>>\"%RPF_TEST_HOST_MARKER%\"\r\nshift\r\ngoto capture\r\n"
+            : "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$RPF_TEST_HOST_MARKER\"\n";
+        await File.WriteAllTextAsync(host, script, cancellationToken);
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(host, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
+        return host;
+    }
+
     /// <summary>Configures a real SDK parent with a different host first on PATH.</summary>
     /// <param name="root">The isolated fixture directory.</param>
     /// <param name="project">The target invocation project.</param>
@@ -203,7 +362,10 @@ public sealed class BuildInfrastructureTests
 
         process.StartInfo.Environment["PATH"] = fallback ? selectedSearchPath + Path.PathSeparator + searchPath : searchPath;
         process.StartInfo.Environment["RPF_TEST_REAL_HOST"] = host;
-        process.StartInfo.Environment["RPF_TEST_HOST_MARKER"] = Path.Combine(root, "selected-host-invoked");
+
+        // Version discovery is unrelated to the nested host contract and can scan the entire repository.
+        process.StartInfo.Environment["MinVerVersionOverride"] = "0.1.0-test";
+        process.StartInfo.Environment["RPF_TEST_HOST_MARKER"] = Path.Combine(root, HostMarker);
         process.StartInfo.Environment["RPF_TEST_TOKEN"] = "incorrect-shell-expansion";
         process.StartInfo.ArgumentList.Add("msbuild");
         process.StartInfo.ArgumentList.Add(project);
@@ -263,9 +425,9 @@ public sealed class BuildInfrastructureTests
             new XElement("TargetFramework", "net10.0"),
             new XElement("GenerateWpfApi", "true"),
             new XElement("IntermediateOutputPath", Path.GetDirectoryName(output) + Path.DirectorySeparatorChar),
-            new XElement("RPFWpfGeneratorRoot", Path.Combine(root, "generator cache")));
-        var import = new XElement("Import", new XAttribute("Project", Path.Combine(FindRoot(), BuildTargetsFile)));
-        return new(new XElement("Project", properties, import));
+            new XElement(GeneratorRootProperty, Path.Combine(root, OperatingSystem.IsWindows() ? "generator cache %RPF_TEST_TOKEN%" : "generator cache $RPF_TEST_TOKEN `printf bad`")));
+        var import = new XElement("Import", new XAttribute(ProjectElement, Path.Combine(FindRoot(), BuildTargetsFile)));
+        return new(new XElement(ProjectElement, properties, import));
     }
 
     /// <summary>Finds linked source and asset inputs outside the dashboard tree.</summary>
