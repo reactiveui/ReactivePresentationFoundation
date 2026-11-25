@@ -280,7 +280,7 @@ public sealed partial class Dispatcher
         {
             PromoteDueOperations();
 
-            while (TryDequeueOperation(out var operation))
+            while (!HasShutdownStarted && TryDequeueOperation(out var operation))
             {
                 ExecuteOperation(operation);
             }

@@ -21,6 +21,39 @@ public sealed class DispatcherOperationShutdownTests
     /// <summary>Observes the own dispatcher's private timer registry without invoking equality.</summary>
     private static readonly FieldInfo TimersField = typeof(Dispatcher).GetField("_timers", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
+    /// <summary>A pump stops executing work while shutdown completion is deferred.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task PumpStopsAfterShutdownStartsBeforeDeferredCompletion()
+    {
+        var dispatcher = new Dispatcher();
+        var laterRan = false;
+        dispatcher.DeferShutdownCompletion();
+        var later = dispatcher.BeginInvoke(() => laterRan = true, DispatcherPriority.Background);
+        _ = dispatcher.BeginInvoke(dispatcher.InvokeShutdown, DispatcherPriority.Normal);
+        bool started;
+        bool finishedBeforeRelease;
+        DispatcherOperationStatus statusBeforeRelease;
+        try
+        {
+            dispatcher.Pump();
+            started = dispatcher.HasShutdownStarted;
+            finishedBeforeRelease = dispatcher.HasShutdownFinished;
+            statusBeforeRelease = later.Status;
+        }
+        finally
+        {
+            dispatcher.ReleaseShutdownCompletion();
+        }
+
+        await Assert.That(laterRan).IsFalse();
+        await Assert.That(started).IsTrue();
+        await Assert.That(finishedBeforeRelease).IsFalse();
+        await Assert.That(statusBeforeRelease).IsEqualTo(DispatcherOperationStatus.Pending);
+        await Assert.That(later.Status).IsEqualTo(DispatcherOperationStatus.Aborted);
+        await Assert.That(dispatcher.HasShutdownFinished).IsTrue();
+    }
+
     /// <summary>Rejected action posts retain their exception type and identify the shutdown rejection.</summary>
     /// <returns>The assertions.</returns>
     [Test]

@@ -77,6 +77,113 @@ public sealed class ApplicationSessionTests
         await Assert.That(result).IsEqualTo(RequestedExitCode);
     }
 
+    /// <summary>A blocking application shutdown stops its nested frames and aborts later work.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BlockingRunShutdownExitsNestedFrameBeforeLaterWork()
+    {
+        var result = await OnUiThread(static () =>
+        {
+            var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            var laterRan = false;
+            var dispatcherStopped = false;
+            var finishedInside = false;
+            var finishedOnDispatcherContext = false;
+            var previousContext = new SynchronizationContext();
+            SynchronizationContext.SetSynchronizationContext(previousContext);
+            app.Dispatcher.ShutdownFinished += (_, _) => finishedOnDispatcherContext = SynchronizationContext.Current is DispatcherSynchronizationContext;
+            DispatcherOperation? later = null;
+            DispatcherOperationStatus status = DispatcherOperationStatus.Pending;
+            _ = app.Dispatcher.BeginInvoke(() =>
+            {
+                var frame = new DispatcherFrame();
+                _ = app.Dispatcher.BeginInvoke(() => app.Shutdown(RequestedExitCode), DispatcherPriority.Normal);
+                later = app.Dispatcher.BeginInvoke(
+                    () =>
+                    {
+                        laterRan = true;
+                        frame.Continue = false;
+                    },
+                    DispatcherPriority.Background);
+                Dispatcher.PushFrame(frame);
+                status = later.Status;
+                dispatcherStopped = app.Dispatcher.HasShutdownStarted;
+                finishedInside = app.Dispatcher.HasShutdownFinished;
+            });
+            var code = app.Run();
+            return (laterRan, dispatcherStopped, finishedInside, status, FinalStatus: later!.Status, app.Dispatcher.HasShutdownFinished,
+                finishedOnDispatcherContext, ContextRestored: ReferenceEquals(SynchronizationContext.Current, previousContext), code);
+        });
+        await Assert.That(result.laterRan).IsFalse();
+        await Assert.That(result.dispatcherStopped).IsTrue();
+        await Assert.That(result.finishedInside).IsFalse();
+        await Assert.That(result.status).IsEqualTo(DispatcherOperationStatus.Pending);
+        await Assert.That(result.FinalStatus).IsEqualTo(DispatcherOperationStatus.Aborted);
+        await Assert.That(result.HasShutdownFinished).IsTrue();
+        await Assert.That(result.finishedOnDispatcherContext).IsTrue();
+        await Assert.That(result.ContextRestored).IsTrue();
+        await Assert.That(result.code).IsEqualTo(RequestedExitCode);
+    }
+
+    /// <summary>A throwing Exit handler still shuts down the dispatcher owned by Run.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BlockingRunShutdownClosesDispatcherWhenExitThrows()
+    {
+        var result = await OnUiThread(static () =>
+        {
+            var failure = new InvalidOperationException("exit handler failed");
+            var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            var laterRan = false;
+            app.Exit += (_, _) => throw failure;
+            _ = app.Dispatcher.BeginInvoke(() =>
+            {
+                var frame = new DispatcherFrame();
+                _ = app.Dispatcher.BeginInvoke(app.Shutdown, DispatcherPriority.Normal);
+                _ = app.Dispatcher.BeginInvoke(
+                    () =>
+                    {
+                        laterRan = true;
+                        frame.Continue = false;
+                    },
+                    DispatcherPriority.Background);
+                Dispatcher.PushFrame(frame);
+            });
+            Exception? observed = null;
+            try
+            {
+                _ = app.Run();
+            }
+            catch (Exception error)
+            {
+                observed = error;
+            }
+
+            return (sameFailure: ReferenceEquals(failure, observed), laterRan, app.Dispatcher.HasShutdownFinished);
+        });
+        await Assert.That(result.sameFailure).IsTrue();
+        await Assert.That(result.laterRan).IsFalse();
+        await Assert.That(result.HasShutdownFinished).IsTrue();
+    }
+
+    /// <summary>An external session retains dispatcher shutdown ownership until it disposes.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ApplicationShutdownDoesNotStopExternalSessionDispatcher()
+    {
+        var result = await OnUiThread(static () =>
+        {
+            var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            using var session = PresentationRuntime.StartExternalApplication(app);
+            app.Shutdown();
+            var beforeDispose = session.Dispatcher.HasShutdownStarted;
+            session.Dispose();
+            return (beforeDispose, AfterDispose: session.Dispatcher.HasShutdownStarted);
+        });
+        await Assert.That(result.beforeDispose).IsFalse();
+        await Assert.That(result.AfterDispose).IsTrue();
+    }
+
     /// <summary>Resolves startup markup and pumps queued callbacks before clean shutdown.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

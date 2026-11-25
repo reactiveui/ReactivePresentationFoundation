@@ -41,6 +41,11 @@ public partial class Application
 
         CaptureCleanup(DestroyParkingWindow, ref failure);
         CaptureCleanup(() => RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).Shutdown(), ref failure);
+        if (_runOwnsDispatcher)
+        {
+            CaptureCleanup(Dispatcher.InvokeShutdown, ref failure);
+        }
+
         failure?.Throw();
     }
 

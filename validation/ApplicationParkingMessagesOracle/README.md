@@ -21,3 +21,5 @@ dotnet run --project validation/ApplicationParkingMessagesCandidate -c Release -
 ```
 
 `validation/ApplicationParkingQueuedOracle` and `validation/ApplicationParkingQueuedCandidate` separately test posted activation messages with no presentation windows. They use separate processes because WPF permits only one application per process.
+
+`validation/ApplicationParkingNestedOracle` and `validation/ApplicationParkingNestedCandidate` cover a canceled session query whose handler requests shutdown and enters a nested dispatcher frame. Both observe `Exit` and frame unwinding before the native query returns; the later background frame-stop callback does not run. This fixture does not establish native OS broadcast or modal-dialog behavior.

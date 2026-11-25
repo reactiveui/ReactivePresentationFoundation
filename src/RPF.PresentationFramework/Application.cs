@@ -29,6 +29,9 @@ public partial class Application : Threading.DispatcherObject
     /// <summary>Records the single admitted blocking or external host.</summary>
     private bool _hostStarted;
 
+    /// <summary>Whether the blocking application run owns dispatcher shutdown.</summary>
+    private bool _runOwnsDispatcher;
+
     /// <summary>Stores the application startup subscribers.</summary>
     private StartupEventHandler _startup;
 
@@ -266,7 +269,9 @@ public partial class Application : Threading.DispatcherObject
         Dispatcher.VerifyAccess();
         window?.VerifyAccess();
         AdmitHost();
+        _runOwnsDispatcher = true;
         var dispatcher = Dispatcher;
+        dispatcher.DeferShutdownCompletion();
         var previousContext = SynchronizationContext.Current;
         SynchronizationContext.SetSynchronizationContext(new Threading.DispatcherSynchronizationContext(dispatcher));
         System.Runtime.ExceptionServices.ExceptionDispatchInfo failure = null;
@@ -292,12 +297,13 @@ public partial class Application : Threading.DispatcherObject
         finally
         {
             CaptureCleanup(ThrowParkingFailure, ref failure);
-            SynchronizationContext.SetSynchronizationContext(previousContext);
             CaptureCleanup(CompleteParkingShutdown, ref failure);
             CaptureCleanup(() => Shutdown(_exitCode), ref failure);
             CaptureCleanup(ThrowParkingFailure, ref failure);
             CaptureCleanup(dispatcher.Pump, ref failure);
             CaptureCleanup(dispatcher.InvokeShutdown, ref failure);
+            CaptureCleanup(dispatcher.ReleaseShutdownCompletion, ref failure);
+            SynchronizationContext.SetSynchronizationContext(previousContext);
         }
 
         failure?.Throw();
