@@ -103,6 +103,54 @@ public sealed class WindowsFileDialogEventTests
         await Assert.That(result.FilterReads).IsEqualTo(0);
     }
 
+    /// <summary>Open and save callbacks preserve null Shell names before acceptance rollback.</summary>
+    /// <param name="save">Whether to use the single-result save path.</param>
+    /// <param name="scenario">The acceptance, veto or throwing-handler scenario.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false, AcceptScenario)]
+    [Arguments(false, VetoScenario)]
+    [Arguments(false, ThrowScenario)]
+    [Arguments(true, AcceptScenario)]
+    [Arguments(true, VetoScenario)]
+    [Arguments(true, ThrowScenario)]
+    public async Task NullDisplayNamePreservesShapeAndRollback(bool save, string scenario)
+    {
+        var result = InvokeCallback(save, scenario, nullName: true);
+        var accepts = scenario == AcceptScenario;
+        await Assert.That(result.HResult).IsEqualTo(scenario == VetoScenario ? 1 : 0);
+        await Assert.That(result.Model.FileName).IsEqualTo(accepts ? null : PreviousName);
+        await Assert.That(result.Model.FileNames is [null]).IsEqualTo(accepts);
+        await Assert.That(result.ObservedName).IsNull();
+        await Assert.That(result.NullNameObserved).IsTrue();
+        await Assert.That(result.Notifications).IsEqualTo(1);
+    }
+
+    /// <summary>Default open-file validation restores a null Shell name before notifying FileOk.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NullOpenFileNameWithValidationRestoresPreviousSelection()
+    {
+        var result = InvokeCallback(false, AcceptScenario, nullName: true, validateNames: true);
+        await Assert.That(result.HResult).IsEqualTo(0);
+        await Assert.That(result.Model.FileName).IsEqualTo(PreviousName);
+        await Assert.That(result.Model.FileNames is [null]).IsFalse();
+        await Assert.That(result.Notifications).IsEqualTo(0);
+    }
+
+    /// <summary>Default save validation keeps a null Shell name when no extension or existence check changes it.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NullSaveFileNameWithValidationPublishesNullSelection()
+    {
+        var result = InvokeCallback(true, AcceptScenario, nullName: true, validateNames: true);
+        await Assert.That(result.HResult).IsEqualTo(0);
+        await Assert.That(result.Model.FileName).IsNull();
+        await Assert.That(result.Model.FileNames is [null]).IsTrue();
+        await Assert.That(result.NullNameObserved).IsTrue();
+        await Assert.That(result.Notifications).IsEqualTo(1);
+    }
+
     /// <summary>Other Shell events return WPF's default responses and prior pump failures suppress FileOk.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -149,8 +197,10 @@ public sealed class WindowsFileDialogEventTests
     /// <summary>Creates a fake Shell dialog and invokes the actual managed event interface.</summary>
     /// <param name="save">Whether to expose the single-result path.</param>
     /// <param name="scenario">The configured test scenario.</param>
+    /// <param name="nullName">Whether GetDisplayName returns a null pointer with S_OK.</param>
+    /// <param name="validateNames">Whether name validation is enabled.</param>
     /// <returns>The observed callback state.</returns>
-    private static unsafe TestContext InvokeCallback(bool save, string scenario)
+    private static unsafe TestContext InvokeCallback(bool save, string scenario, bool nullName = false, bool validateNames = false)
     {
         const int LastSlot = 27;
         Span<nint> slots = stackalloc nint[LastSlot + 1];
@@ -164,7 +214,8 @@ public sealed class WindowsFileDialogEventTests
         slots[8] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)&GetItem;
         slots[20] = (nint)(delegate* unmanaged[Stdcall]<nint, nint*, int>)&GetResult;
         slots[LastSlot] = (nint)(delegate* unmanaged[Stdcall]<nint, nint*, int>)&GetResult;
-        var context = new TestContext(save, scenario);
+        var context = new TestContext(save, scenario) { NullName = nullName };
+        context.Model.ValidateNames |= validateNames;
         var handle = GCHandle.Alloc(context);
         try
         {
@@ -318,7 +369,7 @@ public sealed class WindowsFileDialogEventTests
             return Failure;
         }
 
-        *name = Marshal.StringToCoTaskMemUni(SelectedName);
+        *name = Context(instance).NullName ? 0 : Marshal.StringToCoTaskMemUni(SelectedName);
         return 0;
     }
 
@@ -362,6 +413,7 @@ public sealed class WindowsFileDialogEventTests
             {
                 Notifications++;
                 ObservedName = Model.FileName;
+                NullNameObserved = Model.FileName is null && Model.FileNames is [null];
                 if (Scenario is ThrowScenario or VetoScenario)
                 {
                     Model.FileName = "handler";
@@ -376,6 +428,12 @@ public sealed class WindowsFileDialogEventTests
                 args.Cancel = Scenario == VetoScenario;
             };
         }
+
+        /// <summary>Gets or sets whether the Shell returns a null display-name pointer.</summary>
+        internal bool NullName { get; set; }
+
+        /// <summary>Gets or sets whether FileOk observed the null selection element.</summary>
+        internal bool NullNameObserved { get; set; }
 
         /// <summary>Gets whether the model is a save dialog.</summary>
         internal bool Save { get; }

@@ -132,7 +132,7 @@ internal static unsafe class WindowsFolderDialog
     /// <summary>Gets all accepted Shell items while OnFileOk is running.</summary>
     /// <param name="dialog">The borrowed IFileDialog callback pointer.</param>
     /// <returns>The absolute parsing names.</returns>
-    internal static string[] ReadResults(nint dialog)
+    internal static string?[] ReadResults(nint dialog)
     {
         nint openDialog = 0;
         var id = FileOpenDialogId;
@@ -254,7 +254,7 @@ internal static unsafe class WindowsFolderDialog
     /// <summary>Reads all Shell results from the open-dialog interface.</summary>
     /// <param name="dialog">The borrowed open-dialog interface.</param>
     /// <returns>The selected parsing names.</returns>
-    private static string[] ReadOpenResults(nint dialog)
+    private static string?[] ReadOpenResults(nint dialog)
     {
         nint items = 0;
         try
@@ -278,7 +278,7 @@ internal static unsafe class WindowsFolderDialog
                     }
                 }
 
-                var result = new string[shellItems.Length];
+                var result = new string?[shellItems.Length];
                 for (var index = 0; index < result.Length; index++)
                 {
                     result[index] = ReadParsingName(shellItems[index]);
@@ -303,7 +303,7 @@ internal static unsafe class WindowsFolderDialog
     /// <summary>Reads the single-result fallback from the callback dialog.</summary>
     /// <param name="dialog">The borrowed IFileDialog pointer.</param>
     /// <returns>The absolute parsing name.</returns>
-    private static string ReadSingleResult(nint dialog)
+    private static string? ReadSingleResult(nint dialog)
     {
         nint item = 0;
         try
@@ -320,13 +320,15 @@ internal static unsafe class WindowsFolderDialog
     /// <summary>Reads the Shell's desktop-absolute parsing name.</summary>
     /// <param name="item">The borrowed Shell item.</param>
     /// <returns>The parsing name.</returns>
-    private static string ReadParsingName(nint item)
+    private static string? ReadParsingName(nint item)
     {
         nint name = 0;
         try
         {
             Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)Table(item)[5])(item, 0x80028000, &name));
-            return Marshal.PtrToStringUni(name) ?? string.Empty;
+
+            // WPF preserves an S_OK/null Shell name as a null selection element.
+            return Marshal.PtrToStringUni(name);
         }
         finally
         {

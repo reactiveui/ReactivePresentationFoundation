@@ -38,6 +38,9 @@ public sealed class WindowsFolderDialogCallbackTransactionTests
     /// <summary>The GetWindow call count field.</summary>
     private const int WindowIndex = 5;
 
+    /// <summary>The flag requesting an S_OK null display-name pointer.</summary>
+    private const int NullNameIndex = 6;
+
     /// <summary>The open-dialog GetResults vtable slot.</summary>
     private const int GetResultsSlot = 27;
 
@@ -113,17 +116,42 @@ public sealed class WindowsFolderDialogCallbackTransactionTests
         await Assert.That(result.Results).IsEqualTo(1);
     }
 
+    /// <summary>Preserves a null display name from an S_OK Shell response and applies ordinary acceptance rollback.</summary>
+    /// <param name="cancel">Whether the handler vetoes acceptance.</param>
+    /// <param name="throwOnEvent">Whether the handler throws after observing the null selection.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(true, true)]
+    public async Task NullDisplayNamePreservesSelectionShapeAndRollback(bool cancel, bool throwOnEvent)
+    {
+        var result = InvokeFileOk(fail: false, cancel, mutateWindow: true, throwOnEvent, nullName: true);
+        var rollback = cancel || throwOnEvent;
+        await Assert.That(result.HResult).IsEqualTo(cancel && !throwOnEvent ? 1 : 0);
+        await Assert.That(result.FolderName).IsEqualTo(rollback ? WindowName : null);
+        await Assert.That(result.ObservedName).IsNull();
+        await Assert.That(result.NullNameObserved).IsTrue();
+        await Assert.That(result.NullNameRetained).IsEqualTo(!rollback);
+        await Assert.That(result.Notifications).IsEqualTo(1);
+        await Assert.That(result.Results).IsEqualTo(1);
+        await Assert.That(result.Windows).IsEqualTo(1);
+    }
     /// <summary>Invokes the actual event sink against a synthetic COM dialog.</summary>
     /// <param name="fail">Whether GetResults fails after mutating the model.</param>
     /// <param name="cancel">Whether the FolderOk handler vetoes the selection.</param>
     /// <param name="mutateWindow">Whether GetWindow also mutates the model.</param>
     /// <param name="throwOnEvent">Whether the event handler throws.</param>
+    /// <param name="nullName">Whether GetDisplayName succeeds with a null pointer.</param>
     /// <returns>The callback result and observed model state.</returns>
-    private static unsafe (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows) InvokeFileOk(
+    private static unsafe (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows, bool NullNameObserved, bool NullNameRetained)
+        InvokeFileOk(
         bool fail,
         bool cancel,
         bool mutateWindow,
-        bool throwOnEvent = false)
+        bool throwOnEvent = false,
+        bool nullName = false)
     {
         Span<nint> table = stackalloc nint[GetResultsSlot + 1];
         table.Clear();
@@ -137,10 +165,12 @@ public sealed class WindowsFolderDialogCallbackTransactionTests
         var model = new OpenFolderDialog { FolderName = InitialName };
         var notifications = 0;
         string? observedName = null;
+        var nullNameObserved = false;
         model.FolderOk += (_, args) =>
         {
             notifications++;
             observedName = model.FolderName;
+            nullNameObserved = model.FolderName is null && model.FolderNames is [null];
             if (throwOnEvent)
             {
                 throw new InvalidOperationException("Simulated FolderOk failure.");
@@ -151,28 +181,39 @@ public sealed class WindowsFolderDialogCallbackTransactionTests
         var handle = GCHandle.Alloc(model);
         try
         {
-            Span<nint> instance = stackalloc nint[WindowIndex + 1];
+            Span<nint> instance = stackalloc nint[NullNameIndex + 1];
             instance.Clear();
             instance[HandleIndex] = GCHandle.ToIntPtr(handle);
             instance[FailureIndex] = fail ? 1 : 0;
             instance[MutateWindowIndex] = mutateWindow ? 1 : 0;
+            instance[NullNameIndex] = nullName ? 1 : 0;
             fixed (nint* vtable = table, dialog = instance)
             {
                 instance[0] = (nint)vtable;
-                var assembly = typeof(OpenFolderDialog).Assembly;
-                var stateType = assembly.GetType("Microsoft.Win32.WindowsFolderDialogCallbackState", throwOnError: true)!;
-                var sinkType = assembly.GetType("Microsoft.Win32.WindowsFolderDialogEvents", throwOnError: true)!;
-                var interfaceType = assembly.GetType("Microsoft.Win32.IWindowsFolderDialogEvents", throwOnError: true)!;
-                var state = Activator.CreateInstance(stateType, nonPublic: true)!;
-                var sink = Activator.CreateInstance(sinkType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, [model, state], null)!;
-                var hresult = (int)interfaceType.GetMethod("OnFileOk")!.Invoke(sink, [(nint)dialog])!;
-                return (hresult, model.FolderName, observedName, notifications, (int)instance[ResultsIndex], (int)instance[WindowIndex]);
+                var hresult = InvokeSink(model, (nint)dialog);
+                return (hresult, model.FolderName, observedName, notifications, (int)instance[ResultsIndex], (int)instance[WindowIndex],
+                    nullNameObserved, model.FolderName is null && model.FolderNames is [null]);
             }
         }
         finally
         {
             handle.Free();
         }
+    }
+
+    /// <summary>Invokes the real managed folder callback with the supplied synthetic Shell pointer.</summary>
+    /// <param name="model">The folder dialog model.</param>
+    /// <param name="dialog">The synthetic Shell pointer.</param>
+    /// <returns>The native callback HRESULT.</returns>
+    private static int InvokeSink(OpenFolderDialog model, nint dialog)
+    {
+        var assembly = typeof(OpenFolderDialog).Assembly;
+        var stateType = assembly.GetType("Microsoft.Win32.WindowsFolderDialogCallbackState", throwOnError: true)!;
+        var sinkType = assembly.GetType("Microsoft.Win32.WindowsFolderDialogEvents", throwOnError: true)!;
+        var interfaceType = assembly.GetType("Microsoft.Win32.IWindowsFolderDialogEvents", throwOnError: true)!;
+        var state = Activator.CreateInstance(stateType, nonPublic: true)!;
+        var sink = Activator.CreateInstance(sinkType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, [model, state], null)!;
+        return (int)interfaceType.GetMethod("OnFileOk")!.Invoke(sink, [dialog])!;
     }
 
     /// <summary>Returns the requested synthetic interfaces.</summary>
@@ -267,7 +308,7 @@ public sealed class WindowsFolderDialogCallbackTransactionTests
             return Failure;
         }
 
-        *name = Marshal.StringToCoTaskMemUni(SelectedName);
+        *name = ((nint*)self)[NullNameIndex] != 0 ? 0 : Marshal.StringToCoTaskMemUni(SelectedName);
         return 0;
     }
 }

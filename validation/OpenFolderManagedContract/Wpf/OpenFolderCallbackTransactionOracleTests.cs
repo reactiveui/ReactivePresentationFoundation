@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -13,9 +14,14 @@ namespace RPF.OpenFolderManagedContract;
 /// The synthetic interfaces share an identity and use inert reference-count methods. These tests establish
 /// callback HRESULTs, selection rollback and call ordering only. They do not validate COM reference-count
 /// correctness, Shell identity, registration, chooser presentation or native lifetime behavior.
+/// Null-name cases contain one selected item and use the default empty extension and filter settings;
+/// mixed multi-item null positions and configured extension processing are outside this fixture's scope.
 /// </remarks>
 public sealed class OpenFolderCallbackTransactionOracleTests
 {
+    /// <summary>The save-model selection discriminator.</summary>
+    private const int SaveModelKind = 2;
+
     /// <summary>The initial selection.</summary>
     private const string InitialName = "C:\\initial";
 
@@ -42,6 +48,12 @@ public sealed class OpenFolderCallbackTransactionOracleTests
 
     /// <summary>The GetWindow call count field.</summary>
     private const int WindowIndex = 5;
+
+    /// <summary>The flag requesting an S_OK null display-name pointer.</summary>
+    private const int NullNameIndex = 6;
+
+    /// <summary>The flag selecting the save-dialog single-result interface.</summary>
+    private const int SaveDialogIndex = 7;
 
     /// <summary>The open-dialog GetResults vtable slot.</summary>
     private const int GetResultsSlot = 27;
@@ -84,6 +96,74 @@ public sealed class OpenFolderCallbackTransactionOracleTests
         await CheckResult(result, fail, cancel, mutateWindow, throwOnEvent);
     }
 
+    /// <summary>Preserves a null display name from an S_OK Shell response and applies ordinary acceptance rollback.</summary>
+    /// <param name="cancel">Whether the handler vetoes acceptance.</param>
+    /// <param name="throwOnEvent">Whether the handler throws after observing the null selection.</param>
+    /// <param name="fileDialog">Whether to exercise the genuine open-file model.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false, false, false)]
+    [Arguments(true, false, false)]
+    [Arguments(false, true, false)]
+    [Arguments(true, true, false)]
+    [Arguments(false, false, true)]
+    [Arguments(true, false, true)]
+    [Arguments(false, true, true)]
+    [Arguments(true, true, true)]
+    public async Task NullDisplayNamePreservesSelectionShapeAndRollback(bool cancel, bool throwOnEvent, bool fileDialog)
+    {
+        var result = InvokeFileOk(fail: false, cancel, mutateWindow: true, throwOnEvent, nullName: true, modelKind: fileDialog ? 1 : 0);
+        var rollback = cancel || throwOnEvent;
+        await Assert.That(result.HResult).IsEqualTo(cancel && !throwOnEvent ? 1 : 0);
+        await Assert.That(result.FolderName).IsEqualTo(rollback ? WindowName : null);
+        await Assert.That(result.ObservedName).IsNull();
+        await Assert.That(result.NullNameObserved).IsTrue();
+        await Assert.That(result.NullNameRetained).IsEqualTo(!rollback);
+        await Assert.That(result.Notifications).IsEqualTo(1);
+        await Assert.That(result.Results).IsEqualTo(1);
+        await Assert.That(result.Windows).IsEqualTo(1);
+    }
+
+    /// <summary>Default open-file validation rolls a null Shell name back before FileOk.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NullOpenFileNameWithValidationRestoresPreviousSelection()
+    {
+        var result = InvokeFileOk(false, false, true, nullName: true, modelKind: 1, validateNames: true);
+        await Assert.That(result.HResult).IsEqualTo(0);
+        await Assert.That(result.FolderName).IsEqualTo(WindowName);
+        await Assert.That(result.NullNameObserved).IsFalse();
+        await Assert.That(result.NullNameRetained).IsFalse();
+        await Assert.That(result.Notifications).IsEqualTo(0);
+        await Assert.That(result.Results).IsEqualTo(1);
+    }
+
+    /// <summary>Checks genuine save-dialog null-name processing through the single-result fallback.</summary>
+    /// <param name="validateNames">Whether default name validation runs.</param>
+    /// <param name="cancel">Whether the handler vetoes acceptance.</param>
+    /// <param name="throwOnEvent">Whether the handler throws.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false, false, false)]
+    [Arguments(false, true, false)]
+    [Arguments(false, false, true)]
+    [Arguments(false, true, true)]
+    [Arguments(true, false, false)]
+    [Arguments(true, true, false)]
+    [Arguments(true, false, true)]
+    [Arguments(true, true, true)]
+    public async Task NullSaveFileNameUsesSingleResultFallback(bool validateNames, bool cancel, bool throwOnEvent)
+    {
+        var result = InvokeFileOk(false, cancel, true, throwOnEvent, nullName: true, modelKind: SaveModelKind, validateNames: validateNames);
+        var rollback = cancel || throwOnEvent;
+        await Assert.That(result.HResult).IsEqualTo(cancel && !throwOnEvent ? 1 : 0);
+        await Assert.That(result.FolderName).IsEqualTo(rollback ? WindowName : null);
+        await Assert.That(result.NullNameObserved).IsTrue();
+        await Assert.That(result.NullNameRetained).IsEqualTo(!rollback);
+        await Assert.That(result.Notifications).IsEqualTo(1);
+        await Assert.That(result.Results).IsEqualTo(1);
+    }
+
     /// <summary>Checks the native callback observation against the expected transaction.</summary>
     /// <param name="result">The actual WPF callback observation.</param>
     /// <param name="fail">Whether result retrieval failed.</param>
@@ -92,7 +172,7 @@ public sealed class OpenFolderCallbackTransactionOracleTests
     /// <param name="throwOnEvent">Whether the event handler threw.</param>
     /// <returns>The assertion task.</returns>
     private static async Task CheckResult(
-        (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows) result,
+        (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows, bool NullNameObserved, bool NullNameRetained) result,
         bool fail,
         bool cancel,
         bool mutateWindow,
@@ -113,30 +193,30 @@ public sealed class OpenFolderCallbackTransactionOracleTests
     /// <param name="cancel">Whether the FolderOk handler vetoes the selection.</param>
     /// <param name="mutateWindow">Whether GetWindow also mutates the model.</param>
     /// <param name="throwOnEvent">Whether the event handler throws.</param>
+    /// <param name="nullName">Whether GetDisplayName succeeds with a null pointer.</param>
+    /// <param name="modelKind">Zero for folder, one for open-file, two for save-file.</param>
+    /// <param name="validateNames">Whether the file model validates the Shell name.</param>
     /// <returns>The callback result and observed model state.</returns>
-    private static unsafe (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows) InvokeFileOk(
+    private static unsafe (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows, bool NullNameObserved, bool NullNameRetained)
+        InvokeFileOk(
         bool fail,
         bool cancel,
         bool mutateWindow,
-        bool throwOnEvent = false)
+        bool throwOnEvent = false,
+        bool nullName = false,
+        int modelKind = 0,
+        bool validateNames = false)
     {
-        Span<nint> table = stackalloc nint[GetResultsSlot + 1];
-        table.Clear();
-        table[0] = (nint)(delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)&Query;
-        table[1] = (nint)(delegate* unmanaged[Stdcall]<nint, uint>)&Release;
-        table[2] = (nint)(delegate* unmanaged[Stdcall]<nint, uint>)&Release;
-        table[3] = (nint)(delegate* unmanaged[Stdcall]<nint, nint*, int>)&GetWindow;
-        table[5] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)&GetName;
-        table[7] = (nint)(delegate* unmanaged[Stdcall]<nint, uint*, int>)&GetCount;
-        table[8] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)&GetItem;
-        table[GetResultsSlot] = (nint)(delegate* unmanaged[Stdcall]<nint, nint*, int>)&GetResults;
-        var model = new OpenFolderDialog { FolderName = InitialName };
+        var table = CreateTable();
+        var model = CreateModel(modelKind == 1, validateNames, modelKind == SaveModelKind);
         var notifications = 0;
         string? observedName = null;
-        model.FolderOk += (_, args) =>
+        var nullNameObserved = false;
+        CancelEventHandler handler = (_, args) =>
         {
             notifications++;
-            observedName = model.FolderName;
+            observedName = Name(model);
+            nullNameObserved = Name(model) is null && Names(model) is [null];
             if (throwOnEvent)
             {
                 throw new InvalidOperationException("Simulated FolderOk failure.");
@@ -144,19 +224,23 @@ public sealed class OpenFolderCallbackTransactionOracleTests
 
             args.Cancel = cancel;
         };
+        Subscribe(model, handler);
         var handle = GCHandle.Alloc(model);
         try
         {
-            Span<nint> instance = stackalloc nint[WindowIndex + 1];
+            Span<nint> instance = stackalloc nint[SaveDialogIndex + 1];
             instance.Clear();
             instance[HandleIndex] = GCHandle.ToIntPtr(handle);
             instance[FailureIndex] = fail ? 1 : 0;
             instance[MutateWindowIndex] = mutateWindow ? 1 : 0;
+            instance[NullNameIndex] = nullName ? 1 : 0;
+            instance[SaveDialogIndex] = modelKind == SaveModelKind ? 1 : 0;
             fixed (nint* vtable = table, dialog = instance)
             {
                 instance[0] = (nint)vtable;
                 var hresult = InvokeNativeCallback(model, (nint)dialog);
-                return (hresult, model.FolderName, observedName, notifications, (int)instance[ResultsIndex], (int)instance[WindowIndex]);
+                return (hresult, Name(model), observedName, notifications, (int)instance[ResultsIndex], (int)instance[WindowIndex],
+                    nullNameObserved, Name(model) is null && Names(model) is [null]);
             }
         }
         finally
@@ -165,11 +249,86 @@ public sealed class OpenFolderCallbackTransactionOracleTests
         }
     }
 
+    /// <summary>Creates the synthetic Shell method table.</summary>
+    /// <returns>The pinned-by-caller table.</returns>
+    private static unsafe nint[] CreateTable()
+    {
+        var table = new nint[GetResultsSlot + 1];
+        table[0] = (nint)(delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)&Query;
+        table[1] = (nint)(delegate* unmanaged[Stdcall]<nint, uint>)&Release;
+        table[2] = (nint)(delegate* unmanaged[Stdcall]<nint, uint>)&Release;
+        table[3] = (nint)(delegate* unmanaged[Stdcall]<nint, nint*, int>)&GetWindow;
+        table[5] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)&GetName;
+        table[6] = (nint)(delegate* unmanaged[Stdcall]<nint, uint*, int>)&GetCount;
+        table[7] = (nint)(delegate* unmanaged[Stdcall]<nint, uint*, int>)&GetCount;
+        table[8] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)&GetItem;
+        table[20] = (nint)(delegate* unmanaged[Stdcall]<nint, nint*, int>)&GetResults;
+        table[GetResultsSlot] = (nint)(delegate* unmanaged[Stdcall]<nint, nint*, int>)&GetResults;
+        return table;
+    }
+
+    /// <summary>Creates the genuine WPF model with its public initial selection.</summary>
+    /// <param name="fileDialog">Whether to create an open-file dialog.</param>
+    /// <param name="validateNames">Whether to validate file names.</param>
+    /// <param name="saveDialog">Whether to create a save dialog.</param>
+    /// <returns>The model.</returns>
+    private static CommonItemDialog CreateModel(bool fileDialog, bool validateNames, bool saveDialog) => saveDialog
+        ? new SaveFileDialog { FileName = InitialName, ValidateNames = validateNames }
+        : CreateOpenModel(fileDialog, validateNames);
+
+    /// <summary>Creates an open-file or folder model.</summary>
+    /// <param name="fileDialog">Whether to create an open-file dialog.</param>
+    /// <param name="validateNames">Whether to validate file names.</param>
+    /// <returns>The model.</returns>
+    private static CommonItemDialog CreateOpenModel(bool fileDialog, bool validateNames) => fileDialog
+        ? new OpenFileDialog { FileName = InitialName, ValidateNames = validateNames }
+        : new OpenFolderDialog { FolderName = InitialName };
+
+    /// <summary>Reads the public selection name for either genuine WPF model.</summary>
+    /// <param name="model">The model.</param>
+    /// <returns>The current selection name.</returns>
+    private static string Name(CommonItemDialog model) => model is FileDialog file ? file.FileName : ((OpenFolderDialog)model).FolderName;
+
+    /// <summary>Reads the public selection array for either genuine WPF model.</summary>
+    /// <param name="model">The model.</param>
+    /// <returns>The current selection array.</returns>
+    private static string[] Names(CommonItemDialog model) => model is FileDialog file ? file.FileNames : ((OpenFolderDialog)model).FolderNames;
+
+    /// <summary>Changes the public selection during synthetic Shell reentry.</summary>
+    /// <param name="model">The model.</param>
+    /// <param name="name">The reentrant selection.</param>
+    private static void SetName(CommonItemDialog model, string name)
+    {
+        if (model is FileDialog file)
+        {
+            file.FileName = name;
+        }
+        else
+        {
+            ((OpenFolderDialog)model).FolderName = name;
+        }
+    }
+
+    /// <summary>Subscribes to the model's public acceptance event.</summary>
+    /// <param name="model">The model.</param>
+    /// <param name="handler">The acceptance observer.</param>
+    private static void Subscribe(CommonItemDialog model, CancelEventHandler handler)
+    {
+        if (model is FileDialog file)
+        {
+            file.FileOk += handler;
+        }
+        else
+        {
+            ((OpenFolderDialog)model).FolderOk += handler;
+        }
+    }
+
     /// <summary>Calls the real WPF event sink through its COM callable wrapper.</summary>
     /// <param name="model">The genuine WPF dialog model.</param>
     /// <param name="dialog">The synthetic Shell interface pointer.</param>
     /// <returns>The HRESULT seen by native Shell code.</returns>
-    private static unsafe int InvokeNativeCallback(OpenFolderDialog model, nint dialog)
+    private static unsafe int InvokeNativeCallback(CommonItemDialog model, nint dialog)
     {
         var assembly = typeof(OpenFolderDialog).Assembly;
         var sinkType = assembly.GetType("Microsoft.Win32.CommonItemDialog+VistaDialogEvents", true)!;
@@ -207,6 +366,12 @@ public sealed class OpenFolderCallbackTransactionOracleTests
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int Query(nint self, Guid* id, nint* result)
     {
+        if (*id == new Guid("d57c7288-d4ad-4768-be02-9d969532d960") && ((nint*)self)[SaveDialogIndex] != 0)
+        {
+            *result = 0;
+            return unchecked((int)0x80004002);
+        }
+
         if (*id != new Guid("00000000-0000-0000-c000-000000000046")
             && *id != new Guid("00000114-0000-0000-c000-000000000046")
             && *id != new Guid("d57c7288-d4ad-4768-be02-9d969532d960")
@@ -239,7 +404,7 @@ public sealed class OpenFolderCallbackTransactionOracleTests
         instance[WindowIndex]++;
         if (instance[MutateWindowIndex] != 0)
         {
-            ((OpenFolderDialog)GCHandle.FromIntPtr(instance[HandleIndex]).Target!).FolderName = WindowName;
+            SetName((CommonItemDialog)GCHandle.FromIntPtr(instance[HandleIndex]).Target!, WindowName);
         }
 
         *window = 0;
@@ -255,7 +420,7 @@ public sealed class OpenFolderCallbackTransactionOracleTests
     {
         var instance = (nint*)self;
         instance[ResultsIndex]++;
-        ((OpenFolderDialog)GCHandle.FromIntPtr(instance[HandleIndex]).Target!).FolderName = ReentrantName;
+        SetName((CommonItemDialog)GCHandle.FromIntPtr(instance[HandleIndex]).Target!, ReentrantName);
         *items = instance[FailureIndex] == 0 ? self : 0;
         return instance[FailureIndex] == 0 ? 0 : Failure;
     }
@@ -296,7 +461,7 @@ public sealed class OpenFolderCallbackTransactionOracleTests
             return Failure;
         }
 
-        *name = Marshal.StringToCoTaskMemUni(SelectedName);
+        *name = ((nint*)self)[NullNameIndex] != 0 ? 0 : Marshal.StringToCoTaskMemUni(SelectedName);
         return 0;
     }
 }

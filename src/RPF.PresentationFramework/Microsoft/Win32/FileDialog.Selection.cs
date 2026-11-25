@@ -33,7 +33,7 @@ public abstract partial class FileDialog
     /// <param name="confirm">The confirmation presenter.</param>
     /// <param name="message">The validation-error presenter.</param>
     /// <returns>Whether the selection was accepted.</returns>
-    internal bool TryAcceptFromWindows(Func<string[]> readNames, Func<int> readFilterIndex, Func<string, bool> confirm, Action<string> message)
+    internal bool TryAcceptFromWindows(Func<string?[]> readNames, Func<int> readFilterIndex, Func<string, bool> confirm, Action<string> message)
     {
         var previous = Items;
         var previousFilter = FilterIndex;

@@ -1,5 +1,16 @@
 # OpenFolderDialog managed contract characterization
 
+On 25 November 2026, the synthetic Shell callback comparison was extended to
+cover `GetDisplayName` returning success with a null pointer. WPF preserves a
+null selection for folder and save dialogs; an open-file dialog with its default
+existence validation restores the previous selection without raising `FileOk`.
+The WPF 11 callback oracle passed 33 cases on Windows, and the corresponding
+RPF callback regression suite passed 34 cases on Windows and Fedora 45. The
+Fedora run used a fresh .NET 11 source build with zero warnings or errors. These
+cases use one selected item and empty extension and filter settings; mixed
+multi-selection and configured extensions remain unverified. Synthetic Shell
+interfaces do not establish native chooser behavior or COM lifetime correctness.
+
 On 25 November 2026, three additional event cases checked a throwing handler,
 `Reset` during dispatch, and subscription changes during dispatch. All 16
 managed contract cases passed without skips against genuine WPF 11 on Windows,
