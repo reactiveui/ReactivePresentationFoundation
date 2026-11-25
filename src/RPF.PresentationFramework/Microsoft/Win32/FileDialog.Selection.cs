@@ -248,7 +248,9 @@ public abstract partial class FileDialog
     {
         foreach (var extension in extensions)
         {
-            var candidate = extension.Contains('*') || extension.Contains('?') ? name : $"{name}.{extension}";
+            var currentExtension = Path.GetExtension(name);
+            var unextendedName = name[..(name.Length - currentExtension.Length)];
+            var candidate = extension.Contains('*') || extension.Contains('?') ? unextendedName : $"{unextendedName}.{extension}";
             if (!CheckFileExists || File.Exists(candidate))
             {
                 return candidate;

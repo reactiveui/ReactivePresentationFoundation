@@ -14,10 +14,9 @@ namespace RPF.OpenFolderManagedContract;
 /// The synthetic interfaces share an identity and use inert reference-count methods. These tests establish
 /// callback HRESULTs, selection rollback and call ordering only. They do not validate COM reference-count
 /// correctness, Shell identity, registration, chooser presentation or native lifetime behavior.
-/// Null-name cases contain one selected item and use the default empty extension and filter settings;
-/// mixed multi-item null positions and configured extension processing are outside this fixture's scope.
+/// Null-name cases include single-item selections and mixed open-file selections with configured extensions.
 /// </remarks>
-public sealed class OpenFolderCallbackTransactionOracleTests
+public sealed partial class OpenFolderCallbackTransactionOracleTests
 {
     /// <summary>The save-model selection discriminator.</summary>
     private const int SaveModelKind = 2;
@@ -197,7 +196,7 @@ public sealed class OpenFolderCallbackTransactionOracleTests
     /// <param name="modelKind">Zero for folder, one for open-file, two for save-file.</param>
     /// <param name="validateNames">Whether the file model validates the Shell name.</param>
     /// <returns>The callback result and observed model state.</returns>
-    private static unsafe (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows, bool NullNameObserved, bool NullNameRetained)
+    private static (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows, bool NullNameObserved, bool NullNameRetained)
         InvokeFileOk(
         bool fail,
         bool cancel,
@@ -206,9 +205,21 @@ public sealed class OpenFolderCallbackTransactionOracleTests
         bool nullName = false,
         int modelKind = 0,
         bool validateNames = false)
+        => InvokeConfiguredFileOk(CreateModel(modelKind == 1, validateNames, modelKind == SaveModelKind), fail, cancel, mutateWindow, throwOnEvent, nullName);
+
+    /// <summary>Invokes the genuine callback with a configured model and optional mixed names.</summary>
+    /// <param name="model">The configured dialog model.</param>
+    /// <param name="fail">Whether result reading fails.</param>
+    /// <param name="cancel">Whether the event vetoes acceptance.</param>
+    /// <param name="mutateWindow">Whether the window query changes the selection.</param>
+    /// <param name="throwOnEvent">Whether the event throws.</param>
+    /// <param name="nullName">Whether the default item has a null name.</param>
+    /// <param name="names">The optional mixed selection.</param>
+    /// <returns>The callback observation.</returns>
+    private static unsafe (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows, bool NullNameObserved, bool NullNameRetained)
+        InvokeConfiguredFileOk(CommonItemDialog model, bool fail, bool cancel, bool mutateWindow, bool throwOnEvent = false, bool nullName = false, string?[]? names = null)
     {
         var table = CreateTable();
-        var model = CreateModel(modelKind == 1, validateNames, modelKind == SaveModelKind);
         var notifications = 0;
         string? observedName = null;
         var nullNameObserved = false;
@@ -226,26 +237,41 @@ public sealed class OpenFolderCallbackTransactionOracleTests
         };
         Subscribe(model, handler);
         var handle = GCHandle.Alloc(model);
+        var namesHandle = GCHandle.Alloc(names);
+        var itemCount = names?.Length ?? 1;
         try
         {
-            Span<nint> instance = stackalloc nint[SaveDialogIndex + 1];
+            Span<nint> instance = stackalloc nint[ItemPointersIndex + 1];
             instance.Clear();
+            instance[NamesHandleIndex] = GCHandle.ToIntPtr(namesHandle);
+            Span<nint> items = new nint[itemCount * (ItemPointersIndex + 1)];
             instance[HandleIndex] = GCHandle.ToIntPtr(handle);
             instance[FailureIndex] = fail ? 1 : 0;
             instance[MutateWindowIndex] = mutateWindow ? 1 : 0;
             instance[NullNameIndex] = nullName ? 1 : 0;
-            instance[SaveDialogIndex] = modelKind == SaveModelKind ? 1 : 0;
+            instance[SaveDialogIndex] = model is SaveFileDialog ? 1 : 0;
             fixed (nint* vtable = table, dialog = instance)
             {
                 instance[0] = (nint)vtable;
-                var hresult = InvokeNativeCallback(model, (nint)dialog);
-                return (hresult, Name(model), observedName, notifications, (int)instance[ResultsIndex], (int)instance[WindowIndex],
-                    nullNameObserved, Name(model) is null && Names(model) is [null]);
+                fixed (nint* itemPointers = items)
+                {
+                    instance[ItemPointersIndex] = (nint)itemPointers;
+                    for (var index = 0; index < itemCount; index++)
+                    {
+                        instance.CopyTo(items[(index * (ItemPointersIndex + 1))..]);
+                        items[(index * (ItemPointersIndex + 1)) + ItemNumberIndex] = index;
+                    }
+
+                    var hresult = InvokeNativeCallback(model, (nint)dialog);
+                    return (hresult, Name(model), observedName, notifications, (int)instance[ResultsIndex], (int)instance[WindowIndex],
+                        nullNameObserved, Name(model) is null && Names(model) is [null]);
+                }
             }
         }
         finally
         {
             handle.Free();
+            namesHandle.Free();
         }
     }
 
@@ -432,7 +458,7 @@ public sealed class OpenFolderCallbackTransactionOracleTests
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int GetCount(nint self, uint* count)
     {
-        *count = 1;
+        *count = (uint)(((string?[]?)GCHandle.FromIntPtr(((nint*)self)[NamesHandleIndex]).Target)?.Length ?? 1);
         return 0;
     }
 
@@ -444,7 +470,7 @@ public sealed class OpenFolderCallbackTransactionOracleTests
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int GetItem(nint self, uint index, nint* item)
     {
-        *item = self;
+        *item = ((nint*)self)[ItemPointersIndex] + ((nint)index * (ItemPointersIndex + 1) * sizeof(nint));
         return 0;
     }
 
@@ -461,7 +487,10 @@ public sealed class OpenFolderCallbackTransactionOracleTests
             return Failure;
         }
 
-        *name = ((nint*)self)[NullNameIndex] != 0 ? 0 : Marshal.StringToCoTaskMemUni(SelectedName);
+        var names = (string?[]?)GCHandle.FromIntPtr(((nint*)self)[NamesHandleIndex]).Target;
+        var defaultName = ((nint*)self)[NullNameIndex] != 0 ? null : SelectedName;
+        var value = names is null ? defaultName : names[(int)((nint*)self)[ItemNumberIndex]];
+        *name = value is null ? 0 : Marshal.StringToCoTaskMemUni(value);
         return 0;
     }
 }

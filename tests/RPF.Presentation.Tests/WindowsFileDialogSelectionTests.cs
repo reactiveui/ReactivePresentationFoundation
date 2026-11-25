@@ -30,6 +30,38 @@ public sealed class WindowsFileDialogSelectionTests
     /// <summary>The failing HRESULT returned by the synthetic Shell method.</summary>
     private const int Failure = unchecked((int)0x80004005);
 
+    /// <summary>A null Shell element fails configured extension processing and rolls the transaction back.</summary>
+    /// <param name="save">Whether to use a save model.</param>
+    /// <param name="filter">Whether extension candidates come from the filter.</param>
+    /// <param name="nullIndex">The null element's position.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false, false, 0)]
+    [Arguments(false, false, 1)]
+    [Arguments(false, false, 2)]
+    [Arguments(false, true, 0)]
+    [Arguments(false, true, 1)]
+    [Arguments(false, true, 2)]
+    [Arguments(true, false, 0)]
+    [Arguments(true, true, 0)]
+    public async Task NullNameWithExtensionsRestoresSelection(bool save, bool filter, int nullIndex)
+    {
+        FileDialog dialog = save ? new SaveFileDialog() : new OpenFileDialog();
+        dialog.FileName = PreviousName;
+        dialog.FilterIndex = PreviousIndex;
+        dialog.CheckFileExists = false;
+        dialog.DefaultExt = filter ? string.Empty : "txt";
+        dialog.Filter = filter ? "Text|*.txt" : string.Empty;
+        string?[] names = save ? [null] : ["first", "second", "third.bin"];
+        names[nullIndex] = null;
+        var notifications = 0;
+        dialog.FileOk += (_, _) => notifications++;
+        await Assert.That(() => Accept(dialog, () => names, static () => 1)).Throws<NullReferenceException>();
+        await Assert.That(dialog.FileNames).IsEquivalentTo([PreviousName]);
+        await Assert.That(dialog.FilterIndex).IsEqualTo(PreviousIndex);
+        await Assert.That(notifications).IsEqualTo(0);
+    }
+
     /// <summary>Shell names are processed without applying GTK path normalization.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -245,10 +277,10 @@ public sealed class WindowsFileDialogSelectionTests
     /// <param name="confirm">The optional confirmation presenter.</param>
     /// <param name="message">The optional error presenter.</param>
     /// <returns>Whether the selection was accepted.</returns>
-    private static bool Accept(FileDialog dialog, Func<string[]> names, Func<int> index, Func<string, bool>? confirm = null, Action<string>? message = null)
+    private static bool Accept(FileDialog dialog, Func<string?[]> names, Func<int> index, Func<string, bool>? confirm = null, Action<string>? message = null)
     {
         var method = typeof(FileDialog).GetMethod("TryAcceptFromWindows", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        var accept = method.CreateDelegate<Func<Func<string[]>, Func<int>, Func<string, bool>, Action<string>, bool>>(dialog);
+        var accept = method.CreateDelegate<Func<Func<string?[]>, Func<int>, Func<string, bool>, Action<string>, bool>>(dialog);
         return accept(names, index, confirm ?? (static _ => true), message ?? (static _ => { }));
     }
 

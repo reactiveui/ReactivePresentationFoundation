@@ -151,6 +151,21 @@ public sealed class WindowsFileDialogEventTests
         await Assert.That(result.Notifications).IsEqualTo(1);
     }
 
+    /// <summary>Configured extension processing closes after restoring a null Shell selection.</summary>
+    /// <param name="save">Whether to exercise a save callback.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task NullNameWithDefaultExtensionRollsBackBeforeFileOk(bool save)
+    {
+        var result = InvokeCallback(save, AcceptScenario, nullName: true, validateNames: true, defaultExtension: "txt");
+        await Assert.That(result.HResult).IsEqualTo(0);
+        await Assert.That(result.Model.FileName).IsEqualTo(PreviousName);
+        await Assert.That(result.Model.FilterIndex).IsEqualTo(ReentrantIndex);
+        await Assert.That(result.Notifications).IsEqualTo(0);
+    }
+
     /// <summary>Other Shell events return WPF's default responses and prior pump failures suppress FileOk.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -199,8 +214,9 @@ public sealed class WindowsFileDialogEventTests
     /// <param name="scenario">The configured test scenario.</param>
     /// <param name="nullName">Whether GetDisplayName returns a null pointer with S_OK.</param>
     /// <param name="validateNames">Whether name validation is enabled.</param>
+    /// <param name="defaultExtension">The optional extension candidate.</param>
     /// <returns>The observed callback state.</returns>
-    private static unsafe TestContext InvokeCallback(bool save, string scenario, bool nullName = false, bool validateNames = false)
+    private static unsafe TestContext InvokeCallback(bool save, string scenario, bool nullName = false, bool validateNames = false, string? defaultExtension = null)
     {
         const int LastSlot = 27;
         Span<nint> slots = stackalloc nint[LastSlot + 1];
@@ -216,6 +232,12 @@ public sealed class WindowsFileDialogEventTests
         slots[LastSlot] = (nint)(delegate* unmanaged[Stdcall]<nint, nint*, int>)&GetResult;
         var context = new TestContext(save, scenario) { NullName = nullName };
         context.Model.ValidateNames |= validateNames;
+        if (defaultExtension is not null)
+        {
+            context.Model.DefaultExt = defaultExtension;
+            context.Model.CheckFileExists = false;
+        }
+
         var handle = GCHandle.Alloc(context);
         try
         {

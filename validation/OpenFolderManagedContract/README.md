@@ -1,5 +1,15 @@
 # OpenFolderDialog managed contract characterization
 
+Further synthetic Shell cases on 25 November 2026 compared null names with
+configured default and filter extensions, including null elements at the first,
+middle and last positions of a selection. The WPF 11 callback oracle passed
+47 cases on Windows; 53 corresponding RPF callback and selection tests passed
+on Windows and Fedora 45 using .NET 11. Fedora ran portable binaries compiled
+on Windows, not a fresh Fedora source build. With name validation enabled, WPF
+rolls back a null name before `FileOk` when extension processing is reached;
+RPF now follows that behavior. The synthetic interfaces do not verify real
+Shell lifetime or native chooser interaction.
+
 On 25 November 2026, the synthetic Shell callback comparison was extended to
 cover `GetDisplayName` returning success with a null pointer. WPF preserves a
 null selection for folder and save dialogs; an open-file dialog with its default
