@@ -95,11 +95,14 @@
       <RPFGeneratedWpfEventApi>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)WpfEventApi.g.cs', '$(MSBuildProjectDirectory)'))</RPFGeneratedWpfEventApi>
       <RPFWpfGeneratorRoot Condition="'$(RPFWpfGeneratorRoot)' == ''">$(MSBuildThisFileDirectory)artifacts/generators</RPFWpfGeneratorRoot>
       <RPFWpfGeneratorDirectory>$(RPFWpfGeneratorRoot)/$(MSBuildProjectName)/$(Configuration)/$(TargetFramework)</RPFWpfGeneratorDirectory>
+      <RPFWpfGeneratorHostCommand>&quot;${RPF_WPF_EVENT_API_DOTNET_HOST:-dotnet}&quot;</RPFWpfGeneratorHostCommand>
+      <RPFWpfGeneratorHostCommand Condition="'$(OS)' == 'Windows_NT'">if not defined RPF_WPF_EVENT_API_DOTNET_HOST set &quot;RPF_WPF_EVENT_API_DOTNET_HOST=dotnet&quot;&#xA;&quot;%RPF_WPF_EVENT_API_DOTNET_HOST%&quot;</RPFWpfGeneratorHostCommand>
     </PropertyGroup>
     <MakeDir Directories="$(RPFWpfGeneratorDirectory)" />
     <!-- File-based app caches use the source path, so isolate that path as well as outputs. -->
     <Copy SourceFiles="$(MSBuildThisFileDirectory)tools/GenerateWpfEventApi.cs" DestinationFolder="$(RPFWpfGeneratorDirectory)" SkipUnchangedFiles="true" />
-    <Exec Command="dotnet run --file &quot;$(RPFWpfGeneratorDirectory)/GenerateWpfEventApi.cs&quot; --artifacts-path &quot;$(RPFWpfGeneratorDirectory)/artifacts&quot; -- &quot;$(MSBuildThisFileDirectory)schema/wpf-events.json&quot; &quot;$(MSBuildProjectName)&quot; &quot;$(RPFGeneratedWpfEventApi)&quot;" />
+    <!-- Expand the host as environment data so shell metacharacters in its path are never parsed as commands. -->
+    <Exec EnvironmentVariables="RPF_WPF_EVENT_API_DOTNET_HOST=$([MSBuild]::Escape('$(DOTNET_HOST_PATH)'))" Command="$(RPFWpfGeneratorHostCommand) run --file &quot;$(RPFWpfGeneratorDirectory)/GenerateWpfEventApi.cs&quot; --artifacts-path &quot;$(RPFWpfGeneratorDirectory)/artifacts&quot; -- &quot;$(MSBuildThisFileDirectory)schema/wpf-events.json&quot; &quot;$(MSBuildProjectName)&quot; &quot;$(RPFGeneratedWpfEventApi)&quot;" />
     <ItemGroup>
       <Compile Include="$(RPFGeneratedWpfEventApi)" />
     </ItemGroup>
