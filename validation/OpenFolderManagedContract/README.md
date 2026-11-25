@@ -43,8 +43,8 @@ the test does not establish real Shell COM ownership or lifetime behavior.
 
 The opt-in `OpenFolderThreadOracleTests` test opens two native ownerless folder dialogs on separate Windows STA threads,
 waiting for the first caller to exit before creating the second. On 23 November 2026 it passed against genuine WPF
-11.0.0 and a fresh RPF Windows build, with both choosers closed as cancelled. The Fedora GTK sequential caller regression still fails on the second
-caller with the existing GTK thread-affinity exception. This comparison does not cover acceptance, concurrent callers,
+11.0.0 and a fresh RPF Windows build, with both choosers closed as cancelled. The initial Fedora GTK sequential caller regression failed on the second
+caller with a GTK thread-affinity exception; the shared dispatcher integration and current results below supersede that failure. This Windows comparison does not cover acceptance, concurrent callers,
 owner windows or visual parity. Enable the interactive test with `RPF_FOLDER_THREAD_ORACLE=1` or the TUnit parameter
 `--test-parameter RPF_FOLDER_THREAD_ORACLE=1`, filter to `/*/*/OpenFolderThreadOracleTests/*`, and close both titled
 choosers. Results are in `C:/Temp/rpf-thread-oracle-wpf-results` and `C:/Temp/rpf-thread-oracle-rpf-results`.
@@ -52,6 +52,32 @@ Mtpunittestmcp reported 3/61 lines and 2/40 branches in `OpenFolderDialog` for t
 the test exercises a narrow native path rather than the broader dialog contract.
 With the interactive oracle disabled, the remaining 13 managed cases passed on fresh RPF builds on Windows and
 Fedora 45 using .NET 11.0.0; the Windows-only oracle was skipped in those ordinary runs.
+
+On 25 November 2026, fresh Release source builds of the focused file-dialog fixture
+using SDK 11.0.100 completed on Windows and Fedora 45 with zero warnings and errors.
+The Fedora `SequentialFolderDialogsUseDifferentCallerThreads` and
+`SequentialFolderAcceptanceUsesEachCallerThread` tests each passed without skips
+on isolated X11 and headless Weston Wayland, using .NET 11.0.0. The acceptance
+test observes the prefilled native folder-name entry before submitting each chooser,
+checks two distinct directories (including Unicode and percent characters),
+and checks one `FolderOk` callback on each dialog's caller thread, the callback
+selection and the final public result. Each caller exits before the next starts.
+These cases use native response automation and ownerless dialogs with recent
+history disabled; they do not verify changing the initial selection, physical input, concurrent callers, owner
+windows, history, native Windows acceptance, macOS or visual parity. Five existing
+`OpenFolderDialogTests` also passed without skips on the fresh Windows build.
+
+Enable the respective focused test with
+`RPF_FOLDER_SEQUENTIAL_THREADS_TESTS=1` or
+`RPF_FOLDER_SEQUENTIAL_ACCEPTANCE_TESTS=1`, filtering to
+`/*/*/FileDialogNativeTests/SequentialFolderDialogsUseDifferentCallerThreads` or
+`/*/*/FileDialogNativeTests/SequentialFolderAcceptanceUsesEachCallerThread`.
+Run each in a fresh process with the isolated XDG directories documented in
+[`validation/FileDialogs`](../FileDialogs/README.md). The build outputs are
+`/home/rpf/rpf-sequential-acceptance-20261125` and
+`C:/Temp/rpf-sequential-acceptance-win-20261125`; four native TRX reports are in
+`C:/Temp/rpf-sequential-20261125-{x11,wayland}-{test-name}` and the Windows managed
+report is in `C:/Temp/rpf-sequential-acceptance-win-managed-results`.
 
 On 23 November 2026, all 13 cases passed without skips against genuine WPF 11.0.0 and a fresh Windows source build of RPF
 on Windows, and against a copy of that RPF build on Fedora 45, all using the full .NET 11.0.0 runtime. The RPF copies'

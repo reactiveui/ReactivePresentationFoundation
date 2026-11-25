@@ -32,9 +32,9 @@ public sealed partial class FileDialogNativeTests
 
         var data = Environment.GetEnvironmentVariable(DataHomeVariable);
         var state = Environment.GetEnvironmentVariable("XDG_STATE_HOME");
-        if (!IsIsolatedRecentDirectory(data, Path.GetTempPath()) ||
+        if (data is null || !IsIsolatedRecentDirectory(data, Path.GetTempPath()) ||
             !IsIsolatedRecentDirectory(state, Path.GetTempPath()) ||
-            string.Equals(data, state, StringComparison.Ordinal) || !GlibUsesRecentDirectory(data!))
+            string.Equals(data, state, StringComparison.Ordinal) || !GlibUsesRecentDirectory(data))
         {
             Skip.Test("Use separate fresh rpf-dialog-test-* data and state directories under the system temporary directory.");
             return;
@@ -47,16 +47,81 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(second.Caller).IsNotSameReferenceAs(first.Caller);
     }
 
-    /// <summary>Shows and cancels a chooser on a fresh caller thread.</summary>
+    /// <summary>Accepted selections and FolderOk remain on each sequential caller dispatcher.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task SequentialFolderAcceptanceUsesEachCallerThread()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("RPF_FOLDER_SEQUENTIAL_ACCEPTANCE_TESTS") != "1")
+        {
+            Skip.Test("Run in a fresh process on an isolated GTK display with RPF_FOLDER_SEQUENTIAL_ACCEPTANCE_TESTS=1.");
+            return;
+        }
+
+        var data = Environment.GetEnvironmentVariable(DataHomeVariable);
+        var state = Environment.GetEnvironmentVariable("XDG_STATE_HOME");
+        if (data is null || !IsIsolatedRecentDirectory(data, Path.GetTempPath()) ||
+            !IsIsolatedRecentDirectory(state, Path.GetTempPath()) ||
+            string.Equals(data, state, StringComparison.Ordinal) || !GlibUsesRecentDirectory(data))
+        {
+            Skip.Test("Use separate fresh rpf-dialog-test-* data and state directories under the system temporary directory.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-sequential-acceptance-");
+        try
+        {
+            Thread? previous = null;
+            foreach (var name in new[] { "first 日本語 100%", "second folder" })
+            {
+                var selected = Directory.CreateDirectory(Path.Combine(root.FullName, name)).FullName;
+                Thread? callbackThread = null;
+                string? observed = null;
+                string? final = null;
+                var callbacks = 0;
+                var result = await ShowOnNewThread(() =>
+                {
+                    var dialog = new OpenFolderDialog { AddToRecent = false, FolderName = selected, Title = "RPF sequential acceptance test" };
+                    dialog.FolderOk += (_, _) =>
+                    {
+                        callbackThread = Thread.CurrentThread;
+                        observed = dialog.FolderName;
+                        callbacks++;
+                    };
+                    var accepted = ShowOnGtkContext(dialog);
+                    final = dialog.FolderName;
+                    return accepted;
+                });
+                await Assert.That(result.Result).IsTrue();
+                await Assert.That(callbacks).IsEqualTo(1);
+                await Assert.That(callbackThread).IsSameReferenceAs(result.Caller);
+                await Assert.That(observed).IsEqualTo(selected);
+                await Assert.That(final).IsEqualTo(selected);
+                if (previous is not null)
+                {
+                    await Assert.That(result.Caller).IsNotSameReferenceAs(previous);
+                }
+
+                previous = result.Caller;
+            }
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Shows a chooser on a fresh caller thread, then waits for that thread to exit.</summary>
+    /// <param name="show">The dialog operation, or null to show and cancel a new chooser.</param>
     /// <returns>The result and the thread that created the dialog.</returns>
-    private static async Task<(bool? Result, Thread Caller)> ShowOnNewThread()
+    private static async Task<(bool? Result, Thread Caller)> ShowOnNewThread(Func<bool?>? show = null)
     {
         var completion = new TaskCompletionSource<(bool?, Thread)>(TaskCreationOptions.RunContinuationsAsynchronously);
         var caller = new Thread(() =>
         {
             try
             {
-                completion.SetResult((ShowAndCancelOnGtkContext(), Thread.CurrentThread));
+                completion.SetResult(((show ?? ShowAndCancelOnGtkContext)(), Thread.CurrentThread));
             }
             catch (Exception exception)
             {
@@ -72,10 +137,18 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Cancels the displayed chooser from its GLib context.</summary>
     /// <returns>The public dialog result.</returns>
     private static bool? ShowAndCancelOnGtkContext()
+        => ShowOnGtkContext(null);
+
+    /// <summary>Responds to a real chooser from its GLib context.</summary>
+    /// <param name="acceptDialog">The folder dialog to accept, or null to cancel a new dialog.</param>
+    /// <returns>The public dialog result.</returns>
+    private static bool? ShowOnGtkContext(OpenFolderDialog? acceptDialog)
     {
         var gate = new object();
         var stopped = false;
         var completed = false;
+        var ticks = 0;
+        var expected = acceptDialog?.FolderName;
         SequentialTimeout callback = _ =>
         {
             lock (gate)
@@ -94,8 +167,16 @@ public sealed partial class FileDialogNativeTests
                         return 1;
                     }
 
+                    var entry = acceptDialog is null ? 0 : FindFolderNameEntry(window);
+                    ticks++;
+                    if (acceptDialog is not null &&
+                        (ticks < SelectionTick || entry == 0 || EntryText(entry) != expected))
+                    {
+                        return 1;
+                    }
+
                     completed = true;
-                    NativeMethods.Respond(window, Cancel);
+                    NativeMethods.Respond(window, acceptDialog is null ? Cancel : Accept);
                     return 0;
                 }
                 finally
@@ -107,7 +188,7 @@ public sealed partial class FileDialogNativeTests
         var source = NativeMethods.AddSequentialTimeout(TickMilliseconds, Marshal.GetFunctionPointerForDelegate(callback), 0);
         try
         {
-            return new OpenFolderDialog { AddToRecent = false, Title = "RPF sequential folder test" }.ShowDialog();
+            return (acceptDialog ?? new OpenFolderDialog { AddToRecent = false, Title = "RPF sequential folder test" }).ShowDialog();
         }
         finally
         {

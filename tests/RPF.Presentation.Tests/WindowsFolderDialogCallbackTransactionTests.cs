@@ -138,6 +138,7 @@ public sealed class WindowsFolderDialogCallbackTransactionTests
         await Assert.That(result.Results).IsEqualTo(1);
         await Assert.That(result.Windows).IsEqualTo(1);
     }
+
     /// <summary>Invokes the actual event sink against a synthetic COM dialog.</summary>
     /// <param name="fail">Whether GetResults fails after mutating the model.</param>
     /// <param name="cancel">Whether the FolderOk handler vetoes the selection.</param>
