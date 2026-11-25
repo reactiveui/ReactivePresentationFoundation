@@ -506,8 +506,9 @@ namespace RPF.Tools
         private string CopyDashboardBaseline()
         {
             var source = Full("samples/OperationsDashboard");
-            var output = Full("artifacts/native-baselines/OperationsDashboard");
-            ResetPublishedOutput(output);
+            var workspace = Full("artifacts/native-baselines/dashboard");
+            ResetPublishedOutput(workspace);
+            var output = Path.Combine(workspace, "samples", "OperationsDashboard");
             foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
             {
                 var relative = Path.GetRelativePath(source, file);
@@ -531,12 +532,7 @@ namespace RPF.Tools
         /// <summary>Preserves the dashboard's linked sample sources in the native source closure.</summary>
         private void CopyDashboardLinkedSources()
         {
-            foreach (var name in new[] { "DesktopControlLab", "RuntimeXamlSample", "ProgressFeedbackCard", "CompatibilityControls", "LayoutControlLab" })
-            {
-                ResetPublishedOutput(Full($"artifacts/native-baselines/{name}"));
-            }
-
-            DashboardNativeSources.Copy(_root, Full("artifacts/native-baselines"));
+            DashboardNativeSources.Copy(_root, Full("artifacts/native-baselines/dashboard/samples"));
         }
 
         /// <summary>Builds a probed sample and runs its smoke tests with coverage.</summary>
