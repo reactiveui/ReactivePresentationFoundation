@@ -57,26 +57,32 @@ public sealed class WindowsFolderDialogCallbackTransactionTests
     }
 
     /// <summary>A veto restores the selection from before the reentrant result read.</summary>
+    /// <param name="mutateWindow">Whether the preceding window query changes the rollback selection.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task VetoRestoresPreviousSelection()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task VetoRestoresPreviousSelection(bool mutateWindow)
     {
-        var result = InvokeFileOk(fail: false, cancel: true, mutateWindow: false);
+        var result = InvokeFileOk(fail: false, cancel: true, mutateWindow: mutateWindow);
         await Assert.That(result.HResult).IsEqualTo(1);
-        await Assert.That(result.FolderName).IsEqualTo(InitialName);
+        await Assert.That(result.FolderName).IsEqualTo(mutateWindow ? WindowName : InitialName);
         await Assert.That(result.ObservedName).IsEqualTo(SelectedName);
         await Assert.That(result.Notifications).IsEqualTo(1);
         await Assert.That(result.Results).IsEqualTo(1);
     }
 
     /// <summary>A throwing handler also restores the selection from before result retrieval.</summary>
+    /// <param name="mutateWindow">Whether the preceding window query changes the rollback selection.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task ThrowingHandlerRestoresPreviousSelection()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ThrowingHandlerRestoresPreviousSelection(bool mutateWindow)
     {
-        var result = InvokeFileOk(fail: false, cancel: false, mutateWindow: false, throwOnEvent: true);
+        var result = InvokeFileOk(fail: false, cancel: false, mutateWindow: mutateWindow, throwOnEvent: true);
         await Assert.That(result.HResult).IsEqualTo(0);
-        await Assert.That(result.FolderName).IsEqualTo(InitialName);
+        await Assert.That(result.FolderName).IsEqualTo(mutateWindow ? WindowName : InitialName);
         await Assert.That(result.ObservedName).IsEqualTo(SelectedName);
         await Assert.That(result.Notifications).IsEqualTo(1);
     }

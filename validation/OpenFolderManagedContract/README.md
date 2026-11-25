@@ -11,6 +11,15 @@ Results are in `C:/Temp/rpf-event-mutations-wpf-ga-all-results`,
 `C:/Temp/rpf-event-mutations-rpf-ga-results`, and
 `C:/Temp/rpf-event-mutations-fedora-source-results`.
 
+A separate Windows-only oracle invokes the genuine WPF 11 file-OK callback
+through its COM callable wrapper against synthetic Shell interfaces. Sixteen
+combinations of result failure, veto, a reentrant window-query mutation, and a
+throwing handler passed. The corresponding RPF transaction tests passed on
+Windows and Fedora 45, including the added reentrant veto and exception cases.
+This checks callback results and selection rollback without showing a chooser;
+the synthetic interfaces share an identity and use inert reference counting, so
+the test does not establish real Shell COM ownership or lifetime behavior.
+
 The opt-in `OpenFolderThreadOracleTests` test opens two native ownerless folder dialogs on separate Windows STA threads,
 waiting for the first caller to exit before creating the second. On 23 November 2026 it passed against genuine WPF
 11.0.0 and a fresh RPF Windows build, with both choosers closed as cancelled. The Fedora GTK sequential caller regression still fails on the second
