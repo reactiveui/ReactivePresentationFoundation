@@ -79,6 +79,45 @@ Run each in a fresh process with the isolated XDG directories documented in
 `C:/Temp/rpf-sequential-20261125-{x11,wayland}-{test-name}` and the Windows managed
 report is in `C:/Temp/rpf-sequential-acceptance-win-managed-results`.
 
+The sequential GTK acceptance regression was subsequently extended to change each
+caller's native selection from an initial directory to a different existing
+directory. It waits for the initial entry, requests the replacement through GTK,
+and independently reads the exact native selected path and updated entry before
+acceptance. It checks the accepted path in `FolderOk` and after `ShowDialog`, one
+callback on each caller thread, and that the first caller exits before the second
+starts. The two target names include Unicode, spaces and percent characters.
+Both sequential scenarios now run in bounded child processes, while keeping both
+callers in the same child; automation is scoped to a unique native window title.
+The parent requires a scenario-specific success witness written only after all
+native assertions, so a skipped child cannot appear as a passing native test.
+The child owns its temporary folder trees, and the parent kills and reaps a timed
+out child and removes its owned results directory.
+
+A fresh isolated Fedora 45 source build with SDK 11.0.100 and .NET 11.0.0 passed
+with zero warnings and errors. Acceptance and cancellation each passed without
+skips under isolated X11 and headless Weston Wayland. Explicit child-failure and
+one-millisecond timeout controls failed as intended, propagated their diagnostics,
+left no test processes running and did not add child temporary directories.
+Mtpunittestmcp reports `OpenFolderDialog` coverage of 30/64 lines and 11/40 branches
+for changed-selection acceptance. These native API-driven, ownerless cases keep
+recent history disabled; physical input, concurrent callers, owners, history,
+native Windows acceptance, macOS and visual parity remain unverified.
+
+The updated Fedora build is `/home/rpf/rpf-sequential-changed-20261126`. Final native
+TRX and Cobertura reports are in
+`C:/Temp/rpf-sequential-changed-20261126-{x11,wayland}-{test-name}`. The harness
+controls use `RPF_FOLDER_SEQUENTIAL_CHILD_FAILURE_TEST=1` or
+`RPF_FOLDER_SEQUENTIAL_CHILD_TIMEOUT_MILLISECONDS=1`; leave both unset for normal
+verification. Their reports are in
+`C:/Temp/rpf-sequential-control-{failure,timeout}-20261126-x11-{test-name}`.
+The final focused fixture also compiled on Windows with SDK 11.0.100, zero
+warnings/errors, `--no-restore` and `BuildProjectReferences=false`, reusing the
+earlier isolated Windows source-build dependencies rather than rebuilding that
+full graph. All five managed `OpenFolderDialogTests` passed without skips on
+Windows .NET 11.0.0; reports are in
+`C:/Temp/rpf-sequential-changed-windows-managed-results`. This does not verify
+native Windows acceptance.
+
 On 23 November 2026, all 13 cases passed without skips against genuine WPF 11.0.0 and a fresh Windows source build of RPF
 on Windows, and against a copy of that RPF build on Fedora 45, all using the full .NET 11.0.0 runtime. The RPF copies'
 runtime configuration was changed from the build SDK's RC2 runtime to 11.0.0; WPF retained its exact pinned runtime.
