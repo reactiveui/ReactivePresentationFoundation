@@ -1,5 +1,16 @@
 # OpenFolderDialog managed contract characterization
 
+On 25 November 2026, three additional event cases checked a throwing handler,
+`Reset` during dispatch, and subscription changes during dispatch. All 16
+managed contract cases passed without skips against genuine WPF 11 on Windows,
+and against fresh RPF source builds based on `c8450e473` on Windows and Fedora 45
+using .NET 11 GA. The builds completed with zero warnings and errors. The event
+cases invoke the protected event raiser without showing a native chooser; they do
+not establish native acceptance, history, macOS behavior, or visual parity.
+Results are in `C:/Temp/rpf-event-mutations-wpf-ga-all-results`,
+`C:/Temp/rpf-event-mutations-rpf-ga-results`, and
+`C:/Temp/rpf-event-mutations-fedora-source-results`.
+
 The opt-in `OpenFolderThreadOracleTests` test opens two native ownerless folder dialogs on separate Windows STA threads,
 waiting for the first caller to exit before creating the second. On 23 November 2026 it passed against genuine WPF
 11.0.0 and a fresh RPF Windows build, with both choosers closed as cancelled. The Fedora GTK sequential caller regression still fails on the second
