@@ -83,3 +83,39 @@ unchanged. It passed in six seconds under a 60-second process-group timeout;
 artifacts are at `/home/rpf/xdg-invalid-override-rerun`. That rerun omitted coverage
 and the preceding cases. The original stall was not reproduced and its cause
 remains unknown; this does not turn the interrupted broader run into a pass.
+
+On 26 November 2026, two bounded six-case reruns restored coverage and all four
+preceding scenarios. Both passed six of six cases without skips under isolated
+headless Weston with `--fake-seat --no-config`, in 38.470 and 39.002 seconds.
+The report order was `profile-invalid`, `contacts-invalid`, `music-invalid`,
+`music-independent`, `music-env-invalid`, then `music-env-relative`. Each app
+retained its existing 90-second timeout, with a 150-second outer process bound.
+The original stall was not reproduced; its cause remains unknown, and no
+production change or assertion relaxation was justified by these observations.
+
+These reruns used the existing `xdg-home-override-smoke` TUnit runner and ordered
+showcase application closure, with only `PresentationFramework.dll` temporarily
+replaced. The current workspace framework built on Windows with the GA
+`C:/Temp/rpf-dotnet-11-ga/dotnet.exe` host, `--no-dependencies --no-restore`,
+`MinVerVersionOverride=11.0.0`, `RuntimeFrameworkVersion=11.0.0`,
+`RollForward=Disable`, and `UseSharedCompilation=false`, with zero warnings or
+errors. The runtime and roll-forward settings were also environment variables
+so the file-based generator inherited them. Its tested SHA256 was
+`EECC0FDEE58722234C90F1734750971AFEDD064FCB1824216C46255E03C68359`.
+This was a current framework build against existing dependency outputs, not a
+fresh complete application or test-runner build. The snapshot application probe
+source matched the workspace. The prior cached assembly was restored after
+each run. Windows native chooser execution and macOS execution were not tested
+by this Linux-specific investigation.
+
+Artifacts are `/home/rpf/xdg-multicase-audit-SLnnTC` and
+`/home/rpf/xdg-multicase-audit-uYJEsb`, including TUnit reports, coverage, witnesses
+and framework hashes. The build log is
+`C:/Temp/rpf-xdg-multicase-framework-build.log`; the bounded reproduction script
+is `C:/Temp/rpf-xdg-multicase-current.sh`. Mtpunittestmcp inspected
+`C:/Temp/rpf-xdg-multicase-current.cobertura.xml`; it reports the application
+probe, not coverage of the framework resolver. Two earlier control runs with
+the prior cached framework also passed six of six cases with coverage, in
+34.529 and 35.217 seconds (`/home/rpf/xdg-multicase-audit-gsbIex` and
+`/home/rpf/xdg-multicase-audit-9CMXRz`). These successful bounded reruns do not
+establish that the original intermittent stall is fixed.
