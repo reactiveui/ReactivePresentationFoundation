@@ -40,6 +40,7 @@ public partial class Application
         }
 
         CaptureCleanup(DestroyParkingWindow, ref failure);
+        CaptureCleanup(() => ThemeManager.OnApplicationExit(this), ref failure);
         CaptureCleanup(() => RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).Shutdown(), ref failure);
         if (_runOwnsDispatcher)
         {

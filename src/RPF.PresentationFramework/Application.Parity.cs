@@ -38,10 +38,6 @@ public partial class Application
     /// <summary>The application-scoped property bag.</summary>
     private Hashtable _properties;
 
-    /// <summary>The Fluent theme mode.</summary>
-    [Experimental("WPF0001")]
-    private ThemeMode _themeMode;
-
     /// <summary>Whether the application is currently the active application.</summary>
     private bool _isActive;
 
@@ -145,23 +141,6 @@ public partial class Application
 
     /// <summary>Gets a collection of application-scoped properties.</summary>
     public IDictionary Properties => _properties ??= [];
-
-    /// <summary>Gets or sets the Fluent theme mode of the application.</summary>
-    [Experimental("WPF0001")]
-    public ThemeMode ThemeMode
-    {
-        get
-        {
-            VerifyAccess();
-            return _themeMode;
-        }
-
-        set
-        {
-            VerifyAccess();
-            _themeMode = value;
-        }
-    }
 
     /// <summary>Loads the root element of a compiled or loose XAML resource.</summary>
     /// <param name="resourceLocator">The resource location.</param>

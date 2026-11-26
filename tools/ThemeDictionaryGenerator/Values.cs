@@ -7,6 +7,13 @@ internal sealed partial class Generator
 {
     private const string Support = "ThemeBuildSupport";
 
+    /// <summary>The static values that a XAML binding reads, with the support method that returns each.</summary>
+    private static readonly Dictionary<string, string> StaticSources = new(StringComparer.Ordinal)
+    {
+        ["Utility.IsOSWindows11OrNewer"] = "IsWindows11OrNewer",
+        ["FrameworkAppContextSwitches.DisableFluentThemeWindowBackdrop"] = "DisableFluentThemeWindowBackdrop",
+    };
+
     private static readonly Dictionary<string, bool> ConstantSwitches = new(StringComparer.Ordinal)
     {
         ["AccessibilitySwitches.UseNetFx47CompatibleAccessibilityFeatures"] = false,
@@ -68,6 +75,11 @@ internal sealed partial class Generator
         var keyText = ext.Get("ResourceKey", 0)!;
         if (sc.TryLocal(keyText, out var local))
         {
+            if (IsLiteralResource(local!.Element, local.Type))
+            {
+                return new Val(Literal(local.Element.Value.Trim(), local.Type, local.Element), VKind.Plain, local.Type);
+            }
+
             var method = EnsureLocal(local!);
             w.Call(method);
             return new Val($"{method.Name}()", VKind.Plain, local!.Type);
@@ -209,6 +221,11 @@ internal sealed partial class Generator
 
     private string? NamedStatic(Type target, string name)
     {
+        if (string.Equals(target.FullName, "System.Windows.TextDecorationCollection", StringComparison.Ordinal) && string.Equals(name, "None", StringComparison.Ordinal))
+        {
+            return "new TextDecorationCollection()";
+        }
+
         var holder = target.FullName switch
         {
             "System.Windows.FontWeight" => "System.Windows.FontWeights",

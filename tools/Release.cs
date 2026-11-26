@@ -143,6 +143,7 @@ namespace RPF.Tools
                 "RPF.PresentationFramework.Luna",
                 "RPF.PresentationFramework.Royale",
                 "RPF.PresentationUI",
+                "RPF.PresentationFramework.Fluent",
                 "RPF.UIAutomationTypes",
                 "RPF.UIAutomationClient",
                 "RPF.UIAutomationProvider",
@@ -388,7 +389,8 @@ namespace RPF.Tools
             name.Equals("PresentationFramework.AeroLite.dll", StringComparison.Ordinal) ||
             name.Equals("PresentationFramework.Classic.dll", StringComparison.Ordinal) ||
             name.Equals("PresentationFramework.Luna.dll", StringComparison.Ordinal) ||
-            name.Equals("PresentationFramework.Royale.dll", StringComparison.Ordinal);
+            name.Equals("PresentationFramework.Royale.dll", StringComparison.Ordinal) ||
+            name.Equals("PresentationFramework.Fluent.dll", StringComparison.Ordinal);
 
         /// <summary>Checks the remaining canonical contract library filenames.</summary>
         /// <param name="name">The managed library filename.</param>

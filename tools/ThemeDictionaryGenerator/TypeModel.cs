@@ -94,7 +94,8 @@ internal sealed class TypeModel : IDisposable
             }
         }
 
-        return null;
+        // The types of the base class library, such as System.Double of the resources of a dictionary.
+        return CoreType(ns + "." + name);
     }
 
     public Type? FindPresentationType(string name)
@@ -384,6 +385,11 @@ internal sealed class TypeModel : IDisposable
             var alias = last + type.Name;
             Aliases[alias] = type.FullName!;
             return alias;
+        }
+
+        if (!_assemblies.Contains(type.Assembly) && type.Namespace is { } baseNamespace && Array.IndexOf(ImplicitUsingNamespaces, baseNamespace) < 0)
+        {
+            return type.FullName!;
         }
 
         UsedNamespaces.Add(type.Namespace ?? string.Empty);

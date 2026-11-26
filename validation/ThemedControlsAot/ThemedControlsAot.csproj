@@ -12,6 +12,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Fluent/RPF.PresentationFramework.Fluent.csproj" />
     <Compile Include="../../tests/RPF.Presentation.Tests/ContentPointerTextMeasurer.cs" Link="Tests/ContentPointerTextMeasurer.cs" />
     <PackageReference Include="TUnit" />
     <Using Include="TUnit.Core" />

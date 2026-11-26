@@ -13,3 +13,4 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo($"PresentationFramework.Classic, {System.Windows.ThemeAssemblyIdentity.PublicKey}")]
 [assembly: InternalsVisibleTo($"PresentationFramework.Luna, {System.Windows.ThemeAssemblyIdentity.PublicKey}")]
 [assembly: InternalsVisibleTo($"PresentationFramework.Royale, {System.Windows.ThemeAssemblyIdentity.PublicKey}")]
+[assembly: InternalsVisibleTo($"PresentationFramework.Fluent, {System.Windows.ThemeAssemblyIdentity.PublicKey}")]

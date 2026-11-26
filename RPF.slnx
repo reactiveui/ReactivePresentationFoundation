@@ -40,6 +40,7 @@
     <Project Path="src/RPF.PresentationFramework.Classic/RPF.PresentationFramework.Classic.csproj" />
     <Project Path="src/RPF.PresentationFramework.Luna/RPF.PresentationFramework.Luna.csproj" />
     <Project Path="src/RPF.PresentationFramework.Royale/RPF.PresentationFramework.Royale.csproj" />
+    <Project Path="src/RPF.PresentationFramework.Fluent/RPF.PresentationFramework.Fluent.csproj" />
     <Project Path="src/RPF.Ribbon/RPF.Ribbon.csproj" />
     <Project Path="src/RPF.System.Windows.Presentation/RPF.System.Windows.Presentation.csproj" />
     <Project Path="src/RPF.PresentationUI/RPF.PresentationUI.csproj" />

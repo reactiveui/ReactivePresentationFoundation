@@ -627,7 +627,7 @@ public partial class FrameworkElement : UIElement
 
         if (value is not null && !dp.PropertyType.IsInstanceOfType(value))
         {
-            throw new ArgumentException("The value does not match the property type.", nameof(value));
+            throw new ArgumentException($"The value does not match the property type of {dp.Name}.", nameof(value));
         }
 
         if (ReferenceEquals(dp, StyleProperty) && value is Style style)

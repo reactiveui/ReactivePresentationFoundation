@@ -6,7 +6,11 @@ namespace RPF.ThemedControlsAot;
 /// <summary>Makes the theme assemblies part of the executable, as an application does that uses no other type of them.</summary>
 public static class ThemeSetup
 {
-    /// <summary>Registers the Aero2 theme, which keeps its assembly in the Native AOT executable.</summary>
+    /// <summary>Registers the Aero2 and Fluent themes, which keep their assemblies in the Native AOT executable.</summary>
     [Before(Assembly)]
-    public static void RegisterThemes() => Themes.Aero2Theme.Register();
+    public static void RegisterThemes()
+    {
+        Themes.Aero2Theme.Register();
+        Themes.FluentTheme.Register();
+    }
 }

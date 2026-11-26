@@ -40,5 +40,6 @@ PresentationFramework registers the types of its own templates (the Presentation
 - The tool does not yet write the property lookup registrations of the string paths of bindings into the generated dictionaries.
 - The publish reports analysis warnings from the runtime-registration generator (`Enum.GetValues(Type)` in `RpfRuntimeRegistrations.g.cs`, including five in the Aero2 assembly) and from the XAML schema and collection-view registries; see the fixture README.
 - Visual state changes (storyboards) and data bound items are not exercised.
+- The Fluent theme (`PresentationFramework.Fluent`) is covered the same way: `RPF.Themes.FluentTheme.Register()` keeps the assembly in the executable, and `validation/ThemedControlsAot` loads its seven dictionaries by source and templates a representative set of controls (see its README for the observed results).
 
 Verified on Linux x64. Not verified on Windows or macOS.

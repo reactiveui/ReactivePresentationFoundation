@@ -48,6 +48,9 @@ internal sealed partial class Generator
         }
     }
 
+    /// <summary>Gets whether a resource is a literal such as a number or a text, which is written where it is used.</summary>
+    private bool IsLiteralResource(XElement e, Type type) => IsTextElement(e, type) && !MarkupExtensionText.IsMarkup(e.Value.Trim());
+
     private bool IsTextElement(XElement e, Type type) =>
         !e.Elements().Any() && e.Value.Trim().Length > 0 && e.Attributes().All(static a => a.IsNamespaceDeclaration || a.Name.NamespaceName == XamlNs)
         && (type.IsEnum || type.IsValueType || SupportParser(type) is not null || string.Equals(type.FullName, "System.String", StringComparison.Ordinal));
@@ -86,7 +89,7 @@ internal sealed partial class Generator
             var based = Value(basedOnText, styleType, sc, w, e);
             if (!string.Equals(based.Expr, "null", StringComparison.Ordinal))
             {
-                ctor = $"new Style(typeof({_m.CsName(target!)}), {based.Expr})";
+                ctor = target is null ? $"new Style {{ BasedOn = {based.Expr} }}" : $"new Style(typeof({_m.CsName(target)}), {based.Expr})";
             }
         }
 
@@ -177,6 +180,12 @@ internal sealed partial class Generator
         foreach (var entry in container.Elements())
         {
             var local = sc.Locals[KeyOf(entry) ?? RawImplicitKey(entry)];
+            if (IsLiteralResource(local.Element, local.Type))
+            {
+                entries.Add((ResourceKey(entry, sc, w), Literal(local.Element.Value.Trim(), local.Type, local.Element)));
+                continue;
+            }
+
             var method = EnsureLocal(local);
             w.Call(method);
             entries.Add((ResourceKey(entry, sc, w), $"{method.Name}()"));
@@ -247,7 +256,39 @@ internal sealed partial class Generator
             return text.Length == 0 ? null : Value(text, target, sc, w, holder);
         }
 
+        var contentType = _m.ResolveElement(content.Name);
+        if (contentType is not null && DynamicBrushReference(content, contentType) is { } reference)
+        {
+            return reference;
+        }
+
         return ElementValue(content, target, sc, w);
+    }
+
+    /// <summary>
+    /// Gets the value of a setter that is a solid color brush whose color is a dynamic resource: a setter cannot hold a brush that refers to a resource, so the setter refers to the brush
+    /// of the same name (the color X has the brush XBrush in the color dictionaries); a brush with an opacity of 0 is a transparent brush.
+    /// </summary>
+    private Val? DynamicBrushReference(XElement content, Type type)
+    {
+        if (!string.Equals(type.FullName, "System.Windows.Media.SolidColorBrush", StringComparison.Ordinal) || content.HasElements)
+        {
+            return null;
+        }
+
+        var color = Attr(content, "Color");
+        if (color is null || !color.StartsWith("{DynamicResource ", StringComparison.Ordinal) || color.Contains("x:Static", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var opacity = Attr(content, "Opacity");
+        if (opacity is not null && double.Parse(opacity, CultureInfo.InvariantCulture) == 0)
+        {
+            return new Val(_m.CsName(_m.FindType("System.Windows.Media", "Brushes")!) + ".Transparent", VKind.Plain, type);
+        }
+
+        return opacity is null ? new Val(KeyExpr(color["{DynamicResource ".Length..^1].Trim() + "Brush", content), VKind.Dynamic, type) : null;
     }
 
     // ------------------------------------------------------------------ triggers
@@ -344,7 +385,13 @@ internal sealed partial class Generator
             }
             else if (name.EndsWith(".EnterActions", StringComparison.Ordinal) || name.EndsWith(".ExitActions", StringComparison.Ordinal))
             {
-                throw Fail(child, "trigger actions are not supported");
+                var collection = name.EndsWith(".EnterActions", StringComparison.Ordinal) ? "EnterActions" : "ExitActions";
+                foreach (var action in child.Elements())
+                {
+                    w = MaybeContinue(w, v, triggerType, action);
+                    var created = Obj(action, sc, w);
+                    w.Add($"{v}.{collection}.Add({created.Var});");
+                }
             }
             else
             {
@@ -567,6 +614,12 @@ internal sealed partial class Generator
             return $"{Support}.HighContrastBinding()";
         }
 
+        if (path is not null && StaticSourceOf(path) is { } staticSource)
+        {
+            inferred = _m.CoreType("System.Boolean");
+            return $"new {_m.CsName(_m.FindType("System.Windows.Data", "Binding")!)} {{ Source = {Support}.{staticSource}() }}";
+        }
+
         var parts = new List<string>();
         Type? sourceType = null;
         var relative = ext.Get("RelativeSource");
@@ -596,18 +649,34 @@ internal sealed partial class Generator
         AddBindingOption(ext, "Mode", parts, static (g, text, c) => g.EnumLiteral(g._m.FindType("System.Windows.Data", "BindingMode")!, text), ctx);
         AddBindingOption(ext, "UpdateSourceTrigger", parts, static (g, text, c) => g.EnumLiteral(g._m.FindType("System.Windows.Data", "UpdateSourceTrigger")!, text), ctx);
         AddBindingOption(ext, "StringFormat", parts, static (g, text, c) => g._i.Str(text), ctx);
+        _bindingMethod = w;
         AddBindingOption(ext, "ConverterParameter", parts, static (g, text, c) => g.ConverterParameter(text, c), ctx);
         AddBindingOption(ext, "FallbackValue", parts, static (g, text, c) => g.ConverterParameter(text, c), ctx);
         AddBindingOption(ext, "TargetNullValue", parts, static (g, text, c) => g.ConverterParameter(text, c), ctx);
+        _bindingMethod = null;
         var converter = ext.Get("Converter");
         if (converter is not null)
         {
             var val = Value(converter, _m.FindType("System.Windows.Data", "IValueConverter")!, sc, w, ctx);
             parts.Add($"Converter = {val.Expr}");
+            inferred = null;
         }
 
         var bindingType = _m.CsName(_m.FindType("System.Windows.Data", "Binding")!);
         return parts.Count == 0 ? $"new {bindingType}()" : $"new {bindingType} {{ {string.Join(", ", parts)} }}";
+    }
+
+    /// <summary>Gets the name of the support method that reads a static value that the XAML binds to, such as (standard:Utility.IsOSWindows11OrNewer).</summary>
+    private static string? StaticSourceOf(string path)
+    {
+        if (!path.StartsWith('(') || !path.EndsWith(')'))
+        {
+            return null;
+        }
+
+        var inner = path[1..^1];
+        var colon = inner.IndexOf(':');
+        return StaticSources.TryGetValue(colon >= 0 ? inner[(colon + 1)..] : inner, out var method) ? method : null;
     }
 
     /// <summary>Writes an object creation whose type the target of the assignment gives as a target-typed creation.</summary>
@@ -631,11 +700,13 @@ internal sealed partial class Generator
         }
     }
 
+    private MethodW? _bindingMethod;
+
     private string ConverterParameter(string text, XElement ctx)
     {
         if (MarkupExtensionText.IsMarkup(text))
         {
-            var v = MarkupValue(text, _m.CoreType("System.Object")!, new Scope(), new MethodW("x", "void", "x"), ctx);
+            var v = MarkupValue(text, _m.CoreType("System.Object")!, new Scope(), _bindingMethod ?? new MethodW("x", "void", "x"), ctx);
             return v.Expr;
         }
 
@@ -796,7 +867,7 @@ internal sealed partial class Generator
             }
             else
             {
-                ContentChild(v, type, contentProperty, child, sc, w, statements);
+                ContentChild(v, type, contentProperty, child, sc, w, statements, initializers);
             }
         }
 
@@ -838,8 +909,14 @@ internal sealed partial class Generator
     {
         if (val.Kind == VKind.Dynamic && !_m.IsSubclassOf(type, "System.Windows.FrameworkElement") && !_m.IsSubclassOf(type, "System.Windows.FrameworkContentElement"))
         {
-            // Only elements hold resource references. A freezable, such as a gradient stop or an animation, takes the color the system has when the dictionary is built.
-            var snapshot = val.Expr.EndsWith("ColorKey", StringComparison.Ordinal) ? val.Expr[..^3] : throw new GeneratorException("a resource reference on " + type.Name + " that is no system color");
+            // A freezable takes the color the system has when the dictionary is built, when the key is a system color. Any other key stays a resource reference.
+            if (!val.Expr.EndsWith("ColorKey", StringComparison.Ordinal))
+            {
+                statements.Add($"{Support}.SetResourceReference({v}, {prop.Dp(_m)}, {val.Expr});");
+                return;
+            }
+
+            var snapshot = val.Expr[..^3];
             Warnings.Add($"{type.Name}.{prop.Name} takes the value of {snapshot} when the dictionary is built");
             AssignProperty(v, type, prop, new Val(snapshot, VKind.Plain, prop.ValueType), initializers, statements);
             return;
@@ -877,7 +954,7 @@ internal sealed partial class Generator
         }
     }
 
-    private void ContentChild(string v, Type type, string? contentProperty, XElement child, Scope sc, MethodW w, List<string> statements)
+    private void ContentChild(string v, Type type, string? contentProperty, XElement child, Scope sc, MethodW w, List<string> statements, List<string> initializers)
     {
         if (contentProperty is null)
         {
@@ -885,10 +962,10 @@ internal sealed partial class Generator
         }
 
         var prop = _m.FindOn(type, contentProperty, false) ?? throw Fail(child, "unknown content property " + contentProperty);
-        AddToProperty(v, type, prop, [child], sc, w, statements);
+        AddToProperty(v, type, prop, [child], sc, w, statements, initializers);
     }
 
-    private void AddToProperty(string v, Type type, PropertyRef prop, IEnumerable<XElement> items, Scope sc, MethodW w, List<string> statements)
+    private void AddToProperty(string v, Type type, PropertyRef prop, IEnumerable<XElement> items, Scope sc, MethodW w, List<string> statements, List<string> initializers)
     {
         if (_m.IsCollection(prop.ValueType))
         {
@@ -910,7 +987,7 @@ internal sealed partial class Generator
         var value = ElementValue(first, prop.ValueType, sc, w);
         if (prop.Clr is { SetMethod.IsPublic: true })
         {
-            statements.Add($"{v}.{prop.Name} = {value.Expr};");
+            initializers.Add($"{prop.Name} = {value.Expr}");
         }
         else
         {
@@ -955,7 +1032,7 @@ internal sealed partial class Generator
 
         if (_m.IsCollection(prop.ValueType) && prop.Clr is not null)
         {
-            AddToProperty(v, type, prop, child.Elements(), sc, w, statements);
+            AddToProperty(v, type, prop, child.Elements(), sc, w, statements, initializers);
             return;
         }
 

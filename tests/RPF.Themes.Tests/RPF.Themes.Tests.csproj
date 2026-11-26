@@ -11,6 +11,7 @@
     <ProjectReference Include="../../src/RPF.PresentationFramework.Classic/RPF.PresentationFramework.Classic.csproj" Aliases="classic" />
     <ProjectReference Include="../../src/RPF.PresentationFramework.Royale/RPF.PresentationFramework.Royale.csproj" Aliases="royale" />
     <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="aero2" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Fluent/RPF.PresentationFramework.Fluent.csproj" />
     <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <!-- The generated Aero2 dictionary of the generator tests is compiled here, with its build support, to be compared with the hand-written one. -->
     <Compile Include="../../src/RPF.PresentationFramework.Themes.Shared/ThemeBuildSupport.cs" Link="GeneratedAero2/ThemeBuildSupport.cs" />

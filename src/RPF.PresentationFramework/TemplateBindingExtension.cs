@@ -80,11 +80,12 @@ public class TemplateBindingExtension : MarkupExtension
     }
 
     /// <summary>Lowers this extension to the equivalent binding against the templated parent.</summary>
-    /// <returns>A one-way binding to the templated parent.</returns>
+    /// <returns>A binding to the templated parent, one-way for a read-only property such as a scroll offset.</returns>
     internal Binding CreateBinding() => new()
     {
         Path = new(_property!),
         RelativeSource = new(RelativeSourceMode.TemplatedParent),
+        Mode = _property!.ReadOnly ? BindingMode.OneWay : BindingMode.Default,
         Converter = _converter,
         ConverterParameter = _parameter,
     };

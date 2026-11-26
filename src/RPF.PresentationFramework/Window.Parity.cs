@@ -117,10 +117,6 @@ public partial class Window
     /// <summary>Stores the startup location.</summary>
     private WindowStartupLocation _windowStartupLocation;
 
-    /// <summary>Stores the requested theme mode.</summary>
-    [Experimental("WPF0001")]
-    private ThemeMode _themeMode;
-
     /// <summary>Stores the result of the dialog.</summary>
     private bool? _dialogResult;
 
@@ -259,14 +255,6 @@ public partial class Window
 
             _windowStartupLocation = value;
         }
-    }
-
-    /// <summary>Gets or sets the Fluent theme mode of the window.</summary>
-    [Experimental("WPF0001")]
-    public ThemeMode ThemeMode
-    {
-        get => _themeMode;
-        set => _themeMode = value;
     }
 
     /// <summary>Gets the size and location of the window before it was minimized or maximized.</summary>

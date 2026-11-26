@@ -27,6 +27,14 @@ internal sealed partial class Generator
         scope.SelfType = isControl ? scope.TemplateTarget : null;
         var root = e.Elements().FirstOrDefault(static c => !IsPropertyElement(c)) ?? throw Fail(e, "a template without content");
         ScanTemplate(root, scope, true);
+        foreach (var triggers in e.Elements().Where(static c => IsPropertyElement(c) && c.Name.LocalName.EndsWith(".Triggers", StringComparison.Ordinal)))
+        {
+            foreach (var trigger in triggers.Elements())
+            {
+                ScanTemplate(trigger, scope, false);
+            }
+        }
+
         foreach (var resources in e.Elements().Where(c => IsPropertyElement(c) && c.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal)))
         {
             RegisterLocals(resources, scope);
@@ -236,6 +244,10 @@ internal sealed partial class Generator
     private bool IsFresh(string? name, PropertyRef prop, Scope sc) =>
         name is not null && sc.Animated.Contains(name + "|" + prop.Name) && _m.IsSubclassOf(prop.ValueType, "System.Windows.Freezable");
 
+    /// <summary>Gets whether a value is a reference that the template applies to each instance itself (a template binding, a resource reference or a binding).</summary>
+    private static bool IsReferenceMarkup(string text) =>
+        text.StartsWith("{TemplateBinding", StringComparison.Ordinal) || text.StartsWith("{DynamicResource", StringComparison.Ordinal) || text.StartsWith("{Binding", StringComparison.Ordinal);
+
     private void SetFactoryProperty(string v, string? name, PropertyRef prop, string text, XElement e, Scope sc, MethodW w)
     {
         if (!prop.HasDp)
@@ -243,7 +255,7 @@ internal sealed partial class Generator
             throw Fail(e, $"property {prop.Name} has no dependency property");
         }
 
-        if (IsFresh(name, prop, sc))
+        if (IsFresh(name, prop, sc) && !IsReferenceMarkup(text))
         {
             var fresh = NewMethod("object", "Creates a value of a template that an animation changes", e);
             var val = Value(text, prop.ValueType, sc, fresh, e);
@@ -323,9 +335,9 @@ internal sealed partial class Generator
             throw Fail(child, $"property {elementName} has no dependency property");
         }
 
-        if (IsFresh(name, prop, sc) && content is not null)
+        if (content is not null && (IsFresh(name, prop, sc) || HoldsResourceReference(content)))
         {
-            var fresh = NewMethod("object", "Creates a value of a template that an animation changes", child);
+            var fresh = NewMethod("object", "Creates a value of a template that an animation changes or that refers to a resource", child);
             var val = ElementValue(content, prop.ValueType, sc, fresh, freeze: false);
             fresh.Add($"return {SetterValue(val)};");
             w.Call(fresh);
@@ -335,6 +347,29 @@ internal sealed partial class Generator
 
         var value = content is null ? Value(child.Value.Trim(), prop.ValueType, sc, w, child) : ElementValue(content, prop.ValueType, sc, w);
         EmitFactoryValue(v, prop, value, w);
+    }
+
+    /// <summary>Gets whether a freezable of a template has a property that refers to a resource, so that each instance of the template needs its own object.</summary>
+    private bool HoldsResourceReference(XElement content)
+    {
+        var type = _m.ResolveElement(content.Name);
+        if (type is null || !IsFreezable(type) || SystemBrushKey(content, type) is not null)
+        {
+            return false;
+        }
+
+        foreach (var element in content.DescendantsAndSelf())
+        {
+            foreach (var attribute in element.Attributes())
+            {
+                if (attribute.Value.StartsWith("{DynamicResource", StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private void VisualStateGroups(string v, XElement holder, Scope sc, MethodW w)

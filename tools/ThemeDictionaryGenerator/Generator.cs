@@ -135,12 +135,26 @@ internal sealed partial class Generator
         var top = new Scope();
         var adds = new List<string>();
         var count = 0;
-        foreach (var child in root.Elements())
+        foreach (var child in InDependencyOrder(root.Elements().ToList()))
         {
             try
             {
                 var key = ResourceKey(child, top, null!);
+                if (string.Equals(child.Name.LocalName, "DynamicResource", StringComparison.Ordinal))
+                {
+                    // A resource that refers to a system color is the color of the system when the dictionary is built, which is what a static reference to it reads.
+                    var system = SystemValue(Attr(child, "ResourceKey") ?? string.Empty, child) ?? throw Fail(child, "a dynamic resource entry that is no system value");
+                    adds.Add($"_resources.Add({key}, {system.Expr});");
+                    continue;
+                }
+
                 var type = _m.ResolveElement(child.Name) ?? throw Fail(child, "unknown element type");
+                if (IsLiteralResource(child, type))
+                {
+                    adds.Add($"_resources.Add({key}, {Literal(child.Value.Trim(), type, child)});");
+                    continue;
+                }
+
                 var method = NewMethod(_m.CsName(type), $"Creates top level resource {++count} of the dictionary", child);
                 var result = Obj(child, top, method, true);
                 method.Add($"return {result.Var};");
@@ -169,6 +183,54 @@ internal sealed partial class Generator
 
         _buildChunks = buildMethods;
         Layout();
+    }
+
+    /// <summary>Puts a style after the style it is based on when that one is defined later in the file, because a static resource reads only what is already in the dictionary.</summary>
+    private static List<XElement> InDependencyOrder(List<XElement> children)
+    {
+        var byKey = new Dictionary<string, XElement>(StringComparer.Ordinal);
+        foreach (var child in children)
+        {
+            var target = Attr(child, "TargetType");
+            byKey.TryAdd(NormalKey(KeyOf(child) ?? (target is null || target.StartsWith('{') ? target ?? string.Empty : "{x:Type " + target + "}")), child);
+        }
+
+        var ordered = new List<XElement>();
+        var done = new HashSet<XElement>();
+        foreach (var child in children)
+        {
+            Emit(child);
+        }
+
+        return ordered;
+
+        void Emit(XElement child)
+        {
+            if (!done.Add(child))
+            {
+                return;
+            }
+
+            var basedOn = Attr(child, "BasedOn");
+            if (basedOn is not null && basedOn.StartsWith("{StaticResource ", StringComparison.Ordinal) && byKey.TryGetValue(NormalKey(basedOn["{StaticResource ".Length..^1]), out var parent))
+            {
+                Emit(parent);
+            }
+
+            ordered.Add(child);
+        }
+    }
+
+    /// <summary>Gets the text that stands for a key, the same for the type written with or without the markup extension.</summary>
+    private static string NormalKey(string key)
+    {
+        var text = key.Trim();
+        if (text.StartsWith("{x:Type ", StringComparison.Ordinal))
+        {
+            text = text["{x:Type ".Length..^1];
+        }
+
+        return text.Trim();
     }
 
     public int Errors { get; private set; }

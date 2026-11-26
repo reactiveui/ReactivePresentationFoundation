@@ -60,6 +60,8 @@ public partial class Application : Threading.DispatcherObject
             throw new InvalidOperationException("Application construction requires a live owner dispatcher.");
         }
 
+        SyncMergedDictionaries(Resources);
+
         if (CurrentOrNull is null)
         {
             Dispatcher.UnhandledException += OnDispatcherUnhandledException;
@@ -166,6 +168,8 @@ public partial class Application : Threading.DispatcherObject
             {
                 return;
             }
+
+            OnResourcesAssigned(value);
 
             ResourceDictionary.NotifyChanged();
         }

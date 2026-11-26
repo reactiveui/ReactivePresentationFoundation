@@ -64,6 +64,7 @@
   <!-- PresentationFramework loads the theme assembly of the current theme by name, as WPF does, so trimming must keep it. -->
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(PublishTrimmed)' == 'true' or '$(PublishAot)' == 'true')">
     <TrimmerRootAssembly Include="PresentationFramework.Aero2" />
+    <TrimmerRootAssembly Include="PresentationFramework.Fluent" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' != 'true'">
     <PackageReference Include="RPF.PresentationFramework" Version="$(RPFVersion)" />
@@ -73,6 +74,7 @@
     <PackageReference Include="RPF.PresentationFramework.Classic" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.PresentationFramework.Luna" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.PresentationFramework.Royale" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework.Fluent" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Reactive" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.System.Xaml" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Input.Manipulations" Version="$(RPFVersion)" />
@@ -116,6 +118,9 @@
     </PackageReference>
     <PackageReference Include="RPF.PresentationFramework.Royale">
       <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.PresentationFramework.Royale'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.PresentationFramework.Fluent">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.PresentationFramework.Fluent'))' == ''">$(RPFVersion)</VersionOverride>
     </PackageReference>
     <PackageReference Include="RPF.Reactive">
       <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Reactive'))' == ''">$(RPFVersion)</VersionOverride>
@@ -237,6 +242,10 @@
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Royale/RPF.PresentationFramework.Royale.csproj')">
     <PackageReference Remove="RPF.PresentationFramework.Royale" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Royale/RPF.PresentationFramework.Royale.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Fluent/RPF.PresentationFramework.Fluent.csproj')">
+    <PackageReference Remove="RPF.PresentationFramework.Fluent" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Fluent/RPF.PresentationFramework.Fluent.csproj" />
   </ItemGroup>
   <!-- The source SDK uses the same implementation and legacy runtime closure
        as the canonical package plus the output-free Facade entry point. -->

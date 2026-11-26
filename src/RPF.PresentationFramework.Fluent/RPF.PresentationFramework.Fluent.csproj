@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <AssemblyName>PresentationFramework.Fluent</AssemblyName>
+    <PackageId>RPF.PresentationFramework.Fluent</PackageId>
+    <Description>The Fluent theme of WPF: the dictionaries that Application.ThemeMode and Window.ThemeMode load, built in code, with canonical PresentationFramework.Fluent ownership.</Description>
+  </PropertyGroup>
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/ThemeBuildSupport.cs" Link="Themes/ThemeBuildSupport.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/ThemeBuildSupport.HighContrast.cs" Link="Themes/ThemeBuildSupport.HighContrast.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/ThemeBuildSupport.Fluent.cs" Link="Themes/ThemeBuildSupport.Fluent.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
+    <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+</Project>

@@ -81,6 +81,7 @@ internal static class InspectPackages
             "RPF.PresentationFramework.Luna",
             "RPF.PresentationFramework.Royale",
             "RPF.PresentationUI",
+            "RPF.PresentationFramework.Fluent",
             "RPF.UIAutomationTypes",
             "RPF.UIAutomationClient",
             "RPF.UIAutomationProvider",
@@ -825,7 +826,7 @@ internal static class InspectPackages
         /// <returns>Whether the package owns an admitted theme contract.</returns>
         private static bool IsThemeOwnerPackageId(string id) =>
             id is "RPF.PresentationFramework.Aero" or "RPF.PresentationFramework.Aero2" or "RPF.PresentationFramework.AeroLite" or
-                "RPF.PresentationFramework.Classic" or "RPF.PresentationFramework.Luna" or "RPF.PresentationFramework.Royale";
+                "RPF.PresentationFramework.Classic" or "RPF.PresentationFramework.Luna" or "RPF.PresentationFramework.Royale" or "RPF.PresentationFramework.Fluent";
     }
 
     /// <summary>Requires the two canonical managed assets of the BCL-only manipulations package.</summary>

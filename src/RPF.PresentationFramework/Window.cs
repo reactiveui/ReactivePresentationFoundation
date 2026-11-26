@@ -736,6 +736,7 @@ public partial class Window : ContentControl
         }
 
         _sourceInitialized = true;
+        ApplyFluentThemeOnSourceInitialized();
         OnSourceInitialized(EventArgs.Empty);
     }
 

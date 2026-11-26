@@ -6,12 +6,12 @@ namespace RPF.Sdk.Tests;
 /// <summary>Checks enum owners using the SDK's real evaluation reports.</summary>
 public sealed partial class SdkTests
 {
-    /// <summary>The admitted package and project owners, including all six theme owners.</summary>
+    /// <summary>The admitted package and project owners, including all seven theme owners.</summary>
     private static readonly string[] NextEnumOwners =
     [
         "UIAutomationClient", "UIAutomationProvider", "ReachFramework", "System.Printing",
         "PresentationFramework.Aero", "PresentationFramework.Aero2", "PresentationFramework.AeroLite",
-        "PresentationFramework.Classic", "PresentationFramework.Luna", "PresentationFramework.Royale",
+        "PresentationFramework.Classic", "PresentationFramework.Luna", "PresentationFramework.Royale", "PresentationFramework.Fluent",
     ];
 
     /// <summary>Requires exactly one reference and the correct version metadata for each new owner.</summary>

@@ -22,6 +22,7 @@ public partial class FrameworkElement
                 var resources = new ResourceDictionary();
                 resources.AddOwner(this);
                 _resources = resources;
+                OnResourcesCreated(resources);
             }
 
             return _resources;
@@ -32,6 +33,7 @@ public partial class FrameworkElement
             var previous = _resources;
             _resources = value;
             previous?.RemoveOwner(this);
+            OnResourcesAssigned(value);
             value?.AddOwner(this);
             if (ReferenceEquals(previous, value))
             {
@@ -46,5 +48,17 @@ public partial class FrameworkElement
     /// <returns>Whether local entries exist.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public bool ShouldSerializeResources() => Resources.Count != 0;
+
+    /// <summary>Tells the element that its resources were created by the first read. A window follows the merged dictionaries of its resources from here.</summary>
+    /// <param name="resources">The created resources.</param>
+    internal virtual void OnResourcesCreated(ResourceDictionary resources)
+    {
+    }
+
+    /// <summary>Tells the element that its resources were assigned. A window adds the Fluent dictionary of its theme mode here.</summary>
+    /// <param name="resources">The assigned resources, or null.</param>
+    internal virtual void OnResourcesAssigned(ResourceDictionary resources)
+    {
+    }
 }
 #nullable restore annotations

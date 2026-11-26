@@ -77,5 +77,6 @@ internal sealed class CompatibilityLoadContext(string applicationPath) : Assembl
         string.Equals(name, "PresentationFramework.AeroLite", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(name, "PresentationFramework.Classic", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(name, "PresentationFramework.Luna", StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(name, "PresentationFramework.Royale", StringComparison.OrdinalIgnoreCase);
+        string.Equals(name, "PresentationFramework.Royale", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "PresentationFramework.Fluent", StringComparison.OrdinalIgnoreCase);
 }
