@@ -199,6 +199,34 @@ public sealed class FolderDialogDemoTests
         await Assert.That(dialog.CustomPlaces.Count).IsEqualTo(0);
     }
 
+    /// <summary>Callback output captures every tentative name and tag before veto rollback or retry.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CallbackOutputCapturesTentativeSelectionBeforeRollbackAndRetry()
+    {
+        var empty = string.Empty;
+        var options = new FolderDialogOptions(empty, empty, empty, empty, PreviousName, empty, null, true, true, true, false, true, false, RejectFirstSelection: true);
+        var dialog = FolderDialogDemo.Create(options);
+        dialog.Tag = "callback tag";
+        var reports = new List<string>();
+        dialog.FolderOk += (_, args) => reports.Add(FolderDialogDemo.DescribeAttempt(dialog, args.Cancel));
+        var accept = dialog.GetType().GetMethod("TryAccept", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var first = Path.Combine("parent", "first");
+        var second = Path.Combine("parent", "second");
+        await Assert.That((bool)accept.Invoke(dialog, [new[] { first, second }])!).IsFalse();
+        await Assert.That(dialog.FolderName).IsEqualTo(PreviousName);
+        await Assert.That(reports[0]).IsEqualTo(string.Join(Environment.NewLine,
+            "Last FolderOk: vetoed", first, second, $"FolderName: {first}", "FolderNames:", first, second,
+            "SafeFolderName: first", "SafeFolderNames:", "first", "second", "Tag: callback tag"));
+
+        dialog.Tag = null;
+        await Assert.That((bool)accept.Invoke(dialog, [new[] { second }])!).IsTrue();
+        await Assert.That(reports[1]).IsEqualTo(string.Join(Environment.NewLine,
+            "Last FolderOk: allowed", second, $"FolderName: {second}", "FolderNames:", second,
+            "SafeFolderName: second", "SafeFolderNames:", "second", "Tag: "));
+        await Assert.That(reports[0]).Contains("Tag: callback tag");
+    }
+
     /// <summary>A one-time veto leaves the first name intact and accepts a later attempt.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

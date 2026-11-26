@@ -227,7 +227,7 @@ public sealed class FolderDialogWindow : Window
         CancelEventHandler observe = (_, args) =>
         {
             _attempts.Text = $"FolderOk attempts: {++attempts}";
-            _lastAttempt.Text = $"Last FolderOk: {(args.Cancel ? "vetoed" : "allowed")}{Environment.NewLine}{string.Join(Environment.NewLine, dialog.FolderNames)}";
+            _lastAttempt.Text = FolderDialogDemo.DescribeAttempt(dialog, args.Cancel);
         };
         dialog.FolderOk += observe;
         var previousCulture = CultureInfo.CurrentUICulture;

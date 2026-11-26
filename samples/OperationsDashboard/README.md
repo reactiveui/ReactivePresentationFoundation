@@ -152,6 +152,12 @@ For the Linux file-lab smoke test, build the portable dashboard with `-p:RPFAppl
 
 The retained cancellation state passed a Fedora 45 headless Wayland showcase smoke using source-built framework assemblies and a test-only dependency adjustment. The Windows WPF showcase cross-built; Windows execution and visual comparison remain unverified.
 
+The latest `FolderOk` display includes the tentative `FolderName`, `FolderNames`,
+`SafeFolderName`, `SafeFolderNames` and `Tag`, as well as the veto status. A
+Fedora X11 synthetic-input retry test checked these values during veto and
+acceptance. The corresponding Wayland run timed out before its native
+multi-selection became ready, and Windows native interaction was not tested.
+
 The ordered-place editor's parser and collection ordering passed 12 focused
 tests on both Windows and Fedora 45. An instrumented portable showcase smoke
 passed on Fedora under headless Weston for explicit and implicit owners; it

@@ -258,7 +258,7 @@ internal static partial class FolderDialogApplicationProbe
                 var paths = result.Split(Environment.NewLine).Skip(1).ToArray();
                 var expected = paths.Length == 0 ? string.Empty : $"First folder: {paths[0]}{Environment.NewLine}First safe name: {Path.GetFileName(paths[0])}{Environment.NewLine}Safe names:{Environment.NewLine}{string.Join(Environment.NewLine, paths.Select(Path.GetFileName))}";
                 nativeNames = displayedNames == expected;
-                nativeAttempt = lastAttemptText.Text == $"Last FolderOk: allowed{Environment.NewLine}{string.Join(Environment.NewLine, paths)}";
+                nativeAttempt = lastAttemptText.Text == ExpectedAttempt(paths, false);
             }
             var lastAttempt = lastAttemptText.Text.Replace(Environment.NewLine, " | ", StringComparison.Ordinal);
             Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}cancelled-state={cancelledState}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}responses={_responses}{Environment.NewLine}probe-cancelled={_probeCancelled}{Environment.NewLine}ticks={_ticks}{Environment.NewLine}rpf-accessible={_rpfAccessible}{Environment.NewLine}gtk-accessible={_gtkAccessible}{Environment.NewLine}accessible-activated={_accessibleActivated}{Environment.NewLine}accessible-mode={_accessibleClientMode}{Environment.NewLine}accessible-error={_accessibleError}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}invalid-warning={_invalidWarning}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}native-last-attempt={nativeAttempt}{Environment.NewLine}veto-displayed={_vetoDisplayed}{Environment.NewLine}last-attempt={lastAttempt}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
@@ -639,11 +639,17 @@ internal static partial class FolderDialogApplicationProbe
         finally { NativeMethods.Free(current); }
     }
 
+    private static string ExpectedAttempt(string[] paths, bool vetoed) => string.Join(Environment.NewLine,
+        $"Last FolderOk: {(vetoed ? "vetoed" : "allowed")}", string.Join(Environment.NewLine, paths),
+        $"FolderName: {paths[0]}", "FolderNames:", string.Join(Environment.NewLine, paths),
+        $"SafeFolderName: {Path.GetFileName(paths[0])}", "SafeFolderNames:",
+        string.Join(Environment.NewLine, paths.Select(Path.GetFileName)), "Tag: operator context");
+
     private static void SignalAccessibleRetry(nint window, string root)
     {
         if (_vetoDisplayed || window != _observedWindow || Application.Current.MainWindow is not MainWindow main) return;
         var texts = main.LiveViews.OfType<FolderDialogWindow>().SelectMany(Descendants).OfType<TextBlock>().Select(t => t.Text).ToArray();
-        var expected = $"Last FolderOk: vetoed{Environment.NewLine}{Path.Combine(root, "a 日本語 100%")}";
+        var expected = ExpectedAttempt([Path.Combine(root, "a 日本語 100%")], true);
         if (!texts.Contains("FolderOk attempts: 1") || !texts.Contains(expected)) return;
         _vetoDisplayed = true;
         File.WriteAllText(Path.Combine(root, ".rpf-accessibility-retry"), string.Empty);
@@ -908,8 +914,10 @@ internal static partial class FolderDialogApplicationProbe
                     var text = ((MainWindow)Application.Current.MainWindow).LiveViews.OfType<FolderDialogWindow>()
                         .SelectMany(Descendants).OfType<TextBlock>().Select(t => t.Text)
                         .Single(t => t.StartsWith("Last FolderOk:", StringComparison.Ordinal));
-                    _vetoDisplayed = text.StartsWith("Last FolderOk: vetoed", StringComparison.Ordinal) &&
-                        text.Contains(Path.Combine(root, "First"), StringComparison.Ordinal) && text.Contains(Path.Combine(root, "Second"), StringComparison.Ordinal);
+                    var paths = text.Split(Environment.NewLine).Skip(1).Take(2).ToArray();
+                    _vetoDisplayed = paths.Order(StringComparer.Ordinal).SequenceEqual(
+                        new[] { Path.Combine(root, "First"), Path.Combine(root, "Second") }.Order(StringComparer.Ordinal)) &&
+                        text == ExpectedAttempt(paths, true);
                 }
                 var current = NativeMethods.CurrentFolder(chooser);
                 try

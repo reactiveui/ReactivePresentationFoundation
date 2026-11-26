@@ -97,6 +97,22 @@ internal static class FolderDialogDemo
             $"Stored folder count: {dialog.FolderNames.Length}",
             $"Safe name after cancellation: {dialog.SafeFolderName}");
 
+    /// <summary>Captures the tentative selection while a FolderOk callback is running.</summary>
+    /// <param name="dialog">The dialog raising the callback.</param>
+    /// <param name="cancelled">Whether the callback vetoes the selection.</param>
+    /// <returns>The callback state, including all folder-name properties and the tag.</returns>
+    internal static string DescribeAttempt(OpenFolderDialog dialog, bool cancelled) => string.Join(
+        Environment.NewLine,
+        $"Last FolderOk: {(cancelled ? "vetoed" : "allowed")}",
+        string.Join(Environment.NewLine, dialog.FolderNames),
+        $"FolderName: {dialog.FolderName}",
+        "FolderNames:",
+        string.Join(Environment.NewLine, dialog.FolderNames),
+        $"SafeFolderName: {dialog.SafeFolderName}",
+        "SafeFolderNames:",
+        string.Join(Environment.NewLine, dialog.SafeFolderNames),
+        $"Tag: {dialog.Tag}");
+
     /// <summary>Parses editable mixed shortcuts while retaining literal path whitespace.</summary>
     /// <param name="text">One path: or known: entry per line.</param>
     /// <param name="places">The parsed shortcuts in order.</param>
