@@ -62,6 +62,12 @@ public sealed class DragEventArgs : RoutedEventArgs
     /// <summary>Gets the keys and buttons held during the drag.</summary>
     public DragDropKeyStates KeyStates { get; }
 
+    /// <summary>Gets or sets the native hover's current feedback ownership check.</summary>
+    internal Func<bool> CanUpdateNativeFeedback { get; set; }
+
+    /// <summary>Gets whether built-in hover feedback still belongs to this native callback.</summary>
+    internal bool OwnsNativeFeedback => CanUpdateNativeFeedback?.Invoke() ?? true;
+
     /// <summary>Gets the position of the pointer relative to an element.</summary>
     /// <param name="relativeTo">The element to measure against.</param>
     /// <returns>The position relative to the element.</returns>

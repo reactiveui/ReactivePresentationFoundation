@@ -23,6 +23,18 @@ public sealed class FolderDialogDemoTests
     /// <summary>The previous folder used by the veto checks.</summary>
     private const string PreviousName = "previous";
 
+    /// <summary>The parent folder used by path checks.</summary>
+    private const string ParentName = "parent";
+
+    /// <summary>The first tentative folder name.</summary>
+    private const string FirstName = "first";
+
+    /// <summary>The second tentative folder name.</summary>
+    private const string SecondName = "second";
+
+    /// <summary>The internal acceptance method exercised by veto checks.</summary>
+    private const string TryAcceptMethod = "TryAccept";
+
     /// <summary>Mixed shortcuts retain duplicates, known folders, and literal path whitespace.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -133,7 +145,7 @@ public sealed class FolderDialogDemoTests
     [Test]
     public async Task CancellationDisplaysRetainedFolderState()
     {
-        var name = Path.Combine("parent", "child");
+        var name = Path.Combine(ParentName, "child");
         var dialog = new OpenFolderDialog { FolderName = name };
         var expected = $"Folder name after cancellation: {name}{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: child";
         await Assert.That(FolderDialogDemo.Describe(false, dialog)).IsEqualTo("Selection cancelled.");
@@ -192,7 +204,7 @@ public sealed class FolderDialogDemoTests
     {
         var options = new FolderDialogOptions(string.Empty, string.Empty, string.Empty, string.Empty, PreviousName, string.Empty, null, false, true, true, false, true, true);
         var dialog = FolderDialogDemo.Create(options);
-        var accept = dialog.GetType().GetMethod("TryAccept", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var accept = dialog.GetType().GetMethod(TryAcceptMethod, BindingFlags.Instance | BindingFlags.NonPublic)!;
         var accepted = (bool)accept.Invoke(dialog, [new[] { "candidate" }])!;
         await Assert.That(accepted).IsFalse();
         await Assert.That(dialog.FolderName).IsEqualTo(PreviousName);
@@ -210,20 +222,39 @@ public sealed class FolderDialogDemoTests
         dialog.Tag = "callback tag";
         var reports = new List<string>();
         dialog.FolderOk += (_, args) => reports.Add(FolderDialogDemo.DescribeAttempt(dialog, args.Cancel));
-        var accept = dialog.GetType().GetMethod("TryAccept", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        var first = Path.Combine("parent", "first");
-        var second = Path.Combine("parent", "second");
+        var accept = dialog.GetType().GetMethod(TryAcceptMethod, BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var first = Path.Combine(ParentName, FirstName);
+        var second = Path.Combine(ParentName, SecondName);
         await Assert.That((bool)accept.Invoke(dialog, [new[] { first, second }])!).IsFalse();
         await Assert.That(dialog.FolderName).IsEqualTo(PreviousName);
-        await Assert.That(reports[0]).IsEqualTo(string.Join(Environment.NewLine,
-            "Last FolderOk: vetoed", first, second, $"FolderName: {first}", "FolderNames:", first, second,
-            "SafeFolderName: first", "SafeFolderNames:", "first", "second", "Tag: callback tag"));
+        await Assert.That(reports[0]).IsEqualTo(string.Join(
+            Environment.NewLine,
+            "Last FolderOk: vetoed",
+            first,
+            second,
+            $"FolderName: {first}",
+            "FolderNames:",
+            first,
+            second,
+            "SafeFolderName: first",
+            "SafeFolderNames:",
+            FirstName,
+            SecondName,
+            "Tag: callback tag"));
 
         dialog.Tag = null;
         await Assert.That((bool)accept.Invoke(dialog, [new[] { second }])!).IsTrue();
-        await Assert.That(reports[1]).IsEqualTo(string.Join(Environment.NewLine,
-            "Last FolderOk: allowed", second, $"FolderName: {second}", "FolderNames:", second,
-            "SafeFolderName: second", "SafeFolderNames:", "second", "Tag: "));
+        await Assert.That(reports[1]).IsEqualTo(string.Join(
+            Environment.NewLine,
+            "Last FolderOk: allowed",
+            second,
+            $"FolderName: {second}",
+            "FolderNames:",
+            second,
+            "SafeFolderName: second",
+            "SafeFolderNames:",
+            SecondName,
+            "Tag: "));
         await Assert.That(reports[0]).Contains("Tag: callback tag");
     }
 
@@ -235,11 +266,11 @@ public sealed class FolderDialogDemoTests
         var empty = string.Empty;
         var options = new FolderDialogOptions(empty, empty, empty, empty, PreviousName, empty, null, false, true, true, false, true, false, RejectFirstSelection: true);
         var dialog = FolderDialogDemo.Create(options);
-        var accept = dialog.GetType().GetMethod("TryAccept", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var accept = dialog.GetType().GetMethod(TryAcceptMethod, BindingFlags.Instance | BindingFlags.NonPublic)!;
 
-        await Assert.That((bool)accept.Invoke(dialog, [new[] { "first" }])!).IsFalse();
+        await Assert.That((bool)accept.Invoke(dialog, [new[] { FirstName }])!).IsFalse();
         await Assert.That(dialog.FolderName).IsEqualTo(PreviousName);
-        await Assert.That((bool)accept.Invoke(dialog, [new[] { "second" }])!).IsTrue();
-        await Assert.That(dialog.FolderName).IsEqualTo("second");
+        await Assert.That((bool)accept.Invoke(dialog, [new[] { SecondName }])!).IsTrue();
+        await Assert.That(dialog.FolderName).IsEqualTo(SecondName);
     }
 }

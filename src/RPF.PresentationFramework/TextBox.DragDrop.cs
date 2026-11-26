@@ -11,8 +11,11 @@ namespace System.Windows.Controls;
 #nullable disable annotations
 
 /// <summary>Holds the drag and drop of selected text in and out of a text box.</summary>
-public partial class TextBox
+public partial class TextBox : IDragDropTargetCleanup
 {
+    /// <inheritdoc />
+    void IDragDropTargetCleanup.ClearDragFeedback() => ClearDropCaret();
+
     /// <summary>The value of the drop caret while no drag is over the text box.</summary>
     private const int NoDropCaret = -1;
 
@@ -102,6 +105,11 @@ public partial class TextBox
     {
         base.OnDragLeave(e);
         e.Handled = true;
+        if (!e.OwnsNativeFeedback)
+        {
+            return;
+        }
+
         ClearDropCaret();
     }
 
@@ -110,7 +118,11 @@ public partial class TextBox
     protected override void OnDrop(DragEventArgs e)
     {
         base.OnDrop(e);
-        ClearDropCaret();
+        if (e.OwnsNativeFeedback)
+        {
+            ClearDropCaret();
+        }
+
         if (!AllowsDrop(e))
         {
             return;
@@ -227,7 +239,11 @@ public partial class TextBox
         e.Handled = true;
         if (!AllowsDrop(e))
         {
-            ClearDropCaret();
+            if (e.OwnsNativeFeedback)
+            {
+                ClearDropCaret();
+            }
+
             return;
         }
 
@@ -239,6 +255,11 @@ public partial class TextBox
         if ((e.KeyStates & DragDropKeyStates.ControlKey) != 0)
         {
             e.Effects |= DragDropEffects.Copy;
+        }
+
+        if (!e.OwnsNativeFeedback)
+        {
+            return;
         }
 
         var index = IndexFromPoint(e.GetPosition(this), true, out _);

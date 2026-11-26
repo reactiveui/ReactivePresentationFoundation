@@ -18,6 +18,21 @@ public sealed class PopupControlOpenedClosedRoutingTests
     /// <summary>The number of events a popup control sees when it opens and closes.</summary>
     private const int OpenedAndClosed = 2;
 
+    /// <summary>Stores the previous text measurement service.</summary>
+    private ITextMeasurer? _previousMeasurer;
+
+    /// <summary>Supplies deterministic text dimensions for popup layout.</summary>
+    [Before(Test)]
+    public void BeforeTest()
+    {
+        _previousMeasurer = TextServices.Measurer;
+        TextServices.Measurer = new BrowserTestTextMeasurer();
+    }
+
+    /// <summary>Restores the previous text measurement service.</summary>
+    [After(Test)]
+    public void AfterTest() => TextServices.Measurer = _previousMeasurer;
+
     /// <summary>Verifies the events are registered as bubbling events.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

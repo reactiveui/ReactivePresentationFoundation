@@ -9,8 +9,11 @@ using System.Windows.Media;
 namespace System.Windows.Controls;
 
 /// <summary>Holds the drag and drop of selected content in and out of a rich text box.</summary>
-public partial class RichTextBox
+public partial class RichTextBox : IDragDropTargetCleanup
 {
+    /// <inheritdoc />
+    void IDragDropTargetCleanup.ClearDragFeedback() => ClearDropCaret();
+
     /// <summary>The value of the drop caret while no drag is over the rich text box.</summary>
     private const int NoDropCaret = -1;
 
@@ -66,6 +69,11 @@ public partial class RichTextBox
     {
         base.OnDragLeave(e);
         e.Handled = true;
+        if (!e.OwnsNativeFeedback)
+        {
+            return;
+        }
+
         ClearDropCaret();
     }
 
@@ -74,7 +82,11 @@ public partial class RichTextBox
     protected override void OnDrop(DragEventArgs e)
     {
         base.OnDrop(e);
-        ClearDropCaret();
+        if (e.OwnsNativeFeedback)
+        {
+            ClearDropCaret();
+        }
+
         if (!AllowsDrop(e))
         {
             return;
@@ -232,7 +244,11 @@ public partial class RichTextBox
         e.Handled = true;
         if (!AllowsDrop(e))
         {
-            ClearDropCaret();
+            if (e.OwnsNativeFeedback)
+            {
+                ClearDropCaret();
+            }
+
             return;
         }
 
@@ -244,6 +260,11 @@ public partial class RichTextBox
         if ((e.KeyStates & DragDropKeyStates.ControlKey) != 0)
         {
             e.Effects |= DragDropEffects.Copy;
+        }
+
+        if (!e.OwnsNativeFeedback)
+        {
+            return;
         }
 
         var offset = HitTestOffset(e.GetPosition(this));

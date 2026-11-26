@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows;
 using System.Windows.Documents;
 
 namespace RPF.TextChangeBlockContract;
@@ -859,7 +860,7 @@ public sealed class TextChangeBlockTests
         public string CallbackText { get; set; } = "ab";
 
         /// <inheritdoc/>
-        protected override void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e)
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
             base.OnPropertyChanged(e);
             if (e.Property != TextProperty || !Equals(e.NewValue, CallbackText))

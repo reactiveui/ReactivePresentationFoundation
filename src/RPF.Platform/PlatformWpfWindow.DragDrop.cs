@@ -13,7 +13,10 @@ public sealed partial class PlatformWpfWindow : INativeDropSink, INativeDragSour
     private NativeDropTarget? _dropTarget;
 
     /// <summary>The data of the drag that is over the window.</summary>
-    private NativeDropDataObject? _dropData;
+    private NativeDropSession? _dropSession;
+
+    /// <summary>Gets whether a new native callback must be ignored.</summary>
+    private bool IsNativeDropSuppressed => IsDialogInputSuppressed || !_window.IsEnabled;
 
     /// <summary>Gets the keys and buttons held down during a drag.</summary>
     /// <returns>The left button, since a drag runs while it is held, and the modifier keys.</returns>
@@ -61,34 +64,164 @@ public sealed partial class PlatformWpfWindow : INativeDropSink, INativeDragSour
     /// <inheritdoc/>
     DragDropEffects INativeDropSink.DragEnter(INativeDropData data, Point point, DragDropEffects allowedEffects)
     {
-        _dropData = new(data);
-        return _dropTarget?.DragEnter(_dropData, GetDragKeyStates(), ToClient(point), allowedEffects) ?? DragDropEffects.None;
+        if (IsNativeDropSuppressed || _dropTarget is null)
+        {
+            return DragDropEffects.None;
+        }
+
+        RetireNativeDropSession();
+        var session = new NativeDropSession(new(_window), new(data));
+        session.Target = new(_window, () =>
+            (ReferenceEquals(_dropSession, session) && !session.Retired) ||
+            (_dropSession is null && (session.Terminal || session.LeaveRequested)));
+        _dropSession = session;
+        session.CallbackDepth++;
+        var routedSuccessfully = false;
+        try
+        {
+            var effect = session.Target.DragEnter(session.Data, GetDragKeyStates(), ToClient(point), allowedEffects);
+            routedSuccessfully = true;
+            return session.Retired ? DragDropEffects.None : effect;
+        }
+        finally
+        {
+            CompleteNativeDropCallback(session, routedSuccessfully);
+        }
     }
 
     /// <inheritdoc/>
-    DragDropEffects INativeDropSink.DragOver(Point point, DragDropEffects allowedEffects) =>
-        _dropTarget?.DragOver(GetDragKeyStates(), ToClient(point), allowedEffects) ?? DragDropEffects.None;
+    DragDropEffects INativeDropSink.DragOver(Point point, DragDropEffects allowedEffects)
+    {
+        var session = _dropSession;
+        if (IsNativeDropSuppressed || session is null)
+        {
+            return DragDropEffects.None;
+        }
+
+        session.CallbackDepth++;
+        var routedSuccessfully = false;
+        try
+        {
+            var effect = session.Target.DragOver(GetDragKeyStates(), ToClient(point), allowedEffects);
+            routedSuccessfully = true;
+            return session.Retired ? DragDropEffects.None : effect;
+        }
+        finally
+        {
+            CompleteNativeDropCallback(session, routedSuccessfully);
+        }
+    }
 
     /// <inheritdoc/>
     void INativeDropSink.DragLeave()
     {
-        _dropTarget?.DragLeave();
-        _dropData = null;
+        var session = _dropSession;
+        _dropSession = null;
+        if (session is null)
+        {
+            return;
+        }
+
+        session.Retired = true;
+        session.LeaveRequested = !IsNativeDropSuppressed;
+        if (session.CallbackDepth != 0)
+        {
+            return;
+        }
+
+        if (!session.LeaveRequested)
+        {
+            session.Target.Retire();
+            return;
+        }
+
+        try
+        {
+            session.Target.DragLeave();
+        }
+        finally
+        {
+            session.Target.Retire(_dropSession?.Target);
+        }
     }
 
     /// <inheritdoc/>
     DragDropEffects INativeDropSink.Drop(Point point, DragDropEffects effects)
     {
-        var data = _dropData;
-        _dropData = null;
-        return data is null || _dropTarget is null ? DragDropEffects.None : _dropTarget.Drop(data, GetDragKeyStates(), ToClient(point), effects);
+        if (IsNativeDropSuppressed)
+        {
+            return DragDropEffects.None;
+        }
+
+        var session = _dropSession;
+        _dropSession = null;
+        if (session is null)
+        {
+            return DragDropEffects.None;
+        }
+
+        // A dispatched Drop owns its result even when its handlers open a dialog.
+        // Detaching first also protects a new drag entered by a nested callback.
+        session.Terminal = true;
+        session.CallbackDepth++;
+        try
+        {
+            return session.Target.Drop(session.Data, GetDragKeyStates(), ToClient(point), effects);
+        }
+        finally
+        {
+            CompleteNativeDropCallback(session, true);
+        }
+    }
+
+    /// <summary>Detaches hover state before non-input feedback cleanup.</summary>
+    private void RetireNativeDropSession()
+    {
+        var session = _dropSession;
+        _dropSession = null;
+        if (session is null)
+        {
+            return;
+        }
+
+        session.Retired = true;
+        if (session.CallbackDepth != 0)
+        {
+            return;
+        }
+
+        session.Target.Retire();
+    }
+
+    /// <summary>Retires interrupted hover feedback after the full routed event finishes.</summary>
+    /// <param name="session">The callback's original native session.</param>
+    /// <param name="routedSuccessfully">Whether the callback completed without an error already being propagated.</param>
+    private void CompleteNativeDropCallback(NativeDropSession session, bool routedSuccessfully)
+    {
+        session.CallbackDepth--;
+        if (session.CallbackDepth != 0 || (!session.Retired && !session.Terminal))
+        {
+            return;
+        }
+
+        try
+        {
+            if (routedSuccessfully && session.LeaveRequested && !IsNativeDropSuppressed && !session.Terminal && _dropSession is null)
+            {
+                session.Target.DragLeave();
+            }
+        }
+        finally
+        {
+            session.Target.Retire(_dropSession?.Target);
+        }
     }
 
     /// <inheritdoc/>
     bool INativeDragSource.TryBegin(IDataObject data, DragDropEffects allowedEffects, INativeDragProgress progress)
     {
         var records = ToRecords(data);
-        return CanPump && _backend is INativeDragDropBackend backend && records.Count > 0
+        return !IsNativeDropSuppressed && CanPump && _backend is INativeDragDropBackend backend && records.Count > 0
             && backend.BeginDrag(_handle, records, allowedEffects, new DragProgress(progress));
     }
 
@@ -128,13 +261,37 @@ public sealed partial class PlatformWpfWindow : INativeDropSink, INativeDragSour
         _ = backend.SetDropTarget(handle, null);
         NativeDragDropHost.Unregister(_window);
         _dropTarget = null;
-        _dropData = null;
+        RetireNativeDropSession();
     }
 
     /// <summary>Converts a point in device pixels of the window to a point of its client area.</summary>
     /// <param name="point">The point in device pixels.</param>
     /// <returns>The point in device independent units.</returns>
     private Point ToClient(Point point) => new(point.X / _scale, point.Y / _scale);
+
+    /// <summary>Separates a callback's data and target from later reentrant native sessions.</summary>
+    /// <param name="target">The event target for this native drag.</param>
+    /// <param name="data">The data for this native drag.</param>
+    private sealed class NativeDropSession(NativeDropTarget target, NativeDropDataObject data)
+    {
+        /// <summary>Gets or sets the event target.</summary>
+        internal NativeDropTarget Target { get; set; } = target;
+
+        /// <summary>Gets the dragged data.</summary>
+        internal NativeDropDataObject Data { get; } = data;
+
+        /// <summary>Gets or sets the number of callbacks still routing.</summary>
+        internal int CallbackDepth { get; set; }
+
+        /// <summary>Gets or sets whether the native hover was interrupted.</summary>
+        internal bool Retired { get; set; }
+
+        /// <summary>Gets or sets whether a Drop has already been dispatched.</summary>
+        internal bool Terminal { get; set; }
+
+        /// <summary>Gets or sets whether a deferred native leave should raise its routed event.</summary>
+        internal bool LeaveRequested { get; set; }
+    }
 
     /// <summary>Hands the progress of a native drag to the framework.</summary>
     /// <param name="progress">Receives the progress.</param>

@@ -858,6 +858,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         }
 
         _inputSuppressionEpoch = unchecked(_inputSuppressionEpoch + 1);
+        RetireNativeDropSession();
         _input.PointerCanceled();
     }
 

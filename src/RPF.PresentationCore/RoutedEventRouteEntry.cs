@@ -77,6 +77,11 @@ internal readonly record struct RoutedEventRouteEntry
         return route;
     }
 
+    /// <summary>Gets the drag route parent for non-input feedback cleanup.</summary>
+    /// <param name="current">The current feedback element.</param>
+    /// <returns>The next drag route element, or null.</returns>
+    internal static DependencyObject? GetDragFeedbackParent(DependencyObject current) => GetNextRouteElement(current, DragDrop.DragLeaveEvent);
+
     /// <summary>Gets a copy of this entry that also runs synchronized input handlers.</summary>
     /// <param name="route">The synchronized input handlers of the target, or null.</param>
     /// <returns>The entry with the handlers.</returns>

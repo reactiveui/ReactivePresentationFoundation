@@ -13,11 +13,20 @@ namespace System.Windows;
 /// <summary>Raises the drag events on the element under a drag, in the way the operating system drop target of a window does.</summary>
 internal sealed class DragDropTarget
 {
+    /// <summary>Hover targets visited before a reentrant route finished retiring its feedback.</summary>
+    private readonly HashSet<DependencyObject> _feedbackTargets = [with(comparer: ReferenceEqualityComparer.Instance)];
+
     /// <summary>The data that is dragged over the targets.</summary>
     private IDataObject _dataObject;
 
     /// <summary>The element that received the last drag event.</summary>
     private DependencyObject _lastTarget;
+
+    /// <summary>The last hover target whose built-in feedback may need non-input cleanup.</summary>
+    private DependencyObject _feedbackTarget;
+
+    /// <summary>Gets or sets the native hover feedback ownership check.</summary>
+    internal Func<bool> CanUpdateNativeFeedback { get; set; }
 
     /// <summary>Gets the element that received the last drag event, or null when no element accepts the drag.</summary>
     internal DependencyObject LastTarget => _lastTarget;
@@ -48,6 +57,29 @@ internal sealed class DragDropTarget
 
         targetPoint = element.PointFromScreen(root.PointToScreen(point));
         return element;
+    }
+
+    /// <summary>Clears native hover state and built-in feedback without routed input.</summary>
+    /// <param name="preserve">A newer hover whose feedback must remain intact.</param>
+    internal void Retire(DragDropTarget preserve = null)
+    {
+        var targets = new DependencyObject[_feedbackTargets.Count];
+        _feedbackTargets.CopyTo(targets);
+        _lastTarget = null;
+        _feedbackTarget = null;
+        _feedbackTargets.Clear();
+        _dataObject = null;
+        HashSet<DependencyObject> visited = [with(comparer: ReferenceEqualityComparer.Instance)];
+        foreach (var target in targets)
+        {
+            for (var current = target; current is not null && visited.Add(current); current = RoutedEventRouteEntry.GetDragFeedbackParent(current))
+            {
+                if (preserve?.HasFeedbackOn(current) != true)
+                {
+                    (current as IDragDropTargetCleanup)?.ClearDragFeedback();
+                }
+            }
+        }
     }
 
     /// <summary>Starts a drag over the window tree and raises the enter events on the element that accepts drops under the point.</summary>
@@ -206,6 +238,23 @@ internal sealed class DragDropTarget
         return ReferenceEquals(dragEvent, DragDrop.DragLeaveEvent) ? DragDrop.PreviewDragLeaveEvent : DragDrop.PreviewDropEvent;
     }
 
+    /// <summary>Checks whether a newer hover owns feedback on an element in its route.</summary>
+    /// <param name="element">The feedback owner to check.</param>
+    /// <returns>Whether the element is in the newer hover's route.</returns>
+    private bool HasFeedbackOn(DependencyObject element)
+    {
+        HashSet<DependencyObject> visited = [with(comparer: ReferenceEqualityComparer.Instance)];
+        for (var current = _feedbackTarget ?? _lastTarget; current is not null && visited.Add(current); current = RoutedEventRouteEntry.GetDragFeedbackParent(current))
+        {
+            if (ReferenceEquals(current, element))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Raises the leave event on the previous element and the enter event on the new one.</summary>
     /// <param name="keyStates">The keys and buttons held down.</param>
     /// <param name="effects">The effect of the drag.</param>
@@ -255,9 +304,16 @@ internal sealed class DragDropTarget
     /// <param name="targetPoint">The pointer position in the coordinates of the element.</param>
     private void RaiseDragEvent(RoutedEvent dragEvent, DragDropKeyStates keyStates, ref DragDropEffects effects, DependencyObject target, Point targetPoint)
     {
+        if (ReferenceEquals(dragEvent, DragDrop.DragEnterEvent) || ReferenceEquals(dragEvent, DragDrop.DragOverEvent))
+        {
+            _feedbackTarget = target;
+            _ = _feedbackTargets.Add(target);
+        }
+
         var args = new DragEventArgs(_dataObject, keyStates, effects, target, targetPoint)
         {
             RoutedEvent = PreviewOf(dragEvent),
+            CanUpdateNativeFeedback = CanUpdateNativeFeedback,
         };
         DragDrop.RaiseOn(target, args);
         if (!args.Handled)

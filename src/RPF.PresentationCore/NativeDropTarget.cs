@@ -23,6 +23,17 @@ public sealed class NativeDropTarget
         _root = root;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="NativeDropTarget"/> class with a native hover feedback ownership check.</summary>
+    /// <param name="root">The root visual of the window.</param>
+    /// <param name="ownsFeedback">Whether this native session may update built-in hover feedback.</param>
+    /// <remarks>This RPF host extension leaves routed events and committed Drop effects unchanged.</remarks>
+    public NativeDropTarget(Visual root, Func<bool> ownsFeedback)
+        : this(root)
+    {
+        ArgumentNullException.ThrowIfNull(ownsFeedback);
+        _target.CanUpdateNativeFeedback = ownsFeedback;
+    }
+
     /// <summary>Starts a drag over the window.</summary>
     /// <param name="data">The dragged data.</param>
     /// <param name="keyStates">The keys and buttons held down.</param>
@@ -51,6 +62,15 @@ public sealed class NativeDropTarget
 
     /// <summary>Ends the drag over the window without a drop.</summary>
     public void DragLeave() => _target.Leave();
+
+    /// <summary>Clears native hover state and built-in feedback without raising routed input.</summary>
+    /// <remarks>This RPF host extension is used when a native owner stops accepting input.</remarks>
+    public void Retire() => _target.Retire();
+
+    /// <summary>Clears a retired hover while preserving feedback owned by a newer native session.</summary>
+    /// <param name="preserve">A newer native hover whose built-in feedback must remain intact.</param>
+    /// <remarks>This RPF host extension does not raise routed input.</remarks>
+    public void Retire(NativeDropTarget? preserve) => _target.Retire(preserve?._target);
 
     /// <summary>Drops the data on the element under the pointer.</summary>
     /// <param name="data">The dragged data.</param>
