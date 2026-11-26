@@ -399,7 +399,7 @@ public sealed class WindowInputDispatcherTests
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     [Arguments(2U, 1U, 13U, 0U, 0U, 0U)]
-    [Arguments(1U, 4U, 13U, 0U, 0U, 0U)]
+    [Arguments(1U, 5U, 13U, 0U, 0U, 0U)]
     [Arguments(1U, 1U, 999U, 0U, 0U, 0U)]
     [Arguments(1U, 3U, 0U, 0xD800U, 0U, 0U)]
     [Arguments(1U, 3U, 0U, 0xFFFFFFFFU, 0U, 0U)]

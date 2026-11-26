@@ -144,6 +144,26 @@ internal static class KeyMap
         LinuxKey.RightAlt => HostKey.RightAlt,
         LinuxKey.LeftMeta => HostKey.LeftSuper,
         LinuxKey.RightMeta => HostKey.RightSuper,
+        _ => MapKeypad(key),
+    };
+
+    /// <summary>Maps a key of the numeric keypad to the host key.</summary>
+    /// <param name="key">The Linux key.</param>
+    /// <returns>The host key, or <see cref="HostKey.None"/>.</returns>
+    private static HostKey MapKeypad(LinuxKey key) => key switch
+    {
+        LinuxKey.KeypadZero => HostKey.NumPad0,
+        LinuxKey.KeypadOne => HostKey.NumPad1,
+        LinuxKey.KeypadTwo => HostKey.NumPad2,
+        LinuxKey.KeypadThree => HostKey.NumPad3,
+        LinuxKey.KeypadFour => HostKey.NumPad4,
+        LinuxKey.KeypadFive => HostKey.NumPad5,
+        LinuxKey.KeypadSix => HostKey.NumPad6,
+        LinuxKey.KeypadSeven => HostKey.NumPad7,
+        LinuxKey.KeypadEight => HostKey.NumPad8,
+        LinuxKey.KeypadNine => HostKey.NumPad9,
+        LinuxKey.KeypadPlus => HostKey.NumPadAdd,
+        LinuxKey.KeypadDot => HostKey.NumPadDecimal,
         _ => HostKey.None,
     };
 }

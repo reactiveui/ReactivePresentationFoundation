@@ -61,7 +61,8 @@ internal sealed class ImeCompositionDecoder
     private static ImePreeditStyle StyleOf(byte attribute) => attribute switch
     {
         Imm32.AttrTargetConverted => ImePreeditStyle.TargetConverted,
-        Imm32.AttrConverted or Imm32.AttrFixedConverted => ImePreeditStyle.Converted,
+        Imm32.AttrConverted => ImePreeditStyle.Converted,
+        Imm32.AttrFixedConverted => ImePreeditStyle.FixedConverted,
         Imm32.AttrTargetNotConverted => ImePreeditStyle.TargetNotConverted,
         Imm32.AttrInputError => ImePreeditStyle.InputError,
         _ => ImePreeditStyle.Input,

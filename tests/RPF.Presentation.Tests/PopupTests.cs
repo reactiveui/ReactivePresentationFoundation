@@ -766,6 +766,9 @@ public sealed class PopupTests
         /// <summary>Gets the calls that text controls made to the input method of the window, in order.</summary>
         internal List<string> TextInputCalls { get; } = [];
 
+        /// <summary>Gets the states and content hints that text controls asked of the input method.</summary>
+        internal List<TextInputMode> TextInputModes { get; } = [];
+
         /// <summary>Gets the caret rectangles that text controls reported.</summary>
         internal List<Rect> CaretRectangles { get; } = [];
 
@@ -803,6 +806,10 @@ public sealed class PopupTests
         /// <param name="cursor">The caret index.</param>
         /// <param name="anchor">The anchor index.</param>
         public void SetTextInputSurroundingText(string text, int cursor, int anchor) => TextInputCalls.Add($"surrounding:{text}:{cursor}:{anchor}");
+
+        /// <summary>Records the state and the content hints.</summary>
+        /// <param name="mode">The state and the hints.</param>
+        public void SetTextInputMode(TextInputMode mode) => TextInputModes.Add(mode);
 
         /// <summary>Records the reset and completes the composition of the router, as the window of a platform does.</summary>
         public void ResetTextInput()

@@ -70,6 +70,18 @@ internal enum VirtualKey : uint
     /// <summary>The right Windows key (VK_RWIN).</summary>
     RightWindows = 0x5C,
 
+    /// <summary>The numeric keypad 0 key; the ten digit keys run from 0x60 to 0x69 (VK_NUMPAD0 to VK_NUMPAD9).</summary>
+    NumPadZero = 0x60,
+
+    /// <summary>The numeric keypad 9 key (VK_NUMPAD9).</summary>
+    NumPadNine = 0x69,
+
+    /// <summary>The numeric keypad plus key (VK_ADD).</summary>
+    NumPadAdd = 0x6B,
+
+    /// <summary>The numeric keypad decimal key (VK_DECIMAL).</summary>
+    NumPadDecimal = 0x6E,
+
     /// <summary>The left Shift key (VK_LSHIFT).</summary>
     LeftShift = 0xA0,
 

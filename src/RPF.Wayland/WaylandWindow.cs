@@ -133,6 +133,9 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <summary>The scale last sent to the compositor.</summary>
     private int _committedScale;
 
+    /// <summary>The spacing accent of the dead key that waits for its character, or zero.</summary>
+    private char _pendingAccent;
+
     /// <summary>The host key being auto-repeated, or zero.</summary>
     private uint _repeatKey;
 
@@ -568,7 +571,8 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <param name="pressed">Whether the key is down.</param>
     /// <param name="modifiers">The held modifier flags.</param>
     /// <param name="scalar">The Unicode scalar the key produces, or zero.</param>
-    internal void OnKey(uint evdevCode, bool pressed, uint modifiers, uint scalar)
+    /// <param name="deadAccent">The spacing accent when the key is a dead key, or zero.</param>
+    internal void OnKey(uint evdevCode, bool pressed, uint modifiers, uint scalar, char deadAccent)
     {
         var key = KeyMap.HostKeyCode(evdevCode);
         if (key != 0)
@@ -582,7 +586,12 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
             return;
         }
 
-        PushText(scalar, modifiers);
+        if (PushDeadKey(deadAccent, modifiers))
+        {
+            return;
+        }
+
+        PushTypedOrComposed(scalar, modifiers);
         if (KeyMap.ModifierFlag(evdevCode) != 0 || _client.RepeatRate <= 0)
         {
             return;
@@ -595,7 +604,11 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     }
 
     /// <summary>Stops auto-repeat and records the loss of keyboard focus.</summary>
-    internal void OnKeyboardLeft() => _repeatCode = 0;
+    internal void OnKeyboardLeft()
+    {
+        _repeatCode = 0;
+        _pendingAccent = '\0';
+    }
 
     /// <summary>Builds the placement the Rust window used: the popup's top-left corner at the requested point, kept on screen by sliding, flipping or resizing.</summary>
     /// <param name="client">The client.</param>
@@ -681,6 +694,58 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         Y = PointerY,
         Button = button,
     };
+
+    /// <summary>Queues the accent of a dead key, which the character typed next completes.</summary>
+    /// <param name="accent">The spacing accent of the key, or zero when the key is not a dead key.</param>
+    /// <param name="modifiers">The held modifier flags.</param>
+    /// <returns>Whether the key was a dead key and has been queued.</returns>
+    private bool PushDeadKey(char accent, uint modifiers)
+    {
+        if (accent == '\0' || !IsTypedText(accent, modifiers))
+        {
+            return false;
+        }
+
+        // A second dead key ends the first one, which then types its accent.
+        var pending = _pendingAccent;
+        if (pending != '\0')
+        {
+            PushText(pending, modifiers);
+        }
+
+        Input.Push(new InputPacket
+        {
+            Category = InputPacket.KeyboardCategory,
+            Kind = InputPacket.DeadTextCommitted,
+            Scalar = accent,
+            Modifiers = modifiers,
+        });
+        _pendingAccent = accent;
+        return true;
+    }
+
+    /// <summary>Queues typed text, combined with the accent of a pending dead key.</summary>
+    /// <param name="scalar">The Unicode scalar the key produces.</param>
+    /// <param name="modifiers">The held modifier flags.</param>
+    private void PushTypedOrComposed(uint scalar, uint modifiers)
+    {
+        if (_pendingAccent == '\0' || !IsTypedText(scalar, modifiers))
+        {
+            PushText(scalar, modifiers);
+            return;
+        }
+
+        var accent = _pendingAccent;
+        _pendingAccent = '\0';
+        if (DeadKeys.TryCompose(accent, scalar, out var composed))
+        {
+            PushText(composed, modifiers);
+            return;
+        }
+
+        PushText(accent, modifiers);
+        PushText(scalar, modifiers);
+    }
 
     /// <summary>Queues committed text for a key when it is typed text.</summary>
     /// <param name="scalar">The Unicode scalar the key produces.</param>

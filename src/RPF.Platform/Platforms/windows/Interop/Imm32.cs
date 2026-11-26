@@ -19,6 +19,18 @@ internal static class Imm32
     /// <summary>The WM_IME_SETCONTEXT constant.</summary>
     internal const uint WmImeSetContext = 0x0281;
 
+    /// <summary>The WM_IME_REQUEST constant: the input method asks the window for data, such as the string to reconvert.</summary>
+    internal const uint WmImeRequest = 0x0288;
+
+    /// <summary>The IMR_RECONVERTSTRING constant: the input method asks for the selected text to reconvert it.</summary>
+    internal const uint ImrReconvertString = 0x0004;
+
+    /// <summary>The IMR_CONFIRMRECONVERTSTRING constant: the input method asks whether the window accepts the changed range to reconvert.</summary>
+    internal const uint ImrConfirmReconvertString = 0x0005;
+
+    /// <summary>The IMR_DOCUMENTFEED constant: the input method asks for the text before the caret to predict from.</summary>
+    internal const uint ImrDocumentFeed = 0x0007;
+
     /// <summary>The GCS_COMPSTR constant: the composition string.</summary>
     internal const uint GcsCompStr = 0x0008;
 

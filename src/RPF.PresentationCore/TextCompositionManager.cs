@@ -7,7 +7,7 @@ namespace System.Windows.Input;
 #nullable disable annotations
 
 /// <summary>Coordinates the start, update and completion of text compositions and raises their routed events.</summary>
-public sealed class TextCompositionManager : Threading.DispatcherObject
+public sealed partial class TextCompositionManager : Threading.DispatcherObject
 {
     /// <summary>Identifies the tunneling event raised before text is input.</summary>
     public static readonly RoutedEvent PreviewTextInputEvent =
@@ -57,11 +57,7 @@ public sealed class TextCompositionManager : Threading.DispatcherObject
 
     /// <summary>Initializes a new instance of the <see cref="TextCompositionManager"/> class.</summary>
     /// <param name="inputManager">The input manager whose pipeline the manager follows.</param>
-    internal TextCompositionManager(InputManager inputManager)
-    {
-        _inputManager = inputManager;
-        _inputManager.PostProcessInput += PostProcessInput;
-    }
+    private TextCompositionManager(InputManager inputManager) => _inputManager = inputManager;
 
     /// <summary>Adds a handler for the tunneling text input event of an element.</summary>
     /// <param name="element">The element to observe.</param>
@@ -254,8 +250,14 @@ public sealed class TextCompositionManager : Threading.DispatcherObject
     /// <summary>Stages the bubbling event that follows an unhandled preview composition event, and completes automatic compositions.</summary>
     /// <param name="sender">The input manager.</param>
     /// <param name="e">The staged input that was just routed.</param>
-    private static void PostProcessInput(object sender, ProcessInputEventArgs e)
+    private void PostProcessInput(object sender, ProcessInputEventArgs e)
     {
+        if (e.StagingItem.Input is KeyEventArgs { RoutedEvent: var keyRoute } keyArgs && ReferenceEquals(keyRoute, Keyboard.KeyUpEvent))
+        {
+            PostProcessKeyUp(keyArgs);
+            return;
+        }
+
         if (e.StagingItem.Input is not TextCompositionEventArgs textArgs || textArgs.Handled)
         {
             return;
@@ -267,6 +269,12 @@ public sealed class TextCompositionManager : Threading.DispatcherObject
         {
             var text = new TextCompositionEventArgs(textArgs.Device, textArgs.TextComposition) { RoutedEvent = bubbleEvent, Source = textArgs.TextComposition.Source };
             _ = e.PushInput(text, e.StagingItem);
+            return;
+        }
+
+        if (ReferenceEquals(routedEvent, TextInputUpdateEvent))
+        {
+            PostProcessTextInputUpdate(textArgs);
             return;
         }
 

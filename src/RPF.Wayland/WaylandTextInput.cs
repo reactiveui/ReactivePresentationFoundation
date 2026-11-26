@@ -14,6 +14,9 @@ internal sealed class WaylandTextInput
     /// <summary>The content purpose for free text.</summary>
     internal const uint NormalPurpose = 0;
 
+    /// <summary>The content purpose for letters.</summary>
+    internal const uint AlphaPurpose = 1;
+
     /// <summary>The content purpose for digits.</summary>
     internal const uint DigitsPurpose = 2;
 
@@ -29,8 +32,23 @@ internal sealed class WaylandTextInput
     /// <summary>The content purpose for email addresses.</summary>
     internal const uint EmailPurpose = 6;
 
+    /// <summary>The content purpose for names of people.</summary>
+    internal const uint NamePurpose = 7;
+
     /// <summary>The content purpose for passwords.</summary>
     internal const uint PasswordPurpose = 8;
+
+    /// <summary>The content purpose for personal identification numbers.</summary>
+    internal const uint PinPurpose = 9;
+
+    /// <summary>The content purpose for dates.</summary>
+    internal const uint DatePurpose = 10;
+
+    /// <summary>The content purpose for times.</summary>
+    internal const uint TimePurpose = 11;
+
+    /// <summary>The content purpose for dates with times.</summary>
+    internal const uint DateTimePurpose = 12;
 
     /// <summary>The content hint that asks the input method to hide the text.</summary>
     internal const uint HiddenTextHint = 0x40;
@@ -175,6 +193,21 @@ internal sealed class WaylandTextInput
         }
 
         Apply(state, true);
+    }
+
+    /// <summary>Sets the content hints of a surface and sends the content type when the surface has text input focus.</summary>
+    /// <param name="surface">The surface id.</param>
+    /// <param name="hints">The content hints, in the values of the protocol.</param>
+    internal void SetContentHints(uint surface, uint hints)
+    {
+        var state = State(surface);
+        if (state.Hints == hints)
+        {
+            return;
+        }
+
+        state.Hints = hints;
+        ApplyIfFocused(surface, state, true);
     }
 
     /// <summary>Sets the cursor rectangle of a surface in surface coordinates.</summary>
@@ -333,8 +366,8 @@ internal sealed class WaylandTextInput
         _device.SetTextChangeCause(OtherChangeCause);
         if (contentType)
         {
-            var password = state.Purpose == PasswordPurpose;
-            _device.SetContentType(password ? HiddenTextHint | SensitiveDataHint : 0, state.Purpose);
+            var password = state.Purpose is PasswordPurpose or PinPurpose;
+            _device.SetContentType(state.Hints | (password ? HiddenTextHint | SensitiveDataHint : 0), state.Purpose);
         }
 
         if (state.Rectangle is var (x, y, width, height))
@@ -485,6 +518,9 @@ internal sealed class WaylandTextInput
 
         /// <summary>Gets or sets the content purpose.</summary>
         internal uint Purpose { get; set; }
+
+        /// <summary>Gets or sets the content hints.</summary>
+        internal uint Hints { get; set; }
 
         /// <summary>Gets or sets the cursor rectangle in surface coordinates, or null.</summary>
         internal (int X, int Y, int Width, int Height)? Rectangle { get; set; }

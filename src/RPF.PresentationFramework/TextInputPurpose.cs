@@ -26,4 +26,22 @@ public enum TextInputPurpose
 
     /// <summary>A password.</summary>
     Password = 6,
+
+    /// <summary>Letters only.</summary>
+    Alpha = 7,
+
+    /// <summary>The name of a person.</summary>
+    Name = 8,
+
+    /// <summary>A personal identification number, which is digits that are hidden.</summary>
+    Pin = 9,
+
+    /// <summary>A date.</summary>
+    Date = 10,
+
+    /// <summary>A time.</summary>
+    Time = 11,
+
+    /// <summary>A date and a time.</summary>
+    DateTime = 12,
 }

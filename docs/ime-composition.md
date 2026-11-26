@@ -45,8 +45,11 @@ has the Windows input method APIs.
   text is not filtered. `IsReadOnly` and a disabled control take no composition.
 - The whole composition is one undo unit. `TextChanged` is raised for every change of the text, so for the start, each update and
   the completion.
-- The composition is underlined: dotted for text being input or converted, solid for the clause being worked on, thick for the
-  converted target clause, none for an error clause (the `TF_LS_*` styles that `ImmComposition.SetCompositionAdorner` picks).
+- The composition is underlined as `CompositionAdorner` of WPF draws it (`ImeCompositionUnderline`): a dotted line for text being input or converted,
+  a solid line for the unconverted clause being worked on, a bold solid line for the converted target clause, and no line for a clause in error or a
+  clause that the input method fixed (the `TF_LS_*` styles that `ImmComposition.SetCompositionAdorner` picks). The thickness, the dots and the gap
+  that each clause leaves at its ends are ratios of the height of the text, as in WPF. A line is drawn with the foreground of the control where WPF
+  draws it black.
 - Losing keyboard focus, a pointer press and a programmatic `Text` change complete the composition through
   `ITextInputWindowHost.ResetTextInput`; the preedit text is kept as result, as `CPS_COMPLETE` does.
 - The caret rectangle (window coordinates) is reported on focus, on every selection change and after every layout pass. The text
@@ -68,7 +71,7 @@ has the Windows input method APIs.
   or changes the document, ends the composition.
 - The whole composition is one undo unit: the undo states that the edits of the composition push are merged into the state from before
   it started. A change of the document by someone else, an undo, a new document, a pointer press and losing focus end the composition.
-- The composition is underlined under its clusters like in `TextBox`. The caret rectangle follows the caret (focus, selection changes,
+- The composition is underlined like in `TextBox`: one line for each clause on each line of text. The caret rectangle follows the caret (focus, selection changes,
   layout), the text around the caret is reported without the composition, and a request to delete text around the caret is applied.
 - `InputMethod.IsInputMethodEnabled`, `IsInputMethodSuspended`, `PreferredImeState`, `InputScope` and `IsReadOnly` control the backend.
 
@@ -83,15 +86,57 @@ has the Windows input method APIs.
   response.
 - `WaylandNativeWindowBackend` implements `INativeTextInputBackend`; cursor rectangles are divided by the surface scale.
 
+### Dead keys and Alt-numpad
+
+- `TextCompositionManager` follows WPF for the characters that a host reports (`RPF.Presentation.TextInputReports.ProcessText`, an RPF
+  addition that stands for the raw text input report of WPF). The accent of a dead key (`InputPacket.DeadTextCommitted`, kind 4) starts a
+  `DeadCharTextComposition`; the next character completes it with a `PreviewTextInputUpdate`/`TextInputUpdate` pair that carries the composed
+  text, and then `PreviewTextInput`/`TextInput`. The key that follows a dead key is reported as `Key.DeadCharProcessed` with the real key in
+  `DeadCharProcessedKey`. A control character after a dead key ends the composition without text (WPF raises control text; RPF hosts do not
+  report control characters), and losing the activation of the window ends it with an empty text.
+- Windows reports `WM_DEADCHAR` as the accent. Wayland reports the `dead_*` keysyms of the keymap (`DeadKeys.SpacingAccent`) and combines the
+  accent with the next character with Unicode normalization (`DeadKeys.TryCompose`: an accent and a space type the accent, an accent and a
+  letter that Unicode does not combine type both), because `xkb_state_key_get_utf32` reports no text for a dead key and RPF does not use the
+  compose tables of libxkbcommon. macOS composes dead keys in `NSTextInputContext`, so they arrive as marked text.
+- The Alt-numpad entry of WPF is ported as the state machine of `TextCompositionManager`: Alt starts the entry, the numeric keypad digits enter a
+  decimal number (a leading zero selects the default code page), the keypad plus and dot select the hexadecimal Unicode and code page entry when
+  `EnableHexNumpad` is set, a key release of Alt makes the text, and the character that the host reports completes the composition (a
+  different character cancels it). The keys are recognised by identity (`Key.NumPad0` to `Key.NumPad9`, `Key.Add`, `Key.Decimal`, which the
+  Windows and Wayland hosts now report through new host key codes 57 to 68), not by scan code, so the keypad with NumLock off (which reports
+  navigation keys) is not an entry. The entry is on by default on Windows only (`TextInputReports.IsAltNumpadEnabled`), because the
+  completing character comes from the keyboard driver of Windows. The code page text uses `Encoding.GetEncoding` with the code page provider
+  instead of `MultiByteToWideChar`, and the OEM code page is that of the current culture instead of `GetOEMCP`.
+
+### Input method state and content hints
+
+- A focused `TextBox` or `RichTextBox` reports `ITextInputWindowHost.SetTextInputMode` (an RPF addition, a default interface method, so existing
+  hosts are unchanged) on focus and whenever `PreferredImeState`, `PreferredImeConversionMode`, `PreferredImeSentenceMode`, `InputScope`,
+  `IsInputMethodEnabled`, `IsInputMethodSuspended` or the state of `InputMethod.Current` changes. A control that has no preference uses
+  `InputMethod.Current.ImeState`, `ImeConversionMode` and `ImeSentenceMode`. `PreferredImeState` `Off` still disables the input method for
+  the control (see the deviations).
+- The hints are derived from the control: multiline from `AcceptsReturn`, spellcheck from `SpellCheck.IsEnabled`, hidden text and sensitive
+  data for a password or PIN scope, Latin for URL and e-mail scopes. `InputScope` now selects the purposes Name (the `Personal*` names),
+  Date, Time and Pin besides the existing ones.
+- Wayland sends the hints and the purpose with `zwp_text_input_v3.set_content_type` (`WaylandTextInput.SetContentHints`); it has no input
+  method state, so the conversion and sentence modes are not sent. Windows applies the open status and the conversion and sentence modes
+  with `ImmSetOpenStatus` and `ImmSetConversionStatus` (`NativeTextInputMode` converts the WPF values to the `IME_CMODE_*` and
+  `IME_SMODE_*` bits). macOS has no equivalent and ignores the request.
+- Windows answers `WM_IME_REQUEST` with `IMR_RECONVERTSTRING` (the selection, from the surrounding text of the focused control, as the
+  composition and target range of the `RECONVERTSTRING`; no answer without a selection) and `IMR_DOCUMENTFEED` (the text before the caret), and
+  accepts `IMR_CONFIRMRECONVERTSTRING` (`ImeReconversion`). The composition that the input method starts then replaces the selection. On
+  Wayland the input method reads the selection from the cursor and anchor of `set_surrounding_text`, which `WaylandTextInput` sends in UTF-8
+  offsets.
+
 ## What does not work
 
 - No Windows TSF backend (IMM32 only), no X11 (XIM/IBus) backend. The Windows and macOS backends compile and their decoding is unit tested on
   Linux, but they were never run against a real input method. See below.
 - `RichTextBox` does not edit formatting for a composition: the composition text takes the formatting that typed text would get.
-- The dead key and Alt-numpad parts of `TextCompositionManager` are not ported: RPF has no raw text input report that feeds them.
 - `zwp_text_input_v3` has no clause styles, so on Wayland the whole preedit text is drawn as "being input" (dotted).
-- Reconversion (`TextStore.QueryRangeOrReconvertSelection`), the TSF display attribute providers and speech/handwriting are not
-  implemented.
+- Reconversion through TSF (`TextStore.QueryRangeOrReconvertSelection`), the TSF display attribute providers (colours and the other line
+  styles of a TSF clause) and speech/handwriting are not implemented. IMM32 reconversion is answered (see below); no other host reconverts.
+- `InputMethod.ImeState` and the other state properties are carried to the input method, but a change that the user makes in the input method
+  (the open status, the conversion mode) is not read back into `InputMethod.Current`. `ShowConfigureUI` and `ShowRegisterWordUI` show nothing.
 
 ## Stage 5, Windows (IMM32)
 
@@ -141,9 +186,13 @@ has the Windows input method APIs.
 
 - `TextBox` and `RichTextBox` have their own editing code, not `TextEditor`, so `TextEditorTyping` and `ImmComposition` are ported as
   `ImeCompositionRouter` (flow and order), `TextBox.Ime.cs` and `RichTextBox.Ime.cs` (editing), not as the same classes.
-- The router, `ITextInputWindowHost`, `ImePreeditRun`, `ImePreeditStyle` and `TextInputPurpose` are RPF additions.
+- The router, `ITextInputWindowHost`, `ImePreeditRun`, `ImePreeditStyle` (with `FixedConverted`), `TextInputPurpose`, `TextInputHints`,
+  `TextInputMode` and `TextInputReports` are RPF additions.
+- `PreferredImeState` `Off` disables the input method for the control, where WPF closes it and lets the user open it again.
 - A commit without a composition raises `PreviewTextInput`/`TextInput` only, where `ImmComposition` raises a start event with the
   result as composition text first.
 - The text of a `TextBox` contains the composition text while composing, so a binding with `PropertyChanged` sees it, as in WPF.
 
-Verified on Linux (unit tests with fakes, not a real compositor with a real input method). Not verified on Windows or macOS.
+The tests use fakes and a scripted display server, not a real compositor with a real input method.
+
+Verified on Linux. Not verified on Windows or macOS.

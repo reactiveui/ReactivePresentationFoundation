@@ -18,6 +18,15 @@ internal sealed unsafe partial class WindowsWindow
     /// <summary>Stores the caret rectangle in client pixels that was reported last, or null.</summary>
     private NativeRect? _imeCaret;
 
+    /// <summary>Stores the text around the caret that the focused control reported, or null.</summary>
+    private string? _imeSurroundingText;
+
+    /// <summary>Stores the index of the caret in the reported text.</summary>
+    private int _imeSurroundingCursor;
+
+    /// <summary>Stores the index of the other end of the selection in the reported text.</summary>
+    private int _imeSurroundingAnchor;
+
     /// <summary>Gets the decoder whose notifications the host dequeues.</summary>
     internal ImeCompositionDecoder TextInput => _imeDecoder;
 
@@ -74,6 +83,73 @@ internal sealed unsafe partial class WindowsWindow
         }
     }
 
+    /// <summary>Keeps the text around the caret, which answers the requests of the input method to reconvert text.</summary>
+    /// <param name="text">The text around the caret.</param>
+    /// <param name="cursor">The index of the caret in the text.</param>
+    /// <param name="anchor">The index of the other end of the selection in the text.</param>
+    internal void SetTextInputSurroundingText(string text, int cursor, int anchor)
+    {
+        _imeSurroundingText = text;
+        _imeSurroundingCursor = cursor;
+        _imeSurroundingAnchor = anchor;
+    }
+
+    /// <summary>Opens or closes the input method and sets its conversion and sentence mode, as the focused control asks.</summary>
+    /// <param name="mode">The request, with <see cref="NativeTextInputMode.Unchanged"/> for the parts to leave as they are.</param>
+    /// <returns>Whether the operating system accepted the change.</returns>
+    internal bool SetTextInputMode(NativeTextInputMode mode)
+    {
+        if (Handle == 0)
+        {
+            return false;
+        }
+
+        if (!_imeEnabled || mode.IsUnchanged)
+        {
+            return true;
+        }
+
+        var context = UnsafeNativeMethods.ImmGetContext(Handle);
+        if (context == 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            ApplyImeMode(context, mode);
+            return true;
+        }
+        finally
+        {
+            _ = UnsafeNativeMethods.ImmReleaseContext(Handle, context);
+        }
+    }
+
+    /// <summary>Applies the state of the input method to an input context.</summary>
+    /// <param name="context">The input context.</param>
+    /// <param name="mode">The request.</param>
+    private static void ApplyImeMode(nint context, NativeTextInputMode mode)
+    {
+        if (mode.Open != NativeTextInputMode.Unchanged)
+        {
+            _ = UnsafeNativeMethods.ImmSetOpenStatus(context, mode.Open);
+        }
+
+        if (mode.Conversion == NativeTextInputMode.Unchanged && mode.Sentence == NativeTextInputMode.Unchanged)
+        {
+            return;
+        }
+
+        uint conversion = 0;
+        uint sentence = 0;
+        _ = UnsafeNativeMethods.ImmGetConversionStatus(context, &conversion, &sentence);
+        _ = UnsafeNativeMethods.ImmSetConversionStatus(
+            context,
+            mode.Conversion == NativeTextInputMode.Unchanged ? conversion : (uint)mode.Conversion,
+            mode.Sentence == NativeTextInputMode.Unchanged ? sentence : (uint)mode.Sentence);
+    }
+
     /// <summary>Handles a composition message while the input method is associated with the window.</summary>
     /// <param name="window">The window receiving the message.</param>
     /// <param name="message">The message.</param>
@@ -105,6 +181,34 @@ internal sealed unsafe partial class WindowsWindow
     {
         var flags = _imeEnabled ? (nint)((nuint)longParameter & ~(nuint)Imm32.IscShowUiCompositionWindow) : longParameter;
         return Default(window, message, wordParameter, flags);
+    }
+
+    /// <summary>Answers the requests of the input method to reconvert the selected text and to read the text before the caret.</summary>
+    /// <param name="window">The window receiving the message.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="wordParameter">The IMR_ request.</param>
+    /// <param name="longParameter">A pointer to the RECONVERTSTRING that receives the answer, or zero to ask for its size.</param>
+    /// <returns>The size of the answer, one to accept a changed range, zero to decline, or the default result for other requests.</returns>
+    private nint ImeRequest(nint window, uint message, nuint wordParameter, nint longParameter)
+    {
+        if (!_imeEnabled || _imeSurroundingText is not { } text)
+        {
+            return Default(window, message, wordParameter, longParameter);
+        }
+
+        var request = (uint)wordParameter;
+        if (request == Imm32.ImrConfirmReconvertString)
+        {
+            return 1;
+        }
+
+        if (request is not (Imm32.ImrReconvertString or Imm32.ImrDocumentFeed))
+        {
+            return Default(window, message, wordParameter, longParameter);
+        }
+
+        var buffer = longParameter == 0 ? default : new Span<byte>((void*)longParameter, (int)*(uint*)longParameter);
+        return ImeReconversion.Write(text, _imeSurroundingCursor, _imeSurroundingAnchor, request == Imm32.ImrDocumentFeed, buffer);
     }
 
     /// <summary>Places the composition and candidate windows of the input method at the caret.</summary>

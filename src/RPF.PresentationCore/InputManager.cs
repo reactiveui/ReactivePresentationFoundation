@@ -145,7 +145,7 @@ public sealed partial class InputManager : Threading.DispatcherObject
     private static InputManager Create()
     {
         InputManager manager = new();
-        _ = new TextCompositionManager(manager);
+        _ = TextCompositionManager.For(manager);
         return manager;
     }
 

@@ -92,6 +92,13 @@ internal sealed unsafe class XkbKeyboard : IDisposable
         ? 0
         : UnsafeNativeMethods.StateKeyGetUtf32(_state, evdevCode + EvdevOffset);
 
+    /// <summary>Gets the spacing accent of a dead key in the current modifier state.</summary>
+    /// <param name="evdevCode">The Linux key code.</param>
+    /// <returns>The accent, or zero when the key is not a dead key.</returns>
+    internal char DeadAccent(uint evdevCode) => _state is null
+        ? '\0'
+        : DeadKeys.SpacingAccent(UnsafeNativeMethods.StateKeyGetOneSym(_state, evdevCode + EvdevOffset));
+
     /// <summary>Reads the names of the layouts of a keymap.</summary>
     /// <param name="keymap">The keymap.</param>
     /// <returns>The names; an empty name for a layout the keymap does not name.</returns>

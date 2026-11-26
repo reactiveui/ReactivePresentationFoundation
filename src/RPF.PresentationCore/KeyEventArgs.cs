@@ -83,6 +83,9 @@ public class KeyEventArgs : KeyboardEventArgs
     /// <summary>Gets whether the key is toggled.</summary>
     public bool IsToggled => (KeyStates & KeyStates.Toggled) == KeyStates.Toggled;
 
+    /// <summary>Gets the key as the keyboard reported it, before it was reported as a system, input method or dead character key.</summary>
+    internal Key RealKey => _realKey;
+
     /// <summary>Marks the input as an ordinary key.</summary>
     internal void MarkNormal() => _reportedMarker = Key.None;
 

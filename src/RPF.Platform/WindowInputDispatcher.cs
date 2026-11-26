@@ -15,6 +15,9 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
     /// <summary>The committed-text packet kind.</summary>
     private const uint TextKind = 3;
 
+    /// <summary>The packet kind of the accent of a dead key.</summary>
+    private const uint DeadTextKind = 4;
+
     /// <summary>The released-key packet kind.</summary>
     private const uint ReleasedKind = 2;
 
@@ -90,6 +93,18 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
         Key.RightAlt,
         Key.LWin,
         Key.RWin,
+        Key.NumPad0,
+        Key.NumPad1,
+        Key.NumPad2,
+        Key.NumPad3,
+        Key.NumPad4,
+        Key.NumPad5,
+        Key.NumPad6,
+        Key.NumPad7,
+        Key.NumPad8,
+        Key.NumPad9,
+        Key.Add,
+        Key.Decimal,
     ];
 
     /// <summary>Stores the visual receiving the current pointer gesture.</summary>
@@ -123,9 +138,9 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
             throw new InvalidOperationException("The native keyboard packet is incompatible.");
         }
 
-        if (input.Kind == TextKind)
+        if (input.Kind is TextKind or DeadTextKind)
         {
-            DispatchText(input.Scalar, input.Modifiers);
+            DispatchText(input.Scalar, input.Modifiers, input.Kind == DeadTextKind);
             return;
         }
 
@@ -164,7 +179,11 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
     }
 
     /// <summary>Cancels gestures and clears focus when native activation ends.</summary>
-    internal void Deactivate() => CancelNativeInput(true);
+    internal void Deactivate()
+    {
+        TextInputReports.CompleteDeadKeyComposition();
+        CancelNativeInput(true);
+    }
 
     /// <summary>Routes a press to an enabled interactive element.</summary>
     /// <param name="position">The root-local position.</param>
@@ -847,23 +866,31 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
     /// <summary>Routes valid committed Unicode scalars independently of physical keys.</summary>
     /// <param name="scalar">The committed scalar.</param>
     /// <param name="modifiers">The held modifiers.</param>
-    private void DispatchText(uint scalar, uint modifiers)
+    /// <param name="dead">Whether the scalar is the accent of a dead key, which the character typed next completes.</param>
+    private void DispatchText(uint scalar, uint modifiers, bool dead)
     {
         if (scalar > 0x10FFFF || !Rune.IsValid((int)scalar))
         {
             throw new InvalidOperationException("The native text scalar is invalid.");
         }
 
-        if (scalar < FirstPrintableScalar || scalar == DeleteScalar || IsTextShortcut((ModifierKeys)modifiers))
+        var target = FocusedTarget();
+        var text = new Rune((int)scalar).ToString();
+        var isSystem = IsSystemText((ModifierKeys)modifiers);
+        var filtered = scalar < FirstPrintableScalar || scalar == DeleteScalar || IsTextShortcut((ModifierKeys)modifiers);
+        if (dead && filtered)
         {
             return;
         }
 
-        var target = FocusedTarget();
-        var text = new Rune((int)scalar).ToString();
+        // The text composition manager follows the Alt-numpad entry and the dead key compositions, which complete with this character.
+        if (TextInputReports.ProcessText(target, text, isSystem, filtered, dead) || filtered)
+        {
+            return;
+        }
 
         // The text composition manager of the input pipeline stages the bubbling text input event behind an unhandled preview event.
-        var composition = IsSystemText((ModifierKeys)modifiers)
+        var composition = isSystem
             ? new SystemTextComposition(InputManager.Current, target!, text)
             : new TextComposition(InputManager.Current, target, text, TextCompositionAutoComplete.Off);
         Stage(target, new TextCompositionEventArgs(Keyboard.PrimaryDevice, composition) { RoutedEvent = UIElement.PreviewTextInputEvent });

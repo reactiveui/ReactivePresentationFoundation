@@ -177,4 +177,40 @@ internal enum HostKey : uint
 
     /// <summary>Right Windows or Super.</summary>
     RightSuper = 56,
+
+    /// <summary>The numeric keypad 0 key; the ten digit keys run in order.</summary>
+    NumPad0 = 57,
+
+    /// <summary>The numeric keypad 1 key.</summary>
+    NumPad1 = 58,
+
+    /// <summary>The numeric keypad 2 key.</summary>
+    NumPad2 = 59,
+
+    /// <summary>The numeric keypad 3 key.</summary>
+    NumPad3 = 60,
+
+    /// <summary>The numeric keypad 4 key.</summary>
+    NumPad4 = 61,
+
+    /// <summary>The numeric keypad 5 key.</summary>
+    NumPad5 = 62,
+
+    /// <summary>The numeric keypad 6 key.</summary>
+    NumPad6 = 63,
+
+    /// <summary>The numeric keypad 7 key.</summary>
+    NumPad7 = 64,
+
+    /// <summary>The numeric keypad 8 key.</summary>
+    NumPad8 = 65,
+
+    /// <summary>The numeric keypad 9 key.</summary>
+    NumPad9 = 66,
+
+    /// <summary>The numeric keypad plus key.</summary>
+    NumPadAdd = 67,
+
+    /// <summary>The numeric keypad decimal key.</summary>
+    NumPadDecimal = 68,
 }

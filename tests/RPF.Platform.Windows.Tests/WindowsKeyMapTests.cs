@@ -28,6 +28,10 @@ public class WindowsKeyMapTests
     [Arguments(0xA0U, (uint)HostKey.LeftShift)]
     [Arguments(0xA3U, (uint)HostKey.RightControl)]
     [Arguments(0x5CU, (uint)HostKey.RightSuper)]
+    [Arguments(0x60U, (uint)HostKey.NumPad0)]
+    [Arguments(0x69U, (uint)HostKey.NumPad9)]
+    [Arguments(0x6BU, (uint)HostKey.NumPadAdd)]
+    [Arguments(0x6EU, (uint)HostKey.NumPadDecimal)]
     [Arguments(0x70U, (uint)HostKey.None)]
     public async Task VirtualKeyMapsToHostKey(uint virtualKey, uint expected)
     {

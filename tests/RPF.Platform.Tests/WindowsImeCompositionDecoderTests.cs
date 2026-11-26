@@ -139,7 +139,7 @@ public sealed class WindowsImeCompositionDecoderTests
         await Assert.That(Describe(runs.Runs[0])).IsEqualTo("0+2:Converted");
         await Assert.That(Describe(runs.Runs[1])).IsEqualTo("2+1:TargetConverted");
         await Assert.That(Describe(runs.Runs[2])).IsEqualTo("3+1:InputError");
-        await Assert.That(Describe(runs.Runs[3])).IsEqualTo("4+1:Converted");
+        await Assert.That(Describe(runs.Runs[3])).IsEqualTo("4+1:FixedConverted");
         await Assert.That(Describe(runs.Runs[4])).IsEqualTo("5+1:TargetNotConverted");
     }
 

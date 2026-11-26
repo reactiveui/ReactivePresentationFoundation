@@ -7,7 +7,7 @@ using RPF.Wayland;
 namespace RPF.Platform.Linux;
 
 /// <summary>Provides the input method of the compositor through the zwp_text_input_v3 protocol.</summary>
-internal sealed partial class WaylandNativeWindowBackend
+internal sealed partial class WaylandNativeWindowBackend : INativeTextInputModeBackend
 {
     /// <inheritdoc />
     public int SetTextInputEnabled(ulong handle, bool enabled, TextInputPurpose purpose)
@@ -18,6 +18,18 @@ internal sealed partial class WaylandNativeWindowBackend
         }
 
         input.SetEnabled(window!.SurfaceId, enabled, Purpose(purpose));
+        return 0;
+    }
+
+    /// <inheritdoc />
+    public int SetTextInputMode(ulong handle, NativeTextInputMode mode)
+    {
+        if (TextInputFor(handle, out var window) is not { } input)
+        {
+            return TextInputStatus(window);
+        }
+
+        input.SetContentHints(window!.SurfaceId, mode.Hints);
         return 0;
     }
 
@@ -92,6 +104,12 @@ internal sealed partial class WaylandNativeWindowBackend
         TextInputPurpose.Url => WaylandTextInput.UrlPurpose,
         TextInputPurpose.Email => WaylandTextInput.EmailPurpose,
         TextInputPurpose.Password => WaylandTextInput.PasswordPurpose,
+        TextInputPurpose.Alpha => WaylandTextInput.AlphaPurpose,
+        TextInputPurpose.Name => WaylandTextInput.NamePurpose,
+        TextInputPurpose.Pin => WaylandTextInput.PinPurpose,
+        TextInputPurpose.Date => WaylandTextInput.DatePurpose,
+        TextInputPurpose.Time => WaylandTextInput.TimePurpose,
+        TextInputPurpose.DateTime => WaylandTextInput.DateTimePurpose,
         _ => WaylandTextInput.NormalPurpose,
     };
 

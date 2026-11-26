@@ -41,6 +41,17 @@ public sealed partial class PlatformWpfWindow
     }
 
     /// <inheritdoc />
+    void ITextInputWindowHost.SetTextInputMode(TextInputMode mode)
+    {
+        VerifyAccess();
+        if (!CanPump || _backend is not INativeTextInputModeBackend backend)
+        {
+            return;
+        }
+
+        _ = backend.SetTextInputMode(_handle, NativeTextInputMode.From(mode));
+    }
+
     void ITextInputWindowHost.ResetTextInput()
     {
         VerifyAccess();

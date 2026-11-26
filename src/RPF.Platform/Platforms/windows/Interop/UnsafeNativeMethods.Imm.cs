@@ -66,4 +66,30 @@ internal static unsafe partial class UnsafeNativeMethods
     [LibraryImport("imm32.dll", EntryPoint = "ImmNotifyIME")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial int ImmNotifyIME(nint context, uint action, uint index, uint value);
+
+    /// <summary>Opens or closes the input method.</summary>
+    /// <param name="context">The input context.</param>
+    /// <param name="open">Nonzero to open the input method.</param>
+    /// <returns>Nonzero on success.</returns>
+    [LibraryImport("imm32.dll", EntryPoint = "ImmSetOpenStatus")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int ImmSetOpenStatus(nint context, int open);
+
+    /// <summary>Gets the conversion and sentence mode of the input method.</summary>
+    /// <param name="context">The input context.</param>
+    /// <param name="conversion">Receives the IME_CMODE_ bits.</param>
+    /// <param name="sentence">Receives the IME_SMODE_ bits.</param>
+    /// <returns>Nonzero on success.</returns>
+    [LibraryImport("imm32.dll", EntryPoint = "ImmGetConversionStatus")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int ImmGetConversionStatus(nint context, uint* conversion, uint* sentence);
+
+    /// <summary>Sets the conversion and sentence mode of the input method.</summary>
+    /// <param name="context">The input context.</param>
+    /// <param name="conversion">The IME_CMODE_ bits.</param>
+    /// <param name="sentence">The IME_SMODE_ bits.</param>
+    /// <returns>Nonzero on success.</returns>
+    [LibraryImport("imm32.dll", EntryPoint = "ImmSetConversionStatus")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int ImmSetConversionStatus(nint context, uint conversion, uint sentence);
 }

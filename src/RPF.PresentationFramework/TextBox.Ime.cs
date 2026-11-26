@@ -15,21 +15,6 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
     /// <summary>The number of UTF-16 code units of surrounding text that are reported on each side of the caret.</summary>
     private const int SurroundingTextRadius = 1000;
 
-    /// <summary>The thickness of a thin composition underline.</summary>
-    private const double ThinUnderline = 1;
-
-    /// <summary>The thickness of a thick composition underline.</summary>
-    private const double ThickUnderline = 2;
-
-    /// <summary>The length of a dot of a dotted composition underline.</summary>
-    private const double UnderlineDot = 2;
-
-    /// <summary>The length of a dot and the gap behind it in a dotted composition underline.</summary>
-    private const double UnderlinePeriod = 4;
-
-    /// <summary>The offset of a composition underline above the bottom of its line.</summary>
-    private const double UnderlineInset = 2;
-
     /// <summary>Stores the offset of the composition text in <see cref="Text"/>, or -1 when no composition is shown.</summary>
     private int _imeStart = -1;
 
@@ -156,6 +141,7 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
     {
         base.OnGotKeyboardFocus(e);
         LayoutUpdated += OnImeLayoutUpdated;
+        InputMethod.Current.StateChanged += OnInputMethodStateChanged;
         ReportImeState();
     }
 
@@ -165,6 +151,7 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
     {
         CompleteImeComposition();
         LayoutUpdated -= OnImeLayoutUpdated;
+        InputMethod.Current.StateChanged -= OnInputMethodStateChanged;
         _imeHost?.SetTextInputEnabled(false, TextInputPurpose.Normal);
         _imeHost = null;
         base.OnLostKeyboardFocus(e);
@@ -214,7 +201,8 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
     private void OnImePropertyChanged(DependencyProperty property)
     {
         if (property != IsReadOnlyProperty && property != InputMethod.IsInputMethodEnabledProperty && property != InputMethod.IsInputMethodSuspendedProperty
-            && property != InputMethod.PreferredImeStateProperty && property != InputMethod.InputScopeProperty && property != IsEnabledProperty)
+            && property != InputMethod.PreferredImeStateProperty && property != InputMethod.InputScopeProperty && property != IsEnabledProperty
+            && property != InputMethod.PreferredImeConversionModeProperty && property != InputMethod.PreferredImeSentenceModeProperty)
         {
             return;
         }
@@ -227,21 +215,24 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
     private bool IsImeAllowed() => InputMethod.GetIsInputMethodEnabled(this) && !InputMethod.GetIsInputMethodSuspended(this)
         && InputMethod.GetPreferredImeState(this) != InputMethodState.Off;
 
-    /// <summary>Returns the kind of text that the input scope of the text box asks for.</summary>
+    /// <summary>Returns the kind of text that the input scope asks for.</summary>
     /// <returns>The purpose that matches the first name of the input scope.</returns>
-    private TextInputPurpose ImePurpose()
+    private TextInputPurpose ImePurpose() => ImeContentType.Purpose(this);
+
+    /// <summary>Tells the input method the state and the hints that the application asked for when the state of the input method changed.</summary>
+    /// <param name="sender">The input method.</param>
+    /// <param name="e">The change.</param>
+    private void OnInputMethodStateChanged(object sender, InputMethodStateChangedEventArgs e) => ReportImeMode();
+
+    /// <summary>Tells the input method of the window the state, conversion mode, sentence mode and hints that this control asks for.</summary>
+    private void ReportImeMode()
     {
-        var scope = InputMethod.GetInputScope(this);
-        return (scope is { Names.Count: > 0 } ? scope.Names[0] as InputScopeName : null)?.NameValue switch
+        if (!IsKeyboardFocused || Window.GetWindow(this)?.NativeHost is not ITextInputWindowHost host)
         {
-            InputScopeNameValue.Digits => TextInputPurpose.Digits,
-            InputScopeNameValue.Number => TextInputPurpose.Number,
-            InputScopeNameValue.TelephoneNumber => TextInputPurpose.Phone,
-            InputScopeNameValue.Url => TextInputPurpose.Url,
-            InputScopeNameValue.EmailSmtpAddress => TextInputPurpose.Email,
-            InputScopeNameValue.Password => TextInputPurpose.Password,
-            _ => TextInputPurpose.Normal,
-        };
+            return;
+        }
+
+        host.SetTextInputMode(ImeContentType.Mode(this, AcceptsReturn, SpellCheck.GetIsEnabled(this)));
     }
 
     /// <summary>Tells the input method of the window whether this text box takes composition, and where the caret and the text are.</summary>
@@ -254,6 +245,7 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
 
         _imeHost = host;
         host.SetTextInputEnabled(((IImeCompositionEditor)this).CanCompose, ImePurpose());
+        host.SetTextInputMode(ImeContentType.Mode(this, AcceptsReturn, SpellCheck.GetIsEnabled(this)));
         ReportImeSurroundingText(host);
         ReportImeCaret(false);
     }
@@ -400,34 +392,17 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
             var end = Math.Clamp(_imeStart + run.Start + run.Length - visualLine.Start, 0, line.Length);
             if (end > start)
             {
-                DrawUnderline(drawingContext, run.Style, x + WidthOf(line[..start]), WidthOf(line[start..end]), y + LineHeight - UnderlineInset);
+                DrawUnderline(drawingContext, run.Style, x + WidthOf(line[..start]), WidthOf(line[start..end]), y + LineHeight);
             }
         }
     }
 
-    /// <summary>Draws one underline: dotted for text being input or converted, solid for the clause being worked on, thick for the converted target.</summary>
+    /// <summary>Draws one underline as the composition adorner of WPF does: dotted for text being input or converted, solid for the clause being worked on, bold for the converted target.</summary>
     /// <param name="drawingContext">The drawing context.</param>
     /// <param name="style">The style of the clause.</param>
     /// <param name="x">The left edge.</param>
     /// <param name="width">The width.</param>
-    /// <param name="y">The top edge.</param>
-    private void DrawUnderline(DrawingContext drawingContext, ImePreeditStyle style, double x, double width, double y)
-    {
-        if (style == ImePreeditStyle.InputError)
-        {
-            return;
-        }
-
-        var thickness = style == ImePreeditStyle.TargetConverted ? ThickUnderline : ThinUnderline;
-        if (style is ImePreeditStyle.TargetConverted or ImePreeditStyle.TargetNotConverted)
-        {
-            drawingContext.DrawRectangle(Foreground, null, new(x, y, width, thickness));
-            return;
-        }
-
-        for (var offset = 0.0; offset < width; offset += UnderlinePeriod)
-        {
-            drawingContext.DrawRectangle(Foreground, null, new(x + offset, y, Math.Min(UnderlineDot, width - offset), thickness));
-        }
-    }
+    /// <param name="bottom">The bottom edge of the line of text.</param>
+    private void DrawUnderline(DrawingContext drawingContext, ImePreeditStyle style, double x, double width, double bottom) =>
+        ImeCompositionUnderline.Draw(drawingContext, Foreground, style, x, x + width, bottom, LineHeight);
 }

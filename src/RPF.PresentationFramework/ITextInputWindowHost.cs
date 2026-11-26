@@ -23,4 +23,11 @@ public interface ITextInputWindowHost
 
     /// <summary>Ends the composition in progress, keeping its text, and tells the input method to forget it.</summary>
     void ResetTextInput();
+
+    /// <summary>Tells the input method the state and the content hints that the focused control asks for. A host without such a control ignores it.</summary>
+    /// <param name="mode">The state and the hints.</param>
+    void SetTextInputMode(TextInputMode mode)
+    {
+        // A host that has no native input method state ignores the request.
+    }
 }

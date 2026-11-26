@@ -88,4 +88,12 @@ internal static unsafe partial class UnsafeNativeMethods
     [LibraryImport("libxkbcommon.so.0", EntryPoint = "xkb_state_key_get_utf32")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial uint StateKeyGetUtf32(XkbHandle state, uint key);
+
+    /// <summary>Gets the keysym a key produces in the current state.</summary>
+    /// <param name="state">The state.</param>
+    /// <param name="key">The XKB key code, which is the evdev code plus eight.</param>
+    /// <returns>The keysym, or zero when the key has none.</returns>
+    [LibraryImport("libxkbcommon.so.0", EntryPoint = "xkb_state_key_get_one_sym")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial uint StateKeyGetOneSym(XkbHandle state, uint key);
 }

@@ -67,6 +67,9 @@ internal static class Win32
     /// <summary>The WM_CHAR constant.</summary>
     internal const uint WmChar = 0x0102;
 
+    /// <summary>The WM_DEADCHAR constant.</summary>
+    internal const uint WmDeadChar = 0x0103;
+
     /// <summary>The WM_SYSKEYDOWN constant.</summary>
     internal const uint WmSysKeyDown = 0x0104;
 

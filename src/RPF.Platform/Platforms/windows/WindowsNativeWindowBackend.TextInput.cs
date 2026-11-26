@@ -5,7 +5,7 @@
 namespace RPF.Platform.Windows;
 
 /// <summary>Provides the input method of the windows over IMM32.</summary>
-internal sealed partial class WindowsNativeWindowBackend : INativeTextInputBackend
+internal sealed partial class WindowsNativeWindowBackend : INativeTextInputBackend, INativeTextInputModeBackend
 {
     /// <inheritdoc />
     public int SetTextInputEnabled(ulong handle, bool enabled, TextInputPurpose purpose)
@@ -31,7 +31,27 @@ internal sealed partial class WindowsNativeWindowBackend : INativeTextInputBacke
     }
 
     /// <inheritdoc />
-    public int SetTextInputSurroundingText(ulong handle, string text, int cursor, int anchor) => _windows.ContainsKey(handle) ? Unsupported : InvalidHandle;
+    public int SetTextInputSurroundingText(ulong handle, string text, int cursor, int anchor)
+    {
+        if (!_windows.TryGetValue(handle, out var window) || !window.IsOpen)
+        {
+            return InvalidHandle;
+        }
+
+        window.SetTextInputSurroundingText(text, cursor, anchor);
+        return 0;
+    }
+
+    /// <inheritdoc />
+    public int SetTextInputMode(ulong handle, NativeTextInputMode mode)
+    {
+        if (!_windows.TryGetValue(handle, out var window) || !window.IsOpen)
+        {
+            return InvalidHandle;
+        }
+
+        return window.SetTextInputMode(mode) ? 0 : Unsupported;
+    }
 
     /// <inheritdoc />
     public int ResetTextInput(ulong handle)

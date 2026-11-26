@@ -105,6 +105,9 @@ internal static class WindowsKeyMap
         VirtualKey.RightWindows => HostKey.RightSuper,
         >= VirtualKey.LetterA and <= VirtualKey.LetterZ => HostKey.A + (key - VirtualKey.LetterA),
         >= VirtualKey.Digit0 and <= VirtualKey.Digit9 => HostKey.Digit0 + (key - VirtualKey.Digit0),
+        >= VirtualKey.NumPadZero and <= VirtualKey.NumPadNine => HostKey.NumPad0 + (key - VirtualKey.NumPadZero),
+        VirtualKey.NumPadAdd => HostKey.NumPadAdd,
+        VirtualKey.NumPadDecimal => HostKey.NumPadDecimal,
         _ => HostKey.None,
     };
 

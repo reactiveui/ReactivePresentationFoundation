@@ -13,21 +13,6 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     /// <summary>The number of UTF-16 code units of surrounding text that are reported on each side of the caret.</summary>
     private const int SurroundingTextRadius = 1000;
 
-    /// <summary>The thickness of a thin composition underline.</summary>
-    private const double ThinUnderline = 1;
-
-    /// <summary>The thickness of a thick composition underline.</summary>
-    private const double ThickUnderline = 2;
-
-    /// <summary>The length of a dot of a dotted composition underline.</summary>
-    private const double UnderlineDot = 2;
-
-    /// <summary>The length of a dot and the gap behind it in a dotted composition underline.</summary>
-    private const double UnderlinePeriod = 4;
-
-    /// <summary>The offset of a composition underline above the bottom of its line.</summary>
-    private const double UnderlineInset = 2;
-
     /// <summary>The width of the caret rectangle that is reported to the input method.</summary>
     private const double ImeCaretWidth = 1;
 
@@ -166,6 +151,7 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     {
         base.OnGotKeyboardFocus(e);
         LayoutUpdated += OnImeLayoutUpdated;
+        InputMethod.Current.StateChanged += OnInputMethodStateChanged;
         ReportImeState();
     }
 
@@ -175,6 +161,7 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     {
         CompleteImeComposition();
         LayoutUpdated -= OnImeLayoutUpdated;
+        InputMethod.Current.StateChanged -= OnInputMethodStateChanged;
         _imeHost?.SetTextInputEnabled(false, TextInputPurpose.Normal);
         _imeHost = null;
         base.OnLostKeyboardFocus(e);
@@ -224,7 +211,8 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     private void OnImePropertyChanged(DependencyProperty property)
     {
         if (property != IsReadOnlyProperty && property != InputMethod.IsInputMethodEnabledProperty && property != InputMethod.IsInputMethodSuspendedProperty
-            && property != InputMethod.PreferredImeStateProperty && property != InputMethod.InputScopeProperty && property != IsEnabledProperty)
+            && property != InputMethod.PreferredImeStateProperty && property != InputMethod.InputScopeProperty && property != IsEnabledProperty
+            && property != InputMethod.PreferredImeConversionModeProperty && property != InputMethod.PreferredImeSentenceModeProperty)
         {
             return;
         }
@@ -237,21 +225,24 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     private bool IsImeAllowed() => InputMethod.GetIsInputMethodEnabled(this) && !InputMethod.GetIsInputMethodSuspended(this)
         && InputMethod.GetPreferredImeState(this) != InputMethodState.Off;
 
-    /// <summary>Returns the kind of text that the input scope of the rich text box asks for.</summary>
+    /// <summary>Returns the kind of text that the input scope asks for.</summary>
     /// <returns>The purpose that matches the first name of the input scope.</returns>
-    private TextInputPurpose ImePurpose()
+    private TextInputPurpose ImePurpose() => ImeContentType.Purpose(this);
+
+    /// <summary>Tells the input method the state and the hints that the application asked for when the state of the input method changed.</summary>
+    /// <param name="sender">The input method.</param>
+    /// <param name="e">The change.</param>
+    private void OnInputMethodStateChanged(object sender, InputMethodStateChangedEventArgs e) => ReportImeMode();
+
+    /// <summary>Tells the input method of the window the state, conversion mode, sentence mode and hints that this control asks for.</summary>
+    private void ReportImeMode()
     {
-        var scope = InputMethod.GetInputScope(this);
-        return (scope is { Names.Count: > 0 } ? scope.Names[0] as InputScopeName : null)?.NameValue switch
+        if (!IsKeyboardFocused || Window.GetWindow(this)?.NativeHost is not ITextInputWindowHost host)
         {
-            InputScopeNameValue.Digits => TextInputPurpose.Digits,
-            InputScopeNameValue.Number => TextInputPurpose.Number,
-            InputScopeNameValue.TelephoneNumber => TextInputPurpose.Phone,
-            InputScopeNameValue.Url => TextInputPurpose.Url,
-            InputScopeNameValue.EmailSmtpAddress => TextInputPurpose.Email,
-            InputScopeNameValue.Password => TextInputPurpose.Password,
-            _ => TextInputPurpose.Normal,
-        };
+            return;
+        }
+
+        host.SetTextInputMode(ImeContentType.Mode(this, AcceptsReturn, SpellCheck.GetIsEnabled(this)));
     }
 
     /// <summary>Tells the input method of the window whether this rich text box takes composition, and where the caret and the text are.</summary>
@@ -264,6 +255,7 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
 
         _imeHost = host;
         host.SetTextInputEnabled(((IImeCompositionEditor)this).CanCompose, ImePurpose());
+        host.SetTextInputMode(ImeContentType.Mode(this, AcceptsReturn, SpellCheck.GetIsEnabled(this)));
         ReportImeSurroundingText(host);
         ReportImeCaret(false);
     }
@@ -396,7 +388,7 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
         ReportImeSurroundingText(_imeHost ?? (Window.GetWindow(this)?.NativeHost as ITextInputWindowHost));
     }
 
-    /// <summary>Draws the underline of the composition text under the clusters that it covers.</summary>
+    /// <summary>Draws the underline of the composition text under the clusters that it covers, one line for each clause on each line of text.</summary>
     /// <param name="drawingContext">The drawing context.</param>
     /// <param name="glyphs">The clusters of the document.</param>
     private void DrawImeUnderlines(DrawingContext drawingContext, List<RichGlyph> glyphs)
@@ -406,48 +398,50 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
             return;
         }
 
-        var runs = _imeRuns is { Count: > 0 } ? _imeRuns : [new(0, _imeLength, ImePreeditStyle.Input)];
+        foreach (var run in _imeRuns is { Count: > 0 } ? _imeRuns : [new(0, _imeLength, ImePreeditStyle.Input)])
+        {
+            DrawImeRun(drawingContext, glyphs, run);
+        }
+    }
+
+    /// <summary>Draws the underline of one clause under the clusters that it covers.</summary>
+    /// <param name="drawingContext">The drawing context.</param>
+    /// <param name="glyphs">The clusters of the document.</param>
+    /// <param name="run">The clause.</param>
+    private void DrawImeRun(DrawingContext drawingContext, List<RichGlyph> glyphs, ImePreeditRun run)
+    {
+        var runStart = _imeStart + run.Start;
+        var runEnd = runStart + run.Length;
+        var open = false;
+        var segment = Rect.Empty;
         foreach (var glyph in glyphs)
         {
-            if (glyph.Start >= _imeStart + _imeLength || glyph.Start + glyph.Length <= _imeStart)
+            if (glyph.Start >= runEnd || glyph.Start + glyph.Length <= runStart)
             {
                 continue;
             }
 
             var rectangle = GlyphRect(glyph);
-            foreach (var run in runs)
+            if (open && Math.Abs(rectangle.Y - segment.Y) <= 1 && Math.Abs(rectangle.Height - segment.Height) <= 1)
             {
-                if (glyph.Start < _imeStart + run.Start + run.Length && glyph.Start + glyph.Length > _imeStart + run.Start)
-                {
-                    DrawImeUnderline(drawingContext, run.Style, rectangle.X, rectangle.Width, rectangle.Bottom - UnderlineInset);
-                }
+                segment.Union(rectangle);
+                continue;
             }
-        }
-    }
 
-    /// <summary>Draws one underline: dotted for text being input or converted, solid for the clause being worked on, thick for the converted target.</summary>
-    /// <param name="drawingContext">The drawing context.</param>
-    /// <param name="style">The style of the clause.</param>
-    /// <param name="x">The left edge.</param>
-    /// <param name="width">The width.</param>
-    /// <param name="y">The top edge.</param>
-    private void DrawImeUnderline(DrawingContext drawingContext, ImePreeditStyle style, double x, double width, double y)
-    {
-        if (style == ImePreeditStyle.InputError)
+            if (open)
+            {
+                ImeCompositionUnderline.Draw(drawingContext, Foreground, run.Style, segment.Left, segment.Right, segment.Bottom, segment.Height);
+            }
+
+            segment = rectangle;
+            open = true;
+        }
+
+        if (!open)
         {
             return;
         }
 
-        var thickness = style == ImePreeditStyle.TargetConverted ? ThickUnderline : ThinUnderline;
-        if (style is ImePreeditStyle.TargetConverted or ImePreeditStyle.TargetNotConverted)
-        {
-            drawingContext.DrawRectangle(Foreground, null, new(x, y, width, thickness));
-            return;
-        }
-
-        for (var offset = 0.0; offset < width; offset += UnderlinePeriod)
-        {
-            drawingContext.DrawRectangle(Foreground, null, new(x + offset, y, Math.Min(UnderlineDot, width - offset), thickness));
-        }
+        ImeCompositionUnderline.Draw(drawingContext, Foreground, run.Style, segment.Left, segment.Right, segment.Bottom, segment.Height);
     }
 }

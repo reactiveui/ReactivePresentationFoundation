@@ -737,9 +737,11 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
         Win32.WmMouseHorizontalWheel => Wheel(wordParameter, longParameter, vertical: false),
         Win32.WmKeyDown or Win32.WmSysKeyDown => Key(window, wordParameter, longParameter, pressed: true, message),
         Win32.WmKeyUp or Win32.WmSysKeyUp => Key(window, wordParameter, longParameter, pressed: false, message),
-        Win32.WmChar => Text(wordParameter),
+        Win32.WmChar => Text(wordParameter, InputPacket.TextCommitted),
+        Win32.WmDeadChar => Text(wordParameter, InputPacket.DeadTextCommitted),
         Imm32.WmImeStartComposition or Imm32.WmImeComposition or Imm32.WmImeEndComposition => ImeComposition(window, message, wordParameter, longParameter),
         Imm32.WmImeSetContext => ImeSetContext(window, message, wordParameter, longParameter),
+        Imm32.WmImeRequest => ImeRequest(window, message, wordParameter, longParameter),
         Win32.WmDpiChanged => DpiChanged(longParameter),
         Win32.WmNonClientDestroy => Destroyed(window, message, wordParameter, longParameter),
         _ => Default(window, message, wordParameter, longParameter),
@@ -981,8 +983,9 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
 
     /// <summary>Queues typed text, joining UTF-16 surrogate pairs.</summary>
     /// <param name="wordParameter">The UTF-16 code unit.</param>
+    /// <param name="kind">The packet kind: committed text, or the accent of a dead key.</param>
     /// <returns>Zero.</returns>
-    private nint Text(nuint wordParameter)
+    private nint Text(nuint wordParameter, uint kind)
     {
         var unit = (uint)wordParameter;
         if (unit is >= HighSurrogateStart and <= HighSurrogateEnd)
@@ -1006,7 +1009,7 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
         Input.Push(new InputPacket
         {
             Category = InputPacket.KeyboardCategory,
-            Kind = InputPacket.TextCommitted,
+            Kind = kind,
             Scalar = scalar,
             Modifiers = WindowsKeyMap.CurrentModifiers(),
         });

@@ -152,6 +152,32 @@ public sealed class RichTextBoxImeCompositionTests
         await Assert.That(result.after).IsEqualTo(0);
     }
 
+    /// <summary>The clauses are underlined as the composition adorner of WPF does: dotted for input and converted, solid for the target, none for an error or a fixed clause.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ClauseStylesDrawTheLinesOfTheCompositionAdorner()
+    {
+        var result = await PopupTests.OnUiThread(static factory =>
+        {
+            var dotted = UnderlinesOf(factory, ImePreeditStyle.Input);
+            var converted = UnderlinesOf(factory, ImePreeditStyle.Converted);
+            var target = UnderlinesOf(factory, ImePreeditStyle.TargetConverted);
+            var notConverted = UnderlinesOf(factory, ImePreeditStyle.TargetNotConverted);
+            var error = UnderlinesOf(factory, ImePreeditStyle.InputError);
+            var fixedClause = UnderlinesOf(factory, ImePreeditStyle.FixedConverted);
+            return (dotted, converted, target, notConverted, error: error.Count, fixedClause: fixedClause.Count);
+        });
+
+        await Assert.That(result.dotted.Count).IsEqualTo(1);
+        await Assert.That(result.dotted[0].Dashes).IsGreaterThan(0);
+        await Assert.That(result.converted[0].Dashes).IsGreaterThan(0);
+        await Assert.That(result.target[0].Dashes).IsEqualTo(0);
+        await Assert.That(result.notConverted[0].Dashes).IsEqualTo(0);
+        await Assert.That(result.target[0].Thickness).IsGreaterThan(result.notConverted[0].Thickness);
+        await Assert.That(result.error).IsEqualTo(0);
+        await Assert.That(result.fixedClause).IsEqualTo(0);
+    }
+
     /// <summary>The result of a composition is filtered as typed text is: a rich text box that takes no return drops line breaks.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -319,6 +345,17 @@ public sealed class RichTextBoxImeCompositionTests
         await Assert.That(result.deleted).IsTrue();
     }
 
+    /// <summary>Shows a composition with one clause of a style and gets the lines that the box draws under it.</summary>
+    /// <param name="factory">The factory of the test hosts.</param>
+    /// <param name="style">The style of the clause.</param>
+    /// <returns>The number of dashes and the thickness of the pen of each line.</returns>
+    private static List<(int Dashes, double Thickness)> UnderlinesOf(PopupTests.TestHostFactory factory, ImePreeditStyle style)
+    {
+        using var scene = new Scene(factory, Original);
+        scene.Router.SetPreedit(scene.Box, Preedit, -1, [new ImePreeditRun(0, Preedit.Length, style)]);
+        return scene.UnderlinePens();
+    }
+
     /// <summary>Holds a shown window with a focused rich text box, its host and a router that is wired to the host, and records the composition events of the box.</summary>
     private sealed class Scene : IDisposable
     {
@@ -333,9 +370,6 @@ public sealed class RichTextBoxImeCompositionTests
 
         /// <summary>The height of the rich text box.</summary>
         private const double BoxHeight = 60;
-
-        /// <summary>The largest height of a rectangle that counts as a segment of an underline.</summary>
-        private const double UnderlineHeight = 2;
 
         /// <summary>The length of the line break that ends a paragraph in plain text.</summary>
         private const int LineBreakLength = 2;
@@ -413,23 +447,27 @@ public sealed class RichTextBoxImeCompositionTests
         /// <returns>The text.</returns>
         public string TextBeforeCaret() => new TextRange(Box.Document.ContentStart, Box.CaretPosition).Text;
 
-        /// <summary>Counts the thin rectangles that the box draws, which are the segments of composition underlines.</summary>
-        /// <returns>The number of thin rectangles.</returns>
-        public int UnderlineCount()
+        /// <summary>Counts the lines that the box draws, which are the lines of composition underlines.</summary>
+        /// <returns>The number of lines.</returns>
+        public int UnderlineCount() => UnderlinePens().Count;
+
+        /// <summary>Gets the pens of the lines that the box draws, which are the lines of composition underlines.</summary>
+        /// <returns>The number of dashes and the thickness of the pen of each line.</returns>
+        public List<(int Dashes, double Thickness)> UnderlinePens()
         {
             Box.UpdateLayout();
             using var drawing = new DrawingRecorder();
             RichTextBoxTestViews.RenderDocument(Box, drawing);
-            var count = 0;
+            var pens = new List<(int Dashes, double Thickness)>();
             foreach (var command in drawing.Commands)
             {
-                if (command is RectangleDrawCommand rectangle && rectangle.Rect.Height <= UnderlineHeight && rectangle.Rect.Width > 0)
+                if (command is GeometryDrawCommand { Geometry: LineGeometry, Pen: { } pen })
                 {
-                    count++;
+                    pens.Add((pen.DashStyle.Dashes.Count, pen.Thickness));
                 }
             }
 
-            return count;
+            return pens;
         }
 
         /// <summary>Gets the last call that enabled or disabled the input method.</summary>

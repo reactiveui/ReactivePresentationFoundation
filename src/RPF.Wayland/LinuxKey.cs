@@ -142,6 +142,42 @@ internal enum LinuxKey : uint
     /// <summary>The KEY_SPACE key code.</summary>
     Space = 57,
 
+    /// <summary>The KEY_KP7 key code.</summary>
+    KeypadSeven = 71,
+
+    /// <summary>The KEY_KP8 key code.</summary>
+    KeypadEight = 72,
+
+    /// <summary>The KEY_KP9 key code.</summary>
+    KeypadNine = 73,
+
+    /// <summary>The KEY_KP4 key code.</summary>
+    KeypadFour = 75,
+
+    /// <summary>The KEY_KP5 key code.</summary>
+    KeypadFive = 76,
+
+    /// <summary>The KEY_KP6 key code.</summary>
+    KeypadSix = 77,
+
+    /// <summary>The KEY_KPPLUS key code.</summary>
+    KeypadPlus = 78,
+
+    /// <summary>The KEY_KP1 key code.</summary>
+    KeypadOne = 79,
+
+    /// <summary>The KEY_KP2 key code.</summary>
+    KeypadTwo = 80,
+
+    /// <summary>The KEY_KP3 key code.</summary>
+    KeypadThree = 81,
+
+    /// <summary>The KEY_KP0 key code.</summary>
+    KeypadZero = 82,
+
+    /// <summary>The KEY_KPDOT key code.</summary>
+    KeypadDot = 83,
+
     /// <summary>The KEY_RIGHTCTRL key code.</summary>
     RightControl = 97,
 

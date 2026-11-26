@@ -628,7 +628,7 @@ internal sealed partial class WaylandClient : IDisposable
             Modifiers = HeldModifierFlags();
         }
 
-        KeyboardWindow()?.OnKey(evdevCode, pressed, Modifiers, pressed ? _xkb.Utf32(evdevCode) : 0);
+        KeyboardWindow()?.OnKey(evdevCode, pressed, Modifiers, pressed ? _xkb.Utf32(evdevCode) : 0, pressed ? _xkb.DeadAccent(evdevCode) : '\0');
     }
 
     /// <summary>Combines the flags of every held modifier key.</summary>

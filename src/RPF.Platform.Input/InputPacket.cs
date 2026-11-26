@@ -25,6 +25,9 @@ internal record struct InputPacket
     /// <summary>The keyboard kind for committed text.</summary>
     internal const uint TextCommitted = 3;
 
+    /// <summary>The keyboard kind for the accent of a dead key, which the character typed next completes.</summary>
+    internal const uint DeadTextCommitted = 4;
+
     /// <summary>The pointer kind for motion.</summary>
     internal const uint PointerMoved = 3;
 

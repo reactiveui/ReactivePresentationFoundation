@@ -42,6 +42,9 @@ public sealed class TextInputTests
     /// <summary>The set_text_change_cause request opcode.</summary>
     private const int SetTextChangeCause = 4;
 
+    /// <summary>The spellcheck and multiline content hints.</summary>
+    private const uint SpellcheckAndMultiline = 2 | 0x200;
+
     /// <summary>The set_content_type request opcode.</summary>
     private const int SetContentType = 5;
 
@@ -229,6 +232,69 @@ public sealed class TextInputTests
         var content = enabled.Find(static m => m.Opcode == SetContentType)!;
         await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(content.Body)).IsEqualTo(WaylandTextInput.HiddenTextHint | WaylandTextInput.SensitiveDataHint);
         await Assert.That(string.Join(",", disabled.ConvertAll(static m => m.Opcode))).IsEqualTo($"{Disable},{Commit}");
+    }
+
+    /// <summary>The selection of a focused surface is sent as the cursor and the anchor in UTF-8 offsets, which is how an input method reads the text to reconvert.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SelectionIsSentAsCursorAndAnchorInUtf8Offsets()
+    {
+        using var connection = NewConnection();
+        var device = new ZwpTextInputV3(connection);
+        var input = new WaylandTextInput(device);
+        Dispatch(device, EnterEvent, static writer => writer.WriteUInt(Surface));
+        input.SetEnabled(Surface, true, 0);
+        connection.Writer.Consume(connection.Writer.Length);
+
+        input.SetSurroundingText(Surface, "añb", 1, Three);
+        var surrounding = Parse(connection.Writer.Written).Find(static m => m.Opcode == SetSurroundingText)!.Body;
+
+        await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(surrounding.AsSpan(WordBytes + PaddedStringBytes))).IsEqualTo(1);
+        await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(surrounding.AsSpan(WordBytes + PaddedStringBytes + WordBytes))).IsEqualTo(Four);
+    }
+
+    /// <summary>The content hints of a focused surface are sent with its purpose, and a PIN purpose adds the hidden text and sensitive data hints.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ContentHintsAreSentWithThePurpose()
+    {
+        using var connection = NewConnection();
+        var device = new ZwpTextInputV3(connection);
+        var input = new WaylandTextInput(device);
+        Dispatch(device, EnterEvent, static writer => writer.WriteUInt(Surface));
+        input.SetEnabled(Surface, true, WaylandTextInput.NamePurpose);
+        connection.Writer.Consume(connection.Writer.Length);
+
+        input.SetContentHints(Surface, SpellcheckAndMultiline);
+        var named = Parse(connection.Writer.Written).Find(static m => m.Opcode == SetContentType)!;
+        connection.Writer.Consume(connection.Writer.Length);
+        input.SetEnabled(Surface, true, WaylandTextInput.PinPurpose);
+        var pin = Parse(connection.Writer.Written).Find(static m => m.Opcode == SetContentType)!;
+
+        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(named.Body)).IsEqualTo(SpellcheckAndMultiline);
+        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(named.Body.AsSpan(WordBytes))).IsEqualTo(WaylandTextInput.NamePurpose);
+        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(pin.Body)).IsEqualTo(SpellcheckAndMultiline | WaylandTextInput.HiddenTextHint | WaylandTextInput.SensitiveDataHint);
+        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(pin.Body.AsSpan(WordBytes))).IsEqualTo(WaylandTextInput.PinPurpose);
+    }
+
+    /// <summary>The content hints of a surface without text input focus are kept and sent when it enters.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ContentHintsWaitForTextInputFocus()
+    {
+        using var connection = NewConnection();
+        var device = new ZwpTextInputV3(connection);
+        var input = new WaylandTextInput(device);
+        input.SetEnabled(Surface, true, WaylandTextInput.DatePurpose);
+
+        input.SetContentHints(Surface, SpellcheckAndMultiline);
+        var before = connection.Writer.Length;
+        Dispatch(device, EnterEvent, static writer => writer.WriteUInt(Surface));
+        var content = Parse(connection.Writer.Written).Find(static m => m.Opcode == SetContentType)!;
+
+        await Assert.That(before).IsEqualTo(0);
+        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(content.Body)).IsEqualTo(SpellcheckAndMultiline);
+        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(content.Body.AsSpan(WordBytes))).IsEqualTo(WaylandTextInput.DatePurpose);
     }
 
     /// <summary>A done event applies the pending deletion, commit and preedit text in the order of the protocol, and the cursor is converted to UTF-16.</summary>

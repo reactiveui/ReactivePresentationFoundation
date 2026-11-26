@@ -20,4 +20,7 @@ public enum ImePreeditStyle
 
     /// <summary>The clause is in error.</summary>
     InputError = 4,
+
+    /// <summary>The clause is converted and was fixed by the input method; WPF draws no line under it.</summary>
+    FixedConverted = 5,
 }
