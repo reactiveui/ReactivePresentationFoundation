@@ -28,7 +28,7 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
     {
         var model = (Microsoft.Win32.FileDialog)CreateModel(!save, false, save);
         model.FilterIndex = InitialFilter;
-        var result = InvokeConfiguredFileOk(model, fail, true, true, throwOnEvent);
+        var result = InvokeConfiguredFileOk(model, fail ? 1 : 0, true, true, throwOnEvent);
         await Assert.That(result.HResult).IsEqualTo(!fail && !throwOnEvent ? 1 : 0);
         await Assert.That(model.FilterIndex).IsEqualTo(ReentrantFilter);
     }

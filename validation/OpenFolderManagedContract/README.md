@@ -1,5 +1,9 @@
 # OpenFolderDialog managed contract characterization
 
+The [reentrant Shell enumeration failure observations](EnumerationFailure.md)
+extend the callback oracle with nine count, item, parsing-name and filter failure
+cases, with matching RPF regressions and Windows/Fedora .NET 11.0.0 provenance.
+
 On 26 November 2026, the synthetic Shell oracle was extended to exercise file
 result-read failures and reentrant model mutations. All 61 callback cases passed
 against WPF 11 on Windows. The added open and save cases show that a failed

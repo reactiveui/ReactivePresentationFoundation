@@ -9,7 +9,7 @@ using Microsoft.Win32;
 namespace RPF.Presentation.Tests;
 
 /// <summary>Checks the native file-OK callback's selection rollback boundary.</summary>
-public sealed class WindowsFolderDialogCallbackTransactionTests
+public sealed partial class WindowsFolderDialogCallbackTransactionTests
 {
     /// <summary>The initial selection.</summary>
     private const string InitialName = "C:\\initial";
@@ -145,14 +145,16 @@ public sealed class WindowsFolderDialogCallbackTransactionTests
     /// <param name="mutateWindow">Whether GetWindow also mutates the model.</param>
     /// <param name="throwOnEvent">Whether the event handler throws.</param>
     /// <param name="nullName">Whether GetDisplayName succeeds with a null pointer.</param>
+    /// <param name="failureStage">The enumeration method to fail, or zero.</param>
     /// <returns>The callback result and observed model state.</returns>
-    private static unsafe (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows, bool NullNameObserved, bool NullNameRetained)
+    private static unsafe (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows, bool NullNameObserved, bool NullNameRetained, int FailureCalls)
         InvokeFileOk(
         bool fail,
         bool cancel,
         bool mutateWindow,
         bool throwOnEvent = false,
-        bool nullName = false)
+        bool nullName = false,
+        int failureStage = 0)
     {
         Span<nint> table = stackalloc nint[GetResultsSlot + 1];
         table.Clear();
@@ -182,10 +184,10 @@ public sealed class WindowsFolderDialogCallbackTransactionTests
         var handle = GCHandle.Alloc(model);
         try
         {
-            Span<nint> instance = stackalloc nint[NullNameIndex + 1];
+            Span<nint> instance = stackalloc nint[FailureCallsIndex + 1];
             instance.Clear();
             instance[HandleIndex] = GCHandle.ToIntPtr(handle);
-            instance[FailureIndex] = fail ? 1 : 0;
+            instance[FailureIndex] = fail ? 1 : failureStage;
             instance[MutateWindowIndex] = mutateWindow ? 1 : 0;
             instance[NullNameIndex] = nullName ? 1 : 0;
             fixed (nint* vtable = table, dialog = instance)
@@ -193,7 +195,7 @@ public sealed class WindowsFolderDialogCallbackTransactionTests
                 instance[0] = (nint)vtable;
                 var hresult = InvokeSink(model, (nint)dialog);
                 return (hresult, model.FolderName, observedName, notifications, (int)instance[ResultsIndex], (int)instance[WindowIndex],
-                    nullNameObserved, model.FolderName is null && model.FolderNames is [null]);
+                    nullNameObserved, model.FolderName is null && model.FolderNames is [null], (int)instance[FailureCallsIndex]);
             }
         }
         finally
@@ -269,8 +271,8 @@ public sealed class WindowsFolderDialogCallbackTransactionTests
         var instance = (nint*)self;
         instance[ResultsIndex]++;
         ((OpenFolderDialog)GCHandle.FromIntPtr(instance[HandleIndex]).Target!).FolderName = ReentrantName;
-        *items = instance[FailureIndex] == 0 ? self : 0;
-        return instance[FailureIndex] == 0 ? 0 : Failure;
+        *items = instance[FailureIndex] != 1 ? self : 0;
+        return instance[FailureIndex] != 1 ? 0 : Failure;
     }
 
     /// <summary>Returns one selected item.</summary>
@@ -280,6 +282,12 @@ public sealed class WindowsFolderDialogCallbackTransactionTests
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int GetCount(nint self, uint* count)
     {
+        if (FailEnumerationStage(self, CountFailureStage))
+        {
+            *count = 0;
+            return Failure;
+        }
+
         *count = 1;
         return 0;
     }
@@ -292,6 +300,12 @@ public sealed class WindowsFolderDialogCallbackTransactionTests
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int GetItem(nint self, uint index, nint* item)
     {
+        if (FailEnumerationStage(self, ItemFailureStage))
+        {
+            *item = 0;
+            return Failure;
+        }
+
         *item = self;
         return 0;
     }
@@ -304,6 +318,12 @@ public sealed class WindowsFolderDialogCallbackTransactionTests
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int GetName(nint self, uint format, nint* name)
     {
+        if (FailEnumerationStage(self, NameFailureStage))
+        {
+            *name = 0;
+            return Failure;
+        }
+
         if (format != 0x80028000)
         {
             return Failure;

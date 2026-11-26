@@ -15,7 +15,7 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
     private const int ItemNumberIndex = 9;
 
     /// <summary>The address of the synthetic item instances.</summary>
-    private const int ItemPointersIndex = 10;
+    private const int ItemPointersIndex = 12;
 
     /// <summary>Validated extension processing rolls null parsing names back before FileOk.</summary>
     /// <param name="save">Whether to exercise a save model.</param>
@@ -55,7 +55,7 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
         string?[] names = save ? [null] : ["C:\\first", "C:\\second", "C:\\last.bin"];
         names[nullIndex] = null;
         var expected = (string?[])names.Clone();
-        var result = InvokeConfiguredFileOk(model, false, cancel, true, names: names);
+        var result = InvokeConfiguredFileOk(model, 0, cancel, true, names: names);
         await Assert.That(result.HResult).IsEqualTo(!validate && cancel ? 1 : 0);
         await Assert.That(result.Notifications).IsEqualTo(validate ? 0 : 1);
         if (validate)

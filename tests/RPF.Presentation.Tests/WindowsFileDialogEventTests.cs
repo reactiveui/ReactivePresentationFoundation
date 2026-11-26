@@ -9,7 +9,7 @@ using Microsoft.Win32;
 namespace RPF.Presentation.Tests;
 
 /// <summary>Exercises the preparatory Windows file-dialog event sink with fake Shell interfaces.</summary>
-public sealed class WindowsFileDialogEventTests
+public sealed partial class WindowsFileDialogEventTests
 {
     /// <summary>The accepted-selection scenario.</summary>
     private const string AcceptScenario = "accept";
@@ -333,7 +333,7 @@ public sealed class WindowsFileDialogEventTests
     {
         var context = Context(instance);
         context.WindowReads++;
-        if (context.Scenario == WindowScenario)
+        if (context.Scenario is WindowScenario or CountFailureScenario or ItemFailureScenario or DisplayNameFailureScenario or FilterFailureScenario)
         {
             context.Model.FileName = WindowName;
         }
@@ -365,6 +365,12 @@ public sealed class WindowsFileDialogEventTests
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int GetCount(nint instance, uint* count)
     {
+        if (FailEnumerationStage(instance, CountFailureScenario))
+        {
+            *count = 0;
+            return Failure;
+        }
+
         *count = 1;
         return 0;
     }
@@ -377,6 +383,12 @@ public sealed class WindowsFileDialogEventTests
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int GetItem(nint instance, uint index, nint* item)
     {
+        if (FailEnumerationStage(instance, ItemFailureScenario))
+        {
+            *item = 0;
+            return Failure;
+        }
+
         *item = instance;
         return 0;
     }
@@ -389,6 +401,12 @@ public sealed class WindowsFileDialogEventTests
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int GetName(nint instance, uint format, nint* name)
     {
+        if (FailEnumerationStage(instance, DisplayNameFailureScenario))
+        {
+            *name = 0;
+            return Failure;
+        }
+
         const uint ShellParsingName = 0x80028000;
         if (format != ShellParsingName)
         {
@@ -408,6 +426,12 @@ public sealed class WindowsFileDialogEventTests
     {
         var context = Context(instance);
         context.FilterReads++;
+        if (FailEnumerationStage(instance, FilterFailureScenario))
+        {
+            *index = SelectedIndex;
+            return Failure;
+        }
+
         context.Model.FilterIndex = MutatedIndex;
         *index = SelectedIndex;
         return context.Scenario == IndexScenario ? Failure : 0;

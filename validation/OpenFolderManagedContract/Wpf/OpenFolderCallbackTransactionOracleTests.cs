@@ -171,7 +171,7 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
     /// <param name="throwOnEvent">Whether the event handler threw.</param>
     /// <returns>The assertion task.</returns>
     private static async Task CheckResult(
-        (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows, bool NullNameObserved, bool NullNameRetained) result,
+        (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows, bool NullNameObserved, bool NullNameRetained, int FailureCalls, int FilterReads) result,
         bool fail,
         bool cancel,
         bool mutateWindow,
@@ -188,7 +188,7 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
     }
 
     /// <summary>Invokes the actual event sink against a synthetic COM dialog.</summary>
-    /// <param name="fail">Whether GetResults fails after mutating the model.</param>
+    /// <param name="fail">Whether result reading fails.</param>
     /// <param name="cancel">Whether the FolderOk handler vetoes the selection.</param>
     /// <param name="mutateWindow">Whether GetWindow also mutates the model.</param>
     /// <param name="throwOnEvent">Whether the event handler throws.</param>
@@ -196,7 +196,7 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
     /// <param name="modelKind">Zero for folder, one for open-file, two for save-file.</param>
     /// <param name="validateNames">Whether the file model validates the Shell name.</param>
     /// <returns>The callback result and observed model state.</returns>
-    private static (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows, bool NullNameObserved, bool NullNameRetained)
+    private static (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows, bool NullNameObserved, bool NullNameRetained, int FailureCalls, int FilterReads)
         InvokeFileOk(
         bool fail,
         bool cancel,
@@ -205,19 +205,20 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
         bool nullName = false,
         int modelKind = 0,
         bool validateNames = false)
-        => InvokeConfiguredFileOk(CreateModel(modelKind == 1, validateNames, modelKind == SaveModelKind), fail, cancel, mutateWindow, throwOnEvent, nullName);
+        => InvokeConfiguredFileOk(CreateModel(modelKind == 1, validateNames, modelKind == SaveModelKind), fail ? 1 : 0, cancel, mutateWindow, throwOnEvent, nullName);
 
     /// <summary>Invokes the genuine callback with a configured model and optional mixed names.</summary>
     /// <param name="model">The configured dialog model.</param>
-    /// <param name="fail">Whether result reading fails.</param>
+    /// <param name="failureStage">The Shell method to fail, or zero.</param>
     /// <param name="cancel">Whether the event vetoes acceptance.</param>
     /// <param name="mutateWindow">Whether the window query changes the selection.</param>
     /// <param name="throwOnEvent">Whether the event throws.</param>
     /// <param name="nullName">Whether the default item has a null name.</param>
     /// <param name="names">The optional mixed selection.</param>
     /// <returns>The callback observation.</returns>
-    private static unsafe (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows, bool NullNameObserved, bool NullNameRetained)
-        InvokeConfiguredFileOk(CommonItemDialog model, bool fail, bool cancel, bool mutateWindow, bool throwOnEvent = false, bool nullName = false, string?[]? names = null)
+    private static unsafe (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows,
+        bool NullNameObserved, bool NullNameRetained, int FailureCalls, int FilterReads)
+        InvokeConfiguredFileOk(CommonItemDialog model, int failureStage, bool cancel, bool mutateWindow, bool throwOnEvent = false, bool nullName = false, string?[]? names = null)
     {
         var table = CreateTable();
         var notifications = 0;
@@ -243,10 +244,13 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
         {
             Span<nint> instance = stackalloc nint[ItemPointersIndex + 1];
             instance.Clear();
+            int* counters = stackalloc int[2] { 0, 0 };
+            instance[FailureCallsPointerIndex] = (nint)counters;
+            instance[FilterReadsPointerIndex] = (nint)(counters + 1);
             instance[NamesHandleIndex] = GCHandle.ToIntPtr(namesHandle);
             Span<nint> items = new nint[itemCount * (ItemPointersIndex + 1)];
             instance[HandleIndex] = GCHandle.ToIntPtr(handle);
-            instance[FailureIndex] = fail ? 1 : 0;
+            instance[FailureIndex] = failureStage;
             instance[MutateWindowIndex] = mutateWindow ? 1 : 0;
             instance[NullNameIndex] = nullName ? 1 : 0;
             instance[SaveDialogIndex] = model is SaveFileDialog ? 1 : 0;
@@ -264,7 +268,7 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
 
                     var hresult = InvokeNativeCallback(model, (nint)dialog);
                     return (hresult, Name(model), observedName, notifications, (int)instance[ResultsIndex], (int)instance[WindowIndex],
-                        nullNameObserved, Name(model) is null && Names(model) is [null]);
+                        nullNameObserved, Name(model) is null && Names(model) is [null], counters[0], counters[1]);
                 }
             }
         }
@@ -285,7 +289,7 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
         table[2] = (nint)(delegate* unmanaged[Stdcall]<nint, uint>)&Release;
         table[3] = (nint)(delegate* unmanaged[Stdcall]<nint, nint*, int>)&GetWindow;
         table[5] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)&GetName;
-        table[6] = (nint)(delegate* unmanaged[Stdcall]<nint, uint*, int>)&GetCount;
+        table[6] = (nint)(delegate* unmanaged[Stdcall]<nint, uint*, int>)&GetFilterIndex;
         table[7] = (nint)(delegate* unmanaged[Stdcall]<nint, uint*, int>)&GetCount;
         table[8] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)&GetItem;
         table[20] = (nint)(delegate* unmanaged[Stdcall]<nint, nint*, int>)&GetResults;
@@ -452,8 +456,8 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
             file.FilterIndex = ReentrantFilter;
         }
 
-        *items = instance[FailureIndex] == 0 ? self : 0;
-        return instance[FailureIndex] == 0 ? 0 : Failure;
+        *items = instance[FailureIndex] != 1 ? self : 0;
+        return instance[FailureIndex] != 1 ? 0 : Failure;
     }
 
     /// <summary>Returns one selected item.</summary>
@@ -463,6 +467,12 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int GetCount(nint self, uint* count)
     {
+        if (FailEnumerationStage(self, CountFailureStage))
+        {
+            *count = 0;
+            return Failure;
+        }
+
         *count = (uint)(((string?[]?)GCHandle.FromIntPtr(((nint*)self)[NamesHandleIndex]).Target)?.Length ?? 1);
         return 0;
     }
@@ -475,6 +485,12 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int GetItem(nint self, uint index, nint* item)
     {
+        if (FailEnumerationStage(self, ItemFailureStage))
+        {
+            *item = 0;
+            return Failure;
+        }
+
         *item = ((nint*)self)[ItemPointersIndex] + ((nint)index * (ItemPointersIndex + 1) * sizeof(nint));
         return 0;
     }
@@ -487,6 +503,12 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int GetName(nint self, uint format, nint* name)
     {
+        if (FailEnumerationStage(self, NameFailureStage))
+        {
+            *name = 0;
+            return Failure;
+        }
+
         if (format != 0x80028000)
         {
             return Failure;
