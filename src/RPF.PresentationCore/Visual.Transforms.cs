@@ -18,17 +18,39 @@ public partial class Visual
     {
         ArgumentNullException.ThrowIfNull(ancestor);
         VerifyAccess();
-        return new MatrixTransform(ComputeMatrixToAncestor(ancestor));
+        return Media3D.HostedPointMapper.CrossesSurface(this, ancestor)
+            ? new Media3D.GeneralTransform2DTo3DTo2D(this, ancestor)
+            : new MatrixTransform(ComputeMatrixToAncestor(ancestor));
     }
 
     /// <summary>Returns a transform that maps coordinates of this visual to a 3-D ancestor.</summary>
     /// <param name="ancestor">The 3-D ancestor.</param>
     /// <returns>The transform to the ancestor.</returns>
-    /// <exception cref="PlatformNotSupportedException">Projection through 3-D visuals is not available.</exception>
+    /// <exception cref="ArgumentException">The visual is not shown on a surface below the ancestor.</exception>
     public Media3D.GeneralTransform2DTo3D TransformToAncestor(Media3D.Visual3D ancestor)
     {
         ArgumentNullException.ThrowIfNull(ancestor);
-        throw new PlatformNotSupportedException("Transforming to a 3-D ancestor is not supported.");
+        VerifyAccess();
+        var top = this;
+        while (top.ParentVisual is { } parent)
+        {
+            top = parent;
+        }
+
+        var surface = top.Host3D;
+        if (surface is null || !surface.TryCreateTransformToAncestor(ancestor, out var matrix))
+        {
+            throw new ArgumentException("The visual is not shown on a surface below the ancestor.", nameof(ancestor));
+        }
+
+        var toOuter = ComputeMatrixToAncestor(top);
+        if (top.LocalTransform is { } transform)
+        {
+            toOuter *= transform.Value;
+        }
+
+        toOuter.Translate(top.Bounds.X, top.Bounds.Y);
+        return surface.CreateTransformTo3D(new MatrixTransform(toOuter), matrix);
     }
 
     /// <summary>Returns a transform that maps coordinates of an ancestor visual to this visual.</summary>
@@ -41,6 +63,11 @@ public partial class Visual
     {
         ArgumentNullException.ThrowIfNull(descendant);
         VerifyAccess();
+        if (Media3D.HostedPointMapper.CrossesSurface(descendant, this))
+        {
+            return new Media3D.GeneralTransform2DTo3DTo2D(descendant, this, true);
+        }
+
         var matrix = descendant.ComputeMatrixToAncestor(this);
         if (!matrix.HasInverse)
         {
@@ -63,7 +90,7 @@ public partial class Visual
         var root = GetRootVisual();
         if (!ReferenceEquals(root, visual.GetRootVisual()))
         {
-            throw new InvalidOperationException("The visuals are not connected.");
+            return TransformThroughSurface(visual);
         }
 
         var toRoot = ComputeMatrixToAncestor(root);
@@ -83,8 +110,13 @@ public partial class Visual
     public Point PointToScreen(Point point)
     {
         VerifyAccess();
-        var root = GetRootVisual();
-        var local = ComputeMatrixToAncestor(root).Transform(point);
+        var root = TopInputVisual;
+        var local = ReferenceEquals(root, GetRootVisual()) ? ComputeMatrixToAncestor(root).Transform(point) : point;
+        if (!ReferenceEquals(root, GetRootVisual()))
+        {
+            _ = Media3D.HostedPointMapper.TryToAncestor(this, null, point, out local);
+        }
+
         var origin = PresentationSource.FromVisual(root)?.GetScreenOrigin() ?? default;
         return new(origin.X + local.X, origin.Y + local.Y);
     }
@@ -96,7 +128,14 @@ public partial class Visual
     public Point PointFromScreen(Point point)
     {
         VerifyAccess();
-        var root = GetRootVisual();
+        var root = TopInputVisual;
+        var origin = PresentationSource.FromVisual(root)?.GetScreenOrigin() ?? default;
+        var window = new Point(point.X - origin.X, point.Y - origin.Y);
+        if (!ReferenceEquals(root, GetRootVisual()))
+        {
+            return Media3D.HostedPointMapper.TryFromAncestor(this, null, window, out var mapped) ? mapped : default;
+        }
+
         var matrix = ComputeMatrixToAncestor(root);
         if (!matrix.HasInverse)
         {
@@ -104,8 +143,25 @@ public partial class Visual
         }
 
         matrix.Invert();
-        var origin = PresentationSource.FromVisual(root)?.GetScreenOrigin() ?? default;
-        return matrix.Transform(new Point(point.X - origin.X, point.Y - origin.Y));
+        return matrix.Transform(window);
+    }
+
+    /// <summary>Maps coordinates of this visual to another visual whose tree is connected to this one through the surface of a hosted visual.</summary>
+    /// <param name="visual">The target visual.</param>
+    /// <returns>The transform to the target visual.</returns>
+    /// <exception cref="InvalidOperationException">The visuals do not share a root.</exception>
+    private GeneralTransformGroup TransformThroughSurface(Visual visual)
+    {
+        var root = TopInputVisual;
+        if (!ReferenceEquals(root, visual.TopInputVisual))
+        {
+            throw new InvalidOperationException("The visuals are not connected.");
+        }
+
+        var group = new GeneralTransformGroup();
+        group.Children.Add(new Media3D.GeneralTransform2DTo3DTo2D(this, root));
+        group.Children.Add(new Media3D.GeneralTransform2DTo3DTo2D(visual, root, true));
+        return group;
     }
 
     /// <summary>Finds the topmost visual ancestor.</summary>

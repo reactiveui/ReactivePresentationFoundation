@@ -87,4 +87,25 @@ internal sealed class MaterialResource : IDisposable
             throw;
         }
     }
+
+    /// <summary>Validates managed layers, some of which sample an image, and creates the material.</summary>
+    /// <param name="revision">The revision of the upload.</param>
+    /// <param name="layers">The managed layers.</param>
+    /// <param name="limit">The largest permitted texture side.</param>
+    /// <param name="budget">The budget to charge.</param>
+    /// <returns>The material.</returns>
+    /// <exception cref="ViewportStatusException">A layer is invalid or its image does not fit the limits.</exception>
+    internal static MaterialResource CreateManaged(ulong revision, ReadOnlySpan<ViewportMaterialLayer> layers, uint limit, ViewportBudget budget)
+    {
+        var values = new MaterialValues[layers.Length];
+        var bytes = BaseBytes + ((ulong)layers.Length * LayerBytes);
+        for (var index = 0; index < layers.Length; index++)
+        {
+            var image = layers[index].Texture is { } texture ? TextureImage.Create(texture, limit) : null;
+            values[index] = MaterialValues.FromManaged(in layers[index], image);
+            bytes += image?.ByteLength ?? 0;
+        }
+
+        return new(revision, values, budget.Reserve(bytes));
+    }
 }

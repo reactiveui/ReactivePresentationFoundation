@@ -14,4 +14,8 @@ public readonly record struct ViewportMaterialLayer(uint Kind, ulong TextureId, 
     /// <summary>Gets or initializes the optional linear-light brush color used after lighting saturation.</summary>
     /// <remarks>When present, <see cref="Color"/> and <see cref="Ambient"/> contain brush-modulated response colors. When absent, the response colors use an opaque white brush.</remarks>
     public ViewportColor? Brush { get; init; }
+
+    /// <summary>Gets or initializes the optional image that is sampled per pixel through the texture coordinates in place of a brush color.</summary>
+    /// <remarks>When present, the response colors hold the filter colors alone and <see cref="Brush"/> is white.</remarks>
+    public ViewportTextureResource? Texture { get; init; }
 }

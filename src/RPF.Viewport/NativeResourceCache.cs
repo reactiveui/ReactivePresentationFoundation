@@ -151,9 +151,17 @@ internal sealed class NativeResourceCache(INativeViewportApi api, ulong context)
     {
         var layers = resource.Layers.Span;
         var hasBrush = false;
+        var hasTexture = false;
         foreach (var layer in layers)
         {
             hasBrush |= layer.Brush.HasValue;
+            hasTexture |= layer.Texture is not null;
+        }
+
+        if (hasTexture)
+        {
+            UploadTexturedMaterial(resource, state);
+            return;
         }
 
         if (!hasBrush)
@@ -186,6 +194,21 @@ internal sealed class NativeResourceCache(INativeViewportApi api, ulong context)
             state.Handle = handle;
             state.Revision = resource.Revision;
         }
+    }
+
+    /// <summary>Uploads a material whose layers carry images through the managed texture extension.</summary>
+    /// <param name="resource">The resource.</param>
+    /// <param name="state">The state.</param>
+    private void UploadTexturedMaterial(ViewportMaterialResource resource, NativeResourceState state)
+    {
+        if (api is not ITexturedMaterialViewportApi texturedApi)
+        {
+            throw new NotSupportedException("The viewport provider does not support textured materials.");
+        }
+
+        ViewportPackets.RequireSuccess(texturedApi.UploadTexturedMaterial(context, state.Handle, resource.Revision, resource.Layers, out var handle), "textured material upload");
+        state.Handle = handle;
+        state.Revision = resource.Revision;
     }
 
     /// <summary>Uploads the unchanged version-one layer records.</summary>

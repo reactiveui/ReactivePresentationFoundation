@@ -138,11 +138,27 @@ internal readonly record struct RoutedEventRouteEntry
     {
         if (element.ParentVisual is null)
         {
-            return element.GetUIParentCore();
+            return element.GetUIParentCore() ?? GetHostingElement(element);
         }
 
         // As WPF does, a visual that is no element, such as the container of a document page, is passed over.
         for (var parent = element.ParentVisual; parent is not null; parent = parent.ParentVisual)
+        {
+            if (parent is UIElement ancestor)
+            {
+                return ancestor;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Finds the element that shows the surface hosting the root visual of a route, so that events raised on a hosted element reach the viewport and its ancestors.</summary>
+    /// <param name="element">The root of a hosted visual, or any element without a visual parent.</param>
+    /// <returns>The nearest element above the viewport that shows the surface, or null when the element is not hosted.</returns>
+    private static UIElement? GetHostingElement(UIElement element)
+    {
+        for (var parent = element.InputParentVisual; parent is not null; parent = parent.InputParentVisual)
         {
             if (parent is UIElement ancestor)
             {

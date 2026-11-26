@@ -5,7 +5,7 @@
 namespace RPF.Viewport.Software;
 
 /// <summary>Renders Viewport3D scenes on the CPU behind the version-one viewport contract, so no native engine is needed.</summary>
-internal sealed class SoftwareViewportApi : INativeViewportApi, IExtendedMaterialViewportApi
+internal sealed class SoftwareViewportApi : INativeViewportApi, IExtendedMaterialViewportApi, ITexturedMaterialViewportApi
 {
     /// <summary>The default resident byte limit.</summary>
     private const ulong DefaultResidentBytes = 256UL * 1024 * 1024;
@@ -145,6 +145,15 @@ internal sealed class SoftwareViewportApi : INativeViewportApi, IExtendedMateria
         var material = descriptor;
         var created = 0UL;
         var status = Run(() => created = Find(context).UploadMaterialExtended(material));
+        handle = status == ViewportStatus.Ok ? created : 0;
+        return status;
+    }
+
+    /// <inheritdoc />
+    public int UploadTexturedMaterial(ulong context, ulong existing, ulong revision, ReadOnlyMemory<ViewportMaterialLayer> layers, out ulong handle)
+    {
+        var created = 0UL;
+        var status = Run(() => created = Find(context).UploadTexturedMaterial(existing, revision, layers.Span));
         handle = status == ViewportStatus.Ok ? created : 0;
         return status;
     }

@@ -22,23 +22,37 @@ internal static class FragmentShader
     /// <param name="eye">The camera position.</param>
     /// <param name="position">The world position of the vertex.</param>
     /// <param name="normal">The world normal of the vertex, already flipped for back faces.</param>
-    /// <returns>The sRGB colour, or null when the material draws nothing.</returns>
-    internal static Vector3? Shade(ReadOnlySpan<MaterialValues> materials, LightValues[] lights, Vector3 eye, Vector3 position, Vector3 normal)
+    /// <returns>The sRGB response split into the part drawn as is and the part an image multiplies; zero when the material draws nothing.</returns>
+    internal static ShadedColor Shade(ReadOnlySpan<MaterialValues> materials, LightValues[] lights, Vector3 eye, Vector3 position, Vector3 normal)
     {
         if (materials.IsEmpty)
         {
-            return null;
+            return default;
         }
 
         var view = Unit(eye - position);
-        var color = Vector3.Zero;
+        var plain = Vector3.Zero;
+        var textured = Vector3.Zero;
         foreach (var material in materials)
         {
             var layer = ShadeLayer(material, lights, normal, position, view);
-            color = material.Mask == 1 ? layer : color + layer;
+            var sampled = material.Texture is not null;
+            if (material.Mask == 1)
+            {
+                plain = sampled ? Vector3.Zero : layer;
+                textured = sampled ? layer : Vector3.Zero;
+            }
+            else if (sampled)
+            {
+                textured += layer;
+            }
+            else
+            {
+                plain += layer;
+            }
         }
 
-        return color;
+        return new(plain, textured);
     }
 
     /// <summary>Scales a vector to unit length without overflow or a division by zero.</summary>

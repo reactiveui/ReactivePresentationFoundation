@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 57 | 46 |
+| PresentationFramework | 58 | 46 |
 | PresentationCore | 32 | 90 |
 | WindowsBase | 2 | 0 |
 | System.Xaml | 0 | 0 |
@@ -1418,6 +1418,9 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 ### System.Windows.Markup.Primitives
 
+### System.Windows.Media.Media3D
+- `System.Windows.Media.Media3D.Viewport2DVisual3D` (class) - 0 members (partial: the hosted visual is a visual child of the surface with inherited values and its own layout, the material marked with `IsVisualHostMaterial` is painted with an image of the visual through the software viewport renderer, and a ray hit maps through the texture coordinates into the visual for `InputHitTest`, mouse position, over state, capture, press routing and keyboard focus; pointer input from a platform window does not reach hosted elements yet (the window input dispatcher walks the 2D tree itself), tab navigation across the surface, `IsEnabled` inheritance, `Loaded` and `PresentationSource` of hosted trees, the caching hints and the regeneration of the material copy when a sub-property changes are missing; verified on Linux only. See docs/viewport2dvisual3d.md)
+
 ### System.Windows.Navigation
 
 ### System.Windows.Shell
@@ -1544,7 +1547,7 @@ The tested `Viewport3DVisual.Viewport` property defaults to `Rect.Empty` and acc
 
 Tested viewport opacity masks compose with viewport opacity and local clips, and relative gradients use projected mesh bounds before clipping. The retained mask is exposed through protected `VisualOpacityMask` and `VisualTreeHelper.GetOpacityMask`, including tested brush mutation and dispatcher access. Detached visual-brush and bitmap-cache target graphs do not automatically observe visual invalidation. Mask sizing for invalid cameras and drawing-context masks around the RPF `DrawVisual` extension remains incomplete; Windows RPF execution remains unverified.
 
-- `System.Windows.Media.Media3D.GeneralTransform3DTo2D` (class) - 0 members (partial: point projection, depth-clipped bounds, frozen snapshots and ordinary 3D-to-2D ancestor transforms are covered for tested cameras, including the default camera and `Viewport3DVisual.Transform`; mixed 2D/3D ancestry and Windows RPF execution remain incomplete or unverified)
+- `System.Windows.Media.Media3D.GeneralTransform3DTo2D` (class) - 0 members (partial: point projection, depth-clipped bounds, frozen snapshots and ordinary 3D-to-2D ancestor transforms are covered for tested cameras, including the default camera and `Viewport3DVisual.Transform`; 2D visuals shown by `Viewport2DVisual3D` map in both directions through the surface for `Visual.TransformToAncestor`, `TransformToDescendant`, `TransformToVisual`, `TranslatePoint`, `PointToScreen` and `PointFromScreen`, and `Visual.TransformToAncestor(Visual3D)` returns a `GeneralTransform2DTo3D` that ends in the coordinates of the 3D ancestor; Windows RPF execution and a WPF comparison of the mapped points remain unverified)
 
 ### System.Windows.Media.TextFormatting
 - `System.Windows.Media.TextFormatting.IndexedGlyphRun` (class) - 0 members (partial: the internal constructor and three read-only properties match tested WPF value and reference behavior and `TextLine.GetIndexedGlyphRuns` produces instances for shaped text segments with a glyph typeface, positioned at their place on the line (WPF's simple line returns them at the origin) and split where text effects start or end; text of a marker or of a collapsing symbol is not listed; Windows RPF execution remains unverified)

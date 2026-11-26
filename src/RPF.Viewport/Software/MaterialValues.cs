@@ -13,7 +13,17 @@ namespace RPF.Viewport.Software;
 /// <param name="SpecularBrush">The specular brush colour.</param>
 /// <param name="SpecularPower">The specular exponent.</param>
 /// <param name="Mask">The bit set of layer kinds present: 1 diffuse, 2 specular, 4 emissive.</param>
-internal readonly record struct MaterialValues(Vector3 Diffuse, Vector3 Ambient, Vector3 Specular, Vector3 Emissive, Vector3 DiffuseBrush, Vector3 SpecularBrush, float SpecularPower, uint Mask)
+/// <param name="Texture">The image the layer samples in place of its brush colour, or null.</param>
+internal readonly record struct MaterialValues(
+    Vector3 Diffuse,
+    Vector3 Ambient,
+    Vector3 Specular,
+    Vector3 Emissive,
+    Vector3 DiffuseBrush,
+    Vector3 SpecularBrush,
+    float SpecularPower,
+    uint Mask,
+    TextureImage? Texture = null)
 {
     /// <summary>The highest layer kind: diffuse, specular, emissive.</summary>
     private const uint MaximumKind = 2;
@@ -40,6 +50,14 @@ internal readonly record struct MaterialValues(Vector3 Diffuse, Vector3 Ambient,
         ViewportStatusException.Require(layer.Layer.TextureHandle == 0, ViewportStatus.MissingResource);
         return default(MaterialValues).With(layer);
     }
+
+    /// <summary>Validates one managed layer and distils its shading inputs, attaching the image it samples.</summary>
+    /// <param name="layer">The managed layer.</param>
+    /// <param name="texture">The image the layer samples, or null for a plain layer.</param>
+    /// <returns>The layer's shading inputs.</returns>
+    /// <exception cref="ViewportStatusException">The layer is invalid or unsupported.</exception>
+    internal static MaterialValues FromManaged(in ViewportMaterialLayer layer, TextureImage? texture) =>
+        From(ViewportPackets.ExtendedLayer(in layer)) with { Texture = texture };
 
     /// <summary>Checks the fixed fields and ranges of one layer.</summary>
     /// <param name="layer">The layer.</param>

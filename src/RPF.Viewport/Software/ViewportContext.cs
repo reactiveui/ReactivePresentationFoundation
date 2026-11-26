@@ -126,6 +126,26 @@ internal sealed partial class ViewportContext
     internal ulong UploadMaterialExtended(NativeMaterial description)
         => UploadMaterialCore(description, true);
 
+    /// <summary>Uploads or replaces a material whose layers may sample an image.</summary>
+    /// <param name="existing">The handle of the material being replaced, or zero for a new one.</param>
+    /// <param name="revision">The revision of the upload.</param>
+    /// <param name="layers">The managed layers.</param>
+    /// <returns>The material handle.</returns>
+    internal ulong UploadTexturedMaterial(ulong existing, ulong revision, ReadOnlySpan<ViewportMaterialLayer> layers)
+    {
+        CheckUpload(existing, revision, MaterialKind, _materials.Count, _config.MaxMaterials);
+        ViewportStatusException.Require(!layers.IsEmpty, ViewportStatus.Unsupported);
+        var candidate = MaterialResource.CreateManaged(revision, layers, _config.MaxTextureDimension, _budget);
+        var handle = existing == 0 ? _handles.Mint(MaterialKind) : existing;
+        if (_materials.Remove(handle, out var previous))
+        {
+            previous.Dispose();
+        }
+
+        _materials[handle] = candidate;
+        return handle;
+    }
+
     /// <summary>Releases a mesh or material that no instance uses.</summary>
     /// <param name="handle">The resource handle.</param>
     internal void ReleaseResource(ulong handle)

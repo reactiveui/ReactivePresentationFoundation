@@ -37,6 +37,9 @@ internal sealed class FrameRenderer
     /// <summary>The offset of a triangle's third index.</summary>
     private const int ThirdIndex = 2;
 
+    /// <summary>The coverage at and above which a sampled pixel counts as opaque.</summary>
+    private const float OpaqueCoverage = 0.999F;
+
     /// <summary>The viewport being drawn.</summary>
     private readonly ViewportState _viewport;
 
@@ -54,6 +57,9 @@ internal sealed class FrameRenderer
 
     /// <summary>The material facing the viewer for the triangle being filled.</summary>
     private MaterialValues[] _material = [];
+
+    /// <summary>The image the material of the triangle being filled samples, or null.</summary>
+    private TextureImage? _texture;
 
     /// <summary>Whether the triangle being filled is treated as a front face.</summary>
     private bool _front;
@@ -131,6 +137,20 @@ internal sealed class FrameRenderer
         return true;
     }
 
+    /// <summary>Finds the image a material samples.</summary>
+    /// <param name="layers">The material layers.</param>
+    /// <returns>The image of the last sampling layer, or null when no layer samples one.</returns>
+    private static TextureImage? TextureOf(ReadOnlySpan<MaterialValues> layers)
+    {
+        TextureImage? texture = null;
+        foreach (var layer in layers)
+        {
+            texture = layer.Texture ?? texture;
+        }
+
+        return texture;
+    }
+
     /// <summary>Adds an illuminated channel to a premultiplied destination channel.</summary>
     /// <param name="destination">The existing eight-bit channel.</param>
     /// <param name="value">The additive channel.</param>
@@ -173,9 +193,9 @@ internal sealed class FrameRenderer
     private ClipVertex LightVertex(in ClipVertex vertex, Vector3 faceNormal, in DrawItem draw)
     {
         var normal = _flatShaded ? faceNormal : FragmentShader.Unit(vertex.Normal);
-        var front = FragmentShader.Shade(draw.Front, _viewport.Lights, _viewport.Eye, vertex.Position, normal) ?? Vector3.Zero;
-        var back = FragmentShader.Shade(draw.Back, _viewport.Lights, _viewport.Eye, vertex.Position, -normal) ?? Vector3.Zero;
-        return vertex with { FrontColor = front, BackColor = back };
+        var front = FragmentShader.Shade(draw.Front, _viewport.Lights, _viewport.Eye, vertex.Position, normal);
+        var back = FragmentShader.Shade(draw.Back, _viewport.Lights, _viewport.Eye, vertex.Position, -normal);
+        return vertex with { FrontColor = front.Plain, BackColor = back.Plain, FrontTextured = front.Textured, BackTextured = back.Textured };
     }
 
     /// <summary>Rasterizes one clipped triangle.</summary>
@@ -192,6 +212,7 @@ internal sealed class FrameRenderer
         }
 
         _additive = IsAdditive(_material);
+        _texture = TextureOf(_material);
         var (minX, maxX, minY, maxY) = triangle.Bounds(_width, _height);
         for (var y = minY; y <= maxY; y++)
         {
@@ -228,13 +249,48 @@ internal sealed class FrameRenderer
         var color = _front
             ? (triangle.A.FrontColor * a) + (triangle.B.FrontColor * b) + (triangle.C.FrontColor * c)
             : (triangle.A.BackColor * a) + (triangle.B.BackColor * b) + (triangle.C.BackColor * c);
+        var coverage = 1F;
+        if (_texture is { } texture)
+        {
+            var response = _front
+                ? (triangle.A.FrontTextured * a) + (triangle.B.FrontTextured * b) + (triangle.C.FrontTextured * c)
+                : (triangle.A.BackTextured * a) + (triangle.B.BackTextured * b) + (triangle.C.BackTextured * c);
+            var texel = texture.Sample((triangle.A.Texture * a) + (triangle.B.Texture * b) + (triangle.C.Texture * c));
+            coverage = texel.W;
+            if (coverage <= 0)
+            {
+                return;
+            }
 
+            color = (color * coverage) + (response * new Vector3(texel.X, texel.Y, texel.Z));
+        }
+
+        WritePixel(index, depth, color, coverage);
+    }
+
+    /// <summary>Writes a shaded pixel, replacing, adding to or blending over the existing one.</summary>
+    /// <param name="index">The pixel index.</param>
+    /// <param name="depth">The depth of the pixel.</param>
+    /// <param name="color">The premultiplied colour.</param>
+    /// <param name="coverage">The coverage from zero through one.</param>
+    private void WritePixel(int index, float depth, Vector3 color, float coverage)
+    {
         var offset = index * BytesPerPixel;
         if (_additive)
         {
             _pixels[offset] = Add(_pixels[offset], color.Z);
             _pixels[offset + GreenOffset] = Add(_pixels[offset + GreenOffset], color.Y);
             _pixels[offset + RedOffset] = Add(_pixels[offset + RedOffset], color.X);
+            return;
+        }
+
+        if (coverage < OpaqueCoverage)
+        {
+            var through = 1 - coverage;
+            _pixels[offset] = Quantize(color.Z + (_pixels[offset] / ByteMaximum * through));
+            _pixels[offset + GreenOffset] = Quantize(color.Y + (_pixels[offset + GreenOffset] / ByteMaximum * through));
+            _pixels[offset + RedOffset] = Quantize(color.X + (_pixels[offset + RedOffset] / ByteMaximum * through));
+            _pixels[offset + AlphaOffset] = Quantize(coverage + (_pixels[offset + AlphaOffset] / ByteMaximum * through));
             return;
         }
 

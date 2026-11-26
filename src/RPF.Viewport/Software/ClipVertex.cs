@@ -11,7 +11,17 @@ namespace RPF.Viewport.Software;
 /// <param name="Texture">The texture coordinates.</param>
 /// <param name="FrontColor">The lit front-face colour.</param>
 /// <param name="BackColor">The lit back-face colour.</param>
-internal readonly record struct ClipVertex(Vector4 Clip, Vector3 Position, Vector3 Normal, Vector2 Texture, Vector3 FrontColor = default, Vector3 BackColor = default)
+/// <param name="FrontTextured">The lit front-face response that the sampled image multiplies.</param>
+/// <param name="BackTextured">The lit back-face response that the sampled image multiplies.</param>
+internal readonly record struct ClipVertex(
+    Vector4 Clip,
+    Vector3 Position,
+    Vector3 Normal,
+    Vector2 Texture,
+    Vector3 FrontColor = default,
+    Vector3 BackColor = default,
+    Vector3 FrontTextured = default,
+    Vector3 BackTextured = default)
 {
     /// <summary>Interpolates every field linearly, which is exact in clip space.</summary>
     /// <param name="from">The vertex at <paramref name="amount"/> zero.</param>
@@ -24,5 +34,7 @@ internal readonly record struct ClipVertex(Vector4 Clip, Vector3 Position, Vecto
         Vector3.Lerp(from.Normal, to.Normal, amount),
         Vector2.Lerp(from.Texture, to.Texture, amount),
         Vector3.Lerp(from.FrontColor, to.FrontColor, amount),
-        Vector3.Lerp(from.BackColor, to.BackColor, amount));
+        Vector3.Lerp(from.BackColor, to.BackColor, amount),
+        Vector3.Lerp(from.FrontTextured, to.FrontTextured, amount),
+        Vector3.Lerp(from.BackTextured, to.BackTextured, amount));
 }

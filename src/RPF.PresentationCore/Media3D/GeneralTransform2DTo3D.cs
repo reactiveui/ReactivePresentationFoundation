@@ -24,6 +24,9 @@ public class GeneralTransform2DTo3D : Freezable
     /// <summary>Stores the bounds of the hosted visual.</summary>
     private Rect _visualBounds;
 
+    /// <summary>Stores the matrix that maps the surface into the coordinates of the ancestor.</summary>
+    private Matrix3D _toAncestor = Matrix3D.Identity;
+
     /// <summary>Initializes a new instance of the <see cref="GeneralTransform2DTo3D"/> class for cloning.</summary>
     internal GeneralTransform2DTo3D()
     {
@@ -39,6 +42,14 @@ public class GeneralTransform2DTo3D : Freezable
         _mesh = mesh;
         _visualBounds = visualBounds;
     }
+
+    /// <summary>Initializes a new instance of the <see cref="GeneralTransform2DTo3D"/> class that ends in the coordinates of a three-dimensional ancestor.</summary>
+    /// <param name="transform2D">The mapping from the caller's space to visual coordinates.</param>
+    /// <param name="mesh">The mesh carrying the visual.</param>
+    /// <param name="visualBounds">The bounds of the hosted visual.</param>
+    /// <param name="toAncestor">The matrix that maps the mesh into the coordinates of the ancestor.</param>
+    internal GeneralTransform2DTo3D(GeneralTransform transform2D, MeshGeometry3D mesh, Rect visualBounds, Matrix3D toAncestor)
+        : this(transform2D, mesh, visualBounds) => _toAncestor = toAncestor;
 
     /// <summary>Attempts to map a two-dimensional point onto the mesh.</summary>
     /// <param name="inPoint">The input point.</param>
@@ -58,7 +69,13 @@ public class GeneralTransform2DTo3D : Freezable
         }
 
         var uv = new Point((local.X - _visualBounds.X) / _visualBounds.Width, (local.Y - _visualBounds.Y) / _visualBounds.Height);
-        return TryMapTexturePoint(_mesh, uv, out result);
+        if (!TryMapTexturePoint(_mesh, uv, out result))
+        {
+            return false;
+        }
+
+        result = _toAncestor.Transform(result);
+        return true;
     }
 
     /// <summary>Maps a two-dimensional point onto the mesh.</summary>
@@ -182,5 +199,6 @@ public class GeneralTransform2DTo3D : Freezable
         _transform2D = source._transform2D;
         _mesh = source._mesh;
         _visualBounds = source._visualBounds;
+        _toAncestor = source._toAncestor;
     }
 }

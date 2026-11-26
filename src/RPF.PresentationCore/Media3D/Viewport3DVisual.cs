@@ -271,6 +271,20 @@ public sealed class Viewport3DVisual : Visual
         return bounds;
     }
 
+    /// <summary>Reconciles the effective visibility of the elements that surfaces of this viewport host.</summary>
+    internal void RefreshHostedVisibility()
+    {
+        if (_children is null)
+        {
+            return;
+        }
+
+        foreach (var child in _children)
+        {
+            RefreshHostedVisibility(child);
+        }
+    }
+
     /// <summary>Stores the InvalidateScene value.</summary>
     internal void InvalidateScene()
     {
@@ -322,6 +336,21 @@ public sealed class Viewport3DVisual : Visual
         {
             _wasAttached = false;
             _scene?.RetireTarget();
+        }
+    }
+
+    /// <summary>Reconciles the visibility of the visual a surface hosts and of every surface below it.</summary>
+    /// <param name="visual">The three-dimensional visual to visit.</param>
+    private static void RefreshHostedVisibility(Visual3D visual)
+    {
+        if (visual is Viewport2DVisual3D { Visual: { } hosted })
+        {
+            UIElement.UpdateIsVisibleSubtree(hosted);
+        }
+
+        for (var index = 0; index < visual.ChildCount; index++)
+        {
+            RefreshHostedVisibility(visual.ChildAt(index));
         }
     }
 

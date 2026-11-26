@@ -52,9 +52,9 @@ internal static class ViewportSnapshotValidation
 
         foreach (var layer in layers)
         {
-            if (layer.Kind > EmissiveKind || layer.TextureId != 0)
+            if (layer.Kind > EmissiveKind || layer.TextureId != (layer.Texture?.Id ?? 0))
             {
-                throw new NotSupportedException("The prepared material contains an unsupported or textured layer.");
+                throw new NotSupportedException("The prepared material contains an unsupported layer or a texture identity that names no image.");
             }
 
             ValidateColor(layer.Color);

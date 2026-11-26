@@ -55,6 +55,9 @@ internal sealed class SceneMaterialPreparation
     /// <summary>Stores the snapshot value.</summary>
     private ViewportMaterialResource? _snapshot;
 
+    /// <summary>Stores the combined image version of the prepared snapshot.</summary>
+    private ulong _textureVersion;
+
     /// <summary>Retains the weak subscription handle for the cache lifetime.</summary>
     private WeakSceneSubscription? _subscription;
 
@@ -104,6 +107,12 @@ internal sealed class SceneMaterialPreparation
                 return;
             }
 
+            if (VisualTextureSource.Find(material) is { } source)
+            {
+                AddTexturedLayer(material, source, layers);
+                return;
+            }
+
             var brush = material switch
             {
                 DiffuseMaterial diffuse => diffuse.Brush,
@@ -127,6 +136,68 @@ internal sealed class SceneMaterialPreparation
         {
             _ = path.Remove(material);
         }
+    }
+
+    /// <summary>Adds the response layer of a material whose brush is the rendered hosted visual.</summary>
+    /// <param name="material">The host material.</param>
+    /// <param name="source">The source that renders the hosted visual.</param>
+    /// <param name="layers">The layers value.</param>
+    private static void AddTexturedLayer(Material material, VisualTextureSource source, List<ViewportMaterialLayer> layers)
+    {
+        var texture = source.GetTexture();
+        if (texture is null)
+        {
+            return;
+        }
+
+        var filter = material switch
+        {
+            DiffuseMaterial diffuseFilter => diffuseFilter.Color,
+            SpecularMaterial specularFilter => specularFilter.Color,
+            EmissiveMaterial emissiveFilter => emissiveFilter.Color,
+            _ => default,
+        };
+        if (filter.A != OpaqueAlpha)
+        {
+            throw new NotSupportedException("The native v1 renderer does not support transparent material layers.");
+        }
+
+        var white = Linear(Colors.White);
+        var color = Multiply(Colors.White, filter);
+        if (material is DiffuseMaterial diffuse)
+        {
+            layers.Add(new(0, texture.Id, color, Multiply(Colors.White, diffuse.AmbientColor), 0) { Brush = white, Texture = texture });
+        }
+        else if (material is SpecularMaterial specular)
+        {
+            layers.Add(new(1, texture.Id, color, new(0, 0, 0, 1), SceneMeshPreparation.ToFloat(specular.SpecularPower)) { Brush = white, Texture = texture });
+        }
+        else
+        {
+            layers.Add(new(EmissiveKind, texture.Id, color, new(0, 0, 0, 1), 0) { Brush = white, Texture = texture });
+        }
+    }
+
+    /// <summary>Reads the combined version of the images a material paints with.</summary>
+    /// <param name="material">The material or material group.</param>
+    /// <returns>The sum of the versions, or zero when no image is involved.</returns>
+    private static ulong ReadTextureVersion(Material material)
+    {
+        if (VisualTextureSource.Find(material) is { } source)
+        {
+            return source.Version;
+        }
+
+        var version = 0UL;
+        if (material is MaterialGroup { Children: { } children })
+        {
+            foreach (var child in children)
+            {
+                version = unchecked(version + ReadTextureVersion(child));
+            }
+        }
+
+        return version;
     }
 
     /// <summary>Stores the AddSolidLayer value.</summary>
@@ -212,11 +283,19 @@ internal sealed class SceneMaterialPreparation
         _subscription ??= WeakSceneSubscription.Create(material, this, static cache => cache.Invalidate());
         lock (_gate)
         {
+            var textureVersion = ReadTextureVersion(material);
+            if (_snapshot is not null && textureVersion != _textureVersion)
+            {
+                _revision = checked(_revision + 1);
+                _snapshot = null;
+            }
+
             if (_snapshot is not null)
             {
                 return _snapshot;
             }
 
+            _textureVersion = textureVersion;
             List<ViewportMaterialLayer> layers = [];
             AddLayers(material, layers, [with(comparer: ReferenceEqualityComparer.Instance)]);
             _snapshot = new(_id, _revision, layers.ToArray());

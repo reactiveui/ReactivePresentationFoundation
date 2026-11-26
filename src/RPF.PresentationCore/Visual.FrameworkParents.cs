@@ -9,7 +9,7 @@ public partial class Visual
     /// <summary>Reads logical ancestry where a framework object supplies it.</summary>
     /// <param name="value">The current ancestor.</param>
     /// <returns>The actual context ancestor.</returns>
-    internal static DependencyObject? GetParentContext(DependencyObject value) => (value as IParentContext)?.LogicalParentContext ?? (value as Visual)?.ParentVisual;
+    internal static DependencyObject? GetParentContext(DependencyObject value) => (value as IParentContext)?.LogicalParentContext ?? GetPhysicalParent(value);
 
     /// <summary>Rejects cycles through both current ancestry and masked visual fallback ancestry.</summary>
     /// <param name="parent">The proposed owner.</param>
@@ -63,6 +63,16 @@ public partial class Visual
         DetachVisual(child);
     }
 
+    /// <summary>Reads the physical owner of a visual: its visual parent, the surface that hosts it or the parent of a three-dimensional visual.</summary>
+    /// <param name="value">The visual or three-dimensional visual.</param>
+    /// <returns>The physical owner, or null.</returns>
+    private static DependencyObject? GetPhysicalParent(DependencyObject value) => value switch
+    {
+        Visual visual => visual.ParentVisual ?? (DependencyObject?)visual.Host3D,
+        Media3D.Visual3D visual3D => visual3D.Parent3D,
+        _ => null,
+    };
+
     /// <summary>Preserves a masked visual branch before following the logical-first route.</summary>
     /// <param name="ancestor">The already admitted current ancestor.</param>
     /// <param name="pending">The lazily allocated branch stack.</param>
@@ -74,7 +84,7 @@ public partial class Visual
         ref HashSet<DependencyObject>? visited)
     {
         var logical = (ancestor as IParentContext)?.LogicalParentContext;
-        var visual = (ancestor as Visual)?.ParentVisual;
+        var visual = GetPhysicalParent(ancestor);
         if (logical is not null && visual is not null && !ReferenceEquals(logical, visual))
         {
             pending ??= [];

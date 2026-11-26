@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Media;
+using System.Windows.Media.Media3D;
 
 namespace System.Windows.Input;
 
@@ -19,7 +20,7 @@ internal static class MouseGeometry
     internal static List<UIElement> VisualChain(UIElement element)
     {
         var chain = new List<UIElement>();
-        for (Visual current = element; current is not null; current = current.ParentVisual)
+        for (Visual current = element; current is not null; current = current.InputParentVisual)
         {
             if (current is UIElement ancestor)
             {
@@ -51,7 +52,7 @@ internal static class MouseGeometry
             return chain;
         }
 
-        for (Visual ancestor = visual; ancestor is not null; ancestor = ancestor.ParentVisual)
+        for (Visual ancestor = visual; ancestor is not null; ancestor = ancestor.InputParentVisual)
         {
             if (ancestor is UIElement item)
             {
@@ -82,7 +83,7 @@ internal static class MouseGeometry
     internal static Visual TopVisual(Visual element)
     {
         var current = element;
-        while (current.ParentVisual is { } parent)
+        while (current.InputParentVisual is { } parent)
         {
             current = parent;
         }
@@ -128,7 +129,7 @@ internal static class MouseGeometry
                 chain.Add(ancestor);
             }
 
-            current = current.ParentVisual ?? ancestor?.GetUIParentCore() as Visual;
+            current = current.InputParentVisual ?? ancestor?.GetUIParentCore() as Visual;
         }
 
         return chain;
@@ -140,19 +141,7 @@ internal static class MouseGeometry
     /// <returns>The window-local position.</returns>
     internal static Point ToRoot(Visual source, Point localPosition)
     {
-        var position = localPosition;
-        var current = source;
-        while (current.ParentVisual is not null)
-        {
-            if (current.LocalTransform is { } transform)
-            {
-                position = transform.Transform(position);
-            }
-
-            position = new(position.X + current.Bounds.X, position.Y + current.Bounds.Y);
-            current = current.ParentVisual;
-        }
-
+        _ = HostedPointMapper.TryToAncestor(source, null, localPosition, out var position);
         return position;
     }
 
@@ -170,24 +159,7 @@ internal static class MouseGeometry
     internal static Point FromRoot(Point root, IInputElement relativeTo)
     {
         var target = relativeTo as Visual ?? throw new ArgumentException("The element must be a visual element.", nameof(relativeTo));
-        var matrix = Matrix.Identity;
-        for (var current = target; current.ParentVisual is not null; current = current.ParentVisual)
-        {
-            if (current.LocalTransform is { } transform)
-            {
-                matrix *= transform.Value;
-            }
-
-            matrix.Translate(current.Bounds.X, current.Bounds.Y);
-        }
-
-        if (!matrix.HasInverse)
-        {
-            return default;
-        }
-
-        matrix.Invert();
-        return matrix.Transform(root);
+        return HostedPointMapper.TryFromAncestor(target, null, root, out var position) ? position : default;
     }
 }
 

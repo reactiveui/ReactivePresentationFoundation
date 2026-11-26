@@ -99,6 +99,8 @@ public partial class UIElement
                 UpdateIsVisibleSubtree(child);
             }
         }
+
+        (visual as Media.Media3D.Viewport3DVisual)?.RefreshHostedVisibility();
     }
 
     /// <summary>Reconciles effective visibility after a local, parent, or presentation change.</summary>
@@ -272,7 +274,7 @@ public partial class UIElement
     /// <returns>Whether the ancestor constraint permits visibility.</returns>
     private bool IsVisibleAllowedByParent()
     {
-        for (var parent = ParentVisual; parent is not null; parent = parent.ParentVisual)
+        for (var parent = InputParentVisual; parent is not null; parent = parent.InputParentVisual)
         {
             if (parent is UIElement element)
             {

@@ -12,6 +12,7 @@ internal static class SceneTree
     /// <returns>The owned visual node.</returns>
     internal static DependencyObject Child(DependencyObject node, int index) => node switch
     {
+        Viewport2DVisual3D host => host.Visual is { } hosted && index == 0 ? hosted : throw new ArgumentOutOfRangeException(nameof(index)),
         Visual3D visual => visual.ChildAt(index),
         Viewport3DVisual viewport => viewport.Children[index],
         Visual visual => visual.DeclaredVisualChild(index),
@@ -23,6 +24,7 @@ internal static class SceneTree
     /// <returns>The number of visual children.</returns>
     internal static int Count(DependencyObject node) => node switch
     {
+        Viewport2DVisual3D host => host.HostedChildrenCount,
         Visual3D visual => visual.ChildCount,
         Viewport3DVisual viewport => viewport.Children.Count,
         Visual visual => visual.DeclaredVisualChildrenCount,
@@ -35,7 +37,7 @@ internal static class SceneTree
     internal static DependencyObject? Parent(DependencyObject node) => node switch
     {
         Visual3D visual => visual.Parent3D,
-        Visual visual => visual.ParentVisual,
+        Visual visual => visual.ParentVisual ?? (DependencyObject?)visual.Host3D,
         _ => null,
     };
 
