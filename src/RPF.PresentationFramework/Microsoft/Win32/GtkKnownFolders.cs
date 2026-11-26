@@ -289,7 +289,7 @@ internal static partial class GtkKnownFolders
             return false;
         }
 
-        path = environment.Path;
+        path = ResolveXdgDirectory(environment.Path, getHome);
         return true;
     }
 

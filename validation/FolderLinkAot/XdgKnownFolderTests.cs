@@ -7,8 +7,42 @@ using Microsoft.Win32;
 namespace RPF.FolderLinkAot;
 
 /// <summary>Checks XDG user-directory behavior for Windows known-folder identifiers.</summary>
-public sealed class XdgKnownFolderTests
+public sealed partial class XdgKnownFolderTests
 {
+    /// <summary>Exercises native GLib and environment lookup in a fresh isolated Linux process.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NativeMusicEnvironmentOverrideHonorsDisabledHome()
+    {
+        var mode = Environment.GetEnvironmentVariable("RPF_XDG_MUSIC_OVERRIDE_TEST");
+        if (!OperatingSystem.IsLinux() || mode is not ("home" or "independent"))
+        {
+            Skip.Test("Requires an isolated Linux process with an empty XDG_CONFIG_HOME and RPF_XDG_MUSIC_OVERRIDE_TEST.");
+            return;
+        }
+
+        const int musicDirectory = 3;
+        var configured = NativeMethods.GetUserSpecialDirectory(musicDirectory);
+        await Assert.That(configured).IsEqualTo(nint.Zero);
+        var supplied = Environment.GetEnvironmentVariable("XDG_MUSIC_DIR");
+        await Assert.That(supplied).IsNotNull();
+        var home = GtkKnownFolders.ReadUtf8(NativeMethods.GetHomeDirectory());
+        await Assert.That(home).IsNotNull();
+        await Assert.That(Path.IsPathFullyQualified(supplied!)).IsTrue();
+        await Assert.That(Directory.Exists(supplied)).IsTrue();
+        var isHome = string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(supplied!)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(home!)), StringComparison.Ordinal);
+        await Assert.That(isHome).IsEqualTo(mode == "home");
+        var resolved = GtkKnownFolders.Resolve(FileDialogCustomPlaces.Music);
+        if (mode == "home")
+        {
+            await Assert.That(resolved).IsNull();
+        }
+        else
+        {
+            await Assert.That(resolved).IsEqualTo(supplied);
+        }
+    }
+
     /// <summary>Configured paths take precedence; disabled, malformed and relative values are omitted.</summary>
     /// <param name="identifier">The Windows known-folder identifier.</param>
     /// <param name="expectedDirectory">The corresponding GLib user-directory identifier.</param>
@@ -133,6 +167,12 @@ public sealed class XdgKnownFolderTests
 
         await Assert.That(Resolve()).IsNull();
         await Assert.That(requested).IsEqualTo(expectedDirectory);
+        environment = (true, home);
+        await Assert.That(Resolve()).IsNull();
+        environment = (true, home + Path.DirectorySeparatorChar);
+        await Assert.That(Resolve()).IsNull();
+        environment = (true, Path.Combine(home, "."));
+        await Assert.That(Resolve()).IsNull();
         environment = (true, independent);
         await Assert.That(Resolve()).IsEqualTo(independent);
         environment = (false, null);
@@ -175,5 +215,22 @@ public sealed class XdgKnownFolderTests
         {
             return GtkKnownFolders.ReadXdgEnvironmentValue((nint)address);
         }
+    }
+
+    /// <summary>Reads native GLib settings for the isolated process check.</summary>
+    private static partial class NativeMethods
+    {
+        /// <summary>Reads GLib's actual configured directory without injecting a resolver.</summary>
+        /// <param name="directory">The GLib user-directory identifier.</param>
+        /// <returns>The borrowed native path.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_get_user_special_dir")]
+        internal static partial nint GetUserSpecialDirectory(int directory);
+
+        /// <summary>Reads GLib's actual home path for the disabled-directory comparison.</summary>
+        /// <returns>The borrowed native home path.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_get_home_dir")]
+        internal static partial nint GetHomeDirectory();
     }
 }

@@ -63,6 +63,12 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The invalid relative Music environment override scenario.</summary>
     private const string RelativeMusicEnvironmentScenario = "music-env-relative";
 
+    /// <summary>The disabled Music environment override scenario.</summary>
+    private const string HomeMusicEnvironmentScenario = "music-env-home";
+
+    /// <summary>The valid independent Music environment override scenario.</summary>
+    private const string ValidMusicEnvironmentScenario = "music-env-valid";
+
     /// <summary>The filename an invalid Music override would otherwise alias.</summary>
     private const string ReplacementMusic = "bad\ufffdMusic";
 
@@ -77,6 +83,9 @@ public sealed class FolderDialogApplicationTests
 
     /// <summary>The conventional Music directory name.</summary>
     private const string MusicDirectory = "Music";
+
+    /// <summary>The independent Music fixture directory name.</summary>
+    private const string IndependentMusicDirectory = "independent-music";
 
     /// <summary>The conventional Contacts directory name.</summary>
     private const string ContactsDirectory = "Contacts";
@@ -540,11 +549,11 @@ public sealed class FolderDialogApplicationTests
             _ = root.CreateSubdirectory(ConfigDirectory);
             _ = root.CreateSubdirectory(Path.Combine(ReplacementProfile, ContactsDirectory));
             _ = root.CreateSubdirectory(Path.Combine(ReplacementProfile, MusicDirectory));
-            _ = root.CreateSubdirectory("independent-music");
+            _ = root.CreateSubdirectory(IndependentMusicDirectory);
             _ = root.CreateSubdirectory(ReplacementMusic);
             _ = root.CreateSubdirectory(MusicDirectory);
             var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, null, false, null, root.FullName, scenario));
-            var witness = scenario is IndependentMusicScenario or RelativeMusicEnvironmentScenario ? "independent-music=True" : "invalid-home-omitted=True";
+            var witness = scenario is IndependentMusicScenario or RelativeMusicEnvironmentScenario or ValidMusicEnvironmentScenario ? "independent-music=True" : "invalid-home-omitted=True";
             await Assert.That(contents).Contains(witness).Because(contents);
             await Assert.That(contents).Contains(CancelledWitness);
         }
@@ -554,6 +563,16 @@ public sealed class FolderDialogApplicationTests
             root.Delete(recursive: true);
         }
     }
+
+    /// <summary>Home disables an environment Music shortcut while an independent path remains available.</summary>
+    /// <param name="disabled">Whether the override points to home.</param>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public Task FolderLabHonorsMusicEnvironmentOverride(bool disabled, CancellationToken cancellationToken) =>
+        FolderLabOmitsInvalidHomeShortcut(disabled ? HomeMusicEnvironmentScenario : ValidMusicEnvironmentScenario, cancellationToken);
 
     /// <summary>The Downloads preset uses the configured XDG Downloads directory.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
@@ -1036,7 +1055,7 @@ public sealed class FolderDialogApplicationTests
 
         startInfo.Environment["HOME"] = profile;
         startInfo.Environment["XDG_CONFIG_HOME"] = Path.Combine(profile, ConfigDirectory);
-        if (ConfigureInvalidHomeProbe(startInfo, profile, shortcut))
+        if (ConfigureHomeDirectoryProbe(startInfo, profile, shortcut))
         {
             return;
         }
@@ -1066,6 +1085,34 @@ public sealed class FolderDialogApplicationTests
         }
     }
 
+    /// <summary>Configures valid-home Music environment overrides without a GLib setting.</summary>
+    /// <param name="startInfo">The application process configuration.</param>
+    /// <param name="profile">The private test root.</param>
+    /// <param name="shortcut">The requested shortcut scenario.</param>
+    /// <returns>Whether this scenario was configured.</returns>
+    private static bool ConfigureMusicEnvironmentProbe(ProcessStartInfo startInfo, string profile, string? shortcut)
+    {
+        if (shortcut is not (HomeMusicEnvironmentScenario or ValidMusicEnvironmentScenario))
+        {
+            return false;
+        }
+
+        _ = startInfo.Environment.Remove(VideosVariable);
+        var disabled = shortcut == HomeMusicEnvironmentScenario;
+        var expected = disabled ? profile : Path.Combine(profile, IndependentMusicDirectory);
+        startInfo.Environment[disabled ? InvalidMusicVariable : IndependentMusicVariable] = expected;
+        startInfo.Environment[MusicDirectoryVariable] = expected;
+        return true;
+    }
+
+    /// <summary>Configures home-dependent known-folder scenarios.</summary>
+    /// <param name="startInfo">The application process configuration.</param>
+    /// <param name="profile">The private test root.</param>
+    /// <param name="shortcut">The requested shortcut scenario.</param>
+    /// <returns>Whether this scenario was configured.</returns>
+    private static bool ConfigureHomeDirectoryProbe(ProcessStartInfo startInfo, string profile, string? shortcut) =>
+        ConfigureMusicEnvironmentProbe(startInfo, profile, shortcut) || ConfigureInvalidHomeProbe(startInfo, profile, shortcut);
+
     /// <summary>Configures the invalid native home collision fixture.</summary>
     /// <param name="startInfo">The application process configuration.</param>
     /// <param name="profile">The private test root.</param>
@@ -1089,7 +1136,7 @@ public sealed class FolderDialogApplicationTests
             InvalidMusicScenario => (InvalidMusicVariable, Path.Combine(alias, MusicDirectory)),
             InvalidMusicEnvironmentScenario => (InvalidMusicVariable, Path.Combine(profile, ReplacementMusic)),
             RelativeMusicEnvironmentScenario => (IndependentMusicVariable, Path.Combine(profile, MusicDirectory)),
-            _ => (IndependentMusicVariable, Path.Combine(profile, "independent-music")),
+            _ => (IndependentMusicVariable, Path.Combine(profile, IndependentMusicDirectory)),
         };
         startInfo.Environment[variable] = expected;
         if (shortcut == IndependentMusicScenario)
