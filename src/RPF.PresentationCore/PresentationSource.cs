@@ -71,6 +71,10 @@ public abstract class PresentationSource : Threading.DispatcherObject
         }
     }
 
+    /// <summary>Gets the source-scoped capture provider, when this host implements one.</summary>
+    /// <remarks>A null provider retains the existing portable-host capture behavior.</remarks>
+    internal virtual System.Windows.Input.IMouseCaptureProvider? MouseCaptureProvider => null;
+
     /// <summary>Finds the presentation source that presents the root of a visual.</summary>
     /// <param name="visual">The visual to locate.</param>
     /// <returns>The presentation source, or null when the visual is not presented.</returns>
@@ -138,6 +142,7 @@ public abstract class PresentationSource : Threading.DispatcherObject
     /// <param name="owner">The visual that holds the child: the new parent, or the old parent after a detach.</param>
     internal static void NotifyParentChanged(Visual child, Visual? newParent, Visual owner)
     {
+        System.Windows.Input.Mouse.ScheduleProviderCaptureReevaluation();
         if (!_sourceChangedHandlersExist)
         {
             return;
@@ -217,6 +222,7 @@ public abstract class PresentationSource : Threading.DispatcherObject
             IsDisposed = true;
         }
 
+        System.Windows.Input.Mouse.ScheduleProviderCaptureReevaluation();
         NotifyRoot(_rootVisual, false);
     }
 
@@ -228,6 +234,7 @@ public abstract class PresentationSource : Threading.DispatcherObject
     /// <param name="newRoot">The new root visual.</param>
     protected void RootChanged(Visual? oldRoot, Visual? newRoot)
     {
+        System.Windows.Input.Mouse.ScheduleProviderCaptureReevaluation();
         NotifyRoot(oldRoot, false);
         NotifyRoot(newRoot, true);
     }

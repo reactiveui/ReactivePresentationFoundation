@@ -100,6 +100,12 @@ internal record struct InputPacket
     /// <summary>Gets or sets the stable identifier of the pen or touch contact.</summary>
     internal uint PointerId { get; set; }
 
+    /// <summary>Gets or sets managed sideband provenance for an explicit native mouse capture request.</summary>
+    internal ulong MouseCaptureGeneration { get; set; }
+
+    /// <summary>Gets or sets managed sideband provenance for an implicit native mouse button gesture.</summary>
+    internal ulong MouseGestureGeneration { get; set; }
+
     /// <summary>Gets or sets the pressure from 0 to 1.</summary>
     internal float Pressure { get; set; }
 

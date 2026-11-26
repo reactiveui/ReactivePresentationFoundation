@@ -26,6 +26,7 @@ public partial class ContentElement : DependencyObject, IInputElement, IAnimatab
             }
 
             field = value;
+            Input.Mouse.ScheduleProviderCaptureReevaluation();
             using var scope = Input.Keyboard.BeginDetachedFocusCancellation(this);
             Input.Keyboard.ReevaluateFocus();
         }

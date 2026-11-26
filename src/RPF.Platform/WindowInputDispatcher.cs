@@ -95,6 +95,12 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
     /// <summary>Stores the visual receiving the current pointer gesture.</summary>
     private UIElement? _pointerTarget;
 
+    /// <summary>Remembers the gesture's original visual ancestry to recognize a detached containing subtree.</summary>
+    private List<Visual>? _pointerAncestry;
+
+    /// <summary>Identifies the native button gesture that acquired the implicit target, independently of explicit mouse capture.</summary>
+    private ulong _pointerNativeGestureGeneration;
+
     /// <summary>Distinguishes captures even when a later gesture uses the same element.</summary>
     private ulong _captureGeneration;
 
@@ -158,23 +164,17 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
     }
 
     /// <summary>Cancels gestures and clears focus when native activation ends.</summary>
-    internal void Deactivate()
-    {
-        root.VerifyAccess();
-        _pointerEpoch++;
-        CancelPointer();
-        UpdateHover(null, new());
-        if (Keyboard.FocusedElement is not { } focused || !BelongsToRoot(focused))
-        {
-            return;
-        }
-
-        _ = Keyboard.Focus(null);
-    }
+    internal void Deactivate() => CancelNativeInput(true);
 
     /// <summary>Routes a press to an enabled interactive element.</summary>
     /// <param name="position">The root-local position.</param>
     internal void PointerPressed(Point position)
+        => PointerPressed(position, 0UL);
+
+    /// <summary>Routes a native press with its independent button-gesture ownership.</summary>
+    /// <param name="position">The root-local position.</param>
+    /// <param name="nativeGestureGeneration">The native gesture identity, or zero for managed input.</param>
+    internal void PointerPressed(Point position, ulong nativeGestureGeneration)
     {
         root.VerifyAccess();
         ValidatePosition(position);
@@ -193,6 +193,8 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
         }
 
         _pointerTarget = target;
+        _pointerNativeGestureGeneration = nativeGestureGeneration;
+        _pointerAncestry = GetVisualAncestry(target, root);
         try
         {
             if (target is null)
@@ -269,13 +271,13 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
     }
 
     /// <summary>Cancels native capture loss without producing a release click.</summary>
-    internal void PointerCanceled()
-    {
-        root.VerifyAccess();
-        _pointerEpoch++;
-        CancelPointer();
-        UpdateHover(null, new());
-    }
+    internal void PointerCanceled() => CancelNativeInput(false);
+
+    /// <summary>Retires only the implicit and explicit ownership represented by a queued native loss.</summary>
+    /// <param name="nativeGestureGeneration">The button gesture that lost native capture.</param>
+    /// <param name="releaseMouseCapture">Whether this loss still belongs to the explicit native capture request.</param>
+    internal void PointerCanceled(ulong nativeGestureGeneration, bool releaseMouseCapture) =>
+        CancelNativeInput(false, nativeGestureGeneration, releaseMouseCapture);
 
     /// <summary>Ends hover when the native pointer leaves while preserving a captured gesture.</summary>
     internal void PointerExited()
@@ -455,6 +457,146 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
         _ = InputManager.Current.ProcessInput(args);
     }
 
+    /// <summary>Runs one independent cleanup action while preserving its failure for propagation.</summary>
+    /// <param name="cleanup">The cleanup action.</param>
+    /// <param name="failure">The collected callback failure.</param>
+    private static void RunCancellationCleanup(Action cleanup, ref System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            cleanup();
+        }
+        catch (Exception exception)
+        {
+            failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure is null ? exception : new AggregateException(failure.SourceException, exception));
+        }
+    }
+
+    /// <summary>Recognizes capture in a detached gesture subtree without taking capture from a reparented window.</summary>
+    /// <param name="captured">The explicit capture owner.</param>
+    /// <param name="ancestry">The visual ancestry when this window's gesture began.</param>
+    /// <returns>Whether the old gesture subtree is now detached and still owns capture.</returns>
+    private static bool IsDetachedCapture(IInputElement captured, List<Visual>? ancestry)
+    {
+        var current = InputTargetTraversal.GetContainingVisual(captured);
+        if (ancestry is null || current is null)
+        {
+            return false;
+        }
+
+        while (VisualTreeHelper.GetParent(current) is Visual parent)
+        {
+            current = parent;
+        }
+
+        return ancestry.Contains(current);
+    }
+
+    /// <summary>Records the visual roots that could result from detaching part of an active gesture's tree.</summary>
+    /// <param name="target">The initial gesture target.</param>
+    /// <param name="gestureRoot">The visual root owned by the dispatcher.</param>
+    /// <returns>The ancestry, or null without a target.</returns>
+    private static List<Visual>? GetVisualAncestry(UIElement? target, UIElement gestureRoot)
+    {
+        if (target is null)
+        {
+            return null;
+        }
+
+        List<Visual> ancestry = [];
+        for (Visual? current = target; current is not null; current = VisualTreeHelper.GetParent(current) as Visual)
+        {
+            ancestry.Add(current);
+            if (ReferenceEquals(current, gestureRoot))
+            {
+                break;
+            }
+        }
+
+        return ancestry;
+    }
+
+    /// <summary>Completes independent native cancellation cleanup even when application callbacks fail.</summary>
+    /// <param name="deactivate">Whether unchanged window focus must also be cleared.</param>
+    /// <param name="nativeGestureGeneration">The queued native gesture identity, or null for unconditional cancellation.</param>
+    /// <param name="releaseMouseCapture">Whether this event still owns explicit native capture.</param>
+    private void CancelNativeInput(bool deactivate, ulong? nativeGestureGeneration = null, bool releaseMouseCapture = true)
+    {
+        root.VerifyAccess();
+        if (nativeGestureGeneration.HasValue && !ShouldProcessNativeCancellation(nativeGestureGeneration.Value, releaseMouseCapture))
+        {
+            return;
+        }
+
+        var originalFocus = Keyboard.FocusedElement;
+        var epoch = ++_pointerEpoch;
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        RunCancellationCleanup(() => CancelNativePointer(deactivate, nativeGestureGeneration, releaseMouseCapture), ref failure);
+        RunCancellationCleanup(
+            () =>
+            {
+                if (epoch != _pointerEpoch || (nativeGestureGeneration.HasValue && _pointerTarget is not null))
+                {
+                    return;
+                }
+
+                UpdateHover(null, new());
+            },
+            ref failure);
+        RunCancellationCleanup(
+            () =>
+            {
+                if (!deactivate || _pointerTarget is not null || Keyboard.FocusedElement is not { } focused || !ReferenceEquals(focused, originalFocus) || !BelongsToRoot(focused))
+                {
+                    return;
+                }
+
+                _ = Keyboard.Focus(null);
+            },
+            ref failure);
+
+        failure?.Throw();
+    }
+
+    /// <summary>Retires native gesture capture and the explicit mouse capture owned by this window.</summary>
+    /// <param name="deactivate">Whether this source is deactivating.</param>
+    /// <param name="nativeGestureGeneration">The queued gesture identity, or null for unconditional cancellation.</param>
+    /// <param name="releaseMouseCapture">Whether explicit native capture can be retired.</param>
+    private void CancelNativePointer(bool deactivate, ulong? nativeGestureGeneration, bool releaseMouseCapture)
+    {
+        var retireGesture = !nativeGestureGeneration.HasValue || OwnsNativeGesture(nativeGestureGeneration.Value);
+        var ancestry = retireGesture ? _pointerAncestry : null;
+        var target = retireGesture ? ReleasePointerTarget() : null;
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            if (releaseMouseCapture)
+            {
+                ReleaseWindowMouseCapture(deactivate, ancestry);
+            }
+        }
+        catch (Exception exception)
+        {
+            failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        try
+        {
+            // A replacement gesture on this element owns its current state. Other
+            // reentrant input and callback failures must still retire the old state.
+            if (target is not null && !ReferenceEquals(target, _pointerTarget))
+            {
+                target.DispatchPointerCanceled();
+            }
+        }
+        catch (Exception exception) when (failure is not null)
+        {
+            throw new AggregateException(failure.SourceException, exception);
+        }
+
+        failure?.Throw();
+    }
+
     /// <summary>Ends implicit capture before callbacks can start another gesture.</summary>
     private void CancelPointer()
     {
@@ -473,6 +615,8 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
         }
 
         _pointerTarget = null;
+        _pointerNativeGestureGeneration = 0;
+        _pointerAncestry = null;
         target.IsHitTestVisibleChanged -= OnCapturedHitTestVisibilityChanged;
         _captureGeneration = unchecked(_captureGeneration + 1);
         return target;
@@ -552,20 +696,32 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
         }
 
         var previous = _hoverTarget;
-        _hoverTarget = target;
+        _hoverTarget = null;
         var epoch = _pointerEpoch;
-        previous?.DispatchPointerExited(LocalPosition(previous, position));
-        if (target is null)
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        RunCancellationCleanup(() => previous?.DispatchPointerExited(LocalPosition(previous, position)), ref failure);
+        if (epoch != _pointerEpoch)
         {
-            WindowPointerRouter.PointerLeft(root);
-        }
-
-        if (epoch != _pointerEpoch || !ReferenceEquals(target, _hoverTarget) || target is null || !CanReceivePointer(target))
-        {
+            failure?.Throw();
             return;
         }
 
-        target.DispatchPointerEntered(LocalPosition(target, position));
+        if (target is null)
+        {
+            RunCancellationCleanup(() => WindowPointerRouter.PointerLeft(root), ref failure);
+            failure?.Throw();
+            return;
+        }
+
+        if (!CanReceivePointer(target))
+        {
+            failure?.Throw();
+            return;
+        }
+
+        _hoverTarget = target;
+        RunCancellationCleanup(() => target.DispatchPointerEntered(LocalPosition(target, position)), ref failure);
+        failure?.Throw();
     }
 
     /// <summary>Finds the element a wheel turn goes to: the deepest enabled element under the pointer, as WPF's input hit test finds it.</summary>

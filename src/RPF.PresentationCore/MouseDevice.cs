@@ -54,13 +54,18 @@ public abstract partial class MouseDevice : InputDevice
     {
         get
         {
+            if (_providerSourceTrackingStarted)
+            {
+                return _activeCaptureSource;
+            }
+
             var source = LastSource;
             return source is null ? null : PresentationSource.FromVisual(source);
         }
     }
 
     /// <summary>Gets the element that captured the mouse, or null when there is no capture.</summary>
-    public IInputElement Captured => _captured;
+    public IInputElement Captured => _providerCaptureInProgress ? null : _captured;
 
     /// <summary>Gets the element directly under the pointer.</summary>
     public IInputElement DirectlyOver => _directlyOver;
@@ -117,6 +122,11 @@ public abstract partial class MouseDevice : InputDevice
     /// <returns>Whether the capture was applied.</returns>
     public bool Capture(IInputElement element, CaptureMode captureMode)
     {
+        if (TryProviderCapture(element, captureMode, out var providerResult))
+        {
+            return providerResult;
+        }
+
         var previous = _captured;
         _captured = captureMode == CaptureMode.None ? null : element;
         CaptureMode = _captured is null ? CaptureMode.None : captureMode;
@@ -214,6 +224,7 @@ public abstract partial class MouseDevice : InputDevice
     /// <param name="hostPosition">The position of the pointer in the coordinates of the host.</param>
     internal void RecordPointer(IInputElement target, IInputElement over, UIElement host, Point hostPosition)
     {
+        RecordPortableCaptureSource(host);
         var previous = _directlyOver;
         LastSource = host;
         LastLocalPosition = hostPosition;

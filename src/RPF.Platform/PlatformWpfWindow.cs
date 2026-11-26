@@ -973,6 +973,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
                 case WheelCategory:
                     {
                         var wheel = CreateWheelPacket(input);
+                        WindowPointerRouter.SourceActivated(_window);
                         _input.DispatchWheel(wheel);
                         break;
                     }
@@ -1013,6 +1014,16 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         if (PenTouchMapping.IsPenOrTouch(pointer))
         {
             DispatchPenTouch(pointer);
+            return;
+        }
+
+        if (pointer.Kind is PointerMoved or PointerButtonPressed or PointerButtonReleased && float.IsFinite(pointer.X) && float.IsFinite(pointer.Y))
+        {
+            WindowPointerRouter.SourceActivated(_window);
+        }
+
+        if (TryDispatchNativeCapturePointer(pointer))
+        {
             return;
         }
 
@@ -1072,7 +1083,8 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
     /// <summary>Dismisses outside transient surfaces before beginning a pointer gesture.</summary>
     /// <param name="position">The logical client point.</param>
     /// <param name="button">The button that was pressed.</param>
-    private void DispatchPointerPress(Point position, MouseButton button = MouseButton.Left)
+    /// <param name="nativeGestureGeneration">The native button-gesture identity, when supplied by the backend.</param>
+    private void DispatchPointerPress(Point position, MouseButton button = MouseButton.Left, ulong nativeGestureGeneration = 0)
     {
         var epoch = _inputSuppressionEpoch;
         if (CanRouteTransientPointer)
@@ -1093,7 +1105,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         _deferCursor = true;
         try
         {
-            _input.PointerPressed(position, button);
+            _input.PointerPressed(position, button, nativeGestureGeneration);
         }
         finally
         {

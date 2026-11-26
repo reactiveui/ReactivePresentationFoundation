@@ -11,11 +11,12 @@ internal sealed partial class WindowInputDispatcher
     /// <summary>Routes the press of a button; the primary button also starts the gesture of the control it presses.</summary>
     /// <param name="position">The root-local position.</param>
     /// <param name="button">The button that was pressed.</param>
-    internal void PointerPressed(Point position, MouseButton button)
+    /// <param name="nativeGestureGeneration">The native gesture identity, or zero for managed input.</param>
+    internal void PointerPressed(Point position, MouseButton button, ulong nativeGestureGeneration = 0)
     {
         if (button == MouseButton.Left)
         {
-            PointerPressed(position);
+            PointerPressed(position, nativeGestureGeneration);
             return;
         }
 

@@ -218,6 +218,7 @@ internal sealed partial class WindowsNativeWindowBackend : INativeWindowBackend,
         }
 
         var status = window.Input.TryDequeue(out var packet);
+        window.LastMouseInputProvenance = status == 1 ? new(packet.MouseCaptureGeneration, packet.MouseGestureGeneration) : default;
         if (status == 1)
         {
             input = ToNative(packet);

@@ -223,6 +223,9 @@ public static partial class Mouse
     /// <param name="handler">The handler to remove.</param>
     public static void RemoveMouseLeaveHandler(DependencyObject element, MouseEventHandler handler) => RemoveHandler(element, MouseLeaveEvent, handler);
 
+    /// <summary>Rechecks an existing provider capture after a tree or source change, without creating a device.</summary>
+    internal static void ScheduleProviderCaptureReevaluation() => _primaryDevice?.ScheduleProviderCaptureReevaluation();
+
     /// <summary>Adds a handler for a routed event on an input element.</summary>
     /// <param name="element">The element to observe.</param>
     /// <param name="routedEvent">The routed event.</param>

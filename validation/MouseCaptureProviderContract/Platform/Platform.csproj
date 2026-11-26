@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RPF.Platform.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/RPF.Platform/RPF.Platform.csproj" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Compile Include="../../../tests/RPF.Platform.Tests/NativeCaptureGestureOwnershipTests.cs" Link="NativeCaptureGestureOwnershipTests.cs" />
+    <Compile Include="../../../tests/RPF.Platform.Tests/DetachedProviderCaptureTests.cs" Link="DetachedProviderCaptureTests.cs" />
+    <Compile Include="../../../tests/RPF.Platform.Tests/NativeMouseCaptureCancellationTests.cs" Link="NativeMouseCaptureCancellationTests.cs" />
+    <Compile Include="../../../tests/RPF.Platform.Tests/PointerLifecycleTests.cs" Link="PointerLifecycleTests.cs" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Input" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="RPF.Platform" />
+    <Using Include="RPF.Presentation" />
+  </ItemGroup>
+  <Target Name="RemoveWindowsBaseFacade" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="ResolveTargetingPackAssets;ResolveLockFileReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' And $([System.String]::Copy('%(Reference.RootDir)%(Reference.Directory)').Contains('microsoft.netcore.app.ref'))" />
+    </ItemGroup>
+  </Target>
+</Project>

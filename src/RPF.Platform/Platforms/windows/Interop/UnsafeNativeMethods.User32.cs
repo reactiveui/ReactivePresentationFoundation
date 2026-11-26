@@ -246,6 +246,12 @@ internal static unsafe partial class UnsafeNativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial nint SetCapture(nint window);
 
+    /// <summary>Gets the capture window belonging to the current thread.</summary>
+    /// <returns>The capture window, or zero.</returns>
+    [LibraryImport("user32.dll", EntryPoint = "GetCapture")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial nint GetCapture();
+
     /// <summary>Releases mouse capture.</summary>
     /// <returns>Nonzero on success.</returns>
     [LibraryImport("user32.dll", EntryPoint = "ReleaseCapture", SetLastError = true)]

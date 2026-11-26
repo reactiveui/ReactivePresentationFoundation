@@ -877,13 +877,18 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
     {
         PointerX = SignedLow(longParameter);
         PointerY = SignedHigh(longParameter);
+        if (pressed && _buttonsDown == 0)
+        {
+            MouseGestureGeneration++;
+        }
+
         _buttonsDown = Math.Max(0, _buttonsDown + (pressed ? 1 : -1));
         LeftButtonDown = button == LeftButton ? pressed : LeftButtonDown;
         if (pressed)
         {
             _ = UnsafeNativeMethods.SetCapture(Handle);
         }
-        else if (_buttonsDown == 0)
+        else if (_buttonsDown == 0 && !_explicitMouseCapture && UnsafeNativeMethods.GetCapture() == Handle)
         {
             _ = UnsafeNativeMethods.ReleaseCapture();
         }
@@ -914,11 +919,12 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
     /// <returns>Zero.</returns>
     private nint CaptureLost(nint longParameter)
     {
-        if (_buttonsDown == 0 || longParameter == Handle)
+        if ((_buttonsDown == 0 && !_explicitMouseCapture) || longParameter == Handle)
         {
             return 0;
         }
 
+        _explicitMouseCapture = false;
         _buttonsDown = 0;
         LeftButtonDown = false;
         Input.Push(PointerPacket(InputPacket.PointerCanceled, 0));
@@ -1042,5 +1048,7 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
         X = PointerX,
         Y = PointerY,
         Button = button,
+        MouseCaptureGeneration = MouseCaptureGeneration,
+        MouseGestureGeneration = MouseGestureGeneration,
     };
 }
