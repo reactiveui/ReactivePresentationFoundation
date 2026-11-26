@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Controls.Ribbon;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
@@ -735,7 +736,8 @@ public sealed class RibbonComboBoxTests
     private static void Type(TextBox textBox, string text)
     {
         textBox.Select(textBox.Text.Length, 0);
-        textBox.SelectedText = text;
+        TextCompositionEventArgs e = new(Keyboard.PrimaryDevice, new(InputManager.Current, textBox, text)) { RoutedEvent = TextCompositionManager.TextInputEvent, Source = textBox };
+        textBox.RaiseEvent(e);
     }
 
     /// <summary>Tells whether the items of a gallery take the focus.</summary>

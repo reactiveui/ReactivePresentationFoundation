@@ -28,9 +28,9 @@ public sealed class CalendarButtonTests
     {
         CalendarButton button = new();
 
-        _ = typeof(CalendarButton)
-            .GetMethod("SetButtonState", BindingFlags.NonPublic | BindingFlags.Instance)!
-            .Invoke(button, [true, true]);
+        const BindingFlags Flags = BindingFlags.NonPublic | BindingFlags.Instance;
+        _ = typeof(CalendarButton).GetMethod("SetHasSelectedDays", Flags)!.Invoke(button, [true]);
+        _ = typeof(CalendarButton).GetMethod("SetInactive", Flags)!.Invoke(button, [true]);
 
         await Assert.That(button.HasSelectedDays).IsTrue();
         await Assert.That(button.IsInactive).IsTrue();
