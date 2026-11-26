@@ -75,7 +75,7 @@ public sealed class RibbonDropDownCaptureTests
         button.IsDropDownOpen = true;
         _ = RibbonMenuScene.PumpUntil(() => ReferenceEquals(Mouse.Captured, button));
 
-        _ = Mouse.Capture(null);
+        RibbonMenuScene.LoseCaptureWithNoActiveSource(window);
         RibbonMenuScene.Pump();
         var state = (button.IsDropDownOpen, ReferenceEquals(Mouse.Captured, button));
         button.IsDropDownOpen = false;

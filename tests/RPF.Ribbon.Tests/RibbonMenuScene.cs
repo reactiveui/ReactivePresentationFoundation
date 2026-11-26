@@ -22,6 +22,13 @@ internal static class RibbonMenuScene
         Dispatcher.PushFrame(frame);
     }
 
+    /// <summary>
+    /// Ends the mouse capture the way the platform does when the pointer leaves the application: the window stops being the active source and
+    /// the capture is lost with no active source, as in WPF where a deactivation clears the active source before it clears the capture.
+    /// </summary>
+    /// <param name="window">The window that holds the capture.</param>
+    internal static void LoseCaptureWithNoActiveSource(Window window) => _ = RPF.Presentation.WindowPointerRouter.SourceDeactivated(window);
+
     /// <summary>Runs the dispatcher until a condition holds, or the time is over.</summary>
     /// <param name="condition">The condition.</param>
     /// <param name="milliseconds">The longest time to run.</param>
