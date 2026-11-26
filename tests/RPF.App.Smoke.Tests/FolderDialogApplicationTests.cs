@@ -12,6 +12,12 @@ public sealed class FolderDialogApplicationTests
     /// <summary>The dashboard application path variable.</summary>
     private const string ApplicationVariable = "RPF_FOLDER_LAB_APP";
 
+    /// <summary>The mixed path and known-folder scenario.</summary>
+    private const string MixedPlacesScenario = "mixed-places";
+
+    /// <summary>The Linux instrumented application requirement.</summary>
+    private const string LinuxApplicationRequirement = "Run the instrumented folder lab on Linux with RPF_FOLDER_LAB_APP.";
+
     /// <summary>The optional accessibility client path.</summary>
     private const string AccessibilityClientVariable = "RPF_FOLDER_LAB_ATSPI_CLIENT";
 
@@ -132,7 +138,7 @@ public sealed class FolderDialogApplicationTests
         var application = Environment.GetEnvironmentVariable(ApplicationVariable);
         if (!OperatingSystem.IsLinux() || application is null)
         {
-            Skip.Test("Run the instrumented folder lab on Linux with RPF_FOLDER_LAB_APP.");
+            Skip.Test(LinuxApplicationRequirement);
             return;
         }
 
@@ -221,7 +227,7 @@ public sealed class FolderDialogApplicationTests
         var application = Environment.GetEnvironmentVariable(ApplicationVariable);
         if (!OperatingSystem.IsLinux() || application is null)
         {
-            Skip.Test("Run the instrumented folder lab on Linux with RPF_FOLDER_LAB_APP.");
+            Skip.Test(LinuxApplicationRequirement);
             return;
         }
 
@@ -234,6 +240,36 @@ public sealed class FolderDialogApplicationTests
             var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, root.FullName, false, null, null, null));
             await Assert.That(contents).Contains("custom-places=True").Because(contents);
             await Assert.That(contents).Contains(CancelledWitness);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Checks path-known-path editor entries against GTK's shortcut API, then cancels.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task FolderLabShowsMixedOrderedCustomPlaces(CancellationToken cancellationToken)
+    {
+        var application = Environment.GetEnvironmentVariable(ApplicationVariable);
+        if (!OperatingSystem.IsLinux() || application is null)
+        {
+            Skip.Test(LinuxApplicationRequirement);
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-folder-mixed-places-lab-");
+        try
+        {
+            _ = root.CreateSubdirectory("First");
+            _ = root.CreateSubdirectory("Third 日本語");
+            _ = root.CreateSubdirectory(ConfigDirectory);
+            var contents = await RunFolderLabAsync(application, null, cancellationToken, fixtures: (null, null, root.FullName, false, null, root.FullName, MixedPlacesScenario));
+            await Assert.That(contents).Contains("custom-places=True").Because(contents);
+            await Assert.That(contents).Contains("probe-cancelled=True").Because(contents);
+            await Assert.That(contents).Contains(CancelledWitness).Because(contents);
         }
         finally
         {
@@ -848,19 +884,12 @@ public sealed class FolderDialogApplicationTests
             StartInfo = new("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true },
         };
         ConfigureInvalidNativeHome(process.StartInfo, fixtures.XdgProfile, fixtures.Shortcut);
-        process.StartInfo.ArgumentList.Add(application);
+        process.StartInfo.ArgumentList.Add(Path.GetFullPath(application));
         process.StartInfo.Environment["RPF_FOLDER_LAB_REPORT"] = report;
         process.StartInfo.Environment["RPF_FOLDER_LAB_IMPLICIT_OWNER"] = fixtures.ImplicitOwner ? "1" : "0";
         process.StartInfo.Environment["RPF_FOLDER_LAB_NULL_PLACES"] = fixtures.Shortcut == "null-places" ? "1" : "0";
         ConfigureFollowLinks(process.StartInfo, fixtures.FollowLinks);
-        if (fixtures.CustomPlacesRoot is null)
-        {
-            _ = process.StartInfo.Environment.Remove(CustomPlacesVariable);
-        }
-        else
-        {
-            process.StartInfo.Environment[CustomPlacesVariable] = fixtures.CustomPlacesRoot;
-        }
+        ConfigureCustomPlacesProbe(process.StartInfo, fixtures.CustomPlacesRoot);
 
         ConfigureProbeEnvironment(process.StartInfo, profileRoot, vetoOnce);
 
@@ -895,6 +924,26 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(ProcessExitObservation.ExitedWithCode(process, 0)).IsTrue().Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         return await File.ReadAllTextAsync(report, cancellationToken);
+    }
+
+    /// <summary>Configures exact custom shortcuts and GTK's known working-directory baseline.</summary>
+    /// <param name="startInfo">The application process configuration.</param>
+    /// <param name="root">The private custom-places fixture root.</param>
+    private static void ConfigureCustomPlacesProbe(ProcessStartInfo startInfo, string? root)
+    {
+        if (root is null)
+        {
+            _ = startInfo.Environment.Remove(CustomPlacesVariable);
+            _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_SHORTCUT_CWD");
+            return;
+        }
+
+        startInfo.Environment[CustomPlacesVariable] = root;
+        _ = startInfo.Environment.Remove(AccessibilityClientVariable);
+        var workingDirectory = Path.Combine(root, "Chooser working directory");
+        _ = Directory.CreateDirectory(workingDirectory);
+        startInfo.WorkingDirectory = workingDirectory;
+        startInfo.Environment["RPF_FOLDER_LAB_SHORTCUT_CWD"] = workingDirectory;
     }
 
     /// <summary>Removes the raw-byte directory without decoding its name through .NET.</summary>
@@ -960,6 +1009,7 @@ public sealed class FolderDialogApplicationTests
     /// <param name="shortcut">The optional shortcut scenario.</param>
     private static void ConfigureXdgProbe(ProcessStartInfo startInfo, string? profile, string? shortcut)
     {
+        startInfo.Environment["RPF_FOLDER_LAB_MIXED_PLACES"] = shortcut == MixedPlacesScenario ? "1" : "0";
         _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_DOWNLOADS");
         _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS");
         _ = startInfo.Environment.Remove("RPF_FOLDER_LAB_EXPECT_DISABLED_VIDEOS");
@@ -980,7 +1030,11 @@ public sealed class FolderDialogApplicationTests
             return;
         }
 
-        if (shortcut == "videos-disabled")
+        if (shortcut == MixedPlacesScenario)
+        {
+            _ = startInfo.Environment.Remove(VideosVariable);
+        }
+        else if (shortcut == "videos-disabled")
         {
             _ = startInfo.Environment.Remove(VideosVariable);
             startInfo.Environment["RPF_FOLDER_LAB_EXPECT_DISABLED_VIDEOS"] = Path.Combine(profile, "Videos");

@@ -32,6 +32,7 @@ internal static partial class FolderDialogApplicationProbe
     private static bool _downloadsSeen;
     private static bool _downloadsOmitted;
     private static bool _customPlacesSeen;
+    private static FolderDialogWindow? _customPlacesLab;
     private static bool _invalidSubmitted;
     private static bool _invalidWarning;
     private static Process? _accessibleClient;
@@ -199,11 +200,7 @@ internal static partial class FolderDialogApplicationProbe
             var invalidRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_INVALID_ROOT");
             var accessibleRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_ATSPI_SELECT_ROOT");
             var customPlacesRoot = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT");
-            if (customPlacesRoot is not null)
-            {
-                fields[5].Text = Path.Combine(customPlacesRoot, "First");
-                fields[9].Text = $"{Path.Combine(customPlacesRoot, "Second 日本語")}{Environment.NewLine}{Path.Combine(customPlacesRoot, "Third")}";
-            }
+            ConfigureNativeCustomPlaces(lab, fields, controls, customPlacesRoot);
             if (multiRoot is null && deniedRoot is null && invalidRoot is null)
                 fields[4].Text = "previous-folder";
             if (multiRoot is not null)
@@ -349,6 +346,36 @@ internal static partial class FolderDialogApplicationProbe
             dialog.CustomPlaces[1].Path != "second place" || dialog.CustomPlaces[2].Path != "third place")
             throw new InvalidOperationException("The custom places were not retained in order.");
         fields[5].Text = string.Empty;
+    }
+
+    private static void ConfigureNativeCustomPlaces(FolderDialogWindow lab, TextBox[] fields, DependencyObject[] controls, string? customPlacesRoot)
+    {
+        if (customPlacesRoot is not null)
+        {
+            _customPlacesLab = lab;
+            fields[8].Text = string.Empty;
+            if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MIXED_PLACES") == "1")
+            {
+                var addPath = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Add path to ordered list"));
+                var addKnown = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Add known folder to ordered list"));
+                fields[5].Text = Path.Combine(customPlacesRoot, "First");
+                addPath.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, addPath));
+                fields[8].Text = Microsoft.Win32.FileDialogCustomPlaces.RoamingApplicationData.KnownFolder.ToString();
+                addKnown.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, addKnown));
+                fields[5].Text = Path.Combine(customPlacesRoot, "Third 日本語");
+                addPath.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, addPath));
+                var configured = lab.CreateDialog() ?? throw new InvalidOperationException("The mixed ordered places were rejected.");
+                if (configured.CustomPlaces.Count != 3 || configured.CustomPlaces[0].Path != Path.Combine(customPlacesRoot, "First") ||
+                    configured.CustomPlaces[1].KnownFolder != Microsoft.Win32.FileDialogCustomPlaces.RoamingApplicationData.KnownFolder ||
+                    configured.CustomPlaces[2].Path != Path.Combine(customPlacesRoot, "Third 日本語") || fields[5].Text.Length != 0 || fields[8].Text.Length != 0)
+                    throw new InvalidOperationException("The mixed ordered editor did not preserve the path-known-path entries.");
+            }
+            else
+            {
+                fields[5].Text = Path.Combine(customPlacesRoot, "First");
+                fields[9].Text = $"{Path.Combine(customPlacesRoot, "Second 日本語")}{Environment.NewLine}{Path.Combine(customPlacesRoot, "Third")}";
+            }
+        }
     }
 
     private static void VerifyOrderedCustomPlaces(FolderDialogWindow lab, TextBox[] fields, DependencyObject[] controls)
@@ -575,7 +602,12 @@ internal static partial class FolderDialogApplicationProbe
                     if (customRoot is not null)
                     {
                         var chooser = FindChooser(window);
-                        if (chooser == 0 || !HasOrderedShortcuts(chooser, Path.Combine(customRoot, "First"), Path.Combine(customRoot, "Second 日本語"), Path.Combine(customRoot, "Third"))) continue;
+                        if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MIXED_PLACES") == "1")
+                        {
+                            var config = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") ?? throw new InvalidOperationException("The mixed-place probe needs isolated XDG_CONFIG_HOME.");
+                            if (chooser == 0 || !HasOrderedShortcuts(chooser, Path.Combine(customRoot, "First"), config, Path.Combine(customRoot, "Third 日本語"))) continue;
+                        }
+                        else if (chooser == 0 || !HasOrderedShortcuts(chooser, Path.Combine(customRoot, "First"), Path.Combine(customRoot, "Second 日本語"), Path.Combine(customRoot, "Third"))) continue;
                         _customPlacesSeen = true;
                     }
                     _cancel!.Stop();
@@ -691,6 +723,13 @@ internal static partial class FolderDialogApplicationProbe
 
     private static bool HasOrderedShortcuts(nint chooser, params string[] expected)
     {
+        // GTK 3.24 adds the process working directory when the chooser is mapped.
+        // Require this exact fixture baseline as well as every configured shortcut.
+        var workingDirectory = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_SHORTCUT_CWD")
+            ?? throw new InvalidOperationException("The ordered shortcut probe requires an explicit working-directory baseline.");
+        if (Environment.CurrentDirectory != workingDirectory)
+            throw new InvalidOperationException("The ordered shortcut probe has an unexpected working directory.");
+        expected = [workingDirectory, .. expected];
         var folders = NativeMethods.ShortcutFolders(chooser);
         var paths = new List<string>();
         try
@@ -703,13 +742,9 @@ internal static partial class FolderDialogApplicationProbe
             }
         }
         finally { NativeMethods.FreeSList(folders); }
-        var previous = -1;
-        foreach (var path in expected)
-        {
-            var index = paths.IndexOf(path);
-            if (index <= previous) return false;
-            previous = index;
-        }
+        if (!paths.SequenceEqual(expected, StringComparer.Ordinal) && _ticks < 195) return false;
+        if (!paths.SequenceEqual(expected, StringComparer.Ordinal))
+            throw new InvalidOperationException($"GTK shortcut API order: [{string.Join(" | ", paths)}]; expected [{string.Join(" | ", expected)}]; configured [{string.Join(" | ", _customPlacesLab!.LastDialog!.CustomPlaces.Select(place => place.Path ?? place.KnownFolder.ToString()))}].");
         return true;
     }
 
