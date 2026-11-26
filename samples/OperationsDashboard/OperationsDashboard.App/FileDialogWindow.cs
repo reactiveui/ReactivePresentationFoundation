@@ -219,8 +219,8 @@ public sealed class FileDialogWindow : Window
     internal void DisplayResult(bool? result, FileDialog dialog)
     {
         _result.Text = result == true
-            ? $"Selected files:{Environment.NewLine}{string.Join(Environment.NewLine, dialog.FileNames)}{Environment.NewLine}Safe names:{Environment.NewLine}{string.Join(Environment.NewLine, dialog.SafeFileNames)}{Environment.NewLine}Filter index: {dialog.FilterIndex}"
-            : "Selection cancelled.";
+            ? FileDialogResultReport.Format(result, dialog.FileNames, dialog.SafeFileName, dialog.SafeFileNames, dialog.FilterIndex)
+            : FileDialogResultReport.Format(result);
     }
 
     private void ReadFiles(bool all)

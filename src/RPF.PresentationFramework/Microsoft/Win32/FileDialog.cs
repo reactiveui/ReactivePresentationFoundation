@@ -25,10 +25,10 @@ public abstract partial class FileDialog : CommonItemDialog
     public event CancelEventHandler FileOk;
 
     /// <summary>Gets the selected file name without its directory.</summary>
-    public string SafeFileName => Path.GetFileName(FileName);
+    public string SafeFileName => Path.GetFileName(FileName) ?? string.Empty;
 
     /// <summary>Gets a defensive copy of the selected names without their directories.</summary>
-    public string[] SafeFileNames => Array.ConvertAll(FileNames, Path.GetFileName);
+    public string[] SafeFileNames => Array.ConvertAll(FileNames, static name => Path.GetFileName(name) ?? string.Empty);
 
     /// <summary>Gets or sets the first selected file name.</summary>
     public string FileName
