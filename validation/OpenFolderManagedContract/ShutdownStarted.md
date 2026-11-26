@@ -1,5 +1,9 @@
 # Folder dialog during dispatcher shutdown
 
+[Active chooser shutdown observations](Wpf/OpenFolderActiveShutdownOracle.observations.md)
+compare owned and ownerless WPF 11 choosers when shutdown is requested after
+they are already visible. The ownerless acceptance path remains unverified.
+
 On 26 November 2026, the shared `OpenFolderShutdownOracleTests` test was run
 interactively on Windows x64 against genuine WPF 11.0.0 and a current-source RPF
 build. In each run, an ownerless native folder chooser opened from a fresh STA
