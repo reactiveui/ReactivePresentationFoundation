@@ -24,6 +24,8 @@
     </ItemGroup>
   </Target>
   <ItemGroup>
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/DragDropWindow.cs" Link="Dashboard/DragDropWindow.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/DragDropWorkspace.cs" Link="Dashboard/DragDropWorkspace.cs" />
     <Compile Include="../Shared/VisualParentTestExtensions.cs" Link="VisualParentTestExtensions.cs" />
     <Using Include="RPF.Tests.Common" />
   </ItemGroup>

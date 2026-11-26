@@ -13,6 +13,7 @@
           <Button Content="Application lifecycle" Style="{StaticResource Action}" Click="OpenApplicationLifecycle" Margin="0,0,8,0" />
           <Button Content="Parent-change lifecycle" Style="{StaticResource Action}" Click="OpenParentChangeLifecycle" Margin="0,0,8,0" />
           <Button Content="Interaction lab" Style="{StaticResource Action}" Click="OpenInteractionLab" Margin="0,0,8,0" />
+          <Button Content="Drag and drop" Style="{StaticResource Action}" Click="OpenDragDrop" Margin="0,0,8,0" />
           <Button Content="Desktop menus" Style="{StaticResource Action}" Click="OpenDesktopMenus" Margin="0,0,8,0" />
           <Button Content="Project task board" Style="{StaticResource Action}" Click="OpenTaskBoard" Margin="0,0,8,0" />
           <Button Content="Binding and style gallery" Style="{StaticResource Action}" Click="OpenBindingStyleGallery" Margin="0,0,8,0" />
