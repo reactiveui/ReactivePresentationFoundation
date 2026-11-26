@@ -11,6 +11,57 @@ namespace RPF.Presentation.Tests;
 /// <summary>Verifies the dashboard folder chooser's shared dialog configuration.</summary>
 public sealed class FolderDialogDemoTests
 {
+    /// <summary>Mixed shortcuts retain duplicates, known folders, and literal path whitespace.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OrderedPlacesInterleaveMultipleKnownFoldersAndPaths()
+    {
+        var first = FileDialogCustomPlaces.Desktop.KnownFolder;
+        var second = FileDialogCustomPlaces.Documents.KnownFolder;
+        var text = $"known:{first}\r\npath: first \nknown:{second}\npath: \nknown:{first}\n";
+        await Assert.That(FolderDialogDemo.TryParseOrderedPlaces(text, out var places, out var error)).IsTrue();
+        await Assert.That(error).IsEqualTo(string.Empty);
+        var empty = string.Empty;
+        var options = new FolderDialogOptions(empty, empty, empty, empty, empty, Place, null, false, true, true, false, true, false,
+            KnownFolder: Guid.Empty, AdditionalCustomPlaces: "legacy", OrderedCustomPlaces: places);
+        var dialog = FolderDialogDemo.Create(options);
+        await Assert.That(dialog.CustomPlaces.Count).IsEqualTo(8);
+        await Assert.That(dialog.CustomPlaces[0].Path).IsEqualTo(Place);
+        await Assert.That(dialog.CustomPlaces[1].Path).IsEqualTo("legacy");
+        await Assert.That(dialog.CustomPlaces[2].KnownFolder).IsEqualTo(Guid.Empty);
+        await Assert.That(dialog.CustomPlaces[3].KnownFolder).IsEqualTo(first);
+        await Assert.That(dialog.CustomPlaces[4].Path).IsEqualTo(" first ");
+        await Assert.That(dialog.CustomPlaces[5].KnownFolder).IsEqualTo(second);
+        await Assert.That(dialog.CustomPlaces[6].Path).IsEqualTo(WhitespacePlace);
+        await Assert.That(dialog.CustomPlaces[7].KnownFolder).IsEqualTo(first);
+        await Assert.That(FolderDialogDemo.Create(options with { UseNullCustomPlaces = true }).CustomPlaces).IsNull();
+    }
+
+    /// <summary>Invalid mixed shortcuts identify the source line rather than silently dropping it.</summary>
+    /// <param name="entry">The invalid entry.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("known:not-a-guid")]
+    [Arguments("path:")]
+    [Arguments("unprefixed")]
+    public async Task OrderedPlacesRejectInvalidEntries(string entry)
+    {
+        await Assert.That(FolderDialogDemo.TryParseOrderedPlaces($"\n{entry}", out _, out var error)).IsFalse();
+        await Assert.That(error.Contains("line 2", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Empty lines are ignored and prefixes are case insensitive.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OrderedPlacesAllowEmptyListAndCaseInsensitivePrefixes()
+    {
+        await Assert.That(FolderDialogDemo.TryParseOrderedPlaces("\r\n", out var empty, out _)).IsTrue();
+        await Assert.That(empty.Count).IsEqualTo(0);
+        await Assert.That(FolderDialogDemo.TryParseOrderedPlaces($"PATH:known:literal\nKNOWN:{Guid.Empty}", out var places, out _)).IsTrue();
+        await Assert.That(places[0].Path).IsEqualTo("known:literal");
+        await Assert.That(places[1].KnownFolder).IsEqualTo(Guid.Empty);
+    }
+
     /// <summary>The literal shortcut used by configuration checks.</summary>
     private const string Place = "place";
 

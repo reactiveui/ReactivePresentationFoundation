@@ -133,10 +133,9 @@ internal static partial class FolderDialogApplicationProbe
             var fields = controls.OfType<TextBox>().ToArray();
             var presets = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Choose a known folder"));
             var languages = controls.OfType<ComboBox>().Single(c => c.Items.Count > 0 && Equals(c.Items[0], "Current language"));
-            var expectedNames = new[] { "Dialog title", "Initial directory", "Default directory", "Root directory hint", "Initial folder name", "Custom place", "Client GUID (optional)", "Tag (retained on reset)", "Known-folder GUID (optional)", "Additional custom places (one per line)" };
-            if (fields.Length != expectedNames.Length || fields.Where((field, index) => UIElementAutomationPeer.CreatePeerForElement(field)!.GetName() != expectedNames[index]).Any())
-                throw new InvalidOperationException("The folder fields do not expose their captions to automation.");
+            VerifyFolderFieldNames(fields);
             VerifyCustomPlaces(lab, fields);
+            VerifyOrderedCustomPlaces(lab, fields, controls);
             if (UIElementAutomationPeer.CreatePeerForElement(presets)!.GetName() != "Predefined known folder" ||
                 UIElementAutomationPeer.CreatePeerForElement(languages)!.GetName() != "Dialog UI language")
                 throw new InvalidOperationException("The folder selectors do not expose their captions to automation.");
@@ -178,8 +177,9 @@ internal static partial class FolderDialogApplicationProbe
             validate.IsChecked = false;
             reject.IsChecked = true;
             rejectFirst.IsChecked = true;
+            fields[10].Text = "known:not-a-guid";
             reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reset));
-            var resetPassed = fields.Take(7).All(field => field.Text == string.Empty) && fields[7].Text == "operator context" && fields[8].Text == string.Empty && fields[9].Text == string.Empty && presets.SelectedIndex == 0 && recent.IsChecked == true &&
+            var resetPassed = fields.Take(7).All(field => field.Text == string.Empty) && fields[7].Text == "operator context" && fields[8].Text == string.Empty && fields[9].Text == string.Empty && fields[10].Text == string.Empty && presets.SelectedIndex == 0 && recent.IsChecked == true &&
                 multiple.IsChecked == false && links.IsChecked == true && hidden.IsChecked == false &&
                 validate.IsChecked == true && reject.IsChecked == true && rejectFirst.IsChecked == true &&
                 controls.OfType<TextBlock>().Any(t => t.Text == "Dialog options reset. Tag and the FolderOk rejection setting are retained.");
@@ -298,6 +298,13 @@ internal static partial class FolderDialogApplicationProbe
             Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_INVALID_CONTACTS") is null ? 1 : 7;
     }
 
+    private static void VerifyFolderFieldNames(TextBox[] fields)
+    {
+        var expectedNames = new[] { "Dialog title", "Initial directory", "Default directory", "Root directory hint", "Initial folder name", "Custom place", "Client GUID (optional)", "Tag (retained on reset)", "Known-folder GUID (optional)", "Additional custom places (one per line)", "Ordered custom places (path: or known: per line)" };
+        if (fields.Length != expectedNames.Length || fields.Where((field, index) => UIElementAutomationPeer.CreatePeerForElement(field)!.GetName() != expectedNames[index]).Any())
+            throw new InvalidOperationException("The folder fields do not expose their captions to automation.");
+    }
+
     private static void VerifyKnownFolderPresets(ComboBox presets, TextBox field)
     {
         var expectedPresets = new[]
@@ -342,6 +349,30 @@ internal static partial class FolderDialogApplicationProbe
             dialog.CustomPlaces[1].Path != "second place" || dialog.CustomPlaces[2].Path != "third place")
             throw new InvalidOperationException("The custom places were not retained in order.");
         fields[5].Text = string.Empty;
+    }
+
+    private static void VerifyOrderedCustomPlaces(FolderDialogWindow lab, TextBox[] fields, DependencyObject[] controls)
+    {
+        fields[9].Text = string.Empty;
+        var addPath = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Add path to ordered list"));
+        var addKnown = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Add known folder to ordered list"));
+        var first = Microsoft.Win32.FileDialogCustomPlaces.Desktop.KnownFolder;
+        var second = Microsoft.Win32.FileDialogCustomPlaces.Documents.KnownFolder;
+        fields[8].Text = first.ToString();
+        addKnown.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, addKnown));
+        fields[5].Text = "interleaved path";
+        addPath.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, addPath));
+        fields[8].Text = second.ToString();
+        addKnown.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, addKnown));
+        var dialog = lab.CreateDialog() ?? throw new InvalidOperationException("The ordered custom places were rejected.");
+        if (dialog.CustomPlaces.Count != 3 || dialog.CustomPlaces[0].KnownFolder != first ||
+            dialog.CustomPlaces[1].Path != "interleaved path" || dialog.CustomPlaces[2].KnownFolder != second ||
+            fields[5].Text.Length != 0 || fields[8].Text.Length != 0)
+            throw new InvalidOperationException("The ordered custom places were not transferred in sequence.");
+        fields[10].Text = "known:not-a-guid";
+        if (lab.CreateDialog() is not null)
+            throw new InvalidOperationException("An invalid ordered known-folder GUID was accepted.");
+        fields[10].Text = string.Empty;
     }
 
     private static string VerifyReopen(FolderDialogWindow lab, ButtonBase reopen, DependencyObject[] controls, bool cancelledState)

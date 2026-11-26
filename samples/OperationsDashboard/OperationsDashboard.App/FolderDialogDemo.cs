@@ -45,6 +45,14 @@ internal static class FolderDialogDemo
             {
                 dialog.CustomPlaces.Add(new(knownFolder));
             }
+
+            if (options.OrderedCustomPlaces is { } orderedPlaces)
+            {
+                foreach (var place in orderedPlaces)
+                {
+                    dialog.CustomPlaces.Add(place);
+                }
+            }
         }
 
         if (options.RejectSelection)
@@ -88,6 +96,44 @@ internal static class FolderDialogDemo
             $"Folder name after cancellation: {dialog.FolderName}",
             $"Stored folder count: {dialog.FolderNames.Length}",
             $"Safe name after cancellation: {dialog.SafeFolderName}");
+
+    /// <summary>Parses editable mixed shortcuts while retaining literal path whitespace.</summary>
+    /// <param name="text">One path: or known: entry per line.</param>
+    /// <param name="places">The parsed shortcuts in order.</param>
+    /// <param name="error">The invalid line description, if any.</param>
+    /// <returns>Whether every entry is valid.</returns>
+    internal static bool TryParseOrderedPlaces(string text, out IReadOnlyList<FileDialogCustomPlace> places, out string error)
+    {
+        var parsed = new List<FileDialogCustomPlace>();
+        places = parsed;
+        error = string.Empty;
+        using var reader = new StringReader(text);
+        var number = 0;
+        while (reader.ReadLine() is { } line)
+        {
+            number++;
+            if (line.Length == 0)
+            {
+                continue;
+            }
+
+            if (line.StartsWith("path:", StringComparison.OrdinalIgnoreCase) && line.Length > "path:".Length)
+            {
+                parsed.Add(new(line["path:".Length..]));
+            }
+            else if (line.StartsWith("known:", StringComparison.OrdinalIgnoreCase) && Guid.TryParse(line["known:".Length..], out var identifier))
+            {
+                parsed.Add(new(identifier));
+            }
+            else
+            {
+                error = $"Ordered custom place line {number}: enter path: followed by a path, or known: followed by a valid GUID.";
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /// <summary>Adds each nonempty line without trimming literal paths.</summary>
     /// <param name="dialog">The dialog being configured.</param>

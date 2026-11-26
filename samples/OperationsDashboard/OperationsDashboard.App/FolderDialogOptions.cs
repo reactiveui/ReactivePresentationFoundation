@@ -21,6 +21,7 @@ namespace OperationsDashboard.App;
 /// <param name="RejectFirstSelection">Whether to veto only the first selection.</param>
 /// <param name="AdditionalCustomPlaces">Optional additional literal places, one per line.</param>
 /// <param name="UseNullCustomPlaces">Whether to replace the custom-place collection with null.</param>
+/// <param name="OrderedCustomPlaces">Additional mixed path and known-folder shortcuts in display order.</param>
 internal sealed record FolderDialogOptions(
     string Title,
     string InitialDirectory,
@@ -38,4 +39,5 @@ internal sealed record FolderDialogOptions(
     Guid? KnownFolder = null,
     bool RejectFirstSelection = false,
     string? AdditionalCustomPlaces = null,
-    bool UseNullCustomPlaces = false);
+    bool UseNullCustomPlaces = false,
+    IReadOnlyList<Microsoft.Win32.FileDialogCustomPlace>? OrderedCustomPlaces = null);

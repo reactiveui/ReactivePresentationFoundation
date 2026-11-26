@@ -18,6 +18,7 @@ public sealed class FolderDialogWindow : Window
     private readonly TextBox _tag = new();
     private readonly TextBox _knownFolder = new();
     private readonly TextBox _additionalPlaces = new() { AcceptsReturn = true, Height = 72, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+    private readonly TextBox _orderedPlaces = new() { AcceptsReturn = true, Height = 100, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     private readonly ComboBox _knownFolderPresets = new();
     private readonly ComboBox _dialogCulture = new();
     private readonly CheckBox _multiple = new() { Content = "Allow multiple folders" };
@@ -83,6 +84,35 @@ public sealed class FolderDialogWindow : Window
         AddKnownFolderPresets(panel);
         AddField(panel, "Known-folder GUID (optional)", _knownFolder);
         AddField(panel, "Additional custom places (one per line)", _additionalPlaces);
+        AddField(panel, "Ordered custom places (path: or known: per line)", _orderedPlaces);
+        panel.Children.Add(new TextBlock { Text = "These entries append after Custom place, Additional custom places and Known-folder GUID. Move, edit or delete lines to change their order; path: preserves all following spaces. Add buttons transfer the current path or known-folder GUID into this list, so you can interleave several of each.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
+        var placeActions = new WrapPanel();
+        var addPath = new Button { Content = "Add path to ordered list", Padding = new Thickness(8) };
+        addPath.Click += (_, _) =>
+        {
+            if (_place.Text.Length != 0)
+            {
+                AppendOrderedPlace($"path:{_place.Text}");
+                _place.Text = string.Empty;
+            }
+        };
+        placeActions.Children.Add(addPath);
+        var addKnown = new Button { Content = "Add known folder to ordered list", Padding = new Thickness(8), Margin = new Thickness(8, 0, 0, 0) };
+        addKnown.Click += (_, _) =>
+        {
+            if (Guid.TryParse(_knownFolder.Text, out var identifier))
+            {
+                AppendOrderedPlace($"known:{identifier}");
+                _knownFolderPresets.SelectedIndex = 0;
+                _knownFolder.Text = string.Empty;
+            }
+            else
+            {
+                _result.Text = "Select a predefined known folder or enter a valid known-folder GUID before adding it.";
+            }
+        };
+        placeActions.Children.Add(addKnown);
+        panel.Children.Add(placeActions);
         var options = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
         foreach (var option in new[] { _multiple, _recent, _links, _hidden, _validate, _reject, _rejectFirst, _implicitOwner, _nullPlaces })
         {
@@ -119,6 +149,9 @@ public sealed class FolderDialogWindow : Window
         AutomationProperties.SetName(field, label);
         panel.Children.Add(field);
     }
+
+    private void AppendOrderedPlace(string entry) => _orderedPlaces.Text +=
+        (_orderedPlaces.Text.Length == 0 || _orderedPlaces.Text.EndsWith('\n') ? string.Empty : Environment.NewLine) + entry;
 
     private void AddKnownFolderPresets(Panel panel)
     {
@@ -246,6 +279,7 @@ public sealed class FolderDialogWindow : Window
         _name.Text = dialog.FolderName;
         _place.Text = string.Empty;
         _additionalPlaces.Text = string.Empty;
+        _orderedPlaces.Text = string.Empty;
         _client.Text = dialog.ClientGuid?.ToString() ?? string.Empty;
         _tag.Text = dialog.Tag as string ?? string.Empty;
         _knownFolder.Text = string.Empty;
@@ -295,10 +329,19 @@ public sealed class FolderDialogWindow : Window
             }
         }
 
+        IReadOnlyList<FileDialogCustomPlace>? orderedPlaces = null;
+        if (_nullPlaces.IsChecked != true && !allowInvalidValues &&
+            !FolderDialogDemo.TryParseOrderedPlaces(_orderedPlaces.Text, out orderedPlaces, out var placeError))
+        {
+            _result.Text = placeError;
+            _names.Text = string.Empty;
+            return null;
+        }
+
         var options = new FolderDialogOptions(_title.Text, _initial.Text, _fallback.Text, _root.Text, _name.Text, _place.Text,
             client, _multiple.IsChecked == true, _recent.IsChecked == true, _links.IsChecked == true,
             _hidden.IsChecked == true, _validate.IsChecked == true, _reject.IsChecked == true, knownFolder, _rejectFirst.IsChecked == true,
-            _additionalPlaces.Text, _nullPlaces.IsChecked == true);
+            _additionalPlaces.Text, _nullPlaces.IsChecked == true, orderedPlaces);
         var dialog = FolderDialogDemo.Create(options);
         dialog.Tag = _tag.Text;
         return dialog;
