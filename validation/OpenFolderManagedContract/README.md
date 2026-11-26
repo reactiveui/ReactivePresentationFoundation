@@ -1,5 +1,9 @@
 # OpenFolderDialog managed contract characterization
 
+[Null safe-name observations](NullSafeNames.md) compare mixed materialized
+selections on WPF and RPF, including defensive copies, without exercising a
+native chooser.
+
 The [reentrant Shell enumeration failure observations](EnumerationFailure.md)
 extend the callback oracle with nine count, item, parsing-name and filter failure
 cases, with matching RPF regressions and Windows/Fedora .NET 11.0.0 provenance.
