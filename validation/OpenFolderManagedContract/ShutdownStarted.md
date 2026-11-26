@@ -16,7 +16,28 @@ thread and has a 60-second deadline. The RPF coverage output is in
 `C:/Temp/rpf-folder-shutdown-oracle-coverage`. Both projects built on Windows
 with SDK 11.0.100, runtime 11.0.0 and zero warnings or errors.
 
-This does not verify accepted selections, owned dialogs, a shutdown initiated
-while a chooser is already open, Linux GTK, macOS, or visual parity. In
-particular, the WPF result is a baseline for further Linux investigation, not
-evidence that the GTK implementation already matches it.
+## GTK admission
+
+Before the fix, Fedora 45 public-dialog tests failed all three cancellation,
+acceptance and veto cases on both isolated X11 and headless Weston Wayland:
+the dispatcher lifetime guard threw before opening the chooser. A fresh Fedora
+source build with the revised lifetime and GTK service admission guards passed
+all three cases on each backend, with no skips. The tests check the caller and
+worker threads, callback selection and rollback, and completed shutdown. A
+separate test confirmed that a fully stopped dispatcher still rejects the
+dialog. Build and test logs are under `/home/rpf/folder-shutdown-fixed-*` and
+`/home/rpf/folder-shutdown-finished.log`; the pre-fix failures remain in the
+corresponding non-`fixed` logs. Portable PDB checksums matched the compiled
+dialog guard and test source. The Fedora build used .NET 11.0.0 and had zero
+warnings or errors.
+
+The shared GTK service tests passed eight cases each on Windows and Fedora 45;
+Fedora used the Windows-built portable test binaries. These include the new
+shutdown-handler admission check and the existing cleanup check for an
+operation already in progress. The Windows .NET 11 framework source build also
+passed without warnings or errors.
+
+These checks do not establish accepted-selection behavior in WPF during
+shutdown, owned-dialog repainting, shutdown initiated while a native chooser is
+already open, physical input, macOS, or visual parity. Fedora ran under WSL2;
+the Weston test used a headless compositor. The inventory entry remains open.

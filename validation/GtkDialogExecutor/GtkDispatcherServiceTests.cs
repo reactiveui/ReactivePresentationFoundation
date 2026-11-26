@@ -296,6 +296,40 @@ public sealed class GtkDispatcherServiceTests
         await Assert.That(cleaned).IsTrue();
     }
 
+    /// <summary>Work admitted from a shutdown handler remains usable until that handler returns.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WorkStartedInsideShutdownHandlerIsNotPrematurelyCancelled()
+    {
+        await using var service = new Service(static () => { }, static () => { });
+        using var deadline = new CancellationTokenSource(Timeout);
+        var observation = await RunOnThread(() =>
+        {
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            var cancelled = true;
+            var callbackOnCaller = false;
+            dispatcher.ShutdownStarted += (_, _) =>
+            {
+                cancelled = service.Invoke(token =>
+                {
+                    var callback = dispatcher.InvokeAsync(() => callbackOnCaller = dispatcher.CheckAccess()).Task;
+                    if (!CallerWait.Wait(callback, deadline.Token))
+                    {
+                        throw new TimeoutException("The shutdown handler did not process its callback.");
+                    }
+
+                    return token.IsCancellationRequested;
+                });
+            };
+            dispatcher.InvokeShutdown();
+            return (cancelled, callbackOnCaller, dispatcher.HasShutdownFinished);
+        }).WaitAsync(Timeout);
+
+        await Assert.That(observation.cancelled).IsFalse();
+        await Assert.That(observation.callbackOnCaller).IsTrue();
+        await Assert.That(observation.HasShutdownFinished).IsTrue();
+    }
+
     /// <summary>Runs a synchronous caller on an isolated dispatcher thread.</summary>
     /// <typeparam name="T">The result type.</typeparam>
     /// <param name="callback">The caller operation.</param>

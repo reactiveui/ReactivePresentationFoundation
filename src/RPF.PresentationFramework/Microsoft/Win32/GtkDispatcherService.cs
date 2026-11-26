@@ -4,7 +4,6 @@
 using System.Globalization;
 using System.Runtime.ExceptionServices;
 using System.Windows.Threading;
-using RPF.Presentation;
 
 namespace Microsoft.Win32;
 
@@ -138,7 +137,9 @@ internal sealed class GtkDispatcherService(Action initialize, Action pumpCaller)
 
         try
         {
-            if (cancelOnShutdown && PresentationRuntime.IsDispatcherStopping)
+            // A dialog opened from ShutdownStarted may run until that handler returns,
+            // as on WPF. Operations admitted earlier are cancelled by the subscription.
+            if (cancelOnShutdown && dispatcher.HasShutdownStarted)
             {
                 cancellation.Cancel();
             }

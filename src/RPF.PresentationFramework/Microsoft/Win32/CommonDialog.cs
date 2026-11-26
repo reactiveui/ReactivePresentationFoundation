@@ -259,9 +259,10 @@ public abstract class CommonDialog
     /// <returns>The platform result.</returns>
     private bool ShowCore(Window owner, IntPtr? capturedHandle = null)
     {
-        // Unix item-dialog backends currently depend on managed dispatcher frames.
-        // Other common dialogs retain WPF's dispatcher shutdown behavior.
-        using var lifetime = RequiresUnixDispatcher && !OperatingSystem.IsWindows()
+        // On GTK, a synchronous ShutdownStarted handler keeps shutdown from completing.
+        // Otherwise Unix item-dialog backends retain the dispatcher until their frames finish.
+        using var lifetime = RequiresUnixDispatcher && !OperatingSystem.IsWindows() &&
+            (!OperatingSystem.IsLinux() || !RPF.Presentation.PresentationRuntime.IsDispatcherStopping || Dispatcher.CurrentDispatcher.HasShutdownStarted)
             ? RPF.Threading.DispatcherLifetime.PreventShutdown(Dispatcher.CurrentDispatcher)
             : null;
         var previousOwner = DialogOwner;
