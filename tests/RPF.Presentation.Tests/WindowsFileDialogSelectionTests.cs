@@ -30,6 +30,38 @@ public sealed class WindowsFileDialogSelectionTests
     /// <summary>The failing HRESULT returned by the synthetic Shell method.</summary>
     private const int Failure = unchecked((int)0x80004005);
 
+    /// <summary>Result-reader failure retains reentrant selection changes before the acceptance transaction starts.</summary>
+    /// <param name="save">Whether to exercise a save model.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FailedNameReadRetainsReentrantState(bool save)
+    {
+        FileDialog dialog = save ? new SaveFileDialog() : new OpenFileDialog();
+        dialog.FileName = PreviousName;
+        dialog.FilterIndex = PreviousIndex;
+        var error = new IOException("result read failed");
+        var filterReads = 0;
+        var notifications = 0;
+        dialog.FileOk += (_, _) => notifications++;
+        var thrown = await Assert.That(() => Accept(
+            dialog,
+            () =>
+            {
+                dialog.FileName = CandidateName;
+                dialog.FilterIndex = ReentrantIndex;
+                throw error;
+            },
+            () => ++filterReads)).Throws<IOException>();
+
+        await Assert.That(thrown).IsSameReferenceAs(error);
+        await Assert.That(dialog.FileName).IsEqualTo(CandidateName);
+        await Assert.That(dialog.FilterIndex).IsEqualTo(ReentrantIndex);
+        await Assert.That(filterReads).IsEqualTo(0);
+        await Assert.That(notifications).IsEqualTo(0);
+    }
+
     /// <summary>A null Shell element fails configured extension processing and rolls the transaction back.</summary>
     /// <param name="save">Whether to use a save model.</param>
     /// <param name="filter">Whether extension candidates come from the filter.</param>

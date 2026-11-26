@@ -41,6 +41,9 @@ public sealed class WindowsFileDialogEventTests
     /// <summary>The name assigned during the Shell window query.</summary>
     private const string WindowName = "window-name";
 
+    /// <summary>The name assigned during Shell result retrieval.</summary>
+    private const string ReentrantName = "reentrant";
+
     /// <summary>The parsing name returned by the fake Shell item.</summary>
     private const string SelectedName = "C:\\selected.txt";
 
@@ -81,23 +84,24 @@ public sealed class WindowsFileDialogEventTests
         var result = InvokeCallback(save, scenario);
         var accepts = scenario == AcceptScenario;
         var notifies = scenario is AcceptScenario or VetoScenario or ThrowScenario;
+        var rejectedName = scenario == NamesScenario ? ReentrantName : PreviousName;
         await Assert.That(result.HResult).IsEqualTo(scenario is VetoScenario or PromptScenario or MissingScenario ? 1 : 0);
-        await Assert.That(result.Model.FileName).IsEqualTo(accepts ? SelectedName : PreviousName);
+        await Assert.That(result.Model.FileName).IsEqualTo(accepts ? SelectedName : rejectedName);
         await Assert.That(result.Model.FilterIndex).IsEqualTo(accepts ? SelectedIndex : ReentrantIndex);
         await VerifyCallbackReads(result, scenario, notifies);
     }
 
-    /// <summary>The transaction snapshots selection after the Shell window query.</summary>
+    /// <summary>A failed result read retains mutations performed after the Shell window query.</summary>
     /// <param name="save">Whether to use the save-result path.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task FailedResultReadRetainsWindowQuerySelection(bool save)
+    public async Task FailedResultReadRetainsResultReaderSelection(bool save)
     {
         var result = InvokeCallback(save, WindowScenario);
         await Assert.That(result.HResult).IsEqualTo(0);
-        await Assert.That(result.Model.FileName).IsEqualTo(WindowName);
+        await Assert.That(result.Model.FileName).IsEqualTo(ReentrantName);
         await Assert.That(result.Model.FilterIndex).IsEqualTo(ReentrantIndex);
         await Assert.That(result.Notifications).IsEqualTo(0);
         await Assert.That(result.FilterReads).IsEqualTo(0);
@@ -347,7 +351,7 @@ public sealed class WindowsFileDialogEventTests
     {
         var context = Context(instance);
         context.ResultReads++;
-        context.Model.FileName = "reentrant";
+        context.Model.FileName = ReentrantName;
         context.Model.FilterIndex = ReentrantIndex;
         var fails = context.Scenario is NamesScenario or WindowScenario;
         *result = fails ? 0 : instance;

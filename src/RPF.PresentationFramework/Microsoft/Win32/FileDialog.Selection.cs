@@ -38,10 +38,12 @@ public abstract partial class FileDialog
         var previous = Items;
         var previousFilter = FilterIndex;
         var filterCaptured = false;
+        var namesCaptured = false;
         var accepted = false;
         try
         {
             Items = readNames();
+            namesCaptured = true;
             previousFilter = FilterIndex;
             filterCaptured = true;
             FilterIndex = readFilterIndex();
@@ -57,8 +59,9 @@ public abstract partial class FileDialog
         }
         finally
         {
-            if (!accepted)
+            if (!accepted && namesCaptured)
             {
+                // WPF retains reentrant result-reader changes if retrieval itself fails.
                 Items = previous;
                 if (filterCaptured)
                 {

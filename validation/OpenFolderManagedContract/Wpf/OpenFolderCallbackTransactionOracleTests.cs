@@ -447,6 +447,11 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
         var instance = (nint*)self;
         instance[ResultsIndex]++;
         SetName((CommonItemDialog)GCHandle.FromIntPtr(instance[HandleIndex]).Target!, ReentrantName);
+        if (GCHandle.FromIntPtr(instance[HandleIndex]).Target is FileDialog file)
+        {
+            file.FilterIndex = ReentrantFilter;
+        }
+
         *items = instance[FailureIndex] == 0 ? self : 0;
         return instance[FailureIndex] == 0 ? 0 : Failure;
     }

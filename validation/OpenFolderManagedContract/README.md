@@ -1,5 +1,18 @@
 # OpenFolderDialog managed contract characterization
 
+On 26 November 2026, the synthetic Shell oracle was extended to exercise file
+result-read failures and reentrant model mutations. All 61 callback cases passed
+against WPF 11 on Windows. The added open and save cases show that a failed
+result read retains reentrant name and filter changes; after a successful read,
+a veto or throwing handler instead restores the earlier name and the filter
+snapshot taken after the read. The related RPF selection and callback fixture
+passed 44 cases without skips on Windows and on Fedora 45; both used freshly
+compiled presentation assemblies, with the Fedora fixture built from source on
+Fedora. Integrated Windows and Fedora runs each passed 48 cases with two
+Windows-interactive cases skipped. The synthetic interfaces do not establish real Shell COM lifetime or
+interactive retry behavior. The new failure cases cover `GetResults` and
+`GetResult`, not failures in individual item enumeration or filter-index calls.
+
 Further synthetic Shell cases on 25 November 2026 compared null names with
 configured default and filter extensions, including null elements at the first,
 middle and last positions of a selection. The WPF 11 callback oracle passed
