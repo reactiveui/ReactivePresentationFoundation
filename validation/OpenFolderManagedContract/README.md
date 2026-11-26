@@ -1,5 +1,8 @@
 # OpenFolderDialog managed contract characterization
 
+[Empty-result and failed-window-query observations](EmptyResults.md) cover nine
+additional synthetic folder callback cases, with matching Windows/Fedora RPF tests.
+
 [Null safe-name observations](NullSafeNames.md) compare mixed materialized
 selections on WPF and RPF, including defensive copies, without exercising a
 native chooser.

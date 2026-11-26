@@ -438,7 +438,7 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
         }
 
         *window = 0;
-        return 0;
+        return instance[FailureIndex] == -1 ? Failure : 0;
     }
 
     /// <summary>Reenters the model and returns either a result array or an error.</summary>

@@ -146,6 +146,7 @@ public sealed partial class WindowsFolderDialogCallbackTransactionTests
     /// <param name="throwOnEvent">Whether the event handler throws.</param>
     /// <param name="nullName">Whether GetDisplayName succeeds with a null pointer.</param>
     /// <param name="failureStage">The enumeration method to fail, or zero.</param>
+    /// <param name="emptyConfiguration">Optional empty-array model and handler configuration.</param>
     /// <returns>The callback result and observed model state.</returns>
     private static unsafe (int HResult, string FolderName, string? ObservedName, int Notifications, int Results, int Windows, bool NullNameObserved, bool NullNameRetained, int FailureCalls)
         InvokeFileOk(
@@ -154,7 +155,8 @@ public sealed partial class WindowsFolderDialogCallbackTransactionTests
         bool mutateWindow,
         bool throwOnEvent = false,
         bool nullName = false,
-        int failureStage = 0)
+        int failureStage = 0,
+        Action<OpenFolderDialog>? emptyConfiguration = null)
     {
         Span<nint> table = stackalloc nint[GetResultsSlot + 1];
         table.Clear();
@@ -166,6 +168,7 @@ public sealed partial class WindowsFolderDialogCallbackTransactionTests
         table[8] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)&GetItem;
         table[GetResultsSlot] = (nint)(delegate* unmanaged[Stdcall]<nint, nint*, int>)&GetResults;
         var model = new OpenFolderDialog { FolderName = InitialName };
+        emptyConfiguration?.Invoke(model);
         var notifications = 0;
         string? observedName = null;
         var nullNameObserved = false;
@@ -184,12 +187,13 @@ public sealed partial class WindowsFolderDialogCallbackTransactionTests
         var handle = GCHandle.Alloc(model);
         try
         {
-            Span<nint> instance = stackalloc nint[FailureCallsIndex + 1];
+            Span<nint> instance = stackalloc nint[EmptyResultsIndex + 1];
             instance.Clear();
             instance[HandleIndex] = GCHandle.ToIntPtr(handle);
             instance[FailureIndex] = fail ? 1 : failureStage;
             instance[MutateWindowIndex] = mutateWindow ? 1 : 0;
             instance[NullNameIndex] = nullName ? 1 : 0;
+            instance[EmptyResultsIndex] = emptyConfiguration is not null ? 1 : 0;
             fixed (nint* vtable = table, dialog = instance)
             {
                 instance[0] = (nint)vtable;
@@ -258,7 +262,7 @@ public sealed partial class WindowsFolderDialogCallbackTransactionTests
         }
 
         *window = 0;
-        return 0;
+        return instance[FailureIndex] == -1 ? Failure : 0;
     }
 
     /// <summary>Reenters the model and returns either a result array or an error.</summary>
@@ -288,7 +292,7 @@ public sealed partial class WindowsFolderDialogCallbackTransactionTests
             return Failure;
         }
 
-        *count = 1;
+        *count = ((nint*)self)[EmptyResultsIndex] != 0 ? 0U : 1U;
         return 0;
     }
 
