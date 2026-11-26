@@ -190,6 +190,12 @@ retaining pointers for another scope. These checks cover the automatic
 multi-selection probe only. Other probe modes, physical input, native Windows
 interaction and macOS execution were not verified in this batch.
 
+The reset retry also passed on Fedora X11 and Wayland when the initial
+selection was accepted without a veto, as well as when it was vetoed once.
+The probe records the initial and post-reset veto displays separately and
+checks that the retained handler allows the second post-reset selection.
+The instrumented Windows showcase compiled; native interaction was not tested.
+
 The ordered-place editor's parser and collection ordering passed 12 focused
 tests on both Windows and Fedora 45. An instrumented portable showcase smoke
 passed on Fedora under headless Weston for explicit and implicit owners; it

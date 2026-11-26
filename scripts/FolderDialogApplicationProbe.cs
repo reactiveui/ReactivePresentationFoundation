@@ -23,6 +23,7 @@ internal static partial class FolderDialogApplicationProbe
     private static bool _vetoSubmitted;
     private static bool _vetoDisplayed;
     private static bool _reopeningAccepted;
+    private static bool _resetRetainedVeto;
     private static bool _contactsSeen;
     private static bool _videosSeen;
     private static bool _videosOmitted;
@@ -248,6 +249,7 @@ internal static partial class FolderDialogApplicationProbe
             var cancelledState = result == "Selection cancelled." && controls.OfType<TextBlock>().Any(t => t.Text ==
                 $"Folder name after cancellation: previous-folder{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: previous-folder");
             var observedNullPlaces = nullPlaces.IsChecked == true && lab.LastDialog is { CustomPlaces: null };
+            var initialVetoDisplayed = _vetoDisplayed;
             diagnostics += VerifyReopen(lab, reopen, controls, cancelledState);
             diagnostics += VerifyAcceptedReopen(lab, reopen, controls, result);
             diagnostics += $"custom-places={_customPlacesSeen}{Environment.NewLine}null-places={observedNullPlaces}{Environment.NewLine}implicit-owner={implicitOwner.IsChecked == true}{Environment.NewLine}videos-shortcut={_videosSeen}{Environment.NewLine}videos-omitted={_videosOmitted}{Environment.NewLine}profile-shortcut={_profileSeen}{Environment.NewLine}invalid-home-omitted={_invalidHomeOmitted}{Environment.NewLine}independent-music={_independentMusicSeen}{Environment.NewLine}downloads-shortcut={_downloadsSeen}{Environment.NewLine}downloads-omitted={_downloadsOmitted}{Environment.NewLine}";
@@ -262,7 +264,7 @@ internal static partial class FolderDialogApplicationProbe
             }
             var lastAttempt = lastAttemptText.Text.Replace(Environment.NewLine, " | ", StringComparison.Ordinal);
             var multipleWitness = autoMulti ? $"gtk-multiple-owner={_gtkMultipleOwnerVerified}{Environment.NewLine}gtk-multiple-cancelled={_gtkMultipleCancellationVerified}{Environment.NewLine}gtk-multiple-entered-cancelled={_gtkMultipleEnteredCancellationVerified}{Environment.NewLine}gtk-multiple-pending={Volatile.Read(ref _gtkMultipleHandles)}{Environment.NewLine}" : string.Empty;
-            Write($"{diagnostics}{multipleWitness}native-cancel={result == "Selection cancelled."}{Environment.NewLine}cancelled-state={cancelledState}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}responses={_responses}{Environment.NewLine}probe-cancelled={_probeCancelled}{Environment.NewLine}ticks={_ticks}{Environment.NewLine}rpf-accessible={_rpfAccessible}{Environment.NewLine}gtk-accessible={_gtkAccessible}{Environment.NewLine}accessible-activated={_accessibleActivated}{Environment.NewLine}accessible-mode={_accessibleClientMode}{Environment.NewLine}accessible-error={_accessibleError}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}invalid-warning={_invalidWarning}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}native-last-attempt={nativeAttempt}{Environment.NewLine}veto-displayed={_vetoDisplayed}{Environment.NewLine}last-attempt={lastAttempt}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
+            Write($"{diagnostics}{multipleWitness}native-cancel={result == "Selection cancelled."}{Environment.NewLine}cancelled-state={cancelledState}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}responses={_responses}{Environment.NewLine}probe-cancelled={_probeCancelled}{Environment.NewLine}ticks={_ticks}{Environment.NewLine}rpf-accessible={_rpfAccessible}{Environment.NewLine}gtk-accessible={_gtkAccessible}{Environment.NewLine}accessible-activated={_accessibleActivated}{Environment.NewLine}accessible-mode={_accessibleClientMode}{Environment.NewLine}accessible-error={_accessibleError}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}invalid-warning={_invalidWarning}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}native-last-attempt={nativeAttempt}{Environment.NewLine}veto-displayed={initialVetoDisplayed}{Environment.NewLine}last-attempt={lastAttempt}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
         }
         catch (Exception error)
         {
@@ -490,15 +492,18 @@ internal static partial class FolderDialogApplicationProbe
             dialog.Multiselect = true;
             _ticks = 0;
             _vetoSubmitted = false;
+            _vetoDisplayed = false;
+            _resetRetainedVeto = true;
             _cancel!.Start();
             reopen.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, reopen));
             _cancel.Stop();
-            if (calls != 2 || dialog.FolderNames.Length != 2 || !controls.OfType<TextBlock>().Any(t => t.Text == "FolderOk attempts: 2"))
+            if (calls != 2 || !_vetoDisplayed || dialog.FolderNames.Length != 2 || !controls.OfType<TextBlock>().Any(t => t.Text == "FolderOk attempts: 2"))
                 throw new InvalidOperationException("The reset dialog did not retain its veto handler through a successful retry.");
-            return $"reset-handler-retained=True{Environment.NewLine}";
+            return $"reset-handler-retained=True{Environment.NewLine}reset-veto-displayed=True{Environment.NewLine}";
         }
         finally
         {
+            _resetRetainedVeto = false;
             _cancel!.Stop();
             CancelGtkMultiple();
             dialog.FolderOk -= retained;
@@ -982,7 +987,7 @@ internal static partial class FolderDialogApplicationProbe
             }
         }
 
-        var veto = !_reopeningAccepted && Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
+        var veto = _resetRetainedVeto || (!_reopeningAccepted && Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1");
         if (veto && _vetoSubmitted)
         {
             var texts = ((MainWindow)Application.Current.MainWindow).LiveViews.OfType<FolderDialogWindow>()

@@ -652,6 +652,12 @@ public sealed class FolderDialogApplicationTests
         if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_REOPEN_ACCEPTED") == "1")
         {
             await Assert.That(contents).Contains("reopened-accepted=True");
+            await Assert.That(contents).Contains($"{Environment.NewLine}veto-displayed=False{Environment.NewLine}");
+            if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_RESET_AFTER_REOPEN") == "1")
+            {
+                await Assert.That(contents).Contains("reset-handler-retained=True");
+                await Assert.That(contents).Contains("reset-veto-displayed=True");
+            }
         }
 
         var marker = $"{ResultMarker}{Environment.NewLine}";
@@ -684,7 +690,7 @@ public sealed class FolderDialogApplicationTests
         await Assert.That(contents).Contains(LauncherWitness);
         await Assert.That(contents).Contains(AcceptedWitness);
         await Assert.That(contents).Contains("FolderOk attempts: 2");
-        await Assert.That(contents).Contains("veto-displayed=True");
+        await Assert.That(contents).Contains($"{Environment.NewLine}veto-displayed=True{Environment.NewLine}");
         await Assert.That(contents).Contains("last-attempt=Last FolderOk: allowed");
         await Assert.That(contents).Contains(NativeAttemptWitness);
         await Assert.That(contents).Contains(NativeSafeNamesWitness);
@@ -696,6 +702,7 @@ public sealed class FolderDialogApplicationTests
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_RESET_AFTER_REOPEN") == "1")
         {
             await Assert.That(contents).Contains("reset-handler-retained=True");
+            await Assert.That(contents).Contains("reset-veto-displayed=True");
         }
 
         var marker = $"{ResultMarker}{Environment.NewLine}";
