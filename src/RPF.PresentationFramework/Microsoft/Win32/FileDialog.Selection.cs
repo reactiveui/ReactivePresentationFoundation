@@ -16,7 +16,7 @@ public abstract partial class FileDialog
     /// <param name="message">The validation-error presenter.</param>
     /// <returns>Whether the selection was accepted.</returns>
     internal bool TryAccept(string[] names, int filterIndex, Func<string, bool> confirm, Action<string> message)
-        => TryAcceptCore(names, filterIndex, confirm, message, suppressHandlerFailure: false);
+        => TryAcceptCore(names, filterIndex, confirm, message, suppressCallbackFailure: false);
 
     /// <summary>Handles a native selection using the WPF callback failure result.</summary>
     /// <param name="names">The native selection.</param>
@@ -25,7 +25,7 @@ public abstract partial class FileDialog
     /// <param name="message">The validation-error presenter.</param>
     /// <returns>Whether the native chooser should close.</returns>
     internal bool TryAcceptFromNative(string[] names, int filterIndex, Func<string, bool> confirm, Action<string> message)
-        => TryAcceptCore(names, filterIndex, confirm, message, suppressHandlerFailure: true);
+        => TryAcceptCore(names, filterIndex, confirm, message, suppressCallbackFailure: true);
 
     /// <summary>Processes a Shell selection while preserving the previous state on rejection.</summary>
     /// <param name="readNames">Reads the Shell parsing names.</param>
@@ -91,9 +91,9 @@ public abstract partial class FileDialog
     /// <param name="filterIndex">The selected one-based filter.</param>
     /// <param name="confirm">The confirmation presenter.</param>
     /// <param name="message">The validation-error presenter.</param>
-    /// <param name="suppressHandlerFailure">Whether a throwing handler closes the native chooser.</param>
-    /// <returns>Whether the selection was accepted or a native handler failure closed the chooser.</returns>
-    private bool TryAcceptCore(string[] names, int filterIndex, Func<string, bool> confirm, Action<string> message, bool suppressHandlerFailure)
+    /// <param name="suppressCallbackFailure">Whether a managed callback failure closes the native chooser.</param>
+    /// <returns>Whether the selection was accepted or a native callback failure closed the chooser.</returns>
+    private bool TryAcceptCore(string[] names, int filterIndex, Func<string, bool> confirm, Action<string> message, bool suppressCallbackFailure)
     {
         var previous = Items;
         var previousFilter = FilterIndex;
@@ -102,24 +102,23 @@ public abstract partial class FileDialog
         {
             Items = (string[])names.Clone();
             FilterIndex = filterIndex;
-            if (names.Length == 0 || (ValidateNames && !ProcessSelection(confirm, message)))
-            {
-                return false;
-            }
-
-            var args = new CancelEventArgs();
             try
             {
+                if (names.Length == 0 || (ValidateNames && !ProcessSelection(confirm, message)))
+                {
+                    return false;
+                }
+
+                var args = new CancelEventArgs();
                 OnItemOk(args);
+                accepted = !args.Cancel;
+                return accepted;
             }
-            catch (Exception) when (suppressHandlerFailure)
+            catch (Exception) when (suppressCallbackFailure)
             {
-                // The shared WPF Shell callback's observed folder behavior closes after rollback.
+                // WPF closes after managed preprocessing or FileOk fails, restoring prior state.
                 return true;
             }
-
-            accepted = !args.Cancel;
-            return accepted;
         }
         finally
         {

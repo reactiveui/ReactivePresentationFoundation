@@ -158,18 +158,7 @@ public abstract partial class FileDialog : CommonItemDialog
             bool AcceptSelection(string[] names, int filterIndex)
             {
                 if (!dialog.CallerBridge.TryInvoke(
-                    () => TryAcceptFromNative(
-                        names,
-                        filterIndex,
-                        message => session.InvokeWorker(() => dialog.Confirm(message)),
-                        message =>
-                        {
-                            _ = session.InvokeWorker(() =>
-                            {
-                                dialog.Message(message);
-                                return true;
-                            });
-                        }),
+                    () => AcceptGtkSelection(session, dialog, names, filterIndex),
                     out var accepted) || !accepted)
                 {
                     return false;
@@ -183,6 +172,31 @@ public abstract partial class FileDialog : CommonItemDialog
         {
             return false;
         }
+    }
+
+    /// <summary>Applies native callback failure semantics without consuming GTK worker failures.</summary>
+    /// <param name="session">The caller-owned native session.</param>
+    /// <param name="dialog">The worker-owned chooser.</param>
+    /// <param name="names">The tentative native selection.</param>
+    /// <param name="filterIndex">The tentative native filter.</param>
+    /// <returns>Whether the native response should close the chooser.</returns>
+    private bool AcceptGtkSelection(GtkDialogSession session, GtkFileDialog dialog, string[] names, int filterIndex)
+    {
+        var workerFailure = new GtkDialogWorkerFailure();
+        var closeRequested = TryAcceptFromNative(
+            names,
+            filterIndex,
+            message => workerFailure.Invoke(() => session.InvokeWorker(() => dialog.Confirm(message))),
+            message =>
+            {
+                _ = workerFailure.Invoke(() => session.InvokeWorker(() =>
+                {
+                    dialog.Message(message);
+                    return true;
+                }));
+            });
+        workerFailure.ThrowIfFailed();
+        return closeRequested;
     }
 
     /// <summary>Restores file-specific options, leaving derived reset quirks intact.</summary>

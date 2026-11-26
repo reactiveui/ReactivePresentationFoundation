@@ -1,6 +1,7 @@
 using Microsoft.Win32;
 using System.Globalization;
 using System.IO;
+using System.ComponentModel;
 
 namespace OperationsDashboard.App;
 
@@ -28,6 +29,7 @@ public sealed class FileDialogWindow : Window
     private readonly CheckBox _preview = new() { Content = "Force preview pane" };
     private readonly CheckBox _reject = new() { Content = "Reject selection in FileOk" };
     private readonly CheckBox _fail = new() { Content = "Throw from FileOk" };
+    private readonly CheckBox _replaceFilter = new() { Content = "Experiment: veto once and shorten managed filter" };
     private readonly TextBlock _result = new() { Text = "No file selected.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
     private readonly TextBlock _attempts = new() { Text = "FileOk attempts: 0", Foreground = Brushes.Black };
     private readonly Button _readFirst = new() { Content = "Read first file", Padding = new Thickness(8), IsEnabled = false };
@@ -69,6 +71,13 @@ public sealed class FileDialogWindow : Window
         }
 
         panel.Children.Add(options);
+        panel.Children.Add(_replaceFilter);
+        panel.Children.Add(new TextBlock
+        {
+            Text = "Opt-in filter experiment: uses two inclusive filters and validation, without extension changes, prompts or recent history. Select the second filter and an existing file, confirm, then confirm again without changing filters. The first FileOk shortens the managed filter and vetoes. Reject/throw options are ignored; read/write actions stay disabled. Cancel at any time.",
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = Brushes.Black,
+        });
         var actions = new WrapPanel();
         var open = new Button { Content = "Open file dialog", Padding = new Thickness(8) };
         open.Click += (_, _) => Choose(save: false);
@@ -99,6 +108,16 @@ public sealed class FileDialogWindow : Window
 
     private void Choose(bool save)
     {
+        var experiment = _replaceFilter.IsChecked == true ? new FileDialogFilterReplacementExperiment() : null;
+        if (experiment is not null)
+        {
+            _lastOpen = null;
+            _lastSave = null;
+            _readFirst.IsEnabled = false;
+            _readAll.IsEnabled = false;
+            _write.IsEnabled = false;
+        }
+
         if (save)
         {
             _lastSave = null;
@@ -127,9 +146,16 @@ public sealed class FileDialogWindow : Window
         var handlerFailed = false;
         var attempts = 0;
         _attempts.Text = "FileOk attempts: 0";
-        dialog.FileOk += (_, e) =>
+        CancelEventHandler fileOk = (_, e) =>
         {
             _attempts.Text = $"FileOk attempts: {++attempts}";
+            if (experiment is not null)
+            {
+                e.Cancel = experiment.HandleFileOk(dialog.FilterIndex, replacement => dialog.Filter = replacement);
+                _attempts.Text = $"FileOk attempts: {attempts}. {experiment.Instruction}";
+                return;
+            }
+
             if (fail)
             {
                 handlerFailed = true;
@@ -141,6 +167,12 @@ public sealed class FileDialogWindow : Window
                 e.Cancel = true;
             }
         };
+        dialog.FileOk += fileOk;
+
+        if (experiment is not null)
+        {
+            _attempts.Text = experiment.Instruction;
+        }
 
         bool? result;
         var previousCulture = CultureInfo.CurrentUICulture;
@@ -161,12 +193,19 @@ public sealed class FileDialogWindow : Window
         }
         finally
         {
+            dialog.FileOk -= fileOk;
             CultureInfo.CurrentUICulture = previousCulture;
         }
 
         if (handlerFailed)
         {
             _result.Text = "FileOk handler failed; the previous selection was retained.";
+            return;
+        }
+
+        if (experiment is not null)
+        {
+            _result.Text = experiment.FormatResult(result, dialog.FileNames, dialog.FilterIndex);
             return;
         }
 
@@ -190,7 +229,9 @@ public sealed class FileDialogWindow : Window
     /// <returns>The configured dialog.</returns>
     internal FileDialog CreateDialog(bool save)
     {
-        if (!int.TryParse(_filterIndex.Text, out var filterIndex))
+        var experiment = _replaceFilter.IsChecked == true;
+        var filterIndex = FileDialogFilterReplacementExperiment.SecondFilter;
+        if (!experiment && !int.TryParse(_filterIndex.Text, out filterIndex))
         {
             throw new ArgumentException("Filter index must be a 32-bit integer.");
         }
@@ -200,7 +241,7 @@ public sealed class FileDialogWindow : Window
             : new OpenFileDialog { Title = "Open a file", Multiselect = _multiple.IsChecked == true, ForcePreviewPane = _preview.IsChecked == true };
         dialog.InitialDirectory = _initial.Text;
         dialog.FileName = _name.Text;
-        dialog.Filter = _filter.Text;
+        dialog.Filter = experiment ? FileDialogFilterReplacementExperiment.OriginalFilters : _filter.Text;
         dialog.FilterIndex = filterIndex;
         dialog.DefaultExt = _extension.Text;
         dialog.AddExtension = _append.IsChecked == true;
@@ -210,7 +251,28 @@ public sealed class FileDialogWindow : Window
         dialog.DereferenceLinks = _links.IsChecked == true;
         dialog.ShowHiddenItems = _hidden.IsChecked == true;
         dialog.ValidateNames = _validate.IsChecked == true;
+        if (experiment)
+        {
+            ConfigureFilterExperiment(dialog);
+        }
+
         return dialog;
+    }
+
+    /// <summary>Uses bounded, explicit settings for the managed-filter experiment only.</summary>
+    /// <param name="dialog">The experiment's own dialog instance.</param>
+    private static void ConfigureFilterExperiment(FileDialog dialog)
+    {
+        dialog.ValidateNames = true;
+        dialog.AddExtension = false;
+        dialog.CheckFileExists = false;
+        dialog.AddToRecent = false;
+        if (dialog is SaveFileDialog save)
+        {
+            save.CreatePrompt = false;
+            save.OverwritePrompt = false;
+            save.CreateTestFile = false;
+        }
     }
 
     /// <summary>Displays selected paths, safe names and the selected filter.</summary>

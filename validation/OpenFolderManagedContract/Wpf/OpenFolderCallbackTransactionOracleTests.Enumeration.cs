@@ -107,6 +107,7 @@ public sealed partial class OpenFolderCallbackTransactionOracleTests
     {
         (*(int*)((nint*)self)[FilterReadsPointerIndex])++;
         *index = 1;
+        ApplyFilterChange(self, index);
         return FailEnumerationStage(self, FilterFailureStage) ? Failure : 0;
     }
 }

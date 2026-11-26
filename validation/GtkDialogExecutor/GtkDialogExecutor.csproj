@@ -26,6 +26,7 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDialogExecutor.cs" Link="GtkDialogExecutor.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDialogCallerWait.cs" Link="GtkDialogCallerWait.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDialogCallerBridge.cs" Link="GtkDialogCallerBridge.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDialogWorkerFailure.cs" Link="GtkDialogWorkerFailure.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDialogDrainLoop.cs" Link="GtkDialogDrainLoop.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDispatcherService.cs" Link="GtkDispatcherService.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDispatcherService.Session.cs" Link="GtkDispatcherService.Session.cs" />

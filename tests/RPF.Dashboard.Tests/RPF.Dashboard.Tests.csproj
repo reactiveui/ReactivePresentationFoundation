@@ -3,6 +3,7 @@
   <ItemGroup>
     <Compile Include="../../scripts/DashboardProbeReadiness.cs" Link="DashboardProbeReadiness.cs" />
     <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FileDialogResultReport.cs" Link="FileDialogResultReport.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FileDialogFilterReplacementExperiment.cs" Link="FileDialogFilterReplacementExperiment.cs" />
     <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogShutdownProtocol.cs" Link="FolderDialogShutdownProtocol.cs" />
     <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/IFolderShutdownChild.cs" Link="IFolderShutdownChild.cs" />
     <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderShutdownOutcome.cs" Link="FolderShutdownOutcome.cs" />

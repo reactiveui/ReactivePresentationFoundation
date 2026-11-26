@@ -382,9 +382,11 @@ public sealed class FileDialogTests
         dialog.ValidateNames = true;
         dialog.Filter = TextFilter;
         arguments[1] = SecondFilter;
-        await Assert.That(() => accept.Invoke(dialog, arguments)).Throws<TargetInvocationException>();
+        await Assert.That((bool)accept.Invoke(dialog, arguments)!).IsTrue();
+        await Assert.That(calls).IsEqualTo(1);
         await Assert.That(dialog.FileName).IsEqualTo(PreviousName);
         await Assert.That(dialog.FilterIndex).IsEqualTo(SecondFilter);
+        await Assert.That(() => Accept(dialog, [CandidateName], SecondFilter)).Throws<InvalidOperationException>();
     }
 
     /// <summary>Stream methods access real files and clean up partially opened multi-file results.</summary>
