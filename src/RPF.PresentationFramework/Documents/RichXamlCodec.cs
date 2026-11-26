@@ -10,7 +10,7 @@ using System.Xml.Linq;
 namespace System.Windows.Documents;
 
 /// <summary>Reads a whitelist of flow document elements without instantiating XAML types.</summary>
-internal static class RichXamlCodec
+internal static partial class RichXamlCodec
 {
     /// <summary>The WPF presentation namespace.</summary>
     internal const string PresentationNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
@@ -139,8 +139,9 @@ internal static class RichXamlCodec
     /// <summary>Serializes a flow fragment.</summary>
     /// <param name = "document">The fragment.</param>
     /// <param name = "imageWriter">The optional package image writer.</param>
+    /// <param name = "preserveTextElements">Whether custom text element types are written under their own name instead of their closest standard base type.</param>
     /// <returns>The presentation XAML.</returns>
-    internal static string Write(FlowDocument document, Func<BitmapSource, string>? imageWriter = null)
+    internal static string Write(FlowDocument document, Func<BitmapSource, string>? imageWriter = null, bool preserveTextElements = false)
     {
         var inlineFragment = document.Blocks.Count == 1 && document.Blocks[0] is Paragraph && document.FragmentLength < document.PlainText.Length;
         var root = new XElement(XName.Get(inlineFragment ? nameof(Span) : nameof(Section), PresentationNamespace), new XAttribute(XNamespace.Xml + "space", "preserve"));
@@ -156,12 +157,12 @@ internal static class RichXamlCodec
             {
                 foreach (var inline in paragraph.Inlines)
                 {
-                    root.Add(WriteElement(inline, imageWriter));
+                    root.Add(WriteElement(inline, imageWriter, preserveTextElements));
                 }
             }
             else
             {
-                root.Add(WriteElement(block, imageWriter));
+                root.Add(WriteElement(block, imageWriter, preserveTextElements));
             }
         }
 
@@ -255,6 +256,10 @@ internal static class RichXamlCodec
         else if (node.Name.LocalName == nameof(List))
         {
             block = ReadList(node, imageReader, depth);
+        }
+        else if (node.Name.LocalName == nameof(Table))
+        {
+            block = ReadTable(node, imageReader, depth);
         }
         else
         {
@@ -652,7 +657,8 @@ internal static class RichXamlCodec
     /// <param name = "node">The XML destination.</param>
     /// <param name = "element">The content owner.</param>
     /// <param name = "imageWriter">The package image writer.</param>
-    private static void WriteChildren(XElement node, TextElement element, Func<BitmapSource, string>? imageWriter)
+    /// <param name = "preserveTextElements">Whether custom element types keep their own name.</param>
+    private static void WriteChildren(XElement node, TextElement element, Func<BitmapSource, string>? imageWriter, bool preserveTextElements)
     {
         if (element is Hyperlink link)
         {
@@ -669,19 +675,20 @@ internal static class RichXamlCodec
 
         foreach (var child in element.Children)
         {
-            node.Add(WriteElement(child, imageWriter));
+            node.Add(WriteElement(child, imageWriter, preserveTextElements));
         }
     }
 
     /// <summary>Serializes a typed element.</summary>
     /// <param name = "element">The content element.</param>
     /// <param name = "imageWriter">The image writer.</param>
+    /// <param name = "preserveTextElements">Whether custom element types keep their own name.</param>
     /// <returns>The XML element.</returns>
-    private static XElement WriteElement(TextElement element, Func<BitmapSource, string>? imageWriter)
+    private static XElement WriteElement(TextElement element, Func<BitmapSource, string>? imageWriter, bool preserveTextElements)
     {
         if (element is InlineUIContainer && imageWriter is null)
         {
-            return WriteElement(new Run(" "), null);
+            return WriteElement(new Run(" "), null, false);
         }
 
         var name = element switch
@@ -690,6 +697,10 @@ internal static class RichXamlCodec
             Paragraph => nameof(Paragraph),
             List => nameof(List),
             ListItem => nameof(ListItem),
+            Table => nameof(Table),
+            TableRowGroup => nameof(TableRowGroup),
+            TableRow => nameof(TableRow),
+            TableCell => nameof(TableCell),
             Run => nameof(Run),
             LineBreak => nameof(LineBreak),
             Hyperlink => nameof(Hyperlink),
@@ -700,7 +711,7 @@ internal static class RichXamlCodec
             InlineUIContainer => nameof(InlineUIContainer),
             _ => throw new NotSupportedException("This document element cannot be serialized."),
         };
-        var node = new XElement(XName.Get(name, PresentationNamespace));
+        var node = CreateNode(element, name, preserveTextElements);
         WriteFormatting(node, element);
         WriteAlignment(node, element);
 
@@ -709,12 +720,14 @@ internal static class RichXamlCodec
             WriteListProperties(node, list);
         }
 
+        WriteTableProperties(node, element);
+
         if (element is Run run)
         {
             node.Add(new XText(run.PhysicalText));
             if (run.EditingSplitChild is { } child)
             {
-                node.Add(WriteElement(child, imageWriter));
+                node.Add(WriteElement(child, imageWriter, preserveTextElements));
             }
         }
         else if (element is InlineUIContainer container)
@@ -723,9 +736,29 @@ internal static class RichXamlCodec
         }
         else
         {
-            WriteChildren(node, element, imageWriter);
+            WriteChildren(node, element, imageWriter, preserveTextElements);
         }
 
+        return node;
+    }
+
+    /// <summary>Creates the XML element of a text element, naming custom subclasses only when they are preserved.</summary>
+    /// <param name="element">The text element.</param>
+    /// <param name="standardName">The name of the closest standard element type.</param>
+    /// <param name="preserveTextElements">Whether custom element types keep their own name.</param>
+    /// <returns>The empty XML element.</returns>
+    private static XElement CreateNode(TextElement element, string standardName, bool preserveTextElements)
+    {
+        var type = element.GetType();
+        if (!preserveTextElements || type.Assembly == typeof(TextElement).Assembly)
+        {
+            return new(XName.Get(standardName, PresentationNamespace));
+        }
+
+        var space = type.Namespace ?? "local";
+        var declaration = $"clr-namespace:{type.Namespace};assembly={type.Assembly.GetName().Name}";
+        var node = new XElement(XName.Get(type.Name, declaration));
+        node.SetAttributeValue(XNamespace.Xmlns + space, declaration);
         return node;
     }
 

@@ -258,13 +258,55 @@ internal static partial class RichRtfCodec
         /// <summary>Gets or sets the paragraph alignment.</summary>
         internal TextAlignment Alignment { get; set; }
 
+        /// <summary>Gets or sets the table nesting depth of the current paragraph.</summary>
+        internal int Itap { get; set; }
+
+        /// <summary>Gets or sets the list override identifier, or a negative value outside lists.</summary>
+        internal int ListOverride { get; set; } = -1;
+
+        /// <summary>Gets or sets the list level of the current paragraph.</summary>
+        internal int ListLevel { get; set; }
+
+        /// <summary>Gets or sets the marker of an old-style paragraph numbering definition.</summary>
+        internal TextMarkerStyle? OldMarker { get; set; }
+
+        /// <summary>Gets or sets the first number of an old-style paragraph numbering definition.</summary>
+        internal int OldStart { get; set; } = 1;
+
+        /// <summary>Gets or sets a value indicating whether the text is hidden.</summary>
+        internal bool Hidden { get; set; }
+
+        /// <summary>Gets or sets the baseline alignment.</summary>
+        internal BaselineAlignment Baseline { get; set; } = BaselineAlignment.Baseline;
+
+        /// <summary>Gets or sets the left indent in twips.</summary>
+        internal int LeftIndent { get; set; }
+
+        /// <summary>Gets or sets the right indent in twips.</summary>
+        internal int RightIndent { get; set; }
+
+        /// <summary>Gets or sets the first-line indent in twips.</summary>
+        internal int FirstIndent { get; set; }
+
+        /// <summary>Gets or sets the space before the paragraph in twips.</summary>
+        internal int SpaceBefore { get; set; }
+
+        /// <summary>Gets or sets the space after the paragraph in twips.</summary>
+        internal int SpaceAfter { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the state belongs to a nested table properties group.</summary>
+        internal bool InNestedProperties { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the paragraph is right to left.</summary>
+        internal bool RightToLeft { get; set; }
+
         /// <summary>Copies formatting for a nested group.</summary>
         /// <returns>A copy of the current formatting.</returns>
         internal State Copy() => (State)MemberwiseClone();
     }
 
     /// <summary>Converts parsed RTF destinations into a flow document.</summary>
-    private sealed class Reader
+    private sealed partial class Reader
     {
         /// <summary>Identifies passive hyperlink field instructions.</summary>
         private const string HyperlinkPrefix = "HYPERLINK ";
@@ -272,11 +314,26 @@ internal static partial class RichRtfCodec
         /// <summary>Stores the document being constructed.</summary>
         private readonly FlowDocument _document = new();
 
+        /// <summary>Stores the block collection view that receives top-level blocks.</summary>
+        private readonly BlockCollection _root;
+
         /// <summary>Maps font identifiers to family names.</summary>
         private readonly Dictionary<int, string> _fonts = [];
 
+        /// <summary>Maps font identifiers to the code page of their character set.</summary>
+        private readonly Dictionary<int, int> _fontCodePages = [];
+
         /// <summary>Stores the color table including automatic-color entries.</summary>
         private readonly List<Color?> _colors = [];
+
+        /// <summary>Identifies the code page declared by the document header.</summary>
+        private int _ansiCodePage = Windows1252CodePage;
+
+        /// <summary>Holds the stateful decoder of the active multi-byte code page.</summary>
+        private Decoder? _decoder;
+
+        /// <summary>Identifies the code page the cached decoder belongs to.</summary>
+        private int _decoderCodePage;
 
         /// <summary>Tracks the paragraph currently receiving content.</summary>
         private Paragraph? _paragraph;
@@ -287,12 +344,16 @@ internal static partial class RichRtfCodec
         /// <summary>Counts fragment UTF-16 units.</summary>
         private int _length;
 
+        /// <summary>Initializes a new instance of the <see cref="Reader"/> class.</summary>
+        internal Reader() => _root = _document.Blocks;
+
         /// <summary>Deserializes a bounded RTF fragment.</summary>
         /// <param name = "root">The root value.</param>
         /// <returns>The decoded flow fragment.</returns>
         internal FlowDocument Read(Group root)
         {
             Visit(root, new(), null);
+            FlushTables(0);
             _document.FragmentLength = _length;
             return _document;
         }
@@ -594,67 +655,27 @@ internal static partial class RichRtfCodec
             return true;
         }
 
-        /// <summary>Applies font controls.</summary>
+        /// <summary>Resets character formatting.</summary>
         /// <param name = "control">The parsed control word.</param>
         /// <param name = "state">The current group formatting.</param>
         /// <returns>Whether this control was handled.</returns>
-        private static bool ApplyFont(Control control, State state)
+        private static bool ApplyReset(Control control, State state)
         {
-            var value = control.Value ?? 1;
-            if (control.Name is "ansicpg")
-            {
-                if (value != Windows1252CodePage)
-                {
-                    throw new NotSupportedException("Only Windows-1252 RTF is supported.");
-                }
-
-                return true;
-            }
-
-            if (control.Name is "f" or "deff")
-            {
-                state.Font = value;
-                return true;
-            }
-
-            if (control.Name is not "fs")
+            if (control.Name is not "plain")
             {
                 return false;
             }
 
-            if (value <= 0)
-            {
-                throw new FormatException("Invalid RTF font size.");
-            }
-
-            state.Size = value / HalfPointsPerDip;
+            state.Bold = false;
+            state.Italic = false;
+            state.Underline = false;
+            state.Strike = false;
+            state.Size = DefaultFontSize;
+            state.Foreground = 0;
+            state.Background = 0;
+            state.Hidden = false;
+            state.Baseline = BaselineAlignment.Baseline;
             return true;
-        }
-
-        /// <summary>Resets character formatting or rejects unsupported table and list controls.</summary>
-        /// <param name = "control">The parsed control word.</param>
-        /// <param name = "state">The current group formatting.</param>
-        /// <returns>Whether this control was handled.</returns>
-        private static bool ApplyResetOrUnsupported(Control control, State state)
-        {
-            if (control.Name is "plain")
-            {
-                state.Bold = false;
-                state.Italic = false;
-                state.Underline = false;
-                state.Strike = false;
-                state.Size = DefaultFontSize;
-                state.Foreground = 0;
-                state.Background = 0;
-                return true;
-            }
-
-            if (control.Name is not ("trowd" or "intbl" or "cell" or "row" or "listtext" or "pntext" or "ls"))
-            {
-                return false;
-            }
-
-            throw new NotSupportedException("RTF tables and lists are not supported.");
         }
 
         /// <summary>Consumes one JPEG marker including prefix fill bytes.</summary>
@@ -786,7 +807,7 @@ internal static partial class RichRtfCodec
         /// <returns>Whether the destination is metadata or an alternate image.</returns>
         private static bool IsMetadataDestination(string destination)
         {
-            return destination is "stylesheet" or "info" or "generator" or "header" or "footer" or "listtable" or "listoverridetable" or "nonshppict";
+            return destination is "stylesheet" or "info" or "generator" or "header" or "footer" or "nonshppict";
         }
 
         /// <summary>Applies foreground and background color controls.</summary>
@@ -811,6 +832,45 @@ internal static partial class RichRtfCodec
             return true;
         }
 
+        /// <summary>Applies font controls.</summary>
+        /// <param name = "control">The parsed control word.</param>
+        /// <param name = "state">The current group formatting.</param>
+        /// <returns>Whether this control was handled.</returns>
+        private bool ApplyFont(Control control, State state)
+        {
+            var value = control.Value ?? 1;
+            if (control.Name is "ansicpg")
+            {
+                _ansiCodePage = value;
+                return true;
+            }
+
+            if (RtfCodePages.TryGetHeaderCodePage(control.Name, out var headerCodePage))
+            {
+                _ansiCodePage = headerCodePage;
+                return true;
+            }
+
+            if (control.Name is "f" or "deff")
+            {
+                state.Font = value;
+                return true;
+            }
+
+            if (control.Name is not "fs")
+            {
+                return false;
+            }
+
+            if (value <= 0)
+            {
+                throw new FormatException("Invalid RTF font size.");
+            }
+
+            state.Size = value / HalfPointsPerDip;
+            return true;
+        }
+
         /// <summary>Appends styled text after consuming Unicode fallback characters.</summary>
         /// <param name = "text">The text to process.</param>
         /// <param name = "state">The current group formatting.</param>
@@ -818,6 +878,11 @@ internal static partial class RichRtfCodec
         /// <param name = "fallback">The fallback value.</param>
         private void AddText(string text, State state, Hyperlink? link, bool fallback)
         {
+            if (state.Hidden)
+            {
+                return;
+            }
+
             if (fallback && _fallback > 0)
             {
                 var skip = Math.Min(_fallback, text.Length);
@@ -837,6 +902,11 @@ internal static partial class RichRtfCodec
                 FontWeight = state.Bold ? FontWeights.Bold : FontWeights.Normal,
                 FontStyle = state.Italic ? FontStyles.Italic : FontStyles.Normal,
             };
+            if (state.Baseline != BaselineAlignment.Baseline)
+            {
+                run.BaselineAlignment = state.Baseline;
+            }
+
             ConfigureRun(run, state);
             run.SetValue(TextElement.TextDecorationsProperty, Decorations(state));
             (link?.Inlines ?? EnsureParagraph(state).Inlines).Add(run);
@@ -877,7 +947,12 @@ internal static partial class RichRtfCodec
                 return;
             }
 
-            _ = ApplyResetOrUnsupported(control, state);
+            if (ApplyParagraphFormatting(control, state) || ApplyStructure(control, state))
+            {
+                return;
+            }
+
+            _ = ApplyReset(control, state);
         }
 
         /// <summary>Applies paragraph controls.</summary>
@@ -901,7 +976,14 @@ internal static partial class RichRtfCodec
                 return true;
             }
 
-            if (control.Name is "ql" or "pard")
+            if (control.Name is "pard")
+            {
+                ResetParagraph(state);
+                SetAlignment(state);
+                return true;
+            }
+
+            if (control.Name is "ql")
             {
                 state.Alignment = TextAlignment.Left;
                 SetAlignment(state);
@@ -1041,12 +1123,14 @@ internal static partial class RichRtfCodec
                 return _paragraph;
             }
 
-            _paragraph = new Paragraph
+            var paragraph = new Paragraph
             {
                 TextAlignment = state.Alignment
             };
-            _document.Blocks.Add(_paragraph);
-            return _paragraph;
+            PlaceParagraph(paragraph, state);
+            _paragraph = paragraph;
+            ApplyParagraphFormat(paragraph, state);
+            return paragraph;
         }
 
         /// <summary>Reads color components and automatic-color entries.</summary>
@@ -1132,31 +1216,13 @@ internal static partial class RichRtfCodec
             {
                 if (item is Group font && FindControl(font, "f")?.Value is { } fontId)
                 {
-                    _fonts[fontId] = Plain(font).Trim().TrimEnd(';');
+                    _fonts[fontId] = FontName(font);
+                    if (FindControl(font, "fcharset")?.Value is { } charset && RtfCodePages.TryGetCharsetCodePage(charset, out var codePage))
+                    {
+                        _fontCodePages[fontId] = codePage;
+                    }
                 }
             }
-        }
-
-        /// <summary>Appends a supported bounded image destination.</summary>
-        /// <param name = "group">The parsed group.</param>
-        /// <param name = "link">The enclosing hyperlink.</param>
-        private void ReadPicture(Group group, Hyperlink? link)
-        {
-            var png = FindControl(group, "pngblip")is not null;
-            if (!png && FindControl(group, "jpegblip")is null)
-            {
-                throw new NotSupportedException("Only PNG and JPEG RTF images are supported.");
-            }
-
-            var bytes = ReadPictureBytes(group);
-            var bitmap = png ? RichImageCodec.ReadPng(bytes) : ReadJpeg(bytes);
-            var image = new Image
-            {
-                Source = bitmap
-            };
-            SetPictureDimensions(group, image);
-            (link?.Inlines ?? EnsureParagraph(new()).Inlines).Add(new InlineUIContainer(image));
-            _length++;
         }
 
         /// <summary>Updates the current paragraph alignment.</summary>
@@ -1219,14 +1285,14 @@ internal static partial class RichRtfCodec
                 return true;
             }
 
-            if (destination is "listtext" or "pntext")
+            if (ReadListDestination(group, destination))
             {
-                throw new NotSupportedException("RTF lists are not supported.");
+                return true;
             }
 
             if (destination is "pict")
             {
-                ReadPicture(group, link);
+                ReadPicture(group, state, link);
                 return true;
             }
 
@@ -1236,12 +1302,19 @@ internal static partial class RichRtfCodec
                 return true;
             }
 
+            if (destination is "nesttableprops")
+            {
+                ReadNestedTableProperties(group, state);
+                return true;
+            }
+
             if (destination is not "object")
             {
                 return false;
             }
 
-            throw new NotSupportedException("Embedded RTF objects are not supported.");
+            ReadObject(group, state, link);
+            return true;
         }
 
         /// <summary>Appends a child group, text item, or formatting control.</summary>
@@ -1250,13 +1323,17 @@ internal static partial class RichRtfCodec
         /// <param name = "link">The enclosing hyperlink.</param>
         private void ReadContent(object item, State state, Hyperlink? link)
         {
-            if (item is Group child)
+            if (item is Group { Items.Count: > 0 } child && Destination(child) == "pn")
             {
-                Visit(child, state.Copy(), link);
+                ReadOldNumbering(child, state);
+            }
+            else if (item is Group group)
+            {
+                Visit(group, state.Copy(), link);
             }
             else if (item is string text)
             {
-                AddText(DecodeText(text), state, link, true);
+                AddRaw(text, state, link);
             }
             else if (item is Control control)
             {
@@ -1300,7 +1377,7 @@ internal static partial class RichRtfCodec
                 return false;
             }
 
-            AddText(DecodeByte(value).ToString(), state, link, true);
+            AddByte(value, state, link);
             return true;
         }
     }

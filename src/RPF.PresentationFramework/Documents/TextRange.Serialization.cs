@@ -25,7 +25,7 @@ public partial class TextRange
     /// <param name="stream">The writable destination.</param>
     /// <param name="dataFormat">The format name.</param>
     /// <param name="preserveTextElements">Whether typed elements should be preserved.</param>
-    public void Save(Stream stream, string dataFormat, bool preserveTextElements) => RichDocumentFormats.Save(this, stream, dataFormat);
+    public void Save(Stream stream, string dataFormat, bool preserveTextElements) => RichDocumentFormats.Save(this, stream, dataFormat, preserveTextElements);
 
     /// <summary>Replaces the selection with a parsed fragment without closing the caller's stream.</summary>
     /// <param name="stream">The readable source.</param>

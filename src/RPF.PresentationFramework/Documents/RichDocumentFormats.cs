@@ -20,9 +20,9 @@ internal static class RichDocumentFormats
         data.SetData(DataFormats.UnicodeText, range.Text, true);
         data.SetData(DataFormats.Text, range.Text, true);
         var fragment = range.Start.Document.ExtractRange(range.Start.Utf16Offset, range.End.Utf16Offset - range.Start.Utf16Offset);
-        data.SetData(DataFormats.Rtf, Encoding.UTF8.GetString(RichRtfCodec.Write(fragment)), false);
         data.SetData(DataFormats.Html, Encoding.UTF8.GetString(RichHtmlCodec.Write(fragment)), false);
         var xamlFragment = range.Start.Document.ExtractRange(range.Start.Utf16Offset, range.End.Utf16Offset - range.Start.Utf16Offset, preserveLists: true);
+        data.SetData(DataFormats.Rtf, Encoding.UTF8.GetString(RichRtfCodec.Write(xamlFragment)), false);
         data.SetData(DataFormats.XamlPackage, RichXamlPackageCodec.Write(xamlFragment), false);
         data.SetData(DataFormats.Xaml, RichXamlCodec.Write(xamlFragment), false);
         return data;
@@ -87,7 +87,8 @@ internal static class RichDocumentFormats
     /// <param name = "range">The selection.</param>
     /// <param name = "stream">The writable destination.</param>
     /// <param name = "format">The format name.</param>
-    internal static void Save(TextRange range, Stream stream, string format)
+    /// <param name = "preserveTextElements">Whether custom text element types keep their own name in XAML output.</param>
+    internal static void Save(TextRange range, Stream stream, string format, bool preserveTextElements = false)
     {
         ArgumentNullException.ThrowIfNull(stream);
         if (!stream.CanWrite)
@@ -96,8 +97,8 @@ internal static class RichDocumentFormats
         }
 
         EnsureSupported(format);
-        var fragment = range.Start.Document.ExtractRange(range.Start.Utf16Offset, range.End.Utf16Offset - range.Start.Utf16Offset, format == DataFormats.Xaml || format == DataFormats.XamlPackage);
-        var bytes = Write(fragment, format, range.Text);
+        var fragment = ExtractFragment(range, format, preserveTextElements);
+        var bytes = Write(fragment, format, range.Text, preserveTextElements);
         stream.Write(bytes);
     }
 
@@ -154,6 +155,20 @@ internal static class RichDocumentFormats
         fragment.FragmentLength = 1;
         range.ReplaceFragment(fragment);
         return true;
+    }
+
+    /// <summary>Extracts the content a save writes.</summary>
+    /// <param name = "range">The selection.</param>
+    /// <param name = "format">The format name.</param>
+    /// <param name = "preserveTextElements">Whether custom text element types are kept; a complete document is then written as it is.</param>
+    /// <returns>The document to serialize.</returns>
+    private static FlowDocument ExtractFragment(TextRange range, string format, bool preserveTextElements)
+    {
+        var document = range.Start.Document;
+        var length = range.End.Utf16Offset - range.Start.Utf16Offset;
+        var xaml = format == DataFormats.Xaml || format == DataFormats.XamlPackage;
+        var whole = preserveTextElements && xaml && range.Start.Utf16Offset == 0 && length == document.PlainText.Length;
+        return whole ? document : document.ExtractRange(range.Start.Utf16Offset, length, format != DataFormats.Html);
     }
 
     /// <summary>Parses native plain-text stream lines without normalizing literal carriage returns.</summary>
@@ -234,8 +249,9 @@ internal static class RichDocumentFormats
     /// <param name = "fragment">The content.</param>
     /// <param name = "format">The format name.</param>
     /// <param name = "text">The exact selected plain text.</param>
+    /// <param name = "preserveTextElements">Whether custom text element types keep their own name.</param>
     /// <returns>The encoded representation.</returns>
-    private static byte[] Write(FlowDocument fragment, string format, string text)
+    private static byte[] Write(FlowDocument fragment, string format, string text, bool preserveTextElements)
     {
         if (format == DataFormats.Text || format == DataFormats.UnicodeText)
         {
@@ -252,6 +268,6 @@ internal static class RichDocumentFormats
             return RichHtmlCodec.Write(fragment);
         }
 
-        return format == DataFormats.XamlPackage ? RichXamlPackageCodec.Write(fragment) : Encoding.UTF8.GetBytes(RichXamlCodec.Write(fragment));
+        return format == DataFormats.XamlPackage ? RichXamlPackageCodec.Write(fragment, preserveTextElements) : Encoding.UTF8.GetBytes(RichXamlCodec.Write(fragment, null, preserveTextElements));
     }
 }

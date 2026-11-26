@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO.Compression;
 using System.Text;
+using System.Windows.Media.Imaging;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -73,20 +74,23 @@ internal static class RichXamlPackageCodec
 
     /// <summary>Creates a package with independently owned image parts.</summary>
     /// <param name = "document">The selected fragment.</param>
+    /// <param name = "preserveTextElements">Whether custom element types keep their own name.</param>
     /// <returns>The OPC package bytes.</returns>
-    internal static byte[] Write(FlowDocument document)
+    internal static byte[] Write(FlowDocument document, bool preserveTextElements = false)
     {
         using var output = new MemoryStream();
         using (var archive = new ZipArchive(output, ZipArchiveMode.Create, true))
         {
             var images = new List<string>();
-            var xaml = RichXamlCodec.Write(document, bitmap =>
+            string WriteImagePart(BitmapSource bitmap)
             {
                 var name = $"Image{images.Count + 1}.png";
                 WritePart(archive, $"Xaml/{name}", RichImageCodec.WritePng(bitmap));
                 images.Add(name);
                 return $"./{name}";
-            });
+            }
+
+            var xaml = RichXamlCodec.Write(document, WriteImagePart, preserveTextElements);
             WritePart(archive, DocumentPart, Encoding.UTF8.GetBytes(xaml));
             var rootRelationships = CreateRelationships();
             rootRelationships.Add(Relationship("rDocument", EntryRelationship, $"/{DocumentPart}"));

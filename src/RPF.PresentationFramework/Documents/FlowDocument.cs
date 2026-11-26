@@ -174,6 +174,7 @@ public partial class FlowDocument : TextElement
             _ => throw new NotSupportedException("The inline type is not supported."),
         };
         clone.CompleteInitialization();
+        CopyBaseline(inline, clone);
         if (effectiveFormatting)
         {
             inline.CopyFormattingTo(clone);
@@ -535,6 +536,19 @@ public partial class FlowDocument : TextElement
         return false;
     }
 
+    /// <summary>Copies the baseline alignment of an inline when it was set on it.</summary>
+    /// <param name="source">The original inline.</param>
+    /// <param name="target">Its copy.</param>
+    private static void CopyBaseline(Inline source, Inline target)
+    {
+        if (!source.HasLocalValue(Inline.BaselineAlignmentProperty))
+        {
+            return;
+        }
+
+        target.BaselineAlignment = source.BaselineAlignment;
+    }
+
     /// <summary>Copies retained physical shells without materializing their effective Text caches.</summary>
     /// <param name="inline">The original shell.</param>
     /// <param name="clone">The independent shell.</param>
@@ -556,7 +570,7 @@ public partial class FlowDocument : TextElement
     /// <returns>Whether the subtree contains a list.</returns>
     private static bool HasListContent(TextElement element)
     {
-        if (element is List)
+        if (element is List or Table)
         {
             return true;
         }
