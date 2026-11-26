@@ -16,6 +16,11 @@
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
     <Using Include="System.Windows.Threading" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Reflection" />
+    <Using Include="RPF.Presentation" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/GtkCallerWindowPumpTests.cs" Link="GtkCallerWindowPumpTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/GtkCallerWindowPumpContext.cs" Link="GtkCallerWindowPumpContext.cs" />
     <Compile Include="../../tests/RPF.WindowsBase.Tests/DispatcherShutdownEventsTests.cs" Link="DispatcherShutdownEventsTests.cs" />
     <Compile Include="../../tests/RPF.WindowsBase.Tests/DispatcherProcessingDisabledTests.cs" Link="DispatcherProcessingDisabledTests.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkDialogExecutor.cs" Link="GtkDialogExecutor.cs" />

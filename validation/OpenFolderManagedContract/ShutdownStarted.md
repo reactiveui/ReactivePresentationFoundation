@@ -37,7 +37,38 @@ shutdown-handler admission check and the existing cleanup check for an
 operation already in progress. The Windows .NET 11 framework source build also
 passed without warnings or errors.
 
+## Caller window pumping
+
+The WPF-only `OpenFolderOwnedShutdownOracleTests` test uses an owned native
+chooser inside `ShutdownStarted`. On Windows with WPF 11.0.0, the disabled
+owner processed a posted native message and a subsequent `WM_PAINT` while the
+chooser remained open; the TUnit test passed without skips. Its opt-in switch
+is `RPF_FOLDER_OWNED_SHUTDOWN_ORACLE=1`; the result is in
+`C:/Temp/rpf-wpf-owned-shutdown-oracle`.
+
+RPF previously skipped the caller-window pump throughout the shutdown handler.
+The managed regression observed zero host pumps inside that handler. A second
+test found nine stale pump attempts from an earlier cancelled operation while a
+later handler ran a nested dispatcher frame. With the revised pump admission,
+the direct host test and all nine dispatcher-service tests passed on Windows.
+The direct test's coverage report shows both branches of `PumpCallerWindows`
+executed; the host is an instrumented test host, not a rendered native window.
+
+On Fedora 45 under WSL2, the fresh source build passed with no warnings or
+errors. All nine service tests, the direct host-pump test, and the stopped
+dispatcher test passed. The public GTK chooser tests passed cancellation,
+acceptance, and veto cases with caller host pumping on both isolated X11 and
+headless Weston Wayland. Compiler PDB checksums matched the changed source.
+Two earlier Wayland runs exposed repeated acceptance submissions in the test
+driver; another exposed cancellation racing a successful acceptance. Their
+failure logs were retained. The driver now submits acceptance exactly once and
+only cancels after the callback for a veto; the assertions remain unchanged.
+Results are in `/home/rpf/folder-pump-no-cancel-results-x11` and
+`/home/rpf/folder-pump-no-cancel-results-wayland`; the headless Wayland run
+still emitted GTK seat criticals.
+
 These checks do not establish accepted-selection behavior in WPF during
-shutdown, owned-dialog repainting, shutdown initiated while a native chooser is
-already open, physical input, macOS, or visual parity. Fedora ran under WSL2;
-the Weston test used a headless compositor. The inventory entry remains open.
+shutdown, actual GTK owner-window pixel rendering, shutdown initiated while a
+native chooser is already open, physical input, macOS, or visual parity.
+Fedora ran under WSL2; the Weston test used a headless compositor. The inventory
+entry remains open.

@@ -4,6 +4,7 @@
 using System.Globalization;
 using System.Runtime.ExceptionServices;
 using System.Windows.Threading;
+using RPF.Presentation;
 
 namespace Microsoft.Win32;
 
@@ -128,6 +129,7 @@ internal sealed class GtkDispatcherService(Action initialize, Action pumpCaller)
     /// <returns>The worker result.</returns>
     private T InvokeAdmitted<T>(Dispatcher dispatcher, Func<CancellationToken, T> callback, bool cancelOnShutdown)
     {
+        var admittedDuringShutdownHandler = PresentationRuntime.IsDispatcherStopping && !dispatcher.HasShutdownStarted;
         using var cancellation = new CancellationTokenSource();
         EventHandler shutdown = (_, _) => cancellation.Cancel();
         if (cancelOnShutdown)
@@ -146,7 +148,7 @@ internal sealed class GtkDispatcherService(Action initialize, Action pumpCaller)
 
             var outcome = new Outcome<T>();
             var observation = outcome.Observe(InvokeAsync(() => callback(cancellation.Token)));
-            return DrainOutcome(observation, outcome, cancellation);
+            return DrainOutcome(observation, outcome, cancellation, dispatcher, admittedDuringShutdownHandler);
         }
         finally
         {
@@ -162,13 +164,15 @@ internal sealed class GtkDispatcherService(Action initialize, Action pumpCaller)
     /// <param name="observation">The worker outcome observation.</param>
     /// <param name="outcome">The captured worker result.</param>
     /// <param name="cancellation">The signal used to stop worker work after caller failure.</param>
+    /// <param name="dispatcher">The caller dispatcher.</param>
+    /// <param name="admittedDuringShutdownHandler">Whether the operation began inside the shutdown-started event.</param>
     /// <returns>The worker result.</returns>
-    private T DrainOutcome<T>(Task observation, Outcome<T> outcome, CancellationTokenSource cancellation)
+    private T DrainOutcome<T>(Task observation, Outcome<T> outcome, CancellationTokenSource cancellation, Dispatcher dispatcher, bool admittedDuringShutdownHandler)
     {
         ExceptionDispatchInfo? callerFailure = null;
         try
         {
-            GtkDialogDrainLoop.Run(() => observation.IsCompleted, pumpCaller, cancellation.Cancel);
+            GtkDialogDrainLoop.Run(() => observation.IsCompleted, PumpAdmittedCaller, cancellation.Cancel);
         }
         catch (Exception exception)
         {
@@ -187,6 +191,16 @@ internal sealed class GtkDispatcherService(Action initialize, Action pumpCaller)
 
         callerFailure?.Throw();
         return result;
+
+        void PumpAdmittedCaller()
+        {
+            if (PresentationRuntime.IsDispatcherStopping && (!admittedDuringShutdownHandler || dispatcher.HasShutdownStarted))
+            {
+                return;
+            }
+
+            pumpCaller();
+        }
     }
 
     /// <summary>Captures a task result without blocking the caller thread.</summary>

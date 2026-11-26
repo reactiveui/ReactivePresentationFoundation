@@ -61,6 +61,7 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(actual.FinalName).IsEqualTo(accept && !veto ? selected : previous);
         await Assert.That(actual.ShutdownCompleted).IsTrue();
         await Assert.That(actual.FinishedCount).IsEqualTo(1);
+        await Assert.That(actual.CallerWindowPumps).IsGreaterThan(0);
         if (!accept)
         {
             return;
@@ -82,7 +83,9 @@ public sealed partial class FileDialogNativeTests
     private static FolderShutdownObservation ExerciseFolderShutdown(string root, string selected, string previous, bool accept, bool veto)
     {
         var dispatcher = Dispatcher.CurrentDispatcher;
+        using var windows = new GtkCallerWindowPumpContext();
         var observation = new FolderShutdownObservation();
+        var acceptanceSubmitted = 0;
         using var callbackCompleted = new ManualResetEventSlim();
         var dialog = new OpenFolderDialog { InitialDirectory = root, FolderName = previous, AddToRecent = false };
         dialog.FolderOk += (_, args) =>
@@ -100,20 +103,35 @@ public sealed partial class FileDialogNativeTests
         {
             observation.Started = dispatcher.HasShutdownStarted;
             observation.Finished = dispatcher.HasShutdownFinished;
+            var pumpsBefore = windows.PumpCount;
             observation.Result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
             {
                 observation.ChooserSeen = true;
                 observation.NativeOnWorker = !dispatcher.CheckAccess();
-                if (message || !accept || callbackCompleted.IsSet)
+                if (message || !accept || (veto && callbackCompleted.IsSet))
                 {
                     NativeMethods.Respond(window, Cancel);
                     return;
                 }
 
-                SelectFolderWhenLoaded(window, tick, selected);
+                if (tick < SelectionTick || Volatile.Read(ref acceptanceSubmitted) != 0)
+                {
+                    return;
+                }
+
+                _ = Call("SetFileName", window, selected);
+                if (!SelectedNames(window).Contains(selected, StringComparer.Ordinal) ||
+                    Interlocked.Exchange(ref acceptanceSubmitted, 1) != 0)
+                {
+                    return;
+                }
+
+                NativeMethods.Respond(window, Accept);
             });
             observation.FinalName = dialog.FolderName;
+            observation.CallerWindowPumps = windows.PumpCount - pumpsBefore;
         };
+        windows.Show();
         dispatcher.InvokeShutdown();
         observation.ShutdownCompleted = dispatcher.HasShutdownStarted && dispatcher.HasShutdownFinished;
         return observation;
@@ -160,5 +178,8 @@ public sealed partial class FileDialogNativeTests
 
         /// <summary>Gets or sets the FinishedCount observation.</summary>
         public int FinishedCount { get; set; }
+
+        /// <summary>Gets or sets actual caller window host pumps while the chooser is active.</summary>
+        public int CallerWindowPumps { get; set; }
     }
 }

@@ -98,7 +98,7 @@ internal static class GtkDialogLoop
     /// <summary>Pumps managed application windows on their own dispatcher.</summary>
     internal static void PumpCallerWindows()
     {
-        if (PresentationRuntime.IsDispatcherStopping)
+        if (Dispatcher.CurrentDispatcher.HasShutdownStarted)
         {
             return;
         }

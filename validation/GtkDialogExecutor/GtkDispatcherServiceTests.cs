@@ -301,7 +301,8 @@ public sealed class GtkDispatcherServiceTests
     [Test]
     public async Task WorkStartedInsideShutdownHandlerIsNotPrematurelyCancelled()
     {
-        await using var service = new Service(static () => { }, static () => { });
+        using var pumped = new ManualResetEventSlim();
+        await using var service = new Service(static () => { }, pumped.Set);
         using var deadline = new CancellationTokenSource(Timeout);
         var observation = await RunOnThread(() =>
         {
@@ -318,6 +319,11 @@ public sealed class GtkDispatcherServiceTests
                         throw new TimeoutException("The shutdown handler did not process its callback.");
                     }
 
+                    if (!pumped.Wait(Timeout, CancellationToken.None))
+                    {
+                        throw new TimeoutException("The shutdown handler did not pump its caller.");
+                    }
+
                     return token.IsCancellationRequested;
                 });
             };
@@ -328,6 +334,91 @@ public sealed class GtkDispatcherServiceTests
         await Assert.That(observation.cancelled).IsFalse();
         await Assert.That(observation.callbackOnCaller).IsTrue();
         await Assert.That(observation.HasShutdownFinished).IsTrue();
+        await Assert.That(pumped.IsSet).IsTrue();
+    }
+
+    /// <summary>A cancelled operation cannot pump its caller windows from a later shutdown handler's nested frame.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CancelledOperationDoesNotPumpDuringLaterShutdownHandler()
+    {
+        var observing = false;
+        var stalePumps = 0;
+        var nestedTicks = 0;
+        var cleaned = false;
+        using var releaseCleanup = new ManualResetEventSlim();
+        await using var service = new Service(static () => { }, () =>
+        {
+            if (!observing)
+            {
+                return;
+            }
+
+            stalePumps++;
+        });
+        var actual = await RunOnThread(() =>
+        {
+            var caller = Dispatcher.CurrentDispatcher;
+            var cancelled = service.Invoke(token =>
+            {
+                _ = caller.BeginInvoke(() =>
+                {
+                    caller.ShutdownStarted += (_, _) =>
+                    {
+                        PumpShutdownFrame(
+                            () => observing = true,
+                            () =>
+                            {
+                                observing = false;
+                                releaseCleanup.Set();
+                            },
+                            () => nestedTicks++);
+                    };
+                    caller.InvokeShutdown();
+                });
+                var signalled = token.WaitHandle.WaitOne(Timeout);
+                if (!releaseCleanup.Wait(Timeout, CancellationToken.None))
+                {
+                    throw new TimeoutException("The later shutdown handler did not finish.");
+                }
+
+                cleaned = true;
+                return signalled && token.IsCancellationRequested;
+            });
+            return (cancelled, caller.HasShutdownFinished);
+        }).WaitAsync(Timeout);
+        await Assert.That(actual.cancelled).IsTrue();
+        await Assert.That(actual.HasShutdownFinished).IsTrue();
+        await Assert.That(nestedTicks).IsEqualTo(1);
+        await Assert.That(cleaned).IsTrue();
+        await Assert.That(stalePumps).IsEqualTo(0);
+    }
+
+    /// <summary>Pumps long enough to exercise the existing service timer inside a shutdown handler.</summary>
+    /// <param name="entered">Starts observation.</param>
+    /// <param name="finished">Ends observation and releases worker cleanup.</param>
+    /// <param name="ticked">Records the nested timer firing.</param>
+    private static void PumpShutdownFrame(Action entered, Action finished, Action ticked)
+    {
+        const int nestedPumpMilliseconds = 100;
+        var frame = new DispatcherFrame(exitWhenRequested: false);
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(nestedPumpMilliseconds) };
+        timer.Tick += (_, _) =>
+        {
+            ticked();
+            frame.Continue = false;
+        };
+        entered();
+        try
+        {
+            timer.Start();
+            Dispatcher.PushFrame(frame);
+        }
+        finally
+        {
+            timer.Stop();
+            finished();
+        }
     }
 
     /// <summary>Runs a synchronous caller on an isolated dispatcher thread.</summary>
