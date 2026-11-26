@@ -17,12 +17,26 @@ public class BamlLocalizableResourceKey
     /// <summary>Stores the property name identifying the resource.</summary>
     private readonly string _propertyName;
 
+    /// <summary>Stores the name of the assembly that defines the class.</summary>
+    private readonly string _assemblyName;
+
     /// <summary>Initializes a new instance of the <see cref="BamlLocalizableResourceKey"/> class.</summary>
     /// <param name="uid">The unique identifier of the element containing the resource.</param>
     /// <param name="className">The class name containing the resource.</param>
     /// <param name="propertyName">The property name identifying the resource.</param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     public BamlLocalizableResourceKey(string uid, string className, string propertyName)
+        : this(uid, className, propertyName, null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="BamlLocalizableResourceKey"/> class with the assembly that defines the class.</summary>
+    /// <param name="uid">The unique identifier of the element containing the resource.</param>
+    /// <param name="className">The class name containing the resource.</param>
+    /// <param name="propertyName">The property name identifying the resource.</param>
+    /// <param name="assemblyName">The name of the assembly that defines the class, or null.</param>
+    /// <exception cref="ArgumentNullException">An argument other than the assembly name is null.</exception>
+    internal BamlLocalizableResourceKey(string uid, string className, string propertyName, string assemblyName)
     {
         ArgumentNullException.ThrowIfNull(uid);
         ArgumentNullException.ThrowIfNull(className);
@@ -30,10 +44,11 @@ public class BamlLocalizableResourceKey
         _uid = uid;
         _className = className;
         _propertyName = propertyName;
+        _assemblyName = assemblyName;
     }
 
     /// <summary>Gets the name of the assembly defining the resource class, when supplied by extraction.</summary>
-    public string AssemblyName => null;
+    public string AssemblyName => _assemblyName;
 
     /// <summary>Gets the class name containing the resource.</summary>
     public string ClassName => _className;

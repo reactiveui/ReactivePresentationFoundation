@@ -1414,7 +1414,7 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 ### System.Windows.Markup
 
 ### System.Windows.Markup.Localizer
-- `System.Windows.Markup.Localizer.BamlLocalizer` (class) - 0 members (partial: `ExtractResources` reads localizable resources from BAML; `UpdateBaml` throws `NotSupportedException` because no BAML writer exists)
+- `System.Windows.Markup.Localizer.BamlLocalizer` (class) - 0 members (partial: `ExtractResources` and `UpdateBaml` work on a record level BAML reader and writer that reproduces SDK compiled BAML byte for byte, and on ports of the WPF localization tree, updater and serializer (keys, categories, readability, modifiability, comments, placeholders, reordering, errors); `PropertyCustom`, `PropertyWithExtension`, `PropertyTypeReference` and `PropertyWithStaticResourceId` properties are carried through unchanged and not offered as resources, and a translated value that starts with a brace is written as a literal; the portable BAML loader reads x:Uid records only in deferred content; not compared with WPF on Windows or macOS. See docs/baml-localization.md)
 
 ### System.Windows.Markup.Primitives
 

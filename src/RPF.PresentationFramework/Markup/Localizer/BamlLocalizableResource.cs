@@ -44,6 +44,13 @@ public class BamlLocalizableResource
         Readable = readable;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="BamlLocalizableResource"/> class as a copy of another resource.</summary>
+    /// <param name="other">The resource to copy.</param>
+    internal BamlLocalizableResource(BamlLocalizableResource other)
+        : this(other.Content, other.Comments, other.Category, other.Modifiable, other.Readable)
+    {
+    }
+
     /// <summary>Gets or sets the resource category.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1420", Justification = "Explicit accessors preserve canonical WPF public metadata without CompilerGeneratedAttribute.")]
     public LocalizationCategory Category

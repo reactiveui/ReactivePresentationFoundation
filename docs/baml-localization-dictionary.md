@@ -1,6 +1,6 @@
 # BAML localization dictionary
 
-`System.Windows.Markup.Localizer.BamlLocalizationDictionary` is a mutable dictionary of `BamlLocalizableResource` values indexed by `BamlLocalizableResourceKey`. It provides typed operations and the non-generic `IDictionary`, `ICollection`, and `IEnumerable` contracts used by older localization clients. This type stores entries supplied by its caller; it does not parse BAML, extract resources, or rewrite BAML.
+`System.Windows.Markup.Localizer.BamlLocalizationDictionary` is a mutable dictionary of `BamlLocalizableResource` values indexed by `BamlLocalizableResourceKey`. It provides typed operations and the non-generic `IDictionary`, `ICollection`, and `IEnumerable` contracts used by older localization clients. This type stores entries supplied by its caller; `BamlLocalizer` fills it from BAML and applies it to BAML (see [BAML localization](baml-localization.md)).
 
 ## Reading and editing entries
 
@@ -8,7 +8,7 @@ Use the typed indexer, `Add`, `Contains`, and `Remove` when keys and values are 
 
 The explicit `IDictionary` members accept `object` values and delegate validation to the backing dictionary. A null key throws `ArgumentNullException` (`key`). Adding or assigning a key of the wrong type throws `ArgumentException` (`key`), and a value of the wrong type throws `ArgumentException` (`value`). Reading an incompatible key returns null, containment returns false, and removal has no effect. `IDictionary.IsFixedSize` and `IsReadOnly` are both `false`. The public `Count` and explicit `ICollection.Count` report the number of entries. `Keys` and `Values` expose the backing dictionary's live views, so they reflect subsequent additions, replacements, and removals; they do not provide a sorted order.
 
-`RootElementKey` currently returns `null` for dictionaries created and populated through this public collection API. The public dictionary has no setter or constructor argument for a root key. A future BAML extraction path would need internal root-key storage and wiring before extracted dictionaries could report that value; this collection implementation alone does not perform extraction.
+`RootElementKey` returns `null` for dictionaries created and populated through this public collection API, which has no setter or constructor argument for a root key. `BamlLocalizer.ExtractResources` sets it to the key of the root element of the BAML; see [BAML localization](baml-localization.md).
 
 ## Enumeration and copying
 
@@ -25,3 +25,5 @@ Entries and values are mutable references. Copying entries copies their key and 
 The API shape and observed behavior are recorded in the [focused parity validation](../validation/BamlLocalizationDictionaryParity/README.md). That evidence covers the dictionary and enumerator API; it does not establish BAML extraction, rewriting, or native Windows execution behavior.
 
 On the observed .NET 10 runtime, adding a new key invalidates an active enumerator; replacing an existing value, removing an entry, and clearing the dictionary do not invalidate it. Accessing the current entry before the first successful move or after enumeration ends throws `InvalidOperationException`.
+
+Verified on Linux. Not verified on Windows or macOS.

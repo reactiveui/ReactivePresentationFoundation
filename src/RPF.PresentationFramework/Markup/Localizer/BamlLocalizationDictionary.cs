@@ -14,6 +14,9 @@ public sealed class BamlLocalizationDictionary : ICollection, IEnumerable, IDict
     /// <summary>Stores the resource entries and their live collection views.</summary>
     private readonly Dictionary<BamlLocalizableResourceKey, BamlLocalizableResource> _resources = new();
 
+    /// <summary>Stores the key of the root element.</summary>
+    private BamlLocalizableResourceKey _rootElementKey;
+
     /// <summary>Gets the number of resources in the dictionary.</summary>
     public int Count => _resources.Count;
 
@@ -27,7 +30,7 @@ public sealed class BamlLocalizationDictionary : ICollection, IEnumerable, IDict
     public ICollection Keys => _resources.Keys;
 
     /// <summary>Gets the root element key, when supplied by BAML extraction.</summary>
-    public BamlLocalizableResourceKey RootElementKey => null;
+    public BamlLocalizableResourceKey RootElementKey => _rootElementKey;
 
     /// <summary>Gets the resource values.</summary>
     public ICollection Values => _resources.Values;
@@ -103,6 +106,29 @@ public sealed class BamlLocalizationDictionary : ICollection, IEnumerable, IDict
     /// <summary>Removes the resource identified by a key.</summary>
     /// <param name="key">The key to remove.</param>
     public void Remove(BamlLocalizableResourceKey key) => _resources.Remove(key);
+
+    /// <summary>Creates a copy of the dictionary with copies of its resources.</summary>
+    /// <returns>The copy.</returns>
+    internal BamlLocalizationDictionary Copy()
+    {
+        BamlLocalizationDictionary copy = new() { _rootElementKey = _rootElementKey };
+        foreach (var pair in _resources)
+        {
+            copy.Add(pair.Key, pair.Value is null ? null : new BamlLocalizableResource(pair.Value));
+        }
+
+        return copy;
+    }
+
+    /// <summary>Gets the resource of a key.</summary>
+    /// <param name="key">The key.</param>
+    /// <param name="value">The resource.</param>
+    /// <returns>Whether the dictionary contains the key.</returns>
+    internal bool TryGetValue(BamlLocalizableResourceKey key, out BamlLocalizableResource value) => _resources.TryGetValue(key, out value);
+
+    /// <summary>Sets the key of the root element.</summary>
+    /// <param name="key">The key.</param>
+    internal void SetRootElementKey(BamlLocalizableResourceKey key) => _rootElementKey = key;
 
     /// <inheritdoc/>
     void IDictionary.Add(object key, object value) => ((IDictionary)_resources).Add(key, value);

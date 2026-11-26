@@ -43,20 +43,26 @@ public sealed class BamlLocalizerTests
     /// <summary>The length of the signature in the header.</summary>
     private const int SignatureLength = 12;
 
+    /// <summary>The minor version of the supported format.</summary>
+    private const ushort VersionMinor = 96;
+
+    /// <summary>The number of version pairs of the header.</summary>
+    private const int VersionPairs = 3;
+
     /// <summary>The number of bytes of the DocumentStart payload.</summary>
     private const int DocumentStartPayload = 6;
 
-    /// <summary>The number of version bytes of the header.</summary>
-    private const int VersionBytes = 12;
+    /// <summary>The largest body that a record with a one byte size field can have.</summary>
+    private const int LargestSmallBody = 126;
 
-    /// <summary>The size in bytes of a 16-bit identifier.</summary>
-    private const int ShortSize = 2;
+    /// <summary>The number of resources of the button: its content and its property.</summary>
+    private const int ResourceCount = 2;
 
-    /// <summary>The fixed bytes of a TypeInfo record.</summary>
-    private const int TypeInfoFixed = 4;
+    /// <summary>The Uid of the button.</summary>
+    private const string ButtonUid = "Button_1";
 
-    /// <summary>The fixed bytes of an AttributeInfo record.</summary>
-    private const int AttributeInfoFixed = 5;
+    /// <summary>The name of the content property.</summary>
+    private const string ContentName = "Content";
 
     /// <summary>A string property of an element with an x:Uid becomes a localizable resource.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
@@ -68,28 +74,45 @@ public sealed class BamlLocalizerTests
 
         var dictionary = localizer.ExtractResources();
 
-        await Assert.That(dictionary.Count).IsEqualTo(1);
+        await Assert.That(dictionary.Count).IsEqualTo(ResourceCount);
         var found = false;
         foreach (System.Collections.DictionaryEntry entry in dictionary)
         {
-            found = ((BamlLocalizableResourceKey)entry.Key).Uid == "Button_1"
-                && ((BamlLocalizableResource)entry.Value!).Content == "Hello";
+            var key = (BamlLocalizableResourceKey)entry.Key;
+            found |= key.Uid == ButtonUid && key.PropertyName == ContentName && ((BamlLocalizableResource)entry.Value!).Content == "Hello";
         }
 
         await Assert.That(found).IsTrue();
     }
 
-    /// <summary>Writing localized BAML is not supported.</summary>
+    /// <summary>A localized property is written into BAML that the localizer reads back with the translation.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
-    public async Task UpdateBamlIsNotSupported()
+    public async Task UpdatesTheStringPropertyOfUidElement()
     {
         await using var stream = Build();
-        await using MemoryStream target = new();
         BamlLocalizer localizer = new(stream);
         var dictionary = localizer.ExtractResources();
+        foreach (System.Collections.DictionaryEntry entry in dictionary)
+        {
+            if (((BamlLocalizableResourceKey)entry.Key).PropertyName == ContentName)
+            {
+                ((BamlLocalizableResource)entry.Value!).Content = "Bonjour";
+            }
+        }
 
-        await Assert.That(() => localizer.UpdateBaml(target, dictionary)).Throws<NotSupportedException>();
+        await using MemoryStream target = new();
+        localizer.UpdateBaml(target, dictionary);
+        target.Position = 0;
+        var updated = new BamlLocalizer(target).ExtractResources();
+
+        var found = false;
+        foreach (System.Collections.DictionaryEntry entry in updated)
+        {
+            found |= ((BamlLocalizableResourceKey)entry.Key).PropertyName == ContentName && ((BamlLocalizableResource)entry.Value!).Content == "Bonjour";
+        }
+
+        await Assert.That(found).IsTrue();
     }
 
     /// <summary>Builds a BAML stream with a Button that has an x:Uid and Content.</summary>
@@ -100,27 +123,46 @@ public sealed class BamlLocalizerTests
         using (BinaryWriter writer = new(stream, Encoding.UTF8, true))
         {
             writer.Write(SignatureLength);
-            writer.Write(new byte[SignatureLength + VersionBytes]);
-            writer.Write(DocumentStart);
-            writer.Write(new byte[DocumentStartPayload]);
-            Table(writer, AssemblyInfo, typeof(Button).Assembly.GetName().Name!, ShortSize);
-            Table(writer, TypeInfo, typeof(Button).FullName!, TypeInfoFixed);
-            Table(writer, AttributeInfo, nameof(Button.Content), AttributeInfoFixed);
-            writer.Write(ElementStart);
-            writer.Write((short)0);
-            writer.Write((sbyte)0);
-            writer.Write(DefAttribute);
-            using (MemoryStream payload = new())
+            writer.Write(Encoding.Unicode.GetBytes("MSBAML"));
+            for (var pair = 0; pair < VersionPairs; pair++)
             {
-                using BinaryWriter inner = new(payload, Encoding.UTF8, true);
-                inner.Write("Button_1");
-                inner.Write(UidId);
-                inner.Flush();
-                writer.Write((byte)payload.Length);
-                writer.Write(payload.ToArray());
+                writer.Write((ushort)0);
+                writer.Write(VersionMinor);
             }
 
-            Table(writer, Property, "Hello", ShortSize);
+            writer.Write(DocumentStart);
+            writer.Write(new byte[DocumentStartPayload]);
+            Variable(writer, AssemblyInfo, static body =>
+            {
+                body.Write((short)0);
+                body.Write(typeof(Button).Assembly.GetName().Name!);
+            });
+            Variable(writer, TypeInfo, static body =>
+            {
+                body.Write((short)0);
+                body.Write((short)0);
+                body.Write(typeof(Button).FullName!);
+            });
+            Variable(writer, AttributeInfo, static body =>
+            {
+                body.Write((short)0);
+                body.Write((short)0);
+                body.Write((byte)0);
+                body.Write(ContentName);
+            });
+            writer.Write(ElementStart);
+            writer.Write((short)0);
+            writer.Write((byte)0);
+            Variable(writer, DefAttribute, static body =>
+            {
+                body.Write(ButtonUid);
+                body.Write(UidId);
+            });
+            Variable(writer, Property, static body =>
+            {
+                body.Write((short)0);
+                body.Write("Hello");
+            });
             writer.Write(ElementEnd);
             writer.Write(DocumentEnd);
         }
@@ -129,16 +171,25 @@ public sealed class BamlLocalizerTests
         return stream;
     }
 
-    /// <summary>Writes a variable-size record with zeroed fixed bytes and a string.</summary>
+    /// <summary>Writes a record that has a size field, which counts the size field itself.</summary>
     /// <param name="writer">The writer.</param>
     /// <param name="type">The record type.</param>
-    /// <param name="text">The string.</param>
-    /// <param name="fixedLength">The number of zero bytes before the string.</param>
-    private static void Table(BinaryWriter writer, byte type, string text, int fixedLength)
+    /// <param name="writeBody">The action that writes the fields of the record, which must be shorter than the largest small body.</param>
+    private static void Variable(BinaryWriter writer, byte type, Action<BinaryWriter> writeBody)
     {
+        using MemoryStream payload = new();
+        using (BinaryWriter inner = new(payload, Encoding.UTF8, true))
+        {
+            writeBody(inner);
+        }
+
+        if (payload.Length >= LargestSmallBody)
+        {
+            throw new InvalidOperationException("The record is too long for a one byte size field.");
+        }
+
         writer.Write(type);
-        writer.Write((byte)0);
-        writer.Write(new byte[fixedLength]);
-        writer.Write(text);
+        writer.Write((byte)(payload.Length + 1));
+        writer.Write(payload.ToArray());
     }
 }
