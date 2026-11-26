@@ -279,11 +279,11 @@ public partial class Application : Threading.DispatcherObject
         {
             CreateParkingWindow();
             StartHost(window);
-            while (!_shutdown)
+            while (!_shutdown && !dispatcher.HasShutdownStarted)
             {
                 dispatcher.Pump();
                 ThrowParkingFailure();
-                if (!_shutdown)
+                if (!_shutdown && !dispatcher.HasShutdownStarted)
                 {
                     PumpWindows();
                     Thread.Sleep(1);
@@ -298,7 +298,7 @@ public partial class Application : Threading.DispatcherObject
         {
             CaptureCleanup(ThrowParkingFailure, ref failure);
             CaptureCleanup(CompleteParkingShutdown, ref failure);
-            CaptureCleanup(() => Shutdown(_exitCode), ref failure);
+            CaptureCleanup(CompleteRunShutdown, ref failure);
             CaptureCleanup(ThrowParkingFailure, ref failure);
             CaptureCleanup(dispatcher.Pump, ref failure);
             CaptureCleanup(dispatcher.InvokeShutdown, ref failure);
@@ -484,6 +484,14 @@ public partial class Application : Threading.DispatcherObject
         }
 
         Shutdown();
+    }
+
+    /// <summary>Removes a retired native window without initiating managed application shutdown.</summary>
+    /// <param name="window">The window whose dispatcher is retiring resources.</param>
+    internal void UnregisterWindowForDispatcherShutdown(Window window)
+    {
+        VerifyAccess();
+        _windows.Remove(window);
     }
 
     /// <summary>Raises the application startup event on the owner dispatcher.</summary>

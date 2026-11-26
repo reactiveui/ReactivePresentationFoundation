@@ -53,12 +53,12 @@ public sealed class CommonDialogDispatcherShutdownTests
         await Assert.That(observed.StillModal).IsFalse();
     }
 
-    /// <summary>Unix item dialogs retain their dispatcher requirement before entering a native loop.</summary>
+    /// <summary>The existing macOS backend retains its dispatcher admission requirement.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task UnixItemDialogRejectsAnAlreadyStoppedDispatcher()
+    public async Task MacItemDialogRejectsAnAlreadyStoppedDispatcher()
     {
-        if (OperatingSystem.IsWindows())
+        if (!OperatingSystem.IsMacOS())
         {
             return;
         }

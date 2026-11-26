@@ -40,6 +40,7 @@ internal sealed class GtkDialogOwnerLifetime : IDisposable
         if (owner is not null)
         {
             owner.CloseCommitted += OnOwnerClose;
+            owner.NativeSourceRetiring += OnOwnerClose;
             if (owner.IsCloseCommitted)
             {
                 Cancel();
@@ -62,6 +63,7 @@ internal sealed class GtkDialogOwnerLifetime : IDisposable
         }
 
         _owner.CloseCommitted -= OnOwnerClose;
+        _owner.NativeSourceRetiring -= OnOwnerClose;
     }
 
     /// <summary>Registers a frame for cancellation.</summary>

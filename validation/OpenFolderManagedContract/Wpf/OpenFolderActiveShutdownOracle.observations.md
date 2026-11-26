@@ -58,3 +58,22 @@ active-shutdown-cancel-final.trx
 ```
 
 The test creates a process-specific temporary initial folder and intentionally leaves it in place. This is a Windows WPF oracle, not Linux/macOS or RPF runtime verification.
+
+## Fedora baseline
+
+An opt-in public RPF GTK comparison was built from current source on Fedora 45
+WSL2 with .NET 11.0.0. On both isolated X11 and headless Weston Wayland, the
+owned and ownerless cases failed because `InvokeShutdown` threw before raising
+the shutdown event: `Dispatcher shutdown is prevented by an active owner-thread
+operation.` The test driver cancelled the chooser after capturing the exception,
+so all four failures completed without timeouts or skips. The test source was
+verified against the compiler's portable PDB. Results and logs are under
+`/home/rpf/active-folder-shutdown-results-{x11,wayland}` and
+`/home/rpf/active-folder-shutdown-{x11,wayland}.log`.
+
+The subsequent Linux implementation retains a session-specific caller channel
+after dispatcher shutdown and handles owner retirement separately. Final RPF
+verification is recorded in [the shutdown validation receipt](../GtkShutdownSession.md).
+WPF acceptance after shutdown, real desktop input, visual behavior, and macOS
+remain unverified. Separate [Application.Run observations](OpenFolderApplicationRunShutdownOracle.observations.md)
+cover that outer-loop case.

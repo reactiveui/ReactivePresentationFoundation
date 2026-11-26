@@ -11,7 +11,7 @@ namespace RPF.Presentation.Tests;
 
 /// <summary>Checks the owner-close contract passed to optional folder-dialog services.</summary>
 [NotInParallel]
-public sealed class FolderDialogOwnerCancellationTests
+public sealed partial class FolderDialogOwnerCancellationTests
 {
     /// <summary>The selection returned by test services.</summary>
     private const string Selected = "selected";

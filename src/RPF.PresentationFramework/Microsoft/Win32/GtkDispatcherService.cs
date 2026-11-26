@@ -11,7 +11,7 @@ namespace Microsoft.Win32;
 /// <summary>Runs GTK work on one dispatcher while synchronous callers continue processing their own work.</summary>
 /// <param name="initialize">Initializes GTK on the worker before each operation.</param>
 /// <param name="pumpCaller">Pumps caller-owned native windows during a synchronous wait.</param>
-internal sealed class GtkDispatcherService(Action initialize, Action pumpCaller) : IAsyncDisposable
+internal sealed partial class GtkDispatcherService(Action initialize, Action pumpCaller) : IAsyncDisposable
 {
     /// <summary>The process-lifetime dispatcher; failed GTK initialization does not poison it.</summary>
     private readonly GtkDialogExecutor _executor = GtkDialogExecutor.Start(static () => { });

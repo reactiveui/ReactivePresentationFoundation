@@ -152,7 +152,7 @@ public abstract partial class FileDialog : CommonItemDialog
             }
 
             return dialog.CallerBridge.TryInvoke(
-                () => CompleteAcceptedSelection(() => GtkSharedDispatcher.Invoke(() => dialog.RememberAcceptedSelection(acceptedNames))),
+                () => CompleteAcceptedSelection(() => session.InvokeWorker(() => dialog.RememberAcceptedSelection(acceptedNames))),
                 out var result) && result;
 
             bool AcceptSelection(string[] names, int filterIndex)
@@ -161,10 +161,10 @@ public abstract partial class FileDialog : CommonItemDialog
                     () => TryAcceptFromNative(
                         names,
                         filterIndex,
-                        message => GtkSharedDispatcher.Invoke(() => dialog.Confirm(message)),
+                        message => session.InvokeWorker(() => dialog.Confirm(message)),
                         message =>
                         {
-                            _ = GtkSharedDispatcher.Invoke(() =>
+                            _ = session.InvokeWorker(() =>
                             {
                                 dialog.Message(message);
                                 return true;

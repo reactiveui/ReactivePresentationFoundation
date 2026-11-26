@@ -48,12 +48,17 @@ public partial class Window
             return;
         }
 
-        if (AutomationInteropProvider.ClientsAreListening)
-        {
-            AutomationInteropProvider.RaiseAutomationEvent(WindowPatternIdentifiers.WindowClosedEvent, provider, new WindowClosedEventArgs(provider.GetRuntimeId()));
-        }
-
         _registeredRoot = null;
-        _ = AutomationRootRegistry.Unregister(provider);
+        try
+        {
+            if (AutomationInteropProvider.ClientsAreListening)
+            {
+                AutomationInteropProvider.RaiseAutomationEvent(WindowPatternIdentifiers.WindowClosedEvent, provider, new WindowClosedEventArgs(provider.GetRuntimeId()));
+            }
+        }
+        finally
+        {
+            _ = AutomationRootRegistry.Unregister(provider);
+        }
     }
 }

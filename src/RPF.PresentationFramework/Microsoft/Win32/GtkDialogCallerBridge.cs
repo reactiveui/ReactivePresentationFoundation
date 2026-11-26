@@ -11,11 +11,13 @@ namespace Microsoft.Win32;
 /// <param name="cancelled">Checks whether the dialog has been cancelled.</param>
 /// <param name="wait">Pumps the worker until the predicate is true or the dialog is cancelled.</param>
 /// <param name="drain">Pumps until the predicate is true, including after dialog cancellation or worker shutdown.</param>
+/// <param name="mailbox">An optional native session queue that survives caller dispatcher shutdown.</param>
 internal sealed class GtkDialogCallerBridge(
     Dispatcher caller,
     Func<bool> cancelled,
     Func<Func<bool>, bool> wait,
-    Action<Func<bool>> drain)
+    Action<Func<bool>> drain,
+    GtkDialogCallerMailbox? mailbox = null)
 {
     /// <summary>Runs a callback on the caller and waits until it no longer owns dialog state.</summary>
     /// <typeparam name="T">The callback result type.</typeparam>
@@ -38,10 +40,20 @@ internal sealed class GtkDialogCallerBridge(
         }
 
         var invocation = new Invocation<T>(callback, cancelled);
+        if (UseMailbox())
+        {
+            return TryInvokeMailbox(invocation, out result);
+        }
+
         var operation = Post(invocation);
-        var completed = WaitForCompletion(operation);
+        var completed = WaitForInvocation(operation, invocation);
         ThrowOperationFailure(operation.Task);
         invocation.ThrowIfFailed();
+        if (!invocation.Ran && UseMailbox() && !cancelled())
+        {
+            return TryInvokeMailbox(invocation, out result);
+        }
+
         if (!completed || !invocation.Ran || cancelled())
         {
             return false;
@@ -86,6 +98,64 @@ internal sealed class GtkDialogCallerBridge(
         ExceptionDispatchInfo.Capture(cleanupFailure).Throw();
     }
 
+    /// <summary>Checks whether the native session must deliver work independently of the dispatcher.</summary>
+    /// <returns>Whether shutdown requires the session mailbox.</returns>
+    private bool UseMailbox() => mailbox is not null && caller.IsShutdownStarting;
+
+    /// <summary>Completes caller work through the admitted native session queue.</summary>
+    /// <typeparam name="T">The callback result.</typeparam>
+    /// <param name="invocation">The caller-owned action retained across dispatcher shutdown.</param>
+    /// <param name="result">The completed callback result.</param>
+    /// <returns>Whether the callback completed before cancellation.</returns>
+    private bool TryInvokeMailbox<T>(Invocation<T> invocation, out T? result)
+    {
+        result = default;
+        var posted = mailbox!.Post(invocation.Run);
+        var completedInMailbox = false;
+        Exception? waitFailure = null;
+        try
+        {
+            completedInMailbox = wait(() => posted.Task.IsCompleted);
+        }
+        catch (Exception exception)
+        {
+            waitFailure = exception;
+        }
+
+        Exception? cleanupFailure = null;
+        try
+        {
+            posted.Cancel();
+            if (!posted.Task.IsCompleted)
+            {
+                drain(() => posted.Task.IsCompleted);
+            }
+        }
+        catch (Exception exception)
+        {
+            cleanupFailure = exception;
+        }
+
+        try
+        {
+            ThrowOperationFailure(posted.Task);
+            invocation.ThrowIfFailed();
+        }
+        catch (Exception callbackFailure)
+        {
+            cleanupFailure = cleanupFailure is null ? callbackFailure : new AggregateException(cleanupFailure, callbackFailure);
+        }
+
+        ThrowFailures(waitFailure, cleanupFailure);
+        if (!completedInMailbox || !invocation.Ran || cancelled())
+        {
+            return false;
+        }
+
+        result = invocation.Result;
+        return true;
+    }
+
     /// <summary>Posts caller work while retaining ownership if an observer throws during publication.</summary>
     /// <typeparam name="T">The callback result type.</typeparam>
     /// <param name="invocation">The callback admission state.</param>
@@ -95,10 +165,11 @@ internal sealed class GtkDialogCallerBridge(
         DispatcherOperation operation;
         try
         {
-            operation = caller.InvokeAsync(invocation.Run);
+            operation = caller.InvokeAsync(() => RunCallerInvocation(invocation));
         }
         catch (Exception publicationFailure)
         {
+            Exception? cleanupFailure = null;
             if (invocation.Abandon())
             {
                 try
@@ -107,14 +178,51 @@ internal sealed class GtkDialogCallerBridge(
                 }
                 catch (Exception drainFailure)
                 {
-                    throw new AggregateException(publicationFailure, drainFailure);
+                    cleanupFailure = drainFailure;
                 }
             }
 
+            if (invocation.Failure is { } callbackFailure)
+            {
+                cleanupFailure = cleanupFailure is null ? callbackFailure : new AggregateException(cleanupFailure, callbackFailure);
+            }
+
+            ThrowFailures(publicationFailure, cleanupFailure);
             throw;
         }
 
         return operation;
+    }
+
+    /// <summary>Tracks the callback stack before application code can reenter native shutdown.</summary>
+    /// <typeparam name="T">The callback result.</typeparam>
+    /// <param name="invocation">The admitted caller operation.</param>
+    private void RunCallerInvocation<T>(Invocation<T> invocation)
+    {
+        if (mailbox is null)
+        {
+            invocation.Run();
+            return;
+        }
+
+        mailbox.Invoke(invocation.Run);
+    }
+
+    /// <summary>Retains an application callback failure when the worker wait also fails during ownership drain.</summary>
+    /// <typeparam name="T">The callback result.</typeparam>
+    /// <param name="operation">The published caller operation.</param>
+    /// <param name="invocation">The separately captured callback outcome.</param>
+    /// <returns>Whether the ordinary wait completed.</returns>
+    private bool WaitForInvocation<T>(DispatcherOperation operation, Invocation<T> invocation)
+    {
+        try
+        {
+            return WaitForCompletion(operation);
+        }
+        catch (Exception exchangeFailure) when (invocation.Failure is { } callbackFailure)
+        {
+            throw new AggregateException(exchangeFailure, callbackFailure);
+        }
     }
 
     /// <summary>Waits for completion and drains an already executing callback after interruption.</summary>
@@ -127,7 +235,7 @@ internal sealed class GtkDialogCallerBridge(
         Exception? waitFailure = null;
         try
         {
-            completed = wait(() => completion.IsCompleted);
+            completed = wait(() => completion.IsCompleted || (UseMailbox() && operation.Status == DispatcherOperationStatus.Pending));
         }
         catch (Exception exception)
         {
@@ -204,6 +312,9 @@ internal sealed class GtkDialogCallerBridge(
 
         /// <summary>Gets the callback result.</summary>
         internal T? Result { get; private set; }
+
+        /// <summary>Gets an application failure after callback ownership has been drained.</summary>
+        internal Exception? Failure => _failure?.SourceException;
 
         /// <summary>Executes on the application caller dispatcher.</summary>
         internal void Run()

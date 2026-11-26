@@ -8,7 +8,7 @@ namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies dispatcher cleanup retains a real host without independently retaining its Window.</summary>
 [NotInParallel]
-public sealed class CollectedWindowHostShutdownTests
+public sealed partial class CollectedWindowHostShutdownTests
 {
     /// <summary>The finite isolated owner-thread deadline.</summary>
     private const int TimeoutSeconds = 10;

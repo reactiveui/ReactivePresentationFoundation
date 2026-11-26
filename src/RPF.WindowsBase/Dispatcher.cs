@@ -88,6 +88,9 @@ public sealed partial class Dispatcher
         Justification = "Verified WPF public metadata declares this event with its named dispatcher delegate; EventHandler<T> changes the event signature.")]
     public event DispatcherUnhandledExceptionFilterEventHandler? UnhandledExceptionFilter;
 
+    /// <summary>Retires owner-thread resources after public shutdown notifications have completed.</summary>
+    internal event EventHandler? ShutdownResources;
+
     /// <summary>Gets the dispatcher for the current thread.</summary>
     public static Dispatcher CurrentDispatcher => _current ??= CreateCurrentDispatcher();
 

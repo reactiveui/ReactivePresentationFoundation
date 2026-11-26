@@ -19,6 +19,12 @@ internal sealed class GtkDialogSession : IDisposable
     /// <summary>Identifies cancellation originating from the native chooser itself.</summary>
     private readonly CancellationTokenSource _nativeCancellation = new();
 
+    /// <summary>Signals shutdown only for a dialog with an application owner.</summary>
+    private readonly CancellationTokenSource _shutdownCancellation = new();
+
+    /// <summary>The worker-owned close action while a chooser exists.</summary>
+    private Action? _closePresentation;
+
     /// <summary>The Wayland export retained until the worker has destroyed its chooser.</summary>
     private GtkDialogParent? _parent;
 
@@ -27,6 +33,7 @@ internal sealed class GtkDialogSession : IDisposable
     internal GtkDialogSession(Window? owner)
     {
         Caller = Dispatcher.CurrentDispatcher;
+        Mailbox = new(Caller);
         _owner = owner;
         _ownerCancellation = owner is null ? null : new(owner);
         var host = owner?.NativeHost;
@@ -36,6 +43,12 @@ internal sealed class GtkDialogSession : IDisposable
 
     /// <summary>Gets the dispatcher owning the managed dialog.</summary>
     internal Dispatcher Caller { get; }
+
+    /// <summary>Gets the caller queue retained until native cleanup has completed.</summary>
+    internal GtkDialogCallerMailbox Mailbox { get; }
+
+    /// <summary>Gets the Linux session channel, leaving other GTK backends on their dispatcher bridge.</summary>
+    internal GtkDialogCallerMailbox? CallerMailbox => OperatingSystem.IsLinux() ? Mailbox : null;
 
     /// <summary>Gets whether the owner can provide an X11 parent.</summary>
     internal bool HasX11Parent { get; }
@@ -60,6 +73,8 @@ internal sealed class GtkDialogSession : IDisposable
             finally
             {
                 _nativeCancellation.Dispose();
+                _shutdownCancellation.Dispose();
+                Mailbox.Dispose();
             }
         }
     }
@@ -88,12 +103,50 @@ internal sealed class GtkDialogSession : IDisposable
     {
         Caller.VerifyAccess();
         var ownerToken = _ownerCancellation?.Token ?? CancellationToken.None;
-        return GtkSharedDispatcher.Invoke(shutdown =>
+        if (!OperatingSystem.IsLinux())
         {
-            using var linked = CancellationTokenSource.CreateLinkedTokenSource(ownerToken, shutdown);
-            return callback(linked.Token);
-        });
+            return RunWithDispatcher(callback, ownerToken);
+        }
+
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ownerToken, _shutdownCancellation.Token);
+        return GtkSharedDispatcher.InvokeSession(() => callback(linked.Token), Mailbox, _owner is null ? null : Shutdown, _shutdownCancellation.Cancel);
+
+        void Shutdown(Task worker)
+        {
+            if (Caller.FrameDepth != 0 || Caller.IsShutdownCompletionDeferred)
+            {
+                return;
+            }
+
+            _shutdownCancellation.Cancel();
+
+            // A callback cannot join its own stack. Close presentation on GTK in that
+            // case and retain its resources until the callback and worker unwind.
+            var closed = Mailbox.IsInvoking || !Mailbox.IsInnermost
+                ? GtkSharedDispatcher.InvokeAsync(ClosePresentation)
+                : worker;
+            WaitForWorker(closed);
+            if (ReferenceEquals(closed, worker) || closed.Exception is not { } failure)
+            {
+                return;
+            }
+
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure.InnerException ?? failure).Throw();
+        }
     }
+
+    /// <summary>Runs additional GTK work from a session callback, including after dispatcher completion.</summary>
+    /// <typeparam name="T">The worker result.</typeparam>
+    /// <param name="callback">The worker operation.</param>
+    /// <returns>The completed nested worker value.</returns>
+    internal T InvokeWorker<T>(Func<T> callback) =>
+        OperatingSystem.IsLinux()
+            ? GtkSharedDispatcher.InvokeSession(callback, Mailbox, null, _shutdownCancellation.Cancel)
+            : GtkSharedDispatcher.Invoke(callback);
+
+    /// <summary>Updates the worker-owned presentation action without crossing caller-owned state.</summary>
+    /// <param name="close">The close action, or null after native teardown.</param>
+    internal void SetPresentationClose(Action? close) => _closePresentation = close;
 
     /// <summary>Exports or snapshots a parent on the caller dispatcher.</summary>
     /// <param name="useX11">Whether the GTK display selected the X11 parent.</param>
@@ -109,5 +162,39 @@ internal sealed class GtkDialogSession : IDisposable
 
         _parent = GtkDialogParent.TryCreateWithLifetime(_owner, lifetime);
         return new(false, 0, null, _parent);
+    }
+
+    /// <summary>Preserves the existing dispatcher-retaining GTK path on other operating systems.</summary>
+    /// <typeparam name="T">The native operation value.</typeparam>
+    /// <param name="callback">The native work.</param>
+    /// <param name="ownerToken">The managed owner lifetime.</param>
+    /// <returns>The original dispatcher-based result.</returns>
+    private static T RunWithDispatcher<T>(Func<CancellationToken, T> callback, CancellationToken ownerToken) =>
+        GtkSharedDispatcher.Invoke(shutdown =>
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(ownerToken, shutdown);
+            return callback(linked.Token);
+        });
+
+    /// <summary>Removes native presentation without reclaiming a still-executing caller callback.</summary>
+    /// <returns>True once the GTK close action has returned.</returns>
+    private bool ClosePresentation()
+    {
+        _closePresentation?.Invoke();
+        return true;
+    }
+
+    /// <summary>Joins native shutdown work without admitting unrelated dispatcher operations.</summary>
+    /// <param name="completion">The worker completion.</param>
+    private void WaitForWorker(Task completion)
+    {
+        while (!completion.IsCompleted)
+        {
+            GtkDialogCallerMailbox.DrainActive();
+            if (!completion.IsCompleted)
+            {
+                Mailbox.WaitForWork();
+            }
+        }
     }
 }

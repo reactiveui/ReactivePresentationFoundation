@@ -5,7 +5,7 @@ namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies application startup and shutdown without a blocking UI loop.</summary>
 [NotInParallel]
-public sealed class ApplicationSessionTests
+public sealed partial class ApplicationSessionTests
 {
     /// <summary>The bounded deadline for an isolated UI-thread scenario.</summary>
     private const int TimeoutSeconds = 10;

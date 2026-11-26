@@ -334,6 +334,16 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteRootProbeOrFolderSelection()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_NAVIGATION_FOCUSED_TESTS") == "1")
+        {
+            return VerifyFocusedNavigationRoot();
+        }
+
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_VETO_FOCUSED_TESTS") == "1")
+        {
+            return VerifyFocusedFolderVeto();
+        }
+
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_ACCESSIBLE_EDIT_TESTS") == "1")
         {
             return VerifyAccessibleFolderNameEdit();

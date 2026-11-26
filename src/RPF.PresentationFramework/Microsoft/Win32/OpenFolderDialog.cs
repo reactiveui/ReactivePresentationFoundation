@@ -145,7 +145,7 @@ public sealed class OpenFolderDialog : CommonItemDialog
             }
 
             return dialog.CallerBridge.TryInvoke(
-                () => CompleteAcceptedSelection(() => GtkSharedDispatcher.Invoke(() => dialog.RememberAcceptedSelection(acceptedNames))),
+                () => CompleteAcceptedSelection(() => session.InvokeWorker(() => dialog.RememberAcceptedSelection(acceptedNames))),
                 out var result) && result;
 
             bool AcceptSelection(string[] names, int _)

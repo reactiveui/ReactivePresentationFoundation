@@ -305,7 +305,7 @@ internal sealed partial class GtkFileDialog : IDisposable
         _session = session;
         _callerCancellation = cancellationToken;
         _ownerLifetime = session is null ? new(model.DialogOwner) : new(null, cancellationToken);
-        _callerBridge = session is null ? null : GtkDialogLoop.CreateCallerBridge(session.Caller, _ownerLifetime);
+        _callerBridge = session is null ? null : GtkDialogLoop.CreateCallerBridge(session.Caller, _ownerLifetime, session.CallerMailbox);
         _resolveFolderCustomPlace = services.ResolveCustomPlace;
         _folderCustomPlaceExists = services.CustomPlaceExists;
         _writeRememberedDirectory = services.WriteRememberedDirectory ?? (static (client, directory) => ClientDirectories.Write(client, directory));
@@ -334,6 +334,7 @@ internal sealed partial class GtkFileDialog : IDisposable
 
             var saving = ReadOnCaller(() => model is SaveFileDialog || (model is OpenFileDialog { CheckFileExists: false, Multiselect: false }));
             CreateChooser(model, saving);
+            session?.SetPresentationClose(ClosePresentation);
             _ = NativeMethods.Connect(_dialog, "delete-event", Marshal.GetFunctionPointerForDelegate(_deleteHandler), 0, 0, 0);
             Configure(saving, services.InitialDirectoryResolver, services.ReadRememberedDirectory);
             ConnectHiddenVisibilityObserver();
@@ -408,6 +409,7 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
+        ReleasePresentationClose();
         _ownerLifetime.Cancel();
         FinishFolderPreparation(ready: false);
         _folderInitialDirectoryProbe?.Dispose();

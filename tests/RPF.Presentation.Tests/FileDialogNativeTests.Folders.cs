@@ -60,10 +60,7 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(linkedMultiple.Result).IsTrue();
             await Assert.That(linkedMultiple.Names.Order(StringComparer.Ordinal).SequenceEqual(new[] { first, first, first, second }.Order(StringComparer.Ordinal))).IsTrue();
             await Assert.That(selectedChooserOverWindow).IsTrue();
-            await Assert.That(veto.Result).IsFalse();
-            await Assert.That(veto.Count).IsEqualTo(1);
-            await Assert.That(veto.Observed).IsEqualTo(second);
-            await Assert.That(veto.Restored).IsEqualTo(first);
+            await VerifyVetoFolder(veto, second, first);
             await Assert.That(rememberedAfterVeto).IsEqualTo(first);
             await VerifyClientMutation(clientMutation, first);
             await VerifyRootResults(navigation.Root, root.FullName, navigation.Tree, navigation.Sync, navigation.Refresh);
@@ -222,6 +219,39 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(result.Observed).IsEqualTo(folder);
     }
 
+    /// <summary>Checks one vetoed native acceptance and subsequent cancellation without changing selection.</summary>
+    /// <param name="result">The veto and native response observations.</param>
+    /// <param name="candidate">The folder observed by the handler.</param>
+    /// <param name="previous">The folder restored after the veto.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyVetoFolder((bool? Result, int Count, string? Observed, string Restored, int Submissions, int Responses) result, string candidate, string previous)
+    {
+        await Assert.That(result.Result).IsFalse();
+        await Assert.That(result.Count).IsEqualTo(1);
+        await Assert.That(result.Submissions).IsEqualTo(1);
+        await Assert.That(result.Responses).IsEqualTo(1);
+        await Assert.That(result.Observed).IsEqualTo(candidate);
+        await Assert.That(result.Restored).IsEqualTo(previous);
+    }
+
+    /// <summary>Exercises the veto driver without unrelated folder scenarios.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyFocusedFolderVeto()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-folder-veto-");
+        try
+        {
+            var previous = Directory.CreateDirectory(Path.Combine(root.FullName, "previous")).FullName;
+            var candidate = Directory.CreateDirectory(Path.Combine(root.FullName, "candidate")).FullName;
+            var result = VetoFolderSelection(root.FullName, candidate, previous, Guid.NewGuid());
+            await VerifyVetoFolder(result, candidate, previous);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Checks parent navigation and the folder root tree.</summary>
     /// <param name="navigation">The folder-dialog observations.</param>
     /// <param name="parent">The selected parent path.</param>
@@ -236,6 +266,20 @@ public sealed partial class FileDialogNativeTests
         (bool? Result, bool InitialDeep, bool Root, bool Deep, bool Outside, bool Hidden, bool TreeNavigation) sync,
         (bool? Result, bool Created, bool Renamed, bool Deleted, bool Preserved) refresh)
     {
+        await VerifyNavigationRoot(navigation, parent);
+        await VerifyFolderRootTree(tree);
+        await VerifyFolderRootTreeSync(sync);
+        await VerifyFolderRootTreeRefresh(refresh);
+    }
+
+    /// <summary>Checks navigation above the supplied root and acceptance of the parent.</summary>
+    /// <param name="navigation">The native navigation observations.</param>
+    /// <param name="parent">The expected selected parent.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyNavigationRoot(
+        (bool? Result, bool StartedAtRoot, bool ParentRequestAccepted, bool VisitedParent, string Name, string? Observed, string InitialHint) navigation,
+        string parent)
+    {
         await Assert.That(navigation.Result).IsTrue();
         await Assert.That(navigation.StartedAtRoot).IsTrue();
         await Assert.That(navigation.ParentRequestAccepted).IsTrue();
@@ -243,9 +287,22 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(navigation.Name).IsEqualTo(parent);
         await Assert.That(navigation.Observed).IsEqualTo(parent);
         await Assert.That(navigation.InitialHint).IsEqualTo(parent);
-        await VerifyFolderRootTree(tree);
-        await VerifyFolderRootTreeSync(sync);
-        await VerifyFolderRootTreeRefresh(refresh);
+    }
+
+    /// <summary>Runs the unchanged navigation assertions without unrelated native scenarios.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyFocusedNavigationRoot()
+    {
+        var parent = Directory.CreateTempSubdirectory("rpf-navigation-root-");
+        try
+        {
+            var result = ExerciseNavigationRoot(parent.FullName);
+            await VerifyNavigationRoot(result, parent.FullName);
+        }
+        finally
+        {
+            parent.Delete(recursive: true);
+        }
     }
 
     /// <summary>Selects one folder and records what the acceptance event observed.</summary>
@@ -263,7 +320,9 @@ public sealed partial class FileDialogNativeTests
             observed = dialog.FolderName;
             dialog.ClientGuid = replacementClient ?? dialog.ClientGuid;
         };
-        var result = Drive(() => dialog.ShowDialog(), (window, _, tick) => SelectFolderWhenLoaded(window, tick, first));
+        var driver = new FolderAcceptanceDriver(first, repeat: false);
+        var result = Drive(() => dialog.ShowDialog(), driver.Step);
+        GC.KeepAlive(driver);
         return (result, dialog.FolderName, dialog.SafeFolderName, observed);
     }
 
@@ -297,9 +356,10 @@ public sealed partial class FileDialogNativeTests
     private static (bool? Result, string[] Names) SelectMultipleFolders(string root, int expectedCount)
     {
         var dialog = new OpenFolderDialog { InitialDirectory = root, Multiselect = true, AddToRecent = false };
+        var submitted = false;
         var result = Drive(() => dialog.ShowDialog(), (window, _, tick) =>
         {
-            if (tick < SelectionTick)
+            if (submitted || tick < SelectionTick)
             {
                 return;
             }
@@ -310,6 +370,7 @@ public sealed partial class FileDialogNativeTests
                 return;
             }
 
+            submitted = true;
             NativeMethods.Respond(window, Accept);
         });
         return (result, dialog.FolderNames);
@@ -325,7 +386,9 @@ public sealed partial class FileDialogNativeTests
         var dialog = new OpenFolderDialog { InitialDirectory = root, DereferenceLinks = dereference, AddToRecent = false };
         string? observed = null;
         dialog.FolderOk += (_, _) => observed = dialog.FolderName;
-        var result = Drive(() => dialog.ShowDialog(), (window, _, tick) => SelectFolderWhenLoaded(window, tick, link));
+        var driver = new FolderAcceptanceDriver(link, repeat: false);
+        var result = Drive(() => dialog.ShowDialog(), driver.Step);
+        GC.KeepAlive(driver);
         return (result, dialog.FolderName, observed);
     }
 
@@ -335,29 +398,38 @@ public sealed partial class FileDialogNativeTests
     /// <param name="previous">The initial folder to restore.</param>
     /// <param name="client">The identifier for remembered state.</param>
     /// <returns>The result, veto count, and observed and restored names.</returns>
-    private static (bool? Result, int Count, string? Observed, string Restored) VetoFolderSelection(string root, string candidate, string previous, Guid client)
+    private static (bool? Result, int Count, string? Observed, string Restored, int Submissions, int Responses) VetoFolderSelection(string root, string candidate, string previous, Guid client)
     {
         var dialog = new OpenFolderDialog { FolderName = previous, InitialDirectory = root, AddToRecent = false, ClientGuid = client };
         var vetoes = 0;
         string? observed = null;
         dialog.FolderOk += (_, args) =>
         {
-            vetoes++;
+            _ = Interlocked.Increment(ref vetoes);
             observed = dialog.FolderName;
             args.Cancel = true;
         };
-        var result = Drive(() => dialog.ShowDialog(), (window, _, tick) =>
+        var driver = new FolderAcceptanceDriver(candidate, Environment.GetEnvironmentVariable("RPF_FOLDER_VETO_REPEAT_ACCEPT") == "1");
+        var cancelled = false;
+        var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
         {
-            if (vetoes > 0)
+            if (Volatile.Read(ref vetoes) == 0)
             {
-                NativeMethods.Respond(window, Cancel);
+                driver.Step(window, message, tick);
+                return;
             }
-            else
+
+            if (cancelled)
             {
-                SelectFolderWhenLoaded(window, tick, candidate);
+                return;
             }
+
+            cancelled = true;
+            NativeMethods.Respond(window, Cancel);
         });
-        return (result, vetoes, observed, dialog.FolderName);
+        GC.KeepAlive(driver);
+        LogActiveShutdown($"folder-veto repeat={driver.Repeats} submissions={driver.Submissions} responses={driver.Responses} callbacks={Volatile.Read(ref vetoes)}");
+        return (result, Volatile.Read(ref vetoes), observed, dialog.FolderName, driver.Submissions, driver.Responses);
     }
 
     /// <summary>Reads the initial folder chosen for an existing client identifier.</summary>
@@ -442,6 +514,7 @@ public sealed partial class FileDialogNativeTests
         var started = false;
         var visited = false;
         var attempted = false;
+        var acceptance = new FolderAcceptanceDriver(parent, repeat: false);
         var result = Drive(() => dialog.ShowDialog(), (window, _, tick) =>
         {
             var current = CurrentFolder(window);
@@ -458,9 +531,10 @@ public sealed partial class FileDialogNativeTests
             }
             else if (stage == ReadyToSelect)
             {
-                SelectFolderWhenLoaded(window, tick, parent);
+                acceptance.Step(window, message: false, tick);
             }
         });
+        GC.KeepAlive(acceptance);
         return (result, started, attempted, visited, dialog.FolderName, observed, initialHint);
     }
 

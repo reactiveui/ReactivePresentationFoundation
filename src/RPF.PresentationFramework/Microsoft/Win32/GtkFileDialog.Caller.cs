@@ -6,6 +6,21 @@ namespace Microsoft.Win32;
 /// <summary>Marshals managed dialog state and caller-owned enumeration.</summary>
 internal sealed partial class GtkFileDialog
 {
+    /// <summary>Releases the worker presentation hook before native teardown starts.</summary>
+    private void ReleasePresentationClose() => _session?.SetPresentationClose(null);
+
+    /// <summary>Closes native presentation while a reentrant caller callback still owns dialog state.</summary>
+    private void ClosePresentation()
+    {
+        _ownerLifetime.Cancel();
+        if (_dialog == 0)
+        {
+            return;
+        }
+
+        NativeMethods.Hide(_dialog);
+    }
+
     /// <summary>Resolves the native parent while retaining caller-owned exports in the session.</summary>
     /// <param name="session">The shared-worker session, if any.</param>
     /// <param name="model">The managed dialog.</param>
@@ -61,7 +76,7 @@ internal sealed partial class GtkFileDialog
             return;
         }
 
-        var bridge = GtkDialogLoop.CreateCleanupCallerBridge(_session.Caller);
+        var bridge = GtkDialogLoop.CreateCleanupCallerBridge(_session.Caller, _session.CallerMailbox);
         if (bridge.TryInvoke(
             () =>
             {

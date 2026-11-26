@@ -21,6 +21,16 @@ public sealed partial class Dispatcher
     /// <summary>Retains the first lifecycle failure across deferred frame shutdown.</summary>
     private Exception? _shutdownError;
 
+    /// <summary>Gets whether an outer owner-thread operation already retains shutdown completion.</summary>
+    internal bool IsShutdownCompletionDeferred
+    {
+        get
+        {
+            VerifyAccess();
+            return _shutdownCompletionDeferrals != 0;
+        }
+    }
+
     /// <summary>Defers final shutdown while an admitted synchronous operation drains its cleanup.</summary>
     internal void DeferShutdownCompletion()
     {
@@ -116,7 +126,8 @@ public sealed partial class Dispatcher
     private void CompleteShutdownCore()
     {
         var finishedError = RaiseShutdownHandlers(ShutdownFinished);
-        var firstError = _shutdownError ?? finishedError;
+        var resourceError = RaiseShutdownHandlers(ShutdownResources);
+        var firstError = _shutdownError ?? finishedError ?? resourceError;
         _shutdownError = null;
         DispatcherOperation[] operations;
         DispatcherTimer[] timers;
@@ -133,6 +144,7 @@ public sealed partial class Dispatcher
         firstError = StopShutdownTimers(timers, firstError);
         ShutdownStarted = null;
         ShutdownFinished = null;
+        ShutdownResources = null;
         if (firstError is null)
         {
             return;

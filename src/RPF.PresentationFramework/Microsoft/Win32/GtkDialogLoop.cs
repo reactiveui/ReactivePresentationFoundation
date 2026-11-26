@@ -77,14 +77,16 @@ internal static class GtkDialogLoop
     /// <summary>Creates a caller exchange that keeps GTK responsive while application code runs.</summary>
     /// <param name="caller">The dispatcher owning the managed dialog.</param>
     /// <param name="lifetime">The GTK dialog lifetime.</param>
+    /// <param name="mailbox">An optional caller queue retained through native cleanup.</param>
     /// <returns>The caller exchange.</returns>
-    internal static GtkDialogCallerBridge CreateCallerBridge(Dispatcher caller, GtkDialogOwnerLifetime lifetime) =>
-        new(caller, () => lifetime.IsCancelled, completed => WaitUntil(completed, lifetime), DrainUntil);
+    internal static GtkDialogCallerBridge CreateCallerBridge(Dispatcher caller, GtkDialogOwnerLifetime lifetime, GtkDialogCallerMailbox? mailbox = null) =>
+        new(caller, () => lifetime.IsCancelled, completed => WaitUntil(completed, lifetime), DrainUntil, mailbox);
 
     /// <summary>Creates a caller exchange for cleanup that must outlive dialog cancellation.</summary>
     /// <param name="caller">The dispatcher owning the managed resource.</param>
+    /// <param name="mailbox">An optional caller queue retained through native cleanup.</param>
     /// <returns>The cleanup exchange.</returns>
-    internal static GtkDialogCallerBridge CreateCleanupCallerBridge(Dispatcher caller) =>
+    internal static GtkDialogCallerBridge CreateCleanupCallerBridge(Dispatcher caller, GtkDialogCallerMailbox? mailbox = null) =>
         new(
             caller,
             static () => false,
@@ -93,7 +95,8 @@ internal static class GtkDialogLoop
                 DrainUntil(completed);
                 return true;
             },
-            DrainUntil);
+            DrainUntil,
+            mailbox);
 
     /// <summary>Pumps managed application windows on their own dispatcher.</summary>
     internal static void PumpCallerWindows()

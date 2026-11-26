@@ -28,4 +28,14 @@ internal static class GtkSharedDispatcher
     /// <param name="callback">The GTK operation.</param>
     /// <returns>The operation task.</returns>
     internal static Task<T> InvokeAsync<T>(Func<T> callback) => Service.Value.InvokeAsync(callback);
+
+    /// <summary>Runs a native modal session using its caller-owned mailbox.</summary>
+    /// <typeparam name="T">The operation result.</typeparam>
+    /// <param name="callback">The native work belonging to this dialog.</param>
+    /// <param name="mailbox">The session caller queue.</param>
+    /// <param name="shutdown">The optional owned-dialog shutdown action.</param>
+    /// <param name="cancel">Cancels the dialog after caller failure.</param>
+    /// <returns>The value after native teardown and caller cleanup.</returns>
+    internal static T InvokeSession<T>(Func<T> callback, GtkDialogCallerMailbox mailbox, Action<Task>? shutdown, Action cancel) =>
+        Service.Value.InvokeSession(callback, mailbox, shutdown, cancel);
 }

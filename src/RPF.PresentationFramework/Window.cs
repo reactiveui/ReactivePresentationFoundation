@@ -102,6 +102,9 @@ public partial class Window : ContentControl
     /// <summary>Notifies internal lifetime owners as soon as closing is committed.</summary>
     internal event EventHandler? CloseCommitted;
 
+    /// <summary>Notifies native lifetime owners before this window's presentation source is retired.</summary>
+    internal event EventHandler? NativeSourceRetiring;
+
     /// <summary>Gets the windows owned by this window.</summary>
     public WindowCollection OwnedWindows => _ownedWindows;
 
@@ -414,25 +417,7 @@ public partial class Window : ContentControl
                 CaptureCleanup(() => owned.CloseCore(true, false), ref failure);
             }
 
-            CaptureCleanup(() => RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).CloseWindow(this), ref failure);
-            UnregisterAutomationRoot();
-            _owner?._ownedWindows.Remove(this);
-            _owner = null;
-            var host = _host;
-            _host = null;
-            var retirePresentationSource = _retirePresentationSource;
-            _retirePresentationSource = null;
-            CaptureCleanup(() => retirePresentationSource?.Invoke(), ref failure);
-            CaptureCleanup(UpdateIsVisibleCache, ref failure);
-            DetachDispatcherShutdown();
-            var application = _application;
-            _application = null;
-            CaptureCleanup(() => host?.Dispose(), ref failure);
-            if (!_presentationDisconnectAttempted)
-            {
-                _presentationDisconnectAttempted = true;
-                CaptureCleanup(() => SetPresentationConnected(false), ref failure);
-            }
+            var application = RetirePresentation(ref failure);
 
             if (!_closedNotificationAttempted)
             {
@@ -803,14 +788,14 @@ public partial class Window : ContentControl
             _dispatcher = window.Dispatcher;
             _window = new(window);
             _host = host;
-            _dispatcher.ShutdownStarted += HandleShutdown;
+            _dispatcher.ShutdownResources += HandleShutdown;
         }
 
         /// <summary>Unsubscribes and clears retained host ownership before any user callback.</summary>
         internal void Detach()
         {
             _host = null;
-            _dispatcher.ShutdownStarted -= HandleShutdown;
+            _dispatcher.ShutdownResources -= HandleShutdown;
         }
 
         /// <summary>Closes a surviving target or directly retires the host of a collected target.</summary>
@@ -826,7 +811,7 @@ public partial class Window : ContentControl
 
             if (_window.TryGetTarget(out var window))
             {
-                window.CloseForShutdown();
+                window.RetireForDispatcherShutdown();
                 return;
             }
 

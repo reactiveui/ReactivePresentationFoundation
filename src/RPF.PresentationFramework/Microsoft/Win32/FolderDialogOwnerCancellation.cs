@@ -21,6 +21,7 @@ internal sealed class FolderDialogOwnerCancellation : IDisposable
         ArgumentNullException.ThrowIfNull(owner);
         _owner = owner;
         owner.CloseCommitted += OnCloseCommitted;
+        owner.NativeSourceRetiring += OnCloseCommitted;
         if (!owner.IsCloseCommitted)
         {
             return;
@@ -36,6 +37,7 @@ internal sealed class FolderDialogOwnerCancellation : IDisposable
     public void Dispose()
     {
         _owner.CloseCommitted -= OnCloseCommitted;
+        _owner.NativeSourceRetiring -= OnCloseCommitted;
         _source.Dispose();
     }
 

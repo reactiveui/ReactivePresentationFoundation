@@ -32,7 +32,10 @@ public sealed partial class FileDialogNativeTests
                 throw expected;
             };
 
-            var result = Drive(() => dialog.ShowDialog(), (window, _, tick) => SelectFolderWhenLoaded(window, tick, selected));
+            var driver = new FolderAcceptanceDriver(selected, Environment.GetEnvironmentVariable("RPF_FOLDER_FAILURE_REPEAT_ACCEPT") == "1");
+            var result = Drive(() => dialog.ShowDialog(), driver.Step);
+            GC.KeepAlive(driver);
+            LogActiveShutdown($"folder-failure repeat={driver.Repeats} submissions={driver.Submissions} responses={driver.Responses} callbacks={count}");
 
             var retry = Drive(
                 () => new OpenFolderDialog { InitialDirectory = root.FullName, AddToRecent = false }.ShowDialog(),
@@ -40,6 +43,8 @@ public sealed partial class FileDialogNativeTests
             var pumpFailure = RunOnGtkWorker(() => ExerciseHandledDispatcherFailure(root.FullName));
             await Assert.That(result).IsTrue();
             await Assert.That(count).IsEqualTo(1);
+            await Assert.That(driver.Submissions).IsEqualTo(1);
+            await Assert.That(driver.Responses).IsEqualTo(1);
             await Assert.That(observed).IsEqualTo(selected);
             await Assert.That(dialog.FolderName).IsEqualTo(previous);
             await Assert.That(dialog.FolderNames).IsEquivalentTo(new[] { previous });
