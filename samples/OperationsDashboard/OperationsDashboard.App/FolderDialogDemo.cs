@@ -104,6 +104,8 @@ internal static class FolderDialogDemo
     /// <returns>Whether every entry is valid.</returns>
     internal static bool TryParseOrderedPlaces(string text, out IReadOnlyList<FileDialogCustomPlace> places, out string error)
     {
+        const string PathPrefix = "path:";
+        const string KnownPrefix = "known:";
         var parsed = new List<FileDialogCustomPlace>();
         places = parsed;
         error = string.Empty;
@@ -117,11 +119,11 @@ internal static class FolderDialogDemo
                 continue;
             }
 
-            if (line.StartsWith("path:", StringComparison.OrdinalIgnoreCase) && line.Length > "path:".Length)
+            if (line.StartsWith(PathPrefix, StringComparison.OrdinalIgnoreCase) && line.Length > PathPrefix.Length)
             {
-                parsed.Add(new(line["path:".Length..]));
+                parsed.Add(new(line[PathPrefix.Length..]));
             }
-            else if (line.StartsWith("known:", StringComparison.OrdinalIgnoreCase) && Guid.TryParse(line["known:".Length..], out var identifier))
+            else if (line.StartsWith(KnownPrefix, StringComparison.OrdinalIgnoreCase) && Guid.TryParse(line[KnownPrefix.Length..], out var identifier))
             {
                 parsed.Add(new(identifier));
             }

@@ -11,6 +11,18 @@ namespace RPF.Presentation.Tests;
 /// <summary>Verifies the dashboard folder chooser's shared dialog configuration.</summary>
 public sealed class FolderDialogDemoTests
 {
+    /// <summary>The number of mixed and legacy shortcuts in the ordering test.</summary>
+    private const int ExpectedOrderedPlaceCount = 8;
+
+    /// <summary>The literal shortcut used by configuration checks.</summary>
+    private const string Place = "place";
+
+    /// <summary>A literal whitespace-only path.</summary>
+    private const string WhitespacePlace = " ";
+
+    /// <summary>The previous folder used by the veto checks.</summary>
+    private const string PreviousName = "previous";
+
     /// <summary>Mixed shortcuts retain duplicates, known folders, and literal path whitespace.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -22,10 +34,25 @@ public sealed class FolderDialogDemoTests
         await Assert.That(FolderDialogDemo.TryParseOrderedPlaces(text, out var places, out var error)).IsTrue();
         await Assert.That(error).IsEqualTo(string.Empty);
         var empty = string.Empty;
-        var options = new FolderDialogOptions(empty, empty, empty, empty, empty, Place, null, false, true, true, false, true, false,
-            KnownFolder: Guid.Empty, AdditionalCustomPlaces: "legacy", OrderedCustomPlaces: places);
+        var options = new FolderDialogOptions(
+            empty,
+            empty,
+            empty,
+            empty,
+            empty,
+            Place,
+            null,
+            false,
+            true,
+            true,
+            false,
+            true,
+            false,
+            KnownFolder: Guid.Empty,
+            AdditionalCustomPlaces: "legacy",
+            OrderedCustomPlaces: places);
         var dialog = FolderDialogDemo.Create(options);
-        await Assert.That(dialog.CustomPlaces.Count).IsEqualTo(8);
+        await Assert.That(dialog.CustomPlaces.Count).IsEqualTo(ExpectedOrderedPlaceCount);
         await Assert.That(dialog.CustomPlaces[0].Path).IsEqualTo(Place);
         await Assert.That(dialog.CustomPlaces[1].Path).IsEqualTo("legacy");
         await Assert.That(dialog.CustomPlaces[2].KnownFolder).IsEqualTo(Guid.Empty);
@@ -61,15 +88,6 @@ public sealed class FolderDialogDemoTests
         await Assert.That(places[0].Path).IsEqualTo("known:literal");
         await Assert.That(places[1].KnownFolder).IsEqualTo(Guid.Empty);
     }
-
-    /// <summary>The literal shortcut used by configuration checks.</summary>
-    private const string Place = "place";
-
-    /// <summary>A literal whitespace-only path.</summary>
-    private const string WhitespacePlace = " ";
-
-    /// <summary>The previous folder used by the veto checks.</summary>
-    private const string PreviousName = "previous";
 
     /// <summary>The laboratory applies all options and displays accepted selections.</summary>
     /// <returns>The asynchronous assertions.</returns>
