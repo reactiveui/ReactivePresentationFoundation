@@ -238,7 +238,7 @@ public sealed partial class CalendarItem
             return;
         }
 
-        var format = CalendarDateCulture.GetDateFormat(owner);
+        var format = CalendarDateCulture.GetDateFormat(this);
         for (var column = 0; column < DaysPerWeek; column++)
         {
             if (_monthView.Children[column] is FrameworkElement title)
@@ -274,7 +274,7 @@ public sealed partial class CalendarItem
             var today = day == DateOnly.FromDateTime(TimeProvider.System.GetLocalNow().Date);
             var inRange = IsInRange(day, owner);
             button.DataContext = value;
-            button.Content = day.Day.ToString(CalendarDateCulture.GetCulture(owner));
+            button.Content = day.Day.ToString(CalendarDateCulture.GetCulture(this));
             button.Visibility = inRange ? Visibility.Visible : Visibility.Hidden;
             button.IsEnabled = inRange;
             button.SetDayState(blackedOut, false, inactive, selected, today);
@@ -308,11 +308,15 @@ public sealed partial class CalendarItem
     {
         if (_headerButton is not null)
         {
+            var decadeStart = date.Year - (date.Year % YearsPerDecade);
+            var decadeEnd = decadeStart + LastYearOffset;
             _headerButton.Content = owner.DisplayMode switch
             {
-                CalendarMode.Month => owner.DisplayDate.ToString("Y", CalendarDateCulture.GetDateFormat(owner)),
-                CalendarMode.Year => date.Year.ToString(CalendarDateCulture.GetCulture(owner)),
-                _ => string.Create(CalendarDateCulture.GetCulture(owner), $"{date.Year - (date.Year % YearsPerDecade)}-{date.Year - (date.Year % YearsPerDecade) + LastYearOffset}")
+                CalendarMode.Month => owner.DisplayDate.ToString("Y", CalendarDateCulture.GetDateFormat(this)),
+                CalendarMode.Year => date.Year.ToString(CalendarDateCulture.GetCulture(this)),
+                _ => FlowDirection == FlowDirection.RightToLeft
+                    ? string.Create(CalendarDateCulture.GetCulture(this), $"{decadeEnd}-{decadeStart}")
+                    : string.Create(CalendarDateCulture.GetCulture(this), $"{decadeStart}-{decadeEnd}")
             };
             _headerButton.IsEnabled = owner.DisplayMode != CalendarMode.Decade;
         }

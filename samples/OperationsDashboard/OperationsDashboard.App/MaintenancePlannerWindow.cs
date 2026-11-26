@@ -12,6 +12,8 @@ public sealed class MaintenancePlannerWindow : Window
     private readonly Calendar _calendar = new();
     private readonly DatePicker _datePicker = new() { Tag = "PlannerDatePicker" };
     private bool _syncingDates;
+    private bool _frenchRightToLeft;
+    private readonly Button _calendarLanguage = new() { Tag = "PlannerCalendarLanguage", Content = "Show French right-to-left calendar", Margin = new Thickness(0, 4, 0, 8), Padding = new Thickness(8) };
     private readonly Button _next = new() { Content = new TextBlock { Text = "Next free day", Foreground = Brushes.Black }, Margin = new Thickness(0, 8, 8, 8), Padding = new Thickness(8) };
     private readonly Button _cancel = new() { Content = new TextBlock { Text = "Cancel highlighted reservation", Foreground = Brushes.Black }, Margin = new Thickness(0, 8, 0, 8), Padding = new Thickness(8) };
     private readonly TextBlock _status = new() { Foreground = Brushes.Black, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
@@ -31,6 +33,9 @@ public sealed class MaintenancePlannerWindow : Window
         ConfigureDateControls();
         panel.Children.Add(new TextBlock { Text = "Calendar and date picker:", Foreground = Brushes.Black });
         panel.Children.Add(_calendar);
+        _calendarLanguage.Click += ToggleCalendarLanguage;
+        panel.Children.Add(_calendarLanguage);
+        panel.Children.Add(new TextBlock { Text = "Select the calendar heading twice to see the decade view.", Foreground = Brushes.Black, TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(_datePicker);
         var frenchDates = new StackPanel { Language = System.Windows.Markup.XmlLanguage.GetLanguage("fr-FR"), Margin = new Thickness(0, 8, 0, 8) };
         frenchDates.Children.Add(new TextBlock { Text = "French date format (inherited language):", Foreground = Brushes.Black });
@@ -87,6 +92,27 @@ public sealed class MaintenancePlannerWindow : Window
         }
 
         RefreshSelection();
+    }
+
+    private void ToggleCalendarLanguage(object sender, RoutedEventArgs e)
+    {
+        _frenchRightToLeft = !_frenchRightToLeft;
+        if (_frenchRightToLeft)
+        {
+            _calendar.Language = System.Windows.Markup.XmlLanguage.GetLanguage("fr-FR");
+            _calendar.FlowDirection = FlowDirection.RightToLeft;
+        }
+        else
+        {
+            _calendar.ClearValue(LanguageProperty);
+            _calendar.ClearValue(FlowDirectionProperty);
+        }
+
+        // CalendarItem refreshes its labels on a mode change, not on Language alone.
+        var mode = _calendar.DisplayMode;
+        _calendar.DisplayMode = mode == CalendarMode.Year ? CalendarMode.Month : CalendarMode.Year;
+        _calendar.DisplayMode = mode;
+        _calendarLanguage.Content = _frenchRightToLeft ? "Restore calendar language and direction" : "Show French right-to-left calendar";
     }
 
     private void ConfigureDateControls()

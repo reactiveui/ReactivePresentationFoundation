@@ -1,5 +1,14 @@
 # Calendar default presentation
 
+On 26 November 2026, six shared `CalendarVisualLanguageTests` passed against
+genuine WPF 11 on Windows and RPF on Windows and Fedora 45, using .NET 11.0.0.
+The added cases verify that a calendar item's own language controls weekday,
+month-header and month-tile text after a refresh, and that a right-to-left item
+reverses the decade-header endpoints. The tests use detached controls and do not
+establish pixel-level parity or physical keyboard behavior. The WPF host trace
+in `C:/Temp/rpf-calendar-wpf-oracle-ga/host-trace.txt` records the pinned core
+and Windows Desktop 11.0.0 runtimes.
+
 `CalendarPresentationTests.cs` is compiled unchanged against genuine Windows WPF 11 and RPF. The tests initialize each control explicitly, then exercise public template parts and routed button clicks. They do not require a native window or WinForms.
 
 The fifteen shared calendar cases cover:

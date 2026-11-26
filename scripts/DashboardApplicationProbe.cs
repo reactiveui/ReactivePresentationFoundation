@@ -3277,6 +3277,7 @@ internal static class DashboardApplicationProbe
         var calendar = Descendants(planner).OfType<System.Windows.Controls.Calendar>().Single();
         var picker = Descendants(planner).OfType<System.Windows.Controls.DatePicker>().Single(item => Equals(item.Tag, "PlannerDatePicker"));
         var frenchPicker = Descendants(planner).OfType<System.Windows.Controls.DatePicker>().Single(item => Equals(item.Tag, "FrenchDatePicker"));
+        var languageToggle = Descendants(planner).OfType<System.Windows.Controls.Button>().Single(item => Equals(item.Tag, "PlannerCalendarLanguage"));
         var days = Descendants(planner).OfType<System.Windows.Controls.ListBox>().Single(list => list.Items.Count == 30);
         var reserve = Descendants(planner).OfType<System.Windows.Controls.Button>().Single(button => button.Content is System.Windows.Controls.TextBlock text && text.Text == "Reserve selected day");
         var status = Descendants(planner).OfType<System.Windows.Controls.TextBlock>().Single(text => text.Text.StartsWith("Selected ", StringComparison.Ordinal));
@@ -3303,10 +3304,45 @@ internal static class DashboardApplicationProbe
         var listCleared = Cleared();
         days.SelectedIndex = 0;
         var listRestored = Selected(0);
+        var originalSelection = calendar.SelectedDate;
+        languageToggle.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, languageToggle));
+        var calendarItem = (System.Windows.Controls.Primitives.CalendarItem)calendar.Template!.FindName("PART_CalendarItem", calendar);
+        var month = (System.Windows.Controls.Grid)calendarItem.Template!.FindName("PART_MonthView", calendarItem);
+        var header = (System.Windows.Controls.Button)calendarItem.Template.FindName("PART_HeaderButton", calendarItem);
+        var frenchFormat = System.Globalization.CultureInfo.GetCultureInfo("fr-FR").DateTimeFormat;
+        var frenchCalendar = calendarItem.Language.GetSpecificCulture().Name == "fr-FR" && calendarItem.FlowDirection == System.Windows.FlowDirection.RightToLeft && calendar.FlowDirection == System.Windows.FlowDirection.RightToLeft &&
+            Equals(((System.Windows.FrameworkElement)month.Children[0]).DataContext, frenchFormat.ShortestDayNames[(int)calendar.FirstDayOfWeek]) &&
+            Equals(header.Content, calendar.DisplayDate.ToString("Y", frenchFormat));
+        calendar.SelectedDate = first.AddDays(7);
+        calendar.RaiseEvent(CreateProbeKey(calendar, System.Windows.Input.Key.Right));
+        var rtlArrow = calendar.SelectedDate == first.AddDays(6);
+        calendar.SelectedDate = originalSelection;
+        var calendarTemplate = calendar.Template;
+        calendar.Template = null;
+        calendar.Template = calendarTemplate;
+        calendar.ApplyTemplate();
+        calendar.UpdateLayout();
+        calendarItem = (System.Windows.Controls.Primitives.CalendarItem)calendar.Template!.FindName("PART_CalendarItem", calendar);
+        calendarItem.ApplyTemplate();
+        month = (System.Windows.Controls.Grid)calendarItem.Template!.FindName("PART_MonthView", calendarItem);
+        header = (System.Windows.Controls.Button)calendarItem.Template.FindName("PART_HeaderButton", calendarItem);
+        var rtlRetemplate = calendarItem.Language.GetSpecificCulture().Name == "fr-FR" && calendarItem.FlowDirection == System.Windows.FlowDirection.RightToLeft &&
+            Equals(((System.Windows.FrameworkElement)month.Children[0]).DataContext, frenchFormat.ShortestDayNames[(int)calendar.FirstDayOfWeek]);
+        calendar.DisplayMode = System.Windows.Controls.CalendarMode.Decade;
+        var rtlDecade = Equals(header.Content, "2029-2020");
+        calendar.DisplayMode = System.Windows.Controls.CalendarMode.Month;
+        languageToggle.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, languageToggle));
+        var languageRestored = ReferenceEquals(calendarItem.ReadLocalValue(System.Windows.FrameworkElement.LanguageProperty), System.Windows.DependencyProperty.UnsetValue) &&
+            ReferenceEquals(calendarItem.ReadLocalValue(System.Windows.FrameworkElement.FlowDirectionProperty), System.Windows.DependencyProperty.UnsetValue) &&
+            ReferenceEquals(calendar.ReadLocalValue(System.Windows.FrameworkElement.LanguageProperty), System.Windows.DependencyProperty.UnsetValue) &&
+            ReferenceEquals(calendar.ReadLocalValue(System.Windows.FrameworkElement.FlowDirectionProperty), System.Windows.DependencyProperty.UnsetValue) &&
+            calendar.SelectedDate == originalSelection && picker.SelectedDate == originalSelection && days.SelectedIndex == 0;
         values.Add($"maintenance-planner-open={ReferenceEquals(planner.Owner, window)}");
         values.Add($"maintenance-planner-contrast={HasReadableText(planner, "Maintenance planning")}");
         values.Add($"maintenance-planner-scenario={initial && visual && blackout && calendarSync && pickerSync && pickerCleared && pickerRestored && calendarCleared && calendarRestored && listCleared && listRestored}");
         values.Add($"maintenance-planner-french-date={string.Equals(frenchPicker.Language.IetfLanguageTag, "fr-FR", StringComparison.OrdinalIgnoreCase) && frenchPicker.Text == "12/11/2026" && frenchPicker.FirstDayOfWeek == DayOfWeek.Monday}");
+        values.Add($"maintenance-planner-calendar-language={frenchCalendar && rtlArrow && rtlRetemplate && rtlDecade && languageRestored}");
+        values.Add($"maintenance-planner-calendar-language-detail=french:{frenchCalendar} arrow:{rtlArrow} retemplate:{rtlRetemplate} decade:{rtlDecade} restored:{languageRestored}");
         values.Add($"maintenance-planner-french-detail=language:{frenchPicker.Language.IetfLanguageTag} text:{frenchPicker.Text} first:{frenchPicker.FirstDayOfWeek}");
         values.Add($"maintenance-planner-detail=initial:{initial} visual:{visual} blackout:{blackout} calendar:{calendarSync} picker:{pickerSync} picker-clear:{pickerCleared}/{pickerRestored} calendar-clear:{calendarCleared}/{calendarRestored} list-clear:{listCleared}/{listRestored}");
         planner.Close();

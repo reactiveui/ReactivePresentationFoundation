@@ -653,6 +653,7 @@ public sealed partial class DashboardApplicationTests
             if (phase == "maintenance-planner")
             {
                 await Assert.That(contents).Contains("maintenance-planner-french-date=True").Because(diagnostics);
+                await Assert.That(contents).Contains("maintenance-planner-calendar-language=True").Because(diagnostics);
             }
 
             if (phase == "asset-hierarchy")

@@ -7,37 +7,6 @@ namespace System.Windows.Controls.Primitives;
 /// <summary>Provides bounded calendar arithmetic for the month, year and decade presentations.</summary>
 public sealed partial class CalendarItem
 {
-    /// <summary>Updates one month or year tile.</summary>
-    /// <param name="button">The generated period tile.</param>
-    /// <param name="owner">The owning calendar.</param>
-    /// <param name="year">The tile's Gregorian year.</param>
-    /// <param name="index">The tile's position in the grid.</param>
-    private static void UpdatePeriod(CalendarButton button, Calendar owner, int year, int index)
-    {
-        button.Owner = owner;
-        button.Style = owner.CalendarButtonStyle;
-        if (year is < 1 or > MaximumYear)
-        {
-            button.DataContext = null;
-            button.Content = null;
-            button.Visibility = Visibility.Hidden;
-            button.IsEnabled = false;
-            button.SetButtonState(false, true);
-            return;
-        }
-
-        var decade = owner.DisplayDate.Year - (owner.DisplayDate.Year % YearsPerDecade);
-        var period = new DateOnly(year, owner.DisplayMode == CalendarMode.Decade ? 1 : index + 1, 1);
-        DateOnly end = owner.DisplayMode == CalendarMode.Decade
-            ? new(year, MonthsPerYear, LastDecemberDay)
-            : new(year, period.Month, DateTime.DaysInMonth(year, period.Month));
-        button.DataContext = period.ToDateTime(TimeOnly.MinValue);
-        button.Content = owner.DisplayMode == CalendarMode.Decade ? year.ToString(CalendarDateCulture.GetCulture(owner)) : CalendarDateCulture.GetDateFormat(owner).AbbreviatedMonthNames[index];
-        button.Visibility = Visibility.Visible;
-        button.IsEnabled = PeriodIntersectsRange(period, end, owner);
-        button.SetButtonState(IsPeriodSelected(period, end, owner), owner.DisplayMode == CalendarMode.Decade && (year < decade || year > decade + LastYearOffset));
-    }
-
     /// <summary>Finds a selected day within a displayed tile.</summary>
     /// <param name="start">The first represented day.</param>
     /// <param name="end">The last represented day.</param>
@@ -110,4 +79,35 @@ public sealed partial class CalendarItem
     private static bool PeriodIntersectsRange(DateOnly start, DateOnly end, Calendar owner) =>
         (owner.DisplayDateStart is not { } lower || end >= DateOnly.FromDateTime(lower)) &&
         (owner.DisplayDateEnd is not { } upper || start <= DateOnly.FromDateTime(upper));
+
+    /// <summary>Updates one month or year tile.</summary>
+    /// <param name="button">The generated period tile.</param>
+    /// <param name="owner">The owning calendar.</param>
+    /// <param name="year">The tile's Gregorian year.</param>
+    /// <param name="index">The tile's position in the grid.</param>
+    private void UpdatePeriod(CalendarButton button, Calendar owner, int year, int index)
+    {
+        button.Owner = owner;
+        button.Style = owner.CalendarButtonStyle;
+        if (year is < 1 or > MaximumYear)
+        {
+            button.DataContext = null;
+            button.Content = null;
+            button.Visibility = Visibility.Hidden;
+            button.IsEnabled = false;
+            button.SetButtonState(false, true);
+            return;
+        }
+
+        var decade = owner.DisplayDate.Year - (owner.DisplayDate.Year % YearsPerDecade);
+        var period = new DateOnly(year, owner.DisplayMode == CalendarMode.Decade ? 1 : index + 1, 1);
+        DateOnly end = owner.DisplayMode == CalendarMode.Decade
+            ? new(year, MonthsPerYear, LastDecemberDay)
+            : new(year, period.Month, DateTime.DaysInMonth(year, period.Month));
+        button.DataContext = period.ToDateTime(TimeOnly.MinValue);
+        button.Content = owner.DisplayMode == CalendarMode.Decade ? year.ToString(CalendarDateCulture.GetCulture(this)) : CalendarDateCulture.GetDateFormat(this).AbbreviatedMonthNames[index];
+        button.Visibility = Visibility.Visible;
+        button.IsEnabled = PeriodIntersectsRange(period, end, owner);
+        button.SetButtonState(IsPeriodSelected(period, end, owner), owner.DisplayMode == CalendarMode.Decade && (year < decade || year > decade + LastYearOffset));
+    }
 }
