@@ -6,7 +6,7 @@ using Microsoft.Win32;
 namespace OperationsDashboard.App;
 
 /// <summary>Lets an operator exercise common folder chooser options.</summary>
-public sealed class FolderDialogWindow : Window
+public sealed partial class FolderDialogWindow : Window
 {
     private readonly TextBox _title = new() { Text = "Choose a folder" };
     private readonly TextBox _initial = new();
@@ -140,6 +140,7 @@ public sealed class FolderDialogWindow : Window
         panel.Children.Add(_description);
         panel.Children.Add(_attempts);
         panel.Children.Add(_lastAttempt);
+        AddShutdownExperiment(panel);
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
 

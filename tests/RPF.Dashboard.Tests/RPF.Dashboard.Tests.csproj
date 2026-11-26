@@ -2,6 +2,11 @@
   <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
   <ItemGroup>
     <Compile Include="../../scripts/DashboardProbeReadiness.cs" Link="DashboardProbeReadiness.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogShutdownProtocol.cs" Link="FolderDialogShutdownProtocol.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/IFolderShutdownChild.cs" Link="IFolderShutdownChild.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderShutdownOutcome.cs" Link="FolderShutdownOutcome.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderShutdownResult.cs" Link="FolderShutdownResult.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogShutdownRunner.cs" Link="FolderDialogShutdownRunner.cs" />
     <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/MainWindow.LiveViews.cs" Link="MainWindow.LiveViews.cs" />
     <ProjectReference Include="../../samples/OperationsDashboard/OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
     <PackageReference Include="TUnit" />
